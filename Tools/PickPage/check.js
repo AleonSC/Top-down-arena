@@ -10,6 +10,7 @@ fs.mkdirSync(work, { recursive: true });
 const clip = (name, color) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=270x140:r=30:d=0.4`,
   '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuv420p', path.join(work, name + '.webm')]);  // (webm: the test browser has no H.264)
 const card = (id, color, more) => { clip(id, color); return Object.assign({ id, name: id.toUpperCase(), what: 'What ' + id + ' does.', chips: ['12'], file: id + '.webm' }, more); };
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=teal:s=270x140', '-frames:v', '1', path.join(work, 'pose.png')]);
 const spec = {
   title: 'Check <page>', intro: 'Intro.', note: 'Nothing is real.',
   sections: [
@@ -18,7 +19,8 @@ const spec = {
     { id: 'today', title: 'Today', pick: 'none', cards: [card('now', 'gray')] },
   ],
   chains: [{ id: 'valor', title: 'Valor chain', short: 'Valor', max: 5, today: ['cut', 'bash', 'cut'],
-    moves: [card('cut', 'white'), card('bash', 'orange'), card('spin', 'purple'), card('rising', 'pink', { replaces: 'bash', new: true })] }],
+    moves: [card('cut', 'white'), card('bash', 'orange'), card('spin', 'purple'), card('rising', 'pink', { replaces: 'bash', new: true }),
+      { id: 'pose', name: 'POSE', file: 'pose.png' }] }],
 };
 fs.writeFileSync(path.join(work, 'spec.json'), JSON.stringify(spec));
 const build = f => spawnSync('python3', [path.join(__dirname, 'build.py'), f, site], { encoding: 'utf8' });
@@ -32,6 +34,8 @@ const refused = build(path.join(work, 'bad.json'));
 ok(refused.status !== 0 && /gone/.test(refused.stderr) && /none\.webm/.test(refused.stderr) && /replaces/.test(refused.stderr), 'a bad spec builds, or says too little: ' + refused.stderr);
 const made = build(path.join(work, 'spec.json'));
 if (made.status !== 0) { console.log('Pick page check FAILED\n' + made.stderr); process.exit(1); }
+
+ok(fs.existsSync(path.join(site, 'pose.webm')), 'a still in a chain is not made a clip');
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.webm': 'video/webm', '.jpg': 'image/jpeg' };
 const server = http.createServer((q, r) => {
@@ -75,6 +79,9 @@ const server = http.createServer((q, r) => {
     await is('cut,bash,cut', 'the chain starts as today');
     await press(pick('rising'));
     await is('cut,rising,cut,rising', 'adding a move that takes a place');
+    await page.waitForTimeout(600);
+    const edited = await page.$eval('#chain-valor video.front', v => v.duration);
+    ok(Math.abs(edited - 1.6) < 0.1, 'an edited chain is not joined anew: ' + edited);
     await press(pick('bash'));
     await is('cut,bash,cut,bash,bash', 'adding the old move back');
     ok(await page.isDisabled(pick('spin')), 'a full chain still takes a move');
@@ -96,6 +103,13 @@ const server = http.createServer((q, r) => {
     await is('cut,cut,bash', 'after a reload');
     ok(await page.getAttribute(pick('vault'), 'aria-pressed') === 'true' && await page.inputValue('#note-halo') === 'bigger', 'picks or notes lost on reload');
 
+    // The chain is one stream: its length is its clips together, with no hole between them.
+    await page.locator('#chain-valor .screen').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    const stream = () => page.$eval('#chain-valor video.front', v => ({ joined: v.src.startsWith('blob:'), length: v.duration, parts: v.buffered.length }));
+    const one = await stream();
+    ok(one.joined && one.parts === 1 && Math.abs(one.length - 1.2) < 0.1, 'the chain is not one joined stream: ' + JSON.stringify(one));
+
     // Playback walks the chain.
     const seen = new Set();
     for (let i = 0; i < 30 && seen.size < 3; i++) { seen.add((await page.textContent('#chain-valor .now')).split('/')[0]); await page.waitForTimeout(150); }
@@ -109,6 +123,15 @@ const server = http.createServer((q, r) => {
     await is('cut,bash,cut', 'back to today');
 
     await page.screenshot({ path: path.join(work, 'desktop.png') });
+    const old = await browser.newPage();
+    old.on('pageerror', e => bad.push('page error without Media Source: ' + e.message));
+    await old.addInitScript(() => { delete window.MediaSource; delete window.ManagedMediaSource; });
+    await old.goto(url);
+    await old.locator('#chain-valor .screen').scrollIntoViewIfNeeded();
+    const steps1 = new Set();
+    for (let i = 0; i < 30 && steps1.size < 3; i++) { steps1.add((await old.textContent('#chain-valor .now')).split('/')[0]); await old.waitForTimeout(150); }
+    ok(steps1.size === 3, 'without Media Source the chain does not play through: saw steps ' + [...steps1]);
+    await old.close();
     await page.setViewportSize({ width: 400, height: 800 });
     await page.locator('#card-spin').scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);

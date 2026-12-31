@@ -40,6 +40,10 @@ def problems(spec, base):
         elif "trim" in c and os.path.splitext(f)[1].lower() in STILL:
             out.append(f"{i}: a still can't be trimmed")
 
+    for ch in spec.get("chains", []):
+        kinds = {os.path.splitext(m.get("file", ""))[1].lower() for m in ch.get("moves", [])} & set(VIDEO)
+        if len(kinds) > 1:
+            out.append(f"chain {ch.get('id')}: its clips must be all .mp4 or all .webm, to play joined")
     for s in spec.get("sections", []):
         if not ID.match(s.get("id", "")):
             out.append(f"section {s.get('title')!r}: bad id")
@@ -77,8 +81,27 @@ def seconds(path):
     return float(r.stdout.strip())
 
 
-def media(card, base, out):
-    """Puts the card's media in the page as <id>.<ext> (a video also gets a poster, <id>.jpg); returns what the page needs."""
+def stream(path, webm):
+    """Rewrites a chain move's clip so the page can join it to the others; returns its media type."""
+    tmp = path + ".part" + os.path.splitext(path)[1]
+    ffmpeg("-i", path, "-map", "0:v:0", "-c", "copy",
+           *([] if webm else ["-movflags", "frag_keyframe+empty_moov+default_base_moof+negative_cts_offsets"]), tmp)
+    os.replace(tmp, path)
+    if webm:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name",
+                            "-of", "csv=p=0", path], check=True, capture_output=True, text=True)
+        return f'video/webm; codecs="{r.stdout.strip()}"'
+    with open(path, "rb") as f:
+        data = f.read()
+    at = data.find(b"avcC")
+    if at < 0:
+        sys.exit(f"{os.path.basename(path)}: a chain's .mp4 clip must be H.264")
+    return f'video/mp4; codecs="avc1.{data[at + 5:at + 8].hex()}"'
+
+
+def media(card, base, out, chain_ext=None):
+    """Puts the card's media in the page as <id>.<ext> (a video also gets a poster, <id>.jpg); returns what the page needs.
+    chain_ext: the container of the card's chain (a chain's still becomes a short clip in it)."""
     src = os.path.join(base, card["file"])
     ext = os.path.splitext(src)[1].lower()
     name = card["id"] + (".jpg" if ext == ".jpeg" else ext)
@@ -89,12 +112,22 @@ def media(card, base, out):
         ffmpeg("-i", src, "-ss", str(a), "-to", str(b), "-an", *codec, "-pix_fmt", "yuv420p", dst)
     else:
         shutil.copyfile(src, dst)
-    if ext in STILL:
+    if ext in STILL and not chain_ext:
         return {"src": name}, [name]
+    if ext in STILL:  # a chain's still is shown for a moment, as a clip like the rest
+        still, name = dst, card["id"] + chain_ext
+        dst = os.path.join(out, name)
+        codec = ["-c:v", "libvpx-vp9"] if chain_ext == ".webm" else ["-c:v", "libx264", "-crf", "19"]
+        ffmpeg("-loop", "1", "-framerate", "30", "-t", "0.9", "-i", still, "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+               *codec, "-pix_fmt", "yuv420p", dst)
+        os.remove(still)
     poster = card["id"] + ".jpg"
     at = card.get("still", seconds(dst) * 0.45)  # (the first frame is every clip's idle pose: the middle tells them apart)
     ffmpeg("-ss", f"{at:.3f}", "-i", dst, "-frames:v", "1", "-q:v", "4", os.path.join(out, poster))
-    return {"src": name, "poster": poster}, [name, poster]
+    made = {"src": name, "poster": poster}
+    if chain_ext:
+        made["type"] = stream(dst, chain_ext == ".webm")
+    return made, [name, poster]
 
 
 def build(spec_path, out):
@@ -108,8 +141,12 @@ def build(spec_path, out):
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     files = ["index.html"]
-    for c in [c for s in spec.get("sections", []) for c in s["cards"]] + [m for ch in spec.get("chains", []) for m in ch["moves"]]:
-        made, names = media(c, base, out)
+    cards = [(c, None) for s in spec.get("sections", []) for c in s["cards"]]
+    for ch in spec.get("chains", []):
+        webm = [m["file"].lower().endswith(".webm") for m in ch["moves"] if os.path.splitext(m["file"])[1].lower() in VIDEO]
+        cards += [(m, ".webm" if webm and all(webm) else ".mp4") for m in ch["moves"]]
+    for c, chain_ext in cards:
+        made, names = media(c, base, out, chain_ext)
         files += names
         for k in ("file", "trim", "still"):
             c.pop(k, None)
