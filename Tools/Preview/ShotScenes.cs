@@ -2067,7 +2067,7 @@ static partial class Shot {
     }
     // VOWGUARD=<s>: the Healer Knight's Vowguard (Core/Vowguard.cs, Game/VowguardLook.cs) that long after Fire is first held (held
     // throughout, so the stance's chain plays on). VGSANCT=1 starts in Sanctuary (shots fly in from the right); VGALT=<s> presses Alt
-    // then; VGCHAIN=<line> plays that chain pair ("EdgeCut,LungeThrust;RallyTap,AegisDome", VowguardMotion.FromLine); VGFREEZE=1 stops
+    // then; VGCHAIN=<line> plays that chain pair ("EdgeCut,RisingCut;Halo", VowguardMotion.FromLine); VGFREEZE=1 stops
     // Fire on the last frame's step (so a still catches a move mid-swing).
     if (Environment.GetEnvironmentVariable("VOWGUARD") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;

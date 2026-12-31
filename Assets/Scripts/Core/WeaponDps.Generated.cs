@@ -57,7 +57,7 @@ namespace Arena
             { WeaponId.Quarterstaff, 41f },
             { WeaponId.Lightbringer, 58f },
             { WeaponId.Censer, 35f },
-            { WeaponId.Vowguard, 74f },
+            { WeaponId.Vowguard, 71f },
             { WeaponId.TwinBlades, 86f },
             { WeaponId.Greatsword, 89f },
             { WeaponId.Rapier, 85f },

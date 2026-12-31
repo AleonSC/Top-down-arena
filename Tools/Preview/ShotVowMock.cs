@@ -45,10 +45,11 @@ static partial class Shot {
     }
     var spots = today ? new[] { new V2(182f, -30f), new V2(-52f, 66f) } : game ? new[] { new V2(-46f, -58f), new V2(-40f, 60f) } : null;
     var hp0 = game ? new[] { 0.35f, 0.55f } : null;
+    bool sw = mv != null && (mv.Id == VgMove.Slam || mv.Id == VgMove.Snap);  // (the switch's own two: played by the switch)
     if (mv != null) {  // the move alone in its stance's chain; an ally ahead where the move looks for one
-      me.VgStance = (byte)mv.Stance; me.VgChain = VowguardMotion.Pack(mv.Stance == 0 ? new[] { mv.Id } : VowguardMotion.Presets[0][0], mv.Stance == 1 ? new[] { mv.Id } : VowguardMotion.Presets[0][1]);
-      if (mv.Id == VgMove.CoverAlly) spots[0] = new V2(120f, -62f);
-      if (mv.Id == VgMove.JudgmentCleave) spots[0] = new V2(160f, -66f);
+      me.VgStance = (byte)(sw ? 1 - mv.Stance : mv.Stance);
+      me.VgChain = VowguardMotion.Pack(!sw && mv.Stance == 0 ? new[] { mv.Id } : VowguardMotion.Presets[0][0], !sw && mv.Stance == 1 ? new[] { mv.Id } : VowguardMotion.Presets[0][1]);
+      if (mv.Id == VgMove.VowLance) spots[0] = new V2(210f, -8f);
     }
     if (plain) me.VgStance = (byte)(q[0] == "c-sw-in" ? 0 : 1);
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
@@ -61,9 +62,8 @@ static partial class Shot {
     var shots = new int[0];
     if (chain && !game) { from = Mathf.RoundToInt(m.Real(cut.A) * 60f); len = Mathf.RoundToInt(m.Real(cut.B) * 60f); }
     else if (mv != null) {
-      float tail = mv.Id == VgMove.AegisDome ? 0.8f : mv.Fin ? 0.45f : 0.22f; from = Press - 5; len = Press + Mathf.RoundToInt((mv.Dur + tail) * 60f);
-      shots = mv.Id == VgMove.RaiseGuard ? new[] { Press - 15, Press - 6, Press + 2 } : mv.Id == VgMove.BulwarkAbsorb ? new[] { Press - 12, Press - 2, Press + 8, Press + 18 }
-        : mv.Id == VgMove.DeflectSweep ? new[] { Press - 8, Press - 5 } : mv.Id == VgMove.AegisDome ? new[] { Press + 30, Press + 42, Press + 56 } : mv.Id == VgMove.GuardedJab || mv.Id == VgMove.RimBash ? new[] { Press - 9 } : shots;
+      float tail = mv.Id == VgMove.Rampart ? 1.4f : mv.Id == VgMove.ShieldToss ? 0.8f : mv.Fin ? 0.45f : 0.22f; from = Press - 5; len = Press + Mathf.RoundToInt((mv.Dur + tail) * 60f);
+      shots = mv.Id == VgMove.Rampart ? new[] { Press + 26, Press + 40, Press + 56 } : mv.Id == VgMove.Slam ? new[] { Press - 14, Press - 6 } : shots;
     } else if (plain) { from = Press - 5; len = Press + 34; }
     int count0 = me.VgCount, shot = 0;
     var fireShot = typeof(Game).GetMethod("EnemyShot", inst);
@@ -76,7 +76,7 @@ static partial class Shot {
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!game) { me.FireCd = 1f; g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); }
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
       if (chain && game) g.Zones.Clear();  // (no healing footprints in the builder's clips)
-      bool fire = mv != null ? i >= Press && me.VgCount == count0 : today && i >= (alt ? 30 : 12);
+      bool fire = mv != null && !sw ? i >= Press && me.VgCount == count0 : today && i >= (alt ? 30 : 12);
       HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = fire };
       foreach (int at in shots) if (at == i) { var e = foes[2 + shot++ % 3]; V2 d = me.Pos - e.Pos; fireShot.Invoke(g, new object[] { e, Mathf.Atan2(d.Y, d.X), 330f, Defs.SmallShot, 0f }); }
       if (!game) me.Pos = me.Disp = home + LightMocks.XY(m.Base(t));
@@ -86,7 +86,7 @@ static partial class Shot {
         else { var w = m.Allies[k]; a.Pos = a.Disp = home + LightMocks.XY(w.At(t)); a.Hp = a.MaxHp * w.Health(t); a.FireCd = 9f; }
         a.InvulnT = 0f;
       }
-      if (alt && i == 18 || plain && i == Press) { me.VgSwitchCd = 0f; swap.Invoke(g, new object[] { me }); }
+      if (alt && i == 18 || (plain || sw) && i == Press) { me.VgSwitchCd = 0f; swap.Invoke(g, new object[] { me }); }
       if (!game) {
         me.InvulnT = 9f; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
         // the shake through ClipFeel.cs, by the numbers the game would use (the hit-stop is Script's)

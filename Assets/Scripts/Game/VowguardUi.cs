@@ -5,8 +5,8 @@ namespace Arena
     /// The Vowguard's chain editor (Docs/Vowguard.md): with the Vowguard picked, the weapon's detail box has an EDIT CHAINS key
     /// that opens this over the loadout's right column (as the Saved loadouts drawer does), while the preview on the left keeps
     /// playing your chains. For each stance: its chain as up to ten step keys (click one to select it), the tools for the
-    /// selected step (move it earlier or later, remove it; CLEAR leaves one step), and the stance's nine moves: a click adds the
-    /// move to the end, or puts it in place of the selected step. The presets fill both chains. Every change is saved to the
+    /// selected step (move it earlier or later, remove it; CLEAR leaves one step), and the stance's moves (VowguardMotion.Pool): a
+    /// click adds the move to the end, or puts it in place of the selected step. DEFAULT puts both chains back. Every change is saved to the
     /// profile and shared with the lobby (Session.ShareCosmetics: the host sends everyone's chains with the run's start).
     public partial class ArenaApp
     {
@@ -14,11 +14,7 @@ namespace Arena
         bool vgEditable;   // the loadout drawn is yours (a bot's or a saved run's has no editor)
         int vgSelSt = -1, vgSelIdx = -1;
 
-        static readonly string[] VgShort =
-        {
-            "EDGE CUT", "RIM BASH", "LUNGE", "HOOK", "TWIN STRIKE", "MERCY SPIN", "CLEAVE", "CHARGE", "SLAM",
-            "GUARD", "JAB", "DEFLECT", "SIDESTEP", "COVER", "RALLY TAP", "ABSORB", "DOME", "WARD",
-        };
+        static readonly string[] VgShort = { "EDGE CUT", "BACKHAND", "RISING", "TOSS", "LANCE", "HALO", "RAMPART" };  // (VgMove order, the chain's moves)
 
         static Color VgUiCol(int stance) => (stance == 0 ? Game.VgGold : Game.VgJade).ToColor();
 
@@ -69,7 +65,7 @@ namespace Arena
             }
             y += 38f;
             var chains = new[] { VowguardMotion.Chain(VgPack(), 0), VowguardMotion.Chain(VgPack(), 1) };
-            float avail = r.yMax - 10f - 34f - y;  // (the presets row at the bottom)
+            float avail = r.yMax - 10f - 34f - y;  // (the DEFAULT key at the bottom)
             float block = Mathf.Min(214f, (avail - 10f) / 2f);
             for (int st = 0; st < 2; st++)
             {
@@ -77,9 +73,9 @@ namespace Arena
                     return;  // (changed: drawn again next frame)
                 y += block + 10f;
             }
-            // The presets.
+            // The default chains.
             float py = r.yMax - 10f - 30f, pw = (w - 6f * 4f) / 5f;
-            Ui.Label(new Rect(x, py, pw, 30f), "PRESETS", 11, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(x, py, pw, 30f), "CHAINS", 11, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             for (int i = 0; i < VowguardMotion.Presets.Length; i++)
             {
                 var b = new Rect(x + (i + 1) * (pw + 6f), py, pw, 30f);
@@ -94,7 +90,7 @@ namespace Arena
             }
         }
 
-        /// One stance's block: its name and length, the tools, the step keys, then its nine moves. True when it changed a chain.
+        /// One stance's block: its name and length, the tools, the step keys, then its moves. True when it changed a chain.
         bool DrawVgStance(Rect r, int st, VgMove[][] chains, bool calm)
         {
             var chain = new System.Collections.Generic.List<VgMove>(chains[st]);
@@ -149,11 +145,11 @@ namespace Arena
                     VgTip(b, mv);
             }
             y += sh * 2f + gap + 10f;
-            // The stance's nine moves: a click adds one (or puts it in place of the selected step).
+            // The stance's moves: a click adds one (or puts it in place of the selected step).
             float mw = (w - gap * 2f) / 3f, mh = Mathf.Min(28f, (r.yMax - y - gap * 2f) / 3f);
-            for (int i = 0; i < VowguardMotion.MovesPerStance; i++)
+            for (int i = 0; i < VowguardMotion.Pool[st].Length; i++)
             {
-                var id = (VgMove)(st * VowguardMotion.MovesPerStance + i);
+                var id = VowguardMotion.Pool[st][i];
                 var mv = VowguardMotion.Of(id);
                 var b = new Rect(x + (i % 3) * (mw + gap), y + (i / 3) * (mh + gap), mw, mh);
                 bool canAdd = sel || chain.Count < VowguardMotion.ChainMax;
