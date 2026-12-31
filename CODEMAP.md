@@ -1195,6 +1195,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Tools/SimTest/Tests/WaveDump.cs`, `Tools/SimTest/Golden/wavedump.txt`: suite `wavedump` (the wave refactor's safety net, `Docs/WaveRefactor.md` step 0): builds every wave of every mode on fixed seeds and compares with the golden file; `WAVEDUMP=update Tools/SimTest/run.sh 1 1 wavedump` rewrites it when a wave is meant to change
 - `Tools/BalanceGrid/grid.sh`, `Tools/BalanceGrid/heatmap.py`, `Tools/SimTest/Tests/BalanceGrid.cs`: the balance grid (report `grid`: every role, class and weapon vs each listed boss in the Boss Lab, `LabFight` in `BossLab.cs`; run in parallel, drawn as a heatmap with outliers)
 - `Tools/BuildTree/tree.sh`, `Tools/BuildTree/Dump.cs`, `Tools/BuildTree/build.py`, `Tools/BuildTree/check.js`, `Tools/BuildTree/page/index.html`: the Arena build tree page (a node tree of every role, class, weapon, ability and Ultimate with its upgrade cards), rebuilt from the game's tables; how to republish it: `Tools/BuildTree/README.md`
+- `Tools/PickPage/build.py`, `Tools/PickPage/page.html`, `Tools/PickPage/check.js`: the owner's artifact pick pages built from a spec (clips or stills, picks with notes, comments, chain builders that play a weapon's combo move after move): `Tools/PickPage/README.md`
 - `Docs/History.md` (finished to-do entries, audit notes, changelog), `Docs/CodeNotes.md` (older detailed per-file notes, not maintained), `Docs/Mockups/`
 
 ## Where to look for...
@@ -1244,6 +1245,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 | A video of a boss's attacks | `Tools/Preview/bossclip.sh <boss>` (`HANDOFF.md` §3) |
 | Which class or weapon is too strong or weak vs a boss | `Tools/BalanceGrid/grid.sh [waves] [runs] [roles]` (heatmap in `Tools/BalanceGrid/out/grid.png`) |
 | Which upgrade cards a weapon, ability or Ultimate has (or has none) | `Tools/BuildTree/tree.sh` (prints the gaps; the page: `Tools/BuildTree/README.md`) |
+| Put clips or renders on a pick page for the owner | `Tools/PickPage/README.md` |
 | See every UI screen, or what a UI change changed | `Tools/Preview/uishots.sh [-r git-ref]` (list in `Tools/Preview/ui-screens.txt`; `HANDOFF.md` §3) |
 | A change doesn't compile or a test fails | `Tools/CompileCheck/check.sh`, `Tools/SimTest/run.sh`; Unity stubs in `Tools/Preview/Stubs.cs` (one copy for every tool) |
 - `Tools/MapSketch/`: standalone iPad + Apple Pencil map sketcher (`index.html`, PWA manifest, README; Slow/Turret/Spikes trap markers): neon wall/hatch look of `LayoutLook.cs`, shapes as vectors, grid piece presets (Piece tool, the 600 px lattice of `GridPieces.cs`), PNG/JSON export; not part of the game build
