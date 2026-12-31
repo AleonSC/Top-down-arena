@@ -106,11 +106,6 @@ namespace Arena
                     GlowDisc(b.Pos + V2.FromAngle(MathX.Tau * k / 6f) * (b.Radius * 1.5f), b.Radius * 1.6f, new Rgba(1f, 0.1f, 0.05f), 0.22f);
                 return;
             }
-            if (IsLightCrescent(b))
-            {
-                DrawSunriseCrescent(b);  // all light (LightbringerFxLook.cs)
-                return;
-            }
             if (b.Kind == Defs.BloodShot || b.Kind == Defs.LeechShot || b.Kind == Defs.TransfuseShot || b.Kind == Defs.SanguineShot)
             {
                 GlowDisc(b.Pos, 22f, BloodRim(b.Owner), 0.45f);  // the owner's colour, not enemy red (HemomancerLook.cs)
