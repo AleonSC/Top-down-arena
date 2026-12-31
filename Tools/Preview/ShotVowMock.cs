@@ -1,6 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // VOWCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; vowmock.sh runs it, 3 players): a move of the Vowguard's rework acted out by the real figure, sword, shield, allies and
-// enemies in the real arena (VowMocks below); `today` and `today-alt` are the one in the game, played by the game. A mockup: nothing else is played by the game's rules, no damage
+// enemies in the real arena (VowMocks below): the stance switches (plant vault cash), new chain moves (rising flurry sunfall mirror halo) and the first round's (rebound thorn seal oathbond
+// intercede rampart), some cut down into moves; `today` and `today-alt` are the one in the game, played by the game. A mockup: nothing else is played by the game's rules, no damage
 // or healing is dealt; Docs/VowguardRework.md says what each is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock, the hits, slams, shots and bars).
 // vowmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
@@ -73,7 +74,7 @@ static partial class Shot {
       ArenaApp.LkBarsOf.Clear(); foreach (var a in allies) if (!a.Downed) ArenaApp.LkBarsOf.Add(new KeyValuePair<V2, float>(a.Pos, a.Hp / a.MaxHp));
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : ""); }
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? "" : VowMocks.StanceAt(t) == 0 ? "VALOR" : VowMocks.StanceAt(t) == 1 ? "SANCTUARY" : ""); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -95,6 +96,7 @@ namespace Arena
         /// The shield's place: x ahead, y right of the knight (px), z over the hand's height, which way its face looks (deg, + right) and its size.
         public struct Sh { public float X, Y, Z, Face, S; }
         static List<float[]> shKeys; public static Func<float, bool> ShAway = t => false;
+        public static Func<float, int> StanceAt = t => -1;  // 0 Valor, 1 Sanctuary (a switch), -1 not told
         static void Shield(string keys) => shKeys = keys.Split(',').Select(k => k.Trim().Split(' ').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToList();
         public static Sh ShieldAt(float t)
         {
@@ -107,8 +109,9 @@ namespace Arena
 
         public static LightMock Of(string id)
         {
-            Shield("0 7 -12 0 -60 1"); ShAway = t => false;
-            var m = Make(id); m.Hits.Sort((a, b) => a.T.CompareTo(b.T)); m.Slams.Sort((a, b) => a.T.CompareTo(b.T)); m.Done(); return m;
+            Shield("0 7 -12 0 -60 1"); ShAway = t => false; StanceAt = t => -1;
+            var m = Make(id); if (m.Allies.Count == 0) { Ally(m, -46f, -58f, 0.8f); Ally(m, -40f, 62f, 0.9f); }  // (the stage always has its two)
+            m.Hits.Sort((a, b) => a.T.CompareTo(b.T)); m.Slams.Sort((a, b) => a.T.CompareTo(b.T)); m.Done(); return m;
         }
 
         static void Cuts(LightMock m, float at, params int[] who)
@@ -331,6 +334,225 @@ namespace Arena
                         };
                         return m;
                     }
+
+                // ---- Switch: Slam and Snap. To Sanctuary the shield slams down (shots pop, foes are shoved); back to Valor it is flung out and snaps home ----
+                case "plant":
+                    {
+                        m = new LightMock { Len = 3.4f, Look = new V2(80f, -6f), Zoom = 3.25f };
+                        m.Body = "h 0 11 9 24,.1 4 16 28,.16 2 17 30,.24 22 -2 24,.3 16 -13 22,.45 11 9 24,.62 6 14 30,.78 6 14 34,.9 10 14 22,1.2 8 12 28,1.36 32 6 30,1.48 8 12 28,2.1 8 12 28,2.26 -4 14 30,2.4 4 16 26,2.9 8 16 28,3.3 11 9 24"
+                            + "|b 0 24 26,.1 110 14,.16 128 10,.24 0 -4,.3 -86 -4,.45 24 26,.62 40 40,.9 70 10,1.2 10 6,1.36 0 0,1.48 10 6,2.26 60 30,2.4 80 20,2.9 40 30,3.3 24 26"
+                            + "|y 0 0,.1 36,.16 42,.24 -6,.3 -36,.45 0,1.2 -8,1.36 6,2.1 -8,2.26 40,2.4 -30,2.9 -8,3.3 0"
+                            + "|w 0 12,.1 34,.24 -10,.3 -30,.45 12,2.26 34,2.4 -24,2.9 -6,3.3 12|c 0 2,.62 -2,.78 0,.9 18,1.2 10,2.26 6,2.4 12,2.9 4,3.3 2"
+                            + "|n 0 6,.24 26,.45 8,.62 -10,.78 -14,.9 30,1.2 14,2.26 -8,2.4 30,2.9 8,3.3 6|e .17 0,.19 1,.3 1,.36 0,1.34 0,1.36 1,1.46 0"
+                            + "|R 0 -6 8,.24 10 8 4,.3 12 9 0,.9 14 10 0,2.26 -4 10,2.4 14 9 0,3.3 -6 8|L 0 7 -6,.24 8 -7,.9 -10 -9,2.4 -10 -8,3.3 7 -6";
+                        m.Base = t => V(6f * S(t, 0.18f, 0.28f) + 4f * S(t, 0.86f, 0.92f) + 4f * S(t, 2.36f, 2.44f), 0f);
+                        Shield("0 7 -12 0 -60 1,.1 4 -16 2 -70 1,.3 4 -12 0 -60 1,.5 10 -10 6 -30 1.1,.78 14 -4 36 0 1.35,.9 24 0 -6 0 1.5,1.2 24 -4 4 0 1.35,2.1 24 -4 4 0 1.35,2.26 8 -16 6 -60 1.1,2.38 30 -6 6 0 1.2,2.9 26 -8 4 -10 1.2,3.1 8 -14 0 -60 1,3.4 7 -12 0 -60 1");
+                        ShAway = t => t >= 2.4f && t < 2.9f;
+                        StanceAt = t => t >= 0.6f && t < 2.2f ? 1 : 0;
+                        Stand(m, 66f, -18f, 70f, 22f, 124f, -34f, 152f, 28f, 190f, -4f);
+                        var a = Ally(m, -30f, -60f, 0.6f); var b = Ally(m, -36f, 60f, 0.8f);
+                        Cuts(m, 0.22f, 0, 1);
+                        foreach (int k in new[] { 3, 4 }) { var from = m.Foes[k].At(0f) + V(-8f, 0f, 30f); var at = V(72f, k == 3 ? 20f : -12f, 30f); m.Shots.Add(new LightMock.Shot_ { From = 0.5f, To = 0.92f, A = from, B = at }); m.Hits.Add(new LightMock.Hit { T = 0.92f, At = at, Size = 0.8f, Dir = 3.14f, Stop = 0f, Shake = 1f }); }
+                        m.Slams.Add(new LightMock.Slam { T = 0.9f, At = V(30f, 0f), R = 92f, Shake = 12f, Stop = 0.1f });
+                        for (int k = 0; k < 4; k++) { var f = m.Foes[k]; var p = f.At(0.91f); var o = V(p.x - 30f, p.y).normalized; m.Knock(f, 0.91f + 0.004f * k, o * (k < 2 ? 46f : 18f), 12f, 0.4f, 0.5f); m.Hits.Add(H(0.915f + 0.004f * k, p.x, p.y, 1f, Mathf.Atan2(o.y, o.x), 0.003f, 2f, 30f)); }
+                        foreach (var s in new[] { new Vector3(1.0f, 1.3f, 3f), new Vector3(1.32f, 1.62f, 4f), new Vector3(1.62f, 1.94f, 2f) }) { var from = m.Foes[(int)s.z].At(s.x) + V(-8f, 0f, 30f); var at = V(36f, from.y > 0f ? 6f : -8f, 30f); m.Shots.Add(new LightMock.Shot_ { From = s.x, To = s.y, A = from, B = at }); m.Hits.Add(new LightMock.Hit { T = s.y, At = at, Size = 0.6f, Dir = 3.14f, Stop = 0.012f, Shake = 1.4f }); }
+                        { var p = m.Foes[0].At(1.36f); m.Knock(m.Foes[0], 1.36f, V(10f, 0f), 3f, 0.25f, 0f); m.Hits.Add(H(1.36f, p.x - 7f, p.y, 0.85f, 0f, 0.02f, 2f, 30f)); }
+                        var path = new[] { new Vector4(32f, -6f, 30f, 2.4f), new Vector4(200f, -8f, 30f, 2.63f), new Vector4(26f, -8f, 30f, 2.9f) };
+                        for (int k = 0; k < 5; k++) { var f = m.Foes[k]; var p = f.At(2.4f); float hit = 2.41f + 0.21f * Mathf.Clamp01((p.x - 30f) / 170f); m.Knock(f, hit, V(16f, (p.y >= -6f ? 1f : -1f) * 24f, 0f), 14f, 0.4f, 0.5f); m.Hits.Add(H(hit + 0.002f, p.x, p.y, 1.1f, 0f, 0.008f, 3f, 30f)); }
+                        m.Hits.Add(H(2.9f, 30f, -10f, 0.55f, 3.14f, 0.04f, 3f, 28f));
+                        m.Glow = t => 0.25f + 0.6f * S(t, 0.6f, 0.9f) * (1f - S(t, 1.1f, 1.3f)) + 0.5f * S(t, 2.2f, 2.4f) * (1f - S(t, 2.8f, 3f));
+                        m.Floor = app => app.VmStanceRing(m.Base(Now));
+                        m.Fx = (app, glow) =>
+                        {
+                            app.VmRing(m.Base(Now) + V(0f, 0f, 36f), 0.6f, 34f, Game.VgJade, glow);
+                            app.VmRing(m.Base(Now) + V(0f, 0f, 36f), 2.2f, 34f, Game.VgGold, glow);
+                            app.VmWave(V(30f, 0f, 2f), 0.9f, 110f, Game.VgJade, glow);
+                            app.VmThrown(path, 2.4f, 2.9f, glow);
+                        };
+                        return m;
+                    }
+
+                // ---- Switch: Vault. To Sanctuary you leap to the hurt ally, shield first; back to Valor you leap at your aim, sword first ----
+                case "vault":
+                    {
+                        m = new LightMock { Len = 3.3f, Look = new V2(96f, -72f), Zoom = 2.75f };
+                        m.Body = "h 0 11 9 24,.1 4 16 28,.16 2 17 30,.24 22 -2 24,.3 16 -13 22,.5 11 9 24,.66 0 14 30,.88 8 14 30,1.06 10 12 26,2.0 8 12 28,2.16 -4 6 40,2.32 2 4 50,2.5 22 0 16,2.76 22 0 16,3.0 11 9 24"
+                            + "|b 0 24 26,.1 110 14,.16 128 10,.24 0 -4,.3 -86 -4,.5 24 26,.66 80 30,1.06 70 20,2.0 20 40,2.16 0 100,2.32 0 110,2.5 0 -14,2.76 0 -10,3.0 24 26"
+                            + "|y 0 0,.1 36,.16 42,.24 -6,.3 -36,.5 -50,.9 -58,1.06 -32,2.0 -32,2.16 30,2.5 0,3.3 0"
+                            + "|w 0 12,.1 34,.24 -10,.3 -30,.5 0,2.16 20,2.5 -20,3.0 10"
+                            + "|c 0 2,.66 16,.88 4,1.06 18,1.4 8,2.1 16,2.32 0,2.5 20,2.9 6|n 0 6,.24 26,.66 20,.88 28,1.06 10,2.16 -10,2.5 38,3.0 6"
+                            + "|u .64 0,.86 42,1.06 0,2.14 0,2.32 48,2.5 0|e .17 0,.19 1,.3 1,.36 0,2.28 0,2.3 1,2.7 1,2.8 0"
+                            + "|R 0 -6 8,.3 12 9 0,.66 -6 9,.88 10 8 10,1.06 14 9 0,2.16 -6 9,2.32 6 8 12,2.5 14 9 0,3.0 -6 8|L 0 7 -6,.66 12 -8,.88 -4 -8 10,1.06 -10 -8 0,2.32 -8 -8 10,2.5 -10 -10 0,3.0 7 -6";
+                        Vector3 cover = V(92f, -130f), dive = V(172f, -2f);
+                        m.Base = t => t < 2.14f ? Vector3.Lerp(V(6f * S(t, 0.18f, 0.28f), 0f), cover, S(t, 0.66f, 1.04f)) : Vector3.Lerp(cover, dive, S(t, 2.18f, 2.48f));
+                        Shield("0 7 -12 0 -60 1,.1 4 -16 2 -70 1,.3 4 -12 0 -60 1,.6 -2 -18 6 -70 1.1,.74 11 -21 8 -60 1.35,.9 11 -21 6 -60 1.35,1.1 20 -14 4 -32 1.35,2.0 20 -14 4 -32 1.35,2.16 6 -16 10 -60 1.1,2.5 14 -14 0 -50 1.05,3.3 7 -12 0 -60 1");
+                        StanceAt = t => t >= 0.56f && t < 2.1f ? 1 : 0;
+                        Stand(m, 64f, -16f, 70f, 22f, 158f, -176f, 214f, -28f, 226f, 18f, 196f, 46f);
+                        var a = Ally(m, 62f, -136f, 0.34f); var b = Ally(m, -40f, 60f, 0.8f);
+                        Cuts(m, 0.22f, 0, 1);
+                        Vector3 gun = m.Foes[2].At(0f) + V(-10f, 4f, 30f);
+                        m.Shots.Add(new LightMock.Shot_ { From = 0.1f, To = 0.66f, A = gun, B = a.Stand + V(12f, -4f, 30f) }); m.Hits.Add(new LightMock.Hit { T = 0.66f, At = a.Stand + V(12f, -4f, 30f), Size = 0.6f, Dir = 0.5f, Stop = 0f, Shake = 1f }); Heal(a, 0.66f, -0.1f, false, false);
+                        foreach (var s in new[] { new Vector2(0.86f, 1.24f), new Vector2(1.2f, 1.56f), new Vector2(1.55f, 1.9f) }) { var at = V(120f, -150f, 30f); m.Shots.Add(new LightMock.Shot_ { From = s.x, To = s.y, A = gun, B = at }); m.Hits.Add(new LightMock.Hit { T = s.y, At = at, Size = 0.6f, Dir = 0.5f, Stop = 0.012f, Shake = 1.4f }); }
+                        m.Slams.Add(new LightMock.Slam { T = 1.05f, At = cover, R = 44f, Shake = 8f, Stop = 0.08f });
+                        Heal(a, 1.06f, 0.42f, true); a.WardFrom = 1.06f; a.WardTo = 4f;
+                        m.Slams.Add(new LightMock.Slam { T = 2.5f, At = V(196f, 4f), R = 80f, Shake = 13f, Stop = 0.12f });
+                        m.Throw(2.5f, V(196f, 4f), 72f, 44f, 24f, 0.55f, 0.6f);
+                        for (int k = 3; k < 6; k++) { var p = m.Foes[k].At(2.49f); m.Hits.Add(H(2.515f, p.x, p.y, 1.15f, k * 1.7f, 0.004f, 2f, 30f)); }
+                        m.Glow = t => 0.25f + 0.5f * S(t, 0.6f, 0.8f) * (1f - S(t, 1.1f, 1.3f)) + 0.7f * S(t, 2.16f, 2.32f) * (1f - S(t, 2.7f, 3f));
+                        m.Floor = app => app.VmStanceRing(m.Base(Now));
+                        m.Fx = (app, glow) =>
+                        {
+                            app.VmRing(m.Base(Now) + V(0f, 0f, 36f), 0.56f, 34f, Game.VgJade, glow);
+                            app.VmRing(m.Base(Now) + V(0f, 0f, 36f), 2.1f, 34f, Game.VgGold, glow);
+                            app.LkStreak(t => m.Base(t), 0.66f, 1.04f, glow); app.LkStreak(t => m.Base(t), 2.18f, 2.48f, glow);
+                            app.VmWave(cover + V(0f, 0f, 2f), 1.05f, 56f, Game.VgJade, glow);
+                            app.VmWave(V(196f, 4f, 2f), 2.5f, 96f, Game.VgGold, glow);
+                            app.LkShaft(V(196f, 4f), 26f, 2.5f, 0.5f, glow);
+                            app.VmBubble(a.Stand, 1.06f, 4f, glow);
+                        };
+                        return m;
+                    }
+
+                // ---- Switch: Cash In. Each switch spends Faith: to Sanctuary a wave that heals and wards, to Valor a beam from the sword ----
+                case "cash":
+                    {
+                        m = new LightMock { Len = 3.6f, Look = new V2(86f, -4f), Zoom = 3.0f };
+                        m.Body = "h 0 11 9 24,.1 4 16 28,.16 2 17 30,.24 22 -2 24,.3 16 -13 22,.38 14 -14 22,.46 8 -15 28,.54 22 4 24,.62 14 17 22,.72 4 8 44,.82 -2 2 58,.9 22 0 18,1.02 10 10 30,1.12 4 10 50,1.34 8 12 28,2.7 8 12 28,2.86 -4 12 30,2.96 -8 10 34,3.04 40 5 32,3.36 39 5 32,3.6 11 9 24"
+                            + "|b 0 24 26,.1 110 14,.16 128 10,.24 0 -4,.3 -86 -4,.38 -96 4,.46 -124 14,.54 -8 -2,.62 84 -2,.72 40 60,.82 0 105,.9 0 -14,1.02 0 0,1.12 0 90,1.34 30 20,2.7 30 20,2.96 4 6,3.04 0 0,3.36 0 0,3.6 24 26"
+                            + "|y 0 0,.1 36,.16 42,.24 -6,.3 -36,.38 -40,.46 -48,.54 -4,.62 34,.72 10,.9 0,2.7 0,2.86 -36,2.96 -40,3.04 22,3.36 18,3.6 0"
+                            + "|w 0 12,.1 34,.24 -10,.3 -30,.46 -36,.6 32,.72 10,.9 8,1.34 10,2.96 -22,3.04 22,3.6 10|c 0 2,.16 8,.3 4,.46 6,.6 4,.82 0,.9 16,1.12 0,1.34 10,2.7 10,3.04 12,3.6 2"
+                            + "|n 0 6,.24 26,.3 22,.46 4,.54 26,.62 18,.82 -8,.9 36,1.12 -10,1.34 12,2.96 4,3.04 32,3.36 28,3.6 6|e .17 0,.19 1,.3 1,.36 0,.47 0,.49 1,.6 1,.66 0,.84 0,.86 1,.98 0,3.02 0,3.04 1,3.36 1,3.46 0"
+                            + "|R 0 -6 8,.24 10 8 4,.3 12 9 0,.9 14 9 0,2.86 -14 9,3.04 -18 9 0,3.6 -6 8|L 0 7 -6,.24 8 -7,.46 -8 -9,.54 10 -8 4,.9 -10 -9,2.96 10 -7,3.04 20 -7 0,3.6 7 -6";
+                        m.Base = t => V(6f * S(t, 0.16f, 0.28f) + 6f * S(t, 0.46f, 0.58f) + 8f * S(t, 0.84f, 0.92f) + 8f * S(t, 3.02f, 3.1f), 0f);
+                        Shield("0 7 -12 0 -60 1,.1 4 -16 2 -70 1,.24 -2 -14 0 -90 1,.3 4 -12 0 -60 1,.46 10 -9 0 -40 1,.54 6 -14 0 -80 1,.9 16 -10 4 -30 1.1,1.1 12 -6 30 0 1.3,1.34 24 -5 4 0 1.3,2.7 24 -5 4 0 1.35,2.9 18 -18 4 -45 1.15,3.36 18 -18 4 -45 1.15,3.6 7 -12 0 -60 1");
+                        StanceAt = t => t >= 1.06f && t < 2.86f ? 1 : 0;
+                        Stand(m, 66f, -18f, 70f, 22f, 168f, -24f, 186f, 14f, 222f, -6f);
+                        var a = Ally(m, -46f, -68f, 0.3f); var b = Ally(m, -36f, 66f, 0.4f);
+                        Cuts(m, 0.22f, 0, 1); Cuts(m, 0.55f, 1, 0); Cuts(m, 0.9f, 0, 1);
+                        var shots = new[] { new Vector2(1.5f, 2f), new Vector2(1.72f, 3f), new Vector2(1.94f, 4f), new Vector2(2.16f, 2f), new Vector2(2.38f, 3f), new Vector2(2.6f, 4f) };
+                        foreach (var s in shots) { var from = m.Foes[(int)s.y].At(0f) + V(-8f, 0f, 30f); var at = V(38f, from.y > 0f ? 7f : -9f, 30f); m.Shots.Add(new LightMock.Shot_ { From = s.x - 0.32f, To = s.x, A = from, B = at }); m.Hits.Add(new LightMock.Hit { T = s.x, At = at, Size = 0.6f, Dir = 3.14f, Stop = 0.012f, Shake = 1.4f }); }
+                        Func<float, int> faith = t => t < 1.1f ? (t >= 0.9f ? 6 : t >= 0.55f ? 4 : t >= 0.22f ? 2 : 0) : t < 3.04f ? shots.Count(s => t >= s.x) : 0;
+                        Heal(a, 1.3f, 0.45f, true); Heal(b, 1.3f, 0.42f, true); a.WardFrom = b.WardFrom = 1.3f; a.WardTo = b.WardTo = 4f;
+                        for (int k = 0; k < 5; k++) { var f = m.Foes[k]; var p = f.At(3.04f); float tk = 3.05f + 0.012f * k; m.Knock(f, tk, V(34f, (p.y >= 0f ? 1f : -1f) * 26f, 0f), 18f, 0.45f, 0.9f); m.Hits.Add(H(tk, p.x, p.y, 1.3f, 0f, k == 0 ? 0.12f : 0.004f, k == 0 ? 13f : 3f, 30f)); }
+                        m.Glow = t => 0.25f + 0.7f * S(t, 1.0f, 1.12f) * (1f - S(t, 1.3f, 1.5f)) + 0.7f * S(t, 2.7f, 3.02f) * (1f - S(t, 3.3f, 3.5f));
+                        m.Floor = app => app.VmStanceRing(m.Base(Now));
+                        m.Fx = (app, glow) =>
+                        {
+                            app.VmRing(m.Base(Now) + V(0f, 0f, 36f), 1.06f, 34f, Game.VgJade, glow);
+                            app.VmRing(m.Base(Now) + V(0f, 0f, 36f), 2.86f, 34f, Game.VgGold, glow);
+                            app.VmPips(m.Base(Now), faith, 1.1f, glow, 6);
+                            app.VmWave(m.Base(1.12f) + V(0f, 0f, 2f), 1.12f, 130f, Game.VgJade, glow);
+                            foreach (var p in new[] { a.Stand, b.Stand }) app.LkSpark(m.Base(1.1f) + V(0f, 0f, 80f), p, 1.1f, 0.2f, 1.2f, glow);
+                            app.VmBubble(a.Stand, 1.3f, 4f, glow); app.VmBubble(b.Stand, 1.3f, 4f, glow);
+                            app.VmLance(V(46f, 4f, 32f), V(330f, 2f, 32f), 3.04f, glow);
+                        };
+                        return m;
+                    }
+
+                // ---- Valor link: Rising Cut. From the floor up: what it hits goes into the air ----
+                case "rising":
+                    {
+                        m = new LightMock { Len = 1.45f, Look = new V2(58f, -4f), Zoom = 3.8f };
+                        m.Body = "h 0 11 9 24,.2 -6 16 10,.3 -8 17 8,.42 24 4 30,.52 16 -4 56,.62 6 -8 60,.95 6 -8 58,1.25 11 9 24"
+                            + "|b 0 24 26,.2 130 -30,.3 140 -34,.42 0 30,.52 -30 80,.62 -50 100,.95 -50 98,1.25 24 26"
+                            + "|y 0 0,.3 40,.42 -6,.52 -24,.62 -30,.95 -28,1.25 0|w 0 12,.3 30,.42 -10,.62 -26,1.25 12"
+                            + "|c 0 2,.3 18,.42 4,.62 -4,.95 0,1.25 2|n 0 6,.3 22,.42 14,.62 -8,.95 -6,1.25 6|e .3 0,.34 1,.62 1,.74 0"
+                            + "|R 0 -6 8,.3 -8 10,.42 12 9 0,1.25 -6 8|L 0 7 -6,.3 8 -7,.42 -8 -8,1.25 7 -6";
+                        m.Base = t => V(9f * S(t, 0.3f, 0.42f), 0f);
+                        Shield("0 7 -12 0 -60 1,.3 6 -16 4 -70 1.05,.42 4 -18 0 -90 1,.62 6 -16 0 -80 1,1.45 7 -12 0 -60 1");
+                        Stand(m, 60f, -14f, 68f, 20f, 124f, -36f, 130f, 30f);
+                        for (int k = 0; k < 2; k++) { var f = m.Foes[k]; var p = f.At(0.4f); float tk = 0.4f + 0.02f * k; m.Knock(f, tk, V(12f, p.y * 0.2f, 0f), 54f, 0.75f, 0.2f); m.Hits.Add(H(tk, p.x - 6f, p.y, 1.25f, -1.4f, 0.05f, 5f, 34f)); }
+                        m.Fx = (app, glow) => { app.VmWave(V(52f, 0f, 2f), 0.4f, 44f, Game.VgGold, glow); };
+                        return m;
+                    }
+
+                // ---- Valor link: Triple Thrust. Three fast points, the last one a long one ----
+                case "flurry":
+                    {
+                        m = new LightMock { Len = 1.4f, Look = new V2(76f, 4f), Zoom = 3.6f };
+                        m.Body = "h 0 11 9 24,.16 -4 11 30,.26 34 5 30,.36 0 12 30,.46 34 3 32,.54 -6 13 32,.68 44 4 28,.92 40 4 28,1.2 11 9 24"
+                            + "|b 0 24 26,.16 6 4,.26 0 0,.36 6 4,.46 -2 0,.54 6 4,.68 0 -4,.92 0 -4,1.2 24 26"
+                            + "|y 0 0,.16 -20,.26 14,.36 -18,.46 14,.54 -30,.68 24,.92 20,1.2 0|w 0 12,.16 -14,.26 14,.36 -14,.46 14,.54 -22,.68 22,1.2 12"
+                            + "|c 0 2,.16 8,.26 10,.54 6,.68 16,.92 14,1.2 2|n 0 6,.16 10,.26 24,.36 14,.46 24,.54 8,.68 38,.92 32,1.2 6"
+                            + "|e .22 0,.24 1,.3 0,.42 0,.44 1,.5 0,.64 0,.66 1,.82 0"
+                            + "|R 0 -6 8,.26 8 9 4,.46 12 9 0,.68 20 9 0,1.2 -6 8|L 0 7 -6,.68 -14 -8,1.2 7 -6";
+                        m.Base = t => V(4f * S(t, 0.2f, 0.26f) + 4f * S(t, 0.4f, 0.46f) + 12f * S(t, 0.6f, 0.68f), 0f);
+                        Shield("0 7 -12 0 -60 1,.16 16 -12 4 -30 1.15,.92 18 -12 4 -30 1.15,1.4 7 -12 0 -60 1");
+                        Stand(m, 72f, 2f, 108f, -6f, 144f, 6f, 92f, 48f);
+                        float[] at = { 0.26f, 0.46f, 0.68f };
+                        for (int i = 0; i < 3; i++) for (int k = 0; k <= i; k++) { var f = m.Foes[k]; var p = f.At(at[i]); float tk = at[i] + 0.008f * k; m.Knock(f, tk, V(i == 2 ? 24f : 5f, 0f, 0f), i == 2 ? 10f : 2f, i == 2 ? 0.35f : 0.16f, i == 2 ? 0.5f : 0f); m.Hits.Add(H(tk, p.x - 7f, p.y, i == 2 ? 1.2f : 0.8f, 0f, k == 0 ? (i == 2 ? 0.07f : 0.025f) : 0.002f, k == 0 ? (i == 2 ? 6f : 2f) : 1f, 30f)); }
+                        m.Fx = (app, glow) => { app.VmStab(V(30f, 4f, 30f), V(92f, 3f, 30f), 0.26f, glow); app.VmStab(V(34f, 3f, 32f), V(126f, -3f, 32f), 0.46f, glow); app.VmStab(V(38f, 4f, 29f), V(184f, 5f, 29f), 0.68f, glow); };
+                        return m;
+                    }
+
+                // ---- Valor finisher: Sunfall. A leap, and the sword driven down where you land ----
+                case "sunfall":
+                    {
+                        m = new LightMock { Len = 1.95f, Look = new V2(96f, -8f), Zoom = 3.25f };
+                        m.Body = "h 0 11 9 24,.2 0 14 20,.42 2 6 49,.66 0 4 51,.8 26 0 10,1.25 26 0 10,1.65 11 9 24"
+                            + "|b 0 24 26,.2 60 -10,.42 0 100,.66 0 120,.8 0 -40,1.25 0 -36,1.65 24 26"
+                            + "|y 0 0,.2 20,.66 10,.8 0|w 0 12,.2 20,.66 10,.8 -6,1.65 12|c 0 2,.2 22,.42 -4,.66 0,.8 26,1.25 20,1.65 2"
+                            + "|n 0 6,.2 20,.42 4,.66 -14,.8 44,1.25 36,1.65 6|u .22 0,.5 58,.64 56,.8 0|e .4 0,.46 1,1.05 1,1.35 0"
+                            + "|R 0 -6 8,.2 -8 10,.42 4 9 16,.66 10 9 16,.8 14 10 0,1.65 -6 8|L 0 7 -6,.2 10 -8,.42 -4 -8 14,.66 -8 -8 16,.8 -12 -10 0,1.65 7 -6";
+                        m.Base = t => V(92f * S(t, 0.28f, 0.8f), 0f);
+                        Shield("0 7 -12 0 -60 1,.2 6 -14 0 -60 1.05,.42 2 -18 30 -60 1.1,.66 4 -18 40 -50 1.1,.8 10 -18 4 -40 1.05,1.25 10 -18 4 -40 1.05,1.95 7 -12 0 -60 1");
+                        Stand(m, 122f, -12f, 146f, 30f, 154f, -38f, 96f, 44f, 190f, 8f);
+                        m.Slams.Add(new LightMock.Slam { T = 0.82f, At = V(130f, 0f), R = 96f, Shake = 15f, Stop = 0.14f });
+                        m.Throw(0.82f, V(130f, 0f), 90f, 36f, 32f, 0.55f, 0.8f);
+                        for (int k = 0; k < 5; k++) { var p = m.Foes[k].At(0.81f); m.Hits.Add(H(0.835f, p.x, p.y, 1.2f, k * 1.7f, 0.003f, 1.5f, 30f)); }
+                        m.Glow = t => 0.25f + 0.75f * S(t, 0.4f, 0.66f) * (1f - S(t, 1.1f, 1.5f));
+                        m.Fx = (app, glow) => { app.LkShaft(V(126f, 0f), 30f, 0.82f, 0.65f, glow); app.VmWave(V(126f, 0f, 2f), 0.82f, 108f, Game.VgGold, glow); app.LkStreak(t => m.Base(t), 0.3f, 0.8f, glow); };
+                        return m;
+                    }
+
+                // ---- Sanctuary link: Mirror. The shield catches the shots, then throws them back ----
+                case "mirror":
+                    {
+                        m = new LightMock { Len = 1.9f, Look = new V2(84f, 2f), Zoom = 3.4f };
+                        m.Body = "h 0 11 9 24,.2 8 14 28,.95 8 14 28,1.08 -2 16 30,1.2 6 14 30,1.9 11 9 24"
+                            + "|b 0 24 26,.2 70 20,.95 70 20,1.2 40 30,1.9 24 26|y 0 0,.2 -4,.95 -10,1.08 22,1.5 14,1.9 0"
+                            + "|c 0 2,.2 12,.95 14,1.08 8,1.9 2|n 0 6,.2 14,.95 10,1.08 30,1.5 20,1.9 6|R 0 -6 8,.2 -10 10,1.08 14 9 0,1.9 -6 8|L 0 7 -6,.2 12 -8,1.9 7 -6";
+                        m.Base = t => V(8f * S(t, 1.02f, 1.12f), 0f);
+                        Shield("0 7 -12 0 -60 1,.2 26 -3 6 0 1.5,.95 26 -3 6 0 1.55,1.02 18 -3 6 0 1.5,1.1 40 -2 6 0 1.65,1.5 30 -4 4 -10 1.3,1.9 7 -12 0 -60 1");
+                        Stand(m, 156f, -46f, 182f, 0f, 156f, 48f);
+                        float[] got = { 0.45f, 0.62f, 0.8f }; float[] on = { -8f, 2f, 8f };
+                        for (int k = 0; k < 3; k++)
+                        {
+                            var from = m.Foes[k].At(0f) + V(-8f, 0f, 30f); var at = V(36f, on[k], 30f);
+                            m.Shots.Add(new LightMock.Shot_ { From = got[k] - 0.34f, To = got[k], A = from, B = at }); m.Hits.Add(new LightMock.Hit { T = got[k], At = at, Size = 0.75f, Dir = 3.14f, Stop = 0.02f, Shake = 2f });
+                            var p = m.Foes[k].At(1.28f); m.Knock(m.Foes[k], 1.28f + 0.01f * k, V(30f, p.y * 0.3f, 0f), 14f, 0.4f, 0.6f); m.Hits.Add(H(1.285f + 0.01f * k, p.x - 6f, p.y, 1.2f, 0f, 0.02f, 3f, 30f));
+                        }
+                        m.Glow = t => 0.25f + 0.25f * got.Count(g => t >= g) * (t < 1.1f ? 1f : 1f - S(t, 1.1f, 1.4f));
+                        m.Fx = (app, glow) =>
+                        {
+                            for (int k = 0; k < 3; k++) { app.VmRing(V(38f, on[k], 30f), got[k], 18f, Game.VgJade, glow); app.LkSpark(V(48f, on[k], 30f), V(150f + (k == 1 ? 26f : 0f), (k - 1) * 46f, 30f), 1.1f + 0.01f * k, 0.18f, 1.6f, glow); }
+                            app.VmRing(V(46f, 0f, 30f), 1.1f, 34f, Game.VgJade, glow);
+                        };
+                        return m;
+                    }
+
+                // ---- Sanctuary finisher: Halo. A ring of light raised overhead, then let fall: allies inside are warded, foes pushed out ----
+                case "halo":
+                    {
+                        m = new LightMock { Len = 2.0f, Look = new V2(6f, 2f), Zoom = 3.0f };
+                        m.Body = "h 0 11 9 24,.25 6 12 30,.5 4 6 49,.8 4 4 50,.94 18 8 20,1.35 16 8 22,1.7 11 9 24"
+                            + "|b 0 24 26,.25 30 40,.5 0 90,.8 0 94,.94 40 -30,1.35 40 -28,1.9 24 26"
+                            + "|c 0 2,.25 10,.8 -4,.94 20,1.35 16,1.9 2|n 0 6,.5 -8,.8 -14,.94 24,1.35 18,1.9 6|e .4 0,.5 1,1.25 1,1.45 0"
+                            + "|R 0 -6 8,.94 12 11 0,1.9 -6 8|L 0 7 -6,.94 -10 -11 0,1.9 7 -6";
+                        Shield("0 7 -12 0 -60 1,.5 4 -14 34 -60 1.2,.8 4 -14 40 -60 1.25,.94 18 -10 0 -20 1.2,1.35 16 -10 0 -20 1.2,2.0 7 -12 0 -60 1");
+                        Stand(m, 62f, -10f, 70f, 36f, -8f, -84f);
+                        var a = Ally(m, -84f, -56f, 0.3f); var b = Ally(m, 34f, 100f, 0.4f);
+                        m.Slams.Add(new LightMock.Slam { T = 0.95f, At = V(0f, 0f), R = 56f, Shake = 9f, Stop = 0.1f });
+                        m.Throw(0.95f, V(0f, 0f), 100f, 52f, 14f, 0.5f, 0.4f);
+                        Heal(a, 1.14f, 0.45f, true); Heal(b, 1.14f, 0.4f, true); a.WardFrom = b.WardFrom = 1.14f; a.WardTo = b.WardTo = 4f;
+                        m.Glow = t => 0.25f + 0.7f * S(t, 0.4f, 0.7f) * (1f - S(t, 1.3f, 1.7f));
+                        m.Fx = (app, glow) =>
+                        {
+                            app.VmHalo(V(0f, 0f), 0.5f, 0.95f, glow);
+                            app.VmBubble(a.Stand, 1.14f, 4f, glow); app.VmBubble(b.Stand, 1.14f, 4f, glow);
+                        };
+                        return m;
+                    }
             }
             throw new Exception("no such move: " + id);
         }
@@ -364,13 +586,14 @@ namespace Arena
             V2 dir = V2.FromAngle(p.Aim), side = new V2(-dir.Y, dir.X), hR = p.Disp + dir * 14f + side * 6f;
             var s = VowMocks.ShieldAt(LkT); V2 face = V2.FromAngle(p.Aim + s.Face * MathX.Pi / 180f), hL = p.Disp + dir * s.X + side * s.Y;
             if (!WpPose(p.Disp, 1f, "VowSword", p)) return true;
-            Rgba hot = new Rgba(1f, 0.82f, 0.4f, LkNow.Glow(LkT));
+            bool jade = VowMocks.StanceAt(LkT) == 1; float hr = jade ? 0.45f : 1f, hg = jade ? 1f : 0.82f, hb = jade ? 0.75f : 0.4f;
+            Rgba hot = new Rgba(hr, hg, hb, LkNow.Glow(LkT));
             wpHot = hot; WpAdd("VowSword", hR, dir); wpHot = default(Rgba);
             bool away = VowMocks.ShAway(LkT);
-            wpZ = s.Z; wpHot = new Rgba(1f, 0.82f, 0.4f, 0.35f + 0.5f * LkNow.Glow(LkT));
+            wpZ = s.Z; wpHot = new Rgba(hr, hg, hb, 0.35f + 0.5f * LkNow.Glow(LkT));
             if (!away) WpAdd("VowShield", hL, face, 0.85f + 0.15f * s.S);
             wpHot = default(Rgba);
-            WpArm(1, hR, dir); WpArm(-1, hL, face.Orthogonal()); wpZ = 0f; WpDone(); return true;
+            wpZ = 0f; WpArm(1, hR, dir); wpZ = s.Z; WpArm(-1, hL, face.Orthogonal()); wpZ = 0f; WpDone(); return true;  // (the sword hand stays at its own height, whatever the shield's)
         }
 
         // --- What a move has of its own ------------------------------------------------------------------------------------------
@@ -476,13 +699,13 @@ namespace Arena
             EfEnd();
         }
 
-        /// The charges over the knight's head: five diamonds, one lighting for each shot the shield stops.
-        public void VmPips(Vector3 at, Func<float, int> count, float spent, bool glow)
+        /// Charges over the knight's head: diamonds, one lighting at a time.
+        public void VmPips(Vector3 at, Func<float, int> count, float spent, bool glow, int max = 5)
         {
-            Vector3 w = LkAt(at); V2 c = new V2(w.x, w.y); int lit = count(LkT); bool full = lit >= 5; float a = LkAge(spent);
-            for (int i = 0; i < 5; i++)
+            Vector3 w = LkAt(at); V2 c = new V2(w.x, w.y); int lit = count(LkT); bool full = lit >= max;
+            for (int i = 0; i < max; i++)
             {
-                float x = c.X + (i - 2) * 11f, z = 88f + (full ? 3f * Mathf.Sin(LkReal * 14f + i) : 0f); V2 q = new V2(x, c.Y); EfBegin(q, z);
+                float x = c.X + (i - (max - 1) * 0.5f) * 11f, z = 88f + (full ? 3f * Mathf.Sin(LkReal * 14f + i) : 0f); V2 q = new V2(x, c.Y); EfBegin(q, z);
                 bool on = i < lit;
                 if (glow) { if (on) EfPuff(q, z, full ? 12f : 8f, LkGold.WithAlpha(0.55f)); EfEnd(); continue; }
                 float s = on ? 4.8f : 3.4f; Rgba col = on ? (full ? LkWhite : LkGold) : new Rgba(0.3f, 0.3f, 0.34f, 0.85f);
@@ -588,6 +811,59 @@ namespace Arena
                     EfBar(was, q, (glow ? 20f : 8f) * w * fade, (glow ? 20f : 8f) * w * fade, (glow ? LkGold : side > 0 ? LkWhite : LkWarm).WithAlpha((glow ? 0.3f : 0.85f) * fade), (glow ? LkGold : side > 0 ? LkWhite : LkWarm).WithAlpha((glow ? 0.3f : 0.85f) * fade)); EfEnd(); was = q;
                 }
             }
+        }
+
+        /// The stance's ring under the knight: gold in Valor, jade in Sanctuary (drawn on the floor).
+        public void VmStanceRing(Vector3 px)
+        {
+            int st = VowMocks.StanceAt(LkT); if (st < 0) return; Rgba col = st == 1 ? Game.VgJade : Game.VgGold; V2 c = Lk2(LkAt(px)); const int n = 44;
+            for (int i = 0; i < n; i++) { V2 p = c + V2.FromAngle(i * MathX.Tau / n) * 30f, q = c + V2.FromAngle((i + 1) * MathX.Tau / n) * 30f; Line(p, q, 10f, col.WithAlpha(0.25f)); Line(p, q, 3.4f, col.WithAlpha(0.95f)); }
+        }
+
+        /// A wave of light running out over the floor.
+        public void VmWave(Vector3 px, float t, float r, Rgba col, bool glow)
+        {
+            float a = LkAge(t); if (a < 0f || a > 0.55f) return; float u = a / 0.55f, rr = r * KnUp(u); Vector3 w = LkAt(px); V2 c = new V2(w.x, w.y);
+            EfBegin(c, 8f);
+            if (glow) EfWave(c, rr, 28f * (1f - u), col.WithAlpha(0.45f * (1f - u)), 56, 0f, MathX.Tau, 0.2f);
+            else
+            {
+                EfWave(c, rr, 22f * (1f - u) + 2f, col.WithAlpha(0.9f * (1f - u)), 56, 0f, MathX.Tau, 0.4f);
+                EfWave(c, rr * 0.95f, 8f * (1f - u) + 1f, LkWhite.WithAlpha(0.85f * (1f - u)), 56, 0f, MathX.Tau, 0.2f);
+            }
+            EfEnd();
+        }
+
+        /// A thrust's point of light, out and gone.
+        public void VmStab(Vector3 from, Vector3 to, float t, bool glow)
+        {
+            float a = LkAge(t); if (a < 0f || a > 0.18f) return; float u = KnUp(Mathf.Clamp01(a / 0.04f)), fade = 1f - Mathf.Clamp01((a - 0.07f) / 0.11f);
+            Vector3 p = LkAt(from), q = LkAt(Vector3.Lerp(from, to, u)); V2 c = new V2(q.x, q.y); EfBegin(c, q.z);
+            if (glow) EfBar(p, q, 4f, 18f * fade, LkGold.WithAlpha(0f), LkGold.WithAlpha(0.55f * fade));
+            else { EfBar(p, q, 1f, 10f * fade, LkGold.WithAlpha(0f), LkWarm.WithAlpha(0.95f * fade)); EfBar(q, q + (q - p).normalized * 16f, 10f * fade, 0.3f, LkWhite.WithAlpha(fade), LkGold.WithAlpha(0f)); }
+            EfEnd();
+        }
+
+        /// The Halo: a ring of light gathering overhead from `charge`, falling and widening from `drop`.
+        public void VmHalo(Vector3 px, float charge, float drop, bool glow)
+        {
+            float a = LkAge(charge); if (a < 0f || LkT > drop + 0.65f) return; Vector3 w = LkAt(px); V2 c = new V2(w.x, w.y); float d = LkAge(drop), r, z, k;
+            if (d < 0f) { float u = Mathf.Clamp01(a / 0.3f); r = 12f + 22f * KnUp(u); z = 96f; k = u; }
+            else { float u = Mathf.Clamp01(d / 0.42f); r = 34f + 126f * KnUp(u); z = 96f * Mathf.Max(0f, 1f - u * 2f) + 4f; k = 1f - Mathf.Clamp01((d - 0.35f) / 0.3f); }
+            const int n = 48;
+            for (int i = 0; i < n; i++)
+            {
+                float g = i * MathX.Tau / n + LkReal * 1.5f, g2 = (i + 1) * MathX.Tau / n + LkReal * 1.5f;
+                Vector3 p = new Vector3(c.X + Mathf.Cos(g) * r, c.Y + Mathf.Sin(g) * r, z), q = new Vector3(c.X + Mathf.Cos(g2) * r, c.Y + Mathf.Sin(g2) * r, z); V2 m = new V2(p.x, p.y); EfBegin(m, z);
+                if (glow) EfBar(p, q, 15f, 15f, LkGold.WithAlpha(0.3f * k), LkGold.WithAlpha(0.3f * k));
+                else
+                {
+                    EfBar(p, q, 5f, 5f, LkGold.WithAlpha(0.95f * k), LkGold.WithAlpha(0.95f * k));
+                    if (i % 4 == 0) EfBar(p, p + new Vector3(0f, 0f, 11f), 2.6f, 0.3f, LkWhite.WithAlpha(k), LkWarm.WithAlpha(0f));
+                }
+                EfEnd();
+            }
+            if (d >= 0f) VmWave(px + new Vector3(0f, 0f, 2f), drop, 170f, Game.VgJade, glow);
         }
 
         /// The planted shield: big, upright, facing ahead, set into the floor, shaking as it lands.
