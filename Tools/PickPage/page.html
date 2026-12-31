@@ -196,6 +196,40 @@ function choose(id) {
   paint();
 }
 
+/* ---- a chain plays as one stream: its clips are put end to end, so nothing loads between moves ---- */
+const Source = window.ManagedMediaSource || window.MediaSource;
+const files = {};  // src -> its bytes, fetched once
+const bytes = src => files[src] || (files[src] = fetch(src).then(r => {
+  if (!r.ok) { delete files[src]; throw new Error(src + " " + r.status); }
+  return r.arrayBuffer();
+}));
+const event = (on, name) => new Promise((done, failed) => {
+  on.addEventListener(name, done, { once: true });
+  on.addEventListener("error", failed, { once: true });
+});
+// Fills v with the moves' clips one after another; returns where each starts and ends (seconds).
+async function join(v, parts) {
+  const media = new Source(), open = event(media, "sourceopen"), old = v.src;
+  v.disableRemotePlayback = true;  // (iPhone needs it for its Media Source)
+  v.src = URL.createObjectURL(media);
+  if (old.startsWith("blob:")) URL.revokeObjectURL(old);
+  await Promise.race([open, new Promise((_, failed) => setTimeout(failed, 4000))]);
+  const buffer = media.addSourceBuffer(parts[0].type), spans = [];
+  let end = 0;
+  for (const part of parts) {
+    const data = await bytes(part.src), done = event(buffer, "updateend");
+    buffer.abort();  // (ready for the next file's header)
+    buffer.timestampOffset = end;
+    buffer.appendBuffer(data);
+    await done;
+    const from = end;
+    end = buffer.buffered.end(buffer.buffered.length - 1);
+    spans.push([from, end]);
+  }
+  media.endOfStream();
+  return spans;
+}
+
 /* ---- chains: a chain of moves, played move after move and edited ---- */
 const chains = {};
 function buildChain(spec, into) {
@@ -209,38 +243,60 @@ function buildChain(spec, into) {
   const screen = el("div", { class: "screen" }), now = el("span", { class: "now" });
   let front = newVideo(null, spec.title + " chain"), back = newVideo(null, spec.title + " chain");
   front.className = "front";
+  front.preload = back.preload = "auto";
   screen.append(front, back, now);
-  let seen = false, token = 0, gap = 0;
+  let seen = false, token = 0, gap = 0, spans = [], joined = "", single = !Source;
   const running = () => seen && !paused;
-  const load = (v, id) => {
-    if (v.dataset.id === id) { v.currentTime = 0; return; }
-    v.dataset.id = id; v.preload = "auto"; v.poster = moves[id].poster || moves[id].src;
-    if (moves[id].poster) v.src = moves[id].src; else v.removeAttribute("src");
-  };
-  // Two videos taking turns: the next move loads in the hidden one, which comes forward once it plays.
+  function label() {
+    now.textContent = (c.at + 1) + "/" + c.list.length + " · " + moves[c.list[c.at]].name;
+    mark();
+  }
+  // Plays on from step k. A changed chain is joined in the hidden video, which then comes forward.
   function go(k) {
     clearTimeout(gap);
     c.at = (k + c.list.length) % c.list.length;
-    const id = c.list[c.at], v = back, mine = ++token, stillMove = !moves[id].poster;
-    load(v, id);
-    rate(v);
-    const show = () => {
+    const want = c.list.join(), mine = ++token;
+    if (single) {
+      front.src = moves[c.list[c.at]].src;
+      rate(front);
+      label();
+      if (running()) front.play().catch(() => {});
+      return;
+    }
+    const play = () => { label(); if (running()) start(front); };
+    if (want === joined) { front.currentTime = spans[c.at][0] + 0.001; play(); return; }
+    const v = back;
+    join(v, c.list.map(id => moves[id])).then(async got => {
       if (mine !== token) return;
-      front.classList.remove("front"); front.pause();
+      const there = event(v, "seeked");
+      v.currentTime = got[c.at][0] + 0.001;
+      await there;
+      if (mine !== token) return;
+      front.pause();
+      front.classList.remove("front");
       v.classList.add("front");
       back = front; front = v;
-      load(back, c.list[(c.at + 1) % c.list.length]);
-      now.textContent = (c.at + 1) + "/" + c.list.length + " · " + moves[id].name;
-      mark();
-      if (stillMove && running()) gap = setTimeout(() => go(c.at + 1), 900);
-    };
-    if (!running() || stillMove) show();
-    else v.play().then(show, show);
+      spans = got; joined = want;
+      rate(front);
+      play();
+    }).catch(() => {  // no joining here: the moves play one by one
+      if (mine === token) { single = true; go(c.at); }
+    });
   }
   for (const v of [front, back]) v.addEventListener("ended", () => {
     if (v !== front || !running()) return;
-    gap = setTimeout(() => go(c.at + 1), c.at === c.list.length - 1 ? 500 : 0);  // (a breath before the chain starts over)
+    const last = c.at >= c.list.length - 1;
+    gap = setTimeout(() => go(single ? c.at + 1 : 0), !single || last ? 500 : 0);  // (a breath before the chain starts over)
   });
+  // The step on show follows the time in the joined stream.
+  (function follow() {
+    if (!single && !front.paused && joined === c.list.join()) {
+      let k = spans.findIndex(x => front.currentTime < x[1]);
+      if (k < 0) k = spans.length - 1;
+      if (k !== c.at) { c.at = k; label(); }
+    }
+    requestAnimationFrame(follow);
+  })();
   watch(screen, {
     seen: false,
     play() { seen = true; if (!paused && !still) go(c.at); },
@@ -352,6 +408,7 @@ function buildChain(spec, into) {
   wrap.append(deck, pool);
   into.append(wrap);
   c.show = () => go(0);
+  if (Source) for (const m of spec.moves) bytes(m.src).catch(() => {});
 }
 
 /* ---- the page ---- */

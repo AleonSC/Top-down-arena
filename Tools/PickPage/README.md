@@ -25,6 +25,8 @@ node Tools/PickPage/check.js                  # browser check of the builder and
 - **Chains** are for weapons with combo chains: `today` is the chain as it is in the game, `moves` every move the chain
   can use. The page plays the chain move after move while the owner adds, replaces and reorders moves. A move with
   `replaces` (another move's id) takes that move's place everywhere, so give every step its own clip.
+- A chain plays as one video (the clips joined in the browser), so nothing loads between moves. Keep a chain's clips
+  alike: one camera and size, all `.mp4` (H.264) or all `.webm`.
 - Card ids are the db keys: keep them when republishing and the picks stay.
 
 ## Publish
