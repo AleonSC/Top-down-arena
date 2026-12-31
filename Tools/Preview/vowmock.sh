@@ -2,7 +2,7 @@
 # The Vowguard's rework acted out in the 3D view (ShotVowMock.cs, Docs/VowguardRework.md), several moves at once, as videos and sheets.
 #   Tools/Preview/vowmock.sh <every>[,<from>,<to>] <move> ...   -> out/vg-<move>.mp4 (60 a second) and .png (a sheet)
 # Moves: plant vault cash (stance switches), rising flurry sunfall mirror halo (chain moves), rebound thorn seal oathbond intercede rampart (round one, some cut into chain moves),
-# today today-alt (the one in the game). Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet, in place of the stance), LKBUILD=0 (keep the last build),
+# today today-alt (the one in the game), move-<VgMove> (one of its moves alone). Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet, in place of the stance), LKBUILD=0 (keep the last build),
 # CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4). The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/vgsrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1

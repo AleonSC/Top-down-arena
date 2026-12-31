@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Arena
@@ -13,7 +14,9 @@ namespace Arena
         public NetWriter(Stream output) : base(output) { }
         public NetWriter(Stream output, Encoding encoding) : base(output, encoding) { }
 
-        public override void Write(float value) => base.Write(BitConverter.SingleToInt32Bits(value));
+        // (a union, not BitConverter.SingleToInt32Bits: Enemy Forge builds Core against .NET Framework 4.8, which has no such call)
+        [StructLayout(LayoutKind.Explicit)] struct FloatBits { [FieldOffset(0)] public float F; [FieldOffset(0)] public int I; }
+        public override void Write(float value) => base.Write(new FloatBits { F = value }.I);
         public override void Write(double value) => base.Write(BitConverter.DoubleToInt64Bits(value));
 
         // --- Event messages (Proto.Begin / Proto.End): writers reused, not a new stream and writer per message ---------------

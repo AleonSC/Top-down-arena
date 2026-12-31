@@ -12,8 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/install-mono
+        with:
+          extra-packages: libmono-system4.0-cil libmono-system-windows-forms4.0-cil unzip
       - name: Compile check (no warnings)
         run: Tools/CompileCheck/check.sh -W
+      - name: Enemy Forge app builds (all of Core, against .NET Framework 4.8)
+        run: Tools/EnemyForge/package.sh "$RUNNER_TEMP/forge"
       - name: Cell Editor input check
         run: Tools/Preview/cedcheck.sh
       - name: Boss display check (Game Mode page)

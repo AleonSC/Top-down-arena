@@ -14,10 +14,12 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt";
+    var one = q[0].StartsWith("move-") ? (VgMove?)Enum.Parse(typeof(VgMove), q[0].Substring(5)) : null;  // one of today's moves alone (the pick page's chain builder)
+    bool today = one != null || q[0].StartsWith("today"), alt = q[0] == "today-alt";
     var m = today ? null : VowMocks.Of(q[0]); V2 home = new V2(620f, 520f);
     me.Kit = Kit.Knight; me.Role = Role.Healer; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.Vowguard); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0;
     me.VgStance = 0; me.VgAtV = me.VgAtS = 0; me.VgFaith = 0; me.VgT = 99f; me.VgChain = VowguardMotion.DefaultPack;
+    if (one != null) { me.VgStance = (byte)VowguardMotion.StanceOf(one.Value); me.VgChain = VowguardMotion.Pack(new[] { me.VgStance == 0 ? one.Value : VgMove.EdgeCut }, new[] { me.VgStance == 1 ? one.Value : VgMove.GuardedJab }); }
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var allies = g.Players.Values.Where(p => p != me).OrderBy(p => p.Id).Take(2).ToList();
     for (int i = 0; i < allies.Count; i++) {
@@ -31,7 +33,7 @@ static partial class Shot {
     else foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", today ? "3.6" : m.Zoom.ToString(inv)), inv); V2 look = today ? new V2(70f, -12f) : m.Look;
-    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 170 : 150) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
+    int len = q.Length > 3 ? int.Parse(q[3]) : one != null ? Mathf.CeilToInt(VowguardMotion.Of(one.Value).Dur * 60f) + 22 : today ? (alt ? 170 : 150) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
     var swap = typeof(Game).GetMethod("HostVgSwitch", inst);
@@ -40,7 +42,7 @@ static partial class Shot {
       float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!today) { me.FireCd = 1f; g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); }
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      bool fire = today && i >= (alt ? 30 : 12);
+      bool fire = one != null ? i >= 4 && i < 6 : today && i >= (alt ? 30 : 12);
       HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = fire };
       if (!today) me.Pos = me.Disp = home + LightMocks.XY(m.Base(t));
       for (int k = 0; k < allies.Count; k++) {

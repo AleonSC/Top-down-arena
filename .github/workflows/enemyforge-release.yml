@@ -1,5 +1,6 @@
 name: enemyforge-release
 # Publishes the single-file Enemy Forge app (EnemyForge.exe) as the "enemy-forge" release (always the latest main).
+# checks.yml builds it on every PR too: it compiles all of Core, which this workflow's paths don't watch.
 on:
   push:
     branches: [main]

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d1b17;--dim:#6b6458;--line:#ddd5c4;--gold:#9a6b00;--jade:#0f7a55;--soft:#f6ecd2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121316;--card:#1a1c21;--ink:#ece8df;--dim:#9b9588;--line:#31343c;--gold:#f0c25a;--jade:#6fe0b4;--soft:#2c2616;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121316;--card:#1a1c21;--ink:#ece8df;--dim:#9b9588;--line:#31343c;--gold:#f0c25a;--jade:#6fe0b4;--soft:#2c2616;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;margin:0;letter-spacing:.02em}
+h1{font-size:26px;padding:22px 0 4px;color:var(--gold)}
+h2{font-size:19px;margin:28px 0 2px}
+h3{font-size:16px}
+p{margin:4px 0}
+.dim{color:var(--dim)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .sum{margin-left:auto;font-weight:600}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,video:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.card video,.card img{display:block;width:100%;aspect-ratio:27/14;object-fit:contain;background:#222}
+.in{padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--soft);border-radius:999px;padding:1px 9px;font-size:13px}
+.chips span.new{background:var(--jade);color:var(--bg);font-weight:700}
+.was{font-size:13px;color:var(--dim)}
+textarea{width:100%;min-height:38px;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.state{font-size:12px;color:var(--dim);margin-left:auto}
+.chain{margin-top:10px}
+.deck .row button{padding:5px 9px;font-size:14px}
+.deck{position:sticky;top:var(--bar,52px);z-index:3;background:var(--bg);margin:0 -3px;padding:0 3px 8px;display:flex;flex-direction:column;gap:8px;align-self:start;min-width:0}
+.screen{position:relative;aspect-ratio:27/14;background:#222;border-radius:12px;overflow:hidden}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+.screen video.front{visibility:visible}
+.screen .now{position:absolute;left:8px;bottom:8px;background:#000b;color:#fff;border-radius:6px;padding:2px 9px;font-weight:700;font-size:14px}
+.steps{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0;padding:2px}
+.steps button{white-space:nowrap;font-size:13px;padding:4px 10px}
+.steps button.playing{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade)}
+.steps button.new{border-style:dashed;border-color:var(--jade)}
+.pool{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));align-content:start}
+.pool h3{font-size:15px}
+.pool .in{padding:8px 10px 10px;font-size:14px}
+.pool video{cursor:pointer}
+.card.out{opacity:.6}
+@media (min-width:900px){.chain{display:grid;gap:14px;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.deck{padding-top:8px}}
+@media (max-width:899px){.screen{max-height:34vh;width:100%}.deck .extra{display:none}.deck.open .extra{display:flex}}
+@media (min-width:900px){.deck .more{display:none}}
+.extra{flex-direction:column;gap:8px;display:flex}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<p class="dim" id="note"></p>
+<div class="bar" id="bar">
+  <button id="slow" aria-pressed="false">Slow motion</button>
+  <button id="pause" aria-pressed="false">Pause clips</button>
+  <span class="sum" id="sum">Nothing picked yet</span>
+</div>
+<div id="body"></div>
+</main>
+<script type="application/json" id="spec">{{SPEC}}</script>
+<script>
+const SPEC = JSON.parse(document.getElementById("spec").textContent);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let db = null, comments = null, paused = false, slow = false;
+const sayButtons = [];
+
+function el(tag, attrs, text) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function press(button, on) { button.setAttribute("aria-pressed", String(on)); }
+
+/* ---- saving: one doc per card pick and per chain, written after the last change, one write at a time ---- */
+const docs = {};  // id -> { data(), state (element), timer, busy, again }
+function save(id, wait) {
+  const d = docs[id];
+  clearTimeout(d.timer);
+  d.timer = setTimeout(() => write(id), wait || 0);
+}
+async function write(id) {
+  const d = docs[id];
+  d.timer = 0;
+  if (!db) { d.state.textContent = "Not saved in this view"; return; }
+  if (d.busy) { d.again = true; return; }
+  d.busy = true;
+  d.state.textContent = "Saving…";
+  try {
+    await db.doc("picks/" + id).set(d.data());
+    d.state.textContent = "Saved";
+  } catch (e) {
+    d.state.textContent = "Not saved, try again";
+  }
+  d.busy = false;
+  if (d.again) { d.again = false; write(id); }
+}
+const idle = id => !docs[id].timer && !docs[id].busy;
+
+function sayButton(target) {
+  const b = el("button", {}, "Comment");
+  b.hidden = !comments;
+  b.onclick = () => comments && comments.openComposer({ element: target }).catch(() => {});
+  sayButtons.push(b);
+  return b;
+}
+function noteBox(name, holder, id) {
+  const t = el("textarea", { id: "note-" + id, placeholder: "Note (optional)", "aria-label": "Note on " + name });
+  t.oninput = () => { holder.note = t.value; save(id, 700); };
+  return t;
+}
+
+/* ---- clips ---- */
+const clips = [];  // every video that plays by itself while on screen: { v, seen }
+function newVideo(card, label) {
+  const v = el("video", { preload: "none", "aria-label": label });
+  if (card) { v.src = card.src; v.poster = card.poster; }
+  v.muted = true; v.playsInline = true;
+  return v;
+}
+function rate(v) { v.defaultPlaybackRate = v.playbackRate = slow ? 0.3 : 1; }
+function start(v) { rate(v); v.play().catch(() => {}); }
+function media(card, loop) {
+  if (!card.poster) return el("img", { src: card.src, alt: card.name, loading: "lazy" });
+  const v = newVideo(card, card.name + " clip");
+  v.loop = true;
+  if (still && loop) v.controls = true;
+  return v;
+}
+const onScreen = new IntersectionObserver(list => list.forEach(x => {
+  const c = x.target.clip;
+  c.seen = x.isIntersecting;
+  c.seen ? c.play() : c.stop();
+}), { threshold: 0.25 });
+function watch(node, clip) { clips.push(clip); node.clip = clip; onScreen.observe(node); }
+
+function cardBox(card, extra) {
+  const box = el("div", { class: "in" });
+  box.append(el("h3", {}, card.name));
+  if (card.what) box.append(el("p", {}, card.what));
+  if ((card.chips || []).length || extra) {
+    const ch = el("div", { class: "chips" });
+    if (extra) ch.append(el("span", { class: "new" }, extra));
+    (card.chips || []).forEach(c => ch.append(el("span", {}, c)));
+    box.append(ch);
+  }
+  return box;
+}
+
+/* ---- sections: cards to pick ---- */
+const picks = {}, cardUi = {};
+function buildSection(s, into) {
+  into.append(el("h2", {}, s.title));
+  if (s.about) into.append(el("p", { class: "dim" }, s.about));
+  const grid = el("div", { class: "grid" });
+  into.append(grid);
+  for (const card of s.cards) {
+    const node = el("article", { class: "card", id: "card-" + card.id });
+    const m = media(card, true), box = cardBox(card);
+    if (card.replaces) box.append(el("p", { class: "was" }, "Replaces " + card.replaces));
+    node.append(m, box);
+    grid.append(node);
+    if (m.tagName === "VIDEO") watch(node, { seen: false, play() { if (!paused && !still) start(m); }, stop() { m.pause(); }, speed() { rate(m); } });
+    if (s.pick === "none") continue;
+    const p = picks[card.id] = { pick: false, note: "" };
+    const u = cardUi[card.id] = { node, card, section: s };
+    u.note = noteBox(card.name, p, card.id);
+    u.button = el("button", {}, "");
+    u.button.onclick = () => choose(card.id);
+    const row = el("div", { class: "row" }), state = el("span", { class: "state" });
+    row.append(u.button, sayButton(node), state);
+    box.append(u.note, row);
+    docs[card.id] = { data: () => ({ pick: picks[card.id].pick, note: picks[card.id].note }), state };
+  }
+}
+function choose(id) {
+  const s = cardUi[id].section, on = !picks[id].pick;
+  if (on && s.pick === "one") {
+    for (const c of s.cards) if (c.id !== id && picks[c.id].pick) { picks[c.id].pick = false; save(c.id); }
+  }
+  picks[id].pick = on;
+  save(id);
+  paint();
+}
+
+/* ---- chains: a chain of moves, played move after move and edited ---- */
+const chains = {};
+function buildChain(spec, into) {
+  const max = spec.max || 10, moves = Object.fromEntries(spec.moves.map(m => [m.id, m]));
+  const c = chains[spec.id] = { spec, moves, list: spec.today.slice(), note: "", sel: -1, at: 0 };
+  const doc = "chain-" + spec.id;
+  into.append(el("h2", {}, spec.title));
+  if (spec.about) into.append(el("p", { class: "dim" }, spec.about));
+  const wrap = el("div", { class: "chain", id: doc }), deck = el("div", { class: "deck" });
+
+  const screen = el("div", { class: "screen" }), now = el("span", { class: "now" });
+  let front = newVideo(null, spec.title + " chain"), back = newVideo(null, spec.title + " chain");
+  front.className = "front";
+  screen.append(front, back, now);
+  let seen = false, token = 0, gap = 0;
+  const running = () => seen && !paused;
+  const load = (v, id) => {
+    if (v.dataset.id === id) { v.currentTime = 0; return; }
+    v.dataset.id = id; v.preload = "auto"; v.poster = moves[id].poster || moves[id].src;
+    if (moves[id].poster) v.src = moves[id].src; else v.removeAttribute("src");
+  };
+  // Two videos taking turns: the next move loads in the hidden one, which comes forward once it plays.
+  function go(k) {
+    clearTimeout(gap);
+    c.at = (k + c.list.length) % c.list.length;
+    const id = c.list[c.at], v = back, mine = ++token, stillMove = !moves[id].poster;
+    load(v, id);
+    rate(v);
+    const show = () => {
+      if (mine !== token) return;
+      front.classList.remove("front"); front.pause();
+      v.classList.add("front");
+      back = front; front = v;
+      load(back, c.list[(c.at + 1) % c.list.length]);
+      now.textContent = (c.at + 1) + "/" + c.list.length + " · " + moves[id].name;
+      mark();
+      if (stillMove && running()) gap = setTimeout(() => go(c.at + 1), 900);
+    };
+    if (!running() || stillMove) show();
+    else v.play().then(show, show);
+  }
+  for (const v of [front, back]) v.addEventListener("ended", () => {
+    if (v !== front || !running()) return;
+    gap = setTimeout(() => go(c.at + 1), c.at === c.list.length - 1 ? 500 : 0);  // (a breath before the chain starts over)
+  });
+  watch(screen, {
+    seen: false,
+    play() { seen = true; if (!paused && !still) go(c.at); },
+    stop() { seen = false; clearTimeout(gap); front.pause(); },
+    speed() { rate(front); rate(back); }
+  });
+  if (still) screen.onclick = () => { seen = true; go(c.at + 1); };
+
+  const steps = el("ol", { class: "steps", "aria-label": spec.title + " steps" });
+  const left = el("button", { "aria-label": "Move step earlier" }, "◀"), right = el("button", { "aria-label": "Move step later" }, "▶");
+  const remove = el("button", {}, "Remove"), reset = el("button", {}, "Today's chain");
+  const tools = el("div", { class: "row" });
+  const state = el("span", { class: "state" });
+  const more = el("button", { class: "more" }, "Note");
+  tools.append(left, right, remove, reset, more, state);
+  const extra = el("div", { class: "extra" });
+  const note = noteBox(spec.title + " chain", c, doc);
+  const sayRow = el("div", { class: "row" });
+  sayRow.append(sayButton(screen));
+  extra.append(note, sayRow);
+  more.onclick = () => deck.classList.toggle("open");
+  deck.append(screen, steps, tools, extra);
+
+  const pool = el("div", { class: "pool" });
+  const fresh = m => !!(m.new || m.replaces);
+  c.cards = [];
+  for (const m of spec.moves.filter(fresh).concat(spec.moves.filter(x => !fresh(x)))) {
+    const node = el("article", { class: "card", id: "card-" + m.id });
+    const view = media(m, false), box = cardBox(m, fresh(m) ? "New" : "");
+    if (view.tagName === "VIDEO") {
+      view.loop = true; view.tabIndex = 0;
+      view.onclick = view.onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return; view.paused ? start(view) : view.pause(); };
+      watch(node, { seen: false, play() {}, stop() { view.pause(); }, speed() { rate(view); } });
+    }
+    const was = el("p", { class: "was" }), put = el("button", {}, "Add"), row = el("div", { class: "row" });
+    put.onclick = () => place(m.id);
+    row.append(put, sayButton(node));
+    box.append(was, row);
+    node.append(view, box);
+    pool.append(node);
+    c.cards.push({ m, node, was, put });
+  }
+
+  // A move that takes another's place swaps it out everywhere, and the other way round: a stance keeps its number of moves.
+  function place(id) {
+    const m = moves[id], home = m.replaces || id;
+    c.list = c.list.map(x => x !== id && (x === home || moves[x].replaces === home) ? id : x);
+    let k = c.sel;
+    if (k >= 0) c.list[k] = id;
+    else if (c.list.length < max) k = c.list.push(id) - 1;
+    else k = c.list.indexOf(id);
+    c.sel = -1;
+    changed(k);
+  }
+  function changed(k) {
+    save(doc);
+    paint();
+    go(Math.max(0, k - 1));  // (from the step before, to see the way into it)
+  }
+  const shift = d => {
+    const k = c.sel, j = k + d;
+    if (k < 0 || j < 0 || j >= c.list.length) return;
+    [c.list[k], c.list[j]] = [c.list[j], c.list[k]];
+    c.sel = j;
+    changed(j);
+  };
+  left.onclick = () => shift(-1);
+  right.onclick = () => shift(1);
+  remove.onclick = () => {
+    if (c.list.length < 2) return;
+    const k = c.sel >= 0 ? c.sel : c.list.length - 1;
+    c.list.splice(k, 1);
+    c.sel = -1;
+    changed(Math.min(k, c.list.length - 1));
+  };
+  reset.onclick = () => { c.list = spec.today.slice(); c.sel = -1; changed(0); };
+
+  function mark() {
+    [...steps.children].forEach((li, i) => li.firstChild.classList.toggle("playing", i === c.at));
+  }
+  c.paint = () => {
+    if (c.sel >= c.list.length) c.sel = -1;
+    steps.replaceChildren(...c.list.map((id, i) => {
+      const li = el("li"), b = el("button", { "data-move": id }, (i + 1) + " " + moves[id].name);
+      press(b, i === c.sel);
+      if (fresh(moves[id])) b.classList.add("new");
+      b.onclick = () => { c.sel = c.sel === i ? -1 : i; paint(); go(i); };
+      li.append(b);
+      return li;
+    }));
+    mark();
+    left.disabled = c.sel < 1;
+    right.disabled = c.sel < 0 || c.sel >= c.list.length - 1;
+    remove.disabled = c.list.length < 2;
+    reset.disabled = c.list.join() === spec.today.join();
+    if (document.activeElement !== note && idle(doc)) note.value = c.note;
+    for (const { m, node, was, put } of c.cards) {
+      const rival = c.list.find(x => x !== m.id && (moves[x].replaces === m.id || (m.replaces && moves[x].replaces === m.replaces) || x === m.replaces));
+      const used = c.list.includes(m.id);
+      put.textContent = c.sel >= 0 ? "Put at step " + (c.sel + 1) : "Add";
+      put.disabled = c.sel < 0 && c.list.length >= max && !(rival && !used);
+      node.classList.toggle("on", used && fresh(m));
+      node.classList.toggle("out", !used && !!rival && !m.replaces);
+      was.textContent = !used && rival && !m.replaces ? "Out: " + moves[rival].name + " has its place"
+        : m.replaces ? "Takes " + moves[m.replaces].name + "'s place" : "";
+    }
+  };
+  docs[doc] = { data: () => ({ chain: c.list, note: c.note }), state };
+  wrap.append(deck, pool);
+  into.append(wrap);
+  c.show = () => go(0);
+}
+
+/* ---- the page ---- */
+function paint() {
+  const got = [];
+  for (const id in cardUi) {
+    const u = cardUi[id], p = picks[id], one = u.section.pick === "one";
+    press(u.button, p.pick);
+    u.button.textContent = p.pick ? (one ? "Picked ✓" : "Added ✓") : (one ? "Pick" : "Add");
+    u.node.classList.toggle("on", p.pick);
+    if (document.activeElement !== u.note && idle(id)) u.note.value = p.note;
+  }
+  for (const s of SPEC.sections || []) {
+    const chosen = s.pick === "none" ? [] : s.cards.filter(c => picks[c.id].pick);
+    if (chosen.length) got.push((s.short || s.title) + ": " + chosen.map(c => c.name).join(", "));
+  }
+  for (const id in chains) {
+    const c = chains[id];
+    c.paint();
+    if (c.list.join() !== c.spec.today.join()) got.push((c.spec.short || c.spec.title) + ": " + c.list.length + " steps, changed");
+  }
+  document.getElementById("sum").textContent = got.length ? got.join(" · ") : "Nothing picked yet";
+}
+
+document.getElementById("title").textContent = SPEC.title;
+document.getElementById("intro").textContent = SPEC.intro || "";
+document.getElementById("note").textContent = SPEC.note || "";
+const body = document.getElementById("body");
+for (const s of SPEC.sections || []) buildSection(s, body);
+for (const c of SPEC.chains || []) buildChain(c, body);
+paint();
+for (const id in chains) chains[id].show();
+const bar = document.getElementById("bar");
+new ResizeObserver(() => document.documentElement.style.setProperty("--bar", bar.offsetHeight + "px")).observe(bar);
+
+document.getElementById("slow").onclick = e => {
+  slow = !slow;
+  press(e.currentTarget, slow);
+  clips.forEach(c => c.speed());
+};
+document.getElementById("pause").onclick = e => {
+  paused = !paused;
+  press(e.currentTarget, paused);
+  clips.forEach(c => paused ? c.stop() : c.seen && c.play());
+};
+
+const use = n => window.claude && window.claude.use ? window.claude.use(n) : Promise.resolve(null);
+use("db").then(d => {
+  db = d;
+  if (!db) return;
+  db.collection("picks").onSnapshot(snap => {
+    for (const doc of snap.docs) {
+      const id = doc.id, data = doc.data();
+      if (!data || !docs[id] || !idle(id)) continue;
+      const note = typeof data.note === "string" ? data.note : "";
+      if (id.startsWith("chain-")) {
+        const c = chains[id.slice(6)];
+        const list = Array.isArray(data.chain) ? data.chain.filter(x => c.moves[x]).slice(0, c.spec.max || 10) : [];
+        const moved = list.length && list.join() !== c.list.join();
+        if (list.length) c.list = list;
+        c.note = note;
+        if (moved) { c.sel = -1; c.paint(); c.show(); }
+      } else picks[id] = Object.assign(picks[id], { pick: !!data.pick, note });
+    }
+    paint();
+  }, () => {});
+});
+use("comments").then(c => {
+  comments = c;
+  if (c) sayButtons.forEach(b => b.hidden = false);
+});
+</script>
+</body>
+</html>

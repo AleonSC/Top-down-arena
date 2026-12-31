@@ -27,6 +27,7 @@ Tools/CodeMap/out/
 Tools/SoundCheck/out/
 Tools/BalanceGrid/out/
 Tools/BuildTree/out/
+Tools/PickPage/out/
 Tools/SoundCheck/*.exe
 
 # Python bytecode (Tools/Preview/raster.py)

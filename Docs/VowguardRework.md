@@ -11,6 +11,8 @@ Status: **second round mocked up** (Dec 31), waiting for the owner's pick. What'
 Pick one switch and any of the new moves (`Tools/Preview/vowmock.sh`, clips on the pick page:
 <https://claude.ai/artifact/7QwoWfqM37Xpt9WAmrFBhr>). Each new move takes one old move's place, so a stance keeps nine.
 Numbers are first guesses.
+The same moves as a chain builder (`Tools/PickPage/vowguard.json`; its picks are in its own db):
+<https://claude.ai/artifact/Tn5VtUjscxPf6Ppw7j8GdE>.
 
 | Id | Switch | To Sanctuary | To Valor | Limit |
 |---|---|---|---|---|

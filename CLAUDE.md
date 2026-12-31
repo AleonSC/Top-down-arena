@@ -79,6 +79,7 @@ no Unity in the cloud container: check changes with the tools below.
   and a pick-with-note (rule below); also send the PNGs with `SendUserFile`. Not hand-built HTML mockups: those use browser effects (blur, glow, fonts, free layout) that
   `Ui.cs`/`DevKit.cs` can't reproduce, so the result in Unity looks different. Use an HTML mockup only for layout
   ideas with no existing widget, and say that it's approximate.
+  Build pick pages with `Tools/PickPage` (its README), not by hand; combo weapons get its chain builder.
 - **Every artifact with options** (mockups, render galleries, plans) by default lets the owner **comment** on it
   (`comments` capability, composer on each option) and **pick options with a note** saved in the page's `db`
   (one doc per option: pick + note). Read the picks back with `ArtifactData` instead of asking them to retype them.

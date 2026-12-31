@@ -1,0 +1,406 @@
+{
+ "title": "Vowguard chain builder",
+ "intro": "Pick what switching does, then build each stance's chain from today's moves and the new ones and watch it play.",
+ "note": "Mockups in the 3D view; nothing is in the game yet. Numbers are first guesses.",
+ "search": "Vowguard chain builder: video clips of a sword and shield healer's moves in a top-down action game. Pick a stance switch, then add, replace and reorder moves and watch each chain play move after move.",
+ "clips": "../Preview/out",
+ "sections": [
+  {
+   "id": "alt",
+   "title": "Alt: what switching does (pick one)",
+   "short": "Switch",
+   "pick": "one",
+   "cards": [
+    {
+     "id": "plant",
+     "name": "Slam and Snap",
+     "what": "To Sanctuary: the shield slams down, popping shots and shoving foes. To Valor: it flies out and snaps back.",
+     "chips": [
+      "slam 120 px",
+      "snap 20 in a line",
+      "6 s cooldown"
+     ],
+     "file": "vg-plant.mp4"
+    },
+    {
+     "id": "vault",
+     "name": "Vault",
+     "what": "To Sanctuary: leap to the hurt ally, shield first. To Valor: leap at your aim, sword first.",
+     "chips": [
+      "220 px",
+      "ally ward 15",
+      "landing 22",
+      "6 s cooldown"
+     ],
+     "file": "vg-vault.mp4"
+    },
+    {
+     "id": "cash",
+     "name": "Cash In",
+     "what": "Each switch spends your Faith. To Sanctuary: a wave that heals and wards. To Valor: a beam from the sword.",
+     "chips": [
+      "per Faith: heal 3 + ward 3",
+      "per Faith: beam 8",
+      "no cooldown"
+     ],
+     "file": "vg-cash.mp4"
+    }
+   ]
+  }
+ ],
+ "chains": [
+  {
+   "id": "valor",
+   "title": "Valor chain",
+   "max": 10,
+   "today": [
+    "EdgeCut",
+    "LungeThrust",
+    "EdgeCut",
+    "MercySpin",
+    "LungeThrust",
+    "JudgmentCleave"
+   ],
+   "moves": [
+    {
+     "id": "EdgeCut",
+     "name": "Edge Cut",
+     "what": "A forehand cut, 110° and 115 px: 16. Cuts small shots in its arc.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-EdgeCut.mp4"
+    },
+    {
+     "id": "RimBash",
+     "name": "Rim Bash",
+     "what": "The shield rim punched forward, 75 px: 12 and a 0.4 s stun. Blocks while it's out.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-RimBash.mp4"
+    },
+    {
+     "id": "LungeThrust",
+     "name": "Lunge Thrust",
+     "what": "A step in and the point run down a 165 px line: 20 to everything on it.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-LungeThrust.mp4"
+    },
+    {
+     "id": "ShieldHook",
+     "name": "Shield Hook",
+     "what": "Hooks with the rim, 95 px: 10, and drags what it hits 50 px toward you.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-ShieldHook.mp4"
+    },
+    {
+     "id": "TwinStrike",
+     "name": "Twin Strike",
+     "what": "A cut (10), then the shield follows through as a bash (10, 0.3 s stun).",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-TwinStrike.mp4"
+    },
+    {
+     "id": "MercySpin",
+     "name": "Mercy Spin",
+     "what": "A full turn, 95 px round you: 13, cuts every small shot around you and heals you 3.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-MercySpin.mp4"
+    },
+    {
+     "id": "JudgmentCleave",
+     "name": "Judgment Cleave",
+     "what": "Overhead down the aim: 34 on a 360 px line, and every ally ahead of you within 300 px heals 8.",
+     "chips": [
+      "finisher"
+     ],
+     "file": "vg-move-JudgmentCleave.mp4"
+    },
+    {
+     "id": "ShieldCharge",
+     "name": "Shield Charge",
+     "what": "A 140 px dash shield first, untouchable: 30 to everything in the way, shoved 80 px.",
+     "chips": [
+      "finisher"
+     ],
+     "file": "vg-move-ShieldCharge.mp4"
+    },
+    {
+     "id": "HallowedSlam",
+     "name": "Hallowed Slam",
+     "what": "The shield slammed down: 28 within 120 px and a 0.6 s stun; allies within 160 px heal 10.",
+     "chips": [
+      "finisher"
+     ],
+     "file": "vg-move-HallowedSlam.mp4"
+    },
+    {
+     "id": "rising",
+     "name": "Rising Cut",
+     "what": "An uppercut from the floor that throws small foes into the air.",
+     "chips": [
+      "link",
+      "16",
+      "launch"
+     ],
+     "file": "vg-rising.mp4",
+     "replaces": "TwinStrike",
+     "new": true
+    },
+    {
+     "id": "flurry",
+     "name": "Triple Thrust",
+     "what": "Three quick thrusts, the third reaching far.",
+     "chips": [
+      "link",
+      "7 / 7 / 10",
+      "165 px"
+     ],
+     "file": "vg-flurry.mp4",
+     "replaces": "LungeThrust",
+     "new": true
+    },
+    {
+     "id": "toss",
+     "name": "Shield Toss",
+     "what": "Throw the shield: it bounces through foes to a hurt ally and flies home.",
+     "chips": [
+      "link",
+      "14 × 3",
+      "heals 10"
+     ],
+     "file": "vg-toss.mp4",
+     "replaces": "ShieldHook",
+     "new": true
+    },
+    {
+     "id": "sunfall",
+     "name": "Sunfall",
+     "what": "Leap and drive the sword down where you land.",
+     "chips": [
+      "finisher",
+      "30",
+      "120 px",
+      "stun 0.5 s"
+     ],
+     "file": "vg-sunfall.mp4",
+     "replaces": "ShieldCharge",
+     "new": true
+    },
+    {
+     "id": "lance",
+     "name": "Vow Lance",
+     "what": "A spear of light down your aim that heals allies it crosses.",
+     "chips": [
+      "finisher",
+      "40",
+      "340 px",
+      "heals 10"
+     ],
+     "file": "vg-lance.mp4",
+     "replaces": "JudgmentCleave",
+     "new": true
+    },
+    {
+     "id": "seal",
+     "name": "Threefold Seal",
+     "what": "Three strokes draw a triangle of light, then it goes off.",
+     "chips": [
+      "finisher",
+      "34 inside",
+      "stun 0.6 s",
+      "heals 10"
+     ],
+     "file": "vg-seal.mp4",
+     "replaces": "HallowedSlam",
+     "new": true
+    }
+   ],
+   "short": "Valor"
+  },
+  {
+   "id": "sanctuary",
+   "title": "Sanctuary chain",
+   "max": 10,
+   "today": [
+    "GuardedJab",
+    "DeflectSweep",
+    "GuardedJab",
+    "Sidestep",
+    "SanctifiedWard"
+   ],
+   "moves": [
+    {
+     "id": "RaiseGuard",
+     "name": "Raise Guard",
+     "what": "Shield high and wide (160°) for 0.4 s. Each shot it stops heals the most hurt ally 2.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-RaiseGuard.mp4"
+    },
+    {
+     "id": "GuardedJab",
+     "name": "Guarded Jab",
+     "what": "The point darts out over the rim, 140 px: 10. The guard stays up.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-GuardedJab.mp4"
+    },
+    {
+     "id": "DeflectSweep",
+     "name": "Deflect Sweep",
+     "what": "The shield swept 140° across, 80 px: 8, and small shots in the arc fly back as yours.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-DeflectSweep.mp4"
+    },
+    {
+     "id": "Sidestep",
+     "name": "Sidestep",
+     "what": "A 60 px hop to the side behind the shield, untouchable for 0.2 s.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-Sidestep.mp4"
+    },
+    {
+     "id": "CoverAlly",
+     "name": "Cover Ally",
+     "what": "Dash in front of the ally nearest your aim (220 px): they heal 4 and take 30% less for 2 s.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-CoverAlly.mp4"
+    },
+    {
+     "id": "RallyTap",
+     "name": "Rally Tap",
+     "what": "The flat of the blade rung on the shield: allies within 160 px heal 4.",
+     "chips": [
+      "link"
+     ],
+     "file": "vg-move-RallyTap.mp4"
+    },
+    {
+     "id": "BulwarkAbsorb",
+     "name": "Bulwark Absorb",
+     "what": "Soak every shot in front for 0.7 s, then a 170 px pulse: 12 to enemies, 6 + 2 a shot soaked healing to allies.",
+     "chips": [
+      "finisher"
+     ],
+     "file": "vg-move-BulwarkAbsorb.mp4"
+    },
+    {
+     "id": "AegisDome",
+     "name": "Aegis Dome",
+     "what": "Plant the shield: a 110 px dome for 2 s that stops enemy shots; allies inside heal 3 a second.",
+     "chips": [
+      "finisher"
+     ],
+     "file": "vg-move-AegisDome.mp4"
+    },
+    {
+     "id": "SanctifiedWard",
+     "name": "Sanctified Ward",
+     "what": "The shield flares: every ally within 180 px gets a 15 HP ward for 3 s and heals 4.",
+     "chips": [
+      "finisher"
+     ],
+     "file": "vg-move-SanctifiedWard.mp4"
+    },
+    {
+     "id": "guard",
+     "name": "Thorn",
+     "what": "Thrust over the rim while the shield stays up.",
+     "chips": [
+      "link",
+      "12",
+      "150 px",
+      "keeps guard"
+     ],
+     "file": "vg-guard.mp4",
+     "replaces": "GuardedJab",
+     "new": true
+    },
+    {
+     "id": "mirror",
+     "name": "Mirror",
+     "what": "Catch shots on the shield, then throw them back.",
+     "chips": [
+      "link",
+      "guard 0.6 s",
+      "returns each shot"
+     ],
+     "file": "vg-mirror.mp4",
+     "replaces": "DeflectSweep",
+     "new": true
+    },
+    {
+     "id": "bond",
+     "name": "Oath Tether",
+     "what": "Bond to an ally: your hits heal them and your shield takes some of their shots.",
+     "chips": [
+      "link",
+      "6 s"
+     ],
+     "file": "vg-bond.mp4",
+     "replaces": "RallyTap",
+     "new": true
+    },
+    {
+     "id": "intercede",
+     "name": "Intercede",
+     "what": "Swap places with an ally, shield up, then shove.",
+     "chips": [
+      "link",
+      "guard 1 s",
+      "ally: ward + speed"
+     ],
+     "file": "vg-intercede.mp4",
+     "replaces": "CoverAlly",
+     "new": true
+    },
+    {
+     "id": "halo",
+     "name": "Halo",
+     "what": "A ring of light falls around you: allies warded, foes pushed out.",
+     "chips": [
+      "finisher",
+      "160 px",
+      "ward 15",
+      "heals 10"
+     ],
+     "file": "vg-halo.mp4",
+     "replaces": "SanctifiedWard",
+     "new": true
+    },
+    {
+     "id": "rampart",
+     "name": "Rampart",
+     "what": "Plant the shield as a crescent wall of light that stops shots.",
+     "chips": [
+      "finisher",
+      "3 s",
+      "heals 3/s behind"
+     ],
+     "file": "vg-rampart.mp4",
+     "replaces": "AegisDome",
+     "new": true
+    }
+   ],
+   "short": "Sanctuary"
+  }
+ ]
+}
