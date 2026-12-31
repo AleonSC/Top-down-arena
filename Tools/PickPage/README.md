@@ -34,10 +34,3 @@ node Tools/PickPage/check.js                  # browser check of the builder and
 2. Send the owner the link.
 3. Read what they chose with `db_list`, collection `picks`: a card's doc is `<id>` (`pick`, `note`), a chain's is
    `chain-<id>` (`chain`: move ids in order, `note`).
-
-## Example: `vowguard.json`
-
-The Vowguard rework as a chain builder (published: <https://claude.ai/artifact/Tn5VtUjscxPf6Ppw7j8GdE>). Its clips come from
-`Tools/Preview/vowmock.sh`: `move-<VgMove>` for each of today's moves and the mockup names for the new ones. `toss`,
-`lance`, `guard` and `bond` were cut from first-round clips by hand: take those four from the published page
-(`read_file`) into `Tools/Preview/out/vg-<id>.mp4`.

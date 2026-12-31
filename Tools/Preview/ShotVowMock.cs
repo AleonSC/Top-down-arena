@@ -7,6 +7,19 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 static partial class Shot {
   static readonly Kit[] VmKits = { Kit.Elementalist, Kit.Ninja };
 
+  // the chain builder's clips, all from one camera: "mv-<VgMove>" a move in the game played by the game, "c-sw-in"/"c-sw-out" its plain Alt switch,
+  // and "c-<name>" a mockup's own seconds a to b, drawn in a stance (-1: a switch, which names its own)
+  struct Cut { public string Id; public float A, B; public int Stance; public Cut(string id, float a, float b, int stance) { Id = id; A = a; B = b; Stance = stance; } }
+  static readonly Dictionary<string, Cut> ChainCuts = new Dictionary<string, Cut> {
+    { "c-rising", new Cut("rising", 0.12f, 0.9f, 0) }, { "c-flurry", new Cut("flurry", 0.1f, 1.0f, 0) }, { "c-toss", new Cut("rebound", 0.8f, 2.4f, 0) },
+    { "c-sunfall", new Cut("sunfall", 0.15f, 1.35f, 0) }, { "c-lance", new Cut("thorn", 1.5f, 2.45f, 0) }, { "c-seal", new Cut("seal", 0.05f, 1.9f, 0) },
+    { "c-guard", new Cut("thorn", 0f, 1.0f, 1) }, { "c-mirror", new Cut("mirror", 0.2f, 1.65f, 1) }, { "c-bond", new Cut("oathbond", 0f, 1.2f, 1) },
+    { "c-intercede", new Cut("intercede", 0.15f, 1.75f, 1) }, { "c-halo", new Cut("halo", 0.25f, 1.6f, 1) }, { "c-rampart", new Cut("rampart", 0.2f, 1.5f, 1) },
+    { "c-plant-in", new Cut("plant", 0.45f, 1.45f, -1) }, { "c-plant-out", new Cut("plant", 2.12f, 3.05f, -1) },
+    { "c-vault-in", new Cut("vault", 0.45f, 1.4f, -1) }, { "c-vault-out", new Cut("vault", 2.04f, 2.95f, -1) },
+    { "c-cash-in", new Cut("cash", 0.95f, 1.65f, -1) }, { "c-cash-out", new Cut("cash", 2.75f, 3.5f, -1) },
+  };
+
   static bool VowClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("VOWCLIP"); if (env == null) return false;
     var inv = System.Globalization.CultureInfo.InvariantCulture; Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
@@ -14,52 +27,74 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    var one = q[0].StartsWith("move-") ? (VgMove?)Enum.Parse(typeof(VgMove), q[0].Substring(5)) : null;  // one of today's moves alone (the pick page's chain builder)
-    bool today = one != null || q[0].StartsWith("today"), alt = q[0] == "today-alt";
-    var m = today ? null : VowMocks.Of(q[0]); V2 home = new V2(620f, 520f);
+    bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt";
+    var mv = q[0].StartsWith("mv-") ? VowguardMotion.Of((VgMove)Enum.Parse(typeof(VgMove), q[0].Substring(3))) : null;
+    bool plain = q[0] == "c-sw-in" || q[0] == "c-sw-out", chain = mv != null || q[0].StartsWith("c-"), game = today || mv != null || plain;
+    var cut = chain && !game ? ChainCuts[q[0]] : new Cut(q[0], 0f, 0f, -1);
+    VowMocks.StageOn = chain; VowMocks.StageOut = cut.A > 1.5f;
+    var m = game ? null : VowMocks.Of(cut.Id); V2 home = new V2(620f, 520f);
+    if (chain && !game && cut.Stance >= 0) { int st = cut.Stance; VowMocks.StanceAt = t => st; }
+    if (cut.Id == "halo") { m.Allies[0].Stand = new Vector3(-46f, -58f, 0f); m.Allies[1].Stand = new Vector3(-40f, 60f, 0f); }
     me.Kit = Kit.Knight; me.Role = Role.Healer; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.Vowguard); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0;
     me.VgStance = 0; me.VgAtV = me.VgAtS = 0; me.VgFaith = 0; me.VgT = 99f; me.VgChain = VowguardMotion.DefaultPack;
-    if (one != null) { me.VgStance = (byte)VowguardMotion.StanceOf(one.Value); me.VgChain = VowguardMotion.Pack(new[] { me.VgStance == 0 ? one.Value : VgMove.EdgeCut }, new[] { me.VgStance == 1 ? one.Value : VgMove.GuardedJab }); }
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var allies = g.Players.Values.Where(p => p != me).OrderBy(p => p.Id).Take(2).ToList();
     for (int i = 0; i < allies.Count; i++) {
       var a = allies[i]; a.Kit = VmKits[i]; a.Role = Role.Dps; a.Def = Defs.Get(a.Role); a.Weapon = Defs.Weapon(a.Role, a.Kit, 0); a.MaxHp = 200f; a.Hp = 200f; a.Aim = 0f;
       foreach (var sl in a.Slots) sl.Id = AbilityId.None;
     }
-    var spots = today ? new[] { new V2(182f, -30f), new V2(-52f, 66f) } : null;
-    var hp0 = today ? new[] { 0.35f, 0.55f } : null;
+    var spots = today ? new[] { new V2(182f, -30f), new V2(-52f, 66f) } : game ? new[] { new V2(-46f, -58f), new V2(-40f, 60f) } : null;
+    var hp0 = game ? new[] { 0.35f, 0.55f } : null;
+    if (mv != null) {  // the move alone in its stance's chain; an ally ahead where the move looks for one
+      me.VgStance = (byte)mv.Stance; me.VgChain = VowguardMotion.Pack(mv.Stance == 0 ? new[] { mv.Id } : VowguardMotion.Presets[0][0], mv.Stance == 1 ? new[] { mv.Id } : VowguardMotion.Presets[0][1]);
+      if (mv.Id == VgMove.CoverAlly) spots[0] = new V2(120f, -62f);
+      if (mv.Id == VgMove.JudgmentCleave) spots[0] = new V2(160f, -66f);
+    }
+    if (plain) me.VgStance = (byte)(q[0] == "c-sw-in" ? 0 : 1);
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
-    if (today) foreach (var at in alt ? new[] { new V2(92f, -12f), new V2(150f, -26f), new V2(204f, 30f), new V2(62f, 40f) } : new[] { new V2(58f, -26f), new V2(70f, 12f), new V2(56f, 46f), new V2(98f, -46f), new V2(108f, 40f) }) foes.Add(put(EnemyType.Grunt, home + at));
+    if (game) foreach (var at in chain ? new[] { new V2(66f, -10f), new V2(72f, 20f), new V2(116f, -6f), new V2(152f, 18f), new V2(190f, -12f) } : alt ? new[] { new V2(92f, -12f), new V2(150f, -26f), new V2(204f, 30f), new V2(62f, 40f) } : new[] { new V2(58f, -26f), new V2(70f, 12f), new V2(56f, 46f), new V2(98f, -46f), new V2(108f, 40f) }) foes.Add(put(EnemyType.Grunt, home + at));
     else foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
-    float zoom = float.Parse(var_("LKZOOM", today ? "3.6" : m.Zoom.ToString(inv)), inv); V2 look = today ? new V2(70f, -12f) : m.Look;
-    int len = q.Length > 3 ? int.Parse(q[3]) : one != null ? Mathf.CeilToInt(VowguardMotion.Of(one.Value).Dur * 60f) + 22 : today ? (alt ? 170 : 150) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
+    float zoom = float.Parse(var_("LKZOOM", chain ? "3.0" : today ? "3.6" : m.Zoom.ToString(inv)), inv); V2 look = chain ? new V2(72f, -8f) : today ? new V2(70f, -12f) : m.Look;
+    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 170 : 150) : game ? 0 : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
+    const int Press = 18;  // (a game move's key, in frames: the shots that will meet its shield are fired before it)
+    var shots = new int[0];
+    if (chain && !game) { from = Mathf.RoundToInt(m.Real(cut.A) * 60f); len = Mathf.RoundToInt(m.Real(cut.B) * 60f); }
+    else if (mv != null) {
+      float tail = mv.Id == VgMove.AegisDome ? 0.8f : mv.Fin ? 0.45f : 0.22f; from = Press - 5; len = Press + Mathf.RoundToInt((mv.Dur + tail) * 60f);
+      shots = mv.Id == VgMove.RaiseGuard ? new[] { Press - 15, Press - 6, Press + 2 } : mv.Id == VgMove.BulwarkAbsorb ? new[] { Press - 12, Press - 2, Press + 8, Press + 18 }
+        : mv.Id == VgMove.DeflectSweep ? new[] { Press - 8, Press - 5 } : mv.Id == VgMove.AegisDome ? new[] { Press + 30, Press + 42, Press + 56 } : mv.Id == VgMove.GuardedJab || mv.Id == VgMove.RimBash ? new[] { Press - 9 } : shots;
+    } else if (plain) { from = Press - 5; len = Press + 34; }
+    int count0 = me.VgCount, shot = 0;
+    var fireShot = typeof(Game).GetMethod("EnemyShot", inst);
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
     var swap = typeof(Game).GetMethod("HostVgSwitch", inst);
     ArenaApp.LkHome = home; ArenaApp.LkNow = m;
     for (int i = -30; i < len; i++) {
-      float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
-      g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!today) { me.FireCd = 1f; g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); }
+      float real = Mathf.Max(0f, i / 60f), t = game ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
+      g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!game) { me.FireCd = 1f; g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); }
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      bool fire = one != null ? i >= 4 && i < 6 : today && i >= (alt ? 30 : 12);
+      if (chain && game) g.Zones.Clear();  // (no healing footprints in the builder's clips)
+      bool fire = mv != null ? i >= Press && me.VgCount == count0 : today && i >= (alt ? 30 : 12);
       HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = fire };
-      if (!today) me.Pos = me.Disp = home + LightMocks.XY(m.Base(t));
+      foreach (int at in shots) if (at == i) { var e = foes[2 + shot++ % 3]; V2 d = me.Pos - e.Pos; fireShot.Invoke(g, new object[] { e, Mathf.Atan2(d.Y, d.X), 330f, Defs.SmallShot, 0f }); }
+      if (!game) me.Pos = me.Disp = home + LightMocks.XY(m.Base(t));
       for (int k = 0; k < allies.Count; k++) {
         var a = allies[k];
-        if (today) { a.Pos = a.Disp = home + spots[k]; a.Hp = i == -30 ? a.MaxHp * hp0[k] : Mathf.Max(a.Hp, a.MaxHp * hp0[k]); a.FireCd = 9f; }  // (heals show; nobody is downed)
+        if (game) { a.Pos = a.Disp = home + spots[k]; a.Hp = i == -30 ? a.MaxHp * hp0[k] : Mathf.Max(a.Hp, a.MaxHp * hp0[k]); a.FireCd = 9f; }  // (heals show; nobody is downed)
         else { var w = m.Allies[k]; a.Pos = a.Disp = home + LightMocks.XY(w.At(t)); a.Hp = a.MaxHp * w.Health(t); a.FireCd = 9f; }
         a.InvulnT = 0f;
       }
-      if (alt && i == 18) { me.VgSwitchCd = 0f; swap.Invoke(g, new object[] { me }); }
-      if (!today) {
+      if (alt && i == 18 || plain && i == Press) { me.VgSwitchCd = 0f; swap.Invoke(g, new object[] { me }); }
+      if (!game) {
         me.InvulnT = 9f; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
         // the shake through ClipFeel.cs, by the numbers the game would use (the hit-stop is Script's)
         if (i > 0) { foreach (var v in m.Hits) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); foreach (var v in m.Slams) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); was = real; }
       } else foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; }
       Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
-      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Aim = 0f; a.Flash = 0f; a.Disp = a.Pos = home + (today ? spots[k] : LightMocks.XY(m.Allies[k].At(t))); }
-      if (today) { foreach (var e in foes) e.Disp = e.Pos; me.Disp = me.Pos; }
+      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Aim = 0f; a.Flash = 0f; a.Disp = a.Pos = home + (game ? spots[k] : LightMocks.XY(m.Allies[k].At(t))); }
+      if (game) { foreach (var e in foes) e.Disp = e.Pos; me.Disp = me.Pos; }
       else {
         me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); g.Bullets.Clear();
         for (int k = 0; k < foes.Count; k++) {
@@ -76,7 +111,7 @@ static partial class Shot {
       ArenaApp.LkBarsOf.Clear(); foreach (var a in allies) if (!a.Downed) ArenaApp.LkBarsOf.Add(new KeyValuePair<V2, float>(a.Pos, a.Hp / a.MaxHp));
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? "" : VowMocks.StanceAt(t) == 0 ? "VALOR" : VowMocks.StanceAt(t) == 1 ? "SANCTUARY" : ""); }
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today || chain ? "" : VowMocks.StanceAt(t) == 0 ? "VALOR" : VowMocks.StanceAt(t) == 1 ? "SANCTUARY" : ""); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -98,6 +133,7 @@ namespace Arena
         /// The shield's place: x ahead, y right of the knight (px), z over the hand's height, which way its face looks (deg, + right) and its size.
         public struct Sh { public float X, Y, Z, Face, S; }
         static List<float[]> shKeys; public static Func<float, bool> ShAway = t => false;
+        public static bool StageOn, StageOut;  // the chain builder's shared stage; its second half (a switch back to Valor)
         public static Func<float, int> StanceAt = t => -1;  // 0 Valor, 1 Sanctuary (a switch), -1 not told
         static void Shield(string keys) => shKeys = keys.Split(',').Select(k => k.Trim().Split(' ').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToList();
         public static Sh ShieldAt(float t)
@@ -385,16 +421,16 @@ namespace Arena
                             + "|c 0 2,.66 16,.88 4,1.06 18,1.4 8,2.1 16,2.32 0,2.5 20,2.9 6|n 0 6,.24 26,.66 20,.88 28,1.06 10,2.16 -10,2.5 38,3.0 6"
                             + "|u .64 0,.86 42,1.06 0,2.14 0,2.32 48,2.5 0|e .17 0,.19 1,.3 1,.36 0,2.28 0,2.3 1,2.7 1,2.8 0"
                             + "|R 0 -6 8,.3 12 9 0,.66 -6 9,.88 10 8 10,1.06 14 9 0,2.16 -6 9,2.32 6 8 12,2.5 14 9 0,3.0 -6 8|L 0 7 -6,.66 12 -8,.88 -4 -8 10,1.06 -10 -8 0,2.32 -8 -8 10,2.5 -10 -10 0,3.0 7 -6";
-                        Vector3 cover = V(92f, -130f), dive = V(172f, -2f);
-                        m.Base = t => t < 2.14f ? Vector3.Lerp(V(6f * S(t, 0.18f, 0.28f), 0f), cover, S(t, 0.66f, 1.04f)) : Vector3.Lerp(cover, dive, S(t, 2.18f, 2.48f));
+                        Vector3 cover = StageOn ? V(134f, -62f) : V(92f, -130f), dive = V(172f, -2f), off = StageOn && StageOut ? V(6f, 0f) : cover;  // (on the shared stage the ally is nearer, and the way back starts at home)
+                        m.Base = t => t < 2.14f ? Vector3.Lerp(V(6f * S(t, 0.18f, 0.28f), 0f), cover, S(t, 0.66f, 1.04f)) : Vector3.Lerp(off, dive, S(t, 2.18f, 2.48f));
                         Shield("0 7 -12 0 -60 1,.1 4 -16 2 -70 1,.3 4 -12 0 -60 1,.6 -2 -18 6 -70 1.1,.74 11 -21 8 -60 1.35,.9 11 -21 6 -60 1.35,1.1 20 -14 4 -32 1.35,2.0 20 -14 4 -32 1.35,2.16 6 -16 10 -60 1.1,2.5 14 -14 0 -50 1.05,3.3 7 -12 0 -60 1");
                         StanceAt = t => t >= 0.56f && t < 2.1f ? 1 : 0;
-                        Stand(m, 64f, -16f, 70f, 22f, 158f, -176f, 214f, -28f, 226f, 18f, 196f, 46f);
-                        var a = Ally(m, 62f, -136f, 0.34f); var b = Ally(m, -40f, 60f, 0.8f);
+                        Stand(m, 64f, -16f, 70f, 22f, cover.x + 66f, cover.y - 46f, 214f, -28f, 226f, 18f, 196f, 46f);
+                        var a = Ally(m, cover.x - 30f, cover.y - 6f, 0.34f); var b = Ally(m, -40f, 60f, 0.8f);
                         Cuts(m, 0.22f, 0, 1);
                         Vector3 gun = m.Foes[2].At(0f) + V(-10f, 4f, 30f);
                         m.Shots.Add(new LightMock.Shot_ { From = 0.1f, To = 0.66f, A = gun, B = a.Stand + V(12f, -4f, 30f) }); m.Hits.Add(new LightMock.Hit { T = 0.66f, At = a.Stand + V(12f, -4f, 30f), Size = 0.6f, Dir = 0.5f, Stop = 0f, Shake = 1f }); Heal(a, 0.66f, -0.1f, false, false);
-                        foreach (var s in new[] { new Vector2(0.86f, 1.24f), new Vector2(1.2f, 1.56f), new Vector2(1.55f, 1.9f) }) { var at = V(120f, -150f, 30f); m.Shots.Add(new LightMock.Shot_ { From = s.x, To = s.y, A = gun, B = at }); m.Hits.Add(new LightMock.Hit { T = s.y, At = at, Size = 0.6f, Dir = 0.5f, Stop = 0.012f, Shake = 1.4f }); }
+                        foreach (var s in new[] { new Vector2(0.86f, 1.24f), new Vector2(1.2f, 1.56f), new Vector2(1.55f, 1.9f) }) { var at = cover + V(28f, -20f, 30f); m.Shots.Add(new LightMock.Shot_ { From = s.x, To = s.y, A = gun, B = at }); m.Hits.Add(new LightMock.Hit { T = s.y, At = at, Size = 0.6f, Dir = 0.5f, Stop = 0.012f, Shake = 1.4f }); }
                         m.Slams.Add(new LightMock.Slam { T = 1.05f, At = cover, R = 44f, Shake = 8f, Stop = 0.08f });
                         Heal(a, 1.06f, 0.42f, true); a.WardFrom = 1.06f; a.WardTo = 4f;
                         m.Slams.Add(new LightMock.Slam { T = 2.5f, At = V(196f, 4f), R = 80f, Shake = 13f, Stop = 0.12f });
