@@ -90,7 +90,8 @@ class Card:
     def __init__(self, w, h, ss):
         self.w, self.h, self.ss, self.big = w, h, ss, 2 if os.environ.get('BIG') and ss % 2 == 0 else 1
         self.gl = moderngl.create_standalone_context(backend='egl', require=420)
-        self.own = {'View': Program(self.gl, 'View'), 'Art': Program(self.gl, 'View', True), 'Figures': Program(self.gl, 'Figures')}
+        self.gl.gc_mode = 'auto'  # (moderngl frees nothing by itself: without this, a run of many frames grows until it's killed)
+        self.own ={'View': Program(self.gl, 'View'), 'Art': Program(self.gl, 'View', True), 'Figures': Program(self.gl, 'Figures')}
         self.plain = self.gl.program(vertex_shader=PLAIN[0], fragment_shader=PLAIN[1]); self.plain['size'] = (w, h)
         deep = self.gl.depth_texture((w * ss, h * ss))
         self.fbo = self.gl.framebuffer(self.gl.texture((w * ss, h * ss), 4), deep)
