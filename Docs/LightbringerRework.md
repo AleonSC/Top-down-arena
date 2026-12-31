@@ -3,7 +3,7 @@
 Status: **second rework mocked up** (Dec 31), waiting for the owner's pick. The first rework (below) is what's in the game.
 
 ## Second rework: mockups
-Pick one Fire and one Alt (`Tools/Preview/lightmock.sh`, clips on the pick page). Skipping one keeps today's.
+Pick one Fire and one Alt (`Tools/Preview/lightmock.sh`, clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>). Skipping one keeps today's.
 The light gauge and the Radiant third press stay with whichever Fire is picked; the new Alts run on a cooldown, so light then
 only powers Radiant. Numbers are first guesses.
 
