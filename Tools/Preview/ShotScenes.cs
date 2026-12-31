@@ -2801,37 +2801,28 @@ static partial class Shot {
           else { int tsi = int.Parse(tsn); me.Combo = (1 << 3) | tsi; gm.Effects.Add(new Effect { Kind = FxKind.TwinStep, Pos = me.Pos, Pos2 = to, Color = Game.TwinMoon, Radius = me.Id * 10 + tsi, T = st, Dur = TwinBladesMotion.Steps[tsi - 1].Dur + TwinBladesMotion.Recover }); }
           break;
         }
-        case WeaponId.Lightbringer:  // LIGHTSTEP=1..3 Dawn, Mercy, Noon, 4 a Radiant Noon, lance the Sunlance (to the other player, 2 players); LIGHT=<n> pips; WARD=1 a Mercy ward on everyone (SWING = seconds after the click)
+        case WeaponId.Lightbringer:  // LIGHTSTEP=1..3 Dawn, Mercy, Noon, 4 a Radiant Noon, blind Blinding Dawn (2 players); LIGHT=<n> pips; WARD=1 a Mercy ward on everyone (SWING = seconds after the click)
         {
           string lsn = Environment.GetEnvironmentVariable("LIGHTSTEP") ?? "1";
           me.Light = int.Parse(Environment.GetEnvironmentVariable("LIGHT") ?? "5");
           if (Environment.GetEnvironmentVariable("WARD") == "1") foreach (var q in gm.Players.Values) q.MercyT = Game.MercyTime - 0.7f;
-          Player ally = null; foreach (var q in gm.Players.Values) if (q.Id != me.Id) { ally = q; q.Pos = q.Disp = me.Pos + V2.FromAngle(me.Aim - 0.5f) * (lsn == "3" || lsn == "4" ? 110f : 260f); }
-          // LIGHTSTEP=cut: a Dawn crescent (and a Mercy one, CRES=mercy) SWING seconds into its flight; WARD=1 WARDHIT=<s>: a shot struck the ward that long ago
-          if (lsn == "cut")
-          {
-            bool mer = Environment.GetEnvironmentVariable("CRES") == "mercy";
-            V2 cd = V2.FromAngle(me.Aim);
-            gm.Bullets[99001] = new Bullet { Id = 99001, Kind = Defs.KnightWave, Owner = me.Id, Pos = me.Pos + cd * (me.Def.BodyR + 600f * st), Vel = cd * 600f, Life = 0.45f - st, Life0 = 0.45f, Radius = Defs.BulletRadius(Defs.KnightWave), Look = mer ? ShotLook.Crescent : ShotLook.Dart };
-            if (ally != null) { ally.Pos = ally.Disp = me.Pos + cd * 330f; gm.Effects.Add(new Effect { Kind = FxKind.LightMark, Pos = ally.Pos, Pos2 = new V2(mer ? 2 : 1, 0f), Color = Game.LightGold.WithAlpha(0.5f), Radius = ally.Id, T = st - 0.4f, Dur = 0.85f }); }
-            break;
-          }
+          int ls = lsn == "blind" ? 0 : int.Parse(lsn), step = ls == 4 ? 3 : ls;
+          float way = me.Aim + (step == 1 ? -Game.ShaftSpread : step == 2 ? Game.ShaftSpread : 0f);
+          V2 spot = me.Pos + V2.FromAngle(way) * (step == 3 ? Game.ColumnDist : Game.ShaftDist);
+          Player ally = null; foreach (var q in gm.Players.Values) if (q.Id != me.Id) { ally = q; q.Pos = q.Disp = ls == 0 ? me.Pos + V2.FromAngle(me.Aim - 1.9f) * 90f : spot + V2.FromAngle(way) * 12f; }
           if (Environment.GetEnvironmentVariable("WARDHIT") != null && ally != null)
             gm.Effects.Add(new Effect { Kind = FxKind.LightMark, Pos = ally.Pos, Pos2 = new V2(3, 0f), Color = Game.LightGold, Radius = ally.Id, T = float.Parse(Environment.GetEnvironmentVariable("WARDHIT"), System.Globalization.CultureInfo.InvariantCulture), Dur = 0.4f });
-          if (lsn == "lance") gm.Effects.Add(new Effect { Kind = FxKind.Sunlance, Pos = me.Pos, Pos2 = ally != null ? ally.Pos : me.Pos + V2.FromAngle(me.Aim) * 300f, Color = Game.LightGold, Radius = me.Id * 1000 + (ally != null ? ally.Id : 0), T = st, Dur = LightbringerMotion.LanceRelease + LightbringerMotion.LanceLightTail });
-          else
+          if (ls == 0)
           {
-            int ls = int.Parse(lsn), step = ls == 4 ? 3 : ls;
-            float lr = step == 3 ? (ls == 4 ? Game.NoonRadiantRadius : Game.NoonRadius) : reach;
-            me.Combo = (1 << 3) | step;
-            if (step == 3 && ally != null)  // the ally's heal burst as the ring reaches them
-            {
-              V2 ringAt = me.Pos + V2.FromAngle(me.Aim) * Game.NoonAt;
-              float lag = Game.NoonMarkLag * Math.Min(1f, ally.Pos.DistanceTo(ringAt) / lr), since = st - LightbringerMotion.Steps[2].Dur * LightbringerMotion.NoonHit;
-              if (since >= 0f) gm.Effects.Add(new Effect { Kind = FxKind.LightMark, Pos = ally.Pos, Pos2 = new V2(1, lag), Color = Game.LightGold.WithAlpha(ls == 4 ? 1f : 0.5f), Radius = ally.Id, T = since, Dur = lag + 0.85f });
-            }
-            gm.Effects.Add(new Effect { Kind = FxKind.LightStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * lr, Color = Game.LightGold, Radius = me.Id * 10 + ls, T = st, Dur = step < 3 ? LightbringerMotion.Steps[step - 1].Dur + LightbringerMotion.Recover : LightbringerMotion.Steps[2].Dur * LightbringerMotion.NoonHit + LightbringerMotion.NoonLightTail });
+            gm.Effects.Add(new Effect { Kind = FxKind.BlindingDawn, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 100f, Color = Game.LightGold, Radius = me.Id, T = st, Dur = Game.BlindAt + Game.BlindTail });
+            break;
           }
+          me.Combo = (1 << 3) | step;
+          float hit = step == 3 ? LightbringerMotion.Steps[2].Dur * LightbringerMotion.NoonHit : Game.ShaftAt, size = step == 3 ? (ls == 4 ? Game.ColumnRadiantRadius : Game.ColumnRadius) : Game.ShaftRadius;
+          int strike = step == 3 ? (ls == 4 ? Game.LightRadiantFx : Game.LightColumnStrike) : step == 2 ? Game.LightWardStrike : Game.LightShaftStrike;
+          gm.Effects.Add(new Effect { Kind = FxKind.LightShaft, Pos = spot, Pos2 = new V2(hit, me.Id * 10 + strike), Color = Game.LightGold, Radius = size, T = st, Dur = hit + 1.2f });
+          if (ally != null && st >= hit) gm.Effects.Add(new Effect { Kind = FxKind.LightMark, Pos = ally.Pos, Pos2 = new V2(step == 2 || ls == 4 ? 2 : 1, 0f), Color = Game.LightGold.WithAlpha(ls == 4 ? 1f : 0.5f), Radius = ally.Id, T = st - hit, Dur = 0.85f });
+          gm.Effects.Add(new Effect { Kind = FxKind.LightStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 100f, Color = Game.LightGold, Radius = me.Id * 10 + ls, T = st, Dur = LightbringerMotion.Steps[step - 1].Dur + LightbringerMotion.Recover });
           break;
         }
         case WeaponId.Katana:  // KATANA=<0-6> where the combo waits; KATANAMOVE=dash|sweep|spin|burst|caltrops|kill|idle

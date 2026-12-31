@@ -31,6 +31,7 @@ namespace Arena
         BlastReturn,
         BlastTide,
         Bleed,
+        BlindingDawn,
         BloodCoat,
         BloodFreeze,
         BloodSeed,  // a Blood Garden seed flying from Pos to Pos2 over Dur (BloodGarden.cs, Game/BloodGardenLook.cs)
@@ -173,6 +174,7 @@ namespace Arena
         Lifeline,
         LightCone,
         LightMark,
+        LightShaft,
         LightStep,
         Link,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
@@ -256,7 +258,6 @@ namespace Arena
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
         StoneSlam,
         Strike,
-        Sunlance,
         Supernova,  // the Radiant Orb's Alt gathering (Pos = where, Pos2 = the caster, Radius = owner * 1000 + its reach; Core/Supernova.cs)
         SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
         TalismanBurst,
@@ -371,6 +372,7 @@ namespace Arena
         BlastTideGather,
         BlastTideWave,
         BlastWhirl,
+        BlindingDawn,
         Blink,
         BlinkCast,  // Blink card (ArcanistAbilitySoundBank.cs): the teleport.
         BlizzardCast,
@@ -784,15 +786,12 @@ namespace Arena
         KusariSnap,
         KusariThrow,
         LanceBreach,
-        LanceFizzle,
-        LanceGather,
         LanceHaul,
         LanceHitHeavy,
         LanceHitSfx,
         LanceHookOut,
         LanceImpactSfx,
         LanceJab,  // The Lance (LanceSoundBank.cs, the Breach): a jab, the Wide Sweep, the Breaching Thrust (from the click: the wind-up, then the thrust), a hit landing (and the; Breaching Thrust's heavy one), an Impact (a shoved enemy into another) and a wall slam, Hook & Haul thrown and its haul. Sent by the host; the first four use the Weapons volume.
-        LanceRelease,
         LanceSweep,
         LanceWall,
         LandSharkBite,
@@ -815,13 +814,14 @@ namespace Arena
         LegionHowl,
         LevelUp,
         LifelineSurge,
-        LightCut1,  // The Lightbringer (LightSoundBank.cs): Dawn and Mercy Cuts, Noon (from the click: the swell up to the blow, then the chord) and a Radiant Noon,; a cut landing, a crescent healing and warding an ally, the Sunlance gathering and released, and your own key with too little light.
+        LightCut1,  // The Lightbringer (LightSoundBank.cs): Dawn and Mercy Cuts, Noon (from the click: the swell up to the blow, then the chord) and a Radiant Noon,; a cut landing, a shaft of sunlight falling, a heal and a ward on an ally, and Blinding Dawn (from the key: the swell up to the burst).
         LightCut2,
         LightHeal,
         LightHit,
         LightNoon,
         LightOrbRise,
         LightRadiant,
+        LightShaft,
         LightWard,
         LitTankCannon,
         LitTankEngine,  // A Literal Tank (LitTankSoundBank.cs): the engine's loop, the main gun, the drop's whistle (sent with the cast), the landing,; the last seconds' beep, the hatch. The rest are played by each screen from the look or the shell, never sent.
@@ -1355,7 +1355,7 @@ namespace Arena
         public V2 KunaiMark;                          // Dragon Fang Kunai: where it bit last or stopped, to blink to (replicated)
         public float KunaiMarkT;                      //   for this much longer (replicated)
         public float FangBuffer;                      // host: a Dragon Fang click kept this much longer, to throw once one is ready (DragonFang.cs)
-        public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon or a Sunlance (replicated; Lightbringer.cs)
+        public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon (replicated; Lightbringer.cs)
         public int Combo;                             // Twin Blades, Censer and Bear Totem: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
         public float ComboT;
         public float BearRushT, BearRushWait;         // host: the Bear Totem's Bear Rush running (less damage taken) and its cooldown (BearClaws.cs)
@@ -1380,8 +1380,8 @@ namespace Arena
         public V2 FangAt;                             //   where the spinning pair is (replicated; Game/TwinBladesLook.cs draws them there)
         public float LanceHookCd;                     // Lance: until Hook & Haul can be thrown again (host)
         public bool LancePrimed;                      // Lance: a hook landed, so the next press is the Breaching Thrust (replicated: the fourth pip glows; Lance.cs)
-        public float LanceCd;                         // Lightbringer: until the Sunlance can be thrown again (host)
-        public float MercyT;                          // a Lightbringer's ward (Mercy Cut, Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
+        public float BlindCd;                         // Lightbringer: until Blinding Dawn is ready again (host)
+        public float MercyT;                          // a Lightbringer's ward (Mercy's shaft, a Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
         public byte Embers;                           // Censer: Embers lit by hits, spent by Censer Cast (replicated; Censer.cs)
         public float CenserCd;                        // Censer: until Censer Cast can be thrown again (host)
         // The Katana (Katana.cs; Docs/KatanaCombo.md): the combo's next step (0-4 a quick slash, 5 Engetsu, 6 the Momentum Burst), the last move
@@ -2173,7 +2173,6 @@ namespace Arena
         public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;
         public float HealAlly;    // host only: heals an ally it passes through
-        public float WardAlly;    // host only: wards an ally it passes through instead (Mercy Cut's crescent; Lightbringer.cs)
         public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
         public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)

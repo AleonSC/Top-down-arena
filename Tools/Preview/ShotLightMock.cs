@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // LIGHTCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; lightmock.sh runs it, 3 players): a move of the Lightbringer's rework acted out by the real figure, sword, allies and
-// enemies in the real arena (LightMock below); `today` and `today-alt` are the one in the game, played by the game. A mockup: nothing else is played by the game's rules, no damage
+// enemies in the real arena (LightMock below); `today` and `today-alt` are the ones in the game, played by the game (Daybreak and Blinding Dawn, built from these picks). A mockup: nothing else is played by the game's rules, no damage
 // or healing is dealt; Docs/LightbringerRework.md says what each is. lightmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static readonly Kit[] LkKits = { Kit.Soldier, Kit.Soldier };
@@ -19,20 +19,21 @@ static partial class Shot {
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var allies = g.Players.Values.Where(p => p != me).OrderBy(p => p.Id).Take(2).ToList();
     for (int i = 0; i < allies.Count; i++) {
-      var a = allies[i]; a.Kit = LkKits[i]; a.Role = LkRoles[i]; a.Def = Defs.Get(a.Role); a.Weapon = Defs.Weapon(a.Role, a.Kit, 0); a.MaxHp = 200f; a.Hp = 200f; a.Aim = 0f;
+      var a = allies[i]; a.Kit = LkKits[i]; a.Role = today ? Role.Tank : LkRoles[i];  // (blue in the game's own clips, so they don't read as enemies)
+      a.Def = Defs.Get(a.Role); a.Weapon = Defs.Weapon(a.Role, a.Kit, 0); a.MaxHp = 200f; a.Hp = 200f; a.Aim = 0f;
       foreach (var sl in a.Slots) sl.Id = AbilityId.None;
     }
-    var spots = today ? (alt ? new[] { new V2(250f, -38f), new V2(-52f, 66f) } : new[] { new V2(182f, -6f), new V2(-52f, 66f) }) : null;
-    var hp0 = today ? (alt ? new[] { 0.3f, 0.75f } : new[] { 0.35f, 0.55f }) : null;
+    var spots = today ? (alt ? new[] { new V2(40f, -108f), new V2(-92f, 66f) } : new[] { new V2(92f, -66f), new V2(92f, 66f) }) : null;
+    var hp0 = today ? (alt ? new[] { 0.4f, 0.55f } : new[] { 0.35f, 0.55f }) : null;
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
-    if (today) foreach (var at in alt ? new[] { new V2(92f, -12f), new V2(150f, -26f), new V2(204f, -30f), new V2(80f, 48f) } : new[] { new V2(58f, -26f), new V2(70f, 12f), new V2(56f, 46f), new V2(98f, -46f), new V2(108f, 40f) }) foes.Add(put(EnemyType.Grunt, home + at));
+    if (today) foreach (var at in alt ? new[] { new V2(92f, -12f), new V2(150f, -26f), new V2(204f, -30f), new V2(80f, 48f) } : new[] { new V2(60f, -20f), new V2(66f, 14f), new V2(112f, -28f), new V2(122f, 6f), new V2(116f, 34f) }) foes.Add(put(EnemyType.Grunt, home + at));
     else foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
-    float zoom = float.Parse(var_("LKZOOM", today ? (alt ? "3.5" : "4") : m.Zoom.ToString(inv)), inv); V2 look = today ? (alt ? new V2(104f, -10f) : new V2(66f, -6f)) : m.Look;
-    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 100 : 186) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
+    float zoom = float.Parse(var_("LKZOOM", today ? (alt ? "3.2" : "3.4") : m.Zoom.ToString(inv)), inv); V2 look = today ? (alt ? new V2(20f, -44f) : new V2(84f, -16f)) : m.Look;
+    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 132 : 150) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
-    var lance = typeof(Game).GetMethod("HostSunlance", inst);
+    var blind = typeof(Game).GetMethod("HostBlindingDawn", inst);
     ArenaApp.LkHome = home; ArenaApp.LkNow = m;
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
@@ -50,7 +51,7 @@ static partial class Shot {
         }
         a.InvulnT = 0f;
       }
-      if (alt && i == 18) { me.Light = 12; me.LanceCd = 0f; lance.Invoke(g, new object[] { me, home + spots[0] }); }
+      if (alt && i == 18) { me.BlindCd = 0f; blind.Invoke(g, new object[] { me }); }
       if (!today) {
         me.InvulnT = 9f; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
         // the shake through ClipFeel.cs, by the numbers the game would use (the hit-stop is Script's)

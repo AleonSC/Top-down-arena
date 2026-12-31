@@ -218,7 +218,7 @@ namespace Arena
             // ALT FIRE: weapons with an Alt press it on a loop (ShowcaseAlt.cs).
             input.WeaponAction = firing && AltFire && ShowcaseAlt.Held(Game, me, t, dt);
             if (input.WeaponAction && ShowcaseAlt.NeedsAlly(me.Weapon.Id))
-                input.AimAt = Game.ShowcaseAllyPos(0);  // the Sunlance goes through a teammate
+                input.AimAt = Game.ShowcaseAllyPos(0);  // an Alt that helps teammates (ShowcaseAlt.NeedsAlly)
             if (input.Fire && allies && me.Weapon.Id == WeaponId.AcupunctureNeedles)
             {
                 // The Acupuncture Needles' Fire heals: needles into a hurt teammate, hurt again every few seconds.
