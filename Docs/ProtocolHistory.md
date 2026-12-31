@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 660: the Vowguard's rework (Core/Vowguard.cs, `SyncVowguard`): `VgDashTo` (vec) is gone, as no move dashes.
 - 659: the Thug's rework (Core/ThugToss.cs, `SyncThug`): after its stage and clock, `ThugBare` (bool); while it lifts, holds or throws a Rioter, `ThugHeld` (int) and `ThugSpot` (vec).
 - 658: the Meteor held and let go (Core/Meteor.cs): `Msg.AbilityUp` (no payload); a Meteor zone's `Embers` is gone, in its place `Held` (bool) and `Marched` (float).
 - 657: the Twin Pistols' rework (Core/TwinPistols.cs, Core/Downpour.cs): a player's `TpLaserT` is gone; after `TpSide` come `TpStep` (byte), `TpToss` and `TpPour` (floats), then `TpCd` as before.

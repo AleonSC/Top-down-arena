@@ -65,7 +65,6 @@ namespace Arena
                 amount *= 1f - Math.Min(0.8f, CavGuard + p.Stats.UnbreakBonus);
             amount *= 1f - BellCut(p);  // braced under your Siege Bell (SiegeBell.cs)
             amount *= 1f - CereCut(p);  // the Ninja's Ceremonial Armor at full regalia (CeremonialArmor.cs)
-            amount *= 1f - VgCover(p);  // Cover Ally (Vowguard.cs)
             amount *= 1f - NodArmor(p);  // the Nodachi's Storm wind-ups (Nodachi.cs)
             amount *= 1f - ClotCut(p);      // Blood Lash's Clot
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearClaws.cs)
@@ -849,9 +848,9 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Bone Phalanx's shields: everything from the front stops, red aimed shots too (BonePhalanx.cs)
                 return;
             }
-            if (VgDomeStops(b))
+            if (VgWallStops(b))
             {
-                scratchIds.Add(b.Id);  // an Aegis Dome: enemy shots stop at its rim (Vowguard.cs)
+                scratchIds.Add(b.Id);  // a Rampart wall: enemy shots stop on it (Vowguard.cs)
                 return;
             }
             if (BridgeStops(b))

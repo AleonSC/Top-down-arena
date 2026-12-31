@@ -11,7 +11,7 @@ static partial class Shot {
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
     V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
-    me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.FireCd = 0f; me.VgChain = VowguardMotion.Pack(VowguardMotion.Presets[1][0], VowguardMotion.Presets[1][1]);  // (a chain with the Hallowed Slam)
+    me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.FireCd = 0f; me.VgStance = (byte)(id == WeaponId.Vowguard ? 1 : 0); me.VgChain = VowguardMotion.DefaultPack;  // (Sanctuary: the Halo)
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", inst); var foes = new Dictionary<Enemy, V2>();
     Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = at; };
     put(home + new V2(55f, -30f), EnemyType.Grunt); put(home + new V2(60f, 28f), EnemyType.Grunt); put(home + new V2(105f, 0f), EnemyType.Grunt); put(new V2(1500f, 80f), EnemyType.Brute);

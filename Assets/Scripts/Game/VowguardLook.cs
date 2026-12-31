@@ -12,9 +12,8 @@ namespace Arena
     ///   - the motion (DrawVgIdle, VgView): the drawn pose follows the move's on springs (overshoot and settle), strikes pull back
     ///     first (VowguardMotion.ShownPoseAt), each hit holds a moment (ShownT, with a shake), the shoulders turn with the swing, a
     ///     fast blade leaves three afterimages, a stance switch twirls the sword while the shield swings across, and at rest it sways;
-    ///   - each step's light (DrawVgStepFx): gold cuts, lanes, bursts and rings in Valor, jade sweeps and pulses in Sanctuary,
-    ///     green heal rings, the Cleave's crescent, a blue ward ring;
-    ///   - the Aegis Dome for its life (FxKind.VgDome, DrawVgDomeFx);
+    ///   - each step's light on the floor (DrawVgStepFx): gold cuts and lanes, jade and green rings; what stands in the air
+    ///     (the thrown shield, the Vow Lance, the Halo, the wall of light) is VowguardFxLook.cs;
     ///   - over the head two rows of diamonds, the stance you're in on top (one per step of your chain, finishers edged white),
     ///     the other dim under it; Faith as six dots under your feet; Sanctuary's guard as a faint jade arc in front.
     public partial class ArenaApp
@@ -22,7 +21,7 @@ namespace Arena
         static readonly Rgba VgEdgeDark = new Rgba(0.16f, 0.18f, 0.23f),
             VgGrip = new Rgba(0.36f, 0.27f, 0.2f), VgHealGreen = new Rgba(0.56f, 0.88f, 0.56f),
             VgWhite = new Rgba(0.98f, 0.99f, 1f), VgSilver = new Rgba(0.84f, 0.88f, 0.93f), VgFrame = new Rgba(0.75f, 0.78f, 0.85f);
-        const float VgLean = 0.35f;  // a move's lean is drawn this much (the body itself doesn't move but for a dash)
+        const float VgLean = 0.35f;  // a move's lean is drawn this much (the body itself doesn't move)
         const float VgBlade = 45f;   // grip to point
         const int VgHist = 12;       // drawn poses kept for the afterimages
 
@@ -37,7 +36,8 @@ namespace Arena
             public float[] X = new float[7], Vel = new float[7];  // the drawn pose and its speed
             public bool Live;
             public float Twirl = -1f;  // 0-1 through a stance switch's twirl
-            public Effect Fx;          // the step drawn last frame (its Wrap comes off when it ends)
+            public float[] Way;        // where the step playing has the shield (VgShieldWay), or null
+            public bool Away;          // the shield is out of your hand
             public float Clock;
             public readonly float[] HistT = new float[VgHist], HistSword = new float[VgHist], HistReach = new float[VgHist], HistAim = new float[VgHist];
             public readonly V2[] HistLean = new V2[VgHist];
@@ -88,16 +88,6 @@ namespace Arena
             var m = fx != null ? VowguardMotion.Of(Mathf.RoundToInt(fx.Radius) % 100) : null;
             float dur = fx != null ? fx.Dur - Game.VgFxTail : 1f;
             bool playing = m != null && m.Stance == p.VgStance && fx.T < dur, stopped = false;
-            if (v.Fx != null && (v.Fx != fx || !playing))
-            {
-                var was = VowguardMotion.Of(Mathf.RoundToInt(v.Fx.Radius) % 100);
-                if (was != null && was.Wrap != 0f)  // a full turn ends a turn round: take it off so the springs don't unwind it
-                {
-                    v.X[0] -= was.Wrap;
-                    v.X[2] -= was.Wrap;
-                }
-            }
-            v.Fx = playing ? fx : null;
             VgPose target;
             float aim = p.Aim;
             if (playing)
@@ -105,8 +95,6 @@ namespace Arena
                 float shown = VowguardMotion.ShownT(m, fx.T / dur * m.Dur, out stopped) / m.Dur;
                 target = VowguardMotion.ShownPoseAt(m, shown);
                 aim = (fx.Pos2 - fx.Pos).Angle;
-                if (m.Keep)
-                    target.Dx = target.Dy = 0f;  // (the body itself dashes)
                 v.Twirl = -1f;
             }
             else
@@ -129,6 +117,8 @@ namespace Arena
                 target.ShieldD += Mathf.Sin(b + 1f) * 0.7f;
                 target.Shield += Mathf.Sin(b + 0.5f) * 2f;
             }
+            bool mine = m != null && m.Stance == p.VgStance;
+            v.Way = VgShieldWay(p, mine ? fx : null, mine ? m : null, out v.Away);
             var tg = VgArr(target);
             if (!v.Live)
             {
@@ -159,7 +149,7 @@ namespace Arena
             float guard = p.VgStance == 1 ? (pose.ShieldS > 1.15f ? 1f : 0.45f) : (Game.VgGuardHalf(p) > 0f ? 0.6f : 0f);
             if (!KmWakes(p))  // (its real path instead: Views/Models/KnightMoves.cs)
                 DrawVgGhosts(v, o, VgCol(p.VgStance));
-            DrawVgPose(o, aim, pose, VgCol(p.VgStance), 1f, twist, guard);
+            DrawVgPose(o, aim, pose, VgCol(p.VgStance), 1f, twist, guard, v.Way, v.Away);
             DrawVgGuard(p, t);
             DrawVgPips(p, t);
         }
@@ -207,23 +197,32 @@ namespace Arena
         }
 
         /// Both arms, pauldrons, the shield and the sword for a pose round `o` facing `aim`; the shoulders turned by `twist`
-        /// (radians), the shield's light lattice as strong as `guard` (0-1).
-        void DrawVgPose(V2 o, float aim, VgPose m, Rgba stanceCol, float alpha, float twist = 0f, float guard = 0f)
+        /// (radians), the shield's light lattice as strong as `guard` (0-1). `way` puts the shield somewhere a move takes it
+        /// and `away` leaves it out of your hand (the 3D view: VowguardFxLook.cs).
+        void DrawVgPose(V2 o, float aim, VgPose m, Rgba stanceCol, float alpha, float twist = 0f, float guard = 0f, float[] way = null, bool away = false)
         {
+            V2 stand = o;
             o += LnRot(new V2(m.Dx * VgLean, m.Dy * VgLean), aim);
-            float sw = aim + m.Sword * MathX.Pi / 180f, sh = aim + m.Shield * MathX.Pi / 180f;
-            V2 dS = V2.FromAngle(sw), dL = V2.FromAngle(sh);
-            V2 hR = o + dS * (7f + 7f * m.Reach), hL = o + dL * (m.ShieldD * 0.7f + 3f);
+            float sw = aim + m.Sword * MathX.Pi / 180f;
+            V2 dS = V2.FromAngle(sw), hR = o + dS * (7f + 7f * m.Reach), hL, dL;
+            float size, up;
+            VgShieldSpot(stand, o, aim, m, way, out hL, out dL, out size, out up);
             V2 sR = o + LnRot(new V2(1f, 9.5f), aim + twist), sL = o + LnRot(new V2(1f, -9.5f), aim + twist);
             if (WpPose(o, alpha, "VowSword"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
                 wpHot = stanceCol.WithAlpha(1f);
                 WpAdd("VowSword", hR, dS);
-                WpAdd("VowShield", hL, dL, 0.85f + 0.15f * m.ShieldS);
-                WpArm(1, hR, dS); WpArm(-1, hL, dL.Orthogonal());
+                wpZ = up;
+                if (!away)
+                    WpAdd("VowShield", hL, dL, 0.85f + 0.15f * size);
+                wpZ = 0f;
+                WpArm(1, hR, dS);
+                wpZ = up;
+                WpArm(-1, hL, dL.Orthogonal());
+                wpZ = 0f;
                 WpDone();
-                if (guard > 0f)
-                    VgLattice(hL, dL, m.ShieldS, stanceCol, alpha, guard);
+                if (guard > 0f && !away)
+                    VgLattice(hL, dL, size, stanceCol, alpha, guard);
                 return;
             }
             DrawVgSword(hR + new V2(3f, 4f), dS, true, stanceCol, alpha);  // its shadow
@@ -235,6 +234,23 @@ namespace Arena
             LancePauldron(sL, aim + twist, alpha);
             Circle(hR, 4.6f, LnDark.WithAlpha(alpha), 12);
             Circle(hR, 3.9f, LnGlove.WithAlpha(alpha), 12);
+        }
+
+        /// The shield's place and face: its pose's, or where the move playing takes it.
+        void VgShieldSpot(V2 stand, V2 o, float aim, VgPose m, float[] way, out V2 at, out V2 face, out float size, out float up)
+        {
+            if (way == null)
+            {
+                face = V2.FromAngle(aim + m.Shield * MathX.Pi / 180f);
+                at = o + face * (m.ShieldD * 0.7f + 3f);
+                size = m.ShieldS;
+                up = 0f;
+                return;
+            }
+            at = stand + LnRot(new V2(way[0], way[1]), aim);
+            face = V2.FromAngle(aim + way[3] * MathX.Pi / 180f);
+            size = way[4];
+            up = way[2];
         }
 
         /// A convex shape filled as a fan.
@@ -344,23 +360,22 @@ namespace Arena
                 int last = (v.HistN - 1 + VgHist) % VgHist;
                 float aim = v.HistN > 0 ? v.HistAim[last] : p.Aim;
                 V2 o = p.Disp + LnRot(new V2(m.Dx * VgLean, m.Dy * VgLean), aim);
-                V2 dS = V2.FromAngle(aim + m.Sword * MathX.Pi / 180f), dL = V2.FromAngle(aim + m.Shield * MathX.Pi / 180f);
-                V2 hR = o + dS * (7f + 7f * m.Reach), hL = o + dL * (m.ShieldD * 0.7f + 3f);
+                V2 dS = V2.FromAngle(aim + m.Sword * MathX.Pi / 180f), hR = o + dS * (7f + 7f * m.Reach), hL, dL;
+                float size, up;
+                VgShieldSpot(p.Disp, o, aim, m, v.Way, out hL, out dL, out size, out up);
                 Rgba col = VgCol(p.VgStance);
                 GlowDisc(hR + dS * 3f, 7f, col, 0.5f);
                 for (int i = 1; i <= 3; i++)
                     GlowDisc(hR + dS * (VgBlade * i / 4f), 8f, col, 0.18f);
-                V2 c = hL - dL * (10f * m.ShieldS);
-                GlowDisc(c + dL * (13.25f * m.ShieldS), 12f * m.ShieldS, col, p.VgStance == 1 ? 0.45f : 0.3f);
+                if (!v.Away)
+                    GlowDisc(hL - dL * (10f * size) + dL * (13.25f * size), 12f * size, col, p.VgStance == 1 ? 0.45f : 0.3f);
             }
         }
 
-        /// Sanctuary's guard (or a move's wider one) as a faint arc in front.
+        /// Sanctuary's guard as a faint arc in front.
         void DrawVgGuard(Player p, float t)
         {
             float half = Game.VgGuardHalf(p);
-            if (half <= 0f && p.VgStance == 1)
-                half = Game.VgSanctHalf;
             if (half <= 0f)
                 return;
             float r = Game.VgGuardRadius(p);
@@ -459,157 +474,57 @@ namespace Arena
             Arc(o, r, 6f * (1f - p) + 0.5f, col.WithAlpha(0.9f * (1f - p)), 40);
         }
 
-        /// One step's light, from its effect's age.
+        /// One step's light on the floor, from its effect's age.
         void DrawVgStepFx(Effect fx)
         {
             int id = Mathf.RoundToInt(fx.Radius);
             var m = VowguardMotion.Of(id % 100);
             if (m == null)
                 return;
-            Player owner;
-            game.Players.TryGetValue(id / 100, out owner);
             float dur = Mathf.Max(0.05f, fx.Dur - Game.VgFxTail), t = fx.T / dur;
             float aim = (fx.Pos2 - fx.Pos).Angle;
             V2 dir = V2.FromAngle(aim), right = new V2(-dir.Y, dir.X);
-            V2 o = fx.Pos;
             var pose = VowguardMotion.PoseAt(m, Mathf.Min(1f, t));
-            V2 lean = m.Keep ? new V2(0f, 0f) : dir * (pose.Dx * VgLean) + right * (pose.Dy * VgLean);
-            V2 k = (m.Keep && owner != null ? owner.Disp : o) + lean;
+            V2 k = fx.Pos + dir * (pose.Dx * VgLean) + right * (pose.Dy * VgLean);
             Rgba gold = Game.VgGold, jade = Game.VgJade;
-            V2 shieldAt = k + V2.FromAngle(aim + pose.Shield * MathX.Pi / 180f) * pose.ShieldD;
             switch (m.Id)
             {
                 case VgMove.EdgeCut:
                     VgSweep(k, aim, t, 0.28f, 0.62f, 100f, -65f, 115f, gold);
                     break;
-                case VgMove.RimBash:
-                    VgBurst(k + dir * 58f, t, 0.45f, 0.75f, gold);
+                case VgMove.BackCut:
+                    VgSweep(k, aim, t, 0.28f, 0.62f, -95f, 80f, 115f, gold);
                     break;
-                case VgMove.LungeThrust:
-                    VgLane(k, dir, 14f, 165f, 26f, t, 0.45f, 0.85f, gold);
+                case VgMove.RisingCut:
+                    VgSweep(k, aim, t, 0.3f, 0.6f, 45f, -45f, 115f, gold);
+                    VgBurst(k + dir * 52f, t, 0.45f, 0.85f, gold);
                     break;
-                case VgMove.ShieldHook:
-                {
-                    float p = VgWin(t, 0.42f, 0.9f);
-                    if (p < 0f)
-                        break;
-                    float tx = 140f - 60f * VgEase(p);
-                    for (int i = 0; i < 3; i++)
-                    {
-                        V2 c = k + dir * (tx - 14f - i * 14f);
-                        Line(c + dir * 6f - right * 8f, c, 2.2f, gold.WithAlpha(1f - p));
-                        Line(c + dir * 6f + right * 8f, c, 2.2f, gold.WithAlpha(1f - p));
-                    }
+                case VgMove.VowLance:
+                    VgLane(k, dir, 14f, m.Hits[0].Reach, 30f, t, 0.52f, 1.1f, gold);
+                    VgBurst(k + dir * 30f, t, 0.52f, 0.85f, gold, 36f);
                     break;
-                }
-                case VgMove.TwinStrike:
-                    VgSweep(k, aim, t, 0.2f, 0.42f, 100f, -60f, 105f, gold);
-                    VgBurst(k + dir * 62f, t, 0.68f, 0.95f, gold);
+                case VgMove.Halo:
+                    VgPulse(k, VowguardMotion.HaloR, t, 0.55f, 1.3f, VgHealGreen);
                     break;
-                case VgMove.MercySpin:
-                    VgSweep(k, aim, t, 0.15f, 0.85f, 80f, -280f, 95f, gold);
+                case VgMove.Rampart:
+                    VgBurst(k + dir * VowguardMotion.WallR, t, 0.45f, 0.9f, gold, 40f);
                     break;
-                case VgMove.JudgmentCleave:
-                {
-                    VgLane(k, dir, 14f, 130f, 30f, t, 0.52f, 0.85f, gold);
-                    float p = VgWin(t, 0.55f, 1.25f);
-                    if (p < 0f)
-                        break;
-                    V2 c = k + dir * (40f + p * 300f);
-                    float a = 1f - p * 0.7f;
-                    VgBand(c, 40f, 50f, aim - 1.05f, aim + 1.05f, gold.WithAlpha(0.55f * a));
-                    VgBand(c, 47f, 50f, aim - 0.95f, aim + 0.95f, new Rgba(1f, 1f, 1f, 0.8f * a));
+                case VgMove.Slam:
+                    VgPulse(k, Game.VgSlamR, t, 0.27f, 1f, jade);
                     break;
-                }
-                case VgMove.ShieldCharge:
-                {
-                    float p = VgWin(t, 0.2f, 0.62f);
-                    if (p >= 0f)
-                        for (int i = -2; i <= 2; i++)
-                            Line(k - dir * 60f + right * (i * 6f), k - dir * 18f + right * (i * 6f), 1.6f, gold.WithAlpha(0.7f * (1f - p)));
-                    VgBurst(k + dir * 30f, t, 0.52f, 0.8f, gold, 36f);
-                    break;
-                }
-                case VgMove.HallowedSlam:
-                {
-                    float p = VgWin(t, 0.52f, 0.98f);
-                    if (p >= 0f)
-                    {
-                        float r = 20f + 100f * VgEase(p);
-                        Circle(k, r, gold.WithAlpha(0.12f * (1f - p)), 40);
-                        Arc(k, r, 7f * (1f - p) + 0.5f, gold.WithAlpha(1f - p), 40);
-                    }
-                    VgPulse(k, 160f, t, 0.58f, 1f, VgHealGreen);
-                    break;
-                }
-                case VgMove.RaiseGuard:
-                {
-                    float p = VgWin(t, 0.1f, 0.9f);
-                    if (p < 0f)
-                        break;
-                    float a = Mathf.Sin(p * MathX.Pi), h = 80f * MathX.Pi / 180f;
-                    VgBand(k, 28f, 44f, aim - h, aim + h, jade.WithAlpha(0.12f * a));
-                    VgBand(k, 41f, 44f, aim - h, aim + h, jade.WithAlpha(0.85f * a));
-                    break;
-                }
-                case VgMove.GuardedJab:
-                    VgLane(k + right * 6f, dir, 20f, 140f, 14f, t, 0.45f, 0.8f, jade);
-                    break;
-                case VgMove.DeflectSweep:
-                    VgSweep(k, aim, t, 0.25f, 0.6f, -70f, 70f, 82f, jade);
-                    break;
-                case VgMove.Sidestep:
-                {
-                    float p = VgWin(t, 0.02f, 0.7f);
-                    if (p >= 0f)
-                        Circle(o, 13f, jade.WithAlpha(0.3f * (1f - p)), 18);
-                    break;
-                }
-                case VgMove.CoverAlly:
-                {
-                    float p = VgWin(t, 0.05f, 0.7f);
-                    if (p >= 0f && owner != null)
-                        Line(o, owner.VgDashTo, 1.6f, jade.WithAlpha(0.6f * (1f - p)));
-                    break;
-                }
-                case VgMove.RallyTap:
-                    VgBurst(shieldAt, t, 0.42f, 0.65f, jade, 16f);
-                    VgPulse(k, 160f, t, 0.45f, 1.1f, VgHealGreen);
-                    break;
-                case VgMove.BulwarkAbsorb:
-                {
-                    float p = VgWin(t, 0.1f, 0.82f);
-                    if (p >= 0f)
-                    {
-                        Circle(shieldAt, 8f + 12f * p, jade.WithAlpha(0.15f + 0.3f * p), 18);
-                        float h = 90f * MathX.Pi / 180f;
-                        VgBand(k, 38f, 40f + 5f * p, aim - h, aim + h, jade.WithAlpha(0.5f + 0.4f * p));
-                    }
-                    VgPulse(k, 170f, t, 0.82f, 1.15f, VgHealGreen);
-                    break;
-                }
-                case VgMove.AegisDome:
-                    VgBurst(shieldAt, t, 0.42f, 0.7f, jade, 24f);
-                    break;
-                case VgMove.SanctifiedWard:
-                    VgPulse(k, 180f, t, 0.45f, 1.1f, Game.VgWardBlue);
+                case VgMove.Snap:
+                    VgLane(k, dir, 14f, Game.VgSnapReach, 2f * Game.VgSnapWidth, t, 0.22f, 0.85f, gold);
                     break;
             }
         }
 
-        /// An Aegis Dome for its life: a jade dome over where the shield was planted, fading at the end.
-        void DrawVgDomeFx(Effect fx)
+        /// Rampart's wall on the floor (the wall of light itself stands in the air: VowguardFxLook.cs).
+        void DrawVgWallFx(Effect fx)
         {
-            float grow = Mathf.Clamp01(fx.T / 0.25f), fade = Mathf.Clamp01((fx.Dur - fx.T) / 0.3f), r = fx.Radius * VgEase(grow);
-            float a = fade, t = fx.T;
-            Circle(fx.Pos, r, Game.VgJade.WithAlpha(0.09f * a), 48);
-            Arc(fx.Pos, r, 2.4f, Game.VgJade.WithAlpha(0.8f * a), 48);
-            Arc(fx.Pos, r - 6f, 1f, Game.VgJade.WithAlpha((0.25f + 0.1f * Mathf.Sin(t * 8f)) * a), 48);
-            for (int i = 0; i < 6; i++)  // a hex lattice turning slowly round the rim
-            {
-                V2 at = fx.Pos + V2.FromAngle(i * MathX.Tau / 6f + t * 0.6f) * (r * 0.62f);
-                Polygon(at, 9f, 6, t * 0.6f, Game.VgJade.WithAlpha(0.08f * a));
-            }
+            if (Ef3D)
+                return;
+            float aim = (fx.Pos2 - fx.Pos).Angle, fade = Mathf.Clamp01((fx.Dur - fx.T) / 0.3f);
+            VgBand(fx.Pos, VowguardMotion.WallR - 4f, VowguardMotion.WallR, aim - VowguardMotion.WallHalf, aim + VowguardMotion.WallHalf, Game.VgGold.WithAlpha(0.85f * fade));
         }
     }
 }

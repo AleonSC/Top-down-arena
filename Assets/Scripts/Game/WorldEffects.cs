@@ -262,9 +262,9 @@ namespace Arena
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
             d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Twin Crush's shockwave (NunchakuLook.cs)
-            d[(int)FxKind.NodStep] = (fx, f, t) => DrawNodStepFx(fx);
+            d[(int)FxKind.NodStep] = (fx, f, t) => DrawNodStepFx(fx);  // the Nodachi's crescents, moon, shockwave and jabs (NodachiLook.cs)
             d[(int)FxKind.VgStep] = (fx, f, t) => DrawVgStepFx(fx);  // the Vowguard's cuts, lanes, pulses (VowguardLook.cs)
-            d[(int)FxKind.VgDome] = (fx, f, t) => DrawVgDomeFx(fx);  // an Aegis Dome  // the Nodachi's crescents, moon, shockwave and jabs (NodachiLook.cs)
+            d[(int)FxKind.VgWall] = (fx, f, t) => DrawVgWallFx(fx);  // Rampart's wall (the standing light: VgDraw, VowguardFxLook.cs)  // the Nodachi's crescents, moon, shockwave and jabs (NodachiLook.cs)
             d[(int)FxKind.NunCounter] = (fx, f, t) => DrawNunCounterFx(fx);  // NunchakuLook.cs
             d[(int)FxKind.KnuckleSlam] = (fx, f, t) => DrawKnuckleSlamFx(fx);  // ArcKnucklesLook.cs
             d[(int)FxKind.KnuckleArc] = (fx, f, t) => DrawKnuckleArcFx(fx);

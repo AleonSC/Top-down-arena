@@ -283,8 +283,9 @@ namespace Arena
         VeinRush,
         VenomDart,
         VenomSpread,
-        VgDome,
-        VgStep,  // VgStep: one Vowguard step, drawn from its age (Pos = the knight, Pos2 = along the aim, Radius = their id * 100 + the VgMove, Dur = the move + Game.VgFxTail); VgDome: an Aegis Dome for its life (Radius = its size; Core/Vowguard.cs, Game/VowguardLook.cs)
+        VgStep,  // VgStep: one Vowguard step, drawn from its age (Pos = the knight, Pos2 = along the aim, Radius = their id * 100 + the VgMove, Dur = the move + Game.VgFxTail; Core/Vowguard.cs, Game/VowguardLook.cs)
+        VgToss,  // VgToss: a leg of the thrown shield (Pos = from, Pos2 = to, Radius = their id * 10 + the phase, Dur = the flight)
+        VgWall,  // VgWall: Rampart's wall of light for its life (Pos = its centre, Pos2 = along its aim at WallR, Radius = their id)
         VortexWisp,  // VortexWisp: an enemy shot swept away by a Vortex (Pos = where, Pos2 = the storm's middle, Radius = the shot's size, Color = its colour; Core/Vortex.cs, Game/VortexLook.cs)
         WallSplash,
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
@@ -1777,14 +1778,11 @@ namespace Arena
         public float NodT = 99f, NodSwitchCd;  // host only: since the last step, until the key switches again
         public byte VgStance;                  // Vowguard: 0 Valor, 1 Sanctuary (replicated; Vowguard.cs)
         public byte VgAtV, VgAtS;              // Vowguard: each stance's place in its chain, the step the next press plays (replicated)
-        public byte VgMoveId = (byte)VgMove.None, VgCount;  // Vowguard: the last step's move and a count of steps (replicated: your game moves you)
+        public byte VgMoveId = (byte)VgMove.None, VgCount;  // Vowguard: the last step's move and a count of steps (replicated)
         public byte VgFaith;                   // Vowguard: Faith, 0-6, spent by finishers (replicated: the pips)
-        public V2 VgDashTo;                    // Vowguard: where the last dash or hop ends (replicated)
         public byte[] VgChain = VowguardMotion.DefaultPack;  // Vowguard: their chains (VowguardMotion.Pack), from the run's start on every machine
         public float VgT = 99f, VgDur, VgIdle, VgSwitchCd, VgBlockT;  // host only: the step's clock and length, since it ended, the key's and the block sound's cooldowns
-        public byte VgSoak;                    // host only: shots Bulwark Absorb soaked this step
-        public int VgCoverId;                  // host only: the ally the last Cover Ally went to
-        public float VgCoverT;                 // host only: Cover Ally's guard on this player
+        public float VgSlamCd, VgSnapCd;       // host only: until the switch's Slam, Snap, are ready again
         public readonly int[] EsSt = new int[2];          // Embolus Spears: each hand's spear (Game.EsInHand, EsFlying, EsStuck, EsReturning, EsHardening; replicated; EmbolusSpears.cs)
         public readonly V2[] EsPos = new V2[2], EsDir = new V2[2];  // Embolus Spears: each spear's middle and the way its point faces (replicated)
         public readonly float[] EsPaid = new float[2], EsT = new float[2];  // host only: the health each spear cost; its distance flown, or time stuck or hardening

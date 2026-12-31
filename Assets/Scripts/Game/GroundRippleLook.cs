@@ -133,15 +133,6 @@ namespace Arena
                             }
                     return false;
                 }
-                case FxKind.VgStep:        // Vowguard: Hallowed Slam
-                {
-                    var move = VowguardMotion.Of(code % 100);
-                    if (move == null || move.Id != VgMove.HallowedSlam)
-                        return false;
-                    reach = move.Hits[0].Reach;
-                    age -= move.Hits[0].T * (fx.Dur - Game.VgFxTail);
-                    return true;
-                }
                 case FxKind.BlastCut:      // Blood Blast: Sanguine Cleave
                 {
                     if (code % 10 != 5)

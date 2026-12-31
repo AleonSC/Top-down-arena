@@ -1,6 +1,8 @@
 # Vowguard rework (design)
 
-Status: **chain builder up** (Dec 31), waiting for the owner's chains. What's in the game is `Docs/Vowguard.md`.
+Status: **built** (Dec 31, protocol 660): the owner's chains are the default (Valor: Edge Cut, Backhand Cut, Rising Cut,
+Shield Toss, Vow Lance; Sanctuary: Halo, Rampart), the switch is Slam and Snap, and the other old moves are removed. What's
+in the game is `Docs/Vowguard.md`; this page is the record of the mockups.
 
 ## The owner's decisions
 - **Alt stays a stance change** (Valor, Sanctuary).
@@ -40,7 +42,8 @@ there, and the builder starts from those. Clips: `Tools/Preview/vowmock.sh 1 mv-
 | `halo` | Halo (finisher) | ring of light, 160 px: 15 ward, heals 10, foes pushed out |
 | `rampart` | Rampart (finisher) | a crescent wall of light for 3 s, stops shots, heals 3/s behind |
 
-The editor holds nine moves a stance today; which ones stay is decided by the chains picked here (ask before removing any).
+The owner kept only the moves in their chains (the other 17 old moves are deleted).
+Owner's note on the Valor chain: a second Edge Cut after the first, the opposite direction (Backhand Cut).
 
 ## First round (not wanted)
 Three fixed Fire options and three cooldown Alts in place of the stances. Turned down: Alt must stay a stance change.
