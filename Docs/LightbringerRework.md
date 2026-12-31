@@ -1,6 +1,30 @@
 # Lightbringer rework (design)
 
-Status: **built** (Nov 2026, protocol 208) with Sunlance as the alt; Dawnguard was not built. Mockup: `Docs/Mockups/lightbringer-rework.html` (built on the Twin Blades mockup engine: posed sword arm, trails, hit sparks, a scrubbable replay, a playable Try it, and a loop of each move, covering the chain, the
+Status: **second rework mocked up** (Dec 31), waiting for the owner's pick. The first rework (below) is what's in the game.
+
+## Second rework: mockups
+Pick one Fire and one Alt (`Tools/Preview/lightmock.sh`, clips on the pick page). Skipping one keeps today's.
+The light gauge and the Radiant third press stay with whichever Fire is picked; the new Alts run on a cooldown, so light then
+only powers Radiant. Numbers are first guesses.
+
+| Id | Fire | What | Numbers |
+|---|---|---|---|
+| `sparks` | Struck Sparks | cut, backhand, rising spin; every enemy cut sheds a spark that flies to a hurt ally | 18 / 18 / 30, spark heals 3-6, ~60 DPS |
+| `daybreak` | Daybreak | each cut drops a sunlight shaft where the blade points; third: a column | 16 + 14 shaft, column 45 in 84 px, heals 8 / 20, ~58 DPS |
+| `bell` | Morning Bell | the sword flipped, struck with the hilt; each blow tolls a ring | 20 / 20 / 40, rings 70-170 px, heals 3 / 3 / 14, third stuns, ~57 DPS |
+
+| Id | Alt (in place of Sunlance) | What | Numbers |
+|---|---|---|---|
+| `arise` | Arise | a leap on wings of light to a fallen or hurt ally, who is knighted | ~12 s, 300 px, revive or 40% HP, +25% damage 5 s |
+| `guardian` | Guardian Blade | a sword of light by an ally: swats shots, cuts attackers, heals | ~10 s, lasts 5 s, cuts 14, heals 5/s |
+| `flash` | Blinding Dawn | sword to the sky: a sunburst blinds, pops shots, heals | ~9 s, 200 px, stun 1.2 s, heals 15 |
+| `path` | Sunpath | a road of light to an ally; run it | ~10 s, lasts 4 s, +40% speed, heals 6/s, burns 10/s |
+
+---
+
+## First rework (Nov 2026)
+
+Status: **built** (protocol 208) with Sunlance as the alt; Dawnguard was not built. Mockup: `Docs/Mockups/lightbringer-rework.html` (built on the Twin Blades mockup engine: posed sword arm, trails, hit sparks, a scrubbable replay, a playable Try it, and a loop of each move, covering the chain, the
 radiant finisher and both alt-attack candidates).
 
 ## Looks
