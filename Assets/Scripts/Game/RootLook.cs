@@ -94,16 +94,40 @@ namespace Arena
             Circle(c + new V2(r * 0.3f, r * 0.02f), r * 0.1f, eye, 6);
         }
 
-        /// FxKind.RootLash: a root whips out from you along your aim (Pos2 = its tip, Radius = half its width), is held for a
-        /// beat, then snaps back. f is how far through the effect's life it is.
-        void DrawRootLashFx(Effect fx, float f)
+        /// FxKind.TreantStep in the flat view: the lash, the sweep as a lash round the front, the fist and the landings as what the floor shows.
+        void DrawTreantStepFx(Effect fx)
+        {
+            if (In3D)
+                return;  // (Views/Models/TreantRodMoves.cs)
+            float t = fx.T;
+            switch (TnMoveOf(fx))
+            {
+                case TreantMove.RootLash: DrawRootLash(fx, t, TnSizeOf(fx)); break;
+                case TreantMove.BrambleSweep:
+                {
+                    V2 to = fx.Pos2 - fx.Pos, dir = V2.FromAngle(to.Angle + TreantMotion.SweepAt(t));
+                    float k = TnOut(t, 0.1f, 0.21f) * (1f - TnS(t, 0.46f, 0.68f));
+                    DrawRoot(fx.Pos + dir * 10f, dir, Mathf.Max(0f, to.Length * k - 10f), 13f, 6f, t * 20f, 1f, false, true, true);
+                    break;
+                }
+                case TreantMove.TreantsFist:
+                    TnWarn(fx.Pos2, TnSizeOf(fx), (t - TreantMotion.FistDrive) / (TreantMotion.FistHit - TreantMotion.FistDrive));
+                    TnHole(fx.Pos2, t - TreantMotion.FistHit, 44f, 0.5f);
+                    break;
+                case TreantMove.TearLoose: TnHole(fx.Pos, t - TreantMotion.TearHit, 30f, 2f); break;
+                case TreantMove.Plant: DrawTreantPlantFx(fx, TnSizeOf(fx)); break;
+            }
+        }
+
+        /// A root whips out from you along your aim (Pos2 = its tip), `half` the width it hits, is held for a beat, then snaps back.
+        void DrawRootLash(Effect fx, float t, float half)
         {
             V2 to = fx.Pos2 - fx.Pos;
             float reach = to.Length;
             if (reach < 1f)
                 return;
             V2 dir = to / reach;
-            float t = f * Game.RootFxTime, len;
+            float len;
             if (t < RootOut)
                 len = reach * (1f - (1f - t / RootOut) * (1f - t / RootOut));  // fast, easing into its length
             else if (t < RootOut + RootHold)
@@ -115,8 +139,8 @@ namespace Arena
             // and three rootlets curl round your feet as it lashes and curl back in as it snaps home.
             V2 start = fx.Pos + dir * 10f;
             if (t > RootOut && t < RootOut + RootHold)  // the width it hit: a faint bark-coloured strip, so the line you aimed along reads
-                Line(start, start + dir * (reach - 10f), fx.Radius * 2f, RootBark.WithAlpha(0.1f));
-            DrawRoot(start, dir, Mathf.Max(0f, len - 10f), fx.Radius * 0.6f, wave, t * 28f, 1f, false, true, true);
+                Line(start, start + dir * (reach - 10f), half * 2f, RootBark.WithAlpha(0.1f));
+            DrawRoot(start, dir, Mathf.Max(0f, len - 10f), half * 0.6f, wave, t * 28f, 1f, false, true, true);
             float back = t > RootOut + RootHold ? Mathf.Clamp01((t - RootOut - RootHold) / RootBack) : 0f;
             DrawRootCollar(fx.Pos, dir, Mathf.Clamp01(t / RootOut) * (1f - back));
         }
