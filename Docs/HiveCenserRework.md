@@ -1,0 +1,24 @@
+# Hive Censer rework
+
+**Status: mockups, nothing is in the game.** The owner likes how the weapon works (2027-01-01), so every rule and number stays (`Core/HiveCenser.cs`); only the look and the body's moves change. Waiting for a pick of one of four looks.
+
+Clips: `Tools/Preview/hivemock.sh 1 today wax scarab silk plague` (looks: `ShotHiveLooks.cs`, scene: `ShotHiveMock.cs`). The real game runs under them: the insects follow the host's own swarms.
+
+## Today
+
+- Pour, swarm, shell and call are thin gold specks circling flat on the floor; in 3D they hardly read.
+- Nothing links the censer to the cursor, and the body holds one pose.
+- Hive Call is a faint ring: nothing shows that the swarms were sent.
+
+## The looks (one)
+
+| Look | Fire (the pour) | On an enemy | Shell on a teammate | Hive Call (Alt) |
+|---|---|---|---|---|
+| `wax` Honeyguard | lasso the censer overhead; two ropes of honey and bees | bees build a wax comb up round it, honey pools under it | amber comb plates lock on one by one | a giant queen bee dives, sting first: a crown of honey, the floor lights up as comb |
+| `scarab` Scarab Tomb | tip and shake it out like a sack; sand and jewelled scarabs | buried in a seething mound of sand | a gold and lapis sarcophagus closes from the feet, a sun over it | they tunnel under the floor, the ground heaves, a giant scarab bursts out |
+| `silk` Silk Moths | a slow dance, the censer drawn in an eight; moths and silk threads | wound into a cocoon in the middle of a web | a moon moth's eyed wings fold round them | a giant moon moth beats its wings down: rings of moon dust |
+| `plague` Plague Shade | staff planted, the free hand a claw working a long arm of locusts | a clawed hand comes out of the floor and squeezes it | a hooded shade holds them in its arms | a great skull of locusts rises, gapes and bites |
+
+- The shell's plates and bar show how much is left in every look; the comb, mound, cocoon and hand grow with the swarm's size.
+- Hive Call: the swarms still rush to the cursor as they do now; the giant lands 0.82 s after the press and is only for show (no damage of its own).
+- One drawn insect stands for 2 to 6 of the real ones, so they can be big enough to read.
