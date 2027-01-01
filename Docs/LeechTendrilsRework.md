@@ -1,6 +1,6 @@
 # Leech Tendrils rework
 
-**Status: mockups, waiting for the owner's pick**. Nothing is in the game yet. The mockups: `Tools/Preview/leechmock.sh` (`ShotLeechMock.cs`).
+**Status: mockups, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/Xpyu6z8gNu7QFSAGhZ1pCQ). Nothing is in the game yet. The mockups: `Tools/Preview/leechmock.sh` (`ShotLeechMock.cs`).
 
 ## Today
 
