@@ -36,7 +36,7 @@ namespace Arena
         public const byte DangerClose = 34;       // Grenade Launcher: Danger Close
         public const byte HoneyOn = 35;           // Honeybee Staff: on
         public const byte HoneyOff = 36;          // Honeybee Staff: off
-        public const byte NunGuard = 37;          // Nunchaku: guard
+        public const byte NunStance = 37;         // Nunchaku: stance
         public const byte WcStance = 38;          // Wind Clash: stance, by Tailwind or Thunderclap
         public const byte Embolus = 39;           // Embolus Spears
         public const byte BraceOn = 40;           // Bulwark Barrier: brace on

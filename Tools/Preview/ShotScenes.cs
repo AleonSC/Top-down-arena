@@ -2000,7 +2000,7 @@ static partial class Shot {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
       me.Role = Role.Dps; me.Kit = Kit.Ninja; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Ninja, 3); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(380f, 300f); me.Pos = me.Disp = home; me.Aim = 0f; me.NunGuard = false; me.NunSwats = 0; me.Combo = 0;
+      V2 home = new V2(380f, 300f); me.Pos = me.Disp = home; me.Aim = 0f; me.NunStance = 0; me.NunSwats = 0; me.Combo = 0;
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       var shoot = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
       var foes = new System.Collections.Generic.List<Enemy>();
