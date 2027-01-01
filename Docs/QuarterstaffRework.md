@@ -7,7 +7,7 @@ Status: **mockup** (Jan 1): nothing is in the game.
 - **No stance change**: one chain, and an Alt that **heals allies and damages enemies**.
 
 ## Mockup
-Pick page: <PAGE>. Picks are in its db (`picks`): `alt-...` (the Alt) and `chain-staff` (the chain built).
+Pick page: <https://claude.ai/artifact/PdWoVW1n62KgCkWLa9uTDW>. Picks are in its db (`picks`): `alt-...` (the Alt) and `chain-staff` (the chain built).
 Clips: `Tools/Preview/staffmock.sh 1 <clip> ...`; `today` and `today-alt` are played by the game, the rest is acted out.
 **Damage, heals and times are first guesses**; none of them is in the clips.
 
