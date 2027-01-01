@@ -139,10 +139,12 @@ namespace Arena
         HalberdHit,  // an enemy the Halberd struck (Pos = where, Pos2 = (id, the move or Game.HbHit...), Radius = the way it went)
         HalberdRend,  // a segment of Ground Rend's crack, Pos to Pos2 (Radius = the owner's id + its delay)
         HalberdStep,  // a Halberd move, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 100 + its HbMove)
-        HammerSlam,
+        HammerFly,  // the Storm Hammer in the air, from Pos to Pos2 (Radius = id * 10 + its HammerLeg, Dur = its time + Game.HammerFlyTail; Core/StormHammer.cs, Game/StormFxLook.cs)
+        HammerHit,  // an enemy it struck (Pos = where, Pos2 = (the enemy, id * 100 + the HammerMove or Game.HammerHit...), Radius = the way it went)
+        HammerSlam,  // its Charged Slam or Skyfall landing (Pos = where, Pos2 = the player, Radius = the reach; Game.HammerFell: which)
         HammerSwing,  // a Warhammer step, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 10 + step: 1 Sweep, 2 Upswing, 3 Slam, 4 Batter Up; Core/Warhammer.cs, Game/Views/Models/HammerMoves.cs)
         HammerSwingHit,  // an enemy it struck (Pos = where, Pos2 = (id, step; 5 one the ball ran into), Radius = the way it went)
-        HammerThrow,
+        HammerThrow,  // a Storm Hammer move, drawn from its age (Pos = the player, Pos2 = along the aim, Radius = id * 10 + its HammerMove)
         HarvestThrow,
         HeartBurst,
         HeartDrops,
@@ -155,9 +157,10 @@ namespace Arena
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
         HolyLanceSpear,  // one spear of Holy Lance Rain: its warning, fall, impact and healing glow
         HoneyHarvest,
+        ImpBurst,  // an imp, or a few on one enemy, going off (Pos2 = (how many, whose back), Radius = its reach; Core/ImpCaller.cs, Game/ImpCallerLook.cs); ImpSnap: the finger snap that lights them (Pos2.X = the player's id)
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
-        ImpSacrifice,
+        ImpSnap,
         Jab,
         JuggShard,
         KatanaBurst,
@@ -233,12 +236,12 @@ namespace Arena
         Repulse,
         RiftCollapse,  // a Rift Orb collapsing at Pos (Radius = the burst's reach, Pos2.X = how many it caught; Core/RiftOrb.cs, Game/RiftGrimoireLook.cs)
         Ring,
+        RingDanceEnd,  // RingDanceEnd: the imps let go of each other's hands (Pos2 = (the player's id, how many))
         RiotBlock,
         RocketBlast,
         RodArc,
         RodBolt,
         RodGround,
-        RootLash,
         RootSnare,
         RuinBurst,
         SacScythe,
@@ -282,7 +285,7 @@ namespace Arena
         ThugSlam,  // a Thug's throw or charge ending (Pos = where, Pos2 = (Game.SlamLand a Rioter thrown down / SlamDrop dropped / SlamWall it ran into a wall / SlamWallPlates and its plates broke, the way it sprays), Radius = its reach; Core/ThugToss.cs, Game/Views/Models/ThugMoves.cs)
         TitanSlam,
         TitheSnap,
-        TreantReplant,
+        TreantStep,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
         TwinBlast,  // the Twin Rifle's Blowback going off: Radius its reach, Pos2.X whose (Core/TwinBlowback.cs, Game/Views/Models/TwinRifleMoves.cs)
@@ -758,11 +761,13 @@ namespace Arena
         IceShardsForm,
         IceShardsLaunch,
         IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
+        ImpBurst,  // The Imp Caller (ThrowWeaponSoundBank.cs): imps going off, one landing on a back, the finger snap; RingDance, RingDanceBat: the dance, a shot batted away.
+        ImpLatch,
         ImplodeBlast,
         ImplodeSqueeze,
-        ImpMerge,
         ImpRise,
         ImpSend,
+        ImpSnap,
         IronFistPunch,
         JuggFlakPing,
         JuggShed,
@@ -995,6 +1000,8 @@ namespace Arena
         RevolverShot,
         RiftOrbCollapse,
         RiftOrbLob,
+        RingDance,
+        RingDanceBat,
         RiotAttack,
         RiotBag,  // The Riot Repeater (RiotSoundBank.cs): the Beanbag shot, landing and its shell going in; a rubber ball shot (and the lever), bouncing on
         RiotBagHit,
@@ -1139,6 +1146,7 @@ namespace Arena
         SwarmerChomp,  // The melee rushers (MeleeSounds.cs, from Docs/Mockups/melee-enemy-sounds.html): made on every machine from the enemies' replicated state, never sent.
         SwarmerDie,
         SwarmerPatter,
+        SwingBramble,  // The Treant Rod's sweep, and the rod driven in for its fist (TreantSoundBank.cs)
         SwingHeavy,
         SwingLight,
         SwingRoot,  // The Treant Rod (TreantSoundBank.cs, from Docs/Mockups/treant-rod-sounds-seeds.html): the root lash's leaf rustle, the Treant's seed shot (Pod Pop) and a seed landing (Tick). Sent, so quieter for allies.
@@ -1169,7 +1177,10 @@ namespace Arena
         TitleEnter,
         TitleKey,  // The menu title typing out (MenuIntro.cs, look B of Docs/Mockups/menu-typing-sounds.html): a key per letter, the space bar, and Enter on the last. Never sent.
         TitleSpace,
+        TreantPunch,  // a walking Treant's fist landing; the ground breaking under its fist or its roots; it tearing itself loose (TreantSoundBank.cs)
         TreantRise,
+        TreantSmash,
+        TreantTear,
         TrojanHorseArrow,  // Knight ability (KnightAbilitySoundBank.cs)
         TrojanHorseBoard,  // Knight ability (KnightAbilitySoundBank.cs)
         TrojanHorseBreak,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -2307,13 +2318,14 @@ namespace Arena
         public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5)
         public bool NoFrenzy;            // host: Legion's pack, which doesn't frenzy (the frenzy is for your other minions)
         public MinionDef Def => Kits.Get(Kind);
-        public bool Sent;                // host: a Wisp Lantern wisp or Imp Caller imp sent out at something
+        public bool Sent;                // host: a Wisp Lantern wisp sent out at something
         public bool Returning;           // host: a wisp flying back to you
         public int GoalEnemy;            // host: what it was sent at (0: just the point Goal)
         public V2 Goal;
         public float SentT;              // host: how long it has been out
         public int Stings;               // host: a Hive Drone's stings left on this sortie (QueenLoot.cs)
         public int LinkTo;               // replicated: the player a Soul Lantern is linked to (SoulLantern.cs)
+        public int Seat;                 // host: an Imp Caller imp's place behind you, from 1 (0: none yet) (ImpCaller.cs)
         public float Launch;             // host: a Bat Swarm bat circles its owner this long before it dives (BatSwarm in Minions.cs)
         public int BiteN;                // host: a Bat Swarm bat's bites so far (every other one shows a slash)
         public int Head;                 // host: a Hydra's next head to spit (Hydra.cs)

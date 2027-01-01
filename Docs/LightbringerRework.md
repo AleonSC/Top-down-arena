@@ -1,7 +1,30 @@
 # Lightbringer rework (design)
 
-Status: **second rework built** (Dec 31): the owner picked **Daybreak** (Fire) and **Blinding Dawn** (Alt). The first rework
+Status: **third rework is a mockup** (Jan 1, below); **second rework built** (Dec 31): the owner picked **Daybreak** (Fire) and **Blinding Dawn** (Alt). The first rework
 (below) is replaced; its Sunlance, crescents and Sundial ring are deleted.
+
+## Third rework: mockup (Jan 1)
+Waiting for the owner's picks; nothing of it is in the game. The owner wants **no stance change** on the Lightbringer: one chain, and an **Alt that
+heals and damages** (Blinding Dawn deals no damage). Pick page: https://claude.ai/artifact/BrtMW8Yrd21qj4cqzsLJmg (db `picks`: `chain-light`, and the
+Alts by id). Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `take` is the four-step chain and Sunblades in one go. Numbers are first guesses.
+
+| Id | Chain move | What | Numbers |
+|---|---|---|---|
+| `c-dawn` `c-mercy` `c-noon` | today's three | | as built |
+| `c-halo` | Halo Turn, a third step | a full turn; a ring of light runs out and pops shots | 18, ring 130 px heals 6 |
+| `c-sunfan` | Sunfan, in Mercy Cut's place | a backhand that throws five rays | 10 a ray, 215 px, heals 8 |
+| `c-sunray` | Sunray, in Halo Turn's place | a thrust that shoots a ray; each foe hit sends a mote of light to an ally | 22, 260 px line, 4 a mote |
+| `c-sunset` | Sunset, in Noon's place | a leap, the sun brought down on the blade's end | 45 in 84 px, heals 20 |
+
+| Id | Alt | What | Numbers (9-12 s cooldown) |
+|---|---|---|---|
+| `blades` | Sunblades | six swords of light: four fly through foes, two stand by the most hurt allies | 4 x 18, heals 2 x 25, 300 px |
+| `blacksun` | Black Sun | a black sun drags foes in and bursts; a mote flies to an ally off each | 30, pulls 205 px, 4 a mote |
+| `sunfall` | Sunfall | a leap on wings of light, a landing that hits everyone | 40 in 98 px, heals 20 |
+| `rise` | Second Sunrise | a rising cut sends a wave of light ahead | 28 in a 200 px fan, launches, heals 15 |
+| `streak` | Sunstreak | a dash through them and back; motes to allies | 14 + 18, 190 px, 4 a mote |
+| `sundial` | Sundial | the sword planted: a pool of sunlight | 24, then 8/s to foes and 7/s to allies, 118 px, 2.6 s |
+| `flare` | Searing Dawn | today's Blinding Dawn, now with damage | 24 in 200 px, stun 1 s, heals 15 |
 
 ## Built
 - **Dawn / Mercy:** cut 16, then a shaft 105 px out, 22° left / right of the aim, 0.25 s after the click: 40 px, 14 damage, heals 8.

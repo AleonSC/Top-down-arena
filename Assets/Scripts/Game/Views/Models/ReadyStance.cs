@@ -46,8 +46,6 @@ namespace Arena
                 return true;  // (an Elementalist casts with it: SpellMoves.cs)
             if (!WpReady || p == null || p.Weapon == null || !WpStances.TryGetValue(p.Weapon.Id, out var all) || LookDrawsArms(p))
                 return false;
-            if (p.Weapon.Id == WeaponId.StormHammer)
-                share = HammerAtRest(HammerPoseOf(p));  // StormHammerLook.cs
             st = all[0];
             return share > 0f;
         }

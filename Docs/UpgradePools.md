@@ -240,7 +240,7 @@ Spirit Chalk already has its card (Warding Ink), so it gets none here.
 | Bone Guard | Ossuary | Cages hold 0.5 s longer, and the skeletons shoot 30% faster |
 | Bear Totem | Deep Claws | The claws reach 15% farther, and their bleed is 30% stronger |
 | Sprite Staff | Wildfire Seeds | The firefly hops to 1 more enemy, and the sprites heal 20% more |
-| Treant Rod | Deep Roots | The root whip reaches 20% farther and heals allies it touches 30% more |
+| Treant Rod | Deep Roots | The root reaches 20% farther, and its healing is 30% stronger |
 | Wolf Whistle | Alpha Pack | Takedowns hit 30% harder and stun 0.3 s longer |
 | Wisp Lantern | Will-o'-Wisp | One more wisp orbits you |
 | Imp Caller | Imp Horde | Hold 1 more imp, and they come 20% faster |
@@ -286,7 +286,7 @@ One Rare card per Elementalist weapon (`Weapons = { that weapon }`, `MaxStacks =
 |---|---|---|
 | Flamethrower | Napalm | The stream reaches 15% farther, and its burn is 40% hotter |
 | Frost Lance | Glacier | The icicle is 20% longer, and its slow is 15% stronger (30% → 45%) |
-| Storm Hammer | Stormcaller | The hammer's lightning arcs to 1 more enemy, and its arcs hit 40% harder |
+| Storm Hammer | Stormcaller | The hammer's lightning arcs to 1 more enemy, Ricochet bounces once more, and its arcs hit 40% harder |
 | Radiant Orb | Sunstone | The orb, its spike and Supernova are 30% bigger, and it heals 30% more |
 | Chain Light | Prism | The cone reaches 20% farther and is 20° wider |
 | Nimbus | Cloudburst | The rain circle is 30% wider and heals 30% more |

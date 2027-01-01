@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom, Treant Rod Replant, Wisp Lantern Nova, Imp Caller Sacrifice.
+// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom, Wisp Lantern Nova (the Imp Caller's: ImpCaller.cs; the Treant Rod's: TreantRod.cs).
 static partial class Program
 {
     /// One Summoner (the host, player 1) with a friend watching; enemies are still, unshooting dummies; me stands at `From`.
@@ -146,41 +146,6 @@ static partial class Program
             Check(a.Hp == hpA && me.BloomReadyAt == 0f, "with another weapon, Bloom does nothing");
         }
 
-        // --- Treant Rod: Replant -------------------------------------------------------------------------------------------------
-        {
-            var r = SumAltSetup(Role.Healer, 1, dt);
-            var me = r.Me; var g = r.G;
-            Check(me.Weapon.Id == WeaponId.TreantRod, "Replant: the Healer Summoner's second weapon is the Treant Rod (" + me.Weapon.Id + ")");
-            r.Step(1f);
-            var treant = g.Minions.Values.FirstOrDefault(m => m.Owner == me.Id && m.Kind == MinionKind.Treant && m.Companion);
-            Check(treant != null, "the rod's Treant is out");
-            var near = r.Dummy(r.Aim + new V2(70f, 0f), false);
-            var far = r.Dummy(r.Aim + new V2(60f, 220f), false);
-            V2 near0 = near.Pos, far0 = far.Pos;
-            int fx0 = r.ClientFx(FxKind.TreantReplant), snare0 = r.ClientFx(FxKind.RootSnare);
-            r.Step(dt * 3f, true);
-            Check(treant.Pos.DistanceTo(r.Aim) < 5f && me.ReplantReadyAt > 0f, "Alt regrows the Treant at the cursor and starts the cooldown");
-            r.Step(1.2f);
-            Console.WriteLine("  replant: rooted enemy moved {0:0.#} px in 1.2 s, the one outside {1:0.#}", near.Pos.DistanceTo(near0), far.Pos.DistanceTo(far0));
-            Check(near.Pos.DistanceTo(near0) < 3f && far.Pos.DistanceTo(far0) > 20f, "an enemy within 110 px of it is rooted; one outside walks on");
-            Check(treant.Pos.DistanceTo(r.Aim) < 30f, "the Treant stays where it regrew");
-            Check(r.ClientFx(FxKind.TreantReplant) > fx0 && r.ClientFx(FxKind.RootSnare) > snare0 || r.Client.Game.Minions.Values.Any(m => m.Id == treant.Id && m.Pos.DistanceTo(r.Aim) < 30f), "the other screen sees it regrow and the roots");
-            Check(r.Client.Game.Minions.Values.Any(m => m.Id == treant.Id && m.Pos.DistanceTo(r.Aim) < 30f), "and the Treant at its new spot");
-            r.Step(0.6f);
-            Check(near.Pos.DistanceTo(near0) > 3f, "the root lets go after 1.5 s");
-            float ready = me.ReplantReadyAt;
-            r.HostAlt(WeaponAlt.Replant, r.From + new V2(-200f, 0f));
-            Check(me.ReplantReadyAt == ready && treant.Pos.DistanceTo(r.Aim) < 40f, "a second press during the 8 s cooldown does nothing");
-            me.ReplantReadyAt = 0f;
-            r.HostAlt(WeaponAlt.Replant, r.From + new V2(0f, -900f));
-            float d = treant.Pos.DistanceTo(r.From);
-            Check(Math.Abs(d - Game.ReplantReach) < 30f, "a cursor farther than 350 px: it regrows 350 px out, inside its vine (" + d.ToString("0") + ")");
-            me.ReplantReadyAt = 0f;
-            me.Weapon = Defs.Weapon(Role.Healer, Kit.Summoner, 0);
-            r.HostAlt(WeaponAlt.Replant, r.Aim);
-            Check(me.ReplantReadyAt == 0f, "with another weapon, Replant does nothing");
-        }
-
         // --- Wisp Lantern: Nova -------------------------------------------------------------------------------------------------
         {
             var r = SumAltSetup(Role.Dps, 1, dt);
@@ -219,42 +184,6 @@ static partial class Program
             me.Weapon = Defs.Weapon(Role.Dps, Kit.Summoner, 2);
             r.HostAlt(WeaponAlt.WispNova, r.Aim);
             Check(me.NovaReadyAt == 0f, "with another weapon, Nova does nothing");
-        }
-
-        // --- Imp Caller: Sacrifice -----------------------------------------------------------------------------------------------
-        {
-            var r = SumAltSetup(Role.Dps, 2, dt);
-            var me = r.Me; var g = r.G;
-            Check(me.Weapon.Id == WeaponId.ImpCaller, "Sacrifice: the DPS Summoner's third weapon is the Imp Caller (" + me.Weapon.Id + ")");
-            r.Step(6.5f);
-            Func<int> imps = () => g.Minions.Values.Count(m => m.Owner == me.Id && m.Kind == MinionKind.Imp);
-            int n = imps();
-            Check(n == 5, "five imps wait by you (" + n + ")");
-            var near = r.Dummy(r.From + new V2(80f, 0f));
-            var far = r.Dummy(r.From + new V2(0f, 200f));
-            V2 near0 = near.Pos;
-            int fx0 = r.ClientFx(FxKind.ImpSacrifice);
-            r.Step(dt * 3f, true);
-            Check(imps() == 0 && me.SacrificeReadyAt > 0f, "Alt blows up every waiting imp and starts the cooldown");
-            r.Step(0.6f);
-            float dmg = 35f * n * me.Stats.DmgMult, shoved = near.Pos.DistanceTo(r.From) - near0.DistanceTo(r.From);
-            Console.WriteLine("  sacrifice: {0} imps, near took {1:0.#} and was shoved {2:0} px, far took {3:0.#}", n, took(near), shoved, took(far));
-            Check(Math.Abs(took(near) - dmg) < dmg * 0.2f && took(far) == 0f, "35 per imp to enemies within 120 px (" + took(near).ToString("0") + "), not beyond");
-            Check(shoved > 55f && shoved < 95f, "and they are shoved about 80 px away");
-            Check(r.ClientFx(FxKind.ImpSacrifice) > fx0, "the other screen sees the blast");
-            r.Step(0.6f);
-            Check(imps() >= 1 && imps() <= 2, "the imps come back at the usual rate (" + imps() + " after 1.2 s)");
-            float ready = me.SacrificeReadyAt, hp = near.Hp;
-            r.HostAlt(WeaponAlt.Sacrifice, r.Aim);
-            Check(me.SacrificeReadyAt == ready && near.Hp == hp && imps() >= 1, "a second press during the 5 s cooldown does nothing");
-            me.SacrificeReadyAt = 0f;
-            foreach (var m in g.Minions.Values.Where(m => m.Owner == me.Id && m.Kind == MinionKind.Imp).ToList()) g.Minions.Remove(m.Id);
-            r.HostAlt(WeaponAlt.Sacrifice, r.Aim);
-            Check(me.SacrificeReadyAt == 0f, "with no imp waiting, nothing happens and no cooldown is spent");
-            r.Step(1.2f);
-            me.Weapon = Defs.Weapon(Role.Dps, Kit.Summoner, 1);
-            r.HostAlt(WeaponAlt.Sacrifice, r.Aim);
-            Check(me.SacrificeReadyAt == 0f, "with another weapon, Sacrifice does nothing");
         }
     }
 }

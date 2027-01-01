@@ -69,6 +69,8 @@ namespace Arena
             d[(int)FxKind.StandHit] = (fx, f, t) => DrawStandHitFx(fx, f);  // LastStandLook.cs
             d[(int)FxKind.HolyCross] = (fx, f, t) => DrawHolyCrossFx(fx);  // HolyCrossLook.cs
             d[(int)FxKind.HammerSlam] = (fx, f, t) => DrawHammerSlamFx(fx);  // StormHammerLook.cs
+            d[(int)FxKind.HammerFly] = (fx, f, t) => DrawHammerFlyFx(fx);  // StormHammerLook.cs; the 3D view: StormFxLook.cs
+            d[(int)FxKind.HammerHit] = (fx, f, t) => { };  // (StormFxLook.cs)
             d[(int)FxKind.HammerThrow] = DrawFxHammerThrow;
             d[(int)FxKind.KatanaDash] = (fx, f, t) => DrawKatanaDashFx(fx);  // KatanaLook.cs (its light: DrawKatanaGlow)
             d[(int)FxKind.KatanaSweep] = DrawFxKatanaHop;
@@ -233,7 +235,7 @@ namespace Arena
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
-            d[(int)FxKind.RootLash] = (fx, f, t) => DrawRootLashFx(fx, f);  // RootLook.cs
+            d[(int)FxKind.TreantStep] = (fx, f, t) => DrawTreantStepFx(fx);  // RootLook.cs (the 3D view: TreantRodMoves.cs)
             d[(int)FxKind.Strike] = (fx, f, t) => DrawStrikeFx(fx, f);  // NimbusLook.cs
             d[(int)FxKind.NimbusStrike] = (fx, f, t) => DrawNimbusStrikeFx(fx);  // NimbusLook.cs
             d[(int)FxKind.NimbusStorm] = DrawFxNimbusStorm;
@@ -361,7 +363,7 @@ namespace Arena
 
         void DrawFxHammerThrow(Effect fx, float f, float t)
         {
-            return;  // a pose and a glow, nothing solid (StormHammerLook.cs)
+            return;  // a move of the body (Views/Models/StormMoves.cs)
         }
 
         void DrawFxKatanaHop(Effect fx, float f, float t)

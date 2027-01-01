@@ -182,34 +182,16 @@ namespace Arena
                     WpPut("GaleGun"); WpPut("GaleFan", 2f, 0f, 3.8f, t * 22f);
                     FtMarkNozzle(p, 29f, 0f);
                     break;
-                case WeaponId.StormHammer:
-                {
-                    var q = HammerPoseOf(p);
-                    float ang = fxOn ? q.Ang : 0f, k = fxOn ? q.Scale : 1f;
-                    wpA *= fxOn ? q.Vis : 1f;
-                    if (wpA < 0.02f)
-                        break;
-                    Rgba runes = HammerRunes(q, t);
-                    if (HammerMoves(p, out _))  // (StormHammerLook.cs)
+                case WeaponId.StormHammer:  // (with the effects on its moves have it: StormMoves.cs)
+                    if (ShBare(p))
                     {
-                        if (HammerPlanted(q, HammerCrater(q)))
-                        {
-                            WpNothing();
-                            break;
-                        }
-                        var h = HammerHeld(p, q);
-                        float u = HammerUnit(p);
-                        V2 dir = V2.FromAngle(mAim), side = new V2(-dir.Y, dir.X);
-                        KtPart("StormHammer", h.R + h.X * h.Slide, h.X, HammerRoll(h), 1f, u, dir, side, h.Size, wpA);
-                        wpHot = runes;
-                        KtPart("StormRunes", h.R + h.X * h.Slide, h.X, HammerRoll(h), 1f, u, dir, side, h.Size, wpA);
+                        WpNothing();
                         break;
                     }
-                    WpPut("StormHammer", 0f, 0f, 24f * (k - 1f), ang, k);
-                    wpHot = runes;
-                    WpPut("StormRunes", 0f, 0f, 24f * (k - 1f), ang, k);
+                    WpPut("StormHammer");
+                    wpHot = HammerRunes(0.4f);
+                    WpPut("StormRunes");
                     break;
-                }
                 case WeaponId.RadiantOrb:
                     WpPut("OrbSun", 12f, 0f, 2f, t * 0.9f); WpPut("OrbRing", 12f, 0f, 2f, t * 1.4f, 1f, 1f, 0.55f + 0.2f * Mathf.Sin(t * 1.1f));
                     break;

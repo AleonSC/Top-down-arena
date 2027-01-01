@@ -486,6 +486,8 @@ static partial class Program
                             if (hold > 0f) { held += dt; if (held > hold) { fire = false; if (held > hold + 0.05f) held = 0f; } }
                             if (weapon.Id == WeaponId.Ofuda)
                                 recall = f % 70 < 2;  // its damage is the Alt's Blast Ofuda, pressed as its cooldown ends (Ofuda.cs)
+                            if (weapon.Id == WeaponId.ImpCaller)
+                                fire = f % 180 < 132 ? f % 12 < 4 : f % 180 >= 138 && f % 180 < 174;  // thrown as they come, and every 3 s the finger snap (ImpCaller.cs)
                             if (weapon.Id == WeaponId.Revolver)
                                 fire = f % 15 < 3;  // clicked four times a second: two shots (Weapons.cs RevolverTrigger)
                             if (weapon.Id == WeaponId.Shuriken)
