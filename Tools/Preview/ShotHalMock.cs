@@ -196,16 +196,16 @@ namespace Arena
             m.Hits.Sort((a, b) => a.T.CompareTo(b.T)); m.Done(); return m;
         }
 
-        static Dictionary<char, List<float[]>> Parse(string s, bool still)
+        internal static Dictionary<char, List<float[]>> Parse(string s, bool still)
         {
             var o = new Dictionary<char, List<float[]>>(); var inv = System.Globalization.CultureInfo.InvariantCulture;
             foreach (var part in s.Split('|')) { var q = part.Trim(); o[q[0]] = q.Substring(1).Split(',').Select(k => ((still ? "0 " : "") + k.Trim()).Split(' ').Select(x => float.Parse(x, inv)).ToArray()).ToList(); }
             return o;
         }
-        static float[] Copy(float[] k, float t) { var c = (float[])k.Clone(); c[0] = t; return c; }
+        internal static float[] Copy(float[] k, float t) { var c = (float[])k.Clone(); c[0] = t; return c; }
 
         /// One move's keys from `at`: every channel is held where it has got to, cut off there, and taken on from; one the move has nothing for eases to the guard. Turns go the short way round.
-        static void Lay(Dictionary<char, List<float[]>> keys, Dictionary<char, List<float[]>> mine, float at, float len, Dictionary<char, List<float[]>> guard)
+        internal static void Lay(Dictionary<char, List<float[]>> keys, Dictionary<char, List<float[]>> mine, float at, float len, Dictionary<char, List<float[]>> guard)
         {
             foreach (char c in keys.Keys.ToList())
             {

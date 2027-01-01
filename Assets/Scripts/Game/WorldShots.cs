@@ -52,13 +52,6 @@ namespace Arena
             Circle(at + V2.FromAngle(spin + 2.4f) * r * 0.35f, r * 0.18f, new Rgba(0.4f, 0.34f, 0.28f), 6);
         }
 
-        /// The Storm Hammer: a war hammer tumbling end over end, its head crackling with sparks.
-        void DrawStormHammer(Bullet b, Rgba c, float t)
-        {
-            DrawStormHammerThunder(b, c, t);  // StormHammerLook.cs
-            return;
-        }
-
         /// Small shots (enemies', arrows, sword waves...), drawn over everything else.
         void DrawSmallShot(Bullet b, float t)
         {
@@ -129,11 +122,6 @@ namespace Arena
             if (b.Kind == Defs.RepulsedShot)
             {
                 DrawRepulsedShot(b);  // BulwarkBarrierLook.cs
-                return;
-            }
-            if (b.Kind == Defs.HammerShot)
-            {
-                DrawStormHammer(b, c, t);
                 return;
             }
             if (b.Kind == Defs.TreantSeed)

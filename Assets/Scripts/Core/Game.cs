@@ -1884,8 +1884,8 @@ namespace Arena
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
             TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
-            TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand
-            TickHammerSlams(dt);    // StormHammer.cs: slams landing and their shockwaves
+            TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand, striking and coming back
+            TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
             TickBoShoves(dt);   // BoStaff.cs: the Bo Staff's shoves landing
             TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, the Lighthouse burning
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
