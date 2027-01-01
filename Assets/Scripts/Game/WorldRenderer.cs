@@ -678,7 +678,6 @@ namespace Arena
             DrawAstralUnder(p, t);  // Astral Projection's ward, silver cord, tether ring and beam (AstralProjectionLook.cs)
             EfEnd();
             DrawStonespearUnder(p, t);  // the hovering spears' shadows (StonespearLook.cs)
-            DrawTempest(p, t);  // Wind Clash's Tempest (WindClashLook.cs)
             EfZone(p.Disp);
             DrawTessenUnder(p, t);  // the Twin Tessen's charging cone, Tailwind and Breeze arc (TwinTessenLook.cs)
             EfEnd();

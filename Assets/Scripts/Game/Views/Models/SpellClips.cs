@@ -107,7 +107,7 @@ namespace Arena
         enum CmMove : byte
         {
             None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LiveCast, LiveLash, ChainWheel, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
-            WindSwipe, WindLance, WindRing, GaleBlast, GunKick, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
+            GaleBlast, GunKick, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
         }
 
         static readonly Dictionary<CmMove, string> CmMoves = new Dictionary<CmMove, string>
@@ -166,13 +166,6 @@ namespace Arena
             // Supernova: shoved out with both palms, then dragged shut in the fists, and thrown open as it goes off at .94
             [CmMove.OrbNova] = "h 0 22 6 32,.12 27 10 34,.24 14 14 32,.5 10 6 26,.86 9 4 24,.93 4 36 42,1.4 4 34 40|l 0 22 -6 32,.12 27 -10 34,.24 14 -14 32,.5 10 -6 26,.86 9 -4 24,.93 4 -36 42,1.4 4 -34 40|F 0 1,.12 1,.22 -1,.86 -1,.93 1,1.4 .5"
                 + "|n 0 10,.12 14,.24 4,.5 28,.86 36,.94 -20,1.4 -12|c 0 3,.24 5,.86 11,.94 -2,1.4 0|g 0 -12,.86 -14,.94 22,1.4 14|u .88 0,.97 8,1.12 0|w 0 0,.24 0,.5 -10,.86 -16,.94 0|p .92 0,1.1 -9,1.4 0|R 0 6 7,.1 6 7,.25 -9 8|L 0 -6 -7,.1 -6 -7,.25 8 -7|Q 0 1,1.3 1,1.4 .8",
-            // Wind Clash: a crescent off the right hand, across its front (Other: back again off the left)
-            [CmMove.WindSwipe] = "h 0 2 27 26,.04 14 23 25,.1 26 0 28,.16 15 -16 31,.32 11 -11 28|l 0 14 -8 24,.1 -8 -20 22,.32 -4 -18 23|B 0 2 2|w 0 38,.1 -32,.17 -46,.32 -32|y 0 12,.12 -24,.32 -10|n 0 2,.1 16,.32 8|c 0 3,.1 8,.32 5|s 0 6,.12 -7,.32 0"
-                + "|R 0 -4 7,.1 9 6|L 0 6 -6,.1 -6 -7|e 0 1,.18 1,.34 0|E 0 .2,.1 0",
-            // its lance: both palms, one behind the other, all of its length in it
-            [CmMove.WindLance] = "h 0 3 10 27,.05 0 11 26,.11 29 1 32,.26 27 2 31|l 0 5 -10 26,.05 2 -11 25,.11 27 -1 28,.26 25 -2 27|F 0 3,.06 1|n 0 0,.05 -6,.11 32,.26 24|c 0 5,.05 7,.11 8,.26 7|g .11 6|R .04 -5 7,.11 -8 8|L .04 6 -6,.11 11 -6|Q 0 1,.22 1,.42 0",
-            // its ring: right round, the arms flung out of the turn
-            [CmMove.WindRing] = "H 0 13 5 26,.05 10 4 25,.15 3 34 30,.36 3 34 31|F 0 3,.12 1|y 0 0,.05 -28,.28 360|c 0 5,.05 9,.18 1,.36 2|n .05 18,.18 -4|u .05 0,.15 6,.3 0|g .05 -8,.18 8|Q 0 1,.3 1,.48 0",
             // Gale Wall let go: all it caught, shoved back at them
             [CmMove.GaleBlast] = "H 0 16 9 31,.06 8 10 30,.13 27 6 32,.36 26 6 31|F 0 1|n 0 6,.06 -4,.13 30,.36 22|c 0 5,.13 9,.36 7|R .06 -5 7,.13 -8 8|L .06 6 -6,.13 11 -7|Q 0 1,.3 1,.54 0",
             // the stream's ball coming off its end
@@ -193,7 +186,7 @@ namespace Arena
 
         // --- What it does for as long as it's held -------------------------------------------------------------------------------
 
-        enum CmHold : byte { None, Charge, LobAim, Fork, Cone, Conduct, Spin, Volley, Tempest, Gather, Chain }
+        enum CmHold : byte { None, Charge, LobAim, Fork, Cone, Conduct, Spin, Volley, Gather, Chain }
 
         static readonly Dictionary<CmHold, CmSpell> CmHolds = new Dictionary<CmHold, CmSpell>
         {
@@ -204,7 +197,6 @@ namespace Arena
             [CmHold.Conduct] = new CmSpell(CmEl.Spark, "h 0 18 11 36|b 0 -8 48|l 0 14 -15 31|B 0 0 0|n 0 2|c 0 2|g 0 6|w 0 -6|R 0 4 7|L 0 -3 -6|e 0 .5|E 0 .4"),
             [CmHold.Spin] = new CmSpell(CmEl.Ice, "H 0 3 33 33|F 0 2|n 0 -2|c 0 4|g 0 6|R 0 -2 9|L 0 2 -9|Q 0 1"),
             [CmHold.Volley] = new CmSpell(CmEl.Stone, "h 0 0 19 47|l 0 24 -5 33|B 0 0 1|w 0 24|n 0 -6|c 0 4|R 0 -8 8|L 0 9 -6|Q 0 .8"),
-            [CmHold.Tempest] = new CmSpell(CmEl.Wind, "H 0 6 24 48|F 0 0|n 0 -9|c 0 2|g 0 16|R 0 -3 9|L 0 3 -9|Q 0 1"),
             [CmHold.Chain] = new CmSpell(CmEl.Light, "h 0 21 4 27,1.5 20 4 26|b 0 0 5|l 0 13 1 23|B 0 0 -1|w 0 -7|n 0 15,.7 19,1.5 24|c 0 7,1.5 10|g 0 -4|R 0 -10 8|L 0 9 -7|e 0 1|E 0 .5"),  // (leant back against the pull of it)
             [CmHold.Gather] = new CmSpell(CmEl.Fire, "n 0 17|c 0 5|w 0 -4|g 0 1|R 0 -7 8|L 0 8 -6"),  // (a gun's stream: braced behind it)
         };
@@ -227,7 +219,7 @@ namespace Arena
             [WeaponId.RadiantOrb] = new CmCarry(CmGrip.Palm, CmEl.Light, "h 0 13 6 26|l 0 10 -10 23|B 0 0 0|w 0 -5|n 0 1|c 0 1"),
             [WeaponId.IceShards] = new CmCarry(CmGrip.Palm, CmEl.Ice, "h 0 13 8 27|l 0 6 -13 21|B 0 0 2|w 0 -8|n 0 3|c 0 1.5"),
             [WeaponId.Stonespear] = new CmCarry(CmGrip.Palm, CmEl.Stone, "h 0 12 10 22|l 0 8 -13 18|B 0 0 -1|w 0 -6|n 0 7|c 0 3"),
-            [WeaponId.WindClash] = new CmCarry(CmGrip.Palm, CmEl.Wind, "h 0 16 5 24|l 0 10 -7 21|B 0 3 1|w 0 -14|n 0 6|c 0 3.5"),
+            [WeaponId.WindClash] = new CmCarry(CmGrip.Palm, CmEl.Wind, "h 0 7 11 27|l 0 20 -5 35"),  // (by stance: WgGuards, WindClashMoves.cs)
             [WeaponId.StaticShock] = new CmCarry(CmGrip.Palm, CmEl.Spark, "h 0 13 8 26|l 0 13 -8 26|B 0 3 3|n 0 4|c 0 2"),
             [WeaponId.ChainLight] = new CmCarry(CmGrip.Rod, CmEl.Light, "h 0 14 11 23|b 0 -8 38|l 0 6 -13 21|B 0 0 3|w 0 -7|n 0 3|c 0 1.5"),
             [WeaponId.ArcLightning] = new CmCarry(CmGrip.Rod, CmEl.Spark, "h 0 14 11 24|b 0 -10 34|l 0 8 -12 22|B 0 0 0|w 0 -8|n 0 4|c 0 2"),
