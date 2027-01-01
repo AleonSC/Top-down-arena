@@ -230,7 +230,7 @@ namespace Arena
                 case ZoneKind.DecoyDummy: case ZoneKind.RocketDrop: PvThing(z.Pos, 22f, 0f, 1.2f); break;
                 case ZoneKind.DragPylon: case ZoneKind.MedPylon: PvThing(z.Pos, 20f, 0f, 1.6f); break;
                 case ZoneKind.CaveInPillar: PvTall(z.Pos, z.Radius, 60f); break;
-                case ZoneKind.Claymore: case ZoneKind.BlastOfuda: case ZoneKind.ProximityShell: case ZoneKind.Caltrop: PvThing(z.Pos, 12f); break;
+                case ZoneKind.Claymore: case ZoneKind.ProximityShell: case ZoneKind.Caltrop: PvThing(z.Pos, 12f); break;
                 case ZoneKind.Drawbridge: PvThing(z.Pos, 40f, 0f, 0.5f, 12f); break;
                 case ZoneKind.TortoiseOracle: PvThing(z.Pos, z.Radius * 0.8f, 0f, 0.4f); break;
                 case ZoneKind.TrojanHorse: PvBeast(z.Pos, 30f, 0f, 1.5f); break;

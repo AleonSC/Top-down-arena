@@ -433,6 +433,7 @@ namespace Arena
             lo -= margin;
             hi += margin;
             bool domesUp = AnyDome();  // Fortress's dome (Dome.cs)
+            PrepareToriiGates();  // the Ofuda's Torii Gates (ToriiGate.cs)
             bool held = ArenaHeld, cells = HoldingCells.Count > 0;  // the fight paused while everyone's in a Holding Cell (HoldingCell.cs)
             foreach (var b in Bullets.Values)
             {
@@ -455,8 +456,6 @@ namespace Arena
                     SteerFirefly(b, dt);  // a Sprite Staff sprite fluttering to an enemy (host only: KitWeapons.cs)
                 else if (b.HomeOn != 0)
                     SteerSpear(b, dt);  // a Stonespear volley spear (host only: Stonespear.cs)
-                else if (b.Talisman)
-                    SteerTalisman(b, dt);  // an Ofuda Healing Talisman late in its flight (host only: Ofuda.cs)
                 else if (b.ReturnTo != 0)
                     SteerReturnNeedle(b, dt);  // a needle flying back to heal (host only: AcupunctureNeedles.cs)
                 if (wellsUp && b.Owner != 0 && !Lobbed(b.Kind))
@@ -477,6 +476,13 @@ namespace Arena
                     scratchIds.Add(b.Id);  // an enemy shot touching a dome is gone
                     if (IsHost)
                         pendingRemoved.Add(b.Id);  // the guests are told: their copy flies a round trip ahead (LeadEnemyShot) and can miss the dome
+                    continue;
+                }
+                if (toriiUp.Count > 0 && ToriiTakes(b))
+                {
+                    scratchIds.Add(b.Id);  // an enemy shot burns on a Torii Gate; one of ours comes out of it harder
+                    if (IsHost)
+                        pendingRemoved.Add(b.Id);  // (as the dome's)
                     continue;
                 }
                 bool gone = b.Pos.X < lo.X || b.Pos.Y < lo.Y || b.Pos.X > hi.X || b.Pos.Y > hi.Y;
@@ -527,16 +533,6 @@ namespace Arena
                     continue;
                 if (CallShotLanded(b))
                     continue;  // a Soldier Calling weapon's shell, rocket or slug (SoldierCallings.cs)  // boulders, clots, rocket and tank shells, flak: a burst credited to the shot
-                if (b.Talisman)
-                {
-                    TalismanBurst(b, null);  // a Healing Talisman bursts where its flight ends (Ofuda.cs)
-                    continue;
-                }
-                if (b.Kind == Defs.BlastOfudaShot)
-                {
-                    PlaceBlastOfuda(b, null);  // a Blast Ofuda that hit nothing lands, lit (Ofuda.cs)
-                    continue;
-                }
                 if (b.Bomblet)
                 {
                     foreach (var e in FoesInCircle(b.Pos, b.Splash, b.Pos, by: b.Owner))
@@ -690,7 +686,6 @@ namespace Arena
             }
             RemoveStoppedShots();
             StopSkips();  // FlakCannon.cs
-            SpendTalismans();  // Ofuda.cs
             SendReflects();
             SpawnRicochets();
             foreach (var hb in hops)
@@ -728,12 +723,6 @@ namespace Arena
             if (GateLockHit(b) || CellLockHit(b) || CageHit(b))
             {
                 scratchIds.Add(b.Id);  // a Warden gate's gold lock, or a Holding Cell's padlock, takes it (Warden.cs, HoldingCell.cs)
-                return;
-            }
-            if (b.Talisman || b.Kind == Defs.BlastOfudaShot)
-            {
-                if (b.Talisman ? TalismanTouches(b) : BlastOfudaTouches(b))
-                    scratchIds.Add(b.Id);  // the Ofuda's charms: a talisman bursts on a teammate or an enemy, a Blast Ofuda sticks (Ofuda.cs)
                 return;
             }
             if (b.Medicine)

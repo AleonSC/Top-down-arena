@@ -551,6 +551,7 @@ static partial class Program
             me.CompanionCd = 0f;
             me.PackStarted = false;  // (the Wolf Whistle's starting wolves come again: WolfPack.cs)
             me.SsMask = 0; me.SsWindT = 0f; me.SsCdT = 0f; me.SsQueue.Clear();  // (the Stonespear starts each trial with no spears up)
+            me.Serpent.Charms = 0; me.Serpent.Held = 0f; me.Serpent.Body.Clear();  // (the Ofuda's serpent pours out anew)
             me.EsSt[0] = me.EsSt[1] = Game.EsInHand; me.Hp = me.MaxHp;  // (the Embolus Spears start each trial in hand)
             int spawned = 0, totems = 0;  // totems: now the most ink dots down at once (Spirit Chalk's extra projectiles are more ink)
             var seen = new HashSet<int>();
@@ -594,8 +595,8 @@ static partial class Program
             {
                 case WeaponId.SpriteStaff: ok = b[2] == a[2] + 2; break;                 // +1 sprite each
                 case WeaponId.SpiritChalk: ok = b[3] > a[3]; break;                      // more ink: a longer line
-                case WeaponId.Ofuda: ok = b[1] >= a[1] * 2.5f; break;
-                case WeaponId.AcupunctureNeedles: ok = b[1] >= a[1] * 2.5f; break;       // the healing needles deal no damage (AcupunctureNeedles.cs): more needles                    // the Healing Talisman deals no damage (Ofuda.cs): more talismans
+                case WeaponId.Ofuda: ok = ratio > 1.2f; break;  // a longer Paper Serpent that hits 15% harder each (Ofuda.cs)
+                case WeaponId.AcupunctureNeedles: ok = b[1] >= a[1] * 2.5f; break;       // the healing needles deal no damage (AcupunctureNeedles.cs): more needles
                 case WeaponId.MendersBow: ok = b[1] >= a[1] * 2.5f && ratio > 1.2f; break;  // full draws loose extra arrows
                 case WeaponId.Greatsword: ok = b[1] > a[1] && ratio > 1.05f; break;      // the Crater's sword waves: only one step in eight has them
                 case WeaponId.TwinBlades: ok = b[1] > a[1] && ratio > 1.1f; break;       // crescents off the Rising Spiral and the Moonfall: two steps in five have them
@@ -830,6 +831,12 @@ static partial class Program
                 {
                     // Its pieces are state, not effects: the aim line shows how far the next one reaches (Game.KusariReachOf), the Cut first.
                     if (Math.Abs(range - g.KusariCutFar(me)) < 0.5f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (cuts " + g.KusariCutFar(me).ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.Ofuda)
+                {
+                    // No shots: the aim line shows how far the Paper Serpent's head goes (Ofuda.cs).
+                    if (Math.Abs(range - Game.SerpentReachOf(me)) < 0.5f) pass++; else off.Add(w.Name + " (" + range.ToString("0") + ")");
                     continue;
                 }
                 if (w.Id == WeaponId.OutOfAmmo)

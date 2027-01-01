@@ -3,253 +3,297 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Healer Ninja's Ofuda (mockup: the "Ofuda Rework" artifact).
-    ///   Fire: a Healing Talisman (Defs.OfudaShot, Bullet.Talisman) flies straight, TalismanRange out. Over the last
-    ///     TalismanHomeLate of its flight it bends (TalismanTurn) toward the most hurt teammate within TalismanHomeR
-    ///     (SteerTalisman; clients get the course through Bullet.Pulled). It bursts on a teammate (+TalismanHeal to them),
-    ///     on an enemy, or where its flight ends: TalismanBurstR round it, teammates (you too) heal TalismanBurstHeal,
-    ///     enemies are shoved TalismanShove (not heavies) and small enemy shots are erased. It deals no damage.
-    ///   Alt (Msg.WeaponDash WeaponAlt.Ofuda): a Blast Ofuda (Defs.BlastOfudaShot), straight, no homing, BlastRange out, its own
-    ///     BlastCd cooldown. It sticks to the first enemy it touches and blows BlastFuse later; one that hits nothing lands
-    ///     and blows BlastGroundFuse later. The stuck or landed charm is a ZoneKind.BlastOfuda (Zone.Side: the enemy it
-    ///     rides, replicated; 0 on the ground). The blast: BlastR round it, the weapon's Damage, BlastEdge of it at the rim,
-    ///     weapon mods ride it. An enemy that dies under a charm drops it where it stood, still lit.
-    ///   Extra projectiles: one more talisman and one more blast charm, fanned. Homing Rounds and Blessed Paper make the
-    ///     burst and the blast wider; Blessed Paper heals more.
-    /// Look: WorldShots.cs (both charms in flight), WorldEnemies.cs (the stuck and landed charm), TankAltLook.cs (the cooldown).
+    /// Paper Serpent, the Fire of the Healer Ninja's Ofuda (picked from Docs/OfudaRework.md): a ribbon of paper charms on a red cord, held.
+    ///   - Hold: after SerpentWind the charms pour out of your hand behind a head that flies (the weapon's Speed) after your cursor, at most SerpentReachOf you and
+    ///     never through a wall, until SerpentCharmsOf of them are out; from there the tail follows. At your cursor the head coils, round the enemy or ally there.
+    ///   - Every weapon tick (FireInterval) each enemy within SerpentWide of it takes the weapon's damage, and each ally within SerpentHealWide heals SerpentHeal
+    ///     a second (you half of that).
+    ///   - Small enemy shots stop on it. Each takes the last charm off its tail; they come back SerpentMend a second.
+    ///   - Led through a Torii Gate (ToriiGate.cs, the Alt), it hits and heals ToriiBoost harder for as long as that gate stands.
+    /// Let go, a parry, a stun, going down or putting it away: it falls apart.
+    /// On the wire: Player.Serpent's Charms (0: none) and Head; each screen lays the body behind the head itself (SerpentLay). Looks: Game/Views/Models/SerpentMoves.cs.
     public partial class Game
     {
-        public const float TalismanRange = 420f, TalismanHomeLate = 0.35f, TalismanHomeR = 150f, TalismanTurn = 7f;
-        public const float TalismanHeal = 10f, TalismanBurstR = 55f, TalismanBurstHeal = 5f, TalismanShove = 90f;
-        public const float BlastSpeed = 460f, BlastRange = 380f, BlastFuse = 0.8f, BlastGroundFuse = 1.5f, BlastR = 75f, BlastEdge = 0.6f, BlastCd = 1.1f;
-        public const float OfudaFan = 0.4f;  // radians between fanned charms (extra projectiles)
-        public static readonly Rgba TalismanGreen = new Rgba(0.44f, 0.94f, 0.63f), OfudaRed = new Rgba(1f, 0.35f, 0.3f);
+        public const float SerpentReach = 340f, SerpentGap = 13.5f, SerpentWind = 0.18f, SerpentRest = 0.3f;  // px from you; px from charm to charm; s until it's out, and until you can send it again
+        public const float SerpentWide = 16f, SerpentHealWide = 40f, SerpentHeal = 10f, SerpentSelf = 0.5f, SerpentMend = 8f;
+        public const int SerpentCharms = 34, SerpentMore = 8, SerpentFan = 8, SerpentCap = 90;  // charms: its own, an extra projectile's, a Barrage's, the most
+        const float SerpentTurn = 18f, SerpentCoil = 23f, SerpentClings = 46f, SerpentMoreDmg = 0.15f, SerpentRustleEvery = 0.5f, SerpentStuck = 0.25f;  // rad/s; px round your cursor; px from it somebody is "at" it
+        public static readonly Rgba OfudaRed = new Rgba(1f, 0.36f, 0.28f), OfudaGreen = new Rgba(0.44f, 0.96f, 0.63f), OfudaGold = new Rgba(1f, 0.8f, 0.38f);
 
-        public static float TalismanBurstOf(Player p) => TalismanBurstR * AreaMult(p) * p.Stats.CharmBurstMult;
-        public static float BlastROf(Player p) => BlastR * AreaMult(p) * p.Stats.CharmBurstMult;
+        /// How far from you its head goes (Piercing Rounds).
+        public static float SerpentReachOf(Player p) => SerpentReach * PierceReach(p);
 
-        /// Fire with the Ofuda: n Healing Talismans, fanned.
-        void FireTalismans(Player p, float aim, V2 muzzle, float dmg, int extra)
+        /// How many charms it has (extra projectiles, Barrage, Blessed Paper).
+        public int SerpentCharmsOf(Player p) => Math.Min(SerpentCap, SerpentCharms + SerpentMore * ExtraShots(p) + SerpentFan * p.Stats.Fan + p.Stats.SerpentCharmBonus);
+
+        /// The body behind a head that has moved on: a spot every SerpentGap px, the newest last, `most` of them. How many are new.
+        public static int SerpentLay(List<V2> body, V2 head, int most)
         {
-            var w = p.Weapon;
-            int n = 1 + extra;
-            for (int i = 0; i < n; i++)
+            if (body.Count == 0)
+                body.Add(head);
+            int laid = 0;
+            for (V2 last = body[body.Count - 1]; head.FartherThan(last, SerpentGap); laid++)
             {
-                var b = SpawnBullet(Defs.OfudaShot, muzzle, V2.FromAngle(Fanned(aim, i, n, OfudaFan)) * w.Speed, 0f, TalismanRange * PierceReach(p) / w.Speed, w.Damage * dmg, p.Id);
-                b.Talisman = true;
-                b.Burst = 1;  // bursts where its flight ends (MoveBullets' landed list)
+                last += (head - last).Normalized() * SerpentGap;
+                body.Add(last);
             }
+            if (body.Count > most)
+                body.RemoveRange(0, body.Count - most);
+            return laid;
         }
 
-        /// Host, every tick: a talisman late in its flight bends toward the most hurt teammate near it.
-        void SteerTalisman(Bullet b, float dt)
+        /// Is that spot within `r` of the serpent, `n` charms of it?
+        static bool SerpentAt(Serpent s, int n, V2 at, float r)
         {
-            if (b.Life > b.Life0 * TalismanHomeLate)
-                return;
-            Player best = null;
-            float bestV = float.MaxValue;
-            foreach (var q in Players.Values)
-            {
-                if (q.Id == b.Owner || q.Downed || q.Hp >= q.MaxHp)
-                    continue;
-                float d = q.Pos.DistanceTo(b.Pos);
-                if (d > TalismanHomeR)
-                    continue;
-                float v = q.Hp / q.MaxHp * 200f + d;  // the most hurt first, the nearer of two alike
-                if (v < bestV)
-                {
-                    bestV = v;
-                    best = q;
-                }
-            }
-            if (best == null)
-                return;
-            float diff = MathX.WrapPi((best.Pos - b.Pos).Angle - b.Vel.Angle);
-            float turn = Math.Max(-TalismanTurn * dt, Math.Min(TalismanTurn * dt, diff));
-            if (Math.Abs(turn) < 1e-4f)
-                return;
-            b.Vel = b.Vel.Rotated(turn);
-            b.Pulled = true;  // the host sends its new course
-        }
-
-        readonly List<KeyValuePair<Bullet, Player>> talismanBursts = new List<KeyValuePair<Bullet, Player>>();
-
-        /// Host, in the shot loop: a talisman touching a teammate or an enemy bursts (after the loop: SpendTalismans).
-        /// True when it is spent.
-        bool TalismanTouches(Bullet b)
-        {
-            foreach (var q in Players.Values)
-                if (q.Id != b.Owner && !q.Downed && b.Pos.WithinReach(q.Pos, q.Def.BodyR + b.Radius))
-                {
-                    talismanBursts.Add(new KeyValuePair<Bullet, Player>(b, q));
+            if (at.WithinReach(s.Head, r))
+                return true;
+            for (int i = s.Body.Count - 1, k = 0; i >= 0 && k < n; i--, k++)
+                if (at.WithinReach(s.Body[i], r))
                     return true;
-                }
-            foreach (var e in AllFoes(by: b.Owner))
-                if (Targetable(e) && b.Pos.WithinReach(e.Pos, e.Radius + b.Radius))
-                {
-                    talismanBursts.Add(new KeyValuePair<Bullet, Player>(b, null));
-                    return true;
-                }
             return false;
         }
 
-        /// After the shot loop: the talismans that touched something burst.
-        void SpendTalismans()
+        /// Host, from TickPlayers with the weapon in hand and nothing in its way.
+        void TickSerpent(Player p, float dt)
         {
-            foreach (var kv in talismanBursts)
-                TalismanBurst(kv.Key, kv.Value);
-            talismanBursts.Clear();
-        }
-
-        /// A talisman bursts at b.Pos: `hit` (the teammate it touched, if any) gets TalismanHeal, everyone in the burst
-        /// TalismanBurstHeal; enemies in it are shoved, small enemy shots erased.
-        void TalismanBurst(Bullet b, Player hit)
-        {
-            var owner = PlayerOrNull(b.Owner);
-            float r = owner != null ? TalismanBurstOf(owner) : TalismanBurstR;
-            float heal = (owner != null ? owner.Stats.CharmHealMult : 1f) * b.Dmg / Math.Max(1f, Defs.WeaponOf(WeaponId.Ofuda).Damage);
-            if (hit != null)
-                Heal(hit, TalismanHeal * heal, owner);
-            foreach (var q in Players.Values)
-                if (!q.Downed && q.Pos.WithinReach(b.Pos, r + q.Def.BodyR))
-                    Heal(q, TalismanBurstHeal * heal, owner);
-            foreach (var e in AllFoes(by: b.Owner))
-                if (Targetable(e) && !Heavy(e) && e.Pos.WithinReach(b.Pos, r + e.Radius))
-                    ShoveFrom(e, b.Pos, TalismanShove, b.Vel.Normalized());  // Knock.cs
-            CutShotsNear(b.Pos, r);  // small enemy shots (TwinBlades.cs)
-            BroadcastFx(FxKind.TalismanBurst, b.Pos, TalismanGreen, r, 0.45f, Sfx.OfudaBurst);
-            if (owner != null && hit != null)
-                owner.Run.ShotsHit++;
-        }
-
-        // --- Alt: the Blast Ofuda ---------------------------------------------------------------
-
-        float ofudaLocalCd;  // your own game: until the Alt can go again (the cooldown ring under your feet)
-        public float OfudaLocalCd => ofudaLocalCd;
-
-        /// Your own game: Alt with the Ofuda. True when the weapon is out (the Alt is its own).
-        bool LocalOfudaBlast(Player me, bool pressed, V2 aimAt, float dt)
-        {
-            ofudaLocalCd = Math.Max(0f, ofudaLocalCd - dt);
-            if (me.Weapon.Id != WeaponId.Ofuda)
-                return false;
-            if (pressed && ofudaLocalCd <= 0f)
+            var s = p.Serpent;
+            s.Live = true;
+            bool stop = p.ParryActive || p.StunT > 0f || State == MatchState.GameOver;
+            if (stop || !p.Firing)
             {
-                ofudaLocalCd = BlastCd;
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Ofuda, aimAt);
+                DropSerpent(p);
+                return;
+            }
+            if (s.Held <= 0f)
+            {
+                if (p.FireCd > 0f)
+                    return;
+                s.Left = SerpentCharmsOf(p);
+                BroadcastSound(Sfx.SerpentPour);
+            }
+            s.Held += dt;
+            if (s.Held < SerpentWind)
+                return;
+            if (s.Charms == 0)
+                StartSerpent(p);
+            MoveSerpent(p, dt);
+            s.Left = Math.Min(SerpentCharmsOf(p), s.Left + SerpentMend * dt);
+            SerpentStops(p);
+            s.Gilt = ToriiGilds(s.Gilt, s.Body, s.Charms, s.Head);
+            s.Charms = Math.Max(1, (int)s.Left);
+            s.HitT -= dt;
+            if (s.HitT > 0.0001f)
+                return;
+            s.HitT += p.Weapon.FireInterval / FireRate(p);
+            SerpentCuts(p);
+        }
+
+        /// Out of your hand, the way you aim.
+        void StartSerpent(Player p)
+        {
+            var s = p.Serpent;
+            s.Way = p.Aim;
+            s.Head = p.Pos + V2.FromAngle(p.Aim) * (p.Def.BodyR + 6f);
+            if (WallCuts(p.Pos, s.Head, 0f))
+                s.Head = p.Pos;
+            s.Gilt = false;
+            s.Body.Clear();
+            s.Body.Add(s.Head);
+            s.HitT = s.StuckT = 0f;
+            s.Charms = 1;
+        }
+
+        /// The head after your cursor; there, round and round it.
+        void MoveSerpent(Player p, float dt)
+        {
+            var s = p.Serpent;
+            V2 to = SerpentTarget(p, out float coil);
+            V2 d = to - s.Head;
+            float far = d.Length;
+            // straight for the edge of its coil, then along it (a little in or out when it's off it)
+            float side = far > coil ? (float)Math.Asin(coil / far) : MathX.Pi / 2f + (coil - far) / coil * 0.8f;
+            float turn = MathX.WrapPi((far > 0.5f ? d.Angle : s.Way) + side - s.Way), most = SerpentTurn * dt;
+            s.Way += Math.Max(-most, Math.Min(most, turn));
+            V2 step = V2.FromAngle(s.Way) * (p.Weapon.Speed * p.Stats.ShotSpeedMult * dt);
+            V2 next = ClampToArena(s.Head + step, 4f);
+            bool blocked = SerpentWalled(s.Head, next);
+            if (blocked)  // along the wall, whichever way is open
+            {
+                V2 x = new V2(next.X, s.Head.Y), y = new V2(s.Head.X, next.Y);
+                next = !SerpentWalled(s.Head, x) ? x : !SerpentWalled(s.Head, y) ? y : s.Head;
+            }
+            s.StuckT = blocked ? s.StuckT + dt : 0f;
+            s.Head = next;
+            SerpentLay(s.Body, s.Head, SerpentCharmsOf(p));
+            if (s.StuckT > SerpentStuck && SerpentWalled(p.Pos, s.Head) || !s.Head.WithinReach(p.Pos, SerpentReachOf(p) * 1.6f))
+                StartSerpent(p);  // (you went round a corner, or blinked away: anew from your hand)
+        }
+
+        bool SerpentWalled(V2 a, V2 b) => WallBetween(ActiveLayout, ShiftWallsNow, a, b) || NearSolid(b, 2f);
+
+        /// Where it's going: your cursor, or whoever is there, and how wide it coils round that.
+        V2 SerpentTarget(Player p, out float coil)
+        {
+            coil = SerpentCoil;
+            V2 to = p.AimAt;
+            float near = SerpentClings;
+            foreach (var q in Players.Values)
+            {
+                float d = q.Pos.DistanceTo(p.AimAt) - q.Def.BodyR;
+                if (q == p || q.Downed || q.WarpT > 0f || d >= near)
+                    continue;
+                near = d;
+                to = q.Pos;
+            }
+            foreach (var e in AllFoes(by: p.Id))
+            {
+                float d = e.Pos.DistanceTo(p.AimAt) - e.Radius;
+                if (!Targetable(e) || d >= near)
+                    continue;
+                near = d;
+                to = e.Pos;
+                coil = Math.Max(SerpentCoil, e.Radius + 6f);
+            }
+            V2 way = to - p.Pos;
+            float reach = SerpentReachOf(p);
+            if (way.Length > reach)
+                to = p.Pos + way.Normalized() * reach;
+            if (!SerpentWalled(p.Pos, to))
+                return to;
+            float lo = 0f, hi = 1f;  // as far as the wall
+            for (int i = 0; i < 7; i++)
+            {
+                float mid = (lo + hi) / 2f;
+                if (WallBetween(ActiveLayout, ShiftWallsNow, p.Pos, p.Pos + (to - p.Pos) * mid))
+                    hi = mid;
                 else
-                {
-                    var w = Proto.Begin(Msg.WeaponDash);
-                    w.Write(WeaponAlt.Ofuda);
-                    w.Write(aimAt);
-                    session.SendToHost(Proto.End(w));
-                }
+                    lo = mid;
             }
-            return true;
+            way = (to - p.Pos) * lo;
+            coil = SerpentCoil;
+            return p.Pos + way.Normalized() * Math.Max(0f, way.Length - SerpentCoil - 6f);
         }
 
-        /// Host: Alt pressed with the Ofuda: Blast Ofudas fly at the cursor, if the cooldown is done.
-        void HostOfudaBlast(Player p, V2 target)
+        readonly List<int> serpentStopped = new List<int>();
+
+        /// Small enemy shots touching it are gone, and a charm with each.
+        void SerpentStops(Player p)
         {
-            if (p.Weapon.Id != WeaponId.Ofuda || p.Downed || p.StunT > 0f || p.SwallowT > 0f || p.OfudaCd > 0f || State == MatchState.GameOver)
-                return;
-            p.OfudaCd = BlastCd;
-            V2 to = target - p.Pos;
-            float aim = to.Length > 1f ? to.Angle : p.Aim;
-            V2 muzzle = p.Pos + V2.FromAngle(aim) * (p.Def.BodyR + 4f);
-            int n = 1 + ExtraShots(p);
-            float dmg = p.Weapon.Damage * p.Stats.DmgMult;
-            bool was = firingWeapon;
-            firingWeapon = true;  // counted as the weapon's shots (accuracy, mods)
-            for (int i = 0; i < n; i++)
+            var s = p.Serpent;
+            V2 lo = s.Head, hi = s.Head;
+            foreach (V2 b in s.Body)
             {
-                var b = SpawnBullet(Defs.BlastOfudaShot, muzzle, V2.FromAngle(Fanned(aim, i, n, OfudaFan)) * BlastSpeed, 0f, BlastRange * PierceReach(p) / BlastSpeed, dmg, p.Id);
-                b.Burst = 1;  // lands where its flight ends (MoveBullets' landed list)
+                lo = new V2(Math.Min(lo.X, b.X), Math.Min(lo.Y, b.Y));
+                hi = new V2(Math.Max(hi.X, b.X), Math.Max(hi.Y, b.Y));
             }
-            firingWeapon = was;
-            BroadcastSound(Sfx.OfudaBlastThrow);
-        }
-
-        /// Host, in the shot loop: a Blast Ofuda touching an enemy sticks to it. True when it is spent.
-        bool BlastOfudaTouches(Bullet b)
-        {
-            foreach (var e in AllFoes(by: b.Owner))
-                if (Targetable(e) && b.Pos.WithinReach(e.Pos, e.Radius + b.Radius))
-                {
-                    PlaceBlastOfuda(b, e);
-                    return true;
-                }
-            return false;
-        }
-
-        /// A Blast Ofuda stops: stuck to `on`, or on the ground (null). It blows when its fuse runs out (TickBlastOfudas).
-        void PlaceBlastOfuda(Bullet b, Enemy on)
-        {
-            var p = PlayerOrNull(b.Owner);
-            if (p == null)
-                return;
-            V2 at = on != null ? on.Pos + (b.Pos - on.Pos).Normalized() * on.Radius * 0.8f : ClampToArena(b.Pos, 10f);
-            var z = AddZone(ZoneKind.BlastOfuda, p, at, BlastROf(p), on != null ? BlastFuse : BlastGroundFuse);
-            z.DmgMult = b.Dmg / Math.Max(1f, Defs.WeaponOf(WeaponId.Ofuda).Damage);  // the charm's damage, upgrades and all
-            z.Aim = b.Vel.Angle;
-            z.Side = on != null ? on.Id : 0;
-            if (on != null)
-                z.Origin = at - on.Pos;  // where on the enemy it rides
-            BroadcastFx(FxKind.Ring, at, OfudaRed, 12f, 0.25f, Sfx.None);
-        }
-
-        readonly List<Zone> blownOfudas = new List<Zone>();
-
-        /// Host, every tick (before zones age): stuck charms ride their enemy; charms whose fuse runs out this tick blow.
-        void TickBlastOfudas(float dt)
-        {
-            foreach (var p in Players.Values)
-                p.OfudaCd = Math.Max(0f, p.OfudaCd - dt);
-            blownOfudas.Clear();
-            foreach (var z in Zones.Values)
+            serpentStopped.Clear();
+            float r = 9f * AreaMult(p);
+            foreach (var b in Bullets.Values)
             {
-                if (z.Kind != ZoneKind.BlastOfuda)
+                if (serpentStopped.Count >= (int)s.Left - 1)
+                    break;
+                float reach = r + b.Radius;
+                if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind) || b.Radius > 8f || Lobbed(b.Kind)
+                    || b.Pos.X < lo.X - reach || b.Pos.X > hi.X + reach || b.Pos.Y < lo.Y - reach || b.Pos.Y > hi.Y + reach)
                     continue;
-                if (z.Side != 0)
+                if (SerpentAt(s, (int)s.Left - serpentStopped.Count, b.Pos, reach))
+                    serpentStopped.Add(b.Id);
+            }
+            foreach (int id in serpentStopped)
+            {
+                BroadcastFx(FxKind.Spark, Bullets[id].Pos, default(V2), OfudaRed, 9f, 0.22f, Sfx.None);
+                KillBullet(id);
+                s.Left -= 1f;
+            }
+        }
+
+        /// One tick of it: every enemy and ally along it at once.
+        void SerpentCuts(Player p)
+        {
+            var s = p.Serpent;
+            string was = CreditTo("weapon");
+            float every = p.Weapon.FireInterval, wide = AreaMult(p), boost = s.Gilt ? ToriiBoost : 1f;
+            float dmg = p.Weapon.Damage * p.Stats.DmgMult * HomingCost(p) * (1f + SerpentMoreDmg * ExtraShots(p)) * boost;
+            bool hit = false;
+            foreach (var e in AllFoes(by: p.Id))
+            {
+                if (!Targetable(e) || !SerpentAt(s, s.Charms, e.Pos, SerpentWide * wide + e.Radius))
+                    continue;
+                V2 from = SerpentNear(s, e.Pos);
+                if (BlocksShot(e, from))
                 {
-                    Enemy e;
-                    if (Enemies.TryGetValue(z.Side, out e) && e.Hp > 0f)
-                        z.Pos = e.Pos + z.Origin;
-                    else
-                        z.Side = 0;  // its enemy died: the charm drops where it was, still lit
+                    WearShield(e, dmg);
+                    continue;
                 }
-                if (z.T <= dt)
-                    blownOfudas.Add(z);
+                hit = true;
+                V2 at = e.Pos;
+                HurtEnemy(e, dmg, p.Id);
+                ModHit(e, p.Id, dmg, Defs.HealerShot, AwayFrom(at, from, V2.FromAngle(s.Way)));  // weapon mods ride it
             }
-            foreach (var z in blownOfudas)
-            {
-                BlowOfuda(z);
-                Zones.Remove(z.Id);
-            }
+            foreach (var q in Players.Values)
+                if (!q.Downed && q.WarpT <= 0f && SerpentAt(s, s.Charms, q.Pos, SerpentHealWide * wide))
+                    Heal(q, SerpentHeal * every * p.Stats.DmgMult * p.Stats.SerpentHealMult * boost * (q == p ? SerpentSelf : 1f), p);
+            p.Run.ShotsFired++;
+            if (hit)
+                p.Run.ShotsHit++;
+            HeldCue(p, Sfx.SerpentRustle, SerpentRustleEvery);
+            dmgSrc = was;
         }
 
-        /// A Blast Ofuda blows: the weapon's damage round it, BlastEdge of it at the rim.
-        void BlowOfuda(Zone z)
+        /// The place on it nearest there.
+        static V2 SerpentNear(Serpent s, V2 at)
         {
-            float dmg = Defs.WeaponOf(WeaponId.Ofuda).Damage * z.DmgMult;
-            foreach (var e in FoesInCircle(z.Pos, z.Radius, by: z.Owner))
-            {
-                float f = e.Id == z.Side ? 1f : 1f - (1f - BlastEdge) * Math.Min(1f, e.Pos.DistanceTo(z.Pos) / Math.Max(1f, z.Radius));
-                WeaponHurt(e, dmg * f, z.Owner);
-                ModHit(e, z.Owner, dmg * f, Defs.BlastOfudaShot, default(V2));  // weapon mods ride the blast
-            }
-            PropBlast(z.Pos, z.Radius, z.Owner);
-            var owner = PlayerOrNull(z.Owner);
-            if (owner != null)
-                owner.Run.ShotsHit++;
-            BroadcastFx(FxKind.Boom, z.Pos, OfudaRed, z.Radius, 0.45f, Sfx.Explode);
+            V2 best = s.Head;
+            foreach (V2 b in s.Body)
+                if (b.DistanceSq(at) < best.DistanceSq(at))
+                    best = b;
+            return best;
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): a Blast Ofuda at what it shoots, in reach
-        static bool OfudaBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        /// It falls apart.
+        void DropSerpent(Player p)
         {
-            return !late && v.ShootAt != null && v.ShootD < BlastRange && g.Tap(g.OfudaLocalCd <= 0f, 1f);
+            var s = p.Serpent;
+            if (s.Charms > 0)
+            {
+                p.FireCd = SerpentRest / FireRate(p);
+                BroadcastSound(Sfx.SerpentScatter);
+            }
+            s.Charms = 0;
+            s.Held = 0f;
+            s.Body.Clear();
         }
+
+        /// Host, every tick for every player before the triggers: down, riding, or another weapon out last tick: it's gone.
+        void KeepSerpent(Player p)
+        {
+            if (!p.Serpent.Live && (p.Serpent.Charms > 0 || p.Serpent.Held > 0f))
+                DropSerpent(p);
+            p.Serpent.Live = false;
+        }
+
+        // --- Network (SyncPlayer) ---
+
+        void SyncSerpent(NetSync s, Player p)
+        {
+            s.Byte(ref p.Serpent.Charms);
+            if (p.Serpent.Charms > 0)
+                s.Vec(ref p.Serpent.Head);
+        }
+    }
+
+    /// A player's Paper Serpent (Ofuda.cs).
+    public sealed class Serpent
+    {
+        public int Charms;         // replicated: how many it has now (0: it isn't out)
+        public V2 Head;            // replicated
+        public readonly List<V2> Body = new List<V2>();  // host: where the charms are, the one behind the head last
+        public float Way, Held, Left, HitT, StuckT;      // host: the head's heading; s Fire has been held; charms left; until the next tick; s against a wall
+        public bool Live, Gilt;    // host: the Ofuda had its tick; it has been through a gate that still stands
+    }
+
+    public partial class Player
+    {
+        public readonly Serpent Serpent = new Serpent();
     }
 }

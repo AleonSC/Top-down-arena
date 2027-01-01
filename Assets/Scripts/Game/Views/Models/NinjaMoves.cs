@@ -40,10 +40,11 @@ namespace Arena
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
-            // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Blast Ofuda out; the kunai's mark, and where it was itself
+            // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Paper Serpent held and the last Torii Gate; the kunai's mark, and where it was itself
             public bool AltOn, Alt, AltThrew, Charm;
             public bool Pair, Rode; public float Draws, Rides, Cups;  // the Shuriken's (StarMoves.cs): its newest throw was two stars; on the Great Star a frame ago; how far into drawing a route, riding it, waiting for its stars
-            public float AltKeep, CharmAt = -9f, MarkAt = -9f;
+            public int Gate;
+            public float AltKeep, MarkAt = -9f;
             public Effect AltFx; public V2 Mark, MarkBy;
         }
         readonly Dictionary<int, NjBody> njBodies = new Dictionary<int, NjBody>();
@@ -165,12 +166,8 @@ namespace Arena
             },
             [WeaponId.Ofuda] = new NjMove[]
             {
-                // the charm to the lips, two fingers on it; then the open palm
-                "h 0 10 0 37,.08 9 0 38,.13 27 2 30,.22 26 3 29,.4 13 14 31|b 0 90 70,.08 90 80,.13 0 10,.4 -10 20|l 0 10 -5 34,.08 9 -4 35,.13 -8 -18 24,.22 -9 -18 24,.4 -4 -22 38|g 0 1,.1 1,.13 0"
-                    + "|c 0 1,.08 0,.13 6,.22 6,.4 0|n 0 -2,.08 -6,.13 26,.22 22,.4 4|w 0 0,.08 14,.13 -26,.22 -22,.4 10|u .07 0,.1 3,.13 0|R 0 0 3 0,.08 -4 3 0,.13 -12 5 0,.3 -8 4 0,.4 0 1.5 0|L 0 4 -4 9,.08 7 -4 12,.13 13 -5 0,.26 11 -5 0,.4 5 -4 10",
-                // both arms wide, and swept together
-                "h 0 0 24 38,.07 -4 24 40,.13 24 5 31,.22 23 6 30,.4 13 15 32|b 0 90 30,.13 0 10|l 0 0 -24 38,.07 -4 -24 40,.13 23 -5 31,.22 21 -6 30,.4 -5 -23 38|y .05 0,.13 0|c 0 0,.13 4,.4 0|n 0 -10,.07 -14,.13 24,.22 20,.4 4|w 0 0|u .04 0,.09 6,.14 0"
-                    + "|R 0 0 2 0,.09 -5 3 6,.14 11 4 0,.26 9 4 0,.4 0 1.5 0|L 0 0 -2 0,.09 -6 -3 9,.14 -11 -5 0,.26 -8 -5 0,.4 5 -4 10",
+                // the Paper Serpent: drawn back past the ear and poured out of both hands
+                "h 0 2 20 34,.12 -8 16 40,.22 26 6 30|b 0 60 40,.22 0 10|l 0 2 -18 30,.12 -10 -14 34,.22 14 -6 27|c 0 3,.12 0,.22 8|n 0 2,.12 -12,.22 20|w 0 10,.12 34,.22 -16|s 0 0|g 0 0|u 0 0|R 0 -4 6 0,.12 -8 8 0,.22 -13 9 0|L 0 8 -6 4,.22 13 -7 0",
             },
             [WeaponId.TwinTessen] = new NjMove[]
             {
@@ -239,7 +236,7 @@ namespace Arena
             {
                 case WeaponId.Shuriken: case WeaponId.DragonFangKunai: return 0.11f;
                 case WeaponId.AcupunctureNeedles: return move == 0 ? 0.17f : 0.065f;
-                case WeaponId.SpiritFan: case WeaponId.Ofuda: return 0.13f;
+                case WeaponId.SpiritFan: return 0.13f;
                 default: return 0f;
             }
         }
@@ -287,7 +284,6 @@ namespace Arena
                 case WeaponId.DragonFangKunai: return shot == Defs.DragonFang;
                 case WeaponId.AcupunctureNeedles: return shot == Defs.NeedleShot || shot == Defs.BloodNeedle;
                 case WeaponId.SpiritFan: return shot == Defs.GustShot;
-                case WeaponId.Ofuda: return shot == Defs.OfudaShot || shot == Defs.BlastOfudaShot;
                 default: return false;
             }
         }
@@ -306,7 +302,7 @@ namespace Arena
             float gap = now - b.Threw;
             if (gap >= 0f && gap < 0.05f)
                 return;  // (the same volley)
-            b.AltThrew = s.Kind == Defs.BloodNeedle || s.Kind == Defs.BlastOfudaShot;
+            b.AltThrew = s.Kind == Defs.BloodNeedle;
             if (gap < 0f || gap > 2.2f * p.Weapon.FireInterval)
                 b.Gap = 0f;
             else if (!b.AltThrew)
@@ -337,6 +333,10 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Kusarigama: return KsBegan(p, out move, out age);  // (KusariMoves.cs)
+                case WeaponId.Ofuda:  // (the Paper Serpent sent out)
+                    bool sent = b.Charm;
+                    b.Charm = !p.Parrying && (p.Serpent.Charms > 0 || game.HoldingFire(p));
+                    return b.Charm && !sent;
                 case WeaponId.BoStaff:  // (its swing's own effect: MeleeLooks.cs)
                     if (!meleeNewest.TryGetValue(p.Id, out fx) || fx.Kind == FxKind.StaffShove)
                         return false;
@@ -404,7 +404,7 @@ namespace Arena
             int role = Mathf.Min((int)p.Role, 2);
             bool swung = NjSwung(p), fresh = dt > 0.2f || dt < 0f;
             if (dt < 0f)
-                b.Threw = b.Took = b.Snap = b.CharmAt = b.MarkAt = now - 9f;  // (the clock began again)
+                b.Threw = b.Took = b.Snap = b.MarkAt = now - 9f;  // (the clock began again)
             if (fresh)
             {
                 b.Kind = 0; b.Wound = 0f; b.At = b.Set = now - 9f;

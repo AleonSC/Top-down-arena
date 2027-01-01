@@ -93,7 +93,7 @@ namespace Arena
             d[(int)FxKind.EmbolusBlast] = (fx, f, t) => DrawEmbolusBlastFx(fx);  // EmbolusLook.cs
             d[(int)FxKind.HemoAlt] = DrawHemoAltFx;  // HemomancerAltsLook.cs
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => DrawNeedleSwarmFx(fx, f);  // NeedleSwarmLook.cs
-            d[(int)FxKind.TalismanBurst] = (fx, f, t) => DrawTalismanBurstFx(fx, f);  // OfudaLook.cs
+            d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
             d[(int)FxKind.NeedleBurst] = (fx, f, t) => DrawNeedleBurstFx(fx, f);  // AcupunctureLook.cs
             d[(int)FxKind.BoilEnd] = (fx, f, t) => DrawBoilEndFx(fx, f);  // BloodBoilLook.cs
             d[(int)FxKind.TrojanEnd] = (fx, f, t) => DrawTrojanEndFx(fx, f);  // TrojanHorseLook.cs

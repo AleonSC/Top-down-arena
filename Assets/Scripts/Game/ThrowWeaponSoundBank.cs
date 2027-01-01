@@ -5,8 +5,7 @@ namespace Arena
     ///                ShurikenGrind (the Great Star grinding along the floor under you), ShurikenStance (to the
     ///                Great Star and back);
     ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick), NeedleBloodlet
-    ///                (three wet flicks), NeedleMeridian (a jade chime chord); OfudaThrow (paper fluttering, a small bell), OfudaBlastThrow
-    ///                (a paper snap and a fizzing fuse), OfudaBurst (a soft whoomp and a temple bell).
+    ///                (three wet flicks), NeedleMeridian (a jade chime chord).
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
     ///   Summoner     ChalkTap, ChalkScratch (chalk on stone, every 40 px drawn); GolemHurl (a stone growl and a heavy scrape);
@@ -20,7 +19,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
-            Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet, Sfx.OfudaThrow, Sfx.OfudaBlastThrow,
+            Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet,
             Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
@@ -103,26 +102,6 @@ namespace Arena
                 Delay(Bell(0.8f, 1320f, 0.1f), 0.18f),
                 Delay(Bell(0.8f, 1980f, 0.07f), 0.2f),
                 Delay(Bell(0.7f, 2640f, 0.04f), 0.22f)), 0.2f), 0.45f), 0.15f);
-
-            // Ofuda: a paper charm fluttering away, a small bell on its string.
-            Set(Sfx.OfudaThrow, Finish(Mix(
-                Tremolo(Tone(0.24f, S, 1000f, 600f, 0.22f, noise: 1f, lowpass: 0.35f, attack: 0.01f, decay: 1.4f), 34f, 0.8f),
-                Tone(0.04f, S, 260f, 140f, 0.2f, noise: 0.4f, lowpass: 0.3f, decay: 2.5f),
-                Delay(Bell(0.4f, 2093f, 0.04f), 0.02f)), 0.38f), 0.1f);
-
-            // Blast Ofuda: a sharp paper snap and a fizzing fuse.
-            Set(Sfx.OfudaBlastThrow, Finish(Mix(
-                Tone(0.02f, S, 3000f, 1500f, 0.5f, noise: 1f, lowpass: 0.9f, attack: 0.001f, decay: 3f),
-                Delay(Finish(Crackle(0.28f, 16), 0.18f), 0.02f),
-                Delay(Tone(0.3f, S, 4200f, 3000f, 0.07f, noise: 1f, lowpass: 0.7f, attack: 0.02f, decay: 1f), 0.02f),
-                Tone(0.08f, S, 220f, 120f, 0.2f, lowpass: 0.3f, decay: 2f)), 0.45f), 0.1f);
-
-            // A talisman bursts: a soft whoomp, a rustle of paper and a temple bell.
-            Set(Sfx.OfudaBurst, Finish(Room(Mix(
-                Tone(0.25f, S, 170f, 70f, 0.4f, lowpass: 0.2f, decay: 2.2f),
-                Tone(0.3f, S, 1200f, 600f, 0.15f, noise: 1f, lowpass: 0.4f, attack: 0.005f, decay: 1.6f),
-                Bell(0.9f, 784f, 0.12f),
-                Delay(Bell(0.8f, 1176f, 0.06f), 0.01f)), 0.25f), 0.5f), 0.12f);
 
             // --- Hemomancer ---------------------------------------------------------------------
 

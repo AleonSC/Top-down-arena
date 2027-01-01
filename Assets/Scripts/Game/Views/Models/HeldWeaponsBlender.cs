@@ -248,8 +248,14 @@ namespace Arena
                     for (int i = -1; i <= 1; i++) WpPut("AcuNeedle", 0f, 0f, 0.8f, i * 0.3f);
                     break;
                 case WeaponId.SpiritFan: WpPut("SpiritFan", 0f, 0f, 1f, 0.06f * Mathf.Sin(t * 2f)); break;
-                case WeaponId.Ofuda:
-                    WpPut("Ofuda", 4f, 0f, 1f, Mathf.Sin(t * 3f) * 0.1f - mAng);
+                case WeaponId.Ofuda:  // (one while the Paper Serpent is out, none as the Torii Gate goes up: SerpentMoves.cs)
+                    int fan = OfudaFan(p);
+                    if (fan == 0)
+                        WpNothing();
+                    if (fan > 0)
+                        WpPut("Ofuda", 4f, 0f, 1f, Mathf.Sin(t * 3f) * 0.1f - mAng);
+                    if (fan < 3)
+                        break;
                     WpPut("Ofuda", 14f, -10.5f + Mathf.Sin(t * 2f), 3f + Mathf.Sin(t * 1.6f), -mAng + 0.3f, 0.62f, 1f, 0.3f);
                     WpPut("Ofuda", 18f, 11.5f + Mathf.Sin(t * 2.4f), 3f + Mathf.Sin(t * 1.9f + 1f), -mAng - 0.25f, 0.62f, 1f, -0.3f);
                     break;
