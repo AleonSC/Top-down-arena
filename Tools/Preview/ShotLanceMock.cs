@@ -47,7 +47,7 @@ static partial class Shot {
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); V2 eye = today ? home + new V2(20f, 0f) : home + new V2(s.Eye(real), 0f);
       set("camZoom", zoom); set("camFocus", eye + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(label ? t.ToString("0.00") : named && s != null ? (s.StanceAt(t) == 1 ? "CHARGE: " : "HOLD: ") + s.NameAt(t) : ""); }
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(label ? t.ToString("0.00") : named && s != null ? s.Label(t) : ""); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -57,7 +57,7 @@ static partial class Shot {
 
 namespace Arena
 {
-    /// A take: moves run one after another, each from where the last left the knight. A move's own times and places are from its start; `Hold` and `Charge` are the two guards it
+    /// A take: moves run one after another, each from where the last left the knight. A move's own times and places are from its start; `Shield` and `Rush` are the two guards it
     /// leaves from and comes back to, so only its middle is written. Bearings of the lance (b) and the shield are the arena's, whatever the body turns to.
     public sealed class LanceTake
     {
@@ -69,9 +69,9 @@ namespace Arena
         readonly List<Vector4> bare = new List<Vector4>(); readonly List<KeyValuePair<Vector3, Vector3>> plants = new List<KeyValuePair<Vector3, Vector3>>(); public bool Chained;
         static readonly Dictionary<char, float[]>[] Guard =
         {
-            // Hold: planted behind the shield, the lance level over its rim
+            // Shield: planted behind the shield, the lance level over its rim
             Parse("h 0 1 12 31|b 0 0 0|g 0 0|y 0 0|p 0 0|r 0 0|u 0 0|c 0 5|n 0 10|w 0 16|s 0 0|R 0 -10 8|L 0 9 -7|e 0 0|E 0 0").ToDictionary(k => k.Key, k => k.Value[0].Skip(1).ToArray()),
-            // Charge: the shield on its back, both hands on the lance, low and leaning into it
+            // Rush: the shield on its back, both hands on the lance, low and leaning into it
             Parse("h 0 0 12 21|b 0 0 2|g 0 1|y 0 0|p 0 0|r 0 0|u 0 0|c 0 8|n 0 22|w 0 26|s 0 0|R 0 -12 8|L 0 12 -7|e 0 0|E 0 0").ToDictionary(k => k.Key, k => k.Value[0].Skip(1).ToArray()),
         };
         static readonly float[][] ShGuard = { new[] { 17f, -7f, 2f, -4f, 1.2f, 0f }, new[] { 17f, -7f, 2f, -4f, 1.15f, 1f } };  // x ahead, right, up over the hands, its face (deg), size, and how far it is on its back
@@ -85,7 +85,7 @@ namespace Arena
 
         // --- What a move says ------------------------------------------------------------------------------------------------------
 
-        /// Starts a move `len` s long, from stance `a` to stance `b` (0 Hold, 1 Charge), which it takes at `turn`.
+        /// Starts a move `len` s long, from stance `a` to stance `b` (0 Shield, 1 Rush), which it takes at `turn`.
         public void Begin(string name, float len, int a, int b, string body, string shield = null, float turn = 0f)
         {
             T0 += Len; X0 = GoAt(99f); Len = len; To = b; names.Add(new KeyValuePair<float, string>(T0, name)); if (stances.Count == 0) stances.Add(new KeyValuePair<float, int>(-1f, a)); stances.Add(new KeyValuePair<float, int>(T0 + turn, b));
@@ -156,6 +156,8 @@ namespace Arena
         // --- The take ----------------------------------------------------------------------------------------------------------------
 
         public int StanceAt(float t) { int s = 0; foreach (var k in stances) if (t >= k.Key) s = k.Value; return s; }
+        /// What the clip says: the stance and the move, or the tap that switches.
+        public string Label(float t) { string n = NameAt(t); return (n == "Pole Vault" || n == "Follow the Lance" || n == "Hook & Haul" || n == "Shield Drop" ? "TAP ALT: " : StanceAt(t) == 1 ? "RUSH STANCE: " : "SHIELD STANCE: ") + n; }
         public string NameAt(float t) { string s = ""; foreach (var k in names) if (t >= k.Key - 0.001f) s = k.Value; return s; }
         public bool Shown(LightMock.Foe f, float t) => t >= shown[f].x && t < shown[f].y;
         public bool IsBare(float t) => bare.Any(b => t >= b.x && t < b.y);
@@ -231,7 +233,7 @@ namespace Arena
         {
             switch (id)
             {
-                // ======== Hold: planted behind the shield ========
+                // ======== Shield: planted behind the shield ========
 
                 // ---- Rim Jab: a quick thrust over the shield's rim ----
                 case "jab":
@@ -292,7 +294,7 @@ namespace Arena
                         Vector3 p = s.P(-26f, 12f, 2f), c = s.P(128f, 0f, 2f); float t = s.At(0.14f), t2 = s.At(0.56f); s.Fx((app, glow) => { app.VmWave(p, t, 30f, LanceTake.Blue, glow); app.LnmDust(p, t, 6, glow); app.VmWave(c, t2, 56f, LanceTake.Blue, glow); }); return;
                     }
 
-                // ======== Charge: the shield on its back, both hands on the lance, every step covers ground ========
+                // ======== Rush: the shield on its back, both hands on the lance, every step covers ground ========
 
                 // ---- Running Thrust: three strides and the point through the line ----
                 case "run":
@@ -346,7 +348,7 @@ namespace Arena
 
                 // ======== The switches ========
 
-                // ---- Pole Vault (into Charge): the point planted, over their heads, both feet into whoever is behind them ----
+                // ---- Pole Vault (into Rush): the point planted, over their heads, both feet into whoever is behind them ----
                 case "vault":
                     {
                         s.Begin("Pole Vault", 1.16f, 0, 1, "h .09 -2 12 34,.17 16 6 30,.3 16 2 44,.42 12 0 46,.5 8 4 34,.6 -4 10 26,.72 0 12 22|b .09 0 8,.17 0 -16,.46 0 -84,.52 0 -44,.58 0 -18,.66 0 -4,.78 0 4|g .17 0,.24 1|p .17 0,.3 -34,.42 -62,.54 -30,.64 0|c .09 11,.17 8,.3 0,.5 0,.64 18,.8 12|n .09 20,.17 18,.3 -8,.46 14,.64 30,.8 26"
@@ -360,7 +362,7 @@ namespace Arena
                         s.Fx((app, glow) => { app.VmWave(foot, t, 40f, LanceTake.Blue, glow); app.LnmDust(foot, t, 7, glow); app.VmRing(up, a1, 40f, LanceTake.Amber, glow); app.LnmTurn(s, t2, glow); }); return;
                     }
 
-                // ---- Follow the Lance (into Charge): hurled into the crowd, run down and ripped back out ----
+                // ---- Follow the Lance (into Rush): hurled into the crowd, run down and ripped back out ----
                 case "follow":
                     {
                         s.Begin("Follow the Lance", 1.34f, 0, 1, "h .1 -6 13 40,.2 -14 13 46,.27 20 6 42,.36 16 8 30,.5 4 12 24,.8 14 8 26,.9 16 8 30,1.02 4 12 30,1.14 0 12 24|b .1 0 6,.2 0 10,.27 0 -6,.36 0 -10,.84 0 -34,.94 0 -34,1.02 0 34,1.16 0 2|g .84 0,.92 1|w .2 44,.27 -32,.36 -24,.5 10,.84 0|c .2 6,.27 8,.5 8,.84 12,.94 14,1.02 5|n .2 -14,.27 36,.5 36,.84 24,.94 30,1.02 -6,1.16 22"
@@ -374,7 +376,7 @@ namespace Arena
                         s.Fx((app, glow) => { app.LnmFly(s, stuck, t0, t1, t2, glow); app.LkStreak(s.M.Base, t0 + 0.12f, t2, glow); app.LnmTurn(s, t0 + 0.18f, glow); app.LnmDust(stuck, t3, 9, glow); app.VmWave(stuck + V(0f, 0f, 2f), t3, 40f, LanceTake.Amber, glow); }); return;
                     }
 
-                // ---- Hook & Haul (into Hold): one hooked at range and hauled onto the shield as it comes round ----
+                // ---- Hook & Haul (into Shield): one hooked at range and hauled onto the shield as it comes round ----
                 case "hook":
                     {
                         s.Begin("Hook & Haul", 1.04f, 1, 0, "h .07 -5 13 24,.16 16 9 27,.24 16 9 27,.44 -9 14 31,.56 -11 14 28,.72 -10 14 28|b .07 0 4,.16 0 -1,.24 0 -1,.4 0 8,.5 24 16,.56 36 14,.72 34 13|g .18 1,.26 0|w .07 34,.16 -18,.24 -16,.42 36,.49 -10,.56 40,.72 36|c .16 9,.24 9,.42 15,.56 9,.72 8|n .16 30,.24 28,.42 -8,.56 28,.72 23"
@@ -386,7 +388,7 @@ namespace Arena
                         s.Fx((app, glow) => { app.LnmHaul(s, a, t0, t1, glow); app.VmRing(p, t, 50f, LanceTake.Blue, glow); app.LnmCone(p - V(16f, 0f, 24f), t, 110f, 0.62f, glow); app.LnmTurn(s, t2, glow); }); return;
                     }
 
-                // ---- Shield Drop (into Hold): a skid to a stop, and the shield off the back and into the floor ----
+                // ---- Shield Drop (into Shield): a skid to a stop, and the shield off the back and into the floor ----
                 case "drop":
                     {
                         s.Begin("Shield Drop", 1.0f, 1, 0, "h .1 2 13 24,.24 -4 14 30,.34 -6 14 34,.42 -2 14 26,.62 -2 14 27|b .1 0 4,.24 16 20,.34 24 30,.42 22 12,.62 20 10|g .1 1,.18 0|w .1 30,.3 30,.42 -4,.62 0|c .14 13,.3 3,.36 1,.42 19,.62 15|n .14 -4,.3 -14,.36 -16,.42 32,.62 24|u .28 0,.35 12,.42 0|R .12 -15 8,.3 -12 8,.42 -14 9,.62 -14 9|L .12 18 -7,.3 12 -7,.36 10 -7 9,.42 15 -8 0,.62 15 -8 0",
@@ -403,7 +405,7 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        public static LanceTake LnmNow; static KmSet lnmSet; static LanceTake lnmOf; static readonly object lnmHold = new object(), lnmCharge = new object();
+        public static LanceTake LnmNow; static KmSet lnmSet; static LanceTake lnmOf; static readonly object lnmShield = new object(), lnmRush = new object();
         /// How far behind the right hand the left one holds the lance (KnightMoves.cs has 6; less than 0: ahead of it).
         static float LnmGrip => LnmNow == null ? 6f : -19f;
         /// The lance may point where it likes (a take knows its floor).
@@ -420,7 +422,7 @@ namespace Arena
             return lnmSet;
         }
 
-        static bool LnmMove(ref KmMove o) { if (LnmNow == null) return false; bool c = LnmNow.StanceAt(LkT) == 1; o.Clip = 1; o.T = LkT; o.By = c ? lnmCharge : lnmHold; o.Rare = c; o.Into = 0.001f; return true; }
+        static bool LnmMove(ref KmMove o) { if (LnmNow == null) return false; bool c = LnmNow.StanceAt(LkT) == 1; o.Clip = 1; o.T = LkT; o.By = c ? lnmRush : lnmShield; o.Rare = c; o.Into = 0.001f; return true; }
 
         bool LnmHold(Player p)
         {
@@ -444,7 +446,7 @@ namespace Arena
             c = Mathf.Cos(v[KtYaw] * Mathf.Deg2Rad); s = Mathf.Sin(v[KtYaw] * Mathf.Deg2Rad); return new Vector3(d.x * c + d.y * s, d.y * c - d.x * s, d.z);
         }
 
-        /// The light of the stance it's in: cold steel for Hold, embers for Charge.
+        /// The light of the stance it's in: cold steel for Shield, embers for Rush.
         public static void LnmPalette(int stance)
         {
             if (stance == 1) { LkGold = new Rgba(1f, 0.64f, 0.26f); LkWarm = new Rgba(1f, 0.88f, 0.66f); LkDeep = new Rgba(0.9f, 0.36f, 0.1f); }

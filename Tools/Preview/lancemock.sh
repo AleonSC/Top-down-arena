@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Lance's stance rework acted out in the 3D view (ShotLanceMock.cs, Docs/LanceRework.md), several takes at once, as videos and sheets.
 #   Tools/Preview/lancemock.sh <every>[,<from>,<to>] <move>[+<move>...] ...   -> out/ln-<moves>.mp4 (60 a second) and .png (a sheet)
-# Moves: Hold jab low bash sweep breach brace; Charge run hoist ride timber whirl; switches vault follow (into Charge) hook drop (into Hold). `loop`: both stances and both
+# Moves: Shield stance jab low bash sweep breach brace; Rush stance run hoist ride timber whirl; switches vault follow (into Rush) hook drop (into Shield). `loop`: both stances and both
 # switches as one take. `today`: the chain and Hook & Haul in the game.
 # Env: LKZOOM, LKLABEL=1 (the take's own time on the sheet), LKNAMES=1 (each move's name on the picture), LKBUILD=0 (keep the last build), CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
