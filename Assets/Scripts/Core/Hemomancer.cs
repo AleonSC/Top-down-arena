@@ -19,7 +19,6 @@ namespace Arena
         public const float MartyrWardTime = 12f;  // also the halo's twelve beads, one a second (Game/MartyrLook.cs)
         public const float MartyrFxTime = 1.4f;  // how long a MartyrCast effect plays (beads, burst, spent ward)
         public const float ImplodeGrab = 26f;  // how near an enemy the click must land (how far away you can click, and the damage, are the weapon's Reach and Damage)
-        public const float LashTipFrom = 0.7f, LashCrack = 2f, LashTaunt = 1.5f;  // Blood Lash: the outer 30% of its reach cracks (BloodLash.cs)
         public const int ClotMaxBase = 5;
         public const float ClotCutEach = 0.04f, ClotHold = 3f, ClotFade = 0.5f;  // each Clot stack; how long they hold, then one fades per ClotFade
         static readonly Rgba LashRed = new Rgba(0.85f, 0.1f, 0.18f);
@@ -33,7 +32,7 @@ namespace Arena
             switch (w.Id)
             {
                 case WeaponId.BloodLash:
-                    FireBloodLash(p, aim, dmg, extra);  // the chain combo (BloodLash.cs)
+                    FireBloodLash(p, aim, dmg, extra);  // the chain's next step (BloodLash.cs)
                     break;
                 case WeaponId.BloodBlast:
                     FireBloodBlast(p, aim, dmg, extra);  // the chain of blood weapons (BloodBlast.cs)
@@ -357,7 +356,7 @@ namespace Arena
                 RepayDebt(p, dealt * DebtBossShare * p.DebtRepay, e.Pos, false);
         }
 
-        /// Blood Lash's Clot (from the links Reap spends): each stack takes 4% off the damage you take.
+        /// Blood Lash's Clot (from the links the Spine Splitter rips out): each stack takes 4% off the damage you take.
         public static float ClotCut(Player p) => Math.Min(0.5f, (ClotCutEach + p.Stats.ClotCutBonus) * p.Clot);  // (Crimson Whip: more a stack)
 
         void AddClot(Player p, int n)
@@ -366,7 +365,7 @@ namespace Arena
             p.ClotT = ClotHold;
         }
 
-        /// This enemy goes for `p` for a while (a cracking Blood Lash, its Snap, Martyr's Leash).
+        /// This enemy goes for `p` for a while (the tip of a Blood Lash's Flay, a bite of the Burst Pool).
         void TauntEnemy(Player p, Enemy e, float time)
         {
             e.TargetId = p.Id;
@@ -392,13 +391,13 @@ namespace Arena
         internal static readonly WeaponDef[] HemomancerWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.BloodLash, BotAlt = BloodLashBotAlt, BotAltHold = true, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0, Damage = 19f, Reach = 130f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach, +1 link per enemy and +1 max Clot", Name = "Blood Lash", FireInterval = 0.32f,
-                Desc = "Primary Fire: A four-step blood whip that chains enemies, then yanks them in.\n\nAlternative Fire: Hold for Martyr's Leash." },
+            new WeaponDef { Id = WeaponId.BloodLash, BotAlt = BloodLashBotAlt, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0, Damage = 52f, Reach = 185f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach, +1 link per enemy and +1 max Clot", Name = "Blood Lash", FireInterval = 0.62f,
+                Desc = "Primary Fire: A five-step blood whip. Every hit hooks blood links; the last step rips them out for damage and Clot.\n\nAlternative Fire: Thousand Lashes, ten lashes ahead, then one that throws them (9 s cooldown)." },
             new WeaponDef { Id = WeaponId.GoreMortar, BotAlt = GoreMortarBotAlt, Range = (g, p, w, x) => GoreReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1, Damage = 27f, BotRange = 380f, ExtraDesc = "+1 glob, +4 bones, and the heart bursts 15% harder", Name = "Gore Mortar", FireInterval = 0.82f,
                 Desc = "Primary Fire: Three Shells, lobbed at your cursor for 3% health each: a glob that leaves a slowing pool, a bone that rains spikes and pins, a heart that pulls them in, then bursts and throws them.\n\nAlternative Fire: Red Leap, blast off the floor, shell your landing spot, then crash down on them: throws and taunts (9 s cooldown).",
                 AreaDesc = "every blast and pool 25% wider" },
             new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Range = (g, p, w, x) => g.ThreshReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 19f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril, +20 px reach and +15% damage", Name = "Leech Tendrils", FireInterval = ThreshBaseInterval,
-                Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). Heavies and bosses are bitten, not moved.",
+                Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). It latches on to a boss or a heavy, drinks, and rips itself off.",
                 Sound = Sfx.LeechLash, AreaDesc = "the slams, the bite and the cannonball 25% wider" },
             new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
                 Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
@@ -745,7 +744,7 @@ namespace Arena
                 if (p.UltT > 0f && p.Slots[Upgrades.UltSlot].Id == AbilityId.Bloodbath && ActiveBath(p) == null)
                     p.UltT = 0f;
             TickReels(dt);  // Exsanguinate.cs
-            TickBloodLash(dt);  // BloodLash.cs: chains, Reap, Martyr's Leash
+            TickBloodLash(dt);  // BloodLash.cs: its chains, the Spine Splitter's rip
             TickBloodBrawler(dt);  // BloodBrawler.cs: the string, the mark, the Puppet Flail
             TickImplosion(dt);  // Implosion.cs: the Blood Moons out, their falls and blasts; DeadWeight.cs
             TickThornBloom(dt);  // ThornBloom.cs: needles and tendrils landing

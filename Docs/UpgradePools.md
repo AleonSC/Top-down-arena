@@ -213,7 +213,7 @@ One Rare card per Hemomancer weapon (`Weapons = { that weapon }`, `MaxStacks = 2
 
 | Weapon | Card | Effect (per stack) |
 |---|---|---|
-| Blood Lash | Crimson Whip | The whip reaches 20% farther, and each Clot stack cuts 1% more damage |
+| Blood Lash | Crimson Whip | The whip reaches 20% farther, each enemy holds one more link, and each Clot stack cuts 1% more damage |
 | Gore Mortar | Deep Pool | The pools it leaves are 30% bigger and last 2 s longer |
 | Leech Tendrils | Hungry Tendrils | The tendrils heal you 30% more and hit 15% harder |
 | Transfusion Darts | Generous Blood | The darts and Full Draw heal 30% more, for the same cost |

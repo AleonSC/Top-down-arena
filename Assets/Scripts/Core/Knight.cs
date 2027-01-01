@@ -37,9 +37,9 @@ namespace Arena
         public bool LaunchAgain;      // throws up even what's in the air or only just down (the Bear Totem's Bear Rush)
         public bool Drive;            // shoves what it hits straight along its aim, not away from you (the Bear Totem's Bear Rush; BearClaws.cs)
         public int FromMinion;        // lands from this minion of yours, wherever it is by then, not from you (the Bear's part in a Maul or a Bear Rush)
-        public float Tip;             // > 0: a whip (the Hemomancer's Blood Lash): hits beyond this distance crack for double
-        public int Links;             // > 0: a Blood Lash step: hooks a chain on what it hits, this many links (BloodLash.cs)
-        public float Taunt;           // taunts what it hits for this long (the Blood Lash's Snap)
+        public byte Lash;             // a Blood Lash hit (its LashMove; BloodLash.cs): its marks, and the parry takes back one still winding up
+        public int LashPress;         // ... the press it's from: one counts as a hit, however many of its lashes land
+        public int Links;             // ... the blood links it hooks on what it hits
         public int Sweep;             // > 0: one step of a sweep (Halberd): each enemy is hit once per sweep, however many steps reach it
         public bool NoFx;             // draws nothing itself (a Halberd step after the first: the first draws the whole sweep)
         public byte KatanaMove;       // a Katana cut (Katana.cs): 1 the dash, else 2 + the combo's step
@@ -258,7 +258,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Bo > 0 || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.StaffStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Bo > 0 || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.StaffStep > 0 || s.Lash > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -272,7 +272,7 @@ namespace Arena
                 BroadcastFx(FxKind.Jab, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), s.HalfWidth, 0.26f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else
-                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, s.Tip > 0f || s.Links > 0 || s.BlastPress != 0 ? LashRed : Defs.BulletColor(Defs.KnightSlash), s.Thrust ? -s.HalfArc : s.HalfArc, s.Heavy ? 0.24f : 0.16f,
+                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, s.BlastPress != 0 ? LashRed : Defs.BulletColor(Defs.KnightSlash), s.Thrust ? -s.HalfArc : s.HalfArc, s.Heavy ? 0.24f : 0.16f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : s.Heavy ? Sfx.SwingHeavy : Sfx.SwingLight);
 
             // Who's in the arc (a Rapier's stab only takes the nearest few).
@@ -352,7 +352,7 @@ namespace Arena
                 hits.RemoveRange(s.MaxTargets, hits.Count - s.MaxTargets);
             }
 
-            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.CenserStep > 0 ? hits.Count > 0 && CenserLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
+            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.CenserStep > 0 ? hits.Count > 0 && CenserLands(p, s, hits) : s.Lash > 0 ? hits.Count > 0 && LashLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
             if (s.FromWeapon)  // the session's accuracy counts the weapon's swings, not an ability's
             {
                 if (!s.Slice)
@@ -396,9 +396,6 @@ namespace Arena
             foreach (var e in hits)
             {
                 float dmg = s.Dmg;
-                bool crack = s.Tip > 0f && e.Pos.DistanceTo(origin) + e.Radius >= s.Tip;
-                if (crack)
-                    dmg *= LashCrack;
                 dmg *= NinjaHitMult(p.Id, Defs.KnightSlash, e);  // Vanish's ambush (Ninja.cs)
                 HurtEnemy(e, dmg, p.Id);
                 if (s.Knuckle > 0)
@@ -472,10 +469,8 @@ namespace Arena
                     RockBack(e, AwayFrom(e.Pos, origin, dir) * knock);
                 if (s.BlastPress != 0)
                     BlastLanded(p, e, s);  // a blood stack (BloodBlast.cs)
-                if (s.Links > 0)
-                    LashLanded(p, e, s, crack);  // the tip's taunt and the chains (BloodLash.cs)
-                else if (s.Taunt > 0f)
-                    TauntEnemy(p, e, s.Taunt);
+                if (s.Lash > 0)
+                    LashLanded(p, e, s);  // the tip's taunt, the chains, Clot (BloodLash.cs)
             }
             if (s.Tessen > 0)
                 TessenLanded(p, s, origin, hits.Count);  // Breeze, the healing, Tailwind and petals (TwinTessen.cs)
@@ -621,7 +616,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Warhammer, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 60f, Reach = 110f, Grow = 75f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage. The swings reach 20 px further and hit 10% harder", Name = "Warhammer", FireInterval = 0.52f,
                 Desc = "Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.\n\nAlternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown)." },
             new WeaponDef { Id = WeaponId.Lance, Range = LanceRange, BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust and Timber: +30 px reach, 24 px wider and +60 px knockback (Timber +30 px)", Name = "Lance", FireInterval = 0.24f,
-                Desc = "Primary Fire: A four-step combo for each stance: the Shield stance keeps them off you, the Rush stance drives through them.\n\nAlternative Fire: Change stance with a move: vault over them into Rush, hook one onto your shield to go back." },
+                Desc = "Primary Fire: A four-step combo for each stance: the Shield stance keeps them off you, the Rush stance drives through them.\n\nAlternative Fire: Change stance with a move: vault over them into Rush, hook one onto your shield to go back (a boss hauls you in instead)." },
             new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every move", Name = "Halberd", FireInterval = 0.6f,
                 Desc = "Primary Fire: A chain of four by stance. Reaper sweeps the crowd in front and all round you. Pike thrusts down a line and splits the ground.\n\nAlternative Fire: Change stance with a move. Hook hauls the crowd into a line, Whirl bats it back out." },
             new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
@@ -639,7 +634,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.TwinBlades, BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Damage = 16f, Reach = 90f, Melee = true, ExtraDesc = "+1 crescent: the Rising Spiral and the Moonfall each launch a piercing wave, fanned out", Name = "Twin Blades", FireInterval = 0.18f,
                 Desc = "Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.\n\nAlternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back." },
             new WeaponDef { Id = WeaponId.Greatsword, BotAlt = SkewerBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = GreatReach, Melee = true, ExtraDesc = "+1 sword wave: the Crater launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
-                Desc = "Primary Fire: An eight-step flurry with a sword too heavy to stop. It drags you along, throws enemies in the air and ends in a crater.\n\nAlternative Fire: Skewer up to five enemies on the blade and hurl them at your cursor." },
+                Desc = "Primary Fire: An eight-step flurry with a sword too heavy to stop. It drags you along, throws enemies in the air and ends in a crater.\n\nAlternative Fire: Skewer up to five enemies on the blade and hurl them at your cursor. In a boss or a heavy it sticks fast: you wrench it out and leap off." },
             new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "+1 enemy for every stab of Point, and +10% damage on every other move", Name = "Rapier", FireInterval = 0.36f,  // the Thrust; Tempo makes every move quicker (Rapier.cs)
                 Desc = "Primary Fire: A chain of four by stance. Point stabs down one line, Edge cuts all round you. Every hit builds Tempo, which speeds you up.\n\nAlternative Fire: Change stance with a move. Passata spins straight through the crowd, Riposte sends shots back and lunges." },
             new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,

@@ -289,6 +289,8 @@ namespace Arena
             d[(int)FxKind.LightShaft] = (fx, f, t) => DrawLightShaftFlat(fx);  // (the standing light: LbDraw, LightbringerFxLook.cs)
             d[(int)FxKind.LightMark] = DrawFxLightMark;
             d[(int)FxKind.TwinFang] = (fx, f, t) => DrawTwinFangFx(fx);
+            d[(int)FxKind.LashStep] = (fx, f, t) => DrawLashStepFx(fx);  // BloodLashFxLook.cs (in the 3D view: LashMoves.cs)
+            d[(int)FxKind.LashMark] = d[(int)FxKind.LashHit] = d[(int)FxKind.LashRip] = (fx, f, t) => { };  // drawn with the moves (BlDraw)
             d[(int)FxKind.LanceStep] = (fx, f, t) => DrawLanceStepFx(fx);  // LanceLook.cs
             d[(int)FxKind.LanceHook] = (fx, f, t) => DrawLanceHookFx(fx);
             d[(int)FxKind.KusariHit] = (fx, f, t) => DrawKusariHitFx(fx, f);

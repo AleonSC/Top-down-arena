@@ -529,11 +529,11 @@ namespace Arena
                 return;
             float k = Mathf.Clamp01(left / 0.4f);
             V2 q = V2.Lerp(p, to, KnUp(u));
-            const int N = 12;
+            const int N = 40;
             for (int pass = 0; pass < 3; pass++)
                 for (int i = 1; i <= N; i++)
                 {
-                    float w = (0.3f + 0.7f * i / N) * (1f + 0.25f * EfNoise(i * 5));
+                    float w = Mathf.Sqrt(0.06f + 0.94f * i / N) * (1f + 0.13f * Mathf.Sin(i * 0.9f) + 0.09f * Mathf.Sin(i * 2.3f));
                     Line(V2.Lerp(p, q, (i - 1f) / N), V2.Lerp(p, q, i / (float)N), (pass == 0 ? 30f : pass == 1 ? 20f : 6f) * w, (pass == 0 ? EmDark : pass == 1 ? EmDeep : EmWet).WithAlpha((pass == 2 ? 0.7f : 0.9f) * k));
                 }
         }

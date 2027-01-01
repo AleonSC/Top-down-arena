@@ -2599,12 +2599,11 @@ static partial class Shot {
           fx(FxKind.RapierStep, to, me.Id * 100 + rs, 0f, rm.Len + Game.RapierFxTail);
           break;
         }
-        case WeaponId.BloodLash:  // the lash (110 degrees; SNAP=1 the Snap, 36 degrees out to 190 px); CHAINS=1 chains on every enemy within 340 px (1-4 links); LEASH=<s> Martyr's Leash held that long
+        case WeaponId.BloodLash:  // LASHSTEP=1..6: a move (BloodLashMotion; 6 Thousand Lashes), as the view from above has it; CHAINS=1 chains on every enemy within 340 px (1-4 links)
         {
-          if (Environment.GetEnvironmentVariable("SNAP") == "1") fx(FxKind.Slash, me.Pos + V2.FromAngle(me.Aim) * Game.LashSnapReach, Game.LashSnapArc * MathX.Pi / 360f, 0f, 0.16f);
-          else fx(FxKind.Slash, to, 110f * MathX.Pi / 360f, 0f, 0.16f);
-          string leash = Environment.GetEnvironmentVariable("LEASH");
-          if (Environment.GetEnvironmentVariable("CHAINS") == "1" || leash != null)
+          int ls = int.Parse(Environment.GetEnvironmentVariable("LASHSTEP") ?? "1"); var lm = BloodLashMotion.Of(ls);
+          fx(FxKind.LashStep, me.Pos + V2.FromAngle(me.Aim) * lm.Reach, me.Id * 10 + ls, 0f, lm.Len + Game.LashFxTail);
+          if (Environment.GetEnvironmentVariable("CHAINS") == "1")
           {
             int n = 0;
             var near = new System.Collections.Generic.List<Enemy>();
@@ -2621,7 +2620,6 @@ static partial class Shot {
               me.Chains.Add(ce.Id); me.ChainLinks.Add((byte)(1 + n++ % 4));
             }
           }
-          if (leash != null) { me.LeashOn = true; me.LeashT = float.Parse(leash, System.Globalization.CultureInfo.InvariantCulture); }
           break;
         }
         case WeaponId.Kusarigama: me.KusariMove = Game.KusariCut; me.KusariT = Game.KusariPieces[Game.KusariCut].Strike + st; me.KusariAim = me.Aim; break;  // the Cut

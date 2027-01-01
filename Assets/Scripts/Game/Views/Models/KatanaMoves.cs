@@ -568,6 +568,7 @@ namespace Arena
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
             SmDraw(glow);  // (the Summoner's: SummonerMoves.cs)
             HmDraw(glow);  // (the Hemomancer's hands: HemoMoves.cs)
+            BlDraw(glow);  // (the Blood Lash's: BloodLashFxLook.cs)
             CmDraw(glow);  // (an Elementalist's hands: SpellMoves.cs)
             GuDraw(glow);  // (the Guard's smash and bat: GuardLook.cs)
             foreach (var p in game.Players.Values)
