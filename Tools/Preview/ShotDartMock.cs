@@ -60,7 +60,7 @@ namespace Arena {
     /// HemoMoves.cs, as its pose is made: this look's move, at its own time.
     void TxPlay(Player p, HmBody b, ref HmClip clip, ref float t, float now) {
       if (!TxOn || p.Weapon.Id != WeaponId.TransfusionDarts) return; if (txClip == null) txClip = new KtClip(TxClips[txLook]);
-      if (txHm == null) { txHm = new HmClip(TxClips[txLook], 0f); } clip = txHm; t = txT; b.Move = HmMove.Dart; b.Began = now - 1f; b.Feet = 1f;
+      if (txHm == null) { txHm = new HmClip(TxClips[txLook], 0f); } clip = txHm; t = txT; b.Move = HmMove.DartRight; b.Began = now - 1f; b.Feet = 1f;
     }
     static HmClip txHm;
     /// Nothing of it is there: it's in the line.

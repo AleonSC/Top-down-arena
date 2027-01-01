@@ -173,12 +173,15 @@ namespace Arena
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : what % 16 == Game.HaBond ? HmMove.Bond
+                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn
                         : what % 16 == Game.HaOutpour ? HmMove.Outpour : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
                 }
+                case FxKind.DartSwing: case FxKind.FullDraw:
+                    DtSee(fx);  // (DartMoves.cs)
+                    break;
                 case FxKind.NeedleSwarm:
                     if (fx.Pos2.Y == 1f)
                         HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.NeedleBurst, fx.T);
@@ -235,18 +238,17 @@ namespace Arena
             }
         }
 
-        /// A new shot of its own (SeeShot): the syringe kicks, the orb is thrown, faster the faster they come.
+        /// A new shot of its own (SeeShot): the orb is thrown, faster the faster they come.
         void HmShot(Player p, Bullet b)
         {
-            if (!HmHas(p) || p.Weapon.Id != WeaponId.TransfusionDarts && p.Weapon.Id != WeaponId.SanguineOrb)
+            if (!HmHas(p) || p.Weapon.Id != WeaponId.SanguineOrb)
                 return;
             var h = HmBodyOf(p);
             float now = KtClock, gap = now - h.ShotAt;
             if (gap < 0.03f)
                 return;  // (one of a fan)
             h.ShotAt = now;
-            bool dart = p.Weapon.Id == WeaponId.TransfusionDarts;
-            HmPlay(p, dart ? HmMove.Dart : HmMove.OrbThrow, 0f, Mathf.Clamp((dart ? 0.18f : 0.42f) / Mathf.Max(0.05f, gap), 1f, 3f));
+            HmPlay(p, HmMove.OrbThrow, 0f, Mathf.Clamp(0.42f / Mathf.Max(0.05f, gap), 1f, 3f));
         }
 
         /// What it's holding on to now, and (the Charge's) how far.
@@ -363,6 +365,8 @@ namespace Arena
             HmFlail(p, v, quiet);
             if (b.Move >= HmMove.Flail2 && b.Move <= HmMove.Flail4)
                 HmSpin(p, v, t);
+            if (b.Move == HmMove.FullDraw)
+                DtFace(p, v, t);  // (DartMoves.cs)
 
             // its feet: the move's or the hold's, unless it's walking
             if (dt > 0f)
@@ -619,6 +623,6 @@ namespace Arena
 
         /// Whether its right hand's weapon is itself a ball of blood.
         static bool HmFull(WeaponId w) =>
-            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils || w == WeaponId.TransfusionDarts;
+            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils;
     }
 }

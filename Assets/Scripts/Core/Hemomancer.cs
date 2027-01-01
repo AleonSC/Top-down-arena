@@ -86,12 +86,10 @@ namespace Arena
                 }
                 case WeaponId.TransfusionDarts:
                 {
+                    // (its chain goes from TickThirstyDarts: ThirstyDarts.cs; this is a volley something else fires)
                     int n = 1 + extra;
                     for (int i = 0; i < n; i++)
-                    {
-                        var b = SpawnBullet(Defs.TransfuseShot, muzzle, V2.FromAngle(Fanned(aim, i, n, 0.08f)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-                        b.HealAlly = TransfuseHeal * 9f / w.Damage * p.Stats.TransfuseMult;  // (Generous Blood: more)  // HealAllyHit scales it by Dmg / 9; the dart costs you TransfuseCost when it heals
-                    }
+                        ThrowDart(p, Fanned(aim, i, n, 0.08f), w.Damage * dmg);
                     break;
                 }
                 case WeaponId.SanguineOrb:
@@ -671,8 +669,8 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 22f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.42f,
                 Desc = "Primary Fire: A six-step blood sword combo; every hit marks enemies, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to roll a wide crescent out ahead, hurting and shoving enemies." },
             // Healer
-            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 850f, Life = 0.85f, Damage = 7f, ExtraDesc = "+1 dart, fanned out", Name = "Transfusion Darts", FireInterval = 0.2f, Sound = Sfx.DartThrow,
-                Desc = "Primary Fire: Darts that heal hurt allies for more than they cost you.\n\nAlternative Fire: Blood Bond, a tether to the ally nearest your cursor (within 400 px) for 5 s: your darts heal them double, and half the damage they take moves onto you (never below your blood floor) (12 s cooldown)." },
+            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 5f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
+                Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown)." },
             new WeaponDef { Id = WeaponId.SanguineOrb, BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 1.4f, Damage = 16f, ExtraDesc = "+1 orb, fanned out", Name = "Sanguine Orb", FireInterval = 0.45f, BotRange = 380f,
                 Desc = "Primary Fire: Homing orbs that make enemies bleed, or heal a hurt ally once charged.\n\nAlternative Fire: Outpour, with 10 or more in the heal reserve, it all pours out in a 150 px pulse, healing you and every ally in it by that much (8 s cooldown).",
                 Sound = Sfx.SanguineOrbCast },
@@ -737,7 +735,7 @@ namespace Arena
                 Apply = s => { s.PoolSizeMult += 0.3f; s.PoolBonusTime += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.LeechTendrils }, MaxStacks = 2, Name = "Hungry Tendrils", Desc = "Leech Tendrils charge 30% faster, and their bursts hit 15% harder",
                 Apply = s => { s.LeechDrainMult += 0.3f; s.LeechBlastBonus += 0.15f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "Each Transfusion Dart gives an ally 30% more health for the same cost",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "The Transfusion Darts and Full Draw heal 30% more, for the same cost",
                 Apply = s => { s.TransfuseMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SanguineOrb }, MaxStacks = 2, Name = "Rich Blood", Desc = "The Sanguine Orb's heal reserve fills 30% faster, and its healing coat heals 30% more",
                 Apply = s => { s.ReserveGainMult += 0.3f; s.CoatHealMult += 0.3f; } },

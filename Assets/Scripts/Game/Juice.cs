@@ -509,6 +509,7 @@ namespace Arena
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
+            DartTick();    // the Transfusion Darts in bodies, and Full Draw's blows (Views/Models/DartMoves.cs)
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
@@ -619,6 +620,7 @@ namespace Arena
             }
             ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
+            DartFeel(fx, me);    // the Transfusion Darts sticking, torn out and coming down (Views/Models/DartMoves.cs)
             NeedleFeel(fx, me);  // the Acupuncture Needles' palm thrust and the Straw Doll's stabs (Views/Models/NeedleMoves.cs)
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)

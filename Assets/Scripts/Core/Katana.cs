@@ -440,6 +440,11 @@ namespace Arena
                 ResetPincushion(p);  // AcupunctureNeedles.cs: a move not landed yet is dropped, the chain keeps its place
                 return;
             }
+            if (p.Weapon.Id == WeaponId.TransfusionDarts)
+            {
+                ResetThirstyDarts(p);  // ThirstyDarts.cs: the same, and the darts stay in
+                return;
+            }
             if (p.Weapon.Id == WeaponId.WispLantern)
             {
                 ResetWispStep(p);  // WispLantern.cs: a step whose wisps haven't gone is dropped

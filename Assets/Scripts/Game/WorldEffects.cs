@@ -94,6 +94,7 @@ namespace Arena
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => DrawNeedleSwarmFx(fx, f);  // NeedleSwarmLook.cs
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
             d[(int)FxKind.NeedleBurst] = d[(int)FxKind.NeedleHeal] = d[(int)FxKind.NeedlePalm] = d[(int)FxKind.PinSwing] = d[(int)FxKind.DollBind] = d[(int)FxKind.DollStab] = d[(int)FxKind.DollWisp] = d[(int)FxKind.StrawDoll] = (fx, f, t) => { };  // over the arena: DrawNeedles (Views/Models/NeedleMoves.cs)
+            d[(int)FxKind.DartDive] = d[(int)FxKind.DartGive] = d[(int)FxKind.DartHeal] = d[(int)FxKind.DartIn] = d[(int)FxKind.DartLand] = d[(int)FxKind.DartSwing] = d[(int)FxKind.DartTear] = d[(int)FxKind.DrawDrink] = d[(int)FxKind.DrawRam] = d[(int)FxKind.FullDraw] = (fx, f, t) => { };  // over the arena: DrawDarts (Views/Models/DartMoves.cs)
             d[(int)FxKind.BoilEnd] = (fx, f, t) => DrawBoilEndFx(fx, f);  // BloodBoilLook.cs
             d[(int)FxKind.TrojanEnd] = (fx, f, t) => DrawTrojanEndFx(fx, f);  // TrojanHorseLook.cs
             d[(int)FxKind.GolemFx] = (fx, f, t) => DrawGolemFx(fx, f);  // BloodGolemLook.cs

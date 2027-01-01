@@ -86,6 +86,13 @@ namespace Arena
         CoverBreak,
         CoverFold,
         CoverHit,
+        DartDive,  // Thirsty Darts: one torn out, up in the ring and down on somebody (Pos = where it was, Pos2 = (the thrower's id * 100 + which, whom: an enemy's id, Game.StandBase - a player's, 0 nobody), Radius = its body's size)
+        DartGive,  // ...Full Draw's blood running through the air to who it heals (Pos = from, Pos2.X = their id)
+        DartHeal,  // ...a player healed by them or by Full Draw (Pos2.X = their id)
+        DartIn,  // ...one sticks in somebody and fills (Pos = them, Pos2 = (whom, the way it came from), Radius = the thrower's id * 100 + which; Core/ThirstyDarts.cs, Game/Views/Models/DartMoves.cs)
+        DartLand,  // ...they come down on an enemy (Pos = it, Pos2 = (the thrower's id, its id), Radius = its size)
+        DartSwing,  // ...a move of the chain begins (Pos2 = (id, Game.DartRight... or DartBroken: the last one's taken back), Radius = s until it lands)
+        DartTear,  // ...all of them torn out into the ring (Pos = its middle, Pos2 = (id, how many; 0: they only fall out), Radius = the pace)
         DeathLotus,
         Debris,
         DebtCoin,
@@ -106,6 +113,8 @@ namespace Arena
         DragonBreath,  // a Double Barrel shell loaded on the snap going off (Pos = the muzzle, Pos2 = where its fire ends, Radius = their id; DoubleBarrel.cs)
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
         Drain,
+        DrawDrink,  // Full Draw: an enemy it drinks from (Pos = it, Pos2 = (whose, its id), Radius = its size)
+        DrawRam,  // ...the barrel rammed out (Pos = the player, Pos2 = (their id, the way), Radius = how far)
         EmbolusBlast,
         Excalibur,  // Excalibur: the DPS Knight's giant sword (Radius = Game.ExcFxWave/ExcFxJudge: a shockwave from Pos to Pos2 at its full reach; ExcFxBurst: the sword bursting at Pos; ExcFxDraw: the shaft of light, Pos2.X = the caster's id; Core/Excalibur.cs, Game/ExcaliburLook.cs)
         Exsanguinate,
@@ -122,6 +131,7 @@ namespace Arena
         FrostBurst,
         FrostStep,
         FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2 = (its WeaponId, the owner's id), Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
+        FullDraw,  // the Transfusion Darts' Alt (Pos = the player, Pos2 = (their id, whom it stabs; 0: dropped), Radius = that one's size; Core/FullDraw.cs, Game/Views/Models/DartMoves.cs)
         FumaBlow,  // the Fuma Shuriken strikes the ground, or bursts (Pos = where, Pos2 = (id, Game.FumaSlam...), Radius = its reach; Core/FumaOrbit.cs)
         FumaHaul,  // one Reel In is hauling in: from Pos to Pos2 (Radius = the owner's id)
         FumaHit,  // an enemy a Fuma Shuriken move struck (Pos2 = (id, the move, + 20 past the first), Radius = the way it went)
@@ -163,7 +173,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 4 Outpour, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 4 Outpour, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         Hemorrhage,
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
@@ -611,7 +621,11 @@ namespace Arena
         CrtType,
         DancingBladeCross,
         DancingBladeCut,
+        DartDive,  // The Transfusion Darts (ThirstyDarts.cs, DartSoundBank.cs): the ring comes down, the healing, torn out, five at once. DrawGather... are Full Draw's (FullDraw.cs).
+        DartMend,
+        DartTear,
         DartThrow,
+        DartVolley,
         DecoyFold,
         DecoyPop,
         DecoySqueak,
@@ -641,6 +655,11 @@ namespace Arena
         DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
         DrawbridgeChains,  // Knight ability (KnightAbilitySoundBank.cs)
         DrawbridgeSlam,  // Knight ability (KnightAbilitySoundBank.cs)
+        DrawDrink,
+        DrawGather,
+        DrawKick,
+        DrawRam,
+        DrawStab,
         DtBlast,
         DtDrop,  // Deployable Turret (DeployTurretSoundBank.cs): the drop, a heavy round, the barrels spinning up, the overheat, the blast, the early dismount. Played by each screen from the zone, never sent.
         DtHeat,
