@@ -1,6 +1,6 @@
 # Nodachi rework (design)
 
-Status: **built** (Jan 1, protocol 660 unchanged), as shown on the pick page's top clip: the proposed chains with Ebb & Surge. How it works now: `Docs/Nodachi.md`.
+Status: **built** (Jan 1, no protocol change), as shown on the pick page's top clip: the proposed chains with Ebb & Surge. How it works now: `Docs/Nodachi.md`.
 The two other changes (Root & Uproot, Noto & Iai) stay as mockups only.
 
 ## The owner's ask (Jan 1)
