@@ -146,7 +146,7 @@ namespace Arena
                 case "long":  // round the back and let out to its end: nobody near is left standing there
                     m = New(id, "Long Sweep", Mountain, Mountain, 0.78f, 0.68f, ".12 92 6 2 12 27 40 9,.18 76 2 8 10 27 48 8,.28 10 0 17 2 26 56 8,.48 4 0 17 2 26 56 8,.60 -20 8 10 4 25 46 11",
                         "y .14 0,.20 -26,.48 -360|c .12 11,.2 8,.34 5,.48 11,.6 10.5|n .12 8,.22 2,.36 0,.5 16|w .12 66,.24 30,.34 8,.5 -14,.62 20|s .12 8,.3 -8,.5 0|u .17 0,.28 6,.38 6,.46 0|R .16 -14 11 0,.3 -6 9 7,.4 -8 10 4,.48 -15 11 0|L .16 13 -9 0,.24 10 -9 3,.34 6 -8 8,.48 15 -9 0");
-                    Arc(m, 0.20f, 0.46f, 50f, -310f, 172f, 24f, 34f); m.Air = (a, o, t, glow) => a.NodDust(game(a).Disp, t - 0.46f, 1f, glow); break;
+                    Arc(m, 0.20f, 0.46f, 50f, -310f, 172f, 24f, 34f); m.Air = (a, o, t, glow) => a.BoPuff(game(a).Disp, t - 0.46f, 1f, glow); break;
                 case "falls":  // over the head and down, and round and down again
                     m = New(id, "Double Fall", Mountain, Mountain, 0.94f, 0.84f, ".09 0 70 0 4 40 38 11,.14 0 112 -2 3 46 38 11,.20 0 -8 17 0 21 44 11,.27 0 -9 17 0 20 44 11,.36 0 -96 12 4 30 30 9,.44 0 -200 6 6 42 26 9,.50 0 -236 0 3 48 40 11,.56 0 -250 -2 2 48 42 11,.62 0 -370 18 0 18 48 11,.76 0 -370 17 0 19 46 11",
                         "c .08 7,.14 3,.2 13,.28 12,.44 5,.54 0,.62 14,.76 13|n .08 6,.14 -16,.2 38,.28 32,.44 4,.54 -24,.62 50,.76 42|w .14 10,.2 0,.44 20,.54 6,.62 0,.76 4|u .44 0,.54 11,.58 9,.62 0|R .12 -14 9 0,.22 -17 9 0,.44 -14 9 0,.53 -8 8 8,.62 -19 9 0,.78 -19 9 0|L .07 14 -7 0,.13 15 -7 6,.2 19 -7 0,.44 17 -7 0,.53 12 -7 12,.62 22 -8 0,.78 22 -8 0");
@@ -177,7 +177,7 @@ namespace Arena
                 case "gate":  // turned across its body and run into them: the whole front goes back with it
                     m = New(id, "Floodgate", Mountain, River, 0.94f, 0.82f, ".10 60 4 0 2 26 10 14,.17 88 2 -2 0 25 0 17,.23 90 0 22 0 26 0 17,.50 90 0 22 0 26 0 17,.58 120 4 18 2 30 0 9,.66 210 10 14 2 31 0 5,.78 300 26 13 2 29 0 7",
                         "c .1 11,.17 14,.26 11,.5 12.5,.62 8|n .1 0,.17 -14,.25 44,.48 38,.62 8|w .1 20,.17 0,.5 0,.64 20|s .17 0|R .1 -14 10 0,.17 -16 11 0,.24 -18 10 0,.3 8 9 5,.36 20 9 0,.42 -4 9 4,.5 -20 10 0|L .1 13 -8 0,.17 8 -9 4,.24 20 -9 0,.3 4 -9 0,.36 -14 -9 0,.42 8 -9 5,.5 21 -9 0");
-                    m.Path = "0 0 0,.17 -10 0,.24 30 0,.44 104 0,.52 110 0"; m.Travels = true; m.Plow = new[] { 0.19f, 0.50f, 74f, 42f }; Line(m, 0.22f, 84f, 66f, 14f, 30f, 0f, 0.5f); m.Hits.Add(new BoHit { T = 0.47f, Make = () => new Swing { Reach = 96f, HalfWidth = 70f, Dmg = 8f, Knock = 58f, Drive = true, Heavy = true } }); m.Air = (a, o, t, glow) => a.BoGate(t, 0.18f, 0.50f, glow); m.Floor = (a, o, t) => a.NodSkid(o, o + new V2(104f, 0f), t - 0.2f); break;
+                    m.Path = "0 0 0,.17 -10 0,.24 30 0,.44 104 0,.52 110 0"; m.Travels = true; m.Plow = new[] { 0.19f, 0.50f, 74f, 42f }; Line(m, 0.22f, 84f, 66f, 14f, 30f, 0f, 0.5f); m.Hits.Add(new BoHit { T = 0.47f, Make = () => new Swing { Reach = 96f, HalfWidth = 70f, Dmg = 8f, Knock = 58f, Drive = true, Heavy = true } }); m.Air = (a, o, t, glow) => a.BoGate(t, 0.18f, 0.50f, glow); m.Floor = (a, o, t) => a.BoSkid(o, o + new V2(104f, 0f), t - 0.2f); break;
                 case "fly":  // let go: it goes out spinning, through them all, and comes back to the hand
                     m = New(id, "Flying Mill", Mountain, River, 1.24f, 1.12f, ".10 84 8 -4 12 28 20 9,.16 60 2 4 10 28 20 8,.22 -10 0 24 0 28 0 8,1.00 -10 20 20 2 32 0 6,1.10 -24 24 14 3 28 0 9",
                         "y 0 0|c .1 12,.22 10,.4 8,.84 6,.98 8|n .1 10,.16 4,.23 38,.36 26,.7 10,.9 2,1.02 12|w .1 66,.16 60,.23 -44,.4 -34,.7 10,.92 20|s .1 8,.23 -6,.5 0|R .16 -16 10 0,.24 -18 10 0,.46 -12 11 0|L .1 12 -8 4,.2 22 -8 0,.5 15 -8 0|h .24 24 -2 30,.36 18 -10 28,.56 4 18 26,.78 22 8 36,.98 23 6 34|l .24 -8 -16 26,.5 2 -20 28,.8 18 -10 34,.98 20 -6 33");
@@ -210,6 +210,8 @@ namespace Arena
         sealed class BoPressed { public BoMove M; public float At; public V2 O; public BoTrack Staff, World, Long; public int Slot; }
         static readonly List<BoPressed> boPressed = new List<BoPressed>(); static int boTaken = -1, boFrom;
         public Player BoMe => game.Players[game.MyId];
+        public void BoPuff(V2 c, float a, float k, bool glow) => NodDust(c, a, k, glow);
+        public void BoSkid(V2 a, V2 b, float t) => NodSkid(a, b, new V2(1f, 0f), t);
         const float BoHalfU = 67f / 1.04f, BoU = 1.04f;  // (half the staff, in the figure's units; px a unit)
         static readonly Rgba[] BoLight = { new Rgba(0.66f, 0.96f, 0.62f), new Rgba(1f, 0.74f, 0.3f) }, BoPale = { new Rgba(0.95f, 1f, 0.92f), new Rgba(1f, 0.96f, 0.86f) };
 
@@ -441,7 +443,7 @@ namespace Arena
         /// The Flying Mill: rings of light where it goes.
         public void BoFly(V2 o, float t, float a, float b, bool glow)
         {
-            if (t < a || t > b) return; var w = boPressed.Last(x => x.M.Id == "fly").World; V2 c = o + new V2(w.At(2, t), w.At(3, t)) * BoU; float on = Mathf.Clamp01((t - a) / 0.06f) * Mathf.Clamp01((b - t) / 0.06f); EfBegin(c, 27f);
+            if (t < a || t > b) return; var w = boPressed.Last(x => x.M.Id.StartsWith("fly")).World; V2 c = o + new V2(w.At(2, t), w.At(3, t)) * BoU; float on = Mathf.Clamp01((t - a) / 0.06f) * Mathf.Clamp01((b - t) / 0.06f); EfBegin(c, 27f);
             for (int k = 0; k < 4; k++) { float g0 = -t * 32f + k * MathX.Tau / 4f, r = 66f - 12f * (k % 2); Vector3 was = Vector3.zero; for (int i = 0; i <= 12; i++) { float u = i / 12f; V2 p = c + V2.FromAngle(g0 + 1.3f * u) * r; Vector3 q = Nv(p, 27f); if (i > 0) { EfSliceAt(p); EfBar(was, q, (glow ? 9f : 4f) * (1f - u), (glow ? 9f : 4f) * (1f - u), (k % 2 == 0 ? BoGreen : BoFoam).WithAlpha((glow ? 0.28f : 0.75f) * on * (1f - u)), (k % 2 == 0 ? BoGreen : BoFoam).WithAlpha((glow ? 0.28f : 0.75f) * on * (1f - u))); } was = q; } }
             EfEnd();
         }

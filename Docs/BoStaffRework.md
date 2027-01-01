@@ -8,7 +8,7 @@ Status: **mockup** (Jan 1): nothing is in the game. Waiting for the owner's pick
   **A** two stances, a tap of Alt doing a move and changing stance; **B** one chain and a strong Alt.
 
 ## Mockup
-Pick page: to be published. Picks are in its db (`picks`): `way-a`, `way-b` or `way-today`; for A `chain-river`, `chain-mountain`, `perch` or `kick`,
+Pick page: <https://claude.ai/artifact/MUggesdNP7sY62CDjQZwzL>. Picks are in its db (`picks`): `way-a`, `way-b` or `way-today`; for A `chain-river`, `chain-mountain`, `perch` or `kick`,
 `gate` or `fly`; for B `chain-one` and `b-<move>`. Clips: `Tools/Preview/bomock.sh 1 <name>=<move>[+<move>...] ...`; `today` is played by the
 game, the rest is acted out. **Damage and times are first guesses.**
 
