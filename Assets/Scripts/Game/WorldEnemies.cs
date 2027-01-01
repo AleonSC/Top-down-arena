@@ -916,12 +916,8 @@ namespace Arena
             LevelEnd();
             if (e.NeedlesIn > 0 && !Ef3D)
                 DrawNeedlesInEnemy(e, pos, r);  // Acupuncture Needles (AcupunctureLook.cs; the 3D view's: NeedleMoves.cs)
-            foreach (var hunter in game.Players.Values)
-                if (hunter.PreyId == e.Id && hunter.Weapon.Id == WeaponId.WolfWhistle)
-                {
-                    DrawPreyMark(pos, r, t);  // the Wolf Whistle's pack is hunting it
-                    break;
-                }
+            if (!Ef3D && PackMarked(e.Id))
+                DrawPreyMark(pos, r, t);  // marked for the Wolf Whistle's pack (the 3D view's paws: Views/Models/WolfWhistleMoves.cs)
             LevelRound(pos);
             bool aloft = Game.Airborne(e) && !spawning;
             if (e.Dazed && !spawning && !aloft && !Game.HeldUp(e))
@@ -1355,7 +1351,17 @@ namespace Arena
         }
         static readonly Rgba BleedColor = new Rgba(0.8f, 0.05f, 0.12f);
 
-        /// The Wolf Whistle's prey: three claw marks circling it, pointing in.
+        bool PackMarked(int enemy)
+        {
+            foreach (var p in game.Players.Values)
+                if (p.Weapon.Id == WeaponId.WolfWhistle)
+                    foreach (int mark in game.PackMarks(p))
+                        if (mark == enemy || mark == -enemy)
+                            return true;
+            return false;
+        }
+
+        /// Marked for the Wolf Whistle's pack: three claw marks circling it, pointing in.
         void DrawPreyMark(V2 pos, float r, float t)
         {
             var c = new Rgba(0.85f, 0.85f, 0.95f);

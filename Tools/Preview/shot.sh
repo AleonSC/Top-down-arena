@@ -95,7 +95,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # FLAMEWALL=<s since the cast> (Flame Wall cast at your cursor, shots flying in; ShotFlameWall.cs).
 # FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap|sweep] (the Flamethrower and its variants: the held stream, Alt's ball, taps' waves; ShotFlameStream.cs; mode hud, 1 player).
 # TURRET=<s> / NOVA=<s> since the cast (the Turret and Nova abilities played through the game; ABILCAP=1 mastered, TURRETEND=1 its last seconds; ShotSentryNova.cs).
-# WOLFPACK=pack|alpha|merge WOLFT=<s> (the Wolf Whistle's pack hunting three grunts: four wolves with two hurt and kill pips, an alpha of three, or five merging at 0.6 s; ShotWolfPack.cs).
+# WOLFPACK=pack|lineup WOLFT=<s> (the Wolf Whistle's pack facing three grunts: four wolves with two hurt and kill pips, or three posed; ShotWolfPack.cs; its moves: wolfclip.sh).
 # BONEGUARD=<s into the scene> (the Bone Guard's Marrow Tether, then its Ossuary Wall Alt at 1.6 s; ShotBoneGuard.cs).
 # PHALANX=<s since the cast> (Bone Phalanx played through the game; PHALANXCAP=1 mastered; ShotPhalanx.cs). FXOFF=1: Visual effects off (plain looks).
 # KNIGHTDPS=caltrops|gauntlet|dive|bridge KDT=<s> (the DPS Knight's abilities replaying the mockup's scenes through the game; KDW=<0-2> the weapon; crop (352,200)-(928,520) to set beside the mockup; ShotKnightDps.cs).

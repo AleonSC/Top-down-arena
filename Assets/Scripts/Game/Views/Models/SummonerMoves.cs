@@ -101,16 +101,18 @@ namespace Arena
                     + "|c 0 2,.1 -1,.27 6,.42 4|n 0 0,.1 -10,.27 28,.42 20|w 0 16,.1 26,.27 -18,.42 -12|u .04 0,.12 3,.24 0|R 0 -5 7,.27 11 6|L 0 6 -6,.27 -9 -7|e 0 .4,.1 1,.34 1,.5 0|E .2 0,.27 1,.48 0",
                 Idle = "h 0 13 13 27,.3 14 9 34,1.1 14 9 34,1.4 13 13 27|b 0 -4 26,1.4 -4 26|l 0 9 -12 25,.35 19 -3 29,1.1 19 -3 30,1.4 9 -12 25|B .2 0 0,.4 0 -12,1.1 6 -12,1.3 0 0|n 0 5,.4 10,1.1 10,1.4 5|e .2 0,.5 .5,1 .5,1.3 0",
             },
-            // Wolf Whistle: at the lips while you fire, the whole chest behind every blast.
+            // Wolf Whistle: two fingers at the lips and the other hand leading it over them; let go, a breath and a blast, and the pack is sent.
             [WeaponId.WolfWhistle] = new SmKit
             {
                 Glow = new Rgba(0.95f, 0.88f, 0.72f), Head = 9f, Grip = 0f,
                 Guard = "h 0 12 9 27|b 0 -16 24|l 0 5 -14 21|c 0 2|n 0 8|w 0 6|R 0 -4 6|L 0 6 -6",
-                Ready = "h 0 13 4 40|b 0 -6 -2|l 0 12 -8 38|c 0 1.5|n 0 3|w 0 2|R 0 -5 6|L 0 7 -6|B 0 0 3",
-                Shot = "h 0 13 4 40.5,.05 16 3 40,.18 13 4 40|b 0 -6 4,.05 -6 -8,.18 -6 -2|l 0 12 -8 38,.05 14 -9 38,.18 12 -8 38|n 0 -6,.05 15,.18 3|c 0 0,.05 4,.18 1.5|w 0 6,.05 -4,.18 2|B 0 0 10,.05 0 -5,.18 0 3|e 0 0,.03 1,.1 .4,.18 0",
-                // the pack merges: a long howl to the sky
-                Alt = "h 0 13 4 38,.1 12 4 36,.24 7 5 48,.62 7 5 48,.8 12 9 30|b 0 -6 0,.1 -6 -20,.24 -6 44,.62 -6 46,.8 -12 24|l 0 12 -8 34,.1 10 -9 30,.26 -8 -20 28,.62 -9 -20 30,.8 4 -14 22"
-                    + "|n 0 8,.1 30,.26 -22,.62 -24,.8 6|c 0 2,.1 11,.26 0,.62 0,.8 3|B 0 0 0,.1 0 -14,.26 0 34,.62 0 36,.8 0 0|u .12 0,.24 2,.6 2,.72 0|R 0 -5 7,.26 -8 8|L 0 6 -7,.26 9 -8|e .12 0,.24 1,.62 1,.8 0",
+                Ready = "h 0 12 7 34,.1 13 4 40|b 0 -12 12,.1 -6 -2|l 0 12 -12 28,.1 20 -10 36,.3 25 -5 36|n 0 8,.12 12,.94 14|c 0 2,.12 7,.94 9|w 0 6,.3 10|R 0 -4 6,.12 -9 8|L 0 6 -6,.12 11 -7|e 0 0,.12 .8,.94 1",
+                Shot = "h 0 13 4 40,.03 10 5 42,.08 16 3 39,.22 9 13 34,.48 9 14 28,1.05 12 9 27|b 0 -6 -2,.03 -6 12,.08 -6 -8,.48 -16 24|l 0 25 -5 36,.04 -4 -17 48,.1 26 -3 30,.38 25 -4 28,1.05 5 -14 21|n 0 14,.03 -10,.09 32,.38 26,1.05 8"
+                    + "|c 0 9,.03 1,.1 8,.48 6,1.05 2|w 0 10,.03 -24,.1 22,.48 16,1.05 6|u 0 0,.05 3,.09 0|R 0 -9 8,.1 -11 8,1.05 -4 6|L 0 11 -7,.1 13 -7,1.05 6 -6|e 0 1,.1 1,.2 0",
+                // Moon Howl: a deep breath, bent double, and up on the toes, head back: the howl; then the arm flung out after the pack
+                Alt = "h 0 12 9 27,.1 13 4 37,.3 12 4 32,.46 7 4 50,1.2 7 4 50,1.38 9 14 36,1.5 8 15 30,1.75 8 15 30,2.05 12 9 27|b 0 -16 24,.1 -6 0,.3 -6 -22,.46 -6 46,1.2 -6 48,1.5 -16 24|l 0 5 -14 21,.1 12 -8 35,.3 11 -9 28,.48 -7 -22 36,1.2 -8 -22 38,1.34 -2 -18 50,1.46 25 -4 30,1.7 24 -5 28,2.05 5 -14 21"
+                    + "|n 0 8,.1 14,.3 38,.46 -24,1.2 -27,1.46 28,1.7 18,2.05 8|c 0 2,.3 13,.46 0,1.2 -1,1.46 8,1.7 5,2.05 2|u .36 0,.5 4,.7 2,1.2 3,1.3 0|B 0 0 0,.3 0 -18,.46 0 36,1.2 0 38,1.46 0 0|w 0 6,1.34 -18,1.46 18,1.7 12,2.05 6"
+                    + "|R 0 -4 6,.3 -5 8,.5 -9 9,1.46 -10 8,2.05 -4 6|L 0 6 -6,.3 7 -8,.5 9 -9,1.46 12 -7,2.05 6 -6|e .2 0,.44 1,1.25 1,1.5 .4,1.9 0",
                 Idle = "h 0 12 9 27,.25 14 9 24,.4 15 8 33,.62 15 8 33,.8 14 9 25,1.1 12 9 27|b 0 -16 24,.25 -16 10,.4 -16 60,.6 344 60,.8 344 20,1.1 344 24|l 0 5 -14 21,1.1 5 -14 21|B .3 0 0,.45 8 16,.6 8 12,.85 0 0|c 0 2,.3 3,.45 1,.8 3,1.1 2",
             },
             // Wisp Lantern: held up to see by; the other hand sends the wisps, a clip for each step of the chain (Core/WispLantern.cs).
@@ -337,7 +339,7 @@ namespace Arena
             public readonly AbilityId[] Ids = new AbilityId[Upgrades.SlotCount];
             public readonly Vector2[] CastAt = new Vector2[Upgrades.SlotCount]; public Effect Called;  // (SmBegan); the newest callout seen
             public int Bee, Seen;                   // the newest bee; how many ticks it's been watched
-            public float Pack, Wind;                // its biggest wolf; its wyvern's state
+            public float Wind;                      // its wyvern's state
             public Rgba Glow, CastGlow;
             public readonly List<SmLight> Head = new List<SmLight>(), Left = new List<SmLight>();
         }
@@ -443,6 +445,7 @@ namespace Arena
                     charge = held ? game.BowCharge(p, draw) : b.Draw;
                     held |= b.Spray;  // (the Imp Caller's Ring Dance)
                     break;
+                case WeaponId.WolfWhistle: held = draw > 0f && !PwLone && HwWhistles(p); charge = held ? game.BowCharge(p, draw) : b.Draw; break;
                 case WeaponId.HiveCenser: held = fires && p.HiveOn; break;
                 case WeaponId.WyvernStaff: case WeaponId.SpiritChalk: held = fires; break;
                 default: held = fires || b.Spray; break;
@@ -501,17 +504,17 @@ namespace Arena
                 MnCue(b.Who, MinionKind.Sprite);  // (its companion answers: MinionMoves.cs)
         }
 
-        /// What this player's own things tell: a charge spent, a bee out, the pack grown into one, the wyvern diving.
+        /// What this player's own things tell: a charge spent, a bee out, the wyvern diving.
         void SmWatch(Player p, SmBody b, float now)
         {
             SmSlots(p, b);
             var kit = SmKitOf(p.Weapon.Id);
             var id = p.Weapon.Id;
-            if (id == WeaponId.HoneybeeStaff || id == WeaponId.WolfWhistle || id == WeaponId.WyvernStaff)
+            if (id == WeaponId.HoneybeeStaff || id == WeaponId.WyvernStaff)
             {
                 bool shot = false, called = false;
                 int bee = b.Bee;
-                float pack = 0f, wind = 0f;
+                float wind = 0f;
                 foreach (var m in game.Minions.Values)
                 {
                     if (m.Owner != p.Id)
@@ -521,13 +524,11 @@ namespace Arena
                         bee = Mathf.Max(bee, m.Id);
                         shot |= now - b.FiredAt < 0.25f && !b.Spray;
                     }
-                    else if (m.Kind == MinionKind.Wolf && id == WeaponId.WolfWhistle && m.T < 0f)
-                        pack = Mathf.Max(pack, m.Scale);
                     else if (m.Kind == MinionKind.Wyvern && id == WeaponId.WyvernStaff)
                         wind = m.Wind;
                 }
-                called = b.Seen > 1 && (pack > b.Pack + 0.08f && b.Pack > 0f || wind == 2f && b.Wind != 2f);
-                b.Bee = bee; b.Pack = pack; b.Wind = wind;
+                called = b.Seen > 1 && wind == 2f && b.Wind != 2f;
+                b.Bee = bee; b.Wind = wind;
                 if (called)
                     SmBegin(b, kit.AltC, SmMove.Alt);
                 else if (shot && b.Seen > 1)
@@ -611,6 +612,7 @@ namespace Arena
                     break;
                 case FxKind.WispStep: SmLanternStep(fx); break;
                 case FxKind.LockUp: SmFrom(game.Players.TryGetValue((int)fx.Radius / 1000, out var thrower) ? thrower : null, SmMove.Alt); break;
+                case FxKind.MoonHowl: SmFrom(game.Players.TryGetValue((int)fx.Pos2.X, out var howler) ? howler : null, SmMove.Alt); break;
                 case FxKind.RingDanceEnd: SmFrom(SmNear(fx.Pos, WeaponId.ImpCaller, 60f), SmMove.Alt); break;
                 case FxKind.HiveCall: SmFrom(game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var q) ? q : null, SmMove.Alt); break;
                 case FxKind.BoneFuse:
@@ -650,7 +652,7 @@ namespace Arena
         /// SeeShot: a new bullet that left a Summoner's weapon.
         void SmShot(Player p, Bullet shot)
         {
-            if (SmHas(p) && (p.Weapon.Id == WeaponId.WolfWhistle && shot.Kind == Defs.BoneShot || p.Weapon.Id == WeaponId.SpriteStaff && shot.Kind == Defs.FireflyShot))
+            if (SmHas(p) && p.Weapon.Id == WeaponId.SpriteStaff && shot.Kind == Defs.FireflyShot)
                 SmBegin(SmBodyOf(p), SmKitOf(p.Weapon.Id).ShotC, SmMove.Shot);
         }
 

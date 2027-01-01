@@ -974,15 +974,12 @@ namespace Arena
             {
                 LocalTankAlt(me, aimAt, false, dt);  // (just the cooldowns)
                 LocalDangerClose(me, aimAt, false, dt);
-                LocalPackMerge(me, false, aimAt, dt);
                 return;
             }
             if (LocalTankAlt(me, aimAt, pressed, dt))
                 return;  // the Tank Soldier's Skeet, Fire for Effect and Beanbag (TankAlts.cs)
             if (LocalDangerClose(me, aimAt, pressed, dt))
                 return;  // the Grenade Launcher's Danger Close (GrenadeLauncher.cs)
-            if (LocalPackMerge(me, pressed, aimAt, dt))
-                return;  // the Wolf Whistle's alpha (WolfPack.cs)
             starSwitchLocalCd -= dt;
             if (me.Weapon.Id == WeaponId.Shuriken && pressed && starSwitchLocalCd <= 0f)
             {
@@ -1320,11 +1317,6 @@ namespace Arena
             if (kind == WeaponAlt.Volley)
             {
                 HostStoneVolley(p, target);  // the Stonespear's Alt (Stonespear.cs)
-                return;
-            }
-            if (kind == WeaponAlt.Pack)
-            {
-                HostPackMerge(p);  // the Wolf Whistle's Alt (WolfPack.cs)
                 return;
             }
             if (kind == WeaponAlt.Ignite)

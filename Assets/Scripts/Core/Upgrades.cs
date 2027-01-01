@@ -387,7 +387,7 @@ namespace Arena
         public float PsBonusTime, PsSiphonMult = 1f;                       // Possess: Deep Possession
         public int FireflyHopBonus; public float StaffSpriteHealMult = 1f; // Sprite Staff: Wildfire Seeds
         public float RootReachMult = 1f, RootHealMult = 1f;                // Treant Rod: Deep Roots
-        public float TakedownMult = 1f, TakedownStunBonus;                 // Wolf Whistle: Alpha Pack
+        public float PounceMult = 1f, HowlStunBonus;                       // Wolf Whistle: Alpha Pack
         public int WispExtra;                                              // Wisp Lantern: Will-o'-Wisp
         public int ImpExtra; public float ImpRateMult = 1f;                // Imp Caller: Imp Horde
         // Soldier weapon cards (Docs/UpgradePools.md step 11)

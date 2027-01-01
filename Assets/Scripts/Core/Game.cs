@@ -1871,7 +1871,6 @@ namespace Arena
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
             TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths
-            TickPack(dt);     // KitWeapons.cs: the Wolf Whistle's prey
             string tickSrc = CreditTo("weapon");  // (these are the weapons' own systems: the session recording credits them)
             TickShardSpin(dt);  // IceShardSpin.cs: Ice Shards' Alt, the orbit spun into a contact ring
             TickOrbiters(dt);  // KitWeapons.cs: Ice Shards (WeaponId.IceShards) launching

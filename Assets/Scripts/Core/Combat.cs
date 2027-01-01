@@ -1485,7 +1485,6 @@ namespace Arena
             PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
             BeanbagHit(b, e);  // the Riot Repeater's Beanbag throws it (RiotRepeater.cs)
-            WolfDartHit(b, e);  // the Wolf Whistle's darts mark the pack's prey (KitWeapons.cs)
             SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
             StitchHit(b, e);  // the Burst SMG's third burst lifts who it hits, its last round pops them (BurstSmg.cs)
             NeedleHit(b, e);  // an Acupuncture Needle sticks in it (AcupunctureNeedles.cs)
