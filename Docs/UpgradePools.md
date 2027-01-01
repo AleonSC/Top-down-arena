@@ -189,7 +189,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Weapon | Card | Effect (per stack) |
 |---|---|---|
 | Kusarigama | Heavy Weight | The Slam is 25% wider and stuns 0.4 s longer |
-| Bo Staff | Iron Bo | The staff shove knocks 40% farther, and the full spin hits 30% harder |
+| Bo Staff | Iron Bo | The stance changes (Pole Kick, Floodgate) push 40% farther, and Whirlpool and Heaven Pillar hit 30% harder |
 | Fuma Shuriken | Long Loop | The throws reach 20% farther, and the Orbit circle and its moves are 20% wider |
 | Acupuncture Needles | Potent Dose | The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder |
 | Spirit Fan | Gale Fan | The gust reaches 25% farther and heals 30% more |
@@ -201,7 +201,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Nodachi | Tamahagane | The sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone |
 
 Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,
-the Bo Staff's shove push (`BoStaff.cs`) and full spin, `Game.FumaThrowFar` (the Fuma's throws) and
+the Bo Staff's stance changes' push and both finishers (`PlayBo`, `BoStaff.cs`), `Game.FumaThrowFar` (the Fuma's throws) and
 `Game.FumaR` (the Orbit circle, Reversal ring and its look in `FumaLook.cs`), `DoseAlly` / `PoisonHit`
 (`DoseMultOf`), the Spirit Fan's reach and `HealAlly`, `BurstWard` (radius, heal reach, heal), the Shuriken's skips
 (`SkipStars.cs`), the Momentum Burst's push and the tossed caltrops' life, `ShadowKunaiLanded` and `NinjaHitMult`

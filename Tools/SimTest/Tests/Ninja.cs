@@ -149,14 +149,14 @@ static partial class Program
         clear(); run(0.2f);
         var d1 = dummy(new V2(770f, 450f));
 
-        // Bo Staff: the weapon-action key shoves a bar of staff out ahead of you: what's in it is pushed straight ahead 70 px for a little
-        // damage, what's outside it isn't touched, and it cools down for a second. Standing still or moving makes no difference.
+        // Bo Staff: the weapon-action key is its stance switch, with the Pole Kick (the rest: Tests/BoStaff.cs): who's near the planted staff is
+        // struck and thrown off, who's out of its reach isn't touched. Once, until its cooldown is over, even walking.
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Ninja, 1);
         place(1, 300f); run(0.3f);
         d1.Pos = new V2(360f, 450f);
-        var aside = dummy(new V2(360f, 600f));
+        var aside = dummy(new V2(360f, 640f));
         float d1hp = d1.Hp, d1x0 = d1.Pos.X, asideY0 = aside.Pos.Y;
-        Action<int, bool, V2> shoveFor = (frames, key, mv) =>
+        Action<int, bool, V2> switchFor = (frames, key, mv) =>
         {
             for (int f = 0; f < frames; f++)
             {
@@ -165,32 +165,25 @@ static partial class Program
                 clear(); d1.FireT = aside.FireT = 99f; d1.FrozenT = aside.FrozenT = 5f;
             }
         };
-        hp.BoStep = 2;
-        shoveFor(30, true, V2.Zero);
-        float shoveHit = d1hp - d1.Hp, pushed = d1.Pos.X - d1x0;
-        float expect = hp.Weapon.Damage * Game.BoShoveMult * hp.Stats.DmgMult;
-        Console.WriteLine("  bo staff shove: hit for {0:0.0} (expected {1:0.0}), pushed {2:0} px; the one off to the side moved {3:0} and took {4:0.0}; chain step now {5}",
-            shoveHit, expect, pushed, Math.Abs(aside.Pos.Y - asideY0), aside.MaxHp - aside.Hp, hp.BoStep);
-        Check(Math.Abs(shoveHit - expect) < 0.6f && Math.Abs(pushed - Game.BoShoveKnock) < 12f, "the weapon-action key shoves what's in front of the Bo Staff back 70 px for a little damage");
-        Check(aside.Hp == aside.MaxHp && Math.Abs(aside.Pos.Y - asideY0) < 2f, "an enemy outside the bar's width is left alone");
-        Check(hp.BoStep == 0, "the shove starts the slash, jab, spin chain over");
-        d1.Pos = new V2(360f, 450f); d1hp = d1.Hp; hp.BoStep = 2;
-        shoveFor(1, false, V2.Zero);
-        shoveFor(20, true, new V2(0f, 1f));  // pressed again 0.3 s later, walking: the cooldown holds it back
-        Check(d1.Hp == d1hp && hp.BoStep == 2, "the shove cools down for a second");
-        shoveFor(1, false, V2.Zero);
-        shoveFor(60, false, V2.Zero);
-        d1.Pos = new V2(360f, 450f); hp.Pos = hp.Disp = new V2(300f, 450f);
-        shoveFor(1, false, V2.Zero);
-        shoveFor(30, true, V2.Zero);
-        Check(d1.Hp < d1hp && hp.BoStep == 0, "and works again after that");
-        // The same by a joined player: their game sends the press and the host lands the shove.
+        var kickHit = BoMotion.Change[1].Hits[0];
+        switchFor(60, true, V2.Zero);
+        float kicked = d1hp - d1.Hp, pushed = d1.Pos.X - d1x0, expect = hp.Weapon.Damage * kickHit.Dmg * hp.Stats.DmgMult;
+        Console.WriteLine("  bo staff pole kick: hit for {0:0.0} (expected {1:0.0}), pushed {2:0} px; the one off to the side moved {3:0} and took {4:0.0}; stance now {5}",
+            kicked, expect, pushed, Math.Abs(aside.Pos.Y - asideY0), aside.MaxHp - aside.Hp, hp.BoStance);
+        Check(Math.Abs(kicked - expect) < 0.6f && Math.Abs(pushed - kickHit.Push) < 12f, "the weapon-action key swings round the Bo Staff and kicks who's ahead back 64 px");
+        Check(aside.Hp == aside.MaxHp && Math.Abs(aside.Pos.Y - asideY0) < 2f, "an enemy out of its reach is left alone");
+        Check(hp.BoStance == 1, "and leaves you in Mountain");
+        switchFor(1, false, V2.Zero); switchFor(70, true, new V2(0f, 1f));  // (the Floodgate back to River)
+        switchFor(1, false, V2.Zero);
+        d1.Pos = hp.Pos + new V2(60f, 0f); d1hp = d1.Hp;
+        switchFor(30, true, new V2(0f, 1f));  // pressed again, walking: the kick's cooldown holds it back
+        Check(d1.Hp == d1hp && hp.BoStance == 1, "the kick cools down for five seconds (the key only changes stance)");
+        // The same by a joined player: their game sends the press and the host lands the kick.
         var cme = client.Game.Me;
         cp.Weapon = cme.Weapon = Defs.Weapon(Role.Tank, Kit.Ninja, 1);
         place(2, 900f); run(0.3f);
         aside.Pos = new V2(960f, 450f);
         float asideHp = aside.Hp, ax0 = aside.Pos.X;
-        cp.BoStep = 2;
         for (int f = 0; f < 15; f++)
         {
             host.Poll(); g.FixedStep(dt, new PlayerInput()); g.Update(dt);
@@ -198,9 +191,9 @@ static partial class Program
             Nap(1);
             clear(); aside.FireT = 99f; aside.FrozenT = 5f;
         }
-        for (int f = 0; f < 25; f++) { Nap(2); host.Poll(); g.FixedStep(dt, new PlayerInput()); client.Poll(); clear(); aside.FireT = 99f; aside.FrozenT = 5f; }
-        Console.WriteLine("  bo staff (joined player): hit for {0:0.0}, pushed {1:0} px, chain step {2} (host sees them at {3:0},{4:0}, weapon {5}, cooldown {6:0.00})", asideHp - aside.Hp, aside.Pos.X - ax0, cp.BoStep, cp.Pos.X, cp.Pos.Y, cp.Weapon.Id, cp.ShoveCd);
-        Check(asideHp - aside.Hp > 0f && aside.Pos.X - ax0 > 30f && cp.BoStep == 0, "a joined player's shove reaches the host, which lands it and starts their chain over");
+        for (int f = 0; f < 50; f++) { Nap(2); host.Poll(); g.FixedStep(dt, new PlayerInput()); client.Poll(); clear(); aside.FireT = 99f; aside.FrozenT = 5f; }
+        Console.WriteLine("  bo staff (joined player): hit for {0:0.0}, pushed {1:0} px, stance {2} (host sees them at {3:0},{4:0}, weapon {5}, cooldown {6:0.00})", asideHp - aside.Hp, aside.Pos.X - ax0, cp.BoStance, cp.Pos.X, cp.Pos.Y, cp.Weapon.Id, cp.BoKickCd);
+        Check(asideHp - aside.Hp > 0f && aside.Pos.X - ax0 > 30f && cp.BoStance == 1, "a joined player's switch reaches the host, which lands their kick");
         cp.Weapon = cme.Weapon = Defs.Weapon(Role.Healer, Kit.Ninja, 0);
         aside.Hp = 0f; keep.Remove(aside);
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Ninja, 0);

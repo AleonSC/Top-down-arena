@@ -17,12 +17,6 @@ namespace Arena
 
         static readonly Dictionary<WeaponId, NjAlt> NjAlts = new Dictionary<WeaponId, NjAlt>
         {
-            [WeaponId.BoStaff] = new NjAlt  // the gate slammed: sunk back, then the whole body behind the bar, a long low step under it
-            {
-                Reach = 33f,
-                Go = "c 0 7,.09 11,.17 13,.3 12.5,.5 7|n 0 10,.09 -14,.17 44,.3 40,.5 13|w 0 30,.09 0,.17 0,.3 0,.5 44|s 0 0|B 0 0 0,.09 -8 0,.17 6 0,.5 0 0|E 0 0,.09 3,.17 0"
-                    + "|R 0 -10 11 0,.09 -13 10 0,.17 -20 10 0,.3 -20 10 0,.5 -14 8 0|L 0 11 -8 0,.05 9 -8 6,.09 8 -8 6,.17 21 -9 0,.3 21 -9 0,.5 12 -6 0",
-            },
             [WeaponId.FumaShuriken] = new NjAlt  // the Orbit stance: the wire held out high in both hands (going into it and out of it are moves: FumaMotion.cs)
             {
                 Hold = "h 0 13 13 36|b 0 20 60|l 0 9 -7 32|g 0 1|c 0 7|n 0 5|w 0 8|s 0 0|R 0 -12 9 0|L 0 11 -7 0",
@@ -145,7 +139,6 @@ namespace Arena
                     move = on == was || fx != null && fx.T < 0.25f && NodachiMotion.IsChange(Mathf.RoundToInt(fx.Radius) % 100) ? null : on ? a.Go : a.End;
                     fx = null;
                     break;
-                case WeaponId.BoStaff: meleeNewest.TryGetValue(p.Id, out fx); fx = fx != null && fx.Kind == FxKind.StaffShove ? fx : null; break;
                 case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
                 case WeaponId.AcupunctureNeedles:

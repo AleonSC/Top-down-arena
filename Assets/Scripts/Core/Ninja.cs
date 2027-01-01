@@ -20,14 +20,6 @@ namespace Arena
         public const float KatanaIdleReset = 1f;    // the combo starts over after this long without a move
         public const float KatanaExtraMult = 0.6f;  // +1: Engetsu and the dash strike once more at this; also +2 caltrops and a 25% wider Burst
         public const float KatanaSlashHold = 0.012f, KatanaDashHold = 0.02f, KatanaMoonHold = 0.045f, KatanaHoldPer = 0.005f;  // your own hits' hit-pause: the picture holds this long; Engetsu's and the dash's this much more per extra enemy (up to 3 more)
-        // The Bo Staff (Docs/Mockups/bo-staff-rework.html): slash, jab, spin, then round again. There is no timer: a click always carries
-        // on from where you left off. The weapon-action key shoves and starts the chain over.
-        public const float BoSlashArc = 130f, BoJabReach = 140f, BoJabWidth = 14f, BoSpinReach = 100f;  // the slash's cone (degrees), the jab's reach and half width, the spin's reach (the slash uses the weapon's own Reach)
-        public const float BoJabMult = 22f / 16f, BoSpinMult = 30f / 16f;  // damage against the slash's
-        public const float BoExtraDmg = 0.15f;  // each extra projectile (upgrade): +15% damage on every swing and the shove, on top of +20 px reach
-        public static readonly float[] BoStepTime = { 0.32f, 0.30f, 0.80f };  // how long each step holds the next one off (the spin's includes its recovery)
-        public const float BoShoveReach = 78f, BoShoveHalf = 50f, BoShoveMult = 6f / 16f, BoShoveKnock = 70f, BoShoveWind = 0.1f, BoShoveTime = 0.36f, BoShoveCd = 1f;  // the shove's bar: how far out, half its width, damage against the slash's, the push, the pull-back before it lands, how long it holds you, its cooldown
-        public static readonly Rgba BoStaffSage = new Rgba(0.78f, 0.9f, 0.62f);
         const float StepRange = 450f, StepDamage = 80f;
         public const float ShadowStepFxTime = 1f;
         V2? StepFrom;  // where the caster stood when they pressed Shadow Step (set around HostAbility; null: use their position)
@@ -55,35 +47,8 @@ namespace Arena
                     FireKusarigama(p, aim, p.AimAt, dmg, extra);  // its string of five (Kusarigama.cs)
                     break;
                 case WeaponId.BoStaff:
-                {
-                    // Slash, jab, spin, then round again, with no timer (the weapon-action key shoves and starts it over).
-                    int step = p.BoStep;
-                    p.BoStep = (byte)((step + 1) % 3);
-                    p.FireCd = BoStepTime[step] / FireRate(p);
-                    float grow = w.Grow * extra;
-                    dmg *= 1f + BoExtraDmg * extra;
-                    Swing s;
-                    if (step == 0)
-                    {
-                        s = NewSwing(p, aim, w.Reach + grow, BoSlashArc, w.Damage * dmg);  // a cone slash
-                        s.Sound = Sfx.BoStaffSlash;
-                    }
-                    else if (step == 1)
-                    {
-                        s = NewSwing(p, aim, BoJabReach + grow, 0f, w.Damage * BoJabMult * dmg);  // a jab: a line straight ahead
-                        s.HalfWidth = BoJabWidth;
-                        s.Thrust = true;
-                        s.Sound = Sfx.BoStaffJab;
-                    }
-                    else
-                    {
-                        s = NewSwing(p, aim, BoSpinReach + grow, 360f, w.Damage * BoSpinMult * dmg * p.Stats.BoSpinDmgMult);  // the full spin (Iron Bo: harder)
-                        s.Heavy = true;
-                        s.Sound = Sfx.BoStaffSpin;
-                    }
-                    QueueSwing(s);
+                    FireBoStaff(p, aim, dmg, extra);  // the stance's next step (BoStaff.cs)
                     break;
-                }
                 case WeaponId.FumaShuriken:
                     FireFuma(p, aim, dmg);  // the next step of its stance's chain (FumaOrbit.cs)
                     break;
@@ -249,8 +214,8 @@ namespace Arena
             // Tank
             new WeaponDef { Id = WeaponId.Kusarigama, Range = (g, p, w, x) => KusariReachOf(p, w.Grow * x), BotAlt = KusarigamaBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0, Damage = 26f, Reach = 200f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +20% damage", Name = "Kusarigama", FireInterval = 0.55f,
                 Desc = "Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.\n\nAlternative Fire: Dragnet: haul everyone in front of you to your feet." },
-            new WeaponDef { Id = WeaponId.BoStaff, Range = (g, p, w, x) => MeleeReach(p, (p.BoStep == 1 ? BoJabReach : p.BoStep == 2 ? BoSpinReach : w.Reach) + w.Grow * x), BotAlt = BoStaffBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Damage = 16f, Reach = 105f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +15% damage on every swing and the shove, and +20 px on the shove's push", Name = "Bo Staff", FireInterval = 0.47f,
-                Desc = "Primary Fire: A three-swing staff combo that cuts small bullets.\n\nAlternative Fire: Shove a wall of staff ahead of you." },
+            new WeaponDef { Id = WeaponId.BoStaff, Range = (g, p, w, x) => MeleeReach(p, BoRangeOf(p) + w.Grow * x), BotAlt = BoStaffBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Damage = 16f, Reach = 122f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +15% damage on every move", Name = "Bo Staff", FireInterval = 0.47f,
+                Desc = "Primary Fire: A staff with two four-step combo stances: quick strikes all round you, or long heavy ones down a line.\n\nAlternative Fire: Switch stance with a strike: swing round the planted staff with both feet, or run them back behind it (5 s cooldown each way; in between, it only switches)." },
             new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaThrowFar(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Damage = 39f, BotRange = 280f, ExtraDesc = "+1 shuriken (up to 4): thrown out to the side, or on the same wire for +25% damage", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
                 Desc = "Primary Fire: A giant star thrown in a chain of four, cutting everything out and back.\n\nAlternative Fire: Change stance with a move: Reel In hauls them to your feet and puts the star on a wire round you; Fling Off throws them back out." },
             new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)", Name = "Nodachi", FireInterval = 0.3f,
@@ -321,8 +286,8 @@ namespace Arena
                 Apply = s => { s.SpeedMult += 0.06f; s.GhostCut = 0.3f; s.GhostTime += 1f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Kusarigama }, MaxStacks = 2, Name = "Heavy Weight", Desc = "The Kusarigama's Slam is 25% wider and stuns 0.4 s longer",
                 Apply = s => { s.KusariSlamMult += 0.25f; s.KusariStunBonus += 0.4f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BoStaff }, MaxStacks = 2, Name = "Iron Bo", Desc = "The Bo Staff's shove knocks 40% farther, and its full spin hits 30% harder",
-                Apply = s => { s.BoKnockMult += 0.4f; s.BoSpinDmgMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BoStaff }, MaxStacks = 2, Name = "Iron Bo", Desc = "The Bo Staff's Pole Kick and Floodgate push 40% farther, and Whirlpool and Heaven Pillar hit 30% harder",
+                Apply = s => { s.BoKnockMult += 0.4f; s.BoFinishMult += 0.3f; } },
             new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 1, Name = "Star Thief", Desc = "A perfect parry in the Fuma Shuriken's Orbit stance keeps the shot as a small star circling you (up to 5); they fly back at whoever fired them",
                 Apply = s => s.StarThief = true },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 2, Name = "Long Loop", Desc = "The Fuma Shuriken's throws reach 20% farther, and its Orbit circle is 20% wider",
@@ -794,7 +759,7 @@ namespace Arena
         bool wasWeaponAction;
 
         /// Your own game, every tick: weapon secondaries go on the weapon-action key (Keybinds, Left Alt by default;
-        /// PlayerInput.WeaponAction). The Bo Staff shoves; the Kusarigama throws its Dragnet (Kusarigama.cs); Twin Blades lunge when the combo is full; the Kunai blinks to its mark; the Shuriken
+        /// PlayerInput.WeaponAction). The Bo Staff changes stance with a move (BoStaff.cs); the Kusarigama throws its Dragnet (Kusarigama.cs); Twin Blades lunge when the combo is full; the Kunai blinks to its mark; the Shuriken
         /// stars come back.
         void LocalWeaponDash(Player me, V2 move, V2 aimAt, bool weaponAction, float dt)
         {
@@ -879,6 +844,8 @@ namespace Arena
                 return;  // the Vowguard's stance switch and its dashes (Vowguard.cs)
             if (LocalHammer(me, aimAt, pressed, dt))
                 return;  // the Warhammer's Batter Up, and its steps moving you (Warhammer.cs)
+            if (LocalBoStaff(me, aimAt, pressed, dt))
+                return;  // the Bo Staff's stance switch, and the step that has hold of you (BoStaff.cs)
             if (LocalNodachi(me, aimAt, pressed, dt))
                 return;  // the Nodachi's stance switch, and the way a step carries you (Nodachi.cs)
             if (me.Weapon.Id == WeaponId.Kusarigama)  // Dragnet (Kusarigama.cs)
@@ -1023,19 +990,6 @@ namespace Arena
                     hw.Write(WeaponAlt.HammerSlam);
                     hw.Write(aimAt);
                     session.SendToHost(Proto.End(hw));
-                }
-                return;
-            }
-            if (me.Weapon.Id == WeaponId.BoStaff && pressed)
-            {
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Shove, aimAt);  // no move: the shove lands where you stand, along your aim (the host checks its cooldown)
-                else
-                {
-                    var sw = Proto.Begin(Msg.WeaponDash);
-                    sw.Write(WeaponAlt.Shove);
-                    sw.Write(aimAt);
-                    session.SendToHost(Proto.End(sw));
                 }
                 return;
             }
@@ -1390,9 +1344,9 @@ namespace Arena
                 HostLighthouse(p, target);  // (target: where they were aiming; Quarterstaff.cs)
                 return;
             }
-            if (kind == WeaponAlt.Shove)
+            if (kind == WeaponAlt.BoStance)
             {
-                HostBoShove(p, target);  // (target: where they were aiming)
+                HostBoSwitch(p, target);  // the Bo Staff's River to Mountain and back (BoStaff.cs)
                 return;
             }
             if (kind == WeaponAlt.Recall)
@@ -1502,9 +1456,6 @@ namespace Arena
                 p.KunaiMarkT = Math.Max(0f, p.KunaiMarkT - dt);
                 TickKatana(p, dt);
                 TickHammer(p, dt);  // the Warhammer's Batter Up (Warhammer.cs)
-                p.ShoveCd = Math.Max(0f, p.ShoveCd - dt);
-                if (p.Downed || p.Weapon.Id != WeaponId.BoStaff)
-                    p.BoStep = 0;  // (a downed or re-armed Ninja starts the chain over)
             }
             TickStrawDolls(dt);  // StrawDoll.cs: the stabs
             TickKusari(dt);  // Kusarigama.cs: the string's place, the move playing, the Dragnet's haul

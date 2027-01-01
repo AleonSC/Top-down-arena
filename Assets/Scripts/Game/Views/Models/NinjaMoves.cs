@@ -37,9 +37,10 @@ namespace Arena
             public V2 Mv;
             // what this screen last saw it do
             public Effect Step, Cast;         // its combo's newest step, its newest ability
+            public object Press;              // the Bo Staff's newest (BoPress)
             public float Threw = -9f, Took = -9f, Gap;  // its newest throw, the one its body last made, the time between two
             public float Orbit = -1f;         // when the Fuma Shuriken's move it's in began, by its clock
-            public float Turned;              // the Kusarigama's KsBody.Yaw in Now
+            public float Turned;              // the Kusarigama's KsBody.Yaw in Now, or how far the Bo Staff's has it off its aim
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
@@ -173,14 +174,7 @@ namespace Arena
                 "B 0 12 0,.12 -16 0,.3 -12 0|E 0 -4,.12 6|c 0 7,.12 -2,.3 -1|n 0 34,.12 -16,.3 -10|w 0 0|u .06 0,.14 6,.24 0|R 0 -4 4 0|L 0 6 -4 0,.12 8 -3 12,.3 7 -3 11,.42 3 -4 9",
             },
             [WeaponId.Kusarigama] = KsMoves,  // KusariMoves.cs
-            [WeaponId.BoStaff] = new NjMove[]
-            {
-                // slash: up from the floor; jab: the long bow; spin: off the ground, a leg flung round
-                "B 0 -10 -26,.05 -12 -30,.14 10 26,.3 4 8|E 0 -4,.05 -6,.14 4,.3 0|c 0 9,.05 11,.14 5,.32 7|n 0 24,.05 30,.14 10,.32 12|w 0 26,.05 34,.14 -34,.32 28|s 0 8,.14 -10,.32 -4|R 0 -10 12,.14 -12 12,.32 -13 9|L 0 9 -12,.05 10 -12 3,.14 14 -12 0,.32 12 -7",
-                "B 0 -6 0,.05 -10 0,.11 6 0,.3 2 0|E 0 2,.11 -5,.3 -2|c 0 5,.05 4,.11 12,.2 11,.3 8|n 0 4,.05 -10,.11 38,.2 34,.32 14|w 0 30,.05 44,.11 -38,.2 -34,.32 28|R 0 -10 11,.11 -18 9,.32 -14 9|L 0 8 -10,.06 13 -9 5,.11 19 -8 0,.32 13 -7 0",
-                "B 0 0 -10,.12 0 14,.3 0 -14,.45 0 0|E 0 -4,.12 5,.3 5,.45 0|c 0 8,.06 11,.16 0,.28 0,.4 11,.7 7|n 0 20,.16 8,.28 14,.4 26,.7 13|w 0 0,.4 0,.7 38|r 0 0,.16 14,.28 -14,.4 0|u .06 0,.18 17,.26 16,.38 0"
-                    + "|R 0 -4 12 0,.12 -2 8 5,.18 4 17 12,.28 -4 17 12,.4 -6 14 0,.7 -13 9 0|L 0 4 -12 0,.12 2 -7 6,.18 0 -5 10,.28 1 -5 10,.4 6 -14 0,.7 12 -7 0",
-            },
+            [WeaponId.BoStaff] = System.Array.ConvertAll(BoPoses.Moves, m => (NjMove)m.Body),  // by slot (BoStaffPose.cs)
             [WeaponId.Nodachi] = new NjMove[]  // Arashi's four and Surge, Mamori's four and Ebb (NodachiMotion.cs)
             {
                 // Hikizuri: bent over the point as it drags, then up off both feet with it
@@ -369,11 +363,14 @@ namespace Arena
                     bool sent = b.Charm;
                     b.Charm = !p.Parrying && (p.Serpent.Charms > 0 || game.HoldingFire(p));
                     return b.Charm && !sent;
-                case WeaponId.BoStaff:  // (its swing's own effect: MeleeLooks.cs)
-                    if (!meleeNewest.TryGetValue(p.Id, out fx) || fx.Kind == FxKind.StaffShove)
+                case WeaponId.BoStaff:  // (BoStaffLook.cs)
+                {
+                    var press = BoSeen(p).Now;
+                    if (press == b.Press)
                         return false;
-                    step = fx.Radius < 0f ? 1 : fx.Radius >= MathX.Pi - 0.01f ? 2 : 0;  // a thrust, all round, or a slash
-                    break;
+                    b.Press = press; move = press.Slot; age = now - press.At;
+                    return age < press.M.Dur;
+                }
                 case WeaponId.TwinTessen: fx = TtStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
                 case WeaponId.Nodachi: fx = NodFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
@@ -438,6 +435,12 @@ namespace Arena
 
         // --- Its pose now ----------------------------------------------------------------------------------------------------------
 
+        static readonly NjMove[] BoGuards = { BoPoses.Guard(0), BoPoses.Guard(1) };
+
+        /// How it stands with what it holds: its role's way, or the weapon's own.
+        KtClip NjRest(Player p) =>
+            (p.Weapon.Id == WeaponId.Kusarigama ? KsStance : p.Weapon.Id == WeaponId.BoStaff ? BoGuards[p.BoStance & 1] : NjStand[Mathf.Min((int)p.Role, 2)]).Clip;
+
         NjBody NjTick(Player p)
         {
             var b = NjBodyFor(p);
@@ -465,7 +468,7 @@ namespace Arena
                 amt = b.Run = 0f;  // (it stands on its star: StarMoves.cs)
             b.Run += (amt - b.Run) * (fresh ? 1f : 1f - Mathf.Exp(-dt * 14f));
             bool kusari = p.Weapon.Id == WeaponId.Kusarigama;
-            KtClip S = (kusari ? KsStance : NjStand[role]).Clip, R = NjRun[role].Clip;
+            KtClip S = NjRest(p), R = NjRun[role].Clip;
             var v = b.Rest;
             float ahead = Mathf.Clamp(b.Mv.X, -1f, 1f), breath = Mathf.Sin(now * 2.4f), arms = Mathf.Clamp01(0.35f + ahead * 0.8f);
             for (int k = 0; k < KtN; k++)
@@ -529,7 +532,7 @@ namespace Arena
             if (kind != 0)
             {
                 NjFrom(b);
-                b.Into = kind == 3 ? 0.05f : 0.035f;
+                b.Into = kind == 3 ? 0.05f : kind == 1 && p.Weapon.Id == WeaponId.BoStaff ? BoSeen(p).Into : 0.035f;
                 b.Kind = kind; b.Clip = clip; b.At = at; b.Set = now - Mathf.Min(dt, 0.017f);
             }
 
@@ -569,6 +572,11 @@ namespace Arena
             {
                 b.HandL = b.HandR = 1f;
                 b.Turned = b.Kind == 1 ? KsNow(p).Yaw : 0f;
+                n[KtYaw] += b.Turned;
+            }
+            else if (p.Weapon.Id == WeaponId.BoStaff && !PwLone)  // (the way it was pressed, till it has struck: BoStaffLook.cs)
+            {
+                b.Turned = MathX.WrapPi(BoFacing(p) - p.Aim) * Mathf.Rad2Deg;
                 n[KtYaw] += b.Turned;
             }
             return b;
@@ -645,7 +653,13 @@ namespace Arena
                 return;
             var b = NjOf(p);
             var v = b.K.Now;
-            if (NjSwung(p))
+            if (p.Weapon.Id == WeaponId.BoStaff)  // (BoStaffLook.cs)
+            {
+                var s = BoNow(p);
+                figR = BoHand(s, false); figL = BoHand(s, true);
+                heroRodR = Vector3.Lerp(s.X, NjUp, b.HandR).normalized; heroRodL = Vector3.Lerp(s.X, NjUp, b.HandL).normalized;
+            }
+            else if (NjSwung(p))
             {
                 Vector3 way = Vector3.right;
                 NjTip(v, ref figR, ref way);
@@ -711,7 +725,15 @@ namespace Arena
             }
             if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink"))
                 return false;  // (fans up the sleeves, nunchaku in the belt)
-            NjTip(v, ref at, ref x);
+            if (p.Weapon.Id == WeaponId.BoStaff)
+            {
+                var s = BoNow(p);
+                at = arm != 0 ? BoHand(s, arm < 0) : s.P + s.X * s.Off;
+                x = s.X;
+                njHold = s.P;
+            }
+            else
+                NjTip(v, ref at, ref x);
             if (b.Alt && b.Kind == 1)
                 at.x = Mathf.Min(at.x, NjAltOf(p).Reach);  // (no further than its arms)
             if (arm > 0 && b.HandR > 0f)
@@ -754,7 +776,7 @@ namespace Arena
         /// WalkStance: where its feet stand.
         void NjFeet(Player p, WalkMotion w)
         {
-            var c = (p.Weapon.Id == WeaponId.Kusarigama ? KsStance : NjStand[Mathf.Min((int)p.Role, 2)]).Clip;
+            var c = NjRest(p);
             w.Stand[1] = new V2(c.At(KtFootR, 0f, 0f), c.At(KtFootR + 1, 0f, 0f)); w.Stand[0] = new V2(c.At(KtFootL, 0f, 0f), c.At(KtFootL + 1, 0f, 0f));
         }
 
