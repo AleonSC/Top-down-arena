@@ -29,7 +29,7 @@ namespace Arena
             { WeaponId.WaterGun, 71f },
             { WeaponId.GaleGun, 91f },
             { WeaponId.RadiantOrb, 46f },
-            { WeaponId.ChainLight, 80f },
+            { WeaponId.ChainLight, 50f },
             { WeaponId.Nimbus, 33f },
             { WeaponId.StaticShock, 23f },
             { WeaponId.Fireball, 93f },

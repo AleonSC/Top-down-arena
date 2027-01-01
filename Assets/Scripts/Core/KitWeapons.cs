@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Elementalist and Summoner weapons (FireKitWeapon) and what they leave behind: bleeds, chain lightning, the
     /// Healer kit's seeds and vines, sent minions, orbiters, refracted shots, ion trails, the wolf pack, arc fields,
-    /// light cones, bone cages, boulders and shocks (host only).
+    /// bone cages, boulders and shocks (host only).
     public partial class Game
     {
         const float MinionChaseRange = 600f;
@@ -68,12 +68,7 @@ namespace Arena
                 case WeaponId.RadiantOrb:
                     break;  // its chain goes from OrbTrigger, never from FireVolley (RadiantOrb.cs); extra projectiles become Light Orbs circling you (TickMinions)
                 case WeaponId.ChainLight:
-                {
-                    float total = w.Damage * (1f + LightConeGrow * extra) * ConeFocus(p) * dmg;
-                    LightCone(p, aim, total, extra);  // Homing Rounds condense it (AreaMult narrows it)
-                    ChainRodArcs(p, total);  // a Storm Rod standing arcs too (SoldierElementAlts.cs)
-                    break;
-                }
+                    break;  // held, never fired: TickLiveChain (LiveChain.cs)
                 case WeaponId.Nimbus:
                     NimbusStrike(p, w.Damage * dmg, extra);  // lightning under the cloud (Nimbus.cs)
                     break;
@@ -576,87 +571,6 @@ namespace Arena
 
         /// Arc Lightning (the lock-on chain: ArcLock.cs): its stun (not bosses) and the damage each extra projectile adds.
         public const float ArcStun = 0.4f, ArcGrow = 0.25f;
-
-        /// Chain Light: a great cone of light in front of you. Its damage is shared out between every enemy in it,
-        /// so one enemy alone takes all of it; light arcs from you to each.
-        public const float LightConeReach = 320f, LightConeHalf = 0.6f, LightConeGrow = 0.25f;
-        // Never a ring round you: one cone is at most 100 degrees across however much Homing and Magnum widen it, and
-        // Barrage's cones together cover at most 200 degrees (they narrow to fit). Barrage's extra cones deal
-        // BarrageCopyDamage (60%) like every other weapon's copies. (A run had three 150-degree cones: a full ring.)
-        public const float LightConeMaxHalf = 0.87f, LightConeMaxSpread = 3.5f;  // reach from your centre; half its angle (about 70 degrees across); +damage per extra projectile
-        public static float LightConeLength(Player p, int extra) => LightConeReach * (1f + 0.15f * extra) * PierceReach(p) * p.Stats.ConeReachMult;  // (Prism: farther)  // Piercing Rounds reach farther
-
-        /// Barrage adds cones edge to edge beside the first, alternating sides, all within LightConeMaxSpread. Each
-        /// enemy belongs to one cone only, the one it's nearest the middle of, and each cone shares its own damage out
-        /// (the extra cones at BarrageCopyDamage), so Barrage reaches more enemies but a lone one takes one cone's worth.
-        /// Half of one cone's angle with n cones: widened by Homing and Magnum Rounds up to LightConeMaxHalf, then
-        /// narrowed so all n fit in LightConeMaxSpread.
-        public static float LightConeHalfFor(Player p, int n) => Math.Min(Math.Min(LightConeHalf * AreaMult(p), LightConeMaxHalf) + p.Stats.ConeWidenBonus, LightConeMaxSpread / (2f * n));  // (Prism: wider)
-
-        void LightCone(Player p, float aim, float total, int extra)
-        {
-            int n = 1 + p.Stats.Fan;
-            float reach = LightConeLength(p, extra), half = LightConeHalfFor(p, n);  // Magnum Rounds widen it, up to a cap; Homing Rounds narrow it
-            float step = 2f * half;
-            var aims = new float[n];
-            for (int v = 0; v < n; v++)
-                aims[v] = aim + (v == 0 ? 0f : (v % 2 == 1 ? 1f : -1f) * step * ((v + 1) / 2));
-            var light = Defs.BulletColor(Defs.HolyShot);
-            for (int v = 0; v < n; v++)  // one cast sound, however many cones
-                BroadcastFx(FxKind.LightCone, p.Pos, p.Pos + V2.FromAngle(aims[v]) * reach, light, half, 0.3f, v == 0 ? Sfx.ChainLightCone : Sfx.None);
-            var hits = new List<Enemy>[n];
-            for (int v = 0; v < n; v++)
-                hits[v] = new List<Enemy>();
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                if (!Targetable(e))
-                    continue;
-                float d = e.Pos.DistanceTo(p.Pos);
-                if (d - e.Radius > reach)
-                    continue;
-                float slack = BodySlack(d, e.Radius);
-                int best = -1;
-                float bestOff = float.MaxValue;
-                for (int v = 0; v < n; v++)
-                {
-                    float off = AngleTo(p.Pos, e.Pos, aims[v]);
-                    if ((off <= half + slack || d <= e.Radius + p.Def.BodyR) && off < bestOff)
-                    {
-                        best = v;
-                        bestOff = off;
-                    }
-                }
-                if (best < 0)
-                    continue;
-                if (BlocksShot(e, p.Pos))
-                    WearShield(e, total);
-                else
-                    hits[best].Add(e);
-            }
-            p.Run.ShotsFired++;
-            bool any = false, arcSounded = false;
-            for (int v = 0; v < n; v++)
-            {
-                if (hits[v].Count == 0)
-                    continue;
-                any = true;
-                float share = total * (v == 0 ? 1f : BarrageCopyDamage) / hits[v].Count;
-                V2 dir = V2.FromAngle(aims[v]), from = p.Pos + dir * p.Def.BodyR;
-                bool firstArc = !arcSounded;  // the arcs crackle once per cast, not once per enemy
-                arcSounded = true;
-                foreach (var e in hits[v])
-                {
-                    Dazzle(e);  // light (Dazzled.cs)
-                    HurtEnemy(e, share, p.Id);
-                    ModHit(e, p.Id, share, Defs.HolyShot, dir);  // weapon mods apply to each share
-                    WetArcs(e.Pos, e, share, p.Id);  // Tsunami.cs
-                    BroadcastFx(FxKind.Bolt, from, e.Pos, light, 0f, 0.2f, firstArc ? Sfx.ChainLightArc : Sfx.None);
-                    firstArc = false;
-                }
-            }
-            if (any)
-                p.Run.ShotsHit++;
-        }
 
         /// Host, every tick for each enemy: a hold (CageT) runs out, and a Bone Guard mark fades (BoneGuard.cs).
         void TickCage(Enemy e, float dt)

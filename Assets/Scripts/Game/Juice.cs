@@ -509,6 +509,7 @@ namespace Arena
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
+            ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
@@ -614,6 +615,7 @@ namespace Arena
             }
             ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
+            ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.Meteor)
@@ -1476,7 +1478,6 @@ namespace Arena
             DrawPerfectParryGlow();  // a perfect parry's burst (ParryLook.cs)
             DrawSkillGlow();    // perfect dodges and counter hits (SkillLook.cs)
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
-            DrawChainLightGlow();  // Chain Light's radiance (ChainLightLooks.cs)
             DrawRadiantStardust();  // its Light Orbs' trails (RadiantOrbLooks.cs)
             DrawArcLightningGlow();  // Arc Lightning's lock-on chain (ArcLockLook.cs)
             DrawWindClashGlow();  // Wind Clash's waves and Tempest (WindClashLook.cs)
