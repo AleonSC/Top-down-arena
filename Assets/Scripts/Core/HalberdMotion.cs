@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace Arena
 {
@@ -22,73 +21,23 @@ namespace Arena
         /// A strike along the aim: a box Half px either side, out to Reach.
         public class Line { public float At, Reach, Half, Push, Up, Stun, Dmg; }
 
-        public class Move
+        public class Move : PosedMove
         {
             public HbMove Id;
-            public string Name, Body;
+            public string Name;
             public int Stance, To;            // the stance it belongs to (0 Reaper, 1 Pike), and the one it ends in
             public float Len;                 // s until the next may take over
             public Cut[] Cuts = new Cut[0];
             public Line Strike;
             public float StepAt, StepTime, StepIn;  // the step in: when, how long, how far (your own game, standing still)
             public Sfx Sound;
-            public readonly Dictionary<char, List<float[]>> Keys = new Dictionary<char, List<float[]>>();
-
-            /// Channel `c`'s value `k` at `t` (through its poses without swinging past any of them: as KtClip plays them).
-            public float At(char c, int k, float t, float rest)
-            {
-                List<float[]> keys;
-                if (!Keys.TryGetValue(c, out keys))
-                    return rest;
-                int n = keys.Count, i = 0;
-                if (t <= keys[0][0]) return V(keys[0], k);
-                if (t >= keys[n - 1][0]) return V(keys[n - 1], k);
-                while (t >= keys[i + 1][0])
-                    i++;
-                float h = keys[i + 1][0] - keys[i][0], u = (t - keys[i][0]) / h, d = Rate(keys, i, k);
-                float a = i > 0 ? Slope(Rate(keys, i - 1, k), d) : 0f, b = i + 2 < n ? Slope(d, Rate(keys, i + 1, k)) : 0f, u2 = u * u, u3 = u2 * u;
-                return (2f * u3 - 3f * u2 + 1f) * V(keys[i], k) + (u3 - 2f * u2 + u) * h * a + (3f * u2 - 2f * u3) * V(keys[i + 1], k) + (u3 - u2) * h * b;
-            }
-
-            static float V(float[] key, int k) => k + 1 < key.Length ? key[k + 1] : 0f;
-            static float Rate(List<float[]> keys, int i, int k) => (V(keys[i + 1], k) - V(keys[i], k)) / (keys[i + 1][0] - keys[i][0]);
-            static float Slope(float a, float b) => a * b <= 0f ? 0f : 2f * a * b / (a + b);
-
-            /// The way the pole points, off the aim (radians; it runs on past a full turn).
-            public float Bearing(float t) => (At('y', 0, t, 0f) + At('b', 0, t, 0f)) * D2R;
 
             /// How far out its head is at `t`, seen from above (px).
             public float Out(float t) => Math.Max(20f, At('h', 0, t, 10f) + (Pole - At('g', 0, t, 34f)) * (float)Math.Cos(At('b', 1, t, 0f) * D2R));
         }
 
-        /// One slice of a cut: the edge passes Mid (Half either side of it) at T.
-        public struct Slice { public float T, Mid, Half; }
-
-        const float SliceWide = 36f * D2R;
-
         /// A cut as slices in the order the edge gets to them. `wider`: this much more at each end (radians: Long Haft).
-        public static List<Slice> Slices(Move m, Cut c, float wider = 0f)
-        {
-            var o = new List<Slice>();
-            float from = m.Bearing(c.From), way = Math.Sign(m.Bearing(c.To) - from);
-            float a = from - way * wider, at = from, mid = c.From;
-            for (int i = 0; i <= 200; i++)
-            {
-                float t = c.From + (c.To - c.From) * i / 200f, b = m.Bearing(t);
-                if ((b - at) * way > 0f)
-                    at = b;
-                if ((at - a) * way < SliceWide * 0.5f)
-                    mid = t;
-                if ((at - a) * way < SliceWide)
-                    continue;
-                o.Add(new Slice { T = mid, Mid = (a + at) * 0.5f, Half = Math.Abs(at - a) * 0.5f });
-                a = at; mid = t;
-            }
-            at += way * wider;
-            if ((at - a) * way > 0.02f)
-                o.Add(new Slice { T = Math.Min(c.To, mid + 0.01f), Mid = (a + at) * 0.5f, Half = Math.Abs(at - a) * 0.5f });
-            return o;
-        }
+        public static List<PosedMove.Slice> Slices(Move m, Cut c, float wider = 0f) => m.Slices(c.From, c.To, wider);
 
         // The stances' guards. The Reaper trails the blade low behind its right; the Pike levels the point, hands far up the pole.
         public static readonly string[] Guards =
@@ -164,18 +113,7 @@ namespace Arena
 
         static Move Parsed(Move m)
         {
-            foreach (var part in m.Body.Split('|'))
-            {
-                var keys = m.Keys[part[0]] = new List<float[]>();
-                foreach (var key in part.Substring(1).Split(','))
-                {
-                    var n = key.Trim().Split(' ');
-                    var v = new float[n.Length];
-                    for (int i = 0; i < n.Length; i++)
-                        v[i] = float.Parse(n[i], CultureInfo.InvariantCulture);
-                    keys.Add(v);
-                }
-            }
+            m.Parse();
             return m;
         }
 

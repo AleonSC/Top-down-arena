@@ -46,19 +46,28 @@ namespace Arena
         static int HbOwnerOf(Effect fx) => Mathf.RoundToInt(fx.Radius) / 100;
 
         /// How far into its own line a move is (s: HalberdMotion's times, at any fire rate), and past its end on real time.
-        static float HbShown(Effect fx, HalberdMotion.Move m)
+        static float HbShown(Effect fx, HalberdMotion.Move m) => StepShown(fx, m.Len, Game.HbFxTail);
+
+        static float StepShown(Effect fx, float len, float tail)
         {
-            float dur = Mathf.Max(0.05f, fx.Dur - Game.HbFxTail);
-            return fx.T < dur ? fx.T / dur * m.Len : m.Len + fx.T - dur;
+            float dur = Mathf.Max(0.05f, fx.Dur - tail);
+            return fx.T < dur ? fx.T / dur * len : len + fx.T - dur;
+        }
+
+        /// `p`'s newest move of a kind (HalberdStep, RapierStep: Radius = id * 100 + the move), null none.
+        Effect StepNewest(Player p, FxKind kind)
+        {
+            Effect best = null;
+            foreach (var fx in FxOf(kind))
+                if (fx.Kind == kind && fx.T < fx.Dur && HbOwnerOf(fx) == p.Id && (best == null || fx.T <= best.T))
+                    best = fx;
+            return best;
         }
 
         /// The move `p` is in (or has just been in), its newest; null: none, or the parry or a plain change of stance took it back.
         Effect HbPlaying(Player p, out HalberdMotion.Move move)
         {
-            Effect best = null;
-            foreach (var fx in FxOf(FxKind.HalberdStep))
-                if (fx.Kind == FxKind.HalberdStep && fx.T < fx.Dur && HbOwnerOf(fx) == p.Id && (best == null || fx.T <= best.T))
-                    best = fx;
+            var best = StepNewest(p, FxKind.HalberdStep);
             move = best == null ? null : HalberdMotion.Of(HbMoveOf(best));
             if (move == null || p.Parrying || move.To != p.HbStance && best.T > 0.12f)  // (a guest may see the move before the stance, or after)
                 return null;
