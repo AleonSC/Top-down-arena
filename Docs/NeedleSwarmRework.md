@@ -1,6 +1,6 @@
 # Needle Swarm rework
 
-**Status: built** (protocol 674): the owner picked `flock` Murmuration (Fire) and `maiden` Iron Maiden (Alt) on the [pick page](https://claude.ai/artifact/EEvthzCckbDnWuY6tTnXKf). How they work in the game: `Docs/NeedleSwarm.md`; clips: `Tools/Preview/swarmclip.sh`. The other looks stay as mockups: `Tools/Preview/swarmmock.sh` (`ShotSwarmMock.cs`).
+**Status: built** (protocol 674): the owner picked `flock` Murmuration (Fire) and `maiden` Iron Maiden (Alt) on the [pick page](https://claude.ai/artifact/EEvthzCckbDnWuY6tTnXKf). How they work in the game: `Docs/NeedleSwarm.md`; clips: `Tools/Preview/swarmclip.sh`. The mockups' code is gone (git history has it).
 
 The owner asked (Jan 1): "can you mockup reworks of the weapon: needle storm, i want an alt attack". Read as the DPS Hemomancer's **Needle Swarm**. The Alt is the main wish; the Fires are offered beside it, and today's Fire can stay.
 

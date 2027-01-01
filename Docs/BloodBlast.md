@@ -1,7 +1,8 @@
 # Blood Blast: blood-slash chain
 
-**Status: built** (steps 1-4, protocol 405): the chain, health costs, stacks, kill heal and Crimson Tide in `Assets/Scripts/Core/BloodBlast.cs`, the look in `Assets/Scripts/Game/BloodBlastLook.cs`, tests `Tools/SimTest/run.sh 1 30 bloodblast`, preview `BLOODBLAST=<s> ZOOM=1.8 Tools/Preview/shot.sh x hud`. Sounds in `Assets/Scripts/Game/BloodBlastSoundBank.cs` (`Tools/SoundCheck/render.sh Blast`). Tank Hemomancer, 4th weapon key. Mockup `Docs/Mockups/blood-blast.html`
-(published: https://claude.ai/artifact/ENVDpfrNckiH4KoUpHvEp2).
+**Status: built, then reworked** (Jan 1): the chain of steps, their look and the Alt below are the first version, replaced by
+`Docs/BloodBlastRework.md`. Still as built here: the blood stacks, the kill heal (Blood Vortex), no timeout, and the card Blood Harvest.
+Mockup `Docs/Mockups/blood-blast.html` (published: https://claude.ai/artifact/ENVDpfrNckiH4KoUpHvEp2).
 
 ## Owner's decisions
 
@@ -69,7 +70,7 @@
 
 - Measured: 53 damage a second on one target (tank melee runs 45-65), for about 7 health a second while swinging
   nonstop (a full loop costs 23 in 3.3 s; it was 10.5 a second before the owner cut costs by a third), so a 200-health tank
-  empties in about 28 s without kills. The Gore Mortar pays
-  16 a second for 133 damage a second.
+  empties in about 28 s without kills. The Gore Mortar paid
+  16 a second for 133 damage a second then.
 
 - 2 health a stack with 10 max is a first guess: a kill pays 2 to 20. Check sustain against session reports.

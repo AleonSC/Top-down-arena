@@ -1,7 +1,7 @@
 # Katana: quick slashes, two big moves, a dash (design)
 
 Status: **built** (Dec 2026, protocol 633). It replaces the two stance combos (Nov 2026, protocol 240-632: Hayate's dash-cuts and Senbon's
-sweeps, the finishers feeding each other; in git history, mockup [`Docs/Mockups/katana-stance-cancels.html`](Mockups/katana-stance-cancels.html)).
+sweeps, the finishers feeding each other; in git history, mockup `Docs/Mockups/katana-stance-cancels.html`).
 
 > The main attack is a run of small slashes, then a medium move and a finisher. You can parry cancel the small slashes and keep up fast damage,
 > or play out the two big moves for the crowd. Alt is a dash with almost no cooldown.

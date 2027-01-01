@@ -25,7 +25,7 @@ mockup. The rules: `Core/WindClash.cs`; each move's numbers: `Core/WindClashMoti
 ## Mockup: the pick page
 <https://claude.ai/artifact/GRwP4SabvxHTKY7KqyfbH8>: both stances and both switches as one take beside today's combo, then a chain builder for each stance, the switch moves and the normal Alts.
 Picks are in the page's db, collection `picks` (`stances` or `normal`, `chain-gust`, `chain-whirl`, `sw-tail` or `sw-under`, `today-alt` or `a-both`).
-Clips: `Tools/Preview/windmock.sh 1 <id> ...`, `show` for the whole take; `game` is the built weapon played by the game. Damage numbers are first guesses.
+The mockups' code is gone (git history has it). Damage numbers are first guesses.
 
 | Id | Gust stance (close) | What |
 |---|---|---|

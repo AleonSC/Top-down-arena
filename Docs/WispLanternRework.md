@@ -1,6 +1,6 @@
 # Wisp Lantern rework
 
-**Status: built. The owner picked a chain of five from two looks (Fire) and `cage` (Lock-Up, Alt, in place of Nova)** on the [pick page](https://claude.ai/artifact/BrCWjpnXFpDySwJDgpLxx1). Rules: `Core/WispLantern.cs`, `Core/LockUp.cs`; look: `Game/Views/Models/WispMoves.cs`; clips of the real thing: `Tools/Preview/wispclip.sh`. The others stay mockups: `Tools/Preview/wispmock.sh` (`ShotWispMock.cs`).
+**Status: built. The owner picked a chain of five from two looks (Fire) and `cage` (Lock-Up, Alt, in place of Nova)** on the [pick page](https://claude.ai/artifact/BrCWjpnXFpDySwJDgpLxx1). Rules: `Core/WispLantern.cs`, `Core/LockUp.cs`; look: `Game/Views/Models/WispMoves.cs`; clips of the real thing: `Tools/Preview/wispclip.sh`. The mockups' code is gone (git history has it).
 
 ## As built
 

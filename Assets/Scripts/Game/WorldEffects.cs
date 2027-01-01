@@ -113,8 +113,7 @@ namespace Arena
             d[(int)FxKind.FtBurst] = (fx, f, t) => { };  // drawn with the streams (FlameStreamLook.cs)
             d[(int)FxKind.ArcBall] = (fx, f, t) => DrawArcBallPlain(fx);  // StaticShockLook.cs (Visual effects on: the glow pass)
             d[(int)FxKind.ArcBurst] = (fx, f, t) => DrawArcBurstPlain(fx);
-            d[(int)FxKind.BlastCut] = (fx, f, t) => DrawBlastCut(fx);  // BloodBlastLook.cs
-            d[(int)FxKind.BlastTide] = (fx, f, t) => DrawBlastTide(fx);  // BloodBlastLook.cs
+            d[(int)FxKind.BlastCut] = d[(int)FxKind.BlastTide] = d[(int)FxKind.BlastHit] = d[(int)FxKind.BlastDrink] = (fx, f, t) => { };  // the Blood Blast's moves and hits (VbDraw3D, BloodBlastFxLook.cs)
             d[(int)FxKind.Excalibur] = (fx, f, t) => DrawExcalibur(fx);  // ExcaliburLook.cs
             d[(int)FxKind.BlastReturn] = (fx, f, t) => DrawBlastReturn(fx);  // BloodBlastLook.cs
             d[(int)FxKind.FrostStep] = (fx, f, t) => DrawFrostStepFx(fx);  // FrostLanceLook.cs
@@ -263,6 +262,7 @@ namespace Arena
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
             d[(int)FxKind.BoneFuse] = (fx, f, t) => DrawBoneFuseFx(fx, f, t);
             d[(int)FxKind.BoneSlam] = (fx, f, t) => DrawBoneSlamFx(fx, f, t);
+            d[(int)FxKind.MortarShell] = d[(int)FxKind.MortarWind] = d[(int)FxKind.RedLeap] = (fx, f, t) => { };  // over the arena: DrawGore (Views/Models/GoreMoves.cs)
             d[(int)FxKind.CrimsonMaw] = d[(int)FxKind.VolleyBurst] = d[(int)FxKind.VolleyGift] = d[(int)FxKind.VolleyHop] = d[(int)FxKind.VolleySwing] = (fx, f, t) => { };  // over the arena: DrawVolleys (Views/Models/SanguineMoves.cs)
             d[(int)FxKind.ArcTag] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcLink] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)

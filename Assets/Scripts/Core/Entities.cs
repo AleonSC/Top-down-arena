@@ -28,6 +28,8 @@ namespace Arena
         BathHeal,
         BeeSting,
         BlastCut,
+        BlastDrink,
+        BlastHit,
         BlastReturn,
         BlastTide,
         Bleed,
@@ -177,7 +179,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 2 Reel, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -224,6 +226,8 @@ namespace Arena
         MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
         Meteor,
         MoonHowl,  // ...its Alt (Pos2.X = whose, Radius = how far it stuns, Dur: until the moon has gone)
+        MortarShell,  // ...a shell leaving (Pos to Pos2, Radius = Game.GoreUnpack's, the colour's alpha its size / 400; lands GoreMotion.Flight later)
+        MortarWind,  // the Gore Mortar (Core/GoreMortar.cs, Game/Views/Models/GoreMoves.cs): a press (Pos = the player, Pos2 = (their id, GoreMotion's step), Radius = s until it goes off)
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
         NadeBlast,  // a Grenade Launcher's blast (Pos2.X its owner, Pos2.Y which: Game.NadeSkip, NadeLast, NadeRain, NadeRainLast; Radius its reach; Game/Views/Models/NadeMoves.cs)
         NeedleBurst,  // the Acupuncture Needles' palm thrust driving them out of an enemy (Pos = it, Pos2 = the thrust, Radius = how many * 1000 + its size; Core/AcupunctureNeedles.cs, Game/Views/Models/NeedleMoves.cs)
@@ -268,6 +272,7 @@ namespace Arena
         RapierStep,  // a Rapier move, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 100 + its RpMove)
         RapierWave,  // a crescent of its Flourish, flying from Pos to Pos2 (Radius = which of the move's hits it is)
         RavagerLash,
+        RedLeap,  // ...its Alt (Core/RedLeap.cs): a part of it (Pos to Pos2, Radius = whose x 16 + Game.RedLeapOff.., the colour's alpha its size / 400)
         RedWarn,  // a boss's red volley lane before it fires (Pos = the boss then, Pos2 = the far end, Radius = the boss's id; Core/RedVolley.cs, Game/RedVolleyLook.cs)
         Repulse,
         RiftCollapse,  // a Rift Orb collapsing at Pos (Radius = the burst's reach, Pos2.X = how many it caught; Core/RiftOrb.cs, Game/RiftGrimoireLook.cs)
@@ -429,15 +434,15 @@ namespace Arena
         BladedDiveReset,  // Knight ability (KnightAbilitySoundBank.cs)
         BladedDiveRush,  // Knight ability (KnightAbilitySoundBank.cs)
         BladeRise,
-        BlastCleave,
-        BlastFlight,
-        BlastFlurry,
+        BlastBriar,
+        BlastDrink,
         BlastHit,
+        BlastHook,  // The Blood Blast (BloodBlastSoundBank.cs): the chain's five steps, a hit landing, Crimson Tide and its blood coming home, the Blood Vortex. Sent.
+        BlastMoon,
         BlastReturn,
-        BlastSlash,  // The Blood Blast (BloodBlastSoundBank.cs): the chain's steps, a cut landing, Crimson Tide's gather and wave, the Blood Vortex. Sent.
-        BlastTideGather,
-        BlastTideWave,
-        BlastWhirl,
+        BlastSaws,
+        BlastTalons,
+        BlastTide,
         Blink,
         BlinkCast,  // Blink card (ArcanistAbilitySoundBank.cs): the teleport.
         BlizzardCast,
@@ -781,7 +786,14 @@ namespace Arena
         GolemRise,
         GolemWallCrumble,
         GolemWallRise,
+        GoreBones,  // ...the bone bursting overhead and coming down.
+        GoreHeartBeat,
+        GoreHeartBurst,
+        GoreHeartLand,
+        GoreHeartOut,  // ...the heart torn out, landing, beating, bursting.
         GoreMortarLob,
+        GoreRib,  // The Gore Mortar (GoreMortar.cs, GoreSoundBank.cs): a rib torn out for the second shell.
+        GoreSplat,  // ...a glob bursting on them.
         GrandSigilBind,
         GrandSigilInscribe,  // Grand Sigil (ArcanistAbilitySoundBank.cs): the circle inscribed, a glyph binding an enemy, the frozen shots released.
         GrandSigilRelease,
@@ -1102,6 +1114,9 @@ namespace Arena
         RapierGuard,
         RapierParry,
         RapierThrust,
+        RedLeapBlast,
+        RedLeapLand,
+        RedLeapSwell,  // Its Red Leap (RedLeap.cs): he swells; the blast that throws him; him landing.
         Revive,
         RevolverShot,
         RiftOrbCollapse,
@@ -1919,7 +1934,7 @@ namespace Arena
         public bool FlRime;                    // Frost Lance: a perfect parry primed the Rime Counter (replicated: the glow)
         public float WinterfallReadyAt;        // Frost Lance: host: when it can be hurled again, on the host clock (Winterfall.cs)
         public float BlastTideCd;              // Blood Blast: Crimson Tide's cooldown (host; BloodBlast.cs)
-        public byte BlastStep;                 // Blood Blast: the chain's last step, 1-6 (0: none yet; host; BloodBlast.cs)
+        public byte BlastStep;                 // Blood Blast: the chain's last step, 1-5 (0: none yet; host; BloodBlast.cs)
         public byte WcStance;                  // Wind Clash: 0 Gust, 1 Whirl (replicated; WindClash.cs)
         public float WcDashCd, WcClapCd, WcSwitchCd;  // host: until Tailwind, Thunderclap and the key itself are ready again
         public byte WcMove;                    // host: the WcMove played last
@@ -2322,7 +2337,6 @@ namespace Arena
         public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;
         public float HealAlly;    // host only: heals an ally it passes through
-        public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
         public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)
         public int Hops;          // host only: a Sprite Staff firefly hops to this many more unseeded enemies when it lands (KitWeapons.cs)

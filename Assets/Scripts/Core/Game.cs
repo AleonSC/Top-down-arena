@@ -1313,6 +1313,12 @@ namespace Arena
                 move = V2.Zero;  // the Katana's Momentum Burst: planted for a moment (Katana.cs)
                 firing = false;
             }
+            if (TideHasMe && !HoldControls)
+            {
+                move = iceVel = V2.Zero;  // on the Crimson Tide: it carries you, the way you sent it (BloodBlast.cs)
+                firing = parry = dodgePress = dodgeHeld = me.Parrying = false;
+                me.Aim = tideLocalAim;
+            }
             if (KnuckleHangs(me) && !HoldControls)
             {
                 move = iceVel = V2.Zero;  // up in the air off the Arc Knuckles' Uppercut: over the one spot (ArcKnuckles.cs)
@@ -1356,6 +1362,7 @@ namespace Arena
             if (TickBullLocal(me, dt))  // in one of Bulldoze's charges: the gun is for hitting with (Bulldoze.cs)
                 firing = false;
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
+            LocalTideRide(me, dt);  // the Crimson Tide carries you (BloodBlast.cs)
             LocalTessenCarry(me, dt);  // the Swallow Dance: past each of them and home (TwinTessen.cs)
             LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
             LocalMagRide(me, ref move, dt);  // Mag Dump: hanging on a boss, and the flip off it (MagDump.cs)
@@ -1916,6 +1923,7 @@ namespace Arena
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
             TickBearClaws(dt);  // BearClaws.cs: the Bear Totem's chain, the Bear Rush's guard and cooldown
+            TickGoreMortar(dt);  // GoreMortar.cs: the Gore Mortar's shells loading, flying and landing
             TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, crystals and chill
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade

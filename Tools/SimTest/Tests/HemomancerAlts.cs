@@ -3,9 +3,9 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Gore Mortar Burst Pool, Leech Tendrils Reel, Vein Tether Snap (Transfusion Darts Full Draw: ThirstyDarts.cs; the Sanguine Orb's Crimson Maw: SanguineOrb.cs).
+// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Leech Tendrils Reel, Vein Tether Snap (Transfusion Darts Full Draw: ThirstyDarts.cs; the Sanguine Orb's Crimson Maw: SanguineOrb.cs; the Gore Mortar's Red Leap: GoreMortar.cs).
 // Each: its effect in numbers, the cooldown blocking a second press, nothing with another weapon, nothing (and no cooldown) without what
-// it needs, and the other screen seeing it (FxKind.HemoAlt, the pool gone).
+// it needs, and the other screen seeing it (FxKind.HemoAlt).
 static partial class Program
 {
     static void HemomancerAltsTest(float dt)
@@ -59,7 +59,7 @@ static partial class Program
             me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;
             me.Hp = me.MaxHp; ally.Hp = ally.MaxHp; ally.ShieldHp = 0f; me.Downed = ally.Downed = false;
             me.BloodReserve = 0f; me.SnapLog.Clear();
-            me.HmPoolAt = me.HmReelAt = me.HmDrawAt = me.HmMawAt = me.HmSnapAt = 0f;
+            me.HmLeapAt = me.HmReelAt = me.HmDrawAt = me.HmMawAt = me.HmSnapAt = 0f;
             step(dt, false);
         };
         Action<byte, V2> alt = (kind, at) => dash.Invoke(g, new object[] { 1, (int)kind, at });
@@ -69,37 +69,6 @@ static partial class Program
         Func<float, float, float, bool> near = (got, want, tol) => got >= want * (1f - tol) && got <= want * (1f + tol);
         // HurtEnemy adds the Hemomancer's Blood Price (15%, more the more health is missing): what a hit of `x` really does.
         float price = 1f + Game.BloodMight;
-
-        // --- Gore Mortar: Burst Pool --------------------------------------------------------------------
-        reset();
-        me.Weapon = weapon(WeaponId.GoreMortar);
-        alt(WeaponAlt.BurstPool, aim);
-        Check(me.HmPoolAt == 0f && fxOf(g, Game.HaPool) == 0, "Burst Pool with no pool out does nothing and spends no cooldown");
-        V2 spot = home + new V2(250f, 0f);
-        addZone.Invoke(g, new object[] { ZoneKind.BloodPool, me, spot + new V2(0f, 200f), 130f, 4f });  // an older pool
-        var newest = (Zone)addZone.Invoke(g, new object[] { ZoneKind.BloodPool, me, spot, 130f, 4f });
-        var in1 = make(EnemyType.Grunt, spot + new V2(40f, 0f), true);
-        var in2 = make(EnemyType.Grunt, spot + new V2(-60f, 50f), true);
-        var outside = make(EnemyType.Grunt, spot + new V2(0f, -260f), true);
-        in1.TargetId = in2.TargetId = 2;
-        step(0.1f, false);
-        float h1 = in1.Hp, h2 = in2.Hp, ho = outside.Hp;
-        alt(WeaponAlt.BurstPool, aim);
-        float d1 = h1 - in1.Hp, d2 = h2 - in2.Hp;
-        Console.WriteLine("  burst pool: {0:0.0} and {1:0.0} to the two in the pool, {2:0.0} outside", d1, d2, ho - outside.Hp);
-        Check(near(d1, Game.BurstPoolDmg * mult * price, 0.05f) && near(d2, d1, 0.01f) && outside.Hp == ho, "the newest pool erupts: 50 to every enemy in it, none outside");
-        Check(in1.TargetId == 1 && in2.TargetId == 1 && in1.RetargetT >= Game.BurstPoolTaunt - 0.05f, "it taunts them onto you for 2 s");
-        Check(!g.Zones.ContainsKey(newest.Id) && g.Zones.Values.Count(z => z.Kind == ZoneKind.BloodPool) == 1, "the pool is used up (the older one stays)");
-        Check(Math.Abs(me.HmPoolAt - clock() - Game.BurstPoolCd) < 0.05f, "a 5 s cooldown");
-        step(0.1f, false);
-        Check(fxOf(client.Game, Game.HaPool) == 1 && !client.Game.Zones.ContainsKey(newest.Id), "the other screen sees the eruption, and the pool gone");
-        h1 = in1.Hp;
-        alt(WeaponAlt.BurstPool, aim);
-        Check(in1.Hp == h1 && g.Zones.Values.Count(z => z.Kind == ZoneKind.BloodPool) == 1, "the cooldown blocks a second press");
-        me.HmPoolAt = 0f;
-        me.Weapon = weapon(WeaponId.LeechTendrils);
-        alt(WeaponAlt.BurstPool, aim);
-        Check(g.Zones.Values.Count(z => z.Kind == ZoneKind.BloodPool) == 1 && me.HmPoolAt == 0f, "with another weapon it does nothing");
 
         // --- Leech Tendrils: Reel ------------------------------------------------------------------------
         reset();

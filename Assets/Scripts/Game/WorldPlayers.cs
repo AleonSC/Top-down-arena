@@ -22,7 +22,7 @@ namespace Arena
             bool leaping = !p.Downed && LeapHeight(p, out leapH);  // the Knight's Leap Slam (LeapSlamLook.cs)
             if (p.Downed)
                 col = new Rgba(0.45f, 0.45f, 0.5f);
-            else if (!leaping && p.InvulnT > 0f && !NjSteady(p) && !PmPouring(p) && !SgOnOne(p) && !LanceVaults(p) && !RpChanges(p) && MathX.Fmod(t, 0.12f) < 0.06f)
+            else if (!leaping && p.InvulnT > 0f && !NjSteady(p) && !PmPouring(p) && !SgOnOne(p) && !GkLeaps(p) && !LanceVaults(p) && !RpChanges(p) && MathX.Fmod(t, 0.12f) < 0.06f)
                 col = col.WithAlpha(0.35f);
             if (p.Flash > 0f)
                 col = Rgba.White;
@@ -37,7 +37,7 @@ namespace Arena
                 DrawPhaseShift(p, t);  // MoveSwapsLook.cs  // Vein Rush's pool under you while you draw the vein (VeinRushLook.cs)
             if (p.Id == game.MyId && fxOn)
                 DrawDashStreak(p, t);  // Comet Streak (SoldierLooks.cs)
-            else if (p.Id == game.MyId && game.DashT > 0f)
+            else if (p.Id == game.MyId && game.DashT > 0f && !game.TideHasMe)
                 Circle(p.Disp - game.DashDir * 18f, r * 0.8f, col.WithAlpha(0.25f), 20);
             // The footprint: a faint disc and a ring in the role's colour, the size of what the body can be hit by.
             // The model (CharacterModels.cs) is drawn over it in the class's own colours, and a downed player is a grey disc.
@@ -114,7 +114,7 @@ namespace Arena
                     DrawPlayerModel(p, modelR, t, col);
                 // The class's overlays on top: ability feedback, buffs and the like (ClassLooks.cs)
                 var look = p.Recruit ? null : LookOf(p.Kit).Body;  // (a Training recruit has no class look)
-                if (look != null && rebuild < 0f && !inTank && !golem && digiMock < 0)  // (Tools/Preview's digital mockups draw their own)
+                if (look != null && rebuild < 0f && !inTank && !golem)
                     look(this, p, modelR, t, col);
                 if (rebuild < 0f)
                 {

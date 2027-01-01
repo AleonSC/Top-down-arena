@@ -1503,8 +1503,7 @@ static partial class Shot {
     SpriteStaffScene();  // SPRITESTAFF=<s> [SPRITEPATH=<file>] (ShotSpriteStaff.cs)
     HeliScene();  // HELI=<s since the cast> [HELICAP=1] [FXOFF=1] (ShotHeli.cs)
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
-    DigiScene();  // DIGI=<0-4> [DIGIT=<s>] (ShotDigital.cs)
-    TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
+    DigiScene();  // DIGI=1 [DIGIT=<s>] (ShotDigital.cs)
     ScatFireScene();  // SCATFIRE=<s> (ShotScatterFire.cs)
     ShockNadeScene();  // SHOCKNADE=<s> (ShotShockGrenade.cs)
     ChaliceScene();  // CHALICE=<s since the cast> [FXOFF=1] (ShotChalice.cs)
@@ -2181,7 +2180,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // WINDCLASH=<s>: the Tank Elementalist's Wind Clash (Core/WindClash.cs, Game/WindClashLook.cs) that long into Gust's chain, Fire held from 0:
-    // Twin Palms, Scythe Kick at 0.46 s, Updraft at 1 s, Point Blank at 1.64 s. WCALT=1: Alt (Tailwind) at 0 instead. Both chains and switches: windmock.sh's `game`.
+    // Twin Palms, Scythe Kick at 0.46 s, Updraft at 1 s, Point Blank at 1.64 s. WCALT=1: Alt (Tailwind) at 0 instead.
     if (Environment.GetEnvironmentVariable("WINDCLASH") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
@@ -2265,9 +2264,9 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // BLOODBLAST=<s>: the Tank Hemomancer's Blood Blast (Core/BloodBlast.cs, Game/BloodBlastLook.cs) that long into its chain, Fire held
-    // from 0: Crimson Slash at 0, Backcut 0.42 s, Thorn Flurry 0.82 s, Vein Whirl 1.32 s, Sanguine Cleave 1.9 s, Crescent Flight 2.68 s.
-    // BBSTEP=<1-6>: start the chain at that step instead. BBALT=1: Alt (Crimson Tide) at 0 instead. BBSTACKS=<n>: the grunts start with
+    // BLOODBLAST=<s>: the Tank Hemomancer's Blood Blast (Core/BloodBlast.cs, Game/BloodBlastFxLook.cs) that long into its chain, Fire held
+    // from 0: Reaper's Hook at 0, Red Talons 0.8 s, Bonesaws 1.6 s, Briar Patch 2.6 s, Blood Moon 3.66 s.
+    // BBSTEP=<1-5>: start the chain at that step instead. BBALT=1: Alt (Crimson Tide) at 0 instead. BBSTACKS=<n>: the grunts start with
     // n stacks; BBKILL=<s>: they all die at that time (the Blood Vortex).
     if (Environment.GetEnvironmentVariable("BLOODBLAST") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
@@ -3180,19 +3179,11 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("CLOT") != null) {
-      // The Gore Mortar: charging (CLOT=<draw seconds>, with the arc and the landing outline), two clots in flight,
-      // a pool still wet and one congealed with an enemy stuck in it.
-      var sbc2 = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
+      // The Gore Mortar's pools (CLOT=1): one still wet and one congealed with an enemy stuck in it. Its moves: goreclip.sh.
       var addZone = typeof(Game).GetMethod("AddZone", BindingFlags.NonPublic | BindingFlags.Instance);
       var gm = host.Game; gm.Bot = false;
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.GoreMortar); me.Kit = Kit.Hemomancer;
-      me.Pos = me.Disp = new V2(380f, 520f); me.Aim = -0.2f; me.DrawT = float.Parse(Environment.GetEnvironmentVariable("CLOT"), System.Globalization.CultureInfo.InvariantCulture);
-      for (int k = 0; k < 2; k++)
-      {
-        float c = k == 0 ? 1f : 0.4f, fl = Game.ClotFlight(c);
-        var b = (Bullet)sbc2.Invoke(gm, new object[] { Defs.ClotShot, new V2(520f + 260f * k, 300f - 60f * k), new V2(500f, -60f), 0f, fl, 34f, 1, false, 0f });
-        b.Life = fl * (k == 0 ? 0.55f : 0.3f);
-      }
+      me.Pos = me.Disp = new V2(380f, 520f); me.Aim = -0.2f;
       var en = new System.Collections.Generic.List<Enemy>(gm.Enemies.Values);
       V2[] at = { new V2(1020f, 470f), new V2(1080f, 540f), new V2(700f, 700f), new V2(760f, 650f) };
       for (int k = 0; k < en.Count && k < at.Length; k++) { en[k].Pos = en[k].Disp = at[k]; en[k].FrozenT = k < 2 ? 0.6f : 0f; }

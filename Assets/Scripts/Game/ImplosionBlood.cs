@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// What the Implosion's looks are made of (ImplosionLook.cs, DeadWeightLook.cs; the 3D view, from Tools/Preview/ShotImplodeMock.cs): wet blood in runs,
+    /// What the Implosion's looks are made of (ImplosionLook.cs, DeadWeightLook.cs; the 3D view): wet blood in runs,
     /// drops and streams, the black hole and what falls into it, the splash that comes back out, and what's left on the floor.
     /// Sizes in px. Call between EfAir and EfEnd; what lies on the floor begins and ends itself.
     public partial class ArenaApp

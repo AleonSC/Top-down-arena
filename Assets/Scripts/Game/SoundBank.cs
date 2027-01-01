@@ -348,6 +348,7 @@ namespace Arena
             Sfx.Throw, Sfx.SwingLight, Sfx.SwingHeavy, Sfx.ShotRepulse, Sfx.SpellChainArc, Sfx.ShotKunai, Sfx.KatanaSwipe1,
             Sfx.KatanaSwipe2, Sfx.KatanaWindup, Sfx.KatanaLunge, Sfx.KatanaHit, Sfx.SwingRoot, Sfx.ShotSeed, Sfx.ShotSeedHit, Sfx.GreatCrash,
             Sfx.GreatHit, Sfx.GreatHitHeavy, Sfx.GreatHurl, Sfx.GreatSkewer, Sfx.GreatSwing, Sfx.TwinCut1, Sfx.TwinCut2, Sfx.TwinDraw, Sfx.TwinSpin, Sfx.TwinMoonfall, Sfx.TwinHit, Sfx.TwinHitHeavy, Sfx.TwinThrow,
+            Sfx.GoreBones, Sfx.GoreHeartBeat, Sfx.GoreHeartBurst, Sfx.GoreHeartLand, Sfx.GoreHeartOut, Sfx.GoreRib, Sfx.GoreSplat, Sfx.RedLeapBlast, Sfx.RedLeapLand, Sfx.RedLeapSwell,
             Sfx.FlakFall, Sfx.FlakPlant, Sfx.FlakSkip, Sfx.RockBack, Sfx.SmgBoot, Sfx.SmgGrab, Sfx.SmgPop, Sfx.RiotBag, Sfx.RiotBagHit, Sfx.RiotBagLoad, Sfx.RiotBall, Sfx.RiotBounce, Sfx.TwinCross, Sfx.TwinBlast, Sfx.TwinBlastLoad, Sfx.FanDraw, Sfx.FanLift, Sfx.FanLeap, Sfx.FanDownburst, Sfx.GreatFanGrow, Sfx.GreatFanSweep, Sfx.OrbServe, Sfx.OrbBackhand, Sfx.OrbBounce, Sfx.OrbHeal, Sfx.OrbSmash, Sfx.OrbSpike, Sfx.Supernova, Sfx.SupernovaBlast, Sfx.VolleyServe, Sfx.VolleyReturn, Sfx.VolleySmack, Sfx.VolleyBounce, Sfx.VolleyBurst, Sfx.CrimsonMaw, Sfx.CrimsonMawClot, Sfx.ChainWheelCrack, Sfx.ChainWheelSpin, Sfx.LiveChainBlast, Sfx.LiveChainBurn, Sfx.LiveChainEnd, Sfx.LiveChainLink, Sfx.LiveChainRun, Sfx.LiveChainThrow, Sfx.SerpentPour, Sfx.SerpentRustle, Sfx.SerpentScatter, Sfx.ToriiBurn, Sfx.ToriiDrop, Sfx.ToriiPass, Sfx.BothBarrels, Sfx.DoubleBarrelSnap, Sfx.DragonBreath, Sfx.LightCut1, Sfx.LightCut2, Sfx.LightHalo, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LightShaft, Sfx.SearingDawn, Sfx.CenserSweep1, Sfx.WispHit, Sfx.WispEnter, Sfx.WispDraw, Sfx.WispTear, Sfx.LockUpThrow, Sfx.LockUpShut, Sfx.LockUpBlast, Sfx.WolfBark, Sfx.WolfMark, Sfx.WolfNip, Sfx.WolfPounce, Sfx.MoonHowl,
             Sfx.CenserSweep2, Sfx.CenserRise, Sfx.CenserWhirl, Sfx.CenserHit, Sfx.CenserHitHeavy, Sfx.LanceJab, Sfx.LanceSweep, Sfx.LanceBreach, Sfx.LanceHitSfx,
             Sfx.LanceHitHeavy, Sfx.LanceHookOut, Sfx.TankDouble, Sfx.TankMineLaunch, Sfx.TankGasLaunch, Sfx.SpellPullStart, Sfx.SpellPullHum,
@@ -356,7 +357,7 @@ namespace Arena
                 Sfx.StoneThrow, Sfx.StoneWind, Sfx.StoneSlam, Sfx.ArcTag, Sfx.ArcHop, Sfx.ArcCrack, Sfx.ArcFork, Sfx.ArcFizzle, Sfx.ArcHum,
                 Sfx.ShotFireball, Sfx.ShotFireballBurn, Sfx.NunSnap, Sfx.NunCoil, Sfx.NunDrum, Sfx.NunClap, Sfx.NunSaw, Sfx.NunGate, Sfx.NunCross, Sfx.NunLink, Sfx.NunRotor, Sfx.NunFall, Sfx.NunGuard,
                 Sfx.RodentSqueak, Sfx.HeliRotor, Sfx.HeliShot, Sfx.HeliSpin, Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostBloom, Sfx.FrostFan, Sfx.FrostSlamWind,
-                Sfx.FrostSlam, Sfx.FrostBreak, Sfx.BlastSlash, Sfx.BlastFlurry, Sfx.BlastWhirl, Sfx.BlastCleave, Sfx.BlastFlight, Sfx.BlastTideGather, Sfx.BlastTideWave,
+                Sfx.FrostSlam, Sfx.FrostBreak, Sfx.BlastHook, Sfx.BlastTalons, Sfx.BlastSaws, Sfx.BlastBriar, Sfx.BlastMoon, Sfx.BlastTide,
                 Sfx.ChickCut1, Sfx.ChickCut2, Sfx.ChickDraw, Sfx.ChickSpin, Sfx.ChickMoonfall, Sfx.ChickHit, Sfx.ChickHitHeavy, Sfx.ChickThrow, Sfx.ChickCross,
                 Sfx.BoTap, Sfx.BoReap, Sfx.BoMill, Sfx.BoPool, Sfx.BoRam, Sfx.BoSweep, Sfx.BoFalls, Sfx.BoPillar, Sfx.BoKick, Sfx.BoGate, Sfx.BoToRiver, Sfx.BoToMountain,
                 Sfx.TessenUnfurl, Sfx.TessenWhirl, Sfx.TessenLotus, Sfx.TessenCranes, Sfx.TessenGreatCrane, Sfx.TessenDash, Sfx.TessenShut,
@@ -483,6 +484,7 @@ namespace Arena
                 BuildNeedles,  // NeedleSoundBank.cs
                 BuildOrb,  // OrbSoundBank.cs
                 BuildFan,  // FanSoundBank.cs
+                BuildGore,  // GoreSoundBank.cs
                 BuildSanguine,  // SanguineSoundBank.cs
                 BuildWisps,  // WispSoundBank.cs
                 BuildWolves,  // WolfSoundBank.cs

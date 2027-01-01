@@ -26,7 +26,7 @@ Before: 130 px thrusts for 18, Tempo (to 20) takes the wait from 0.48 s to 0.16 
 ## Mockup: the pick page
 <https://claude.ai/artifact/Pu76j7VGYNNGjcVnKw1pcy>: both stances and both changes as one take beside today's Rapier, then a chain builder.
 Picks are in the page's db, collection `picks` (`stances` or `normal`, and `chain-rapier`).
-Clips: `Tools/Preview/rapmock.sh 1 <clip> ...`, `loop` for the whole take. `game` is the built Rapier played by the game, the rest is acted out.
+The mockups' code is gone (git history has it).
 
 | Id | Point | What | Damage |
 |---|---|---|---|

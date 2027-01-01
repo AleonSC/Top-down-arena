@@ -1,6 +1,6 @@
 # Transfusion Darts rework
 
-**Status: built.** The owner picked Thirsty Darts (Fire) and Full Draw (Alt) on the [pick page](https://claude.ai/artifact/P8nB89eq1RJ81VyTReA9hk). Mockups: `Tools/Preview/dartmock.sh` (`ShotDartMock.cs`); the game itself: `Tools/Preview/dartclip.sh`.
+**Status: built.** The owner picked Thirsty Darts (Fire) and Full Draw (Alt) on the [pick page](https://claude.ai/artifact/P8nB89eq1RJ81VyTReA9hk). Clips of the real thing: `Tools/Preview/dartclip.sh`. The mockups' code is gone (git history has it).
 
 ## In the game
 

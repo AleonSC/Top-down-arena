@@ -12,7 +12,7 @@ namespace Arena
     ///   blows    a hoop across the way each went and the blood out of the far side (BxImpact); the Uppercut's furrow; the Heart Rip's heart
     ///   flail    the claws on the puppet as it goes round (BxFlail), its sweep, where it will land (your own), the crater (BxCrater); a heavy one hammered
     /// BfCarry (UpdateJuice) puts the puppet where its own clock has it, on every screen.
-    /// FxCalm: fewer drops, no dust. Preview: Tools/Preview/brawlermock.sh today todayflail todayhammer.
+    /// FxCalm: fewer drops, no dust. Preview: Docs/BloodBrawler.md.
     public partial class ArenaApp
     {
         const string BxFile = "WeaponsBrawler";

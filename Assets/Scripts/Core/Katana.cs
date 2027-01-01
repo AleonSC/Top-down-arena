@@ -394,6 +394,11 @@ namespace Arena
                 ResetBulwarkChain(p);  // BulwarkBarrier.cs
                 return;
             }
+            if (p.Weapon.Id == WeaponId.BloodBlast)
+            {
+                StopBlastStep(p);  // a step that hasn't landed is taken back (BloodBlast.cs)
+                return;
+            }
             if (p.Weapon.Id == WeaponId.BloodLash)
             {
                 ResetLashChain(p);  // BloodLash.cs
@@ -432,6 +437,11 @@ namespace Arena
             if (p.Weapon.Id == WeaponId.SanguineOrb)
             {
                 ResetVolleySwing(p);  // BloodVolley.cs: a swing not landed yet is dropped, the ball flies on
+                return;
+            }
+            if (p.Weapon.Id == WeaponId.GoreMortar)
+            {
+                ResetGoreMortar(p);  // GoreMortar.cs: the shell he's loading is dropped, the chain keeps its place
                 return;
             }
             if (p.Weapon.Id == WeaponId.SpiritFan)

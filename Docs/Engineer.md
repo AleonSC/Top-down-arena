@@ -1,9 +1,9 @@
 # Engineer: a vector builder class
 
-Status: **steps 1-6 built** (Nov 19, 2026; protocol 417; step 6 removed the three forges): each role's one weapon is its robot weapon (Vector Blade, Iron Fist, Stasis Gun), and the DPS has a second, the Bumble Remote (Nov 25, protocol 520: `Core/BumbleRemote.cs`, README); Drag Pylon and Breach; the Draftsman passive and the Wide Field card. Steps 1-4 below are history (the forges, Strider, Sentinel and med-drone are gone). Next: the Vector Wall build-mode rework (mockup: https://claude.ai/artifact/5mqoqTQJi4WS6rsJggfQME). Mockup: [`Mockups/engineer-class.html`](Mockups/engineer-class.html)
+Status: **steps 1-6 built** (Nov 19, 2026; protocol 417; step 6 removed the three forges): each role's one weapon is its robot weapon (Vector Blade, Iron Fist, Stasis Gun), and the DPS has a second, the Bumble Remote (Nov 25, protocol 520: `Core/BumbleRemote.cs`, README); Drag Pylon and Breach; the Draftsman passive and the Wide Field card. Steps 1-4 below are history (the forges, Strider, Sentinel and med-drone are gone). Next: the Vector Wall build-mode rework (mockup: https://claude.ai/artifact/5mqoqTQJi4WS6rsJggfQME). Mockup: `Mockups/engineer-class.html`
 (real renders, a playable bench, the kit, a Breach room roller). Numbers are first guesses.
 The look is real draw code: `Game/EngineerLook.cs`, rendered with `ENGINEER=pylon|breach|real|bots ENGT=<s> Tools/Preview/shot.sh x hud`
-(`Tools/Preview/ShotEngineer.cs`); the renders are in `Mockups/engineer/`.
+(`Tools/Preview/ShotEngineer.cs`).
 
 ## The class
 
@@ -23,7 +23,7 @@ placed so its floor covers the hole, shifting sideways around neighbours; no leg
 
 ## Looks (picked Nov 17: Engineer A Hi-vis, Strider B plated walker)
 
-`Game/EngineerModel.cs`, sheets in `Mockups/engineer/look-*.png`: Engineer A Hi-vis / B Drafter / C Welder; Strider A wireframe /
+`Game/EngineerModel.cs`: Engineer A Hi-vis / B Drafter / C Welder; Strider A wireframe /
 B plated / C spider rig; the Vector Forge is a rivet gun with a cyan emitter.
 
 ## Open questions

@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // GOREMOCK=<look>[,<every>] (GPU=1 VIEW=3d; goremock.sh runs it): the Gore Mortar's rework acted out by the real figure and enemies in the real arena, with the game's 3D
 // draw code (Docs/GoreMortarRework.md says what each look is). A mockup: no rules are played. Fire: shells, jaws, drum. Alt: hand, leap, roll. today and today-alt are the game's own, played by the game.
-// The game has none of it: goremock.sh compiles copies of five files that call DrawGoreMock, GbPlay and GbLift. The small helpers (RoS, RoL, RoOut, RoH, RoHoop...) are ShotOrbMock.cs's.
+// The game has none of it: goremock.sh compiles copies of five files that call DrawGoreMock, GbPlay and GbLift. The small helpers (RoS, RoL, RoOut, RoH, RoHoop...) are ShotMockKit.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string gbLook; public static float gbT; public static V2 gbHome; static HmClip gbMove; static readonly Dictionary<int, Vector3> gbMouths = new Dictionary<int, Vector3>();
@@ -45,11 +45,11 @@ namespace Arena {
         + "|n 0 6,.14 2,.42 -16,.46 32,.53 -18,.66 -4,.9 10,1.5 20,1.56 24,1.62 -14,1.9 -2,2.6 6|c 0 3,.14 6,.42 11,.46 5,.53 9,.66 5,1.5 6,1.56 7,1.62 1,2.6 3|w 0 10,.3 36,.42 46,.46 -14,.53 12,.9 2,1.5 -6,1.62 10,2.6 10|R 0 -5 7,.42 -13 10,.53 -18 10,.9 -12 9,1.9 -11 9,2.6 -5 7|L 0 6 -6,.42 8 -7,.46 16 -6,1.9 12 -7,2.6 6 -6"
         + "|u .44 0,.48 2,.54 0|e .4 1,.52 1,.58 0|E 1.5 0,1.54 1,1.66 1,1.74 0|g .1 .4,.42 1,.46 0" };
 
-    /// HemoMoves.cs, after HmWatch: this look's move, at its own time (it takes the place of Burst Pool's).
+    /// HemoMoves.cs, after HmWatch: this look's move, at its own time (it takes the place of the Red Leap's).
     void GbPlay(Player p, HmBody b, float now) {
       if (gbLook == null || p.Weapon.Id != WeaponId.GoreMortar) return;
-      if (gbMove == null) { HmClipOf(HmMove.PoolBurst); hmClips[HmMove.PoolBurst] = gbMove = new HmClip(GbClips[gbLook], 99f); }
-      b.Move = HmMove.PoolBurst; b.Pace = 1f; b.At = now - gbT; b.Began = now - 9f;
+      if (gbMove == null) { HmClipOf(HmMove.RedLeap); hmClips[HmMove.RedLeap] = gbMove = new HmClip(GbClips[gbLook], 99f); }
+      b.Move = HmMove.RedLeap; b.Pace = 1f; b.At = now - gbT; b.Began = now - 9f;
     }
     /// A hand of the figure, and the mortar's mouth.
     Vector3 GbHandAt(int s, float ahead) { var p = game.Me; return HmHas(p) ? HmHand(p, HmBodyOf(p), s, ahead) : Gb(20f, 0f, 30f); }

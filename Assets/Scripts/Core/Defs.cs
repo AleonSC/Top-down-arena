@@ -156,7 +156,7 @@ namespace Arena
         ArcKnuckles,  // Fourth weapons (Choice 3), where a class has one: the Knight DPS's Arc Knuckles (ArcKnuckles.cs), the Soldier DPS's Double Barrel (DoubleBarrel.cs), the Elementalist DPS's Stonespear (Stonespear.cs); the Twin Rifle's variants (Twin Rifle Auto, Out of Ammo) are Choice 4 and 5
         ArcLightning,
         BearTotem,
-        BloodBlast,  // the Tank Hemomancer's fourth (BloodBlast.cs): a six-step chain of blood cuts
+        BloodBlast,  // the Tank Hemomancer's fourth (BloodBlast.cs): a chain of weapons forged from blood
         BloodBrawler,
         BloodLash,  // Hemomancer (Hemomancer.cs): blood spells that drain and heal
         BoneGuard,
@@ -1032,7 +1032,7 @@ namespace Arena
             Row(table, StoneSpear, radius: 8f, color: new Rgba(1f, 0.69f, 0.29f));  // basalt with amber seams (the colour is the seams' glow)
             Row(table, HoneyGlob, radius: 4f, color: new Rgba(1f, 0.71f, 0.18f));  // lobbed: it never collides
             Row(table, BloodShot, radius: 4f, color: new Rgba(0.9f, 0.12f, 0.2f));
-            Row(table, ClotShot, radius: 14f, color: new Rgba(0.6f, 0.05f, 0.12f));  // the Gore Mortar's massive clot (lobbed: it never collides)
+            Row(table, ClotShot, radius: 14f, color: new Rgba(0.6f, 0.05f, 0.12f));  // the Gore Mortar's shells: their colour and their hits' (they're never bullets: GoreMortar.cs)
             Row(table, LeechShot, radius: 3.5f, color: new Rgba(1f, 0.25f, 0.3f));
             Row(table, TransfuseShot, radius: 3f, color: new Rgba(1f, 0.5f, 0.55f));
             Row(table, SanguineShot, radius: 6.5f, color: new Rgba(0.85f, 0.1f, 0.25f));
