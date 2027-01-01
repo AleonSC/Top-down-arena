@@ -13,7 +13,7 @@ namespace Arena
     ///   IronFistPunch / VectorBladeSlash  the Engineer's robot fist (servo, piston, clank) and energy blade (a buzzing hum).
     ///   Flail*         the Heart Flail: wet whooshes and a heartbeat (lub-dub), the reel creaking back.
     ///   Ammo*          Out of Ammo's knife (swish, stab) and the rifles' spin; PistolWhipSwing the gun butt with a rattle.
-    ///   Halberd*       a long polearm: the wide sweep, the overhead chop, the wheel, the blade grinding along the floor (Ground Rend's drag) and the crack erupting.
+    ///   Halberd*       a long polearm: the wide sweep, the overhead chop, the wheel, the blade grinding along the floor and Ground Rend's crack erupting.
     ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, Repulse's blast, the brace, soaking and Ram full.
     ///   Vow*           the Vowguard's holy sword and shield: steel with a soft bell over it.
     ///   DancingBlade*  the Arcanist's floating blades: a glassy detuned sing, several together for the crossing cut.
