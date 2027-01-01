@@ -64,8 +64,7 @@ namespace Arena
 
         bool BmWolf(Minion m, float t)
         {
-            bool alpha = m.Scale > 1.01f;
-            if (!BmAb(alpha ? "WolfAlpha" : "Wolf"))
+            if (!BmAb("Wolf"))
                 return false;
             var v = BearViewOf(m, t);
             MsBiteOf(v, 8f, out float jaw, out float lunge);

@@ -122,7 +122,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Shuriken | Dps | 0.35 s | 24 | 780 x 0.7 s | - | 118 | Primary Fire: A heavy star that skips from enemy to enemy. Every third throw is two that fly back to you.  Alternative Fire: Switch to a huge star: draw a route and ride it there and back, cutting and throwing enemies aside. |
 | Katana | Dps | 0.22 s | 20 | - | 100 | 67 | Primary Fire: Five quick slashes, a full-moon spin, then a ground slam that stuns and scatters caltrops. Parry to start the quick slashes again.  Alternative Fire: A cutting dash, ready again almost at once. |
 | Dragon Fang Kunai | Dps | 0.3 s | 38 | 950 x 0.8 s | - | 125 | Primary Fire: Huge kunai, two out at once, each with a fire dragon behind it. Dragon's Hunger cards let it bite up to 12 enemies in turn, 10% harder each bite, bouncing off walls to bite again; the 12th bite bursts.  Alternative Fire: Blink to where it bit last, and your next hit lands double. |
-| Nunchaku | Dps | 0.3 s | 20 | - | 95 | 95 | Primary Fire: A four-step twin-nunchaku combo that ends in a stunning slam.  Alternative Fire: Guard with spinning discs that swat shots back. |
+| Nunchaku | Dps | 0.3 s | 20 | - | 95 | 100 | Primary Fire: A four-step combo for each stance. Storm hits fast and hard up close. Windmill spins both chucks as wheels that send shots back while you stand and while you attack.  Alternative Fire: Change stance with a leap. Going back to Storm throws every shot you deflected out again. |
 
 ### Hemomancer
 

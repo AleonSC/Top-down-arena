@@ -211,8 +211,8 @@ namespace Arena
         NimbusStrike,
         NodStep,  // NodStep: one Nodachi step, drawn from its age (Pos = the Ninja, Pos2 = along the aim, Radius = their id * 100 + the code: stance * 8 + step; Core/Nodachi.cs, Game/NodachiLook.cs);
         Nova,
-        NunCounter,
         NunStep,
+        NunSwat,  // NunStep: one Nunchaku step, drawn from its age (Pos = the Ninja, Pos2 = along the aim, Radius = their id * 100 + the code: stance * 8 + step; Core/Nunchaku.cs, Game/NunchakuFxLook.cs); NunSwat: a wheel turning a shot round (Radius = whose)
         OctoInk,
         OctoSlap,  // OctoSlap: an Octopus Familiar arm reaching out (Pos = the octopus, Pos2 = the enemy, Radius = the arm, Dur = Game.OctoStrike); OctoInk: its ink (Radius 0 the splash it pops out of, 1 the burst as it goes; Core/OctopusFamiliar.cs, Game/OctopusFamiliarLook.cs)
         OniMask,  // OniMask: an Oni Mask moment (Radius = Game.OmFx*; Core/OniMask.cs, Game/OniMaskLook.cs)
@@ -949,14 +949,20 @@ namespace Arena
         NodToStorm,
         NodTsuka,
         NovaBurst,  // Played by each screen from what it sees, never sent (they were a side enum each while this was a byte): the Nova and Turret; (SentryNovaSoundBank.cs), Bullet Rain (BulletRainSoundBank.cs), the Stonespear (StonespearSoundBank.cs), footsteps' two layers; (FootstepSoundBank.cs), the menus' hover tick and click, and a wall pushed out (SoundBank.cs).
-        NunBack,
-        NunCounter,
-        NunCrush,
-        NunFig8,
+        NunClap,  // The Nunchaku (NunchakuSoundBank.cs): each step (sent at the press, timed to its hits), a stick landing, the wheels spinning up, a shot deflected, the volley. Sent.
+        NunCoil,
+        NunCross,
+        NunDrum,
+        NunFall,
+        NunGate,
         NunGuard,
         NunHit,
-        NunSnap,  // The Nunchaku (NunchakuSoundBank.cs, the Storm set of Docs/Mockups/nunchaku-sounds.html): each combo step and the Twin Counter as; pressed, a stick landing, the windmill spinning up, a shot swatted. Sent.
+        NunLink,
+        NunRotor,
+        NunSaw,
+        NunSnap,
         NunSwat,
+        NunVolley,
         OathCharge,  // Knight ability (KnightAbilitySoundBank.cs)
         OathGrab,  // Knight ability (KnightAbilitySoundBank.cs)
         OathWard,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -1842,11 +1848,13 @@ namespace Arena
         public float SsAge, SsCdT, SsWindT, SsVolleyT;  // host only: since the slam landed, until the next slam, the wind-up left, until the next volley spear
         public bool SsHad;                     // host only: spears were up last tick
         public V2 SsLockAt;                    // host only: where the volley was aimed
-        public bool NunGuard;                  // Nunchaku: the Twin Windmill guard is up (replicated; you move slower, the discs swat shots back)
-        public int NunSwats;                   // Nunchaku: shots swatted back since the last Twin Counter, up to NunSwatCap (replicated: the pips)
-        public float NunSwitchCd;              // host only: until the weapon-action key switches stance again
+        public byte NunStance;                 // Nunchaku: 0 Storm, 1 Windmill (replicated: you walk slower, the wheels send shots back; Nunchaku.cs)
+        public byte NunCode, NunCount;         // Nunchaku: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
+        public int NunSwats;                   // Nunchaku: shots deflected since the last volley, up to NunSwatCap (replicated: the pips)
+        public float NunT = 99f, NunSwitchCd, NunRotorCd, NunFallCd;  // host only: since the last step, until the key switches again, until each way's move is ready
+        public int NunVolley, NunVolleyK;      // host only: bolts of the volley still to go, and gone
+        public float NunVolleyT;               // host only: until the next of them
         public readonly Dictionary<int, float> NunDiscHit = new Dictionary<int, float>();  // host only: each enemy a disc hit, and how long until it can again
-        public float NunAttackT;               // host only: a Twin Counter is playing (the discs are down: nothing is swatted)
         public float HamBatT, HamBatCd;        // Warhammer: Batter Up's wind-up still to go, and until the next (host; Warhammer.cs)
         public byte NodStance;                 // Nodachi: 0 Arashi (Storm), 1 Mamori (Guard) (replicated; Nodachi.cs)
         public byte NodStorm, NodGuard;        // Nodachi: each stance's place in its combo, the step the next press plays (replicated)
@@ -2023,7 +2031,7 @@ namespace Arena
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
         public bool MetHeld;  // this machine only: your Meteor's key is down, at half speed (Meteor.cs)
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunStance == 1 ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }
@@ -2386,7 +2394,7 @@ namespace Arena
         public System.Collections.Generic.HashSet<int> Burrowed;  // host: the enemies a Burrower has already bitten (Burrower.cs)
         public bool Capstone;            // host: a Burrower from a mastered Earthquake (freezes what it bites)
         public float SeedCd;             // host: a Treant Rod Treant's time to its next seed (KitWeapons.cs)
-        public int Alpha;                // host: a Wolf Whistle alpha's wolves merged into it, 0 a normal wolf (WolfPack.cs)
+        public int Alpha;                // host: a Bone Colossus's Skeleton Guards fused into it, 0 a normal minion (BoneGuard.cs)
         public float Ring;               // host: a Twin Scythe's circle round its owner, signed by which way it spins (ReaperLoot.cs)
         public float Feast, FeastT;      // host: a Calling demon's Soul Feast bonus and the time before it fades (Callings.cs)
         public int CrySlot, CryN, CryBullet;  // host, a Clot Crystal: its place round its owner of CryN, and the bullet it is going for (0: none) (ClotCrystals.cs)

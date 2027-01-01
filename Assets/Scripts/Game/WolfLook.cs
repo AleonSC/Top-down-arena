@@ -7,8 +7,6 @@ namespace Arena
     ///     slim legs striding, a long cream muzzle with a black nose, pricked ears and amber eyes. Its jaw opens and its
     ///     head lunges before each bite (the Bear's guessed bite: BearViewOf, BearLooks.cs). Every wolf (Alpha Call's and
     ///     Legion's too) uses it.
-    ///   - One with Scale > 1 (none has it now: the Wolf Whistle's old Alt made an alpha): bigger, a charcoal coat with a
-    ///     thick silver mane, a scar over one eye and ember eyes.
     ///   - A pack wolf's health (Minion.GuardFrac) as a thin bar under it once it's hurt.
     ///   - Behind its owner: a paw pip per slot (Game.PackCap), lit for those the pack fills, and a ring closing
     ///     round the next empty one as kills come in (Player.PackKills).
@@ -17,13 +15,10 @@ namespace Arena
         static readonly Rgba WolfBody = Hx(0x8b909a), WolfSaddle = Hx(0x5b606a), WolfRuff = Hx(0xa9aeb7), WolfEdge = Hx(0x2b2e35),
             WolfMuzzle = Hx(0xddd6c6), WolfPaw = Hx(0x474b54), WolfEar = Hx(0x3c3f47), WolfEarIn = Hx(0x9a7f78), WolfNose = Hx(0x111215),
             WolfEye = Hx(0xffb63c), WolfTailTip = Hx(0x3a3d44), WolfMouth = Hx(0x3a0d12), WolfFang = Hx(0xfffaf0);
-        static readonly Rgba AlphaBody = Hx(0x4a4d57), AlphaSaddle = Hx(0x2a2c33), AlphaMane = Hx(0xcfd4de), AlphaMuzzle = Hx(0xa69f92),
-            AlphaEye = Hx(0xff6a2a), AlphaScar = Hx(0xd8c8c0), AlphaGlow = new Rgba(1f, 0.45f, 0.2f);
 
         void DrawWolf(Minion m, float t)
         {
             var v = BearViewOf(m, t);
-            bool alpha = m.Scale > 1.01f;
             bAlpha = m.T >= 0f && m.T < 1.5f && MathX.Fmod(t, 0.2f) < 0.1f ? 0.4f : 1f;
             bS = m.Scale;
             bO = m.Disp;
@@ -41,8 +36,7 @@ namespace Arena
                 if (age >= -0.12f && age < 0.22f)
                     lunge = 6f * Mathf.Sin(MathX.Pi * Mathf.Clamp01((age + 0.12f) / 0.34f));
             }
-            Rgba body = alpha ? AlphaBody : WolfBody, saddle = alpha ? AlphaSaddle : WolfSaddle, ruff = alpha ? AlphaMane : WolfRuff,
-                muzzle = alpha ? AlphaMuzzle : WolfMuzzle, eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : alpha ? AlphaEye : WolfEye;
+            Rgba body = WolfBody, saddle = WolfSaddle, ruff = WolfRuff, muzzle = WolfMuzzle, eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : WolfEye;
 
             BEll(-1f, 2.5f, 17f, 8f, 0f, new Rgba(0f, 0f, 0f, 0.25f));  // shadow
 
@@ -76,11 +70,7 @@ namespace Arena
                 BEll(3f, 0f, 7.8f * br, 6f * br, 0f, body);
                 BEll(-2.5f, 0f, 10.5f, 2.3f, 0f, saddle);
                 BEll(-9.5f, 0f, 3.2f, 2.8f, 0f, saddle);
-                if (alpha)
-                    for (int s = -1; s <= 1; s += 2)  // the mane's shaggy points down the shoulders
-                        for (int k = 0; k < 3; k++)
-                            BTri(ruff, 9f - k * 2.6f, s * (5.4f - k * 0.5f), 4.8f - k * 2.6f, s * (8.4f - k * 0.7f), 6.4f - k * 2.6f, s * (4.4f - k * 0.5f));
-                BEll(8.5f, 0f, 3.6f, alpha ? 6.4f : 5.2f, 0f, ruff);
+                BEll(8.5f, 0f, 3.6f, 5.2f, 0f, ruff);
                 BEll(7f, 0f, 2.2f, 1.8f, 0f, saddle.WithAlpha(0.8f));
 
                 // Head: skull, a long tapered muzzle with a black nose, pricked ears on top; the jaws part before a bite.
@@ -114,15 +104,8 @@ namespace Arena
                     BTri(WolfEar, hx - 1.1f, s * 1.9f, hx - 1.9f, s * 4.6f, hx - 5.4f, s * 4.2f);
                     BTri(WolfEarIn, hx - 1.6f, s * 2.6f, hx - 2.1f, s * 4.0f, hx - 4.2f, s * 3.8f);
                 }
-                if (alpha && fxOn)
-                {
-                    BCirc(hx + 1.8f, -2.5f, 2.4f, AlphaGlow.WithAlpha(0.25f));
-                    BCirc(hx + 1.8f, 2.5f, 2.4f, AlphaGlow.WithAlpha(0.25f));
-                }
                 BEll(hx + 1.8f, -2.5f, 1.2f, 0.8f, -0.35f, eye);
                 BEll(hx + 1.8f, 2.5f, 1.2f, 0.8f, 0.35f, eye);
-                if (alpha)  // a pale scar raked over its left eye
-                    BLine(hx + 3.8f, -4.6f, hx - 0.4f, -0.6f, 0.8f, AlphaScar);
             }
             bAlpha = 1f;
 
@@ -134,7 +117,7 @@ namespace Arena
                 V2 bar = m.Disp + new V2(-w / 2f, 14f * m.Scale);
                 Line(bar, bar + new V2(w, 0f), 3.5f, new Rgba(0f, 0f, 0f, 0.6f));
                 if (f > 0f)
-                    Line(bar, bar + new V2(w * f, 0f), 3.5f, f > 0.35f ? (alpha ? AlphaMane : WolfRuff) : new Rgba(1f, 0.38f, 0.38f));
+                    Line(bar, bar + new V2(w * f, 0f), 3.5f, f > 0.35f ? WolfRuff : new Rgba(1f, 0.38f, 0.38f));
             }
         }
 

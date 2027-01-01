@@ -78,7 +78,7 @@ namespace Arena
             }
             if (!Defs.IsEnemyShot(b.Kind))
                 DrawShotMods(b, t);
-            Rgba c = Defs.BulletColor(b.Kind);
+            Rgba c = ShotColor(b.Kind, b.Owner);
             if (b.Kind == Defs.Caltrop)
             {
                 DrawCaltrop(b, t);  // KatanaLook.cs

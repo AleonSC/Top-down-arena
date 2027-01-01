@@ -267,11 +267,11 @@ namespace Arena
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
-            d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Twin Crush's shockwave (NunchakuLook.cs)
+            d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Nunchaku's hits from above (NunchakuLook.cs; the 3D view's: NunchakuFxLook.cs)
             d[(int)FxKind.NodStep] = (fx, f, t) => DrawNodStepFx(fx);  // the Nodachi's crescents and streaks (NodachiLook.cs; the 3D view's: NodachiFxLook.cs)
             d[(int)FxKind.VgStep] = (fx, f, t) => DrawVgStepFx(fx);  // the Vowguard's cuts, lanes, pulses (VowguardLook.cs)
             d[(int)FxKind.VgWall] = (fx, f, t) => DrawVgWallFx(fx);  // Rampart's wall (the standing light: VgDraw, VowguardFxLook.cs)
-            d[(int)FxKind.NunCounter] = (fx, f, t) => DrawNunCounterFx(fx);  // NunchakuLook.cs
+            d[(int)FxKind.NunSwat] = (fx, f, t) => DrawNunSwatFx(fx);  // a shot turned round (NunchakuLook.cs)
             d[(int)FxKind.KnuckleSlam] = (fx, f, t) => DrawKnuckleSlamFx(fx);  // ArcKnucklesLook.cs
             d[(int)FxKind.KnuckleArc] = (fx, f, t) => DrawKnuckleArcFx(fx);
             d[(int)FxKind.LightStep] = (fx, f, t) => DrawLightStepFx(fx);  // LightbringerLook.cs

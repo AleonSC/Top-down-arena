@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // TESCLIP=<move>[+<move>...][,<every>[,<tail>]] (GPU=1 VIEW=3d; tesmock.sh runs it, 2 players): the Twin Tessen's rework (Docs/TessenRework.md) in the real arena: today's moves played by the
-// game (t1-t5 the Crane Dance, gust its Alt), and new ones acted out by the real figure and fans (TesMocks below): four Alts and three moves for the dance. `wait:<s>` in the list stands.
+// game (t1-t5 the Crane Dance, gust its Alt), and new ones acted out by the real figure and fans (TesMocks below): four Alts and three moves for the dance; the Paper Crane chain is ShotTesPaper.cs. `wait:<s>` in the list stands.
 // A mockup: tesmock.sh compiles copies of a few game files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static bool TesMockClip(string name, Action frame) {
@@ -62,14 +62,14 @@ namespace Arena
 
     public sealed class TesMove
     {
-        public string Id, Say, Body, R, L, Path; public int Today, Slot, Done; public float Dur, Next, LitFrom = 9f, LitTo, Reach, HideFrom = 9f, HideTo, Smooth; public bool Hold; public Rgba Wake = Game.TtPetal;
+        public string Id, Say, Body, R, L, Path; public int Today, Slot, Done; public float Dur, Next, LitFrom = 9f, LitTo, Reach, HideFrom = 9f, HideTo, Smooth; public bool Hold; public float Big = 1f; public Rgba Wake = Game.TtPetal;
         public List<TesHitAt> Hits = new List<TesHitAt>(); public Action<ArenaApp, V2, float, bool> Air; public Action<ArenaApp, V2, float> Floor; public Action<ArenaApp, V2, float> Thrown; public Action<Game, Player, V2, float, List<Enemy>> Tick;
         float[][] path; public V2 PathAt(float t) { path = path ?? TesMocks.Keys(Path); var v = TesMocks.At(path, t); return new V2(v[0], v[1]); }
         float[][] r, l; public float[] Fan(int s, float t, float[] from) { r = r ?? TesMocks.Keys(R); l = l ?? (L == "=" ? r.Select(k => new[] { k[0], k[1], -k[2], k[3], -k[4], k[5], -k[6], k[7] }).ToArray() : TesMocks.Keys(L)); var ks = s > 0 ? r : l;
             if (t < ks[0][0]) { float u = TesMocks.Soft(t / ks[0][0]); var v = new float[7]; for (int i = 0; i < 7; i++) v[i] = from[i] + (ks[0][i + 1] - from[i]) * u; return v; } return TesMocks.At(ks, t); }
     }
 
-    public static class TesMocks
+    public static partial class TesMocks
     {
         public static float Soft(float u) { u = Mathf.Clamp01(u); return u * u * (3f - 2f * u); }
         public static float Out(float u) { u = 1f - Mathf.Clamp01(u); return 1f - u * u * u; }
@@ -151,7 +151,7 @@ namespace Arena
                         "c 0 2,.11 12,.2 0,.36 -2,.7 0,.8 14,1.02 12.5,1.3 0|n 0 4,.11 24,.2 -6,.36 -12,.62 4,.72 42,.8 44,1.02 38,1.3 3|w 0 0|s 0 0|u .15 0,.34 54,.5 60,.63 62,.8 0|R 0 -4 4 0,.11 -8 7 0,.22 -7 4 -2,.4 -13 3 4,.66 -16 3 8,.79 -15 9 0,1.04 -15 9 0,1.3 0 1.5 0|L 0 5 -4 5,.11 8 -7 0,.22 3 -4 4,.4 6 -4 12,.66 2 -4 10,.79 13 -10 0,1.04 13 -10 0,1.3 5 -4 10.5");
                     m.Hold = true; m.LitFrom = 0.1f; m.LitTo = 0.9f; m.Reach = 20f; Hit(m, 0.18f, 10f, 100f, knock: 46f, shake: 0.1f); Hit(m, DiveAt, 34f, 130f, knock: 50f, launch: 0.45f, shake: 0.34f, petals: 8);
                     m.Floor = (a, o, t) => { a.TesRing(o, t - 0.17f, 96f, Game.TtWind, 0.45f); a.TesCrest(o + new V2(DiveX + 14f, 0f), t - DiveAt); }; m.Air = (a, o, t, glow) => a.TesDive(o, t, glow); return m;
-                default: throw new Exception("no Twin Tessen move " + id);
+                default: return Paper(id) ?? throw new Exception("no Twin Tessen move " + id);
             }
         }
     }
@@ -233,14 +233,14 @@ namespace Arena
             for (int s = 1; s >= -1; s -= 2)
             {
                 var v = TesPose(s, t); Vector3 at = TesHand(v, s > 0 ? body.R : body.L), X = KtWay(v[3], v[4]), Y = Vector3.Cross(Vector3.forward, X).normalized, Z = Vector3.Cross(X, Y); float c = Mathf.Cos(v[5] * Mathf.Deg2Rad), n = Mathf.Sin(v[5] * Mathf.Deg2Rad); Vector3 side = Y * c + Z * n, up = Vector3.Cross(X, side).normalized; if (up.z < 0f && Mathf.Abs(v[5]) < 89f) up = -up;
-                float half = Mathf.Clamp(v[6], 0.06f, 1.25f) * 75f * Mathf.Deg2Rad; const float px = 1.05f;
+                float half = Mathf.Clamp(v[6], 0.06f, 1.25f) * 75f * Mathf.Deg2Rad; float px = 1.05f * (1f + (tesM.Big - 1f) * Mathf.Clamp01(t / 0.08f) * (1f - TesMocks.Soft((t - tesM.Dur) / 0.14f)));
                 if (!gone)
                 {
                     for (int i = 0; i < 9; i++) { float a = Mathf.Lerp(-half, half, (i + 0.5f) / 9f); TesPart(leaf, at + up * (0.14f * i), X * Mathf.Cos(a) + side * Mathf.Sin(a), up, px); }
                     TesPart(guard, at, X * Mathf.Cos(half) - side * Mathf.Sin(half), up, px); TesPart(guard, at + up, X * Mathf.Cos(half) + side * Mathf.Sin(half), up, px);
                 }
                 var list = tesPath[s > 0 ? 0 : 1]; float now = KtClock; if (list.Count > 0 && list[list.Count - 1].T >= now) continue;
-                Vector3 tip = M3W(at + X * 18f), root = M3W(at + X * 5f); float e = 0f; if (list.Count > 0) { var b = list[list.Count - 1]; e = Mathf.Clamp01(((tip - b.Tip).magnitude / Mathf.Max(0.004f, now - b.T) - 420f) / 700f); } if (gone || t < tesM.LitFrom || t > tesM.LitTo) e = 0f;
+                Vector3 tip = M3W(at + X * (17f * px)), root = M3W(at + X * 5f); float e = 0f; if (list.Count > 0) { var b = list[list.Count - 1]; e = Mathf.Clamp01(((tip - b.Tip).magnitude / Mathf.Max(0.004f, now - b.T) - 420f) / 700f); } if (gone || t < tesM.LitFrom || t > tesM.LitTo) e = 0f;
                 list.Add(new TesAir { In = root, Tip = tip, T = now, E = e, Reach = tesM.Reach, Col = tesM.Wake }); while (list.Count > 0 && now - list[0].T > TesLife) list.RemoveAt(0);
             }
             bmTint = Rgba.White; bmHot = default(Rgba);

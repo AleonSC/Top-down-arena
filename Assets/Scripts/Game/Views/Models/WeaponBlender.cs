@@ -245,6 +245,8 @@ namespace Arena
                 }
                 if (p.Weapon.Id == WeaponId.Nodachi)
                     NodSee(p, w, at, x);  // (its wake: NodachiFxLook.cs)
+                if (p.Weapon.Id == WeaponId.Nunchaku)
+                    NunSee(p, w, at, x);  // (NunchakuFxLook.cs)
                 if (!FumaInHand(p, w, at))  // (drawn in the world: FumaLook.cs)
                     WpDraw(w, at, x, w.Px / mU);
             }
