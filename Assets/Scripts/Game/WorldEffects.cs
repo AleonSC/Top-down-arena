@@ -79,7 +79,6 @@ namespace Arena
             d[(int)FxKind.PerfectDodge] = (fx, f, t) => DrawPerfectDodgeFx(fx, f, t);  // SkillLook.cs
             d[(int)FxKind.CounterHit] = (fx, f, t) => DrawCounterHitFx(fx, f);  // SkillLook.cs
             d[(int)FxKind.KatanaCut] = (fx, f, t) => DrawKatanaCutFx(fx);
-            d[(int)FxKind.StaffShove] = DrawFxStaffShove;
             d[(int)FxKind.CavalryCall] = (fx, f, t) => DrawCavalryCallFx(fx);  // CavalryCallLook.cs
             d[(int)FxKind.WarhornVolley] = (fx, f, t) => DrawWarhornGround(fx);  // WarhornVolleyLook.cs
             d[(int)FxKind.CannonCall] = (fx, f, t) => DrawCannonGround(fx);  // CannonCallLook.cs
@@ -121,6 +120,7 @@ namespace Arena
             d[(int)FxKind.FrostBurst] = (fx, f, t) => DrawFrostBurstFx(fx);  // FrostLanceLook.cs
             d[(int)FxKind.FrostBreak] = (fx, f, t) => DrawFrostBreakFx(fx);  // FrostLanceLook.cs
             d[(int)FxKind.WinterfallBack] = (fx, f, t) => { };  // (over the arena: WinterfallLook.cs)
+            d[(int)FxKind.FumaBlow] = (fx, f, t) => DrawFumaBlowFx(fx);  // FumaLook.cs
             d[(int)FxKind.HalberdStep] = (fx, f, t) => DrawHalberdStepFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.HalberdRend] = (fx, f, t) => DrawHalberdRendFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.RapierStep] = (fx, f, t) => DrawRapierStepFx(fx);  // RapierLook.cs
@@ -213,7 +213,7 @@ namespace Arena
             d[(int)FxKind.Cauterize] = (fx, f, t) => DrawCauterizeFx(fx);  // CauterizeLook.cs
             d[(int)FxKind.BreachSmash] = (fx, f, t) => DrawBreachFx(fx);  // EngineerLook.cs
             d[(int)FxKind.FistShove] = (fx, f, t) => DrawFistShoveFx(fx, f);  // EngineerBotLook.cs
-            d[(int)FxKind.SpiritGale] = (fx, f, t) => DrawSpiritGaleFx(fx);  // NinjaEngineerAltsLook.cs
+            d[(int)FxKind.FanDownburst] = d[(int)FxKind.FanHit] = d[(int)FxKind.FanStep] = d[(int)FxKind.FanWhirl] = d[(int)FxKind.GreatFan] = d[(int)FxKind.GreatFanSweep] = (fx, f, t) => { };  // over the arena: DrawFans (Views/Models/FanMoves.cs)
             d[(int)FxKind.BotRam] = (fx, f, t) => DrawBotRamFx(fx, f);
             d[(int)FxKind.BotTriage] = (fx, f, t) => DrawBotTriageFx(fx, f);
             d[(int)FxKind.BotOverdrive] = (fx, f, t) => DrawBotOverdriveFx(fx, f);
@@ -267,6 +267,7 @@ namespace Arena
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
             d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Nunchaku's hits from above (NunchakuLook.cs; the 3D view's: NunchakuFxLook.cs)
+            d[(int)FxKind.BoStep] = (fx, f, t) => DrawBoStepFx(fx);  // the Bo Staff's, flat or plain (BoStaffLook.cs; the 3D view's: BoStaffFxLook.cs)
             d[(int)FxKind.NodStep] = (fx, f, t) => DrawNodStepFx(fx);  // the Nodachi's crescents and streaks (NodachiLook.cs; the 3D view's: NodachiFxLook.cs)
             d[(int)FxKind.VgStep] = (fx, f, t) => DrawVgStepFx(fx);  // the Vowguard's cuts, lanes, pulses (VowguardLook.cs)
             d[(int)FxKind.VgWall] = (fx, f, t) => DrawVgWallFx(fx);  // Rampart's wall (the standing light: VgDraw, VowguardFxLook.cs)
@@ -374,12 +375,6 @@ namespace Arena
         void DrawFxKatanaHop(Effect fx, float f, float t)
         {
             return;  // all light (KatanaLook.cs DrawKatanaGlow); the Burst's rippling ground is DrawGroundRipples
-        }
-
-        void DrawFxStaffShove(Effect fx, float f, float t)
-        {
-            if (!fxOn || !DrawStaffShoveLayer(fx, false))
-                DrawStaffShovePlain(fx, f);  // BoStaffLook.cs
         }
 
         void DrawFxCoverHit(Effect fx, float f, float t)

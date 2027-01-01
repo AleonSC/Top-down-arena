@@ -13,7 +13,7 @@ namespace Arena
     ///     kill on it would (SeededKill, up to FreedCap out); the seeds are used up.
     ///   - Treant Rod, Uproot (WeaponAlt.Uproot): the Treant changes stance (TreantRod.cs).
     ///   - Imp Caller, Ring Dance (WeaponAlt.RingDance, RingDanceOff; held): ImpCaller.cs.
-    ///   - Imp Caller, Ring Dance (WeaponAlt.RingDance, RingDanceOff; held): ImpCaller.cs.
+    ///   - Spirit Chalk, Whale Breach (WeaponAlt.WhaleBreach): Chalk.cs.
     /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, RootSnare).
     public partial class Game
     {
@@ -34,6 +34,7 @@ namespace Arena
             uprootLocalCd = Math.Max(0f, uprootLocalCd - dt);
             lockUpLocalCd = Math.Max(0f, lockUpLocalCd - dt);
             howlLocalCd = Math.Max(0f, howlLocalCd - dt);
+            whaleLocalCd = Math.Max(0f, whaleLocalCd - dt);
             if (LocalRingDance(me, aimAt, held, pressed, dt))
                 return true;  // (the Imp Caller's, held: ImpCaller.cs)
             if (!pressed)
@@ -65,6 +66,11 @@ namespace Arena
                         return false;
                     howlLocalCd = MoonHowlCd;
                     return SendSummonerAlt(WeaponAlt.Howl, aimAt);
+                case WeaponId.SpiritChalk:
+                    if (whaleLocalCd > 0f)
+                        return false;
+                    whaleLocalCd = WhaleCd;
+                    return SendSummonerAlt(WeaponAlt.WhaleBreach, aimAt);
             }
             return false;
         }
@@ -92,6 +98,7 @@ namespace Arena
                 case WeaponId.TreantRod: return uprootLocalCd / UprootCd;
                 case WeaponId.WispLantern: return lockUpLocalCd / LockUpCd;
                 case WeaponId.WolfWhistle: return howlLocalCd / MoonHowlCd;
+                case WeaponId.SpiritChalk: return whaleLocalCd / WhaleCd;
                 case WeaponId.ImpCaller: return ringDanceCdLocal / RingDanceCd;
             }
             return 0f;
@@ -106,6 +113,7 @@ namespace Arena
                 case WeaponId.TreantRod: return TreantColor;
                 case WeaponId.WispLantern: return LockUpColor;
                 case WeaponId.WolfWhistle: return MoonColor;
+                case WeaponId.SpiritChalk: return ChalkColor;
                 case WeaponId.ImpCaller: return RingDanceColor;
             }
             return null;
@@ -123,6 +131,7 @@ namespace Arena
                 case WeaponAlt.Uproot: want = WeaponId.TreantRod; break;
                 case WeaponAlt.LockUp: want = WeaponId.WispLantern; break;
                 case WeaponAlt.Howl: want = WeaponId.WolfWhistle; break;
+                case WeaponAlt.WhaleBreach: want = WeaponId.SpiritChalk; break;
                 case WeaponAlt.RingDance: case WeaponAlt.RingDanceOff: want = WeaponId.ImpCaller; break;
                 default: return false;
             }
@@ -135,6 +144,7 @@ namespace Arena
                 case WeaponAlt.Uproot: HostUproot(p, target); break;
                 case WeaponAlt.LockUp: HostLockUp(p, target); break;  // (LockUp.cs)
                 case WeaponAlt.Howl: HostMoonHowl(p); break;  // (MoonHowl.cs)
+                case WeaponAlt.WhaleBreach: HostWhale(p, target); break;  // (Chalk.cs)
                 case WeaponAlt.RingDance: HostRingDance(p, true); break;
                 case WeaponAlt.RingDanceOff: HostRingDance(p, false); break;
             }

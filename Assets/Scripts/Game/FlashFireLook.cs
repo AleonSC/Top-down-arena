@@ -149,5 +149,23 @@ namespace Arena
                 }
             }
         }
+
+        static readonly Rgba FireOut = new Rgba(1f, 0.32f, 0.05f), FireMid = new Rgba(1f, 0.62f, 0.12f), FireIn = new Rgba(1f, 0.93f, 0.55f);
+
+        /// One flame tongue: red outside, orange, a pale core; it sways and flickers.
+        void DrawFlame(V2 b, V2 up, float h, float w, float seed, float t, float a)
+        {
+            if (a <= 0.01f)
+                return;
+            float fl = 0.75f + 0.25f * Mathf.Sin(t * 11f + seed * 2f);
+            bool own = EfUpright(b);  // (the 3D view: it stands)
+            V2 side = up.Orthogonal();
+            V2 tip = b + up * h * fl + side * Mathf.Sin(t * 8f + seed) * w * 0.5f;
+            VTri(b - side * w, FireOut.WithAlpha(0.8f * a), b + side * w, FireOut.WithAlpha(0.8f * a), tip, FireOut.WithAlpha(0f));
+            V2 tip2 = b + (tip - b) * 0.62f, tip3 = b + (tip - b) * 0.34f;
+            VTri(b - side * w * 0.55f, FireMid.WithAlpha(0.95f * a), b + side * w * 0.55f, FireMid.WithAlpha(0.95f * a), tip2, FireMid.WithAlpha(0f));
+            VTri(b - side * w * 0.3f, FireIn.WithAlpha(a), b + side * w * 0.3f, FireIn.WithAlpha(a), tip3, FireIn.WithAlpha(0f));
+            EfUprightDone(own);
+        }
     }
 }

@@ -665,7 +665,6 @@ namespace Arena
                 foreach (var z in Zones.Values)
                     SyncZone(s, z);
 
-            SyncInk(s);      // Chalk.cs: everyone's spirit ink
             SyncHive(s);     // HiveCenser.cs: everyone's Hive Censer swarms
             SyncHazards(s);  // LateGame.cs
             SyncCages(s);    // Singularity.cs
@@ -862,7 +861,7 @@ namespace Arena
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
             SyncKatana(s, p);  // Katana.cs
-            s.Byte(ref p.BoStep);
+            SyncBoStaff(s, p);  // BoStaff.cs
             s.Byte(ref p.Radiance);  // the Quarterstaff's Radiance (Quarterstaff.cs)
             s.Bool(ref p.StaffGather);  // and its Gathering Light on
             byte relic = (byte)p.Relic;
@@ -988,8 +987,8 @@ namespace Arena
 
         /// An enemy; returns its id. Reading, a new id brings a new enemy.
         // SyncEnemy's flag word: its yes/no states, then which of its mostly-zero fields follow.
-        const uint EnSpawning = 1u << 0, EnElite = 1u << 1, EnWinding = 1u << 2, EnPenned = 1u << 3, EnDormant = 1u << 4, EnWet = 1u << 5,
-            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnDazed = 1u << 11,  // (10 and 16 are free)
+        const uint EnSpawning = 1u << 0, EnElite = 1u << 1, EnWinding = 1u << 2, EnDormant = 1u << 4, EnWet = 1u << 5,
+            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnDazed = 1u << 11,  // (3, 10 and 16 are free)
             EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnNeedles = 1u << 17,
             EnTraits = 1u << 18, EnBubble = 1u << 19, EnBleedHits = 1u << 20, EnWetTenths = 1u << 21, EnChallenge = 1u << 22,
             EnVariant = 1u << 23, EnFrostChill = 1u << 24, EnBlast = 1u << 25, EnFpBrands = 1u << 26, EnElem = 1u << 27,
@@ -1003,7 +1002,7 @@ namespace Arena
             bool spawning = false, elite = false, miniBoss = false;
             byte phase = 0, status = 0;
             int bleedStacks = 0, needlesIn = 0, traits = 0, bubble = 0, cells = 0;
-            bool winding = false, penned = false, dormant = false, wet = false, hit = false, venom = false, charged = false, slowed = false;
+            bool winding = false, dormant = false, wet = false, hit = false, venom = false, charged = false, slowed = false;
             int bleedHits = 0, wetTenths = 0;
             if (!s.Reading)
             {
@@ -1011,7 +1010,6 @@ namespace Arena
                 traits = e.Traits;
                 winding = e.Winding;
                 hit = e.Flash > 0f;  // a real hit in the last 0.06 s (snapshots are 0.05 s apart); burning and bleeding don't count
-                penned = e.PenId != 0;
                 dormant = e.Dormant;
                 wet = e.WetT > 0f;
                 e.Wet = wet;
@@ -1083,7 +1081,7 @@ namespace Arena
             // the health, the facing and only the fields that aren't zero (a busy snapshot was about 70% zero bytes).
             uint bits = 0;
             if (!s.Reading)
-                bits = (spawning ? EnSpawning : 0) | (elite ? EnElite : 0) | (winding ? EnWinding : 0) | (penned ? EnPenned : 0)
+                bits = (spawning ? EnSpawning : 0) | (elite ? EnElite : 0) | (winding ? EnWinding : 0)
                     | (dormant ? EnDormant : 0) | (wet ? EnWet : 0) | (venom ? EnVenom : 0) | (charged ? EnCharged : 0) | (slowed ? EnSlowed : 0)
                     | (hit ? EnHit : 0) | (dazed ? EnDazed : 0) | (hp == maxHp ? EnFullHp : 0)
                     | (phase != 0 ? EnPhase : 0) | (status != 0 ? EnStatus : 0) | (bleedStacks != 0 ? EnBleedStacks : 0)
@@ -1160,7 +1158,6 @@ namespace Arena
                 elite = (bits & EnElite) != 0;
                 miniBoss = (bits & EnHuntMiniBoss) != 0;  // a hunt map's miniboss, drawn and hit at its size (protocol 599)
                 winding = (bits & EnWinding) != 0;  // about to fire (Readability.cs)
-                penned = (bits & EnPenned) != 0;    // held in by a chalk loop (Chalk.cs)
                 dormant = (bits & EnDormant) != 0;  // asleep in an unseen room (DormantGroups.cs)
                 wet = (bits & EnWet) != 0;          // soaked by a Tsunami (Tsunami.cs)
                 venom = (bits & EnVenom) != 0;      // Poison Dart's venom (PoisonDart.cs)
@@ -1221,7 +1218,6 @@ namespace Arena
                 e.BubbleFrac = bubble / 255f;
                 e.Cells = bubble > 0 ? cells : 0;
                 e.Winding = winding;
-                e.Penned = penned;
                 e.Dormant = dormant;
                 e.BleedHits = bleedHits;
                 e.Wet = wet;

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -36,10 +37,10 @@ namespace Arena
             public V2 Mv;
             // what this screen last saw it do
             public Effect Step, Cast;         // its combo's newest step, its newest ability
+            public object Press;              // the Bo Staff's newest (BoPress)
             public float Threw = -9f, Took = -9f, Gap;  // its newest throw, the one its body last made, the time between two
-            public float Orbit = -1f;         // the Fuma Shuriken's last lash
-            public float Turned;              // the Kusarigama's KsBody.Yaw in Now
-            public bool Drawn;                // the Spirit Fan: that gust was drawn in
+            public float Orbit = -1f;         // when the Fuma Shuriken's move it's in began, by its clock
+            public float Turned;              // the Kusarigama's KsBody.Yaw in Now, or how far the Bo Staff's has it off its aim
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
             // its Alt (NinjaAlts.cs): on, the move it's in is one; the Paper Serpent held and the last Torii Gate; the kunai's mark, and where it was itself
@@ -147,28 +148,22 @@ namespace Arena
                 "h 0 -4 16 40,.035 -8 15 43,.08 18 4 40,.11 27 -2 27,.16 18 -14 17,.25 10 -12 18|b 0 150 60,.08 10 30,.11 0 -5,.16 -50 -50|l 0 20 -4 34,.11 -8 -16 22,.25 -8 -14 24"
                     + "|u .03 0,.07 4,.11 0|c 0 1,.04 -1,.11 7,.25 7|n 0 -6,.04 -14,.11 46,.25 36|w 0 38,.04 48,.11 -42,.25 -20|R 0 -9 7,.07 -10 7 7,.11 -9 7 9,.17 -4 7 5,.25 -10 7 0|L 0 9 -6,.07 10 -5 1,.11 12 -5 0",
             },
-            [WeaponId.FumaShuriken] = new NjMove[]
-            {
-                // wound right round, and let go like a discus
-                "h 0 4 22 24,.12 -14 22 22,.17 -17 20 24,.27 16 20 27,.31 26 6 28,.38 14 -16 34,.6 -4 17 32|b 0 60 0,.15 130 -10,.27 40 0,.31 0 5,.38 -70 20,.6 130 40|l 0 12 -8 28,.12 20 -4 27,.27 -8 -20 26,.38 -14 -16 24,.6 18 -6 26"
-                    + "|y 0 0,.12 34,.16 40,.31 -360|u .15 0,.22 6,.31 0|c 0 7,.14 10,.22 3,.31 11,.6 8|n 0 14,.14 20,.31 34,.6 18|w 0 20,.14 46,.31 -34,.6 34|s 0 0,.14 10,.31 -10,.6 0"
-                    + "|R 0 -6 13,.14 -10 13,.22 -2 9 5,.31 -14 11 0,.6 -13 9|L 0 6 -13,.14 8 -13 2,.22 4 -9 6,.31 15 -11 0,.6 12 -7",
-                // the Orbit stance: the star lashed out across, and back
-                "h 0 -6 22 32,.04 -8 22 32,.13 26 8 28,.22 18 -14 27,.4 -4 18 32|b 0 120 20,.13 0 0,.22 -70 -10,.4 140 40|l 0 16 -6 28,.13 -8 -18 25,.4 17 -6 26|c 0 7,.04 6,.13 10.5,.4 7|n 0 8,.04 2,.13 32,.4 13|w 0 44,.04 52,.13 -34,.22 -38,.4 34|s 0 0|R 0 -13 9,.13 -15 9,.4 -14 8|L 0 11 -6 2,.13 15 -7 0,.4 12 -6",
-                "h 0 14 -16 26,.04 10 -18 25,.13 24 12 30,.22 8 25 33,.4 -6 19 33|b 0 -110 0,.13 10 5,.22 90 30,.4 150 40|l 0 12 -12 26,.13 -6 -20 28,.4 17 -6 26|c 0 9,.04 10.5,.13 6,.4 7|n 0 26,.04 32,.13 12,.4 12|w 0 -34,.04 -42,.13 40,.22 46,.4 44|s 0 0|R 0 -13 9,.4 -14 8|L 0 13 -7 0,.4 12 -6",
-                // and all of them flung round: off the floor in a turn
-                "h 0 0 14 26,.08 -4 10 24,.2 0 26 32,.4 0 26 30,.56 -6 19 32|b 0 90 0,.4 90 10,.56 150 40|l 0 10 -8 28,.08 8 4 24,.2 0 -26 32,.4 0 -26 30,.56 18 -6 27|y 0 0,.08 -24,.42 360|u .06 0,.2 7,.32 7,.42 0|c 0 7,.08 11,.2 2,.42 11,.6 7|n 0 14,.08 22,.2 2,.42 22,.6 13"
-                    + "|w 0 0,.42 0,.6 40|R 0 -8 12 0,.08 -6 13 0,.2 -3 8 7,.34 -6 12 4,.42 -12 13 0,.6 -13 9|L 0 8 -12 0,.08 8 -12 0,.2 4 -7 8,.34 8 -12 4,.42 13 -13 0,.6 12 -7",
-            },
+            [WeaponId.FumaShuriken] = Enumerable.Range(1, FumaMotion.Count).Select(i => (NjMove)FumaMotion.Of(i).Body).ToArray(),  // (its chains and its changes, in FumaMove's order)
             [WeaponId.AcupunctureNeedles] = PinMoves,  // NeedleMoves.cs
-            [WeaponId.SpiritFan] = new NjMove[]
+            [WeaponId.SpiritFan] = new NjMove[]  // Updraft (Core/SpiritFan.cs): each goes on from the last one's end
             {
-                // swept up from the low left, on the toes
-                "h 0 6 -14 18,.05 4 -16 16,.13 24 4 28,.2 14 22 42,.34 10 20 40|b 0 -110 -20,.05 -120 -30,.13 0 10,.2 70 50,.34 60 50|l 0 -6 -14 22,.13 -12 -20 26,.2 -12 -20 20,.34 -8 -22 30"
-                    + "|c 0 5,.05 7,.13 0,.2 -2,.34 -1|u .08 0,.16 4,.26 .6|n 0 20,.05 28,.13 6,.2 -8,.34 0|w 0 -34,.05 -44,.2 36,.34 26|s 0 -8,.2 8,.34 4|R 0 4 4 0,.13 6 3 0,.34 0 1.5 0|L 0 -8 -6 0,.13 -10 -5 5,.2 -13 -4 12,.34 -6 -4 10",
-                // twirled round, and drawn back in over the head
-                "h 0 10 20 42,.05 8 18 44,.14 24 -2 28,.22 12 -18 20,.34 10 -12 24|b 0 60 60,.05 40 80,.14 0 0,.22 -80 -20,.34 -60 0|l 0 -6 -20 34,.14 -8 -22 40,.34 -6 -22 38"
-                    + "|y 0 0,.05 0,.22 -360|c 0 0,.14 -1,.22 4,.34 1|u .04 0,.12 7,.22 .6|n 0 -4,.14 8,.22 20,.34 6|w 0 24,.14 0,.22 -24,.34 -10|R 0 0 1.5 0,.12 0 1.5 0,.34 0 1.5 0|L 0 -4 -4 10,.12 5 -6 12,.22 -7 -6 0,.34 3 -4 8",
+                // the draw: reached out to them, and everything hauled back past the shoulder
+                "h 0 13 15 33,.07 24 6 31,.13 28 0 28,.24 6 20 34,.34 -9 22 42,.46 -6 20 30,.56 -3.8 16.1 10|b 0 -10 20,.07 0 10,.13 0 -4,.24 80 20,.34 150 50,.46 150 0,.56 121.5 -44.8|l 0 -2 -25 33,.13 -10 -18 32,.34 20 -6 34,.56 14.1 -13 20.1"
+                    + "|y 0 0,.13 -18,.34 42,.56 45.9|u 0 0,.5 0,.56 1.3|c 0 0,.13 4,.34 6,.56 11.5|n 0 4,.13 18,.34 -10,.56 29|w 0 0,.13 -20,.34 36,.56 26.2"
+                    + "|R 0 0 1.5 0,.13 -8 6 0,.34 -10 8 0,.56 -7.5 8.7 0|L 0 5 -4 10,.13 12 -6 0,.34 8 -8 0,.56 8.8 -7.9 0.1",
+                // the lift: wound low, scooped up off the floor, and a turn on one foot with the fan held high
+                "h 0 -6 17.9 15.5,.08 6 14 8,.16 22 6 24,.24 12 3 54,.34 5 5 60,.54 4 6 59,.64 -2 10 52|b 0 144.1 -32.6,.08 60 -50,.16 0 -5,.24 0 60,.34 0 88,.54 0 84,.64 0 96|l 0 16.7 -11.2 20.4,.16 -8 -20 24,.34 -6 -22 30,.64 4 -10 46"
+                    + "|y 0 47.9,.16 -24,.38 -360|u 0 0.2,.16 5,.34 3,.58 0,.64 2.5|c 0 11.9,.16 1,.34 -3,.54 -2,.64 9|n 0 28.9,.16 6,.34 -12,.64 10|w 0 31.1,.16 -24,.34 0"
+                    + "|R 0 -8.3 9 0,.16 -3 4 0,.34 0 3 0,.64 -4 6 0|L 0 9 -8 0,.16 5 -5 2,.34 4 -4 12,.54 4 -4 12,.64 5 -6 0",
+                // the downburst: a leap, over the head, and the open fan flat on the floor
+                "h 0 0.7 8.7 54.4,.04 -2 10 52,.16 -7 6 60,.24 10 1 58,.3 27 1 12,.5 26 1 11,.83 15 12 28|b 0 0 89.3,.04 0 96,.16 0 130,.24 0 70,.3 0 -16,.5 0 -16,.83 -5 12|l 0 3.6 -11.8 43.2,.04 4 -10 46,.16 -5 -5 60,.24 10 -3 58,.3 25 -4 13,.5 24 -4 12,.83 -2 -22 30"
+                    + "|y 0 0|u 0 0.3,.06 4,.18 30,.24 28,.3 0|c 0 5.2,.04 9,.16 -3,.3 13,.5 12,.83 2|n 0 8.9,.04 10,.16 -18,.3 44,.5 38,.83 6|w 0 0"
+                    + "|R 0 -3.2 5.9 0,.04 -4 6 0,.18 -10 6 8,.3 -10 8 0,.5 -10 8 0,.83 0 2 0|L 0 4.5 -5.1 4.2,.04 5 -6 0,.18 6 -7 10,.3 14 -9 0,.5 14 -9 0,.83 6 -4 6",
             },
             [WeaponId.Ofuda] = new NjMove[]
             {
@@ -184,14 +179,7 @@ namespace Arena
                 "B 0 12 0,.12 -16 0,.3 -12 0|E 0 -4,.12 6|c 0 7,.12 -2,.3 -1|n 0 34,.12 -16,.3 -10|w 0 0|u .06 0,.14 6,.24 0|R 0 -4 4 0|L 0 6 -4 0,.12 8 -3 12,.3 7 -3 11,.42 3 -4 9",
             },
             [WeaponId.Kusarigama] = KsMoves,  // KusariMoves.cs
-            [WeaponId.BoStaff] = new NjMove[]
-            {
-                // slash: up from the floor; jab: the long bow; spin: off the ground, a leg flung round
-                "B 0 -10 -26,.05 -12 -30,.14 10 26,.3 4 8|E 0 -4,.05 -6,.14 4,.3 0|c 0 9,.05 11,.14 5,.32 7|n 0 24,.05 30,.14 10,.32 12|w 0 26,.05 34,.14 -34,.32 28|s 0 8,.14 -10,.32 -4|R 0 -10 12,.14 -12 12,.32 -13 9|L 0 9 -12,.05 10 -12 3,.14 14 -12 0,.32 12 -7",
-                "B 0 -6 0,.05 -10 0,.11 6 0,.3 2 0|E 0 2,.11 -5,.3 -2|c 0 5,.05 4,.11 12,.2 11,.3 8|n 0 4,.05 -10,.11 38,.2 34,.32 14|w 0 30,.05 44,.11 -38,.2 -34,.32 28|R 0 -10 11,.11 -18 9,.32 -14 9|L 0 8 -10,.06 13 -9 5,.11 19 -8 0,.32 13 -7 0",
-                "B 0 0 -10,.12 0 14,.3 0 -14,.45 0 0|E 0 -4,.12 5,.3 5,.45 0|c 0 8,.06 11,.16 0,.28 0,.4 11,.7 7|n 0 20,.16 8,.28 14,.4 26,.7 13|w 0 0,.4 0,.7 38|r 0 0,.16 14,.28 -14,.4 0|u .06 0,.18 17,.26 16,.38 0"
-                    + "|R 0 -4 12 0,.12 -2 8 5,.18 4 17 12,.28 -4 17 12,.4 -6 14 0,.7 -13 9 0|L 0 4 -12 0,.12 2 -7 6,.18 0 -5 10,.28 1 -5 10,.4 6 -14 0,.7 12 -7 0",
-            },
+            [WeaponId.BoStaff] = System.Array.ConvertAll(BoPoses.Moves, m => (NjMove)m.Body),  // by slot (BoStaffPose.cs)
             [WeaponId.Nodachi] = new NjMove[]  // Arashi's four and Surge, Mamori's four and Ebb (NodachiMotion.cs)
             {
                 // Hikizuri: bent over the point as it drags, then up off both feet with it
@@ -269,8 +257,6 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Shuriken: case WeaponId.DragonFangKunai: return 0.11f;
-                case WeaponId.FumaShuriken: return move == 0 ? 0.31f : 0f;
-                case WeaponId.SpiritFan: return 0.13f;
                 default: return 0f;
             }
         }
@@ -316,8 +302,6 @@ namespace Arena
             {
                 case WeaponId.Shuriken: return Game.IsSkipStar(shot);  // (the Great Star: StarMoves.cs)
                 case WeaponId.DragonFangKunai: return shot == Defs.DragonFang;
-                case WeaponId.FumaShuriken: return shot == Defs.FumaStar;
-                case WeaponId.SpiritFan: return shot == Defs.GustShot;
                 default: return false;
             }
         }
@@ -329,9 +313,8 @@ namespace Arena
                 return;
             float age = Mathf.Max(0f, s.Life0 - s.Life), now = KtClock;
             V2 from = s.Pos - s.Vel * age - p.Pos;
-            bool fan = p.Weapon.Id == WeaponId.SpiritFan;
-            if (age > 0.25f || (fan ? s.AngVel != 0f : from.LengthSq > 110f * 110f || s.Kind != Defs.FumaStar && s.Vel.Dot(from) < 0f))
-                return;  // (an old one, or not from its hand: a star called back, an enemy's shot the Spirit Gale turned)
+            if (age > 0.25f || from.LengthSq > 110f * 110f || s.Vel.Dot(from) < 0f)
+                return;  // (an old one, or not from its hand: a star called back)
             var b = NjBodyFor(p);
             float gap = now - b.Threw;
             if (gap >= 0f && gap < 0.05f)
@@ -342,16 +325,13 @@ namespace Arena
                 b.Gap = b.Gap > 0f && Mathf.Abs(gap - b.Gap) < 0.35f * b.Gap ? (gap + b.Gap) * 0.5f : gap;
             b.Threw = now;
             b.Pair = s.Kind == Defs.SkipStarTwin;
-            b.Drawn = fan && s.Vel.Dot(from) < 0f;
         }
 
         /// Which of its throws one leaving the hand at `when` is.
-        int NjThrow(Player p, NjBody b, float when, bool drawn)
+        int NjThrow(Player p, NjBody b, float when)
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.FumaShuriken: return 0;
-                case WeaponId.SpiritFan: return drawn ? 1 : 0;
                 case WeaponId.Shuriken: return b.Shots % 3;  // (the third: two at once)
                 default: return b.Shots % NjFire[p.Weapon.Id].Length;
             }
@@ -383,23 +363,31 @@ namespace Arena
                     bool sent = b.Charm;
                     b.Charm = !p.Parrying && (p.Serpent.Charms > 0 || game.HoldingFire(p));
                     return b.Charm && !sent;
-                case WeaponId.BoStaff:  // (its swing's own effect: MeleeLooks.cs)
-                    if (!meleeNewest.TryGetValue(p.Id, out fx) || fx.Kind == FxKind.StaffShove)
+                case WeaponId.BoStaff:  // (BoStaffLook.cs)
+                {
+                    var press = BoSeen(p).Now;
+                    if (press == b.Press)
                         return false;
-                    step = fx.Radius < 0f ? 1 : fx.Radius >= MathX.Pi - 0.01f ? 2 : 0;  // a thrust, all round, or a slash
-                    break;
+                    b.Press = press; move = press.Slot; age = now - press.At;
+                    return age < press.M.Dur;
+                }
                 case WeaponId.TwinTessen: fx = TtStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
-                case WeaponId.Nodachi: fx = NodFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
-                case WeaponId.FumaShuriken:
-                    if (p.FumaStance == 1)
+                case WeaponId.SpiritFan:
+                    fx = SfStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10;  // (FanMoves.cs)
+                    if (fx != null && fx != b.Step && step == Game.FanBroken)  // (parried: out of it)
                     {
-                        if (p.FumaMove == 0 || p.FumaMoveAt == b.Orbit)
-                            return false;
-                        b.Orbit = p.FumaMoveAt; move = Mathf.Min((int)p.FumaMove, 3);
-                        return true;
+                        NjFrom(b);
+                        b.Step = fx; b.Kind = 0; b.Set = now; b.Into = 0.12f;
+                        return false;
                     }
                     break;
+                case WeaponId.Nodachi: fx = NodFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
+                case WeaponId.FumaShuriken:  // (its state says it: FumaLook.cs)
+                    if (p.FumaMove == 0 || p.FumaMoveAt == b.Orbit)
+                        return false;
+                    b.Orbit = p.FumaMoveAt; move = p.FumaMove - 1; age = FumaTick(p).T;
+                    return true;
             }
             if (fx != null)
             {
@@ -415,7 +403,7 @@ namespace Arena
                 b.Shots = 0;  // (rested: from its first throw again)
             if (p.Weapon.Id == WeaponId.Shuriken && b.Pair != (b.Shots % 3 == 2))
                 b.Shots = b.Pair ? 2 : 0;  // (the leap is for the two)
-            move = NjThrow(p, b, b.Threw, b.Drawn);
+            move = NjThrow(p, b, b.Threw);
             age = now - b.Threw + NjLeaves(p, move) - NjSnap;
             b.Took = b.Threw; b.Shots++;
             return true;
@@ -456,6 +444,12 @@ namespace Arena
 
         // --- Its pose now ----------------------------------------------------------------------------------------------------------
 
+        static readonly NjMove[] BoGuards = { BoPoses.Guard(0), BoPoses.Guard(1) };
+
+        /// How it stands with what it holds: its role's way, or the weapon's own.
+        KtClip NjRest(Player p) =>
+            (p.Weapon.Id == WeaponId.Kusarigama ? KsStance : p.Weapon.Id == WeaponId.BoStaff ? BoGuards[p.BoStance & 1] : NjStand[Mathf.Min((int)p.Role, 2)]).Clip;
+
         NjBody NjTick(Player p)
         {
             var b = NjBodyFor(p);
@@ -483,7 +477,7 @@ namespace Arena
                 amt = b.Run = 0f;  // (it stands on its star: StarMoves.cs)
             b.Run += (amt - b.Run) * (fresh ? 1f : 1f - Mathf.Exp(-dt * 14f));
             bool kusari = p.Weapon.Id == WeaponId.Kusarigama;
-            KtClip S = (kusari ? KsStance : NjStand[role]).Clip, R = NjRun[role].Clip;
+            KtClip S = NjRest(p), R = NjRun[role].Clip;
             var v = b.Rest;
             float ahead = Mathf.Clamp(b.Mv.X, -1f, 1f), breath = Mathf.Sin(now * 2.4f), arms = Mathf.Clamp01(0.35f + ahead * 0.8f);
             for (int k = 0; k < KtN; k++)
@@ -547,12 +541,23 @@ namespace Arena
             if (kind != 0)
             {
                 NjFrom(b);
-                b.Into = kind == 3 ? 0.05f : 0.035f;
+                b.Into = kind == 3 ? 0.05f : kind == 1 && p.Weapon.Id == WeaponId.BoStaff ? BoSeen(p).Into : 0.035f;
                 b.Kind = kind; b.Clip = clip; b.At = at; b.Set = now - Mathf.Min(dt, 0.017f);
             }
 
             if (kusari)
                 KsKeep(p, b, now);
+
+            if (b.Kind == 1 && p.Weapon.Id == WeaponId.FumaShuriken && !PwLone && game != null)
+            {
+                if (p.FumaMove != 0 && p.FumaMoveAt == b.Orbit)
+                    b.At = now - FumaTick(p).T;  // (at the speed the star flies)
+                else if (now - b.At < b.Clip.End - 0.06f)  // (a parry, or a change without its move, has cut it off)
+                {
+                    NjFrom(b);
+                    b.Kind = 0; b.Set = now - Mathf.Min(dt, 0.017f); b.Into = 0.16f;
+                }
+            }
 
             // the pose
             float act = 1f - NjActed(b, now, v, n), wound = NjWind(p, b, now, n);
@@ -576,6 +581,11 @@ namespace Arena
             {
                 b.HandL = b.HandR = 1f;
                 b.Turned = b.Kind == 1 ? KsNow(p).Yaw : 0f;
+                n[KtYaw] += b.Turned;
+            }
+            else if (p.Weapon.Id == WeaponId.BoStaff && !PwLone)  // (the way it was pressed, till it has struck: BoStaffLook.cs)
+            {
+                b.Turned = MathX.WrapPi(BoFacing(p) - p.Aim) * Mathf.Rad2Deg;
                 n[KtYaw] += b.Turned;
             }
             return b;
@@ -619,10 +629,10 @@ namespace Arena
         /// The next throw's wind-up, over the end of the last one, while it holds Fire; how far into it.
         float NjWind(Player p, NjBody b, float now, float[] n)
         {
-            if (b.Kind != 1 || PwLone || Game.InGreatStar(p) || b.Took < 0f || !game.HoldingFire(p) || NjLeaves(p, 0) <= 0f || p.FumaStance == 1)
+            if (b.Kind != 1 || PwLone || Game.InGreatStar(p) || b.Took < 0f || !game.HoldingFire(p) || NjLeaves(p, 0) <= 0f)
                 return 0f;
             float due = b.Took + (b.Gap > 0f ? b.Gap : p.Weapon.FireInterval / Mathf.Max(0.2f, p.Stats.FireRateMult));  // (when it leaves, going by the last ones)
-            int i = NjThrow(p, b, due, !b.Drawn);
+            int i = NjThrow(p, b, due);
             float lead = NjLeaves(p, i) - NjSnap, t = lead - (due - now);
             if (t <= 0f || now > due + 0.15f)
                 return 0f;
@@ -652,7 +662,13 @@ namespace Arena
                 return;
             var b = NjOf(p);
             var v = b.K.Now;
-            if (NjSwung(p))
+            if (p.Weapon.Id == WeaponId.BoStaff)  // (BoStaffLook.cs)
+            {
+                var s = BoNow(p);
+                figR = BoHand(s, false); figL = BoHand(s, true);
+                heroRodR = Vector3.Lerp(s.X, NjUp, b.HandR).normalized; heroRodL = Vector3.Lerp(s.X, NjUp, b.HandL).normalized;
+            }
+            else if (NjSwung(p))
             {
                 Vector3 way = Vector3.right;
                 NjTip(v, ref figR, ref way);
@@ -718,7 +734,15 @@ namespace Arena
             }
             if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink"))
                 return false;  // (fans up the sleeves, nunchaku in the belt)
-            NjTip(v, ref at, ref x);
+            if (p.Weapon.Id == WeaponId.BoStaff)
+            {
+                var s = BoNow(p);
+                at = arm != 0 ? BoHand(s, arm < 0) : s.P + s.X * s.Off;
+                x = s.X;
+                njHold = s.P;
+            }
+            else
+                NjTip(v, ref at, ref x);
             if (b.Alt && b.Kind == 1)
                 at.x = Mathf.Min(at.x, NjAltOf(p).Reach);  // (no further than its arms)
             if (arm > 0 && b.HandR > 0f)
@@ -761,7 +785,7 @@ namespace Arena
         /// WalkStance: where its feet stand.
         void NjFeet(Player p, WalkMotion w)
         {
-            var c = (p.Weapon.Id == WeaponId.Kusarigama ? KsStance : NjStand[Mathf.Min((int)p.Role, 2)]).Clip;
+            var c = NjRest(p);
             w.Stand[1] = new V2(c.At(KtFootR, 0f, 0f), c.At(KtFootR + 1, 0f, 0f)); w.Stand[0] = new V2(c.At(KtFootL, 0f, 0f), c.At(KtFootL + 1, 0f, 0f));
         }
 

@@ -142,7 +142,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("CHALK") != null) {
-      // Spirit Chalk: a loop drawn round some enemies (they're held where they stand), and a line trailing off it.
+      // Spirit Chalk: Fire held at some enemies (the drawings of Fire held).
       me.Weapon = Defs.Weapon(Role.Healer, Kit.Summoner, 2); me.Kit = Kit.Summoner; host.Game.Bot = false;
       V2 ctr = new V2(700f, 450f);
       host.Game.DevSetGod(1, true);
@@ -153,9 +153,8 @@ static partial class Shot {
       for (int i = 0; i < 200; i++)
       {
         me.Pos = me.Disp = new V2(450f, 450f); me.InvulnT = 1f; me.Hp = me.MaxHp;
-        foreach (var e in held) { e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; if (!host.Game.Ink.Exists(d => d.Pen != 0)) e.Pos = e.Disp = e.Pos; }
-        float a = Math.Min(i * 2.9f / 60f, MathX.Tau + 0.5f);
-        V2 aim = i < 160 ? ctr + V2.FromAngle(a) * 84f : ctr + new V2(84f + (i - 160) * 2.2f, 84f);
+        foreach (var e in held) { e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; }
+        V2 aim = ctr;  // (Fire held: the crane, the fox, the tiger)
         host.Poll(); host.Game.FixedStep(1f/60f, new PlayerInput { Fire = true, AimAt = aim }); host.Game.Update(1f/60f);
       }
     }
@@ -1573,7 +1572,6 @@ static partial class Shot {
     SpiritAvatarScene();  // SPIRIT=<s since the cast>: the Tank Ninja's Spirit Avatar, Fire held (ShotSpiritAvatar.cs)
     DragonsDogmaScene();  // DOGMA=<s since the cast>: MOCKUP of the Tank Ninja's Dragon's Dogma (ShotDragonsDogma.cs)
     RedShotScene();  // REDSHOT=1: the red boss shots, barbed spears (ShotRedShot.cs)
-    ChalkFireScene();  // CHALKFIRE=A|B|C (ShotChalkFire.cs)
     FlameWallScene();  // FLAMEWALL=<s since the cast> [FXOFF=1] (ShotFlameWall.cs)
     FlameStreamScene();  // FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap|sweep] (ShotFlameStream.cs)
     PropsScene();  // PROPSHEET=1 (ShotProps.cs)
@@ -2542,16 +2540,15 @@ static partial class Shot {
       var needleShot = new Bullet { Id = 999999, Kind = Defs.ParryNeedle, Owner = me.Id, Pos = hitAt + V2.FromAngle(me.Aim) * (Game.NeedleSpeed * pt), Vel = V2.FromAngle(me.Aim) * Game.NeedleSpeed, Radius = 4f, Life0 = 1f, Life = 1f - pt };
       gm.Bullets[needleShot.Id] = needleShot;
     }
-    // FUMA=orbit|lash|cyclone|steal FUMAT=<clock s> (with NINJA=2: the Fuma Shuriken's Orbit stance at that clock; FumaLook.cs).
+    // FUMA=orbit|steal|<a FumaMove> FUMAT=<s into it> (with NINJA=2: the Fuma Shuriken circling, with stolen stars, or in a move; FumaLook.cs).
     if (Environment.GetEnvironmentVariable("FUMA") != null) {
       string fm = Environment.GetEnvironmentVariable("FUMA");
       float ft = float.Parse(Environment.GetEnvironmentVariable("FUMAT") ?? "1", System.Globalization.CultureInfo.InvariantCulture);
       var gm = host.Game; gm.Bot = false; gm.Effects.Clear(); gm.Bullets.Clear();
       me.Pos = me.Disp = new V2(640f, 420f); me.Aim = 0f; me.Flash = 0f;
-      me.FumaStance = 1; me.FumaClock = ft; me.FumaClk0 = 0f; me.FumaAng0 = 0f; me.FumaSpin = Game.FumaOmega; me.FumaR0 = 0f; me.FumaStars = 1;
-      me.FumaMove = 0; me.FumaLashAim = me.Aim;
-      if (fm == "lash") { me.FumaMove = 1; me.FumaMoveAt = ft - Game.FumaLashTime * 0.5f; }
-      if (fm == "cyclone") { me.FumaMove = 3; me.FumaMoveAt = ft - Game.FumaCycloneTime * 0.5f; }
+      FumaMove fmv; if (!Enum.TryParse(fm, out fmv)) fmv = FumaMove.None;
+      me.FumaStance = (byte)(fmv == FumaMove.None ? 1 : FumaMotion.Of(fmv).To); me.FumaClock = ft; me.FumaClk0 = me.FumaOutAt = me.FumaMoveAt = 0f; me.FumaAng0 = MathX.Pi; me.FumaSpin = Game.FumaOmega; me.FumaR0 = Game.FumaR(me); me.FumaStars = 1;
+      me.FumaMove = (byte)fmv; me.FumaLashAim = me.Aim; me.FumaRate = 1f;
       if (fm == "steal") { me.FumaMinis = 3; me.FumaMiniAt = ft - 0.5f; me.Parrying = true; }
       int k = 0;
       foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; en.Pos = en.Disp = me.Pos + V2.FromAngle(0.9f + k * 2.1f) * (110f + 40f * k); if (++k >= 3) break; }
@@ -2735,13 +2732,13 @@ static partial class Shot {
           for (float a = 1f / 60f; a <= st + 1f / 60f; a += 1f / 60f) { clockG.SetValue(app, c0 + a); tickG.Invoke(app, new object[] { me }); }
           break;
         }
-        case WeaponId.Censer:  // CENSERSTEP=1..3 a step of the Thurible Rite (default 1), CENSERSTEP=cast Censer Cast (SWING = seconds after the click), EMBERS=<n> held
+        case WeaponId.Censer:  // CENSERSTEP=1..5: a Core/CenserMotion.cs CnMove (1-4 the chain, 5 Lifeline, with nobody there; SWING = seconds into it), EMBERS=<n> held
         {
-          string csn = Environment.GetEnvironmentVariable("CENSERSTEP") ?? "1";
+          int ci = int.Parse(Environment.GetEnvironmentVariable("CENSERSTEP") ?? "1"); bool line = ci == (int)CnMove.Lifeline;
           me.Embers = (byte)int.Parse(Environment.GetEnvironmentVariable("EMBERS") ?? "3");
-          if (csn == "cast") gm.Effects.Add(new Effect { Kind = FxKind.CenserCast, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 240f, Color = Game.CenserGold, Radius = me.Id * 10 + 5, T = st, Dur = CenserMotion.CastTotal });
-          else { int ci = int.Parse(csn); me.Combo = (1 << 3) | ci; float cr = Game.MeleeReach(me, me.Weapon.Reach + (ci == 3 ? Game.BenedictionReach : 0f));
-            gm.Effects.Add(new Effect { Kind = FxKind.CenserStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * cr, Color = Game.CenserGold, Radius = me.Id * 10 + ci, T = st, Dur = CenserMotion.Steps[ci - 1].Dur + CenserMotion.Recover }); }
+          if (!line) me.Combo = (1 << 3) | ci;
+          gm.Effects.Add(new Effect { Kind = line ? FxKind.CenserLifeline : FxKind.CenserStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * (line ? 240f : CenserMotion.BaseReach * gm.CenserFar(me)), Color = Game.CenserGold,
+            Radius = line ? me.Id : me.Id * 10 + ci, T = st, Dur = CenserMotion.Of(ci).Len + Game.CnFxTail });
           break;
         }
         case WeaponId.ArcKnuckles:  // KNUCKLEMOVE=<a KnuckleMove> (default Jab), SWING seconds into it; COMBO=<0-5> the pips; AIR=1 up in the air; ARMED=1, HOOKED=1 gold; the Chain Fist and its reel take the nearest enemy
@@ -2805,14 +2802,10 @@ static partial class Shot {
           else if (mv == "kill" && first != null) gm.Effects.Add(new Effect { Kind = FxKind.KatanaCut, Pos = first.Pos, Pos2 = V2.FromAngle(me.Aim + 1.3f) * first.Def.Sides, Color = first.Def.Color.WithAlpha(1f), Radius = first.Radius, T = st, Dur = 0.9f });
           break;
         }
-        case WeaponId.BoStaff:  // BOSTEP=0 slash, 1 jab, 2 spin, 3 shove (the Bo Staff's chain; default the slash)
+        case WeaponId.BoStaff:  // BOSTEP=<code>: stance * 8 + step (BoMotion; 4 the Floodgate, 12 the Pole Kick; default Twin Tap)
         {
-          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0");
-          V2 bdir = V2.FromAngle(me.Aim);
-          if (bs == 0) fx(FxKind.Slash, to, Game.BoSlashArc * MathX.Pi / 360f, 0f, 0.16f);
-          else if (bs == 1) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoJabReach), -0.3f, 0f, 0.24f);
-          else if (bs == 2) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoSpinReach), MathX.Pi, 0f, 0.24f);
-          else fx(FxKind.StaffShove, me.Pos + bdir * Game.BoShoveReach, Game.BoShoveHalf, 0f, Game.BoShoveTime + 0.45f);
+          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0"); var bm = BoMotion.StepOf(bs); me.BoStance = (byte)BoMotion.StanceOf(bs); me.BoCode = (byte)bs;
+          gm.Effects.Add(new Effect { Kind = FxKind.BoStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, bm.Reach), Color = BoMotion.StanceOf(bs) == 0 ? Game.BoJade : Game.BoAmber, Radius = me.Id * 100 + bs, T = st, Dur = bm.Dur + bm.Tail });
           break;
         }
         default: fx(FxKind.Slash, to, 1.31f, 0f, 0.24f); break;

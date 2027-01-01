@@ -282,7 +282,7 @@ namespace Arena
         public float SbDmgMult = 1f, SbStackBonus;               // Senbon Seekers: Hidden Needles
         public float GlvDmgMult = 1f, GlvReachMult = 1f;         // Rock Gloves: Granite Knuckles
         public float FfRadiusMult = 1f, FfBurnMult = 1f;         // Flash Fire: Backdraft
-        public bool ChalkWard;             // Warding Ink: Spirit Chalk blocks enemy bullets (at the cost of wearing the ink away)
+        public bool ChalkWard;             // Warding Ink: the Spirit Chalk's drawings swallow the enemy bullets they meet
         // Elementalist abilities (Docs/UpgradePools.md step 5)
         public float AegisBonusTime, AegisReflectBonus;                    // Aeroaegis: Eye of the Storm
         public float NovaFreezeBonus, NovaRangeMult = 1f;                  // Frost Nova: Permafrost
@@ -353,7 +353,7 @@ namespace Arena
         public float KnuckleChainMult = 1f, KnuckleStunBonus;               // Arc Knuckles: Live Wire
         // Ninja weapon cards (Docs/UpgradePools.md step 8)
         public float KusariSlamMult = 1f, KusariStunBonus;                 // Kusarigama: Heavy Weight
-        public float BoKnockMult = 1f, BoSpinDmgMult = 1f;                 // Bo Staff: Iron Bo
+        public float BoKnockMult = 1f, BoFinishMult = 1f;                 // Bo Staff: Iron Bo
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
         public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (healing, and the palm thrust)
         public float FanReachMult = 1f, FanHealMult = 1f;                  // Spirit Fan: Gale Fan

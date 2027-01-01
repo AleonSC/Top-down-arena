@@ -131,7 +131,8 @@ namespace Arena
                 }
                     break;
                 case WeaponId.SpiritChalk:
-                    break;  // drawn while you hold, not fired (Chalk.cs)
+                    FireSpiritChalk(p, aim, dmg, extra);  // the chain's next drawing (Chalk.cs)
+                    break;
                 case WeaponId.TreantRod:
                     FireTreantRod(p, aim, dmg, extra);  // the chain's next step (TreantRod.cs)
                     break;

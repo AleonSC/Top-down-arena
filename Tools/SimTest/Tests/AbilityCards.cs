@@ -432,14 +432,14 @@ static partial class Program
         var ku0 = kusari(0); var ku1 = kusari(1);
         Check(near(ku1[0] / ku0[0], 1.25f, 0.01f) && near(ku1[1] - ku0[1], 0.4f, 0.01f), "Heavy Weight: the Slam is 25% wider and stuns 0.4 s longer (" + ku0[0] + " px, " + ku0[1] + " s -> " + ku1[0] + ", " + ku1[1] + ")");
 
-        Func<int, float> bospin = n => { arm(WeaponId.BoStaff, "Iron Bo", n); me.BoStep = 2; fireN(); float d = swings().Max(x => x.Dmg); swings().Clear(); return d; };
+        Func<int, float> bospin = n => { arm(WeaponId.BoStaff, "Iron Bo", n); me.BoStance = 1; me.BoMountain = 3; fireN(); float d = swings().Max(x => x.Dmg); swings().Clear(); return d; };
         float bo0 = bospin(0), bo1 = bospin(1);
-        Check(near(bo1 / bo0, 1.3f, 0.01f) && near(me.Stats.BoKnockMult, 1.4f, 0.001f), "Iron Bo: the full spin hits 30% harder and the shove knocks 40% farther");
+        Check(near(bo1 / bo0, 1.3f, 0.01f) && near(me.Stats.BoKnockMult, 1.4f, 0.001f), "Iron Bo: Heaven Pillar hits 30% harder and the stance changes push 40% farther");
 
-        Func<int, float> fuma = n => { arm(WeaponId.FumaShuriken, "Long Loop", n); me.FumaStance = 0; g.Bullets.Clear(); fireN(); var b = g.Bullets.Values.First(x => x.Kind == Defs.FumaStar); return b.Vel.Length; };
+        Func<int, float> fuma = n => { arm(WeaponId.FumaShuriken, "Long Loop", n); me.FumaStance = 0; fireN(); float d = Game.FumaPose(me, me.FumaMoveAt + 0.36f / me.FumaRate, 0, 1).Length; me.FumaMove = 0; return d; };
         float fu0 = fuma(0), fu1 = fuma(1);
         float or1 = Game.FumaR(me);
-        Check(near(fu1 / fu0, 1.2f, 0.001f) && near(or1 / Game.FumaOrbitR, 1.2f, 0.001f), "Long Loop: the thrown loop is 20% bigger and the Orbit circle 20% wider");
+        Check(near(fu1 / fu0, 1.2f, 0.001f) && near(or1 / Game.FumaOrbitR, 1.2f, 0.001f), "Long Loop: the throws go 20% farther and the Orbit circle is 20% wider (" + fu0 + " -> " + fu1 + ")");
         g.Bullets.Clear();
 
         var palmThrust = typeof(Game).GetMethod("PalmThrust", flags);
@@ -455,10 +455,9 @@ static partial class Program
         float ds0 = dose(0), ds1 = dose(1);
         Check(ds0 > 0f && near(ds1 / ds0, 1.3f, 0.01f), "Potent Dose: the palm thrust drives needles out 30% harder (" + ds0 + ", " + ds1 + ")");
 
-        Func<int, float[]> fan = n => { arm(WeaponId.SpiritFan, "Gale Fan", n); me.SwingCount = 1; g.Bullets.Clear(); fireN(); var b = g.Bullets.Values.First(x => x.Kind == Defs.GustShot); return new[] { b.HealAlly, b.Life }; };
+        Func<int, float[]> fan = n => { arm(WeaponId.SpiritFan, "Gale Fan", n); return new[] { Game.FanReachOf(me), Game.GreatFanReachOf(me), me.Stats.FanHealMult }; };
         var fa0 = fan(0); var fa1 = fan(1);
-        g.Bullets.Clear();
-        Check(near(fa1[0] / fa0[0], 1.3f, 0.001f) && near(fa1[1] / fa0[1], 1.25f, 0.001f), "Gale Fan: the gust reaches 25% farther and heals 30% more");
+        Check(near(fa1[0] / fa0[0], 1.25f, 0.001f) && near(fa1[1] / fa0[1], 1.25f, 0.001f) && near(fa1[2] / fa0[2], 1.3f, 0.001f), "Gale Fan: the Draw and the Great Fan reach 25% farther, and it heals 30% more");
 
         arm(WeaponId.Ofuda, "Blessed Paper", 0);
         int pc0 = g.SerpentCharmsOf(me);

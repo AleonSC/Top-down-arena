@@ -6,8 +6,7 @@ namespace Arena
     ///   Quarterstaff*  a whippy wooden swish with a hollow knock; the jab's tock with a soft healing shimmer.
     ///   Rapier*        a thin fwip and a needle ring, the guard's steel slide, a bright parry tink, the Flourish's swishes.
     ///   Kusari*        the sickle's hiss, the chain rattling out, the weight whipped up, its thud and jangle.
-    ///   BoStaff*       hollow bamboo: a whup, a tok, a whirring spin, a wide shove.
-    ///   Fuma*          a big steel star whirring, its lashes zinging, the Cyclone, the clink and ring of a catch.
+    ///   Fuma*          a big steel star whirring, its lashes zinging, the Cyclone, the clink and ring of a catch, a slam, a burst and the wire reeled in.
     ///   Tessen*        iron-ribbed paper fans: flicks and flaps, a double snip, the fans snapping open, the Kamikaze Gust.
     ///   Wind*          Wind Clash: a palm's puff, a sweeping blade, a jet of wind, a ring bursting out, air dragged in, the Twister, the Thunderclap's crack.
     ///   IronFistPunch / VectorBladeSlash  the Engineer's robot fist (servo, piston, clank) and energy blade (a buzzing hum).
@@ -23,8 +22,8 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
             Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffGather, Sfx.QuarterstaffHalo, Sfx.RapierThrust, Sfx.RapierGuard,
-            Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
-            Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
+            Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap,
+            Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.FumaSlam, Sfx.FumaBurst, Sfx.FumaReel, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindClap, Sfx.WindPalm, Sfx.WindPull, Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
             Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkRepulse,
@@ -139,21 +138,6 @@ namespace Arena
                 MwChain(5, 0.0f, 0.02f, 2600f, 0.06f),
                 Tone(0.15f, S, 700f, 300f, 0.1f, noise: 1f, lowpass: 0.3f, decay: 2f)), 0.48f), 0.06f);
 
-            // ---- Bo Staff: hollow bamboo, quick.
-            Set(Sfx.BoStaffSlash, Takes(2, () => Finish(Mix(
-                MwWhoosh(0.16f, 420f, 850f, 0.17f, 0.5f, attack: 0.03f, decay: 1.8f),
-                Tone(0.15f, T, 240f, 200f, 0.05f, lowpass: 0.4f, attack: 0.03f, decay: 2f)), 0.34f)), 0.05f);
-            Set(Sfx.BoStaffJab, Finish(Mix(
-                MwWhoosh(0.07f, 600f, 1400f, 0.15f, 0.55f, attack: 0.004f, decay: 2.2f),
-                Delay(MwWood(880f, 0.12f), 0.04f)), 0.36f), 0.05f);
-            Set(Sfx.BoStaffSpin, Finish(Mix(
-                Tremolo(MwWhoosh(0.32f, 300f, 650f, 0.2f, 0.45f, attack: 0.05f, decay: 1.3f), 14f, 0.7f),
-                Delay(MwWood(700f, 0.04f), 0.25f)), 0.44f), 0.06f);
-            Set(Sfx.BoStaffShove, Finish(Mix(
-                MwWhoosh(0.22f, 260f, 120f, 0.25f, 0.25f, attack: 0.02f, decay: 1.8f),
-                Delay(MwWood(330f, 0.1f), 0.05f),
-                Delay(MwThump(0.12f, 150f, 90f, 0.2f), 0.05f)), 0.5f), 0.08f);
-
             // ---- Fuma Shuriken: a big steel star.
             Set(Sfx.FumaThrow, Finish(Mix(
                 Tremolo(MwWhoosh(0.36f, 900f, 600f, 0.15f, 0.5f, attack: 0.02f, decay: 1.5f), 22f, 0.8f),
@@ -168,6 +152,18 @@ namespace Arena
                 Tone(0.03f, Q, 2400f, 2000f, 0.08f, lowpass: 0.5f, decay: 3f),
                 Bell(0.35f, 1500f, 0.05f),
                 MwWhoosh(0.15f, 800f, 1500f, 0.08f, 0.6f, attack: 0.02f)), 0.38f), 0.06f);
+            Set(Sfx.FumaSlam, Finish(Room(Mix(
+                MwThump(0.28f, 120f, 42f, 0.55f),
+                Bell(0.4f, 980f, 0.05f),
+                Tremolo(Tone(0.3f, S, 1700f, 1500f, 0.08f, noise: 1f, lowpass: 0.6f, attack: 0.01f, decay: 1.8f), 34f, 0.7f)), 0.16f), 0.56f), 0.08f);
+            Set(Sfx.FumaBurst, Finish(Room(Mix(
+                MwThump(0.36f, 130f, 36f, 0.6f),
+                MwWhoosh(0.4f, 1100f, 200f, 0.28f, 0.4f, attack: 0.004f, decay: 1.8f),
+                Delay(Crackle(0.3f, 8), 0.03f)), 0.2f), 0.6f), 0.1f);
+            Set(Sfx.FumaReel, Finish(Mix(
+                Tremolo(Tone(0.26f, W, 900f, 2300f, 0.06f, lowpass: 0.3f, attack: 0.02f, decay: 1.4f), 46f, 0.6f),
+                MwWhoosh(0.26f, 300f, 900f, 0.2f, 0.45f, attack: 0.05f, decay: 1.5f),
+                Delay(MwThump(0.14f, 140f, 70f, 0.3f), 0.2f)), 0.48f), 0.08f);
 
             // ---- Twin Tessen: iron-ribbed paper fans.
             Set(Sfx.TessenFlick, Takes(2, () => Finish(Mix(

@@ -327,7 +327,7 @@ namespace Arena
                 DrawAcuNeedleShot(b);  // the Acupuncture Needles (AcupunctureLook.cs)
                 return true;
             }
-            if (b.Kind < Defs.StarShot || b.Kind > Defs.FumaStar)
+            if (b.Kind < Defs.StarShot || b.Kind > Defs.GustShot)
                 return false;
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
             switch (b.Kind)
@@ -344,9 +344,6 @@ namespace Arena
                     else
                         DrawStar(b.Pos, b.Radius + 2f, t * 20f + b.Id, c);
                     break;
-                case Defs.FumaStar:  // the hooked four-bladed star with its trail (FumaLook.cs)
-                    DrawFumaShot(b, t);
-                    break;
                 case Defs.KunaiShot:
                     if (ShotFlies("Kunai", b))
                     {
@@ -357,13 +354,7 @@ namespace Arena
                     SetColor(c);
                     Tri(b.Pos + dir * 7f, b.Pos + side * 3f, b.Pos - side * 3f);
                     break;
-                default:  // GustShot: soft puffs of air
-                    if (b.AngVel == Game.SgShotSpin)
-                    {
-                        DrawGaleShot(b, t);  // a shot the Spirit Gale turned (NinjaEngineerAltsLook.cs)
-                        break;
-                    }
-                    GustCrescents(b, c);
+                default:  // GustShot: the darts the Great Fan makes, over the arena (DrawFans, Views/Models/FanMoves.cs)
                     break;
             }
             return true;
@@ -410,34 +401,6 @@ namespace Arena
             PvFloor();
             IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), perfect ? 4f : 2.5f, (full ? gold : role).WithAlpha(perfect ? 0.75f + 0.25f * Mathf.Sin(t * 30f) : 0.85f), Mathf.Max(0.02f, c), 32);
             DrawBowFullPop(p);  // a gold ring as the draw reaches full (GunBowLooks.cs)
-        }
-
-        /// A gust of air: three crescents one behind the other, each thinner and fainter, so a fan of gusts joins into one wave.
-        void GustCrescents(Bullet b, Rgba c)
-        {
-            const int N = 12;
-            float ang = b.Vel.Angle;
-            V2 dir = V2.FromAngle(ang);
-            var air = c.Mix(Rgba.White, 0.35f);
-            for (int k = 0; k < 3; k++)
-            {
-                float r = b.Radius * (2.4f - 0.4f * k), half = 0.95f - 0.12f * k, wide = 7f - 2f * k, alpha = 0.85f - 0.27f * k;
-                V2 at = b.Pos - dir * (b.Radius * (1.1f + 0.75f * k)), d0 = V2.Zero;
-                float w0 = 0f;
-                Rgba c0 = air, clear = air.WithAlpha(0f);
-                for (int i = 0; i <= N; i++)
-                {
-                    float u = 2f * i / N - 1f, full = 1f - u * u, w1 = wide * full + 0.3f;  // fat in the middle, nothing at the horns
-                    V2 d1 = V2.FromAngle(ang + half * u);
-                    var c1 = air.WithAlpha(alpha * full);
-                    if (i > 0)
-                    {
-                        VTri(at + d0 * (r - w0), clear, at + d0 * r, c0, at + d1 * r, c1);
-                        VTri(at + d0 * (r - w0), clear, at + d1 * r, c1, at + d1 * (r - w1), clear);
-                    }
-                    d0 = d1; w0 = w1; c0 = c1;
-                }
-            }
         }
 
         /// The Golem Staff's charge: a ring filling round you (gold when full) and, for your own, where the boulder

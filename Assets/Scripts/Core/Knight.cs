@@ -55,7 +55,7 @@ namespace Arena
         public float LightRing;       // > 0: Halo Turn's ring of light goes this far as it lands
         public bool LightRadiant;     // a Radiant Noon's column: double the healing, a ward on everyone in it
         public byte BoneStep;         // a Bone Guard combo step (1 Sweep, 2 Backhand, 3 Crush; BoneGuard.cs): its hits mark and charge
-        public byte CenserStep;       // a Censer step (1-3; Censer.cs): its hits light Embers, and it leaves incense as it lands
+        public byte CenserStep;       // a Censer move (CnMove; Censer.cs): its hits light Embers, and the parry takes back one still winding up
         public byte LanceKind;        // a Lance move (LanceMove; Lance.cs): its hits are cued and spark, and what it shoves can Impact; the stance change takes back one still winding up
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
         public byte Ham;              // a Warhammer step (1 Sweep, 2 Upswing, 3 Slam; Warhammer.cs): its hit cue and push, and the parry takes back one still winding up
@@ -70,6 +70,7 @@ namespace Arena
         public byte Tessen;           // a Twin Tessen step (1-5, 6 the Petal Spin's second turn; TwinTessen.cs): Breeze, its healing and petals
         public byte Vg;               // a Vowguard hit (Vowguard.cs): 1 a Valor link (lights Faith), 2 any other; the parry and the switch take back one still winding up
         public bool Nod;              // a Nodachi hit (Nodachi.cs): the parry and the stance switch take back one still winding up
+        public byte Bo;               // a Bo Staff hit (BoStaff.cs): 1 pushes away from where it's struck, 2 straight ahead; the parry and the switch take back one still winding up
         public int BlastPress;        // != 0: a Blood Blast cut, this press's number: what it hits gets one blood stack per press (BloodBlast.cs)
     }
 
@@ -140,7 +141,7 @@ namespace Arena
                     FireLightbringer(p, aim, dmg, extra);  // Dawn, Mercy, Halo, Noon (Lightbringer.cs)
                     break;
                 case WeaponId.Censer:
-                    FireCenser(p, aim, dmg, extra);  // the Thurible Rite's next step (Censer.cs)
+                    FireCenser(p, aim, dmg, extra);  // the chain's next step (Censer.cs)
                     break;
                 case WeaponId.TwinBlades:
                     FireTwinBlades(p, aim, dmg, extra);  // the Crescent Waltz's next step (TwinBlades.cs)
@@ -257,7 +258,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.StaffStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Bo > 0 || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.StaffStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -267,8 +268,6 @@ namespace Arena
                 BroadcastFx(FxKind.Ring, circleAt, GreatRingColor, s.Circle, 0.4f, Sfx.GreatCrash);
             else if (circle)  // the Warhammer's slam: its power rides in the colour's alpha, its radius in the effect's
                 BroadcastFx(FxKind.Jab, origin, circleAt, HammerBoomColor.WithAlpha(0.2f + 0.8f * s.Power), s.Circle, 0.26f, s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
-            else if (box && p.Weapon.Id == WeaponId.BoStaff)  // the Bo Staff's jab: a thrust, drawn like the Rapier's (MeleeLooks.cs)
-                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), -0.3f, 0.24f, s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else if (box)
                 BroadcastFx(FxKind.Jab, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), s.HalfWidth, 0.26f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
@@ -353,12 +352,12 @@ namespace Arena
                 hits.RemoveRange(s.MaxTargets, hits.Count - s.MaxTargets);
             }
 
-            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
+            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.CenserStep > 0 ? hits.Count > 0 && CenserLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
             if (s.FromWeapon)  // the session's accuracy counts the weapon's swings, not an ability's
             {
                 if (!s.Slice)
                     p.Run.ShotsFired++;
-                if (hits.Count > 0 && news && s.Halberd != HbHitWheel && s.Halberd != HbHitRend)
+                if (hits.Count > 0 && news && s.Halberd != HbHitWheel && s.Halberd != HbHitRend && s.CenserStep != (int)CnMove.Lifeline)
                     p.Run.ShotsHit++;
             }
             if (s.LightKind > 0)  // a Lightbringer cut or strike: the gauge and the strike's healing (Lightbringer.cs)
@@ -381,6 +380,8 @@ namespace Arena
                 MeleeWeightCue(p, hits.Count, s.Dmg);  // the melee weapons without a cue of their own: your hit-pause and shake (MeleeHit.cs)
             if (s.Nod && hits.Count > 0)
                 BroadcastSound(Sfx.NodHit);  // the Nodachi bit something (the step's own sound was sent at the press)
+            if (s.Bo > 0 && hits.Count > 0)
+                BroadcastSound(Sfx.BoHit);  // the Bo Staff struck something (the step's own sound was sent at the press)
             if (s.Vg > 0 && hits.Count > 0)
             {
                 VgLanded(p, s, hits.Count);  // a Vowguard link lights Faith (Vowguard.cs)
@@ -444,6 +445,11 @@ namespace Arena
                     if (knock > 0f && !Heavy(e))
                         KnockEnemy(e, TreantKnockDir(s, origin, circleAt, e.Pos, dir) * knock);
                 }
+                else if (s.Bo == 2)  // a Bo Staff's end driven into them: straight ahead
+                {
+                    if (knock > 0f && !Heavy(e))
+                        KnockEnemy(e, dir * knock);
+                }
                 else if (s.Drive)
                 {
                     if (!Heavy(e))
@@ -471,8 +477,6 @@ namespace Arena
                 KatanaLanded(p, s, hits);  // each cut's look, the hit cue (Katana.cs)
             if (s.BoneStep > 0)
                 BoneClubLanded(p, s, hits);  // marks and the skeleton charge (BoneGuard.cs)
-            if (s.CenserStep > 0)
-                CenserLanded(p, s, hits.Count);  // Embers, the Benediction's bonus heal and the step's incense (Censer.cs)
             if (s.HealSpin > 0f)
                 foreach (var q in Players.Values)
                     if (q.Pos.CloserThan(origin, s.HealRange))
@@ -621,8 +625,8 @@ namespace Arena
                 Desc = "Primary Fire: Sweep, Return Sweep, a Halo all round you, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, Gathering Light: drains every enemy near you to heal you and allies, then bursts." },
             new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => ShaftDist + ShaftRadius, BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 16f, Reach = 80f, Melee = true, ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out; Halo Turn cuts 15% harder; +30 px on its ring and the Noon column", Name = "Lightbringer", FireInterval = 0.5f,
                 Desc = "Primary Fire: A four-step sword combo that drops healing shafts of sunlight, spins out a healing ring and ends in a column of sun.\n\nAlternative Fire: Searing Dawn, a sunburst that burns and stuns foes, pops shots and heals allies near you." },
-            new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 13f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,
-                Desc = "Primary Fire: A three-step censer swing that heals allies and leaves incense that makes enemy shots stray.\n\nAlternative Fire: Throw the censer to your cursor for a burst and a big healing cloud." },
+            new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 18f, Reach = 104f, Grow = 18f, Melee = true, ExtraDesc = "+18 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,
+                Desc = "Primary Fire: A four-step censer chain that heals allies, throws enemies in the air and leaves incense that makes enemy shots stray.\n\nAlternative Fire: Lifeline: haul an ally to your side through the crowd, heal them and send out a shockwave." },
             new WeaponDef { Id = WeaponId.Vowguard, BotAlt = VowguardBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 3, Damage = 16f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and healing on every step", Name = "Vowguard", FireInterval = 0.3f,
                 Desc = "Primary Fire: A sword and shield with two stances and chains you build in the lobby.\n\nAlternative Fire: Switch stance, with a Slam into Sanctuary or a Snap back to Valor." },
             // DPS

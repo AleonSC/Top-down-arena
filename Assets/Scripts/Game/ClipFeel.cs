@@ -31,8 +31,8 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.AcupunctureNeedles:
-                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
-                case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
+                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.Censer: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
+                case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.SpiritFan: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
             return false;
@@ -165,7 +165,7 @@ namespace Arena
                 }
                 return true;
             }
-            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd || me.Weapon.Id == WeaponId.Quarterstaff || me.Weapon.Id == WeaponId.Rapier || me.Weapon.Id == WeaponId.WindClash)
+            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd || me.Weapon.Id == WeaponId.Quarterstaff || me.Weapon.Id == WeaponId.Censer || me.Weapon.Id == WeaponId.Rapier || me.Weapon.Id == WeaponId.WindClash)
                 return true;  // (with its own effects: ClipEffect)
             return false;
         }
@@ -225,8 +225,20 @@ namespace Arena
                     if (Mathf.FloorToInt(fx.Radius / 1000f + 0.0001f) == game.MyId)
                         ClipBlow(0.09f, 9f);
                     return;
+                case FxKind.CenserHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        CnBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/CenserMoves.cs)
+                    return;
                 case FxKind.Excalibur:
                     ExkFeel(fx);  // (Views/Models/ExcaliburMoves.cs)
+                    return;
+                case FxKind.FumaHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        FumaBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/FumaMoves.cs)
+                    return;
+                case FxKind.FumaBlow:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        FumaGround(Mathf.RoundToInt(fx.Pos2.Y));
                     return;
                 case FxKind.HalberdHit:
                     if ((int)fx.Pos2.X == game.MyId)

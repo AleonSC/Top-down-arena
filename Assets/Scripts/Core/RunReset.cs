@@ -9,8 +9,8 @@ namespace Arena
         {
             // Knight and Soldier weapons
             pendingSwings.Clear(); skewerRuns.Clear(); slams.Clear();
-            lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); boShoves.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
-            holyCrosses.Clear(); bladedRuns.Clear(); castRuns.Clear(); chainRuns.Clear(); airRuns.Clear();
+            lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
+            holyCrosses.Clear(); bladedRuns.Clear(); lifelines.Clear(); cnEvents.Clear(); chainRuns.Clear(); airRuns.Clear();
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
@@ -18,7 +18,6 @@ namespace Arena
             fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
             coatings.Clear(); freezeWaves.Clear(); shockRuns.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
-            Ink.Clear(); pens.Clear(); hands.Clear();
             ResetHive();  // HiveCenser.cs
             heartDrops.Clear(); hfHost.Clear();  // HeartFlail.cs
             // enemies and bosses
@@ -41,7 +40,7 @@ namespace Arena
             excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windBlows.Clear(); windCues.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
             glassMotes.Clear(); grapples.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
             // Ninja
-            fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
+            fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
             blastReturns.Clear(); bsHits.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear();
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
@@ -52,7 +51,7 @@ namespace Arena
             // Arcanist
             arcHits.Clear(); arrayRuns.Clear(); graspRuns.Clear(); grEchoes.Clear(); guardSince.Clear(); prisms.Clear(); prismReady.Clear(); shardHome.Clear(); tethers.Clear();
             // Summoner
-            broodPending.Clear(); dogmaBit.Clear(); octoArms.Clear(); rallyLeaps.Clear(); treantActs.Clear(); lockUps.Clear(); InkLitAt.Clear(); InkTip.Clear(); InkTipDisp.Clear();
+            broodPending.Clear(); dogmaBit.Clear(); octoArms.Clear(); rallyLeaps.Clear(); treantActs.Clear(); lockUps.Clear(); chalkBeasts.Clear();
             // boss loot
             coronaCd.Clear(); eyes.Clear(); lateDodges.Clear(); orbSplit.Clear(); pendingJaws.Clear(); salutes.Clear(); swallows.Clear(); totality.Clear(); wailCd.Clear();
             // enemies
@@ -77,8 +76,8 @@ namespace Arena
             strawDollLocalCd = 0f;
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
-            forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
-            hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = searLocalCd = 0f;
+            boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
+            hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = whaleLocalCd = katanaDashLocalCd = knuckleChainLocalCd = searLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunFallLocalCd = nunRotorLocalCd = nunSwitchLocalCd = toriiLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = rivetLocalCd = ringDanceCdLocal = scatLocalCd = 0f;
             ringDanceLocal = -1f;

@@ -44,6 +44,7 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BoStep,  // BoStep: one Bo Staff step, drawn from its age (Pos = the Ninja, Pos2 = along the aim as far as it strikes, Radius = their id * 100 + the code: stance * 8 + step; Core/BoStaff.cs, Game/BoStaffPose.cs)
         BothBarrels,  // the Double Barrel's Both Barrels going off (Pos = the muzzles, Pos2 = the end of its cone, Radius = their id; BothBarrels.cs)
         BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
         BotRam,  // the Tank Bot's Ram ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
@@ -65,7 +66,8 @@ namespace Arena
         CannonCall,  // CannonCall: one ball of the DPS Knight's Cannon Call, sent at the cast (Pos = where the knight stood, Pos2 = where it lands, Radius = their id * 1000 + the blast radius, Color.A = the landing time / 4 s, Dur = the landing + Game.CcCraterT; Core/CannonCall.cs, Game/CannonCallLook.cs)
         Cauterize,
         CavalryCall,
-        CenserCast,
+        CenserHit,
+        CenserLifeline,
         CenserStep,
         CereBlock,
         CereBreak,
@@ -74,6 +76,8 @@ namespace Arena
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
+        ChalkLeg,  // the Spirit Chalk: a length of a crane's or a fox's way (Pos to Pos2, Radius = Game.ChalkLegOf, Dur = how long it takes; Core/Chalk.cs, Game/Views/Models/ChalkMoves.cs)
+        ChalkStep,  // ...a press: what's drawn (Pos = where, Pos2 = where it's meant to go, Radius = Game.ChalkStepId, the colour's alpha its size / 400)
         Claw,
         ClaymoreBlast,  // ClaymoreBlast: a Claymore going off (Pos = the mine, Pos2 = one px along its facing, Radius = the blast's reach; Core/Claymore.cs, Game/ClaymoreLook.cs)
         CloneMedicPuff,  // Shadow Clone Medics' smoke (ShadowCloneMedics.cs): Radius 0 a clone steps out, 1 it goes, 2 a shot it stopped
@@ -106,6 +110,10 @@ namespace Arena
         Excalibur,  // Excalibur: the DPS Knight's giant sword (Radius = Game.ExcFxWave/ExcFxJudge: a shockwave from Pos to Pos2 at its full reach; ExcFxBurst: the sword bursting at Pos; ExcFxDraw: the shaft of light, Pos2.X = the caster's id; Core/Excalibur.cs, Game/ExcaliburLook.cs)
         Exsanguinate,
         EyeGust,  // EyeGust: an Eye of Calm's final gust (Pos = the caster, Pos2 = (their id, 1 mastered / 0), Radius = the wall's reach; Core/EyeOfCalm.cs, Game/EyeOfCalmLook.cs)
+        FanDownburst,  // the Spirit Fan's Downburst landing (Pos = where, Pos2.X = whose, Radius = its reach; Core/SpiritFan.cs, Game/Views/Models/FanMoves.cs)
+        FanHit,  // an enemy the Spirit Fan hit (Pos = where, Pos2 = (whose, the step: Game.FanDraw.. or FanSteps for the Great Fan), Radius = its size)
+        FanStep,  // a swing of its chain (Pos = the Ninja, Pos2 = where it goes, Radius = id * 10 + the step: Game.FanDraw.., FanBroken takes the last one back)
+        FanWhirl,  // the whirlwind its Lift throws them up in (Pos = where, Pos2.X = whose, Radius = its reach)
         FistShove,
         FlakBurst,  // a Flak Cannon shell going off (Pos where, Pos2 (whose, Game.FlakSkip.. which kind), Radius its reach; Core/FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
         FlashFire,  // FlashFire: the DPS Elementalist's Flash Fire for its life (Pos = the middle, Pos2 = (the caster's id, the fire's life), Radius = its radius; Core/FlashFire.cs, Game/FlashFireLook.cs)
@@ -114,6 +122,9 @@ namespace Arena
         FrostBurst,
         FrostStep,
         FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2 = (its WeaponId, the owner's id), Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
+        FumaBlow,  // the Fuma Shuriken strikes the ground, or bursts (Pos = where, Pos2 = (id, Game.FumaSlam...), Radius = its reach; Core/FumaOrbit.cs)
+        FumaHaul,  // one Reel In is hauling in: from Pos to Pos2 (Radius = the owner's id)
+        FumaHit,  // an enemy a Fuma Shuriken move struck (Pos2 = (id, the move, + 20 past the first), Radius = the way it went)
         GaleBlast,
         GaleCatch,
         GasLob,
@@ -132,6 +143,8 @@ namespace Arena
         GrappleHook,  // the Grapple card's rope and hook (Grapple.cs; GrappleLook.cs): Pos where it left, Pos2 where it catches, Radius owner id x 10 + what it caught
         GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
+        GreatFan,  // the Spirit Fan's Alt from its press (Pos = the Ninja, Pos2.X = whose, Radius = its reach; Core/GreatFan.cs, Game/Views/Models/FanMoves.cs)
+        GreatFanSweep,  // ...and swept (Pos2 = (whose, the aim))
         GreatHit,
         GrimoireArc,  // the Grimoire's Chain arc jumping from Pos to Pos2 (Radius = which jump, 0 first; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
         GrimoireNova,  // the Grimoire's Nova ring round Pos (Radius = its reach; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
@@ -271,13 +284,11 @@ namespace Arena
         Spark,
         SpawnGate,  // a single enemy's gate (Pos = where it opens, Pos2 = Pos + the way it faces x 100, Radius = its size, Color = the enemy's colour, Dur = SpawnGates.OpenTime + CloseTime; Core/SpawnGates.cs, Game/SpawnGateLook.cs)
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
-        SpiritGale,  // the Spirit Fan's Spirit Gale (Pos = you, Pos2 = (aim, half-angle), Radius = reach; NinjaEngineerAltsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
         StaffGather,  // StaffGather: the Quarterstaff's Gathering Light, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id; Core/Quarterstaff.cs, Game/Views/Models/StaffMoves.cs)
         StaffHit,  // StaffHit: an enemy the Quarterstaff struck (Pos = where, Pos2 = (id, its QuarterstaffMotion move, + Game.StaffHitMore past the first), Radius = the way it went)
         StaffMote,  // StaffMote: the Quarterstaff's light on its way to an ally it healed (Pos = where from, Pos2 = (the ally's id, 1 to 3: how big a heal), Radius = the Knight's id)
-        StaffShove,
         StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * the reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/Views/Models/StaffMoves.cs)
         StandHit,
         StarCatch,  // a Shuriken star back in the hand (Pos the Ninja, Pos2 (whose, Game.StarCatchSmall..), Radius the way it came; Core/SkipStars.cs, Game/Views/Models/StarMoves.cs)
@@ -456,9 +467,14 @@ namespace Arena
         BloodWallSplat,
         BlossomStormCast,
         BlossomStormWind,
+        BoFalls,  // The Bo Staff (BoStaffSoundBank.cs): each step (sent at the press, timed to its strikes), a strike landing, a switch with no move. Sent.
+        BoGate,
+        BoHit,
+        BoKick,
         BoltCharge,
         BoltDash,
         BoltDischarge,
+        BoMill,
         BoneClubCrush,
         BoneClubHit,
         BoneClubSmash,
@@ -466,6 +482,10 @@ namespace Arena
         BoneColossusSlam,
         BoneCrumble,
         BoneFuse,
+        BoPillar,
+        BoPool,
+        BoRam,
+        BoReap,
         BossBuzz,
         BossCage,
         BossCharge,
@@ -485,11 +505,11 @@ namespace Arena
         BossThunder,
         BossWarp,
         BossWhoosh,
-        BoStaffJab,
-        BoStaffShove,
-        BoStaffSlash,
-        BoStaffSpin,
+        BoSweep,
+        BoTap,
         BothBarrels,  // the Double Barrel's Alt going off (DoubleBarrelSoundBank.cs)
+        BoToMountain,
+        BoToRiver,
         BrawlerCrash,
         BrawlerFinisher,
         BrawlerGrab,
@@ -529,7 +549,8 @@ namespace Arena
         CenserHit,
         CenserHitHeavy,
         CenserLand,
-        CenserSweep1,  // The Censer (CenserSoundBank.cs, the Thurible Rite): the Sweep and Return Sweep, the Benediction's whirl, a hit landing (and a heavy one),; the blessing as a heal goes out, the Benediction's bell, Censer Cast thrown, its landing, and the head caught back. Sent by the host; the swings and hits use the Weapons volume.
+        CenserRise,
+        CenserSweep1,  // The Censer (CenserSoundBank.cs): the Sweep and Return Sweep, the Rising Swing (CenserRise), the Benediction's whirl, a hit landing (and a heavy one),; the blessing as a heal goes out, the Benediction's bell, Censer Cast thrown, its landing, and the head caught back. Sent by the host; the swings and hits use the Weapons volume.
         CenserSweep2,
         CenserThrow,
         CenserWhirl,
@@ -541,8 +562,13 @@ namespace Arena
         ChakraReservesThread,
         ChaliceOfLifeCast,  // Knight ability (KnightAbilitySoundBank.cs)
         ChaliceSip,  // Knight ability (KnightAbilitySoundBank.cs)
-        ChalkScratch,
-        ChalkTap,
+        ChalkBite,  // The Spirit Chalk (Chalk.cs, ChalkSoundBank.cs): a fox's bite; a crane or a fox drawn; the crane through someone; its mending; the tiger landing;
+        ChalkDraw,  // Whale Breach's circle drawn; the tiger drawn and rearing up.
+        ChalkHit,
+        ChalkMend,
+        ChalkPounce,
+        ChalkRing,
+        ChalkTiger,
         ChickCatch,
         ChickCross,
         ChickCut1,  // The Rubber Chicken skin's sound pack for the Twin Blades (ChickenSoundBank.cs), one for each Twin cue: picked by the host from
@@ -640,6 +666,10 @@ namespace Arena
         EyeCast,
         EyeHum,
         EyeRelease,
+        FanDownburst,  // The Spirit Fan (FanSoundBank.cs): its chain's landing, its three swings; the Great Fan opening, and swept. Sent.
+        FanDraw,
+        FanLeap,
+        FanLift,
         FlailCatch,
         FlailReel,
         FlailRupture,
@@ -685,9 +715,12 @@ namespace Arena
         FtWaterBurst,
         FtWaterLoop,  // the Water Gun's stream (a loop)
         FtWaterWave,
+        FumaBurst,
         FumaCatch,
         FumaCyclone,
         FumaLash,
+        FumaReel,
+        FumaSlam,
         FumaThrow,
         GaleCast,  // Gale Wall (GaleWallSoundBank.cs): the cast, the field's hum (a loop), a catch, the full chime, the unleash. Played by each screen from what it sees, never sent.
         GaleCatch,
@@ -723,6 +756,8 @@ namespace Arena
         GrappleLatch,  // ...and catching: a metal clank. Sent.
         Graze,  // Graze (Graze.cs, GrazeSoundBank.cs): an enemy shot skimming past you. Played by your own screen, never sent.
         GreatCrash,
+        GreatFanGrow,
+        GreatFanSweep,
         GreatHit,
         GreatHitHeavy,
         GreatHurl,
@@ -1159,7 +1194,6 @@ namespace Arena
         SpiritAvatarCleave,
         SpiritAvatarRelease,
         SpiritAvatarRise,
-        SpiritFanGust,
         SpiritWardBreak,
         SpiritWardSeal,
         SpriteRise,
@@ -1290,6 +1324,8 @@ namespace Arena
         WaveStart,
         WebCast,
         WebPulse,
+        WhaleDown,  // Whale Breach (Chalk.cs, ChalkSoundBank.cs): the whale back down on them, and out of the water.
+        WhaleUp,
         WindClap,
         WindCrescent,
         WindLance,
@@ -1463,27 +1499,32 @@ namespace Arena
         public bool LancePrimed;                      // Lance: a hook landed, so the next press is the Breaching Thrust (replicated: the fourth pip glows; Lance.cs)
         public float SearCd;                         // Lightbringer: until Searing Dawn is ready again (host)
         public float MercyT;                          // a Lightbringer's ward (Mercy's shaft, a Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
-        public byte Embers;                           // Censer: Embers lit by hits, spent by Censer Cast (replicated; Censer.cs)
-        public float CenserCd;                        // Censer: until Censer Cast can be thrown again (host)
+        public byte Embers;                           // Censer: Embers lit by hits, spent by Lifeline (replicated; Censer.cs)
+        public float CenserCd;                        // Censer: until Lifeline can be thrown again (host)
+        public int CnHits, CnHitSweep;                // Censer, host: enemies this step has struck; the step that last struck somebody
         // The Katana (Katana.cs; Docs/KatanaCombo.md): the combo's next step (0-4 a quick slash, 5 Engetsu, 6 the Momentum Burst), the last move
         // (the same, or 7 the Hayate dash) and a count of them (your own game steps or plants you as it changes, and the pose follows it).
         public byte KatanaNext, KatanaStep, KatanaCount;  // (all replicated)
-        public byte BoStep;                           // Bo Staff: which of slash, jab, spin comes next (0, 1, 2); there is no timer, a click always carries on (replicated)
-        public float ShoveCd;                         // host: the Bo Staff's shove cools down for this long
+        public byte BoStance;                         // Bo Staff: 0 River, 1 Mountain (replicated; BoStaff.cs)
+        public byte BoRiver, BoMountain;              // Bo Staff: each stance's place in its chain, the step the next press plays (replicated)
+        public byte BoCode, BoCount;                  // Bo Staff: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
+        public float BoT = 99f, BoAim, BoSwitchCd, BoKickCd, BoGateCd;  // host only: since the last step and its aim, until the key switches again, until each way's move is ready
         public float KatanaIdle, KatanaDashCd;      // host (Katana): time since the last move (the combo starts over after a while); until the next dash
         public byte KusariMove, KusariStep;           // Kusarigama: what's playing (Game.KusariCut ... KusariDragnet, 0 none), and the string's last piece (replicated; Kusarigama.cs)
         public float KusariT, KusariRate = 1f, KusariAim;  //   how far into it (s at its own speed), how fast it plays, the way it was aimed (replicated)
         public float KusariFar;                       //   how far out the Slam lands, or how far the Chop leaps (replicated)
         public float KusariGap, KusariLock;           // host: seconds since the last piece was over (below 0 while it holds Fire); seconds before the next Dragnet
         public readonly System.Collections.Generic.List<Game.KusariCaught> KusariNet = new System.Collections.Generic.List<Game.KusariCaught>();  // host: who the Dragnet has
-        // The Fuma Shuriken's Orbit stance (FumaOrbit.cs; Docs/FumaRework.md). Replicated: the stance (0 Throw, 1 Orbit); the move under
-        // way (0 circling, 1/2 a Lash either way, 3 the Cyclone) and the next one (0-2); stars circling; stolen stars; the stance's clock,
-        // and the orbit's anchor (angle FumaAng0 at clock FumaClk0, turning FumaSpin radians a second) so every screen works out the same
-        // circle from the clock alone; where it came out from (FumaR0); when the move started and along which aim; when the last shot was stolen.
-        public byte FumaStance, FumaMove, FumaStep, FumaStars, FumaMinis;
-        public float FumaClock, FumaAng0, FumaClk0, FumaSpin, FumaR0, FumaMoveAt, FumaLashAim, FumaMiniAt;
-        public float FumaFastT, FumaRevCd, FumaSwitchCd, FumaMoveDmg;  // host: Reversal's speed-up left, its cooldown, the switch's, the move's damage
-        public readonly Dictionary<int, float> FumaCut = new Dictionary<int, float>();  // host: enemy id -> FumaClock of the star's last cut
+        // The Fuma Shuriken (FumaOrbit.cs; Docs/FumaRework.md). Replicated: the stance (0 Throw, 1 Orbit); its move (FumaMotion.cs; 0 none), when that
+        // started, how fast it plays, its aim and where the star came into it from; the stars out; stolen stars; the clock all of that goes by; and the
+        // circle's anchor (angle FumaAng0 at clock FumaClk0, turning FumaSpin radians a second, easing out from FumaR0 since FumaOutAt), so every screen
+        // works out the same star from the clock alone; when the last shot was stolen.
+        public byte FumaStance, FumaMove, FumaStars, FumaMinis;
+        public float FumaClock, FumaAng0, FumaClk0, FumaSpin, FumaR0, FumaOutAt, FumaMoveAt, FumaRate = 1f, FumaLashAim, FumaFromA, FumaFromR, FumaMiniAt;
+        public float FumaFastT, FumaRevCd, FumaSwitchCd, FumaReelCd, FumaFlingCd, FumaMult;  // host: Reversal's speed-up left, its cooldown; until the key switches again, Reel In and Fling Off are ready; the move's damage against its own
+        public V2 FumaHome; public bool FumaHomed;  // host: where the star left the hand in this move
+        public int FumaPass, FumaMarks;             // host: which of the move's passes it's in, and the enemies struck in it
+        public readonly Dictionary<int, float> FumaCut = new Dictionary<int, float>();  // host: who (and, thrown, by which star: FumaSaw) -> FumaClock of the star's last cut
         public readonly List<int> FumaMiniFrom = new List<int>();  // host: who fired each stolen shot
         public byte StarStance;                       // the Shuriken's stance: 0 the skipping stars, 1 the Great Star (GreatStar.cs; replicated)
         public float StarSwitchCd, StarCatchCd;       // host: the stance switch's cooldown; the wait after the Great Star is caught
@@ -1630,7 +1671,6 @@ namespace Arena
         public float FfeT;               // Flak Cannon: s left of Fire for Effect (replicated; FlakCannon.cs)
         public float FfeCd, SkipIdle = 9f; public bool SkipBack;  // host: ...its cooldown; Skip Shot: s since the last shell, and whether that was a backhand
         public float ScatCd;             // host: the Scattergun's Alt cools down (TankAlts.cs)
-        public float ChalkIgniteCd;  // host: the Spirit Chalk's Alt (ignite your loops) cooling down (Chalk.cs)
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
         public float BoneFuseCd;             // host: the Bone Guard's Ossuary Fusion cooling down (BoneGuard.cs)
         public byte BoneCharge;              // Bone Guard: enemies hit toward the next Skeleton Guard (replicated: the ring under your feet; BoneGuard.cs)
@@ -2157,9 +2197,6 @@ namespace Arena
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave
         public float WakeReach;             // host: asleep until a player is this close (a placed spawn's `SetSpawn.Wake`); 0 wakes with its room
         public int WakeGroup;               // host: the placed spawn it came from (they wake together)
-        public bool Penned;                 // replicated: held in by an ink loop (Chalk.cs), for drawing
-        public int PenId;                   // host: the ink loop (Chalk.cs InkPen) holding it in, 0 if none
-        public V2 PenPos;                   // host: where it was last inside that loop
         public bool Marked;
         public bool Risen;
         public float FrenzyT;   // host: a Shrieker's scream: 30% faster and set on you (Zombies.cs)
@@ -2422,6 +2459,6 @@ namespace Arena
         public bool Dodge;         // pressed: dodge (Ctrl or a double tap of a movement key; Dodge.cs); this machine only
         public bool DodgeHeld;     // held: the key that started the dodge is still down (keep holding to sprint; Dodge.cs); this machine only
         public bool SwapWeapon;    // pressed: a second-slot Calling's Swap weapon key (SoldierCallings.cs); this machine only
-        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff shove, Kusarigama Dragnet); this machine only
+        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff stance, Kusarigama Dragnet); this machine only
     }
 }

@@ -247,7 +247,14 @@ namespace Arena
                     NodSee(p, w, at, x);  // (its wake: NodachiFxLook.cs)
                 if (p.Weapon.Id == WeaponId.Nunchaku)
                     NunSee(p, w, at, x);  // (NunchakuFxLook.cs)
-                WpDraw(w, at, x, w.Px / mU);
+                var drawn = w;
+                if (nj && p.Weapon.Id == WeaponId.BoStaff)
+                {
+                    BoSee(p, w, at, x);  // (its wake: BoStaffFxLook.cs)
+                    drawn = BoGrown(p, w);
+                }
+                if (!FumaInHand(p, w, at))  // (drawn in the world: FumaLook.cs)
+                    WpDraw(drawn, at, x, drawn.Px / mU);
             }
             KtScabbard(p);  // (KatanaMoves.cs)
             if (arms == 3)
@@ -262,6 +269,7 @@ namespace Arena
             MsEnd(MsHeroKey(p.Id, 2), body.Aim, 0);
             pvJoin = 0;  // (nothing drawn, its weapon put away: what comes next isn't part of the body)
             WpEnd(keep);
+            CnChain(p, body.Alpha);  // (the Censer on its chain: CenserMoves.cs)
             wpItems.Clear();
         }
 

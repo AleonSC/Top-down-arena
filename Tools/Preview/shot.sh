@@ -180,7 +180,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # ARMORDROP=<s since the cast> [ARMORCAP=1] [ARMORHIT=<armor left>] (the Tank Soldier's Armor Drop: crate, vests, armor shell and bar; mode hud).
 # ROCKETDROP=<s since the cast> [ROCKETCAP=1] (the DPS Soldier's Rocket Drop: pod, launcher, rockets, blasts, fire; ShotRocketDrop.cs; ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1).
 # NINJAGUN=<role>:<weapon>[,<role>:<weapon>] (the lobby's players as Ninjas, e.g. 0:0,1:0; VIEW=3d, mode lobby).
-# NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>] (the Spirit Fan's Spirit Gale and the robot weapons' Ram, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
+# NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>] (gale: the Spirit Fan's Great Fan; and the robot weapons' Ram, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
 # FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>: stopped that long after the throw instead, the arm whip and empty hand] (the DPS Ninja's Dragon Fang Kunai: thrown through 13 grunts, stopped just after that many bites; ShotDragonFang.cs; ZOOM=1.25 CAMAT=760,450 shot.sh x hud 1 6 1).
 # FOAM=<s since the cast> [FOAMCAP=1] [FOAMFIZZ=1] (the Healer Soldier's Hazard Foam: sprayer, globs, a wall of foam soaking grunts' shots; ShotHazardFoam.cs; ZOOM=1.3 CAMAT=700,520 shot.sh x hud 1 6 3).
 # RITUAL=<s since the cast> [RITUALCAP=1] (the Tank Hemomancer's Blood Ritual: sigil, portal, imps; ShotBloodRitual.cs; ZOOM=1.4 CAMAT=700,440 shot.sh x hud 1 6 3).
@@ -198,7 +198,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # CLOT=<draw s> (the Gore Mortar charging, clots in flight, a wet pool and a congealed one; mode hud).
 # PERFPICK=1|one|none (Shift+F3's Compare captures window with made-up captures, ShotPerfPick.cs; mode hud).
 # LAG=pill|chart|guest LAGFROZEN=1 (the lag chart with made-up numbers, ShotLag.cs; mode hud, 3 players).
-# FUMA=orbit|lash|cyclone|steal FUMAT=<clock s> (with NINJA=2: the Fuma Shuriken's Orbit stance; FumaLook.cs).
+# FUMA=orbit|steal|<a FumaMove, e.g. Cyclone> FUMAT=<s into it> (with NINJA=2: the Fuma Shuriken; FumaLook.cs).
 # BOSSSHOW=<Warden|HiveQueen|Reapers|DualReaper|Singularity|Colossus|Duelist|Lich|StormHerald|Devourer|Eclipse>,in|out[,<s into it>] (a boss coming in or falling, ShotBossShow.cs; mode hud; ZOOM= puts the camera on it).
 # NINJA=n / BLOOD=n (everyone plays that class, with weapon n), CAST="Blood Wall" (cast an ability; CASTT=<seconds after>).
 # WALLTOUCH=1 [WALLT=<s>] (you touching the nearest long wall, crackling; with LAYOUT=3; WallTouchLook.cs).

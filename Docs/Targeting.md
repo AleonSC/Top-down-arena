@@ -35,7 +35,7 @@ struct enumerables: no allocation, they nest, and `HurtEnemy` inside one is safe
 4. **Summons, lock-ons and beams** (done): `NearestEnemy` and `NearestInLeash` take the owner (`by`), so summons, turrets and
    homing go for other players too; weapons that keep a target's id look it up with `TryFoe` / `FoeExists` (a stand-in's id is
    `StandBase - player id`, clear of the 0 and -1 that mean "none"); target-choosing loops use `AllFoes(by:)`; copied lists use
-   `SnapFoes(by)`; `DotDamage` (burns, ink) routes stand-ins too, as damage over time; other players' Spirit Chalk ink burns you.
+   `SnapFoes(by)`; `DotDamage` (burns) routes stand-ins too, as damage over time.
    The `pvp` test lists any weapon that doesn't land: Gore Mortar (its lob lands 160 px out at least) and Fuma Shuriken (it needs
    its orbit stance) only miss the test's close range.
 5. **Status effects on players** (done, `TickPvp`): stand-ins are kept between ticks, so whatever an attack writes on one (however

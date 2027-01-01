@@ -1,351 +1,337 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// The Bo Staff's extra looks (Core/BoStaff.cs; Docs/Mockups/bo-staff-rework.html). Its slash, jab and spin are ordinary
-    /// melee swings, drawn by MeleeLooks.cs with the Bo Staff's sage energy trail. This file adds the shove (FxKind.StaffShove: the
-    /// staff turns sideways, is drawn back, driven out as a bar, then drawn in, with pressure arcs rolling off its front) and the
-    /// three pips over the staff-bearer's head that show where the chain is.
+    /// The Bo Staff in the hands (Core/BoStaff.cs; Docs/BoStaffRework.md). Each step (FxKind.BoStep) is a press (BoSeen), and the staff, the
+    /// hands on it and the body (Views/Models/NinjaMoves.cs) follow its move (BoStaffPose.cs) from its age, turned the way it was pressed and back
+    /// to the aim by the time the next one counts; a switch with no move turns from one guard to the other. Here too: the two rows of pips over
+    /// the head, and the flat view's crescents and streaks. The wake and what the moves throw up in the 3D view: BoStaffFxLook.cs.
     public partial class ArenaApp
     {
-        const float ShovePull = 0.1f, ShovePush = 0.1f, ShoveHoldT = 0.09f, ShoveBack = 0.1f;  // the pull-back, the drive out, the hold at the front, the draw in (the host lands the shove after ShovePull: Game.BoShoveWind)
-
-        /// How far out the bar's middle is `T` seconds into the shove (`front` is where it ends).
-        static float ShoveDist(float T, float front)
+        sealed class BoPress
         {
-            if (T < ShovePull)
-                return Mathf.Lerp(18f, 6f, EaseOut3(T / ShovePull));
-            if (T < ShovePull + ShovePush)
-                return Mathf.Lerp(6f, front, EaseOut3((T - ShovePull) / ShovePush));
-            float held = ShovePull + ShovePush + ShoveHoldT;
-            if (T < held)
-                return front;
-            return Mathf.Lerp(front, 18f, Mathf.Clamp01((T - held) / ShoveBack));
+            public BoPoses.Move M;
+            public int Slot;
+            public float At, Aim, Far = 1f;   // when, which way, how much farther than stock it strikes
+            public float Stop = 99f;          // how far into it a switch or the parry cut it off
+            public V2 O;
         }
 
-        /// One layer of the shove: the solid staff and sparks (light false) or the energy (light true, the additive glow pass).
-        /// False: not a player's shove (nothing to draw it with).
-        bool DrawStaffShoveLayer(Effect fx, bool light)
+        sealed class BoView
         {
-            V2 to = fx.Pos2 - fx.Pos;
-            float reach = to.Length, half = fx.Radius;
-            if (reach < 1f)
-                return false;
-            var seen = MeleeOwnerOf(fx, 0.5f, false, ShovePull + ShovePush + ShoveHoldT + ShoveBack + 0.1f);
-            if (seen == null)
-                return false;
-            V2 o = MeleeOrigin(fx, seen), dir = to / reach, side = dir.Orthogonal();
-            var col = MeleeColor(seen.Weapon, fx.Color);
-            float T = fx.T, front = Mathf.Max(30f, reach - 6f);
-            float d = ShoveDist(T, front);
-            float gone = ShovePull + ShovePush + ShoveHoldT + ShoveBack;
-            float fade = T < gone ? 1f : 1f - Mathf.Clamp01((T - gone) / 0.12f);
-            V2 c = o + dir * d;
-            V2 a = c - side * half, b = c + side * half;
-            float landed = T - ShovePull;  // time since it hit
-            if (light)
-            {
-                // The bar's glow, brightest as it drives out, and three pressure arcs rolling off its front.
-                float drive = T < ShovePull ? 0.35f : 1f;
-                SoftLine(a, b, 22f * fade * drive + 4f, col.WithAlpha(0.5f * fade * drive));
-                SoftLine(a, b, 9f * fade + 2f, col.WithAlpha(0.6f * fade));
-                Line(a, b, 2.5f, Rgba.White.WithAlpha(0.9f * fade));
-                if (landed > 0f)
-                {
-                    float wv = EaseOut3(Mathf.Clamp01(landed / 0.35f));
-                    V2 centre = o + dir * (front - 70f);
-                    float aim = to.Angle;
-                    for (int i = 0; i < 3; i++)
-                    {
-                        float k = Mathf.Clamp01(wv * 1.15f - i * 0.12f), r = 70f + 18f * (i + 1) * k + 6f * i;
-                        float al = (0.75f - 0.2f * i) * (1f - Mathf.Clamp01(landed / 0.45f));
-                        if (al > 0.01f)
-                            Arc(centre, r, 3.5f - i * 0.6f, col.WithAlpha(al), 20, aim - 0.62f, 1.24f);
-                    }
-                }
-                return true;
-            }
-            // The solid staff, crosswise in both gloved hands (DrawBoStaffHeld), then sparks where it lands. With the staff still in hand,
-            // the draw-in brings it back into the carry pose instead of fading, and the held staff takes over as it gets there.
-            Player owner;
-            game.Players.TryGetValue(seen.Owner, out owner);
-            Effect newest;
-            bool mine = !meleeNewest.TryGetValue(seen.Owner, out newest) || newest == fx;
-            float back0 = ShovePull + ShovePush + ShoveHoldT;
-            if (mine && owner != null && BoHeld(owner))
-            {
-                seen.ModelEnd = gone;
-                if (T < gone)
-                {
-                    float u = Mathf.Clamp01((T - back0) / ShoveBack);
-                    u = u * u * (3f - 2f * u);
-                    var cp = BoCarry(owner);
-                    float sideA = side.Angle, cross = Mathf.Abs(Mathf.Repeat(cp.A - sideA + MathX.Pi, MathX.Tau) - MathX.Pi) <= MathX.Pi / 2f ? sideA : sideA + MathX.Pi;
-                    float ang = cross + (Mathf.Repeat(cp.A - cross + MathX.Pi, MathX.Tau) - MathX.Pi) * u;
-                    float shAim = to.Angle + (Mathf.Repeat(owner.Aim - to.Angle + MathX.Pi, MathX.Tau) - MathX.Pi) * u;
-                    V2 sd = V2.FromAngle(ang), mid = V2.Lerp(dir * (T < back0 ? d : front), V2.FromAngle(cp.A) * cp.P, u);
-                    DrawBoStaffHeld(o, mid, sd, Mathf.Lerp(-15f, cp.G1, u), Mathf.Lerp(15f, cp.G2, u), shAim, owner.Def.BodyR, 1f, ArmColor(seen.Owner));
-                }
-            }
-            else if (fade > 0f && mine)
-            {
-                seen.ModelEnd = -1f;
-                DrawBoStaffHeld(o, dir * d, side, -15f, 15f, to.Angle, owner != null ? owner.Def.BodyR : 16f, fade, ArmColor(seen.Owner));
-            }
-            if (landed > 0f && landed < 0.3f)
-            {
-                uint r = (uint)MeleeSeed(fx);
-                for (int i = 0; i < 12; i++)
-                {
-                    float lat = (Rand01(ref r) * 2f - 1f) * half, v = 60f + 70f * Rand01(ref r), age = landed - 0.04f * Rand01(ref r);
-                    if (age < 0f)
-                        continue;
-                    V2 p = o + dir * (front + 4f + v * age) + side * lat * (1f + 0.3f * age);
-                    Square(p, 3f, (i % 3 == 0 ? Rgba.White : col).WithAlpha(0.9f * (1f - age / 0.3f)));
-                }
-            }
-            return true;
+            public readonly List<BoPress> Presses = new List<BoPress>();
+            public BoPress Now, Was;
+            public Effect Fx;
+            public int Stance;                // as last seen
+            public float Clock = -9f, Into;
+            public bool Parry;
+            public V2 Keep;                   // its place, while it's drawn off it (BoSlide)
+            public bool Slid;
         }
+        readonly Dictionary<int, BoView> boViews = new Dictionary<int, BoView>();
 
-        // --- Held and swung (Docs/Mockups/bo-staff-animations.html, Sage ribbon) ------------------------------------------------
-        // The slash, jab and spin are drawn from the swing's effect: it starts when the host lands the hit, so the staff is already
-        // drawn back (the mockup's wind-up is not played) and the pose runs on from the strike: sweep or thrust, follow-through,
-        // back to the carry. Both gloved hands stay on the staff, joined to shoulders by arms; the Sage ribbon is the soft sweep
-        // along the tip. Visual effects off keep the old stick and glow.
-
-        const float BoHalf = 67f;  // half the staff's length: it runs from 29 px behind you to the reach (105) with its grip at 38 px
-        static readonly float[] BoStrikeAt = { 0.105f, 0.10f, 0.09f }, BoTotal = { 0.32f, 0.30f, 0.80f }, BoNominal = { 105f, 140f, 100f }, BoPMax = { 40f, 73f, 33f };
-        static readonly float[] BoTrailA = { 0.05f, 0.10f, 0.06f }, BoTrailB = { 0.20f, 0.18f, 0.54f };
-
-        struct BoPose { public float A, P, G1, G2; }
-        struct BoKey { public float T; public int E; public BoPose V; }  // E: 0 linear, 1 ease out, 2 ease in-out
-
-        static BoKey BK(float t, int e, float a, float p, float g1, float g2) => new BoKey { T = t, E = e, V = new BoPose { A = a, P = p, G1 = g1, G2 = g2 } };
-        static BoKey BoRest(float t, float turns = 0f) => BK(t, 2, -0.6f + turns * MathX.Tau, 22f, -14f, 20f);
-
-        static readonly BoKey[][] BoKeys =
-        {
-            new[] { BoRest(0f), BK(0.07f, 1, -1.55f, 14f, -18f, 16f), BK(0.19f, 2, 1.3f, 40f, -24f, 22f), BoRest(0.32f) },                                    // slash
-            new[] { BoRest(0f), BK(0.05f, 1, 0f, 36f, -22f, 18f), BK(0.10f, 2, 0f, 5f, -20f, 10f), BK(0.16f, 1, 0f, 73f, -24f, 22f), BK(0.20f, 0, 0f, 73f, -24f, 22f), BoRest(0.30f) },  // jab
-            new[] { BoRest(0f), BK(0.08f, 1, -2f, 24f, -16f, 20f), BK(0.52f, 1, -0.6f + MathX.Tau, 33f, -20f, 20f), BoRest(0.80f, 1f) },                     // spin
-        };
-
-        static float BoEase(int e, float u) => e == 0 ? u : e == 1 ? EaseOut3(u) : (u < 0.5f ? 4f * u * u * u : 1f - Mathf.Pow(-2f * u + 2f, 3f) / 2f);
-
-        /// The staff's pose `tm` seconds into move `mv` (0 slash, 1 jab, 2 spin). `dp` is how much longer than the stock reach it is (the +1 upgrade).
-        static BoPose BoPoseAt(int mv, float tm, float dp)
-        {
-            var ks = BoKeys[mv];
-            BoPose r;
-            if (tm <= 0f)
-                r = ks[0].V;
-            else if (tm >= ks[ks.Length - 1].T)
-                r = ks[ks.Length - 1].V;
-            else
-            {
-                int i = 1;
-                while (ks[i].T < tm)
-                    i++;
-                float u = BoEase(ks[i].E, (tm - ks[i - 1].T) / (ks[i].T - ks[i - 1].T));
-                BoPose a = ks[i - 1].V, b = ks[i].V;
-                r = new BoPose { A = Mathf.Lerp(a.A, b.A, u), P = Mathf.Lerp(a.P, b.P, u), G1 = Mathf.Lerp(a.G1, b.G1, u), G2 = Mathf.Lerp(a.G2, b.G2, u) };
-            }
-            r.P += dp * Mathf.Clamp01((r.P - 5f) / (BoPMax[mv] - 5f));
-            return r;
-        }
-
-        /// The staff in two gloved hands: `centre` is its middle (from `o`), `dir` along it; `g1`, `g2` where the hands are along it from the middle.
-        void DrawBoStaffHeld(V2 o, V2 centre, V2 dir, float g1, float g2, float aim, float bodyR, float alpha, Rgba arm)
-        {
-            if (alpha <= 0f)
-                return;
-            float k = bodyR / 16f;
-            V2 c = o + centre, back = c - dir * BoHalf, tip = c + dir * BoHalf, fwd = V2.FromAngle(aim);
-            V2 s1 = o + fwd * (1f * k) + fwd.Orthogonal() * (-12f * k), s2 = o + fwd * (1f * k) + fwd.Orthogonal() * (12f * k);
-            V2 h1 = c + dir * g1, h2 = c + dir * g2;
-            bool straight = s1.DistanceTo(h1) + s2.DistanceTo(h2) <= s1.DistanceTo(h2) + s2.DistanceTo(h1);
-            V2 a1 = s1, b1 = straight ? h1 : h2, a2 = s2, b2 = straight ? h2 : h1;
-            if (WpPose(o, alpha, "BoStaff"))  // (the 3D view: Views/Models/WeaponBlender.cs)
-            {
-                WpAdd("BoStaff", c, dir);
-                WpArms(h1, h2, dir);  // (each hand keeps its place on the staff through every move)
-                WpDone();
-                return;
-            }
-            Rgba armc = arm.A > 0f ? arm : new Rgba(0.36f, 0.49f, 0.26f), dark = new Rgba(0.05f, 0.08f, 0.03f, alpha), leather = new Rgba(0.72f, 0.55f, 0.34f, alpha), hide = new Rgba(0.05f, 0.08f, 0.03f, alpha);
-            Line(a1, b1, 7.4f, dark);
-            Line(a2, b2, 7.4f, dark);
-            Line(a1, b1, 5.2f, armc.WithAlpha(alpha));
-            Line(a2, b2, 5.2f, armc.WithAlpha(alpha));
-            // the staff: dark rim, wood, a pale highlight, sage ferrules each with a dark collar, a grip wrap under each hand
-            Line(back, tip, 5.8f, new Rgba(0.08f, 0.055f, 0.03f, alpha));
-            Line(back, tip, 4.1f, new Rgba(0.77f, 0.59f, 0.38f, alpha));
-            Line(back + dir.Orthogonal() * 1.1f, tip + dir.Orthogonal() * 1.1f, 1f, new Rgba(1f, 0.94f, 0.84f, 0.35f * alpha));
-            Line(back, back + dir * 10f, 6.4f, Game.BoStaffSage.WithAlpha(alpha));
-            Line(tip, tip - dir * 10f, 6.4f, Game.BoStaffSage.WithAlpha(alpha));
-            Line(back + dir * 10f, back + dir * 12f, 6.8f, new Rgba(0.16f, 0.2f, 0.12f, alpha));
-            Line(tip - dir * 10f, tip - dir * 12f, 6.8f, new Rgba(0.16f, 0.2f, 0.12f, alpha));
-            Line(h1 - dir * 5f, h1 + dir * 5f, 5f, new Rgba(0.24f, 0.17f, 0.1f, 0.85f * alpha));
-            Line(h2 - dir * 5f, h2 + dir * 5f, 5f, new Rgba(0.24f, 0.17f, 0.1f, 0.85f * alpha));
-            Circle(b1, 6.2f, hide, 14);
-            Circle(b1, 4.9f, leather, 14);
-            Circle(b2, 6.2f, hide, 14);
-            Circle(b2, 4.9f, leather, 14);
-        }
-
-        /// The Bo Staff held at the ready in both gloved hands (the carry pose every swing and the shove return to), drawn over the
-        /// body in place of the model's own stick. It waits while a swing or shove draws the staff (MeleeSwingShowing, MeleeLooks.cs).
-        void DrawBoStaffIdle(Player p, float t)
-        {
-            if (!BoHeld(p) || MeleeSwingShowing(p))
-                return;
-            var r = BoCarry(p);
-            V2 dir = V2.FromAngle(r.A);
-            wpRest = 0;
-            DrawBoStaffHeld(p.Disp, dir * r.P, dir, r.G1, r.G2, p.Aim, p.Def.BodyR, 1f, ArmColor(p.Id));
-            wpRest = -1;
-        }
+        const float BoUnit = 67f / BoHalfU, BoHalfU = 64.4f;  // (half the staff, in the figure's units; px a unit)
+        static readonly Rgba[] BoLight = { Game.BoJade, Game.BoAmber }, BoPale = { new Rgba(0.95f, 1f, 0.92f), new Rgba(1f, 0.96f, 0.86f) };
 
         bool BoHeld(Player p) => fxOn && p.Weapon.Id == WeaponId.BoStaff && !p.Downed;
 
-        /// The carry pose now: A is the staff's world angle, P how far out its middle is (longer with the +20 px upgrade).
-        BoPose BoCarry(Player p)
+        /// `p`'s newest Bo Staff step playing; null: none.
+        Effect BoFxOf(int id)
         {
-            var r = BoRest(0f).V;
-            r.A += p.Aim + 0.02f * Mathf.Sin(game.AnimT * 2.6f);
-            r.P += Game.MeleeReach(p, p.Weapon.Reach) - BoNominal[0];
+            Effect best = null;
+            foreach (var fx in FxOf(FxKind.BoStep))
+                if (fx.Kind == FxKind.BoStep && Mathf.RoundToInt(fx.Radius) / 100 == id && (best == null || fx.T < best.T))
+                    best = fx;
+            return best;
+        }
+
+        /// What `p` has done with its staff, as of this frame.
+        BoView BoSeen(Player p)
+        {
+            int key = unchecked(p.Id + pwSalt);
+            float now = KtClock;
+            if (!boViews.TryGetValue(key, out var v))
+                boViews[key] = v = new BoView { Stance = p.BoStance };
+            if (v.Clock == now && v.Now != null)
+                return v;
+            if (now < v.Clock || now - v.Clock > 0.5f || v.Now == null)  // (not seen for a while: in its guard)
+            {
+                v.Presses.Clear();
+                v.Was = null; v.Fx = null;
+                v.Stance = p.BoStance;
+                v.Now = new BoPress { Slot = BoPoses.Settle(p.BoStance), M = BoPoses.Moves[BoPoses.Settle(p.BoStance)], At = now - 9f, O = p.Disp, Aim = p.Aim };
+            }
+            v.Clock = now;
+            if (PwLone || game == null)
+            {
+                if (v.Now.M.To != p.BoStance)
+                    v.Now = null;
+                return v.Now == null ? BoSeen(p) : v;
+            }
+            var fx = BoFxOf(p.Id);
+            bool parry = p.Parrying && !v.Parry;
+            v.Parry = p.Parrying;
+            if (fx != null && fx != v.Fx)
+            {
+                v.Fx = fx;
+                int code = Mathf.RoundToInt(fx.Radius) % 100;
+                var s = BoMotion.StepOf(code);
+                if (s != null && fx.T < s.Dur)
+                {
+                    V2 to = fx.Pos2 - fx.Pos;
+                    BoBegins(v, BoPoses.Slot(code), now - fx.T, fx.Pos, to.Angle, to.Length / s.Reach, BoMotion.IsChange(code));
+                    v.Stance = BoMotion.StanceOf(code);
+                }
+            }
+            else if (p.BoStance != v.Stance && !(v.Now.M.Step != null && now - v.Now.At < 0.3f && v.Now.M.To != p.BoStance && BoMotion.IsChange(v.Now.M.Code)))  // (a change's effect can come before its stance)
+            {
+                v.Stance = p.BoStance;
+                BoBegins(v, BoPoses.Turn(p.BoStance), now, p.Disp, p.Aim, 1f, true);
+            }
+            else if (parry && v.Now.M.Step != null && now - v.Now.At < v.Now.M.Dur)
+                BoBegins(v, BoPoses.Settle(v.Now.M.To), now, p.Disp, p.Aim, 1f, true);
+            for (int i = v.Presses.Count - 1; i >= 0; i--)
+                if (now - v.Presses[i].At > v.Presses[i].M.Dur + 1.3f)
+                    v.Presses.RemoveAt(i);
+            return v;
+        }
+
+        void BoBegins(BoView v, int slot, float at, V2 o, float aim, float far, bool cuts)
+        {
+            float age = at - v.Now.At;
+            if (cuts && v.Now.M.Step != null && age < v.Now.M.Dur)
+                v.Now.Stop = age;
+            v.Was = v.Now;
+            v.Into = age >= v.Was.M.Next - 0.03f ? 0.05f : 0.12f;
+            v.Now = new BoPress { Slot = slot, M = BoPoses.Moves[slot], At = at, O = o, Aim = aim, Far = far };
+            if (v.Now.M.Step != null)
+                v.Presses.Add(v.Now);
+        }
+
+        /// The way its body faces: as it was pressed while it strikes, then back to where it aims now.
+        float BoFacing(Player p)
+        {
+            var v = BoSeen(p);
+            float t = KtClock - v.Now.At, a = BoFacingOf(v.Now, t, p.Aim);
+            if (v.Was == null || t >= v.Into)
+                return a;
+            float w = BoFacingOf(v.Was, KtClock - v.Was.At, p.Aim);
+            return w + MathX.WrapPi(a - w) * KtSoft(t / v.Into);
+        }
+
+        static float BoFacingOf(BoPress b, float t, float aim)
+        {
+            var s = b.M.Step;
+            if (s == null || t >= b.M.Next)
+                return aim;
+            float over = 0f;
+            foreach (var h in s.Hits)
+                over = Mathf.Max(over, h.T1);
+            return b.Aim + MathX.WrapPi(aim - b.Aim) * KtSoft((t - over) / Mathf.Max(0.05f, b.M.Next - over));
+        }
+
+        struct BoPoseNow { public Vector3 P, X; public float Off, Gap, Len, Wide; }
+
+        /// The staff now, in the figure's frame: the place between the hands, the way it points, its middle from there along it, the hands' half gap.
+        BoPoseNow BoNow(Player p)
+        {
+            var v = BoSeen(p);
+            float t = Mathf.Max(0f, KtClock - v.Now.At);
+            var r = BoIn(v.Now, t, p);
+            if (v.Was != null && t < v.Into)
+            {
+                var q = BoIn(v.Was, KtClock - v.Was.At, p);
+                float u = KtSoft(t / v.Into);
+                r.P = Vector3.Lerp(q.P, r.P, u);
+                Vector3 x = Vector3.Lerp(q.X, r.X, u);
+                r.X = x.sqrMagnitude < 0.02f ? r.X : x.normalized;
+                r.Off = Mathf.Lerp(q.Off, r.Off, u); r.Gap = Mathf.Lerp(q.Gap, r.Gap, u);
+                r.Len = Mathf.Lerp(q.Len, r.Len, u); r.Wide = Mathf.Lerp(q.Wide, r.Wide, u);
+            }
             return r;
         }
 
-        /// A slash (mv 0), jab (1) or spin (2) in the Bo Staff's look, from DrawSlashLayer. `light` is the additive pass.
-        bool DrawBoStaffFx(Effect fx, bool light, MeleeSeen seen, int mv, float aim, float reach)
+        BoPoseNow BoIn(BoPress b, float t, Player p)
         {
-            float span = BoTotal[mv] - BoStrikeAt[mv];
-            if (fx.Dur < span + 0.02f)
-                fx.Dur = span + 0.02f;  // the whole motion, not just the flash (front end only)
-            float T = fx.T, tm = T + BoStrikeAt[mv], dp = reach - BoNominal[mv];
-            V2 o = MeleeOrigin(fx, seen);
-            var col = MeleeColor(WeaponId.BoStaff, fx.Color);
-            Player owner;
-            game.Players.TryGetValue(seen.Owner, out owner);
-            if (light)
+            var m = b.M;
+            var s = m.Staff;
+            var r = new BoPoseNow { X = KtWay(s.At(0, t), s.At(1, t)), P = new Vector3(s.At(2, t), s.At(3, t), s.At(4, t)), Off = s.At(5, t), Gap = s.At(6, t), Len = 1f, Wide = 1f };
+            if (m.Way != null)
+                r.X = m.Way(t, r.X);
+            if (m.Planted != null && NjOn(p))  // (it stays where it was planted, whatever the body does round it)
             {
-                // Sage ribbon: a soft sweep from the tip in toward the staff's upper half, brightest at the head and fading in 0.14 s
-                // (only while it is struck, so the wind-up and the return leave nothing behind).
-                const int N = 72;
-                bool ok = false;
-                V2 pTip = default(V2), pInn = default(V2);
-                for (int i = 0; i <= N; i++)
+                float on = KtSoft((t - m.Fixed[0] + m.Fixed[2] * 0.5f) / m.Fixed[2]) * KtSoft((m.Fixed[1] + m.Fixed[2] * 0.5f - t) / m.Fixed[2]);
+                if (on > 0f)
                 {
-                    float ts = tm - i * 0.002f;
-                    if (ts < BoTrailA[mv] || ts > BoTrailB[mv])
-                    {
-                        ok = false;
-                        continue;
-                    }
-                    var P = BoPoseAt(mv, ts, dp);
-                    V2 d = V2.FromAngle(aim + P.A), tip = o + d * (P.P + BoHalf), inn = tip - d * 52f;
-                    if (ok)
-                    {
-                        float a = Mathf.Pow(1f - (float)i / N, 1.5f) * Mathf.Clamp01(pTip.DistanceTo(tip) / 2.25f);
-                        var fill = col.WithAlpha(0.5f * a);
-                        VTri(pTip, fill, tip, fill, inn, fill);
-                        VTri(pTip, fill, inn, fill, pInn, fill);
-                        Line(pTip, tip, 3.2f, new Rgba(0.96f, 1f, 0.9f, 0.85f * a));
-                    }
-                    ok = true;
-                    pTip = tip;
-                    pInn = inn;
+                    var w = m.Planted;
+                    var v = NjOf(p).K.Now;
+                    V2 at2 = NodOn(b.O, V2.FromAngle(b.Aim), w.At(2, t) * BoUnit, w.At(3, t) * BoUnit) - p.Disp, f = V2.FromAngle(p.Aim), x2 = V2.FromAngle(b.Aim - p.Aim);
+                    Vector3 hips = new Vector3(0f, 0f, KtHips), way = KtWay(w.At(0, t), w.At(1, t));
+                    way = new Vector3(way.x * x2.X - way.y * x2.Y, way.x * x2.Y + way.y * x2.X, way.z);
+                    var at = new Vector3(at2.Dot(f) / BoUnit, -at2.Dot(f.Orthogonal()) / BoUnit, w.At(4, t));
+                    at = KtUnturn(v, at - hips - new Vector3(0f, 0f, v[KtUp])) + hips;
+                    way = KtUnturn(v, way);
+                    r.P = Vector3.Lerp(r.P, at, on);
+                    r.X = Vector3.Lerp(r.X, way, on);
+                    r.X = r.X.sqrMagnitude < 0.02f ? way : r.X.normalized;
+                    r.Off = Mathf.Lerp(r.Off, w.At(5, t), on);
+                    r.Gap = Mathf.Lerp(r.Gap, w.At(6, t), on);
                 }
-                if (mv == 1 && tm > 0.12f && tm < 0.3f)
-                {
-                    // the jab: a shock ring at the tip as it lands, and speed lines behind you
-                    V2 d = V2.FromAngle(aim), tip = o + d * (BoNominal[mv] + dp + 0f);
-                    float u = Mathf.Clamp01((tm - 0.14f) / 0.2f);
-                    Arc(tip, 8f + 30f * EaseOut3(u), 3f * (1f - u) + 0.5f, col.WithAlpha(0.9f * (1f - u)), 20);
-                    Arc(tip, 4f + 16f * EaseOut3(u), 1.6f, Rgba.White.WithAlpha(0.8f * (1f - u)), 16);
-                    float lines = Mathf.Clamp01((tm - 0.1f) / 0.06f) * Mathf.Clamp01(1f - (tm - 0.16f) / 0.1f);
-                    foreach (float y in new[] { -9f, 0f, 9f })
-                        Line(o - d * 18f + d.Orthogonal() * y, o - d * (18f + 30f * lines) + d.Orthogonal() * y, 1.8f, Rgba.White.WithAlpha(0.35f * lines));
-                }
-                if (mv == 2 && tm > 0.5f && tm < 0.8f)
-                {
-                    float u = Mathf.Clamp01((tm - 0.5f) / 0.28f);  // the ring that lands on the floor when the spin ends
-                    Arc(o, 70f + 34f * EaseOut3(u), 3.4f * (1f - u) + 0.5f, col.WithAlpha(0.8f * (1f - u)), 36);
-                }
-                return true;
             }
-
-            // The solid layer: sparks where it cuts, then the staff held in both hands.
-            int seed = MeleeSeed(fx);
-            if (mv == 1)
-                MeleeSparks(o, aim, 0f, reach, T, MeleeThrustTime, col, seed, true, 18);
-            else
+            if (m.Long != null)
             {
-                bool full = mv == 2;
-                float half = full ? MathX.Pi : 65f * Mathf.Deg2Rad;
-                float start = full ? aim + T * 14f - 1.6f : aim - half;
-                MeleeSparks(o, start, 2f * half, reach, T, MeleeSweepTime, col, seed, false);
+                r.Len = m.Long.At(0, t);
+                r.Wide = m.Long.At(1, t);
+                if (!m.Middle)
+                    r.Off += BoHalfU * (r.Len - 1f);
             }
-            Effect newest;
-            if (meleeNewest.TryGetValue(seen.Owner, out newest) && newest != fx)
-                return true;  // a newer swing has the staff
-            var pose = BoPoseAt(mv, tm, dp);
-            float ang = aim + pose.A, shAim = aim, fade = Mathf.Clamp01((BoTotal[mv] - tm) / 0.06f);
-            if (owner != null && BoHeld(owner))
-            {
-                // The return to the carry: turn to where you aim now and settle into the held pose exactly, then hand over to it.
-                seen.ModelEnd = span;
-                if (T >= span)
-                    return true;
-                fade = 1f;
-                var ks = BoKeys[mv];
-                float r0 = ks[ks.Length - 2].T, u = Mathf.Clamp01((tm - r0) / (BoTotal[mv] - r0));
-                u = u * u * (3f - 2f * u);
-                var c = BoCarry(owner);
-                float turn = (Mathf.Repeat(owner.Aim - aim + MathX.Pi, MathX.Tau) - MathX.Pi) * u;
-                ang += turn + (c.A - (owner.Aim + BoRest(0f).V.A)) * u;  // (the bob)
-                shAim += turn;
-                pose.P = Mathf.Lerp(pose.P, c.P, u);
-            }
-            else
-                seen.ModelEnd = -1f;
-            V2 dir = V2.FromAngle(ang);
-            DrawBoStaffHeld(o, dir * pose.P, dir, pose.G1, pose.G2, shAim, owner != null ? owner.Def.BodyR : 16f, fade, ArmColor(seen.Owner));
-            return true;
+            return r;
         }
 
-        /// With Visual effects off, a plain bar sliding out and fading.
-        void DrawStaffShovePlain(Effect fx, float f)
+        /// DrawArenaContents, first and last: the Ram's lunge and the Pole Kick's way round the staff are the figure drawn off its place.
+        void BoSlide(bool on)
         {
-            V2 to = fx.Pos2 - fx.Pos, dir = to.Normalized(), side = dir.Orthogonal();
-            float k = Mathf.Clamp01(fx.T / 0.2f);
-            V2 c = fx.Pos + dir * (18f + (to.Length - 24f) * EaseOut3(k));
-            Line(c - side * fx.Radius, c + side * fx.Radius, 4f, fx.Color.WithAlpha(0.9f * (1f - f)));
+            if (!fxOn || game == null)
+                return;
+            foreach (var p in game.Players.Values)
+            {
+                if (p.Weapon.Id != WeaponId.BoStaff)
+                    continue;
+                if (!on)
+                {
+                    if (boViews.TryGetValue(unchecked(p.Id + pwSalt), out var was) && was.Slid)
+                    {
+                        p.Disp = was.Keep;
+                        was.Slid = false;
+                    }
+                    continue;
+                }
+                if (p.Downed || LaunchHides(p))
+                    continue;
+                var v = BoSeen(p);
+                float t = KtClock - v.Now.At;
+                V2 off = BoSlideOf(v.Now, t);
+                if (v.Was != null && t < v.Into)
+                    off = V2.Lerp(BoSlideOf(v.Was, KtClock - v.Was.At), off, KtSoft(t / v.Into));
+                if (off.LengthSq < 0.01f)
+                    continue;
+                v.Keep = p.Disp;
+                v.Slid = true;
+                p.Disp += off;
+            }
         }
 
-        /// Three pips over the Bo Staff's bearer: a lit pip for each step done since the chain began; with two lit, the third (the
-        /// spin) pulses, since the next click is the finisher. There's no timer, so this is the only way to see where you are.
+        static V2 BoSlideOf(BoPress b, float t)
+        {
+            if (b.M.Slide == null)
+                return V2.Zero;
+            return NodOn(V2.Zero, V2.FromAngle(b.Aim), b.M.Slide.At(0, t), b.M.Slide.At(1, t));
+        }
+
+        /// NjHands and NjPlace (the 3D view): a hand's place on the staff.
+        static Vector3 BoHand(BoPoseNow s, bool left) => s.P + s.X * (left ? s.Gap : -s.Gap);
+
+        /// WpFlush: the staff as long and as thick as it is now, lit as it grows.
+        WpItem BoGrown(Player p, WpItem w)
+        {
+            if (w.G == null || w.G.Name != "BoStaff")
+                return w;
+            var s = BoNow(p);
+            w.Px *= s.Wide;
+            w.Sx *= s.Len / s.Wide;
+            float lit = Mathf.Clamp01((s.Len - 1f) * 1.4f);
+            if (lit > 0f)
+                w.Hot = BoLight[1].WithAlpha(0.55f * lit);
+            return w;
+        }
+
+        /// The Bo Staff in both gloved hands, drawn over the body in place of the model's own stick.
+        void DrawBoStaff(Player p, float t)
+        {
+            if (!BoHeld(p))
+                return;
+            var s = BoNow(p);
+            float yaw = BoFacing(p);
+            if (!In3D)
+            {
+                var v = BoSeen(p);
+                yaw += NjFire[WeaponId.BoStaff][v.Now.Slot].Clip.At(KtYaw, KtClock - v.Now.At, 0f) * Mathf.Deg2Rad;  // (the flat view has no body to turn with it)
+            }
+            V2 f = V2.FromAngle(yaw), side = -f.Orthogonal(), o = p.Disp;  // (to its right)
+            V2 x = f * s.X.x + side * s.X.y, h = o + (f * s.P.x + side * s.P.y) * BoUnit, c = h + x * (s.Off * BoUnit), dir = x.Length < 0.05f ? f : x.Normalized();
+            V2 h1 = h - x * (s.Gap * BoUnit), h2 = h + x * (s.Gap * BoUnit);
+            if (WpPose(o, 1f, "BoStaff"))  // (the 3D view: Views/Models/WeaponBlender.cs; NjPlace has it where the body does)
+            {
+                WpAdd("BoStaff", c, dir);
+                WpArms(h1, h2, dir);
+                WpDone();
+                return;
+            }
+            float half = BoHalfU * BoUnit * s.Len;
+            V2 tip = c + x * half, back = c - x * half;
+            Rgba arm = ArmColor(p.Id), dark = new Rgba(0.05f, 0.08f, 0.03f), leather = new Rgba(0.72f, 0.55f, 0.34f);
+            if (arm.A <= 0f)
+                arm = new Rgba(0.36f, 0.49f, 0.26f);
+            V2 s1 = o + f + side * 12f, s2 = o + f - side * 12f;
+            Line(s1, h1, 7.4f, dark);
+            Line(s2, h2, 7.4f, dark);
+            Line(s1, h1, 5.2f, arm);
+            Line(s2, h2, 5.2f, arm);
+            // dark rim, wood, a pale highlight, a ferrule at each end
+            Line(back, tip, 5.8f * s.Wide, new Rgba(0.08f, 0.055f, 0.03f));
+            Line(back, tip, 4.1f * s.Wide, new Rgba(0.77f, 0.59f, 0.38f));
+            Line(back + side * 1.1f, tip + side * 1.1f, 1f, new Rgba(1f, 0.94f, 0.84f, 0.35f));
+            Line(back, back + x * 10f, 6.4f * s.Wide, Game.BoStaffSage);
+            Line(tip, tip - x * 10f, 6.4f * s.Wide, Game.BoStaffSage);
+            Circle(h1, 6.2f, dark, 14);
+            Circle(h1, 4.9f, leather, 14);
+            Circle(h2, 6.2f, dark, 14);
+            Circle(h2, 4.9f, leather, 14);
+        }
+
+        /// Two rows of four pips over the head: the stance you're in on top, lit up to its place (the finisher larger, pulsing when it's next),
+        /// and the other stance's kept place dim and small under it. There's no timer, so this is the only way to see where you are.
         void DrawBoStaffPips(Player p, float t)
         {
             if (p.Downed)
                 return;
-            V2 o = p.Disp + new V2(-14f, -(p.Def.BodyR + 14f));
-            if (!Ef3D)
-                FillRect(o.X - 9f, o.Y - 6f, 46f, 12f, new Rgba(0f, 0f, 0f, 0.4f));
-            for (int i = 0; i < 3; i++)
+            V2 c = p.Disp + new V2(0f, -p.Def.BodyR - 17f);
+            for (int row = 0; row < 2; row++)
             {
-                V2 at = o + new V2(i * 14f, 0f);
-                bool lit = i < p.BoStep, finisher = i == 2 && p.BoStep == 2;
-                float pulse = 0.5f + 0.5f * Mathf.Sin(t * 12f);
-                if (Ef3D)  // (stones: Views/Models/Indicators.cs)
+                int stance = row == 0 ? p.BoStance : p.BoStance ^ 1, at = Game.BoAt(p, stance);
+                float sc = row == 0 ? 1f : 0.62f, gap = 9f * sc;
+                for (int i = 0; i < BoMotion.Steps; i++)
                 {
-                    IndOver(p, at, (i == 2 ? 4.8f : 3.9f) + (finisher ? 0.8f * pulse : 0f), default(Rgba), 0f, lit ? Game.BoStaffSage : finisher ? Game.BoStaffSage.WithAlpha(0.45f + 0.45f * pulse) : new Rgba(0.78f, 0.9f, 0.62f, 0.2f));
+                    bool fin = BoMotion.StepOf(BoMotion.Code(stance, i)).Finisher, lit = i < at, next = i == at && fin;
+                    float r = (fin ? 3.8f : 3f) * sc;
+                    Rgba col = BoLight[stance];
+                    Rgba fill = lit ? col.WithAlpha(row == 0 ? 1f : 0.55f) : next ? BoPale[stance].WithAlpha((0.6f + 0.4f * Mathf.Sin(t * 12f)) * (row == 0 ? 1f : 0.5f)) : new Rgba(1f, 1f, 1f, 0.14f);
+                    IndOver(p, c + new V2((i - 1.5f) * gap, row * 8f), r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, fill);
+                }
+            }
+        }
+
+        /// A step on the ground in the flat view, or with Visual effects off: each arc's crescent and each line's streak as it lands.
+        void DrawBoStepFx(Effect fx)
+        {
+            var s = BoMotion.StepOf(Mathf.RoundToInt(fx.Radius) % 100);
+            if (s == null || Ef3D && fxOn)
+                return;
+            V2 to = fx.Pos2 - fx.Pos, f = to.Normalized(), o = fx.Pos + f * (s.Pole + (s.Path == null ? 0f : s.Path.At(0, fx.T)));
+            float aim = to.Angle, far = to.Length / s.Reach;
+            foreach (var h in s.Hits)
+            {
+                float u = (fx.T - h.T0) / Mathf.Max(0.04f, h.T1 - h.T0), al = u < 0f ? 0f : 1f - Mathf.Clamp01((fx.T - h.T1) / 0.2f);
+                if (al <= 0f)
+                    continue;
+                if (!h.Arc)
+                {
+                    Line(o, o + f * (h.Reach * far), h.Half * 2f * al, fx.Color.WithAlpha(0.3f * al));
                     continue;
                 }
-                if (finisher)
-                    Arc(at, 6f + 2f * pulse, 1.8f, Game.BoStaffSage.WithAlpha(0.5f + 0.4f * pulse), 12);
-                Circle(at, i == 2 ? 4.5f : 3.5f, lit ? Game.BoStaffSage : new Rgba(0.78f, 0.9f, 0.62f, 0.25f), 10);
+                float a0 = aim + h.A0 * Mathf.Deg2Rad, span = (h.A1 - h.A0) * Mathf.Deg2Rad * Mathf.Clamp01(u);
+                Arc(o, h.Reach * far * 0.9f, 14f * al, fx.Color.WithAlpha(0.35f * al), 40, span < 0f ? a0 + span : a0, Mathf.Abs(span));
             }
         }
     }

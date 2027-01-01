@@ -3,7 +3,7 @@ using System;
 namespace Arena
 {
     /// Steam (the fire + water combo; enemies only): an enemy that is wet (Tsunami.cs) and burning (the Flamethrower, Fireball,
-    /// Spirit Chalk, Warhorn Volley, Incendiary Rounds...) at once flashes the water to steam. Both are used up, and a steam cloud
+    /// Warhorn Volley, Incendiary Rounds...) at once flashes the water to steam. Both are used up, and a steam cloud
     /// (ZoneKind.Steam, SteamRadius, SteamTime s) billows up where it stands, credited to whoever lit it. Enemies inside take
     /// SteamDps a second (+SteamDpsWave a wave) and their weapons are jammed (Enemy.SmokeT, as the Grenade Launcher's smoke: no
     /// attacking; bosses and mini-bosses only take the scald). A new steam within SteamMerge px of a cloud refreshes that cloud

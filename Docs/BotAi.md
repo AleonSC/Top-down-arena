@@ -38,7 +38,7 @@ What the numbers say:
   danger map, and ranking the bot's attention by it, were tried and dropped (no better over 6 runs). Step 12's cover
   behind its plates helps only once the bot is hurt.
 - Two weapons play badly: the **Scattergun** (0.33 of its paper damage; its pellets spread, and paper is point blank)
-  and the **Spirit Fan** (0.35; a Healer's shove-and-heal gust, so low boss damage is fair).
+  and the **Spirit Fan** (0.35; its old shove-and-heal gust; Updraft, `Docs/SpiritFanRework.md`, has replaced it).
 
 ## Steps (owner's picks, Nov 29)
 
@@ -50,10 +50,10 @@ What the numbers say:
    already had reads in `BotBrain.cs`; the Hive Queen needs none (won 4/4).
 2. ✅ **Alt rules for every weapon with an Alt**: Wolf Whistle, Blood Blast, Spirit Chalk, Nodachi and Vowguard (stance by
    incoming shots and crowd), Orbit Shards, Dancing Blades. The Glyph Stylus swaps by itself (`TickGlyphs`); the
-   Shuriken's Great Star needs a drawn route. Known gap: bots don't draw Spirit Chalk loops, so Ignite seldom fires.
+   Shuriken's Great Star needs a drawn route.
 3. ✅ **Combo and stance weapons**: they all have Alt rules (Katana, Nodachi, Nunchaku, Twin Blades, Censer, Blood Brawler,
    Arc Knuckles, Vowguard) and their chains play on while Fire is held; `botweapons` measures every weapon. Fixed from
-   it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan stood at 330 px with a 126 px
+   it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan of then stood at 330 px with a 126 px
    gust). (A Scattergun bot range of 150 was tried and dropped: the Tank stood point blank and its downs doubled.)
 4. ✅ **Ultimate timing** (`Core/BotUltimates.cs`): in a boss fight kept for the boss (not its adds, unless five are on
    the bot), never into a boss that can't be hurt, at once into a window (the Lich's, the Dual Reaper trapped, the
@@ -91,8 +91,8 @@ What the numbers say:
   over 8 runs each, side by side, downs 4.4 -> 3.3, taken 1778 -> 1589, its health left 20% -> 12%.
 - ✅ **The Scattergun:** point blank (105 px) on small fry; a boss or a heavy is kept at its range (150 doubled the
   Tank's downs).
-- ✅ **Spirit Chalk loops** (`Chalk.cs` `BotChalkLoop`): with three or more bunched in reach (no boss), the bot draws a
-  ring round them, then holds the line while it seals; its Alt rule sets it alight. Test in `botroles`.
+- ✅ **Spirit Chalk** (`Chalk.cs` `SpiritChalkBotAlt`): the chain at its target, Whale Breach on two or more together or
+  something big. Test in `botroles`. (The loops it used to draw went with the weapon's rework.)
 - ✅ **One-way doors:** nothing to do: the routes already cross them only the way they open (`SteerDir`, OneWayDoors.cs).
 - ✅ **Shoving into pits** (`BotTerrain.cs` `ShovePlace`): a bot with a shoving weapon lines up on the far side of a
   regular enemy from a pit near it.

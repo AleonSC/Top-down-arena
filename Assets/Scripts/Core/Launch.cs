@@ -4,7 +4,7 @@ namespace Arena
 {
     /// Launching (Docs/Height.md): one heavy move of a weapon throws what it hits up in the air.
     ///   who     the Warhammer's Hammer and Nail (each step its own height: Warhammer.cs), the Greatsword's Skyrip (and who is on its blade, GreatswordSkewer.cs), the Quarterstaff's Halo, Lantern Slam and Gathering Light, the Arc Knuckles'
-    ///           Rising Uppercut, the Halberd's Low Reap, Wheel, Butt Stroke, Ground Rend and Whirl (HalberdMotion.cs), Wind Clash's Updraft, Point Blank, Twister and both switches (WindClashMotion.cs), and the Blood Brawler's Uppercut and Double Rise (`Swing.Launch`, BloodBrawler.cs)
+    ///           Rising Uppercut, the Halberd's Low Reap, Wheel, Butt Stroke, Ground Rend and Whirl (HalberdMotion.cs), Wind Clash's Updraft, Point Blank, Twister and both switches (WindClashMotion.cs), the Spirit Fan's Lift and Great Fan (SpiritFan.cs, GreatFan.cs), and the Blood Brawler's Uppercut and Double Rise (`Swing.Launch`, BloodBrawler.cs)
     ///   aloft   for LaunchAir s it's stunned, can't hurt by touch, and floors, fire and pits don't reach it; every player's hits on it do +25%
     ///           (AirMult), the blow that threw it not included. A shove still carries it: over a pit, it falls in as it lands
     ///   not     Heavies and bosses (`Heavy`) and what never moves (an egg, a well, a portal): they take the hit and stay down

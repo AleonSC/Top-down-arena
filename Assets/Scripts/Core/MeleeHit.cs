@@ -44,7 +44,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BearTotem: case WeaponId.BoStaff: case WeaponId.Censer: case WeaponId.HeartFlail: case WeaponId.IronFist:
+                case WeaponId.BearTotem: case WeaponId.BoStaff: case WeaponId.HeartFlail: case WeaponId.IronFist:
                 case WeaponId.Kusarigama: case WeaponId.Lightbringer: case WeaponId.Nodachi:
                     return true;
             }

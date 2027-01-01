@@ -1101,7 +1101,6 @@ namespace Arena
             TickKeepsakeView(dt);  // the keepsake vote's timer on a client, a bot's vote (MapReset.cs)
             TickGates(dt);         // the shutter gates' clocks (Gates.cs)
             UpdatePropView(dt);    // crates, barrels, chests and their items (Props.cs)
-            UpdateInkView(dt);     // Chalk.cs: the chalk's tip easing, a client's ink ageing
             UpdateHiveView(dt);    // HiveCenser.cs: the swarms and pour points easing on screen
             UpdateWardenView(dt);  // Warden.cs
             UpdateHoldingCellView(dt);  // HoldingCell.cs
@@ -1370,6 +1369,10 @@ namespace Arena
             else if (LocalSwing(me, move, dodgeHeld, dt))
             {
                 // the Grapple card's swing or the glide after it moved you (Grapple.cs)
+            }
+            else if (LocalBoCarry(me, dt))
+            {
+                // the Bo Staff's Floodgate runs you ahead, its Pole Kick holds you at the pole (BoStaff.cs)
             }
             else if (ArmOn(me))
                 LocalArmRoll(me, move, aimAt, firing && !HoldControls, dt);  // Iron Armadillo: rolling, not walking (IronArmadillo.cs)
@@ -1882,11 +1885,10 @@ namespace Arena
             TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Repulse, Ram draining, thrown shields
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
-            TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing
+            TickCenser(dt);      // Censer.cs: the chain forgetting its place, heals and incense coming due, Lifelines
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand, striking and coming back
             TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
-            TickBoShoves(dt);   // BoStaff.cs: the Bo Staff's shoves landing
             TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, Gathering Light draining
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
             TickBowWind(dt);    // BowFocus.cs: Focus arrows' wind shoving what they pass
@@ -1917,7 +1919,7 @@ namespace Arena
             TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
             TickHealerKit(dt);   // KitWeapons.cs: Torii Gates, seeded enemies
             TickNimbus(dt);      // Nimbus.cs: rain under each cloud heals allies in it
-            TickChalk(dt);       // Chalk.cs: drawing, and what the ink does
+            TickChalk(dt);       // Chalk.cs: the Spirit Chalk's drawings on their way
             TickLarderHost(dt);     // LarderFaction.cs: loose bile pools, morsels stepped on with no Devourer about
             TickWardenFaction(dt);  // WardenFaction.cs: tear gas with no Warden about, the Riot Shields' bash grace
             TickHoldingCells(dt);   // HoldingCell.cs: the Warden's net and cells
@@ -1983,7 +1985,6 @@ namespace Arena
             TickRods(dt);     // LightningRod.cs: the charge running down, and the bolts this tick's hits called
             TickHelis(dt);    // AttackHelicopter.cs: the gunship's targets and rounds
             TickDogmas(dt);   // DragonsDogma.cs: the dragon's flight and bites
-            EnforcePens();    // Chalk.cs: enemies penned in by an ink loop stay inside it
             CheckGameOver();
 
             if (!session.HasPeers)
@@ -2113,6 +2114,7 @@ namespace Arena
                     ResetBurstSmg(p);  // (BurstSmg.cs)
                 TickRapier(p, dt);  // the Rapier's Tempo, its switch's cooldowns and what its move has due (Rapier.cs)
                 TickNunchaku(p, dt);  // the Nunchaku's step clock, its wheels sending shots back and the volley (Nunchaku.cs)
+                TickBoStaff(p, dt);  // the Bo Staff's step clock, the Whirlpool's pull, the Floodgate's front (BoStaff.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
                 TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
                 TickTessen(p, dt);  // the Twin Tessen's gust charge and cooldown, Tailwind (TwinTessen.cs)
@@ -2142,6 +2144,14 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
+                {
+                    string fanSrc = CreditTo("weapon");
+                    TickSpiritFan(p, dt);  // the swing under way; Fire swings below (SpiritFan.cs)
+                    dmgSrc = fanSrc;
+                }
+                else if (p.Fan.Busy)
+                    ClearSpiritFan(p);
                 if ((p.Pin.Swing >= 0 || p.Pin.Step != 0) && (p.Downed || p.Weapon.Id != WeaponId.AcupunctureNeedles))
                     ClearPincushion(p);  // AcupunctureNeedles.cs
                 if (p.Weapon.Id == WeaponId.WispLantern)
@@ -2238,6 +2248,8 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.SpiritFan)
+                    FanTrigger(p);  // Updraft: draw, lift, downburst (SpiritFan.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
                     TickPincushion(p, dt);  // two throws, the leap, the palm thrust (AcupunctureNeedles.cs)
                 else if (p.Weapon.Id == WeaponId.WispLantern)
@@ -2253,7 +2265,7 @@ namespace Arena
                 else if (ChargeWeapon(p.Weapon.Id))
                     TickBow(p);  // the bow fires when you let go
                 else if (p.Weapon.Id == WeaponId.Katana || p.Weapon.Id == WeaponId.BoStaff || p.Weapon.Id == WeaponId.Nodachi || p.Weapon.Id == WeaponId.Warhammer)
-                    TickKatanaFire(p);  // the Katana's combo, or the Bo Staff's slash, jab, spin, with the next one queued if you tap ahead (Katana.cs)
+                    TickKatanaFire(p);  // the Katana's combo, or the Bo Staff's, with the next one queued if you tap ahead (Katana.cs)
                 else if (p.Weapon.Id == WeaponId.OutOfAmmo)
                     TickOutOfAmmo(p, dt);  // Pin and Carve while Fire is held, the swats and Alt's Mincer, never a volley (OutOfAmmo.cs)
                 else if (IsBotWeapon(p.Weapon.Id))

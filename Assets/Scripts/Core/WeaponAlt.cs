@@ -11,11 +11,11 @@ namespace Arena
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaDash = 5;         // Katana: the Hayate dash
-        public const byte Shove = 6;              // Bo Staff: shove
+        public const byte BoStance = 6;           // Bo Staff: stance
         public const byte Gather = 7;             // Quarterstaff: Gathering Light
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte SearingDawn = 12;      // Lightbringer: Searing Dawn
-        public const byte Cast = 13;              // Censer: cast
+        public const byte Lifeline = 13;          // Censer: Lifeline
         public const byte Hook = 14;              // Lance: hook
         public const byte Blowback = 15;          // Twin Rifle: Blowback
         public const byte RapierStance = 17;      // Rapier: stance, by Passata or Riposte
@@ -45,7 +45,7 @@ namespace Arena
         public const byte Winterfall = 44;        // Frost Lance: Winterfall, hurled and called back (Winterfall.cs)
         public const byte Puppet = 45;            // Blood Brawler: Puppet Flail
         public const byte Tide = 46;              // Blood Blast: Tide
-        public const byte Ignite = 47;            // Chalk: ignite
+        public const byte WhaleBreach = 47;       // Spirit Chalk: Whale Breach (Chalk.cs)
         public const byte NodStance = 48;         // Nodachi: stance
         public const byte WyvernSlam = 49;        // Wyvern Staff: slam
         public const byte Downpour = 50;          // Twin Pistols: Downpour
@@ -90,7 +90,7 @@ namespace Arena
         public const byte Uproot = 90;            // Treant Rod: Uproot (TreantRod.cs)
         public const byte LockUp = 91;            // Wisp Lantern: Lock-Up (LockUp.cs)
         public const byte RingDance = 92;         // Imp Caller: the Ring Dance begins (ImpCaller.cs)
-        public const byte SpiritGale = 93;        // Spirit Fan: Spirit Gale (NinjaEngineerAlts.cs)
+        public const byte GreatFan = 93;          // Spirit Fan: the Great Fan (GreatFan.cs)
         public const byte BurstPool = 94;         // Gore Mortar: Burst Pool (HemomancerAlts.cs)
         public const byte Reel = 95;              // Leech Tendrils: Reel (HemomancerAlts.cs)
         public const byte BloodBond = 96;         // Transfusion Darts: Blood Bond (HemomancerAlts.cs)

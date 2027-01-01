@@ -24,7 +24,7 @@ namespace Arena
             return p >= at && p < at + len;
         }
 
-        public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
+        public const float BoStaffEvery = 5.6f, BoStaffSwitch = 3.9f;  // most of a stance's chain, then the other stance's by its move (BoStaff.cs)
         public const float TwinBlowEvery = 3f, TwinBlowAt = 0.8f;    // Blowback, then the walk back (TwinBlowback.cs)
 
         public const float DoubleEvery = 5.5f, DoubleAt = 1.2f;      // Both Barrels (5 s cooldown; BothBarrels.cs)
@@ -46,8 +46,8 @@ namespace Arena
             { WeaponId.Flamethrower, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.WaterGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
-            // The Bo Staff: the shove, partway into a chain so the reset shows.
-            { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffShove) },
+            // The Bo Staff: both stance changes, each with some of its stance's chain before it.
+            { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffSwitch) },
             // The Twin Rifle: hits would load Blowback (60 of them each), too slow for a preview, so it is loaded just before the press.
             { WeaponId.TwinRifle, (g, me, t, dt) =>
                 {
@@ -66,8 +66,7 @@ namespace Arena
             { WeaponId.Nimbus, (g, me, t, dt) => Tap(t, dt, 14f, 1f) },
             // Arc Lightning: Forked Volley between draws (the preview holds fire 1.05 s of every 1.3 s).
             { WeaponId.ArcLightning, (g, me, t, dt) => Tap(t, dt, 2.6f, 1.15f) },
-            // Spirit Chalk: Ignite, just after the loop round the middle dummy seals (ChalkAim).
-            { WeaponId.SpiritChalk, (g, me, t, dt) => Tap(t, dt, ChalkEvery, ChalkIgniteAt) },
+            { WeaponId.SpiritChalk, (g, me, t, dt) => Tap(t, dt, 10.5f, 0.8f) },  // Whale Breach (10 s cooldown)
 
             // --- Soldier ---
             // The Scattergun: Skeet, the grenades topped up first (they load back slowly).
@@ -92,7 +91,7 @@ namespace Arena
             { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Bear Rush (7 s cooldown): a charge through the dummies
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 10.5f, 3.5f), () => g.ShowcaseWolves(me, 4)) },  // Moon Howl (10 s cooldown); kills would grow the pack (10 each), too slow for a preview
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },       // the Rivet Fan (5 s cooldown)
-            { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },       // the Spirit Gale (6 s cooldown)
+            { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },       // the Great Fan (8 s cooldown)
             // The robot weapons: the preview never pulls the trigger, so the robot is put out first (and you hurt, for Triage).
             { WeaponId.IronFist, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },     // Ram (8 s cooldown)
             { WeaponId.StasisGun, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },    // Triage (8 s cooldown)
@@ -116,7 +115,7 @@ namespace Arena
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
             // The Lightbringer: Searing Dawn (9 s cooldown) with hurt teammates standing near (stand-ins).
             { WeaponId.Lightbringer, (g, me, t, dt) => Fill(Tap(t, dt, 9.5f, 1.5f), () => g.ShowcaseHurtAllies(false)) },
-            { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Censer Cast with Embers lit
+            { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Lifeline with Embers lit
             { WeaponId.TwinBlades, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // Twin Fang (3.5 s cooldown)
             { WeaponId.Greatsword, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) },      // Skewer and Hurl (5 s cooldown)
             { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 3.5f) },  // Passata, then Riposte (5 s cooldowns)
@@ -156,33 +155,6 @@ namespace Arena
             { WeaponId.Ofuda, (g, me, t, dt) => Tap(t, dt, ToriiEvery, ToriiAt) },  // the Torii Gate
             { WeaponId.WindClash, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },       // Tailwind and Thunderclap, in turn (4 s cooldown each)
         };
-
-        // Spirit Chalk draws where the cursor goes, so its preview moves the cursor (Chalk.cs): a loop round the middle dummy (it's penned in),
-        // Ignite, then once that ring has gone a line swept across all three. Each fits the 600 px of ink (ChalkLoopR: about 470 px of ring).
-        public const float ChalkEvery = 6.5f, ChalkLoopEnd = 1.1f, ChalkIgniteAt = 1.4f, ChalkLineAt = 4.7f, ChalkLineEnd = 5.5f;
-        public const float ChalkLoopR = 75f, ChalkLoopTurns = 1.15f, ChalkLineHalf = 150f;
-
-        /// Where the Spirit Chalk's preview puts the cursor at `t`, and whether the button is held (drawing). `target`: the middle dummy's spot.
-        public static V2 ChalkAim(float t, V2 target, V2 home, out bool draw)
-        {
-            float p = MathX.Fmod(t, ChalkEvery);
-            if (p < ChalkLoopEnd)
-            {
-                draw = true;
-                float a = MathX.Pi / 2f + MathX.Tau * ChalkLoopTurns * p / ChalkLoopEnd;  // from the side nearest you, round
-                return target + V2.FromAngle(a) * ChalkLoopR;
-            }
-            if (p >= ChalkLineAt && p < ChalkLineEnd)
-            {
-                draw = true;
-                float u = (p - ChalkLineAt) / (ChalkLineEnd - ChalkLineAt) * 2f - 1f;  // -1..1, left to right
-                float dist = home.DistanceTo(target);
-                // Along the dummies' arc (they stand on a circle round you), so the line runs through each.
-                return home + V2.FromAngle(-MathX.Pi / 2f + u * ChalkLineHalf / dist) * dist;
-            }
-            draw = false;
-            return target;
-        }
 
         public const float StarEvery = 6f, StarDrawAt = 1f, StarDrawEnd = 1.9f;
 

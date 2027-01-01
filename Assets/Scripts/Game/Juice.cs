@@ -241,7 +241,6 @@ namespace Arena
             rvSeen.Clear();  // BloodRavagerLook.cs
             burrowTrails.Clear();  // BurrowerLook.cs
             caltropHeading.Clear(); caltropLastAt.Clear();  // CaltropRunLook.cs
-            censerRigs.Clear();  // CenserLook.cs
             cereViews.Clear();  // CeremonialArmorLook.cs
             cwHeat.Clear(); cwHeatSeen.Clear();  // ConduitWebLook.cs
             decoyGhost.Clear();  // DecoyDummyLook.cs
@@ -253,7 +252,7 @@ namespace Arena
             floorLast.Clear(); floorVel.Clear();  // FloorGridLook.cs
             stepDue.Clear();  // FloorStylesLook.cs
             flStates.Clear();  // FrostLanceLook.cs
-            fumaShotTrail.Clear(); fumaViews.Clear();  // FumaLook.cs
+            fumaViews.Clear();  // FumaLook.cs
             galeSeen.Clear(); galeBelts.Clear();  // GaleWallLook.cs, GaleWall3D.cs
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
@@ -284,6 +283,7 @@ namespace Arena
             mfDisp.Clear();  // MammothFallLook.cs
             flowBodies.Clear();  // MeleeFlow.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
+            boViews.Clear(); boPaths.Clear();  // BoStaffLook.cs, BoStaffFxLook.cs
             nodViews.Clear(); nodWays.Clear();  // NodachiLook.cs, NodachiFxLook.cs
             nunViews.Clear(); nunSpots.Clear();  // NunchakuLook.cs, NunchakuFxLook.cs
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
@@ -512,6 +512,7 @@ namespace Arena
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
+            CkTick(dt);  // where the Spirit Chalk's crane and fox are, its tiger's and whale's blows (Views/Models/ChalkMoves.cs)
             HwTick();  // where the Wolf Whistle's wolves leap (Views/Models/WolfWhistleMoves.cs)
             ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)
             SerpentTick();  // where the Ofuda's Paper Serpents are (Views/Models/SerpentMoves.cs)
@@ -621,6 +622,7 @@ namespace Arena
             NeedleFeel(fx, me);  // the Acupuncture Needles' palm thrust and the Straw Doll's stabs (Views/Models/NeedleMoves.cs)
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            FanFeel(fx, me);  // the Spirit Fan's swings and the Great Fan (Views/Models/FanMoves.cs)
             WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.WolfCall)
                 HwFeel(fx, me);  // the Wolf Whistle blown (Views/Models/WolfWhistleMoves.cs)
@@ -1435,7 +1437,7 @@ namespace Arena
                 StandingShotGlow(b);  // (Views/Models/GunMuzzle.cs)
             TdGlow(1f);
             EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: in the air, Views/Models/EffectsAir.cs)
-            DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
+            DrawFumaGlow();  // the halos of the Fuma Shuriken's stolen stars (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
             DrawFlameStreamGlow();  // the streams', balls' and fire waves' light (FlameStreamLook.cs)

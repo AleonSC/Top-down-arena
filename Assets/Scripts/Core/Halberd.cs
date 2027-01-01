@@ -378,25 +378,11 @@ namespace Arena
             stepInFar = far;
         }
 
-        /// Takes you in when it's due, only as far as the first of them, and not while you walk.
+        /// Takes you in when it's due. Not while you walk.
         void TickStepIn(Player me, V2 move, float dt)
         {
-            if (stepInWait < 0f || (stepInWait -= dt) >= 0f || !move.IsZero || me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying)
-                return;
-            V2 dir = V2.FromAngle(me.Aim);
-            float fwd = stepInFar;
-            foreach (var e in Enemies.Values)
-            {
-                V2 d = e.Pos - me.Pos;
-                float along = Dot(d, dir), off = Math.Abs(Dot(d, dir.Orthogonal()));
-                if (e.Hp > 0f && along > 0f && off < e.Radius + me.Def.BodyR)
-                    fwd = Math.Min(fwd, along - e.Radius - me.Def.BodyR - 4f);
-            }
-            if (fwd < 2f)
-                return;
-            DashDir = dir;
-            dashSpeed = stepInFar / stepInTime;
-            DashT = ClampToArena(me.Pos + dir * fwd, me.Def.BodyR).DistanceTo(me.Pos) / dashSpeed;
+            if (stepInWait >= 0f && (stepInWait -= dt) < 0f && move.IsZero)
+                StepAhead(me, stepInFar, stepInTime);
         }
 
         /// The host counts the steps (Combo): a change in the count is a new one.
@@ -410,6 +396,27 @@ namespace Arena
                 return;
             var m = HalberdMotion.Of((me.HbStance == 1 ? (int)HbMove.Thrust : (int)HbMove.Sweep) + step - 1);
             StepIn(m.StepAt, m.StepTime, m.StepIn);
+        }
+
+        /// Your own game: a step ahead of `len` px over `time` s, only as far as the first enemy in the way.
+        void StepAhead(Player me, float len, float time)
+        {
+            if (me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying)
+                return;
+            V2 dir = V2.FromAngle(me.Aim);
+            float fwd = len;
+            foreach (var e in Enemies.Values)
+            {
+                V2 d = e.Pos - me.Pos;
+                float along = Dot(d, dir), off = Math.Abs(Dot(d, dir.Orthogonal()));
+                if (e.Hp > 0f && along > 0f && off < e.Radius + me.Def.BodyR)
+                    fwd = Math.Min(fwd, along - e.Radius - me.Def.BodyR - 4f);
+            }
+            if (fwd < 2f)
+                return;
+            DashDir = dir;
+            dashSpeed = len / time;
+            DashT = ClampToArena(me.Pos + dir * fwd, me.Def.BodyR).DistanceTo(me.Pos) / dashSpeed;
         }
 
         /// Your own game: until the switch's next move (Hook or Whirl) is ready, s.
