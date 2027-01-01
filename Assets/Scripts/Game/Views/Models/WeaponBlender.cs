@@ -243,6 +243,8 @@ namespace Arena
                     BmHeroArm(w.Arm, sh, at, x, body.Thick);
                     continue;
                 }
+                if (p.Weapon.Id == WeaponId.Nodachi)
+                    NodSee(p, w, at, x);  // (its wake: NodachiFxLook.cs)
                 WpDraw(w, at, x, w.Px / mU);
             }
             KtScabbard(p);  // (KatanaMoves.cs)

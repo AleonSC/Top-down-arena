@@ -358,7 +358,7 @@ namespace Arena
                 Sfx.RodentSqueak, Sfx.HeliRotor, Sfx.HeliShot, Sfx.HeliSpin, Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostBloom, Sfx.FrostFan, Sfx.FrostSlamWind,
                 Sfx.FrostSlam, Sfx.FrostBreak, Sfx.BlastSlash, Sfx.BlastFlurry, Sfx.BlastWhirl, Sfx.BlastCleave, Sfx.BlastFlight, Sfx.BlastTideGather, Sfx.BlastTideWave,
                 Sfx.ChickCut1, Sfx.ChickCut2, Sfx.ChickDraw, Sfx.ChickSpin, Sfx.ChickMoonfall, Sfx.ChickHit, Sfx.ChickHitHeavy, Sfx.ChickThrow, Sfx.ChickCross,
-                Sfx.NodNuki, Sfx.NodKesa, Sfx.NodMoon, Sfx.NodTenchi, Sfx.NodNagi, Sfx.NodKasumi, Sfx.NodNidan, Sfx.NodSenbon, Sfx.NodTsuka, Sfx.NodHiki,
+                Sfx.NodHikizuri, Sfx.NodKesagiri, Sfx.NodTatsumaki, Sfx.NodKabuto, Sfx.NodKasumi, Sfx.NodSuriage, Sfx.NodTsuka, Sfx.NodIssen, Sfx.NodEbb, Sfx.NodSurge,
                 Sfx.NodToStorm, Sfx.NodToGuard, Sfx.DtShot, Sfx.DtSpool, Sfx.LitTankEngine, Sfx.LitTankCannon, Sfx.LitTankFall,
                 Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch, Sfx.FtFireLoop, Sfx.FtWaterLoop, Sfx.FtGaleLoop, Sfx.FtFireWave, Sfx.FtWaterWave,
                 Sfx.FtGaleWave, Sfx.FtBallForm, Sfx.FtFireBurst, Sfx.FtWaterBurst, Sfx.FtGaleBurst })
