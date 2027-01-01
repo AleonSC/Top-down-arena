@@ -1,6 +1,6 @@
 # Gore Mortar rework
 
-**Status: built. The owner picked `shells` (Three Shells, Fire) and `leap` (Red Leap, Alt)** on the pick page below. Rules: `Core/GoreMortar.cs`, `Core/RedLeap.cs`; look: `Game/Views/Models/GoreMoves.cs`; clips of the real thing: `Tools/Preview/goreclip.sh`. The others stay mockups.
+**Status: built. The owner picked `shells` (Three Shells, Fire) and `leap` (Red Leap, Alt)** on the pick page below. Rules: `Core/GoreMortar.cs`, `Core/RedLeap.cs`; look: `Game/Views/Models/GoreMoves.cs`; clips of the real thing: `Tools/Preview/goreclip.sh`. The mockups' code is gone (git history has it).
 
 The owner asked for reworks of the weapon, with an Alt attack.
 
@@ -10,8 +10,7 @@ The owner asked for reworks of the weapon, with an Alt attack.
 
 ## Mockup: the pick page
 <https://claude.ai/artifact/BBdQbkqkQp3WGrYyVeWa6u>
-Picks are in the page's db, collection `picks`. Clips: `Tools/Preview/goremock.sh 1 <id> ...`; the looks are acted out
-(`today` and `today-alt` are the weapon as it is now, played by the game). **Numbers are first guesses.**
+Picks are in the page's db, collection `picks`. **Numbers are first guesses.**
 
 | Id | Alt (one; in place of Burst Pool) | What | First guess |
 |---|---|---|---|
