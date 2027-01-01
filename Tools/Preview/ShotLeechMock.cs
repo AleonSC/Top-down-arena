@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // LEECHMOCK=<look>[,<every>] (GPU=1 VIEW=3d; leechmock.sh runs it): the Leech Tendrils' rework acted out by the real figure and enemies in the real arena, with the
-// game's 3D draw code (Docs/LeechTendrilsRework.md says what each look is). A mockup: no rules are played, but for today and today-alt, which are the game itself.
+// game's 3D draw code (Docs/LeechTendrilsRework.md says what each look is). A mockup: no rules are played, but for today and today-alt, which are the game itself (the Thresher and Swallow Whole, once built).
 // Fire: thresh, frenzy, under. Alt: swallow, stride, kraken, shield, brood. The game has none of it: leechmock.sh compiles copies of a few files that ask LcPlay, LcFx, LcLift, LcBig and LeechClip first.
 // The small helpers (Ro...) are ShotOrbMock.cs's, the enemies' shots (MmFoeShot) ShotMeteorMock.cs's.
 namespace Arena {
@@ -60,8 +60,8 @@ namespace Arena {
 
     /// HemoMoves.cs, as its pose is made: this look's move, at its own time.
     void LcPlay(Player p, HmBody b, float now) {
-      if (!LcOn || p != lcMe) return; if (lcClip == null) { lcClip = new KtClip(LcClips[lcLook]); HmClipOf(HmMove.Yank); hmClips[HmMove.Yank] = new HmClip(LcClips[lcLook], 0f); }
-      b.Move = HmMove.Yank; b.At = now - lcT; b.Began = now - 1f; b.Pace = 1f;
+      if (!LcOn || p != lcMe) return; if (lcClip == null) { lcClip = new KtClip(LcClips[lcLook]); HmClipOf(HmMove.Thresher); hmClips[HmMove.Thresher] = new HmClip(LcClips[lcLook], 0f); }
+      b.Move = HmMove.Thresher; b.At = now - lcT; b.Began = now - 1f; b.Pace = 1f;
     }
     Vector3 LcHand(int s, float ahead = 0f) => HmHand(lcMe, HmBodyOf(lcMe), s, ahead);
     static float LcUp(float t) => lcClip == null ? 0f : lcClip.At(KtUp, t, 0f) * MsHeroU;
@@ -366,7 +366,7 @@ static partial class Shot {
     float from = float.Parse(Environment.GetEnvironmentVariable("LTFROM") ?? "0", inv), until = float.Parse(Environment.GetEnvironmentVariable("LTTO") ?? "99", inv);
     for (int i = -60; i < len * 60f; i++) {
       float real = Mathf.Max(0f, i / 60f), t = script(real), dt = i <= 0 ? 1f / 60f : Mathf.Max(0f, t - was); was = t; ArenaApp.lcT = t; g.State = MatchState.Fighting; me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp; me.Pos = me.Disp = home + (today ? V2.Zero : ArenaApp.LcBody(t)); me.Aim = 0f; me.AimAt = me.Pos + new V2(220f, 0f);
-      if (today) {  // the game itself: Fire held, then let go; or the Alt after a while of holding
+      if (today) {  // the game itself: Fire held; or the Alt
         bool fire = i >= 12 && i < (look == "today" ? 192 : 102), alt = look == "today-alt" && i >= 102 && i < 105; foreach (var e in foes) { e.FireT = 99f; e.Speed = 0f; }
         host.Poll(); g.FixedStep(1f / 60f, new PlayerInput { AimAt = home + new V2(150f, 0f), Fire = fire, WeaponAction = alt }); g.Update(1f / 60f); me.Pos = me.Disp = home; me.AimAt = home + new V2(150f, 0f); me.Aim = 0f; foreach (var e in foes) { if (i < 2) { var s = spots[foes.IndexOf(e)]; e.Pos = home + new V2(s[1], s[2]); } e.Disp = e.Pos; } foreach (var p in g.Players.Values) { if (p != me) p.Pos = new V2(150f, 820f); p.Disp = p.Pos; }
       } else { g.Effects.Clear(); ArenaApp.LcLifts.Clear();

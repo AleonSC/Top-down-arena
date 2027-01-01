@@ -91,7 +91,7 @@ namespace Arena
         public const byte RingDance = 92;         // Imp Caller: the Ring Dance begins (ImpCaller.cs)
         public const byte GreatFan = 93;          // Spirit Fan: the Great Fan (GreatFan.cs)
         public const byte BurstPool = 94;         // Gore Mortar: Burst Pool (HemomancerAlts.cs)
-        public const byte Reel = 95;              // Leech Tendrils: Reel (HemomancerAlts.cs)
+        public const byte SwallowWhole = 95;      // Leech Tendrils: Swallow Whole (SwallowWhole.cs)
         public const byte BloodBond = 96;         // Transfusion Darts: Blood Bond (HemomancerAlts.cs)
         public const byte CrimsonMaw = 97;        // Sanguine Orb: the Crimson Maw (CrimsonMaw.cs)
         public const byte VeinSnap = 98;          // Vein Tether: Snap (HemomancerAlts.cs)

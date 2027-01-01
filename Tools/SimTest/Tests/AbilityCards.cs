@@ -502,20 +502,16 @@ static partial class Program
         var pl0 = shot(WeaponId.GoreMortar, "Deep Pool", 0); var pl2 = shot(WeaponId.GoreMortar, "Deep Pool", 2);
         Check(near(pl2.Pool / pl0.Pool, 1.6f, 0.001f) && near(pl2.PoolTime - pl0.PoolTime, 4f, 0.001f), "Deep Pool: the clot's pool is 30% bigger and lasts 2 s longer per card");
 
-        var graspsF = typeof(Game).GetField("pendingGrasps", flags);
+        var leechPower = typeof(Game).GetMethod("LeechPower", flags);
         var bloodHit = typeof(Game).GetMethod("BloodShotHit", flags);
         Func<int, float[]> leech = n =>
         {
             arm(WeaponId.LeechTendrils, "Hungry Tendrils", n);
-            ((IList)graspsF.GetValue(g)).Clear();
-            fireB();
-            var gr = ((IList)graspsF.GetValue(g))[0];
-            float d = (float)gr.GetType().GetField("Dmg").GetValue(gr);
-            ((IList)graspsF.GetValue(g)).Clear();
+            float d = (float)leechPower.Invoke(g, new object[] { me });
             return new[] { d, me.Stats.LeechDrainMult };
         };
         var le0 = leech(0); var le1 = leech(1);
-        Check(near(le1[0] / le0[0], 1.15f, 0.001f) && near(le1[1] / le0[1], 1.3f, 0.001f), "Hungry Tendrils: the tendrils charge 30% faster and their bursts hit 15% harder");
+        Check(near(le1[0] / le0[0], 1.15f, 0.001f) && near(le1[1] / le0[1], 1.3f, 0.001f), "Hungry Tendrils: the tendrils heal you 30% more and hit 15% harder");
 
         var tr0 = shot(WeaponId.TransfusionDarts, "Generous Blood", 0); var tr1 = shot(WeaponId.TransfusionDarts, "Generous Blood", 1);
         Check(near(tr1.HealAlly / tr0.HealAlly, 1.3f, 0.001f), "Generous Blood: each dart gives an ally 30% more health");

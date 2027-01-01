@@ -299,6 +299,8 @@ namespace Arena
                 }
                 case WeaponId.LeechTendrils:
                     WpPut("LeechMaw");
+                    if (LtAway(p))  // (out, or wound into the great leech: LeechMoves.cs)
+                        break;
                     for (int k = -1; k <= 1; k++)  // three tendrils feeling their way forward, a mouth on each
                     {
                         float px = 4.5f, py = k * 1.4f, pz = 0f;

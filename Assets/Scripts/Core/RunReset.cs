@@ -42,8 +42,8 @@ namespace Arena
             // Ninja
             fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); tessenRuns.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
-            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear();
-            pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
+            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear(); gulps.Clear();
+            pendingBeams.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
             arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();
             frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); liveRuns.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();

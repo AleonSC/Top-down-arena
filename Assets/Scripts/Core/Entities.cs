@@ -167,7 +167,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 3 Blood Bond, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -302,6 +302,7 @@ namespace Arena
         Strike,
         Supernova,  // the Radiant Orb's Alt gathering (Pos = where, Pos2 = the caster, Radius = owner * 1000 + its reach; Core/Supernova.cs)
         SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
+        SwallowWhole,  // Leech Tendrils' Alt (Core/SwallowWhole.cs, Game/Views/Models/LeechMoves.cs): Pos2 = (whose, what: Game.SwallowFxStart...), Pos = the Hemomancer, the spot or the one swallowed, Radius = the spot's reach or the one swallowed's id
         Target,
         TaserHit,
         TessenCrane,  // one of the Twin Tessen's Thousand Cranes (Pos = where it's bound, Pos2 = (the enemy's id or -1, which crane), Radius = the owner, Dur = when it lands + Game.TtCraneTail)
@@ -310,6 +311,7 @@ namespace Arena
         ThornBloom,  // ThornBloom: the burst of needles out of a Hemomancer (Pos = them, Pos2 = (their id, the aim the ring starts from), Radius = needles); ThornNeedle: one needle (Pos = from, Pos2 = where it stops, Radius = 1 it struck an enemy, Dur = flight + Game.TbNeedleTail); ThornTendril: one jump of a tendril (Pos = from, Pos2 = to, Radius = the jump from 0, Color.A = its start delay / 4 s, Game.TbTendrilDelay; Core/ThornBloom.cs, Game/ThornBloomLook.cs)
         ThornNeedle,
         ThornTendril,
+        Thresh,  // Leech Tendrils' Thresher (Core/Thresher.cs, Game/Views/Models/LeechMoves.cs): Pos2 = (whose, what: Game.ThreshFxStart...), Pos = the Hemomancer, the one seized or the spot, Radius = the one seized's id or the spot's reach
         ThugSlam,  // a Thug's throw or charge ending (Pos = where, Pos2 = (Game.SlamLand a Rioter thrown down / SlamDrop dropped / SlamWall it ran into a wall / SlamWallPlates and its plates broke, the way it sprays), Radius = its reach; Core/ThugToss.cs, Game/Views/Models/ThugMoves.cs)
         TitanSlam,
         TitheSnap,
@@ -896,8 +898,10 @@ namespace Arena
         LayOnHands,  // Knight ability (KnightAbilitySoundBank.cs)
         LeapSlamJump,  // Knight ability (KnightAbilitySoundBank.cs)
         LeapSlamLand,  // Knight ability (KnightAbilitySoundBank.cs)
-        LeechDrain,
+        LeechDrive,  // Leech Tendrils (Thresher.cs, SwallowWhole.cs, LeechSoundBank.cs): all of them driven into the floor (and the cannonball landing); the tendrils seizing; lashing out; one slammed down.
         LeechGrab,
+        LeechLash,
+        LeechSlam,
         LegionHowl,
         LevelUp,
         LifelineSurge,
@@ -1235,6 +1239,9 @@ namespace Arena
         SupplyFlare,
         SupplyLand,
         SupplyPack,
+        SwallowGulp,  // Swallow Whole: the lumps going down its throat; the leech winding up and lunging, from the press; them spat out.
+        SwallowLunge,
+        SwallowSpit,
         SwarmCut,
         SwarmerChomp,  // The melee rushers (MeleeSounds.cs, from Docs/Mockups/melee-enemy-sounds.html): made on every machine from the enemies' replicated state, never sent.
         SwarmerDie,
@@ -1636,9 +1643,6 @@ namespace Arena
         public float TitheClock;  // Vein Tithe (VeinTithe.cs), replicated: seconds since the cast (0 = not holding anyone)
         public readonly List<int> Tithed = new List<int>();  // Vein Tithe: the enemies held right now, in the order the tendrils reach them (replicated)
         public bool HarvestMastered;  // (host)
-        public readonly List<int> Grasp = new List<int>();  // Leech Tendrils: the enemies held right now (replicated)
-        public readonly List<float> GraspCharge = new List<float>();  // Leech Tendrils: how far each held enemy has built up toward its blast, 0..1, parallel to Grasp (replicated)
-        public float GraspCd, GraspDmg;  // host: Leech Tendrils' cooldown left after a blast or a release, and the damage a full blast does per tendril
         public float CaltropPower = 1f; public bool CaltropMastered;  // host: Caltrop Run's cast
         public readonly float[] WallPlateHp = new float[WallPlates];  // host: Shield Wall plate health
         public float WallPlateMax;                                    // host: what each plate started with

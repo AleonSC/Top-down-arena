@@ -13,10 +13,10 @@ namespace Arena
         {
             None,
             // the weapons' strings and shots
-            LashCrack, LashBack, LashSnap, LashReap, BlastSlash, BlastBack, BlastFlurry, BlastWhirl, BlastCleave, BlastCrescent, Lob, Yank, Dart, VolleyServe, VolleyReturn, VolleySpike,
+            LashCrack, LashBack, LashSnap, LashReap, BlastSlash, BlastBack, BlastFlurry, BlastWhirl, BlastCleave, BlastCrescent, Lob, Thresher, Dart, VolleyServe, VolleyReturn, VolleySpike,
             MoonHookR, MoonHookL, MoonWhirl, MoonFall, Jab, Cross, Uppercut, DoubleRise, Flurry, Reel, HeartRip, SpearR, SpearL, Recall, CatchR, CatchL,
             // their Alts
-            TideGather, TideWave, PoolBurst, HaulIn, Bond, CrimsonMaw, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
+            TideGather, TideWave, PoolBurst, SwallowWhole, Bond, CrimsonMaw, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
@@ -75,12 +75,16 @@ namespace Arena
                 + "|R .1 -5 7,.22 -10 9,.42 -10 9|E .13 0,.16 1,.25 1,.32 0|g .02 0,.12 .9,.2 0", 0.24f),
 
             // --- Leech Tendrils ---
-            [HmMove.Yank] = Hm("h 0 22 5 28,.05 24 5 28,.13 4 15 30,.24 6 15 27,.36 11 11 25|b 0 0 0,.13 18 20,.36 6 4|l 0 14 -2 26,.13 13 -12 28,.36 8 -12 23|n 0 20,.05 24,.14 -18,.26 -10,.36 2|c 0 6,.05 7,.14 4,.36 3|w 0 -14,.05 -18,.14 34,.36 16|R 0 -9 8,.13 -13 9,.36 -10 8|L 0 12 -6,.13 9 -6,.36 8 -6"
-                + "|e .04 0,.06 1,.17 1,.24 0"),
-            [HmMove.HaulIn] = Hm("h 0 22 5 28,.09 26 6 29,.24 3 15 23,.32 1 16 21,.44 3 15 22|b 0 0 0,.24 14 24,.44 10 16|l 0 14 -3 26,.09 26 -5 28,.24 8 -7 21,.32 5 -9 19,.44 6 -10 20|n 0 16,.09 32,.24 -26,.34 -22,.44 -10|c 0 5,.09 6,.24 10,.36 9,.44 6|w 0 -10,.09 -18,.24 30,.44 20"
-                + "|L 0 8 -6,.09 15 -7,.44 15 -7|R 0 -7 8,.24 -13 10,.44 -13 10|e .06 0,.1 1,.25 1,.31 0|E .06 0,.1 1,.25 1,.31 0", 0.34f),
 
             // --- Transfusion Darts ---
+            [HmMove.Thresher] = Hm("h 0 14 9 24,.08 -10 17 36,.15 27 4 30,.3 25 5 28,.36 15 6 20,.48 0 9 60,.6 25 11 9,.68 23 9 12,.77 -2 4 62,.87 23 -7 9,.97 20 2 16,1.06 -8 18 42,1.15 14 -14 56,1.24 6 8 62,1.36 -9 5 60,1.46 25 4 7,1.8 24 4 8,2.25 14 9 24|b 0 0 0,.08 130 50,.15 0 0,.36 0 5,.48 0 100,.6 10 -30,.68 10 -20,.77 0 100,.87 -25 -30,1.06 70 50,1.15 -40 60,1.24 0 80,1.36 0 125,1.46 0 -40,1.8 0 -35,2.25 0 0"
+                + "|l 0 6 -12 21,.08 12 -14 31,.15 -6 -19 24,.3 -2 -17 24,.36 14 -5 18,.48 -2 -5 57,.6 19 -7 10,.77 -2 -8 58,.87 19 -14 9,1.06 2 -12 38,1.15 6 -18 50,1.24 2 -6 60,1.36 -9 -5 58,1.46 24 -5 7,1.8 23 -5 8,2.25 6 -12 21|g 0 0,.9 0,1.1 1,1.44 1,1.5 0"
+                + "|w 0 11,.08 46,.15 -30,.36 -6,.48 6,.6 -26,.77 -4,.87 30,1.06 46,1.15 -30,1.24 8,1.36 0,1.8 0,2.25 11|n 0 6,.08 -8,.15 28,.36 16,.48 -20,.6 40,.68 32,.77 -22,.87 42,.97 24,1.06 0,1.24 -10,1.36 -30,1.46 54,1.8 46,2.25 6|c 0 2,.08 6,.15 7,.36 10,.48 -2,.6 11,.77 -2,.87 11,1.06 8,1.24 0,1.36 -3,1.46 14,1.8 13,2.25 2|u 0 0,1.14 0,1.34 26,1.38 25,1.46 0,2.25 0"
+                + "|R 0 -5 6.5 0,.08 -11 7 0,.48 -7 8 0,.6 -14 9 0,1.1 -9 8 0,1.34 -9 6 9,1.46 -15 9 0,1.8 -15 9 0,2.25 -5 6.5 0|L 0 5.5 -6 0,.08 7 -7 3,.15 15 -7 0,.48 9 -8 0,.6 14 -8 0,1.1 9 -8 0,1.34 3 -6 13,1.46 13 -10 0,1.8 13 -10 0,2.25 5.5 -6 0", 1.2f),
+            [HmMove.SwallowWhole] = Hm("h 0 14 9 24,.12 -6 13 26,.3 -12 9 27,.4 24 4 30,.52 29 4 29,.62 27 4 30,.78 12 6 30,1.0 10 6 32,1.18 -7 6 40,1.28 28 4 31,1.5 27 4 31,1.75 20 6 28,2.2 14 9 24|b 0 0 0,.12 10 10,.52 0 0,.8 0 30,1.18 0 50,1.28 0 0,2.2 0 0"
+                + "|l 0 6 -12 21,.12 -6 -9 26,.3 -12 -5 27,.4 24 -4 30,.52 29 -4 29,.62 27 -4 30,.78 12 -6 30,1.0 10 -6 32,1.18 -7 -6 40,1.28 28 -4 31,1.5 27 -4 31,1.75 18 -8 27,2.2 6 -12 21|g 0 0,.1 1,.34 1,.4 0"
+                + "|w 0 11,.12 20,.3 24,.42 0,1.18 0,1.5 0,2.2 11|n 0 6,.12 4,.3 -10,.42 34,.52 40,.62 32,.78 -10,1.0 -14,1.18 -26,1.28 44,1.5 38,1.75 16,2.2 6|c 0 2,.12 8,.3 9,.42 8,.52 10,.78 8,1.0 7,1.18 5,1.28 12,1.5 11,2.2 2|u 0 0,1.28 0,2.2 0"
+                + "|R 0 -5 6.5 0,.2 -12 7 0,.42 -16 8 0,.7 -16 8 0,.84 -11 8 0,1.18 -12 8 0,1.28 -18 9 0,1.6 -18 9 0,2.2 -5 6.5 0|L 0 5.5 -6 0,.2 6 -7 0,.34 9 -7 5,.42 16 -8 0,.8 14 -8 0,1.18 9 -8 4,1.28 17 -8 0,1.6 17 -8 0,2.2 5.5 -6 0", 1.5f),
             [HmMove.Dart] = Hm("h 0 14 5 26,.03 8 7 29,.09 12 6 27,.18 15 5 26|b 0 0 0,.03 0 20,.1 0 6,.18 0 0|l 0 13 -2 23,.03 8 -3 26,.09 12 -2 24,.18 14 -2 23|n 0 9,.03 -1,.1 6|c 0 3,.035 4,.18 2.5|w 0 12,.03 24,.12 14|s 0 0,.03 3,.14 0|e 0 .7,.05 .4,.1 0"),
             [HmMove.Bond] = Hm("l 0 9 -8 27,.1 9 1 29,.17 8 1 29,.26 25 -8 32,.42 24 -9 33,.56 18 -10 28|h 0 11 9 24,.12 4 15 22,.3 -1 17 24,.56 3 15 24|b 0 0 0,.2 30 -20,.56 14 -8|n 0 6,.13 22,.18 20,.27 14,.42 10|c 0 3,.14 6,.27 3,.56 3|w .1 -14,.17 -20,.27 32,.42 26,.56 14|L .12 6 -6,.26 14 -6,.56 14 -6"
                 + "|R .12 -6 7,.26 -10 8,.56 -10 8|g .02 0,.15 1,.22 0|E .16 0,.19 1,.3 1,.38 0", 0.32f),
@@ -223,7 +227,7 @@ namespace Arena
 
         // --- What it holds on to ------------------------------------------------------------------------------------------------
 
-        enum HmHold { None, Charge, Grasp, Tether, Swarm, Moons, Leash, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
+        enum HmHold { None, Charge, Tether, Swarm, Moons, Leash, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
 
         /// A pose kept up while something goes on: into it, then round from `From` to its last pose for as long as it lasts (the Charge: by how far it's drawn);
         /// `Shake`: how much it strains.
@@ -244,9 +248,6 @@ namespace Arena
             System.Action<HmHold, string, float, float> H = (h, poses, from, shake) => a[(int)h] = new HmHeld(poses, from, shake);
             // the mortar drawn down to the hip and tipped at the sky, the other hand under its barrel
             H(HmHold.Charge, "h 0 14 6 24,.4 9 9 21,1 3 10 19|b 0 0 5,.4 -2 30,1 -4 50|l 0 19 -3 22,.4 18 -3 25,1 14 -2 28|c 0 3,1 8|n 0 8,1 -11|w 0 12,1 32|R 0 -5 7,.3 -9 8,1 -11 9|L 0 6 -6,1 9 -6|g 0 .1,1 1", 0f, 0.5f);
-            // the tendrils out: hauling back on them, letting out, hauling back
-            H(HmHold.Grasp, "h 0 7 14 29,.09 26 4 29,.26 22 5 27,.58 17 7 25,.94 23 5 28,1.26 22 5 27|b 0 0 0,.58 4 6,.94 0 0,1.26 0 0|l 0 8 -12 24,.26 15 -2 26,.58 11 -2 25,.94 16 -2 27,1.26 15 -2 26|n 0 -4,.1 28,.26 18,.58 2,.94 22,1.26 18|c 0 3,.26 6,.58 8.5,.94 6,1.26 6"
-                + "|w 0 28,.1 -20,.26 -12,.58 6,.94 -16,1.26 -12|L .06 7 -6,.14 13 -6,1.26 13 -6|R .06 -6 8,.14 -10 8,1.26 -10 8|g .2 .4,.58 1,1.26 .4", 0.26f, 0.35f);
             // the tether: one hand on it, the other on its own heart, and both beating
             H(HmHold.Tether, "h 0 14 9 25,.12 23 5 28,.3 22 5 27,.42 24 5 29,.56 22 5 27,.68 23 5 28,1.2 22 6 27|b 0 0 0|l 0 7 -11 24,.14 9 -3 30,.3 9 -3 30,.42 8 -3 29,.56 9 -3 30,.68 8 -3 29,1.2 9 -3 30|n 0 6,.14 12,.3 9,.42 14,.56 9,.68 12,1.2 9|c 0 2,.14 4,.42 5,.56 4,1.2 4|w 0 10,.14 -14,1.2 -14"
                 + "|s .3 0,.8 4,1.2 0|L .06 7 -6,.14 11 -6,1.2 11 -6|R .06 -6 7,.14 -8 8,1.2 -8 8|g .1 0,.3 .5,.42 1,.56 .4,1.2 .5", 0.3f, 0f);

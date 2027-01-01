@@ -48,7 +48,7 @@ namespace Arena
                     if (!p.Downed && !KtHas(p))  // (the Katana's moves leave the blade's own light: Views/Models/KatanaMoves.cs)
                         FeedAir(AirPlayerKey + p.Id, p.Disp, p.Def.BodyR, p.Def.Color, dt);
                 foreach (var e in game.Enemies.Values)
-                    if (e.Hp > 0f && !game.IsSpawning(e) && !GfRides(e) && !WgRides(e))
+                    if (e.Hp > 0f && !game.IsSpawning(e) && !GfRides(e) && !WgRides(e) && e.GulpBy == 0 && !LtHolds(e, out _))  // (on a tendril: LeechMoves.cs)
                         FeedAir(AirEnemyKey + e.Id, e.Disp, e.Radius, e.Def.Color, dt);
                 foreach (var m in game.Minions.Values)
                     if (!game.ImpFlies(m) && (m.Kind != MinionKind.Wolf || m.T >= 0f))  // (fire behind an imp: ImpCallerLook.cs; a pack wolf leaves its own light: Views/Models/WolfWhistleMoves.cs)

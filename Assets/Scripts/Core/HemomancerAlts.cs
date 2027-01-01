@@ -13,7 +13,7 @@ namespace Arena
     /// The Hemomancer's late Alts' host state (LateAlts.cs).
     public partial class Player
     {
-        public float HmPoolAt, HmReelAt, HmBondAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
+        public float HmPoolAt, HmSwallowAt, HmBondAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
         public int BondTo;     // host: Blood Bond: the ally you're tethered to (while BondT runs)
         public float BondT;    // host: Blood Bond's time left
         public readonly List<VeinSnapHit> SnapLog = new List<VeinSnapHit>();  // host: Vein Tether's beam ticks of the last SnapWindow s
@@ -23,8 +23,7 @@ namespace Arena
     /// (RivetGun.cs): your own game keeps the cooldown (hemoAltCd) and sends the press; the host checks it again on its clock.
     ///   - Gore Mortar, Burst Pool (WeaponAlt.BurstPool): the newest Blood Pool you made erupts, BurstPoolDmg to every enemy in it,
     ///     taunting them BurstPoolTaunt s; the pool is used up. No pool out: nothing, no cooldown.
-    ///   - Leech Tendrils, Reel (WeaponAlt.Reel): every enemy the tendrils hold is yanked to ReelTo px from you (Heavy ones and
-    ///     bosses stay put) and hit for ReelBase + ReelPerSec a second it was held (up to ReelMax), then let go. Nothing held: nothing.
+    ///   - Leech Tendrils, Swallow Whole (WeaponAlt.SwallowWhole): its own file and effect, SwallowWhole.cs.
     ///   - Transfusion Darts, Blood Bond (WeaponAlt.BloodBond): a tether to the ally nearest the cursor within BondReach of you for
     ///     BondTime s: your darts heal them BondHealMult times (BondHeal, from HealAllyHit), and BondShare of the damage they take
     ///     moves onto you (BondSoak, from Damage), never past your blood floor. No ally in reach: nothing.
@@ -37,11 +36,10 @@ namespace Arena
     public partial class Game
     {
         public const float BurstPoolCd = 5f, BurstPoolDmg = 50f, BurstPoolTaunt = 2f;
-        public const float ReelCd = 6f, ReelTo = 50f, ReelBase = 10f, ReelPerSec = 20f, ReelMax = 40f;
         public const float BondCd = 12f, BondTime = 5f, BondReach = 400f, BondHealMult = 2f, BondShare = 0.5f;
         public const float SnapCd = 6f, SnapWindow = 2f, SnapLock = 0.5f;
-        public const int HaPool = 1, HaReel = 2, HaBond = 3, HaSnap = 5;  // FxKind.HemoAlt's kinds
-        public const float HaPoolFx = 0.9f, HaReelFx = 0.55f;
+        public const int HaPool = 1, HaBond = 3, HaSnap = 5;  // FxKind.HemoAlt's kinds
+        public const float HaPoolFx = 0.9f;
 
         /// FxKind.HemoAlt's Pos2.X: which Alt, and whose.
         public static float HaCode(int what, int owner) => what + 16 * owner;
@@ -49,8 +47,8 @@ namespace Arena
         public static int HaOwner(Effect fx) => (int)fx.Pos2.X >> 4;
 
         static readonly WeaponId[] HaWeapons = { WeaponId.GoreMortar, WeaponId.LeechTendrils, WeaponId.TransfusionDarts, WeaponId.SanguineOrb, WeaponId.VeinTether };
-        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.Reel, WeaponAlt.BloodBond, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
-        static readonly float[] HaCds = { BurstPoolCd, ReelCd, BondCd, CrimsonMawCd, SnapCd };
+        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.SwallowWhole, WeaponAlt.BloodBond, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
+        static readonly float[] HaCds = { BurstPoolCd, SwallowCd, BondCd, CrimsonMawCd, SnapCd };
         readonly float[] hemoAltCd = new float[5];  // your own game: until each is ready again
 
         static int HaSlot(WeaponId id) => Array.IndexOf(HaWeapons, id);
@@ -82,7 +80,6 @@ namespace Arena
             switch (k)
             {
                 case 0: return NewestPool(me) != null;
-                case 1: return me.Grasp.Count > 0;
                 case 2: return BondPick(me, aimAt) != null;
                 default: return true;
             }
@@ -99,7 +96,7 @@ namespace Arena
             switch (k)
             {
                 case 0: HostBurstPool(p); break;
-                case 1: HostReel(p); break;
+                case 1: HostSwallow(p); break;
                 case 2: HostBloodBond(p, target); break;
                 case 3: HostCrimsonMaw(p, target); break;
                 case 4: HostSnap(p, target); break;
@@ -128,7 +125,7 @@ namespace Arena
             return null;
         }
 
-        /// Host, every tick: Blood Bonds run out (or break when either of you goes down); the Crimson Maws chew on.
+        /// Host, every tick: Blood Bonds run out (or break when either of you goes down); the Crimson Maws chew on, the great leeches swallow.
         void TickHemomancerAlts(float dt)
         {
             foreach (var p in Players.Values)
@@ -146,6 +143,7 @@ namespace Arena
                 }
             }
             TickCrimsonMaws(dt);  // (CrimsonMaw.cs)
+            TickGulps(dt);  // (SwallowWhole.cs)
         }
 
         // --- Gore Mortar: Burst Pool -------------------------------------------------------------
@@ -194,54 +192,6 @@ namespace Arena
                     boss |= e.Def.IsBoss;
                 }
             return g.Tap(n >= 2 || boss, 1f);
-        }
-
-        // --- Leech Tendrils: Reel ----------------------------------------------------------------
-
-        void HostReel(Player p)
-        {
-            if (p.Grasp.Count == 0 || hostClock < p.HmReelAt)
-                return;
-            p.HmReelAt = hostClock + ReelCd;
-            bool was = firingWeapon;
-            firingWeapon = true;
-            for (int i = 0; i < p.Grasp.Count; i++)
-            {
-                Enemy e;
-                if (!TryFoe(p.Grasp[i], out e) || e.Hp <= 0f)
-                    continue;
-                float charge = i < p.GraspCharge.Count ? p.GraspCharge[i] : 0f;
-                float held = charge * GraspFuse / Math.Max(0.01f, p.Stats.LeechDrainMult);  // (Hungry Tendrils fill the fuse faster: the seconds are the same)
-                float dmg = Math.Min(ReelMax, ReelBase + ReelPerSec * held) * p.Stats.DmgMult;
-                bool heavy = Heavy(e);
-                BroadcastFx(FxKind.HemoAlt, e.Pos, new V2(HaCode(HaReel, p.Id), e.Id), Defs.BulletColor(Defs.LeechShot).WithAlpha(heavy ? 1f : 0.5f), e.Radius, HaReelFx, Sfx.None);
-                if (!heavy)
-                {
-                    V2 dir = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
-                    float stop = Math.Max(ReelTo, p.Def.BodyR + e.Radius + 4f);
-                    if (e.Pos.DistanceTo(p.Pos) > stop)
-                        KnockEnemy(e, ClampToArena(p.Pos + dir * stop, e.Radius) - e.Pos);  // a hard slide in (Knock.cs)
-                    e.GraspT = Math.Max(e.GraspT, 0.4f);  // dazed a moment where it lands
-                }
-                HurtEnemy(e, dmg, p.Id);
-            }
-            firingWeapon = was;
-            p.Grasp.Clear();
-            p.GraspCharge.Clear();
-            p.GraspCd = GraspCooldown;  // the tendrils need a moment, as after a burst
-            BroadcastSound(Sfx.ExsanguinateLash);
-        }
-
-        /// WeaponDef.BotAlt: Reel once what it holds has been held long enough for the full hit.
-        static bool LeechTendrilsBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            if (me.Grasp.Count == 0 || g.HemomancerAltCd(WeaponId.LeechTendrils) > 0f)
-                return false;
-            float most = 0f;
-            foreach (var c in me.GraspCharge)
-                most = Math.Max(most, c);
-            return g.Tap(most * GraspFuse >= (ReelMax - ReelBase) / ReelPerSec, 1f);
         }
 
         // --- Transfusion Darts: Blood Bond ----------------------------------------------------------

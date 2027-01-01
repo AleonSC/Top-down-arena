@@ -435,6 +435,11 @@ namespace Arena
                 ResetVolleySwing(p);  // BloodVolley.cs: a swing not landed yet is dropped, the ball flies on
                 return;
             }
+            if (p.Weapon.Id == WeaponId.LeechTendrils)
+            {
+                DropThresh(p);  // Thresher.cs: whoever it's swinging falls
+                return;
+            }
             if (p.Weapon.Id == WeaponId.SpiritFan)
             {
                 ResetFanSwing(p);  // SpiritFan.cs: a swing not landed yet is dropped, the chain keeps its place

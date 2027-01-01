@@ -835,12 +835,21 @@ static partial class Program
                     // A beam, an implosion, the Blood Brawler's string, a tendril, or an air blast has no shots to follow: an enemy just inside its range is hit, one just past it isn't.
                     Func<float, bool> Hits = edge =>
                     {
-                        me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;
                         g.Enemies.Clear();
                         var dummy = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", flags).Invoke(g, new object[] { EnemyType.Grunt, new V2(120f, 450f), 0f, 0, false });
                         dummy.Pos = new V2(120f + edge + dummy.Radius, 450f);
                         dummy.Hp = dummy.MaxHp = 1e5f; dummy.SpawnT = 0f;
                         me.AimAt = dummy.Pos;  // an implosion goes where you click
+                        if (w.Id == WeaponId.LeechTendrils)  // (whom they seize, a moment after the press)
+                        {
+                            me.Thresh.On = false; me.FireCd = me.StunT = 0f;
+                            for (int k = 0; k < 14; k++)
+                            {
+                                dummy.Pos = new V2(120f + edge + dummy.Radius, 450f); me.Pos = new V2(120f, 450f);
+                                g.FixedStep(dt, new PlayerInput { Fire = k < 3, AimAt = new V2(1500f, 450f) });
+                            }
+                            return me.Thresh.Ids.Contains(dummy.Id);
+                        }
                         volley.Invoke(g, new object[] { me, 0f, extra });
                         host.Poll(); dummy.FrozenT = 1f; dummy.Pos = new V2(120f + edge + dummy.Radius, 450f); me.Pos = new V2(120f, 450f);
                         g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
@@ -849,7 +858,7 @@ static partial class Program
                             dummy.Pos = new V2(120f + edge + dummy.Radius, 450f); me.Pos = new V2(120f, 450f);
                             g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
                         }
-                        return w.Id == WeaponId.LeechTendrils ? me.Grasp.Contains(dummy.Id) : dummy.Hp < dummy.MaxHp;  // (tendrils only hold on; they hurt when they burst)
+                        return dummy.Hp < dummy.MaxHp;
                     };
                     bool inside = Hits(range - 4f), outside = Hits(range + (w.Id == WeaponId.VeinTether ? Game.VeinBeamHalfWidth : 0f) + 4f);
                     if (inside && !outside) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (inside hit " + inside + ", outside hit " + outside + ")");

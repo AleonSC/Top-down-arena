@@ -29,7 +29,7 @@ namespace Arena
             public readonly int[] Es = new int[2];
             public int Combo, Stage, Foe, Beats;
             public float DrawT, ShotAt = -9f;
-            public bool Grasp, Wall, Spray, Sunk, Leash;
+            public bool Wall, Spray, Sunk, Leash;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
             public readonly List<HmDrop> Drops = new List<HmDrop>();
@@ -105,14 +105,6 @@ namespace Arena
                         HmPlay(p, HmMove.Lob);
                     b.DrawT = p.DrawT;
                     break;
-                case WeaponId.LeechTendrils:
-                {
-                    bool on = game.GraspOn(p);
-                    if (!first && b.Grasp && !on)
-                        HmPlay(p, HmMove.Yank);
-                    b.Grasp = on;
-                    break;
-                }
                 case WeaponId.Implosion:
                     if (!first && p.Moons > 0 && (p.Moons > b.Stage || p.MoonFoe != b.Foe))  // (Blood Moons: ImplosionLook.cs)
                         HmPlay(p, p.Moons == 1 ? HmMove.MoonHookR : p.Moons == 2 ? HmMove.MoonHookL : HmMove.MoonWhirl, Mathf.Min(0.1f, p.MoonSince));
@@ -169,13 +161,16 @@ namespace Arena
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : what % 16 == Game.HaBond ? HmMove.Bond : HmMove.TetherSnap;
+                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaBond ? HmMove.Bond : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
                 }
                 case FxKind.VolleySwing: case FxKind.CrimsonMaw:
                     SvSee(fx);  // SanguineMoves.cs
+                    break;
+                case FxKind.Thresh: case FxKind.SwallowWhole:
+                    LtSee(fx);  // LeechMoves.cs
                     break;
                 case FxKind.NeedleSwarm:
                     if ((int)fx.Pos2.Y == Game.NsFxMaiden)
@@ -248,7 +243,6 @@ namespace Arena
                         return HmHold.Charge;
                     }
                     break;
-                case WeaponId.LeechTendrils: if (game.GraspOn(p)) return HmHold.Grasp; break;
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
                 case WeaponId.NeedleSwarm: if (p.FlockT > 0f) return HmHold.Swarm; break;
                 case WeaponId.Implosion: if (p.Moons > 0) return HmHold.Moons; break;

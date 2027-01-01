@@ -563,7 +563,7 @@ namespace Arena
         public static float AreaMult(Player p) => AreaWeapon(p.Weapon.Id)
             ? (ConeWeapon(p.Weapon.Id) ? ConeNarrow(p) : 1f + HomingAreaPerStack * p.Stats.Homing / 2f) * p.Stats.ShotSizeMult : 1f;  // Magnum Rounds widen areas too  // Homing Rounds give 2 turn a stack
 
-        /// Cone weapons (Leech Tendrils, the Air Cannon): Homing Rounds condense the cone instead,
+        /// Cone weapons (the Air Cannon, the Nano Sprayer): Homing Rounds condense the cone instead,
         /// 15% narrower and 10% stronger a stack, so a wide cone for crowds or a focused one is a choice.
         public const float HomingConeNarrow = 0.15f, HomingConeFocus = 0.1f;
         public static bool ConeWeapon(WeaponId w) => Defs.WeaponOf(w).Cone;  // WeaponDef.Cone
@@ -648,7 +648,6 @@ namespace Arena
             ResolveSwings();  // Knight melee hits land first, through the same on-hit effects as bullets
             string was = CreditTo("weapon");  // (the Hemomancer weapons below)
             ResolveBeams();   // then Vein Tether's beam ticks (Hemomancer.cs)
-            ResolveGrasps();  // Leech Tendrils' holds
             dmgSrc = was;
             FindColCover();       // the Colossus's plates and pillars (Colossus.cs)
             FindQuarryCover();    // rubble piles and dropped slabs (QuarryFaction.cs)
