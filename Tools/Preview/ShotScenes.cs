@@ -970,7 +970,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("STORMSLAM") != null) {
-      // The Storm Hammer's Thunder Slam (StormHammerLook.cs): STORMSLAM=<seconds after impact> (the cracks cool over 2.2 s), with the
+      // The Storm Hammer's Charged Slam (StormFxLook.cs): STORMSLAM=<seconds after impact> (the cracks cool over 2.2 s), with the
       // player and enemies standing on the cracks (drawn in the floor pass, under them). Use with mode hud.
       var gm = host.Game; gm.Bot = false;
       foreach (var e in gm.Enemies.Values) e.Hp = 0f;
@@ -2857,7 +2857,7 @@ static partial class Shot {
       host.Game.Effects.Add(new Effect { Kind = FxKind.Repulse, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 253f, Color = new Rgba(0.55f, 0.95f, 1f), Radius = 0.61f, Dur = Game.RepulseFxTime, T = rt });
     }
     if (Environment.GetEnvironmentVariable("HAMMERFX") != null) {
-      // The Storm Hammer's throw and slam (StormHammerLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it, then (wave) :<px walked back since>:<rad turned since>
+      // The Storm Hammer's Hurl and Charged Slam (StormMoves.cs, StormFxLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it, then (wave) :<px walked back since>:<rad turned since>
       var hp = Environment.GetEnvironmentVariable("HAMMERFX").Split(':');
       float ha = float.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture);
       var gm = host.Game; gm.Bot = false; gm.Effects.Clear(); gm.Bullets.Clear();
@@ -2868,23 +2868,20 @@ static partial class Shot {
       float[][] spots = { new[] { 120f, 0f }, new[] { 170f, -1.1f }, new[] { 175f, 1.0f }, new[] { 230f, 0.3f }, new[] { 250f, -0.5f }, new[] { 90f, 2.6f } };
       for (int k = 0; k < foes.Count && k < spots.Length; k++) foes[k].Pos = foes[k].Disp = crater + V2.FromAngle(spots[k][1]) * spots[k][0];
       for (int k = spots.Length; k < foes.Count; k++) foes[k].Pos = foes[k].Disp = new V2(1500f, 120f + 30f * k);
+      int hm = hp[0] == "throw" ? 1 : 5; float hl = StormHammerMotion.Of(hm).Len;
+      gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = me.Id * 10 + hm, T = hp[0] == "wave" ? ha + Game.HammerSlamWind : ha, Dur = hl + Game.HammerFxTail });
       if (hp[0] == "throw") {
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(0f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha, Dur = Game.HammerThrowDur });
-        var sbt = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
-        if (ha >= Game.HammerThrowRelease) { var hb = sbt.Invoke(gm, new object[] { Defs.HammerShot, me.Pos + V2.FromAngle(me.Aim) * me.Def.BodyR, V2.FromAngle(me.Aim) * 460f, 0f, 1.1f, 40f, me.Id, false, 0f }) as Bullet; if (hb != null) { hb.Pos += hb.Vel * (ha - Game.HammerThrowRelease); hb.Life -= ha - Game.HammerThrowRelease; } }
-      } else if (hp[0] == "slam") {
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(1f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha, Dur = Game.HammerSlamBack });
-      } else {
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(1f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha + Game.HammerSlamWind, Dur = Game.HammerSlamBack });
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerSlam, Pos = crater, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = Game.HammerSlamRadius, T = ha, Dur = 2.4f });
+        float hf = ha - StormHammerMotion.Of(1).Leave, ht = 0.12f;
+        if (hf >= 0f && hf < ht) gm.Effects.Add(new Effect { Kind = FxKind.HammerFly, Pos = me.Pos, Pos2 = crater + new V2(120f, 0f), Color = Game.HammerStormColor, Radius = me.Id * 10 + (int)HammerLeg.Out, T = hf, Dur = ht + Game.HammerFlyTail });
+      } else if (hp[0] == "wave") {
+        gm.Effects.Add(new Effect { Kind = FxKind.HammerSlam, Pos = crater, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = Game.HammerSlamRadius, T = ha, Dur = Game.HammerBlastTime });
         if (hp.Length > 3) { me.Pos = me.Disp = me.Pos - V2.FromAngle(me.Aim) * float.Parse(hp[3], System.Globalization.CultureInfo.InvariantCulture); if (hp.Length > 4) me.Aim += float.Parse(hp[4], System.Globalization.CultureInfo.InvariantCulture); }
       }
     }
     if (Environment.GetEnvironmentVariable("HAMMER") != null) {
-      // Storm Hammers in flight, and an electrified enemy arcing to the ones round it.
-      var sbh = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
+      // A Storm Hammer in flight, and an electrified enemy arcing to the ones round it.
       me.Pos = me.Disp = new V2(500f, 450f); host.Game.Bot = false;
-      for (int k = 0; k < 3; k++) sbh.Invoke(host.Game, new object[] { Defs.HammerShot, me.Pos + new V2(70f + 70f * k, -20f * k), new V2(460f, 0f), 0f, 1f, 40f, 1, false, 0f });
+      host.Game.Effects.Add(new Effect { Kind = FxKind.HammerFly, Pos = me.Pos, Pos2 = me.Pos + new V2(300f, 0f), Color = Game.HammerStormColor, Radius = me.Id * 10 + (int)HammerLeg.Out, T = 0.1f, Dur = 0.2f + Game.HammerFlyTail });
       var zap = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
       for (int k = 0; k < zap.Count && k < 4; k++) zap[k].Pos = zap[k].Disp = new V2(900f, 450f) + (k == 0 ? new V2(0f, 0f) : V2.FromAngle(k * 2.1f) * 110f);
       for (int k = 1; k < zap.Count && k < 4; k++) host.Game.Effects.Add(new Effect { Kind = FxKind.Bolt, Pos = zap[0].Pos, Pos2 = zap[k].Pos, Color = Defs.BulletColor(Defs.BoltShot), Dur = 0.15f, T = 0.03f });

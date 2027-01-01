@@ -136,7 +136,6 @@ namespace Arena
                         heroRodL = heroRodR;
                     }
                 }
-                HammerHands(figP);  // (StormHammerLook.cs)
                 HmHands(figP);  // (HemoMoves.cs)
                 CmHands(figP);  // (an Elementalist's casting: SpellMoves.cs)
                 NjHands(figP);  // (NinjaMoves.cs)

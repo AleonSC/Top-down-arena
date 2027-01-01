@@ -74,7 +74,7 @@ namespace Arena
             {
                 case FxKind.KatanaBurst:   // Momentum Burst
                 case FxKind.KnuckleSlam:   // Arc Knuckles: Meteor Hammer, Counter Hammer
-                case FxKind.HammerSlam:    // Storm Hammer: Thunder Slam
+                case FxKind.HammerSlam:    // Storm Hammer: Charged Slam, Skyfall
                 case FxKind.WyvernSlam:    // Wyvern Staff: Wyrm Slam
                 case FxKind.BumbleBurst:   // Bumble Remote: Swarm Burst
                 case FxKind.BoneSlam:      // Bone Guard: the Bone Colossus

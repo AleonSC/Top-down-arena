@@ -69,6 +69,8 @@ namespace Arena
             d[(int)FxKind.StandHit] = (fx, f, t) => DrawStandHitFx(fx, f);  // LastStandLook.cs
             d[(int)FxKind.HolyCross] = (fx, f, t) => DrawHolyCrossFx(fx);  // HolyCrossLook.cs
             d[(int)FxKind.HammerSlam] = (fx, f, t) => DrawHammerSlamFx(fx);  // StormHammerLook.cs
+            d[(int)FxKind.HammerFly] = (fx, f, t) => DrawHammerFlyFx(fx);  // StormHammerLook.cs; the 3D view: StormFxLook.cs
+            d[(int)FxKind.HammerHit] = (fx, f, t) => { };  // (StormFxLook.cs)
             d[(int)FxKind.HammerThrow] = DrawFxHammerThrow;
             d[(int)FxKind.KatanaDash] = (fx, f, t) => DrawKatanaDashFx(fx);  // KatanaLook.cs (its light: DrawKatanaGlow)
             d[(int)FxKind.KatanaSweep] = DrawFxKatanaHop;
@@ -360,7 +362,7 @@ namespace Arena
 
         void DrawFxHammerThrow(Effect fx, float f, float t)
         {
-            return;  // a pose and a glow, nothing solid (StormHammerLook.cs)
+            return;  // a move of the body (Views/Models/StormMoves.cs)
         }
 
         void DrawFxKatanaHop(Effect fx, float f, float t)

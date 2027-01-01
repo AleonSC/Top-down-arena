@@ -11,6 +11,7 @@ namespace Arena
         static readonly Dictionary<WeaponId, KmSet> KmSets = new Dictionary<WeaponId, KmSet>
         {
             [WeaponId.Halberd] = HbSet(),  // (HalberdMoves.cs)
+            [WeaponId.StormHammer] = ShSet(),  // (StormMoves.cs)
             // (No wake on a thrust: its look has a light of its own.)
             [WeaponId.Lance] = LnSet(),  // (LanceMoves.cs)
 
@@ -191,6 +192,7 @@ namespace Arena
                 case WeaponId.BulwarkBarrier: KmBulwark(p, ref o); break;
                 case WeaponId.Rapier: KmRapier(p, ref o); break;
                 case WeaponId.Warhammer: KmHammer(p, ref o); break;
+                case WeaponId.StormHammer: KmStorm(p, ref o); break;
             }
             return o;
         }

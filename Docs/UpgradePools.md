@@ -286,7 +286,7 @@ One Rare card per Elementalist weapon (`Weapons = { that weapon }`, `MaxStacks =
 |---|---|---|
 | Flamethrower | Napalm | The stream reaches 15% farther, and its burn is 40% hotter |
 | Frost Lance | Glacier | The icicle is 20% longer, and its slow is 15% stronger (30% → 45%) |
-| Storm Hammer | Stormcaller | The hammer's lightning arcs to 1 more enemy, and its arcs hit 40% harder |
+| Storm Hammer | Stormcaller | The hammer's lightning arcs to 1 more enemy, Ricochet bounces once more, and its arcs hit 40% harder |
 | Radiant Orb | Sunstone | The orb, its spike and Supernova are 30% bigger, and it heals 30% more |
 | Chain Light | Prism | It locks on from 20% farther and its chain is 1 link longer |
 | Nimbus | Cloudburst | The rain circle is 30% wider and heals 30% more |

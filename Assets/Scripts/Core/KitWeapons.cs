@@ -59,8 +59,8 @@ namespace Arena
                     break;  // held streams, never fired: TickFlameStream (FlameStream.cs)
                 case WeaponId.FrostLance:
                     break;  // its chain goes from TickFrostLance, never from FireVolley (FrostLance.cs)
-                case WeaponId.StormHammer:  // most of its damage is the smash; the electrified enemy's arcs are a little extra
-                    QueueHammerThrow(p, extra, dmg);  // the hammer rises, snaps forward and leaves your hand (StormHammer.cs)
+                case WeaponId.StormHammer:
+                    QueueHammerThrow(p, aim, extra, dmg);  // the chain's next throw (StormHammer.cs)
                     break;
                 case WeaponId.HiveCenser:  // held, never fired (HiveCenser.cs)
                 case WeaponId.StaticShock:

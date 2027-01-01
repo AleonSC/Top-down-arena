@@ -137,10 +137,12 @@ namespace Arena
         HalberdHit,  // an enemy the Halberd struck (Pos = where, Pos2 = (id, the move or Game.HbHit...), Radius = the way it went)
         HalberdRend,  // a segment of Ground Rend's crack, Pos to Pos2 (Radius = the owner's id + its delay)
         HalberdStep,  // a Halberd move, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 100 + its HbMove)
-        HammerSlam,
+        HammerFly,  // the Storm Hammer in the air, from Pos to Pos2 (Radius = id * 10 + its HammerLeg, Dur = its time + Game.HammerFlyTail; Core/StormHammer.cs, Game/StormFxLook.cs)
+        HammerHit,  // an enemy it struck (Pos = where, Pos2 = (the enemy, id * 100 + the HammerMove or Game.HammerHit...), Radius = the way it went)
+        HammerSlam,  // its Charged Slam or Skyfall landing (Pos = where, Pos2 = the player, Radius = the reach; Game.HammerFell: which)
         HammerSwing,  // a Warhammer step, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 10 + step: 1 Sweep, 2 Upswing, 3 Slam, 4 Batter Up; Core/Warhammer.cs, Game/Views/Models/HammerMoves.cs)
         HammerSwingHit,  // an enemy it struck (Pos = where, Pos2 = (id, step; 5 one the ball ran into), Radius = the way it went)
-        HammerThrow,
+        HammerThrow,  // a Storm Hammer move, drawn from its age (Pos = the player, Pos2 = along the aim, Radius = id * 10 + its HammerMove)
         HarvestThrow,
         HeartBurst,
         HeartDrops,

@@ -107,7 +107,7 @@ namespace Arena
         enum CmMove : byte
         {
             None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LiveCast, LiveLash, ChainWheel, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
-            WindSwipe, WindLance, WindRing, GaleBlast, GunKick, HammerThrow, HammerSlam, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
+            WindSwipe, WindLance, WindRing, GaleBlast, GunKick, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
         }
 
         static readonly Dictionary<CmMove, string> CmMoves = new Dictionary<CmMove, string>
@@ -177,9 +177,6 @@ namespace Arena
             [CmMove.GaleBlast] = "H 0 16 9 31,.06 8 10 30,.13 27 6 32,.36 26 6 31|F 0 1|n 0 6,.06 -4,.13 30,.36 22|c 0 5,.13 9,.36 7|R .06 -5 7,.13 -8 8|L .06 6 -6,.13 11 -7|Q 0 1,.3 1,.54 0",
             // the stream's ball coming off its end
             [CmMove.GunKick] = "p 0 0,.04 -8,.1 -5,.3 0|n 0 16,.05 -4,.3 10|c 0 4,.06 6,.3 4|g .05 8,.3 0|e 0 1,.1 .5,.3 0",
-            // the Storm Hammer (its hands: StormHammerLook.cs, these ones once it has left them): hauled back, whipped over
-            [CmMove.HammerThrow] = "h 0 13 3 38,.27 21 8 24,.36 17 13 18,.6 13 12 22|l 0 19 2 40,.27 24 -1 22,.36 20 -7 17,.6 18 -4 23|n 0 6,.08 -8,.16 -18,.22 18,.32 8,.6 6|w 0 0,.15 34,.22 -26,.4 -14,.62 0|c 0 3,.14 6,.18 4,.23 6,.6 3|s 0 0,.15 7,.22 -7,.5 0|g .15 12,.23 0|u .13 0,.19 3.5,.24 0|R 0 -2 7,.14 -9 8,.22 10 7,.6 8 7|L 0 3 -6,.14 8 -7,.22 -8 -7,.6 -6 -7|Q 0 .4,.15 1,.3 .6,.5 0",
-            [CmMove.HammerSlam] = "n 0 6,.2 -4,.44 -20,.5 -22,.58 44,.8 38,1.35 34|c 0 4,.14 7,.44 -1.5,.5 -2,.58 11,.8 10,1.35 9|w 0 0,.3 12,.5 6,.58 0|g .3 10,.5 18,.6 -10|u .34 0,.46 6,.52 7,.58 0|R 0 -2 7,.4 -5 8,.58 9 9,1.35 9 9|L 0 3 -6,.4 5 -7,.58 -9 -8,1.35 -9 -8|Q 0 .3,.4 1,.7 1,1 0",
             // the Frost Lance (its hands: FrostLanceLook.cs): across (Other: the backhand), the stab, the butt stamped down
             [CmMove.LanceSweep] = "w 0 -34,.04 -40,.13 34,.24 42,.5 14|n 0 6,.12 20,.5 8|c 0 3,.12 8,.5 4|s 0 -6,.13 7,.5 0|y 0 -10,.14 18,.5 0|R 0 -6 7,.12 -8 8|L 0 6 -6,.12 11 -7",
             [CmMove.LanceStab] = "w 0 24,.05 34,.11 -14,.5 -4|n 0 -4,.05 -10,.11 38,.3 34,.5 14|c 0 3,.05 4,.11 10,.3 9,.5 4|g .11 -8|R .04 -6 7,.11 -8 8|L .04 5 -6,.11 11 -6",
@@ -239,7 +236,6 @@ namespace Arena
             [WeaponId.WaterGun] = new CmCarry(CmGrip.Gun, CmEl.Water, "w 0 -4|n 0 4|c 0 1.5"),
             [WeaponId.GaleGun] = new CmCarry(CmGrip.Gun, CmEl.Wind, "w 0 -4|n 0 4|c 0 1.5"),
             [WeaponId.FrostLance] = new CmCarry(CmGrip.Own, CmEl.Ice, "l 0 18 -1 25|w 0 6|n 0 5|c 0 2.5"),
-            [WeaponId.StormHammer] = new CmCarry(CmGrip.Own, CmEl.Spark, "l 0 17 -4 23|w 0 4|n 0 5|c 0 2.5"),
         };
 
         /// A line's H, F and Q written out for each side.
