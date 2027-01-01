@@ -52,7 +52,7 @@ namespace Arena
         {
             if (!fxOn || game == null || game.ShowcaseMode)  // (the lobby's preview doesn't shake the screen)
                 return;
-            BzFeel();
+            DzFeel();
             foreach (var fx in FxOf(FxKind.Callout))
             {
                 if (fx.Kind != FxKind.Callout || fx.T > 0.25f)
@@ -240,9 +240,9 @@ namespace Arena
         void DrawBulldoze(Effect fx)
         {
             Player p;
-            if (Ef3D && fxOn || !game.Players.TryGetValue(BzOwner(fx), out p) || LaunchHides(p))
+            if (Ef3D && fxOn || !game.Players.TryGetValue(DzOwner(fx), out p) || LaunchHides(p))
                 return;
-            var move = Game.BullMoves[BzStep(fx) - 1];
+            var move = Game.BullMoves[DzStep(fx) - 1];
             float a = fx.T, L = fx.Pos.DistanceTo(fx.Pos2), BullTime = move.Time, BullSpeed = Mathf.Max(60f, L / BullTime), BullLane = move.Wide;
             V2 from = fx.Pos, end = fx.Pos2, dir = L > 1f ? (end - from) / L : V2.FromAngle(p.Aim), n = dir.Orthogonal();
             float run = Mathf.Clamp(a * BullSpeed, 0f, L);  // how far along the lane the charge has got

@@ -215,7 +215,7 @@ namespace Arena
                     return;
                 case FxKind.BullHit:
                     if ((int)fx.Pos2.X == game.MyId)
-                        BzBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/BulldozeMoves.cs)
+                        DzBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/BulldozeMoves.cs)
                     return;
                 case FxKind.BulwarkBlock:
                     if ((int)fx.Pos2.X != game.MyId || (int)fx.Pos2.Y != 3)
