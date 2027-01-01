@@ -98,13 +98,13 @@ static partial class Program
         play(2f, false, false);
         foreach (var e in foes) lost(e);
         step(WcMove.TwinPalms);
-        Check(near(lostNow[0], 20f * unit) && lostNow[2] == 0f && lostNow[4] == 0f, "Twin Palms: both hit the one ahead, and nobody behind or beside you");
+        Check(near(lostNow[0], 26f * unit) && lostNow[2] == 0f && lostNow[4] == 0f, "Twin Palms: both hit the one ahead, and nobody behind or beside you");
         step(WcMove.ScytheKick);
-        Check(near(lostNow[0], 18f * unit) && near(lostNow[1], 18f * unit) && lostNow[2] == 0f, "Scythe Kick's blade sweeps the front once");
+        Check(near(lostNow[0], 23f * unit) && near(lostNow[1], 23f * unit) && lostNow[2] == 0f, "Scythe Kick's blade sweeps the front once");
         step(WcMove.Updraft);
-        Check(near(lostNow[0], 20f * unit) && upBy[0] > 0.5f && lostNow[2] == 0f, "Updraft throws who is ahead up into the air");
+        Check(near(lostNow[0], 26f * unit) && upBy[0] > 0.5f && lostNow[2] == 0f, "Updraft throws who is ahead up into the air");
         step(WcMove.PointBlank);
-        Check(near(lostNow[0], 40f * unit) && outBy[0] > 50f && stunBy[0] > 0.5f && lostNow[2] == 0f, "Point Blank carries them out ahead and stuns them (" + outBy[0].ToString("0") + " px)");
+        Check(near(lostNow[0], 50f * unit) && outBy[0] > 50f && stunBy[0] > 0.5f && lostNow[2] == 0f, "Point Blank carries them out ahead and stuns them (" + outBy[0].ToString("0") + " px)");
         play(0.02f, true, false);
         Check(me.WcMove == (byte)WcMove.TwinPalms, "after Point Blank the chain starts over at Twin Palms");
         play(0.5f, false, false); play(0.02f, true, false);

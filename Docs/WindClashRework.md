@@ -4,7 +4,7 @@ Status: **built** (Jan 1): both chains as they came and Tailwind and Thunderclap
 mockup. The rules: `Core/WindClash.cs`; each move's numbers: `Core/WindClashMotion.cs`; its poses: `Game/Views/Models/WindClashMoves.cs`.
 
 ## As built
-- Damage and sizes are the tables' below. One target: about 39 damage a second (50 before the rework), and Whirl has the less of it: it trades that for throws, stuns and hits on whole crowds.
+- Damage and sizes are the tables' below. One target: about 50 damage a second in Gust, as before the rework (Gust's hits went up by about 28% over the mockup's for it); Whirl does less: it trades that for throws, stuns and hits on whole crowds.
 - The next step counts once the last has played; a chain starts over 0.9 s after its last step. Alt cuts a step short, and the new stance starts at its first step.
 - Each switch has its own 4 s limit; until it's ready Alt changes the stance without the move.
 - The Twister's four hits do 25% more, as all hits on someone in the air do. Heavies and bosses are hurt but never moved.
@@ -29,10 +29,10 @@ Clips: `Tools/Preview/windmock.sh 1 <id> ...`, `show` for the whole take; `game`
 
 | Id | Gust stance (close) | What |
 |---|---|---|
-| `palms` | Twin Palms | two balls of packed air, 10 each, 105 px ahead |
-| `scythe` | Scythe Kick | spinning kick with a flat blade of wind, 18, 112 px across the front |
-| `updraft` | Updraft | a spout under everyone right before you, 20, launches them |
-| `ram` | Point Blank (finisher) | both palms at once, 40, 150 px ahead, throws back, stun |
+| `palms` | Twin Palms | two balls of packed air, 13 each, 105 px ahead |
+| `scythe` | Scythe Kick | spinning kick with a flat blade of wind, 23, 112 px across the front |
+| `updraft` | Updraft | a spout under everyone right before you, 26, launches them |
+| `ram` | Point Blank (finisher) | both palms at once, 50, 150 px ahead, throws back, stun |
 | `flurry` | Palm Flurry (spare) | six fast palms, 6 each, 100 px |
 | `cross` | Cross Cut (spare) | two crossed blades, 18, 112 px |
 | `crescent` | Crescent (spare) | the old combo's, 18 |

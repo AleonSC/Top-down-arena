@@ -62,14 +62,14 @@ namespace Arena
             null,
             // ---- Stance 1, Gust: quick blows at whoever is within arm's reach ----
             new Move { Id = WcMove.TwinPalms, Name = "Twin Palms", Len = 0.46f, Steps = new[] { S(0.05f, 0.07f, 7f), S(0.2f, 0.07f, 7f) }, Cues = new[] { C(0.07f, Sfx.WindPalm), C(0.225f, Sfx.WindPalm) },
-                Blows = new[] { new Blow { Shape = WcShape.Ball, At = 0.08f, Dur = 0.17f, From = 26f, Reach = 105f, Half = 13f, Turn = -5f * D2R, Side = 7f, Push = 6f, Dmg = 10f },
-                    new Blow { Shape = WcShape.Ball, At = 0.235f, Dur = 0.17f, From = 26f, Reach = 105f, Half = 13f, Turn = 5f * D2R, Side = -5f, Push = 10f, Dmg = 10f } } },
+                Blows = new[] { new Blow { Shape = WcShape.Ball, At = 0.08f, Dur = 0.17f, From = 26f, Reach = 105f, Half = 13f, Turn = -5f * D2R, Side = 7f, Push = 6f, Dmg = 13f },
+                    new Blow { Shape = WcShape.Ball, At = 0.235f, Dur = 0.17f, From = 26f, Reach = 105f, Half = 13f, Turn = 5f * D2R, Side = -5f, Push = 10f, Dmg = 13f } } },
             new Move { Id = WcMove.ScytheKick, Name = "Scythe Kick", Len = 0.54f, Steps = new[] { S(0.06f, 0.14f, 8f) }, Cues = new[] { C(0.13f, Sfx.WindCrescent) },
-                Blows = new[] { new Blow { Shape = WcShape.Blade, At = 0.17f, Dur = 0.28f, From = 30f, Reach = 112f, Half = 62f * D2R, Push = 12f, Dmg = 18f } } },
+                Blows = new[] { new Blow { Shape = WcShape.Blade, At = 0.17f, Dur = 0.28f, From = 30f, Reach = 112f, Half = 62f * D2R, Push = 12f, Dmg = 23f } } },
             new Move { Id = WcMove.Updraft, Name = "Updraft", Len = 0.64f, Steps = new[] { S(0.06f, 0.12f, 6f) }, Cues = new[] { C(0.17f, Sfx.WindRing) },
-                Blows = new[] { new Blow { Shape = WcShape.Spout, At = 0.19f, Dur = 0.02f, From = 10f, Reach = 122f, Half = 56f, Push = 6f, Up = 44f, Dmg = 20f } } },
+                Blows = new[] { new Blow { Shape = WcShape.Spout, At = 0.19f, Dur = 0.02f, From = 10f, Reach = 122f, Half = 56f, Push = 6f, Up = 44f, Dmg = 26f } } },
             new Move { Id = WcMove.PointBlank, Name = "Point Blank", Len = 1f, Steps = new[] { S(0.35f, 0.08f, 14f), S(0.47f, 0.2f, -14f) }, Cues = new[] { C(0.06f, Sfx.WindPull), C(0.37f, Sfx.WindLance) },
-                Blows = new[] { new Blow { Shape = WcShape.Ram, At = 0.38f, Dur = 0.34f, From = 30f, Reach = 150f, Half = 42f, Push = 142f, Up = 22f, Stun = 0.7f, Dmg = 40f } } },
+                Blows = new[] { new Blow { Shape = WcShape.Ram, At = 0.38f, Dur = 0.34f, From = 30f, Reach = 150f, Half = 42f, Push = 142f, Up = 22f, Stun = 0.7f, Dmg = 50f } } },
 
             // ---- Stance 2, Whirl: medium areas, mostly all the way round you ----
             new Move { Id = WcMove.DragWind, Name = "Drag Wind", Stance = 1, To = 1, Len = 0.56f, Cues = new[] { C(0.08f, Sfx.WindPull) },
