@@ -121,6 +121,7 @@ static partial class Program
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TreantRod);
         play(0.3f);
         reset();
+        play(1.5f);  // (its Treant comes out first, to be held quiet)
         float lash = me.Weapon.Damage * me.Stats.DmgMult;
         float reach = g.WeaponRange(me);
         Check(Math.Abs(reach - me.Weapon.Reach) < 1f, "the Treant Rod's range (aim line, bots) is the lash's reach (" + reach.ToString("0") + ")");
@@ -129,6 +130,8 @@ static partial class Program
         allyAt = from + new V2(150f, 0f);
         ally.Hp = ally.MaxHp * 0.3f;
         play(0.1f);
+        Action quiet = () => { foreach (var m in g.Minions.Values) if (m.Kind == MinionKind.Treant) m.StaggerT = 5f; g.Bullets.Clear(); };  // (none of the Treant's seeds in the numbers)
+        quiet();
         float n0 = near.Hp, m0 = mid.Hp, f0 = far.Hp, w0 = wide.Hp, a0 = ally.Hp;
         fire();
         play(TreantMotion.LashHit + 2f / 60f);
@@ -144,10 +147,14 @@ static partial class Program
         allyAt = from + new V2(150f, 150f);
         ally.Hp = ally.MaxHp * 0.3f;
         play(0.1f);
+        quiet();
+        a0 = ally.Hp;
+        play(TreantMotion.LashHit + 2f / 60f);
+        float aura = ally.Hp - a0;  // (the Healer's own aura, over as long)
         a0 = ally.Hp;
         fire();
         play(TreantMotion.LashHit + 2f / 60f);
-        Check(ally.Hp - a0 < 1f, "an ally off the lash's line isn't healed by it");
+        Check(ally.Hp - a0 - aura < 1f, "an ally off the lash's line isn't healed by it");
         reset();
 
         // --- Treant Rod: the Treant's seeds (tiny, 3 damage, every 0.4 s, nearest enemy within 320 px).
