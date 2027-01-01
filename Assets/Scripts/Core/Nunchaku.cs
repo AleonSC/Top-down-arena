@@ -3,159 +3,178 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Nunchaku (DPS Ninja, the fourth weapon: Choice 3; Docs/Nunchaku.md, Docs/Mockups/ninja-nunchaku.html, Twin Storm). A chuck
-    /// in each hand; the motion is NunchakuMotion.cs, which the hits below are timed from.
-    ///   - Fire: Snap (the right chuck whips straight ahead), Backhand (the left sweeps back across), Double Figure-8 (both cross in
-    ///     front twice: four hits), Twin Crush (both spin overhead and slam: a shockwave that stuns), then it starts over. The host
-    ///     counts the steps in Player.Combo's low bits, as the Twin Blades do; NunChainWindow without a step and it starts over.
-    ///   - Alt (the weapon-action key, Msg.WeaponDash WeaponAlt.NunGuard): the Twin Windmill guard, and again to leave it (Player.NunGuard).
-    ///     Both chucks spin a disc at each side in front of you; small enemy shots that touch one are swatted back at the nearest
-    ///     enemy as yours (each counts towards the counter, up to NunSwatCap: Player.NunSwats). You move slower while it's up.
-    ///     Fire in the guard is the Twin Counter: both chucks lash straight ahead, harder for every shot swatted, which it uses up.
-    ///   - Raising the parry sends the combo back to the Snap (ResetAttackChains) and takes back a step still winding up.
-    /// Each step is one effect (FxKind.NunStep, Radius = id * 10 + step, 5 for the counter), drawn from its age; the counter's lash is
-    /// FxKind.NunCounter (Game/NunchakuLook.cs).
+    /// The Nunchaku (DPS Ninja, the fourth weapon: Choice 3; Docs/Nunchaku.md, Docs/NunchakuRework.md): a chuck in each hand and two stances, a
+    /// four-step chain in each. The moves are NunchakuMotion.cs, which the hits below are timed from.
+    ///   - Storm (stance 0): Double Snap, Coil, Drumroll, Thunderclap: up close and fast.
+    ///   - Windmill (stance 1): Buzzsaw, Gate, Crosswind, Long Link. Both chucks spin as wheels; small enemy shots that touch one go back at the
+    ///     nearest enemy as yours, standing still and through every move but Long Link's slam. Each is counted (Player.NunSwats, up to
+    ///     NunSwatCap). You walk slower, and the wheels at rest hurt and shove what touches them.
+    ///   - Alt (the weapon-action key, Msg.WeaponDash WeaponAlt.NunStance) changes stance, and the change is a move of its own, each way every
+    ///     NunChangeCd s: Rotor (into the Windmill: over them and down on the other side) and Hammerfall (into the Storm: straight up and down).
+    ///     With that way's move still cooling, Alt only changes stance. Going back to the Storm throws every counted shot out again (the
+    ///     volley): as Hammerfall lands, or at once without it.
+    ///   - The chain's step is in Player.Combo's low bits, as the Twin Blades'; NunChainWindow without one, a change of stance or the parry
+    ///     (ResetNunChain) starts it over. What hasn't landed of a step cut short never does.
+    ///   - Your own game moves you along with a step (its Walk) when Player.NunCount changes (LocalNunchaku).
+    /// Each step is one effect (FxKind.NunStep, Radius = id * 100 + code, code = stance * 8 + step, step 4 the change into that stance),
+    /// drawn from its age (Game/NunchakuLook.cs, NunchakuFxLook.cs).
     public partial class Game
     {
-        public const float NunChainWindow = 1f;
-        /// Each step's damage against the weapon's Damage (20): Snap 20, Backhand 22, each of the Figure-8's four hits 12, the Crush 68.
-        public static readonly float[] NunMult = { 1f, 1.1f, 0.6f, 3.4f };
-        /// When each step's hits land, as a share of its Dur (the swinging stick trails the handle by NunchakuMotion.Lag).
-        public const float NunSnapAt = 0.4f, NunBackAt = 0.42f, NunFigAt1 = 0.19f, NunFigAt2 = 0.43f, NunCrushAt = 0.43f, NunCounterAt = 0.45f;
-        public const float NunSnapReach = 95f, NunSnapWidth = 22f, NunBackReach = 90f, NunBackArc = 140f, NunFigReach = 85f, NunFigArc = 110f;
-        public const float NunCrushAt0 = 40f, NunCrushR = 100f, NunCrushKnock = 38f, NunCrushStun = 0.7f, NunAftershockOut = 40f, NunAftershockMult = 0.6f, NunAftershockDelay = 0.2f;
-        /// The guard: how much slower you move, each disc's reach, a swatted shot's damage and speed, how far it looks for an enemy.
-        public const float NunGuardSlow = 0.75f, NunDiscR = 46f, NunSwatDmg = 6f, NunSwatSpeed = 560f, NunSwatSeek = 420f, NunSwitchCd = 0.3f;
+        public const float NunChainWindow = 1f, NunSwitchCd = 0.3f;
+        public const float NunChangeCd = 5f;  // Rotor's cooldown, and Hammerfall's own
+        /// Each extra projectile: one more wave after the Thunderclap or Long Link, this much farther out, for this share of its damage.
+        public const float NunAftershockOut = 40f, NunAftershockMult = 0.6f, NunAftershockDelay = 0.2f;
+        /// The Windmill: how much slower you walk, a deflected shot's damage and speed, how far it looks for an enemy.
+        public const float NunGuardSlow = 0.75f, NunSwatDmg = 6f, NunSwatSpeed = 560f, NunSwatSeek = 420f;
         public const int NunSwatCap = 8;
-        /// The discs' contact: each enemy touching one takes this much of the weapon's damage (20 x 0.3 = 6) once every NunDiscGap s and is shoved this far out.
+        /// The wheels' contact at rest: each enemy touching one takes this much of the weapon's damage (20 x 0.3 = 6) once every NunDiscGap s and is shoved this far out.
         public const float NunDiscMult = 0.3f, NunDiscGap = 0.3f, NunDiscKnock = 36f;
-        /// The Twin Counter: its line (reach and half width), damage (base and per swat, against the weapon's 20), and the wait after.
-        public const float NunCounterReach = 175f, NunCounterWidth = 22f, NunCounterBase = 20f, NunCounterPer = 6f, NunCounterCd = 0.55f;
-        static readonly Sfx[] NunStepSounds = { Sfx.NunSnap, Sfx.NunBack, Sfx.NunFig8, Sfx.NunCrush };
-        public static readonly Rgba NunCrimson = new Rgba(1f, 0.3f, 0.37f);
+        /// The volley: a bolt for each counted shot (Iron Links: harder), one every NunVolleyGap s, each turning after its enemy.
+        public const float NunVolleyDmg = 10f, NunVolleyGap = 0.025f, NunVolleyTurn = 5f;
+        public const float NunPullSpeed = 126f, NunPullStop = 66f;  // Crosswind: how fast it drags them in, and how near
+        public static readonly Rgba NunCrimson = new Rgba(1f, 0.3f, 0.37f), NunWind = new Rgba(0.5f, 0.93f, 1f);
+
+        static Sfx NunStepSound(int code)
+        {
+            switch (code)
+            {
+                case 0: return Sfx.NunSnap;
+                case 1: return Sfx.NunCoil;
+                case 2: return Sfx.NunDrum;
+                case 3: return Sfx.NunClap;
+                case 4: return Sfx.NunFall;
+                case 8: return Sfx.NunSaw;
+                case 9: return Sfx.NunGate;
+                case 10: return Sfx.NunCross;
+                case 11: return Sfx.NunLink;
+                default: return Sfx.NunRotor;
+            }
+        }
 
         float nunSwitchLocalCd;  // your own game: until the key switches again (the host checks its own)
+        float nunRotorLocalCd, nunFallLocalCd;  // and until that way's move is ready again
+        int nunCountSeen = -1;   // your own game: the last step you moved along
+        NunchakuMotion.Step nunWalkOf;  // the step about to carry you, and how long it has played
+        float nunWalkT;
 
-        /// The step a Combo value holds (0: the next press is the Snap).
+        /// The step a Combo value holds (0: the next press is the chain's first).
         public static int NunStepOf(int combo) => combo & 7;
 
-        /// Where a guard disc spins (`right`: the right hand's), for a player aiming `aim` from `pos`.
-        public static V2 NunDiscAt(V2 pos, float aim, bool right) =>
-            pos + V2.FromAngle(aim) * NunchakuMotion.GuardX + V2.FromAngle(aim + MathX.Pi / 2f) * (right ? NunchakuMotion.GuardY : -NunchakuMotion.GuardY);
+        /// Where a wheel is, for a player aiming `aim` from `pos`.
+        public static V2 NunWheelAt(V2 pos, float aim, NunchakuMotion.Wheel w) => pos + V2.FromAngle(aim) * w.X + V2.FromAngle(aim + MathX.Pi / 2f) * w.Y;
 
-        /// A disc's reach for this player (Iron Links: wider).
-        public static float NunDisc(Player p) => NunDiscR * p.Stats.NunDiscMult;
+        /// How much wider this player's wheels are (Iron Links).
+        public static float NunWide(Player p) => p.Stats.NunDiscMult;
 
-        /// What the Twin Counter deals now, before damage upgrades: Damage * (20 + 6 a swat) / 20 (Iron Links: +2 a swat).
-        public static float NunCounterDamage(Player p) =>
-            p.Weapon.Damage * (NunCounterBase + (NunCounterPer + p.Stats.NunSwatBonus) * Math.Min(NunSwatCap, p.NunSwats)) / NunCounterBase;
+        /// What each bolt of the volley deals, before damage upgrades (Iron Links: +3).
+        public static float NunVolleyDamage(Player p) => NunVolleyDmg + p.Stats.NunSwatBonus;
 
-        /// Host: one press of the primary with the Nunchaku (from FireNinjaWeapon): the next step, or the Twin Counter from the guard.
+        /// The step playing for a player now (its age in `c`), from the host's own clock (NunT); null when none is.
+        public static NunchakuMotion.Step NunPlaying(Player p, out float c)
+        {
+            c = p.NunT;
+            var s = NunchakuMotion.StepOf(p.NunCode);
+            return s != null && c < s.Dur ? s : null;
+        }
+
+        /// Host: one press of the primary with the Nunchaku (from FireNinjaWeapon): the next step of the stance you're in.
         void FireNunchaku(Player p, float aim, float dmg, int extra)
         {
-            var w = p.Weapon;
-            if (p.NunGuard)
-            {
-                var c = NunchakuMotion.Counter;
-                var s = NunSwing(p, aim, NunCounterReach, 0f, NunCounterDamage(p) * dmg, c.Dur * NunCounterAt, Sfx.None);
-                s.HalfWidth = NunCounterWidth;
-                s.Thrust = true;
-                s.Heavy = true;
-                p.FireCd = NunCounterCd / FireRate(p);
-                p.NunAttackT = c.Dur;  // the discs are down while the chucks lash out (TickNunchaku)
-                BroadcastFx(FxKind.NunStep, p.Pos, p.Pos + V2.FromAngle(aim) * NunCounterReach, NunCrimson, p.Id * 10 + 5, c.Dur + NunchakuMotion.Recover, Sfx.NunCounter);
-                BroadcastFx(FxKind.NunCounter, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, NunCounterReach), NunCrimson, Math.Min(NunSwatCap, p.NunSwats), c.Dur * NunCounterAt + 0.35f, Sfx.None);
-                p.NunSwats = 0;
-                return;
-            }
-            int last = NunStepOf(p.Combo);
-            int step = last >= 1 && last < 4 && p.ComboT > 0f ? last + 1 : 1;
-            int count = ((p.Combo >> 3) + 1) & 31;
-            p.Combo = (count << 3) | step;
-            var d = NunchakuMotion.Steps[step - 1];
-            p.ComboT = d.Dur + NunChainWindow;
-            p.FireCd = d.Dur * d.Next / FireRate(p);
-            float hit = w.Damage * dmg * NunMult[step - 1];
-            switch (step)
-            {
-                case 1:
-                {
-                    var s = NunSwing(p, aim, NunSnapReach, 0f, hit, d.Dur * NunSnapAt, Sfx.None);
-                    s.HalfWidth = NunSnapWidth;
-                    s.Thrust = true;
-                    break;
-                }
-                case 2:
-                    NunSwing(p, aim, NunBackReach, NunBackArc, hit, d.Dur * NunBackAt, Sfx.None);
-                    break;
-                case 3:
-                    for (int k = 0; k < 4; k++)  // each crossing: both chucks
-                        NunSwing(p, aim, NunFigReach, NunFigArc, hit, d.Dur * (k < 2 ? NunFigAt1 : NunFigAt2) + 0.01f * (k & 1), Sfx.None);
-                    break;
-                default:
-                {
-                    float reachMult = MeleeReach(p, NunSnapReach) / NunSnapReach;  // Reach upgrades widen the shockwave too
-                    for (int k = 0; k <= extra; k++)  // each extra projectile: an aftershock ring, further out
-                    {
-                        float at = NunCrushAt0 + NunAftershockOut * k;
-                        var s = NunSwing(p, aim, at, 0f, hit * (k == 0 ? 1f : NunAftershockMult), d.Dur * NunCrushAt + NunAftershockDelay * k, Sfx.None);
-                        s.Circle = NunCrushR * reachMult;
-                        s.CircleAt = at;
-                        s.Knock = NunCrushKnock;
-                        s.Stun = NunCrushStun;
-                        s.StarStun = true;  // a stun shows stars, not ice (Daze.cs)
-                        s.Power = 0.8f;
-                        s.Heavy = true;
-                    }
-                    break;
-                }
-            }
-            // The whole step, drawn from its age: Radius carries who and which step.
-            BroadcastFx(FxKind.NunStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, w.Reach), NunCrimson, p.Id * 10 + step,
-                d.Dur + NunchakuMotion.Recover + (step == 4 ? NunAftershockDelay * extra : 0f), NunStepSounds[step - 1]);  // (timed so its crack lands with the hit)
+            int last = NunStepOf(p.Combo), step = last >= 1 && last < NunchakuMotion.Steps && p.ComboT > 0f ? last + 1 : 1;
+            p.Combo = ((((p.Combo >> 3) + 1) & 31) << 3) | step;
+            int code = NunchakuMotion.Code(p.NunStance, step - 1);
+            PlayNun(p, code, aim, dmg, extra);
+            p.ComboT = NunchakuMotion.StepOf(code).Dur + NunChainWindow;
         }
 
-        /// One hit of a step, landing `delay` after the press; `sound` plays as it lands.
-        Swing NunSwing(Player p, float aim, float reach, float arcDeg, float dmg, float delay, Sfx sound)
+        /// Host: a step begins: its hits wait for their moment, and everyone sees and hears it.
+        void PlayNun(Player p, int code, float aim, float dmg, int extra)
         {
-            var s = NewSwing(p, aim, reach, arcDeg, dmg);
-            s.Delay = delay;
-            s.NoFx = true;  // the step's own effect draws it
-            s.Sound = sound;
-            s.Twin = true;  // (the parry takes back one still winding up: ResetNunChain)
-            s.Nun = true;  // its hits sound Sfx.NunHit
-            QueueSwing(s);
-            return s;
+            var s = NunchakuMotion.StepOf(code);
+            extra = s.Finisher ? Math.Max(0, extra) : 0;
+            p.NunCode = (byte)code;
+            p.NunCount++;
+            p.NunT = 0f;
+            p.FireCd = s.Next / FireRate(p);
+            float far = MeleeReach(p, 100f) / 100f;  // (Reach upgrades widen the rings too)
+            foreach (var h in s.Hits)
+                for (int k = 0; k <= extra; k++)  // each extra projectile: another wave, farther out
+                {
+                    bool ring = h.K == NunchakuMotion.Kind.Ring;
+                    var w = NewSwing(p, aim, ring ? Math.Max(1f, h.Ahead) : h.Reach + NunAftershockOut * k, h.K == NunchakuMotion.Kind.Arc ? h.Wide : 0f, p.Weapon.Damage * dmg * h.Mult * (k == 0 ? 1f : NunAftershockMult));
+                    w.Delay = h.At + NunAftershockDelay * k;
+                    w.NoFx = true;  // the step's own effect draws it
+                    w.Twin = true;  // (no sound of its own; the parry and the switch take back one still winding up)
+                    w.Nun = true;   // its hits sound Sfx.NunHit
+                    w.Knock = h.Knock;
+                    w.Stun = h.Stun;
+                    w.StarStun = h.Stun > 0f;  // a stun shows stars, not ice (Daze.cs)
+                    w.Launch = h.Launch;
+                    w.Heavy = h.Heavy;
+                    if (h.K == NunchakuMotion.Kind.Line)
+                    {
+                        w.HalfWidth = h.Wide;
+                        w.Thrust = true;
+                    }
+                    else if (ring)
+                    {
+                        w.Circle = h.Reach * far;
+                        w.CircleAt = h.Ahead;
+                        w.Power = h.Heavy ? 0.8f : 0.3f;
+                    }
+                    QueueSwing(w);
+                }
+            BroadcastFx(FxKind.NunStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, p.Weapon.Reach), p.NunStance == 0 ? NunCrimson : NunWind, p.Id * 100 + code,
+                s.Dur + s.Tail + NunAftershockDelay * extra, NunStepSound(code));  // (each timed so its cracks land with the hits)
         }
 
-        /// Raising the parry cancels the combo (ResetAttackChains): back to the Snap, a step still winding up never lands. The guard stays.
-        void ResetNunChain(Player p)
+        /// The step playing stops: what hasn't landed of it never does.
+        void StopNun(Player p)
         {
             p.Combo &= ~7;
             p.ComboT = 0f;
             p.FireCd = 0f;
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Twin && s.Delay > 0f);
+            p.NunT = 99f;
+            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Nun && s.Delay > 0f);
         }
 
-        /// Host: the weapon-action key with the Nunchaku: the combo to the Twin Windmill guard, or back.
+        /// Raising the parry cancels the chain (ResetAttackChains): back to its first step. The stance and the counted shots stay.
+        void ResetNunChain(Player p) => StopNun(p);
+
+        /// Host: the weapon-action key with the Nunchaku: Storm to Windmill and back, with Rotor or Hammerfall when it's ready.
         void HostNunSwitch(Player p)
         {
             if (p.Weapon.Id != WeaponId.Nunchaku || p.Downed || p.StunT > 0f || p.SwallowT > 0f || p.NunSwitchCd > 0f || State == MatchState.GameOver)
                 return;
+            StopNun(p);
+            p.TapQueued = false;
+            p.NunStance ^= 1;
+            bool rotor = p.NunStance == 1, ready = (rotor ? p.NunRotorCd : p.NunFallCd) <= 0f;
             p.NunSwitchCd = NunSwitchCd - 0.05f;  // (slack for a guest's trip, which keeps the real cooldown)
-            p.NunGuard = !p.NunGuard;
-            p.Combo &= ~7;  // either way the combo starts over at the Snap
-            p.ComboT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, NunCrimson, 34f, 0.3f, p.NunGuard ? Sfx.NunGuard : Sfx.SwingLight);
+            if (!rotor && p.NunSwats > 0)  // every counted shot goes back out
+            {
+                p.NunVolley = p.NunSwats;
+                p.NunVolleyT = ready ? NunchakuMotion.Change[0].Hits[0].At : 0.04f;
+            }
+            p.NunSwats = 0;
+            if (!ready)
+            {
+                BroadcastFx(FxKind.Ring, p.Pos, rotor ? NunWind : NunCrimson, 34f, 0.3f, rotor ? Sfx.NunGuard : Sfx.SwingLight);
+                return;
+            }
+            if (rotor) p.NunRotorCd = NunChangeCd - 0.05f;
+            else p.NunFallCd = NunChangeCd - 0.05f;
+            PlayNun(p, NunchakuMotion.Code(p.NunStance, NunchakuMotion.Steps), p.Aim, p.Stats.DmgMult, 0);
+            p.NunSwitchCd = NunchakuMotion.Change[p.NunStance].Next - 0.05f;  // (it's seen through)
         }
 
         readonly List<int> nunSwatted = new List<int>();
         readonly List<Enemy> nunTouched = new List<Enemy>();
         readonly List<int> nunCooled = new List<int>();
 
-        /// Host: the spinning discs hit what touches them (NunDiscMult of the weapon's damage, each enemy once every NunDiscGap s) and shove
-        /// it straight out from the disc's centre (not bosses or heavies).
-        void DiscContact(Player p, V2 dR, V2 dL, float r, float dt)
+        /// Host: the wheels at rest hit what touches them (NunDiscMult of the weapon's damage, each enemy once every NunDiscGap s) and shove
+        /// it straight out from the wheel's centre (not bosses or heavies).
+        void WheelContact(Player p, V2 dR, V2 dL, float r, float dt)
         {
             var hitAt = p.NunDiscHit;
             nunCooled.Clear();
@@ -186,48 +205,105 @@ namespace Arena
                 Daze(e);  // a melee hit: it can't hit back for a split second (Daze.cs)
                 if (!Heavy(e))
                     KnockEnemy(e, away * NunDiscKnock);
-                AddFx(FxKind.Spark, e.Pos - away * e.Radius, NunCrimson, 10f, 0.22f);
+                AddFx(FxKind.Spark, e.Pos - away * e.Radius, NunWind, 10f, 0.22f);
             }
             if (nunTouched.Count > 0)
                 BroadcastSound(Sfx.NunHit);
         }
 
-        /// Host, every tick for every player: the guard drops with what held it, and its discs swat shots back.
+        /// Host, every tick for every player: the step's clock, its time off the floor, Crosswind's pull, the volley, and the wheels turning shots round.
         void TickNunchaku(Player p, float dt)
         {
             if (p.Weapon.Id != WeaponId.Nunchaku)
             {
-                p.NunGuard = false;
-                p.NunSwats = 0;
+                p.NunStance = 0;
+                p.NunSwats = p.NunVolley = 0;
+                p.NunT = 99f;
                 return;
             }
             p.NunSwitchCd = Math.Max(0f, p.NunSwitchCd - dt);
-            if (!p.NunGuard)
+            p.NunRotorCd = Math.Max(0f, p.NunRotorCd - dt);
+            p.NunFallCd = Math.Max(0f, p.NunFallCd - dt);
+            if (p.Downed)
+                p.NunVolley = 0;
+            if (p.Downed || p.StunT > 0f || p.SwallowT > 0f || State == MatchState.GameOver)
+            {
+                p.NunT = 99f;  // (both chucks hang: nothing is deflected)
+                return;
+            }
+            p.NunT = Math.Min(p.NunT + dt, 99f);
+            var s = NunPlaying(p, out float c);
+            if (s != null && NunchakuMotion.InAir(s, c))
+                p.InvulnT = Math.Max(p.InvulnT, dt * 2f);
+            if (s != null && c >= s.PullFrom && c < s.PullTo)
+                NunPull(p, s.Hits[0].Reach, dt);
+            if (p.NunVolley > 0)
+                TickNunVolley(p, dt);
+            if (p.NunStance != 1)
             {
                 p.NunDiscHit.Clear();
                 return;
             }
-            if (p.Downed || p.StunT > 0f || p.SwallowT > 0f || State == MatchState.GameOver)
+            var wheels = NunchakuMotion.WheelsAt(s, c);
+            if (s == null)
+                WheelContact(p, NunWheelAt(p.Pos, p.Aim, wheels[0]), NunWheelAt(p.Pos, p.Aim, wheels[1]), wheels[0].R * NunWide(p), dt);
+            NunDeflect(p, wheels);
+        }
+
+        /// Crosswind: everyone it reaches is dragged in (not bosses or heavies).
+        void NunPull(Player p, float reach, float dt)
+        {
+            reach = MeleeReach(p, reach);
+            foreach (var e in Enemies.Values)
             {
-                p.NunGuard = false;  // (the guard drops with what held it)
-                return;
+                if (!Targetable(e) || Heavy(e) || e.Pos.FartherThan(p.Pos, reach + e.Radius) || e.Pos.CloserThan(p.Pos, NunPullStop + e.Radius))
+                    continue;
+                KnockEnemy(e, (p.Pos - e.Pos).Normalized() * (NunPullSpeed * dt));
             }
-            if (p.NunAttackT > 0f)
-            {
-                if ((p.NunAttackT -= dt) <= 0f)
-                    BroadcastSound(Sfx.NunGuard);  // the counter is done: the windmill spins back up
+        }
+
+        /// The volley: a bolt at a time, each at the next nearest enemy (round again once each has one; straight out in a fan with none near).
+        void TickNunVolley(Player p, float dt)
+        {
+            p.NunVolleyT -= dt;
+            if (p.NunVolleyT > 0f)
                 return;
-            }  // mid-counter: the chucks are lashing out, not spinning, so nothing is swatted
-            float r = NunDisc(p);
-            V2 dR = NunDiscAt(p.Pos, p.Aim, true), dL = NunDiscAt(p.Pos, p.Aim, false);
-            DiscContact(p, dR, dL, r, dt);
+            nunTouched.Clear();
+            foreach (var e in Enemies.Values)
+                if (Targetable(e) && e.Pos.CloserThan(p.Pos, NunSwatSeek + e.Radius))
+                    nunTouched.Add(e);
+            nunTouched.Sort((a, b) => a.Pos.DistanceSq(p.Pos).CompareTo(b.Pos.DistanceSq(p.Pos)));
+            if (p.NunVolleyK == 0)
+                BroadcastSound(Sfx.NunVolley);
+            while (p.NunVolley > 0 && p.NunVolleyT <= 0f)
+            {
+                int k = p.NunVolleyK++;
+                float fan = p.Aim + ((k & 1) == 0 ? 1f : -1f) * 0.16f * ((k + 1) / 2);
+                V2 dir = nunTouched.Count > 0 ? (nunTouched[k % nunTouched.Count].Pos - p.Pos).Normalized() : V2.FromAngle(fan);
+                if (dir.IsZero)
+                    dir = V2.FromAngle(fan);
+                SpawnBullet(Defs.ArcaneShot, p.Pos + dir * 24f, dir * NunSwatSpeed, 0f, 1f, NunVolleyDamage(p) * p.Stats.DmgMult, p.Id, false, NunVolleyTurn);
+                p.NunVolleyT += NunVolleyGap;
+                p.NunVolley--;
+            }
+            if (p.NunVolley == 0)
+                p.NunVolleyK = 0;
+        }
+
+        /// The wheels send small enemy shots back at the nearest enemy, and count them.
+        void NunDeflect(Player p, NunchakuMotion.Wheel[] wheels)
+        {
             nunSwatted.Clear();
             foreach (var b in Bullets.Values)
             {
                 if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind))
                     continue;
-                if (b.Pos.CloserThan(dR, r + b.Radius) || b.Pos.CloserThan(dL, r + b.Radius))
-                    nunSwatted.Add(b.Id);
+                foreach (var w in wheels)
+                    if (b.Pos.CloserThan(NunWheelAt(p.Pos, p.Aim, w), w.R * NunWide(p) + b.Radius))
+                    {
+                        nunSwatted.Add(b.Id);
+                        break;
+                    }
             }
             foreach (int id in nunSwatted)
             {
@@ -240,54 +316,95 @@ namespace Arena
                     dir = V2.FromAngle(p.Aim);
                 KillBullet(id);
                 SpawnBullet(Defs.ArcaneShot, b.Pos, dir * NunSwatSpeed, 0f, 1f, NunSwatDmg * p.Stats.DmgMult, p.Id);
-                AddFx(FxKind.Spark, b.Pos, NunCrimson, 9f, 0.22f);
+                BroadcastFx(FxKind.NunSwat, b.Pos, NunWind, p.Id, 0.2f, id == nunSwatted[0] ? Sfx.NunSwat : Sfx.None);
                 p.NunSwats = Math.Min(NunSwatCap, p.NunSwats + 1);
             }
-            if (nunSwatted.Count > 0)
-                BroadcastSound(Sfx.NunSwat);
         }
 
-        /// Your own game, every tick: the weapon-action key switches the guard (the host checks the rest). Returns true while the
-        /// Nunchaku is out (nothing else uses the key then).
-        bool LocalNunGuard(Player me, V2 aimAt, bool pressed, float dt)
+        /// Your own game, every tick: a step's walk, and the weapon-action key changing stance with Rotor's and Hammerfall's cooldowns (the ring
+        /// round you). Returns true while the Nunchaku is out (nothing else uses the key then).
+        bool LocalNunchaku(Player me, V2 move, V2 aimAt, bool pressed, float dt)
         {
             nunSwitchLocalCd = Math.Max(0f, nunSwitchLocalCd - dt);
+            nunRotorLocalCd = Math.Max(0f, nunRotorLocalCd - dt);
+            nunFallLocalCd = Math.Max(0f, nunFallLocalCd - dt);
             if (me.Weapon.Id != WeaponId.Nunchaku)
+            {
+                nunCountSeen = -1;
+                nunWalkOf = null;
                 return false;
+            }
+            LocalNunWalk(me, move, dt);
             if (!pressed || nunSwitchLocalCd > 0f || me.Downed || me.StunT > 0f)
                 return true;
-            nunSwitchLocalCd = NunSwitchCd;
+            bool rotor = me.NunStance == 0, ready = (rotor ? nunRotorLocalCd : nunFallLocalCd) <= 0f;
+            nunSwitchLocalCd = ready ? NunchakuMotion.Change[rotor ? 1 : 0].Next : NunSwitchCd;
+            if (ready && rotor) nunRotorLocalCd = NunChangeCd;
+            else if (ready) nunFallLocalCd = NunChangeCd;
             if (IsHost)
-                HostWeaponDash(MyId, WeaponAlt.NunGuard, aimAt);
+                HostWeaponDash(MyId, WeaponAlt.NunStance, aimAt);
             else
             {
                 var w = Proto.Begin(Msg.WeaponDash);
-                w.Write(WeaponAlt.NunGuard);
+                w.Write(WeaponAlt.NunStance);
                 w.Write(aimAt);
                 session.SendToHost(Proto.End(w));
             }
             return true;
         }
 
+        /// The host counts the steps (NunCount): a change is a new one, which carries you once it gets to its walk. A chain's goes only as far as the
+        /// first foe's body, and not while you walk yourself; Rotor and Hammerfall always carry you.
+        void LocalNunWalk(Player me, V2 move, float dt)
+        {
+            if (nunCountSeen >= 0 && me.NunCount != nunCountSeen)
+            {
+                nunWalkOf = NunchakuMotion.StepOf(me.NunCode);
+                nunWalkT = 0f;
+            }
+            nunCountSeen = me.NunCount;
+            var s = nunWalkOf;
+            if (s == null)
+                return;
+            nunWalkT += dt;
+            if (nunWalkT < s.WalkFrom)
+                return;
+            nunWalkOf = null;
+            bool change = NunchakuMotion.IsChange(me.NunCode);
+            if (s.Walk <= 0f || me.Downed || me.StunT > 0f || DashT > 0f || !change && (me.Parrying || !move.IsZero))
+                return;
+            V2 dir = V2.FromAngle(me.Aim);
+            float x = s.Walk > 60f ? s.Walk : RapierRoom(me, dir, s.Walk);
+            if (x < 2f)
+                return;
+            DashDir = dir;
+            dashSpeed = s.Walk / (s.WalkTo - s.WalkFrom);
+            DashT = ClampToArena(me.Pos + dir * x, me.Def.BodyR).DistanceTo(me.Pos) / dashSpeed;
+        }
+
+        /// Your own game: until the next change's move (Rotor or Hammerfall) is ready, s.
+        public float NunChangeLocalCd(Player me) => me.NunStance == 0 ? nunRotorLocalCd : nunFallLocalCd;
+
         // --- Network: the player's Nunchaku fields (SyncPlayer) ---
 
         void SyncNunchaku(NetSync s, Player p)
         {
-            s.Bool(ref p.NunGuard);  // the Nunchaku
+            s.Byte(ref p.NunStance);  // the Nunchaku
             s.Byte(ref p.NunSwats);
+            s.Byte(ref p.NunCode);
+            s.Byte(ref p.NunCount);
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): the guard under small shots, the Counter once it has some, off when it's quiet
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): the Windmill under small shots, or with the Rotor ready and enemies ahead to come down on; back to the
+        /// Storm with a full volley, or with the shooting over and something close for Hammerfall (or that one still cooling)
         static bool NunchakuBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
-            if (me.NunGuard)
-            {
-                if (me.NunSwats >= 3 && v.ShootAt != null && v.ShootD < 170f)
-                    firing = true;  // the Twin Counter
-                return g.Tap(v.Incoming == 0 && g.BotDanger < 0.5f, 1f);
-            }
-            return g.Tap(v.Incoming >= 3, 1f);
+            if (late || v.ShootAt == null || g.nunSwitchLocalCd > 0f)
+                return false;
+            bool ready = g.NunChangeLocalCd(me) <= 0f;
+            return g.Tap(me.NunStance == 0 ? v.Incoming >= 2 || ready && v.ShootD < 190f && g.EnemiesAhead(me, 200f, 0.8f) >= 2
+                : me.NunSwats >= NunSwatCap || v.Incoming == 0 && (ready ? v.ShootD < 130f : g.BotDanger < 0.5f), 1.2f);
         }
     }
 }

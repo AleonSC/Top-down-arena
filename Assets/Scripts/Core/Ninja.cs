@@ -145,7 +145,7 @@ namespace Arena
                     FireTessen(p, aim, dmg, extra);  // the next step of the Crane Dance (TwinTessen.cs)
                     break;
                 case WeaponId.Nunchaku:
-                    FireNunchaku(p, aim, dmg, extra);  // the Twin Storm combo, or the Twin Counter from the guard (Nunchaku.cs)
+                    FireNunchaku(p, aim, dmg, extra);  // the next step of the stance you're in (Nunchaku.cs)
                     break;
                 case WeaponId.Katana:
                     FireKatana(p, aim, dmg, extra);  // the combo's next step (Katana.cs)
@@ -290,8 +290,8 @@ namespace Arena
                 Desc = "Primary Fire: Five quick slashes, a full-moon spin, then a ground slam that stuns and scatters caltrops. Parry to start the quick slashes again.\n\nAlternative Fire: A cutting dash, ready again almost at once." },
             new WeaponDef { Id = WeaponId.DragonFangKunai, Range = DragonFangRange, BotAlt = KunaiBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2, Speed = DragonFangSpeed, Life = 0.8f, Damage = 38f, BotRange = 420f, ExtraDesc = "+2 bites a throw (up to 12)", Name = "Dragon Fang Kunai", FireInterval = 0.3f, Sound = Sfx.ShotKunai,
                 Desc = "Primary Fire: Huge kunai, two out at once, each with a fire dragon behind it. Dragon's Hunger cards let it bite up to 12 enemies in turn, 10% harder each bite, bouncing off walls to bite again; the 12th bite bursts.\n\nAlternative Fire: Blink to where it bit last, and your next hit lands double." },
-            new WeaponDef { Id = WeaponId.Nunchaku, BotAlt = NunchakuBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 3, Damage = 20f, Reach = 95f, Melee = true, ExtraDesc = "+1 aftershock ring after the Twin Crush, 40 px farther out (60%)", Name = "Nunchaku", FireInterval = 0.3f,
-                Desc = "Primary Fire: A four-step twin-nunchaku combo that ends in a stunning slam.\n\nAlternative Fire: Guard with spinning discs that swat shots back." },
+            new WeaponDef { Id = WeaponId.Nunchaku, BotAlt = NunchakuBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 3, Damage = 20f, Reach = 95f, Melee = true, ExtraDesc = "+1 wave after Thunderclap and Long Link, 40 px farther out (60%)", Name = "Nunchaku", FireInterval = 0.3f,
+                Desc = "Primary Fire: A four-step combo for each stance. Storm hits fast and hard up close. Windmill spins both chucks as wheels that send shots back while you stand and while you attack.\n\nAlternative Fire: Change stance with a leap. Going back to Storm throws every shot you deflected out again." },
         };
 
         /// The Ninja's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons
@@ -358,8 +358,8 @@ namespace Arena
                 Apply = s => s.FangBites += Game.DragonFangHungerBites },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.DragonFangKunai }, MaxStacks = 2, Name = "Shadow Mark", Desc = "The hit after a Dragon Fang blink deals 40% more, and marks last 2 s longer",
                 Apply = s => { s.KunaiBlinkMult += 0.4f; s.KunaiMarkBonus += 2f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nunchaku }, MaxStacks = 2, Name = "Iron Links", Desc = "The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter",
-                Apply = s => { s.NunDiscMult += 0.25f; s.NunSwatBonus += 2f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nunchaku }, MaxStacks = 2, Name = "Iron Links", Desc = "The Windmill's wheels are 25% wider, and each shot thrown back out as you return to Storm deals 3 more",
+                Apply = s => { s.NunDiscMult += 0.25f; s.NunSwatBonus += 3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nodachi }, MaxStacks = 2, Name = "Tamahagane", Desc = "The Nodachi's sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone",
                 Apply = s => { s.NodReachMult += 0.15f; s.NodConeBonus += 30f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinTessen }, MaxStacks = 2, Name = "Divine Wind", Desc = "The Twin Tessen's Kamikaze Gust reaches 25% farther, and it and the Petal Spin's petals heal 50% more",
@@ -890,8 +890,8 @@ namespace Arena
                 return;  // the Honeybee Staff's honey spray, held (HoneybeeStaff.cs)
             if (LocalShardSpin(me, pressed, released, aimAt))
                 return;  // Ice Shards' Shard Spin, held (IceShardSpin.cs)
-            if (LocalNunGuard(me, aimAt, pressed, dt))
-                return;  // the Nunchaku's guard switch (Nunchaku.cs)
+            if (LocalNunchaku(me, move, aimAt, pressed, dt))
+                return;  // the Nunchaku's stance switch and its steps' walks (Nunchaku.cs)
             if (LocalVowguard(me, aimAt, pressed, dt))
                 return;  // the Vowguard's stance switch and its dashes (Vowguard.cs)
             if (LocalHammer(me, aimAt, pressed, dt))
@@ -1244,9 +1244,9 @@ namespace Arena
                 HostNodSwitch(p);  // the Nodachi's Storm to Guard and back (Nodachi.cs)
                 return;
             }
-            if (kind == WeaponAlt.NunGuard)
+            if (kind == WeaponAlt.NunStance)
             {
-                HostNunSwitch(p);  // the Nunchaku's combo to Twin Windmill and back (Nunchaku.cs)
+                HostNunSwitch(p);  // the Nunchaku's Storm to Windmill and back (Nunchaku.cs)
                 return;
             }
             if (kind == WeaponAlt.ToriiGate)

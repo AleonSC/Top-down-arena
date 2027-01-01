@@ -285,7 +285,7 @@ namespace Arena
             flowBodies.Clear();  // MeleeFlow.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
             nodViews.Clear(); nodWays.Clear();  // NodachiLook.cs, NodachiFxLook.cs
-            nunViews.Clear();  // NunchakuLook.cs
+            nunViews.Clear(); nunSpots.Clear();  // NunchakuLook.cs, NunchakuFxLook.cs
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs
             slipViews.Clear();  // MomentumLook.cs
@@ -1303,7 +1303,7 @@ namespace Arena
             {
                 if (s.N < 2)
                     continue;
-                var c = Defs.BulletColor(s.Kind);
+                var c = s.Kind == Defs.ArcaneShot && ShotWeapon(s.Kind, s.Owner) == WeaponId.Nunchaku ? Game.NunWind : Defs.BulletColor(s.Kind);
                 V2 from = s.Shown;
                 bool up = Pv3D;
                 float z = s.Z > 0f ? s.Z : PvShotLift;  // (a gun's shot starts at its barrel)
