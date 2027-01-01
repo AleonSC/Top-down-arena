@@ -42,12 +42,6 @@ namespace Arena
                 Go = "h 0 4 16 44,.12 0 12 54,.2 -2 10 55,.3 22 4 5,.58 21 5 5,.76 24 8 44,1.05 24 8 42|b 0 90 60,.2 120 70,.3 0 -30,.58 0 -30,.76 0 60|l 0 10 -8 34,.2 14 -10 30,.3 6 -18 20,.58 6 -18 20,.76 -6 -18 30"
                     + "|c 0 2,.2 -2,.3 15,.58 14,.76 4,1.05 5|n 0 0,.2 -16,.3 50,.58 46,.76 -2|w 0 0,.2 20,.3 -14,.58 -14,.76 -18|s 0 0|u .08 0,.2 9,.3 0|g 0 0|R 0 -6 5 0,.2 -4 4 6,.3 -15 9 0,.58 -15 9 0,.76 -11 8 0|L 0 8 -6 0,.2 6 -5 8,.3 12 -8 0",
             },
-            [WeaponId.TwinTessen] = new NjAlt  // wound down and round like a spring; let go, it's up in the air and round
-            {
-                Hold = "u 0 0|c 0 3,.4 9,1 13|n 0 8,1 30|w 0 0,.4 -40,1 -72|s 0 0,1 -8|B 0 0 0,1 10 -16|E 0 0,1 -4|R 0 -6 9 0|L 0 8 -9 0",
-                Go = "y 0 -40,.42 360|u 0 1,.12 15,.24 15,.4 0|c 0 9,.06 0,.3 -2,.42 11,.7 0|n 0 24,.08 -8,.3 0,.42 26,.7 3|w 0 -40,.1 30,.42 0|s 0 0|B 0 0 0,.12 -10 0,.42 10 0,.7 0 0|E 0 -2,.12 5,.42 -3,.7 0"
-                    + "|R 0 -6 9 0,.14 -5 5 6,.3 -8 6 8,.42 -13 9 0,.6 -8 6 0,.7 0 1.5 0|L 0 8 -9 0,.14 8 -8 13,.3 3 -8 12,.42 13 -9 0,.6 9 -6 4,.7 5 -4 10.5",
-            },
             [WeaponId.Shuriken] = new NjAlt  // drawn off the back like a great sword, swung down and round, and laid on the shoulder; and slung back
             {
                 Hold = "g 0 0|h 0 5 14 36,2 5 14 37,4 5 14 36|b 0 165 40|l 0 13 -10 21|c 0 4,2 3.2,4 4|n 0 8,2 6,4 8|w 0 26|s 0 6|R 0 -11 8 0|L 0 10 -8 0",
@@ -76,7 +70,6 @@ namespace Arena
                 case WeaponId.FumaShuriken: return p.FumaStance == 1;
                 case WeaponId.Nodachi: return p.NodStance == 1;
                 case WeaponId.Shuriken: return p.StarStance == 1;
-                case WeaponId.TwinTessen: return p.TtCharging;
                 case WeaponId.Nunchaku: return p.NunStance == 1;
                 case WeaponId.Ofuda: return b.Charm;
                 default: return false;
@@ -88,7 +81,6 @@ namespace Arena
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.TwinTessen: return Mathf.Clamp01(p.TtCharge / Game.TtChargeFull) * (1f - 0.03f * (0.5f + 0.5f * Mathf.Sin(now * 50f)));
                 case WeaponId.Nunchaku: return now * 2.6f % 2f;
                 case WeaponId.Ofuda: return now % 1.8f;
                 default: return now % 4f;
@@ -120,6 +112,14 @@ namespace Arena
         KtClip NjAltBegan(Player p, NjBody b, float now, bool fresh, out float age)
         {
             age = 0f;
+            if (p.Weapon.Id == WeaponId.TwinTessen)  // (the Swallow Dance, as the host laid it out: TwinTessenLook.cs)
+            {
+                var dance = TtSeen(p).Now;
+                if (dance == null || dance.M.Step <= TessenMotion.Steps || dance == b.Press)
+                    return null;
+                b.Press = dance; age = now - dance.At;
+                return new KtClip(dance.M.Body);
+            }
             var a = NjAltOf(p);
             if (a == null)
                 return null;
@@ -141,7 +141,6 @@ namespace Arena
                     fx = null;
                     break;
                 case WeaponId.SpiritFan: fx = CmFx(FxKind.GreatFan, p, 0); break;
-                case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
                 case WeaponId.AcupunctureNeedles:
                     fx = CmFx(FxKind.StrawDoll, p, 0);
                     if (fx != null && fx.Pos2.Y > 0.5f)

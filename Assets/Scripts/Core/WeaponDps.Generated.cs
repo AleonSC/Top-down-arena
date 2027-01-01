@@ -69,7 +69,7 @@ namespace Arena
             { WeaponId.AcupunctureNeedles, 46f },
             { WeaponId.SpiritFan, 54f },
             { WeaponId.Ofuda, 44f },
-            { WeaponId.TwinTessen, 54f },
+            { WeaponId.TwinTessen, 38f },
             { WeaponId.Shuriken, 118f },
             { WeaponId.Katana, 67f },
             { WeaponId.DragonFangKunai, 125f },

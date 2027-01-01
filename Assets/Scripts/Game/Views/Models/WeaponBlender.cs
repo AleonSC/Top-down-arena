@@ -256,6 +256,7 @@ namespace Arena
                 if (!FumaInHand(p, w, at))  // (drawn in the world: FumaLook.cs)
                     WpDraw(drawn, at, x, drawn.Px / mU);
             }
+            TtFans(p);  // (the Twin Tessen, turned any way its hands turn: TwinTessenFxLook.cs)
             KtScabbard(p);  // (KatanaMoves.cs)
             if (arms == 3)
                 NjFingers(p, hr, hl);

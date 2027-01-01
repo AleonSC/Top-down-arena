@@ -7,69 +7,40 @@ namespace Arena
     /// drawing only; off, the old ring and arc draw as before. Nothing is synced and no gameplay number changes.
     ///
     /// Every cast already sends a FxKind.Callout (Pos = where the caster stood, Pos2 = (player id, AbilityId), lasting
-    /// CalloutTime), so its age is the clock for the cast's look and nothing has to be remembered between frames. The old
-    /// plain Ring a Bulldoze also sends is recognised and skipped (`IsTankRing`).
+    /// CalloutTime), so its age is the clock for the cast's look and nothing has to be remembered between frames.
     ///
     ///   Roar     (the cast's wave is the flat view's: in 3D it's the Iron Lion, Views/Models/IronLion.cs) a short pull-in (0.08 s), then three staggered rings with a filled blast and speed streaks; each enemy flashes
     ///            and pops a "!" as the wave reaches it (they were all retargeted at once). While the taunt runs: six armour
     ///            plates orbit the caster (they flicker in the last second), a rim arc drains with the taunt, dashed tethers
     ///            run to the nearest enemies, a soft pulse leaves every second. All from TauntT, so it shows for allies too.
-    ///   Bulldoze a lane showing the 60 px sweep for half a second, then (as the charge runs, 750 px/s for 0.35 s) afterimages,
+    ///   Bulldoze, flat (in 3D: Views/Models/BulldozeMoves.cs), each of its charges by its FxKind.BullCharge: its lane for half a second, then (as it runs) afterimages,
     ///            speed streaks, dust off both heels, skid marks, a bow wave and the invulnerable flicker; enemies in the lane
     ///            flash and throw sparks as it reaches them (heavy ones throw more); a double ring and a ring of dust where
     ///            it ends. Hits are worked out here from the same lane the game uses, so a knocked enemy can still show one.
     public partial class ArenaApp
     {
         const float RoarRange = 320f, RoarWind = 0.08f;
-        const float BullSpeed = 750f, BullTime = 0.35f, BullLane = 30f;  // Balance.cs (private there)
         static readonly Rgba RoarOrange = new Rgba(1f, 0.45f, 0.3f), RoarHot = new Rgba(1f, 0.28f, 0.2f), RoarPale = new Rgba(1f, 0.82f, 0.68f);
         static readonly Rgba BullCyan = new Rgba(0.5f, 0.75f, 1f), BullPale = new Rgba(0.82f, 0.95f, 1f), BullDust = new Rgba(0.6f, 0.55f, 0.47f);
 
         readonly Dictionary<int, float> roarFull = new Dictionary<int, float>();
-        readonly Dictionary<int, float> tankShaken = new Dictionary<int, float>();
         readonly Enemy[] tetherNear = new Enemy[10];
         readonly float[] tetherDist = new float[10];
 
         void ClearTankLooks()
         {
             roarFull.Clear();
-            tankShaken.Clear();
             aegisSeen.Clear();
             frozenSeen.Clear();
         }
 
-        /// The plain ring a Bulldoze (blue, 60 px, 0.35 s) sends, which its look replaces.
-        bool IsTankRing(Effect fx)
-        {
-            if (!fxOn || fx.Kind != FxKind.Ring)
-                return false;
-            return Mathf.Abs(fx.Radius - 60f) < 1f && Mathf.Abs(fx.Dur - 0.35f) < 0.01f && SameRgb(fx.Color, BullCyan);
-        }
-
         static bool SameRgb(Rgba a, Rgba b) => Mathf.Abs(a.R - b.R) < 0.01f && Mathf.Abs(a.G - b.G) < 0.01f && Mathf.Abs(a.B - b.B) < 0.01f;
 
-        /// Juice.cs, each frame: a fresh Bulldoze kicks the camera once and holds the picture for a blink on your own screen.
+        /// Juice.cs, each frame: your own Bulldoze landing (BulldozeMoves.cs).
         void UpdateTankLooks(float t)
         {
-            if (!fxOn || game == null || game.ShowcaseMode)  // (the lobby's preview doesn't shake the screen)
-                return;
-            foreach (var fx in FxOf(FxKind.Callout))
-            {
-                if (fx.Kind != FxKind.Callout || fx.T > 0.25f)
-                    continue;
-                var id = (AbilityId)(int)fx.Pos2.Y;
-                if (id != AbilityId.Bulldoze)
-                    continue;
-                int who = (int)fx.Pos2.X;
-                float start = t - fx.T, last;
-                if (tankShaken.TryGetValue(who, out last) && Mathf.Abs(last - start) < 0.2f)
-                    continue;
-                tankShaken[who] = start;
-                bool mine = who == game.MyId;
-                Shake(mine ? 0.22f : 0.1f);
-                if (mine)
-                    Hold(0.05f);
-            }
+            if (fxOn && game != null && !game.ShowcaseMode)  // (the lobby's preview doesn't shake the screen)
+                DzFeel();
         }
 
         /// WorldEffects.cs: a Callout's floor look (the name itself is on the HUD, AbilityLooks.cs).
@@ -78,18 +49,13 @@ namespace Arena
             if (!fxOn || fx.Dur <= 0f)
                 return;
             var id = (AbilityId)(int)fx.Pos2.Y;
-            if (id != AbilityId.Roar && id != AbilityId.Bulldoze)
+            if (id != AbilityId.Roar)
                 return;
             Player p;
             if (!game.Players.TryGetValue((int)fx.Pos2.X, out p) || LaunchHides(p))
                 return;
-            if (id == AbilityId.Roar)
-            {
-                if (!Ef3D)  // (the 3D view has the Iron Lion: Views/Models/IronLion.cs)
-                    DrawRoarWave(fx, p);
-            }
-            else
-                DrawBulldoze(fx, p);
+            if (!Ef3D)  // (the 3D view has the Iron Lion: Views/Models/IronLion.cs)
+                DrawRoarWave(fx, p);
         }
 
         // --- Roar ------------------------------------------------------------------------------------------------------
@@ -245,17 +211,14 @@ namespace Arena
             }
         }
 
-        void DrawBulldoze(Effect fx, Player p)
+        void DrawBulldoze(Effect fx)
         {
-            float a = fx.T;
-            V2 from = fx.Pos, dir;
-            V2 moved = p.Disp - from;
-            dir = moved.Length > 12f ? moved.Normalized() : V2.FromAngle(p.Aim);
-            V2 n = dir.Orthogonal();
-            float L = BullSpeed * BullTime;
-            V2 end = from + dir * L;
-            end = new V2(Mathf.Clamp(end.X, p.Def.BodyR, Game.Width - p.Def.BodyR), Mathf.Clamp(end.Y, p.Def.BodyR, Game.Height - p.Def.BodyR));
-            L = from.DistanceTo(end);
+            Player p;
+            if (Ef3D && fxOn || !game.Players.TryGetValue(DzOwner(fx), out p) || LaunchHides(p))
+                return;
+            var move = Game.BullMoves[DzStep(fx) - 1];
+            float a = fx.T, L = fx.Pos.DistanceTo(fx.Pos2), BullTime = move.Time, BullSpeed = Mathf.Max(60f, L / BullTime), BullLane = move.Wide;
+            V2 from = fx.Pos, end = fx.Pos2, dir = L > 1f ? (end - from) / L : V2.FromAngle(p.Aim), n = dir.Orthogonal();
             float run = Mathf.Clamp(a * BullSpeed, 0f, L);  // how far along the lane the charge has got
             bool charging = a < BullTime;
             float R = p.Def.BodyR;

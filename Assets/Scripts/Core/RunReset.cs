@@ -37,12 +37,12 @@ namespace Arena
             // enemies on their way in: a gate left opening would let its enemy out in the next run's countdown
             ResetPortals();  // SpawnPortals.cs, SpawnGates.cs
             // Knight and Soldier
-            excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windBlows.Clear(); windCues.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
+            bullRuns.Clear(); excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windBlows.Clear(); windCues.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
             glassMotes.Clear(); grapples.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
             // Ninja
-            fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); greatFans.Clear(); crimsonMaws.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
+            fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); tessenRuns.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
-            blastReturns.Clear(); bsHits.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear();
+            blastReturns.Clear(); bsHits.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear();
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
             arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); falling.Clear(); flashFires.Clear();
@@ -74,8 +74,9 @@ namespace Arena
         void ResetLocalCooldowns()
         {
             strawDollLocalCd = 0f;
+            ResetBullLocal();  // Bulldoze.cs
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
-            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
+            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = danceLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = whaleLocalCd = katanaDashLocalCd = knuckleChainLocalCd = searLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunFallLocalCd = nunRotorLocalCd = nunSwitchLocalCd = toriiLocalCd = pourLocalCd = 0f;

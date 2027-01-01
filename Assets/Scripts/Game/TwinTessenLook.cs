@@ -3,21 +3,42 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Twin Tessen's look (the "Twin Tessen" mockup): an iron war fan in each hand, cream paper with a red sun band, dark
-    /// guard sticks and a teal iron rim, posed from Game.TtPose (the same poses the hits are timed from):
-    ///   - in hand (DrawHeldTessen, from the model's two-hand frames; TtHandPose places the hands and turns the fans): shut at the
-    ///     ready, snapping open and sweeping with each step of the Crane Dance, pulled back while the gust charges, flung forward
-    ///     as it goes;
-    ///   - each step's trail (FxKind.TessenStep, Radius = id * 10 + step): a paper-white crescent over the swept arc, the Petal
-    ///     Spin's ring of petals, the Crane Bloom's petal wave;
-    ///   - the Petal Spin's petals flying to who they heal (FxKind.TessenPetals);
-    ///   - the Kamikaze Gust (FxKind.TessenGust): a cone of wind with a bright front racing out, streaks and petals; gold for a Typhoon;
-    ///   - under the player: the charging cone with wind streaming in, Tailwind streaks, the Breeze arc over the head (gold and
-    ///     pulsing when full: the next gust is a Typhoon).
+    /// The Twin Tessen in the hands (Core/TwinTessen.cs; Docs/TessenRework.md): an iron war fan in each, cream paper with a red sun band, dark guard
+    /// sticks and a teal iron rim. Each step (FxKind.TessenStep) and each Swallow Dance (Player.TtDanceN) is a press (TtSeen), and both fans and the
+    /// body (Views/Models/NinjaMoves.cs) follow its move (TwinTessenPose.cs) from its age, turned the way it was pressed. Here too: the dance's way
+    /// drawn (TtSlide), petals flying to who they heal (FxKind.TessenPetals), the flat view's plain sweeps, and under the player Tailwind's streaks,
+    /// the Breeze arc over the head (gold and pulsing when full: the next dance passes two more) and the chain's pips.
+    /// The fans' wake and what the moves throw up in the 3D view: TwinTessenFxLook.cs.
     public partial class ArenaApp
     {
         static readonly Rgba TtInk = new Rgba(0.23f, 0.15f, 0.13f), TtGuard = new Rgba(0.1f, 0.15f, 0.26f), TtPaperDeep = new Rgba(0.9f, 0.82f, 0.69f);
         float ttOpenL = 0.2f, ttOpenR = 0.2f;  // the fans' openness for the two frames being drawn (set by TtHandPose)
+
+        sealed class TtPress
+        {
+            public TessenPoses.Move M;
+            public float At, Aim, Far = 1f, Wide = 1f;  // when, which way, how much farther and wider than stock it reaches
+            public float Stop = 99f;                    // how far into it the parry cut it off
+            public V2 O;                                // where its paper is: with you till it's let go (TtLeaves)
+            public V2[] Route, Mark;                    // the Swallow Dance's way; where each crane is bound
+            public int N;
+        }
+
+        sealed class TtView
+        {
+            public readonly List<TtPress> Presses = new List<TtPress>();
+            public readonly List<TtAir>[] Path = { new List<TtAir>(), new List<TtAir>() };  // each fan's way through the air (TwinTessenFxLook.cs)
+            public readonly float[][] Fans = { (float[])TessenPoses.RestR.Clone(), (float[])TessenPoses.RestL.Clone() }, From = { (float[])TessenPoses.RestR.Clone(), (float[])TessenPoses.RestL.Clone() };
+            public TtPress Now;
+            public Effect Fx;
+            public int Danced;
+            public float Clock = -9f;
+            public bool Parry, Slid;
+            public V2 Keep;                             // its place, while it's drawn off it (TtSlide)
+        }
+        readonly Dictionary<int, TtView> ttViews = new Dictionary<int, TtView>();
+
+        bool TtHeld(Player p) => p.Weapon != null && p.Weapon.Id == WeaponId.TwinTessen;
 
         static float TtHash(float x) { float s = Mathf.Sin(x * 12.9898f) * 43758.5453f; return s - Mathf.Floor(s); }
 
@@ -25,121 +46,150 @@ namespace Arena
         Effect TtStepFx(int id)
         {
             Effect best = null;
-            foreach (var fx in game.Effects)
+            foreach (var fx in FxOf(FxKind.TessenStep))
                 if (fx.Kind == FxKind.TessenStep && fx.T < fx.Dur && Mathf.RoundToInt(fx.Radius) / 10 == id && (best == null || fx.T < best.T))
                     best = fx;
             return best;
         }
 
-        /// This player's newest gust, or null.
-        Effect TtGustFx(Player p)
+        /// What `p` has done with its fans, as of this frame, and where they are now (Fans: the right's, the left's; TessenPoses).
+        TtView TtSeen(Player p)
         {
-            Effect best = null;
-            foreach (var fx in game.Effects)
-                if (fx.Kind == FxKind.TessenGust && fx.T < fx.Dur && fx.Pos.DistanceSq(p.Pos) < 60f * 60f && (best == null || fx.T < best.T))
-                    best = fx;
-            return best;
-        }
-
-        /// Where the fans are now: from the charge, the gust's fling, the newest step (easing back to rest after it), or at rest.
-        void TtPoseNow(Player p, out float aL, out float rL, out float oL, out float aR, out float rR, out float oR)
-        {
-            Game.TtPose(0, 0f, out aL, out rL, out oL, out aR, out rR, out oR);
-            if (p.Downed)
-                return;
-            if (p.TtCharging)
+            int key = unchecked(p.Id + pwSalt);  // (a menu preview's own)
+            float now = KtClock;
+            if (!ttViews.TryGetValue(key, out var v))
+                ttViews[key] = v = new TtView();
+            if (v.Clock == now)
+                return v;
+            bool lone = PwLone || game == null;
+            if (lone || now < v.Clock || now - v.Clock > 0.5f)  // (not seen for a while: at the ready)
             {
-                float r;
-                Game.TtChargePose(Mathf.Clamp01(p.TtCharge / Game.TtChargeFull), out aL, out aR, out r);
-                rL = rR = r;
-                oL = oR = 1f;
-                return;
+                v.Presses.Clear();
+                v.Now = null; v.Danced = 0;
+                v.Path[0].Clear(); v.Path[1].Clear();
             }
-            var g = TtGustFx(p);
-            if (g != null && g.T < 0.3f)
+            v.Clock = now;
+            if (!lone)
             {
-                float k = Game.TtEase(g.T / 0.14f), back = Mathf.Clamp01((g.T - 0.16f) / 0.14f);
-                float cl, cr, cRad;
-                Game.TtChargePose(1f, out cl, out cr, out cRad);
-                float fl = Mathf.Lerp(cl, -0.4f, k), fr = Mathf.Lerp(cr, 0.4f, k);
-                aL = Mathf.Lerp(fl, aL, back); aR = Mathf.Lerp(fr, aR, back);
-                rL = rR = Mathf.Lerp(Mathf.Lerp(cRad, 22f, k), 14f, back);
-                oL = oR = Mathf.Lerp(1.1f, 0.2f, back);
-                return;
-            }
-            var fx = TtStepFx(p.Id);
-            if (fx == null)
-                return;
-            int step = Mathf.RoundToInt(fx.Radius) % 10;
-            if (step < 1 || step > Game.TtSteps)
-                return;
-            float dur = Game.TtDur[step - 1];
-            float bL, bRl, bOl, bR, bRr, bOr;
-            Game.TtPose(step, Mathf.Clamp01(fx.T / dur), out bL, out bRl, out bOl, out bR, out bRr, out bOr);
-            float rest = Mathf.Clamp01((fx.T - dur) / 0.2f);
-            rest = rest * rest * (3f - 2f * rest);
-            if (step == 4)  // (the twirl ends a full two turns round: ease home the short way)
-            {
-                bL = Mathf.Repeat(bL + MathX.Pi, MathX.Tau) - MathX.Pi;
-                bR = Mathf.Repeat(bR + MathX.Pi, MathX.Tau) - MathX.Pi;
-            }
-            aL = Mathf.Lerp(bL, aL, rest); rL = Mathf.Lerp(bRl, rL, rest); oL = Mathf.Lerp(bOl, oL, rest);
-            aR = Mathf.Lerp(bR, aR, rest); rR = Mathf.Lerp(bRr, rR, rest); oR = Mathf.Lerp(bOr, oR, rest);
-        }
-
-        /// The fans' way from one step's end into the next one's start: a jump in a fan's angle, reach or openness runs out on a spring
-        /// (MeleeFlow.cs FlowSettle) in place of being there in one frame.
-        sealed class TtFlow
-        {
-            readonly Vector3[] last = new Vector3[2], step = new Vector3[2], left = new Vector3[2], speed = new Vector3[2];  // (x the angle, y the reach, z how open)
-            int frame = -99;
-
-            public void Step(int now, ref float aL, ref float rL, ref float oL, ref float aR, ref float rR, ref float oR)
-            {
-                One(now, 0, ref aL, ref rL, ref oL);
-                One(now, 1, ref aR, ref rR, ref oR);
-                frame = now;
-            }
-
-            void One(int now, int i, ref float a, ref float r, ref float o)
-            {
-                if (frame != now)
+                var fx = TtStepFx(p.Id);
+                int step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10;
+                if (fx != v.Fx && step >= 1 && step <= TessenMotion.Steps && fx.T < TessenPoses.Moves[step].Dur)
                 {
-                    Vector3 by = V3(MathX.WrapPi(a - last[i].x), r - last[i].y, o - last[i].z), off = by - step[i];
-                    bool seen = now - frame <= 5, carriesOn = by.x * step[i].x > 0f && Mathf.Abs(by.x) < Mathf.Abs(step[i].x) * 1.6f + 0.1f;
-                    if (!seen)
-                        left[i] = speed[i] = Vector3.zero;
-                    else if ((Mathf.Abs(off.x) > 0.5f && !carriesOn) || Mathf.Abs(off.z) > 0.3f)
-                    {
-                        left[i] -= by;
-                        left[i].x = MathX.WrapPi(left[i].x);
-                    }
-                    else
-                        FlowSettle(ref left[i], ref speed[i], 34f, Mathf.Clamp(Time.unscaledDeltaTime, 0.0005f, 0.05f));
-                    step[i] = by;
-                    last[i] = V3(a, r, o);
+                    V2 to = fx.Pos2 - fx.Pos;
+                    TtBegins(v, new TtPress { M = TessenPoses.Moves[step], At = now - fx.T, O = fx.Pos, Aim = to.Angle, Far = to.Length / 100f, Wide = Game.TtLotusOf(p) / TessenMotion.LoReach });
                 }
-                a += left[i].x; r += left[i].y; o += left[i].z;
+                v.Fx = fx;
+                if (p.TtDanceN > 0 && v.Danced == 0 && p.TtDance != null)
+                {
+                    var b = new TtPress { Route = (V2[])p.TtDance.Clone(), N = p.TtDanceN, At = now, Aim = p.Aim, O = p.TtDance[0], Far = Game.TtDanceReachOf(p) };
+                    b.M = TessenPoses.DanceOf(b.Route, b.N, b.Aim);
+                    TtBegins(v, b);
+                }
+                if (v.Now != null && (p.TtDanceN == 0 && v.Danced > 0 && v.Now.Route != null || p.Parrying && !v.Parry && v.Now.Route == null))
+                    v.Now.Stop = Mathf.Min(v.Now.Stop, now - v.Now.At);
+                v.Danced = p.TtDanceN;
+                v.Parry = p.Parrying;
+                v.Presses.RemoveAll(b => now - b.At > b.M.Dur + 1.4f);
+                foreach (var b in v.Presses)
+                    if (b.Route == null && now - b.At < TtLeaves(b.M.Step))
+                        b.O = p.Disp;
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                var rest = i == 0 ? TessenPoses.RestR : TessenPoses.RestL;
+                float t = v.Now == null ? 99f : Mathf.Max(0f, now - v.Now.At), cut = v.Now == null ? 0f : TessenPoses.Soft((t - v.Now.Stop) / 0.16f);
+                for (int c = 0; c < TessenPoses.Channels; c++)
+                    v.Fans[i][c] = v.Now == null ? rest[c] : Mathf.Lerp(v.Now.M.Fan(1 - 2 * i, c, t, v.From[i][c]), rest[c], cut);
+            }
+            return v;
+        }
+
+        static void TtBegins(TtView v, TtPress b)
+        {
+            for (int i = 0; i < 2; i++)
+                System.Array.Copy(v.Fans[i], v.From[i], TessenPoses.Channels);
+            v.Now = b;
+            v.Presses.Add(b);
+        }
+
+        /// s into a step: from when its paper stays where it is, and no longer comes along with you.
+        static float TtLeaves(int step)
+        {
+            switch (step)
+            {
+                case TessenMotion.Unfurl: return TessenMotion.UnTo;
+                case TessenMotion.Whirl: return 9f;
+                case TessenMotion.Lotus: return TessenMotion.LoAt + 0.03f;
+                case TessenMotion.Cranes: return 0.3f;
+                default: return TessenMotion.GcGo;
             }
         }
-        readonly Dictionary<int, TtFlow> ttFlows = new Dictionary<int, TtFlow>();
+
+        /// The way its body faces: as it was pressed, and back to the aim by the time the next one counts.
+        float TtFacing(Player p)
+        {
+            var b = TtSeen(p).Now;
+            float t = b == null ? 99f : KtClock - b.At;
+            if (b == null || t >= b.M.Next)
+                return p.Aim;
+            float free = b.M.Next - 0.3f;
+            return b.Aim + MathX.WrapPi(p.Aim - b.Aim) * Mathf.Max(TessenPoses.Soft((t - free) / 0.3f), TessenPoses.Soft((t - b.Stop) / 0.16f));
+        }
+
+        /// DrawArenaContents, first and last: in a Swallow Dance the figure is drawn where the dance has it.
+        void TtSlide(bool on)
+        {
+            if (game == null)
+                return;
+            foreach (var p in game.Players.Values)
+            {
+                if (!on)
+                {
+                    if (ttViews.TryGetValue(unchecked(p.Id + pwSalt), out var was) && was.Slid)
+                    {
+                        p.Disp = was.Keep;
+                        was.Slid = false;
+                    }
+                    continue;
+                }
+                if (!TtHeld(p) || p.Downed || LaunchHides(p))
+                    continue;
+                var v = TtSeen(p);
+                if (v.Now == null || v.Now.Route == null)
+                    continue;
+                float t = KtClock - v.Now.At, home = TessenMotion.DanceShut(v.Now.N) + 0.05f, off = Mathf.Max(TessenPoses.Soft((t - home) / 0.15f), TessenPoses.Soft((t - v.Now.Stop) / 0.1f));
+                if (off >= 1f)
+                    continue;
+                v.Keep = p.Disp;
+                v.Slid = true;
+                p.Disp = V2.Lerp(TessenMotion.DanceAt(v.Now.Route, v.Now.N, t), p.Disp, off);
+            }
+        }
+
+        /// The camera stays where your Swallow Dance began (CameraZoom.cs).
+        V2 TtCamAt(Player me)
+        {
+            if (!TtHeld(me) || me.Downed)
+                return me.Disp;
+            var b = TtSeen(me).Now;
+            if (b == null || b.Route == null)
+                return me.Disp;
+            float t = KtClock - b.At;
+            return V2.Lerp(b.Route[0], me.Disp, Mathf.Max(TessenPoses.Soft((t - TessenMotion.DanceShut(b.N) - 0.05f) / 0.2f), TessenPoses.Soft((t - b.Stop) / 0.2f)));
+        }
 
         /// The model's hands (model frame: +x your aim, +y your right) out to each fan, and each fan turned to point along its angle.
         void TtHandPose(Player p, ref float rhx, ref float rhy, ref float lhx, ref float lhy, out float twist, out float climbR, out float climbL)
         {
-            float aL, rL, oL, aR, rR, oR;
-            TtPoseNow(p, out aL, out rL, out oL, out aR, out rR, out oR);
-            int key = unchecked(p.Id + pwSalt);  // (a menu preview's own)
-            if (!ttFlows.TryGetValue(key, out var flow))
-                ttFlows[key] = flow = new TtFlow();
-            flow.Step(DrawnFrame, ref aL, ref rL, ref oL, ref aR, ref rR, ref oR);
-            rhx = Mathf.Cos(aR) * rR; rhy = Mathf.Sin(aR) * rR;
-            lhx = Mathf.Cos(aL) * rL; lhy = Mathf.Sin(aL) * rL;
+            var v = TtSeen(p);
+            float[] r = p.Downed ? TessenPoses.RestR : v.Fans[0], l = p.Downed ? TessenPoses.RestL : v.Fans[1];
+            rhx = r[0]; rhy = r[1];
+            lhx = l[0]; lhy = l[1];
             twist = 0f;
-            climbR = aR;   // (the right frame turns by -twist + climbR)
-            climbL = -aL;  // (the left by twist - climbL)
-            ttOpenL = oL;
-            ttOpenR = oR;
+            climbR = r[3] * Mathf.Deg2Rad;   // (the right frame turns by -twist + climbR)
+            climbL = -l[3] * Mathf.Deg2Rad;  // (the left by twist - climbL)
+            ttOpenR = r[6];
+            ttOpenL = l[6];
         }
 
         /// One fan in its hand's frame (pivot in the hand, +x out along the fan): mHeldTube says which hand (1 right).
@@ -170,71 +220,34 @@ namespace Arena
             MCirc(0f, 0f, 1.6f, Game.TtGold, 8);  // the rivet
         }
 
-        /// FxKind.TessenStep: each step's trail, from its age.
+        /// FxKind.TessenStep in the flat view, or with Visual effects off: each strike's plain sweep as it lands, and the great crane's way.
         void DrawTessenStep(Effect fx)
         {
             int step = Mathf.RoundToInt(fx.Radius) % 10;
-            if (step < 1 || step > Game.TtSteps)
+            var m = TessenMotion.Of(step);
+            if (m == null || Ef3D && fxOn)
                 return;
-            float dur = Game.TtDur[step - 1], aim = (fx.Pos2 - fx.Pos).Angle, reach = (fx.Pos2 - fx.Pos).Length, k = Mathf.Clamp01(fx.T / dur);
-            float fade = 1f - Mathf.Clamp01((fx.T - dur * 0.6f) / (fx.Dur - dur * 0.6f));
-            V2 c = fx.Pos;
-            Player p;
-            if (game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius) / 10, out p) && step < 5)
-                c = p.Disp;  // (a melee trail stays on you)
-            float aL0, rL, oL, aR0, rR, oR, aL, aR;
-            Game.TtPose(step, 0f, out aL0, out rL, out oL, out aR0, out rR, out oR);
-            Game.TtPose(step, k, out aL, out rL, out oL, out aR, out rR, out oR);
-            float seed = fx.Pos.X * 0.37f + fx.Pos.Y * 1.13f;
-            switch (step)
+            V2 to = fx.Pos2 - fx.Pos, f = to.Normalized();
+            float far = to.Length / 100f;
+            V2 c = game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius) / 10, out var p) ? p.Disp : fx.Pos;
+            foreach (var h in m.Hits)
             {
-                case 1:
-                    TtSweep(c, reach * 0.8f, aim + aL0, aL - aL0, fade);
-                    break;
-                case 2:
-                    TtSweep(c, reach * 0.8f, aim + aR0, aR - aR0, fade);
-                    break;
-                case 3:
-                    TtSweep(c, reach * 0.82f, aim + aL0, aL - aL0, fade);
-                    TtSweep(c, reach * 0.82f, aim + aR0, aR - aR0, fade);
-                    if (k > Game.TtHitAt)  // the crossing's spark
-                        Circle(c + V2.FromAngle(aim) * reach * 0.55f, 9f * fade, Game.TtPaper.WithAlpha(0.7f * fade), 12);
-                    break;
-                case 4:
-                {
-                    float r = reach * 0.85f;
-                    Arc(c, r, 10f, Game.TtPetal.WithAlpha(0.18f * fade), 40);
-                    Arc(c, r, 3f, Game.TtPaper.WithAlpha(0.75f * fade), 32, aim + aL, -2.2f);
-                    Arc(c, r, 3f, Game.TtPaper.WithAlpha(0.75f * fade), 32, aim + aR, -2.2f);
-                    if (fx.T > dur * Game.TtHitAt)  // petals shaken off the rim
-                        for (int i = 0; i < 14; i++)
-                        {
-                            float a = TtHash(seed + i) * MathX.Tau, tau = fx.T - dur * Game.TtHitAt, d = r * (0.7f + 0.3f * TtHash(seed + i * 2.1f)) + 90f * (1f - Mathf.Exp(-4f * tau));
-                            TtPetalAt(c + V2.FromAngle(a + tau * 2f) * d, a + fx.T * 9f, 1f, fade);
-                        }
-                    break;
-                }
-                default:
-                {
-                    // the Crane Bloom: a cone of petals and a bright front racing out to its reach
-                    float half = Game.TtArc[4] * 0.5f * Mathf.Deg2Rad, wk = Mathf.Clamp01((fx.T - dur * Game.TtHitAt) / 0.3f);
-                    if (wk <= 0f)
-                        break;
-                    float front = reach * Game.TtEase(wk), al = 1f - wk * wk;
-                    EfDown();
-                    TtCone(c, aim, half, front, Game.TtPetal.WithAlpha(0.26f * al));
-                    EfUp();
-                    EfWave(c, front * 0.92f, 16f + 28f * al, Game.TtPetal.WithAlpha(0.6f * al), 20, aim - half, 2f * half, 0.6f);
-                    Arc(c, front, 7f * al + 2f, Game.TtPaper.WithAlpha(0.95f * al), 24, aim - half, 2f * half);
-                    Arc(c, front - 10f, 4f, Game.TtSun.WithAlpha(0.55f * al), 24, aim - half * 0.9f, 1.8f * half);
-                    for (int i = 0; i < 26; i++)
-                    {
-                        float u = TtHash(seed + i * 1.7f), a = aim + (u - 0.5f) * 2f * half, d = front * (0.35f + 0.65f * TtHash(seed + i * 3.1f));
-                        TtPetalAt(c + V2.FromAngle(a) * d, a + fx.T * 8f + i, 1.1f, al);
-                    }
-                    break;
-                }
+                float al = fx.T < h.At ? 0f : 1f - (fx.T - h.At) / 0.25f, half = h.Half * Mathf.Deg2Rad, k = h.Ahead > 0f && p != null ? Game.TtLotusOf(p) : h.Reach * far;
+                if (al > 0f)
+                    TtSweep(c + f * (h.Ahead * far), k * 0.95f, to.Angle - half, 2f * half * Game.TtEase((fx.T - h.At) / 0.1f + 0.3f), al);
             }
+            if (step == TessenMotion.Great && fx.T > TessenMotion.GcGo && fx.T < TessenMotion.GcTo + 0.2f)
+                Line(fx.Pos, fx.Pos + f * (TessenMotion.GcAhead(fx.T) * far), TessenMotion.GcWide * 2f, Game.TtPaper.WithAlpha(0.25f * Mathf.Clamp01((TessenMotion.GcTo + 0.2f - fx.T) / 0.2f)));
+        }
+
+        /// FxKind.TessenCrane, there too: a spark where each comes down.
+        void DrawTessenCrane(Effect fx)
+        {
+            float a = fx.T - (fx.Dur - Game.TtCraneTail);
+            if (Ef3D && fxOn || a < 0f || a > 0.2f)
+                return;
+            V2 at = game.Enemies.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var e) ? e.Disp : fx.Pos;
+            Arc(at, 10f + 90f * a, 3f, Game.TtPaper.WithAlpha(1f - a / 0.2f), 16);
         }
 
         /// A crescent of paper-white air over a fan's sweep: from `start` through `span`, thickest at the leading edge.
@@ -279,7 +292,7 @@ namespace Arena
             Tri(at - d, at + d, at - n);
         }
 
-        /// FxKind.TessenPetals: the Petal Spin's petals burst out, then curve in to who they heal (Pos2.X; -1: they drift and fade).
+        /// FxKind.TessenPetals: petals burst out, then curve in to who they heal (Pos2.X; -1: they drift and fade).
         void DrawTessenPetals(Effect fx)
         {
             int target = Mathf.RoundToInt(fx.Pos2.X), n = Mathf.Max(1, Mathf.RoundToInt(fx.Pos2.Y));
@@ -314,38 +327,7 @@ namespace Arena
             }
         }
 
-        /// FxKind.TessenGust: the Kamikaze Gust (Pos2 = aim, half-angle; Radius its reach; gold: a Typhoon).
-        void DrawTessenGust(Effect fx)
-        {
-            float aim = fx.Pos2.X, half = fx.Pos2.Y, reach = fx.Radius, k = Mathf.Clamp01(fx.T / fx.Dur), front = reach * Game.TtEase(k * 1.25f), al = 1f - k;
-            V2 c = fx.Pos;
-            Rgba col = fx.Color;
-            float seed = fx.Pos.X * 0.53f + fx.Pos.Y * 0.91f;
-            EfDown();
-            TtCone(c, aim, half, front, col.WithAlpha(0.13f * al));
-            EfUp();
-            EfWave(c, front * 0.9f, 20f + 38f * al, col.WithAlpha(0.6f * al), 30, aim - half, 2f * half, 0.6f);  // (3D: the gust's front, standing)
-            Arc(c, front, 9f * al + 2f, col.WithAlpha(0.85f * al), 36, aim - half, 2f * half);
-            Arc(c, front - 12f, 4f, Rgba.White.WithAlpha(0.5f * al), 30, aim - half * 0.85f, 1.7f * half);
-            Line(c + V2.FromAngle(aim - half) * 20f, c + V2.FromAngle(aim - half) * front, 1.5f, col.WithAlpha(0.4f * al));
-            Line(c + V2.FromAngle(aim + half) * 20f, c + V2.FromAngle(aim + half) * front, 1.5f, col.WithAlpha(0.4f * al));
-            int streaks = fxReduced ? 18 : 60;
-            for (int i = 0; i < streaks; i++)
-            {
-                float a = aim + (TtHash(seed + i) - 0.5f) * 2f * half, sp = 0.55f + 0.45f * TtHash(seed + i * 2.7f);
-                float d = Mathf.Min(reach, reach * Game.TtEase(k * 1.4f * sp) + 20f), len = 16f + 30f * TtHash(seed + i * 4.1f);
-                V2 dir = V2.FromAngle(a);
-                Line(c + dir * Mathf.Max(8f, d - len), c + dir * d, i % 3 == 0 ? 2f : 1.3f, (i % 2 == 0 ? col : Rgba.White).WithAlpha(0.75f * al));
-            }
-            for (int i = 0; i < 18; i++)
-            {
-                float a = aim + (TtHash(seed + i * 5.3f) - 0.5f) * 2f * half, d = front * (0.3f + 0.7f * TtHash(seed + i * 6.7f));
-                TtPetalAt(c + V2.FromAngle(a) * d, a + fx.T * 12f + i, 1.1f, al);
-            }
-        }
-
-        /// Under a player with the Twin Tessen: the gust's cone filling while it charges, wind streaming in, Tailwind streaks
-        /// (anyone), and the Breeze arc over the head.
+        /// Under a player: Tailwind's streaks (anyone), and the Twin Tessen's Breeze arc over the head.
         void DrawTessenUnder(Player p, float t)
         {
             if (p.TtTailT > 0f && !p.Downed)  // Tailwind: streaks blowing back off you
@@ -360,70 +342,40 @@ namespace Arena
             }
             if (p.Weapon.Id != WeaponId.TwinTessen || p.Downed)
                 return;
-            bool typhoon = p.TtBreeze >= Game.TtBreezeMax - 0.5f;
-            Rgba col = typhoon ? Game.TtGold : Game.TtWind;
-            if (p.TtCharging)
-            {
-                float c = Mathf.Clamp01(p.TtCharge / Game.TtChargeFull), half = game.TtGustHalfOf(p, typhoon), reach = Game.TtGustReachOf(p);
-                TtCone(p.Disp, p.Aim, half, reach, col.WithAlpha(0.04f + 0.06f * c));
-                IndCone(p.Disp, p.Aim, half, p.Def.BodyR + 8f, reach * (0.15f + 0.85f * c), 10f + 12f * c, col.WithAlpha(0.2f + 0.2f * c));  // (the 3D view: sheets of wind along its edges)
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    V2 d = V2.FromAngle(p.Aim + s * half);
-                    for (float u = 0.08f; u < 1f; u += 0.08f)  // dashed edges
-                        Line(p.Disp + d * (reach * u), p.Disp + d * (reach * (u + 0.04f)), 1.4f, col.WithAlpha(0.45f));
-                }
-                Arc(p.Disp, reach * (0.15f + 0.85f * c), 2f, col.WithAlpha(0.35f), 30, p.Aim - half, 2f * half);  // how far it will throw
-                if (!fxReduced)
-                    for (int i = 0; i < 16; i++)  // wind streaming into the fans
-                    {
-                        float life = 0.38f, ph = (t / life + TtHash(i + 0.5f)) % 1f, cyc = Mathf.Floor(t / life + TtHash(i + 0.5f));
-                        float a = p.Aim + (TtHash(i * 7.1f + cyc) - 0.5f) * 2.4f, d = (150f + 90f * TtHash(i * 3.3f + cyc)) * (1f - ph);
-                        V2 dir = V2.FromAngle(a);
-                        Line(p.Disp + dir * (d + 16f), p.Disp + dir * Mathf.Max(p.Def.BodyR, d), 1.4f, col.WithAlpha(0.8f * Mathf.Sin(Mathf.PI * ph)));
-                    }
-            }
+            bool full = p.TtBreeze >= Game.TtBreezeMax - 0.5f;
             // Breeze over the head: a short arc that fills, gold and pulsing when full
             float f = p.TtBreeze / Game.TtBreezeMax, r = p.Def.BodyR + 11f, a0 = -MathX.Pi / 2f - 0.75f;
             V2 head = p.Disp;
             if (Ef3D)
-                IndRing(head, r, 3f, new Rgba(0f, 0f, 0f, 0.35f), 3f, typhoon ? Game.TtGold.WithAlpha(0.75f + 0.25f * Mathf.Sin(t * 8f)) : Game.TtWind.WithAlpha(0.85f), f, 16, a0, 1.5f);
+                IndRing(head, r, 3f, new Rgba(0f, 0f, 0f, 0.35f), 3f, full ? Game.TtGold.WithAlpha(0.75f + 0.25f * Mathf.Sin(t * 8f)) : Game.TtWind.WithAlpha(0.85f), f, 16, a0, 1.5f);
             else
                 Arc(head, r, 3f, new Rgba(0f, 0f, 0f, 0.35f), 16, a0, 1.5f);
             if (f > 0f && !Ef3D)
-                Arc(head, r, 3f, (typhoon ? Game.TtGold.WithAlpha(0.75f + 0.25f * Mathf.Sin(t * 8f)) : Game.TtWind.WithAlpha(0.85f)), 16, a0, 1.5f * f);
+                Arc(head, r, 3f, (full ? Game.TtGold.WithAlpha(0.75f + 0.25f * Mathf.Sin(t * 8f)) : Game.TtWind.WithAlpha(0.85f)), 16, a0, 1.5f * f);
             DrawTessenPips(p, t);
         }
 
-        /// Five diamonds over the head, above the Breeze arc, for the Crane Dance: lit paper for each step done, the fifth (the Crane
-        /// Bloom) bigger and sun red, pulsing when it's next. Hidden while the gust charges or the dance is at its start.
+        /// Five diamonds over the head, above the Breeze arc, for the Paper Crane: lit paper for each step done, the fifth (the Great
+        /// Crane) bigger and sun red, pulsing when it's next. Hidden while the chain is at its start.
         void DrawTessenPips(Player p, float t)
         {
-            int step = Game.TtStepOf(p.Combo);
-            if (step == 0 || p.TtCharging)
+            int step = TessenMotion.StepOf(p.Combo);
+            if (step == 0)
                 return;
             V2 c = p.Disp + new V2(0f, -p.Def.BodyR - 21f);
-            for (int i = 0; i < Game.TtSteps; i++)
+            for (int i = 0; i < TessenMotion.Steps; i++)
             {
-                V2 at = c + new V2((i - (Game.TtSteps - 1) / 2f) * 9f, 0f);
-                bool fin = i == Game.TtSteps - 1, lit = i < step, next = fin && step == Game.TtSteps - 1;
+                V2 at = c + new V2((i - (TessenMotion.Steps - 1) / 2f) * 9f, 0f);
+                bool fin = i == TessenMotion.Steps - 1, lit = i < step, next = fin && step == TessenMotion.Steps - 1;
                 float r = fin ? 3.9f : 3f;
                 Rgba col = lit ? (fin ? Game.TtSun : Game.TtPaper) : next ? Game.TtSun.WithAlpha(0.55f + 0.45f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.15f);
                 IndOver(p, at, r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, col);
             }
         }
 
-        /// The glow pass: the gust's front and a full Breeze bar.
+        /// The glow pass: a full Breeze bar.
         void DrawTessenGlow()
         {
-            foreach (var fx in game.Effects)
-            {
-                if (fx.Kind != FxKind.TessenGust || fx.T >= fx.Dur)
-                    continue;
-                float k = Mathf.Clamp01(fx.T / fx.Dur), front = fx.Radius * Game.TtEase(k * 1.25f);
-                for (int i = 0; i < 5; i++)
-                    GlowDisc(fx.Pos + V2.FromAngle(fx.Pos2.X + (i / 4f - 0.5f) * 1.6f * fx.Pos2.Y) * front, 30f, fx.Color, 0.22f * (1f - k));
-            }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.TwinTessen && !p.Downed && p.TtBreeze >= Game.TtBreezeMax - 0.5f)
                     GlowDisc(p.Disp + V2.FromAngle(-MathX.Pi / 2f) * (p.Def.BodyR + 11f), 14f, Game.TtGold, 0.25f);

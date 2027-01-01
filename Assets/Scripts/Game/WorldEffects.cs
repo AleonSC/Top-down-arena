@@ -166,7 +166,7 @@ namespace Arena
             d[(int)FxKind.WindCatch] = (fx, f, t) => DrawWindCatch(fx);  // WindClashLook.cs
             d[(int)FxKind.TessenStep] = (fx, f, t) => DrawTessenStep(fx);  // TwinTessenLook.cs
             d[(int)FxKind.TessenPetals] = (fx, f, t) => DrawTessenPetals(fx);
-            d[(int)FxKind.TessenGust] = (fx, f, t) => DrawTessenGust(fx);
+            d[(int)FxKind.TessenCrane] = (fx, f, t) => DrawTessenCrane(fx);
             d[(int)FxKind.HeartDrops] = (fx, f, t) => DrawHeartDrops(fx);  // HeartFlailLook.cs
             d[(int)FxKind.HeartPulse] = (fx, f, t) => DrawHeartPulse(fx);
             d[(int)FxKind.HeartBurst] = (fx, f, t) => DrawHeartBurst(fx);
@@ -234,9 +234,10 @@ namespace Arena
             d[(int)FxKind.WallSplash] = (fx, f, t) => DrawWallSplashFx(fx, f);  // BloodWallLook.cs
             d[(int)FxKind.Link] = DrawFxLink;
             d[(int)FxKind.ChakraThread] = (fx, f, t) => DrawChakraThreadFx(fx, t);  // Chakra Reserves (ChakraReservesLook.cs)
-            d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar and Bulldoze's floor looks (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
+            d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar's floor look (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
             d[(int)FxKind.Repulse] = (fx, f, t) => DrawRepulseFx(fx, f);
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
+            d[(int)FxKind.BullCharge] = (fx, f, t) => DrawBulldoze(fx);  // flat; TankLooks.cs (3D: BulldozeMoves.cs)
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.IronLion] = (fx, f, t) => IlFlat(fx);  // the Tank Soldier's Roar (Views/Models/IronLion.cs)
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
@@ -337,8 +338,6 @@ namespace Arena
                 return;  // Lifeline's plain ring: its look draws from FxKind.Lifeline (LifelineLook.cs)
             if (IsShadowStepPlain(fx))
                 return;  // the Shadow Step's plain ring: its look draws from FxKind.ShadowStep (ShadowStepLook.cs)
-            if (IsTankRing(fx))
-                return;  // Roar's and Bulldoze's plain rings: their looks draw from the cast's Callout (TankLooks.cs)
             Arc(fx.Pos, fx.Radius * (0.2f + 0.8f * f), 4f, fx.Color.WithAlpha(1f - f), 64);
         }
 

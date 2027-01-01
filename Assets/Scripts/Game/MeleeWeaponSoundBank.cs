@@ -7,7 +7,6 @@ namespace Arena
     ///   Rapier*        a thin fwip and a needle ring, the guard's steel slide, a bright parry tink, the Flourish's swishes.
     ///   Kusari*        the sickle's hiss, the chain rattling out, the weight whipped up, its thud and jangle.
     ///   Fuma*          a big steel star whirring, its lashes zinging, the Cyclone, the clink and ring of a catch, a slam, a burst and the wire reeled in.
-    ///   Tessen*        iron-ribbed paper fans: flicks and flaps, a double snip, the fans snapping open, the Kamikaze Gust.
     ///   Wind*          Wind Clash: a palm's puff, a sweeping blade, a jet of wind, a ring bursting out, air dragged in, the Twister, the Thunderclap's crack.
     ///   IronFistPunch / VectorBladeSlash  the Engineer's robot fist (servo, piston, clank) and energy blade (a buzzing hum).
     ///   Flail*         the Heart Flail: wet whooshes and a heartbeat (lub-dub), the reel creaking back.
@@ -23,7 +22,7 @@ namespace Arena
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
             Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffGather, Sfx.QuarterstaffHalo, Sfx.RapierThrust, Sfx.RapierGuard,
             Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap,
-            Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.FumaSlam, Sfx.FumaBurst, Sfx.FumaReel, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
+            Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.FumaSlam, Sfx.FumaBurst, Sfx.FumaReel,
             Sfx.WindClap, Sfx.WindPalm, Sfx.WindPull, Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
             Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkRepulse,
@@ -164,24 +163,6 @@ namespace Arena
                 Tremolo(Tone(0.26f, W, 900f, 2300f, 0.06f, lowpass: 0.3f, attack: 0.02f, decay: 1.4f), 46f, 0.6f),
                 MwWhoosh(0.26f, 300f, 900f, 0.2f, 0.45f, attack: 0.05f, decay: 1.5f),
                 Delay(MwThump(0.14f, 140f, 70f, 0.3f), 0.2f)), 0.48f), 0.08f);
-
-            // ---- Twin Tessen: iron-ribbed paper fans.
-            Set(Sfx.TessenFlick, Takes(2, () => Finish(Mix(
-                MwWhoosh(0.13f, 800f, 1600f, 0.12f, 0.6f, attack: 0.02f, decay: 1.8f),
-                Delay(Tone(0.025f, S, 1500f, 900f, 0.1f, noise: 1f, lowpass: 0.8f, decay: 3f), 0.02f),
-                Delay(Tone(0.02f, S, 1300f, 800f, 0.06f, noise: 1f, lowpass: 0.8f, decay: 3f), 0.06f)), 0.3f)), 0.05f);
-            Set(Sfx.TessenScissor, Finish(Mix(
-                MwWhoosh(0.12f, 900f, 1800f, 0.12f, 0.6f, attack: 0.02f),
-                Delay(Tone(0.04f, S, 3000f, 1800f, 0.1f, noise: 1f, lowpass: 0.9f, decay: 3f), 0.06f),
-                Delay(Tone(0.04f, S, 2600f, 1500f, 0.1f, noise: 1f, lowpass: 0.9f, decay: 3f), 0.1f),
-                Delay(Tone(0.03f, Q, 2900f, 2700f, 0.03f, lowpass: 0.6f, decay: 3f), 0.1f)), 0.38f), 0.06f);
-            Set(Sfx.TessenBloom, Finish(Mix(
-                Tremolo(Tone(0.12f, S, 1200f, 1600f, 0.15f, noise: 1f, lowpass: 0.7f, attack: 0.005f, decay: 2f), 45f, 0.9f),
-                Delay(MwWhoosh(0.3f, 500f, 1300f, 0.17f, 0.45f, attack: 0.04f, decay: 1.5f), 0.06f)), 0.44f), 0.08f);
-            Set(Sfx.TessenGust, Finish(Mix(
-                Reverse(Tone(0.18f, S, 300f, 700f, 0.08f, noise: 1f, lowpass: 0.3f, decay: 1.2f)),
-                Delay(MwWhoosh(0.6f, 300f, 900f, 0.3f, 0.3f, attack: 0.04f, decay: 1.3f), 0.15f),
-                Delay(Tremolo(Tone(0.4f, S, 1000f, 1400f, 0.06f, noise: 1f, lowpass: 0.6f, attack: 0.02f, decay: 1.6f), 32f, 0.8f), 0.17f)), 0.6f), 0.15f);
 
             // ---- Wind Clash: waves of air.
             Set(Sfx.WindPalm, Takes(2, () => Finish(Mix(
@@ -381,7 +362,7 @@ namespace Arena
 
             Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdRend,
                 Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkRepulse, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
-                Sfx.TessenGust, Sfx.FlailSwing, Sfx.FlailSmash);
+                Sfx.FlailSwing, Sfx.FlailSmash);
         }
     }
 }

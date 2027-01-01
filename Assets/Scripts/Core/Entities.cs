@@ -51,6 +51,8 @@ namespace Arena
         BreachSmash,
         BridgeSpark,
         BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), the Puppet Flail's grab 30, bash 21, hammer 32 or crater 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
+        BullCharge,  // one of Bulldoze's three charges setting off, drawn from its age (Pos = where from, Pos2 = where to, Radius = the owner's id * 10 + which, 1-3; Core/Bulldoze.cs, Game/Views/Models/BulldozeMoves.cs)
+        BullHit,  // ...somebody hit by one (Pos = where, Pos2 = (the owner's id, which), Radius = the way they're thrown)
         BulwarkBlock,
         BulwarkRepulse,
         BulwarkStep,
@@ -302,9 +304,9 @@ namespace Arena
         SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
         Target,
         TaserHit,
-        TessenGust,
+        TessenCrane,  // one of the Twin Tessen's Thousand Cranes (Pos = where it's bound, Pos2 = (the enemy's id or -1, which crane), Radius = the owner, Dur = when it lands + Game.TtCraneTail)
         TessenPetals,
-        TessenStep,
+        TessenStep,  // a Twin Tessen step (Pos = the player, Pos2 = 100 px ahead at its reach, Radius = owner * 10 + the step; Core/TwinTessenMotion.cs)
         ThornBloom,  // ThornBloom: the burst of needles out of a Hemomancer (Pos = them, Pos2 = (their id, the aim the ring starts from), Radius = needles); ThornNeedle: one needle (Pos = from, Pos2 = where it stops, Radius = 1 it struck an enemy, Dur = flight + Game.TbNeedleTail); ThornTendril: one jump of a tendril (Pos = from, Pos2 = to, Radius = the jump from 0, Color.A = its start delay / 4 s, Game.TbTendrilDelay; Core/ThornBloom.cs, Game/ThornBloomLook.cs)
         ThornNeedle,
         ThornTendril,
@@ -532,6 +534,8 @@ namespace Arena
         BubbleFeed,
         BubbleFizzle,
         BulldozeCharge,
+        BullKick,
+        BullSwing,
         BulwarkBrace,
         BulwarkFull,
         BulwarkRepulse,
@@ -1249,10 +1253,13 @@ namespace Arena
         TelekineticCrushFling,
         TelekineticCrushGrip,  // Telekinetic Crush (ArcanistAbilitySoundBank.cs): the grip opening, the slam, the fling, its spectral blades.
         TelekineticCrushSlam,
-        TessenBloom,
-        TessenFlick,
-        TessenGust,
-        TessenScissor,
+        TessenCranes,
+        TessenDash,
+        TessenGreatCrane,
+        TessenLotus,
+        TessenShut,
+        TessenUnfurl,
+        TessenWhirl,
         ThornBloomBurst,
         ThornBloomPierce,
         ThornBloomTendril,
@@ -2035,11 +2042,13 @@ namespace Arena
         public readonly Dictionary<int, float> FtBallTouch = new Dictionary<int, float>();  // host: enemies the ball touched, until it can hurt each again
         public V2 FtBallDisp, FtBallDispVel;  // where this screen draws the ball
         public float OverchargeT;           // Overcharge from a Static Shock: time left (replicated)
-        public bool TtCharging;             // Twin Tessen: the Kamikaze Gust held back (replicated; TwinTessen.cs)
-        public float TtCharge, TtGustCd;    // Twin Tessen: how long it has been held, until the gust can go again (replicated)
+        public byte TtDanceN;               // Twin Tessen: how many the Swallow Dance passes, 0 not dancing (replicated; TwinTessen.cs)
+        public V2[] TtDance;                // ... where it began and where it goes past each of them (replicated while it's on)
+        public int[] TtDanceOn;             // host: whom it passes there
+        public float TtDanceT, TtDanceCd;   // host: how far into it; until it can go again (replicated)
         public float TtTailT;               // Tailwind from a Twin Tessen: time left (replicated; faster moving)
         public float CrSurgeT, CrSurgeMax;  // a Chakra Surge from Chakra Reserves: time left, and how long it was (replicated; ChakraReserves.cs)
-        public byte TtBreeze;               // Twin Tessen: Breeze, 0-100 (replicated: the meter, a full bar makes the next gust a Tempest)
+        public byte TtBreeze;               // Twin Tessen: Breeze, 0-100 (replicated: the meter, a full bar sends the next Swallow Dance past two more)
         public float TtBreezeF;             // host: Breeze unrounded
         public byte HfMode, HfPhase, HfBpm = 60, HfBeats;  // Heart Flail: its move (Game.HfRest ...) and the part of it, beats a minute, beats so far (replicated; HeartFlail.cs)
         public float HfT, HfCd, HfZ;        // Heart Flail: time in the move, Open Heart's cooldown, how high the heart is (replicated)
@@ -2076,7 +2085,7 @@ namespace Arena
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
         public bool MetHeld;  // this machine only: your Meteor's key is down, at half speed (Meteor.cs)
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunStance == 1 ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunStance == 1 ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }
