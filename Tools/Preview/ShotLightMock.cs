@@ -14,7 +14,7 @@ static partial class Shot {
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
     bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt";
-    var m = today ? null : LightMocks.Of(q[0]); V2 home = new V2(620f, 520f);
+    var m = today ? null : LbMocks.Has(q[0]) ? LbMocks.Of(q[0]) : LightMocks.Of(q[0]); V2 home = new V2(620f, 520f);
     me.Kit = Kit.Knight; me.Role = Role.Healer; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.Lightbringer); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Light = 0; me.Combo = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var allies = g.Players.Values.Where(p => p != me).OrderBy(p => p.Id).Take(2).ToList();
@@ -30,8 +30,8 @@ static partial class Shot {
     else foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", today ? (alt ? "3.2" : "3.4") : m.Zoom.ToString(inv)), inv); V2 look = today ? (alt ? new V2(20f, -44f) : new V2(84f, -16f)) : m.Look;
-    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 132 : 150) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
-    var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f);
+    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 132 : 150) : Mathf.RoundToInt((m.To > 0f ? m.Real(m.To) : m.RealLen) * 60f), from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(m.From) * 60f), n = 0;
+    var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
     var blind = typeof(Game).GetMethod("HostBlindingDawn", inst);
     ArenaApp.LkHome = home; ArenaApp.LkNow = m;
@@ -69,14 +69,14 @@ static partial class Shot {
         }
         g.Effects.Clear();
         for (int k = 0; k < allies.Count; k++) {
-          var a = allies[k]; var w = m.Allies[k]; a.MercyT = t >= w.WardFrom && t < w.WardTo ? Game.MercyTime - (t - w.WardFrom) : 0f;
+          var a = allies[k]; var w = m.Allies[k]; a.MercyT = t >= w.WardFrom && t < w.WardTo ? Game.MercyTime - (t - w.WardFrom) : 0f; foreach (float f in w.Wards) if (t >= f) a.MercyT = Mathf.Max(0f, Game.MercyTime - (t - f));
           foreach (var h in w.Heals) { float age = t < h.T ? -1f : real - m.Real(h.T); if (age >= 0f && age < 0.85f && h.Mark) g.Effects.Add(new Effect { Kind = FxKind.LightMark, Pos = a.Pos, Pos2 = new V2(1f, 0f), Color = Game.LightGold.WithAlpha(h.Big ? 1f : 0.5f), Radius = a.Id, T = age, Dur = 0.85f }); }
         }
       }
       ArenaApp.LkBarsOf.Clear(); foreach (var a in allies) if (!a.Downed) ArenaApp.LkBarsOf.Add(new KeyValuePair<V2, float>(a.Pos, a.Hp / a.MaxHp));
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : ""); }
+      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look + (today ? V2.Zero : LightMocks.XY(m.Eye(t))) - new V2(lean.X, -lean.Y)); set("trauma", 0f);
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? "" : m.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -93,7 +93,8 @@ namespace Arena
         public string Body;
         public float Len, Zoom = 2.7f;
         public V2 Look = new V2(40f, -6f);
-        public Func<float, Vector3> Base = t => Vector3.zero;
+        public Func<float, Vector3> Base = t => Vector3.zero, Eye = t => Vector3.zero;  // (Eye: how far the camera has gone with it)
+        public float From, To; public Func<float, string> Say = t => "";  // the part a clip shows (s; To 0: all), and the words on it
         public List<Foe> Foes = new List<Foe>(); public List<Hit> Hits = new List<Hit>(); public List<Slam> Slams = new List<Slam>(); public List<Shot_> Shots = new List<Shot_>();
         public List<Ally> Allies = new List<Ally>();
         public Action<ArenaApp, bool> Fx = (a, glow) => { }; public Action<ArenaApp> Floor = a => { };
@@ -103,14 +104,14 @@ namespace Arena
         public sealed class Foe
         {
             public EnemyType Type = EnemyType.Grunt; public Vector3 Stand; internal ArenaApp.KtClip Way; public List<Blow> Blows = new List<Blow>(); public List<float> Struck = new List<float>();
-            public float StunFrom = 99f, StunTo = 99f;
+            public float StunFrom = 99f, StunTo = 99f; public List<Vector2> Stuns = new List<Vector2>();
             public Vector3 At(float t)
             {
                 Vector3 p = Way != null ? new Vector3(Way.At(0, t, 0f), Way.At(1, t, 0f), Way.At(2, t, 0f)) : Stand; float up = 0f;
                 foreach (var b in Blows) if (t > b.T) { float u = Mathf.Clamp01((t - b.T) / b.Dur), o = 1f - (1f - u) * (1f - u); p += b.Go * o; up = Mathf.Max(up, b.Up * Mathf.Sin(MathX.Pi * u)); }
                 p.z += up; return p;
             }
-            public bool Stunned(float t) => t >= StunFrom && t < StunTo;
+            public bool Stunned(float t) => t >= StunFrom && t < StunTo || Stuns.Any(s => t >= s.x && t < s.y);
         }
         public struct Blow { public float T, Dur, Up; public Vector3 Go; }
         public sealed class Hit { public float T, Size = 1f, Dir, Stop = 0.03f, Shake = 2.5f; public Vector3 At; }
@@ -119,7 +120,7 @@ namespace Arena
         public sealed class Heal { public float T, Amount; public bool Big, Mark = true; }
         public sealed class Ally
         {
-            public Vector3 Stand; public Func<float, Vector3> Moves; public float Hp = 0.4f, DownUntil = -99f, ReviveFrom = 99f, WardFrom = 99f, WardTo = 99f; public List<Heal> Heals = new List<Heal>();
+            public Vector3 Stand; public Func<float, Vector3> Moves; public float Hp = 0.4f, DownUntil = -99f, ReviveFrom = 99f, WardFrom = 99f, WardTo = 99f; public List<Heal> Heals = new List<Heal>(); public List<float> Wards = new List<float>();
             public Vector3 At(float t) => Moves != null ? Moves(t) : Stand;
             public float Health(float t) { float h = Hp; foreach (var x in Heals) h += x.Amount * Mathf.Clamp01((t - x.T) / 0.14f); return Mathf.Clamp01(h); }
         }
@@ -546,10 +547,10 @@ namespace Arena
         }
 
         /// Wings of light off the knight's back while it leaps.
-        public void LkWings(Func<float, Vector3> at, float from, float to, bool glow)
+        public void LkWings(Func<float, Vector3> at, float from, float to, bool glow, float off = -1f)
         {
             float k = Mathf.Clamp01((LkT - from) / 0.08f) * (1f - Mathf.Clamp01((LkT - to) / 0.16f)); if (k <= 0.02f) return;
-            float u = Mathf.Clamp01((LkT - 0.26f) / 0.34f), up = 54f * Mathf.Sin(MathX.Pi * u), flap = Mathf.Sin((LkT - from) * 16f);
+            float u = Mathf.Clamp01((LkT - 0.26f) / 0.34f), up = off >= 0f ? off : 54f * Mathf.Sin(MathX.Pi * u), flap = Mathf.Sin((LkT - from) * 16f);
             Vector3 b = LkAt(at(LkT) + new Vector3(-6f, 0f, 38f + up)); V2 c = new V2(b.x, b.y); EfBegin(c, b.z);
             for (int side = -1; side <= 1; side += 2) for (int i = 0; i < 6; i++)
             {

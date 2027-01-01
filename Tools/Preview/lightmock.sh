@@ -1,6 +1,7 @@
 #!/bin/bash
 # The Lightbringer's rework acted out in the 3D view (ShotLightMock.cs, Docs/LightbringerRework.md), several moves at once, as videos and sheets.
 #   Tools/Preview/lightmock.sh <every>[,<from>,<to>] <move> ...   -> out/lk-<move>.mp4 (60 a second) and .png (a sheet)
+# The third rework (ShotLbMock.cs) too: take, blades, blacksun, c-dawn ... (its Shows, Cuts and Moves).
 # Moves: sparks daybreak bell (Fire) arise guardian flash path (Alt), today today-alt (the one in the game). Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build),
 # CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4). The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/lksrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
