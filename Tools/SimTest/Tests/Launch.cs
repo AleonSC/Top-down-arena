@@ -125,7 +125,7 @@ static partial class Program
             a.Pos = S + new V2(95f, 0f); a.KnockLeft = V2.Zero;
             if (Game.Airborne(a)) upAt = me.Combo & 7;
         }
-        Check(me.Weapon.Id == WeaponId.Quarterstaff && upAt == 3, "the Quarterstaff's third step, the Lantern Slam, throws them up (step " + upAt + ")");
+        Check(me.Weapon.Id == WeaponId.Quarterstaff && upAt == 3, "the Quarterstaff's third step, Halo, throws them up (step " + upAt + ")");
 
         // The Greatsword: Fire held through the chain; the Skyrip throws it up and the Crater lands on it there.
         Wield(Role.Dps, 1);
