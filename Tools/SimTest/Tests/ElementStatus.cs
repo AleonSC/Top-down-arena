@@ -15,7 +15,7 @@ static partial class Program
         var hurt = typeof(Game).GetMethod("HurtEnemy", flags);
         var embrittle = typeof(Game).GetMethod("Embrittle", flags);
         var ballHit = typeof(Game).GetMethod("ElementBallHit", flags);
-        var cone = typeof(Game).GetMethod("LightCone", flags);
+        var chain = typeof(Game).GetMethod("LiveHits", flags);
         var lumen = typeof(Game).GetMethod("CastLumenWard", flags);
         var vortex = typeof(Game).GetMethod("CastVortex", flags);
         var spawnBullet = typeof(Game).GetMethod("SpawnBullet", flags);
@@ -77,11 +77,11 @@ static partial class Program
         ballHit.Invoke(g, new object[] { new Bullet { Kind = Defs.EarthballShot, Owner = me.Id, Pos = struck.Pos, Splash = 80f }, struck });
         Check(struck.BrittleT > 0f && rubble.BrittleT > 0f && clear2.BrittleT == 0f, "the Earthball makes the enemy and the rubble round it brittle");
 
-        // Dazzled: Chain Light dazzles what's in its cone; a dazzled enemy's shots stray up to 25 degrees.
+        // Dazzled: Chain Light dazzles who is on its chain; a dazzled enemy's shots stray up to 25 degrees.
         clear();
         var lit = pin(EnemyType.Grunt, new V2(200f, 650f)); var dark = pin(EnemyType.Grunt, new V2(1200f, 300f));
-        cone.Invoke(g, new object[] { me, -MathX.Pi / 2f, 40f, 0 });
-        Check(lit.DazzleT > Game.DazzleTime - 0.1f && dark.DazzleT == 0f, "Chain Light dazzles the enemies in its cone");
+        chain.Invoke(g, new object[] { me, lit, 10f, me.Pos });
+        Check(lit.DazzleT > Game.DazzleTime - 0.1f && dark.DazzleT == 0f, "Chain Light dazzles the enemies on its chain");
         step(0.3f);
         Check(client.Game.Enemies[lit.Id].Dazzled && !client.Game.Enemies[dark.Id].Dazzled, "the other screen sees who is dazzled");
         Func<Enemy, float> spread = shooter =>

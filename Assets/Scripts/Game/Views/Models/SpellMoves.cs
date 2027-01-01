@@ -246,6 +246,7 @@ namespace Arena
                     break;
                 }
                 case CmHold.Fork: shake = 0.25f + 0.08f * p.ArcTags.Count; break;
+                case CmHold.Chain: shake = 0.2f + 0.14f * p.LiveLinks.Count; break;
                 case CmHold.Cone:
                     shake = 0.55f;
                     break;
@@ -381,11 +382,25 @@ namespace Arena
                     break;
                 }
                 case WeaponId.ChainLight:
-                    if (CmNew(b, 1, CmFx(FxKind.LightCone, p, 2), fresh))
-                        CmPlay(b, CmMove.LightCast);
-                    if (CmNew(b, 2, CmFx(FxKind.ChainRod, p, 3), fresh))
-                        CmPlay(b, CmMove.RodPlant);
+                {
+                    bool wheel = ChainWheelNow(p) != null, held = !wheel && (firing || p.LiveLinks.Count > 0), lashing = b.Move == CmMove.LiveLash && b.Clip != null && now - b.At < Game.LiveWind + Game.LiveRest;
+                    var spin = CmFx(FxKind.ChainWheel, p, 0);
+                    if (CmNew(b, 1, spin, fresh))
+                    {
+                        if (spin.Pos2.Y > 0.5f)
+                            b.Clip = b.Cast ? b.Clip : null;  // (broken off)
+                        else
+                            CmPlay(b, CmMove.ChainWheel, spin.T);
+                    }
+                    var run = OrbNewest(FxKind.LiveRun, p.Id);
+                    if (CmNew(b, 2, run, fresh))
+                        CmPlay(b, CmMove.LiveLash, run.T + 0.03f);
+                    else if (held && !b.Tagged && !lashing && !fresh)
+                        CmPlay(b, CmMove.LiveCast);
+                    b.Tagged = held && !lashing;
+                    hold = b.Tagged ? CmHold.Chain : CmHold.None;
                     break;
+                }
                 case WeaponId.Nimbus:
                     hold = firing ? CmHold.Conduct : CmHold.None;
                     if (CmNew(b, 1, firing ? CmFx(FxKind.NimbusStrike, p, 7) : null, fresh))

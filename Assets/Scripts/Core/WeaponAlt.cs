@@ -86,7 +86,7 @@ namespace Arena
         public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
         public const byte MagDump = 85;           // Burst SMG: Mag Dump (MagDump.cs)
         public const byte Supernova = 86;         // Radiant Orb: Supernova (Supernova.cs)
-        public const byte StormRod = 87;          // Chain Light: Storm Rod (SoldierElementAlts.cs)
+        public const byte ChainWheel = 87;        // Chain Light: Chain Wheel (ChainWheel.cs)
         public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)
         public const byte Bloom = 89;             // Sprite Staff: Bloom (SummonerAlts.cs)
         public const byte Uproot = 90;            // Treant Rod: Uproot (TreantRod.cs)

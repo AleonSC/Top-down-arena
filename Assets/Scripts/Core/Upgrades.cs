@@ -408,7 +408,8 @@ namespace Arena
         public float IceReachMult = 1f, IceFreezeBonus;                    // Frost Lance: Glacier (reach, seconds more a freeze lasts)
         public int ShockJumpBonus; public float ShockArcMult = 1f;         // Storm Hammer: Stormcaller
         public float OrbSizeMult = 1f, OrbHealMult2 = 1f;                  // Radiant Orb: Sunstone
-        public float ConeReachMult = 1f, ConeWidenBonus;                   // Chain Light: Prism (radians each side)
+        public float LiveReachMult = 1f;                                  // Chain Light: Prism
+        public int LiveLinkBonus;                                         // ... and the links it adds
         public float RainSizeMult = 1f, RainHealMult2 = 1f;                // Nimbus: Cloudburst
         public float FireballBurnMult = 1f, FireballBurnBonus;             // Fireball: Wildfire
         public float ArcChargeMult = 1f, ArcStunBonus;                     // Arc Lightning: Static Field
