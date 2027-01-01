@@ -478,25 +478,8 @@ static partial class Program
         Check(wd0[0] == 0f && wd1[0] > 0f && near(wd1[1] / wd0[1], 1.3f, 0.01f), "Blessed Paper: Ofuda talisman bursts 25% wider and heal 30% more (" + wd0[1] + " -> " + wd1[1] + ")");
         Check(near(Game.BlastROf(me) / Game.BlastR, 1.25f, 0.001f), "Blessed Paper: Blast Ofudas 25% wider");
 
-        var stick = typeof(Game).GetMethod("StarStuck", flags);
-        var stuckF = typeof(Game).GetField("stuckStars", flags);
-        var ret = typeof(Game).GetMethod("ReturnStar", flags);
-        Func<int, float[]> stars = n =>
-        {
-            arm(WeaponId.Shuriken, "Barbed Stars", n);
-            ((IList)stuckF.GetValue(g)).Clear();
-            var e = enemyAt(there);
-            stick.Invoke(g, new object[] { new Bullet { Sticks = true, Owner = me.Id, Dmg = 10f }, e });
-            var st = ((IList)stuckF.GetValue(g))[0];
-            float t = (float)st.GetType().GetField("T").GetValue(st);
-            float hp0 = e.Hp;
-            ((IList)stuckF.GetValue(g)).Clear();
-            ret.Invoke(g, new object[] { st, e, me });
-            g.Bullets.Clear();
-            return new[] { t, hp0 - e.Hp };
-        };
-        var sr0 = stars(0); var sr1 = stars(1);
-        Check(near(sr0[0] - sr1[0], 1.5f, 0.001f) && near(sr1[1] / sr0[1], 1.4f, 0.01f), "Barbed Stars: stuck stars come back 1.5 s sooner and their return hit is 40% harder");
+        arm(WeaponId.Shuriken, "Barbed Stars", 2);
+        Check(Game.StarSkipsOf(me, false, 0) == Game.SkipStarSkips + 2 && near(me.Stats.StarSkipMult, 1.8f, 0.001f), "Barbed Stars: one more skip a card, and skips 40% harder");
 
         arm(WeaponId.Katana, "Honed Edge", 1);
         Check(near(me.Stats.BurstPushMult, 1.3f, 0.001f) && near(me.Stats.CaltropBonusTime, 2f, 0.001f), "Honed Edge: the Momentum Burst shoves 30% farther and caltrops last 2 s longer");

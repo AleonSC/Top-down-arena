@@ -70,7 +70,7 @@ namespace Arena
             { WeaponId.SpiritFan, 75f },
             { WeaponId.Ofuda, 40f },
             { WeaponId.TwinTessen, 54f },
-            { WeaponId.Shuriken, 111f },
+            { WeaponId.Shuriken, 118f },
             { WeaponId.Katana, 67f },
             { WeaponId.DragonFangKunai, 125f },
             { WeaponId.Nunchaku, 95f },

@@ -2594,7 +2594,7 @@ static partial class Shot {
       if (gs == "fly") {
         V2 at = me.Pos, dir = new V2(1f, 0f); float left = gat; last = me.Pos;
         foreach (var q in route) { float d = last.DistanceTo(q); if (d >= left) { dir = (q - last).Normalized(); at = last + dir * left; left = 0f; break; } left -= d; last = q; at = q; }
-        gm.Bullets[999998] = new Bullet { Id = 999998, Kind = Defs.GreatStar, Owner = me.Id, Pos = at, Vel = dir * Game.GreatStarSpeed, Radius = Defs.BulletRadius(Defs.GreatStar), Life0 = 6f, Life = 6f };
+        gm.Bullets[999998] = new Bullet { Id = 999998, Kind = Defs.GreatStar, Owner = me.Id, Pos = at, Vel = dir * Game.StarRideSpeed, Radius = Defs.BulletRadius(Defs.GreatStar), Life0 = 6f, Life = 6f };
       }
     }
     if (Environment.GetEnvironmentVariable("SWING") != null) {
