@@ -21,7 +21,7 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
-            Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
+            Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffGather, Sfx.QuarterstaffHalo, Sfx.RapierThrust, Sfx.RapierGuard,
             Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap,
             Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.FumaSlam, Sfx.FumaBurst, Sfx.FumaReel, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindClap, Sfx.WindPalm, Sfx.WindPull, Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
@@ -90,15 +90,24 @@ namespace Arena
                 Delay(Tone(0.06f, S, 1600f, 500f, 0.14f, noise: 1f, lowpass: 0.55f, decay: 2.6f), 0.1f),
                 Delay(MwWood(300f, 0.1f), 0.1f),
                 Delay(Partials(0.9f, 880f, 0.05f, new[] { 1f, 1.5f, 2.01f, 3f }, new[] { 1f, 0.6f, 0.4f, 0.2f }, new[] { 1f, 0.7f, 0.5f, 0.3f }, 0.002f), 0.11f)), 0.25f), 0.6f), 0.1f);
-            // the Lighthouse: the lantern catching with a rising chime, then a warm humming chord that swells and fades with the beam
-            Set(Sfx.QuarterstaffBeam, Finish(Room(Mix(
+            // Halo: a long rising whoosh round, a clear ringing tone climbing with it, and the circle closing in a bright chord (0.5 s)
+            Set(Sfx.QuarterstaffHalo, Finish(Room(Mix(
+                Delay(MwWhoosh(0.42f, 260f, 900f, 0.3f, 0.55f, attack: 0.12f, decay: 1f), 0.1f),
+                Delay(Tone(0.4f, S, 440f, 880f, 0.035f, attack: 0.1f, decay: 0.8f), 0.12f),
+                Delay(Tone(0.16f, S, 190f, 80f, 0.2f, noise: 0.2f, lowpass: 0.25f, decay: 2.4f), 0.5f),
+                Delay(Partials(0.8f, 659f, 0.05f, new[] { 1f, 1.5f, 2f, 3f }, new[] { 1f, 0.7f, 0.5f, 0.2f }, new[] { 1f, 0.8f, 0.6f, 0.3f }, 0.002f), 0.5f)), 0.25f), 0.5f), 0.1f);
+            // Gathering Light: the lantern catches (0.3 s), a warm chord that swells and climbs as it fills, then all of it let go at 1.5 s: a deep thump, a rush and the chord struck
+            Set(Sfx.QuarterstaffGather, Finish(Room(Mix(
                 Tone(0.25f, S, 300f, 900f, 0.05f, noise: 0.6f, lowpass: 0.5f, attack: 0.15f, decay: 1.4f),
-                Delay(Bell(0.8f, 1320f, 0.04f), 0.22f),
+                Delay(Bell(0.7f, 1320f, 0.04f), 0.26f),
                 Delay(Tremolo(Mix(
-                    Tone(2.1f, S, 220f, 220f, 0.09f, attack: 0.08f, decay: 0.5f),
-                    Tone(2.1f, S, 330f, 331f, 0.06f, attack: 0.1f, decay: 0.5f),
-                    Tone(2.1f, T, 440f, 442f, 0.035f, lowpass: 0.4f, attack: 0.12f, decay: 0.6f),
-                    Tone(2.1f, S, 660f, 662f, 0.02f, noise: 0.3f, lowpass: 0.5f, attack: 0.2f, decay: 0.7f)), 7f, 0.25f), 0.22f)), 0.3f), 0.55f), 0.1f);
+                    Tone(1.2f, S, 220f, 330f, 0.09f, attack: 0.5f, decay: 0.3f),
+                    Tone(1.2f, S, 330f, 495f, 0.06f, attack: 0.6f, decay: 0.3f),
+                    Tone(1.2f, T, 440f, 660f, 0.035f, lowpass: 0.4f, attack: 0.7f, decay: 0.3f),
+                    Tone(1.2f, S, 900f, 2400f, 0.05f, noise: 0.8f, lowpass: 0.4f, attack: 0.9f, decay: 0.3f)), 11f, 0.3f), 0.3f),
+                Delay(Tone(0.34f, S, 120f, 42f, 0.36f, noise: 0.15f, lowpass: 0.22f, decay: 2f), 1.5f),
+                Delay(Tone(0.5f, S, 2800f, 700f, 0.11f, noise: 0.9f, lowpass: 0.7f, attack: 0.004f, decay: 1.7f), 1.5f),
+                Delay(Partials(1.1f, 659f, 0.07f, new[] { 1f, 1.5f, 2f, 3f }, new[] { 1f, 0.7f, 0.5f, 0.25f }, new[] { 1f, 0.8f, 0.6f, 0.35f }, 0.002f), 1.505f)), 0.3f), 0.62f), 0.1f);
 
             // ---- Rapier: a thin, light fencing blade.
             Set(Sfx.RapierThrust, Takes(3, () => Finish(Mix(

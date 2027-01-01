@@ -2710,25 +2710,15 @@ static partial class Shot {
           int bid = 9001; gm.Minions[bid] = new Minion { Id = bid, Owner = me.Id, Kind = MinionKind.Bear, Pos = bearAt, Disp = bearAt, Aim = me.Aim, T = -1f, Companion = true };
           break;
         }
-        case WeaponId.Quarterstaff:  // STAFFSTEP=1..3 a step of the chain (default 1), STAFFSTEP=beam the Lighthouse (SWING = seconds after the press), RADIANCE=<0-100> (default 60)
+        case WeaponId.Quarterstaff:  // STAFFSTEP=1..4 a step of the chain (default 1), STAFFSTEP=gather Gathering Light (SWING = seconds after the press), RADIANCE=<0-100> (default 60)
         {
           string qs = Environment.GetEnvironmentVariable("STAFFSTEP") ?? "1";
           me.Radiance = (byte)int.Parse(Environment.GetEnvironmentVariable("RADIANCE") ?? "60");
-          if (qs == "beam") {
-            me.StaffBeam = true;
-            gm.Effects.Add(new Effect { Kind = FxKind.StaffBeam, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim), Color = Game.StaffGold, Radius = me.Id, T = st, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover });
-            int qj = 0;  // enemies down the beam, one off to the side
-            foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; float a = me.Aim + (qj == 2 ? 0.7f : (qj - 0.5f) * 0.12f); en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * (qj == 2 ? 200f : 230f + 110f * qj); if (++qj >= 3) break; }
-            foreach (var q in gm.Players.Values) if (q.Id != me.Id) { q.Pos = q.Disp = me.Pos + V2.FromAngle(me.Aim + 0.05f) * 150f; break; }
-          }
-          else {
-            int qi = int.Parse(qs);
-            me.Combo = (1 << 3) | qi;
-            var qd = QuarterstaffMotion.Steps[qi - 1];
-            float qr = me.Weapon.Reach + (qi == 2 ? Game.StaffReturnReach : 0f);
-            gm.Effects.Add(new Effect { Kind = FxKind.StaffStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * qr, Color = Game.StaffGold, Radius = me.Id * 10 + qi, T = st, Dur = qi == 3 ? qd.Dur * qd.Land + Game.StaffSlamLinger : qd.Dur + QuarterstaffMotion.Recover });
-            if (qi == 3) { int qj = 0; foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; en.Pos = en.Disp = me.Pos + V2.FromAngle(me.Aim) * Game.StaffSlamAt + V2.FromAngle(qj * 2.1f + 0.4f) * 70f; if (++qj >= 3) break; } }
-          }
+          bool gather = qs == "gather"; int qi = gather ? QuarterstaffMotion.Gather : int.Parse(qs); var qm = QuarterstaffMotion.Of(qi);
+          if (gather) { me.StaffGather = st < Game.GatherFree; me.Radiance = 0; } else me.Combo = (1 << 3) | qi;
+          gm.Effects.Add(new Effect { Kind = gather ? FxKind.StaffGather : FxKind.StaffStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * QuarterstaffMotion.BaseReach, Color = Game.StaffGold, Radius = gather ? me.Id : me.Id * 10 + qi, T = st, Dur = qm.Len + (qi == QuarterstaffMotion.Slam ? Game.StaffSlamLinger : Game.StaffFxTail) });
+          int qj = 0;
+          foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; en.Pos = en.Disp = qi == QuarterstaffMotion.Slam ? me.Pos + V2.FromAngle(me.Aim) * Game.StaffSlamAt + V2.FromAngle(qj * 2.1f + 0.4f) * 70f : me.Pos + V2.FromAngle(me.Aim + qj * 2.1f) * (gather ? 170f : 110f); if (++qj >= 3) break; }
           break;
         }
         case WeaponId.Greatsword:  // GREATSTEP=1..8 a step of the chain, 9 the stab (SWING = seconds after the press): the poses are played frame by frame up to there
