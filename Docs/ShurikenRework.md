@@ -1,11 +1,18 @@
 # Shuriken rework (design)
 
-Status: **mockup** (Jan 1, 2027), the owner picked **Skipping Stars** (Fire); the Alt is still open. Nothing is in the game.
-The DPS Ninja's Shuriken only, not the Tank's Fuma Shuriken. Today's Great Star stance: [`GreatStar.md`](GreatStar.md).
+Status: **built** (Jan 1, 2027): the owner's picks, **Skipping Stars** (Fire, `skip`) and **Ride the Route** (Alt, `ride`).
+The DPS Ninja's Shuriken only, not the Tank's Fuma Shuriken. Code: `Core/SkipStars.cs`, `Core/GreatStar.cs`, `Game/Views/Models/StarMoves.cs`; the
+Alt's rules: [`GreatStar.md`](GreatStar.md). Test: `Tools/SimTest/run.sh 1 30 shuriken`. Preview: `Tools/Preview/ninja.sh 1 x=fire:Shuriken y=ride:Shuriken`.
+
+As built, where the table below left it open:
+- A star goes for the nearest enemy within 220 px it hasn't hit yet, then for one it has (never the same one twice running). The third throw's two stars
+  spend the skips they have left on the way home, so a lone enemy still takes about 118 DPS. A pause of 1.2 s starts the three throws over.
+- An extra projectile: 2 more skips and +25% damage a star. Barbed Stars: 1 more skip, skips +40%.
+- Ride: one boss takes 90 a ride (60 out, 30 home), so the Alt is for getting about and clearing crowds; Fire is the single-target damage.
 
 Pick page: <https://claude.ai/artifact/L2oauDzf9iKQANntGxTov7>
-Clips: `Tools/Preview/starmock.sh 1 <id> ...` (`today` and `today-alt` are the game's own). Numbers are first guesses; today is
-3 x 9 every 0.35 s plus the returns, about 111 DPS on one enemy.
+Mockup clips: `Tools/Preview/starmock.sh 1 <id> ...`. Numbers were first guesses; the weapon before was 3 x 9 every 0.35 s plus
+the returns, about 111 DPS on one enemy.
 
 | Id | Fire | What | Numbers |
 |---|---|---|---|
@@ -23,7 +30,5 @@ The Alt keeps today's rule (owner, Jan 1: "the same where you draw the path"): t
 | `pool` | Whirlpool | the first page's Grindstone (the owner's pick there) with the route: the star stops where the route ends and grinds there, drawing enemies in, then flies home | 45 along it, 8 a hit for 0.8 s, pulls from 120 px |
 | `ride` | Ride the Route | jump on; the star carries you along the route and home, throwing enemies aside | 60 out, 30 home, 470 px/s |
 
-Recommended: **Skipping Stars + Whirlpool**, the owner's two first picks with the path kept.
-
-## Open questions
-1. Ride the Route: can shots hit you while you ride, and does a wall on the route end it?
+## Answered
+1. Ride the Route: shots can hit you while you ride (only the touch of ordinary enemies doesn't), and a wall or crate on the route ends it.

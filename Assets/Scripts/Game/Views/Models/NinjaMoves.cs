@@ -41,6 +41,7 @@ namespace Arena
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
             // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Blast Ofuda out; the kunai's mark, and where it was itself
             public bool AltOn, Alt, AltThrew, Charm;
+            public bool Pair, Rode; public float Draws, Rides, Cups;  // the Shuriken's (StarMoves.cs): its newest throw was two stars; on the Great Star a frame ago; how far into drawing a route, riding it, waiting for its stars
             public float AltKeep, CharmAt = -9f, MarkAt = -9f;
             public Effect AltFx; public V2 Mark, MarkBy;
         }
@@ -130,7 +131,7 @@ namespace Arena
                 "h 0 0 -16 20,.03 -3 -16 19,.08 22 -4 25,.11 25 10 28,.16 14 24 32,.24 10 23 31|b 0 -120 0,.08 -20 5,.11 30 8,.16 90 20|l 0 6 -14 24,.08 -6 -18 26,.24 -8 -18 27"
                     + "|c 0 7,.05 9,.11 6,.24 5|n 0 34,.05 40,.11 24,.24 20|w 0 -44,.04 -52,.11 34,.24 36|s 0 -6,.11 6|R 0 10 7,.05 12 8 3,.11 15 8 0|L 0 -10 -7,.11 -13 -6 1",
                 // round in the air, and out of the turn
-                "h 0 8 -10 24,.06 0 -16 23,.11 25 8 28,.17 12 22 30,.32 -6 18 28|b 0 -90 0,.06 -120 0,.11 10 0,.17 80 10|l 0 4 -8 24,.11 -4 -20 32,.32 -8 -18 28|y 0 0,.07 -30,.11 6,.3 360|u .07 0,.12 5,.19 11,.25 9,.31 0"
+                "h 0 8 -10 24,.06 0 -16 23,.11 25 8 28,.17 12 22 30,.32 -6 18 28|b 0 -90 0,.06 -120 0,.11 10 0,.17 80 10|l 0 4 -8 24,.11 -4 -20 32,.32 -8 -18 28|y 0 0,.07 -30,.11 6,.3 360|u .07 0,.12 9,.19 19,.25 16,.31 0"
                     + "|c 0 6,.07 10,.17 0,.31 9,.4 7|n 0 26,.07 30,.17 6,.31 38,.4 34|w 0 -20,.07 -34,.11 20,.32 20|R 0 -6 7,.11 -6 7 1,.19 -2 5 6,.31 -10 9 0|L 0 6 -7,.07 9 -7 2,.19 7 -6 11,.31 10 -8 0",
             },
             [WeaponId.DragonFangKunai] = new NjMove[]
@@ -294,7 +295,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.Shuriken: return shot == Defs.StarShot || shot == Defs.GreatStar;
+                case WeaponId.Shuriken: return Game.IsSkipStar(shot);  // (the Great Star: StarMoves.cs)
                 case WeaponId.DragonFangKunai: return shot == Defs.DragonFang;
                 case WeaponId.FumaShuriken: return shot == Defs.FumaStar;
                 case WeaponId.AcupunctureNeedles: return shot == Defs.NeedleShot || shot == Defs.BloodNeedle;
@@ -324,6 +325,7 @@ namespace Arena
             else if (!b.AltThrew)
                 b.Gap = b.Gap > 0f && Mathf.Abs(gap - b.Gap) < 0.35f * b.Gap ? (gap + b.Gap) * 0.5f : gap;
             b.Threw = now;
+            b.Pair = s.Kind == Defs.SkipStarTwin;
             b.Drawn = fan && s.Vel.Dot(from) < 0f;
         }
 
@@ -335,7 +337,7 @@ namespace Arena
                 case WeaponId.FumaShuriken: return 0;
                 case WeaponId.AcupunctureNeedles: return when - b.Snap > 0.27f || when < b.Snap ? 0 : 1;  // (they come faster than arms can swing: a whole throw, then flicks till the next)
                 case WeaponId.SpiritFan: return drawn ? 1 : 0;
-                case WeaponId.Shuriken: return Game.InGreatStar(p) ? 2 : b.Shots % 3;
+                case WeaponId.Shuriken: return b.Shots % 3;  // (the third: two at once)
                 default: return b.Shots % NjFire[p.Weapon.Id].Length;
             }
         }
@@ -379,6 +381,8 @@ namespace Arena
                 return false;
             if (b.Threw - b.Took > 1.2f)
                 b.Shots = 0;  // (rested: from its first throw again)
+            if (p.Weapon.Id == WeaponId.Shuriken && b.Pair != (b.Shots % 3 == 2))
+                b.Shots = b.Pair ? 2 : 0;  // (the leap is for the two)
             move = NjThrow(p, b, b.Threw, b.Drawn);
             age = now - b.Threw + NjLeaves(p, move) - NjSnap;
             b.Took = b.Threw; b.Shots++;
@@ -434,6 +438,8 @@ namespace Arena
                 V2 d = V2.FromAngle(w.Heading - p.Aim);
                 b.Mv = fresh ? d : b.Mv + (d - b.Mv) * Mathf.Clamp01(dt * 14f);
             }
+            if (p.StarRiding)
+                amt = b.Run = 0f;  // (it stands on its star: StarMoves.cs)
             b.Run += (amt - b.Run) * (fresh ? 1f : 1f - Mathf.Exp(-dt * 14f));
             bool kusari = p.Weapon.Id == WeaponId.Kusarigama;
             KtClip S = (kusari ? KsStance : NjStand[role]).Clip, R = NjRun[role].Clip;

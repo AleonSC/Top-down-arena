@@ -151,7 +151,13 @@ namespace Arena
             Effect fx = null;
             switch (p.Weapon.Id)
             {
-                case WeaponId.FumaShuriken: case WeaponId.Shuriken: move = on == was ? null : on ? a.Go : a.End; break;
+                case WeaponId.FumaShuriken: move = on == was ? null : on ? a.Go : a.End; break;
+                case WeaponId.Shuriken:
+                    var star = SrBegan(p, b, fresh);  // (onto the Great Star, or off it: StarMoves.cs)
+                    if (star != null)
+                        return star;
+                    move = on == was ? null : on ? a.Go : a.End;
+                    break;
                 case WeaponId.Nodachi:  // (Ebb or Surge when the switch has its move: NjFire; the turn of the blade when it hasn't)
                     fx = NodFxOf(p.Id);
                     move = on == was || fx != null && fx.T < 0.25f && NodachiMotion.IsChange(Mathf.RoundToInt(fx.Radius) % 100) ? null : on ? a.Go : a.End;
@@ -204,12 +210,12 @@ namespace Arena
             b.AltKeep = Mathf.MoveTowards(b.AltKeep, NjAltOn(p, b) ? 1f : 0f, dt / 0.2f);
             float on = KtSoft(b.AltKeep), t = NjAltTime(p, now);
             if (on <= 0f)
-                return 0f;
+                return p.Weapon.Id == WeaponId.Shuriken ? SrKeep(p, b, now, dt, v) : 0f;
             var c = a.Hold.Clip;
             for (int k = 0; k < KtN; k++)
                 if (c.T[k] != null)
                     v[k] += (c.At(k, t, v[k]) - v[k]) * on * (k >= KtYaw && k < KtFootR ? 1f - 0.5f * b.Run : 1f);
-            return on;
+            return p.Weapon.Id == WeaponId.Shuriken ? Mathf.Max(on, SrKeep(p, b, now, dt, v)) : on;
         }
     }
 }
