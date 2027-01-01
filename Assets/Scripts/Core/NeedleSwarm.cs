@@ -19,7 +19,7 @@ namespace Arena
     public partial class Game
     {
         public const int NsBase = 160, NsPerExtra = 20;
-        public const float NsCutPerExtra = 0.1f, NsThin = 0.5f;
+        public const float NsCutPerExtra = 0.15f, NsThin = 0.5f;
         public const float NsCost = 0.0014f, NsRate = 32f, NsFloor = HemoFloor;      // health per needle (of max), needles a second, no siphon below
         public const float NsOuter = 72f, NsBlockFull = 0.35f, NsBleedHit = 9f;      // the ring's edge; this much of a swarm round you blocks every shot; the bleed each cut adds
         public const float FlockShare = 0.75f, FlockReach = 420f, FlockRadius = 36f, FlockSpeed = 820f;  // what flies out; the cut either side of its way; how fast it follows the cursor
@@ -151,7 +151,7 @@ namespace Arena
             WeaponHurt(e, dmg, p.Id);
             ModHit(e, p.Id, dmg, Defs.BloodShot, way);
             if (Targetable(e))
-                NeedleBleed(p, e, NsBleedHit * p.Stats.DmgMult);  // Hemomancer.cs
+                NeedleBleed(p, e, NsHit(p, NsBleedHit));  // Hemomancer.cs
         }
 
         // --- Iron Maiden --------------------------------------------------------------------------------------------------

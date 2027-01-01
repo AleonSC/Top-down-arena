@@ -18,9 +18,9 @@
 - Blocking: an enemy shot coming in through the ring (72 px) stops; under 35% of a full swarm round you only some do (`NsBlocks`). With the flock out a quarter of the swarm stays; in the cage none does.
 - The flock follows your cursor at 820 px/s and flies a slowly turning figure of eight over it (`FlockLoop`), crossing it twice a lap. It cuts `FlockBehind` s behind its head, where the needles are.
 - The look: each move only says where each needle should be (`NsSpot`), and springs take it there, so the ring, the flock and the cage pour into each other.
-- Each cut adds the Hemomancer's bleed, and its burst (the Hemophilia card).
+- Each cut adds the Hemomancer's bleed, whose fifth stack bursts (the Hemophilia card); extra projectiles make both hit harder, a thin swarm weaker.
 
 ## Numbers
 
-160 needles (+20 per extra projectile, and 10% harder), siphoned at 32/s for 0.14% max health each, none under the blood floor. Fire: 30 a pass, 36 px either side, 0.7 s a lap (two passes), 420 px reach.
+160 needles (+20 per extra projectile, and 15% harder), siphoned at 32/s for 0.14% max health each, none under the blood floor. Fire: 30 a pass, 36 px either side, 0.7 s a lap (two passes), 420 px reach.
 Alt: 104 px, holds at 0.5 s, 80 at 1 s, 80 at 1.38 s, Fire back at 1.75 s, 10 s cooldown. Under half a swarm both hit for less, down to nothing. Area upgrades widen the flock and the cage.
