@@ -52,7 +52,7 @@ namespace Arena
             { WeaponId.HoneybeeStaff, 77f },
             { WeaponId.Warhammer, 60f },
             { WeaponId.Lance, 57f },
-            { WeaponId.Halberd, 73f },
+            { WeaponId.Halberd, 47f },
             { WeaponId.BulwarkBarrier, 50f },
             { WeaponId.Quarterstaff, 41f },
             { WeaponId.Lightbringer, 58f },
