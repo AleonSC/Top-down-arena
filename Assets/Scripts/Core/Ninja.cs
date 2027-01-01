@@ -810,7 +810,8 @@ namespace Arena
                 return;  // the Double Barrel's Both Barrels (BothBarrels.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its steps moving you (BulwarkBarrier.cs)
-            LocalCenserTick(dt);    // Censer Cast's cooldown (Censer.cs)
+            if (LocalCenser(me, move, aimAt, pressed, dt))
+                return;  // the Censer's Lifeline, and its steps in (Censer.cs)
             if (LocalArcFork(me, pressed, aimAt, dt))
                 return;  // Arc Lightning's Forked Volley (ArcLock.cs)
             if (LocalNimbusStorm(me, aimAt, pressed, dt))
@@ -903,20 +904,6 @@ namespace Arena
                     fw.Write(WeaponAlt.Strike);
                     fw.Write(aimAt);
                     session.SendToHost(Proto.End(fw));
-                }
-                return;
-            }
-            if (me.Weapon.Id == WeaponId.Censer && pressed && censerLocalCd <= 0f && me.Embers > 0 && !me.Downed && me.StunT <= 0f)
-            {
-                censerLocalCd = CastCooldown;  // Censer Cast (Censer.cs): no move, the host throws the head at the cursor
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Cast, aimAt);
-                else
-                {
-                    var cw = Proto.Begin(Msg.WeaponDash);
-                    cw.Write(WeaponAlt.Cast);
-                    cw.Write(aimAt);
-                    session.SendToHost(Proto.End(cw));
                 }
                 return;
             }
@@ -1151,9 +1138,9 @@ namespace Arena
                 HostRapierSwitch(p);  // the Rapier's Point to Edge and back (Rapier.cs)
                 return;
             }
-            if (kind == WeaponAlt.Cast)
+            if (kind == WeaponAlt.Lifeline)
             {
-                HostCenserCast(p, target);  // (target: where they were aiming)
+                HostLifeline(p, target);  // (target: where they were aiming)
                 return;
             }
             if (kind == WeaponAlt.Strike)

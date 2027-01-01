@@ -12,7 +12,7 @@ Status: **built** (Dec 2026). Drawing only: hits, reach, timing and damage are w
 | Lance | the jabs and the Breaching Thrust looked the same | two stances with clips of their own, lance and shield too (`LanceMoves.cs`, `Docs/LanceRework.md`) |
 | Bulwark | the shield slid round a still body, hands not on it | both hands on it, driven off the back leg; the Bash runs head down (moves since replaced: `Docs/BulwarkRework.md`) |
 | Quarterstaff, Lightbringer | the third step had no real overhead | leapt, both hands, down |
-| Censer | the Benediction hardly turned the body | whirled over the head, down to a knee |
+| Censer | the Benediction hardly turned the body | reworked since: `CenserRework.md` |
 | Vowguard | every step was the sword pointing another way | 18 steps from two guards, the shield with moves of its own |
 | Rapier | every thrust was the same arm | two stances, ten moves, each its own (`Docs/RapierRework.md`) |
 | Warhammer | a good raise, then a still body for the slam | Hammer and Nail and Batter Up, a clip each (`Docs/WarhammerRework.md`) |

@@ -268,6 +268,7 @@ namespace Arena
             MsEnd(MsHeroKey(p.Id, 2), body.Aim, 0);
             pvJoin = 0;  // (nothing drawn, its weapon put away: what comes next isn't part of the body)
             WpEnd(keep);
+            CnChain(p, body.Alpha);  // (the Censer on its chain: CenserMoves.cs)
             wpItems.Clear();
         }
 

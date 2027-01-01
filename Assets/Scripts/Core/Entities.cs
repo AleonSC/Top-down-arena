@@ -66,7 +66,8 @@ namespace Arena
         CannonCall,  // CannonCall: one ball of the DPS Knight's Cannon Call, sent at the cast (Pos = where the knight stood, Pos2 = where it lands, Radius = their id * 1000 + the blast radius, Color.A = the landing time / 4 s, Dur = the landing + Game.CcCraterT; Core/CannonCall.cs, Game/CannonCallLook.cs)
         Cauterize,
         CavalryCall,
-        CenserCast,
+        CenserHit,
+        CenserLifeline,
         CenserStep,
         CereBlock,
         CereBreak,
@@ -538,7 +539,8 @@ namespace Arena
         CenserHit,
         CenserHitHeavy,
         CenserLand,
-        CenserSweep1,  // The Censer (CenserSoundBank.cs, the Thurible Rite): the Sweep and Return Sweep, the Benediction's whirl, a hit landing (and a heavy one),; the blessing as a heal goes out, the Benediction's bell, Censer Cast thrown, its landing, and the head caught back. Sent by the host; the swings and hits use the Weapons volume.
+        CenserRise,
+        CenserSweep1,  // The Censer (CenserSoundBank.cs): the Sweep and Return Sweep, the Rising Swing (CenserRise), the Benediction's whirl, a hit landing (and a heavy one),; the blessing as a heal goes out, the Benediction's bell, Censer Cast thrown, its landing, and the head caught back. Sent by the host; the swings and hits use the Weapons volume.
         CenserSweep2,
         CenserThrow,
         CenserWhirl,
@@ -1478,8 +1480,9 @@ namespace Arena
         public bool LancePrimed;                      // Lance: a hook landed, so the next press is the Breaching Thrust (replicated: the fourth pip glows; Lance.cs)
         public float SearCd;                         // Lightbringer: until Searing Dawn is ready again (host)
         public float MercyT;                          // a Lightbringer's ward (Mercy's shaft, a Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
-        public byte Embers;                           // Censer: Embers lit by hits, spent by Censer Cast (replicated; Censer.cs)
-        public float CenserCd;                        // Censer: until Censer Cast can be thrown again (host)
+        public byte Embers;                           // Censer: Embers lit by hits, spent by Lifeline (replicated; Censer.cs)
+        public float CenserCd;                        // Censer: until Lifeline can be thrown again (host)
+        public int CnHits, CnHitSweep;                // Censer, host: enemies this step has struck; the step that last struck somebody
         // The Katana (Katana.cs; Docs/KatanaCombo.md): the combo's next step (0-4 a quick slash, 5 Engetsu, 6 the Momentum Burst), the last move
         // (the same, or 7 the Hayate dash) and a count of them (your own game steps or plants you as it changes, and the pose follows it).
         public byte KatanaNext, KatanaStep, KatanaCount;  // (all replicated)
