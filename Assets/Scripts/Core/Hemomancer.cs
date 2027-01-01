@@ -98,7 +98,7 @@ namespace Arena
                     break;  // never a volley: VolleyTrigger and TickBloodVolley play it (BloodVolley.cs)
                 case WeaponId.Implosion:
                 {
-                    FireImplosion(p, dmg * (casting && !firingWeapon ? castPower : 1f), extra);  // Collapse on the enemy under the cursor (Implosion.cs; ImplodeReady made sure there is one)
+                    FireImplosion(p, dmg * (casting && !firingWeapon ? castPower : 1f), extra);  // Blood Moons on the enemy under the cursor (Implosion.cs; ImplodeReady made sure there is one)
                     break;
                 }
                 case WeaponId.HeartFlail:
@@ -606,9 +606,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.NeedleSwarm, BotAlt = NeedleSwarmBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Damage = 30f, Reach = Game.FlockReach, Range = (g, p, w, x) => w.Reach * p.Stats.ShotSpeedMult, ExtraDesc = "+20 needles in the swarm, and it cuts 15% harder", Name = "Needle Swarm", FireInterval = Game.FlockLap / 2f, BotRange = 260f,
                 Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to send the swarm after your cursor as one flock that cuts everything on each pass.\n\nAlternative Fire: Iron Maiden: shut a cage of needles round a crowd, run them through, then tear the needles back out through them.",
                 Sound = Sfx.SwarmFly, AreaDesc = "the flock and the cage reach 25% wider" },
-            new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = ImplosionBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 12f, Reach = 480f, ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (60% damage)", Name = "Implosion", FireInterval = 0.45f,
-                Desc = "Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.\n\nAlternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back.",
-                Sound = Sfx.ImplodeSqueeze, AreaDesc = "the implosion's blast reaches 25% farther" },
+            new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = ImplosionBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 22f, Reach = 480f, ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (80% damage)", Name = "Implosion", FireInterval = 0.42f,
+                Desc = "Primary Fire: Blood Moons, a chain of four on one enemy: three presses each hook a moon of blood out of it that circles and cuts the enemies round it, and the fourth brings all three down: it implodes, pulling enemies in and blasting them away.\n\nAlternative Fire: Dead Weight: everything in a circle at your cursor floats up, you too, then your fists bring it all crashing down (9 s cooldown).",
+                Sound = Sfx.MoonHook, AreaDesc = "the implosion's blast and Dead Weight's circle reach 25% farther" },
             new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
                 Desc = "Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.\n\nAlternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead.",
                 Sound = Sfx.BrawlerJab },
@@ -667,7 +667,7 @@ namespace Arena
                 Apply = s => { s.HfBpmMult += 0.5f; s.HfPulseMult += 0.5f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.NeedleSwarm }, MaxStacks = 2, Name = "Hemophilia", Desc = "The Needle Swarm bursts an enemy one bleed stack sooner, 30% wider",
                 Apply = s => { s.HemoHitCut += 1; s.HemoRadiusMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Implosion }, MaxStacks = 2, Name = "Event Horizon", Desc = "Implosion pulls enemies in from 30% farther, and its implosion hits 40% harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Implosion }, MaxStacks = 2, Name = "Event Horizon", Desc = "Implosion pulls enemies in from 30% farther, and its falling moons and blast hit 40% harder",
                 Apply = s => { s.ImplodeReachMult += 0.3f; s.ImplodeDmgMult += 0.4f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBrawler }, MaxStacks = 2, Name = "Puppeteer", Desc = "The Blood Brawler's Puppet Flail swings one more round before the slam",
                 Apply = s => { s.PuppetRounds += 1; } },
@@ -935,7 +935,7 @@ namespace Arena
             TickReels(dt);  // Exsanguinate.cs
             TickBloodLash(dt);  // BloodLash.cs: chains, Reap, Martyr's Leash
             TickBloodBrawler(dt);  // BloodBrawler.cs: the string, the mark, the Puppet Flail
-            TickImplosion(dt);  // Implosion.cs: Collapse holding and dropping, the falls and blasts
+            TickImplosion(dt);  // Implosion.cs: the Blood Moons out, their falls and blasts; DeadWeight.cs
             TickThornBloom(dt);  // ThornBloom.cs: needles and tendrils landing
             TickBloodTotems(dt);  // BloodTotem.cs: the veins slow (and, mastered, drain) what they hold
             foreach (var p in Players.Values)
