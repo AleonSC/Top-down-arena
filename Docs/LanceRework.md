@@ -1,6 +1,7 @@
 # Lance rework (design)
 
-Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the game.
+Status: **built** (Jan 1, protocol 661): both stances and both switches, the chains as shown on the pick page.
+Left out, mockups only: Low Jab, Pennant Whirl, Brace, Follow the Lance, Shield Drop.
 
 ## The idea
 - A trial of **stance changes for every melee weapon**: one **tap** of Alt does a move, and you're in the other stance
@@ -40,6 +41,15 @@ Clips: `Tools/Preview/lancemock.sh 1 <id> ...`, `loop` for the whole take. Numbe
 | `hook` | Hook & Haul, into Shield | today's Alt (260 px) ending in a shield bash, 20 and a stun; the next step is the Breaching Thrust |
 | `drop` | Shield Drop, into Shield | 18 in a 120 px ring, shoves |
 
+## In the game
+- Shield: Rim Jab, Shield Bash, Wide Sweep, Breaching Thrust. Alt: Pole Vault, into Rush.
+- Rush: Running Thrust, Hoist, Ride Through, Timber. Alt: Hook & Haul, into Shield; the next press is the Breaching Thrust.
+- Switching: **4 s cooldown each way**, each its own, so you can go straight back.
+- Changed from the clips: the Shield stance plays 15% faster and the Rush stance 25% (`LanceMotion.ShieldPace`, `RushPace`), and the Shield Bash
+  reaches 130 px, so held Fire doesn't miss with it at lance range.
+- Bots vault onto someone just out of reach while healthy, and hook their way back to the shield when hurt, shot at or with one at range.
+- Code: `Core/Lance.cs`, `Core/LanceMotion.cs`, `Game/Views/Models/LanceMoves.cs`, `Game/LanceFxLook.cs`. One move:
+  `LANCESTEP=1..10 Tools/Preview/shot.sh`; the whole loop: `NJKIT=Knight NJKEYS="fire 5-84;alt 92-94;fire 134-255;alt 268-270" Tools/Preview/ninja.sh 6,0,360 x=fire:Lance`.
+
 ## Open
-- The limit on switching (a cooldown each way, or a full chain first).
-- Bots: when they tap Alt, and which melee weapon is next.
+- Which melee weapon is next.
