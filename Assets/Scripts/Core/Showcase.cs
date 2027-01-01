@@ -16,7 +16,6 @@ namespace Arena
         const float FirstCast = 1.2f;            // the dummies are up by then (Mark for Death needs a target)
 
         readonly Session session = new Session();
-        const float NeedlesHurtEvery = 4f;
         public const float FtLoop = 5f, FtHoldFor = 3.2f, FtTapEvery = 0.36f, FtLetGo = 3.6f;  // the stream weapons' loop (above)
         public bool AltFire;  // the lobby's ALT FIRE key: press the weapon's Alt on a loop (ShowcaseAlt.cs); with no trigger; off (MAIN FIRE) just the trigger. An ability or ultimate demo does neither.
         bool altShown;
@@ -142,8 +141,7 @@ namespace Arena
                     : shown == AbilityId.BloodGarden ? Game.BgFlyMax + Game.BgLife + 1.5f  // (the saplings wither before the next)
                     : shown == AbilityId.BloodRitual ? Game.RitInscribe + Game.RitOpen + Game.RitFlood + Game.RitClose + 1.5f  // (the imps fly home before the next)
                     : shown == AbilityId.BonePhalanx ? Game.PhalanxLife(Game.PhalanxCount) + 1.2f : UltimateEvery;  // (the line marches and crumbles before the next)
-                allies = TargetsAlly(shown) || ShowcaseAlt.NeedsAlly(Defs.Weapon(role, kit, weapon).Id) && (Defs.Weapon(role, kit, weapon).Id != WeaponId.TransfusionDarts || AltFire)  // (Blood Bond's teammate: only on ALT FIRE)
-                    || Defs.Weapon(role, kit, weapon).Id == WeaponId.AcupunctureNeedles && !demo;  // (its Fire heals teammates: AcupunctureNeedles.cs)
+                allies = TargetsAlly(shown) || ShowcaseAlt.NeedsAlly(Defs.Weapon(role, kit, weapon).Id) && (Defs.Weapon(role, kit, weapon).Id != WeaponId.TransfusionDarts || AltFire);  // (Blood Bond's teammate: only on ALT FIRE)
                 reviveDemo = allies && (shown == AbilityId.MendPulse || RevivesAlly(shown));
                 prepped = false;
                 castCount = 0;
@@ -228,14 +226,6 @@ namespace Arena
             input.WeaponAction = firing && AltFire && ShowcaseAlt.Held(Game, me, t, dt);
             if (input.WeaponAction && ShowcaseAlt.NeedsAlly(me.Weapon.Id))
                 input.AimAt = Game.ShowcaseAllyPos(0);  // an Alt that helps teammates (ShowcaseAlt.NeedsAlly)
-            if (input.Fire && allies && me.Weapon.Id == WeaponId.AcupunctureNeedles)
-            {
-                // The Acupuncture Needles' Fire heals: needles into a hurt teammate, hurt again every few seconds.
-                Game.ShowcaseHoldAllies();
-                if (MathX.Fmod(t, NeedlesHurtEvery) < dt)
-                    Game.ShowcaseHurtAllies(false);
-                input.AimAt = Game.ShowcaseAllyPos(0);
-            }
             if (demoAbility && !ultimate && ability == AbilityId.BladedDive && castT <= 0.1f)
                 Game.ShowcaseWoundDummies();  // Bladed Dive's demo kills them so its reset shows (BladedDive.cs); just before the cast, or your swings finish them first
             if (demoAbility)

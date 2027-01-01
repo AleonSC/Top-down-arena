@@ -244,7 +244,7 @@ namespace Arena
                     WpPut("Fuma", 12f, 0f, 1f, t * 2f, 0.5f);  // (in the game it's drawn in the world, from where this has the hand: FumaLook.cs)
                     break;
                 case WeaponId.AcupunctureNeedles:
-                    WpPut("BloodNeedle", -1f, 3f, 0.6f, 0.11f);
+                    WpPut("BloodNeedle", -1f, 3f, 0.6f, 0.11f);  // (the straw doll's)
                     for (int i = -1; i <= 1; i++) WpPut("AcuNeedle", 0f, 0f, 0.8f, i * 0.3f);
                     break;
                 case WeaponId.SpiritFan: WpPut("SpiritFan", 0f, 0f, 1f, 0.06f * Mathf.Sin(t * 2f)); break;

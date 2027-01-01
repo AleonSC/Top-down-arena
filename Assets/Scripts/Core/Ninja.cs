@@ -88,16 +88,7 @@ namespace Arena
                     FireFuma(p, aim, dmg);  // the next step of its stance's chain (FumaOrbit.cs)
                     break;
                 case WeaponId.AcupunctureNeedles:
-                {
-                    int n = 1 + extra;
-                    for (int i = 0; i < n; i++)
-                    {
-                        float a = Fanned(aim, i, n, 0.08f);
-                        var b = SpawnBullet(Defs.NeedleShot, muzzle, V2.FromAngle(a) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-                        b.Medicine = true;  // flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
-                    }
-                    break;
-                }
+                    break;  // its chain goes from TickPincushion, never from FireVolley (AcupunctureNeedles.cs)
                 case WeaponId.SpiritFan:
                 {
                     // A gust: five short-lived puffs that heal allies they pass, and small enemy bullets in front blown back.
@@ -265,8 +256,8 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)", Name = "Nodachi", FireInterval = 0.3f,
                 Desc = "Primary Fire: A tall katana with two four-step combo stances: wide sweeps, or quick moves that block.\n\nAlternative Fire: Switch stance with a cut: hop back into guard, or dash through them into the storm (5 s cooldown each way; in between, it only switches)." },
             // Healer
-            new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 900f, Life = 0.8f, Damage = 10f, ExtraDesc = "+1 healing needle, fanned out, and +1 Bloodletting needle", Name = "Acupuncture Needles", FireInterval = 0.18f, Sound = Sfx.NeedleFlick,
-                Desc = "Primary Fire: Fast needles that fly through enemies and stick in hurt teammates, healing over time. Five open the meridian for a burst of healing.\n\nAlternative Fire: Bloodletting, three needles that cut and bleed enemies. Five in one enemy burst at the pressure point; a dying enemy's needles fly back to heal the most hurt teammate." },
+            new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 1300f, Life = 0.46f, Damage = 8f, ExtraDesc = "+1 needle on every throw", Name = "Acupuncture Needles", FireInterval = 0.43f, Sound = Sfx.NeedleFlick,
+                Desc = "Primary Fire: Two needles and a leap that throws five more. They stick in enemies, and in hurt teammates to heal them. Then a palm thrust drives them all out: 6 damage each, or a 20 HP heal.\n\nAlternative Fire: Straw Doll: bind the enemies near your cursor to a doll and stab it. Giant needles drop on all of them: 3 x 16 damage, then 40 that throws them up. Heals the most hurt player for 25 (9 s cooldown)." },
             new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f, Sound = Sfx.SpiritFanGust, BotAlt = SpiritFanBotAlt,
                 Desc = "Primary Fire: A short gust that heals allies and pushes small bullets back.\n\nAlternative Fire: Spirit Gale, one big gust in front of you: enemy bullets in it turn into your own shots flying outward, enemies are shoved back and allies in it are healed 10 (6 s cooldown)." },
             new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => SerpentReachOf(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Damage = 11f, BotRange = 260f, ExtraDesc = "+8 charms and +15% damage", Name = "Ofuda", FireInterval = 0.25f, Sound = Sfx.SerpentPour,
@@ -336,7 +327,7 @@ namespace Arena
                 Apply = s => s.StarThief = true },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 2, Name = "Long Loop", Desc = "The Fuma Shuriken's throws reach 20% farther, and its Orbit circle is 20% wider",
                 Apply = s => { s.FumaLoopMult += 0.2f; s.FumaOrbitMult += 0.2f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AcupunctureNeedles }, MaxStacks = 2, Name = "Potent Dose", Desc = "Each Acupuncture Needle heals 30% more, and Bloodletting bleeds 30% harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AcupunctureNeedles }, MaxStacks = 2, Name = "Potent Dose", Desc = "The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder",
                 Apply = s => { s.DoseMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritFan }, MaxStacks = 2, Name = "Gale Fan", Desc = "The Spirit Fan's gust reaches 25% farther and heals 30% more",
                 Apply = s => { s.FanReachMult += 0.25f; s.FanHealMult += 0.3f; } },
@@ -1014,8 +1005,8 @@ namespace Arena
                 return;  // the Mender's Bow's Scatter (BowFocus.cs)
             if (LocalToriiGate(me, pressed, aimAt, dt))
                 return;  // the Ofuda's Torii Gate (ToriiGate.cs)
-            if (LocalBloodletting(me, pressed, aimAt, dt))
-                return;  // the Acupuncture Needles' Bloodletting (AcupunctureNeedles.cs)
+            if (LocalStrawDoll(me, pressed, aimAt, dt))
+                return;  // the Acupuncture Needles' Straw Doll (StrawDoll.cs)
             if (LocalFlameBall(me, pressed, aimAt))
                 return;  // the Flamethrower's (and its variants') ball (FlameStream.cs)
             if (LocalArcCannon(me, pressed, aimAt, dt))
@@ -1239,9 +1230,9 @@ namespace Arena
                 HostToriiGate(p, target);  // the Ofuda's Alt (ToriiGate.cs)
                 return;
             }
-            if (kind == WeaponAlt.Bloodlet)
+            if (kind == WeaponAlt.StrawDoll)
             {
-                HostBloodletting(p, target);  // the Acupuncture Needles' Alt (AcupunctureNeedles.cs)
+                HostStrawDoll(p, target);  // the Acupuncture Needles' Alt (StrawDoll.cs)
                 return;
             }
             if (kind == WeaponAlt.HiveCall)
@@ -1515,6 +1506,7 @@ namespace Arena
                 if (p.Downed || p.Weapon.Id != WeaponId.BoStaff)
                     p.BoStep = 0;  // (a downed or re-armed Ninja starts the chain over)
             }
+            TickStrawDolls(dt);  // StrawDoll.cs: the stabs
             TickKusari(dt);  // Kusarigama.cs: the string's place, the move playing, the Dragnet's haul
             TickFuma(dt);    // FumaOrbit.cs: the Fuma Shuriken's moves and its circle
             clones.Clear();

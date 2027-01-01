@@ -456,8 +456,6 @@ namespace Arena
                     SteerFirefly(b, dt);  // a Sprite Staff sprite fluttering to an enemy (host only: KitWeapons.cs)
                 else if (b.HomeOn != 0)
                     SteerSpear(b, dt);  // a Stonespear volley spear (host only: Stonespear.cs)
-                else if (b.ReturnTo != 0)
-                    SteerReturnNeedle(b, dt);  // a needle flying back to heal (host only: AcupunctureNeedles.cs)
                 if (wellsUp && b.Owner != 0 && !Lobbed(b.Kind))
                     PullIntoWells(b, dt);
                 if (lensUp && b.Owner != 0 && !Lobbed(b.Kind) && !Defs.IsEnemyShot(b.Kind))
@@ -725,10 +723,9 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Warden gate's gold lock, or a Holding Cell's padlock, takes it (Warden.cs, HoldingCell.cs)
                 return;
             }
-            if (b.Medicine)
+            if (b.Medicine && NeedleTouches(b))
             {
-                if (NeedleTouches(b))
-                    scratchIds.Add(b.Id);  // an Acupuncture Needle sticks in a hurt teammate; it flies through enemies (AcupunctureNeedles.cs)
+                scratchIds.Add(b.Id);  // an Acupuncture Needle sticks in a hurt teammate (AcupunctureNeedles.cs)
                 return;
             }
             if (b.HealAlly > 0f && HealAllyHit(b) || b.Kind == Defs.SanguineShot && CoatAlly(b))  // RefractThroughAlly: KitWeapons.cs; CoatAlly: Hemomancer.cs
@@ -1221,7 +1218,6 @@ namespace Arena
             CameraDown(e);  // a Security Camera's last backup and its wreck (SecurityCamera.cs)
             SeededKill(e);  // a Sprite Staff seed in it frees a sprite (KitWeapons.cs)
             SpreadVenom(e);  // Poison Dart's venom jumps to the enemies around it (PoisonDart.cs)
-            ReturnNeedles(e);  // Bloodletting needles in it fly back to heal (AcupunctureNeedles.cs)
             HoneyHarvest(e);  // dying in honey bursts into bees (HoneybeeStaff.cs)
             foreach (var onKill in Classes.KillHooks)  // each class's KitDef.OnKill
                 onKill(this, e);
@@ -1491,7 +1487,7 @@ namespace Arena
             BeanbagHit(b, e);  // the Riot Repeater's Beanbag throws it (RiotRepeater.cs)
             SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
             StitchHit(b, e);  // the Burst SMG's third burst lifts who it hits, its last round pops them (BurstSmg.cs)
-            BloodNeedleHit(b, e);  // a Bloodletting needle sticks and bleeds it (AcupunctureNeedles.cs)
+            NeedleHit(b, e);  // an Acupuncture Needle sticks in it (AcupunctureNeedles.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)
             ShadowKunaiLanded(b, e.Pos);  // a shadow kunai marks where it hit (Ninja.cs)

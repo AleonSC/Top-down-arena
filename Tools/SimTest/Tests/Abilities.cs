@@ -259,14 +259,10 @@ static partial class Program
                 {
                     var sc = new Showcase();
                     sc.Show(role, kit, w, Upgrades.FirstAbility(role, kit, 0), false);
-                    bool burst = false;
                     for (int f = 0; f < 360; f++)
-                    {
                         sc.Step(dt);
-                        burst |= sc.Game.Players.Values.Any(p => p.NeedleN > 0);  // the Acupuncture Needles' Fire heals a teammate instead (AcupunctureNeedles.cs)
-                    }
                     var g = sc.Game;
-                    bool hit = g.Score > 0 || g.Enemies.Values.Any(e => e.Hp < e.MaxHp - 0.5f) || burst;
+                    bool hit = g.Score > 0 || g.Enemies.Values.Any(e => e.Hp < e.MaxHp - 0.5f);
                     if (hit) weapons++; else quiet.Add(sc.Me.Weapon.Name);
                     sc.Stop();
                 }

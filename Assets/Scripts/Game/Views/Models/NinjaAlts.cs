@@ -12,7 +12,6 @@ namespace Arena
         {
             public NjMove Go, End;      // as it's pressed (what's held: as it's let go), and as it's switched back or done
             public NjMove Hold;         // what it keeps to while it's on, in the time NjAltTime tells
-            public float Leaves;        // s: when what's thrown leaves the hand, in Go
             public float Reach = 999f;  // how far ahead its staff goes at most: as far as its arms
         }
 
@@ -34,12 +33,7 @@ namespace Arena
                 Go = "c 0 4,.08 9,.2 5,.34 8|n 0 0,.08 26,.2 0,.34 6|w 0 40,.08 -44,.2 0,.34 40|s 0 -8,.08 10,.34 -6|B 0 -14 0,.08 30 -14,.2 -8 0,.34 -2 0|E 0 4,.08 -8,.34 13|u 0 0|R 0 -8 9 0,.12 -8 9 5,.24 -16 7 0,.34 -15 7 0|L 0 10 -8 0,.34 14 -5 0",
                 End = "c 0 4,.12 -1,.24 12,.36 10,.5 7|n 0 -4,.12 -18,.24 34,.36 26,.5 12|w 0 0,.12 0,.24 48,.5 44|s 0 0|B 0 -20 0,.12 -46 0,.24 12 0,.5 0 0|E 0 10,.12 18,.24 -4,.5 0|u .05 0,.12 5,.2 0|R 0 -12 8 0,.24 -15 10 0,.5 -14 8 0|L 0 12 -5 5,.12 10 -5 13,.22 14 -8 0,.5 12 -6 0",
             },
-            [WeaponId.AcupunctureNeedles] = new NjAlt  // drawn from crossed arms and flung open, dropped into a long low step
-            {
-                Leaves = 0.1f,
-                Go = "h 0 10 -11 37,.05 10 -12 38,.1 25 4 32,.17 17 25 34,.4 14 27 32,.62 13 15 33|b 0 -80 30,.05 -90 30,.1 0 0,.17 60 0,.4 60 5,.62 -10 20|l 0 10 11 33,.05 10 12 34,.1 25 -4 30,.17 17 -25 34,.4 14 -27 32,.62 -2 -25 33"
-                    + "|c 0 2,.1 9,.17 11,.4 10.5,.62 -1|n 0 6,.05 10,.1 30,.17 26,.4 22,.62 3|w 0 0|s 0 0|u 0 0|R 0 -4 4 0,.1 -17 6 0,.4 -17 6 0,.62 0 1.5 0|L 0 8 -4 6,.1 18 -5 0,.4 18 -5 0,.5 12 -5 5,.62 5 -4 10.5",
-            },
+            [WeaponId.AcupunctureNeedles] = new NjAlt { Go = DollGo },  // the straw doll stabbed and nailed down (NeedleMoves.cs)
             [WeaponId.SpiritFan] = new NjAlt  // the fan swept right across at arm's length, off the ground and round after it; down behind the open fan
             {
                 Go = "h 0 9 -20 28,.05 26 -4 30,.1 20 20 36,.2 -4 27 42,.4 12 16 34,.62 14 5 38,.85 14 6 38|b 0 -110 0,.05 -20 0,.1 60 10,.2 110 30,.4 40 30,.62 -70 60,.85 -70 60|l 0 -4 -18 24,.1 -14 -14 30,.2 -8 -22 44,.4 -6 -22 34,.62 -10 -18 30"
@@ -156,6 +150,16 @@ namespace Arena
                 case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); fx = fx != null && Mathf.RoundToInt(fx.Radius) % 10 == 5 ? fx : null; break;
+                case WeaponId.AcupunctureNeedles:
+                    fx = CmFx(FxKind.StrawDoll, p, 0);
+                    if (fx != null && fx.Pos2.Y > 0.5f)
+                    {
+                        if (fx != b.AltFx)
+                            NjDrop(b, now);
+                        b.AltFx = fx;
+                        fx = null;
+                    }
+                    break;
                 case WeaponId.Ofuda:
                     var gate = ToriiOf(p);  // (SerpentMoves.cs)
                     if (gate != null && gate.Id != b.Gate && gate.Duration - gate.T < 0.25f)
@@ -163,16 +167,6 @@ namespace Arena
                         b.Gate = gate.Id; age = gate.Duration - gate.T;
                         return a.Go.Clip;
                     }
-                    break;
-                case WeaponId.AcupunctureNeedles:
-                    if (b.AltThrew && b.Threw > b.Took)
-                    {
-                        b.Took = b.Threw; b.AltThrew = false;
-                        age = now - b.Threw + a.Leaves - NjSnap;
-                        return a.Go.Clip;
-                    }
-                    if (was && !on)
-                        move = a.End;
                     break;
                 case WeaponId.DragonFangKunai:  // (a jump onto its mark; a mate's place and mark needn't come together)
                     if (!fresh && now - b.MarkAt < 0.3f && p.Pos.CloserThan(b.Mark, 40f) && p.Pos.FartherThan(b.MarkBy, 40f))
