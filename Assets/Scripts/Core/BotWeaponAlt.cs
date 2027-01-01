@@ -12,7 +12,7 @@ namespace Arena
     public partial class Game
     {
         bool botAltHeld, botAltWas;
-        float botAltCd, botAltHoldT, botRapierT;
+        float botAltCd, botAltHoldT;
         public int BotAltPresses;  // presses (tests)
 
         /// What the rules see this tick.

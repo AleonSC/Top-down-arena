@@ -136,9 +136,7 @@ namespace Arena
                     FireTreantRod(p, aim, dmg, extra);  // the chain's next step (TreantRod.cs)
                     break;
                 case WeaponId.WispLantern:
-                    for (int i = 0; i <= extra; i++)
-                        SendWisp(p);  // your wisps are your shots: one a shot, plus one per extra projectile
-                    break;
+                    break;  // its chain goes from WispTrigger, never from FireVolley (WispLantern.cs); extra projectiles are more wisps
             }
         }
 
@@ -160,10 +158,11 @@ namespace Arena
                 case WeaponId.BumbleRemote: return w.CompanionCount;  // one Bumble Bot; extra projectiles are more stingers and bees (BumbleRemote.cs)
                 case WeaponId.WyvernStaff: return w.CompanionCount;  // one Wyvern; extra projectiles make its breath, gale and slam stronger (WyvernStaff.cs)
                 case WeaponId.GolemStaff: return Math.Min(3, w.CompanionCount + extra);
+                case WeaponId.WispLantern: return w.CompanionCount + extra + p.Stats.Fan + p.Stats.WispExtra;  // (Multishot, Barrage, Will-o'-Wisp: each joins the steps)
                 case WeaponId.GlyphStylus: return 2 * (w.CompanionCount + extra);
                 case WeaponId.Grimoire: return w.CompanionCount;  // one book; extra projectiles make its pages stronger (Grimoire.cs)  // a Harm and a Mend set (GlyphStylus.cs)
                 default: return w.Companion == MinionKind.None ? 0 : w.CompanionCount + extra
-                    + (w.Id == WeaponId.WispLantern ? p.Stats.WispExtra : w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Will-o'-Wisp, Imp Horde)
+                    + (w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Imp Horde)
             }
         }
 
@@ -390,7 +389,7 @@ namespace Arena
 
         // --- Wisp Lantern: companions you send (the Imp Caller's: ImpCaller.cs) -------------------------
 
-        public const float WispReach = 420f, WispSpeed = 650f, SendPick = 120f, SentMax = 2.5f;
+        public const float WispReach = 420f, SendPick = 120f;
 
         /// Homing Rounds on a sent wisp or imp: it picks an enemy up to 50% farther from your cursor a stack, and one
         /// sent at empty ground (or whose target dies) turns onto the nearest enemy within HomingRange of it.
@@ -405,81 +404,14 @@ namespace Arena
             m.GoalEnemy = e != null ? e.Id : 0;
             m.Goal = at;
             m.Sent = true;
-            m.Returning = false;
             m.SentT = 0f;
         }
 
-        /// The Wisp Lantern: a waiting wisp flies out at what you're aiming at, strikes it and comes back.
-        void SendWisp(Player p)
-        {
-            Minion pick = null;
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Wisp && !m.Sent && (pick == null || AngleTo(p.Pos, m.Pos, p.Aim) < AngleTo(p.Pos, pick.Pos, p.Aim)))
-                    pick = m;  // the one most in front of you
-            if (pick == null)
-                return;
-            PickGoal(p, pick, WispReach * PierceReach(p));  // Piercing Rounds send it farther
-            p.Run.ShotsFired++;
-            BroadcastSound(Sfx.WispSend);  // (SpellWeaponSoundBank.cs)
-        }
-
-        /// Host, each tick for a Wisp Lantern wisp (instead of its usual moves).
+        /// Host, each tick for a Wisp Lantern wisp (instead of its usual moves): it only circles you (WispLantern.cs has those out).
         void MoveSent(Minion m, Player owner, float dt)
         {
-            var d = m.Def;
-            if (!m.Sent)  // orbiting you
-            {
-                m.Ang += d.Speed * dt;
-                m.Pos = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                return;
-            }
-            m.SentT += dt;
-            Enemy e = null;
-            if (m.GoalEnemy == 0 || !TryFoe(m.GoalEnemy, out e) || e.Hp <= 0f)
-                e = null;  // sent at a point, or its target is gone
-            if (e == null && owner.Stats.Homing > 0f && !m.Returning && !WispOnNova(m))  // (a Nova's wisps fly straight: SummonerAlts.cs)
-            {
-                e = NearestEnemy(m.Pos, HomingRange, by: owner.Id);  // Homing Rounds: lock onto an enemy close by instead
-                if (e != null)
-                    m.GoalEnemy = e.Id;
-            }
-            bool alive = e != null;
-            if (m.Returning)
-            {
-                V2 slot = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                V2 back = slot - m.Pos;
-                if (back.Length < WispSpeed * dt + 4f)
-                {
-                    m.Pos = slot;
-                    m.Sent = m.Returning = false;
-                }
-                else
-                    m.Pos += back.Normalized() * WispSpeed * dt;
-                return;
-            }
-            V2 goal = alive ? e.Pos : m.Goal;
-            V2 to = goal - m.Pos;
-            m.Aim = to.Angle;
-            m.Pos += to.LimitLength(WispSpeed * dt);
-            Enemy hit = null;
-            foreach (var o in AllFoes(by: owner.Id))
-                if (Targetable(o) && o.Pos.CloserThan(m.Pos, o.Radius + d.Radius * m.Scale + 4f) && o == e)
-                {
-                    hit = o;
-                    break;
-                }
-            bool arrived = to.Length <= WispSpeed * dt + 2f || m.SentT > SentMax;
-            if (hit != null)
-            {
-                float dmg = owner.Weapon.Damage * owner.Stats.DmgMult * m.Power * HomingCost(owner);  // Homing Rounds trade damage for forgiveness
-                WeaponHurt(hit, dmg, owner.Id);
-                ModHit(hit, owner.Id, dmg, Defs.ArcaneShot, to.Normalized());
-                BroadcastFx(FxKind.Spark, hit.Pos, d.Color, hit.Radius + 10f, 0.25f, Sfx.None);
-                owner.Run.ShotsHit++;
-                m.Returning = true;
-            }
-            else if (arrived)
-                m.Returning = true;  // nothing there: back it comes
+            m.Ang += m.Def.Speed * dt;
+            m.Pos = owner.Pos + V2.FromAngle(m.Ang) * m.Def.OrbitRadius;
         }
 
         // --- Ice Shards: the stockpile -----------------------------------------------------------

@@ -12,30 +12,27 @@ namespace Arena
     ///   - Sprite Staff, Bloom (WeaponAlt.Bloom): every enemy you seeded pops at once for BloomDamage and frees a healing sprite as a
     ///     kill on it would (SeededKill, up to FreedCap out); the seeds are used up.
     ///   - Treant Rod, Uproot (WeaponAlt.Uproot): the Treant changes stance (TreantRod.cs).
-    ///   - Wisp Lantern, Nova (WeaponAlt.WispNova): every wisp flies out at once in an even ring to the wisps' reach, hitting each enemy
-    ///     it passes through once for a full wisp hit (wispNovaHits), then comes home (MoveSent flies it; Homing Rounds don't bend it).
     ///   - Imp Caller, Ring Dance (WeaponAlt.RingDance, RingDanceOff; held): ImpCaller.cs.
-    /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, RootSnare, WispNova).
+    ///   - Imp Caller, Ring Dance (WeaponAlt.RingDance, RingDanceOff; held): ImpCaller.cs.
+    /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, RootSnare).
     public partial class Game
     {
         public const float RallyCd = 7f, RallyReach = 450f, RallySlam = 100f, RallyTaunt = 150f, RallyTauntT = 3f, RallyDamage = 40f, RallyLeapT = 0.5f, RallyLinger = 1.1f;
         public const float BloomCd = 6f, BloomDamage = 12f, BloomFxT = 0.8f;
-        public const float WispNovaCd = 6f, WispNovaFxT = 0.75f;
         public const float RallyGolemRing = 46f;  // extra Golems land round the first
 
-        public static readonly Rgba RallyColor = new Rgba(0.44f, 0.89f, 1f), BloomColor = new Rgba(0.62f, 1f, 0.45f),
-            WispNovaColor = new Rgba(0.85f, 1f, 0.95f);
+        public static readonly Rgba RallyColor = new Rgba(0.44f, 0.89f, 1f), BloomColor = new Rgba(0.62f, 1f, 0.45f);
 
         // --- your own game -------------------------------------------------------------------------------------------------------
 
-        float rallyLocalCd, bloomLocalCd, wispNovaLocalCd;
+        float rallyLocalCd, bloomLocalCd;
 
         bool LocalSummonerAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {
             rallyLocalCd = Math.Max(0f, rallyLocalCd - dt);
             bloomLocalCd = Math.Max(0f, bloomLocalCd - dt);
             uprootLocalCd = Math.Max(0f, uprootLocalCd - dt);
-            wispNovaLocalCd = Math.Max(0f, wispNovaLocalCd - dt);
+            lockUpLocalCd = Math.Max(0f, lockUpLocalCd - dt);
             if (LocalRingDance(me, aimAt, held, pressed, dt))
                 return true;  // (the Imp Caller's, held: ImpCaller.cs)
             if (!pressed)
@@ -58,10 +55,10 @@ namespace Arena
                     uprootLocalCd = UprootCd;
                     return SendSummonerAlt(WeaponAlt.Uproot, aimAt);
                 case WeaponId.WispLantern:
-                    if (wispNovaLocalCd > 0f || !OwnsMinion(me, MinionKind.Wisp))
+                    if (lockUpLocalCd > 0f)
                         return false;
-                    wispNovaLocalCd = WispNovaCd;
-                    return SendSummonerAlt(WeaponAlt.WispNova, aimAt);
+                    lockUpLocalCd = LockUpCd;
+                    return SendSummonerAlt(WeaponAlt.LockUp, aimAt);
             }
             return false;
         }
@@ -87,7 +84,7 @@ namespace Arena
                 case WeaponId.GolemStaff: return rallyLocalCd / RallyCd;
                 case WeaponId.SpriteStaff: return bloomLocalCd / BloomCd;
                 case WeaponId.TreantRod: return uprootLocalCd / UprootCd;
-                case WeaponId.WispLantern: return wispNovaLocalCd / WispNovaCd;
+                case WeaponId.WispLantern: return lockUpLocalCd / LockUpCd;
                 case WeaponId.ImpCaller: return ringDanceCdLocal / RingDanceCd;
             }
             return 0f;
@@ -100,7 +97,7 @@ namespace Arena
                 case WeaponId.GolemStaff: return RallyColor;
                 case WeaponId.SpriteStaff: return BloomColor;
                 case WeaponId.TreantRod: return TreantColor;
-                case WeaponId.WispLantern: return WispNovaColor;
+                case WeaponId.WispLantern: return LockUpColor;
                 case WeaponId.ImpCaller: return RingDanceColor;
             }
             return null;
@@ -116,7 +113,7 @@ namespace Arena
                 case WeaponAlt.Rally: want = WeaponId.GolemStaff; break;
                 case WeaponAlt.Bloom: want = WeaponId.SpriteStaff; break;
                 case WeaponAlt.Uproot: want = WeaponId.TreantRod; break;
-                case WeaponAlt.WispNova: want = WeaponId.WispLantern; break;
+                case WeaponAlt.LockUp: want = WeaponId.WispLantern; break;
                 case WeaponAlt.RingDance: case WeaponAlt.RingDanceOff: want = WeaponId.ImpCaller; break;
                 default: return false;
             }
@@ -127,7 +124,7 @@ namespace Arena
                 case WeaponAlt.Rally: HostRally(p, target); break;
                 case WeaponAlt.Bloom: HostBloom(p); break;
                 case WeaponAlt.Uproot: HostUproot(p, target); break;
-                case WeaponAlt.WispNova: HostWispNova(p); break;
+                case WeaponAlt.LockUp: HostLockUp(p, target); break;  // (LockUp.cs)
                 case WeaponAlt.RingDance: HostRingDance(p, true); break;
                 case WeaponAlt.RingDanceOff: HostRingDance(p, false); break;
             }
@@ -137,8 +134,8 @@ namespace Arena
         void TickSummonerAlts(float dt)
         {
             TickRallyLeaps(dt);
-            TickNovaWisps();
             TickTreants(dt);  // TreantRod.cs
+            TickLockUps(dt);
             TickImps(dt);  // ImpCaller.cs
         }
 
@@ -251,74 +248,6 @@ namespace Arena
             BroadcastFx(FxKind.SeedBloom, p.Pos, p.Pos, BloomColor, -1f, BloomFxT * 0.6f, Sfx.SpriteRise);  // the call: a ring of pollen off the staff
         }
 
-        // Nova -------------------------------------------------------------------------------------------------------------------
-
-        readonly Dictionary<int, HashSet<int>> wispNovaHits = new Dictionary<int, HashSet<int>>();  // host: each wisp out on a Nova, and the enemies it has hit
-
-        /// MoveSent: a wisp out on a Nova doesn't bend onto enemies (Homing Rounds); it passes through them on a straight line.
-        bool WispOnNova(Minion m) => wispNovaHits.ContainsKey(m.Id);
-
-        void HostWispNova(Player p)
-        {
-            if (hostClock < p.NovaReadyAt)
-                return;
-            var wisps = new List<Minion>();
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Wisp && m.Companion)
-                    wisps.Add(m);
-            if (wisps.Count == 0)
-                return;
-            p.NovaReadyAt = hostClock + WispNovaCd;
-            float a0 = wisps[0].Ang;
-            wisps.Sort((a, b) => MathX.WrapPi(a.Ang - a0).CompareTo(MathX.WrapPi(b.Ang - a0)));  // round the ring in order, so none cross
-            float reach = WispReach * PierceReach(p);
-            for (int i = 0; i < wisps.Count; i++)
-            {
-                var m = wisps[i];
-                V2 dir = V2.FromAngle(a0 + MathX.Tau * i / wisps.Count);
-                m.Goal = ClampToArena(p.Pos + dir * reach, 10f);
-                m.GoalEnemy = 0;
-                m.Sent = true;
-                m.Returning = false;
-                m.SentT = 0f;
-                wispNovaHits[m.Id] = new HashSet<int>();
-            }
-            p.Run.ShotsFired += wisps.Count;
-            BroadcastFx(FxKind.WispNova, p.Pos, new V2(wisps.Count, a0), WispNovaColor, reach, WispNovaFxT, Sfx.WispSend);
-        }
-
-        void TickNovaWisps()
-        {
-            if (wispNovaHits.Count == 0)
-                return;
-            List<int> done = null;
-            foreach (var kv in wispNovaHits)
-            {
-                Minion m;
-                Player owner;
-                if (!Minions.TryGetValue(kv.Key, out m) || !m.Sent || !Players.TryGetValue(m.Owner, out owner) || owner.Weapon.Id != WeaponId.WispLantern)
-                {
-                    (done ?? (done = new List<int>())).Add(kv.Key);
-                    continue;
-                }
-                float dmg = owner.Weapon.Damage * owner.Stats.DmgMult * m.Power;
-                foreach (var e in AllFoes(by: owner.Id))
-                {
-                    if (!Targetable(e) || kv.Value.Contains(e.Id) || e.Pos.FartherThan(m.Pos, e.Radius + m.Def.Radius * m.Scale + 6f))
-                        continue;
-                    kv.Value.Add(e.Id);
-                    V2 dir = (m.Goal - m.Pos).Normalized();
-                    WeaponHurt(e, dmg, owner.Id);
-                    ModHit(e, owner.Id, dmg, Defs.ArcaneShot, dir);
-                    BroadcastFx(FxKind.Spark, e.Pos, m.Def.Color, e.Radius + 10f, 0.25f, Sfx.None);
-                    owner.Run.ShotsHit++;
-                }
-            }
-            if (done != null)
-                foreach (int id in done)
-                    wispNovaHits.Remove(id);
-        }
-
         // Bots (WeaponDef.BotAlt, BotWeaponAlt.cs) ----------------------------------------------------------------------------------
 
         /// Rally onto the enemy it's fighting when a few are bunched round it.
@@ -335,16 +264,10 @@ namespace Arena
         {
             return g.Tap(g.bloomLocalCd <= 0f && v.Near >= 3 && v.Lowest != null && v.Lowest.Hp < v.Lowest.MaxHp * 0.85f, 1f);
         }
-
-        /// The Nova when enemies are all round.
-        static bool WispLanternBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return g.Tap(g.wispNovaLocalCd <= 0f && g.EnemiesNear(v.Me.Pos, WispReach) >= 4, 1f);
-        }
     }
 
     public partial class Player
     {
-        public float RallyReadyAt, BloomReadyAt, NovaReadyAt;  // host clock: when each Summoner late Alt is ready (SummonerAlts.cs)
+        public float RallyReadyAt, BloomReadyAt;  // host clock: when each Summoner late Alt is ready (SummonerAlts.cs)
     }
 }

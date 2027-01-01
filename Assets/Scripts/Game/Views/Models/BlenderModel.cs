@@ -29,6 +29,75 @@ namespace Arena
             p.C = System.Array.ConvertAll(C, dye);
             return p;
         }
+
+        /// For each triangle: whether the connected piece it's of is taken, by that piece's lowest corner.
+        internal bool[] Pieces(System.Predicate<Vector3> take)
+        {
+            var root = new int[V.Length];
+            var near = new Dictionary<Vector3, int>();
+            for (int i = 0; i < root.Length; i++)
+            {
+                var k = new Vector3(Mathf.Round(V[i].x * 50f), Mathf.Round(V[i].y * 50f), Mathf.Round(V[i].z * 50f));
+                if (!near.TryGetValue(k, out root[i]))
+                    near[k] = root[i] = i;
+            }
+            for (int i = 0; i < T.Length; i += 3)
+            {
+                root[RootOf(root, T[i + 1])] = RootOf(root, T[i]);
+                root[RootOf(root, T[i + 2])] = RootOf(root, T[i]);
+            }
+            var low = new Dictionary<int, Vector3>();
+            foreach (int i in T)
+            {
+                int r = RootOf(root, i);
+                low[r] = low.TryGetValue(r, out var v) ? new Vector3(Mathf.Min(v.x, V[i].x), Mathf.Min(v.y, V[i].y), Mathf.Min(v.z, V[i].z)) : V[i];
+            }
+            var on = new bool[T.Length / 3];
+            for (int i = 0; i < on.Length; i++)
+                on[i] = take(low[RootOf(root, T[i * 3])]);
+            return on;
+        }
+
+        static int RootOf(int[] root, int i)
+        {
+            while (root[i] != i)
+                i = root[i];
+            return i;
+        }
+
+        /// The same shape with only the triangles where `on` is `which`, moved so that `at` is its middle.
+        internal BmPart Only(bool[] on, bool which, Vector3 at)
+        {
+            var p = Dyed(c => c);
+            var t = new List<ushort>();
+            var bias = new List<float>();
+            var e = new List<ushort>();
+            var now = new int[on.Length];
+            for (int i = 0; i < on.Length; i++)
+            {
+                now[i] = on[i] == which ? bias.Count : -1;
+                if (on[i] != which)
+                    continue;
+                for (int j = 0; j < 3; j++)
+                    t.Add(T[i * 3 + j]);
+                bias.Add(Bias[i]);
+            }
+            for (int i = 0; i + 3 < E.Length; i += 4)
+            {
+                int a = E[i + 2] == 65535 ? -1 : now[E[i + 2]], b = E[i + 3] == 65535 ? -1 : now[E[i + 3]];
+                if (a < 0 && b < 0)
+                    continue;
+                e.Add(E[i]);
+                e.Add(E[i + 1]);
+                e.Add((ushort)Mathf.Max(a, b));
+                e.Add(a < 0 || b < 0 ? (ushort)65535 : (ushort)Mathf.Min(a, b));
+            }
+            p.T = t.ToArray();
+            p.Bias = bias.ToArray();
+            p.E = e.ToArray();
+            p.V = System.Array.ConvertAll(V, v => v - at);
+            return p;
+        }
     }
 
     public sealed class BmModel
@@ -86,6 +155,28 @@ namespace Arena
         {
             float deep = c.R - c.G;
             return c.B <= c.G || c.R <= c.B ? c : new Rgba(c.G + 0.1f * deep, c.G + 0.3f * deep, c.G + deep, c.A);
+        }
+
+        /// Cuts a group in two by whole connected pieces, kept as two groups of their own: `taken`, the pieces whose lowest corner `take` says yes to
+        /// (moved so that `at` is its middle), and `left`, the others. False: the model hasn't the group.
+        public bool Cut(string group, string taken, string left, Vector3 at, System.Predicate<Vector3> take)
+        {
+            if (Has(taken))
+                return true;
+            if (!Has(group))
+                return false;
+            var all = parts[group];
+            var on = System.Array.ConvertAll(all, p => p.Pieces(take));
+            var one = new BmPart[all.Length];
+            var two = new BmPart[all.Length];
+            for (int l = 0; l < all.Length; l++)
+            {
+                one[l] = all[l].Only(on[l], true, at);
+                two[l] = all[l].Only(on[l], false, Vector3.zero);
+            }
+            parts[taken] = one;
+            parts[left] = two;
+            return true;
         }
 
         BmModel() { }

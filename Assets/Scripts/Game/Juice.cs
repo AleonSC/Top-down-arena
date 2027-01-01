@@ -509,6 +509,7 @@ namespace Arena
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
+            WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
@@ -556,8 +557,6 @@ namespace Arena
             // New effects: blasts shake, spark, scorch and ripple.
             if (me != null && me.Weapon != null && me.Weapon.Id == WeaponId.Rapier)
             {
-                if (me.RapierTempo > lastRapierTempo && me.RapierTempo > 0)
-                    Shake(0.02f + 0.18f * me.RapierTempo / Game.RapierTempoMax);  // each Tempo hit: a small kick, harder as it builds
                 if (me.RapierTempo >= Game.RapierTempoMax && lastRapierTempo < Game.RapierTempoMax)
                     Hold(0.04f);  // the stack that fills Tempo: a short hit-pause
             }
@@ -617,6 +616,7 @@ namespace Arena
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
             if (fx.Kind == FxKind.ImpBurst)

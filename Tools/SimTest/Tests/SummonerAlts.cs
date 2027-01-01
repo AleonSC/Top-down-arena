@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom, Wisp Lantern Nova (the Imp Caller's: ImpCaller.cs; the Treant Rod's: TreantRod.cs).
+// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom (the Wisp Lantern's: WispLantern.cs, the Imp Caller's: ImpCaller.cs; the Treant Rod's: TreantRod.cs).
 static partial class Program
 {
     /// One Summoner (the host, player 1) with a friend watching; enemies are still, unshooting dummies; me stands at `From`.
@@ -144,46 +144,6 @@ static partial class Program
             me.Weapon = Defs.Weapon(Role.Healer, Kit.Summoner, 1);
             r.HostAlt(WeaponAlt.Bloom, r.Aim);
             Check(a.Hp == hpA && me.BloomReadyAt == 0f, "with another weapon, Bloom does nothing");
-        }
-
-        // --- Wisp Lantern: Nova -------------------------------------------------------------------------------------------------
-        {
-            var r = SumAltSetup(Role.Dps, 1, dt);
-            var me = r.Me; var g = r.G;
-            Check(me.Weapon.Id == WeaponId.WispLantern, "Nova: the DPS Summoner's second weapon is the Wisp Lantern (" + me.Weapon.Id + ")");
-            r.Step(1.5f);
-            Func<List<Minion>> wisps = () => g.Minions.Values.Where(m => m.Owner == me.Id && m.Kind == MinionKind.Wisp).ToList();
-            int n = wisps().Count;
-            Check(n == 3, "three wisps orbit you (" + n + ")");
-            int fx0 = r.ClientFx(FxKind.WispNova);
-            r.Step(dt, true);
-            var ws = wisps();
-            Check(ws.All(m => m.Sent) && me.NovaReadyAt > 0f, "Alt sends every wisp out at once and starts the cooldown");
-            var dirs = ws.Select(m => (m.Goal - r.From).Normalized()).ToList();
-            float minGap = 9f;
-            for (int i = 0; i < dirs.Count; i++)
-                for (int j = i + 1; j < dirs.Count; j++)
-                    minGap = Math.Min(minGap, (float)Math.Acos(Math.Max(-1f, Math.Min(1f, dirs[i].X * dirs[j].X + dirs[i].Y * dirs[j].Y))));
-            Check(Math.Abs(minGap - MathX.Tau / n) < 0.05f && ws.All(m => Math.Abs(m.Goal.DistanceTo(r.From) - Game.WispReach) < 5f), "in an even ring, out to the wisps' 420 px reach");
-            var first = dirs.Select(dd => r.Dummy(r.From + dd * 180f)).ToList();
-            var behind = r.Dummy(r.From + dirs[0] * 330f);
-            V2 between = (dirs[0] + dirs[1]).Normalized();
-            var off = r.Dummy(r.From + between * 200f);
-            r.Step(1.8f);
-            float hit = me.Weapon.Damage * me.Stats.DmgMult;
-            Console.WriteLine("  nova: first ring took {0}, the one behind {1:0.#}, the one between {2:0.#}", string.Join("/", first.Select(e => took(e).ToString("0.#"))), took(behind), took(off));
-            Check(first.All(e => Math.Abs(took(e) - hit) < hit * 0.2f), "each wisp strikes the enemy on its line once for a full hit (22), out and back");
-            Check(Math.Abs(took(behind) - hit) < hit * 0.2f, "it passes through: the enemy behind is hit too");
-            Check(took(off) == 0f, "an enemy between the lines is missed");
-            Check(wisps().All(m => !m.Sent), "the wisps come back");
-            Check(r.ClientFx(FxKind.WispNova) > fx0, "the other screen sees the Nova");
-            float ready = me.NovaReadyAt;
-            r.HostAlt(WeaponAlt.WispNova, r.Aim);
-            Check(me.NovaReadyAt == ready && wisps().All(m => !m.Sent), "a second press during the 6 s cooldown does nothing");
-            me.NovaReadyAt = 0f;
-            me.Weapon = Defs.Weapon(Role.Dps, Kit.Summoner, 2);
-            r.HostAlt(WeaponAlt.WispNova, r.Aim);
-            Check(me.NovaReadyAt == 0f, "with another weapon, Nova does nothing");
         }
     }
 }

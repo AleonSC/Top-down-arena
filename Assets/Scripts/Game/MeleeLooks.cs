@@ -212,8 +212,8 @@ namespace Arena
             }
             float flip;
             meleeFlip.TryGetValue(best.Id, out flip);
-            bool alternates = best.Weapon.Id == WeaponId.TwinBlades || best.Weapon.Id == WeaponId.Katana || best.Weapon.Id == WeaponId.Rapier;
-            if (alternates && !(thrust && (best.Weapon.Id == WeaponId.Katana || best.Weapon.Id == WeaponId.Rapier)))  // (a Rapier thrust neither: only its Flourish swings go back and forth)  // (a Katana lunge or a Quarterstaff jab is a thrust between swipes: it doesn't turn the next swipe round)  // (the Katana's lunge is a thrust between its swipes: it doesn't turn the next swipe round)
+            bool alternates = best.Weapon.Id == WeaponId.TwinBlades || best.Weapon.Id == WeaponId.Katana;
+            if (alternates && !(thrust && best.Weapon.Id == WeaponId.Katana))  // (a Katana lunge or a Quarterstaff jab is a thrust between swipes: it doesn't turn the next swipe round)  // (the Katana's lunge is a thrust between its swipes: it doesn't turn the next swipe round)
                 meleeFlip[best.Id] = flip = flip > 0f ? -1f : 1f;
             float sign = alternates ? flip : 1f;
             if (best.Weapon.Id == WeaponId.BloodLash)
@@ -322,10 +322,6 @@ namespace Arena
                     KatanaGhosts(fx.Pos, dir, reach, T, game.Players.TryGetValue(seen.Owner, out owner) ? owner.Def.BodyR : 16f, col);
                     KatanaMarks(o, aim, 0f, 1f, reach, T, MeleeThrustTime, true, col);
                 }
-                }
-                else if (light && seen.Weapon == WeaponId.Rapier)
-                {
-                    RapierThrustLook(seen, o, dir, aim, ext, reach, T, fade, col);  // Needle
                 }
                 else if (light)
                 {
@@ -455,50 +451,6 @@ namespace Arena
 
         static readonly Rgba NeedleGold = new Rgba(1f, 0.84f, 0.51f);
 
-        /// A thrust: a thin streak from the hand to the point (wider with Tempo), a star glint and a ring where it
-        /// landed, and at full Tempo a gold glow on the point.
-        void RapierThrustLook(MeleeSeen seen, V2 o, V2 dir, float aim, float ext, float reach, float T, float fade, Rgba col)
-        {
-            Player owner;
-            int tempo = game.Players.TryGetValue(seen.Owner, out owner) ? owner.RapierTempo : 0;
-            V2 tipP = o + dir * Mathf.Max(30f, ext);
-            Ribbon(o + dir * 14f, tipP, 0.4f, 1.6f + 2.4f * tempo / Game.RapierTempoMax, col.WithAlpha(0f), Rgba.White.WithAlpha(fade));
-            if (tempo >= Game.RapierTempoMax)
-                GlowDisc(tipP, 16f, NeedleGold, 0.9f * fade);
-            // Where it landed: the nearest enemy in its narrow cone.
-            Enemy near = null;
-            float best = 1e9f;
-            foreach (var e in game.Enemies.Values)
-            {
-                V2 rel = e.Disp - o;
-                float d = rel.Length, diff = Mathf.Abs(Mathf.Repeat(rel.Angle - aim + MathX.Pi, MathX.Tau) - MathX.Pi);
-                if (d - e.Radius * 0.5f > reach || diff > 0.34f || d >= best)
-                    continue;
-                best = d;
-                near = e;
-            }
-            if (near == null)
-                return;
-            float q = (T - MeleeThrustTime * Mathf.Clamp01(best / reach)) / 0.3f;
-            if (q < 0f || q > 1f)
-                return;
-            V2 p = near.Disp;
-            float sz = 6f + 14f * EaseOut3(q), a = 1f - q;
-            Line(p - new V2(sz, 0f), p + new V2(sz, 0f), 1.5f, Rgba.White.WithAlpha(a));
-            Line(p - new V2(0f, sz), p + new V2(0f, sz), 1.5f, Rgba.White.WithAlpha(a));
-            Arc(p, 6f + 10f * EaseOut3(q), 1.5f, col.WithAlpha(0.8f * a), 14);
-        }
-
-        /// The Rapier held at the ready, point forward, drawn over the body in place of the model's own blade. A thrust draws the blade
-        /// and comes back to this pose (DrawSwingModel); it waits until then.
-        void DrawRapierIdle(Player p, float t)
-        {
-            float ang, reach, bend;
-            if (!MeleeRest(p, WeaponId.Rapier, out ang, out reach, out bend) || MeleeSwingShowing(p))
-                return;
-            DrawMeleeModel(WeaponId.Rapier, p.Disp, ang, reach, 1f, MeleeColor(WeaponId.Rapier, Rgba.White), false, bend, ArmColor(p.Id));
-        }
-
         /// Tempo: one small diamond per stack (RapierTempoMax) on an arc behind you. They fill as it builds and all turn gold at
         /// full, with a faint halo. A thin arc under them runs down through the grace period; once it's gone the top diamond
         /// shows orange while Tempo drains. Shown for a Rapier with Tempo.
@@ -524,28 +476,6 @@ namespace Arena
             }
             if (gold)
                 Arc(p.Disp, 26f, 3f, NeedleGold.WithAlpha(0.25f + 0.1f * Mathf.Sin(Time.unscaledTime * 9f)), 32);
-        }
-
-        /// The Riposte stance: a violet arc in front of you where bullets are sent back, and a second arc inside it that grows
-        /// with the charge (the lunge's reach), turning gold when it is full.
-        void DrawRapierStance(Player p)
-        {
-            if (!fxOn || p.Downed || !p.RapierGuard)
-                return;
-            float c = p.RapierCharge / 255f, half = Game.RapierStanceHalfArc, pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f);
-            Rgba col = c >= 0.98f ? NeedleGold : MeleeColor(WeaponId.Rapier, Rgba.White);
-            if (Ef3D)  // (a curved guard standing in front of you, the charge a band across it: Views/Models/EffectSolids.cs)
-            {
-                const float gr = Game.RapierStanceRadius;
-                Arc(p.Disp, gr, 7f, col.WithAlpha(0.14f), 28, p.Aim - half, 2f * half);
-                EfShield(p.Disp, gr, p.Aim - half, 2f * half, 3f, 27f, col.WithAlpha(0.13f + 0.06f * pulse), col.WithAlpha(0.6f + 0.25f * pulse), 1.8f);
-                if (c > 0.01f)
-                    EfPlate(p.Disp, gr - 1f, 2f, p.Aim - half * c, 2f * half * c, 13f, 17f, col.WithAlpha(0.95f), col.Mix(Rgba.White, 0.5f), 14);
-                return;
-            }
-            Arc(p.Disp, Game.RapierStanceRadius, 3f, col.WithAlpha(0.55f + 0.2f * pulse), 28, p.Aim - half, 2f * half);
-            if (c > 0.01f)
-                Arc(p.Disp, Game.RapierStanceRadius - 9f, 2f, col.WithAlpha(0.9f), 28, p.Aim - half * c, 2f * half * c);
         }
 
         static readonly Rgba RapierDrainCol = new Rgba(1f, 0.59f, 0.39f);

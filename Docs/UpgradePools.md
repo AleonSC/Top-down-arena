@@ -171,7 +171,7 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 | Censer | Thick Incense | Incense clouds are 30% bigger and last 2 s longer |
 | Twin Blades | Whirling Sabres | The thrown sabres follow the cursor 25% longer and hit 30% harder |
 | Greatsword | Lunar Arc | Skewer and Hurl reaches and throws 25% farther and hits 30% harder |
-| Rapier | Duelist's Edge | Each thrust skewers 1 more bullet, and Tempo holds 0.5 s longer |
+| Rapier | Duelist's Edge | Each stab skewers 1 more bullet, and Tempo holds 0.5 s longer |
 | Arc Knuckles | Live Wire | Chain Fist reaches 25% farther, and the Meteor Hammer and Counter Hammer stun 0.3 s longer |
 
 Built (owner approved all ten): in `Game.KnightCards`, each with `Weapons = { its weapon }`. Hooks: `Game.HammerR`
@@ -242,7 +242,7 @@ Spirit Chalk already has its card (Warding Ink), so it gets none here.
 | Sprite Staff | Wildfire Seeds | The firefly hops to 1 more enemy, and the sprites heal 20% more |
 | Treant Rod | Deep Roots | The root reaches 20% farther, and its healing is 30% stronger |
 | Wolf Whistle | Alpha Pack | Takedowns hit 30% harder and stun 0.3 s longer |
-| Wisp Lantern | Will-o'-Wisp | One more wisp orbits you |
+| Wisp Lantern | Will-o'-Wisp | One more wisp orbits you and joins every step |
 | Imp Caller | Imp Horde | Hold 1 more imp, and they come 20% faster |
 | Honeybee Staff | Bigger Hive | A harvest bursts into one more bee, and the honey puddles spread 20% wider |
 

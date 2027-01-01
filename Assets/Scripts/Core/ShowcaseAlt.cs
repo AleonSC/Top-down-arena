@@ -105,7 +105,7 @@ namespace Arena
             { WeaponId.GolemStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 2.5f) },      // Rally (7 s cooldown; the Golem has stood up by then)
             { WeaponId.SpriteStaff, (g, me, t, dt) => Primed(t, dt, 6.5f, 2.5f, () => SeedDummies(g, me)) },  // Bloom (6 s cooldown), the dummies seeded as fireflies would
             { WeaponId.TreantRod, (g, me, t, dt) => Tap(t, dt, 4.4f, 2f) },         // Uproot (4 s between changes)
-            { WeaponId.WispLantern, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // Nova (6 s cooldown)
+            { WeaponId.WispLantern, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },     // Lock-Up at the cursor (9 s cooldown)
             { WeaponId.ImpCaller, (g, me, t, dt) => Hold(t, 12f, 3f, 2.2f) },         // the Ring Dance, held (8 s cooldown), with the imps waiting
             // The Honeybee Staff: the honey spray, held while the meter lasts.
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
@@ -118,8 +118,7 @@ namespace Arena
             { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Censer Cast with Embers lit
             { WeaponId.TwinBlades, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // Twin Fang (3.5 s cooldown)
             { WeaponId.Greatsword, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) },      // Skewer and Hurl (5 s cooldown)
-            // The Rapier: Riposte up, then dropped again.
-            { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 4f) },
+            { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 3.5f) },  // Passata, then Riposte (5 s cooldowns)
             { WeaponId.BulwarkBarrier, (g, me, t, dt) => Hold(t, 7f, 1f, 3f) },      // Brace, held
             // The Quarterstaff: Jab spends its stacks while the key is down.
             { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.Radiance = (byte)Game.RadianceMax; return Hold(t, 5f, 2.5f, 0.3f); } },
