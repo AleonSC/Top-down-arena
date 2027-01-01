@@ -43,7 +43,7 @@ namespace Arena
             { WeaponId.BearTotem, 101f },
             { WeaponId.WyvernStaff, 12f },
             { WeaponId.SpriteStaff, 14f },
-            { WeaponId.TreantRod, 34f },
+            { WeaponId.TreantRod, 44f },
             { WeaponId.SpiritChalk, 26f },
             { WeaponId.HiveCenser, 83f },
             { WeaponId.WolfWhistle, 66f },

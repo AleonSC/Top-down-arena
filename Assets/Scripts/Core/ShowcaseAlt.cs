@@ -105,7 +105,7 @@ namespace Arena
             { WeaponId.WyvernStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },     // the Wyrm Slam (7 s cooldown)
             { WeaponId.GolemStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 2.5f) },      // Rally (7 s cooldown; the Golem has stood up by then)
             { WeaponId.SpriteStaff, (g, me, t, dt) => Primed(t, dt, 6.5f, 2.5f, () => SeedDummies(g, me)) },  // Bloom (6 s cooldown), the dummies seeded as fireflies would
-            { WeaponId.TreantRod, (g, me, t, dt) => Tap(t, dt, 8.5f, 2f) },         // Replant (8 s cooldown)
+            { WeaponId.TreantRod, (g, me, t, dt) => Tap(t, dt, 4.4f, 2f) },         // Uproot (4 s between changes)
             { WeaponId.WispLantern, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },     // Lock-Up at the cursor (9 s cooldown)
             { WeaponId.ImpCaller, (g, me, t, dt) => Hold(t, 12f, 3f, 2.2f) },         // the Ring Dance, held (8 s cooldown), with the imps waiting
             // The Honeybee Staff: the honey spray, held while the meter lasts.

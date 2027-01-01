@@ -240,7 +240,7 @@ Spirit Chalk already has its card (Warding Ink), so it gets none here.
 | Bone Guard | Ossuary | Cages hold 0.5 s longer, and the skeletons shoot 30% faster |
 | Bear Totem | Deep Claws | The claws reach 15% farther, and their bleed is 30% stronger |
 | Sprite Staff | Wildfire Seeds | The firefly hops to 1 more enemy, and the sprites heal 20% more |
-| Treant Rod | Deep Roots | The root whip reaches 20% farther and heals allies it touches 30% more |
+| Treant Rod | Deep Roots | The root reaches 20% farther, and its healing is 30% stronger |
 | Wolf Whistle | Alpha Pack | Takedowns hit 30% harder and stun 0.3 s longer |
 | Wisp Lantern | Will-o'-Wisp | One more wisp orbits you and joins every step |
 | Imp Caller | Imp Horde | Hold 1 more imp, and they come 20% faster |

@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom, Treant Rod Replant (the Wisp Lantern's: WispLantern.cs, the Imp Caller's: ImpCaller.cs).
+// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom (the Wisp Lantern's: WispLantern.cs, the Imp Caller's: ImpCaller.cs; the Treant Rod's: TreantRod.cs).
 static partial class Program
 {
     /// One Summoner (the host, player 1) with a friend watching; enemies are still, unshooting dummies; me stands at `From`.
@@ -144,41 +144,6 @@ static partial class Program
             me.Weapon = Defs.Weapon(Role.Healer, Kit.Summoner, 1);
             r.HostAlt(WeaponAlt.Bloom, r.Aim);
             Check(a.Hp == hpA && me.BloomReadyAt == 0f, "with another weapon, Bloom does nothing");
-        }
-
-        // --- Treant Rod: Replant -------------------------------------------------------------------------------------------------
-        {
-            var r = SumAltSetup(Role.Healer, 1, dt);
-            var me = r.Me; var g = r.G;
-            Check(me.Weapon.Id == WeaponId.TreantRod, "Replant: the Healer Summoner's second weapon is the Treant Rod (" + me.Weapon.Id + ")");
-            r.Step(1f);
-            var treant = g.Minions.Values.FirstOrDefault(m => m.Owner == me.Id && m.Kind == MinionKind.Treant && m.Companion);
-            Check(treant != null, "the rod's Treant is out");
-            var near = r.Dummy(r.Aim + new V2(70f, 0f), false);
-            var far = r.Dummy(r.Aim + new V2(60f, 220f), false);
-            V2 near0 = near.Pos, far0 = far.Pos;
-            int fx0 = r.ClientFx(FxKind.TreantReplant), snare0 = r.ClientFx(FxKind.RootSnare);
-            r.Step(dt * 3f, true);
-            Check(treant.Pos.DistanceTo(r.Aim) < 5f && me.ReplantReadyAt > 0f, "Alt regrows the Treant at the cursor and starts the cooldown");
-            r.Step(1.2f);
-            Console.WriteLine("  replant: rooted enemy moved {0:0.#} px in 1.2 s, the one outside {1:0.#}", near.Pos.DistanceTo(near0), far.Pos.DistanceTo(far0));
-            Check(near.Pos.DistanceTo(near0) < 3f && far.Pos.DistanceTo(far0) > 20f, "an enemy within 110 px of it is rooted; one outside walks on");
-            Check(treant.Pos.DistanceTo(r.Aim) < 30f, "the Treant stays where it regrew");
-            Check(r.ClientFx(FxKind.TreantReplant) > fx0 && r.ClientFx(FxKind.RootSnare) > snare0 || r.Client.Game.Minions.Values.Any(m => m.Id == treant.Id && m.Pos.DistanceTo(r.Aim) < 30f), "the other screen sees it regrow and the roots");
-            Check(r.Client.Game.Minions.Values.Any(m => m.Id == treant.Id && m.Pos.DistanceTo(r.Aim) < 30f), "and the Treant at its new spot");
-            r.Step(0.6f);
-            Check(near.Pos.DistanceTo(near0) > 3f, "the root lets go after 1.5 s");
-            float ready = me.ReplantReadyAt;
-            r.HostAlt(WeaponAlt.Replant, r.From + new V2(-200f, 0f));
-            Check(me.ReplantReadyAt == ready && treant.Pos.DistanceTo(r.Aim) < 40f, "a second press during the 8 s cooldown does nothing");
-            me.ReplantReadyAt = 0f;
-            r.HostAlt(WeaponAlt.Replant, r.From + new V2(0f, -900f));
-            float d = treant.Pos.DistanceTo(r.From);
-            Check(Math.Abs(d - Game.ReplantReach) < 30f, "a cursor farther than 350 px: it regrows 350 px out, inside its vine (" + d.ToString("0") + ")");
-            me.ReplantReadyAt = 0f;
-            me.Weapon = Defs.Weapon(Role.Healer, Kit.Summoner, 0);
-            r.HostAlt(WeaponAlt.Replant, r.Aim);
-            Check(me.ReplantReadyAt == 0f, "with another weapon, Replant does nothing");
         }
     }
 }
