@@ -87,6 +87,77 @@ static partial class Program
         r.Host.Leave(""); r.Client.Leave("");
     }
 
+    /// Every other ability and ultimate that pushes, pulls or throws, each in a fight of its own, on a boss that's held where it is.
+    static void RockCastsTest(float dt)
+    {
+        var ability = typeof(Game).GetMethod("HostAbility", NonPub, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null);
+        var pop = typeof(Game).GetMethod("PopDecoy", NonPub);
+        var none = new List<string>();
+        var moved = new List<string>();
+        foreach (AbilityId id in RockCasts)
+        {
+            var def = Upgrades.Ability(id);
+            var r = AltRigFor(def.Role, def.Kit, 0);
+            var me = r.Me;
+            SmgClear(r, new V2(700f, 450f));
+            V2 at = new V2(560f, 450f), aim = at;
+            var boss = SmgFoe(r, EnemyType.Warden, at, 1e5f);
+            Enemy light = null;
+            if (Array.IndexOf(RockPast, id) >= 0)
+                light = SmgFoe(r, EnemyType.Grunt, aim = at + new V2(boss.Radius + 100f, 0f), 2e5f);
+            else if (Array.IndexOf(RockBeside, id) >= 0)
+                aim = at + new V2(0f, 120f);
+            me.Pos = at - new V2(id == AbilityId.CeremonialArmor ? boss.Radius + 30f : 110f, 0f);
+            if (id == AbilityId.Drawbridge)  // its edge comes down on the boss
+                aim = (me.Pos += new V2(0f, Game.BridgeHalfWidth + 8f)) + new V2(200f, 0f);
+            me.Aim = 0f; me.Hp = me.MaxHp;
+            int slot = Enumerable.Range(0, Upgrades.UltKeys).Any(k => Upgrades.Ultimate(def.Role, def.Kit, k) == id) ? Upgrades.UltSlot : 0;
+            me.Slots[slot].Id = id; me.Slots[slot].Charges = 1; me.Slots[slot].Timer = 0f;
+            ability.Invoke(r.G, new object[] { me.Id, slot, aim, true });
+            bool slid = false, form = Array.IndexOf(RockForms, id) >= 0;
+            int n = RockPlay(r, id == AbilityId.EyeOfCalm ? Game.EyeTime + 1f : 5f, f => new PlayerInput
+            {
+                AimAt = aim, Fire = form && f > 90 && f % 40 > 30,
+                Move = id == AbilityId.BloodRavager && f > 60 ? new V2(f / 50 % 2 == 0 ? 1f : -1f, 0f) : V2.Zero,
+            }, f =>
+            {
+                slid |= !boss.KnockLeft.IsZero;
+                boss.Pos = at; boss.FireT = 99f; me.InvulnT = 1f;
+                if (id == AbilityId.ForbiddenPath)
+                    light.Pos = aim;
+                if (f == 180 && (id == AbilityId.CrimsonHarvest || id == AbilityId.KineticGrasp))  // pressed again: thrown
+                    ability.Invoke(r.G, new object[] { me.Id, slot, at, true });
+                if (f == 90 && id == AbilityId.DecoyDummy)
+                    pop.Invoke(r.G, new object[] { r.G.Zones.Values.First(z => z.Kind == ZoneKind.DecoyDummy) });
+                if (id == AbilityId.BloodShell)
+                    me.Hp = Math.Min(me.Hp, me.MaxHp * 0.35f);  // (it bleeds you down to where it pops)
+            });
+            if (n == 0) none.Add(id.ToString());
+            if (slid && id != AbilityId.CeremonialArmor && id != AbilityId.Heartbeat) moved.Add(id.ToString());  // (those two always have shoved a boss a little)
+            r.Host.Leave(""); r.Client.Leave("");
+        }
+        Check(none.Count == 0, RockCasts.Length + " abilities and ultimates that push rock a boss back" + (none.Count > 0 ? "; not " + string.Join(", ", none) : ""));
+        Check(moved.Count == 0, "and still don't move it" + (moved.Count > 0 ? "; but " + string.Join(", ", moved) : ""));
+    }
+
+    /// The ones that are a body of their own: it's their blows that push.
+    static readonly AbilityId[] RockForms = { AbilityId.BloodGolem, AbilityId.BloodRavager, AbilityId.ForbiddenPath, AbilityId.LiteralTank, AbilityId.StoneColossus };
+
+    /// Aimed at a light enemy behind the boss: it's who's in the way, or near by, that's pushed.
+    static readonly AbilityId[] RockPast = { AbilityId.ForbiddenPath, AbilityId.Gauntlet, AbilityId.KineticGrasp };
+
+    /// Aimed next to the boss: nothing of a push right on top of it.
+    static readonly AbilityId[] RockBeside = { AbilityId.HeartOfTheSwarm, AbilityId.SanctumSigil };
+
+    static readonly AbilityId[] RockCasts =
+    {
+        AbilityId.ArmorDrop, AbilityId.ArterialSpray, AbilityId.Ballista, AbilityId.Barrier, AbilityId.BloodGolem, AbilityId.BloodRavager, AbilityId.BloodShell, AbilityId.Breach,
+        AbilityId.Bulldoze, AbilityId.CannonCall, AbilityId.CavalryCall, AbilityId.CeremonialArmor, AbilityId.Claymore, AbilityId.CrimsonHarvest, AbilityId.DecoyDummy, AbilityId.DeployableCover,
+        AbilityId.Drawbridge, AbilityId.Excalibur, AbilityId.Exsanguinate, AbilityId.EyeOfCalm, AbilityId.Flood, AbilityId.ForbiddenPath, AbilityId.GaleWall, AbilityId.Gauntlet, AbilityId.GustGate,
+        AbilityId.Heartbeat, AbilityId.HeartOfTheSwarm, AbilityId.HolyLanceRain, AbilityId.IronArmadillo, AbilityId.KineticGrasp, AbilityId.LiteralTank, AbilityId.MammothFall, AbilityId.Meteor,
+        AbilityId.PhaseStep, AbilityId.SanctumSigil, AbilityId.SpiritAvatar, AbilityId.StoneColossus, AbilityId.TidalTusker, AbilityId.Titan, AbilityId.TrojanHorse, AbilityId.Vortex,
+    };
+
     static void MagRideTest(float dt)
     {
         var r = AltRigFor(Role.Healer, Kit.Soldier, 3);

@@ -370,8 +370,7 @@ namespace Arena
                     if (into != null)
                     {
                         HurtEnemy(into, CrushStruck * f.Dmg, f.Owner);
-                        if (!Heavy(into))
-                            KnockEnemy(into, f.Vel / speed * 50f);
+                        PushFoe(into, f.Vel / speed * 50f);
                         if (!into.Def.IsBoss)
                             Stun(into, CrushStruckStun);
                     }

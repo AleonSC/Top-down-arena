@@ -124,8 +124,10 @@ namespace Arena
                 foreach (var e in FoesInCircle(z.Pos, BaSlamR, by: z.Owner))
                 {
                     HurtEnemy(e, BaSlam * z.DmgMult, z.Owner);
+                    V2 shove = (e.Pos - z.Pos).Normalized() * 50f;
+                    RockBack(e, shove);  // (Heavies do both)
                     if (!e.Def.IsBoss)
-                        KnockEnemy(e, (e.Pos - z.Pos).Normalized() * 50f);
+                        KnockEnemy(e, shove);
                     castHits++;
                 }
                 BroadcastFx(FxKind.Ring, z.Pos, BaGold, BaSlamR * 1.4f, 0.45f, Sfx.BallistaLand);
@@ -205,6 +207,7 @@ namespace Arena
                     if (!Targetable(e) || b.Gusted.Contains(e.Id) || e.Pos.DistanceToSegment(from, b.Pos) > b.Radius + e.Radius)
                         continue;
                     b.Gusted.Add(e.Id);
+                    RockBack(e, fwd * BaKnock);
                     if (e.Def.IsBoss)
                         continue;
                     KnockEnemy(e, fwd * BaKnock * (e.Def.Heavy ? BaHeavyKnock : 1f));

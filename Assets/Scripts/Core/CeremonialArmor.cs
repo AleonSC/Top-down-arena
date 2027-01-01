@@ -91,6 +91,7 @@ namespace Arena
                 {
                     if (e.SpawnT > 0f || e.Pos.FartherThan(at, CereHitR + e.Radius) || e.KnockLeft.Length > 1f)
                         continue;
+                    RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(0f)) * CereKnock);  // (bosses and Heavies, which it shoves too)
                     ShoveFrom(e, p.Pos, CereKnock, V2.FromAngle(0f));
                 }
                 if (p.PlateHp[i] <= 0f)

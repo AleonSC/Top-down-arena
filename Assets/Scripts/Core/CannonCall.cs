@@ -117,14 +117,9 @@ namespace Arena
                         tally.Kills++;
                     continue;
                 }
-                if (e.Def.IsBoss)
-                    continue;
-                Stun(e, CcStun);  // (daze stars, not the ice block: Daze.cs)
-                if (!e.Def.Heavy)
-                {
-                    float u = Math.Min(1f, d / b.Radius);
-                    ShoveFrom(e, b.At, CcShoveMax + (CcShoveMin - CcShoveMax) * u);
-                }
+                PushFoeFrom(e, b.At, CcShoveMax + (CcShoveMin - CcShoveMax) * Math.Min(1f, d / b.Radius));
+                if (!e.Def.IsBoss)
+                    Stun(e, CcStun);  // (daze stars, not the ice block: Daze.cs)
             }
             // The ordinary enemy shots inside the ring are knocked down; red aimed shots fly on.
             cannonShots.Clear();

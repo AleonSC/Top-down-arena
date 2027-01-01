@@ -66,8 +66,8 @@ namespace Arena
             p.TankCd = TankDrop;  // (no shot until it has landed)
             p.UltT = TankTime;
             foreach (var e in Enemies.Values)
-                if (Targetable(e) && !Heavy(e) && e.Pos.CloserThan(p.Pos, TankDropR + e.Radius))
-                    ShoveFrom(e, p.Pos, TankDropShove);
+                if (Targetable(e) && e.Pos.CloserThan(p.Pos, TankDropR + e.Radius))
+                    PushFoeFrom(e, p.Pos, TankDropShove);
             BroadcastFx(FxKind.Ring, p.Pos, TankOlive, TankDropR, TankDrop, Sfx.LitTankFall);  // (the landing's crash is played by each screen: LiteralTankLook.cs)
         }
 
@@ -143,6 +143,7 @@ namespace Arena
                     continue;
                 tankCrushed[key] = TankCrushEvery;
                 HurtEnemy(e, TankCrush * p.Stats.DmgMult, p.Id);
+                RockFrom(e, p.Pos, TankCrushShove);
                 if (!e.Def.IsBoss)
                     ShoveFrom(e, p.Pos, TankCrushShove);
                 BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.8f, 0.8f, 0.75f), e.Radius + 8f, 0.25f, Sfx.Clang);

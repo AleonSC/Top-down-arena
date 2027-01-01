@@ -478,7 +478,7 @@ static partial class Program
         Test("flame", "the Flamethrower", () => FlamethrowerTest(Dt)),
         Test("burstsmg", "the Burst SMG: Stitch's three bursts, the lift and the orb, its steps; Mag Dump's grab, magazine, boot and misses, and riding a boss", () => { BurstSmgTest(Dt); MagRideTest(Dt); }),
         Test("cling", "a carrying move on somebody too heavy: the Greatsword wrenched out of them, the Lance hauling you to them (Cling.cs)", () => ClingTest(Dt)),
-        Test("rockback", "a push meeting a boss or a Heavy: they rock back where they stand (RockBack.cs)", () => RockBackTest(Dt)),
+        Test("rockback", "a push meeting a boss or a Heavy: they rock back where they stand (RockBack.cs); every ability and ultimate that pushes", () => { RockBackTest(Dt); RockCastsTest(Dt); }),
         Test("radiant", "the Radiant Orb: Keep It Up's serve, backhand and spike, presses kept, bounces, healing, the parry", () => RadiantOrbTest(Dt)),
         Test("spiritfan", "the Spirit Fan: Updraft's draw, lift and downburst, presses kept, the parry; the Great Fan: the throw, the turned shots, healing", () => { SpiritFanTest(Dt); GreatFanTest(Dt); }),
         Test("pact", "The Tank Summoner Force Pact ability", () => ForcePactTest(Dt)),

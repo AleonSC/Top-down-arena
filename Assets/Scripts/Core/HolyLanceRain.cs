@@ -145,11 +145,9 @@ namespace Arena
             foreach (var e in FoesInCircle(s.At, LrHit, by: s.Owner))
             {
                 HurtEnemy(e, LrDamage * mult, s.Owner);
-                if (e.Def.IsBoss)
-                    continue;
-                Stun(e, LrStun);
-                if (!e.Def.Heavy)
-                    ShoveFrom(e, s.At, LrShove);
+                PushFoeFrom(e, s.At, LrShove);
+                if (!e.Def.IsBoss)
+                    Stun(e, LrStun);
             }
             BroadcastSound(Sfx.HolyLanceLand);
         }

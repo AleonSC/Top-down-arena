@@ -169,6 +169,7 @@ namespace Arena
                     continue;
                 HurtEnemy(e, dmg, p.Id);
                 BloodShotHit(new Bullet { Pos = e.Pos, Vel = ahead, Owner = p.Id, Dmg = dmg, Kind = Defs.VeinShot }, e, dmg);
+                RockBack(e, AwayFrom(e.Pos, at, ahead) * HlShove);  // (only the ones too heavy to shove)
                 if (StaysDown(e) || e.Hp <= 0f)
                     continue;
                 ShoveFrom(e, at, HlShove, ahead);

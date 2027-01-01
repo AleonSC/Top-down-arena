@@ -146,12 +146,11 @@ namespace Arena
                 float f = d <= R * 0.5f ? 1f : Math.Max(0.5f, 1f - 0.5f * (d - R * 0.5f) / (R * 0.5f));
                 bool heavy = Heavy(e);
                 Slow(e, HarvestSlowTime, HarvestSlowMult);
+                V2 away = e.Pos - h.To;
+                away = (away.IsZero ? V2.FromAngle(e.Id) : away.Normalized()) * (HarvestKnock * f);
+                RockBack(e, away);
                 if (!e.Def.IsBoss)
-                {
-                    V2 away = e.Pos - h.To;
-                    away = away.IsZero ? V2.FromAngle(e.Id) : away.Normalized();
-                    KnockEnemy(e, away * HarvestKnock * f * (heavy ? 0.5f : 1f));
-                }
+                    KnockEnemy(e, away * (heavy ? 0.5f : 1f));
                 HurtEnemy(e, D * f, h.Owner);
             }
             Sounds.Add(Sfx.BigExplode);

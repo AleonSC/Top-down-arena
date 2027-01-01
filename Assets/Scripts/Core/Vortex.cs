@@ -83,6 +83,7 @@ namespace Arena
             {
                 if (e.Pos.FartherOrAt(p.Pos, p.VortexR + e.Radius) || DevourUnder(e) || GutwormUnder(e))
                     continue;
+                RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * VortexFling);
                 if (VortexMoves(e))
                     ShoveFrom(e, p.Pos, VortexFling, V2.FromAngle(p.Aim));
                 HurtEnemy(e, dmg, p.Id);
@@ -126,12 +127,18 @@ namespace Arena
                 // the swirl and the pull
                 foreach (var e in AllFoes(by: p.Id))
                 {
-                    if (!VortexMoves(e) || DevourUnder(e) || GutwormUnder(e))
+                    if (DevourUnder(e) || GutwormUnder(e))
                         continue;
                     V2 off = e.Pos - p.Pos;
                     float d = off.Length;
                     if (d >= R + VortexFringe + e.Radius)
                         continue;
+                    if (!VortexMoves(e))
+                    {
+                        if (d > 1f)
+                            RockBack(e, off * (-VortexPull * k * dt / d));  // (tugged at, too heavy to take)
+                        continue;
+                    }
                     if (d < R + e.Radius)
                     {
                         float a = d > 0.01f ? (float)Math.Atan2(off.Y, off.X) : (e.Id % 7) * 0.9f;

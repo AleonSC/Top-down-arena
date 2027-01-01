@@ -56,9 +56,7 @@ namespace Arena
             {
                 HurtEnemy(e, FloodSurgeDamage * s.DmgMult * pw, p.Id);
                 castHits++;
-                if (Heavy(e))
-                    continue;
-                ShoveFrom(e, p.Pos, FloodSurgePush);  // slides (Knock.cs)
+                PushFoeFrom(e, p.Pos, FloodSurgePush);  // slides (Knock.cs)
             }
             BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Flood).Color, FloodSurgeReach, 0.4f, Sfx.None);  // (its sounds play from the pool: FloodLook.cs UpdateFloodSound)
         }

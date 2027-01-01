@@ -63,8 +63,12 @@ namespace Arena
                 string src = CreditTo("weapon");
                 if (was < LockUpPull && c.T >= LockUpPull)
                     foreach (var e in FoesInCircle(c.At, LockUpRadius, by: p.Id))
-                        if (Targetable(e) && e.Stand == null && !StaysDown(e))
-                            c.Held[e.Id] = e.Pos - c.At;
+                        if (Targetable(e) && e.Stand == null)
+                        {
+                            if (!StaysDown(e))
+                                c.Held[e.Id] = e.Pos - c.At;
+                            RockBack(e, (c.At - e.Pos).Normalized() * RockHaul);  // (only the ones too heavy to drag in)
+                        }
                 if (c.T >= LockUpPull && c.T < LockUpBlow)
                     LockUpHolds(c);
                 if (was < LockUpFall && c.T >= LockUpFall)

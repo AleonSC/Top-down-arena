@@ -77,10 +77,11 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 ApplyBleed(e, SprayBleed * p.SprayPower, p.Id);
                 Slow(e, 0.3f, 1f - SpraySlow);
-                if (!Heavy(e))
-                {
-                    e.Pos = ClampToArena(e.Pos + AwayFrom(e.Pos, from, dir) * SprayPush * SprayTickTime, e.Radius);
-                }
+                V2 by = AwayFrom(e.Pos, from, dir) * SprayPush * SprayTickTime;
+                if (Heavy(e))
+                    RockBack(e, by);
+                else
+                    e.Pos = ClampToArena(e.Pos + by, e.Radius);
             }
             if (p.SprayMastered)
             {

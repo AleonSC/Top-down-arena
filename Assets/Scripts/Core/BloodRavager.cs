@@ -236,8 +236,7 @@ namespace Arena
                             continue;
                         ravRam[key] = RvRamGap;
                         HurtEnemy(e, RvRam * scale, p.Id);
-                        if (!e.Def.IsBoss && !e.Def.Heavy)
-                            KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * RvRamShove);
+                        PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * RvRamShove);
                         p.RvRams++;
                     }
                 for (int k = p.RvLashes.Count - 1; k >= 0; k--)
@@ -266,8 +265,7 @@ namespace Arena
                 if (e.SpawnT > 0f || e.Pos.FartherOrAt(at, RvStompR + e.Radius))
                     continue;
                 HurtEnemy(e, RvStomp * scale, p.Id);
-                if (!e.Def.IsBoss && !e.Def.Heavy)
-                    KnockEnemy(e, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * RvStompShove);
+                PushFoe(e, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * RvStompShove);
                 p.RvTrampled++;
             }
         }
@@ -280,8 +278,7 @@ namespace Arena
                 if (e != target && (e.SpawnT > 0f || e.Pos.FartherOrAt(at, RvLashSplash + e.Radius)))
                     continue;
                 HurtEnemy(e, RvLashDmg * scale, p.Id);
-                if (!e.Def.IsBoss && !e.Def.Heavy)
-                    KnockEnemy(e, dir * RvLashShove);
+                PushFoe(e, dir * RvLashShove);
                 p.RvLashHits++;
             }
         }

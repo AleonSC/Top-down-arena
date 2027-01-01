@@ -107,6 +107,7 @@ namespace Arena
             {
                 Embrittle(e, z.Owner);  // earth: cracked first, so the blast lands harder (Brittle.cs)
                 HurtEnemy(e, dmg, z.Owner);
+                RockFrom(e, z.Pos, shove);
                 if (e.Hp <= 0f || StaysDown(e))
                     continue;
                 Launch(e, air);

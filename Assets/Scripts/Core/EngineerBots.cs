@@ -110,11 +110,13 @@ namespace Arena
                     continue;
                 HurtEnemy(e, dmg, p.Id);
                 struck++;
-                if (fist && !e.Def.IsBoss)
+                if (fist)
                 {
                     V2 away = e.Pos - p.Pos;
                     away = away.IsZero ? V2.FromAngle(face) : away.Normalized();
-                    KnockEnemy(e, away * FistShove * (Heavy(e) ? 0.35f : 1f));
+                    RockBack(e, away * FistShove);
+                    if (!e.Def.IsBoss)
+                        KnockEnemy(e, away * FistShove * (Heavy(e) ? 0.35f : 1f));
                 }
             }
             MeleeWeightCue(p, struck, dmg * 2f);  // (the Iron Fist: a light punch that shoves hard; MeleeHit.cs)
