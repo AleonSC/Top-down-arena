@@ -10,7 +10,7 @@ Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the gam
   planted to walking and back, each change a move of its own. The mockup shows both changes; your Fire chain is the same in both.
 
 ## Mockup: the pick page
-PAGE
+<https://claude.ai/artifact/CEzYUWtqSaAxkjgQzY2sjs>: the Fire chain builder, one Alt to pick, and the rod of today to compare.
 Picks are in the page's db, collection `picks` (`chain-fire`, and an Alt's id). Clips: `Tools/Preview/treantmock.sh 1 <id> ...`. Numbers are first guesses.
 
 | Id | Fire | What | Numbers |
