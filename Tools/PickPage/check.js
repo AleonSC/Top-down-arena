@@ -13,6 +13,7 @@ const card = (id, color, more) => { clip(id, color); return Object.assign({ id, 
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=teal:s=270x140', '-frames:v', '1', path.join(work, 'pose.png')]);
 const spec = {
   title: 'Check <page>', intro: 'Intro.', note: 'Nothing is real.',
+  order: ['today', 'valor', 'alt', 'extra'],
   sections: [
     { id: 'alt', title: 'Switch: pick one', short: 'Switch', pick: 'one', cards: [card('plant', 'red'), card('vault', 'blue')] },
     { id: 'extra', title: 'Extras: add any', pick: 'any', cards: [card('halo', 'yellow'), card('seal', 'green')] },
@@ -29,9 +30,9 @@ const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
 
 // A spec with mistakes is refused, and says which.
-fs.writeFileSync(path.join(work, 'bad.json'), JSON.stringify({ title: 'x', chains: [{ id: 'c', title: 'c', today: ['gone'], moves: [{ id: 'cut', name: 'Cut', file: 'none.webm', replaces: 'cut' }] }] }));
+fs.writeFileSync(path.join(work, 'bad.json'), JSON.stringify({ title: 'x', order: ['d'], chains: [{ id: 'c', title: 'c', today: ['gone'], moves: [{ id: 'cut', name: 'Cut', file: 'none.webm', replaces: 'cut' }] }] }));
 const refused = build(path.join(work, 'bad.json'));
-ok(refused.status !== 0 && /gone/.test(refused.stderr) && /none\.webm/.test(refused.stderr) && /replaces/.test(refused.stderr), 'a bad spec builds, or says too little: ' + refused.stderr);
+ok(refused.status !== 0 && /gone/.test(refused.stderr) && /none\.webm/.test(refused.stderr) && /replaces/.test(refused.stderr) && /order must/.test(refused.stderr), 'a bad spec builds, or says too little: ' + refused.stderr);
 const made = build(path.join(work, 'spec.json'));
 if (made.status !== 0) { console.log('Pick page check FAILED\n' + made.stderr); process.exit(1); }
 
@@ -63,6 +64,7 @@ const server = http.createServer((q, r) => {
     const pick = id => `#card-${id} .row button >> nth=0`;
 
     ok(await page.textContent('h1') === 'Check <page>', 'the title is not shown as written');
+    ok((await page.$$eval('h2', h => h.map(x => x.textContent))).join() === 'Today,Valor chain,Switch: pick one,Extras: add any', 'order is not kept');
     await press(pick('plant'));
     await press(pick('vault'));
     ok(store['picks/plant'].pick === false && store['picks/vault'].pick === true, 'pick one keeps two picked');

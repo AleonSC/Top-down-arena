@@ -307,7 +307,7 @@ function buildChain(spec, into) {
 
   const steps = el("ol", { class: "steps", "aria-label": spec.title + " steps" });
   const left = el("button", { "aria-label": "Move step earlier" }, "◀"), right = el("button", { "aria-label": "Move step later" }, "▶");
-  const remove = el("button", {}, "Remove"), reset = el("button", {}, "Today's chain");
+  const remove = el("button", {}, "Remove"), reset = el("button", {}, spec.reset || "Today's chain");
   const tools = el("div", { class: "row" });
   const state = el("span", { class: "state" });
   const more = el("button", { class: "more" }, "Note");
@@ -437,8 +437,9 @@ document.getElementById("title").textContent = SPEC.title;
 document.getElementById("intro").textContent = SPEC.intro || "";
 document.getElementById("note").textContent = SPEC.note || "";
 const body = document.getElementById("body");
-for (const s of SPEC.sections || []) buildSection(s, body);
-for (const c of SPEC.chains || []) buildChain(c, body);
+const parts = [...(SPEC.sections || []).map(s => [s, buildSection]), ...(SPEC.chains || []).map(c => [c, buildChain])];
+if (SPEC.order) parts.sort((a, b) => SPEC.order.indexOf(a[0].id) - SPEC.order.indexOf(b[0].id));
+for (const [part, make] of parts) make(part, body);
 paint();
 for (const id in chains) chains[id].show();
 const bar = document.getElementById("bar");

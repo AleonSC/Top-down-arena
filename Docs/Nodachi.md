@@ -1,6 +1,7 @@
 # Nodachi (Tank Ninja, 4th weapon)
 
 Status: built (protocol 436). Mockup: https://claude.ai/artifact/7jmWYi6U9oafkebSdAuSnc (the owner picked the two chains below from it).
+A rework is being mocked up (a move on the stance change, shorter chains): `Docs/NodachiRework.md`.
 
 ## The owner's decisions
 
