@@ -103,7 +103,7 @@ namespace Arena
             DrawMeleeModel(id, p.Disp, ang, reach, 1f, MeleeColor(id, Rgba.White), false, bend, ArmColor(p.Id));
         }
 
-        /// True while one of this player's swings (or the Bo Staff's shove) draws their weapon, so the held pose waits. The swing starts
+        /// True while one of this player's swings draws their weapon, so the held pose waits. The swing starts
         /// where they stand (not yet seen: matched by place).
         bool MeleeSwingShowing(Player p)
         {
@@ -114,7 +114,7 @@ namespace Arena
                     if (fx.Radius >= 0f && fx.Radius < 0.2f)
                         continue;  // a lunge or dash streak: no weapon drawn
                 }
-                else if (fx.Kind != FxKind.StaffShove)
+                else
                     continue;
                 MeleeSeen seen;
                 if (meleeSeen.TryGetValue(fx, out seen))
@@ -266,8 +266,6 @@ namespace Arena
                     DrawSlashLayer(fx, true);
                 else if (fx.Kind == FxKind.Jab)
                     DrawJabLayer(fx, true);
-                else if (fx.Kind == FxKind.StaffShove)
-                    DrawStaffShoveLayer(fx, true);  // BoStaffLook.cs
             }
             if (fxOn)
                 foreach (var fx in game.Effects)
@@ -298,8 +296,6 @@ namespace Arena
                 seen.ModelEnd = 0f;  // (it draws no sword: the held pose doesn't wait for it)
                 return true;  // its whole move, blade and trail, is drawn from the click (GreatswordLook.cs DrawGreatMove); the Slash only cues the hit-stop
             }
-            if (seen.Weapon == WeaponId.BoStaff)
-                return DrawBoStaffFx(fx, light, seen, thrust ? 1 : half >= MathX.Pi - 0.01f ? 2 : 0, aim, reach);  // BoStaffLook.cs: held in two hands, with the Sage ribbon
             V2 o = MeleeOrigin(fx, seen);
             var col = MeleeColor(seen.Weapon, fx.Color);
             float T = fx.T;

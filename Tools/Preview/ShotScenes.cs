@@ -2813,14 +2813,10 @@ static partial class Shot {
           else if (mv == "kill" && first != null) gm.Effects.Add(new Effect { Kind = FxKind.KatanaCut, Pos = first.Pos, Pos2 = V2.FromAngle(me.Aim + 1.3f) * first.Def.Sides, Color = first.Def.Color.WithAlpha(1f), Radius = first.Radius, T = st, Dur = 0.9f });
           break;
         }
-        case WeaponId.BoStaff:  // BOSTEP=0 slash, 1 jab, 2 spin, 3 shove (the Bo Staff's chain; default the slash)
+        case WeaponId.BoStaff:  // BOSTEP=<code>: stance * 8 + step (BoMotion; 4 the Floodgate, 12 the Pole Kick; default Twin Tap)
         {
-          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0");
-          V2 bdir = V2.FromAngle(me.Aim);
-          if (bs == 0) fx(FxKind.Slash, to, Game.BoSlashArc * MathX.Pi / 360f, 0f, 0.16f);
-          else if (bs == 1) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoJabReach), -0.3f, 0f, 0.24f);
-          else if (bs == 2) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoSpinReach), MathX.Pi, 0f, 0.24f);
-          else fx(FxKind.StaffShove, me.Pos + bdir * Game.BoShoveReach, Game.BoShoveHalf, 0f, Game.BoShoveTime + 0.45f);
+          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0"); var bm = BoMotion.StepOf(bs); me.BoStance = (byte)BoMotion.StanceOf(bs); me.BoCode = (byte)bs;
+          gm.Effects.Add(new Effect { Kind = FxKind.BoStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, bm.Reach), Color = BoMotion.StanceOf(bs) == 0 ? Game.BoJade : Game.BoAmber, Radius = me.Id * 100 + bs, T = st, Dur = bm.Dur + bm.Tail });
           break;
         }
         default: fx(FxKind.Slash, to, 1.31f, 0f, 0.24f); break;
