@@ -5,8 +5,7 @@ using Arena;
 
 // The Wolf Whistle's pack (Core/WolfPack.cs): one wolf to start, one more every PackKillsPerWolf kills up to PackMax,
 // a fresh wolf replacing the most wounded at full, PackShare of your damage soaked (most wounded wolf first, a wolf at 0
-// gone), and Alt merging the small wolves into an alpha that is bigger, harder, faster and has their health; clients see
-// the kill count, the alpha's size and a hurt wolf's health.
+// gone); clients see the kill count and a hurt wolf's health. What the pack does: suite wolfwhistle.
 static partial class Program
 {
     static void WolfPackTest(float dt)
@@ -14,7 +13,6 @@ static partial class Program
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var packKill = typeof(Game).GetMethod("PackKill", flags);
         var damage = typeof(Game).GetMethod("Damage", flags);
-        var dash = typeof(Game).GetMethod("HostWeaponDash", flags);
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2 }, port, false, "Summoner", Role.Dps, 0, 0, Kit.Summoner);
         var client = JoinAs(port, false, "Tank", Role.Tank, 0);
@@ -78,38 +76,6 @@ static partial class Program
         play(0.2f);
         Minion seen;
         Check(client.Game.Minions.TryGetValue(hurt2.Id, out seen) && Math.Abs(seen.GuardFrac - 0.5f) < 0.02f, "clients see a hurt wolf's health");
-        hurt2.Hp = hurt2.MaxHp;
-
-        // Alt: the small wolves merge into one alpha.
-        kills(Game.PackKillsPerWolf);  // back to five
-        float hpSum = pack().Sum(m => m.Hp), baseSpeed = Kits.Get(MinionKind.Wolf).Speed;
-        float powerOne = pack()[0].Power * pack()[0].Scale;
-        dash.Invoke(g, new object[] { 1, 31, me.Pos });
-        var alpha = pack().Single();
-        float bite = alpha.Power * alpha.Scale;
-        Console.WriteLine("  wolf pack: alpha of {0}: scale {1:0.00}, bite x{2:0.00}, health {3:0}/{4:0} (wolves had {5:0})", alpha.Alpha, alpha.Scale, bite / powerOne, alpha.Hp, alpha.MaxHp, hpSum);
-        Check(alpha.Alpha == 5 && Math.Abs(alpha.Scale - (1f + 4f * Game.AlphaScalePer)) < 0.001f, "Alt merges all five wolves into one bigger alpha");
-        Check(Math.Abs(bite / powerOne - 5f * Game.AlphaBonus) < 0.01f && Math.Abs(alpha.Hp - hpSum) < 0.5f, "the alpha bites as hard as its wolves (and a bit more) and has their health");
-        play(0.3f);
-        Check(client.Game.Minions.TryGetValue(alpha.Id, out seen) && Game.AlphaSize(seen) == 5, "clients see the alpha's size");
-        alpha.Pos = new V2(200f, 200f); me.Pos = new V2(800f, 450f);
-        V2 start = alpha.Pos;
-        host.Poll(); g.FixedStep(dt, new PlayerInput()); g.Update(dt);
-        float ran = alpha.Pos.DistanceTo(start) / dt;
-        Check(ran > baseSpeed * 1.25f, "the alpha runs faster for each wolf in it (" + ran.ToString("0") + " px/s vs " + baseSpeed + ")");
-
-        // It takes one slot: kills bring small wolves beside it, and Alt again folds them in (up to AlphaMax).
-        kills(Game.PackKillsPerWolf * 8);
-        Check(pack().Count == Game.PackMax && pack().Count(m => m.Alpha > 0) == 1, "the alpha takes one slot in the pack");
-        dash.Invoke(g, new object[] { 1, 31, me.Pos });
-        alpha = pack().First(m => m.Alpha > 0);
-        Check(alpha.Alpha == Game.AlphaMax && pack().Count == 1 + (4 - (Game.AlphaMax - 5)), "Alt again folds new wolves into the alpha, up to " + Game.AlphaMax);
-
-        // A lone wolf doesn't merge with nothing.
-        foreach (var m in pack()) g.Minions.Remove(m.Id);
-        kills(Game.PackKillsPerWolf);
-        dash.Invoke(g, new object[] { 1, 31, me.Pos });
-        Check(pack().Count == 1 && pack()[0].Alpha == 0, "a single wolf can't merge on its own");
         s[0].Leave(""); s[1].Leave("");
     }
 }

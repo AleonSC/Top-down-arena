@@ -33,6 +33,7 @@ namespace Arena
             bloomLocalCd = Math.Max(0f, bloomLocalCd - dt);
             uprootLocalCd = Math.Max(0f, uprootLocalCd - dt);
             lockUpLocalCd = Math.Max(0f, lockUpLocalCd - dt);
+            howlLocalCd = Math.Max(0f, howlLocalCd - dt);
             if (LocalRingDance(me, aimAt, held, pressed, dt))
                 return true;  // (the Imp Caller's, held: ImpCaller.cs)
             if (!pressed)
@@ -59,6 +60,11 @@ namespace Arena
                         return false;
                     lockUpLocalCd = LockUpCd;
                     return SendSummonerAlt(WeaponAlt.LockUp, aimAt);
+                case WeaponId.WolfWhistle:
+                    if (howlLocalCd > 0f)
+                        return false;
+                    howlLocalCd = MoonHowlCd;
+                    return SendSummonerAlt(WeaponAlt.Howl, aimAt);
             }
             return false;
         }
@@ -85,6 +91,7 @@ namespace Arena
                 case WeaponId.SpriteStaff: return bloomLocalCd / BloomCd;
                 case WeaponId.TreantRod: return uprootLocalCd / UprootCd;
                 case WeaponId.WispLantern: return lockUpLocalCd / LockUpCd;
+                case WeaponId.WolfWhistle: return howlLocalCd / MoonHowlCd;
                 case WeaponId.ImpCaller: return ringDanceCdLocal / RingDanceCd;
             }
             return 0f;
@@ -98,6 +105,7 @@ namespace Arena
                 case WeaponId.SpriteStaff: return BloomColor;
                 case WeaponId.TreantRod: return TreantColor;
                 case WeaponId.WispLantern: return LockUpColor;
+                case WeaponId.WolfWhistle: return MoonColor;
                 case WeaponId.ImpCaller: return RingDanceColor;
             }
             return null;
@@ -114,6 +122,7 @@ namespace Arena
                 case WeaponAlt.Bloom: want = WeaponId.SpriteStaff; break;
                 case WeaponAlt.Uproot: want = WeaponId.TreantRod; break;
                 case WeaponAlt.LockUp: want = WeaponId.WispLantern; break;
+                case WeaponAlt.Howl: want = WeaponId.WolfWhistle; break;
                 case WeaponAlt.RingDance: case WeaponAlt.RingDanceOff: want = WeaponId.ImpCaller; break;
                 default: return false;
             }
@@ -125,6 +134,7 @@ namespace Arena
                 case WeaponAlt.Bloom: HostBloom(p); break;
                 case WeaponAlt.Uproot: HostUproot(p, target); break;
                 case WeaponAlt.LockUp: HostLockUp(p, target); break;  // (LockUp.cs)
+                case WeaponAlt.Howl: HostMoonHowl(p); break;  // (MoonHowl.cs)
                 case WeaponAlt.RingDance: HostRingDance(p, true); break;
                 case WeaponAlt.RingDanceOff: HostRingDance(p, false); break;
             }

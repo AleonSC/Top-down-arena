@@ -295,6 +295,7 @@ namespace Arena
             var v = BearViewOf(m, t);
             bool alpha = m.Scale > 1.01f;
             MsBiteOf(v, 6f, out float jaw, out float lunge);
+            HwJaws(m, ref jaw, ref lunge);
             float st = Mathf.Sin(v.Phase * 1.3f), b = Mathf.Abs(st) * v.Run * 1.1f, br = 1f + 0.03f * Mathf.Sin(t * 3.4f + m.Id);
             Rgba body = alpha ? AlphaBody : WolfBody, saddle = alpha ? AlphaSaddle : WolfSaddle, ruff = alpha ? AlphaMane : WolfRuff, muzzle = alpha ? AlphaMuzzle : WolfMuzzle,
                 eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : alpha ? AlphaEye : WolfEye;
