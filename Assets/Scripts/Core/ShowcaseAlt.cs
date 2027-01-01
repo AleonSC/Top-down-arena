@@ -24,7 +24,7 @@ namespace Arena
             return p >= at && p < at + len;
         }
 
-        public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
+        public const float BoStaffEvery = 5.6f, BoStaffSwitch = 3.9f;  // most of a stance's chain, then the other stance's by its move (BoStaff.cs)
         public const float TwinBlowEvery = 3f, TwinBlowAt = 0.8f;    // Blowback, then the walk back (TwinBlowback.cs)
 
         public const float DoubleEvery = 5.5f, DoubleAt = 1.2f;      // Both Barrels (5 s cooldown; BothBarrels.cs)
@@ -46,8 +46,8 @@ namespace Arena
             { WeaponId.Flamethrower, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.WaterGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
-            // The Bo Staff: the shove, partway into a chain so the reset shows.
-            { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffShove) },
+            // The Bo Staff: both stance changes, each with some of its stance's chain before it.
+            { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffSwitch) },
             // The Twin Rifle: hits would load Blowback (60 of them each), too slow for a preview, so it is loaded just before the press.
             { WeaponId.TwinRifle, (g, me, t, dt) =>
                 {

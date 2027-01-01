@@ -17,12 +17,6 @@ namespace Arena
 
         static readonly Dictionary<WeaponId, NjAlt> NjAlts = new Dictionary<WeaponId, NjAlt>
         {
-            [WeaponId.BoStaff] = new NjAlt  // the gate slammed: sunk back, then the whole body behind the bar, a long low step under it
-            {
-                Reach = 33f,
-                Go = "c 0 7,.09 11,.17 13,.3 12.5,.5 7|n 0 10,.09 -14,.17 44,.3 40,.5 13|w 0 30,.09 0,.17 0,.3 0,.5 44|s 0 0|B 0 0 0,.09 -8 0,.17 6 0,.5 0 0|E 0 0,.09 3,.17 0"
-                    + "|R 0 -10 11 0,.09 -13 10 0,.17 -20 10 0,.3 -20 10 0,.5 -14 8 0|L 0 11 -8 0,.05 9 -8 6,.09 8 -8 6,.17 21 -9 0,.3 21 -9 0,.5 12 -6 0",
-            },
             [WeaponId.FumaShuriken] = new NjAlt  // flung up into its circle off a turn; then a hand leads it round, and it's snatched out of the air
             {
                 Hold = "g 0 1|h 0 23 9 42,1 7 27 42,2 -15 13 46,3 6 -8 50,4 23 9 42|b 0 0 0|l 0 10 -5 30|c 0 6,2 4,4 6|n 0 14,1 5,2 -9,3 4,4 14|w 0 0,1 48,2 80,3 -36,4 0|s 0 0,1 8,2 0,3 -8,4 0|R 0 -12 9 0|L 0 11 -7 0",
@@ -151,7 +145,6 @@ namespace Arena
                     move = on == was || fx != null && fx.T < 0.25f && NodachiMotion.IsChange(Mathf.RoundToInt(fx.Radius) % 100) ? null : on ? a.Go : a.End;
                     fx = null;
                     break;
-                case WeaponId.BoStaff: meleeNewest.TryGetValue(p.Id, out fx); fx = fx != null && fx.Kind == FxKind.StaffShove ? fx : null; break;
                 case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
                 case WeaponId.AcupunctureNeedles:

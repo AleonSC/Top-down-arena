@@ -432,9 +432,9 @@ static partial class Program
         var ku0 = kusari(0); var ku1 = kusari(1);
         Check(near(ku1[0] / ku0[0], 1.25f, 0.01f) && near(ku1[1] - ku0[1], 0.4f, 0.01f), "Heavy Weight: the Slam is 25% wider and stuns 0.4 s longer (" + ku0[0] + " px, " + ku0[1] + " s -> " + ku1[0] + ", " + ku1[1] + ")");
 
-        Func<int, float> bospin = n => { arm(WeaponId.BoStaff, "Iron Bo", n); me.BoStep = 2; fireN(); float d = swings().Max(x => x.Dmg); swings().Clear(); return d; };
+        Func<int, float> bospin = n => { arm(WeaponId.BoStaff, "Iron Bo", n); me.BoStance = 1; me.BoMountain = 3; fireN(); float d = swings().Max(x => x.Dmg); swings().Clear(); return d; };
         float bo0 = bospin(0), bo1 = bospin(1);
-        Check(near(bo1 / bo0, 1.3f, 0.01f) && near(me.Stats.BoKnockMult, 1.4f, 0.001f), "Iron Bo: the full spin hits 30% harder and the shove knocks 40% farther");
+        Check(near(bo1 / bo0, 1.3f, 0.01f) && near(me.Stats.BoKnockMult, 1.4f, 0.001f), "Iron Bo: Heaven Pillar hits 30% harder and the stance changes push 40% farther");
 
         Func<int, float> fuma = n => { arm(WeaponId.FumaShuriken, "Long Loop", n); me.FumaStance = 0; g.Bullets.Clear(); fireN(); var b = g.Bullets.Values.First(x => x.Kind == Defs.FumaStar); return b.Vel.Length; };
         float fu0 = fuma(0), fu1 = fuma(1);
