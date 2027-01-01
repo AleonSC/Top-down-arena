@@ -83,7 +83,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Static Shock | both palms out, shaking; Alt: heaved, and thrown back by it |
 | Ice Shards | a flick a shard, hand after hand; Alt: the arms swept round with the ring |
 | Stonespear | leaps and slams both palms down; then each spear called off its shoulder; Alt: sends them hand after hand |
-| Wind Clash | crescents off each hand, a two-palm lance, a full spin; Alt: the arms up, turning the tempest |
+| Wind Clash | (before its stances, `Docs/WindClashRework.md`) crescents off each hand, a two-palm lance, a full spin; Alt: the arms up, turning the tempest |
 | Flamethrower, Water Gun, Gale Gun | leant into the stream, weaving; a tap or the ball kicks the gun back |
 | Frost Lance, Storm Hammer | their own hands, now with the hips, legs and back in every step; a thrown hammer leaves empty hands on their way down |
 | Aeroaegis, Water Ward, Eye of Calm | spins on the spot, once, once and twice |

@@ -1,185 +1,334 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// Wind Clash's look, Look A "Gale crescents" of Docs/Mockups/wind-clash.html: layered crescents of pale cyan air (a wide
-    /// deep band, a mid band, a bright leading edge) with speed streaks trailing inside, a tapered gale lance with a small
-    /// crescent riding its head, a clash ring with streaks wheeling inside it, and the Tempest: rotating bands of wind round a
-    /// calm eye, two bright arcs racing round its rim. Caught enemy shots spin round you and burst.
-    /// Drawing only: every wave comes from its FxKind.WindWave (shape from Game.WcArc / WcLance / WcRing, the same the hits use),
-    /// the storm from the replicated WcTempestT, the catches from FxKind.WindCatch.
+    /// Wind Clash's look (Docs/WindClashRework.md; the rules: Core/WindClash.cs, its numbers: Core/WindClashMotion.cs). Drawing only.
+    ///   - WgDraw (KtTrails): each move's wind in the 3D view from its FxKind.WindStep, built of Views/Models/WindClashWind.cs's pieces, at the same spots and times as the
+    ///     hits; a mark on each enemy struck (WindHit). What a blow throws stays where you stood when it began (WgPlace).
+    ///   - WgBlow, WgFeel: your own moves' hit-stop and shake (ClipFeel.cs).
+    ///   - DrawWindStepFlat: a move as a plain outline, with Visual effects off or from above. DrawWindCatch: a shot the Thunderclap bursts (FxKind.WindCatch).
+    /// The figure's moves: Views/Models/WindClashMoves.cs.
     public partial class ArenaApp
     {
         static readonly Rgba WcCore = new Rgba(0.95f, 0.99f, 1f), WcMid = new Rgba(0.56f, 0.89f, 0.95f), WcDeep = new Rgba(0.18f, 0.62f, 0.75f);
         static readonly Rgba WcShot = new Rgba(1f, 0.82f, 0.63f);
 
-        static float WcHash(float x) { float s = Mathf.Sin(x * 12.9898f) * 43758.5453f; return s - Mathf.Floor(s); }
-        static float WcSeed(Effect fx) => fx.Pos.X * 0.731f + fx.Pos.Y * 1.379f + fx.Pos2.X * 3.1f;
+        static WindClashMotion.Move WgMoveOf(Effect fx) => WindClashMotion.Of(Mathf.RoundToInt(fx.Radius) % 100);
+        static int WgOwnerOf(Effect fx) => Mathf.RoundToInt(fx.Radius) / 100;
+        static float WgRate(Effect fx, WindClashMotion.Move m) => m.Len / Mathf.Max(0.05f, fx.Dur - Game.WcFxTail);
 
-        /// A crescent band along the circle of radius r from `start` through `span` radians: th thick at its middle, tapering
-        /// to points at both ends; `lead` of it lies outside r.
-        void WcBand(V2 c, float r, float start, float span, float th, float lead, Rgba col)
+        /// How far into its own line a move is (s: WindClashMotion's times, at any fire rate), and past its end on real time.
+        static float WgShown(Effect fx, WindClashMotion.Move m)
         {
-            const int N = 24;
-            if (Ef3D)  // (a crescent of wind standing on the floor, curling out at its top)
-            {
-                V2 was = c;
-                for (int i = 0; i <= N; i++)
-                {
-                    float u = i / (float)N, tp = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * u)), 0.7f), h = 4f + th * 1.5f * tp;
-                    V2 d = V2.FromAngle(start + span * u), at = c + d * Mathf.Max(0f, r - th * (1f - lead) * tp);
-                    if (i > 0)
-                    {
-                        EfSheet(was, at, 1f, h * 0.55f, col, col, d * (th * 0.25f * tp));
-                        EfSheet(was + d * (th * 0.25f * tp), at + d * (th * 0.25f * tp), h * 0.55f, h, col, col.WithAlpha(col.A * 0.25f), d * (th * 0.65f * tp));
-                    }
-                    was = at;
-                }
-                return;
-            }
-            SetColor(col);
-            V2 po = c, pi = c;
-            for (int i = 0; i <= N; i++)
-            {
-                float u = i / (float)N, a = start + span * u, tp = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * u)), 0.7f);
-                V2 d = V2.FromAngle(a), o = c + d * (r + th * lead * tp), n = c + d * Mathf.Max(0f, r - th * (1f - lead) * tp);
-                if (i > 0)
-                    Quad(po, o, n, pi);
-                po = o;
-                pi = n;
-            }
+            float dur = Mathf.Max(0.05f, fx.Dur - Game.WcFxTail);
+            return fx.T < dur ? fx.T / dur * m.Len : m.Len + fx.T - dur;
         }
 
-        /// A tapered strip of wind from t0 to t1 along `dir` from o, widest at its head, with a rounded point on the head.
-        void WcStrip(V2 o, V2 dir, float t0, float t1, float w, float tip, Rgba col)
+        /// The move `p` is in (or has just been in), its newest; null: none, or the parry or a plain change of stance took it back.
+        Effect WgPlaying(Player p, out WindClashMotion.Move move)
         {
-            if (t1 - t0 <= 1f)
-                return;
-            const int N = 12;
-            if (Ef3D)  // (a lance of wind: round, thin at its tail, pointed)
-            {
-                V2 tail = o + dir * t0, neck = o + dir * t1;
-                EfStick(EfV(tail, 17f), EfV(neck, 17f), w * 0.2f, w * 0.85f, col.WithAlpha(col.A * 0.3f), col);
-                EfStick(EfV(neck, 17f), EfV(neck + dir * (w * (tip + 0.6f)), 17f), w * 0.85f, 0.4f, col, col);
-                return;
-            }
-            V2 nrm = dir.Orthogonal();
-            SetColor(col);
-            V2 pl = o, pr = o;
-            for (int i = 0; i <= N; i++)
-            {
-                float u = i / (float)N, h = w * (0.18f + 0.82f * Mathf.Pow(u, 0.6f)) / 2f;
-                V2 m = o + dir * (t0 + (t1 - t0) * u), l = m + nrm * h, r = m - nrm * h;
-                if (i > 0)
-                    Quad(pl, l, r, pr);
-                pl = l;
-                pr = r;
-            }
-            V2 hd = o + dir * t1, pt = hd + dir * (w * tip), sl = hd + dir * (w * tip * 0.6f) + nrm * (w * 0.25f), sr = hd + dir * (w * tip * 0.6f) - nrm * (w * 0.25f);
-            Tri(hd, pl, sl); Tri(hd, sl, pt); Tri(hd, pt, sr); Tri(hd, sr, pr);
+            Effect best = null;
+            foreach (var fx in FxOf(FxKind.WindStep))
+                if (fx.Kind == FxKind.WindStep && fx.T < fx.Dur && WgOwnerOf(fx) == p.Id && (best == null || fx.T <= best.T))
+                    best = fx;
+            move = best == null ? null : WgMoveOf(best);
+            if (move == null || p.Parrying || move.To != p.WcStance && best.T > 0.12f)  // (a guest may see the move before the stance, or after)
+                return null;
+            return best;
         }
 
-        /// FxKind.WindWave: a crescent, the gale lance or the clash ring, `fx.T` into its life.
-        void DrawWindWave(Effect fx)
+        // --- Where each blow began ------------------------------------------------------------------------------------------------
+
+        struct WgSpot { public float S; public V2 At; }
+
+        sealed class WgPlace
         {
-            int step = System.Math.Abs((int)fx.Pos2.Y) % 4;
-            float aim = fx.Pos2.X, age = fx.T, scale = fx.Radius, seed = WcSeed(fx);
-            V2 c = fx.Pos;
-            if (step < 2)
-            {
-                float r, sweep, al, s, span;
-                Game.WcArc(age, scale, out r, out sweep, out al);
-                Game.WcArcSpan(aim, step, sweep, out s, out span);
-                if (Mathf.Abs(span) < 0.02f || al <= 0f)
-                    return;
-                WcBand(c, r - 6f, s, span, 30f, 0.3f, WcDeep.WithAlpha(0.22f * al));
-                WcBand(c, r - 2f, s, span, 15f, 0.35f, WcMid.WithAlpha(0.5f * al));
-                WcBand(c, r, s, span, 5f, 0.5f, WcCore.WithAlpha(al));
-                for (int k = 1; k <= 4; k++)
-                {
-                    float sh = 0.08f * k;
-                    Arc(c, r - 10f - k * 8f, 2f - k * 0.3f, WcMid.WithAlpha((0.75f - k * 0.14f) * al), 20, s + span * sh, span * (1f - sh * 1.6f));
-                }
-                if (!fxReduced)
-                    WcWaveStreaks(fx, c, seed, age, Game.WcArcDur, r, s, span);
-            }
-            else if (step == 2)
-            {
-                float head, tail, al;
-                Game.WcLance(age, scale, out head, out tail, out al);
-                if (head - tail < 2f || al <= 0f)
-                    return;
-                V2.Axes(aim, out V2 dir, out V2 nrm);
-                float w = Game.WcLanceW * scale;
-                WcStrip(c, dir, tail, head, w * 1.5f, 0.5f, WcDeep.WithAlpha(0.22f * al));
-                WcStrip(c, dir, tail, head, w * 0.8f, 0.5f, WcMid.WithAlpha(0.5f * al));
-                WcStrip(c, dir, tail, head, w * 0.28f, 0.6f, WcCore.WithAlpha(al));
-                for (int k = 0; k < 4; k++)
-                {
-                    float o = k < 2 ? 0.62f : 0.95f, f = k == 0 ? 0.55f : k == 1 ? 0.6f : k == 2 ? 0.35f : 0.4f, sg = k % 2 == 0 ? 1f : -1f;
-                    float t1 = head - 8f, t0 = t1 - (head - tail) * f;
-                    if (t1 > t0)
-                        Line(c + dir * t0 + nrm * (w * o * sg), c + dir * t1 + nrm * (w * o * sg), 1.4f, WcMid.WithAlpha((0.9f - o * 0.45f) * al));
-                }
-                WcBand(c + dir * (head - 14f), 18f, aim - 1.1f, 2.2f, 5f, 0.5f, WcCore.WithAlpha(al));  // the crescent riding the head
-                if (!fxReduced)
-                    for (int k = 0; k < 10; k++)
-                    {
-                        float born = WcHash(seed + k) * Game.WcLanceDur * 0.6f, life = 0.2f, tau = age - born;
-                        if (tau < 0f || tau > life)
-                            continue;
-                        float h0, t0, a0;
-                        Game.WcLance(born, scale, out h0, out t0, out a0);
-                        float d = t0 + (h0 - t0) * WcHash(seed + k * 3.7f), side = (WcHash(seed + k * 5.3f) - 0.5f) * w * 1.4f;
-                        float moved = 380f / 5f * (1f - Mathf.Exp(-5f * tau)), v = 380f * Mathf.Exp(-5f * tau);
-                        V2 at = c + dir * (d + moved) + nrm * side;
-                        Line(at - dir * Mathf.Min(16f, v * 0.05f), at, 1.4f, WcMid.WithAlpha(0.8f * (1f - tau / life)));
-                    }
-            }
-            else
-            {
-                float r, al;
-                Game.WcRing(age, scale, out r, out al);
-                if (al <= 0f)
-                    return;
-                float p = Mathf.Clamp01(age / Game.WcRingDur), spin = WcHash(seed) * MathX.Tau;
-                EfWave(c, r - 6f, 34f, WcMid.WithAlpha(0.7f * al), 48, 0f, MathX.Tau, 0.55f);  // (3D: standing, curling out)
-                EfWave(c, r * 0.72f, 18f, WcDeep.WithAlpha(0.5f * al), 40, 0f, MathX.Tau, 0.5f);
-                Arc(c, r - 6f, 18f, WcDeep.WithAlpha(0.22f * al), 48);
-                Arc(c, r - 2f, 8f, WcMid.WithAlpha(0.5f * al), 48);
-                Arc(c, r, 2.6f, WcCore.WithAlpha(al), 48);
-                for (int i = 0; i < 10; i++)
-                    Arc(c, Mathf.Max(4f, r - 14f - (i % 3) * 5f), 1.3f, WcMid.WithAlpha(0.6f * al), 8, i * MathX.Tau / 10f + spin + p * 1.2f, 0.42f);
-                if (!fxReduced && age < 0.3f)
-                    for (int k = 0; k < 22; k++)
-                    {
-                        float b = k * MathX.Tau / 22f + WcHash(seed + k) * 0.2f, f = 1f - age / 0.3f;
-                        float d = 20f + 320f / 5f * (1f - Mathf.Exp(-5f * age)), v = 320f * Mathf.Exp(-5f * age);
-                        V2 dir = V2.FromAngle(b);
-                        Line(c + dir * (d - Mathf.Min(16f, v * 0.05f)), c + dir * d, 1.4f, WcMid.WithAlpha(0.8f * f));
-                    }
-            }
+            public float Shown = -1f;
+            public readonly bool[] On = new bool[3];     // its blows, then (2) the jet under a jump
+            public readonly V2[] O = new V2[3];
+            public readonly float[] Aim = new float[3];
+            public readonly List<WgSpot> Way = new List<WgSpot>();  // Tailwind: where you have been
         }
 
-        /// Streaks of air flung off a crescent's front as it flies: each leaves the front at its own moment and slows.
-        void WcWaveStreaks(Effect fx, V2 c, float seed, float age, float dur, float rNow, float s, float span)
+        readonly Dictionary<Effect, WgPlace> wgPlaces = new Dictionary<Effect, WgPlace>();
+        readonly List<Effect> wgGone = new List<Effect>();
+
+        /// When a move's jet blows you off the floor (s; -1: it doesn't).
+        static float WgJetAt(WcMove m) => m == WcMove.Downburst ? 0.16f : m == WcMove.Tailwind ? 0.14f : -1f;
+
+        void WgStep(Effect fx, WindClashMotion.Move m, Player p, WgPlace f)
         {
-            for (int k = 0; k < 12; k++)
+            float was = f.Shown, s = f.Shown = WgShown(fx, m);
+            for (int i = 0; i < 3; i++)
             {
-                float born = WcHash(seed + k) * dur * 0.7f, life = 0.22f, tau = age - born;
-                if (tau < 0f || tau > life)
+                float at = i == 2 ? WgJetAt(m.Id) : i < m.Blows.Length ? m.Blows[i].At : -1f;
+                if (at < 0f || was >= at || s < at)
                     continue;
-                float r0, sw0, a0, s0, span0;
-                Game.WcArc(born, fx.Radius, out r0, out sw0, out a0);
-                Game.WcArcSpan(fx.Pos2.X, System.Math.Abs((int)fx.Pos2.Y) % 4, sw0, out s0, out span0);
-                float ang = s0 + span0 * WcHash(seed + k * 2.3f);
-                float d = r0 + 260f / 5f * (1f - Mathf.Exp(-5f * tau)), v = 260f * Mathf.Exp(-5f * tau);
-                V2 dir = V2.FromAngle(ang);
-                Line(c + dir * (d - Mathf.Min(16f, v * 0.05f)), c + dir * d, 1.4f, WcMid.WithAlpha(0.8f * (1f - tau / life)));
+                f.On[i] = true;
+                f.O[i] = p.Disp;
+                f.Aim[i] = p.Aim;
+            }
+            if (m.Id == WcMove.Tailwind && s < 0.6f)
+                f.Way.Add(new WgSpot { S = s, At = p.Disp });
+            if (p.Id == game.MyId)
+                WgFeel(m.Id, was, s);
+        }
+
+        /// Where you were `s` into the move.
+        static V2 WgWas(List<WgSpot> way, float s)
+        {
+            int i = way.Count - 1;
+            while (i > 0 && way[i - 1].S > s)
+                i--;
+            if (i == 0 || way[i].S <= s)
+                return way[i].At;
+            WgSpot a = way[i - 1], b = way[i];
+            return a.At + (b.At - a.At) * Mathf.Clamp01((s - a.S) / Mathf.Max(0.0001f, b.S - a.S));
+        }
+
+        // --- The moves ------------------------------------------------------------------------------------------------------------
+
+        /// KtTrails: Wind Clash's effects; `glow`: the additive pass.
+        void WgDraw(bool glow)
+        {
+            foreach (var fx in FxOf(FxKind.WindStep))
+            {
+                var m = fx.Kind == FxKind.WindStep ? WgMoveOf(fx) : null;
+                if (m == null || fx.T >= fx.Dur)
+                    continue;
+                if (!wgPlaces.TryGetValue(fx, out var f))
+                    wgPlaces[fx] = f = new WgPlace();
+                game.Players.TryGetValue(WgOwnerOf(fx), out var p);
+                bool live = p != null && !p.Downed && WgPlaying(p, out _) == fx;
+                if (!glow && live)
+                    WgStep(fx, m, p, f);
+                if (!fxOn)
+                    continue;
+                wgT = WgShown(fx, m);
+                WgMove(m, f, live ? p : null, (fx.Pos2 - fx.Pos).Length / Game.WcUnit, glow);
+            }
+            if (fxOn)
+                foreach (var fx in FxOf(FxKind.WindHit))
+                {
+                    if (fx.Kind != FxKind.WindHit || fx.T >= fx.Dur)
+                        continue;
+                    int code = Mathf.RoundToInt(fx.Pos2.Y);
+                    oaCol = WcMid;
+                    EfBegin(fx.Pos, 26f);
+                    OaHit(EfV(fx.Pos, 26f), fx.Radius, WgHitSize((WcMove)(code % Game.WcHitMore)), fx.T, (int)Mathf.Abs(fx.Pos.X * 7f + fx.Pos.Y * 13f) % 9973, glow);
+                    EfEnd();
+                }
+            if (!glow || wgPlaces.Count == 0)
+                return;
+            wgGone.Clear();
+            foreach (var f in wgPlaces)
+                if (f.Key.T >= f.Key.Dur || !game.Effects.Contains(f.Key))
+                    wgGone.Add(f.Key);
+            foreach (var fx in wgGone)
+                wgPlaces.Remove(fx);
+        }
+
+        /// Going round in a Twister: the wind is all the trail it leaves (AirTrailLooks.cs).
+        bool WgRides(Enemy e)
+        {
+            if (wgPlaces.Count == 0 || !Game.Airborne(e))
+                return false;
+            foreach (var k in wgPlaces)
+            {
+                var m = WgMoveOf(k.Key);
+                if (m == null || m.Id != WcMove.Twister || !k.Value.On[0] || k.Key.T >= k.Key.Dur)
+                    continue;
+                float size = (k.Key.Pos2 - k.Key.Pos).Length / Game.WcUnit;
+                if (e.Disp.CloserThan(k.Value.O[0] + V2.FromAngle(k.Value.Aim[0]) * (m.Blows[0].From * size), m.Blows[0].Reach * size + e.Radius))
+                    return true;
+            }
+            return false;
+        }
+
+        static float WgHitSize(WcMove m) => m == WcMove.PointBlank ? 1.35f : m == WcMove.Thunderclap ? 1.25f : m == WcMove.Downburst ? 1.2f : m == WcMove.DragWind ? 0.85f : 1f;
+
+        /// Blow `i`'s place, if it has begun.
+        bool WgOn(WgPlace f, int i)
+        {
+            if (f.On[i])
+                WgFrame(f.O[i], f.Aim[i]);
+            return f.On[i];
+        }
+
+        /// A move's wind, `size` x the base. `p`: you're still in it (what goes round you goes with you); null: only what has left you.
+        void WgMove(WindClashMotion.Move m, WgPlace f, Player p, float size, bool glow)
+        {
+            var b = m.Blows[0];
+            switch (m.Id)
+            {
+                case WcMove.TwinPalms:
+                    for (int i = 0; i < 2; i++)
+                        if (WgOn(f, i))
+                        {
+                            b = m.Blows[i];
+                            Vector3 palm = new Vector3(b.From, b.Side * 0.5f, 31f);
+                            WgBall(palm, b.Turn, b.Reach * size - b.From, b.Half * size, b.At, b.Dur, glow);
+                            WgPuff(palm, b.At, 20f, glow);
+                        }
+                    break;
+                case WcMove.ScytheKick:
+                    if (WgOn(f, 0))
+                        WgBlade(b.At, b.Dur, b.From, b.Reach * size, b.Half, -1f, 22f, 7f, glow);
+                    break;
+                case WcMove.Updraft:
+                    if (WgOn(f, 0))
+                        WgGeyser(new Vector3(76f * size, 0f, 0f), b.At, 62f * size, 112f, glow);
+                    break;
+                case WcMove.PointBlank:
+                    if (p != null)
+                    {
+                        WgFrame(p.Disp, p.Aim);
+                        var body = CmOf(p);
+                        WgGather(new Vector3((body != null ? body.Now[KtHand] : -6f) * 1.35f - 2f, 16f, 29f), 0.05f, 0.36f, glow);
+                    }
+                    if (WgOn(f, 0))
+                    {
+                        Vector3 palms = new Vector3(b.From, 0f, 30f);
+                        WgRam(palms, b.Reach * size - b.From, b.Half * size, b.At, b.Dur, glow);
+                        WgPuff(palms, b.At, 44f, glow);
+                        WgRing(b.At, 62f, 20f, glow);
+                    }
+                    break;
+                case WcMove.DragWind:
+                    if (WgLive(f, p))
+                        WgSuck(b.At, 0.24f, b.Reach * size, 28, glow);
+                    break;
+                case WcMove.WindWheel:
+                    if (WgLive(f, p))
+                        WgTurn(0.1f, 0.62f, b.Reach * size, glow);
+                    break;
+                case WcMove.Twister:
+                    if (WgOn(f, 0))
+                        WgTwister(b.From * size, size, b.At, b.At + b.Dur, glow);
+                    break;
+                case WcMove.Downburst:
+                    if (WgOn(f, 2))
+                        WgJet(WgJetAt(m.Id), 0f, glow);
+                    if (WgLive(f, f.On[0] ? null : p))
+                    {
+                        WgFall(b.At - 0.01f, b.Reach * 0.95f * size, glow);
+                        WgRing(b.At - 0.01f, b.Reach * 0.95f * size, 34f, glow);
+                    }
+                    break;
+                case WcMove.Tailwind:
+                    if (WgOn(f, 2))
+                        WgJet(WgJetAt(m.Id), 1f, glow);
+                    if (WgOn(f, 0) && f.Way.Count > 1)
+                        WgWake(s => WgWas(f.Way, s), Mathf.Max(b.At, wgT - 0.24f), Mathf.Min(wgT, 0.44f), 1f - WgSoft(wgT, 0.44f, 0.68f), glow);
+                    if (p != null)
+                    {
+                        WgFrame(p.Disp, p.Aim);
+                        WgTurn(0.4f, 0.78f, 72f * size, glow);
+                    }
+                    break;
+                case WcMove.Thunderclap:
+                    b = m.Blows[1];
+                    if (WgLive(f, p))
+                        WgSuck(0.08f, 0.18f, 190f * size, 24, glow);
+                    if (WgOn(f, 1))
+                        WgClap(new Vector3(27f, 0f, 34f), b.At, b.Reach * size, glow);
+                    break;
             }
         }
 
-        /// FxKind.WindCatch: an enemy shot caught by a Tempest spins round its player, shrinking, then bursts into a puff.
+        /// What goes with you: round you while you're in the move, then round where its first blow began.
+        bool WgLive(WgPlace f, Player p)
+        {
+            if (p == null)
+                return WgOn(f, 0);
+            WgFrame(p.Disp, p.Aim);
+            return true;
+        }
+
+        // --- The feel -------------------------------------------------------------------------------------------------------------
+
+        /// Your own move goes off: it shakes whether or not it hits.
+        void WgFeel(WcMove m, float was, float s)
+        {
+            float at = m == WcMove.PointBlank ? 0.38f : m == WcMove.Twister ? 0.24f : m == WcMove.Downburst ? 0.56f : m == WcMove.Thunderclap ? 0.31f : -1f;
+            if (at < 0f || was >= at || s < at)
+                return;
+            switch (m)
+            {
+                case WcMove.PointBlank: ClipBlow(0.05f, 6f); break;
+                case WcMove.Twister: ClipBlow(0.03f, 4f); break;
+                case WcMove.Downburst: ClipBlow(0.1f, 11f); break;
+                default: ClipBlow(0.1f, 12f); break;
+            }
+        }
+
+        /// FxKind.WindHit, your own: an enemy struck, the first of a blow harder than the rest.
+        void WgBlow(int code)
+        {
+            bool first = code < Game.WcHitMore;
+            switch ((WcMove)(code % Game.WcHitMore))
+            {
+                case WcMove.TwinPalms: ClipBlow(first ? 0.03f : 0.008f, first ? 3.5f : 1f); break;
+                case WcMove.ScytheKick: ClipBlow(first ? 0.045f : 0.01f, first ? 4.5f : 1.2f); break;
+                case WcMove.Updraft: ClipBlow(first ? 0.06f : 0.01f, first ? 6f : 1.5f); break;
+                case WcMove.PointBlank: ClipBlow(first ? 0.08f : 0.012f, first ? 9f : 2f); break;
+                case WcMove.Downburst: ClipBlow(0.006f, first ? 3f : 0.6f); break;
+                case WcMove.Tailwind: ClipBlow(first ? 0.04f : 0.006f, first ? 5f : 1f); break;
+                case WcMove.Thunderclap: ClipBlow(first ? 0.02f : 0.006f, first ? 4f : 1f); break;
+                default: ClipBlow(first ? 0.035f : 0.008f, first ? 4f : 1.2f); break;
+            }
+        }
+
+        // --- Plain, and from above ------------------------------------------------------------------------------------------------
+
+        /// FxKind.WindStep where its wind isn't drawn (Visual effects off, or the view from above): each blow's outline, as far as it has got.
+        void DrawWindStepFlat(Effect fx)
+        {
+            var m = WgMoveOf(fx);
+            if (m == null || fxOn && Ef3D)
+                return;
+            game.Players.TryGetValue(WgOwnerOf(fx), out var p);
+            float s = WgShown(fx, m), aim = (fx.Pos2 - fx.Pos).Angle, size = (fx.Pos2 - fx.Pos).Length / Game.WcUnit;
+            V2 o = p != null ? p.Disp : fx.Pos, dir = V2.FromAngle(aim);
+            foreach (var b in m.Blows)
+            {
+                float age = s - b.At, last = Mathf.Max(b.Dur, 0.24f);
+                if (age < 0f || age > last || b.Shape == WcShape.Catch)
+                    continue;
+                float u = age / last, front = WindClashMotion.Front(b, age) * size, r = b.Reach * size;
+                Rgba col = WcMid.WithAlpha(0.8f * (1f - u * u));
+                switch (b.Shape)
+                {
+                    case WcShape.Ball:
+                        Circle(o + V2.FromAngle(aim + b.Turn) * front, b.Half * size, col, 14);
+                        break;
+                    case WcShape.Blade:
+                        Arc(o, front, 5f, col, 20, aim - b.Half, b.Half * 2f);
+                        break;
+                    case WcShape.Ram:
+                    case WcShape.Dash:
+                        Line(o + dir * 20f, o + dir * (b.Shape == WcShape.Dash ? r * u : front), b.Half * size, col.WithAlpha(0.5f * col.A));
+                        break;
+                    case WcShape.Spout:
+                        Arc(o + dir * (r * 0.6f), b.Half * size * (0.6f + 0.4f * u), 4f, col, 24);
+                        break;
+                    case WcShape.Twister:
+                        Arc(o + dir * (b.From * size), r, 3f, col, 32);
+                        break;
+                    case WcShape.Pull:
+                        Arc(o, r * (1f - 0.7f * u), 4f, col, 32);
+                        break;
+                    default:
+                        Arc(o, b.Shape == WcShape.Clap ? front : r * (0.7f + 0.3f * u), 4f, col, 32);
+                        break;
+                }
+            }
+        }
+
+        static float WcHash(float x) { float s = Mathf.Sin(x * 12.9898f) * 43758.5453f; return s - Mathf.Floor(s); }
+
+        /// FxKind.WindCatch: an enemy shot caught by the Thunderclap's gathering wind spins round its player, shrinking, then bursts into a puff.
         void DrawWindCatch(Effect fx)
         {
             Player p;
@@ -202,124 +351,19 @@ namespace Arena
             }
         }
 
-        /// Under a player with Wind Clash's Tempest up: rotating bands of wind round a calm eye, bright arcs racing round the rim.
-        void DrawTempest(Player p, float t)
-        {
-            if (p.WcTempestT <= 0f || p.Weapon.Id != WeaponId.WindClash)
-                return;
-            float age = Game.TempestTime - p.WcTempestT, A = Mathf.Clamp01(p.WcTempestT / 0.3f);
-            float r = Game.TempestRadiusOf(p) * Game.WcEase(age / Game.TempestSpinUp);
-            if (r < 2f)
-                return;
-            V2 c = p.Disp;
-            // the field: clear in the middle, deeper toward the rim
-            const int N = 40;
-            Rgba rim = WcDeep.WithAlpha(0.28f * A), mid = WcDeep.WithAlpha(0f);
-            for (int i = 0; i < N; i++)
-            {
-                V2 d0 = V2.FromAngle(MathX.Tau * i / N), d1 = V2.FromAngle(MathX.Tau * (i + 1) / N);
-                VTri(c + d0 * (r * 0.25f), mid, c + d0 * r, rim, c + d1 * r, rim);
-                VTri(c + d0 * (r * 0.25f), mid, c + d1 * r, rim, c + d1 * (r * 0.25f), mid);
-            }
-            // three bands of wind going round, the middle one the other way (3D: one above the other)
-            EfBegin(c, EfHand, 0f, r, true);
-            for (int i = 0; i < 22; i++)
-            {
-                int band = i % 3;
-                EfUp(7f + band * 13f + (i * 7 % 10));
-                float rr = r * (0.42f + band * 0.2f + ((i * 37) % 10) / 100f), sp = (2.2f + band * 1.3f) * (band == 1 ? -1f : 1f);
-                float s = i * 1.7f + t * sp, len = 0.5f + ((i * 13) % 7) / 8f;
-                Arc(c, rr, 1f + band * 0.6f, (band == 2 ? WcCore : WcMid).WithAlpha((0.35f + band * 0.18f) * A), 16, s, len);
-            }
-            EfEnd();
-            // the rim
-            EfWave(c, r, 26f, WcMid.WithAlpha(0.45f * A), 48);
-            Arc(c, r - 3f, 6f, WcMid.WithAlpha(0.35f * A), 48);
-            Rgba edge = WcCore.WithAlpha((0.7f + 0.2f * Mathf.Sin(t * 30f)) * A);
-            Arc(c, r, 2f, edge, 24, t * 5f, MathX.Tau * 0.42f);
-            Arc(c, r, 2f, edge, 24, t * 5f + MathX.Pi, MathX.Tau * 0.42f);
-            // streaks blown round it
-            if (!fxReduced)
-                for (int k = 0; k < 14; k++)
-                {
-                    float life = 0.25f, ph = (t / life + WcHash(k + 0.5f)) % 1f, cyc = Mathf.Floor(t / life + WcHash(k + 0.5f));
-                    float a0 = WcHash(k * 7.1f + cyc) * MathX.Tau, rr = r * (0.5f + 0.5f * WcHash(k * 3.3f + cyc));
-                    float a = a0 + 260f / rr * ph * life;
-                    V2 at = c + V2.FromAngle(a) * rr, tang = V2.FromAngle(a + MathX.Pi / 2f);
-                    EfBegin(c, 5f + 40f * WcHash(k * 5.9f + cyc));
-                    Line(at - tang * 12f, at, 1.4f, WcMid.WithAlpha(0.8f * (1f - ph) * A));
-                    EfEnd();
-                }
-        }
-
-        /// The glow pass: a soft light along each wave's bright edge and in the Tempest's eye.
-        void DrawWindClashGlow()
-        {
-            foreach (var fx in FxOf(FxKind.WindWave))
-            {
-                if (fx.Kind != FxKind.WindWave)
-                    continue;
-                int step = System.Math.Abs((int)fx.Pos2.Y) % 4;
-                if (step < 2)
-                {
-                    float r, sw, al, s, span;
-                    Game.WcArc(fx.T, fx.Radius, out r, out sw, out al);
-                    Game.WcArcSpan(fx.Pos2.X, step, sw, out s, out span);
-                    for (int k = 0; k < 5; k++)
-                        GlowDisc(fx.Pos + V2.FromAngle(s + span * (0.1f + 0.2f * k)) * r, 18f, WcMid, 0.16f * al);
-                }
-                else if (step == 2)
-                {
-                    float h, tl, al;
-                    Game.WcLance(fx.T, fx.Radius, out h, out tl, out al);
-                    GlowDisc(fx.Pos + V2.FromAngle(fx.Pos2.X) * h, 26f, WcMid, 0.25f * al);
-                }
-                else
-                {
-                    float r, al;
-                    Game.WcRing(fx.T, fx.Radius, out r, out al);
-                    for (int k = 0; k < 8; k++)
-                        GlowDisc(fx.Pos + V2.FromAngle(k * MathX.Tau / 8f) * r, 16f, WcMid, 0.14f * al);
-                }
-            }
-            foreach (var p in game.Players.Values)
-                if (p.WcTempestT > 0f && p.Weapon.Id == WeaponId.WindClash && !p.Downed)
-                    GlowDisc(p.Disp, Game.TempestRadiusOf(p) * 0.8f, WcMid, 0.12f * Mathf.Clamp01(p.WcTempestT / 0.3f));
-        }
-
-        /// Wind Clash's hands (model frame: +x your aim): the casting hand sweeps across the front with each crescent, both
-        /// thrust forward for the lance and fling out wide for the ring, then ease back. From this player's newest wave.
+        /// Wind Clash's hands from above (model frame: +x your aim): both thrust out with each blow, then ease back.
         void WcHandPose(Player p, ref float rhx, ref float rhy, ref float lhx, ref float lhy)
         {
-            Effect last = null;
-            foreach (var fx in FxOf(FxKind.WindWave))
-                if (fx.Kind == FxKind.WindWave && (int)fx.Pos2.Y / 4 == p.Id && (last == null || fx.T < last.T))
-                    last = fx;
-            if (last == null || last.T > 0.5f)
+            var fx = WgPlaying(p, out var m);
+            if (fx == null)
                 return;
-            int step = System.Math.Abs((int)last.Pos2.Y) % 4;
-            float back = Mathf.Clamp01((last.T - 0.18f) / 0.3f), k = Game.WcEase(last.T / 0.14f), mix = 1f - back * back * (3f - 2f * back);
-            float ax, ay, bx, by;
-            if (step < 2)
-            {
-                float side = step == 0 ? 1f : -1f, a = side * 1.4f - side * 2.8f * k;
-                ax = Mathf.Cos(a) * 19f; ay = Mathf.Sin(a) * 19f;
-                bx = lhx; by = lhy;
-            }
-            else if (step == 2)
-            {
-                float q = Mathf.Sin(Mathf.PI * Mathf.Clamp01(last.T / 0.25f)), r = 19f + 8f * q;
-                ax = Mathf.Cos(0.15f) * r; ay = Mathf.Sin(0.15f) * r;
-                bx = Mathf.Cos(-0.15f) * r; by = Mathf.Sin(-0.15f) * r;
-            }
-            else
-            {
-                float q = Mathf.Sin(Mathf.PI * Mathf.Clamp01(last.T / 0.22f)), r = 19f + 4f * q;
-                ax = Mathf.Cos(1.6f) * r; ay = Mathf.Sin(1.6f) * r;
-                bx = Mathf.Cos(-1.6f) * r; by = Mathf.Sin(-1.6f) * r;
-            }
-            rhx += (ax - rhx) * mix; rhy += (ay - rhy) * mix;
-            lhx += (bx - lhx) * mix; lhy += (by - lhy) * mix;
+            float s = WgShown(fx, m), out_ = 0f;
+            foreach (var b in m.Blows)
+                if (s > b.At - 0.08f)
+                    out_ = Mathf.Max(out_, 1f - Mathf.Abs(Mathf.Clamp((s - b.At) / (s < b.At ? 0.08f : 0.25f), -1f, 1f)));
+            float wide = m.Stance == 1 && m.Id != WcMove.Thunderclap ? 15f : 3f;
+            rhx = Mathf.Lerp(rhx, 23f, out_); rhy = Mathf.Lerp(rhy, wide, out_);
+            lhx = Mathf.Lerp(lhx, 23f, out_); lhy = Mathf.Lerp(lhy, -wide, out_);
         }
     }
 }

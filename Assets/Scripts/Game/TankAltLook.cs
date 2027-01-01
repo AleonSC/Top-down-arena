@@ -22,7 +22,7 @@ namespace Arena
                 float cd = p.Weapon.Id == WeaponId.FlakCannon ? game.FfeLocalCd / Game.FfeWait : p.Weapon.Id == WeaponId.RiotRepeater ? game.BagLocalCd / Game.BagCd
                     : p.Weapon.Id == WeaponId.BoneGuard ? game.BoneFuseLocalCd / Game.BoneFuseCd
                     : p.Weapon.Id == WeaponId.Nimbus ? game.StormLocalCd / Game.NimbusStormCd
-                    : p.Weapon.Id == WeaponId.WindClash ? game.TempestLocalCd / Game.TempestCd
+                    : p.Weapon.Id == WeaponId.WindClash ? game.WcAltLocalCd(p) / Game.WcAltCd  // (the switch's Tailwind and Thunderclap: WindClash.cs)
                     : p.Weapon.Id == WeaponId.TwinTessen ? p.TtGustCd / Game.TtGustCd  // (the Twin Tessen's Kamikaze Gust: TwinTessen.cs)
                     : p.Weapon.Id == WeaponId.Ofuda ? game.OfudaLocalCd / Game.BlastCd  // (the Ofuda's Blast Ofuda: Ofuda.cs)
                     : p.Weapon.Id == WeaponId.AcupunctureNeedles ? game.BloodletLocalCd / Game.BloodletCd  // (Bloodletting: AcupunctureNeedles.cs)
@@ -40,7 +40,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.Nodachi ? game.NodChangeLocalCd(p) / Game.NodChangeCd  // (the switch's Ebb and Surge: Nodachi.cs)
                     : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd
                     : p.Weapon.Id == WeaponId.ArcKnuckles ? game.ChainFistLocalCd / Game.KnuckleChainCd  // (the Arc Knuckles' Chain Fist: ArcKnucklesChain.cs)
-                    : game.LateAltCd(p.Weapon.Id) > 0f ? game.LateAltCd(p.Weapon.Id) : 0f;  // (the late Alts: LateAlts.cs)  // (Wind Clash's Tempest: WindClash.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
+                    : game.LateAltCd(p.Weapon.Id) > 0f ? game.LateAltCd(p.Weapon.Id) : 0f;  // (the late Alts: LateAlts.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
                 if (cd > 0f)
                 {
                     Rgba col = Game.HasLateAlt(p.Weapon.Id) ? Game.LateAltColor(p.Weapon.Id) : p.Weapon.Id == WeaponId.Warhammer ? Game.HamGold : p.Weapon.Id == WeaponId.Vowguard ? Game.VgGold : p.Weapon.Id == WeaponId.Halberd ? Game.HbSpark : p.Weapon.Id == WeaponId.Nodachi ? p.NodStance == 0 ? Game.NodJade : Game.NodVermilion : p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Game.BoneSoul : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : p.Weapon.Id == WeaponId.ArcKnuckles ? Game.ArcBlue : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : p.Weapon.Id == WeaponId.RiotRepeater ? Defs.BulletColor(Defs.RubberBall) : GasPale;

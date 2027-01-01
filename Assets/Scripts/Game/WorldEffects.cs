@@ -105,7 +105,8 @@ namespace Arena
             SummonerAltFxDraws(d);  // the Summoner's late Alts (SummonerAltsLook.cs)
             d[(int)FxKind.BumbleBurst] = (fx, f, t) => DrawBumbleBurstFx(fx);  // BumbleRemoteLook.cs
             d[(int)FxKind.HoneyHarvest] = (fx, f, t) => DrawHoneyHarvestFx(fx);  // HoneybeeLook.cs
-            d[(int)FxKind.WindWave] = (fx, f, t) => DrawWindWave(fx);  // WindClashLook.cs
+            d[(int)FxKind.WindStep] = (fx, f, t) => DrawWindStepFlat(fx);  // WindClashLook.cs
+            d[(int)FxKind.WindHit] = (fx, f, t) => { };  // drawn with the moves (WgDraw)
             d[(int)FxKind.HiveCall] = (fx, f, t) => DrawHiveCallFx(fx);  // HiveCenserLook.cs
             d[(int)FxKind.FtBurst] = (fx, f, t) => { };  // drawn with the streams (FlameStreamLook.cs)
             d[(int)FxKind.ArcBall] = (fx, f, t) => DrawArcBallPlain(fx);  // StaticShockLook.cs (Visual effects on: the glow pass)

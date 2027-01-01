@@ -25,7 +25,7 @@ namespace Arena
             { WeaponId.Flamethrower, 104f },
             { WeaponId.FrostLance, 48f },
             { WeaponId.StormHammer, 60f },
-            { WeaponId.WindClash, 50f },
+            { WeaponId.WindClash, 39f },
             { WeaponId.WaterGun, 71f },
             { WeaponId.GaleGun, 91f },
             { WeaponId.RadiantOrb, 46f },

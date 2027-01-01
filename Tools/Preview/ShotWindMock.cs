@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // WINDCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; windmock.sh runs it, 1 player): Wind Clash's two-stance rework acted out by the real figure and enemies in the real arena
 // (WindMocks below): a move (WindMocks.Moves) by itself, or a list of them in WindMocks.Shows played into each other (`show`: chain one, the switch, chain two, the switch back).
-// `today` and `today-alt` are the combo and the Tempest in the game, played by the game. A mockup: nothing else is played by the game's rules; Docs/WindClashRework.md says what each move is.
+// `game` is Wind Clash as it's built, played by the game itself: Gust's chain, Tailwind, Whirl's chain, Thunderclap. Nothing else here is played by the game's rules; Docs/WindClashRework.md says what each move is.
 // It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock, the hits, the shots) and the Gale Wall mockup's ribbons of wind (ShotGaleMock.cs: GmWind, GmTwister).
 // windmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
@@ -12,26 +12,28 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt"; ArenaApp.WqInk();
-    var m = WindMocks.Of(today ? "crescent" : q[0]); V2 home = new V2(600f, 520f);
+    bool real_ = q[0] == "game"; int altIn = 0; ArenaApp.WqInk();
+    var m = WindMocks.Of(real_ ? "palms" : q[0]); V2 home = new V2(600f, 520f);
     me.Kit = Kit.Elementalist; me.Role = Role.Tank; me.Stats = new Stats(); me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.WeaponOf(WeaponId.WindClash); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
-    foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f)) * (alt ? 0.72f : 1f)));
+    foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", "2.9"), inv); V2 look = new V2(58f, -14f);
-    int from = q.Length > 2 ? int.Parse(q[2]) : Mathf.RoundToInt(m.Real(WindMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : alt ? 210 : today ? 130 : Mathf.RoundToInt(m.Real(WindMocks.To) * 60f), n = 0;
+    int from = q.Length > 2 ? int.Parse(q[2]) : Mathf.RoundToInt(m.Real(WindMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : real_ ? 520 : Mathf.RoundToInt(m.Real(WindMocks.To) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
-    ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; if (today) ArenaApp.LkLifts.Clear();
+    ArenaApp.LkHome = home; ArenaApp.LkNow = real_ ? null : m; if (real_) ArenaApp.LkLifts.Clear();
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real; ArenaApp.WqClock(real);
-      if (today) {
+      if (real_) {  // Fire held, and Alt as each chain ends
         int at = i; g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
         foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-        HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = !alt && at >= 8, WeaponAction = alt && at == 10 };
-        foreach (var e in foes) { if (!alt || at < 0 || foes.IndexOf(e) % 3 != 0) e.FireT = 99f; else if (e.FireT > 1.1f) e.FireT = 0.1f + 0.13f * foes.IndexOf(e); e.Hp = e.MaxHp; }
-        Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos; me.Pos = me.Disp = home;
+        if (i == -30) { me.Combo = 0; me.WcStance = 0; }
+        if (altIn == 0 && (me.Combo & 7) == 4 && me.FireCd <= 0.02f && i > 0) altIn = 1; else if (altIn == 1 && (me.Combo & 7) == 0) altIn = 0;
+        bool alt = altIn == 1; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = at >= 20 && !alt, WeaponAction = alt };
+        foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; }
+        Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos; me.Disp = me.Pos;
       } else {
         g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear();
         foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
@@ -48,14 +50,10 @@ static partial class Shot {
           foreach (float b in f.Struck) if (t >= b && real - m.Real(b) < 0.09f) e.Flash = 0.1f;
         }
         g.Effects.Clear(); g.Zones.Clear();
-        foreach (var w in WindMocks.Waves) {  // today's own waves (WindClashLook.cs)
-          float age = t < w.x ? -1f : real - m.Real(w.x), dur = Game.WcDur((int)w.y); if (age < 0f || age >= dur) continue; var b = m.Base(w.x);
-          g.Effects.Add(new Effect { Kind = FxKind.WindWave, Pos = home + new V2(b.x, b.y), Pos2 = new V2(0f, me.Id * 4 + (int)w.y), Color = Game.WcColor, Radius = 1f, T = age, Dur = dur });
-        }
       }
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); var cam = new V2(0f, 0f); if (!today) for (int k = 0; k < 12; k++) { var b = m.Base(t - k * 0.03f); cam += new V2(b.x, b.y) * (1f / 12f); } set("camFocus", home + look + cam - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? "" : WindMocks.Say(t)); }
+      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); var cam = new V2(0f, 0f); if (!real_) for (int k = 0; k < 12; k++) { var b = m.Base(t - k * 0.03f); cam += new V2(b.x, b.y) * (1f / 12f); } set("camFocus", home + look + cam - new V2(lean.X, -lean.Y)); set("trauma", 0f);
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : real_ ? (me.WcMove == 0 || i < 21 ? "" : Game.WcStanceNames[WindClashMotion.Of(me.WcMove).Stance].ToUpperInvariant() + "  " + WindClashMotion.Of(me.WcMove).Name) : WindMocks.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -98,7 +96,6 @@ namespace Arena
             { "cross", new Move { Name = "Cross Cut", Len = 0.5f, Do = t => { Step(t + 0.08f, 0.08f, 10f); Blade(t + 0.14f, 0.28f, 26f, 112f, 46f, 1f, 30f, 0.5f, 6f); Blade(t + 0.15f, 0.28f, 26f, 112f, 46f, -1f, 30f, -0.5f, 6f); Arc(t + 0.145f, 0.28f, 26f, 112f, 46f, 12f, 8f, 0f); },
                 Body = "h .08 12 -14 46,.14 20 14 24,.2 6 27 14,.32 4 26 16,.5 7 11 27|l .08 14 13 46,.14 22 -13 24,.2 8 -27 14,.32 6 -26 16,.5 20 -5 35|F .08 3,.14 2,.34 2,.5 1|w .08 0,.34 0,.5 20|n .08 -8,.16 30,.32 22,.5 3|c .08 2,.16 9,.32 8,.5 3"
                     + "|R .08 -6 8 0,.16 -9 9 0|L .06 7 -6 0,.1 12 -7 5,.15 15 -7 0,.5 9 -6 0|Q .05 .5,.09 1,.28 1,.42 .25" } },
-            { "crescent", new Move { Name = "Crescent", Len = 0.34f, Do = t => { Wave(t, 0); Arc(t, Game.WcArcDur, Game.WcArcR0, Game.WcArcR1, 55f, 45f, 2f, 1f); }, Body = ArenaApp.WqGame("WindSwipe", false) } },
             { "flurry", new Move { Name = "Palm Flurry", Len = 0.66f, Do = t => { Step(t + 0.05f, 0.34f, 10f); for (int i = 0; i < 6; i++) Ball(t + 0.07f + 0.06f * i + (i == 5 ? 0.03f : 0f), i % 2 == 0 ? 7f : -7f, 29f + 3f * (i % 3), new[] { -14f, 16f, 2f, -24f, 24f, 0f }[i], 100f, i == 5 ? 14f : 9f, 0.13f, i == 5 ? 12f : 2f); },
                 Body = "h .03 2 10 28,.07 28 2 32,.13 4 11 28,.19 28 3 36,.25 4 11 28,.31 28 6 30,.37 0 12 27,.44 2 12 27,.66 7 11 27|l .07 3 -12 28,.13 28 -2 34,.19 4 -12 28,.25 28 -5 32,.31 2 -13 28,.35 -4 -13 28,.4 30 0 33,.5 29 0 33,.66 20 -5 35|B .06 1 3,.1 3 1,.16 1 3,.22 3 1,.28 1 3,.38 3 1,.5 3 1,.66 1 1"
                     + "|w .07 -24,.13 24,.19 -24,.25 26,.31 -26,.4 40,.5 36,.66 20|n .06 20,.34 18,.4 30,.5 26,.66 3|c .06 9,.34 8,.4 11,.5 10,.66 3|R .05 -9 9 0,.66 -8 8 0|L .05 12 -7 0,.36 13 -7 0,.66 9 -6 0|e .03 .6,.07 1,.34 .8,.56 .25|E .08 .6,.13 1,.5 1,.62 .25" } },
@@ -119,7 +116,6 @@ namespace Arena
             { "lap", new Move { Name = "Slipstream Lap", Len = 0.92f, In = 1, Out = 1, Do = t => { Lap(t + 0.12f, t + 0.74f, 86f, 92f); },
                 Body = "h .1 -4 16 20,.18 -18 18 30,.66 -18 18 30,.78 18 14 30,.92 14 3 37|l .1 -2 -14 20,.18 -18 -18 32,.66 -18 -18 32,.78 16 -12 24,.92 14 -2 19|F .1 2,.7 2|w .1 0,.74 0,.92 -8|n .1 26,.18 36,.66 34,.76 -6,.92 10|c .1 14,.18 8,.66 8,.77 13,.92 9|g .18 18,.7 14,.8 2"
                     + "|R .12 2 9 0,.18 16 7 2,.24 -12 7 9,.3 16 7 2,.36 -12 7 9,.42 16 7 2,.48 -12 7 9,.54 16 7 2,.6 -12 7 9,.66 16 7 2,.76 4 11 0,.92 2 11 0|L .12 1 -9 0,.18 -12 -7 9,.24 16 -7 2,.3 -12 -7 9,.36 16 -7 2,.42 -12 -7 9,.48 16 -7 2,.54 -12 -7 9,.6 16 -7 2,.66 -12 -7 9,.76 -4 -11 0,.92 1 -11 0|Q .1 1,.72 1,.88 .5" } },
-            { "ring", new Move { Name = "Clash Ring", Len = 0.62f, In = 1, Out = 1, Do = t => { Wave(t, 3); Round(t + 0.02f, 0.12f, 112f, 60f, 6f, true); }, Body = ArenaApp.WqGame("WindRing", false) } },
 
             // ---- The switches: each does its own move and leaves everyone where the next stance wants them ----
             { "undertow", new Move { Name = "Undertow", Len = 0.82f, In = 0, Out = 1, Do = t => { Suck(t + 0.24f, 0.3f, 260f, 180f, 34); Gathered(t + 0.24f, 0.3f, 260f); Shots(t + 0.3f); Turn(t + 0.44f, t + 0.78f, 64f); },
@@ -144,11 +140,10 @@ namespace Arena
         };
         /// The chain builder's clips: a move cut out of the list it belongs in (so the chain as it is plays without a seam), or, for one that isn't in it, out of the moves before it.
         static readonly Dictionary<string, string> Cuts = new Dictionary<string, string> {
-            { "c-palms", "gust:0" }, { "c-scythe", "gust:1" }, { "c-updraft", "gust:2" }, { "c-ram", "gust:3" }, { "c-cross", "palms cross:1" }, { "c-flurry", "palms flurry:1" }, { "c-crescent", "palms crescent:1" },
-            { "c-drag", "whirl:0" }, { "c-wheel", "whirl:1" }, { "c-twister", "whirl:2" }, { "c-down", "whirl:3" }, { "c-lap", "drag lap:1" }, { "c-ring", "drag ring:1" },
+            { "c-palms", "gust:0" }, { "c-scythe", "gust:1" }, { "c-updraft", "gust:2" }, { "c-ram", "gust:3" }, { "c-cross", "palms cross:1" }, { "c-flurry", "palms flurry:1" },
+            { "c-drag", "whirl:0" }, { "c-wheel", "whirl:1" }, { "c-twister", "whirl:2" }, { "c-down", "whirl:3" }, { "c-lap", "drag lap:1" },
         };
         public static float From, To;  // the part of the list a clip shows (s)
-        public static readonly List<Vector2> Waves = new List<Vector2>();  // today's waves: when, which step
         public static readonly List<float> Thrown = new List<float>();     // when what floats over its palm goes with a move
         internal static ArenaApp.KtClip Pose;
 
@@ -167,7 +162,7 @@ namespace Arena
         {
             int only = -1; if (Cuts.TryGetValue(id, out var cut)) { id = cut.Split(':')[0]; only = int.Parse(cut.Split(':')[1]); }
             bool listed = Shows.TryGetValue(id, out var line), show = listed && only < 0; var ids = (listed ? line : id).Split(' '); int st = Moves[ids[0]].In;
-            m = new LightMock { Look = new V2(92f, 0f), Glow = t => 0f }; walks.Clear(); fx.Clear(); moved.Clear(); ran.Clear(); said.Clear(); stun.Clear(); ways.Clear(); Waves.Clear(); Thrown.Clear(); LapFrom = LapTo = 99f;
+            m = new LightMock { Look = new V2(92f, 0f), Glow = t => 0f }; walks.Clear(); fx.Clear(); moved.Clear(); ran.Clear(); said.Clear(); stun.Clear(); ways.Clear(); Thrown.Clear(); LapFrom = LapTo = 99f;
             foreach (var p in Stage[st]) m.Foes.Add(new LightMock.Foe { Stand = V(p.x, p.y) });
             home = m.Foes.Select(f => f.Stand).ToList(); ends = home.ToList();
             // the body: each move's keys laid after the last one's, from where that one had got to
@@ -223,7 +218,6 @@ namespace Arena
 
         // ---- What a move does ----
         static void Step(float t, float dur, float x) => moved.Add(new Vector4(t, dur, x, 0f));
-        static void Wave(float t, int step) => Waves.Add(new Vector2(t, step));
         static void Hit(int k, float t, float dir, float size, float stop, float shake) { var p = m.Foes[k].At(t); m.Hits.Add(new LightMock.Hit { T = t, At = V(p.x - 5f, p.y, p.z + 26f), Size = size, Dir = dir, Stop = stop, Shake = shake }); }
         static void Thud(float t, float stop, float shake) => m.Hits.Add(new LightMock.Hit { T = t, At = V(-9000f, 0f), Size = 0.01f, Stop = stop, Shake = shake });
         static List<int> Near(float t) { var b = m.Base(t); return Enumerable.Range(0, m.Foes.Count).OrderBy(k => Flat(m.Foes[k].At(t) - b).magnitude).ToList(); }

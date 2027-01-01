@@ -1,10 +1,10 @@
 #!/bin/bash
 # Wind Clash's rework acted out in the 3D view (ShotWindMock.cs, Docs/WindClashRework.md), several clips at once, as videos and sheets.
 #   Tools/Preview/windmock.sh <every>[,<from>,<to>] <clip> ...   -> out/wc-<clip>.mp4 (60 a second) and .png (a sheet)
-# Clips: show (chain one, the switch, chain two, the switch back), gust, whirl, sw-tail, sw-under, a-both; today and today-alt (the combo and the Tempest, played by the game); c-<move>: a move of a
-# chain cut out for the chain builder; or a move by itself: palms scythe updraft ram cross flurry crescent | drag wheel twister down lap ring | tail clap undertow draft.
+# Clips: show (chain one, the switch, chain two, the switch back), gust, whirl, sw-tail, sw-under, a-both, game (Wind Clash as it's built, played by the game itself: both chains and both switches); c-<move>: a move of a
+# chain cut out for the chain builder; or a move by itself: palms scythe updraft ram cross flurry | drag wheel twister down lap | tail clap undertow draft.
 # Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build), CROP (1120x620), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
-# The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
+# The mockup's own acting isn't in the game's code: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/wcsrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1
 if [ "$LKBUILD" != 0 ]; then
