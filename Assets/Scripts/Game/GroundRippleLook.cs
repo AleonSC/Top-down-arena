@@ -108,12 +108,12 @@ namespace Arena
                     return seen == null || fx.Pos2.DistanceTo(fx.Pos) <= Game.HammerCentre(seen.BaseReach) + 1f;
                 }
                 case FxKind.StaffStep:     // Quarterstaff: Lantern Slam
-                    if (code % 10 != 3)
+                    if (code % 10 != QuarterstaffMotion.Slam)
                         return false;
                     game.Players.TryGetValue(code / 10, out owner);
-                    at = (owner != null ? owner.Disp : fx.Pos) + dir * Game.StaffSlamAt;
+                    at = (owner != null ? owner.Disp : fx.Pos) + dir * (Game.StaffSlamAt * (owner != null ? Game.StaffFar(owner) : 1f));
                     reach = owner != null ? game.SlamRadiusOf(owner) : Game.StaffSlamRadius;
-                    age -= StaffLandAt(3);
+                    age -= StaffAgeAt(fx, QuarterstaffMotion.Of(QuarterstaffMotion.Slam), QuarterstaffMotion.Of(QuarterstaffMotion.Slam).Land);
                     return true;
                 case FxKind.NunStep:       // Nunchaku: Hammerfall and the Rotor's landing
                 {
