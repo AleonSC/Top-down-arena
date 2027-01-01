@@ -5,7 +5,7 @@ Status: **third rework is a mockup** (Jan 1, below); **second rework built** (De
 
 ## Third rework: mockup (Jan 1)
 Waiting for the owner's picks; nothing of it is in the game. The owner wants **no stance change** on the Lightbringer: one chain, and an **Alt that
-heals and damages** (Blinding Dawn deals no damage). Pick page: link to come (db `picks`: `chain-light`, and the
+heals and damages** (Blinding Dawn deals no damage). Pick page: https://claude.ai/artifact/BrtMW8Yrd21qj4cqzsLJmg (db `picks`: `chain-light`, and the
 Alts by id). Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `take` is the four-step chain and Sunblades in one go. Numbers are first guesses.
 
 | Id | Chain move | What | Numbers |

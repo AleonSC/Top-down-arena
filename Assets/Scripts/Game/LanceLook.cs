@@ -2,21 +2,15 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Lance, held and swung (Docs/Mockups/lance-rework.html: the Breach, Hook & Haul and the Winged War Lance; the motion is
-    /// Core/LanceMotion.cs, which the host also times the hits from). The Knight's model leaves its arms and weapon out with the
-    /// Lance; this draws both arms, a pauldron on each shoulder, the Winged War Lance in the right glove (an ash shaft, a steel leaf
-    /// head with two lugs, a swallow-tail pennant streaming back, a butt spike), a heater shield on the left arm, and the shadows:
-    ///   - held at the ready, couched along your right side, breathing (DrawLanceIdle, from the player loop);
-    ///   - each chain step (FxKind.LanceStep, Radius = the knight's id * 10 + the step), played from its age with a pale trail off
-    ///     the lance (DrawLanceStepFx); the jabs throw a glowing wedge out along the thrust, the Breaching Thrust a glowing box that
-    ///     slides out to its reach;
-    ///   - Hook & Haul (FxKind.LanceHook): the lance shoots out through the glove to the enemy, a dashed haul line as it hooks,
-    ///     then hauled back in (DrawLanceHookFx);
-    ///   - each enemy a step hits (FxKind.LanceSpark): a white flash and hot streaks along the push; each Impact
-    ///     (FxKind.LanceImpact): an orange burst and ring, and cracks in the floor when it was a wall (its number and tag are
-    ///     Juice.cs's).
-    /// Four diamonds over the knight's head show the chain (DrawLancePips): the fourth glows when the Breaching Thrust is next, or
-    /// when a hook has primed it; a ring under your own feet fills as the hook comes back.
+    /// The Lance, held and swung, in its two stances (Docs/LanceRework.md; the motion is Core/LanceMotion.cs, which the host also times the hits from). On a
+    /// figure in the 3D view the body and both hands are LanceMoves.cs's and the light LanceFxLook.cs's. Here:
+    ///   - without one (the flat look, or Visual effects off) both arms, a pauldron on each shoulder, the Winged War Lance in the right glove (an ash shaft, a
+    ///     steel leaf head with two lugs, a swallow-tail pennant streaming back, a butt spike), a heater shield on the left arm, and the shadows: at the ready
+    ///     (DrawLanceIdle), each move (FxKind.LanceStep, Radius = the knight's id * 16 + the LanceMove) from its age with a pale trail, a glowing wedge off a
+    ///     thrust and a box off a finisher (DrawLanceStepFx), and Hook & Haul (FxKind.LanceHook; DrawLanceHookFx);
+    ///   - each enemy a move hits (FxKind.LanceSpark): a white flash and hot streaks along the push; each Impact (FxKind.LanceImpact): an orange burst and
+    ///     ring, and cracks in the floor when it was a wall (its number and tag are Juice.cs's);
+    ///   - the stance's ring under the feet and the chain's four diamonds over the head (DrawLancePips).
     public partial class ArenaApp
     {
         static readonly Rgba LnGlow = new Rgba(0.588f, 0.831f, 1f), LnHot = new Rgba(0.91f, 0.969f, 1f), LnImp = new Rgba(1f, 0.651f, 0.282f),
@@ -26,30 +20,37 @@ namespace Arena
         const int LnTrailN = 32;
         const float LnTrailDt = 0.003f, LnTrailSpan = 0.1f, LnThrustAt = 0.46f;
 
-        /// The step or hook effect of this player that is playing now (the newest), or null.
+        /// Which move an effect plays, and whose.
+        static LanceMove LanceMoveOf(Effect fx) => fx.Kind == FxKind.LanceHook ? LanceMove.HookHaul : (LanceMove)Mathf.Clamp(Mathf.RoundToInt(fx.Radius) % 16, 1, 10);
+        static int LanceOwnerOf(Effect fx) => Mathf.RoundToInt(fx.Radius) / 16;
+        static bool LanceHooked(Effect fx) => Mathf.RoundToInt(fx.Radius) % 16 == 1;  // (a hook that caught something)
+
+        /// The move of this player that is playing now (the newest), or null.
         Effect LanceFxOf(int id)
         {
             Effect best = null;
             foreach (var fx in game.Effects)
-            {
-                if (fx.T >= fx.Dur || (fx.Kind != FxKind.LanceStep && fx.Kind != FxKind.LanceHook))
-                    continue;
-                if (Mathf.RoundToInt(fx.Radius) / 10 == id && (best == null || fx.T < best.T))
+                if (fx.T < fx.Dur && (fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.LanceHook) && LanceOwnerOf(fx) == id && (best == null || fx.T < best.T))
                     best = fx;
-            }
             return best;
         }
 
-        /// The lance held at the ready, when neither a step nor a hook is playing.
+        /// The lance and shield at the ready, when no move is playing; on a figure, the moves too.
         void DrawLanceIdle(Player p, float t)
         {
             if (p.Weapon.Id != WeaponId.Lance || p.Downed)
                 return;
-            if (LanceFxOf(p.Id) != null)
+            bool figure = KmOn(p);
+            if (figure)
+                LanceHold(p);  // (Views/Models/LanceMoves.cs)
+            else if (LanceFxOf(p.Id) != null)
                 return;
-            var m = LanceMotion.Ready;
-            m.Rr += 0.6f * Mathf.Sin(t * 2.4f);
-            DrawLancePose(p.Disp, p.Aim, m, 0f, false, t, 1f);
+            else
+            {
+                var m = LanceMotion.Ready;
+                m.Rr += 0.6f * Mathf.Sin(t * 2.4f);
+                DrawLancePose(p.Disp, p.Aim, m, 0f, false, t, 1f);
+            }
             DrawLancePips(p, t);
         }
 
@@ -65,55 +66,48 @@ namespace Arena
             return aim;
         }
 
-        /// One chain step, from its effect's age.
+        /// A move without a figure (the flat look, or Visual effects off), from its effect's age.
         void DrawLanceStepFx(Effect fx)
         {
-            int code = Mathf.RoundToInt(fx.Radius), id = code / 10, step = code % 10;
-            if (step < 1 || step > 4)
-                return;
+            var m = LanceMoveOf(fx);
             Player owner;
-            game.Players.TryGetValue(id, out owner);
-            var s = LanceMotion.Steps[step - 1];
-            float c = fx.T, t = Time.time, aimAt = (fx.Pos2 - fx.Pos).Angle;
+            game.Players.TryGetValue(LanceOwnerOf(fx), out owner);
+            if (Ef3D && owner != null && KmOn(owner))
+                return;  // (LanceMoves.cs, LanceFxLook.cs)
+            var s = LanceMotion.Of(m);
+            float c = fx.T, t = Time.time, aimAt = (fx.Pos2 - fx.Pos).Angle, out1 = s.Dur * s.HotR0, from = LanceMotion.MoveFrom(m);
             // Where the thrust's light was left: where you stood as it went out (you step forward through the move).
-            float moved = Mathf.Clamp01((LnThrustAt - LanceMotion.MoveFrom[step - 1]) / (LanceMotion.MoveTo[step - 1] - LanceMotion.MoveFrom[step - 1]));
+            float moved = Mathf.Clamp01((out1 - from) / LanceMotion.MoveTime(m));
             V2 dirAt = V2.FromAngle(aimAt), anchor = fx.Pos + dirAt * (s.Fwd * moved);
-            float q = c - s.Dur * LnThrustAt;
-            if (step == 4)
-                DrawBreachBox(anchor, dirAt, (fx.Pos2 - fx.Pos).Length - s.Fwd * moved, fx.Color.A * 100f, q);
-            if (owner != null && LanceFxOf(id) != fx)
-            {
-                if (step <= 2)
-                    DrawThrustWedge(anchor, dirAt, q);
-                return;  // a newer step (or the hook) by the same player has taken over
-            }
+            bool jab = m == LanceMove.RimJab || m == LanceMove.RunningThrust || m == LanceMove.Hoist || m == LanceMove.PoleVault, newer = owner != null && LanceFxOf(owner.Id) != fx;
+            if (fx.Color.A > 0.05f)
+                DrawBreachBox(anchor, dirAt, (fx.Pos2 - fx.Pos).Length - s.Fwd * moved, fx.Color.A * 100f, c - out1);
+            if (jab)
+                DrawThrustWedge(anchor, dirAt, c - out1);
+            if (newer)
+                return;  // a newer move by the same player has taken over
             V2 o = owner != null ? owner.Disp : fx.Pos;
             float aim = LanceAim(fx, owner, s.Dur);
-            if (step != 3 || !KmWakes(owner))  // (its sweep's real path: Views/Models/KnightMoves.cs)
-                DrawLanceTrail(o, aim, s, c, 0f);
-            if (step <= 2)
-                DrawThrustWedge(anchor, dirAt, q);
+            DrawLanceTrail(o, aim, s, c, 0f);
             DrawLancePose(o, aim, LanceMotion.At(s, c), 0f, c < s.Dur, t, 1f);
             if (owner != null)
                 DrawLancePips(owner, t);
         }
 
-        /// Hook & Haul, from its effect's age: the lance out through the glove to the enemy, the haul line, back in.
+        /// Hook & Haul, from its effect's age: the lance out through the glove to the enemy, the haul line, back in, the shield's bash.
         void DrawLanceHookFx(Effect fx)
         {
-            int code = Mathf.RoundToInt(fx.Radius), id = code / 10;
-            bool hooked = code % 10 == 1;
             Player owner;
-            game.Players.TryGetValue(id, out owner);
-            if (owner != null && LanceFxOf(id) != fx)
+            game.Players.TryGetValue(LanceOwnerOf(fx), out owner);
+            if (owner != null && (Ef3D && KmOn(owner) || LanceFxOf(owner.Id) != fx))
                 return;
-            var s = LanceMotion.Hook;
+            var s = LanceMotion.Of(LanceMove.HookHaul);
             V2 o = owner != null ? owner.Disp : fx.Pos;
             float c = fx.T, t = Time.time, aim = LanceAim(fx, owner, s.Dur), dist = (fx.Pos2 - fx.Pos).Length;
             float slide = LanceMotion.HookSlide(c, dist);
             var m = LanceMotion.At(s, c);
-            float q = c - s.Dur * LanceMotion.HookHit;
-            if (hooked && q >= 0f && q < 0.25f)  // the haul: a dashed line running from where it was hooked to the glove
+            float q = c - LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHit);
+            if (LanceHooked(fx) && q >= 0f && q < 0.25f)  // the haul: a dashed line running from where it was hooked to the glove
             {
                 V2 hand, dir;
                 TwinHand(o, aim, m, true, out hand, out dir);
@@ -481,15 +475,13 @@ namespace Arena
             }
         }
 
-        /// Four diamonds over the knight's head: lit for each step thrown in this chain; the fourth glows when the Breaching
-        /// Thrust is next (or a hook primed it).
+        /// The stance: a ring of its light under the feet (yours dims and fills again until Alt is ready). Over the head, four diamonds: lit for each step thrown
+        /// in this chain; the fourth glows when the finisher is next (or a hook primed it).
         void DrawLancePips(Player p, float t)
         {
-            if (p.Id == game.MyId && game.LanceHookCd > 0f)  // Hook & Haul coming back: a ring filling under your feet
-            {
-                float k = 1f - game.LanceHookCd / Game.HookCooldown;
-                IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, LnGlow.WithAlpha(0.6f), k, 28);
-            }
+            Rgba col = p.LanceRush ? LnEmber : LnGlow, hot = p.LanceRush ? LnEmber.Mix(LnWhite, 0.7f) : LnHot;
+            float cd = p.Id == game.MyId ? game.LanceAltCd(p) : 0f, k = 1f - Mathf.Clamp01(cd / Game.LanceAltCooldown(p));
+            IndRing(p.Disp, p.Def.BodyR + 12f, 3f, col.WithAlpha(0.22f), 3f, col.WithAlpha(cd > 0f ? 0.5f : 0.9f), k, 36);
             int step = TwinBladesMotion.StepOf(p.Combo);
             if (step == 0 && !p.LancePrimed)
                 return;
@@ -499,8 +491,8 @@ namespace Arena
                 V2 at = c + new V2((i - 1.5f) * 10f, 0f);
                 float r = i == 3 ? 3.8f : 2.9f;
                 bool lit = i < step, glow = i == 3 && (p.LancePrimed || step == 3);
-                Rgba col = lit ? LnGlow : glow ? LnHot.WithAlpha(0.55f + 0.35f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.14f);
-                IndOver(p, at, r * 1.414f, glow ? LnHot.WithAlpha(0.95f) : new Rgba(0f, 0f, 0f, 0.6f), (r + (glow ? 0.8f : 0.5f)) * 1.414f, col);  // (a square of side 2r turned to a diamond)
+                Rgba fill = lit ? col : glow ? hot.WithAlpha(0.55f + 0.35f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.14f);
+                IndOver(p, at, r * 1.414f, glow ? hot.WithAlpha(0.95f) : new Rgba(0f, 0f, 0f, 0.6f), (r + (glow ? 0.8f : 0.5f)) * 1.414f, fill);  // (a square of side 2r turned to a diamond)
             }
         }
     }

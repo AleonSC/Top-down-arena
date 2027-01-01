@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// NODCLIP=<move>[+<move>...][,<every>[,<tail>]] (GPU=1 VIEW=3d; nodmock.sh runs it): the Nodachi's rework (Docs/NodachiRework.md) played in the real game, move after move: today's moves, the
-// new ones and the stance switches' own (NodMocks below). Each is a NodachiMotion.Step put in the combo and pressed, so the hits, shoves, stuns, hit-stop and shake are the game's; its body, wake
-// and effects are here. A mockup: nodmock.sh compiles copies of a few game files that ask this one first, so the game has nothing of it. `wait:<s>` in the list holds the pose.
+// NODCLIP=<move>[+<move>...][,<every>[,<tail>]] (GPU=1 VIEW=3d; nodmock.sh runs it): the Nodachi played in the real game, move after move: the game's own steps (t00-t03, t10-t13, surge, ebb), and the two
+// stance changes that weren't picked (NodMocks below; Docs/NodachiRework.md). Each is pressed as a player would, so the hits, shoves, stuns, hit-stop and shake are the game's; an unpicked one's step,
+// body and effects are here. nodmock.sh compiles copies of a few game files that ask this one first, so the game has nothing of it. `wait:<s>` in the list holds the pose.
 static partial class Shot {
   static bool NodMockClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("NODCLIP"); if (env == null) return false;
@@ -20,31 +20,33 @@ static partial class Shot {
     var fire = typeof(Game).GetMethod("FireNodachi", inst); var pending = (List<Swing>)typeof(Game).GetField("pendingSwings", inst).GetValue(g); var fireShot = typeof(Game).GetMethod("EnemyShot", inst); var swap = typeof(Game).GetMethod("HostNodSwitch", inst);
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); float zoom = float.Parse(var_("NODZOOM", "3.3"), inv); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var steps = new List<string>(); int n = 0, at = 0, shot = 0; float next = 0f, end = 1e9f; string say = ""; NodMocks.On = true; ArenaApp.NodPressed.Clear(); V2 cam = home; var clock = typeof(ArenaApp).GetProperty("KtClock", f2);
-    var due = new List<int>();
+    var due = new List<int>(); float turn = float.Parse(var_("NODAIM", "0"), inv) * MathX.Pi / 180f; V2 ahead = V2.FromAngle(turn); Func<V2, V2> T = v => new V2(ahead.X * v.X - ahead.Y * v.Y, ahead.Y * v.X + ahead.X * v.Y); for (int k = 0; k < spots.Length; k++) spots[k] = T(spots[k]); me.Aim = turn;
     for (int i = -40; i < 3000; i++) {
       float now = i / 60f; if (now >= end - 0.001f) break;
       g.State = MatchState.Fighting; me.InvulnT = 9f; me.Hp = me.MaxHp; me.Flash = 0f; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
       for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = e.MaxHp; V2 d = me.Pos + spots[k] - e.Pos; float l = d.Length; if (i < 0) e.Pos = me.Pos + spots[k]; else if (e.AirT <= 0f && l > 1f) e.Pos += d * Math.Min(0.07f, 3.4f / l); }  // (they close in again)
-      HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f) };
+      HostInput = () => new PlayerInput { AimAt = me.Pos + ahead * 240f };
       if (i >= 0 && now >= next - 0.001f) {
         if (at >= list.Length) { if (end > 1e8f) end = now + tail; }
         else if (list[at].StartsWith("wait:")) next = now + float.Parse(list[at++].Substring(5), inv);
         else {
           var m = NodMocks.Of(list[at++]); say = m.Say; bool last = at >= list.Length || list[at].StartsWith("wait:");
-          if (m.Plain) { me.NodSwitchCd = 0f; swap.Invoke(g, new object[] { me }); next = now + m.Step.Dur; }
-          else {
-            (m.Stance == 0 ? NodachiMotion.Storm : NodachiMotion.Guard)[m.Slot] = m.Step; if (m.Body != null) ArenaApp.NodBody(m.Stance * 5 + m.Slot, m.Body); ArenaApp.NodAltMoves(false);
-            me.NodStance = (byte)m.Stance; if (m.Stance == 0) me.NodStorm = (byte)m.Slot; else me.NodGuard = (byte)m.Slot;
-            pending.RemoveAll(s => s.Owner == me.Id && s.Nod && s.Delay > 0f); int had = pending.Count;
-            fire.Invoke(g, new object[] { me, 0f, 1f, 0 }); foreach (var s in pending.Skip(had)) m.Hit?.Invoke(s);
-            ArenaApp.NodPressed.Add(new ArenaApp.NodPress { M = m, At = (float)clock.GetValue(app) + 1f / 60f, O = me.Pos });
-            foreach (float s in m.Shots) due.Add(i + Mathf.RoundToInt(s * 60f)); next = now + (last ? m.Step.Dur : m.Step.Next);
+          if (m.Plain || m.Slot == 4) {
+            NodMocks.Now = m.Plain || m.Body == null ? null : m; if (NodMocks.Now != null) { NodachiMotion.Change[m.Stance] = m.Step; ArenaApp.NodBody(m.Stance * 5 + 4, m.Body); }
+            me.NodStance = (byte)m.From; me.NodSwitchCd = 0f; me.NodEbbCd = me.NodSurgeCd = m.Plain ? 9f : 0f; swap.Invoke(g, new object[] { me }); if (m.Hit != null) foreach (var s in pending.Where(x => x.Owner == me.Id && x.Nod)) m.Hit(s);
+            if (NodMocks.Now != null) ArenaApp.NodPressed.Add(new ArenaApp.NodPress { M = m, At = (float)clock.GetValue(app) + 1f / 60f, O = me.Pos });
+            next = now + (m.Plain || last ? m.Step.Dur : m.Step.Next);
           }
+          else {
+            me.NodStance = (byte)m.Stance; if (m.Stance == 0) me.NodStorm = (byte)m.Slot; else me.NodGuard = (byte)m.Slot;
+            fire.Invoke(g, new object[] { me, turn, 1f, int.Parse(var_("NODEXTRA", "0")) }); next = now + (last ? m.Step.Dur : m.Step.Next);
+          }
+          foreach (float s in m.Shots) due.Add(i + Mathf.RoundToInt(s * 60f));
         }
       }
-      foreach (int s in due) if (s == i) { V2 from = me.Pos + new V2(new[] { 172f, 186f, 198f, 180f, 205f }[shot % 5], new[] { -34f, 16f, -6f, 38f, -24f }[shot++ % 5]), d = me.Pos - from; typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, from, d.Normalized() * 320f, 0f, 3f, 5f, -1, false, 0f }); }
-      Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp; me.Disp = me.Pos; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos;
+      foreach (int s in due) if (s == i) { V2 from = me.Pos + T(new V2(new[] { 172f, 186f, 198f, 180f, 205f }[shot % 5], new[] { -34f, 16f, -6f, 38f, -24f }[shot++ % 5])), d = me.Pos - from; typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, from, d.Normalized() * 320f, 0f, 3f, 5f, -1, false, 0f }); }
+      Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp; me.Disp = me.Pos; me.Aim = turn; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       cam += (me.Disp - cam) * 0.14f; if (i < 0) cam = me.Disp; var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", cam + new V2(44f, -12f) - new V2(lean.X, -lean.Y)); set("trauma", 0f);
       if (i >= 0 && i % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("NODSAY", "0") == "1" ? say : ""); }
@@ -65,7 +67,7 @@ namespace Arena
 
     public static class NodMocks
     {
-        public static bool On;
+        public static bool On; public static NodMove Now;  // the unpicked change last played (null: the game's own)
         const NodachiMotion.Kind Arc = NodachiMotion.Kind.Arc, Jab = NodachiMotion.Kind.Jab, Hop = NodachiMotion.Kind.Hop, Walk = NodachiMotion.Kind.Walk;
         static NodachiMotion.Seg G(NodachiMotion.Kind k, float t0, float t1, float a0, float a1, float reach, float half, float mult, float stun = 0f, float knock = 0f) => new NodachiMotion.Seg { K = k, T0 = t0, T1 = t1, A0 = a0, A1 = a1, Reach = reach, Half = half, Mult = mult, Stun = stun, Knock = knock };
         /// "time angle out ahead length ease" (degrees off the aim; ease 0 smooth, 1 out, 2 in), one after another: the blade seen from above; the body's B and E tip and lift it.
@@ -73,55 +75,20 @@ namespace Arena
             return new NodachiMotion.Key { T = v[0], P = new NodachiMotion.Pose { Th = v[1] * MathX.Pi / 180f, Ext = v[2], Fwd = v[3], Len = v[4] }, E = (byte)v[5] }; }).ToArray();
         static NodMove New(string id, string say, int from, int stance, int slot, float dur, float next, string keys, string body, params NodachiMotion.Seg[] segs) =>
             new NodMove { Id = id, Say = say, From = from, Stance = stance, Slot = slot, Body = body, Step = new NodachiMotion.Step { Name = say, Dur = dur, Next = next, Segs = segs, Keys = Keys(keys) } };
-        static readonly NodachiMotion.Step[] storm = NodachiMotion.Storm.ToArray(), guard = NodachiMotion.Guard.ToArray();
-        static NodMove Today(int stance, int i) { var s = (stance == 0 ? storm : guard)[i]; return new NodMove { Id = "t" + stance + i, Say = s.Name, From = stance, Stance = stance, Slot = i, Step = s, Body = ArenaApp.NodBodyToday(stance == 0 ? i : 5) }; }
+        static readonly NodachiMotion.Step[] change = NodachiMotion.Change.ToArray();
+        static NodMove Today(int stance, int i, int from) { var s = i == 4 ? change[stance] : (stance == 0 ? NodachiMotion.Storm : NodachiMotion.Guard)[i]; return new NodMove { Say = s.Name, From = from, Stance = stance, Slot = i, Step = s, Shots = s.Bats ? new[] { 0f, 0.01f, 0.03f, 0.05f } : new float[0] }; }
+        /// The unpicked change's effects stand in for the game's (the copy of NodachiFxLook.cs asks).
+        public static bool Hides(Effect fx) => Now != null && NodachiMotion.IsChange(Mathf.RoundToInt(fx.Radius) % 100);
+        public static bool Lit(int code, ref float from, ref float to) { if (Now == null || Now.LitFrom < 0f || !NodachiMotion.IsChange(code)) return false; from = Now.LitFrom; to = Now.LitTo; return true; }
 
         public static NodMove Of(string id)
         {
-            if (id.Length == 3 && id[0] == 't') return Today(id[1] - '0', id[2] - '0');
+            if (id.Length == 3 && id[0] == 't') return Today(id[1] - '0', id[2] - '0', id[1] - '0');
+            if (id == "surge" || id == "ebb") return Today(id == "ebb" ? 1 : 0, 4, id == "ebb" ? 0 : 1);
             NodMove m;
             switch (id)
             {
                 // --- Arashi ---------------------------------------------------------------------------------------------------------
-                case "drag":  // the point dragged round on the floor, then ripped up across: they fly
-                    m = New(id, "Hikizuri", 0, 0, 0, 0.76f, 0.5f, ".16 158 4 -4 1 0,.24 128 4 0 1 2,.40 -72 20 4 1 1,.50 -84 16 2 1 0",
-                        "B 0 0 18,.16 4 26,.24 4 30,.33 -12 34,.42 -22 30,.56 -16 14,.76 0 0|E 0 -3,.16 -7,.24 -6,.33 0,.42 7,.76 0|c 0 8,.16 12.5,.24 11,.36 3,.5 4,.76 7|n 0 20,.16 34,.24 26,.38 -4,.76 13|w 0 36,.16 54,.28 10,.4 -46,.5 -44,.76 30|s 0 6,.16 12,.4 -12,.76 0"
-                        + "|u .26 0,.36 5,.44 0|R 0 -12 12 0,.2 -12 12 0,.3 2 12 6,.38 15 11 0,.52 15 11 0,.64 0 11 4,.76 -13 9|L 0 9 -12,.3 4 -12 0,.52 4 -12 0,.76 12 -7", G(Arc, 0.24f, 0.40f, 110f, -72f, 165f, 0f, 1.2f));
-                    m.Hit = s => s.Launch = 0.5f; break;
-                case "kesa":  // from over the left shoulder down to the right hip, a long step under it
-                    m = New(id, "Kesagiri", 0, 0, 1, 0.74f, 0.48f, ".15 -112 -4 -2 1 0,.22 -96 0 0 1 2,.36 92 22 6 1 1,.46 104 16 4 1 0",
-                        "B 0 -14 30,.14 -26 44,.22 -20 46,.34 14 40,.46 16 30,.74 0 0|E 0 8,.14 14,.22 12,.34 -5,.46 -6,.74 0|c 0 4,.14 0,.34 12,.5 11,.74 7|n 0 0,.14 -18,.34 40,.5 32,.74 13|w 0 -34,.14 -50,.22 -30,.34 42,.5 44,.74 36|u .1 0,.2 6,.3 0"
-                        + "|R 0 14 11,.16 10 11 0,.34 -14 13 0,.74 -13 9|L 0 2 -12,.14 2 -11 7,.22 10 -11 8,.3 19 -12 0,.5 19 -12 0,.74 12 -7", G(Arc, 0.22f, 0.36f, -84f, 92f, 170f, 0f, 1.3f));
-                    break;
-                case "gale":  // the blade held out and the whole body thrown round it, twice, walking in
-                    m = New(id, "Tatsumaki", 0, 0, 4, 0.98f, 0.82f, ".16 96 6 0 1 0,.24 84 16 2 1 0,.74 84 20 2 1 0,.84 110 10 0 1 0",
-                        "y .12 0,.2 -30,.46 -380,.74 -720|B 0 6 8,.2 0 16,.46 0 -14,.74 0 16,.98 0 0|E 0 -3,.2 -4,.46 5,.74 -2,.98 0|c 0 10,.14 12,.26 5,.46 1,.62 6,.76 11,.98 7|n 0 22,.2 20,.5 6,.76 22,.98 13|w 0 40,.14 48,.22 10,.74 -10,.98 30|s .14 0,.24 -14,.66 -14,.8 0"
-                        + "|u .2 0,.34 9,.44 11,.58 7,.72 0|R 0 -12 12,.2 -6 13 0,.34 -3 11 9,.6 -3 11 7,.74 -12 13 0,.98 -13 9|L 0 9 -12,.24 4 -12 0,.36 3 -7 3,.6 3 -7 2,.72 12 -12 0,.98 12 -7", G(Walk, 0.1f, 0.74f, 0f, 0f, 110f, 0f, 0f), G(Arc, 0.22f, 0.46f, 80f, -280f, 180f, 0f, 0.8f), G(Arc, 0.46f, 0.72f, 80f, -280f, 180f, 0f, 0.8f));
-                    m.Air = (a, o, t, glow) => a.NodGale(o, t, glow); break;
-                case "split":  // up off the floor with it back over the head, and all of it down the middle: the floor opens
-                    m = New(id, "Kabuto-wari", 0, 0, 0, 1.3f, 1.06f, ".18 40 0 -4 1 0,.34 4 -6 -2 1 0,.50 0 -4 2 1 0,.60 0 22 12 1 2,.92 0 20 10 1 0",
-                        "B 0 0 0,.18 -50 10,.34 -138 0,.5 -158 0,.56 -70 0,.6 11 0,.92 12 0,1.3 0 0|E 0 0,.18 4,.34 12,.5 15,.6 -4,.92 -5,1.3 0|c 0 9,.16 13,.28 0,.5 -3,.6 14,.9 12.5,1.3 7|n 0 20,.16 30,.34 -22,.5 -34,.6 58,.9 50,1.3 13|w 0 30,.34 0,.9 0,1.3 38|s 0 0"
-                        + "|u .18 0,.34 26,.44 30,.52 24,.6 0|R 0 -10 12,.18 -10 12 0,.34 -14 9 8,.5 -15 9 12,.6 -15 13 0,.92 -15 13 0,1.3 -13 9|L 0 10 -12,.18 9 -12 0,.34 6 -8 14,.5 8 -8 14,.6 17 -13 0,.92 17 -13 0,1.3 12 -7", G(Walk, 0.12f, 0.6f, 0f, 0f, 90f, 0f, 0f), G(Jab, 0.57f, 0.64f, 0f, 0f, 270f, 32f, 3.2f));
-                    m.LitFrom = 0.5f; m.LitTo = 0.66f; m.Step.Finisher = true; m.Hit = s => { s.Stun = 0.8f; s.StarStun = true; s.Knock = 20f; s.Heavy = true; }; m.Floor = (a, o, t) => a.NodCrack(o + new V2(90f, 0f), t - 0.6f); m.Air = (a, o, t, glow) => a.NodSplit(o + new V2(90f, 0f), t - 0.6f, glow); break;
-                // --- Mamori ---------------------------------------------------------------------------------------------------------
-                case "flick":  // a short turn of the wrists, low left to high right: small shots go back where they came from
-                    m = New(id, "Suriage", 1, 1, 1, 0.54f, 0.38f, ".09 -78 -4 -2 1 0,.13 -74 0 0 1 2,.27 66 14 6 1 1,.36 58 8 4 1 0",
-                        "B 0 0 -6,.09 4 -14,.13 2 -16,.27 -16 -22,.36 -14 -12,.54 0 0|E 0 6,.09 3,.27 9,.36 10,.54 8|c 0 7,.09 11,.25 4,.34 5,.54 7|n 0 4,.09 16,.25 -4,.54 6|w 0 10,.09 -42,.27 42,.36 38,.54 38|R 0 -13 9,.54 -14 8|L 0 11 -7,.1 12 -8 3,.2 17 -9 0,.38 17 -9 0,.54 13 -6", G(Arc, 0.13f, 0.27f, -74f, 66f, 145f, 0f, 0.7f));
-                    m.Hit = s => s.Deflect = true; m.Shots = new[] { 0f, 0.01f, 0.03f, 0.05f }; m.Air = (a, o, t, glow) => a.NodFan(o, t - 0.14f, glow); break;
-                case "flash":  // drawn back to the hip and held: one cut, too quick to see; they come apart a moment later
-                    m = New(id, "Issen", 1, 1, 2, 1.14f, 0.94f, ".16 172 -8 -8 1 0,.42 176 -12 -10 1 0,.49 -28 26 16 1 1,.78 -34 24 14 1 0",
-                        "B 0 0 0,.16 6 -6,.42 8 -6,.49 -2 6,.78 -4 6,1.14 0 0|E 0 6,.16 -3,.42 -5,.49 1,.78 2,1.14 8|c 0 7,.16 11,.42 13,.49 11.5,.78 11,1.14 8|n 0 6,.16 22,.42 30,.49 36,.78 30,1.14 6|w 0 30,.16 56,.42 62,.49 -44,.78 -42,1.14 40|s 0 0"
-                        + "|R 0 -13 9,.16 -13 10 0,.42 -14 11 0,.49 18 11 0,.8 18 11 0,.96 2 10 4,1.14 -15 7|L 0 11 -7,.42 11 -9 0,.49 -12 -10 0,.8 -12 -10 0,1.0 4 -8 3,1.14 14 -5", G(Walk, 0.40f, 0.49f, 0f, 0f, 30f, 0f, 0f), G(Jab, 0.645f, 0.655f, 0f, 0f, 330f, 34f, 2.8f));
-                    m.LitFrom = 0.42f; m.LitTo = 0.53f; m.Step.Finisher = true; m.Air = (a, o, t, glow) => a.NodFlash(o + new V2(30f, 0f), t, glow); break;
-                // --- The switch: into Mamori, and back to Arashi ----------------------------------------------------------------------
-                case "ebb-in":  // a wide cut on the way back out, down behind the point
-                    m = New(id, "Ebb", 0, 1, 4, 0.62f, 0.42f, ".06 112 0 0 1 0,.22 -70 18 0 1 1,.30 -64 10 0 1 0,.42 10 -2 4 1 0",
-                        "B 0 0 10,.06 0 16,.22 -6 -12,.42 -4 0,.62 0 0|E 0 0,.06 2,.22 6,.42 9,.62 8|c 0 6,.05 9,.12 1,.26 12,.36 11,.62 8|n 0 10,.06 20,.16 -10,.28 20,.62 6|w 0 40,.06 46,.22 -40,.34 10,.62 40|u .03 0,.13 12,.24 0|R 0 -12 10 0,.12 -8 10 8,.24 -20 11 0,.62 -15 7|L 0 9 -10 0,.14 12 -8 8,.26 16 -9 0,.62 14 -5", G(Hop, 0f, 0.24f, 0f, 0f, -110f, 0f, 0f), G(Arc, 0.06f, 0.22f, 100f, -70f, 160f, 0f, 1f, 0f, 30f));
-                    m.Floor = (a, o, t) => a.NodSkid(o + new V2(-52f, 0f), o + new V2(-110f, 0f), t - 0.16f); m.Air = (a, o, t, glow) => a.NodDust(o + new V2(-110f, 0f), t - 0.22f, 1f, glow); break;
-                case "ebb-out":  // through them, low, and up across on the far side
-                    m = New(id, "Surge", 1, 0, 4, 0.72f, 0.5f, ".09 150 -4 -4 1 0,.18 134 4 2 1 2,.34 -78 20 4 1 1,.44 -88 14 2 1 0",
-                        "B 0 0 14,.09 2 20,.18 2 26,.34 -16 28,.48 -12 12,.72 0 0|E 0 0,.09 -5,.18 -4,.34 7,.72 0|c 0 8,.08 12,.2 9,.34 5,.5 7,.72 7|n 0 18,.08 42,.2 38,.34 4,.72 13|w 0 40,.1 56,.34 -46,.48 -40,.72 36|u .05 0,.12 5,.22 0|R 0 -14 10,.1 -18 9 4,.22 14 11 0,.46 15 11 0,.72 -13 9|L 0 12 -8,.1 16 -9 3,.24 -12 -11 0,.46 -12 -11 0,.72 12 -7", G(Hop, 0f, 0.24f, 0f, 0f, 150f, 0f, 0f), G(Arc, 0.18f, 0.34f, 110f, -78f, 165f, 0f, 1.1f));
-                    m.Hit = s => s.Launch = 0.4f; m.Floor = (a, o, t) => a.NodSkid(o, o + new V2(140f, 0f), t - 0.04f); m.Air = (a, o, t, glow) => a.NodRush(o, t, glow); break;
                 case "root-in":  // driven into the floor: a ring goes out that stops shots and shoves
                     m = New(id, "Root", 0, 1, 4, 0.78f, 0.56f, ".12 20 0 0 1 0,.20 0 0 6 1 0,.27 0 -6 8 .46 2,.50 0 -6 8 .46 0",
                         "B 0 -20 0,.12 -84 0,.2 -100 0,.27 82 0,.5 82 0,.64 20 0,.78 0 0|E 0 6,.12 16,.2 20,.27 6,.5 6,.78 9|c 0 4,.14 -2,.2 -3,.27 13,.5 12.5,.78 8|n 0 0,.18 -18,.27 38,.5 34,.78 6|w 0 20,.2 0,.5 0,.78 40|u .08 0,.18 8,.27 0|R 0 -12 10 0,.27 -12 13 0,.55 -12 13 0,.78 -15 7|L 0 11 -9 0,.27 11 -13 0,.55 11 -13 0,.78 14 -5", G(Arc, 0.27f, 0.29f, 180f, -180f, 130f, 0f, 0.7f, 0f, 70f));
@@ -151,157 +118,12 @@ namespace Arena
     {
         public class NodPress { public NodMove M; public float At; public V2 O; }
         public static readonly List<NodPress> NodPressed = new List<NodPress>();
-        static NjMove[] nodToday; static NjMove nodGo, nodEnd;
-        static void NodKeep() { if (nodToday != null) return; nodToday = NjFire[WeaponId.Nodachi]; var all = new NjMove[10]; for (int i = 0; i < 10; i++) all[i] = nodToday[Mathf.Min(i, 5)]; NjFire[WeaponId.Nodachi] = all; nodGo = NjAlts[WeaponId.Nodachi].Go; nodEnd = NjAlts[WeaponId.Nodachi].End; }
-        public static string NodBodyToday(int i) => "=" + i;
-        public static void NodBody(int slot, string s) { NodKeep(); NjFire[WeaponId.Nodachi][slot] = s[0] == '=' ? nodToday[s[1] - '0'] : (NjMove)s; }
-        public static void NodAltMoves(bool on) { NodKeep(); var a = NjAlts[WeaponId.Nodachi]; a.Go = on ? nodGo : null; a.End = on ? nodEnd : null; }
+        public static void NodBody(int slot, string s) { NjFire[WeaponId.Nodachi][slot] = (NjMove)s; }
 
-        // --- The wake: the blade's own path through the air (WeaponBlender.cs's copy tells where it was drawn) ------------------------------
-        struct NodAt { public Vector3 In, Tip; public float T, E; public int Stance; public float Reach; }
-        readonly List<NodAt> nodPath = new List<NodAt>();
-        const float NodLife = 0.2f;
+        void NodMockFx(bool glow) { float now = KtClock; foreach (var n in NodPressed) { float t = now - n.At; if (t >= 0f && t <= n.M.Step.Dur + 0.9f) n.M.Air?.Invoke(this, n.O, t, glow); } }
+        void NodMockFloor() { foreach (var n in NodPressed) { float t = KtClock - n.At; if (t >= 0f && t < n.M.Step.Dur + 1.1f) n.M.Floor?.Invoke(this, n.O, t); } }
 
-        void NodMockSee(Player p, WpItem w, Vector3 at, Vector3 x)
-        {
-            if (!NodMocks.On || w.G == null || w.G.Name != "NodachiBlade" || p.Id != game.MyId) return;
-            float now = KtClock, u = w.Px / mU; Vector3 tip = M3W(at + x * (99f * w.Sx * u)), root = M3W(at + x * (22f * w.Sx * u));
-            if (nodPath.Count > 0 && nodPath[nodPath.Count - 1].T >= now) return;
-            float e = 0f; if (nodPath.Count > 0) { var l = nodPath[nodPath.Count - 1]; V2 moved = new V2(tip.x - l.Tip.x, tip.y - l.Tip.y); float v = Mathf.Sqrt(moved.LengthSq + (tip.z - l.Tip.z) * (tip.z - l.Tip.z)) / Mathf.Max(0.004f, now - l.T); e = Mathf.Clamp01((v - 650f) / 900f); }
-            float reach = 0f; if (NodPressed.Count > 0) { var n = NodPressed[NodPressed.Count - 1]; float t = now - n.At, from = n.M.LitFrom, to = n.M.LitTo; if (from < 0f) { from = 9f; to = 0f; foreach (var g in n.M.Step.Segs) if (g.K != NodachiMotion.Kind.Hop && g.K != NodachiMotion.Kind.Walk) { from = Mathf.Min(from, g.T0 - 0.03f); to = Mathf.Max(to, g.T1 + 0.05f); } } if (t < from || t > to) e *= 0.16f;
-                if (now - n.At < n.M.Step.Dur) foreach (var g in n.M.Step.Segs) if (g.K == NodachiMotion.Kind.Arc && g.T1 - g.T0 > 0.05f) reach = Mathf.Max(reach, g.Reach); }
-            nodPath.Add(new NodAt { In = root, Tip = tip, T = now, E = e, Stance = NodPressed.Count > 0 ? NodPressed[NodPressed.Count - 1].M.Stance : p.NodStance, Reach = reach });
-            while (nodPath.Count > 0 && now - nodPath[0].T > NodLife) nodPath.RemoveAt(0);
-        }
-
-        static Vector3 NodCurve(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float u) { float u2 = u * u, u3 = u2 * u; return (b * 2f + (c - a) * u + (a * 2f - b * 5f + c * 4f - d) * u2 + (b * 3f - a - c * 3f + d) * u3) * 0.5f; }
-
-        void NodWake(bool glow)
-        {
-            if (nodPath.Count < 2) return; var me = game.Players[game.MyId]; EfBegin(me.Disp); const int cut = 5;
-            for (int i = 1; i < nodPath.Count; i++)
-            {
-                NodAt a = nodPath[Mathf.Max(0, i - 2)], b = nodPath[i - 1], c = nodPath[i], d = nodPath[Mathf.Min(nodPath.Count - 1, i + 1)]; if (b.E + c.E < 0.02f) continue;
-                Rgba edge = c.Stance == 0 ? new Rgba(1f, 0.95f, 0.92f) : new Rgba(0.92f, 1f, 0.97f), body = c.Stance == 0 ? Game.NodVermilion : Game.NodJade, deep = body.Darkened(0.45f); Vector3 p0 = b.In, p1 = b.Tip; float ea = b.E * Mathf.Clamp01(1f - (KtClock - b.T) / NodLife);
-                for (int k = 1; k <= cut; k++)
-                {
-                    float u = k / (float)cut, e = Mathf.Lerp(b.E, c.E, u) * Mathf.Clamp01(1f - (KtClock - Mathf.Lerp(b.T, c.T, u)) / NodLife); Vector3 q0 = NodCurve(a.In, b.In, c.In, d.In, u), q1 = NodCurve(a.Tip, b.Tip, c.Tip, d.Tip, u);
-                    EfSliceAt(new V2((p1.x + q1.x) * 0.5f, (p1.y + q1.y) * 0.5f)); Func<Vector3, Vector3, float, float, Vector3> at = (x, y, v, left) => Vector3.Lerp(x, y, 1f - (1f - v) * left);
-                    Vector3 pi = at(p0, p1, 0.12f, ea), qi = at(q0, q1, 0.12f, e), pm = at(p0, p1, 0.62f, ea), qm = at(q0, q1, 0.62f, e), pe = at(p0, p1, 0.9f, ea), qe = at(q0, q1, 0.9f, e);
-                    if (glow) TmStrip(pm, qm, q1, p1, body.WithAlpha(0f), body.WithAlpha(0f), body.WithAlpha(0.55f * e), body.WithAlpha(0.55f * ea));
-                    else
-                    {
-                        TmStrip(pi, qi, qm, pm, deep.WithAlpha(0f), deep.WithAlpha(0f), body.WithAlpha(0.42f * e), body.WithAlpha(0.42f * ea)); TmStrip(pm, qm, q1, p1, body.WithAlpha(0.42f * ea), body.WithAlpha(0.42f * e), body.Mix(edge, 0.45f).WithAlpha(0.85f * e), body.Mix(edge, 0.45f).WithAlpha(0.85f * ea));
-                        TmStrip(pe, qe, q1, p1, edge.WithAlpha(0.2f * ea), edge.WithAlpha(0.2f * e), edge.WithAlpha(0.98f * e), edge.WithAlpha(0.98f * ea));
-                        float far = Mathf.Max(0f, c.Reach - 128f); if (far > 4f) { Vector3 pw = (p1 - p0).normalized * far, qw = (q1 - q0).normalized * far; TmStrip(p1, q1, q1 + qw, p1 + pw, body.WithAlpha(0.3f * ea), body.WithAlpha(0.3f * e), body.WithAlpha(0f), body.WithAlpha(0f)); }
-                    }
-                    p0 = q0; p1 = q1; ea = e;
-                }
-            }
-            // the point on the floor: sparks
-            for (int i = 1; i < nodPath.Count; i++)
-            {
-                var b = nodPath[i - 1]; var c = nodPath[i]; float age = KtClock - c.T; V2 go = new V2(c.Tip.x - b.Tip.x, c.Tip.y - b.Tip.y); if (c.Tip.z > 9f || go.Length < 4f) continue; int seed = (int)(c.T * 977f);
-                for (int k = 0; k < 4; k++) { float v = age / (0.1f + 0.1f * Mathf.Abs(EfNoise(seed + k))); if (v >= 1f) continue; V2 dir = V2.FromAngle(go.Angle + 0.7f * EfNoise(seed + k * 3)); Vector3 s = new Vector3(c.Tip.x + dir.X * 46f * v, c.Tip.y + dir.Y * 46f * v, 2f + 46f * v * (1.1f - v) * (1f + EfNoise(seed + k * 7))); Vector3 w = s - new Vector3(dir.X * 9f, dir.Y * 9f, 5f * (1f - 2f * v)); EfBar(s, w, glow ? 3.4f : 1.7f, 0.3f, new Rgba(1f, 0.82f, 0.45f, 1f - v), new Rgba(1f, 0.5f, 0.25f, 0f)); }
-            }
-            EfEnd();
-        }
-
-        void NodMockFx(bool glow)
-        {
-            if (!NodMocks.On) return; NodWake(glow); float now = KtClock;
-            foreach (var n in NodPressed)
-            {
-                float t = now - n.At; if (t < 0f || t > n.M.Step.Dur + 0.9f) continue; n.M.Air?.Invoke(this, n.O, t, glow);
-                foreach (var g in n.M.Step.Segs)  // a thrust: a lance of light down its line
-                {
-                    if (g.K != NodachiMotion.Kind.Jab || n.M.Body[0] != '=') continue; float a = t - NodachiMotion.HitAt(g) + 0.02f; if (a < 0f || a > 0.16f) continue; float u = a / 0.16f; var me = game.Players[game.MyId]; V2 d = V2.FromAngle(g.A0 * MathX.Pi / 180f), c0 = me.Disp + d * 50f, c1 = me.Disp + d * (g.Reach + 14f * u);
-                    EfBegin(c0, 25f); Vector3 p = new Vector3(c0.X, c0.Y, 25f), q = new Vector3(c1.X, c1.Y, 25f); NodLens(p, q, (glow ? 15f : 8f) * (1f - u), Game.NodJade.WithAlpha((glow ? 0.5f : 0.75f) * (1f - u))); if (!glow) NodLens(p, q, 3.2f * (1f - u), Rgba.White.WithAlpha(0.95f * (1f - u))); EfEnd();
-                }
-            }
-        }
-
-        void NodMockFloor() { if (!NodMocks.On) return; foreach (var n in NodPressed) { float t = KtClock - n.At; if (t >= 0f && t < n.M.Step.Dur + 1.1f) n.M.Floor?.Invoke(this, n.O, t); } }
-
-        // --- What the moves throw up (from a place on the floor, seconds since; `glow`: the additive pass) ------------------------------------
-        static float NodOut(float u) { u = 1f - Mathf.Clamp01(u); return 1f - u * u * u; }
-        static Vector3 Nv(V2 p, float z) => new Vector3(p.X, p.Y, z);
-        static readonly Rgba NodStone = new Rgba(0.3f, 0.31f, 0.36f), NodStoneDark = new Rgba(0.13f, 0.13f, 0.17f), NodStoneLite = new Rgba(0.6f, 0.62f, 0.7f), NodDirt = new Rgba(0.5f, 0.52f, 0.6f);
-
-        /// A stroke thick in its middle, gone at both ends.
-        void NodLens(Vector3 a, Vector3 b, float w, Rgba col) { const int n = 10; for (int i = 0; i < n; i++) { float u = i / (float)n, v = (i + 1) / (float)n; EfBar(Vector3.Lerp(a, b, u), Vector3.Lerp(a, b, v), w * Mathf.Sin(MathX.Pi * (0.06f + 0.94f * u)), w * Mathf.Sin(MathX.Pi * Mathf.Min(1f, 0.06f + 0.94f * v)), col, col); } }
-
-        public void NodDust(V2 c, float a, float k, bool glow)
-        {
-            if (a < 0f || a > 0.5f || glow) return; EfBegin(c, 5f); for (int i = 0; i < 10; i++) { float v = a / (0.36f + 0.1f * EfNoise(i)); if (v >= 1f) continue; V2 q = c + V2.FromAngle(i * MathX.Tau / 10f + 0.3f * EfNoise(i * 5)) * (k * (10f + 34f * NodOut(v))); EfPuff(q, 4f + 9f * v, k * (5f + 8f * v), NodDirt.WithAlpha(0.34f * (1f - v))); } EfEnd();
-        }
-
-        public void NodGale(V2 o, float t, bool glow)
-        {
-            if (t < 0.2f || t > 0.95f) return; var me = game.Players[game.MyId]; float u = (t - 0.2f) / 0.75f, on = Mathf.Clamp01(u * 5f) * Mathf.Clamp01((1f - u) * 2.4f); V2 c = me.Disp; EfBegin(c, 8f);
-            for (int k = 0; k < 3; k++)  // the wind it drags round with it
-            {
-                float a0 = -t * (15f - k * 2f) + k * 2.1f, r = 62f + 34f * k, z = 8f + 15f * k; const int n = 16; Vector3 was = Vector3.zero;
-                for (int i = 0; i <= n; i++) { float w = i / (float)n; Vector3 q = Nv(c + V2.FromAngle(a0 + 2.1f * w) * (r + 7f * w), z + 7f * w); if (i > 0) EfBar(was, q, (glow ? 7f : 3.6f) * (1f - w), (glow ? 7f : 3.6f) * (1f - w - 1f / n), (k == 1 ? Game.NodVermilion : Game.NodSteel).WithAlpha((glow ? 0.25f : 0.6f) * on * (1f - w)), (k == 1 ? Game.NodVermilion : Game.NodSteel).WithAlpha((glow ? 0.25f : 0.6f) * on * (1f - w))); was = q; }
-            }
-            if (!glow) for (int i = 0; i < 12; i++) { float f = Mathf.Repeat(t * 1.9f + i * 0.383f, 1f), a = -t * 9f + i * 1.7f; EfPuff(c + V2.FromAngle(a) * (44f + 74f * f), 4f + 16f * f, 5f + 7f * f, NodDirt.WithAlpha(0.3f * on * (1f - f))); }
-            EfEnd();
-        }
-
-        /// Kabuto-wari's crack: down the line from where it lands.
-        public void NodCrack(V2 o, float a)
-        {
-            if (a < 0f || a > 1.3f) return; float grow = NodOut(a / 0.16f), cool = Mathf.Clamp01((1.3f - a) / 0.5f), hot = Mathf.Clamp01(1f - a / 0.7f); V2 was = o + new V2(38f, 0f); const int n = 11;
-            for (int i = 1; i <= n; i++)
-            {
-                float u = i / (float)n; if (u > grow + 0.02f) break; V2 p = o + new V2(38f + 232f * u, 9f * EfNoise(i * 7 + 2) * (i % 2 == 0 ? 1f : -1f)); float w = 13f * (1.1f - u); Line(was, p, w, new Rgba(0.02f, 0.02f, 0.03f, 0.92f * cool)); if (hot > 0f) Line(was, p, w * 0.42f, Game.NodVermilion.WithAlpha(0.95f * hot));
-                if (i % 2 == 0) for (int s = -1; s <= 1; s += 2) { V2 b = p + new V2(13f + 7f * EfNoise(i), s * (22f + 9f * EfNoise(i * 3))) * (1.15f - 0.5f * u); Line(p, b, 4f * (1.1f - u), new Rgba(0.02f, 0.02f, 0.03f, 0.85f * cool)); if (hot > 0.2f) Line(p, b, 1.5f * (1.1f - u), Game.NodVermilion.WithAlpha(0.8f * hot)); }
-                was = p;
-            }
-        }
-
-        /// ... and the slabs standing up along it, the light in it.
-        public void NodSplit(V2 o, float a, bool glow)
-        {
-            if (a < 0f || a > 1.1f) return;
-            if (a < 0.2f) { V2 c = o + new V2(112f, 0f); EfBegin(c, 8f); EfPuff(c, 10f, 54f * (1f - a / 0.24f), (glow ? Game.NodVermilion : Rgba.White).WithAlpha(0.8f * (1f - a / 0.2f))); EfEnd(); }
-            for (int i = 0; i < 20; i++)
-            {
-                int k = i / 2, s = i % 2 == 0 ? 1 : -1; float x = 52f + 23f * k, b = a - 0.014f * k; if (b < 0f) continue; float up = NodOut(b / 0.1f) * (1f - Mathf.Clamp01((b - 0.45f) / 0.45f)); if (up <= 0.01f) continue; float h = (30f + 13f * EfNoise(i * 3)) * (1.15f - 0.05f * k) * up; V2 f = o + new V2(x + 4f * EfNoise(i), s * (9f + 4f * EfNoise(i * 7))); EfBegin(f, 4f);
-                if (glow) EfPuff(f, 6f, 15f, Game.NodVermilion.WithAlpha(0.3f * Mathf.Clamp01(1f - b / 0.5f))); else EfCrystal(Nv(f, -3f), Nv(f + new V2(7f + 5f * EfNoise(i * 5), s * (11f + 6f * EfNoise(i * 11))) * up, h), 8.5f - 0.35f * k, NodStoneDark.Mix(Game.NodVermilion, 0.4f * Mathf.Clamp01(1f - b / 0.5f)), NodStone.Mix(NodStoneLite, 0.3f), 0.55f, 0.9f, 0.25f, 5); EfEnd();
-            }
-            if (!glow) for (int i = 0; i < 26; i++) { float v = a / (0.5f + 0.2f * EfNoise(i)); if (v >= 1f) continue; V2 f = o + new V2(50f + 210f * Mathf.Repeat(i * 0.618f, 1f) + 20f * v, EfNoise(i * 3) * (12f + 52f * v)); float z = 4f + (70f + 30f * EfNoise(i * 9)) * v - 84f * v * v; EfBegin(f, z); if (i % 3 == 0) EfPuff(f, 8f + 12f * v, 8f + 12f * v, NodDirt.WithAlpha(0.3f * (1f - v))); else if (z > 0f) EfShard(Nv(f, z), 3.4f + EfNoise(i * 5), a * 9f + i, NodStone.WithAlpha(1f)); EfEnd(); }
-        }
-
-        /// Suriage: a fan of light where the shots turn.
-        public void NodFan(V2 o, float a, bool glow)
-        {
-            if (a < 0f || a > 0.26f) return; float u = a / 0.26f; EfBegin(o, 26f);
-            for (int i = 0; i < 9; i++) { float g = -0.72f + 0.18f * i, k = Mathf.Sin(MathX.Pi * (i + 0.5f) / 9f), r = 92f + 34f * NodOut(u); V2 d = V2.FromAngle(g); NodLens(Nv(o + d * r, 26f), Nv(o + d * (r + (16f + 22f * k) * (1f - 0.4f * u)), 26f), (glow ? 6f : 3f) * (1f - u), (glow ? Game.NodJade : Game.NodJade.Mix(Rgba.White, 0.5f)).WithAlpha(1f - u)); }
-            EfEnd();
-        }
-
-        /// Issen: the held breath, the line, and the line opening.
-        public void NodFlash(V2 o, float t, bool glow)
-        {
-            V2 c = o + new V2(165f, 0f);
-            if (t > 0.1f && t < 0.45f) { float u = (t - 0.1f) / 0.35f; V2 hip = game.Players[game.MyId].Disp; EfBegin(hip, 20f); for (int i = 0; i < 12; i++) { float f = Mathf.Repeat(u * 1.6f + i * 0.382f, 1f); V2 d = V2.FromAngle(i * 2.4f); Vector3 q = Nv(hip + d * (74f * (1f - f)), 22f + 20f * EfNoise(i) * (1f - f)), w = Nv(hip + d * (74f * (1f - f) + 13f), 22f + 20f * EfNoise(i) * (1f - f)); EfBar(q, w, glow ? 4f : 2f, 0.3f, Game.NodJade.WithAlpha(f * u), Game.NodJade.WithAlpha(0f)); } EfEnd(); }
-            float a = t - 0.455f; if (a < 0f || a > 0.75f) return; Vector3 p = Nv(o + new V2(18f, 0f), 24f), e = Nv(o + new V2(345f, 0f), 24f); float open = a < 0.19f ? 0f : Mathf.Clamp01((a - 0.19f) / 0.5f), thin = a < 0.19f ? 1f : 1f - open; EfBegin(c, 24f);
-            float w0 = a < 0.05f ? 16f - 200f * a : a < 0.19f ? 4.5f : 24f * (1f - open) * (1f - open); NodLens(p, e, (glow ? 2.6f : 1.5f) * w0, Game.NodJade.WithAlpha((glow ? 0.45f : 0.7f) * thin)); if (!glow) NodLens(p, e, w0 * 0.7f, Rgba.White.WithAlpha(thin));
-            if (a >= 0.19f) for (int i = 0; i < 30; i++) { float v = open * (1.2f + 0.5f * EfNoise(i)); if (v >= 1f) continue; V2 f = o + new V2(30f + 300f * Mathf.Repeat(i * 0.618f, 1f) + 26f * v, EfNoise(i * 3) * 46f * NodOut(v)); float z = 24f + 30f * EfNoise(i * 7) * v - 10f * v * v; if (glow) EfPuff(f, z, 6f * (1f - v), Game.NodJade.WithAlpha(0.5f * (1f - v))); else EfShard(Nv(f, Mathf.Max(1f, z)), 4.6f * (1f - 0.6f * v), v * 7f + i, Game.NodJade.Mix(Rgba.White, 0.35f).WithAlpha(1f - v)); }
-            EfEnd();
-        }
-
-        public void NodSkid(V2 a, V2 b, float t) { if (t < 0f || t > 0.8f) return; float f = 1f - t / 0.8f, g = NodOut(t / 0.12f); for (int s = -1; s <= 1; s += 2) { V2 o = new V2(0f, 8f * s); Line(a + o, V2.Lerp(a, b, g) + o, 4f * f + 0.5f, new Rgba(0.03f, 0.03f, 0.05f, 0.5f * f)); } }
-
-        /// Surge: the air it goes through.
-        public void NodRush(V2 o, float t, bool glow)
-        {
-            if (t < 0f || t > 0.42f) return; float go = NodOut(t / 0.24f), fade = 1f - Mathf.Clamp01((t - 0.14f) / 0.28f); EfBegin(o + new V2(75f, 0f), 20f);
-            for (int i = 0; i < 9; i++) { float y = 26f * EfNoise(i * 3 + 1), z = 10f + 34f * Mathf.Repeat(i * 0.41f, 1f), x1 = 150f * go - 8f - 20f * Mathf.Repeat(i * 0.618f, 1f), x0 = x1 - (60f + 40f * Mathf.Repeat(i * 0.77f, 1f)) * go; EfBar(Nv(o + new V2(x1, y), z), Nv(o + new V2(x0, y), z), glow ? 5f : 2.6f, 0.3f, (i % 3 == 0 ? Game.NodVermilion : Game.NodSteel).WithAlpha((glow ? 0.35f : 0.8f) * fade), Game.NodSteel.WithAlpha(0f)); }
-            EfEnd(); NodDust(o, t, 0.9f, glow);
-        }
-
+        // --- What the unpicked moves throw up (from a place on the floor, seconds since; `glow`: the additive pass; the helpers are NodachiFxLook.cs's) ---
         /// Root: the seal on the floor under it, and the ring going out.
         public void NodSeal(V2 c, float a)
         {
