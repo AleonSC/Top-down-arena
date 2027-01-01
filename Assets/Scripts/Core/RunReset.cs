@@ -37,7 +37,7 @@ namespace Arena
             // enemies on their way in: a gate left opening would let its enemy out in the next run's countdown
             ResetPortals();  // SpawnPortals.cs, SpawnGates.cs
             // Knight and Soldier
-            excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windWaves.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
+            excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windBlows.Clear(); windCues.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
             glassMotes.Clear(); grapples.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
             // Ninja
             fangs.Clear(); starFlights.Clear(); tessenPetals.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); talismanBursts.Clear();
@@ -81,8 +81,8 @@ namespace Arena
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = rivetLocalCd = ringDanceCdLocal = scatLocalCd = 0f;
             ringDanceLocal = -1f;
-            scatterLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;
-            tideLocalCd = twinLocalCd = uprootLocalCd = vgSlamLocalCd = vgSnapLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = lockUpLocalCd = wyvLocalCd = 0f;
+            scatterLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = 0f;
+            tideLocalCd = twinLocalCd = uprootLocalCd = vgSlamLocalCd = vgSnapLocalCd = vgSwitchLocalCd = wcClapLocalCd = wcDashLocalCd = wcSwitchLocalCd = wfLocalCd = whipLocalCd = lockUpLocalCd = wyvLocalCd = 0f;
             twinStepWait = lanceStepWait = hbStepWait = dbU = dbBothT = magLocalT = pourT = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
         }
     }

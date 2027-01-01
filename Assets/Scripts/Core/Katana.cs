@@ -384,6 +384,11 @@ namespace Arena
                 ResetHalberdChain(p);  // Halberd.cs
                 return;
             }
+            if (p.Weapon.Id == WeaponId.WindClash)
+            {
+                ResetWindChain(p);  // WindClash.cs
+                return;
+            }
             if (p.Weapon.Id == WeaponId.Rapier)
             {
                 ResetRapierChain(p);  // Rapier.cs

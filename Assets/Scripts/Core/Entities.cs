@@ -313,7 +313,8 @@ namespace Arena
         WallSplash,
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
         WindCatch,
-        WindWave,
+        WindHit,  // an enemy Wind Clash struck (Pos = where, Pos2 = (id, the move, + Game.WcHitMore: not the first), Radius = the way it went)
+        WindStep,  // a Wind Clash move, drawn from its age (Pos = the player, Pos2 = along the aim, Game.WcUnit px x its size, Radius = id * 100 + its WcMove)
         WinterfallBack,  // the hurled Frost Lance spinning home (Pos = where it stood, Pos2.X = its owner, Radius = its reach; Core/Winterfall.cs)
         WispFlight,  // the Wisp Lantern: a wisp out and back (Pos, Pos2 = the enemies it goes through, Radius = Game.WispPack, its flag: there are two; Dur = the whole way; Core/WispLantern.cs, Game/Views/Models/WispMoves.cs)
         WispHaunt,  // ...one going into an enemy and staying (Pos = them, Pos2 = (their id, s on the way), Radius = Game.WispPack, its flag: on from another enemy)
@@ -1267,8 +1268,11 @@ namespace Arena
         WaveStart,
         WebCast,
         WebPulse,
+        WindClap,
         WindCrescent,
         WindLance,
+        WindPalm,
+        WindPull,
         WindRing,
         WindTempest,
         WinterfallBack,
@@ -1805,10 +1809,10 @@ namespace Arena
         public float WinterfallReadyAt;        // Frost Lance: host: when it can be hurled again, on the host clock (Winterfall.cs)
         public float BlastTideCd;              // Blood Blast: Crimson Tide's cooldown (host; BloodBlast.cs)
         public byte BlastStep;                 // Blood Blast: the chain's last step, 1-6 (0: none yet; host; BloodBlast.cs)
-        public int WcStep;                     // Wind Clash: the combo's next step, 0-3 (host; WindClash.cs)
-        public float WcIdle;                   // Wind Clash: since the last step (host: WcComboReset starts the combo over)
-        public float WcTempestT, WcTempestCd;  // Wind Clash: the Tempest blowing, its cooldown (replicated: the slow, the storm, the HUD ring)
-        public float WcTempestTick;            // host: until the Tempest's next damage tick
+        public byte WcStance;                  // Wind Clash: 0 Gust, 1 Whirl (replicated; WindClash.cs)
+        public float WcDashCd, WcClapCd, WcSwitchCd;  // host: until Tailwind, Thunderclap and the key itself are ready again
+        public byte WcMove;                    // host: the WcMove played last
+        public int WcPlayed;                   // host: moves so far
         public int SsLock;                     // Stonespear: the enemy a volley is going at, 0 none (replicated: the lock ring)
         public float SsAge, SsCdT, SsWindT, SsVolleyT;  // host only: since the slam landed, until the next slam, the wind-up left, until the next volley spear
         public bool SsHad;                     // host only: spears were up last tick
@@ -1995,7 +1999,7 @@ namespace Arena
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
         public bool MetHeld;  // this machine only: your Meteor's key is down, at half speed (Meteor.cs)
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }

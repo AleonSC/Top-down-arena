@@ -2185,9 +2185,8 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // WINDCLASH=<s>: the Tank Elementalist's Wind Clash (Core/WindClash.cs, Game/WindClashLook.cs) that long into the combo, Fire held from 0:
-    // crescent at 0, back crescent at 0.34 s, gale lance at 0.68 s, clash ring at 1.12 s. WCALT=1: Alt (Tempest) at 0 instead, the
-    // enemies shooting at you (their shots are caught and spin round you).
+    // WINDCLASH=<s>: the Tank Elementalist's Wind Clash (Core/WindClash.cs, Game/WindClashLook.cs) that long into Gust's chain, Fire held from 0:
+    // Twin Palms, Scythe Kick at 0.46 s, Updraft at 1 s, Point Blank at 1.64 s. WCALT=1: Alt (Tailwind) at 0 instead. Both chains and switches: windmock.sh's `game`.
     if (Environment.GetEnvironmentVariable("WINDCLASH") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();

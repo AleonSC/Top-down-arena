@@ -153,7 +153,7 @@ namespace Arena
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
             { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Straw Doll (9 s cooldown)
             { WeaponId.Ofuda, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.2f) },            // a Blast Ofuda (1.1 s cooldown)     // the Arc Cannon (5 s cooldown)
-            { WeaponId.WindClash, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },       // the Tempest (9 s cooldown)
+            { WeaponId.WindClash, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },       // Tailwind and Thunderclap, in turn (4 s cooldown each)
         };
 
         // Spirit Chalk draws where the cursor goes, so its preview moves the cursor (Chalk.cs): a loop round the middle dummy (it's penned in),
