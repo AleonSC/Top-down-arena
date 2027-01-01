@@ -2635,24 +2635,22 @@ static partial class Shot {
             gm.Effects.Add(new Effect { Kind = FxKind.Jab, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HammerCentre(reach), Color = Game.HammerBoomColor, Radius = Game.HammerRadius, T = st - Game.HamHitAt[2], Dur = 2.4f });
           break;
         }
-        case WeaponId.Lance:  // LANCESTEP=1..4 Jab, Second Jab, Wide Sweep, Breaching Thrust, hook Hook & Haul (at the nearest enemy), 0 held at the ready; PRIMED=1 a hook primed the thrust (SWING = seconds after the click)
+        case WeaponId.Lance:  // LANCESTEP=1..10 a move by its LanceMove (1-4 the Shield stance, 5-8 the Rush stance, 9 Pole Vault, 10 or hook Hook & Haul at the nearest enemy), 0 at the ready (RUSH=1 in the Rush stance); PRIMED=1 a hook primed the thrust (SWING = seconds after the click)
         {
-          string lsn = Environment.GetEnvironmentVariable("LANCESTEP") ?? "1";
-          me.LancePrimed = Environment.GetEnvironmentVariable("PRIMED") == "1";
-          if (lsn == "hook")
+          string lsn = Environment.GetEnvironmentVariable("LANCESTEP") ?? "1"; var lm = (LanceMove)(lsn == "hook" ? 10 : int.Parse(lsn));
+          me.LancePrimed = Environment.GetEnvironmentVariable("PRIMED") == "1"; me.LanceRush = lsn == "0" ? Environment.GetEnvironmentVariable("RUSH") == "1" : lm >= LanceMove.RunningThrust && lm != LanceMove.HookHaul;
+          if (lm == LanceMove.None) break;
+          float ld = LanceMotion.Of(lm).Dur + LanceMotion.Recover, lr = lm == LanceMove.BreachingThrust ? Game.MeleeReach(me, me.Weapon.Reach + Game.BreachExtraReach) : lm == LanceMove.Timber ? Game.MeleeReach(me, me.Weapon.Reach + Game.TimberExtraReach) : lm == LanceMove.WideSweep ? LanceMotion.Len + 17f : reach;
+          if (lm == LanceMove.HookHaul)
           {
             Enemy near = null; foreach (var en in gm.Enemies.Values) if (!en.Def.IsBoss && (near == null || en.Pos.DistanceTo(me.Pos) > near.Pos.DistanceTo(me.Pos))) near = en;
             V2 at = near != null ? near.Pos : me.Pos + V2.FromAngle(me.Aim) * Game.HookMiss;
             if (near != null) { near.Pos = near.Disp = me.Pos + V2.FromAngle(me.Aim) * 230f; at = near.Pos; }
-            gm.Effects.Add(new Effect { Kind = FxKind.LanceHook, Pos = me.Pos, Pos2 = at, Color = Game.LanceGlow, Radius = me.Id * 10 + (near != null ? 1 : 0), T = st, Dur = LanceMotion.Hook.Dur + LanceMotion.Recover });
+            gm.Effects.Add(new Effect { Kind = FxKind.LanceHook, Pos = me.Pos, Pos2 = at, Color = Game.LanceGlow, Radius = me.Id * 16 + (near != null ? 1 : 0), T = st, Dur = ld });
+            break;
           }
-          else if (lsn != "0")
-          {
-            int ls = int.Parse(lsn);
-            float lr = ls == 4 ? Game.MeleeReach(me, me.Weapon.Reach + Game.BreachExtraReach) : ls == 3 ? LanceMotion.Len + 17f : reach;
-            me.Combo = (1 << 3) | ls;
-            gm.Effects.Add(new Effect { Kind = FxKind.LanceStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * lr, Color = Game.LanceGlow.WithAlpha(ls == 4 ? Game.BreachHalfWidth / 100f : 0f), Radius = me.Id * 10 + ls, T = st, Dur = LanceMotion.Steps[ls - 1].Dur + LanceMotion.Recover });
-          }
+          if (lm <= LanceMove.Timber) me.Combo = (1 << 3) | ((int)lm - 1) % 4 + 1;
+          gm.Effects.Add(new Effect { Kind = FxKind.LanceStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * lr, Color = Game.LanceGlow.WithAlpha(lm == LanceMove.BreachingThrust ? Game.BreachHalfWidth / 100f : lm == LanceMove.Timber ? Game.TimberHalfWidth / 100f : 0f), Radius = me.Id * 16 + (int)lm, T = st, Dur = lm == LanceMove.Timber ? ld + 0.75f : ld });
           break;
         }
         case WeaponId.Rapier:  // TEMPO=<0-20> its Tempo (GRACE=<0-1> of the grace period left; 0 = draining); FLOURISH=1 a Flourish sweep instead of a thrust
@@ -2687,38 +2685,25 @@ static partial class Shot {
           break;
         }
         case WeaponId.Kusarigama: me.KusariMove = Game.KusariCut; me.KusariT = Game.KusariPieces[Game.KusariCut].Strike + st; me.KusariAim = me.Aim; break;  // the Cut
-        case WeaponId.Halberd:  // HALBERDSTEP=1..4 Sweep, Return Sweep, Overhead Chop, Reaping Wheel (SWING = seconds after the click); REND=1: Ground Rend dragged, its crack curving behind; REND=2: the crack erupting (RENDT = seconds after letting go)
+        case WeaponId.Halberd:  // HALBERDSTEP=1..10: a Core/HalberdMotion.cs HbMove (1-4 Reaper, 5-8 Pike, 9 Hook, 10 Whirl; SWING = seconds into it); REND=1: Ground Rend's crack erupting (RENDT = seconds after the blow)
         {
-          int hs = int.Parse(Environment.GetEnvironmentVariable("HALBERDSTEP") ?? "1");
-          string rend = Environment.GetEnvironmentVariable("REND");
-          // the crack: a curve swept round toward the blade's edge
-          var crack = new System.Collections.Generic.List<V2>();
-          V2 tipNow = me.Pos + V2.FromAngle(me.Aim) * Game.RendTip(me);
-          for (int i = 0; i <= 22; i++) { float u = i / 22f; crack.Add(tipNow + V2.FromAngle(me.Aim + 1.9f) * (300f * (1f - u)) + V2.FromAngle(me.Aim) * (90f * (float)Math.Sin(u * Math.PI))); }
+          int hs = int.Parse(Environment.GetEnvironmentVariable("HALBERDSTEP") ?? "1"); var hm = HalberdMotion.Of(hs);
+          bool rend = Environment.GetEnvironmentVariable("REND") != null, row = rend || hm.Stance == 1 && hm.To == 1;
           int j = 0;
           foreach (var en in gm.Enemies.Values) {
             if (en.Def.IsBoss) continue;
-            if (rend != null) { en.Pos = en.Disp = crack[4 + j * 7] + V2.FromAngle(me.Aim + (j == 1 ? 0.3f : -0.2f)) * 14f; }
-            else {
-              float a = hs == 3 ? me.Aim + (j - 1) * 0.06f : me.Aim + (j - 1) * 0.55f + (hs == 4 && j == 2 ? 2.4f : 0f);
-              float dd = hs == 3 ? 95f + 65f * j : 140f + 20f * (j % 2);
-              en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * dd;
-            }
+            V2 at = (row ? HalberdMotion.Row : HalberdMotion.Crowd)[j * 2]; en.Pos = en.Disp = me.Pos + V2.FromAngle(me.Aim) * at.X + V2.FromAngle(me.Aim + MathX.Pi / 2f) * at.Y;
             if (++j >= 3) break;
           }
-          if (rend == "1") {
-            me.HbRend = true;
-            typeof(ArenaApp).GetField("juiceGame", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, gm);  // (so the first frame doesn't clear the looks' caches)
-            ((System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<V2>>)typeof(ArenaApp).GetField("rendTrail", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(app))[me.Id] = crack;  // (HalberdLook.cs traces it from the blade, frame by frame)
-          }
-          else if (rend == "2") {
-            float rt = float.Parse(Environment.GetEnvironmentVariable("RENDT") ?? "0.6", System.Globalization.CultureInfo.InvariantCulture);
-            for (int i = 0; i + 1 < crack.Count; i++) {
-              float delay = Game.RendDelay + Math.Min(i * Game.RendRipple, 0.4f);
-              gm.Effects.Add(new Effect { Kind = FxKind.HalberdRend, Pos = crack[i], Pos2 = crack[i + 1], Color = Game.HbSpark, Radius = me.Id + delay, T = rt, Dur = delay + Game.RendBurst + Game.RendScar });
+          me.HbStance = (byte)(rend ? 1 : hm.To);
+          if (rend) {
+            float rt = float.Parse(Environment.GetEnvironmentVariable("RENDT") ?? "0.4", System.Globalization.CultureInfo.InvariantCulture); V2 d = V2.FromAngle(me.Aim);
+            for (int i = 0; Game.RendFrom + Game.RendSeg * i < Game.RendTo; i++) {
+              float delay = Game.RendDelay + i * Game.RendRipple, x = Game.RendFrom + Game.RendSeg * i;
+              gm.Effects.Add(new Effect { Kind = FxKind.HalberdRend, Pos = me.Pos + d * x, Pos2 = me.Pos + d * Math.Min(Game.RendTo, x + Game.RendSeg), Color = Game.HbSpark, Radius = me.Id + delay, T = rt, Dur = delay + Game.RendBurst + Game.RendScar });
             }
           }
-          else fx(FxKind.HalberdStep, to, me.Id * 10 + hs, 0f, HalberdMotion.StepTotal(hs));
+          else fx(FxKind.HalberdStep, to, me.Id * 100 + hs, 0f, hm.Len + Game.HbFxTail);
           break;
         }
         case WeaponId.BearTotem:  // BEARSTEP=1|2 a Swat, 3 the Maul (default), rush Bear Rush's swipes, from above (the 3D view's moves: melee.sh BearTotem); a Bear beside you and the three enemies bleeding (BLEEDHITS=<stacks>, default 3); Core/BearClaws.cs
