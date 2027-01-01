@@ -66,7 +66,7 @@ namespace Arena
         static bool FlowFlies(string part) => part == "KusariWeight" || part == "Heart" || part == "HeartGlow" || part == "Censer";
         static bool FlowChain(string part) => part == "ChainLink" || part == "VeinLink";
 
-        /// Not the Heart Flail (its physics never jump: HeartFlailRig.cs), nor the Nunchaku (its sticks change hands and ends as they turn: NunBlend) nor the Twin Tessen (in the model's own hands: TtFlow) or the Bulwark Barrier (its clips have it whole: BulwarkMoves.cs).
+        /// Not the Heart Flail (its physics never jump: HeartFlailRig.cs), nor the Nunchaku (it goes on from where its chucks were by itself: NunHands) nor the Twin Tessen (in the model's own hands: TtFlow) or the Bulwark Barrier (its clips have it whole: BulwarkMoves.cs).
         static bool FlowsHere(WeaponDef w) => (w.Melee && w.Id != WeaponId.HeartFlail && w.Id != WeaponId.Nunchaku && w.Id != WeaponId.TwinTessen && w.Id != WeaponId.BulwarkBarrier) || w.Id == WeaponId.FrostLance;
 
         /// The looks whose own moves already run into each other.

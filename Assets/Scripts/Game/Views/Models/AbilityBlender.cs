@@ -36,7 +36,7 @@ namespace Arena
         /// The models an ability brings in, where that isn't one of its own name.
         static readonly Dictionary<AbilityId, string> AbModels = new Dictionary<AbilityId, string>
         {
-            [AbilityId.Airstrike] = "Jet", [AbilityId.AlphaCall] = "WolfAlpha", [AbilityId.ArmorDrop] = "ArmorCrate",
+            [AbilityId.Airstrike] = "Jet", [AbilityId.AlphaCall] = "Wolf", [AbilityId.ArmorDrop] = "ArmorCrate",
             [AbilityId.AttackHelicopter] = "Helicopter", [AbilityId.Ballista] = "Ballista BallistaBolt", [AbilityId.BambooGrove] = "BambooStalk",
             [AbilityId.Bastion] = "VectorBlock", [AbilityId.BatSwarm] = "Bat", [AbilityId.BloodGarden] = "BloodSapling",
             [AbilityId.BloodRavager] = "RavagerLeg", [AbilityId.BloodRitual] = "BloodImp", [AbilityId.BonePhalanx] = "BoneSoldier",

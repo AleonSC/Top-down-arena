@@ -43,7 +43,7 @@ knuckles|show|ArcKnuckles|0.2|2.4|30,0|KnuckleStep=3;KnuckleHooked=1;KnuckleTarg
 kusarigama|show|Kusarigama|0.3|2.2|20,0|KusariMove=6;KusariT=0.4
 nodachi|show|Nodachi|0.2|2.6|0,0|
 nunchaku|show|Nunchaku|0.2|2.6|0,0|Combo=2
-windmill|show|Nunchaku|0.2|2.6|0,0|NunGuard=1;NunSwats=5
+windmill|show|Nunchaku|0.2|2.6|0,0|NunStance=1;NunSwats=5
 parry|show|Warhammer|0.2|2.6|0,0|Parrying=1;ParryHp=60
 bufftimers|show|TwinRifle|0.2|3|0,0|UltT=3;SwiftT=2
 gadgetclock|show|TwinRifle|0.2|3|0,0|Gadget=OverclockChip;GadgetOn=1;GadgetLeft=20

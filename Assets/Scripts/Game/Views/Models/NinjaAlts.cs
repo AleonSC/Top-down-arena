@@ -63,10 +63,9 @@ namespace Arena
                 Go = "h 0 10 2 56,.05 14 2 52,.12 20 2 14,.34 19 2 13,.6 -11 15 27|b 0 0 -50,.05 0 -64,.12 0 -74,.34 0 -72,.6 160 25|l 0 9 -2 58,.05 13 -2 54,.12 19 -2 17,.34 18 -2 16,.5 14 -10 14,.6 15 -9 6"
                     + "|u 0 26,.05 18,.12 0|c 0 -2,.05 0,.12 14,.34 13.5,.6 8|n 0 -14,.05 6,.12 52,.34 50,.6 44|w 0 0,.34 0,.6 24|s 0 0|R 0 -9 5 9,.05 -10 5 9,.12 -15 8 0,.6 -11 8 0|L 0 -5 -5 13,.05 4 -6 10,.12 11 -10 0,.6 9 -8 0",
             },
-            [WeaponId.Nunchaku] = new NjAlt  // light on its feet: it bounces from one to the other behind the discs; then all of it goes into the lash
+            [WeaponId.Nunchaku] = new NjAlt  // light on its feet: it bounces from one to the other behind the wheels (Rotor and Hammerfall: NjFire)
             {
                 Hold = "u 0 0,.5 4,1 0,1.5 4,2 0|c 0 7,.5 2,1 7,1.5 2,2 7|n 0 14|w 0 16,1 -16,2 16|s 0 -8,1 8,2 -8|B 0 0 0|E 0 0|R 0 -8 8 0,.5 -9 8 3,1 -10 7 0,1.5 -9 8 5,2 -8 8 0|L 0 9 -7 0,.5 9 -7 5,1 8 -8 0,1.5 9 -7 3,2 9 -7 0",
-                Go = "u 0 0,.12 5,.22 0|c 0 7,.1 3,.25 12,.4 11,.6 6|n 0 4,.1 -14,.25 46,.4 42,.6 14|w 0 0|s 0 0|B 0 0 0,.12 -12 0,.25 10 0,.6 0 0|E 0 0,.12 6,.25 0|R 0 -9 8 0,.25 -19 8 0,.4 -19 8 0,.6 -9 8 0|L 0 9 -7 0,.12 11 -7 9,.25 20 -7 0,.4 20 -7 0,.6 9 -7 0",
             },
         };
 
@@ -81,7 +80,7 @@ namespace Arena
                 case WeaponId.Nodachi: return p.NodStance == 1;
                 case WeaponId.Shuriken: return p.StarStance == 1;
                 case WeaponId.TwinTessen: return p.TtCharging;
-                case WeaponId.Nunchaku: return p.NunGuard;
+                case WeaponId.Nunchaku: return p.NunStance == 1;
                 case WeaponId.Ofuda: return b.Charm;
                 default: return false;
             }
@@ -148,7 +147,6 @@ namespace Arena
                     break;
                 case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
-                case WeaponId.Nunchaku: fx = NunFxOf(p.Id); fx = fx != null && Mathf.RoundToInt(fx.Radius) % 10 == 5 ? fx : null; break;
                 case WeaponId.AcupunctureNeedles:
                     fx = CmFx(FxKind.StrawDoll, p, 0);
                     if (fx != null && fx.Pos2.Y > 0.5f)
@@ -181,7 +179,7 @@ namespace Arena
             }
             if (fx != null && fx != b.AltFx && fx.T < 0.25f)
             {
-                b.AltFx = fx; b.Step = p.Weapon.Id == WeaponId.Nunchaku ? fx : b.Step;
+                b.AltFx = fx;
                 move = a.Go; age = fx.T;
             }
             return move?.Clip;

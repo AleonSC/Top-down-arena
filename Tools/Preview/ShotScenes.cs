@@ -1992,14 +1992,14 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // NUNCHAKU=<s>: the Ninja DPS's Nunchaku, Twin Storm (Core/Nunchaku.cs, Game/NunchakuLook.cs) that long into the mockup's loop: Fire held
-    // from 0 to 1.85 s (Snap, Backhand, Double Figure-8, Twin Crush), Alt at 2.1 s (the Twin Windmill guard; small shots fly in from
-    // the right from 2.2 s and are swatted), Fire at 3.7 s (the Twin Counter), Alt again at 4.5 s.
+    // NUNCHAKU=<s>: the Ninja DPS's Nunchaku (Core/Nunchaku.cs, Game/NunchakuLook.cs) that long into a loop: Fire held from 0 to 2.3 s (Double Snap, Coil, Drumroll,
+    // Thunderclap), Alt at 2.7 s (Rotor into the Windmill; small shots fly in from the right from 3.4 s and go back), Fire from 4.4 to 6.8 s (Buzzsaw, Gate, Crosswind,
+    // Long Link), Alt again at 7.5 s (Hammerfall, and the shots it turned round).
     if (Environment.GetEnvironmentVariable("NUNCHAKU") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
       me.Role = Role.Dps; me.Kit = Kit.Ninja; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Ninja, 3); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(380f, 300f); me.Pos = me.Disp = home; me.Aim = 0f; me.NunGuard = false; me.NunSwats = 0; me.Combo = 0;
+      V2 home = new V2(380f, 300f); me.Pos = me.Disp = home; me.Aim = 0f; me.NunStance = 0; me.NunSwats = 0; me.Combo = 0;
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       var shoot = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
       var foes = new System.Collections.Generic.List<Enemy>();
@@ -2012,9 +2012,9 @@ static partial class Shot {
       for (int f = 0; f < frames; f++) {
         float tt = f / 60f;
         V2 cursor = home + new V2(200f, 0f);
-        bool fire = tt < 1.85f || (tt >= 3.7f && tt < 3.7f + 2f / 60f);
-        bool alt = (tt >= 2.1f && tt < 2.1f + 3f / 60f) || (tt >= 4.5f && tt < 4.5f + 3f / 60f);
-        if (tt >= 2.2f && tt < 3.5f && f % 9 == 0) {
+        bool fire = tt < 2.3f || (tt >= 4.4f && tt < 6.8f);
+        bool alt = (tt >= 2.7f && tt < 2.7f + 3f / 60f) || (tt >= 7.5f && tt < 7.5f + 3f / 60f);
+        if (tt >= 3.4f && tt < 6f && f % 9 == 0) {
           V2 from = home + new V2(420f, ys[shot++ % ys.Length] * 1.3f);
           shoot.Invoke(gm, new object[] { Defs.SmallShot, from, (home - from).Normalized() * 320f, 0f, 3f, 5f, 0, false, 0f });
         }

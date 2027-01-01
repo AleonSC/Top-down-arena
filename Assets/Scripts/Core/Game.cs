@@ -2115,7 +2115,7 @@ namespace Arena
                 if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && p.SmgBurst != 0)
                     ResetBurstSmg(p);  // (BurstSmg.cs)
                 TickRapier(p, dt);  // the Rapier's Tempo, its switch's cooldowns and what its move has due (Rapier.cs)
-                TickNunchaku(p, dt);  // the Nunchaku's guard: its discs swat shots back (Nunchaku.cs)
+                TickNunchaku(p, dt);  // the Nunchaku's step clock, its wheels sending shots back and the volley (Nunchaku.cs)
                 TickBoStaff(p, dt);  // the Bo Staff's step clock, the Whirlpool's pull, the Floodgate's front (BoStaff.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
                 TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
