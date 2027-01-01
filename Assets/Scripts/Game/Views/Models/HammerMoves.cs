@@ -6,8 +6,8 @@ namespace Arena
     /// The Warhammer's moves (rules: Core/Warhammer.cs; the body's clips: KnightClips.cs), drawn off its effects:
     ///   - FxKind.HammerSwing: who is playing which step (HamPlaying).
     ///   - FxKind.HammerSwingHit: sparks on each enemy struck, and Batter Up's ball leaves a tail of light and rings of air (HkBall).
-    ///   - FxKind.Jab in Game.HammerBoomColor: the Slam or an aftershock landing: light, a wave, dust and lumps of floor (HkSlam); its crater and
-    ///     cracks are on the floor pass (DrawHammerFloor, MeleeLooks.cs).
+    ///   - FxKind.Jab in Game.HammerBoomColor: the Slam or an aftershock landing: light, a wave, dust and lumps of floor (HkSlam); its crater
+    ///     is on the floor pass (DrawHammerFloor, MeleeLooks.cs).
     /// HkDraw, in both passes of KtTrails (the 3D view). HamFeel: the sparks of the flat view.
     public partial class ArenaApp
     {
@@ -92,28 +92,6 @@ namespace Arena
                 EfUp(z + 3f);
                 EfRock(c + V2.FromAngle(g) * (r * (0.2f + 1.25f * a) * sp), (2.8f + 2f * sp) * k, seed + i, HkDark, HkStone, HkLite, Game.HamGold.WithAlpha(0.35f), 1f);
                 EfUp();
-            }
-        }
-
-        /// DrawHammerFloor: the cracks running out from the crater, hot at first.
-        void HkCracks(V2 c, float r, float pw, float a, int seed)
-        {
-            float cool = Mathf.Clamp01(1f - (a - 0.7f) / 1f);
-            if (cool <= 0f)
-                return;
-            for (int i = 0; i < 9; i++)
-            {
-                float g = i * MathX.Tau / 9f + 0.3f * EfNoise(seed + i), len = r * (0.7f + 0.25f * EfNoise(seed + i * 5)) * KnUp(a / 0.09f), wide = 4.6f * pw;
-                V2 was = c;
-                for (int k = 1; k <= 4; k++)
-                {
-                    V2 q = c + V2.FromAngle(g + 0.16f * EfNoise(seed + i * 9 + k)) * (len * k / 4f);
-                    float w = wide * (1f - 0.75f * k / 4f);
-                    Line(was, q, w, new Rgba(0.02f, 0.02f, 0.03f, 0.88f * cool));
-                    if (a < 0.6f)
-                        Line(was, q, w * 0.4f, Game.HamGold.WithAlpha(1f - a / 0.6f));
-                    was = q;
-                }
             }
         }
 

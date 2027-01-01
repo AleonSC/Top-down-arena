@@ -633,7 +633,7 @@ namespace Arena
             }
         }
 
-        /// The floor struck: cracks inked into it, a wave standing on it, slabs and dust.
+        /// The floor struck: it ripples, a wave standing on it, slabs and dust.
         void KsSlammed(V2 at, float r, float a, int seed, bool glow)
         {
             float u = Mathf.Clamp01(a / 0.36f), grow = KnUp(u), fade = 1f - u, cool = Mathf.Clamp01(1f - (a - 0.5f) / 0.8f);
@@ -645,19 +645,7 @@ namespace Arena
             }
             EfDown();
             Circle(at, r * 0.4f * KnUp(a / 0.08f), new Rgba(0.03f, 0.02f, 0.07f, 0.55f * cool), 28);
-            for (int i = 0; i < 9; i++)
-            {
-                float g = i * MathX.Tau / 9f + 0.3f * EfNoise(seed + i), len = r * (0.75f + 0.25f * EfNoise(seed + i * 5)) * KnUp(a / 0.1f);
-                V2 was = at;
-                for (int k = 1; k <= 4; k++)
-                {
-                    V2 q = at + V2.FromAngle(g + 0.16f * EfNoise(seed + i * 9 + k)) * (len * k / 4f);
-                    Line(was, q, 4.4f - 0.9f * k, new Rgba(0.03f, 0.02f, 0.07f, 0.85f * cool));
-                    if (a < 0.5f)
-                        Line(was, q, 1.8f - 0.35f * k, KusariLilac.WithAlpha(1f - a / 0.5f));
-                    was = q;
-                }
-            }
+            GrRing(at, r, a);
             EfUp();
             if (u < 1f)
             {

@@ -303,7 +303,7 @@ namespace Arena
             EfEnd();
         }
 
-        /// The floor broken: a dent, cracks run out of it with blood in them, the dust and the wave.
+        /// The floor broken: a dent, a ripple out of it, the dust and the wave.
         void EmCrater(V2 at, float R, float a, int seed)
         {
             if (a < 0f || a > 1.6f)
@@ -313,19 +313,7 @@ namespace Arena
             EfDown();
             Circle(at, R * 0.62f * e, BsDark.WithAlpha(0.55f * fade), 30);
             Circle(at, R * 0.36f * e, EmPit.WithAlpha(0.7f * fade), 26);
-            for (int i = 0; i < 11; i++)
-            {
-                float an = i * MathX.Tau / 11f + 0.3f * EmHash(seed + i);
-                V2 p = at + V2.FromAngle(an) * (R * 0.2f);
-                for (int j = 0; j < 4; j++)
-                {
-                    an += (EmHash(seed + i * 5 + j) - 0.5f) * 0.9f;
-                    V2 q = p + V2.FromAngle(an) * (R * (0.17f + 0.12f * EmHash(i + j)) * e);
-                    Line(p, q, (6f - 1.4f * j) * R / 90f, EmPit.WithAlpha(0.85f * fade));
-                    Line(p, q, (2.6f - 0.6f * j) * R / 90f, BsRedC.Mix(BsBright, Mathf.Clamp01(1f - a * 2f)).WithAlpha(0.9f * fade));
-                    p = q;
-                }
-            }
+            GrRing(at, R, a);
             EfUp(EfHand);
             float w = Mathf.Clamp01(1f - a / 0.45f);
             if (w > 0f)

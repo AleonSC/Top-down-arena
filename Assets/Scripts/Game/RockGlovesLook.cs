@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Rock Gloves's look (Core/RockGloves.cs; from its mockup). Drawing only, from the replicated GlvT, GlvAge and GlvPunch.
-    ///   - Gather: lava cracks open in the ground round you and shards of earth rise from them, then fly in and lock together
+    ///   - Gather: the ground round you ripples and shards of earth rise out of it, then fly in and lock together
     ///     into the two fists, which swell into place.
     ///   - Gloves: two giant fists of earth (Stone Colossus's stone, with glowing lava seams) hover at your sides, bobbing over
     ///     their shadows. A jab drives one fist out to the cursor and back, with dust streaks behind it; a Haymaker drives both.
@@ -72,25 +72,14 @@ namespace Arena
             Line(P(-5f, 6f), P(6f, 12f), w, lava.WithAlpha(0.8f * glow * alpha));
         }
 
-        /// WorldRenderer.DrawPlayerAuras: the gather's cracks, the fists' shadows, the time ring and the Haymaker pips.
+        /// WorldRenderer.DrawPlayerAuras: the gather's ripples, the fists' shadows, the time ring and the Haymaker pips.
         void DrawRockGlovesUnder(Player p, float t)
         {
             if (!Game.GlvOn(p))
                 return;
             V2 c = p.Disp;
             float r = p.Def.BodyR, age = p.GlvAge;
-            if (age < Game.GlvGather + 0.6f)  // the cracks the shards come out of, cooling
-            {
-                float k = Mathf.Clamp01(age / 0.15f) * (1f - Mathf.Clamp01((age - Game.GlvGather) / 0.6f));
-                for (int i = 0; i < GlvShards; i++)
-                {
-                    float a = GlvH(i + p.Id * 7) * MathX.Tau, d = 70f + GlvH(i * 3.3f + 1f) * 90f, l = 9f + GlvH(i * 5.1f) * 12f;
-                    V2 at = c + V2.FromAngle(a) * d, dir = V2.FromAngle(a + 1.2f + GlvH(i * 1.7f));
-                    V2 mid = at + dir * (l * 0.5f) + dir.Orthogonal() * 3f;
-                    Line(at - dir * (l * 0.5f), mid, 2f, Game.GlvLava.WithAlpha(0.75f * k));
-                    Line(mid, at + dir * l, 1.5f, Game.GlvLava.WithAlpha(0.6f * k));
-                }
-            }
+            GrHeld(c, 160f, Mathf.Clamp01(age / 0.15f) * (1f - Mathf.Clamp01((age - Game.GlvGather) / 0.3f)), 0.4f);  // the floor the shards come out of
             if (age < Game.GlvGather)
             {
                 float k = Mathf.Clamp01(age / Game.GlvGather);

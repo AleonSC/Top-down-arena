@@ -274,17 +274,19 @@ namespace Arena
                 int code = ExkCode(fx), seed = ExkSeed(fx);
                 if (ExkChop(code))
                 {
-                    float r = ExkCraterOf(fx), aim = (fx.Pos2 - fx.Pos).Angle, cool = Mathf.Clamp01(1f - (fx.T - 0.7f) / 1f);
+                    float r = ExkCraterOf(fx);
                     ExkCrater(fx.Pos2, r, 1f, fx.T, seed);
-                    for (int i = -1; i <= 1; i++)
-                        ExkCrack(fx.Pos2 + V2.FromAngle(aim + MathX.Pi / 2f) * (i * 5f), aim + 0.05f * i, r * (1f + Game.ExcSplit / Game.ExcCraterR) * (i == 0 ? 1f : 0.82f) * Mathf.Clamp01(fx.T / 0.26f), i == 0 ? 10f : 5f, seed + 77 + i, fx.T, cool);
+                    GrLane(fx.Pos2, fx.Pos2 + (fx.Pos2 - fx.Pos).Normalized() * (r * (1f + Game.ExcSplit / Game.ExcCraterR)), 26f, fx.T);  // down the split (its ring: GrSlam)
                 }
                 else if (code == Game.ExcFxRing)
                     for (int i = 0; i < Game.ExcRingN; i++)
                     {
                         float a = fx.T - Game.ExcRingAt - Game.ExcRingEvery * i;
                         if (a >= 0f)
+                        {
                             ExkCrater(ExkLands(fx, i), 30f, 0.62f, a, seed + i * 31);
+                            GrRing(ExkLands(fx, i), 30f, a);
+                        }
                     }
                 else if (code == Game.ExcFxTake)
                 {
@@ -302,24 +304,8 @@ namespace Arena
         void ExkCrater(V2 c, float r, float pw, float a, int seed)
         {
             HammerCrater(c, r, pw, a);
-            HkCracks(c, r, pw, a, seed);
             HammerDustPuffs(r, c, pw, a, seed);
             DrawHammerChips(pw, c, a, seed);
-        }
-
-        void ExkCrack(V2 at, float way, float len, float wide, int seed, float a, float cool)
-        {
-            const int n = 12;
-            V2 was = at;
-            for (int k = 1; k <= n && cool > 0f; k++)
-            {
-                V2 q = at + V2.FromAngle(way + 0.16f * EfNoise(seed + k)) * (len * k / n);
-                float w = wide * (1f - 0.75f * k / n);
-                Line(was, q, w, new Rgba(0.02f, 0.02f, 0.03f, 0.88f * cool));
-                if (a < 0.6f)
-                    Line(was, q, w * 0.4f, Game.ExcGold.WithAlpha(1f - a / 0.6f));
-                was = q;
-            }
         }
 
         /// It drags its point behind it before the Heave.

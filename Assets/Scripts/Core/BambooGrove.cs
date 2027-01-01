@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Bamboo Grove, the Tank Ninja's 4th choice (`AbilityId.BambooGrove`, `AbilityDef.Fourth`: the lobby's 4th ability key),
     /// from Docs/Mockups/bamboo-grove.html (take B, Ripple). Palm to the ground: a 0.35 s wind-up (a ring closing in and the
-    /// ground cracking out from your feet), then six rings of bamboo burst up one after another, racing out to 140 px. Every
+    /// ground rippling out from your feet), then six rings of bamboo burst up one after another, racing out to 140 px. Every
     /// enemy the wave reaches takes 40 and is stunned (1.2 s; heavy enemies 0.6 s, bosses 0.3 s); when the stun ends it
     /// bleeds, 8/s for 4 s. The outer ring stays as a fence for 3.2 s (mastered 6 s): enemies can't walk through it
     /// (heavy ones and bosses push past) and enemy shots stop on it.

@@ -838,33 +838,7 @@ namespace Arena
             EfEnd();
         }
 
-        void LtCracks(V2 c, float R, float open, float a, int seed, float glow)
-        {
-            if (a <= 0.01f || open <= 0.01f)
-                return;
-            const int n = 11;
-            EfBegin(c);
-            EfDown();
-            for (int i = 0; i < n; i++)
-            {
-                float an = (i + 0.7f * OrbRnd(i + seed)) * MathX.Tau / n, len = R * (0.7f + 0.45f * OrbRnd(i + seed + 20)) * open;
-                V2 q = c;
-                for (int j = 1; j <= 6; j++)
-                {
-                    float u = j / 6f, w = (R * 0.05f + 1.4f) * (1.08f - u);
-                    V2 e = c + V2.FromAngle(an + 0.3f * (OrbRnd(i * 9 + j + seed) - 0.5f)) * (len * u);
-                    Line(q, e, w + 2.4f, LtInk.WithAlpha(0.9f * a));
-                    Line(q, e, w, LtWet.Mix(LtHot, glow).WithAlpha(a * (1f - 0.3f * u)));
-                    if (glow > 0.1f)
-                        Line(q, e, w * 0.4f, LtPale.WithAlpha(a * glow * (1f - u)));
-                    q = e;
-                }
-            }
-            EfUp();
-            EfEnd();
-        }
-
-        /// Something lands hard: a shock, a crown of blood, the floor split and stones flung, a pool left.
+        /// Something lands hard: a shock, a crown of blood, the floor rippling and stones flung, a pool left.
         void LtSlam(V2 c, float R, float age, int seed, float t, float power)
         {
             if (age < 0f || age > 1.1f)
@@ -882,7 +856,7 @@ namespace Arena
             }
             if (!fxOn)
                 return;
-            LtCracks(c, R * 1.02f, OrbEase(age, 0f, 0.1f), 1f - OrbLin(age, 0.3f, 0.75f), seed, Mathf.Exp(-age * 5f));
+            GrRing(c, R, age);
             LtPuddle(c, R * 0.5f * OrbEase(age, 0f, 0.2f), t, 0.92f * (1f - OrbLin(age, 0.55f, 1.05f)), seed);
             if (k < 1f)
             {

@@ -147,22 +147,15 @@ namespace Arena
             }
         }
 
-        /// A footfall: a puff of dust and a few short cracks that cool and fade.
+        /// A footfall: a puff of dust and a small ripple in the floor.
         void DrawStompFx(Effect fx, bool floor)
         {
-            float age = fx.T, seed = fx.Pos.X * 0.017f + fx.Pos.Y * 0.031f;
+            float age = fx.T;
             if (floor)
             {
-                float fade = Mathf.Clamp01(1f - (age - fx.Dur * 0.4f) / (fx.Dur * 0.6f)), hot = Mathf.Clamp01(1f - age / 0.6f);
+                float fade = Mathf.Clamp01(1f - (age - fx.Dur * 0.4f) / (fx.Dur * 0.6f));
                 Circle(fx.Pos, fx.Radius * 0.45f, new Rgba(0f, 0f, 0f, 0.22f * fade), 16);
-                for (int i = 0; i < 5; i++)
-                {
-                    float a = seed + i * MathX.Tau / 5f + (TH(seed + i) - 0.5f) * 0.6f;
-                    V2 mid = fx.Pos + V2.FromAngle(a) * (fx.Radius * 0.35f), end = mid + V2.FromAngle(a + (TH(seed + i * 3f) - 0.5f) * 0.8f) * (fx.Radius * 0.35f);
-                    Line(fx.Pos, mid, 4f, new Rgba(0f, 0f, 0f, 0.55f * fade));
-                    Line(mid, end, 3f, new Rgba(0f, 0f, 0f, 0.45f * fade));
-                    Line(fx.Pos, mid, 1.6f, EarthDark.Mix(EarthGlow, hot).WithAlpha((0.3f + 0.6f * hot) * fade));
-                }
+                GrRing(fx.Pos, fx.Radius, age, 0.7f);
                 return;
             }
             float k = age / 0.4f;

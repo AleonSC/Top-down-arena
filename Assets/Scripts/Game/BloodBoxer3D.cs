@@ -444,7 +444,7 @@ namespace Arena
             }
         }
 
-        /// The floor broken `a` s ago: a dent, cracks with blood in them running out of it, the dust and the wave.
+        /// The floor broken `a` s ago: a dent, a ripple out of it, the dust and the wave.
         void BxCrater(V2 at, float R, float a, int seed)
         {
             if (a < 0f || a > Game.BfCrashFx)
@@ -453,19 +453,7 @@ namespace Arena
             EfDown();
             Circle(at, R * 0.62f * e, BsDark.WithAlpha(0.55f * fade), 30);
             Circle(at, R * 0.36f * e, BxPit.WithAlpha(0.7f * fade), 26);
-            for (int i = 0; i < 11; i++)
-            {
-                float an = i * MathX.Tau / 11f + 0.3f * BxH(seed + i);
-                V2 p = at + V2.FromAngle(an) * (R * 0.2f);
-                for (int j = 0; j < 4; j++)
-                {
-                    an += (BxH(seed + i * 5 + j) - 0.5f) * 0.9f;
-                    V2 q = p + V2.FromAngle(an) * (R * (0.17f + 0.12f * BxH(i + j)) * e);
-                    Line(p, q, (6f - 1.4f * j) * big, BxPit.WithAlpha(0.85f * fade));
-                    Line(p, q, (2.6f - 0.6f * j) * big, BsRedC.Mix(BsBright, Mathf.Clamp01(1f - a * 2f)).WithAlpha(0.9f * fade));
-                    p = q;
-                }
-            }
+            GrRing(at, R, a);
             EfUp(EfHand);
             float w = Mathf.Clamp01(1f - a / 0.45f), o = BxOut(a / 0.4f);
             if (w > 0f)

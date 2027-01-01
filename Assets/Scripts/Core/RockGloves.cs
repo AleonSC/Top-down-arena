@@ -4,7 +4,7 @@ namespace Arena
 {
     /// Rock Gloves: the DPS Elementalist's fourth ultimate (lobby key 3 of the Ultimate row; Bullet Rain stays the default).
     /// From the mockup (claude.ai artifact "Rock Gloves"):
-    ///   - Gather (GlvGather s): the ground cracks, shards of earth rise round you and fly in to build two giant floating fists.
+    ///   - Gather (GlvGather s): the ground ripples, shards of earth rise round you and fly in to build two giant floating fists.
     ///     You walk at GlvGatherMove and can't attack.
     ///   - Gloves (GlvTime s): your weapon is put away and Fire punches. Hold it for rapid jabs at the cursor, one every
     ///     GlvJabEvery s, the fists taking turns: GlvJabDamage to every enemy along the fist's path (GlvJabFrom..GlvJabReach px

@@ -536,33 +536,14 @@ namespace Arena
             ShWave(fx.Pos, 200f * far, a - 0.07f, seed + 31, glow);
         }
 
-        /// Under everyone: the floor scorched and split, its cracks alight and cooling.
+        /// Under everyone: the floor scorched (its ripple: GroundRippleLook.cs).
         void ShCrater(Effect fx)
         {
             float a = fx.T, life = fx.Dur - 0.3f, r = Game.HammerFell(fx) ? 84f : 120f;
             if (a > life)
                 return;
-            V2 c = fx.Pos;
-            int seed = ShSeed(fx);
-            float cool = Mathf.Clamp01((life - a) / 0.6f), grow = Mathf.Clamp01(a / 0.08f), hot = Mathf.Clamp01(1f - a / 0.9f);
-            Circle(c, r * 0.36f * grow, new Rgba(0.03f, 0.04f, 0.08f, 0.6f * cool), 24);
-            if (!fxOn)
-                return;
-            for (int i = 0; i < 9; i++)
-            {
-                float g = i * MathX.Tau / 9f + 0.3f * EfNoise(seed + i), len = r * (0.78f + 0.3f * EfNoise(seed + i * 5)) * grow;
-                V2 was = c;
-                for (int k = 1; k <= 4; k++)
-                {
-                    V2 n = c + V2.FromAngle(g + 0.2f * EfNoise(seed + i * 9 + k)) * (len * k / 4f);
-                    float w = 1f - 0.7f * k / 4f;
-                    Line(was, n, 9f * w, HammerBlue.WithAlpha(0.2f * hot));
-                    Line(was, n, 4.4f * w, new Rgba(0.03f, 0.04f, 0.07f, 0.85f * cool));
-                    if (hot > 0f)
-                        Line(was, n, 1.8f * w, HammerHot.WithAlpha(hot));
-                    was = n;
-                }
-            }
+            float cool = Mathf.Clamp01((life - a) / 0.6f), grow = Mathf.Clamp01(a / 0.08f);
+            Circle(fx.Pos, r * 0.36f * grow, new Rgba(0.03f, 0.04f, 0.08f, 0.6f * cool), 24);
         }
     }
 }

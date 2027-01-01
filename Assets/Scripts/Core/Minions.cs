@@ -399,7 +399,7 @@ namespace Arena
                 bool scent = owner.ScentT > 0f && !m.NoFrenzy;  // Alpha Call: the frenzy builds with each bite
                 if (scent && m.Stacks < ScentStartFor(owner))
                     m.Stacks = ScentStartFor(owner);
-                else if (!scent && m.Stacks != 0)
+                else if (!scent && m.Stacks != 0 && m.Kind != MinionKind.Bee)  // (a bee's are its gold: HoneybeeStaff.cs)
                     m.Stacks = 0;
                 float speed = d.Speed * (scent ? 1f + ScentSpeedPer * m.Stacks : frenzy ? 1.6f : 1f) * (m.NoFrenzy && owner.LegionT > 0f ? LegionSpeed : 1f);
                 float rate = owner.Stats.FireRateMult * (scent ? 1f + ScentRatePer * m.Stacks : frenzy ? 2f : 1f);

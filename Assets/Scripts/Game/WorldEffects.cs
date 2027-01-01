@@ -104,6 +104,7 @@ namespace Arena
             d[(int)FxKind.PistolWhip] = (fx, f, t) => DrawPistolWhipFx(fx);  // PistolWhipLook.cs
             d[(int)FxKind.StoneSlam] = (fx, f, t) => DrawStoneSlamFx(fx);  // StonespearLook.cs
             d[(int)FxKind.DragonFangBite] = (fx, f, t) => DrawDragonFangFx(fx, f);  // DragonFangLook.cs
+            d[(int)FxKind.BeeBounce] = (fx, f, t) => { };  // DrawHoneyBees (Views/Models/HoneyBeeMoves.cs)
             d[(int)FxKind.BeeSting] = (fx, f, t) => DrawBeeStingFx(fx, t);  // HoneybeeLook.cs
             d[(int)FxKind.WyvernSlam] = (fx, f, t) => DrawWyvernSlamFx(fx);  // WyvernStaffLook.cs
             SummonerAltFxDraws(d);  // the Summoner's late Alts (SummonerAltsLook.cs)
@@ -191,7 +192,7 @@ namespace Arena
             d[(int)FxKind.RainRelease] = (fx, f, t) => DrawRainReleaseFx(fx, f);  // SanguineRainLook.cs
             d[(int)FxKind.HarvestThrow] = (fx, f, t) => DrawHarvestThrowFx(fx);  // CrimsonHarvestLook.cs
             d[(int)FxKind.ThugSlam] = (fx, f, t) => { };  // TbDraw (Views/Models/ThugMoves.cs)
-            d[(int)FxKind.TitanSlam] = (fx, f, t) => DrawTitanFx(fx, false);  // TitanLook.cs (its cracks and rubble are the floor pass: DrawTitanFloor)
+            d[(int)FxKind.TitanSlam] = (fx, f, t) => DrawTitanFx(fx, false);  // TitanLook.cs (its rubble is the floor pass: DrawTitanFloor)
             d[(int)FxKind.BurrowSnap] = (fx, f, t) => DrawBurrowSnapFx(fx);  // BurrowerLook.cs
             d[(int)FxKind.ShellPop] = (fx, f, t) => DrawShellPopFx(fx, f);
             d[(int)FxKind.MartyrCast] = (fx, f, t) => DrawMartyrFx(fx, f);  // MartyrLook.cs

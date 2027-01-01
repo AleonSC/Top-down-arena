@@ -5,14 +5,14 @@ using UnityEngine;
 namespace Arena
 {
     /// What the Blood Lash does in the 3D view (Docs/BloodLashRework.md; its rules: Core/BloodLash.cs), both passes (BlDraw, from KtTrails; BlFloor: on the floor):
-    ///   - a move's own marks (BlEvents, LashMoves.cs): the tip's cracks, cuts left in the air, thorns, a wave of blood, dust, the floor split, a pool.
+    ///   - a move's own marks (BlEvents, LashMoves.cs): the tip's cracks, cuts left in the air, thorns, a wave of blood, dust, a ripple down the floor, a pool.
     ///   - FxKind.LashHit: blood off an enemy struck; the last of Thousand Lashes drives thorns up round it.
     ///   - FxKind.LashRip: a chain torn out of an enemy, its blood on the way to whose it was.
     /// Nothing with Visual effects off. The whip itself and the sheet it leaves: LashMoves.cs. The chains: BloodLashLook.cs.
     public partial class ArenaApp
     {
         static readonly Rgba BlWet = new Rgba(0.82f, 0.05f, 0.11f), BlDeep = new Rgba(0.36f, 0.012f, 0.05f), BlPink = new Rgba(1f, 0.5f, 0.5f), BlWhite = new Rgba(1f, 0.84f, 0.8f), BlGlow = new Rgba(1f, 0.1f, 0.14f),
-            BlMist = new Rgba(0.5f, 0.05f, 0.09f), BlStone = new Rgba(0.42f, 0.3f, 0.32f), BlCrust = new Rgba(0.1f, 0.005f, 0.02f);
+            BlMist = new Rgba(0.5f, 0.05f, 0.09f), BlStone = new Rgba(0.42f, 0.3f, 0.32f);
 
         enum BlMarkKind { Crack, Cut, Thorns, Ring, Dust, Rift, Pool }
 
@@ -112,7 +112,7 @@ namespace Arena
                 if (m.Kind == BlMarkKind.Pool)
                     BlPool(new V2(m.A.x, m.A.y), m.Size, a, m.Life - 0.4f, m.Seed);
                 else if (m.Kind == BlMarkKind.Rift)
-                    BlRift(new V2(m.A.x, m.A.y), new V2(m.B.x, m.B.y), a, m.Seed);
+                    GrLane(new V2(m.A.x, m.A.y), new V2(m.B.x, m.B.y), 22f, a);
             }
         }
 
@@ -411,29 +411,6 @@ namespace Arena
                 }
             }
             Circle(c + new V2(-r * 0.16f, -r * 0.14f), r * 0.2f * grow, new Rgba(0.75f, 0.1f, 0.15f, 0.55f * dry), 18);
-        }
-
-        /// The floor split along the lash, blood standing in the crack.
-        void BlRift(V2 p, V2 q, float age, int s)
-        {
-            V2 d = (q - p).Normalized(), n = new V2(-d.Y, d.X), was = p;
-            float cool = Mathf.Clamp01(1f - (age - 0.75f) / 0.45f), grow = Mathf.Clamp01(age / 0.07f);
-            const int parts = 15;
-            for (int i = 1; i <= parts && i <= parts * grow + 0.01f; i++)
-            {
-                V2 at = p + (q - p) * (i / (float)parts) + n * (i == parts ? 0f : 6f * EfNoise(s + i * 7));
-                float w = 15f * (1f - 0.7f * i / parts);
-                Line(was, at, w + 7f, BlCrust.WithAlpha(0.85f * cool));
-                Line(was, at, w, new Rgba(0.5f, 0.02f, 0.07f, cool));
-                Line(was, at, w * 0.3f, BlPink.WithAlpha(0.8f * cool * Mathf.Clamp01(1f - age / 0.6f)));
-                if (i % 2 == 0)
-                {
-                    V2 e = at + (n * (i % 4 == 0 ? 1f : -1f) + d * 0.6f) * (20f + 6f * EfNoise(s + i));
-                    Line(at, e, 4f, BlCrust.WithAlpha(0.85f * cool));
-                    Line(at, e, 1.8f, new Rgba(0.6f, 0.03f, 0.08f, cool));
-                }
-                was = at;
-            }
         }
 
         // --- Without the figure's moves (Visual effects off, or the view from above) ---

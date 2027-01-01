@@ -88,7 +88,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Wolf Whistle | Dps | 0.55 s | 36 | - | - | 65 | Primary Fire: Hold and sweep your whistle over enemies to mark them (up to 5, or all on one), let go and your wolves leap at every mark. Kills grow the pack.  Alternative Fire: Moon Howl, everyone close is stunned and the pack hunts by itself for 5 s, biting 50% harder. |
 | Wisp Lantern | Dps | 0.6 s | 30 | - | - | 80 | Primary Fire: Five steps: a wisp through two enemies, two crossing, then one and two more that go into enemies and burn them, and all torn out at once, hauling them toward you.  Alternative Fire: Lock-Up, the lantern drops on a crowd as a cage, burns it with the wisps inside, then blows open. |
 | Imp Caller | Dps | 0.35 s | 0 | - | - | 99 | Primary Fire: Clingers. Tap to throw an imp on an enemy's back: it bites and sends them staggering. Hold to snap your fingers: every clinging imp explodes, harder the more share an enemy.  Alternative Fire: Ring Dance. Hold: your waiting imps dance around you and bat shots away. Let go: each flies at an enemy and explodes. |
-| Honeybee Staff | Dps | 0.4 s | 22 | - | - | 77 | Primary Fire: Click to hatch a bee that stings the nearest enemy; three stings in a row swarm it.  Alternative Fire: Spray slowing honey; enemies that die in it burst into bees. |
+| Honeybee Staff | Dps | 0.4 s | 15 | - | - | 75 | Primary Fire: Click to send out two bees from your cursor; each stings the nearest enemy. Click on your honey and they bounce off it golden: they sting harder, splash everyone near and leave more honey.  Alternative Fire: Spray slowing honey; enemies that die in it burst into bees. |
 
 ### Knight
 

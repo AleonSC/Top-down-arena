@@ -49,7 +49,7 @@ namespace Arena
             { WeaponId.WolfWhistle, 65f },
             { WeaponId.WispLantern, 80f },
             { WeaponId.ImpCaller, 99f },
-            { WeaponId.HoneybeeStaff, 77f },
+            { WeaponId.HoneybeeStaff, 75f },
             { WeaponId.Warhammer, 60f },
             { WeaponId.Lance, 57f },
             { WeaponId.Halberd, 47f },

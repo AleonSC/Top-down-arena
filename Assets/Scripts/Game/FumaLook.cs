@@ -7,7 +7,7 @@ namespace Arena
     /// that clock every frame and eases it toward the host's (FumaView), so the star moves smoothly however often snapshots come.
     ///   - FumaTick (once a frame, whichever pass is first): the clock, where every star is, which way its disc is tipped, and where it has been.
     ///   - DrawFumaWorld (with the players): the stars, in the hand, on a move's path or circling; and the stolen stars.
-    ///   - DrawFumaFloor (under the enemies): the grooves cut in the floor. DrawFumaBlowFx (WorldEffects.cs): the cracks where it comes down.
+    ///   - DrawFumaFloor (under the enemies): the grooves cut in the floor. DrawFumaBlowFx (WorldEffects.cs): the floor rippling where it comes down.
     ///   The wake, the wire and what its moves throw up: Views/Models/FumaMoves.cs. The body: Views/Models/NinjaMoves.cs, from FumaMotion's poses.
     public partial class ArenaApp
     {
@@ -249,28 +249,12 @@ namespace Arena
                 }
         }
 
-        /// FxKind.FumaBlow: the cracks where it came down.
+        /// FxKind.FumaBlow: the floor rippling where it came down.
         void DrawFumaBlowFx(Effect fx)
         {
-            int kind = Mathf.RoundToInt(fx.Pos2.Y), seed = FumaSeed(fx.Pos);
-            float a = fx.T;
-            if (!fxOn || kind != Game.FumaSlam && kind != Game.FumaFall || a > 1.2f)
-                return;
-            float cool = Mathf.Clamp01(1f - (a - 0.6f) / 0.6f), grow = Mathf.Clamp01(a / 0.08f), hot = Mathf.Clamp01(1f - a / 0.6f);
-            for (int i = 0; i < 9; i++)
-            {
-                float g = i * MathX.Tau / 9f + 0.3f * EfNoise(seed + i), len = fx.Radius * 0.7f * (0.75f + 0.3f * EfNoise(seed + i * 5)) * grow;
-                V2 was = fx.Pos;
-                for (int k = 1; k <= 3; k++)
-                {
-                    V2 n = fx.Pos + V2.FromAngle(g + 0.2f * EfNoise(seed + i * 9 + k)) * (len * k / 3f);
-                    float wide = 1f - 0.7f * k / 3f;
-                    Line(was, n, 4f * wide, FumaScarred.WithAlpha(0.85f * cool));
-                    if (hot > 0f)
-                        Line(was, n, 1.7f * wide, fx.Color.WithAlpha(hot));
-                    was = n;
-                }
-            }
+            int kind = Mathf.RoundToInt(fx.Pos2.Y);
+            if (fxOn && (kind == Game.FumaSlam || kind == Game.FumaFall))
+                GrRing(fx.Pos, fx.Radius * 0.8f, fx.T);
         }
 
         static int FumaSeed(V2 at) => (int)Mathf.Abs(at.X * 7f + at.Y * 13f) % 9973;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Frost Nova in style A, "Shatter" (Docs/Mockups/frost-nova-rework.html), with Visual effects on: a white flash, a shard-tipped
-    /// wave out to the edge in 0.45 s, cracks racing out from the caster's feet and settling into frosted ground with a faceted
+    /// wave out to the edge in 0.45 s, the floor rippling out from the caster's feet and settling into frosted ground with a faceted
     /// rim; each frozen enemy sits in a faceted ice block with a ring counting its freeze down. The cast's Ring effect lasts
     /// FrostNovaFxTime (the freeze plus the wave) so the ground can stay; with effects off only its first half second draws
     /// as the old ring. Drawing only: nothing is synced.
@@ -16,7 +16,7 @@ namespace Arena
 
         bool IsFrostNova(Effect fx) => fx.Kind == FxKind.Ring && Mathf.Abs(fx.Radius - 220f) < 1f && Mathf.Abs(fx.Dur - Game.FrostNovaFxTime) < 0.01f;
 
-        /// Every Frost Nova's ground, cracks and rim, drawn with the floor so enemies, players and shots stay on top.
+        /// Every Frost Nova's ground and rim, drawn with the floor so enemies, players and shots stay on top.
         void DrawFrostNovaGround()
         {
             foreach (var fx in game.Effects)
@@ -42,37 +42,7 @@ namespace Arena
             // the frosted ground, heavier toward the edge
             for (int k = 0; k < 6; k++)
                 Circle(c, w * (1f - k * 0.09f), NovaIce.WithAlpha(0.05f * fd * EaseOut3(ap)), 48);
-            // cracks out from the caster's feet
-            float seed = (float)System.Math.Floor(c.X * 0.13f + c.Y * 0.07f);
-            for (int i = 0; i < 16; i++)
-            {
-                float a = i / 16f * MathX.Tau + (Hash01(i + seed) - 0.5f) * 0.3f, len = R * (0.55f + 0.45f * Hash01(i + 3f + seed));
-                V2 p0 = c, branchAt = c;
-                float ba = 0f;
-                for (int s = 1; s <= 7; s++)
-                {
-                    a += (Hash01(i * 9f + s + seed) - 0.5f) * 0.5f;
-                    V2 p1 = p0 + V2.FromAngle(a) * (len / 7f);
-                    if (p0.DistanceTo(c) > w)
-                        break;
-                    CrackSeg(p0, p1, c, w, fd);
-                    if (s == 3) { branchAt = p1; ba = a; }
-                    p0 = p1;
-                }
-                if (Hash01(i + 50f + seed) > 0.4f)
-                {
-                    float b = ba + (Hash01(i + 60f + seed) > 0.5f ? 0.8f : -0.8f);
-                    V2 q0 = branchAt;
-                    for (int s = 1; s <= 3; s++)
-                    {
-                        V2 q1 = q0 + V2.FromAngle(b) * 18f;
-                        if (q0.DistanceTo(c) > w)
-                            break;
-                        CrackSeg(q0, q1, c, w, fd);
-                        q0 = q1;
-                    }
-                }
-            }
+            GrRing(c, R, age);  // the floor rippling out from the caster's feet
             // the wave itself, and the shard-tipped rim it leaves
             if (age < 0.7f)
                 Arc(c, w, 10f * (1f - age / 0.7f) + 2f, NovaIce.WithAlpha(0.95f * (1f - age / 0.7f)), 64);
@@ -90,14 +60,6 @@ namespace Arena
                 Tri(b0 + n, b0 - n, b0 + dir * h);
                 Line(b0, b0 + dir * h, 1.2f, Rgba.White.WithAlpha(0.5f * al));
             }
-        }
-
-        void CrackSeg(V2 a, V2 b, V2 center, float reach, float fd)
-        {
-            if (b.DistanceTo(center) > reach)  // the tip is still racing out
-                b = a + (b - a) * Mathf.Clamp01((reach - a.DistanceTo(center)) / Mathf.Max(1f, (b - a).Length));
-            Line(a, b, 5f, NovaIce.WithAlpha(0.12f * fd));
-            Line(a, b, 2.2f, Rgba.White.WithAlpha(0.55f * fd));
         }
 
         /// A frozen enemy's faceted ice block, with a ring counting down the three seconds of a Frost Nova (WorldEnemies.cs).

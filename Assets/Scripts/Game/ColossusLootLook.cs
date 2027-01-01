@@ -5,7 +5,7 @@ namespace Arena
     /// How the Colossus's legendaries look (ColossusLoot.cs): the Stone Sentinel is the Colossus's own body
     /// (ColossusBodyLook.cs) a third of its size, with a ring under it that fills as it winds up a stomp; Meteor Call's
     /// meteors fall toward growing shadows like the Colossus's, and leave its pillars; Fault Line is its fissure
-    /// (DrawCrack), racing out along your dodge and glowing hot just before it erupts.
+    /// (DrawCrack), rippling out along your dodge and heaving just before it erupts.
     public partial class ArenaApp
     {
         const float SentinelDrawR = 30f;  // the body's drawn radius (its hit radius is smaller)
@@ -109,17 +109,16 @@ namespace Arena
             Arc(at, z.Radius, 3f, z.T < 0.6f ? new Rgba(1f, 0.86f, 0.7f, 0.5f + 0.5f * Mathf.Sin(t * 30f)) : Stone, 20);
         }
 
-        /// A Fault Line crack: the Colossus's fissure racing out along your dodge, then glowing and flickering until it
+        /// A Fault Line: the Colossus's fissure rippling out along your dodge, then heaving until it
         /// erupts (the eruption is its effect).
-        void DrawFaultLine(Zone z, float t)
+        void DrawFaultLine(Zone z)
         {
             float age = z.Duration - z.T;
             faultCrack.From = z.Pos;
             faultCrack.Ang = z.Aim;
             faultCrack.Max = z.Radius;
             faultCrack.Len = z.Radius * Mathf.Clamp01(age / 0.12f);
-            faultCrack.Seed = z.Id;
-            DrawCrack(faultCrack, t);
+            DrawCrack(faultCrack, Game.FaultHalfW);
         }
     }
 }

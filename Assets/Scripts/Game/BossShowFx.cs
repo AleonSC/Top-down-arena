@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// What a boss's entrance and fall are made of (BossShow.cs): lights, rocks, sparks, bolts and pillars in the air, rings, cracks and pools on the floor, each worked
+    /// What a boss's entrance and fall are made of (BossShow.cs): lights, rocks, sparks, bolts and pillars in the air, rings and pools on the floor (its ripples: GroundRippleLook.cs), each worked
     /// out from how far in the show is, so nothing is kept. Places are in the arena's units off the boss's own, z up. In the 3D view they are the kit's
     /// solids and lights; from above height goes up the screen.
     public partial class ArenaApp
@@ -315,36 +315,6 @@ namespace Arena
             float r = Mathf.Lerp(r0, r1, TEase(k)), a = (1f - k) * (1f - k);
             Arc(c, r, w * 2.6f * (1f - 0.6f * k), col.WithAlpha(col.A * a * 0.25f), 56);
             Arc(c, r, w * (1f - 0.7f * k) + 1f, col.Mix(Rgba.White, 0.5f * (1f - k)).WithAlpha(col.A * a), 56);
-        }
-
-        /// The floor cracked round c, `run` of the way out (0 to 1), its cracks `reach` long; `lit`: what glows in them.
-        void BsCracks(V2 c, float run, float reach, int n, Rgba lit, float a, int seed)
-        {
-            if (run <= 0f || a <= 0.02f)
-                return;
-            var dark = new Rgba(0.05f, 0.03f, 0.04f, 0.9f * a);
-            for (int i = 0; i < n; i++)
-            {
-                float an = MathX.Tau * (i + 0.6f * TH(i * 2.7f + seed)) / n, len = reach * (0.55f + 0.45f * TH(i * 5.1f + seed)) * run;
-                V2 was = c;
-                for (int k = 1; k <= 4; k++)
-                {
-                    an += 0.55f * (TH(i * 9.7f + k * 3.1f + seed) - 0.5f);
-                    V2 p = was + V2.FromAngle(an) * (len / 4f);
-                    float w = 7f * (1f - k / 4.6f);
-                    Line(was, p, w, dark);
-                    if (lit.A > 0f)
-                        Line(was, p, w * 0.45f, lit.WithAlpha(lit.A * a));
-                    if (k == 2 && i % 2 == 0)
-                    {
-                        V2 side = p + V2.FromAngle(an + (i % 4 == 0 ? 0.9f : -0.9f)) * (len * 0.22f);
-                        Line(p, side, w * 0.6f, dark);
-                        if (lit.A > 0f)
-                            Line(p, side, w * 0.25f, lit.WithAlpha(lit.A * a));
-                    }
-                    was = p;
-                }
-            }
         }
 
         /// A pool on the floor (a hole, a shadow, blood): dark in the middle, a lit lip round it.

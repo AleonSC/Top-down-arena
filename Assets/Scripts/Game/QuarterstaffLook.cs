@@ -411,9 +411,7 @@ namespace Arena
                 var f = kv.Value;
                 if (f.RingT >= 0f)
                     QlCircle(f.Ring, f.RingR, f.From, f.Turn, f.ShutT < 0f ? -1f : fx.T - f.ShutT);
-                if (f.BlowT >= 0f && Pv3D)
-                    LbCracks(f.Blow, f.BlowR, fx.T - f.BlowT);  // (LightbringerFxLook.cs)
-                else if (f.BlowT >= 0f)
+                if (f.BlowT >= 0f && !Pv3D)
                     DrawSlamFloor(f.Blow, f.BlowR, fx.T - f.BlowT, (uint)LbSeed(f.Blow));
                 if (fx.Kind == FxKind.StaffGather && f.Reach > 0.01f)
                     Arc(f.Ring, Game.GatherReach, 2f, StaffGold.WithAlpha(0.28f * f.Reach), 64);

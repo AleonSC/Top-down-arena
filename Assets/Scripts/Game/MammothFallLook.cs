@@ -7,7 +7,7 @@ namespace Arena
     /// from the replicated zone (`ZoneKind.MammothFall`: Pos, Origin, Aim, Radius, Side, T, Duration):
     ///   the floor  (DrawMammothFloor, under the enemies) a violet rune circle under you while it forms; the gold aim ring at
     ///              Origin (the shockwave's dashed edge, the crush ring and an arc filling as the summon completes); the shadows
-    ///              of the hovering and diving mammoth; then the crater with glowing cracks, the shockwave running out, the
+    ///              of the hovering and diving mammoth; then the crater, the shockwave and a ripple in the floor running out, the
     ///              rampage's faint leash ring and gold brackets on the enemy it's charging;
     ///   the sky    (DrawMammoths, over the enemies) the rift over you with motes spiralling in and the mammoth forming in it
     ///              (a violet outline fading as the wool fills in), rearing at the end; the dive; the squash on landing; the
@@ -18,7 +18,7 @@ namespace Arena
     {
         static readonly Rgba MfWool = new Rgba(0.48f, 0.31f, 0.18f), MfWoolLight = new Rgba(0.66f, 0.46f, 0.29f), MfWoolDark = new Rgba(0.29f, 0.18f, 0.1f),
             MfTusk = new Rgba(0.95f, 0.9f, 0.8f), MfViolet = new Rgba(0.65f, 0.49f, 1f), MfRiftCore = new Rgba(0.94f, 0.88f, 1f),
-            MfGold = Rgba.Gold, MfCrack = new Rgba(0.95f, 0.62f, 0.25f), MfEye = new Rgba(0.1f, 0.06f, 0.03f);
+            MfGold = Rgba.Gold, MfEye = new Rgba(0.1f, 0.06f, 0.03f);
 
         /// How high it hangs over you while it forms.
         const float MfHover = 92f;
@@ -92,24 +92,10 @@ namespace Arena
                 Circle(z.Origin, 50f, new Rgba(0f, 0f, 0f, 0.35f * fade), 18);
                 return;
             }
-            // the crater and its cracks
+            // the crater, and the floor rippling out from it
             Ellipse(z.Origin, 60f, 50f, 0f, new Rgba(0f, 0f, 0f, 0.42f * fade), 22);
             Ellipse(z.Origin, 36f, 28f, 0f, new Rgba(0f, 0f, 0f, 0.3f * fade), 18);
-            float glow = Mathf.Clamp01(1f - since / 3f);
-            for (int i = 0; i < 9; i++)
-            {
-                float a = i * MathX.Tau / 9f + KHash(z.Id * 7f + i) * 0.5f;
-                V2 at = z.Origin;
-                for (int j = 0; j < 5; j++)
-                {
-                    a += (KHash(z.Id * 13f + i * 5f + j) - 0.5f) * 0.9f;
-                    float len = 14f + 22f * KHash(z.Id * 3f + i * 7f + j + 0.5f);
-                    V2 next = at + new V2(Mathf.Cos(a) * len, Mathf.Sin(a) * len * 0.85f);
-                    Line(at, next, 3.4f - j * 0.45f, MfWoolDark.WithAlpha(0.8f * fade));
-                    Line(at, next, 1.8f - j * 0.2f, MfCrack.WithAlpha((0.25f + 0.75f * glow) * fade));
-                    at = next;
-                }
-            }
+            GrRing(z.Origin, z.Radius, since, 1.2f);
             if (since < 0.5f)  // the shockwave running out
             {
                 float k = Mathf.Clamp01(since / 0.35f), r = z.Radius * KEo(k), a = 1f - since / 0.5f;

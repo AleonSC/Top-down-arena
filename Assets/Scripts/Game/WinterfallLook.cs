@@ -7,7 +7,7 @@ namespace Arena
     ///   the throw   (WfPose) the lance whirled overhead, snow drawn up into it, and let go; a new one grows in the hands
     ///   the flight  up in an arc, over, and straight down (WfPath), growing (WfSize) as ice closes round it, two strands of frost twined
     ///               round its trail, hoops of frost left hanging, a rune closing on the spot below
-    ///   the fall    (FxKind.FrostBurst 2) a shaft of light, two waves, snow thrown up, cracks racing out
+    ///   the fall    (FxKind.FrostBurst 2) a shaft of light, two waves, snow thrown up, the floor rippling out
     ///   standing    the lance quivering in a crown of ice, three rings of it breaking up one after another, a snowstorm winding up round it,
     ///               the time it has left running out along the rim; called back, it all strains for WfPull
     ///   the burst   (FxKind.FrostBurst 3) the crown thrown outward crystal by crystal
@@ -263,26 +263,13 @@ namespace Arena
         void DrawWinterfallCrown(Zone z, float h, float t)
         {
             V2 at = z.Pos, dir = (at - z.Origin).Length > 1f ? (at - z.Origin).Normalized() : new V2(1f, 0f);
-            float R = z.Radius, size = R / Game.WfR, seed = z.Id % 89, pull = 1f - Mathf.Clamp01(z.T / (h < 0.3f ? Game.WfPull : 0.4f));
+            float R = z.Radius, size = R / Game.WfR, pull = 1f - Mathf.Clamp01(z.T / (h < 0.3f ? Game.WfPull : 0.4f));
             pull *= pull;
             float open = FlEo(h / 0.22f);
             EfBegin(at);
             EfDown();
             FanGradient(at, R * open, new Rgba(0.9f, 0.98f, 1f, 0.42f + 0.3f * pull), new Rgba(0.45f, 0.78f, 1f, 0.12f), 44);
-            for (int i = 0; i < 13; i++)  // the cracks, light running out along them
-            {
-                float a = i * MathX.Tau / 13f + 0.3f * BoH(i + (int)seed);
-                V2 was = at + V2.FromAngle(a) * 12f;
-                float lim = R * (0.75f + 0.25f * BoH(i + 50)) * open, wave = MathX.Fmod(h * 1.3f, 1f) * R;
-                for (float r = 30f; r < lim; r += 17f)
-                {
-                    a += 0.32f * (BoH(i * 13 + (int)r) - 0.5f);
-                    V2 q = at + V2.FromAngle(a) * r;
-                    float hot = Mathf.Max(pull, Mathf.Clamp01(1f - Mathf.Abs(r - wave) / 22f));
-                    Line(was, q, 1.6f + 1.8f * hot, FlRim.Mix(Rgba.White, hot).WithAlpha(0.45f + 0.5f * hot));
-                    was = q;
-                }
-            }
+            GrRing(at, R, h);
             Arc(at, R, 1.5f, FlIce.WithAlpha(0.5f), 52);
             if (h < 0.3f)
                 Arc(at, R * open, 5f * (1f - h / 0.3f), Rgba.White.WithAlpha(1f - h / 0.3f), 52);

@@ -6,10 +6,11 @@ using Arena;
 // The Summoner DPS's fourth weapon, the Honeybee Staff (HoneybeeStaff.cs).
 static partial class Program
 {
-    /// Fire hatches a bee at the cursor (capped at HatchReach); it buzzes, then stings the nearest enemy once and dies; with nothing
-    /// to sting it fizzles; three stings in a row on one enemy swarm it; held Alt sprays honey that lands as puddles that slow and drains
-    /// the meter, which refills after; an enemy dying in your honey bursts into free bees; the other screen sees the bees, the spray and
-    /// the meter; Bigger Hive adds a harvest bee and wider puddles.
+    /// A click hatches two bees at the cursor (capped at HatchReach); each stings the nearest enemy once and dies; with nothing to sting they
+    /// fizzle; a click on your honey bounces them off it golden, and one flying over honey skips off it: a golden sting does half as much again,
+    /// throws the enemy up, splashes the rest and leaves a puddle; held Alt sprays honey that lands as puddles that slow and drains
+    /// the meter, which refills after; an enemy dying in your honey bursts into free bees; the other screen sees the bees, their gold, the spray
+    /// and the meter; Bigger Hive adds a harvest bee and wider puddles.
     static void HoneybeeTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -44,49 +45,74 @@ static partial class Program
         Func<List<Minion>> bees = () => g.Minions.Values.Where(m => m.Kind == MinionKind.Bee && m.Owner == 1).ToList();
         Action Clear = () => { queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); foreach (var m in bees()) g.Minions.Remove(m.Id); Dummy(from + new V2(-370f, 200f), 1e6f); };  // (an enemy far off keeps the wave going)
         Clear();
-        float sting = 22f * me.Stats.DmgMult * me.Stats.MinionDmgMult;
+        float sting = Defs.WeaponOf(WeaponId.HoneybeeStaff).Damage * me.Stats.DmgMult * me.Stats.MinionDmgMult;
 
-        // a click hatches one bee at the cursor; it waits there, then stings the nearest enemy and is gone
+        // a click hatches two bees at the cursor; they're out of their cells at once, sting the nearest enemy and are gone
         V2 click = from + new V2(150f, -60f);
         var near = Dummy(click + new V2(90f, 0f), 1e6f);
         var farther = Dummy(click + new V2(-200f, 0f), 1e6f);
         me.FireCd = 0f;
         Step(dt * 2f, click, true, false);
-        Check(bees().Count == 1 && bees()[0].Pos.DistanceTo(click) < 2f, "a click hatches one bee at the cursor (" + bees().Count + ")");
-        Step(Game.BeeWait - dt * 4f, click, false, false);
-        Check(bees().Count == 1 && bees()[0].Pos.DistanceTo(click) < 8f && near.Hp == near.MaxHp, "it buzzes where it hatched for the wait");
-        Step(dt * 3f, click, false, false);
-        Check(client.Game.Minions.Values.Any(m => m.Kind == MinionKind.Bee), "the other screen sees the bee");
-        Step(0.6f, click, false, false);
-        Check(Math.Abs(near.MaxHp - near.Hp - sting) < 0.5f && farther.Hp == farther.MaxHp, "it stings the nearest enemy once for 22 (" + (near.MaxHp - near.Hp).ToString("0.#") + ")");
+        Check(bees().Count == Game.BeesPerClick && bees().All(b => b.Pos.DistanceTo(click) < Game.BeeFan), "a click hatches " + Game.BeesPerClick + " bees at the cursor (" + bees().Count + ")");
+        Step(dt * 2f, click, false, false);
+        Check(client.Game.Minions.Values.Count(m => m.Kind == MinionKind.Bee) == Game.BeesPerClick, "the other screen sees them");
+        Step(0.5f, click, false, false);
+        Check(Math.Abs(near.MaxHp - near.Hp - 2f * sting) < 0.5f && farther.Hp == farther.MaxHp, "each stings the nearest enemy once for " + sting.ToString("0.#") + " (" + (near.MaxHp - near.Hp).ToString("0.#") + ")");
         Check(bees().Count == 0, "and dies");
-        Check(g.Effects.Any(e => e.Kind == FxKind.BeeSting && (int)e.Pos2.X == near.Id), "the sting is sent as FxKind.BeeSting");
+        Check(g.Effects.Count(e => e.Kind == FxKind.BeeSting && (int)e.Pos2.X == near.Id && e.Pos2.Y == 0f) == 2 && !g.Zones.Values.Any(z => z.Kind == ZoneKind.HoneyPuddle), "the stings are sent as FxKind.BeeSting, plain ones, with no honey");
 
-        // too far: it hatches at HatchReach toward the cursor
+        // a click on your honey: down into it, off it golden, and the sting bursts
+        Func<V2, float, Zone> Pour = (at, r) => { var z = (Zone)typeof(Game).GetMethod("AddZone", flags).Invoke(g, new object[] { ZoneKind.HoneyPuddle, me, at, r, 60f }); return z; };
+        Clear(); g.Effects.Clear();
+        Pour(click, 40f);
+        near = Dummy(click + new V2(120f, 0f), 1e6f);
+        var beside = Dummy(near.Pos + new V2(0f, 50f), 1e6f);
+        var away = Dummy(near.Pos + new V2(0f, 150f), 1e6f);
+        me.FireCd = 0f;
+        Step(dt * 2f, click, true, false);
+        Step(Game.BeeWait + Game.BeeBounce * 0.25f, click, false, false);
+        Check(bees().Count == 2 && bees().All(b => b.Stacks == 0 && b.Wind > 1f && b.Pos.DistanceTo(click) < 24f), "clicked on your honey, they go down into it");
+        Step(Game.BeeBounce * 0.4f, click, false, false);
+        Check(bees().Count == 2 && bees().All(b => b.Stacks == 1) && g.Effects.Count(e => e.Kind == FxKind.BeeBounce) == 2, "and bounce off golden (FxKind.BeeBounce)");
+        Check(client.Game.Minions.Values.Count(m => m.Kind == MinionKind.Bee && m.Stacks == 1) == 2, "the other screen sees the gold");
+        Step(0.5f, click, false, false);
+        float gold = 2f * sting * Game.GoldMult, got = near.MaxHp - near.Hp, splashed = beside.MaxHp - beside.Hp;
+        Check(got > gold - 0.5f && got < gold * 1.3f && bees().Count == 0, "a golden sting does half as much again (" + got.ToString("0.#") + " of " + gold.ToString("0.#") + ")");
+        Check(splashed > 2f * Game.GoldSplashDmg - 0.5f && splashed < 2f * Game.GoldSplashDmg * 1.3f && away.Hp == away.MaxHp, "and splashes " + Game.GoldSplashDmg + " on everyone else within " + Game.GoldSplashR + " px (" + splashed.ToString("0.#") + ")");
+        var fresh = g.Zones.Values.Where(z => z.Kind == ZoneKind.HoneyPuddle && z.Pos.DistanceTo(near.Pos) < 30f).ToList();
+        Check(fresh.Count == 1 && fresh[0].T <= Game.GoldPuddleTime, "leaving one puddle under the enemy for " + Game.GoldPuddleTime + " s (" + fresh.Count + ")");
+        var grunt = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, click + new V2(70f, 0f), 0f, 0, false });
+        grunt.MaxHp = grunt.Hp = 1e6f; grunt.Speed = 0.01f; grunt.FireT = 99f; grunt.SpawnT = 0f;
+        me.FireCd = 0f;
+        Step(dt * 2f, click, true, false);
+        bool up = false;
+        for (int f = 0; f < 0.6f / dt; f++) { Step(dt, click, false, false); up |= Game.Airborne(grunt); }
+        Check(up, "a light enemy goes up in the air");
+
+        // clicked beside your honey, flying over it: golden from there
+        Clear(); g.Effects.Clear();
+        Pour(click + new V2(90f, 0f), 40f);
+        near = Dummy(click + new V2(230f, 0f), 1e6f);
+        me.FireCd = 0f;
+        Step(dt * 2f, click, true, false);
+        Step(0.9f, click, false, false);
+        Check(g.Effects.Any(e => e.Kind == FxKind.BeeBounce && e.Pos.DistanceTo(click + new V2(90f, 0f)) < 40f) && near.MaxHp - near.Hp > gold - 0.5f, "one that flies over your honey skips off it, golden (" + (near.MaxHp - near.Hp).ToString("0.#") + ")");
+
+        // too far: they hatch at HatchReach toward the cursor
         Clear(); me.FireCd = 0f;
         Step(dt * 2f, from + new V2(900f, 0f), true, false);
-        Check(bees().Count == 1 && Math.Abs(bees()[0].Pos.DistanceTo(from) - Game.HatchReach) < 3f, "a click past reach hatches the bee at " + Game.HatchReach + " px (" + bees().Count + ", " + (bees().Count > 0 ? bees()[0].Pos.DistanceTo(from) : 0f) + ")");
+        Check(bees().Count == 2 && bees().All(b => Math.Abs(b.Pos.DistanceTo(from) - Game.HatchReach) < 3f), "a click past reach hatches the bees at " + Game.HatchReach + " px (" + bees().Count + ")");
 
-        // nothing to sting: it hangs about and fizzles after BeeLife
+        // nothing to sting: they hang about and fizzle after BeeLife
         Step(Game.BeeLife - 0.3f, from, false, false);
-        Check(bees().Count == 1, "with nothing near it hangs about");
+        Check(bees().Count == 2, "with nothing near they hang about");
         Step(0.5f, from, false, false);
-        Check(bees().Count == 0, "and fizzles after " + Game.BeeLife + " s");
+        Check(bees().Count == 0, "and fizzle after " + Game.BeeLife + " s");
 
         // the cap: holding fire never has more than BeeCap out
         Clear();
         Step(3.5f, from + new V2(0f, -200f), true, false);
         Check(bees().Count == Game.BeeCap, "holding fire stops at " + Game.BeeCap + " bees out (" + bees().Count + ")");
-
-        // Swarm: from the third sting in a row on one enemy, 40% harder
-        Clear();
-        var target = Dummy(from + new V2(0f, -150f), 1e6f);
-        float before = target.Hp;
-        Step(3f, target.Pos + new V2(0f, 40f), true, false);
-        int stings = target.BeeChain;  // (every sting, in one chain)
-        float took = before - target.Hp;
-        Check(target.BeeChain >= Game.SwarmN && took > stings * sting * 1.15f, "steady stings swarm it: " + stings + " stings did " + took.ToString("0") + " (more than " + (stings * sting).ToString("0") + ")");
-        Check(g.Effects.Any(e => e.Kind == FxKind.BeeSting && e.Pos2.Y == 1f), "the first swarming sting is flagged for the look");
 
         // the spray: held Alt drains the meter and lands puddles round the cursor that slow
         Clear(); me.HoneyFill = Game.HoneyMax;
@@ -118,10 +144,11 @@ static partial class Program
         var next = Dummy(pool.Pos + new V2(220f, 0f), 1e6f);
         me.FireCd = 0f;
         Step(dt * 2f, victim.Pos + new V2(0f, 30f), true, false);
-        Step(0.8f, victim.Pos, false, false);
+        int freed = 0;
+        for (int f = 0; f < 0.8f / dt; f++) { Step(dt, victim.Pos, false, false); freed = Math.Max(freed, bees().Count(b => b.Mastered)); }
         Check(!g.Enemies.ContainsKey(victim.Id), "the bee kills the weak enemy in the honey");
         Check(g.Effects.Any(e => e.Kind == FxKind.HoneyHarvest && (int)e.Pos2.Y == Game.HarvestBees), "it bursts (FxKind.HoneyHarvest)");
-        Check(bees().Count == Game.HarvestBees, "into " + Game.HarvestBees + " free bees (" + bees().Count + ")");
+        Check(freed == Game.HarvestBees, "into " + Game.HarvestBees + " free bees (" + freed + ")");
         Step(1.2f, victim.Pos, false, false);
         Check(next.Hp < next.MaxHp - sting * 1.5f, "which fly at the next enemy and sting it (" + (next.MaxHp - next.Hp).ToString("0") + ")");
 

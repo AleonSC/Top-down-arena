@@ -396,7 +396,7 @@ namespace Arena
 
         const int ColThings = 50000000;  // (its rubble's and its rocks', past the quarry's)
         static readonly string[] CoChunks = { "chunk0", "chunk1", "chunk2" };
-        static readonly Dictionary<string, Vector3[]> CoSpots = new Dictionary<string, Vector3[]>  // (where each struck: colossus_moves.py, BURSTS; how far its cracks run)
+        static readonly Dictionary<string, Vector3[]> CoSpots = new Dictionary<string, Vector3[]>  // (where each struck: colossus_moves.py, BURSTS; how far it breaks the floor)
         {
             { "bSlam", new[] { new Vector3(27f, 11f, 15f), new Vector3(27f, -11f, 15f) } }, { "bFoot", new[] { new Vector3(9f, 12.4f, 18f) } }, { "bPunch", new[] { new Vector3(30f, 3f, 14f) } },
             { "bLeap", new[] { new Vector3(25f, 13f, 15f), new Vector3(25f, -13f, 15f) } }, { "bPound", new[] { new Vector3(26f, 14f, 11f) } }, { "bTear", new[] { new Vector3(25f, 5f, 13f) } },
@@ -432,8 +432,8 @@ namespace Arena
 
         static float CoSink(CoBurst b) => Mathf.Clamp01((b.T - (CoBurstTime - 0.4f)) / 0.4f);
 
-        /// The floor cracked where it struck, each crack in two crooked lengths (under everyone: DrawColossusFloor).
-        void CoCracks(Enemy e)
+        /// The floor rippling where it struck, round a dent (under everyone: DrawColossusFloor).
+        void CoStruck(Enemy e)
         {
             if (!CoDrawn || !(BossMotionHad(e) is CoMotion s))
                 return;
@@ -441,22 +441,13 @@ namespace Arena
             {
                 if (b.Clip == null)
                     continue;
-                float run = TEase(b.T / 0.12f), fade = 1f - CoSink(b), glow = b.Hot ? Mathf.Clamp01(1.3f - b.T) : 0f;
+                float run = TEase(b.T / 0.12f), fade = 1f - CoSink(b);
                 V2.Axes(b.Face, out V2 fx, out V2 fy);
                 foreach (var q in CoSpots[b.Clip])
                 {
                     V2 at = b.At + (fx * q.x + fy * (q.y * b.Side)) * b.Unit;
                     Circle(at, 5.5f * b.Unit * run, new Rgba(0.07f, 0.04f, 0.02f, 0.75f * fade), 9);
-                    for (int k = 0; k < 8; k++)
-                    {
-                        float a = k * MathX.Tau / 8f + 0.5f * TH(k * 3.1f + q.y), far = (4f + q.z * (0.5f + 0.7f * TH(k * 5.7f + q.x))) * run * b.Unit;
-                        V2 mid = at + V2.FromAngle(a) * (far * 0.5f), end = at + V2.FromAngle(a + 0.4f * (TH(k * 9.1f) - 0.5f)) * far;
-                        Line(at, mid, 1.5f * b.Unit, new Rgba(0.07f, 0.04f, 0.02f, 0.92f * fade)); Line(mid, end, 0.8f * b.Unit, new Rgba(0.07f, 0.04f, 0.02f, 0.92f * fade));
-                        if (glow > 0f)
-                        {
-                            Line(at, mid, 0.7f * b.Unit, Magma.WithAlpha(glow)); Line(mid, end, 0.35f * b.Unit, Magma.WithAlpha(glow));
-                        }
-                    }
+                    GrRing(at, (4f + q.z) * b.Unit, b.T);
                 }
             }
         }
