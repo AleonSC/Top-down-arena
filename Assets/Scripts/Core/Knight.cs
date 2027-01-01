@@ -43,8 +43,9 @@ namespace Arena
         public bool FromSet;          // lands from From, not from where the swinger stands by then (the Katana's dash-cut, along the line you dashed)
         public V2 From;
         public Sfx Sound;             // played in place of the usual swing sound (the Katana's own: KatanaSoundBank.cs)
-        public bool Root;             // the Treant Rod's root lash: a box drawn as a thorny root (FxKind.RootLash) that heals allies inside it
-        public float RootHeal;        // what an ally touched by the lash is healed
+        public byte Treant;           // a Treant Rod step (TreantMove; TreantRod.cs): which way it shoves
+        public float RootHeal;        // what an ally touched by the Treant Rod's root is healed
+        public float RootHealArc;     // > 0: the Bramble Sweep: every ally in front of you, this far either side of your aim
         public bool Twin;             // a Twin Blades step (TwinBlades.cs): Twin Fang and the parry take back one still winding up
         public byte TwinKind;         // which step (1-5): its hit cue's sound and your hit-pause (TwinHitCue)
         public byte LightKind;        // a Lightbringer cut (1 Dawn, 2 Mercy) or strike (a shaft or the column of sun; Lightbringer.cs): fills the gauge, heals what it falls on
@@ -75,7 +76,7 @@ namespace Arena
         public const float LeapTime = 0.45f, LeapFxTail = 0.5f;  // the leap's length, and how long its look outlasts the stun (Game/LeapSlamLook.cs)
         public static readonly Rgba LeapBoomColor = new Rgba(0.6f, 0.78f, 1f);  // the landing's Boom: the Bulwark look draws its own impact
         const float WallCapacity = 400f, WallHalfArc = 1.05f;  // 120 degrees across; the capacity is shared out between the plates
-        public const float RootHalfWidth = 22f, RootHeal = 10f, RootFxTime = 0.5f;  // the Treant Rod's root lash (KitWeapons.cs)
+        public const float RootHalfWidth = 22f, RootHeal = 10f;  // the Treant Rod's root (TreantRod.cs)
         // The Warhammer's Slam: a circle in front of you.
         public const float HammerRadius = 80f;
         /// How far in front of you the Warhammer's circle is centred, for a weapon reach (Reach upgrades push it out and, through the radius, widen it).
@@ -262,8 +263,6 @@ namespace Arena
             else if (s.ClawSide != 0f)
                 BroadcastFx(FxKind.Claw, origin, origin + dir * s.Reach, BearClawColor, s.ClawSide * s.HalfArc, 0.2f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingLight);
-            else if (s.Root)
-                BroadcastFx(FxKind.RootLash, origin, origin + dir * s.Reach, new Rgba(0.55f, 0.36f, 0.17f), s.HalfWidth, RootFxTime, Sfx.None);
             else if (circle && s.Great != 0)  // a Greatsword ring (the Crater, a skewered lot crashing)
                 BroadcastFx(FxKind.Ring, circleAt, GreatRingColor, s.Circle, 0.4f, Sfx.GreatCrash);
             else if (circle)  // the Warhammer's slam: its power rides in the colour's alpha, its radius in the effect's
@@ -438,6 +437,11 @@ namespace Arena
                     if (knock > 0f && !nailed && !Heavy(e))
                         KnockEnemy(e, HamKnockDir(s, (e.Pos - (circle ? circleAt : origin)).Normalized(), dir) * knock);
                 }
+                else if (s.Treant > 0)
+                {
+                    if (knock > 0f && !Heavy(e))
+                        KnockEnemy(e, TreantKnockDir(s, origin, circleAt, e.Pos, dir) * knock);
+                }
                 else if (s.Drive)
                 {
                     if (!Heavy(e))
@@ -485,7 +489,9 @@ namespace Arena
                         continue;
                     V2 rel = q.Pos - origin;
                     float along = Dot(rel, dir), across = Math.Abs(Dot(rel, dir.Orthogonal()));
-                    if (along > -q.Def.BodyR && along < s.Reach + q.Def.BodyR && across < s.HalfWidth + q.Def.BodyR)
+                    bool touched = s.RootHealArc > 0f ? rel.Length < s.Reach + q.Def.BodyR && AngleTo(origin, q.Pos, p.Aim) < s.RootHealArc + BodySlack(rel.Length, q.Def.BodyR)
+                        : along > -q.Def.BodyR && along < s.Reach + q.Def.BodyR && across < s.HalfWidth + q.Def.BodyR;
+                    if (touched)
                         Heal(q, s.RootHeal, p);
                 }
 

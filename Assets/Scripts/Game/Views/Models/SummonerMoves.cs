@@ -74,7 +74,7 @@ namespace Arena
                 Ready = "h 0 5 15 38|b 0 10 112|l 0 18 -9 29|c 0 2|n 0 -6|w 0 26|R 0 -7 7|L 0 8 -7|e 0 .3",
                 Shot = "h 0 6 14 46,.05 21 7 38,.09 25 4 25,.2 24 4 24,.27 14 10 34,.36 11 13 30|b 0 8 120,.05 0 34,.09 -6 -10,.2 -6 -8,.27 4 62,.36 6 84|l 0 16 -9 30,.09 -5 -15 26,.22 -5 -16 27,.36 12 -11 26"
                     + "|c 0 1,.09 8,.2 7,.28 2|n 0 -8,.05 12,.09 34,.2 30,.28 -4,.36 2|w 0 26,.09 -28,.2 -26,.28 10|R 0 -7 7,.09 13 6,.22 12 6,.36 -4 6|L 0 7 -7,.09 -9 -7,.22 -9 -7,.36 5 -6|e 0 .8,.09 1,.24 .6,.34 0",
-                // Replant: driven into the floor in both hands, and drawn up out of it
+                // (the chain's and Uproot's own clips: TreantRodMoves.cs; these two are its stand-ins)
                 Alt = "h 0 14 8 46,.08 14 7 48,.16 18 3 19,.34 18 3 19,.52 14 13 36,.7 14 13 33|b 0 0 84,.7 2 82|g 0 0,.06 1,.36 1,.44 0|l 0 14 -8 40,.36 16 -6 20,.54 17 -11 45,.7 17 -11 43"
                     + "|u 0 0,.07 5,.16 0|c 0 0,.08 -2,.17 13,.34 11,.54 -1|n 0 -6,.08 -10,.17 30,.34 24,.54 -10,.7 -4|w 0 6,.17 0,.54 -8|R 0 -4 7,.17 -8 8|L 0 5 -7,.17 9 -8|B .3 0 -6,.54 0 18|e .1 0,.17 1,.6 .4,.75 0|E .36 0,.54 1,.75 0",
                 Idle = "h 0 14 12 24,.3 14 12 24,.5 15 10 30,.68 15 10 22,.9 15 10 30,1.08 15 10 22,1.5 14 12 24|b 0 2 74,.5 0 84,1.1 0 84,1.5 2 74|c 0 1.5,.5 1,.7 4,.9 1,1.1 4,1.5 1.5|n 0 6,.7 12,.9 5,1.1 12,1.5 6|B .5 0 0,.7 0 -10,.9 0 0,1.1 0 -10,1.4 0 0|e .6 0,.7 .8,.86 0,1.1 .8,1.4 0",
@@ -475,8 +475,8 @@ namespace Arena
             b.Clip = clip; b.Move = move; b.At = now;
             if (move != SmMove.Idle)
                 b.ActedAt = now;
-            if (move == SmMove.Shot && b.Who != null && (b.Weapon == WeaponId.TreantRod || b.Weapon == WeaponId.SpriteStaff))
-                MnCue(b.Who, b.Weapon == WeaponId.TreantRod ? MinionKind.Treant : MinionKind.Sprite);  // (its companion answers: MinionMoves.cs)
+            if (move == SmMove.Shot && b.Who != null && b.Weapon == WeaponId.SpriteStaff)
+                MnCue(b.Who, MinionKind.Sprite);  // (its companion answers: MinionMoves.cs)
         }
 
         /// What this player's own things tell: a charge spent, a bee out, a wisp gone, the pack grown into one, the wyvern diving.
@@ -586,8 +586,7 @@ namespace Arena
                 return;
             switch (fx.Kind)
             {
-                case FxKind.RootLash: SmFrom(SmNear(fx.Pos, WeaponId.TreantRod, 60f), SmMove.Shot); break;
-                case FxKind.TreantReplant: SmFrom(SmOwner(MinionKind.Treant, fx.Pos, fx.Pos2), SmMove.Alt); break;
+                case FxKind.TreantStep: TnSee(fx); break;  // (TreantRodMoves.cs)
                 case FxKind.GolemRally:
                     if (fx.Radius > 0f)  // (the first golem's: one call for them all)
                         SmFrom(SmOwner(MinionKind.Golem, fx.Pos2, fx.Pos), SmMove.Alt);
