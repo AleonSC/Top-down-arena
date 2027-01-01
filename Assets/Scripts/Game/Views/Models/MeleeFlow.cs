@@ -18,7 +18,6 @@ namespace Arena
     public partial class ArenaApp
     {
         const float FlowJump = 28f, FlowOwnJump = 75f;   // px in a frame that count as a jump (a look that blends its own moves: only a big one)
-        const float FlowLashJump = 7f;                  // (the Blood Lash: its handle's short, its hands start each swing close by)
         const float FlowEnd = 50f;                       // measured this far along the weapon
         const float FlowRest = 26f, FlowCut = 44f;       // the spring (1/s): settling into a pose, chasing a cut
         const float FlowCutSpeed = 1500f;                // px/s at the weapon's end: a cut
@@ -66,8 +65,8 @@ namespace Arena
         static bool FlowFlies(string part) => part == "KusariWeight" || part == "Heart" || part == "HeartGlow" || part == "Censer";
         static bool FlowChain(string part) => part == "ChainLink" || part == "VeinLink";
 
-        /// Not the Heart Flail (its physics never jump: HeartFlailRig.cs), nor the Nunchaku (it goes on from where its chucks were by itself: NunHands) nor the Twin Tessen (its moves go on from where its fans were: TtSeen) or the Bulwark Barrier (its clips have it whole: BulwarkMoves.cs).
-        static bool FlowsHere(WeaponDef w) => (w.Melee && w.Id != WeaponId.HeartFlail && w.Id != WeaponId.Nunchaku && w.Id != WeaponId.TwinTessen && w.Id != WeaponId.BulwarkBarrier) || w.Id == WeaponId.FrostLance;
+        /// Not the Heart Flail (its physics never jump: HeartFlailRig.cs), nor the Nunchaku (it goes on from where its chucks were by itself: NunHands) nor the Twin Tessen (its moves go on from where its fans were: TtSeen) or the Bulwark Barrier (its clips have it whole: BulwarkMoves.cs) or the Blood Lash (LashMoves.cs).
+        static bool FlowsHere(WeaponDef w) => (w.Melee && w.Id != WeaponId.HeartFlail && w.Id != WeaponId.Nunchaku && w.Id != WeaponId.TwinTessen && w.Id != WeaponId.BulwarkBarrier && w.Id != WeaponId.BloodLash) || w.Id == WeaponId.FrostLance;
 
         /// The looks whose own moves already run into each other.
         static bool FlowsItself(WeaponId id) => id == WeaponId.TwinBlades || id == WeaponId.Greatsword || id == WeaponId.Nodachi || id == WeaponId.Quarterstaff || id == WeaponId.Vowguard
@@ -77,7 +76,7 @@ namespace Arena
 
         void FlowPose(Player p)
         {
-            flowJump = FlowsItself(p.Weapon.Id) ? FlowOwnJump : p.Weapon.Id == WeaponId.BloodLash ? FlowLashJump : FlowJump;
+            flowJump = FlowsItself(p.Weapon.Id) ? FlowOwnJump : FlowJump;
             int key = unchecked(p.Id + pwSalt);  // (a menu preview's own)
             if (!flowBodies.TryGetValue(key, out var b))
                 flowBodies[key] = b = new FlowBody();
@@ -105,7 +104,7 @@ namespace Arena
                 return;
             }
             bool joined = false;
-            if (r >= 0 && l >= 0 && p.Weapon.Id != WeaponId.BloodLash)  // (a whip's in one hand, however near the other one comes)
+            if (r >= 0 && l >= 0)
             {
                 Vector3 x = wpItems[r].X.normalized, off = wpItems[l].At - wpItems[r].At;
                 joined = Vector3.Dot(x, wpItems[l].X.normalized) > 0.97f && (off - x * Vector3.Dot(off, x)).sqrMagnitude < 20f;

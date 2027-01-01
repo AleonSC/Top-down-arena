@@ -37,9 +37,9 @@ namespace Arena
         public bool LaunchAgain;      // throws up even what's in the air or only just down (the Bear Totem's Bear Rush)
         public bool Drive;            // shoves what it hits straight along its aim, not away from you (the Bear Totem's Bear Rush; BearClaws.cs)
         public int FromMinion;        // lands from this minion of yours, wherever it is by then, not from you (the Bear's part in a Maul or a Bear Rush)
-        public float Tip;             // > 0: a whip (the Hemomancer's Blood Lash): hits beyond this distance crack for double
-        public int Links;             // > 0: a Blood Lash step: hooks a chain on what it hits, this many links (BloodLash.cs)
-        public float Taunt;           // taunts what it hits for this long (the Blood Lash's Snap)
+        public byte Lash;             // a Blood Lash hit (its LashMove; BloodLash.cs): its marks, and the parry takes back one still winding up
+        public int LashPress;         // ... the press it's from: one counts as a hit, however many of its lashes land
+        public int Links;             // ... the blood links it hooks on what it hits
         public int Sweep;             // > 0: one step of a sweep (Halberd): each enemy is hit once per sweep, however many steps reach it
         public bool NoFx;             // draws nothing itself (a Halberd step after the first: the first draws the whole sweep)
         public byte KatanaMove;       // a Katana cut (Katana.cs): 1 the dash, else 2 + the combo's step
@@ -258,7 +258,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Bo > 0 || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.StaffStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Bo > 0 || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.StaffStep > 0 || s.Lash > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -272,7 +272,7 @@ namespace Arena
                 BroadcastFx(FxKind.Jab, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), s.HalfWidth, 0.26f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else
-                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, s.Tip > 0f || s.Links > 0 || s.BlastPress != 0 ? LashRed : Defs.BulletColor(Defs.KnightSlash), s.Thrust ? -s.HalfArc : s.HalfArc, s.Heavy ? 0.24f : 0.16f,
+                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, s.BlastPress != 0 ? LashRed : Defs.BulletColor(Defs.KnightSlash), s.Thrust ? -s.HalfArc : s.HalfArc, s.Heavy ? 0.24f : 0.16f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : s.Heavy ? Sfx.SwingHeavy : Sfx.SwingLight);
 
             // Who's in the arc (a Rapier's stab only takes the nearest few).
@@ -352,7 +352,7 @@ namespace Arena
                 hits.RemoveRange(s.MaxTargets, hits.Count - s.MaxTargets);
             }
 
-            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.CenserStep > 0 ? hits.Count > 0 && CenserLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
+            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.CenserStep > 0 ? hits.Count > 0 && CenserLands(p, s, hits) : s.Lash > 0 ? hits.Count > 0 && LashLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
             if (s.FromWeapon)  // the session's accuracy counts the weapon's swings, not an ability's
             {
                 if (!s.Slice)
@@ -396,9 +396,6 @@ namespace Arena
             foreach (var e in hits)
             {
                 float dmg = s.Dmg;
-                bool crack = s.Tip > 0f && e.Pos.DistanceTo(origin) + e.Radius >= s.Tip;
-                if (crack)
-                    dmg *= LashCrack;
                 dmg *= NinjaHitMult(p.Id, Defs.KnightSlash, e);  // Vanish's ambush (Ninja.cs)
                 HurtEnemy(e, dmg, p.Id);
                 if (s.Knuckle > 0)
@@ -472,10 +469,8 @@ namespace Arena
                     RockBack(e, AwayFrom(e.Pos, origin, dir) * knock);
                 if (s.BlastPress != 0)
                     BlastLanded(p, e, s);  // a blood stack (BloodBlast.cs)
-                if (s.Links > 0)
-                    LashLanded(p, e, s, crack);  // the tip's taunt and the chains (BloodLash.cs)
-                else if (s.Taunt > 0f)
-                    TauntEnemy(p, e, s.Taunt);
+                if (s.Lash > 0)
+                    LashLanded(p, e, s);  // the tip's taunt, the chains, Clot (BloodLash.cs)
             }
             if (s.Tessen > 0)
                 TessenLanded(p, s, origin, hits.Count);  // Breeze, the healing, Tailwind and petals (TwinTessen.cs)

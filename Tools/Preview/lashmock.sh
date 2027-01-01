@@ -1,8 +1,8 @@
 #!/bin/bash
 # The Blood Lash's rework acted out in the 3D view (ShotLashMock.cs, Docs/BloodLashRework.md), several clips at once, as videos and sheets.
 #   Tools/Preview/lashmock.sh <every>[,<from>,<to>] <clip> ...   -> out/ls-<clip>.mp4 (60 a second) and .png (a sheet)
-# Clips: chain (the proposed chain), a-hangman a-cyclone a-serpent a-thousand a-constrict (the Alts), today today-alt (the weapon in the game, played by the game); c-<move>: a move cut out for the
-# chain builder; or a move by itself: flay undertow crossfang reap spine impaler viper.
+# Clips: chain (the picked chain), a-thousand (the Alt), today today-alt (the weapon in the game, played by the game); c-<move>: a move cut out for the
+# chain builder; or a move by itself: flay viper crossfang undertow spine thousand.
 # Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build), CROP (1120x620), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/lssrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
@@ -13,7 +13,7 @@ if [ "$LKBUILD" != 0 ]; then
   sed 's/^\( *\)b\.K\.Stepped = true;/\1LsPose(p, b, v);\n&/' $M/HemoMoves.cs > $S/HemoMoves.cs
   sed '/void DrawHammerFloor()/{n;s/{/{ LkFloor();/}; /void DrawMeleeHeldIdle(Player p)/{n;s/{/{ if (LsHold(p)) return;/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed 's/float LiftOf(Enemy e) => /&LkLift(e, out float lk) ? lk : /' $R/Game/LaunchLook.cs > $S/LaunchLook.cs
-  sed 's/bool taut = p.LeashOn;/bool taut = p.LeashOn; if (LsOn(p)) { for (int k = 0; k < p.Chains.Count; k++) if (game.Enemies.TryGetValue(p.Chains[k], out var le)) DrawLashChain(hand, le, p.ChainLinks[k], LashMocks.Taut(LkT), t, LkReal); return; }/' $R/Game/BloodLashLook.cs > $S/BloodLashLook.cs
+  sed 's/^\( *\)V2 hand = p.Disp + .*/&\n\1if (LsOn(p)) { for (int k = 0; k < p.Chains.Count; k++) if (game.Enemies.TryGetValue(p.Chains[k], out var le)) DrawLashChain(hand, le, p.ChainLinks[k], t); return; }/' $R/Game/BloodLashLook.cs > $S/BloodLashLook.cs
   sed '/void DrawAirTrails(/{n;s/{/{ if (LkNow != null) return;/}' $R/Game/AirTrailLooks.cs > $S/AirTrailLooks.cs
   sed 's/if (StageClip(name)/if (LashClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   for h in LkFx:KatanaMoves LsPose:HemoMoves LkFloor:MeleeLooks LsHold:MeleeLooks LkLift:LaunchLook LsOn:BloodLashLook LashClip:ShotGpu "if (LkNow:AirTrailLooks"; do
