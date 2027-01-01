@@ -2,112 +2,62 @@ using System;
 
 namespace Arena
 {
-    /// The Quarterstaff's chain and Lighthouse as motion (Docs/Mockups/quarterstaff-combo.html): key poses for the lantern head,
-    /// timed from the click. The host times each step's hit from these numbers (Quarterstaff.cs) and each screen draws the pose
-    /// from them (Game/QuarterstaffLook.cs), so the lantern is where the hits say.
-    ///   1 Sweep          a wide swing across the front, right to left (clockwise side to anticlockwise side)
-    ///   2 Return Sweep   back the other way, a little wider and further out
-    ///   3 Lantern Slam   the staff heaved overhead, held a beat, then brought down lantern first in front of you
-    /// A pose is the lantern's angle off the aim (positive turns clockwise on screen), its distance from the body's centre in px
-    /// at the base reach (ReachBase), Lift (0 level, 1 raised overhead: the shaft foreshortens and the lantern rises off the
-    /// floor) and the shoulders' twist.
+    /// The Quarterstaff's moves as poses in time (Docs/QuarterstaffRework.md), one line a move as the Halberd's are (PosedMove; the letters: HalberdMotion.cs). The figure
+    /// plays them (Game/Views/Models/StaffMoves.cs) and the host times the hits from them (Quarterstaff.cs), so the lantern is where the hit says it is.
+    /// Times are s of the move at the base fire rate, lengths px at the base reach (BaseReach), bearings off the aim, clockwise from above.
     public static class QuarterstaffMotion
     {
-        public struct Pose { public float Ha, Hr, Lift, Tw; }
+        public const float BaseReach = 145f, Length = 158f;  // the weapon's base reach; the staff, rear tip to lantern
+        public const int Sweep = 1, Return = 2, Halo = 3, Slam = 4, Gather = 5;
 
-        internal struct Key { public float T; public Pose P; public byte E; }  // E: 0 ease in-out, 1 ease out, 2 linear, 3 ease in (the slam's fall)
-
-        public class Step
+        public class Move : PosedMove
         {
             public string Name;
-            public float Dur;          // seconds the move plays
-            public float Next;         // the share of Dur after which the next press counts (1: the chain ends here)
-            public float Hot0, Hot1;   // the shares of Dur when the lantern can hit (its trail is drawn)
-            public float Land;         // the share of Dur when the host's swing lands: as the staff crosses the aim
-            internal Key[] Keys;
-            internal Pose Entry, Exit;
+            public float Len, Next = 0.9f;              // s it lasts; the share of it after which the next press counts
+            public float CutFrom, CutTo;                // s: the lantern hits what it passes between them
+            public float Land;                          // s: the Slam strikes the floor
+            public float StepAt, StepTime, StepIn;      // the step in: when, how long, how far (your own game, standing still)
+
+            /// How far out its lantern is at `t`, seen from above (px).
+            public float Out(float t) => Math.Max(20f, At('h', 0, t, 8f) + (Length - At('g', 0, t, 44f)) * (float)Math.Cos(At('b', 1, t, 0f) * MathX.Pi / 180f));
         }
 
-        public const float ReachBase = 120f, Recover = 0.32f, Length = 158f;  // the weapon's base reach; back to the ready pose over Recover; the shaft, rear tip to lantern
+        public const string Guard = "h 0 8 5 27|b 0 8 12|g 0 44|y 0 14|c 0 3|n 0 6|w 0 12|s 0 0|u 0 0|p 0 0|r 0 0|R 0 -9 9 0|L 0 9 -7 0|E 0 0|e 0 0";
+        public static readonly Move Rest = Parsed(new Move { Body = Guard });
 
-        public static readonly Pose Ready = P(0.38f, 104f);
-
-        static Pose P(float ha, float hr, float lift = 0f, float tw = 0f) => new Pose { Ha = ha, Hr = hr, Lift = lift, Tw = tw };
-        static Key K(float t, Pose p, byte e = 0) => new Key { T = t, P = p, E = e };
-
-        public static readonly Step[] Steps =
+        static readonly Move[] Moves =
         {
-            new Step { Name = "Sweep", Dur = 0.4f, Next = 0.9f, Hot0 = 0.24f, Hot1 = 0.66f, Land = 0.3f, Keys = new[] {
-                K(0.22f, P(1.4f, 92f, 0.08f, 0.34f)), K(0.64f, P(-1.18f, 124f, 0f, -0.3f), 1), K(1f, P(-1.32f, 112f, 0f, -0.24f), 1) } },
-            new Step { Name = "Return Sweep", Dur = 0.4f, Next = 0.9f, Hot0 = 0.22f, Hot1 = 0.66f, Land = 0.28f, Keys = new[] {
-                K(0.2f, P(-1.48f, 98f, 0.08f, -0.36f)), K(0.64f, P(1.32f, 134f, 0f, 0.32f), 1), K(1f, P(1.44f, 118f, 0f, 0.26f), 1) } },
-            new Step { Name = "Lantern Slam", Dur = 0.8f, Next = 1f, Hot0 = 0.5f, Hot1 = 0.62f, Land = 0.56f, Keys = new[] {
-                K(0.2f, P(0.95f, 84f, 0.45f, 0.24f)), K(0.44f, P(0.04f, 60f, 1f, -0.06f), 1), K(0.5f, P(0f, 58f, 1f, -0.08f)),
-                K(0.56f, P(0f, 100f, 0f, 0.04f), 3), K(0.78f, P(0f, 100f, 0f, 0.02f), 1), K(1f, P(0.1f, 102f, 0f, 0f), 1) } },
+            null,
+            Parsed(new Move { Name = "Sweep", Len = 0.42f, CutFrom = 0.09f, CutTo = 0.3f, StepAt = 0.1f, StepTime = 0.14f, StepIn = 6f,
+                Body = "y .07 50,.17 6,.27 -32,.36 -42|b .07 118 6,.17 8 0,.27 -38 0,.36 -50 8|h .07 -4 12 27,.15 15 8 25,.27 15 -6 25,.36 8 -10 27|g .07 46,.15 34,.27 32,.4 40"
+                     + "|w .07 30,.17 4,.27 -24,.42 -24|n .07 2,.17 24,.27 22,.42 12|c .07 4,.17 8,.27 7,.42 5|s .07 7,.27 -8,.42 -4|R .07 -11 10 0,.13 2 12 5,.2 13 9 0|L .07 11 -7 0,.2 -9 -9 0|e .08 0,.1 1,.28 1,.34 0" }),
+            Parsed(new Move { Name = "Return Sweep", Len = 0.42f, CutFrom = 0.09f, CutTo = 0.3f, StepAt = 0.1f, StepTime = 0.14f, StepIn = 6f,
+                Body = "y .08 -50,.18 -4,.28 36,.36 46|b .08 -56 10,.18 2 0,.28 42 0,.38 66 2|h .08 6 -12 28,.17 15 -2 25,.28 13 10 25,.38 3 13 26|g .08 42,.17 33,.28 31,.4 40"
+                     + "|w .08 -32,.18 4,.28 28,.42 28|n .08 8,.18 24,.28 22,.42 14|c .08 6,.18 8,.28 8,.42 6|s .08 -7,.28 9,.42 4|R .1 11 9 0,.22 -8 10 0|L .08 -9 -9 0,.14 2 -12 5,.22 13 -8 0|e .09 0,.11 1,.29 1,.35 0" }),
+            // round on its toes, the lantern drawing a ring on the floor that flares as it closes (CutTo)
+            Parsed(new Move { Name = "Halo", Len = 0.82f, CutFrom = 0.13f, CutTo = 0.5f, StepAt = 0.14f, StepTime = 0.2f, StepIn = 4f,
+                Body = "y .08 62,.16 90,.28 240,.38 330,.5 402,.64 420,.82 400|b .08 76 -2,.16 56 -10,.28 20 -11,.38 4 -11,.5 -10 -9,.64 -12 14,.82 -18 34|h .08 2 13 24,.18 17 4 24,.4 17 0 24,.52 15 -2 27,.66 10 0 36,.82 8 2 40|g .08 42,.18 32,.5 32,.66 44,.82 50"
+                     + "|w .08 34,.18 10,.4 -6,.54 -16,.82 0|n .08 12,.2 28,.42 26,.56 8,.82 -2|c .08 9,.2 15,.42 14,.58 5,.82 2|s .1 6,.3 -6,.5 -4,.82 0|R .1 -9 10 0,.22 4 18 3,.36 2 18 3,.5 11 9 0|L .1 10 -7 0,.22 0 -8 0,.5 -9 -9 0|e .11 0,.14 1,.5 1,.56 0" }),
+            Parsed(new Move { Name = "Lantern Slam", Len = 0.8f, Next = 1f, Land = 0.448f, StepAt = 0.3f, StepTime = 0.15f, StepIn = 8f,
+                Body = "h .14 6 9 42,.28 -5 6 55,.4 -6 5 58,.425 12 5 50,.448 28 7 21,.64 27 7 20,.8 16 6 25|b .14 34 52,.28 4 108,.4 -2 124,.425 -3 58,.448 -6 -12,.64 -6 -12,.8 0 2|g .14 74,.28 60,.4 52,.448 70,.64 70,.8 50"
+                     + "|y .14 16,.28 0,.8 4|w .28 4,.448 0,.64 0,.8 8|u .2 0,.33 15,.405 14,.448 0|p .16 0,.39 -14,.448 11,.62 6,.76 0|c .16 9,.28 -2,.39 0,.45 15,.64 13,.8 5|n .16 12,.39 -26,.448 48,.64 42,.8 14"
+                     + "|R .2 -6 8 0,.36 5 8 16,.448 16 9 0,.66 16 9 0,.8 0 9 0|L .2 4 -7 0,.36 -7 -7 9,.448 -13 -9 0,.66 -13 -9 0,.8 0 -8 0|e .39 0,.402 1,.45 1,.52 0" }),
+            // the Alt: the staff upright, the lantern over it, until all it has drawn is let go (Game.GatherBurst)
+            Parsed(new Move { Name = "Gathering Light", Len = 2.05f,
+                Body = "h .14 4 6 24,.27 14 2 48,1.42 14 2 49,1.52 18 2 40,1.7 14 4 30,2.05 8 5 27|b .14 10 -6,.27 0 82,1.42 0 86,1.52 0 40,1.7 4 10,2.05 8 12|g .14 46,.27 46,1.52 44,2.05 44|y .14 20,.27 0,1.7 0,2.05 14|w .14 16,.27 0,1.7 0,2.05 12"
+                     + "|n .14 18,.27 -12,.7 -8,1.42 -16,1.54 22,1.75 12,2.05 6|c .14 9,.27 1,1.42 0,1.54 11,1.75 8,2.05 3|R .18 -6 9 0,.27 -5 12 0,1.46 -5 12 0,1.54 10 9 0,1.75 10 9 0,1.95 -9 9 0|L .18 2 -8 0,.27 2 -12 0,1.46 2 -12 0,1.54 -9 -8 0,1.75 -9 -8 0,2.05 9 -7 0|e 2 0" }),
         };
 
-        /// The Lighthouse: the staff swung up and planted upright, the lantern held high and turned along the beam.
-        public static readonly Pose Planted = P(0f, 34f, 1f, 0f);
+        public const int Count = Gather;
+        public static Move Of(int id) => id > 0 && id < Moves.Length ? Moves[id] : null;
 
-        static QuarterstaffMotion()
+        static Move Parsed(Move m)
         {
-            Pose prev = Ready;
-            foreach (var s in Steps)
-            {
-                s.Entry = prev;
-                s.Exit = s.Keys[s.Keys.Length - 1].P;
-                prev = s.Exit;
-            }
-            Steps[0].Entry = Ready;
+            m.Parse();
+            return m;
         }
 
-        static float C01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
-        public static float Ease(byte e, float t)
-        {
-            t = C01(t);
-            if (e == 1) { float m = 1f - t; return 1f - m * m * m; }
-            if (e == 2) return t;
-            if (e == 3) return t * t * t;
-            return t < 0.5f ? 2f * t * t : 1f - (float)Math.Pow(-2f * t + 2f, 2) / 2f;
-        }
-
-        public static Pose Mix(Pose a, Pose b, float t) => new Pose
-        {
-            Ha = MathX.Lerp(a.Ha, b.Ha, t), Hr = MathX.Lerp(a.Hr, b.Hr, t), Lift = MathX.Lerp(a.Lift, b.Lift, t), Tw = MathX.Lerp(a.Tw, b.Tw, t)
-        };
-
-        /// The pose `c` seconds into a step: its keys, then back to the ready over Recover once it ends.
-        public static Pose At(Step s, float c)
-        {
-            if (c >= s.Dur)
-                return Mix(s.Exit, Ready, Ease(0, (c - s.Dur) / Recover));
-            float k = C01(c / s.Dur), t0 = 0f;
-            Pose from = s.Entry;
-            foreach (var key in s.Keys)
-            {
-                if (k <= key.T)
-                    return Mix(from, key.P, Ease(key.E, (k - t0) / Math.Max(0.0001f, key.T - t0)));
-                t0 = key.T;
-                from = key.P;
-            }
-            return from;
-        }
-
-        /// The Lighthouse's pose `c` seconds in: the swing up to the plant, held while the beam burns, back to the ready.
-        public static Pose BeamAt(float c, float plant, float hold, float recover)
-        {
-            if (c < plant)
-                return Mix(Ready, Planted, Ease(1, c / plant));
-            if (c < plant + hold)
-                return Planted;
-            return Mix(Planted, Ready, Ease(0, (c - plant - hold) / recover));
-        }
-
-        /// Where the lantern is for a pose, around `o` facing `aim`, for a swing reaching `reach` px (on the floor: the look
-        /// lifts it by Lift).
-        public static V2 Head(V2 o, float aim, Pose m, float reach) => o + V2.FromAngle(aim + m.Ha) * (m.Hr * reach / ReachBase);
-
-        /// The chain step (1 to 3) out of a player's replicated Combo byte (the high bits count swings).
+        /// The chain step (1 to 4) out of a player's replicated Combo byte (the high bits count swings).
         public static int StepOf(int combo) => combo & 7;
     }
 }

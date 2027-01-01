@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Quarterstaff's rework acted out in the 3D view (ShotStaffMock.cs, Docs/QuarterstaffRework.md), several clips at once, as videos and sheets.
 #   Tools/Preview/staffmock.sh <every>[,<from>,<to>] <clip> ...   -> out/qs-<clip>.mp4 (60 a second) and .png (a sheet)
-# Clips: chain (the chain as proposed), a-search a-wisp a-gather a-stamp a-left a-throw (the Alts), today today-alt (the chain and the Lighthouse in the game, played by the game); c-<move>: a move of the chain cut out for the chain builder; or a move by itself: sweep return halo slam cast lift onetwo trip kick | search wisp gather stamp left throw.
+# Clips: chain (the chain as proposed), a-search a-wisp a-gather a-stamp a-left a-throw (the Alts), today today-alt (the chain and Gathering Light in the game, played by the game); c-<move>: a move of the chain cut out for the chain builder; or a move by itself: sweep return halo slam cast lift onetwo trip kick | search wisp gather stamp left throw.
 # Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build), CROP (1120x620), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/qssrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
@@ -10,7 +10,7 @@ if [ "$LKBUILD" != 0 ]; then
   M=$R/Game/Views/Models
   sed 's/^\( *\)OaDraw(glow);/\1LkFx(glow); OaDraw(glow);/' $M/KatanaMoves.cs > $S/KatanaMoves.cs
   sed 's/KmSet KmSetOf(Player p) => /&QsSets(p) ?? (/; /KmSet KmSetOf(Player p) =>/s/;\s*$/);/; s/(3f - to.z) /(3f - to.z - QsUp(v)) /; s/(to.z - 2f) /(to.z - 2f + QsUp(v)) /; /KmSample(p, b, set, KtAt(/{s/along \* (tip + slide)/along * (QsFootNow ? slide - tail - 10f : tip + slide)/; s/along \* Mathf.Max(/along * (QsFootNow ? slide - tail + set.Wide : Mathf.Max(/; s/)));$/))));/}' $M/KnightMoves.cs > $S/KnightMoves.cs
-  sed 's/case WeaponId.Quarterstaff: KmPlay/case WeaponId.Quarterstaff: if (!QsMove(ref o)) KmPlay/' $M/KnightClips.cs > $S/KnightClips.cs
+  sed 's/case WeaponId.Quarterstaff: KmStaff/case WeaponId.Quarterstaff: if (!QsMove(ref o)) KmStaff/' $M/KnightClips.cs > $S/KnightClips.cs
   sed '/void DrawQuarterstaff(Player p, float t)/{n;s/{/{ if (QsHold(p)) return;/}' $R/Game/QuarterstaffLook.cs > $S/QuarterstaffLook.cs
   sed '/void DrawHammerFloor()/{n;s/{/{ LkFloor();/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed '/void DrawHealerAura(Player p, float t)/{n;s/{/{ if (LightMockOn) return;/}' $R/Game/HealerAuraLook.cs > $S/HealerAuraLook.cs
