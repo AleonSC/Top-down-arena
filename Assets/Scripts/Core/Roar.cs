@@ -6,7 +6,8 @@ namespace Arena
     /// The Tank Soldier's Roar (AbilityId.Roar), as the owner picked it: Iron Lion (Docs/RoarRework.md). The press turns every enemy on you at
     /// once (Player.TauntT; its damage cut is in Combat.cs) and you draw breath. RoarYell s later a lion's head of hot iron roars out of you at your
     /// cursor for RoarLasts s: a front runs down the cone at RoarSpeed px/s, burning up every enemy shot in it. Who it reaches takes RoarDamage, is
-    /// blown back and stunned, and takes RoarBurn from each of the two waves behind it. Heavy enemies and bosses are hurt and dazed, not moved.
+    /// blown back and stunned, and takes RoarBurn from each of the two waves behind it. Heavy enemies and bosses are hurt and dazed, not
+    /// moved: each wave rocks them back on their heels (RockBack.cs), the first the hardest.
     /// You walk and shoot on: the lion goes with you, but keeps to the way it first roared. Downed, it's gone (host).
     ///
     /// Screens see FxKind.IronLion twice: the breath (Radius 0), then the roar (Pos2 = (the player's id, its way), Radius = its reach).
@@ -17,6 +18,7 @@ namespace Arena
         public const float RoarSpeed = 720f;                      // how fast a wave runs down it, px/s
         public const float RoarDamage = 20f, RoarBurn = 15f, RoarStun = 1.5f;
         public const float RoarShove = 150f, RoarShoveFar = 68f;  // thrown this far beside you, this far at its end
+        public const float RoarRockOn = 0.6f;                     // how hard the waves behind the first rock somebody it can't throw, against it
         public const float RoarCapReach = 250f, RoarCapShove = 120f, RoarCapSlow = 2f;  // the capstone: everyone round you too
         public const float RoarFx = 1.7f;                         // FxKind.IronLion's life
         public static readonly float[] RoarWaves = { 0f, 0.34f, 0.62f };
@@ -102,15 +104,19 @@ namespace Arena
                     if (!r.Hit[k].Add(e.Id))
                         continue;
                     HurtEnemy(e, (k == 0 ? RoarDamage : RoarBurn) * p.Stats.DmgMult * r.Power, p.Id);
-                    if (k > 0 || e.Hp <= 0f)
+                    if (e.Hp <= 0f)
+                        continue;
+                    V2 off = e.Pos - p.Pos, blown = off.Normalized() * 0.55f + way * 0.45f;  // out from you, and along with it
+                    blown = blown.Normalized() * MathX.Lerp(RoarShove, RoarShoveFar, MathX.Clamp01(off.Length / RoarReach));
+                    RockBack(e, blown * (k == 0 ? 1f : RoarRockOn));  // (only the ones too heavy to blow back)
+                    if (k > 0)
                         continue;
                     if (Heavy(e))
                     {
                         Daze(e);
                         continue;
                     }
-                    V2 off = e.Pos - p.Pos, blown = off.Normalized() * 0.55f + way * 0.45f;  // out from you, and along with it
-                    KnockEnemy(e, blown.Normalized() * MathX.Lerp(RoarShove, RoarShoveFar, MathX.Clamp01(off.Length / RoarReach)));
+                    KnockEnemy(e, blown);
                     Stun(e, RoarStun);
                     Launch(e, 0.5f);  // off its feet (Launch.cs)
                 }
