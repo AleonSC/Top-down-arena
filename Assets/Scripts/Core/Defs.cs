@@ -156,7 +156,7 @@ namespace Arena
         ArcKnuckles,  // Fourth weapons (Choice 3), where a class has one: the Knight DPS's Arc Knuckles (ArcKnuckles.cs), the Soldier DPS's Double Barrel (DoubleBarrel.cs), the Elementalist DPS's Stonespear (Stonespear.cs); the Twin Rifle's variants (Twin Rifle Auto, Out of Ammo) are Choice 4 and 5
         ArcLightning,
         BearTotem,
-        BloodBlast,  // the Tank Hemomancer's fourth (BloodBlast.cs): a six-step chain of blood cuts
+        BloodBlast,  // the Tank Hemomancer's fourth (BloodBlast.cs): a chain of weapons forged from blood
         BloodBrawler,
         BloodLash,  // Hemomancer (Hemomancer.cs): blood spells that drain and heal
         BoneGuard,

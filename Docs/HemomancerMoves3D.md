@@ -11,7 +11,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 
 | | Weapon | Moves |
 |---|---|---|
-| Tank | Blood Blast | Two slashes, a flurry, a full spin, an overhead cleave, a leaping cut |
+| Tank | Blood Blast | (Reworked: `Docs/BloodBlastRework.md`) a scythe swung round, two rakes, two saws sent out, fists into the floor, a somersault with a crescent; the Alt ridden |
 | | Blood Lash | Its five moves and Alt, whip and all (`LashMoves.cs`) |
 | | Gore Mortar | Braces while it charges, kicks back as it lobs |
 | | Leech Tendrils | Leans into the grasp, yanks as it lets go |

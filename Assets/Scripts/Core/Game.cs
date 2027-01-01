@@ -1313,6 +1313,12 @@ namespace Arena
                 move = V2.Zero;  // the Katana's Momentum Burst: planted for a moment (Katana.cs)
                 firing = false;
             }
+            if (TideHasMe && !HoldControls)
+            {
+                move = iceVel = V2.Zero;  // on the Crimson Tide: it carries you, the way you sent it (BloodBlast.cs)
+                firing = parry = dodgePress = dodgeHeld = me.Parrying = false;
+                me.Aim = tideLocalAim;
+            }
             if (KnuckleHangs(me) && !HoldControls)
             {
                 move = iceVel = V2.Zero;  // up in the air off the Arc Knuckles' Uppercut: over the one spot (ArcKnuckles.cs)
@@ -1356,6 +1362,7 @@ namespace Arena
             if (TickBullLocal(me, dt))  // in one of Bulldoze's charges: the gun is for hitting with (Bulldoze.cs)
                 firing = false;
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
+            LocalTideRide(me, dt);  // the Crimson Tide carries you (BloodBlast.cs)
             LocalTessenCarry(me, dt);  // the Swallow Dance: past each of them and home (TwinTessen.cs)
             LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)

@@ -28,6 +28,8 @@ namespace Arena
         BathHeal,
         BeeSting,
         BlastCut,
+        BlastDrink,
+        BlastHit,
         BlastReturn,
         BlastTide,
         Bleed,
@@ -432,15 +434,15 @@ namespace Arena
         BladedDiveReset,  // Knight ability (KnightAbilitySoundBank.cs)
         BladedDiveRush,  // Knight ability (KnightAbilitySoundBank.cs)
         BladeRise,
-        BlastCleave,
-        BlastFlight,
-        BlastFlurry,
+        BlastBriar,
+        BlastDrink,
         BlastHit,
+        BlastHook,  // The Blood Blast (BloodBlastSoundBank.cs): the chain's five steps, a hit landing, Crimson Tide and its blood coming home, the Blood Vortex. Sent.
+        BlastMoon,
         BlastReturn,
-        BlastSlash,  // The Blood Blast (BloodBlastSoundBank.cs): the chain's steps, a cut landing, Crimson Tide's gather and wave, the Blood Vortex. Sent.
-        BlastTideGather,
-        BlastTideWave,
-        BlastWhirl,
+        BlastSaws,
+        BlastTalons,
+        BlastTide,
         Blink,
         BlinkCast,  // Blink card (ArcanistAbilitySoundBank.cs): the teleport.
         BlizzardCast,
@@ -1923,7 +1925,7 @@ namespace Arena
         public bool FlRime;                    // Frost Lance: a perfect parry primed the Rime Counter (replicated: the glow)
         public float WinterfallReadyAt;        // Frost Lance: host: when it can be hurled again, on the host clock (Winterfall.cs)
         public float BlastTideCd;              // Blood Blast: Crimson Tide's cooldown (host; BloodBlast.cs)
-        public byte BlastStep;                 // Blood Blast: the chain's last step, 1-6 (0: none yet; host; BloodBlast.cs)
+        public byte BlastStep;                 // Blood Blast: the chain's last step, 1-5 (0: none yet; host; BloodBlast.cs)
         public byte WcStance;                  // Wind Clash: 0 Gust, 1 Whirl (replicated; WindClash.cs)
         public float WcDashCd, WcClapCd, WcSwitchCd;  // host: until Tailwind, Thunderclap and the key itself are ready again
         public byte WcMove;                    // host: the WcMove played last

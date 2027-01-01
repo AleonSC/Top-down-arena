@@ -45,7 +45,7 @@ namespace Arena
                     FireBloodLash(p, aim, dmg, extra);  // the chain's next step (BloodLash.cs)
                     break;
                 case WeaponId.BloodBlast:
-                    FireBloodBlast(p, aim, dmg, extra);  // the six-step chain of blood cuts (BloodBlast.cs)
+                    FireBloodBlast(p, aim, dmg, extra);  // the chain of blood weapons (BloodBlast.cs)
                     break;
                 case WeaponId.GoreMortar:
                 {
@@ -585,8 +585,8 @@ namespace Arena
             new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Cone = true, Range = (g, p, w, x) => p.Def.BodyR + g.GraspReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 80f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril and +20 px reach", Name = "Leech Tendrils", FireInterval = 0.1f,
                 Desc = "Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up.\n\nAlternative Fire: Reel, every enemy the tendrils hold is yanked to you (heavies and bosses stay put) and hit for 10, +20 a second it was held (up to 40), then let go (6 s cooldown).",
                 Sound = Sfx.LeechGrab, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
-            new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 22f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.42f,
-                Desc = "Primary Fire: A six-step blood sword combo; every hit marks enemies, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to roll a wide crescent out ahead, hurting and shoving enemies." },
+            new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
+                Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
             // Healer
             new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 5f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
                 Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown)." },
