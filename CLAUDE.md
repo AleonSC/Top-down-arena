@@ -18,7 +18,7 @@ no Unity in the cloud container: check changes with the tools below.
 - `Docs/History.md`: background only (finished to-do entries, the audit notes, the old changelog); `git log` usually
   does. `Docs/CodeNotes.md`: older, detailed per-file notes, no longer maintained.
 - `Docs/*.md`: design docs (Paths, Approaches, BossHuntsAndPerks, ZombieInfection, ...); each starts with its status.
-- Big generated or reference files are in `.ignore` (mockups, History, `*.Generated.cs`), so a
+- Big generated or reference files are in `.ignore` (`Docs/Reference/`, History, `*.Generated.cs`), so a
   repo-wide search skips them. Search them by naming the path.
 
 ## Rules

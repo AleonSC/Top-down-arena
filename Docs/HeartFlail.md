@@ -1,7 +1,7 @@
 # Heart Flail: real flail mechanics
 
 Status: **built** (Dec 26, 2026), all four steps. The owner's picks from the "Heart Flail real physics" mockup, whose physics is
-`Mockups/heart-flail-physics.js`; the game's is `Core/HeartFlailRig.cs`.
+`Docs/Reference/heart-flail-physics.js`; the game's is `Core/HeartFlailRig.cs`.
 
 ## Decisions (owner, Dec 26)
 

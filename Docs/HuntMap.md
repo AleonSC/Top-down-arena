@@ -25,7 +25,7 @@ stretch of five waves. The hunt map picks one fight at a time.
 
 ## Screen layout (chosen)
 
-Approximate HTML mockup: [`Mockups/hunt-map.html`](Mockups/hunt-map.html) (layout only; the real screen is drawn with
+Approximate HTML mockup: `Mockups/hunt-map.html` (layout only; the real screen is drawn with
 the `DevKit.cs` widgets and checked with `Tools/Preview`, so colours, fonts and spacing will differ).
 
 - **Frame:** the lobby's. Back key and a spaced-caps title ("HUNT MAP") on top, a vote timer on the right, the blue

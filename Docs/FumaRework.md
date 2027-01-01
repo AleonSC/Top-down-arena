@@ -1,6 +1,6 @@
 # Fuma Shuriken: Throw and Orbit stances (design)
 
-Status: the **second rework is built** (Jan 1, the section "As built"): two chains, and a move each way between them. The first one (Nov 2026, protocol 264) chose concept **C, Orbit**, below; of it the circle, the parry and Stolen Stars are left. Its mockup: [`Docs/Mockups/fuma-shuriken-rework.html`](Mockups/fuma-shuriken-rework.html)
+Status: the **second rework is built** (Jan 1, the section "As built"): two chains, and a move each way between them. The first one (Nov 2026, protocol 264) chose concept **C, Orbit**, below; of it the circle, the parry and Stolen Stars are left. Its mockup: `Docs/Mockups/fuma-shuriken-rework.html`
 (https://claude.ai/artifact/H5RR9Yhr9XyDDhQpC2iGC4), version 1. Concepts A (Recall & Buzzsaw) and B (Twin Halves) are in the
 same mockup and were not picked.
 

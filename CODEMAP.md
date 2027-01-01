@@ -1274,7 +1274,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Tools/BalanceGrid/grid.sh`, `Tools/BalanceGrid/heatmap.py`, `Tools/SimTest/Tests/BalanceGrid.cs`: the balance grid (report `grid`: every role, class and weapon vs each listed boss in the Boss Lab, `LabFight` in `BossLab.cs`; run in parallel, drawn as a heatmap with outliers)
 - `Tools/BuildTree/tree.sh`, `Tools/BuildTree/Dump.cs`, `Tools/BuildTree/build.py`, `Tools/BuildTree/check.js`, `Tools/BuildTree/page/index.html`: the Arena build tree page (a node tree of every role, class, weapon, ability and Ultimate with its upgrade cards), rebuilt from the game's tables; how to republish it: `Tools/BuildTree/README.md`
 - `Tools/PickPage/build.py`, `Tools/PickPage/page.html`, `Tools/PickPage/check.js`: the owner's artifact pick pages built from a spec (clips or stills, picks with notes, comments, chain builders that play a weapon's combo move after move): `Tools/PickPage/README.md`
-- `Docs/History.md` (finished to-do entries, audit notes, changelog), `Docs/CodeNotes.md` (older detailed per-file notes, not maintained), `Docs/Mockups/`
+- `Docs/History.md` (finished to-do entries, audit notes, changelog), `Docs/CodeNotes.md` (older detailed per-file notes, not maintained), `Docs/Reference/` (the few old mockups worth keeping; its README says how to get a deleted `Docs/Mockups/` page back)
 
 ## Where to look for...
 | Task | Files |
