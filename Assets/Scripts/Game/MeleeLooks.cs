@@ -18,7 +18,7 @@ namespace Arena
         const float MeleeSweepTime = 0.11f;   // the blade's sweep across its arc (the mockup's `active`)
         const float MeleeTail = 0.55f;        // the energy fading after it (the mockup's `tail`)
         const float MeleeThrustTime = 0.066f; // a thrust's stab out to full reach (60% of the sweep, as in the mockup)
-        const float HalberdSweepTime = Game.HalberdStepTime * Game.HalberdSteps;  // the Halberd's sweep: its six steps' 0.21 s
+        const float MeleeSweepLast = 0.21f;  // how long a sweep's effect is its swinger's
         const float MeleeBright = 0.6f;       // the energy band at its brightest (added light; the mockup's 0.45 plus its blur)
 
         static readonly Rgba MeleeSteel = new Rgba(0.9f, 0.93f, 0.99f), MeleeHandle = new Rgba(0.42f, 0.34f, 0.25f),
@@ -104,7 +104,7 @@ namespace Arena
         }
 
         /// True while one of this player's swings (or the Bo Staff's shove) draws their weapon, so the held pose waits. The swing starts
-        /// where they stand (not yet seen: matched by place, as HalberdBusy does).
+        /// where they stand (not yet seen: matched by place).
         bool MeleeSwingShowing(Player p)
         {
             foreach (var fx in game.Effects)
@@ -290,7 +290,7 @@ namespace Arena
             bool thrust = half < 0f;
             if (half >= 0f && half < 0.2f)
                 return false;  // a lunge or a dash streak, not a swing: the old look
-            var seen = MeleeOwnerOf(fx, (thrust ? MeleeThrustTime : HalberdSweepTime) + MeleeTail, thrust, thrust ? MeleeThrustTime + 0.25f : (half >= MathX.Pi - 0.01f ? 0.4f : MeleeSweepTime + 0.28f));
+            var seen = MeleeOwnerOf(fx, (thrust ? MeleeThrustTime : MeleeSweepLast) + MeleeTail, thrust, thrust ? MeleeThrustTime + 0.25f : (half >= MathX.Pi - 0.01f ? 0.4f : MeleeSweepTime + 0.28f));
             if (seen == null)
                 return false;
             if (seen.Weapon == WeaponId.Greatsword && !thrust)
@@ -347,11 +347,10 @@ namespace Arena
             }
 
             // A sweep across its arc (a full circle spins).
-            // The Halberd's sweep takes its six steps' 0.21 s at a steady speed, in step with its hits; the others ease out
-            // over 0.11 s (the hit has already landed).
-            bool full = half >= MathX.Pi - 0.01f, halberd = seen.Weapon == WeaponId.Halberd;
-            float sweepTime = halberd ? HalberdSweepTime : MeleeSweepTime;
-            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
+            // It eases out over 0.11 s (the hit has already landed).
+            bool full = half >= MathX.Pi - 0.01f;
+            float sweepTime = MeleeSweepTime;
+            float s = seen.Sign, e = EaseOut3(Mathf.Clamp01(T / sweepTime));
             float fadeOut = T < sweepTime ? 1f : 1f - Mathf.Clamp01((T - sweepTime) / MeleeTail);
             float start = full ? aim + T * 14f * s - 1.6f * s : aim - half * s;
             float at = full ? aim + T * 14f * s : start + 2f * half * s * e;
