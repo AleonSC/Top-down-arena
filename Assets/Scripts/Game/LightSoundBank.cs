@@ -4,8 +4,8 @@ namespace Arena
 {
     /// The Lightbringer's sounds (cues raised in Core/Lightbringer.cs), a healer's sword: warm airy cuts with a clean major-key
     /// chime instead of a steel ring, a shaft of light falling with a soft thump, a sunrise swell into a struck chord for Noon,
-    /// sparkles on a heal, a glassy three-note arpeggio on a ward, and Blinding Dawn's swell into a bright burst. Built like the
-    /// Twin Blades' bank (TwinSoundBank.cs). The cuts, a cut landing, a shaft, Noon and Blinding Dawn use the Weapons volume (the
+    /// sparkles on a heal, a glassy three-note arpeggio on a ward, and Searing Dawn's swell into a bright burst. Built like the
+    /// Twin Blades' bank (TwinSoundBank.cs). The cuts, a cut landing, a shaft, Noon and Searing Dawn use the Weapons volume (the
     /// Categories() table in SoundBank.cs).
     public partial class SoundBank
     {
@@ -52,6 +52,14 @@ namespace Arena
                 Tone(0.16f, S, 1000f, 340f, 0.15f, noise: 0.8f, lowpass: 0.5f, attack: 0.02f, decay: 1.7f),
                 Delay(Chime(0.3f, LightE, 0.045f), 0.03f),
                 Delay(Chime(0.32f, LightC, 0.045f), 0.08f)), 0.4f), 0.04f);
+            // Halo Turn: a rush that swells round with the blade, then, as the ring runs out (0.24 s), a soft thump and a chime opening up.
+            Set(Sfx.LightHalo, Finish(Room(Mix(
+                Reverse(Tone(0.24f, S, 800f, 320f, 0.1f, noise: 0.8f, lowpass: 0.45f, decay: 1.3f)),
+                Delay(Tone(0.34f, S, 1500f, 420f, 0.13f, noise: 0.85f, lowpass: 0.5f, attack: 0.01f, decay: 1.8f), 0.2f),
+                Delay(Tone(0.14f, S, 170f, 75f, 0.18f, noise: 0.15f, lowpass: 0.25f, decay: 2.4f), 0.24f),
+                Delay(Chime(0.5f, LightC, 0.045f), 0.24f),
+                Delay(Chime(0.5f, LightG, 0.04f), 0.28f),
+                Delay(Chime(0.5f, LightE * 2f, 0.03f), 0.32f)), LightRoom * 0.6f), 0.46f), 0.1f);
             // Noon: a rising swell while the sword goes up (0.66 s, up to the column landing), then a deep thump, the struck chord and a
             // shimmer that falls away. Radiant: the same with an octave below, the high C on top and a longer, wider room.
             Set(Sfx.LightNoon, Finish(Room(Mix(
@@ -97,18 +105,18 @@ namespace Arena
                 Delay(Tone(0.14f, S, 180f, 80f, 0.18f, noise: 0.15f, lowpass: 0.25f, decay: 2.4f), 0.02f),
                 Delay(Chime(0.35f, LightG, 0.045f), 0.02f),
                 Delay(Chime(0.3f, LightC * 2f, 0.03f), 0.04f)), 0.36f), 0.06f);
-            // Blinding Dawn: a rising swell as the sword goes to the sky (0.62 s), then the burst: a bright zap, a deep thump, a
+            // Searing Dawn: a rising swell as the sword goes to the sky (0.5 s), then the burst: a bright zap, a deep thump, a
             // rush of light and the chord, with motes trailing after.
-            Set(Sfx.BlindingDawn, Finish(Room(Mix(
-                Reverse(Tone(0.62f, S, 1600f, 400f, 0.08f, noise: 0.55f, lowpass: 0.4f, decay: 1.2f)),
-                Pad(0.62f, LightC * 0.5f, 0.02f, 0.5f),
-                Delay(Tone(0.35f, Osc.Saw, 2800f, 700f, 0.07f, lowpass: 0.35f, decay: 2f), 0.62f),
-                Delay(Tone(0.25f, S, 130f, 45f, 0.34f, noise: 0.15f, lowpass: 0.22f, decay: 2.2f), 0.62f),
-                Delay(Tone(0.5f, S, 3000f, 800f, 0.1f, noise: 0.9f, lowpass: 0.7f, attack: 0.004f, decay: 1.7f), 0.62f),
-                Delay(Chime(1.1f, LightC, 0.06f), 0.63f),
-                Delay(Chime(1f, LightG, 0.045f), 0.635f),
-                Delay(Chime(0.9f, LightE * 2f, 0.035f), 0.65f),
-                Delay(Sparkle(0.6f, 12, 0.02f), 0.66f)), LightRoom * 1.4f), 0.68f), 0.2f);
+            Set(Sfx.SearingDawn, Finish(Room(Mix(
+                Reverse(Tone(0.5f, S, 1600f, 400f, 0.08f, noise: 0.55f, lowpass: 0.4f, decay: 1.2f)),
+                Pad(0.5f, LightC * 0.5f, 0.02f, 0.4f),
+                Delay(Tone(0.35f, Osc.Saw, 2800f, 700f, 0.07f, lowpass: 0.35f, decay: 2f), 0.5f),
+                Delay(Tone(0.25f, S, 130f, 45f, 0.34f, noise: 0.15f, lowpass: 0.22f, decay: 2.2f), 0.5f),
+                Delay(Tone(0.5f, S, 3000f, 800f, 0.1f, noise: 0.9f, lowpass: 0.7f, attack: 0.004f, decay: 1.7f), 0.5f),
+                Delay(Chime(1.1f, LightC, 0.06f), 0.51f),
+                Delay(Chime(1f, LightG, 0.045f), 0.515f),
+                Delay(Chime(0.9f, LightE * 2f, 0.035f), 0.53f),
+                Delay(Sparkle(0.6f, 12, 0.02f), 0.54f)), LightRoom * 1.4f), 0.68f), 0.2f);
         }
     }
 }
