@@ -749,6 +749,7 @@ namespace Arena
                 return;  // the Double Barrel's Both Barrels (BothBarrels.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its steps moving you (BulwarkBarrier.cs)
+            LocalBloodLash(me, move, dt);
             if (LocalCenser(me, move, aimAt, pressed, dt))
                 return;  // the Censer's Lifeline, and its steps in (Censer.cs)
             if (LocalArcFork(me, pressed, aimAt, dt))
@@ -818,7 +819,7 @@ namespace Arena
                 }
                 return;
             }
-            if ((me.Weapon.Id == WeaponId.AirCannon || me.Weapon.Id == WeaponId.BloodLash) && (pressed || released))  // the Air Cannon's Undertow and the Blood Lash's Martyr's Leash: held, so both edges go to the host (AirCannon.cs, BloodLash.cs)
+            if (me.Weapon.Id == WeaponId.AirCannon && (pressed || released))  // the Air Cannon's Undertow: held, so both edges go to the host (AirCannon.cs)
             {
                 byte pullKind = pressed ? WeaponAlt.PullOn : WeaponAlt.PullOff;
                 if (IsHost)
@@ -1043,10 +1044,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.PullOn || kind == WeaponAlt.PullOff)
             {
-                if (w.Id == WeaponId.BloodLash)
-                    HostLeash(p, kind == WeaponAlt.PullOn);  // Martyr's Leash (BloodLash.cs)
-                else
-                    HostRepelPull(p, kind == WeaponAlt.PullOn);  // (AirCannon.cs)
+                HostRepelPull(p, kind == WeaponAlt.PullOn);  // (AirCannon.cs)
                 return;
             }
             if (kind == WeaponAlt.KatanaDash)

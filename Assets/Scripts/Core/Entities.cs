@@ -209,6 +209,10 @@ namespace Arena
         LanceImpact,
         LanceSpark,
         LanceStep,
+        LashHit,
+        LashMark,
+        LashRip,
+        LashStep,
         LeapSlam,
         Lifeline,
         LightMark,
@@ -920,9 +924,13 @@ namespace Arena
         LanceWall,
         LandSharkBite,
         LandSharkSurface,
-        LashCrack,
-        LashReap,
-        LashSnap,
+        LashCross,
+        LashFlay,
+        LashRip,
+        LashSpine,
+        LashThousand,
+        LashUndertow,
+        LashViper,
         LastStandEnd,  // Knight ability (KnightAbilitySoundBank.cs)
         LastStandPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         LaunchBeam,
@@ -1636,8 +1644,6 @@ namespace Arena
         public readonly List<int> Chains = new List<int>();      // Blood Lash: the enemies chained (replicated; BloodLash.cs)
         public readonly List<byte> ChainLinks = new List<byte>(); // and the links on each (replicated)
         public readonly List<float> ChainT = new List<float>();  // host: until each chain's next link fades
-        public bool LeashOn;                          // Martyr's Leash is held (replicated); LeashT: how long (replicated), LeashCd: host
-        public float LeashT, LeashCd;
         public float GrazeGap;                        // host: until the next graze can count (Graze.cs)
         public int Grazes;                            // grazes this run: the host's count for everyone, a client's for its own player (Graze.cs; the HUD flashes the ultimate on a new one)
         public int BsTarget;                          // Blood Brawler: the marked enemy (replicated; BloodBrawler.cs); BsT: the thread's time left (replicated)

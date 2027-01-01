@@ -19,8 +19,8 @@ namespace Arena
         public const byte Hook = 14;              // Lance: hook
         public const byte Blowback = 15;          // Twin Rifle: Blowback
         public const byte RapierStance = 17;      // Rapier: stance, by Passata or Riposte
-        public const byte PullOn = 19;            // Air Cannon / Blood Lash: pull on
-        public const byte PullOff = 20;           // Air Cannon / Blood Lash: pull off
+        public const byte PullOn = 19;            // Air Cannon: pull on
+        public const byte PullOff = 20;           // Air Cannon: pull off
         public const byte Double = 21;            // tank Alt (TankAlts.cs)
         public const byte Effect = 22;            // the Flak Cannon's Fire for Effect (FlakCannon.cs)
         public const byte FumaStance = 24;        // Fuma Shuriken: stance switch
@@ -102,5 +102,6 @@ namespace Arena
         public const byte Snap = 103;             // Double Barrel: Fire pressed right as it snaps shut (DoubleBarrel.cs)
         public const byte Beanbag = 104;          // Riot Repeater: Beanbag (RiotRepeater.cs)
         public const byte RingDanceOff = 105;     // Imp Caller: the Ring Dance let go (ImpCaller.cs)
+        public const byte ThousandLashes = 106;   // Blood Lash: Thousand Lashes (BloodLash.cs)
     }
 }
