@@ -261,6 +261,7 @@ namespace Arena
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
             hbFloors.Clear();  // HalberdMoves.cs
+            wgPlaces.Clear();  // WindClashLook.cs
             HkForget();  // HammerMoves.cs
             fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs
@@ -1479,7 +1480,6 @@ namespace Arena
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
             DrawRadiantStardust();  // its Light Orbs' trails (RadiantOrbLooks.cs)
             DrawArcLightningGlow();  // Arc Lightning's lock-on chain (ArcLockLook.cs)
-            DrawWindClashGlow();  // Wind Clash's waves and Tempest (WindClashLook.cs)
             DrawTessenGlow();  // the Twin Tessen's gust and full Breeze (TwinTessenLook.cs)
             DrawHeartGlow();  // the Heart Flail's beating heart and Cardiac Burst (HeartFlailLook.cs)
             DrawHiveGlow();  // the Hive Censer's insects (HiveCenserLook.cs)

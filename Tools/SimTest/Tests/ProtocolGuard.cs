@@ -6,7 +6,13 @@ using System.Text.RegularExpressions;
 using Arena;
 
 // The protocol guard (suite `protocol`): Golden/protocol.txt keeps Session.ProtocolVersion and a hash of every line in
-// Core that writes or reads the wire (`w.Write(...)`, `r.ReadSingle()`, ...). The suite fails when:
+// Core that writes or reads the wire, in order:
+//   - straight to the stream: `w.Write(...)`, `r.ReadSingle()`, ...;
+//   - a NetSync field (`s.Byte(ref n)`, `q.Vec(ref at)`, ...): any public NetSync method with a ref argument;
+//   - a call to (or the signature of) a method that takes a NetSync (`SyncLiveChain(s, p)`), so their order counts too.
+// The last two lists are read from the built code, so a new NetSync method or Sync helper is covered by itself. Only those
+// lines are hashed: a changed condition or loop count on a line of its own around them isn't seen, so bump for it yourself.
+// The suite fails when:
 //   - the read/write lines changed but ProtocolVersion didn't: bump it (Docs/ProtocolHistory.md);
 //   - ProtocolVersion has no line in Docs/ProtocolHistory.md;
 //   - two builds with different ids or cards would get the same Session.IdsHash (it must cover every enum and card).
@@ -20,18 +26,32 @@ static partial class Program
 
     static readonly Regex WireLine = new Regex(@"\b\w+\.(Write\(|Read(Byte|SByte|Single|Double|Boolean|String|Bytes|Char|Int16|UInt16|Int32|UInt32|Int64|UInt64)\()");
 
+    // The lines that sync through NetSync: a field (`s.Byte(ref n)`; the `ref` tells it from `rng.Int(4)`), or a method that
+    // takes a NetSync, called, passed on (`SyncList(s, list, SyncCage)`) or declared.
+    static Regex NetSyncLine()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+            | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly;
+        var fields = typeof(NetSync).GetMethods().Where(m => m.GetParameters().Any(a => a.ParameterType.IsByRef)).Select(m => m.Name);
+        var helpers = typeof(NetSync).Assembly.GetTypes().SelectMany(t => t.GetMethods(all))
+            .Where(m => m.GetParameters().Any(a => a.ParameterType == typeof(NetSync)))
+            .Select(m => m.Name).Where(n => Regex.IsMatch(n, @"^\w+$"));  // (not a lambda's made-up name)
+        return new Regex(@"\.(" + string.Join("|", fields.Distinct()) + @")\(\s*(ref\b|$)|\b(" + string.Join("|", helpers.Distinct()) + @")\b");
+    }
+
     // A hash of every wire read/write line in Core (comments and spacing ignored), file by file in name order.
     static string WireFormatHash(out int lines)
     {
         var sb = new System.Text.StringBuilder();
         lines = 0;
+        var netSync = NetSyncLine();
         foreach (var f in Directory.GetFiles(CoreDir, "*.cs").OrderBy(p => Path.GetFileName(p), StringComparer.Ordinal))
             foreach (var raw in File.ReadAllLines(f))
             {
                 string line = raw;
                 int c = line.IndexOf("//", StringComparison.Ordinal);
                 if (c >= 0) line = line.Substring(0, c);
-                if (!WireLine.IsMatch(line)) continue;
+                if (!WireLine.IsMatch(line) && !netSync.IsMatch(line)) continue;
                 sb.Append(Regex.Replace(line, @"\s+", "")).Append('\n');
                 lines++;
             }

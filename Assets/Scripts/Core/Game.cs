@@ -1905,7 +1905,7 @@ namespace Arena
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
             TickGrenades(dt);  // GrenadeLauncher.cs: skipping grenades, Danger Close, smoke clouds; the launcher refills when put away
-            TickWindWaves(dt);  // WindClash.cs: Wind Clash's waves and Tempests
+            TickWindClashes(dt);  // WindClash.cs: Wind Clash's blows on their way, the switch's cooldowns
             TickArcBalls(dt);   // StaticShock.cs: Arc Cannon balls and bursts
             TickTessenPetals(dt);  // TwinTessen.cs: the Petal Spin's petals landing
             TickHeartDrops(dt);  // HeartFlail.cs: the Heart Flail's blood drops landing
@@ -2110,8 +2110,6 @@ namespace Arena
                     ClearNeedleSwarm(p);  // (NeedleSwarm.cs)
                 if ((p.Weapon.Id != WeaponId.BloodBlast || p.Downed) && p.BlastStep != 0)
                     ClearBloodBlast(p);  // (BloodBlast.cs)
-                if ((p.Weapon.Id != WeaponId.WindClash || p.Downed) && (p.WcStep != 0 || p.WcTempestT > 0f))
-                    ClearWindClash(p);  // (WindClash.cs)
                 if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlRime))
                     ClearFrostLance(p);  // (FrostLance.cs)
                 TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)

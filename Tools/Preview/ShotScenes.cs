@@ -2186,9 +2186,8 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // WINDCLASH=<s>: the Tank Elementalist's Wind Clash (Core/WindClash.cs, Game/WindClashLook.cs) that long into the combo, Fire held from 0:
-    // crescent at 0, back crescent at 0.34 s, gale lance at 0.68 s, clash ring at 1.12 s. WCALT=1: Alt (Tempest) at 0 instead, the
-    // enemies shooting at you (their shots are caught and spin round you).
+    // WINDCLASH=<s>: the Tank Elementalist's Wind Clash (Core/WindClash.cs, Game/WindClashLook.cs) that long into Gust's chain, Fire held from 0:
+    // Twin Palms, Scythe Kick at 0.46 s, Updraft at 1 s, Point Blank at 1.64 s. WCALT=1: Alt (Tailwind) at 0 instead. Both chains and switches: windmock.sh's `game`.
     if (Environment.GetEnvironmentVariable("WINDCLASH") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
@@ -2816,14 +2815,10 @@ static partial class Shot {
           else if (mv == "kill" && first != null) gm.Effects.Add(new Effect { Kind = FxKind.KatanaCut, Pos = first.Pos, Pos2 = V2.FromAngle(me.Aim + 1.3f) * first.Def.Sides, Color = first.Def.Color.WithAlpha(1f), Radius = first.Radius, T = st, Dur = 0.9f });
           break;
         }
-        case WeaponId.BoStaff:  // BOSTEP=0 slash, 1 jab, 2 spin, 3 shove (the Bo Staff's chain; default the slash)
+        case WeaponId.BoStaff:  // BOSTEP=<code>: stance * 8 + step (BoMotion; 4 the Floodgate, 12 the Pole Kick; default Twin Tap)
         {
-          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0");
-          V2 bdir = V2.FromAngle(me.Aim);
-          if (bs == 0) fx(FxKind.Slash, to, Game.BoSlashArc * MathX.Pi / 360f, 0f, 0.16f);
-          else if (bs == 1) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoJabReach), -0.3f, 0f, 0.24f);
-          else if (bs == 2) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoSpinReach), MathX.Pi, 0f, 0.24f);
-          else fx(FxKind.StaffShove, me.Pos + bdir * Game.BoShoveReach, Game.BoShoveHalf, 0f, Game.BoShoveTime + 0.45f);
+          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0"); var bm = BoMotion.StepOf(bs); me.BoStance = (byte)BoMotion.StanceOf(bs); me.BoCode = (byte)bs;
+          gm.Effects.Add(new Effect { Kind = FxKind.BoStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, bm.Reach), Color = BoMotion.StanceOf(bs) == 0 ? Game.BoJade : Game.BoAmber, Radius = me.Id * 100 + bs, T = st, Dur = bm.Dur + bm.Tail });
           break;
         }
         default: fx(FxKind.Slash, to, 1.31f, 0f, 0.24f); break;

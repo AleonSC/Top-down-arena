@@ -920,8 +920,8 @@ namespace Arena
                 return;  // the Nimbus's Eye of the Storm (Nimbus.cs)
             if (LocalChalkIgnite(me, aimAt, pressed, dt))
                 return;  // the Spirit Chalk's ignite (Chalk.cs)
-            if (LocalTempest(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
-                return;  // Wind Clash's Tempest (WindClash.cs)
+            if (LocalWindClash(me, move, aimAt, pressed, dt))
+                return;  // Wind Clash's stance, by Tailwind or Thunderclap (WindClash.cs)
             if (LocalWyvernSlam(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Wyvern Staff's Wyrm Slam (WyvernStaff.cs)
             if (LocalBumbleBurst(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
@@ -1414,9 +1414,9 @@ namespace Arena
                 HostBearRush(p, target);  // the Bear Totem's Alt (BearClaws.cs)
                 return;
             }
-            if (kind == WeaponAlt.Tempest)
+            if (kind == WeaponAlt.WcStance)
             {
-                HostTempest(p);  // Wind Clash's Alt (WindClash.cs)
+                HostWcSwitch(p);  // Wind Clash's Gust to Whirl and back (WindClash.cs)
                 return;
             }
             if (kind == WeaponAlt.RivetFan)

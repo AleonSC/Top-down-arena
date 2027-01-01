@@ -8,7 +8,7 @@ namespace Arena
     ///   Kusari*        the sickle's hiss, the chain rattling out, the weight whipped up, its thud and jangle.
     ///   Fuma*          a big steel star whirring, its lashes zinging, the Cyclone, the clink and ring of a catch.
     ///   Tessen*        iron-ribbed paper fans: flicks and flaps, a double snip, the fans snapping open, the Kamikaze Gust.
-    ///   Wind*          air waves: a sweeping crescent, a jet of wind, a ring bursting out, the Tempest's storm.
+    ///   Wind*          Wind Clash: a palm's puff, a sweeping blade, a jet of wind, a ring bursting out, air dragged in, the Twister, the Thunderclap's crack.
     ///   IronFistPunch / VectorBladeSlash  the Engineer's robot fist (servo, piston, clank) and energy blade (a buzzing hum).
     ///   Flail*         the Heart Flail: wet whooshes and a heartbeat (lub-dub), the reel creaking back.
     ///   Ammo*          Out of Ammo's knife (swish, stab) and the rifles' spin; PistolWhipSwing the gun butt with a rattle.
@@ -24,7 +24,7 @@ namespace Arena
             Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
             Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap,
             Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
-            Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
+            Sfx.WindClap, Sfx.WindPalm, Sfx.WindPull, Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
             Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkRepulse,
             Sfx.BulwarkBrace, Sfx.VowCut, Sfx.VowThrust, Sfx.VowBash, Sfx.VowSpin, Sfx.VowCleave, Sfx.VowCharge, Sfx.VowSlam, Sfx.VowGuard, Sfx.VowStep,
@@ -163,6 +163,16 @@ namespace Arena
                 Delay(Tremolo(Tone(0.4f, S, 1000f, 1400f, 0.06f, noise: 1f, lowpass: 0.6f, attack: 0.02f, decay: 1.6f), 32f, 0.8f), 0.17f)), 0.6f), 0.15f);
 
             // ---- Wind Clash: waves of air.
+            Set(Sfx.WindPalm, Takes(2, () => Finish(Mix(
+                Tone(0.16f, S, 900f, 320f, 0.2f, noise: 1f, lowpass: 0.45f, attack: 0.004f, decay: 2f),
+                MwThump(0.1f, 150f, 80f, 0.35f)), 0.36f)), 0.05f);
+            Set(Sfx.WindPull, Finish(Reverse(Mix(
+                Tone(0.3f, S, 300f, 900f, 0.2f, noise: 1f, lowpass: 0.35f, attack: 0.01f, decay: 1.5f),
+                Tone(0.24f, S, 900f, 1700f, 0.06f, noise: 1f, lowpass: 0.7f, attack: 0.02f, decay: 1.6f))), 0.36f), 0.08f);
+            Set(Sfx.WindClap, Finish(Mix(
+                Tone(0.05f, S, 3200f, 900f, 0.4f, noise: 1f, lowpass: 0.9f, attack: 0.001f, decay: 2.5f),
+                MwThump(0.3f, 130f, 38f, 0.8f),
+                Delay(Tone(0.5f, S, 420f, 110f, 0.28f, noise: 1f, lowpass: 0.25f, attack: 0.005f, decay: 1.7f), 0.02f)), 0.6f), 0.12f);
             Set(Sfx.WindCrescent, Takes(2, () => Finish(Mix(
                 Tone(0.3f, S, 520f, 240f, 0.22f, noise: 1f, lowpass: 0.35f, attack: 0.05f, decay: 1.4f),
                 Tone(0.25f, S, 1400f, 700f, 0.05f, noise: 1f, lowpass: 0.7f, attack: 0.07f, decay: 1.6f)), 0.38f)), 0.06f);

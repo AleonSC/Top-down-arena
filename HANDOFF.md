@@ -248,8 +248,8 @@ The lobby fits about 8 class cards in a row before they get too small.
     `FirstEnemy(d => ...)` / `HeavyFoe()` (Program.cs) for "some heavy" or "some boss" without naming one.
     Suites that cover every entry by themselves: `everyenemy` (each enemy type over the network), `lists` (each modifier,
     path, hunt, challenge room), `ultimates` (each class's ultimates), `stages` (each boss's stages, cycle, faction, relics).
-    **Protocol guard** (`protocol`): `Golden/protocol.txt` keeps the version, every Core enum and a hash of the wire
-    read/write lines; after a bump (or a change that sends nothing new) run `PROTOCOL=update run.sh 1 1 protocol`. Big systems span several files (`Weapons`, `WeaponsByKit`,
+    **Protocol guard** (`protocol`): `Golden/protocol.txt` keeps the version and a hash of the wire
+    read/write lines (stream reads and writes, `NetSync` fields, the order of the `Sync*` calls); after a bump (or a change that sends nothing new) run `PROTOCOL=update run.sh 1 1 protocol`. Big systems span several files (`Weapons`, `WeaponsByKit`,
     `WeaponsSpecial`; `Bosses`, `BossesLate`, `BossMechanics`).
   - `run.sh 1 30` (or `core`) = the **core** match tests (~165 checks).
   - `run.sh 1 30 features` = the **feature** suite (~247 checks). `music` still works: it was its old name.
@@ -361,6 +361,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Imp Caller's rework mockups:** `Tools/Preview/impmock.sh <every> [<look> ...]` (`now nowalt kick cling tower pit swap ring brute`): each as a video and a sheet; `cling` and `ring` are in the game (`Docs/ImpCallerRework.md`): see them with `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.
 - **The Nunchaku's stance mockups:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move or a whole chain as a video and a sheet; `game-fire` and `game-alt` are played by the game. Move ids: its header and `Docs/NunchakuRework.md`.
 - **The Halberd's stances:** `Tools/Preview/halmock.sh <every>[,<from>,<to>] <clip> ...` (`game`: both chains and switches played by the game itself; the mockup's `show reaper pike sw-hook sw-vault a-hook a-vault c-<move>`, its spare moves too): `Docs/HalberdRework.md`.
+- **The Fuma Shuriken's stance mockups:** `Tools/Preview/fumamock.sh <every>[,<from>,<to>] <clip> ...` (`show throw orbit sw-reel sw-ride a-pull c-<move>`): `Docs/FumaRework.md`.
 - **The Rapier's stance mockups:** `Tools/Preview/rapmock.sh <every>[,<from>,<to>] <clip> ...` (`loop point edge c-<move>`, a move by itself, and `game`: the built Rapier played by the game): `Docs/RapierRework.md`.
 - **The Quarterstaff's rework mockups:** `Tools/Preview/staffmock.sh <every>[,<from>,<to>] <clip> ...` (`chain a-search a-wisp a-gather a-stamp a-left a-throw c-<move>`, and `today today-alt` played by the game): `Docs/QuarterstaffRework.md`.
 - **The Storm Hammer's rework mockups:** `Tools/Preview/stormmock.sh <every>[,<from>,<to>] <clip> ...` (`a-<alt> show-<alt> chain c-<move>`, and `today`, the built chain and Alt played by the game): `Docs/StormHammerRework.md`.
@@ -373,6 +374,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet. The mockups they were picked from: `thugmock.sh` (`today throw combo rush break`; needs `bpy`), `Docs/ThugRework.md`.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
+- **Wind Clash's stances:** `Tools/Preview/windmock.sh <every>[,<from>,<to>] <clip> ...` (`game`: both chains and switches played by the game itself; the mockup's `show gust whirl sw-tail sw-under a-both c-<move>`): `Docs/WindClashRework.md`.
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
