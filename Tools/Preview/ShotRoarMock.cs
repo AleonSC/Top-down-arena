@@ -35,8 +35,8 @@ namespace Arena
             {
                 // ---- Today: a wave, then plates and dashes round it for 5 s ----
                 case "roar-today":
-                    m = new BarMock { Len = 4.0f, Zoom = 2.35f, Look = t => new V2(10f, -8f) }; m.Allies.Add(mate);
-                    Stand(m, 150f, -70f, 190f, 20f, 130f, 92f, -150f, -40f, -60f, -112f, 40f, 130f); m.Turn = (k, t) => Face(m.Foes[k], t, mate, o, TodayAt + 0.12f + 0.03f * k);
+                    m = new BarMock { Len = 4.0f, Zoom = 2.35f, Look = t => V(10f, -8f) }; m.Allies.Add(mate);
+                    Stand(m, 150f, -70f, 190f, 20f, 130f, 92f, -150f, -40f, -60f, -112f, 40f, 130f); m.Face = (k, t) => Face(m.Foes[k], t, mate, o, TodayAt + 0.12f + 0.03f * k);
                     for (int i = 0; i < 14; i++) AtTank(m, 0.75f + 0.2f * i, m.Foes[(i * 5) % 6].Stand); AtAlly(m, 0.02f, m.Foes[2].Stand, mate); AtAlly(m, 0.1f, m.Foes[3].Stand, mate);
                     return m;
 
@@ -46,12 +46,12 @@ namespace Arena
                         const float aim = 0.3f, shut = 1.5f; Vector3 way = Dir(aim), side = V(-way.y, way.x);
                         m = new BarMock
                         {
-                            Len = 2.9f, Zoom = 2.45f, Aim = aim, Look = t => new V2(84f, -16f),
+                            Len = 2.9f, Zoom = 2.45f, Aim = aim, Look = t => V(84f, -16f),
                             Body = C(InL + OutL + ",1.5 -2 -28 35,1.75 12 -14 24,2.6 11 -10 23|" + InH + OutH + ",1.5 -2 28 33,1.75 8 14 21,2.6 9 12 21|" + InB + OutB + ",1.5 60 30,1.75 -6 -10,2.6 -14 -14|" + InN + OutN + ",1.5 -20,1.62 26,1.9 12,2.6 4|" + InC + OutC + ",1.5 6,1.62 10,2.0 4,2.6 2|" + InW + "|" + InU + OutU + "|" + InR + OutR + ",1.5 -8 13 0,2.2 -7 7 0|" + InF + OutF + ",1.5 7 -13 0,2.2 7 -7 0"),
                         };
                         m.Allies.Add(V(-64f, 104f)); var al = m.Allies[0];
                         foreach (var q in new[] { V(118f, -34f), V(128f, 30f), V(172f, -4f), V(188f, 62f), V(182f, -72f), V(236f, 22f) }) m.Foes.Add(new BarMock.Foe { Stand = way * q.x + side * q.y }); Stand(m, -142f, 10f);
-                        m.Turn = (k, t) => Face(m.Foes[k], t, al, o, Yell + 0.05f * k); m.Hits.Add(Gold(Yell, o, 70f, 0f, 0.07f, 9f, 's'));
+                        m.Face = (k, t) => Face(m.Foes[k], t, al, o, Yell + 0.05f * k); m.Hits.Add(Gold(Yell, o, 70f, 0f, 0.07f, 9f, 's'));
                         for (int k = 0; k < 6; k++)
                         {
                             var f = m.Foes[k]; Vector3 p = f.Stand, d = p.normalized; float hit = Yell + 0.05f + p.magnitude / 720f; f.Blows.Add(new BarMock.Blow { T = hit, Dur = 1.0f, Go = (d * 0.6f + way * 0.5f) * (150f - 0.25f * p.magnitude), Up = 26f + 7f * (k % 3), Stun = 1.5f, Hurts = true }); m.Hits.Add(Gold(hit, p, 1.2f, Ang(d), k < 2 ? 0.03f : 0f, 4f));
@@ -78,7 +78,7 @@ namespace Arena
                         const float heave = 1.86f, land = 2.1f, stomp = 2.4f;
                         m = new BarMock
                         {
-                            Len = 3.5f, Zoom = 2.5f, Look = t => new V2(16f, -6f),
+                            Len = 3.5f, Zoom = 2.5f, Look = t => V(16f, -6f),
                             Body = C(InL + OutL + ",.85 16 -7 30,1.1 15 -6 28,1.55 15 -5 27,1.72 26 -4 26,1.86 27 -3 27,2.0 -8 -14 24,2.1 -9 -14 26,2.26 4 -18 44,2.4 14 -16 18,2.6 13 -14 19,3.1 11 -10 23|" + InH + OutH.Replace(",1.0 -2 28 33", "") + ",.85 15 5 28,1.1 14 5 26,1.55 14 5 25,1.72 25 5 24,1.86 26 5 25,2.0 -8 6 22,2.1 -9 6 24,2.26 2 18 40,2.4 8 17 17,2.6 8 16 18,3.1 9 12 21"
                                 + "|" + InB + ",.42 62 34,.85 20 50,1.86 20 46,2.0 30 60,2.26 40 50,2.4 30 -14,3.1 -14 -14|" + InN + ",.42 -24,.6 -18,.85 2,1.1 -10,1.3 -6,1.5 -12,1.7 24,1.86 28,2.0 -30,2.1 -26,2.26 -8,2.4 40,2.6 32,3.1 4|" + InC + ",.42 2,.6 6,.85 8,1.55 10,1.72 7,1.86 7,2.0 12,2.12 9,2.26 3,2.4 15,2.6 12,3.1 2|" + InW + ",1.0 0,1.3 8,1.55 -6,1.8 0,2.0 24,2.1 26,2.26 0,3.1 0"
                                 + "|" + InU + OutU + ",2.1 0,2.27 26,2.33 24,2.4 0|" + InR + OutR + ",.85 -11 9 0,2.12 -11 9 0,2.26 -5 7 7,2.4 -10 9 0,3.1 -7 7 0|" + InF + OutF + ",.85 11 -9 0,2.12 11 -9 0,2.24 8 -7 16,2.4 11 -8 0,3.1 7 -7 0"),
@@ -91,7 +91,7 @@ namespace Arena
                             var f = m.Foes[k]; f.Blows.Add(new BarMock.Blow { T = caught, Dur = 0.2f, Hurts = true, Stun = 0.1f }); m.Hits.Add(Gold(caught, s0, 0.8f, Ang(d), 0f, 2f)); m.Hits.Add(Gold(land + 0.008f * k, pile, 0.9f, Ang(d) + MathX.Pi, 0f, 3f));
                             f.Blows.Add(new BarMock.Blow { T = stomp + 0.012f * (k % 3), Dur = 0.75f, Go = d * (88f + 9f * (k % 3)), Up = 52f + 8f * (k % 3), Stun = 1.2f, Hurts = true }); m.Hits.Add(Gold(stomp + 0.01f, pile, 1.3f, Ang(d), 0f, 0f));
                         }
-                        m.Turn = (k, t) => Face(m.Foes[k], t, mate, o, Yell + seat[k].magnitude / 760f); m.Hits.Add(Gold(Yell, o, 62f, 0f, 0.06f, 8f, 's')); m.Hits.Add(Gold(stomp, o, 126f, 0f, 0.12f, 14f, 's')); m.Hits.Add(Gold(stomp + 0.002f, o, 190f, 0f, 0f, 0f, 'w')); m.Hits.Add(H(heave, 20f, 0f, 0.01f, 0f, 0.05f, 6f, 20f, 'h', true));
+                        m.Face = (k, t) => Face(m.Foes[k], t, mate, o, Yell + seat[k].magnitude / 760f); m.Hits.Add(Gold(Yell, o, 62f, 0f, 0.06f, 8f, 's')); m.Hits.Add(Gold(stomp, o, 126f, 0f, 0.12f, 14f, 's')); m.Hits.Add(Gold(stomp + 0.002f, o, 190f, 0f, 0f, 0f, 'w')); m.Hits.Add(H(heave, 20f, 0f, 0.01f, 0f, 0.05f, 6f, 20f, 'h', true));
                         for (int i = 0; i < 9; i++) AtTank(m, 0.82f + 0.09f * i, seat[(i * 3) % 8]);
                         m.Fx = (a, glow) =>
                         {
@@ -113,12 +113,12 @@ namespace Arena
                         const float b1 = 0.42f, b2 = 0.98f, b3 = 1.72f; const float v = 430f;
                         m = new BarMock
                         {
-                            Len = 3.0f, Zoom = 2.3f, Look = t => new V2(12f, -6f),
+                            Len = 3.0f, Zoom = 2.3f, Look = t => V(12f, -6f),
                             Body = C("l 0 11 -10 23,.3 12 -25 34,.36 12 -25 34,.42 10 -3 29,.52 12 -8 29,.84 9 -8 28,1.3 11 -16 28,1.54 -6 -30 42,1.64 -6 -30 43,1.72 10 -4 28,1.8 8 -14 30,1.92 -4 -29 35,2.3 -3 -28 34,2.8 11 -10 23|h 0 9 12 21,.3 9 13 22,.42 8 13 22,.84 12 25 34,.92 12 25 34,.98 10 4 29,1.1 11 9 28,1.3 11 16 28,1.54 -6 30 42,1.64 -6 30 43,1.72 10 5 28,1.8 8 14 30,1.92 -4 29 34,2.3 -3 28 33,2.8 9 12 21"
                                 + "|b 0 -14 -14,.3 -14 30,.84 20 74,.98 -40 76,1.3 10 70,1.54 50 60,1.72 -40 72,1.92 62 34,2.3 60 30,2.8 -14 -14|n 0 4,.3 -12,.42 12,.55 2,.84 -14,.98 14,1.12 2,1.35 14,1.54 -22,1.64 -26,1.72 16,1.92 -24,2.3 -20,2.8 4|c 0 2,.3 3,.42 9,.55 5,.84 3,.98 10,1.12 5,1.4 9,1.6 1,1.74 15,1.92 5,2.3 6,2.8 2|w 0 0,.3 -22,.42 16,.6 0,.84 22,.98 -16,1.15 0,2.8 0|u 0 0,1.5 0,1.63 12,1.72 0,2.8 0|" + "R 0 -7 7 0,.34 -8 11 0,.84 -8 11 5,.96 -8 12 0,1.5 -8 12 0,1.62 -8 13 8,1.72 -8 14 0,2.3 -8 14 0,2.8 -7 7 0|L 0 7 -7 0,.3 7 -10 5,.4 7 -11 0,1.5 7 -11 0,1.62 7 -13 8,1.72 7 -14 0,2.3 7 -14 0,2.8 7 -7 0"),
                         };
                         m.Allies.Add(mate); Stand(m, 168f, -66f, 206f, 16f, 160f, 84f, 30f, 142f, -176f, -26f, -96f, -116f, 62f, -128f, 236f, -52f, 96f, 40f); var seat = m.Foes.Select(f => f.Stand).ToArray();
-                        m.Turn = (k, t) => Face(m.Foes[k], t, mate, o, b1 + seat[k].magnitude / v);
+                        m.Face = (k, t) => Face(m.Foes[k], t, mate, o, b1 + seat[k].magnitude / v);
                         for (int k = 0; k < m.Foes.Count; k++)
                         {
                             var f = m.Foes[k]; Vector3 d = seat[k].normalized; float l = seat[k].magnitude, h1 = b1 + l / v, h2 = b2 + l / v, near = Mathf.Max(64f, l * 0.48f), h3 = b3 + near / (v * 1.25f);
@@ -141,11 +141,11 @@ namespace Arena
                         const float back = 1.66f, R = 235f;
                         m = new BarMock
                         {
-                            Len = 2.9f, Zoom = 2.35f, Look = t => new V2(14f, -6f),
+                            Len = 2.9f, Zoom = 2.35f, Look = t => V(14f, -6f),
                             Body = C(InL + ",.42 24 -22 38,.5 22 -21 37,1.1 23 -21 38,1.3 8 -8 27,1.54 4 -10 30,1.58 4 -10 30,1.66 30 -6 35,1.8 27 -7 33,2.1 27 -7 33,2.6 11 -10 23|" + InH + ",.42 10 27 32,.5 9 26 31,1.1 9 26 32,1.3 8 8 24,1.58 2 12 24,1.66 -4 24 24,2.1 -3 23 24,2.6 9 12 21|" + InB + ",.42 50 50,1.1 50 50,1.3 -40 24,1.58 -30 20,1.66 50 20,2.1 46 16,2.6 -14 -14"
                                 + "|" + InN + ",.42 -16,.5 -10,1.1 -12,1.3 26,1.56 36,1.66 18,1.8 14,2.1 12,2.6 4|" + InC + ",.42 3,.5 7,1.1 7,1.3 9,1.56 13,1.66 9,1.8 8,2.6 2|" + InW + ",.42 0,1.3 -12,1.56 -28,1.66 30,1.8 26,2.1 24,2.6 0|" + InU + OutU + "|" + InR + OutR + ",1.56 -8 12 0,1.66 -13 9 0,2.1 -13 9 0,2.6 -7 7 0|" + InF + OutF + ",1.5 7 -12 0,1.58 9 -9 7,1.66 17 -8 0,2.1 17 -8 0,2.6 7 -7 0"),
                         };
-                        m.Allies.Add(mate); Stand(m, 196f, -84f, 232f, 4f, 188f, 92f, 20f, 152f, -204f, -44f, -84f, -142f, 84f, -146f); var seat = m.Foes.Select(f => f.Stand).ToArray(); m.Turn = (k, t) => Face(m.Foes[k], t, mate, o, 0.12f + 0.02f * k);
+                        m.Allies.Add(mate); Stand(m, 196f, -84f, 232f, 4f, 188f, 92f, 20f, 152f, -204f, -44f, -84f, -142f, 84f, -146f); var seat = m.Foes.Select(f => f.Stand).ToArray(); m.Face = (k, t) => Face(m.Foes[k], t, mate, o, 0.12f + 0.02f * k);
                         var held = new List<Vector3>(); var when = new List<float>(); var struck = new bool[seat.Length];
                         for (int i = 0; i < 46; i++)
                         {
@@ -171,7 +171,7 @@ namespace Arena
                         if (id != "roar-echo") throw new Exception("no such move: " + id);
                         m = new BarMock
                         {
-                            Len = 3.5f, Zoom = 2.3f, Look = t => new V2(50f, -2f),
+                            Len = 3.5f, Zoom = 2.3f, Look = t => V(50f, -2f),
                             Body = C(InL + OutL + ",1.25 -2 -28 35,1.5 18 -12 33,2.05 18 -12 33,2.25 10 -6 27,2.4 -2 -26 30,2.6 1 -24 29,3.1 11 -10 23|" + InH + OutH + ",1.25 -2 28 33,1.5 6 15 22,2.05 6 15 22,2.25 10 6 25,2.4 -2 26 28,2.6 1 24 27,3.1 9 12 21|" + InB + OutB + ",1.5 -6 0,2.05 -6 0,2.25 -50 40,2.4 60 30,2.6 56 26,3.1 -14 -14|" + InN + OutN + ",1.25 -20,1.5 6,2.05 4,2.25 24,2.4 -18,2.6 -12,3.1 4|" + InC + OutC + ",1.5 4,2.05 4,2.25 10,2.4 3,2.6 5,3.1 2|" + InW + "|" + InU + OutU + "|" + InR + OutR + ",3.1 -7 7 0|" + InF + OutF + ",3.1 7 -7 0"),
                         };
                         m.Allies.Add(V(-96f, 92f)); var al = m.Allies[0]; Stand(m, 92f, -18f, 84f, 46f, 152f, -52f, 158f, 20f, 146f, 84f, 216f, -18f, 222f, 56f, 214f, -88f, -84f, -44f, -140f, -84f, 20f, -96f); int n = m.Foes.Count;
@@ -179,7 +179,7 @@ namespace Arena
                         const float wait = 0.13f, er = 92f;  // (each that's hit roars 0.13 s on, 92 px round)
                         for (int pass = 0; pass < n; pass++) for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) { float d = (m.Foes[a].Stand - m.Foes[b].Stand).magnitude; if (a != b && d < er && at[a] < 90f && at[a] + wait + d / 560f < at[b] - 0.001f) { at[b] = at[a] + wait + d / 560f; from[b] = a; } }
                         var order = Enumerable.Range(0, n).OrderBy(k => at[k]).ToArray(); int seats = Mathf.Min(8, n); const float call = 1.55f, rest = 2.02f;
-                        m.Turn = (k, t) => Face(m.Foes[k], t, al, o, at[k] + 0.1f);
+                        m.Face = (k, t) => Face(m.Foes[k], t, al, o, at[k] + 0.1f);
                         for (int k = 0; k < n; k++)
                         {
                             var f = m.Foes[k]; Vector3 src = from[k] < 0 ? o : m.Foes[from[k]].Stand, d = (f.Stand - src).normalized; f.Blows.Add(new BarMock.Blow { T = at[k], Dur = 0.35f, Go = d * 12f, Up = 20f, Stun = 1.2f, Hurts = true }); m.Hits.Add(Gold(at[k], f.Stand, 0.9f, Ang(d), 0f, 2f)); m.Hits.Add(Gold(at[k] + wait, f.Stand + d * 8f, er, 0f, 0f, 3.5f, 'w'));
