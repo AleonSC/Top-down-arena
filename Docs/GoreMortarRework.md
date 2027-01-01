@@ -8,7 +8,7 @@ The owner asked for reworks of the weapon, with an Alt attack.
 - Alt, Burst Pool: 50 to everyone in the newest pool and a 2 s taunt, 5 s cooldown. It does nothing with no pool out, so it isn't an attack of its own.
 
 ## Mockup: the pick page
-(link to follow)
+<https://claude.ai/artifact/BBdQbkqkQp3WGrYyVeWa6u>
 Picks are in the page's db, collection `picks`. Clips: `Tools/Preview/goremock.sh 1 <id> ...`; the looks are acted out
 (`today` and `today-alt` are today's weapon, played by the game). **Numbers are first guesses.**
 
