@@ -503,6 +503,7 @@ namespace Arena
             NmDraw(glow);  // (the Grenade Launcher's: NadeMoves.cs)
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
+            HbDraw(glow);  // (the Halberd's: HalberdMoves.cs)
             HkDraw(glow);  // (the Warhammer's: HammerMoves.cs)
             ExkDraw(glow);  // (Excalibur's: ExcaliburMoves.cs)
             KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)

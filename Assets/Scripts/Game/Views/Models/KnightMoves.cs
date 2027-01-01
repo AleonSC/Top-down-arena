@@ -27,6 +27,7 @@ namespace Arena
             public float Slip = 14f;          // how far a hand may slide along it to be in reach: past that the weapon comes in with the hand
             public bool Whole;                // its clips say all of where it is (a shield: BulwarkMoves.cs), with Visual effects off too
             public int Guards = 1;            // its first clips are guards
+            public bool Laid;                 // its clips have no poses at 0: each goes on from wherever the last has got to (KmLay), the weapon all its own
 
             public KmSet(params string[] moves)
             {
@@ -52,8 +53,10 @@ namespace Arena
             public int Guard;
             public float Quick = KmInto;
             public Vector3 Tip, In;                            // of the last sample, in the arena
+            public float Round, RoundOf;                       // (KmSet.Laid) ... and how far round the weapon pointed, turns and all, in the move begun then
             public V2 Disp;
             public float At = -9f;
+            public KtClip Lay;                                 // (KmSet.Laid) what it's playing, from where it was
         }
         readonly Dictionary<int, KmBody> kmBodies = new Dictionary<int, KmBody>();
 
@@ -92,6 +95,11 @@ namespace Arena
                 b.By = null; b.Own = b.OwnFrom = 0f; b.Seen = false;
                 for (int i = 0; i < KtN; i++)
                     k.From[i] = k.Now[i] = set.Clips[0].At(i, 0f, 0f);
+                if (set.Laid)
+                {
+                    System.Array.Copy(k.Now, b.Held, 6);
+                    KmLay(b, null, set.Clips[0]);
+                }
             }
             var m = KmMoveOf(p);
             m.Clip = Mathf.Clamp(m.Clip, 0, set.Clips.Length - 1);
@@ -106,11 +114,16 @@ namespace Arena
                 k.Step = m.Clip; k.At = now; k.Stepped = !rests; k.Legs = c.End;
                 b.Quick = m.Into > 0f ? m.Into : rests ? 0.2f : KmInto;
                 b.By = m.By; b.Rare = m.Rare;
+                if (set.Laid)
+                    KmLay(b, rests ? null : c, set.Clips[m.Guard]);
                 foreach (int i in GfRound)  // (the short way round)
                     k.From[i] -= 360f * Mathf.Round((k.From[i] - (c.T[i] == null ? 0f : c.V[i][0])) / 360f);
                 b.HeldFrom[KtBlade] = !rests && c.T[KtBlade] != null ? b.Held[KtBlade] - 360f * Mathf.Round((b.Held[KtBlade] - c.V[KtBlade][0]) / 360f) : b.Held[KtBlade];
             }
-            KmShown(b, set, m.T, now);
+            if (set.Laid)
+                KmLaid(b, set, rests ? now - k.At : m.T, now);
+            else
+                KmShown(b, set, m.T, now);
             k.Clock = now; k.Aim = p.Aim; k.Disp = p.Disp;
             while (k.Path.Count > 0 && now - k.Path[0].T > KmLife)
                 k.Path.RemoveAt(0);
@@ -139,6 +152,57 @@ namespace Arena
             }
             v[KtCrouch] += 0.4f * Mathf.Sin(now * 2.6f) * back;
             b.Own = b.OwnFrom + ((own ? 1f - back : 0f) - b.OwnFrom) * into;
+        }
+
+        /// (KmSet.Laid) Its next move `c` (null: the guard `g`), laid on from where everything is: what the move has nothing for eases to the guard.
+        static void KmLay(KmBody b, KtClip c, KtClip g)
+        {
+            var lay = b.Lay = new KtClip("");
+            lay.End = c == null ? KmEase : c.End;
+            for (int i = 0; i < KtN; i++)
+            {
+                var from = c != null && c.T[i] != null ? c : g;
+                if (from.T[i] == null)
+                    continue;
+                float now = i < 6 ? b.Held[i] : b.K.Now[i];
+                if (i == KtYaw || i == KtBlade || i == KmRoll)
+                    now -= 360f * Mathf.Round((now - from.V[i][0]) / 360f);
+                lay.T[i] = new List<float> { 0f }; lay.V[i] = new List<float> { now };
+                if (from == c)
+                {
+                    lay.T[i].AddRange(c.T[i]); lay.V[i].AddRange(c.V[i]);
+                }
+                else
+                {
+                    lay.T[i].Add(c == null ? KmEase : 0.14f); lay.V[i].Add(g.V[i][0]);
+                }
+            }
+        }
+
+        const float KmEase = 0.3f;  // s: a laid move's way back to the guard
+
+        /// (KmSet.Laid) The pose `s` into what KmLay laid, and on into the guard once it's over.
+        static void KmLaid(KmBody b, KmSet set, float s, float now)
+        {
+            var k = b.K;
+            KtClip g = set.Clips[b.Guard];
+            bool rests = k.Step < set.Guards;
+            float back = rests ? 0f : KtSoft((s - b.Lay.End) / KmEase);
+            for (int i = 0; i < KtN; i++)
+            {
+                float rest = g.At(i, 0f, 0f), at = b.Lay.At(i, s, rest);
+                if (i == KtYaw || i == KtBlade || i == KmRoll)
+                    rest += 360f * Mathf.Round((at - rest) / 360f);
+                at += (rest - at) * back;
+                if (i < 6)
+                {
+                    b.Held[i] = at;
+                    at = i == KtGrip ? -1f : 0f;
+                }
+                k.Now[i] = at;
+            }
+            k.Now[KtCrouch] += 0.4f * Mathf.Sin(now * 2.6f) * (rests ? Mathf.Clamp01(s / KmEase) : back);
+            b.Own = 1f;
         }
 
         // --- The weapon ----------------------------------------------------------------------------------------------------------
@@ -333,16 +397,17 @@ namespace Arena
             if (on)
             {
                 int n = 1;
-                float turn = 0f;
-                if (b.Seen && now - b.At < 0.06f)
+                float turn = 0f, round = set.Laid && b.RoundOf == b.K.At ? KmTurned(b) - b.Round : 0f;
+                bool spun = Mathf.Abs(round) > 90f && Mathf.Abs(round) < 720f;  // (a hit-stop let go mid-spin: all the way it really went)
+                if (b.Seen && now - b.At < (spun ? 0.25f : 0.06f))
                 {
                     turn = Mathf.Acos(Mathf.Clamp(Vector3.Dot((b.Tip - was).normalized, (tip - at).normalized), -1f, 1f)) * Mathf.Rad2Deg;
-                    n = turn > 150f ? 1 : Mathf.Clamp(Mathf.CeilToInt(turn / 5f), 1, 30);
+                    n = spun ? Mathf.Clamp(Mathf.CeilToInt(Mathf.Abs(round) / 5f), 1, 90) : turn > 150f ? 1 : Mathf.Clamp(Mathf.CeilToInt(turn / 5f), 1, 30);
                 }
                 for (int i = 1; i <= n; i++)
                 {
                     float f = (float)i / n;
-                    Vector3 mid0 = Vector3.Lerp(was, at, f), t1 = mid0 + KmArc(b.Tip - was, tip - at, f), i1 = mid0 + KmArc(b.In - was, mid - at, f);
+                    Vector3 mid0 = Vector3.Lerp(was, at, f), t1 = mid0 + (spun ? KmRound(b.Tip - was, tip - at, round, f) : KmArc(b.Tip - was, tip - at, f)), i1 = mid0 + (spun ? KmRound(b.In - was, mid - at, round, f) : KmArc(b.In - was, mid - at, f));
                     if (n == 1)
                     {
                         t1 = tip; i1 = mid;
@@ -350,7 +415,18 @@ namespace Arena
                     path.Add(new KtPath { In = i1, Tip = t1, Far = t1, T = Mathf.Lerp(b.At, now, n == 1 ? 1f : f), E = e, Rose = b.Rare });
                 }
             }
-            b.Seen = true; b.At = now; b.Tip = tip; b.In = mid; b.Disp = p.Disp;
+            b.Seen = true; b.At = now; b.Tip = tip; b.In = mid; b.Disp = p.Disp; b.Round = KmTurned(b); b.RoundOf = b.K.At;
+        }
+
+        static float KmTurned(KmBody b) => b.K.Now[KtYaw] + b.Held[KtBlade];
+
+        /// From `a` to `c` the way a turn of about `deg` takes it, flat round the body.
+        static Vector3 KmRound(Vector3 a, Vector3 c, float deg, float f)
+        {
+            float from = Mathf.Atan2(a.y, a.x), by = Mathf.Atan2(c.y, c.x) - from;
+            by += MathX.Tau * Mathf.Round((deg * Mathf.Deg2Rad - by) / MathX.Tau);
+            float r = Mathf.Lerp(Mathf.Sqrt(a.x * a.x + a.y * a.y), Mathf.Sqrt(c.x * c.x + c.y * c.y), f), at = from + by * f;
+            return new Vector3(Mathf.Cos(at) * r, Mathf.Sin(at) * r, Mathf.Lerp(a.z, c.z, f));
         }
 
         static Vector3 KmArc(Vector3 a, Vector3 c, float f)
