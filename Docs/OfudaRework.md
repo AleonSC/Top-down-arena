@@ -11,8 +11,8 @@ Status: **built** (Jan 1): the owner picked **Paper Serpent** (Fire) and **Torii
 - Mock up reworks of the Ofuda (the Healer Ninja's weapon), with an Alt too.
 
 ## Mockup
-Pick page: <https://claude.ai/artifact/TnkM5nJXCLPGpD7XLxfzFb>. Picks are in its db (`picks`): one Fire, one Alt, each with a note. Clips: `Tools/Preview/ofudamock.sh 1 <move> ...`;
-`today` and `today-alt` are what was built, played by the game; the rest is acted out. **Numbers are first guesses**; none of them is in the clips.
+Pick page: <https://claude.ai/artifact/TnkM5nJXCLPGpD7XLxfzFb>. Picks are in its db (`picks`): one Fire, one Alt, each with a note. **Numbers are first guesses.**
+The mockups' code is gone (git history has it).
 
 It's a ranged weapon, so it gets one Fire and one Alt, not stances.
 

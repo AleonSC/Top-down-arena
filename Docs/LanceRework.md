@@ -16,7 +16,7 @@ Left out, mockups only: Low Jab, Pennant Whirl, Brace, Follow the Lance, Shield 
 ## Mockup: the pick page
 <https://claude.ai/artifact/UToHicpwEdVupYYzgrWCBs>: both stances and both switches as one take beside today's Lance, then a chain builder.
 Picks are in the page's db, collection `picks` (`stances` or `normal`, and `chain-lance`).
-Clips: `Tools/Preview/lancemock.sh 1 <id> ...`, `loop` for the whole take. Numbers are first guesses.
+The mockups' code is gone (git history has it). Numbers are first guesses.
 
 | Id | Shield stance | What |
 |---|---|---|

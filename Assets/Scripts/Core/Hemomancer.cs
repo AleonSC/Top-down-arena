@@ -39,7 +39,7 @@ namespace Arena
                     FireBloodLash(p, aim, dmg, extra);  // the chain combo (BloodLash.cs)
                     break;
                 case WeaponId.BloodBlast:
-                    FireBloodBlast(p, aim, dmg, extra);  // the six-step chain of blood cuts (BloodBlast.cs)
+                    FireBloodBlast(p, aim, dmg, extra);  // the chain of blood weapons (BloodBlast.cs)
                     break;
                 case WeaponId.GoreMortar:
                     FireGoreMortar(p, dmg, extra);  // Three Shells: the chain's next one (GoreMortar.cs)
@@ -59,12 +59,10 @@ namespace Arena
                 }
                 case WeaponId.TransfusionDarts:
                 {
+                    // (its chain goes from TickThirstyDarts: ThirstyDarts.cs; this is a volley something else fires)
                     int n = 1 + extra;
                     for (int i = 0; i < n; i++)
-                    {
-                        var b = SpawnBullet(Defs.TransfuseShot, muzzle, V2.FromAngle(Fanned(aim, i, n, 0.08f)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-                        b.HealAlly = TransfuseHeal * 9f / w.Damage * p.Stats.TransfuseMult;  // (Generous Blood: more)  // HealAllyHit scales it by Dmg / 9; the dart costs you TransfuseCost when it heals
-                    }
+                        ThrowDart(p, Fanned(aim, i, n, 0.08f), w.Damage * dmg);
                     break;
                 }
                 case WeaponId.SanguineOrb:
@@ -545,11 +543,11 @@ namespace Arena
             new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Cone = true, Range = (g, p, w, x) => p.Def.BodyR + g.GraspReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 80f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril and +20 px reach", Name = "Leech Tendrils", FireInterval = 0.1f,
                 Desc = "Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up.\n\nAlternative Fire: Reel, every enemy the tendrils hold is yanked to you (heavies and bosses stay put) and hit for 10, +20 a second it was held (up to 40), then let go (6 s cooldown).",
                 Sound = Sfx.LeechGrab, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
-            new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 22f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.42f,
-                Desc = "Primary Fire: A six-step blood sword combo; every hit marks enemies, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to roll a wide crescent out ahead, hurting and shoving enemies." },
+            new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
+                Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
             // Healer
-            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 850f, Life = 0.85f, Damage = 7f, ExtraDesc = "+1 dart, fanned out", Name = "Transfusion Darts", FireInterval = 0.2f, Sound = Sfx.DartThrow,
-                Desc = "Primary Fire: Darts that heal hurt allies for more than they cost you.\n\nAlternative Fire: Blood Bond, a tether to the ally nearest your cursor (within 400 px) for 5 s: your darts heal them double, and half the damage they take moves onto you (never below your blood floor) (12 s cooldown)." },
+            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 5f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
+                Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown)." },
             new WeaponDef { Id = WeaponId.SanguineOrb, Range = (g, p, w, x) => g.VolleyReach(p), BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Damage = 14f, Reach = 360f, BotRange = 260f, ExtraDesc = "+15% damage and healing", Name = "Sanguine Orb", FireInterval = 0.5f,
                 Desc = "Primary Fire: Blood Volley, a growing orb that bounces through 3 enemies, is smacked back through 3 more, then spiked at your cursor in a blast that throws them. Its blood heals hurt allies.\n\nAlternative Fire: Crimson Maw, jaws rise at your cursor, drag enemies in and bite three times, then spit your heal reserve at hurt allies (8 s cooldown).",
                 Sound = Sfx.VolleyServe, AreaDesc = "the Spike's burst and the Crimson Maw 25% wider" },
@@ -614,7 +612,7 @@ namespace Arena
                 Apply = s => { s.PoolSizeMult += 0.3f; s.PoolBonusTime += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.LeechTendrils }, MaxStacks = 2, Name = "Hungry Tendrils", Desc = "Leech Tendrils charge 30% faster, and their bursts hit 15% harder",
                 Apply = s => { s.LeechDrainMult += 0.3f; s.LeechBlastBonus += 0.15f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "Each Transfusion Dart gives an ally 30% more health for the same cost",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "The Transfusion Darts and Full Draw heal 30% more, for the same cost",
                 Apply = s => { s.TransfuseMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SanguineOrb }, MaxStacks = 2, Name = "Rich Blood", Desc = "The Sanguine Orb's heal reserve fills 30% faster, and its coats of healing blood heal 30% more",
                 Apply = s => { s.ReserveGainMult += 0.3f; s.CoatHealMult += 0.3f; } },

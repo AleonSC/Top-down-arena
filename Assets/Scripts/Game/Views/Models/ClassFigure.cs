@@ -74,7 +74,7 @@ namespace Arena
             figOn = false;
             if (!pvProject || pvMode != 1)
                 return false;
-            if (p.Weapon == null || mTankLook >= 0)
+            if (p.Weapon == null)
                 return false;
             if (!PvModelBegin(mO))
                 return false;

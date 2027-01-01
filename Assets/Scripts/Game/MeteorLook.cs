@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Elementalist's Meteor, drawn (Core/Meteor.cs; Docs/MeteorRework.md, "Big One"; its mockup: Tools/Preview/ShotMeteorMock.cs).
+    /// The Elementalist's Meteor, drawn (Core/Meteor.cs; Docs/MeteorRework.md, "Big One").
     ///   Held     (DrawMeteor, from DrawZone) the rock hangs over the cursor and grows; its shadow, its reach and the floor cracking under it;
     ///            loose stones and embers go up to it, and it flares when it's full.
     ///   Let go   it drops: the same rock, faster and faster.

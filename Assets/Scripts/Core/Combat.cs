@@ -70,7 +70,6 @@ namespace Arena
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearClaws.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = LeashSoak(p, amount);  // Martyr's Leash sends a share down the chains (BloodLash.cs)
-            amount = BondSoak(p, amount);  // Blood Bond moves a share onto the Hemomancer (HemomancerAlts.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (Ninja.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (Juggernaut.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
@@ -626,8 +625,9 @@ namespace Arena
                 float r = p.Def.BodyR + b.Radius;
                 if (p.Id == b.Owner || p.Downed || p.Hp >= p.MaxHp || b.Pos.DistanceSq(p.Pos) >= r * r)
                     continue;
-                Heal(p, b.HealAlly * (b.Dmg / 9f) * BondHeal(b, p), PlayerOrNull(b.Owner));  // (BondHeal: Blood Bond, HemomancerAlts.cs)
+                Heal(p, b.HealAlly * (b.Dmg / 9f), PlayerOrNull(b.Owner));
                 TransfusionCost(b);  // Transfusion Darts cost their healer (Hemomancer.cs)
+                DartSticks(b, StandBase - p.Id, p.Pos, p.Def.BodyR, true);  // ...and stick in them (ThirstyDarts.cs)
                 return true;
             }
             return false;
@@ -1480,6 +1480,7 @@ namespace Arena
             SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
             StitchHit(b, e);  // the Burst SMG's third burst lifts who it hits, its last round pops them (BurstSmg.cs)
             NeedleHit(b, e);  // an Acupuncture Needle sticks in it (AcupunctureNeedles.cs)
+            DartSticks(b, e.Id, e.Pos, e.Radius, false);  // a Transfusion Dart sticks in it (ThirstyDarts.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)
             ShadowKunaiLanded(b, e.Pos);  // a shadow kunai marks where it hit (Ninja.cs)

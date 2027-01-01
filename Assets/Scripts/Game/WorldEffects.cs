@@ -94,6 +94,7 @@ namespace Arena
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => { };  // over the arena: DrawSwarms (Views/Models/SwarmMoves.cs)
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
             d[(int)FxKind.NeedleBurst] = d[(int)FxKind.NeedleHeal] = d[(int)FxKind.NeedlePalm] = d[(int)FxKind.PinSwing] = d[(int)FxKind.DollBind] = d[(int)FxKind.DollStab] = d[(int)FxKind.DollWisp] = d[(int)FxKind.StrawDoll] = (fx, f, t) => { };  // over the arena: DrawNeedles (Views/Models/NeedleMoves.cs)
+            d[(int)FxKind.DartDive] = d[(int)FxKind.DartGive] = d[(int)FxKind.DartHeal] = d[(int)FxKind.DartIn] = d[(int)FxKind.DartLand] = d[(int)FxKind.DartSwing] = d[(int)FxKind.DartTear] = d[(int)FxKind.DrawDrink] = d[(int)FxKind.DrawRam] = d[(int)FxKind.FullDraw] = (fx, f, t) => { };  // over the arena: DrawDarts (Views/Models/DartMoves.cs)
             d[(int)FxKind.BoilEnd] = (fx, f, t) => DrawBoilEndFx(fx, f);  // BloodBoilLook.cs
             d[(int)FxKind.TrojanEnd] = (fx, f, t) => DrawTrojanEndFx(fx, f);  // TrojanHorseLook.cs
             d[(int)FxKind.GolemFx] = (fx, f, t) => DrawGolemFx(fx, f);  // BloodGolemLook.cs
@@ -112,8 +113,7 @@ namespace Arena
             d[(int)FxKind.FtBurst] = (fx, f, t) => { };  // drawn with the streams (FlameStreamLook.cs)
             d[(int)FxKind.ArcBall] = (fx, f, t) => DrawArcBallPlain(fx);  // StaticShockLook.cs (Visual effects on: the glow pass)
             d[(int)FxKind.ArcBurst] = (fx, f, t) => DrawArcBurstPlain(fx);
-            d[(int)FxKind.BlastCut] = (fx, f, t) => DrawBlastCut(fx);  // BloodBlastLook.cs
-            d[(int)FxKind.BlastTide] = (fx, f, t) => DrawBlastTide(fx);  // BloodBlastLook.cs
+            d[(int)FxKind.BlastCut] = d[(int)FxKind.BlastTide] = d[(int)FxKind.BlastHit] = d[(int)FxKind.BlastDrink] = (fx, f, t) => { };  // the Blood Blast's moves and hits (VbDraw3D, BloodBlastFxLook.cs)
             d[(int)FxKind.Excalibur] = (fx, f, t) => DrawExcalibur(fx);  // ExcaliburLook.cs
             d[(int)FxKind.BlastReturn] = (fx, f, t) => DrawBlastReturn(fx);  // BloodBlastLook.cs
             d[(int)FxKind.FrostStep] = (fx, f, t) => DrawFrostStepFx(fx);  // FrostLanceLook.cs

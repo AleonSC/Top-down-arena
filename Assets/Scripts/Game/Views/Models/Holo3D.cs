@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Holo player model (Docs/Views.md step 5; picked from the digital mockups, Tools/Preview/ShotDigitalMock.cs): in the camera views every
+    /// The Holo player model (Docs/Views.md step 5; picked from five digital mockups): in the camera views every
     /// player stands as a hologram over a projector puck while Settings > Gameplay > Holo models is on (PlayerPrefs
     /// "holo_models", off by default: a test). Sliced rings with bright rims, see-through and flickering, a slice glitching
     /// sideways now and then; no limbs to animate. The role is its colour and width (Tank wider, DPS slimmer); the class is
@@ -11,16 +11,12 @@ namespace Arena
     /// Hemomancer's heart, the Engineer's hard hat and drone, the Arcanist's rune ring) and a held weapon of light. The Knight
     /// never glitches; the Ninja blinks out. The held melee weapons' idle looks are left out (it holds its own); swings,
     /// abilities and the class's overlays still draw. Top-down is never touched.
-    /// Preview: `HOLO=1 MYKIT=<Kit>,<Role> VIEW=3d ZOOM=5 shot.sh x hud`, or the sheet `DIGI=2 DIGIKIT=<Kit> ...` (ShotDigital.cs).
+    /// Preview: `HOLO=1 MYKIT=<Kit>,<Role> VIEW=3d ZOOM=5 shot.sh x hud`, or the sheet `DIGI=1 DIGIKIT=<Kit> ...` (ShotDigital.cs).
     public partial class ArenaApp
     {
         bool holoLoaded, holoOn;
 
-        // Tools/Preview only (ShotDigital.cs): the digital mockup to draw every player as (-1: none; 2 is the Holo), a fixed
-        // clock for animation frames (-1: none), and the mockups' drawing (Tools/Preview/ShotDigitalMock.cs; not in the game).
-        internal static int digiMock = -1;
-        internal static float digiTime = -1f;
-        internal static System.Action<ArenaApp, Player, int, Rgba, float> digiDraw;
+        internal static float digiTime = -1f;  // Tools/Preview only (ShotDigital.cs): a fixed clock for animation frames (-1: none)
 
         /// Settings > Gameplay > Holo models: players drawn as holograms in the camera views.
         bool PvHoloOn
@@ -40,7 +36,7 @@ namespace Arena
         }
 
         /// A player stands as a hologram in this view (the held weapons' idle looks step aside).
-        bool PvHoloShown(Player p) => pvProject && (PvHoloOn && digiMock < 0 || digiMock == 2) && p.Kit <= Kit.Arcanist;
+        bool PvHoloShown(Player p) => pvProject && PvHoloOn && p.Kit <= Kit.Arcanist;
 
         static readonly Rgba DgInk = Hx(0x10141c), DgSlate = Hx(0x2a3140), DgCyan = Hx(0x5ef2ff), DgWhite = Hx(0xf2f7ff);
 
@@ -66,10 +62,10 @@ namespace Arena
 
         void DgGlow(Vector3 at, float r, Rgba col) { dgGlows.Add(at); dgGlowR.Add(r); dgGlowCols.Add(col); }
 
-        /// A player as a hologram (or, in Tools/Preview, a digital mockup) in a camera view; false: draw it as before.
+        /// A player as a hologram in a camera view; false: draw it as before.
         bool PvDigital(Player p, float r, float t, Rgba col)
         {
-            if (!pvProject || pvMode != 1 || !PvHoloShown(p) && digiMock < 0)
+            if (!pvProject || pvMode != 1 || !PvHoloShown(p))
                 return false;
             if (digiTime >= 0f) t = digiTime + p.Id * 0.37f;
             MBodyFrame(p.Disp, p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
@@ -80,10 +76,7 @@ namespace Arena
             Rgba RC = p.Def.Color;
             dgGlows.Clear(); dgGlowR.Clear(); dgGlowCols.Clear();
             M3Begin();
-            if (digiMock < 0 || digiMock == 2 || digiDraw == null)
-                PvHolo(p, role, RC, t);
-            else
-                digiDraw(this, p, role, RC, t);  // (the other concepts: Tools/Preview/ShotDigitalMock.cs)
+            PvHolo(p, role, RC, t);
             M3Flush();
             for (int i = 0; i < dgGlows.Count; i++)
             {

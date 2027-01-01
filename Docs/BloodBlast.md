@@ -1,7 +1,8 @@
 # Blood Blast: blood-slash chain
 
-**Status: built** (steps 1-4, protocol 405): the chain, health costs, stacks, kill heal and Crimson Tide in `Assets/Scripts/Core/BloodBlast.cs`, the look in `Assets/Scripts/Game/BloodBlastLook.cs`, tests `Tools/SimTest/run.sh 1 30 bloodblast`, preview `BLOODBLAST=<s> ZOOM=1.8 Tools/Preview/shot.sh x hud`. Sounds in `Assets/Scripts/Game/BloodBlastSoundBank.cs` (`Tools/SoundCheck/render.sh Blast`). Tank Hemomancer, 4th weapon key. Mockup `Docs/Mockups/blood-blast.html`
-(published: https://claude.ai/artifact/ENVDpfrNckiH4KoUpHvEp2).
+**Status: built, then reworked** (Jan 1): the chain of steps, their look and the Alt below are the first version, replaced by
+`Docs/BloodBlastRework.md`. Still as built here: the blood stacks, the kill heal (Blood Vortex), no timeout, and the card Blood Harvest.
+Mockup `Docs/Mockups/blood-blast.html` (published: https://claude.ai/artifact/ENVDpfrNckiH4KoUpHvEp2).
 
 ## Owner's decisions
 

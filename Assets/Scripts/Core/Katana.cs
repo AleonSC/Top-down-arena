@@ -395,6 +395,11 @@ namespace Arena
                 ResetBulwarkChain(p);  // BulwarkBarrier.cs
                 return;
             }
+            if (p.Weapon.Id == WeaponId.BloodBlast)
+            {
+                StopBlastStep(p);  // a step that hasn't landed is taken back (BloodBlast.cs)
+                return;
+            }
             if (p.Weapon.Id == WeaponId.BloodLash)
             {
                 ResetLashChain(p);  // BloodLash.cs
@@ -448,6 +453,11 @@ namespace Arena
             if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
             {
                 ResetPincushion(p);  // AcupunctureNeedles.cs: a move not landed yet is dropped, the chain keeps its place
+                return;
+            }
+            if (p.Weapon.Id == WeaponId.TransfusionDarts)
+            {
+                ResetThirstyDarts(p);  // ThirstyDarts.cs: the same, and the darts stay in
                 return;
             }
             if (p.Weapon.Id == WeaponId.WispLantern)

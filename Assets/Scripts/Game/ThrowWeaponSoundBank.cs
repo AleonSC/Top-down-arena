@@ -20,7 +20,8 @@ namespace Arena
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
             Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.NeedleFan, Sfx.NeedlePalm, Sfx.NeedleHeal, Sfx.DollBind, Sfx.DollStab, Sfx.DollNail,
-            Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.GolemHurl,
+            Sfx.DartThrow, Sfx.DartVolley, Sfx.DartTear, Sfx.DartDive, Sfx.DartMend, Sfx.DrawGather, Sfx.DrawStab, Sfx.DrawDrink, Sfx.DrawKick, Sfx.DrawRam,
+            Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 

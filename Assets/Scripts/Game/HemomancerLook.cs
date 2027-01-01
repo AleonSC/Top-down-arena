@@ -404,6 +404,8 @@ namespace Arena
             {
                 case Defs.LeechShot:
                 case Defs.TransfuseShot:  // a long dart of blood
+                    if (b.Kind == Defs.TransfuseShot && Ef3D)
+                        break;  // (a glass one: Views/Models/DartMoves.cs)
                     TaperTrail(b, 9, 6f, rim, 0.55f);
                     if (ShotFlies("SwarmNeedle", b))  // (the 3D view: Views/Models/ShotModels.cs)
                     {

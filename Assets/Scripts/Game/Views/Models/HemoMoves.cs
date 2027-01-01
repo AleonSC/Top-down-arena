@@ -7,7 +7,7 @@ namespace Arena
     /// that runs to its hands and off them. The effects themselves are their own looks' (BloodBlastLook.cs, ...); the poses are HemoClips.cs's.
     /// Each frame (HmTick, from UpdateJuice) a player's pose is made in three layers: how it stands with that weapon (HmGuardOf), what it's holding on to
     /// (HmHoldNow: a tether, a spray), and the move it's in (HmPlay), each from wherever the last one left it.
-    /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a shot (HmShot), a replicated state (HmWatch).
+    /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a replicated state (HmWatch).
     /// The pose is the Katana's kind (KtBody), so BmHero and HeroLean take it as theirs; the hands are given in PvFigureArms and what they hold is
     /// turned with them in WpHeld. Not from above, not in first person.
     public partial class ArenaApp
@@ -28,7 +28,6 @@ namespace Arena
             // as last seen
             public readonly int[] Es = new int[2];
             public int Combo, Stage, Foe, Beats;
-            public float ShotAt = -9f;
             public bool Grasp, Wall, Spray, Sunk, Leash;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
@@ -148,30 +147,27 @@ namespace Arena
         {
             if (!In3D)
                 return;
-            int code;
             switch (fx.Kind)
             {
                 case FxKind.Callout:  // (an ability or the ultimate: its name comes up, AbilityLooks.cs)
                     if (HmCasts.TryGetValue((AbilityId)(int)fx.Pos2.Y, out var cast))
                         HmPlay(BlbOwner((int)fx.Pos2.X), cast, fx.T, 1f, false);
                     break;
-                case FxKind.BlastCut:  // (its life is the move's and a tail: its pace)
-                    code = Mathf.RoundToInt(fx.Radius);
-                    HmPlay(BlbOwner(code / 10), HmMove.BlastSlash + Mathf.Clamp(code % 10 - 1, 0, 5), fx.T, Game.BlastTime[Mathf.Clamp(code % 10 - 1, 0, 5)] / Mathf.Max(0.08f, fx.Dur - BlbTail));
-                    break;
-                case FxKind.BlastTide:
-                    code = Mathf.RoundToInt(fx.Radius);
-                    HmPlay(BlbOwner(code / 10), code % 10 == 1 ? HmMove.TideGather : HmMove.TideWave, fx.T);
+                case FxKind.BlastCut: case FxKind.BlastTide: case FxKind.BlastHit: case FxKind.BlastDrink:
+                    VbSee(fx);  // (and its move: BloodBlastFxLook.cs)
                     break;
                 case FxKind.HemoAlt:
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaReel ? HmMove.HaulIn : what % 16 == Game.HaBond ? HmMove.Bond : HmMove.TetherSnap;
+                    var move = what % 16 == Game.HaReel ? HmMove.HaulIn : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
                 }
+                case FxKind.DartSwing: case FxKind.FullDraw:
+                    DtSee(fx);  // (DartMoves.cs)
+                    break;
                 case FxKind.VolleySwing: case FxKind.CrimsonMaw:
                     SvSee(fx);  // SanguineMoves.cs
                     break;
@@ -217,19 +213,6 @@ namespace Arena
             }
         }
 
-        /// A new shot of its own (SeeShot): the syringe kicks, faster the faster they come.
-        void HmShot(Player p, Bullet b)
-        {
-            if (!HmHas(p) || p.Weapon.Id != WeaponId.TransfusionDarts)
-                return;
-            var h = HmBodyOf(p);
-            float now = KtClock, gap = now - h.ShotAt;
-            if (gap < 0.03f)
-                return;  // (one of a fan)
-            h.ShotAt = now;
-            HmPlay(p, HmMove.Dart, 0f, Mathf.Clamp(0.18f / Mathf.Max(0.05f, gap), 1f, 3f));
-        }
-
         /// What it's holding on to now.
         HmHold HmHoldNow(Player p)
         {
@@ -262,7 +245,7 @@ namespace Arena
             var guard = HmGuardOf(p.Weapon.Id);
             if (first)
             {
-                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp; b.ShotAt = -9f;
+                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp;
                 foreach (var path in b.Trails)
                     path.Clear();
                 b.Drops.Clear();
@@ -299,14 +282,14 @@ namespace Arena
             if (clip != null)
             {
                 over = KtSoft((t - clip.C.End) / 0.24f);
-                into = KtSoft((now - b.Began) / 0.05f);
+                into = clip.Flows ? 1f : KtSoft((now - b.Began) / 0.05f);
                 quiet = over;
                 if (over >= 1f)
                     b.Move = HmMove.None;
             }
             for (int k = 0; k < KtN; k++)
             {
-                float rest = b.Rest[k], at = clip == null ? rest : clip.C.At(k, t, rest);
+                float rest = b.Rest[k], at = clip == null ? rest : clip.Flows ? clip.C.From(k, t, rest, HmFromFor(b, clip.C, k, rest)) : clip.C.At(k, t, rest);
                 if (k == KtYaw || k == KtPitch || k == KtRoll)
                     rest += 360f * Mathf.Round((at - rest) / 360f);
                 at += (rest - at) * over;
@@ -336,6 +319,8 @@ namespace Arena
             HmFlail(p, v, quiet);
             if (b.Move >= HmMove.Flail2 && b.Move <= HmMove.Flail4)
                 HmSpin(p, v, t);
+            if (b.Move == HmMove.FullDraw)
+                DtFace(p, v, t);  // (DartMoves.cs)
 
             // its feet: the move's or the hold's, unless it's walking
             if (dt > 0f)
@@ -348,6 +333,15 @@ namespace Arena
             HmBleed(p, b, dt, u);
             b.Disp = p.Disp;
             return b;
+        }
+
+        /// Where a move that flows takes channel `k` on from: as it was when the move began, a turn the short way round to its first pose.
+        static float HmFromFor(HmBody b, KtClip c, int k, float rest)
+        {
+            float was = b.K.From[k];
+            if (k == KtYaw || k == KtPitch || k == KtRoll || k == KtBlade || k == TmBlade)
+                was -= 360f * Mathf.Round((was - (c.V[k] == null ? rest : c.V[k][0])) / 360f);
+            return was;
         }
 
         /// The weapons whose looks move its arms: its chest turned after them, and (the Heart Flail) leant back against the heart it swings.
@@ -457,6 +451,7 @@ namespace Arena
         /// With the Katana's trails: the blood off its hands and to them, the world's pass (what covers), then the glow's (what shines).
         void HmDraw(bool glow)
         {
+            VbDraw3D(glow);  // (the Blood Blast's weapons and what they throw up: BloodBlastFxLook.cs)
             foreach (var p in game.Players.Values)
             {
                 if (!HmOn(p) || FormHides(p))
@@ -592,6 +587,6 @@ namespace Arena
 
         /// Whether its right hand's weapon is itself a ball of blood.
         static bool HmFull(WeaponId w) =>
-            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils || w == WeaponId.TransfusionDarts;
+            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils;
     }
 }

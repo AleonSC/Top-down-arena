@@ -357,7 +357,7 @@ namespace Arena
                 Sfx.StoneThrow, Sfx.StoneWind, Sfx.StoneSlam, Sfx.ArcTag, Sfx.ArcHop, Sfx.ArcCrack, Sfx.ArcFork, Sfx.ArcFizzle, Sfx.ArcHum,
                 Sfx.ShotFireball, Sfx.ShotFireballBurn, Sfx.NunSnap, Sfx.NunCoil, Sfx.NunDrum, Sfx.NunClap, Sfx.NunSaw, Sfx.NunGate, Sfx.NunCross, Sfx.NunLink, Sfx.NunRotor, Sfx.NunFall, Sfx.NunGuard,
                 Sfx.RodentSqueak, Sfx.HeliRotor, Sfx.HeliShot, Sfx.HeliSpin, Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostBloom, Sfx.FrostFan, Sfx.FrostSlamWind,
-                Sfx.FrostSlam, Sfx.FrostBreak, Sfx.BlastSlash, Sfx.BlastFlurry, Sfx.BlastWhirl, Sfx.BlastCleave, Sfx.BlastFlight, Sfx.BlastTideGather, Sfx.BlastTideWave,
+                Sfx.FrostSlam, Sfx.FrostBreak, Sfx.BlastHook, Sfx.BlastTalons, Sfx.BlastSaws, Sfx.BlastBriar, Sfx.BlastMoon, Sfx.BlastTide,
                 Sfx.ChickCut1, Sfx.ChickCut2, Sfx.ChickDraw, Sfx.ChickSpin, Sfx.ChickMoonfall, Sfx.ChickHit, Sfx.ChickHitHeavy, Sfx.ChickThrow, Sfx.ChickCross,
                 Sfx.BoTap, Sfx.BoReap, Sfx.BoMill, Sfx.BoPool, Sfx.BoRam, Sfx.BoSweep, Sfx.BoFalls, Sfx.BoPillar, Sfx.BoKick, Sfx.BoGate, Sfx.BoToRiver, Sfx.BoToMountain,
                 Sfx.TessenUnfurl, Sfx.TessenWhirl, Sfx.TessenLotus, Sfx.TessenCranes, Sfx.TessenGreatCrane, Sfx.TessenDash, Sfx.TessenShut,
@@ -480,6 +480,7 @@ namespace Arena
                 BuildFlak,  // FlakSoundBank.cs
                 BuildSmg,  // SmgSoundBank.cs
                 BuildDoubleBarrel,  // DoubleBarrelSoundBank.cs
+                BuildDarts,  // DartSoundBank.cs
                 BuildNeedles,  // NeedleSoundBank.cs
                 BuildOrb,  // OrbSoundBank.cs
                 BuildFan,  // FanSoundBank.cs

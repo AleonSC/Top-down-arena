@@ -19,8 +19,8 @@ Rules `Core/Chalk.cs`, look `Game/Views/Models/ChalkMoves.cs`, sounds `Game/Chal
 
 ## Mockup: the pick page
 <https://claude.ai/artifact/7dFtypQw9Dk6Pe23W2dy9k>
-Picks are in the page's db, collection `picks`. Clips: `Tools/Preview/chalkmock.sh 1 <id> ...`; the looks are acted out
-(`today` and `today-alt` were the old weapon, played by the game). **Numbers are first guesses.**
+Picks are in the page's db, collection `picks`. Clips of the real thing: `Tools/Preview/chalkclip.sh`.
+The mockups' code is gone (git history has it). **Numbers are first guesses.**
 
 | Id | Fire (one) | What | First guess |
 |---|---|---|---|

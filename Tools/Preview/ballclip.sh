@@ -8,4 +8,4 @@ cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts
 cd out; names=()
 for x in "$@"; do n="bc-${x/:/-}"; names+=("$n"); rm -f "$n"-[0-9]*.gpu; done
 for x in "$@"; do echo "$x bc-${x/:/-}"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'BALLCLIP=$0 mono ballclip.exe $1 3 0.5 1 hud > /dev/null 2> $1.log || tail -3 $1.log'
-python3 ../ballmock.py "${CROP:-1080x560}" "${names[@]}"
+python3 ../loopclip.py "${CROP:-1080x560}" "${names[@]}"

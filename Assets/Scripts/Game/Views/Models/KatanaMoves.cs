@@ -112,6 +112,25 @@ namespace Arena
                 return (2f * u3 - 3f * u2 + 1f) * vs[i] + (u3 - 2f * u2 + u) * h * a + (3f * u2 - 2f * u3) * vs[i + 1] + (u3 - u2) * h * b;
             }
 
+            /// The same for a move with no pose at 0: from `was` on to its first pose, without a stop there; what it says nothing of goes to `rest`.
+            public float From(int k, float t, float rest, float was)
+            {
+                var ts = T[k];
+                if (ts == null)
+                    return was + (rest - was) * KtSoft(t / 0.14f);
+                var vs = V[k];
+                if (t >= ts[0] && (t >= ts[ts.Count - 1] || ts.Count > 1 && t >= ts[1]) || ts[0] < 0.005f)
+                    return At(k, t, rest);
+                float d0 = (vs[0] - was) / ts[0], d1 = ts.Count > 1 ? (vs[1] - vs[0]) / (ts[1] - ts[0]) : 0f, d2 = ts.Count > 2 ? (vs[2] - vs[1]) / (ts[2] - ts[1]) : 0f, mid = Slope(d0, d1);
+                return t < ts[0] ? Ease(was, vs[0], 0f, mid, ts[0], t / ts[0]) : Ease(vs[0], vs[1], mid, Slope(d1, d2), ts[1] - ts[0], (t - ts[0]) / (ts[1] - ts[0]));
+            }
+
+            static float Ease(float from, float to, float a, float b, float h, float u)
+            {
+                float u2 = u * u, u3 = u2 * u;
+                return (2f * u3 - 3f * u2 + 1f) * from + (u3 - 2f * u2 + u) * h * a + (3f * u2 - 2f * u3) * to + (u3 - u2) * h * b;
+            }
+
             static float Slope(float a, float b) => a * b <= 0f ? 0f : 2f * a * b / (a + b);
         }
 
