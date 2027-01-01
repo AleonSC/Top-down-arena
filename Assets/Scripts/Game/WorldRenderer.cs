@@ -1066,7 +1066,7 @@ namespace Arena
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
             PvReliefWeapon(p);
-            if (held) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
+            if (held) DrawCenser(p, t);  // the Censer held and swung (CenserLook.cs)
             if (held) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
             if (held) DrawHammerIdle(p, t);  // the Warhammer (MeleeLooks.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);

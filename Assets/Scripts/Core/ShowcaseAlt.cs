@@ -116,7 +116,7 @@ namespace Arena
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
             // The Lightbringer: Searing Dawn (9 s cooldown) with hurt teammates standing near (stand-ins).
             { WeaponId.Lightbringer, (g, me, t, dt) => Fill(Tap(t, dt, 9.5f, 1.5f), () => g.ShowcaseHurtAllies(false)) },
-            { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Censer Cast with Embers lit
+            { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Lifeline with Embers lit
             { WeaponId.TwinBlades, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // Twin Fang (3.5 s cooldown)
             { WeaponId.Greatsword, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) },      // Skewer and Hurl (5 s cooldown)
             { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 3.5f) },  // Passata, then Riposte (5 s cooldowns)

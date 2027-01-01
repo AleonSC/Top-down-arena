@@ -241,7 +241,6 @@ namespace Arena
             rvSeen.Clear();  // BloodRavagerLook.cs
             burrowTrails.Clear();  // BurrowerLook.cs
             caltropHeading.Clear(); caltropLastAt.Clear();  // CaltropRunLook.cs
-            censerRigs.Clear();  // CenserLook.cs
             cereViews.Clear();  // CeremonialArmorLook.cs
             cwHeat.Clear(); cwHeatSeen.Clear();  // ConduitWebLook.cs
             decoyGhost.Clear();  // DecoyDummyLook.cs
