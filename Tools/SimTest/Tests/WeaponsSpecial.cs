@@ -510,7 +510,7 @@ static partial class Program
         Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.SkipRadius, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
         Check(Math.Abs(ball.Splash - Game.SkipRadius * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
             "on area weapons Homing Rounds widen the blast (25% a stack) instead of bending shots, for the same damage cost");
-        // Cone weapons condense instead: Leech Tendrils, Chain Light and the Air Cannon are 15% narrower and 10%
+        // Cone weapons condense instead: Leech Tendrils and the Air Cannon are 15% narrower and 10%
         // stronger a stack, so 3 stacks give 55% of the width and 130% of the damage. Tendrils: 70 -> 38.5 degrees, so
         // an enemy 30 degrees off your aim is grabbed normally but not with Homing.
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Hemomancer, 2);
@@ -532,15 +532,9 @@ static partial class Program
                 volley.Invoke(g, new object[] { hp, 0f, 0 });
                 return t.MaxHp - t.Hp;
             };
-            float cl0 = blast(WeaponId.ChainLight, 0f), cl3 = blast(WeaponId.ChainLight, homing);
-            float half3 = Game.LightConeHalfFor(hp, 1);
             float rp0 = blast(WeaponId.AirCannon, 0f), rp3 = blast(WeaponId.AirCannon, homing);
             hp.Stats.Homing = homing; hp.Stats.CritChance = crit0;
-            string card = Upgrades.DescFor(Upgrades.All[Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds")], Defs.Weapons.First(w => w.Id == WeaponId.ChainLight));
-            Console.WriteLine("  homing x3, condensed cones: chain light {0:0.0} -> {1:0.0} ({2:0} degrees across), air cannon {3:0.0} -> {4:0.0}; card: {5}",
-                cl0, cl3, 2f * half3 * 180f / MathX.Pi, rp0, rp3, card);
-            Check(cl0 > 0f && Math.Abs(cl3 / cl0 - 1.3f) < 0.01f && Math.Abs(half3 - Game.LightConeHalf * 0.55f) < 0.001f && card.StartsWith("Chain Light: the cone of light 15% narrower"),
-                "Chain Light with Homing Rounds is a narrower cone that hits 30% harder at 3 stacks, and the card says so");
+            Console.WriteLine("  homing x3, a condensed cone: air cannon {0:0.0} -> {1:0.0}", rp0, rp3);
             Check(rp0 > 0f && Math.Abs(rp3 / rp0 - 1.3f) < 0.01f, "the Air Cannon with Homing Rounds is a narrower blast that hits 30% harder at 3 stacks");
         }
         hp.Weapon = Defs.Weapon(Role.Dps, Kit.Hemomancer, 1);
@@ -730,7 +724,7 @@ static partial class Program
         Console.WriteLine("  Explosive + Incendiary Rounds on non-bullet weapons: " + string.Join(", ", res));
         Check(modsRide, "weapon mods (Explosive, Incendiary) apply to Chain Light and Air Cannon hits");
 
-        // Ricochet on a weapon whose hits can't bounce (Chain Light's cone): a bounce bolt carries on to an enemy outside it.
+        // Ricochet on a weapon whose hits can't bounce (Chain Light): a bounce bolt carries on to an enemy the chain can't reach.
         var outside = new float[2];
         for (int pass = 0; pass < 2; pass++)
         {
@@ -739,7 +733,7 @@ static partial class Program
             if (pass == 1) me.Taken.Add(U("Ricochet"));
             g.GrantUpgrade(1, U("Vitality"));
             me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.ChainLight);
-            V2 at = from + new V2(150f, 0f), beside = at + new V2(0f, 200f);  // well outside the cone, within a bounce of the first
+            V2 at = from + new V2(150f, 0f), beside = at + new V2(0f, 200f);  // past a link's reach, within a bounce of the first
             var a1 = dummy(at); var a2 = dummy(beside);
             for (int f = 0; f < 60 * 3; f++)
             {
@@ -748,8 +742,8 @@ static partial class Program
             }
             outside[pass] = a2.MaxHp - a2.Hp;
         }
-        Console.WriteLine("  ricochet on Chain Light: the enemy outside the cone took {0:0.0} without, {1:0.0} with", outside[0], outside[1]);
-        Check(outside[0] == 0f && outside[1] > 0f, "Ricochet flings bounce bolts off hits that can't bounce (Chain Light's cone)");
+        Console.WriteLine("  ricochet on Chain Light: the enemy off the chain took {0:0.0} without, {1:0.0} with", outside[0], outside[1]);
+        Check(outside[0] == 0f && outside[1] > 0f, "Ricochet flings bounce bolts off hits that can't bounce (Chain Light's)");
 
         // Piercing Rounds on weapons without bullets that run out of pierce: each stack reaches 10% farther.
         var longer = new List<string>();
@@ -774,13 +768,13 @@ static partial class Program
             clear();
             build("Piercing Rounds", pass * 2);
             me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.ChainLight);
-            V2 at = from + new V2(Game.LightConeReach * 1.2f + Defs.Get(EnemyType.Brute).Radius, 0f);  // its edge 20% past the plain cone (the cone counts from your centre)
+            V2 at = from + new V2(Game.LiveReach * 1.2f + Defs.Get(EnemyType.Brute).Radius, 0f);  // its edge 20% past the chain's plain reach
             var a1 = dummy(at);
             for (int f = 0; f < 60 * 2; f++) { a1.Pos = at; a1.FrozenT = 1f; me.Pos = from; host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = at }); }
             reached[pass] = a1.MaxHp - a1.Hp;
         }
-        Console.WriteLine("  piercing on Chain Light: an enemy 20% past the plain cone took {0:0.0} without, {1:0.0} with 2 stacks", reached[0], reached[1]);
-        Check(reached[0] == 0f && reached[1] > 0f, "with Piercing Rounds the Chain Light's cone reaches enemies past its plain length");
+        Console.WriteLine("  piercing on Chain Light: an enemy 20% past its reach took {0:0.0} without, {1:0.0} with 2 stacks", reached[0], reached[1]);
+        Check(reached[0] == 0f && reached[1] > 0f, "with Piercing Rounds Chain Light locks on from farther");
 
         // Multishot / Barrage per weapon (balance item I).
         // Frost Lance: each extra projectile is 20% more damage on every step of its chain (FrostLance.cs).

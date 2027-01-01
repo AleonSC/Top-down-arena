@@ -1,10 +1,10 @@
 #!/bin/bash
 # The Chain Light rework's mockups (ShotChainMock.cs, Docs/ChainLightRework.md) in the 3D view, through the game's shaders:
-#   Tools/Preview/chainmock.sh <every> [<look> ...]   -> out/cl-<look>.mp4 (60 a second) and .png (a sheet); no looks: all nine
-# Looks: ring live glass (Fire) shackle trip wheel anchor (Alt) today today-alt (the game's own). Env: ORBLABEL=1 (the time on the sheet), ORBZOOM, ORBBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
+#   Tools/Preview/chainmock.sh <every> [<look> ...]   -> out/cl-<look>.mp4 (60 a second) and .png (a sheet); no looks: all seven
+# Looks: ring live glass (Fire) shackle trip wheel anchor (Alt). Env: ORBLABEL=1 (the time on the sheet), ORBZOOM, ORBBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # Needs what gpu.py needs, and ffmpeg. The game's code has nothing of it: copies of a few files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/clsrc; mkdir -p $S; R=../../Assets/Scripts; every="${1:-1}"; shift
-export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- ring live glass shackle trip wheel anchor today today-alt
+export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- ring live glass shackle trip wheel anchor
 if [ -z "$NOBUILD" ]; then
   M=$R/Game/Views/Models
   sed 's/^\( *\)DrawHelis(t);/\1DrawChainMock(t); DrawHelis(t);/' $R/Game/WorldRenderer.cs > $S/WorldRenderer.cs

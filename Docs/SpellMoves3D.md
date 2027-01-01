@@ -16,8 +16,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Earthball, Alt | 0 / 2 | 31 / 17 | 28°, 30° | 5 | 3 |  |
 | Radiant Orb (before Keep It Up) | 0 / 2 | 13 / 10 | 10°, 14° | 4 |  |  |
 | Radiant Orb, Alt (Flare, before Supernova) | 0 / 2 | 27 / 27 | 14°, 5° | 6 | 2 |  |
-| Chain Light | 0 / 2 | 13 / 9 | 16°, 24° | 4 |  |  |
-| Chain Light, Alt | 0 / 2 | 34 / 22 | 28°, 20° | 8 |  |  |
+| Chain Light (the cone, before Live Chain) | 0 / 2 | 13 / 9 | 16°, 24° | 4 |  |  |
+| Chain Light, Alt (Storm Rod, before the Chain Wheel) | 0 / 2 | 34 / 22 | 28°, 20° | 8 |  |  |
 | Arc Lightning | 0 / 2 | 16 / 17 | 24°, 34° | 7 |  |  |
 | Arc Lightning, Alt | 0 / 2 | 17 / 15 | 22°, 35° | 6 |  |  |
 | Nimbus | 0 / 2 | 15 / 15 | 16°, 16° | 5 |  |  |
@@ -77,7 +77,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 |---|---|
 | Fireball, Waterball, Earthball | a sidearm throw, the next with the other hand; charged: both palms round the ball as it grows, shoved off; Alt: held overhead, lobbed off the back foot |
 | Radiant Orb | tossed and served with a palm, met with the back of the left hand, leapt after and smashed down in both; Alt: shoved out with both palms, dragged shut in the fists, thrown open |
-| Chain Light | the rod dipped into the cone; Alt: up into the sky, then planted |
+| Chain Light | the rod cast out and held on the chain, hauled as it burns; let go: a lash that sends the light down it; Alt: swung round overhead for three turns, then cracked down |
 | Arc Lightning | the fork held up as it marks them, thrust as its bolts leave; Alt: three jabs |
 | Nimbus | conducts, a downbeat for each strike; Alt: the storm gathered overhead and let break |
 | Static Shock | both palms out, shaking; Alt: heaved, and thrown back by it |

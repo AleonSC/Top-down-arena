@@ -12,7 +12,7 @@ namespace Arena
     ///   Summoner     WispSend (a breathy ghostly whoo), WyvernRoar / WyvernBreath (a growl and a roar of fire; the torrent held).
     ///   Elementalist IceShardsForm /
     ///                IceShardsLaunch (tinkling crystals; an icy zing), HammerHurl / HammerThunder (a spinning buzzing whoosh; a clang and
-    ///                a close crack), ChainLightCone / ChainLightArc (a radiant chord flash; a glassy ping), NimbusBolt (a crack and rolling
+    ///                a close crack), NimbusBolt (a crack and rolling
     ///                thunder under rain), StaticBuzz / StaticCrackle (a spin-up; a fizz and mains hum), EarthballHurl (a heavy grunt of
     ///                stone), WaterballLob / WaterballBurst (a wobbly bloop; a big splash).
     /// The fast streams (Flamethrower, Water Gun, Gale Gun) are short and quiet with a gap; the held ones (Leech, Vein, Wyvern, Static) are
@@ -24,7 +24,7 @@ namespace Arena
             Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.NeedleReach,
             Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
             Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
-            Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.ChainLightCone, Sfx.ChainLightArc, Sfx.NimbusBolt,
+            Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.NimbusBolt,
             Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
 
         /// A random number between a and b (the recipes' own variety from take to take).
@@ -198,17 +198,6 @@ namespace Arena
                 SwGain(Crackle(0.25f, 30), 0.4f),
                 Delay(Room(Tone(0.6f, S, 120f, 50f, 0.6f, noise: 0.7f, lowpass: 0.05f, attack: 0.01f, decay: 2f), 0.3f), 0.03f)), 0.6f)), 0.1f);
 
-            // Chain Light: a radiant flash and a bright chord over a low hum; each arc a glassy ping.
-            Set(Sfx.ChainLightCone, Finish(Mix(
-                Tone(0.08f, S, 5000f, 2000f, 0.4f, noise: 1f, lowpass: 0.8f, attack: 0.001f, decay: 3f),
-                Tone(0.45f, S, 1047f, 1047f, 0.15f, attack: 0.01f, decay: 1.6f),
-                Tone(0.45f, S, 1319f, 1319f, 0.12f, attack: 0.02f, decay: 1.6f),
-                Tone(0.45f, S, 1568f, 1568f, 0.1f, attack: 0.03f, decay: 1.6f),
-                Tremolo(Tone(0.3f, Q, 220f, 180f, 0.08f, lowpass: 0.2f, decay: 2f), 50f, 0.5f)), 0.42f), 0.1f);
-            Set(Sfx.ChainLightArc, Takes(3, () => Finish(Mix(
-                Tone(0.05f, S, 3200f, 1600f, 0.4f, noise: 0.5f, lowpass: 0.7f, attack: 0.0005f, decay: 3f),
-                Bell(0.18f, 2093f * SwRand(0.97f, 1.03f), 0.18f)), 0.28f)), 0.05f);
-
             // Nimbus: lightning from the cloud, a crack and thunder rolling away under a hiss of rain.
             Set(Sfx.NimbusBolt, Takes(3, () => Finish(Mix(
                 Tone(0.06f, S, 3000f, 800f, 0.6f, noise: 1f, lowpass: 0.8f, attack: 0.0008f, decay: 3f),
@@ -242,7 +231,7 @@ namespace Arena
 
             Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.NeedleReach, Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
                 Sfx.ShardFling, Sfx.GlyphScribe, Sfx.RiftOrbLob, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
-                Sfx.ChainLightArc, Sfx.EarthballHurl, Sfx.WaterballLob);
+                Sfx.EarthballHurl, Sfx.WaterballLob);
             Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)
         }
     }

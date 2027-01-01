@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // CHAINMOCK=<look>[,<every>] (GPU=1 VIEW=3d; chainmock.sh runs it): the Chain Light's rework acted out by the real figure, ally and enemies in the real arena, with the game's 3D
-// draw code (Docs/ChainLightRework.md says what each look is). A mockup: no rules are played. Fire: ring, live, glass. Alt: shackle, trip, wheel, anchor. today, today-alt: the game's own.
+// draw code (Docs/ChainLightRework.md says what each look is). A mockup: no rules are played. Fire: ring, live, glass. Alt: shackle, trip, wheel, anchor.
 // The game has nothing of it: chainmock.sh compiles copies of three of its files that call DrawChainMock, ClPlay and ClNoRod. Light comes from ShotOrbMock.cs's pieces (Ro...).
 namespace Arena {
   /// One look: the body's poses (SpellClips.cs's language), when it stops and shakes, who stands where.
@@ -45,16 +45,14 @@ namespace Arena {
         Stops = new[] { 0.75f, 0.1f, 1.65f, 0.05f }, Shakes = new[] { 0.72f, 11f, 1.32f, 3f, 1.62f, 6f }, Heals = new[] { 0.76f, 1.55f },
         Body = "h 0 14 11 23,.08 12 12 16,.2 6 9 57,.48 4 9 57,.56 8 6 56,.72 22 4 20,.95 20 4 21,1.18 25 2 30,1.28 26 1 29,1.46 2 15 25,1.62 -6 17 32,1.95 -4 17 32,2.35 14 11 23|b 0 -8 38,.08 -8 10,.2 0 88,.48 0 92,.56 0 80,.72 0 -24,.95 0 -6,1.28 0 6,1.46 30 24,1.62 70 50,1.95 66 50,2.35 -8 38|l 0 6 -13 21,.08 11 -9 17,.2 5 -4 50,.48 4 -3 51,.56 8 -3 52,.72 17 -3 18,.95 17 -2 21,1.18 22 -3 30,1.28 23 -3 29,1.46 8 5 24,1.62 0 9 27,1.95 1 9 27,2.35 6 -13 21"
           + "|c 0 1.5,.08 10,.2 -2,.5 -1,.72 12,.95 9,1.28 9,1.46 11,1.62 10,1.95 8,2.35 1.5|n 0 3,.08 22,.2 -14,.5 -18,.72 40,.95 24,1.28 26,1.46 -6,1.62 -20,1.95 -14,2.35 3|w 0 -7,.2 0,.72 -6,1.28 -18,1.46 30,1.62 54,1.95 48,2.35 -7|g .08 -6,.2 28,.5 26,.72 -6,1.62 12,2.35 0|u .5 0,.6 7,.72 0|R 0 0 6,.72 9 9,1.28 8 8,1.5 -12 8,1.95 -12 8,2.35 0 6|L 0 4 -6,.72 -9 -8,1.28 -9 -7,1.5 9 -8,1.95 9 -8,2.35 4 -6"
-          + "|B 0 0 3,.18 0 -1,2 0 -1,2.3 0 3|e 0 .2,.1 1,1.8 1,2.2 .2" },
-      ["today"] = new ClMock { End = 1.9f, Look = new V2(150f, -8f), Ally = new V2(104f, 74f), Foes = new[] { new V2(165f, -36f), new V2(240f, -58f), new V2(226f, 50f), new V2(292f, 0f) } },
-      ["today-alt"] = new ClMock { End = 2.6f, Look = new V2(150f, -8f), Ally = new V2(104f, 74f), Foes = new[] { new V2(165f, -36f), new V2(240f, -58f), new V2(226f, 50f), new V2(292f, 0f) } } };
+          + "|B 0 0 3,.18 0 -1,2 0 -1,2.3 0 3|e 0 .2,.1 1,1.8 1,2.2 .2" } };
     static V2 ClWalk(float t) => new V2(26f * RoS(t, 0.5f, 1.12f), 108f * RoS(t, 0.5f, 1.12f));
 
     /// SpellMoves.cs, in place of CmWatch: this look's move, at its own time.
     bool ClPlay(Player p, CmBody b, float now) {
       var m = ClNow; if (m == null || m.Body == null || p.Weapon.Id != WeaponId.ChainLight) return false;
       if (clClip == null) clClip = new KtClip(CmBoth(m.Body));
-      b.Clip = clClip; b.El = CmEl.Light; b.Move = CmMove.LightCast; b.Cast = false; b.At = now - clT; b.Out = 0.3f; b.Hold = CmHold.None; Array.Copy(b.Rest, b.From, KtN); return true;
+      b.Clip = clClip; b.El = CmEl.Light; b.Move = CmMove.ChainWheel; b.Cast = false; b.At = now - clT; b.Out = 0.3f; b.Hold = CmHold.None; Array.Copy(b.Rest, b.From, KtN); return true;
     }
     /// HeldWeaponsBlender.cs: the rod has left its hand.
     static bool ClNoRod => clLook == "trip" && clT > 0.23f && clT < 1.6f;
@@ -249,20 +247,14 @@ static partial class Shot {
     V2 home = new V2(640f, 460f); foreach (var p in g.Players.Values) { p.Stats = new Stats(); p.AegisT = 0f; foreach (var sl in p.Slots) sl.Id = AbilityId.None; if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
     me.Kit = Kit.Elementalist; me.Role = Role.Healer; me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.ChainLight); me.MaxHp = me.Hp = me.Def.Hp; me.Pos = me.Disp = home; me.Aim = 0f;
     var ally = g.Players.Values.First(p => p != me); ally.Kit = Kit.Soldier; ally.Role = Role.Dps; ally.Def = Defs.Get(Role.Dps); ally.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); ally.MaxHp = ally.Def.Hp;
-    ArenaApp.clLook = look; ArenaApp.clHome = home; var m = ArenaApp.ClNow; var foes = new List<Enemy>(); bool today = m.Body == null;
+    ArenaApp.clLook = look; ArenaApp.clHome = home; var m = ArenaApp.ClNow; var foes = new List<Enemy>();
     foreach (var s in m.Foes) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, home + s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = home + s; e.Ang = MathX.Pi; e.Hp = e.MaxHp = 1e6f; foes.Add(e); }
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); Input.mousePosition = new Vector3(-400f, 360f, 0f); float zoom = float.Parse(Environment.GetEnvironmentVariable("ORBZOOM") ?? m.Zoom.ToString(inv), inv);
     var stops = m.Stops; Func<float, float> script = real => { float t = real; for (int i = 0; i < stops.Length; i += 2) if (t > stops[i]) t = Mathf.Max(stops[i], t - stops[i + 1]); return t; }; float len = m.End; for (int i = 1; i < stops.Length; i += 2) len += stops[i]; var steps = new List<string>(); float was = 0f;
-    var casts = look == "today" ? new[] { 0.1f, 0.6f, 1.1f } : new[] { 0.8f, 1.3f, 1.8f }; var fxs = new List<KeyValuePair<float, Effect>>(); var light = Defs.BulletColor(Defs.HolyShot);  // the game's own effects, as Core sends them
-    if (today) {
-      if (look == "today-alt") { V2 rod = home + new V2(228f, -6f); fxs.Add(new KeyValuePair<float, Effect>(0.25f, new Effect { Kind = FxKind.ChainRod, Pos = rod, Pos2 = home, Color = Game.ChainRodLight, Radius = Game.ChainRodReach, Dur = Game.ChainRodTime })); foreach (float c in casts) foreach (var s in m.Foes) fxs.Add(new KeyValuePair<float, Effect>(c, new Effect { Kind = FxKind.Bolt, Pos = Game.ChainRodTipOf(rod), Pos2 = home + s, Color = light, Dur = 0.2f })); }
-      foreach (float c in casts) { fxs.Add(new KeyValuePair<float, Effect>(c, new Effect { Kind = FxKind.LightCone, Pos = home, Pos2 = home + new V2(320f, 0f), Color = light, Radius = 0.61f, Dur = 0.3f })); foreach (var s in m.Foes) fxs.Add(new KeyValuePair<float, Effect>(c, new Effect { Kind = FxKind.Bolt, Pos = home + new V2(me.Def.BodyR, 0f), Pos2 = home + s, Color = light, Dur = 0.2f })); }
-    }
     for (int i = -60; i < len * 60f; i++) {
       float real = Mathf.Max(0f, i / 60f), t = script(real), dt = i <= 0 ? 1f / 60f : Mathf.Max(0f, t - was); ArenaApp.clT = t; g.State = MatchState.Fighting; g.Effects.Clear(); me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp; me.Pos = me.Disp = home + m.Way(t); me.Aim = m.Aim(t); me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 220f;
-      if (i > 0) foreach (var fx in fxs) { fx.Value.T = t - fx.Key; if (fx.Value.T >= 0f && fx.Value.T < fx.Value.Dur) g.Effects.Add(fx.Value); }
       ally.Pos = ally.Disp = home + m.Ally; ally.Aim = 0f; ally.InvulnT = 0f; ally.Flash = 0f; ally.Hp = ally.MaxHp * (0.35f + 0.2f * m.Heals.Count(h => t > h));
-      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; bool fl, st; Vector3 at = ArenaApp.ClFoe(k, t, out fl, out st); if (today) fl = i > 0 && casts.Any(c => t >= c && t < c + 0.1f);
+      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; bool fl, st; Vector3 at = ArenaApp.ClFoe(k, t, out fl, out st);
         e.Pos = e.Disp = home + new V2(at.x, at.y); e.Ang = MathX.Pi; e.StunT = st ? 0.3f : 0f; e.FireT = 99f; e.AirFrom = 0f; e.AirMax = 0.96f; e.AirT = at.z <= 0.3f ? 0f : 0.96f * (1f - Mathf.Asin(Mathf.Clamp01(at.z / 60.8f)) / MathX.Pi); e.Flash = fl ? 0.1f : 0f; }
       for (int k = 0; i > 0 && k < m.Shakes.Length; k += 2) if (was < m.Shakes[k] && t >= m.Shakes[k]) rattle.Invoke(app, new object[] { m.Shakes[k + 1], 0.22f });  // (ClipFeel.cs's own shake, at the game's numbers)
       was = t; Time.time += dt; Time.unscaledTime += 1f / 60f; Time.deltaTime = dt; Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;

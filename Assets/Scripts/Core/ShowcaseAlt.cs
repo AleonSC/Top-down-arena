@@ -84,8 +84,7 @@ namespace Arena
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) || Tap(t, dt, 10.5f, 3.4f) },  // Winterfall (10 s cooldown), then back
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
             { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // Supernova at the cursor (8 s cooldown)
-            // Chain Light: the Storm Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.
-            { WeaponId.ChainLight, (g, me, t, dt) => { if (me.ChainRodT > 0f) g.ShowcaseChainLight(me); return Tap(t, dt, 10.5f, 1.5f); } },
+            { WeaponId.ChainLight, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },      // the Chain Wheel (9 s cooldown)
             // --- Summoner ---
             { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
             // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.

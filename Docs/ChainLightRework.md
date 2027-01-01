@@ -1,7 +1,7 @@
 # Chain Light rework
 
-Status: **mockup** (Jan 1): nothing is in the game. Pick page: <https://claude.ai/artifact/AvneY5f8LYD7MxDECQsfAf> (its db `picks`: one Fire, any Alt).
-Clips: `Tools/Preview/chainmock.sh 1 <look> ...` (`ShotChainMock.cs`), the same in all. **Damage and times are first guesses.**
+Status: **built** (Jan 1): Fire is `live` Live Chain (`Core/LiveChain.cs`), the Alt `wheel` Chain Wheel (`Core/ChainWheel.cs`), the owner's picks; the cone and the Storm Rod are deleted. Pick page: <https://claude.ai/artifact/AvneY5f8LYD7MxDECQsfAf>. The game's own clips: `Tools/Preview/chainclip.sh 1`.
+The mockups' clips: `Tools/Preview/chainmock.sh 1 <look> ...` (`ShotChainMock.cs`), the same in all. **The other looks' damage and times are first guesses.**
 
 ## Before
 

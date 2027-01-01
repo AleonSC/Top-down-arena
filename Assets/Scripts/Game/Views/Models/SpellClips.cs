@@ -106,7 +106,7 @@ namespace Arena
 
         enum CmMove : byte
         {
-            None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LightCast, RodPlant, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
+            None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LiveCast, LiveLash, ChainWheel, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
             WindSwipe, WindLance, WindRing, GaleBlast, GunKick, HammerThrow, HammerSlam, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
         }
 
@@ -129,11 +129,16 @@ namespace Arena
             // three jabs, 0.07 s apart
             [CmMove.ForkVolley] = "h 0 24 7 31,.035 17 9 33,.07 26 1 30,.105 18 8 32,.14 25 11 32,.38 20 9 28|b 0 -2 4,.035 0 24,.07 -20 2,.105 -8 24,.14 12 4,.38 -6 16|l 0 10 -14 30,.1 -4 -20 25,.38 2 -16 22|B 0 0 1"
                 + "|w 0 -18,.035 -4,.07 -36,.105 -10,.14 -14,.38 -10|n 0 16,.035 8,.07 20,.14 22,.38 8|c 0 5,.14 6,.38 3|R 0 9 6|L 0 -6 -7|e 0 1,.2 1,.42 0",
-            // the rod dipped into the cone
-            [CmMove.LightCast] = "h 0 12 11 33,.05 24 6 29,.12 22 7 28,.3 15 10 25|b 0 -8 62,.05 -6 -2,.12 -6 2,.3 -8 34|l 0 9 -14 26,.05 0 -19 24,.3 6 -14 22|B 0 0 3|w 0 4,.05 -24,.3 -12|n 0 -2,.06 16,.3 6|c 0 0,.06 4,.3 1.5|s .05 -3,.3 0|e 0 1,.14 1,.34 0",
-            // up into the sky for its bolt, then down where it stands
-            [CmMove.RodPlant] = "h 0 12 13 38,.1 4 15 54,.24 4 15 55,.34 23 8 24,.62 21 9 25|b 0 -8 60,.1 -8 86,.24 -8 86,.34 -6 -34,.62 -6 -18|l 0 8 -12 26,.1 12 -15 40,.24 12 -15 42,.36 -4 -21 21|B 0 0 0,.3 0 2|g .1 24,.24 26,.36 -4"
-                + "|n .1 -12,.24 -14,.36 28,.62 18|c .1 -1.5,.24 -1,.36 8,.62 6|w .1 8,.36 -20|R .24 -2 7,.34 10 7|L .24 2 -6,.34 -8 -7|e 0 .5,.1 1,.45 1,.7 0",
+            // the rod raised and its chain flung out ahead
+            [CmMove.LiveCast] = "h 0 14 11 23,.1 4 15 40,.2 26 3 29,.34 21 4 27|b 0 -8 38,.1 10 92,.2 0 2,.34 0 5|l 0 6 -13 21,.1 12 -10 30,.2 14 -4 24,.34 13 1 23|w 0 -7,.1 22,.2 -18,.34 -8|n 0 3,.1 -8,.2 24,.34 15|c 0 1.5,.2 7|R 0 0 6,.2 -10 8|L 0 4 -6,.2 9 -7"
+                + "|B 0 0 3,.2 0 -1|e 0 .2,.1 1|g .34 -4",
+            // off the floor with the rod overhead, and the light whipped down the chain (out of CmHold.Chain)
+            [CmMove.LiveLash] = "h 0 20 4 26,.15 3 9 52,.25 25 3 24,.65 23 4 22,1.05 14 11 23|b 0 0 6,.15 10 108,.25 0 -12,.65 0 -14,1.05 -8 38|l 0 12 1 22,.15 2 1 47,.25 15 0 24,.65 13 1 21,1.05 6 -13 21|w 0 -6,.15 16,.25 -20,.65 -16,1.05 -7|n 0 24,.15 -20,.25 34,.65 28,1.05 3"
+                + "|c 0 10,.15 -1,.25 11,.65 9,1.05 1.5|u .01 0,.15 5,.24 0|R .15 -8 8,.25 9 9,.75 9 9,1.05 0 6|L .15 8 -7,.25 -10 -8,.75 -10 -8,1.05 4 -6|B 0 0 -1,.75 0 -1,1 0 3|e 0 1,.55 1,.95 .2|g 0 -4,.15 20,.25 -6,1.05 0",
+            // three turns with the chain out, and it's cracked down (Core/ChainWheel.cs)
+            [CmMove.ChainWheel] = "h 0 14 11 23,.14 4 20 26,.24 16 20 30,1.1 16 20 31,1.22 4 6 56,1.34 24 3 20,1.7 22 4 19,2.15 14 11 23|b 0 -8 38,.14 70 10,.24 40 4,1.1 40 6,1.22 0 112,1.34 0 -18,1.7 0 -18,2.15 -8 38|l 0 6 -13 21,.14 16 -6 24,.24 -4 -22 31,1.1 -4 -22 31,1.22 6 -4 52"
+                + ",1.34 15 -2 20,1.7 13 -2 19,2.15 6 -13 21|y 0 0,.14 30,.24 -40,1.1 -1060,1.2 -1080|w 0 -7,.14 30,.24 -20,1.1 -20,1.22 0,2.15 -7|n 0 3,.14 8,.24 10,1.1 8,1.22 -18,1.34 36,1.7 30,2.15 3|c 0 1.5,.14 9,.24 5,1.1 4,1.22 -1,1.34 11,1.7 9,2.15 1.5|u .2 0,.3 3,1.1 4,1.22 10,1.34 0"
+                + "|R .14 -6 9,.3 -4 9 3,1.1 -4 9 3,1.34 9 9 0,1.7 9 9,2.15 0 6|L .14 8 -8,.3 6 -6 0,1.1 6 -6 0,1.34 -9 -8 0,1.7 -9 -8,2.15 4 -6|B 0 0 3,1.15 0 -1,1.8 0 -1,2.1 0 3|e 0 .2,.14 1,1.5 1,2 .2",
             // the wand's downbeat, a bolt on it
             [CmMove.Strike] = "h 0 13 14 45,.06 24 8 25,.13 22 9 25,.34 17 11 33|b 0 -8 84,.06 -4 -12,.13 -4 -8,.34 -8 44|l 0 12 -15 38,.06 14 -16 20,.34 12 -14 27|B 0 0 0,.06 0 2|n 0 -4,.07 16,.34 5|c 0 -.5,.07 5,.34 2|g 0 10,.07 0|w 0 6,.07 -16,.34 -8|e 0 1,.16 1,.36 0",
             // the storm gathered in from both sides and let break
@@ -191,7 +196,7 @@ namespace Arena
 
         // --- What it does for as long as it's held -------------------------------------------------------------------------------
 
-        enum CmHold : byte { None, Charge, LobAim, Fork, Cone, Conduct, Spin, Volley, Tempest, Gather }
+        enum CmHold : byte { None, Charge, LobAim, Fork, Cone, Conduct, Spin, Volley, Tempest, Gather, Chain }
 
         static readonly Dictionary<CmHold, CmSpell> CmHolds = new Dictionary<CmHold, CmSpell>
         {
@@ -203,6 +208,7 @@ namespace Arena
             [CmHold.Spin] = new CmSpell(CmEl.Ice, "H 0 3 33 33|F 0 2|n 0 -2|c 0 4|g 0 6|R 0 -2 9|L 0 2 -9|Q 0 1"),
             [CmHold.Volley] = new CmSpell(CmEl.Stone, "h 0 0 19 47|l 0 24 -5 33|B 0 0 1|w 0 24|n 0 -6|c 0 4|R 0 -8 8|L 0 9 -6|Q 0 .8"),
             [CmHold.Tempest] = new CmSpell(CmEl.Wind, "H 0 6 24 48|F 0 0|n 0 -9|c 0 2|g 0 16|R 0 -3 9|L 0 3 -9|Q 0 1"),
+            [CmHold.Chain] = new CmSpell(CmEl.Light, "h 0 21 4 27,1.5 20 4 26|b 0 0 5|l 0 13 1 23|B 0 0 -1|w 0 -7|n 0 15,.7 19,1.5 24|c 0 7,1.5 10|g 0 -4|R 0 -10 8|L 0 9 -7|e 0 1|E 0 .5"),  // (leant back against the pull of it)
             [CmHold.Gather] = new CmSpell(CmEl.Fire, "n 0 17|c 0 5|w 0 -4|g 0 1|R 0 -7 8|L 0 8 -6"),  // (a gun's stream: braced behind it)
         };
 
