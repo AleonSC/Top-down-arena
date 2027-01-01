@@ -4,20 +4,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Knight's Halberd, held, swung and set (Docs/Mockups/halberd-swing.html for the Cleaver look; halberd-rework.html for
-    /// Reaper's Wheel). Drawing only, with Visual effects on; the motion's numbers are Core/HalberdMotion.cs (the
-    /// host times each step's hit from them) and the rules Core/Halberd.cs.
-    ///   - held: both gloved hands on the pole, each joined by an arm to a pauldron that turns with the swing; the blade is
-    ///     carried raised and has a shadow on the floor (DrawHalberdIdle, from the player loop: the model leaves its stick out);
-    ///   - Reaper's Wheel: each step's effect (FxKind.HalberdStep, Dur = HalberdMotion.StepTotal) plays the step from its age:
-    ///     the Sweep, the Return Sweep (the head turns over first), the Overhead Chop (raised high, edge down, dropped along the
-    ///     aim: a crack in the floor, dust and a heavy kick) and the Reaping Wheel (a full turn round you, a ring of dust);
-    ///   - Cleaver: a short hot trail, three lagging ghosts of the head, dust kicked up along the tip's path, orange sparks,
-    ///     a dust ring and a cut mark on each enemy the edge reaches, and a small shake on your own hits;
-    ///   - Ground Rend: while HbRend, the head down on the floor along the aim, edge first, with sparks where it scrapes; each
-    ///     screen traces the crack from the blade it draws (rendTrail: the host's own crack is the same line, cut from the
-    ///     host's positions). Let go, each segment (FxKind.HalberdRend) glows hotter until its delay, then rock shards burst up
-    ///     along it with debris, dust and a flash, and the scar fades.
+    /// The Knight's Halberd, held and swung, and Ground Rend's crack (Docs/HalberdRework.md; the rules: Core/Halberd.cs). Drawing only.
+    ///   - With Visual effects on the halberd is drawn in both hands (DrawHalberdIdle, from the player loop: the model leaves its stick out). On a figure
+    ///     it's laid flat ahead and the stance's clips do the rest (Views/Models/HalberdMoves.cs: the body, the wake, the floor and the hits); otherwise the
+    ///     same poses (HalberdMotion) seen from above, with a short trail.
+    ///   - Off, a move is a plain arc or bar (DrawHalberdStepFx).
+    ///   - Ground Rend: each segment (FxKind.HalberdRend) glows hotter until its delay, then rock shards burst up along it with debris, dust and a flash, and the
+    ///     scar fades.
     public partial class ArenaApp
     {
         static readonly Rgba HalberdSteelHi = new Rgba(0.82f, 0.85f, 0.9f), HalberdSteelLo = new Rgba(0.43f, 0.48f, 0.57f), HalberdEdge = new Rgba(1f, 0.81f, 0.59f),
@@ -26,9 +19,6 @@ namespace Arena
 
         // The axe blade's outline in the head's own frame (u out along the pole, v across it, in px): sampled once.
         static readonly float[] BladeU = BladeOutline(true), BladeV = BladeOutline(false);
-        const int TrailN = 12;
-        const float TrailSpan = 0.1f;
-
         static float[] BladeOutline(bool u)
         {
             var pts = new List<float>();
@@ -52,53 +42,116 @@ namespace Arena
         float hSc, hCr;
         V2 HP(float u, float v) => hTip + hDir * (u * hSc) + hSide * (v * hSc * hCr);
 
-        readonly Dictionary<int, Effect> halberdNewest = new Dictionary<int, Effect>();
-        readonly HashSet<Effect> halberdKicked = new HashSet<Effect>();  // your own steps whose first cut (or the chop's landing) has kicked the screen
-        readonly Dictionary<int, List<V2>> rendTrail = new Dictionary<int, List<V2>>();  // Ground Rend: the crack each dragging player has cut, as drawn here
-        readonly V2[] trTip = new V2[TrailN + 1], trDir = new V2[TrailN + 1];
-        readonly float[] trR = new float[TrailN + 1];
-        readonly bool[] trOk = new bool[TrailN + 1];
+        static int HbMoveOf(Effect fx) => Mathf.RoundToInt(fx.Radius) % 100;
+        static int HbOwnerOf(Effect fx) => Mathf.RoundToInt(fx.Radius) / 100;
 
-        static int HalberdStepOf(Effect fx) => Mathf.Clamp(Mathf.RoundToInt(fx.Radius) % 10, 1, 4);
-        static int HalberdOwnerOf(Effect fx) => Mathf.FloorToInt(fx.Radius / 10f + 0.001f);
-
-        /// True while this player has a Reaper's Wheel step playing (the idle pose waits).
-        bool HalberdBusy(Player p)
+        /// How far into its own line a move is (s: HalberdMotion's times, at any fire rate), and past its end on real time.
+        static float HbShown(Effect fx, HalberdMotion.Move m)
         {
-            foreach (var fx in game.Effects)
-                if (fx.Kind == FxKind.HalberdStep && fx.T < fx.Dur - 0.001f && HalberdOwnerOf(fx) == p.Id)
-                    return true;
-            return false;
+            float dur = Mathf.Max(0.05f, fx.Dur - Game.HbFxTail);
+            return fx.T < dur ? fx.T / dur * m.Len : m.Len + fx.T - dur;
         }
 
-        /// The Halberd held at the ready (no swing playing), or dragged along the floor (Ground Rend): drawn over the body, in place
-        /// of the model's own stick.
+        /// The move `p` is in (or has just been in), its newest; null: none, or the parry or a plain change of stance took it back.
+        Effect HbPlaying(Player p, out HalberdMotion.Move move)
+        {
+            Effect best = null;
+            foreach (var fx in FxOf(FxKind.HalberdStep))
+                if (fx.Kind == FxKind.HalberdStep && fx.T < fx.Dur && HbOwnerOf(fx) == p.Id && (best == null || fx.T <= best.T))
+                    best = fx;
+            move = best == null ? null : HalberdMotion.Of(HbMoveOf(best));
+            if (move == null || p.Parrying || move.To != p.HbStance && best.T > 0.12f)  // (a guest may see the move before the stance, or after)
+                return null;
+            return best;
+        }
+
+        struct HbPose { public float A, Out, Roll, Lift; }
+
+        /// The halberd from above, `s` into a move (or at rest): its bearing off the aim, how far out its head is (px at the base reach), its roll and height.
+        static HbPose HbPoseAt(HalberdMotion.Move m, float s, int stance)
+        {
+            var rest = HalberdMotion.Rest[stance];
+            var o = new HbPose { A = rest.Bearing(0f), Out = rest.Out(0f), Roll = rest.At('E', 0, 0f, 0f), Lift = 0.5f };
+            if (m == null)
+                return o;
+            float back = Mathf.Clamp01((s - m.Len) / 0.3f);
+            back = back * back * (3f - 2f * back);
+            float roll = m.At('E', 0, s, o.Roll), up = Mathf.Clamp01(m.At('b', 1, s, 0f) / 90f + 0.3f);
+            o.A = m.Bearing(s) + MathX.WrapPi(o.A - m.Bearing(s)) * back;
+            o.Out = Mathf.Lerp(m.Out(s), o.Out, back); o.Lift = Mathf.Lerp(up, o.Lift, back);
+            o.Roll = Mathf.Lerp(roll, o.Roll + 360f * Mathf.Round((roll - o.Roll) / 360f), back);
+            return o;
+        }
+
+        /// The Halberd in its hands, at the ready or swung: drawn over the body, in place of the model's own stick.
         void DrawHalberdIdle(Player p, float t)
         {
-            if (p.Weapon.Id != WeaponId.Halberd)
+            if (p.Weapon.Id != WeaponId.Halberd || !fxOn)
                 return;
-            if (p.HbRend && !p.Downed)
+            float far = game.HalberdFar(p), reach = HalberdMotion.BaseReach * far;
+            if (KmOn(p) && WpPose(p.Disp, 1f, "HalberdHead", p))  // flat ahead, both hands on it: the clip has the rest (HalberdMoves.cs)
             {
-                DrawRendDrag(p, t);
+                V2 dir = V2.FromAngle(p.Aim), tip = p.Disp + dir * reach;
+                float pole = HalberdMotion.Pole * far;
+                WpAdd("HalberdHead", tip, dir);
+                WpAdd("HalberdShaft", tip - dir * pole, dir, 1f, (pole - 24f) / 166f);
+                WpArms(p.Disp + dir * 15f, p.Disp + dir * 41f, dir);
+                WpDone();
                 return;
             }
-            rendTrail.Remove(p.Id);
-            if (!fxOn || HalberdBusy(p))
-                return;
-            var m = new HalberdMotion.Pose { A = HalberdMotion.RestA + 0.02f * Mathf.Sin(t * 2.6f), K = HalberdMotion.RestK + 0.008f * Mathf.Sin(t * 2.6f), Lift = 0.5f };
-            wpRest = 0;
-            DrawHalberd(p.Disp, p.Aim, m, Game.MeleeReach(p, p.Weapon.Reach), p.Def.Color, 1f, false);
-            wpRest = -1;
+            var fx = HbPlaying(p, out var m);
+            float s = fx == null ? 0f : HbShown(fx, m), aim = p.Aim;
+            if (fx == null)
+                m = null;
+            if (m != null && m.Cuts.Length > 0)  // a short trail behind the head while it cuts
+            {
+                const int n = 12;
+                var was = HbPoseAt(m, s, p.HbStance);
+                for (int i = 1; i <= n; i++)
+                {
+                    float at = s - 0.1f * i / n;
+                    var q = HbPoseAt(m, at, p.HbStance);
+                    bool cutting = false;
+                    foreach (var c in m.Cuts)
+                        cutting |= at >= c.From && at <= c.To;
+                    if (cutting)
+                    {
+                        V2 a = V2.FromAngle(aim + was.A), b = V2.FromAngle(aim + q.A), o = p.Disp;
+                        float k = Sq(1f - (i - 1f) / n), ra = was.Out * far, rb = q.Out * far;
+                        VTri(o + a * ra, HalberdOrange.WithAlpha(0.34f * k), o + b * rb, HalberdOrange.WithAlpha(0.3f * k), o + b * (rb - 60f), HalberdOrange.WithAlpha(0f));
+                        VTri(o + a * ra, HalberdOrange.WithAlpha(0.34f * k), o + b * (rb - 60f), HalberdOrange.WithAlpha(0f), o + a * (ra - 60f), HalberdOrange.WithAlpha(0f));
+                        Line(o + a * ra, o + b * rb, 2.4f, new Rgba(1f, 0.94f, 0.86f, 0.85f * k));
+                    }
+                    was = q;
+                }
+            }
+            DrawHalberd(p.Disp, aim, HbPoseAt(m, s, p.HbStance), far, p.Def.Color, 1f);
         }
 
-        /// The crack's point i, nudged across its line so it reads as broken stone, not a stroke (the ends stay put).
-        static V2 RendJag(List<V2> pts, int i)
+        /// A move with Visual effects off: a plain arc for a cut, a bar for a strike. On, its player's halberd is the look.
+        void DrawHalberdStepFx(Effect fx, bool light)
         {
-            if (i <= 0 || i >= pts.Count - 1)
-                return pts[i];
-            V2 d = (pts[i + 1] - pts[i - 1]).Normalized();
-            uint r = (uint)(i * 747796405u + 2891336453u);
-            return pts[i] + new V2(-d.Y, d.X) * ((Rand01(ref r) - 0.5f) * 9f);
+            var m = HalberdMotion.Of(HbMoveOf(fx));
+            if (fxOn || light || m == null)
+                return;
+            game.Players.TryGetValue(HbOwnerOf(fx), out var owner);
+            V2 o = owner != null ? owner.Disp : fx.Pos;
+            float s = HbShown(fx, m), aim = (fx.Pos2 - fx.Pos).Angle, far = (fx.Pos2 - fx.Pos).Length / HalberdMotion.BaseReach;
+            foreach (var c in m.Cuts)
+            {
+                float f = (s - c.To) / 0.15f;
+                if (s < c.From || f >= 1f)
+                    continue;
+                float a = m.Bearing(c.From), b = m.Bearing(Mathf.Min(s, c.To)), al = 1f - Mathf.Clamp01(f), from = aim + Mathf.Max(Mathf.Min(a, b), b > a ? b - MathX.Tau : Mathf.Min(a, b)), turn = Mathf.Min(MathX.Tau, Mathf.Abs(b - a)), r = c.Reach * far;
+                Arc(o, r * 0.78f, r * 0.4f, Game.HbGlow.WithAlpha(0.28f * al), 24, from, turn);
+                Arc(o, r, 3f, Rgba.White.WithAlpha(0.9f * al), 24, from, turn);
+            }
+            float at = m.Strike != null ? m.Strike.At : HalberdMotion.RendBlowAt, k = (s - at) / 0.18f;
+            if (m.Strike == null && m.Id != HbMove.GroundRend || k < 0f || k >= 1f)
+                return;
+            V2 tip = o + V2.FromAngle(aim) * ((m.Strike != null ? m.Strike.Reach : Game.RendBlowReach) * far);
+            Line(o, tip, 2f * (m.Strike != null ? m.Strike.Half : Game.RendBlowHalfW) * (1f - k), Game.HbGlow.WithAlpha(0.3f * (1f - k)));
+            Line(o, tip, 2.5f, Rgba.White.WithAlpha(0.9f * (1f - k)));
         }
 
         /// A short fissure branching off the crack between a and b.
@@ -111,347 +164,12 @@ namespace Arena
             Line(from, to, 1.2f, HalberdOrange.WithAlpha(0.6f * heat));
         }
 
-        /// Ground Rend held: the crack traced behind the blade's edge (dark, with embers brightening toward the blade), the
-        /// halberd down on the floor along the aim, edge first, and sparks where it scrapes.
-        void DrawRendDrag(Player p, float t)
-        {
-            float reach = Game.MeleeReach(p, p.Weapon.Reach);
-            V2 tip = p.Disp + V2.FromAngle(p.Aim) * Game.RendTip(p);
-            List<V2> trail;
-            if (!rendTrail.TryGetValue(p.Id, out trail))
-                rendTrail[p.Id] = trail = new List<V2>();
-            float len = 0f;
-            for (int i = 1; i < trail.Count; i++)
-                len += trail[i].DistanceTo(trail[i - 1]);
-            if (trail.Count == 0 || (tip.DistanceTo(trail[trail.Count - 1]) >= 5f && len < Game.RendMaxLen))
-                trail.Add(tip);
-            int n = trail.Count;
-            if (!fxOn)
-            {
-                for (int i = 1; i < n; i++)
-                    Line(trail[i - 1], trail[i], 2f, Game.HbSpark.WithAlpha(0.7f));
-                return;
-            }
-            for (int i = 1; i < n; i++)  // the crack: an ember glow, a dark split, the embers in it, and small fissures off it
-            {
-                float k = (float)i / n, heat = 0.35f + 0.65f * k * k, fl = 0.75f + 0.25f * Mathf.Sin(t * 13f + i);
-                V2 p0 = RendJag(trail, i - 1), p1 = RendJag(trail, i);
-                Line(p0, p1, 12f, HalberdOrange.WithAlpha(0.1f * heat * fl));
-                Line(p0, p1, 5f, new Rgba(0.07f, 0.05f, 0.04f, 0.85f));
-                Line(p0, p1, 2.2f, (k > 0.85f ? HalberdHot : HalberdOrange).WithAlpha(heat * fl));
-                if (i % 4 == 2)
-                    RendFissure(p0, p1, (uint)(i * 2654435761u), heat * fl);
-            }
-            var m = new HalberdMotion.Pose { A = 0.03f * Mathf.Sin(t * 21f), K = Game.RendK, Roll = HalberdMotion.DragRoll, Lift = 0f };
-            DrawHalberd(p.Disp, p.Aim, m, reach, p.Def.Color, 1f, false);
-            uint r = (uint)(Mathf.FloorToInt(t * 30f) * 7919 + p.Id * 31);
-            V2 back = n >= 2 ? (trail[n - 2] - trail[n - 1]).Normalized() : -V2.FromAngle(p.Aim);
-            for (int i = 0; i < 6; i++)  // sparks thrown back off the scraping edge
-            {
-                float th = back.Angle + (Rand01(ref r) - 0.5f) * 1.6f, rr = 6f + 22f * Rand01(ref r), l = 4f + 7f * Rand01(ref r);
-                V2 dd = V2.FromAngle(th);
-                Line(tip + dd * rr, tip + dd * (rr + l), 1.6f, (i % 2 == 0 ? HalberdHot : HalberdOrange).WithAlpha(0.5f + 0.5f * Rand01(ref r)));
-            }
-            Circle(tip, 9f + 3f * Mathf.Sin(t * 17f), HalberdDust.WithAlpha(0.22f), 10);
-        }
-
-        /// A Reaper's Wheel step in the Cleaver look: the pose now, plus the trail and the hits. `light` is the additive pass;
-        /// with Visual effects off, a plain arc or bar.
-        void DrawHalberdStepFx(Effect fx, bool light)
-        {
-            int step = HalberdStepOf(fx), id = HalberdOwnerOf(fx);
-            float c = fx.T, aim = (fx.Pos2 - fx.Pos).Angle, reach = (fx.Pos2 - fx.Pos).Length;
-            Player owner;
-            game.Players.TryGetValue(id, out owner);
-            V2 o = owner != null ? owner.Disp : fx.Pos;
-            if (!fxOn)
-            {
-                DrawHalberdStepPlain(fx, step, o, aim, reach);
-                return;
-            }
-            if (owner != null && (owner.Parrying || owner.HbRend))
-                return;  // (the parry took it back, or the blade went down for Ground Rend)
-            Effect cur;
-            if (!halberdNewest.TryGetValue(id, out cur) || cur == fx || cur.T >= cur.Dur || fx.T < cur.T || !game.Effects.Contains(cur))
-                halberdNewest[id] = fx;
-            else
-                return;  // a newer step by the same player has taken over
-            foreach (var next in game.Effects)
-                if (next.Kind == FxKind.HalberdStep && next.T < fx.T && HalberdOwnerOf(next) == id)
-                    return;  // (one that began this frame, still to be drawn: not two halberds at once)
-            float end = HalberdMotion.StepTotal(step) - HalberdMotion.Recover;
-            if (owner != null && c > end)  // coming back to the ready: turn to where you are aiming now
-            {
-                float diff = Mathf.Repeat(owner.Aim - aim + MathX.Pi, MathX.Tau) - MathX.Pi, u = Mathf.Clamp01((c - end) / HalberdMotion.Recover);
-                aim += diff * u * u * (3f - 2f * u);
-            }
-            var m = HalberdMotion.StepAt(step, c);
-            Rgba arm = owner != null ? owner.Def.Color : default(Rgba);
-            int seed = (int)(fx.Pos.X * 13f + fx.Pos.Y * 7f) + step * 101;
-
-            SampleHalberdTrail(o, aim, reach, c, step);
-            bool wake = KmWakes(owner);  // (its real path instead: Views/Models/KnightMoves.cs)
-            if (light)
-            {
-                // the hot trail: a short ribbon from the blade's belly to its tip, brighter along the tip
-                for (int i = 0; i < TrailN; i++)
-                {
-                    if (wake || !trOk[i] || !trOk[i + 1])
-                        continue;
-                    float a0 = 1f - (float)i / TrailN, a1 = 1f - (float)(i + 1) / TrailN;
-                    a0 = a0 * a0; a1 = a1 * a1;
-                    V2 i0 = o + trDir[i] * (trR[i] - 60f), i1 = o + trDir[i + 1] * (trR[i + 1] - 60f);
-                    VTri(trTip[i], HalberdOrange.WithAlpha(0.34f * a0), trTip[i + 1], HalberdOrange.WithAlpha(0.34f * a1), i1, HalberdOrange.WithAlpha(0f));
-                    VTri(trTip[i], HalberdOrange.WithAlpha(0.34f * a0), i1, HalberdOrange.WithAlpha(0f), i0, HalberdOrange.WithAlpha(0f));
-                    V2 j0 = o + trDir[i] * (trR[i] - 16f), j1 = o + trDir[i + 1] * (trR[i + 1] - 16f);
-                    VTri(trTip[i], HalberdHot.WithAlpha(0.5f * a0), trTip[i + 1], HalberdHot.WithAlpha(0.5f * a1), j1, HalberdHot.WithAlpha(0f));
-                    VTri(trTip[i], HalberdHot.WithAlpha(0.5f * a0), j1, HalberdHot.WithAlpha(0f), j0, HalberdHot.WithAlpha(0f));
-                }
-                if (step == 3)
-                    ChopGlow(o, aim, reach, c);
-                if (step == 4)
-                    WheelGlow(o, reach, c);
-                HalberdHits(o, aim, reach, c, step, id, seed, true);
-                return;
-            }
-
-            HalberdDustTrail(o, aim, reach, c, step);
-            if (step == 3)
-                ChopCrack(o, aim, reach, c, seed);
-            if (step == 4)
-                WheelDust(o, reach, c, seed);
-            for (int i = 0; i < TrailN; i++)  // the tip's own bright line
-                if (!wake && trOk[i] && trOk[i + 1])
-                    Line(trTip[i], trTip[i + 1], 2.4f, new Rgba(1f, 0.94f, 0.86f, 0.85f * (1f - (float)i / TrailN)));
-            if (m.Pass > 0 && !wake)  // three lagging ghosts of the head
-                for (int g = 1; g <= 3; g++)
-                {
-                    var gp = HalberdMotion.StepAt(step, c - 0.03f * g);
-                    if (gp.Pass > 0)
-                        DrawHalberd(o, aim, gp, reach, arm, 0.34f - 0.1f * (g - 1), true);
-                }
-            DrawHalberd(o, aim, m, reach, arm, 1f, false);
-            HalberdHits(o, aim, reach, c, step, id, seed, false);
-            if (step == 3 && id == game.MyId && c >= HalberdMotion.ChopHit && halberdKicked.Add(fx))
-            {
-                halberdKicked.RemoveWhere(e => e.T >= e.Dur || !game.Effects.Contains(e));
-                Hold(0.05f, 0.15f);  // the chop lands whether or not it hits: the floor takes it
-                Shake(0.2f);
-            }
-        }
-
-        /// Visual effects off: a plain arc for the sweeps and the wheel, a bar for the chop, while the edge moves.
-        void DrawHalberdStepPlain(Effect fx, int step, V2 o, float aim, float reach)
-        {
-            float a, b;
-            HalberdPassWindow(step, out a, out b);
-            float f = (fx.T - a) / Mathf.Max(0.05f, b - a + 0.12f);
-            if (f < 0f || f >= 1f)
-                return;
-            Rgba col = Game.HbGlow;
-            if (step == 3)
-            {
-                V2 tip = o + V2.FromAngle(aim) * reach * HalberdMotion.ChopK;
-                Line(o, tip, 2f * Game.HbChopHalfW * (1f - f), col.WithAlpha(0.3f * (1f - f)));
-                Line(o, tip, 2.5f, Rgba.White.WithAlpha(0.9f * (1f - f)));
-                return;
-            }
-            float r = step == 4 ? reach * HalberdMotion.WheelK : reach, half = HalberdMotion.Sweep;
-            float from = step == 4 ? aim + HalberdMotion.WindA : step == 1 ? aim - half : aim + half;
-            float sweep = (step == 4 ? HalberdMotion.WheelTurn : 2f * half) * Mathf.Min(1f, f * 2f) * (step == 2 ? -1f : 1f);
-            Arc(o, r * 0.78f, r * 0.4f, col.WithAlpha(0.28f * (1f - f)), 24, sweep < 0f ? from + sweep : from, Mathf.Abs(sweep));
-            Arc(o, r, 3f, Rgba.White.WithAlpha(0.9f * (1f - f)), 24, sweep < 0f ? from + sweep : from, Mathf.Abs(sweep));
-        }
-
-        /// When step `step`'s edge is moving (cutting): from a to b s after its click.
-        static void HalberdPassWindow(int step, out float a, out float b)
-        {
-            switch (step)
-            {
-                case 2: a = HalberdMotion.Start2 - HalberdMotion.End1; b = HalberdMotion.End2 - HalberdMotion.End1; break;
-                case 3: a = HalberdMotion.ChopRaise; b = HalberdMotion.ChopHit; break;
-                case 4: a = HalberdMotion.WheelWind; b = HalberdMotion.WheelWind + HalberdMotion.WheelSpin; break;
-                default: a = HalberdMotion.Start1; b = HalberdMotion.End1; break;
-            }
-        }
-
-        void SampleHalberdTrail(V2 o, float aim, float reach, float c, int step)
-        {
-            for (int i = 0; i <= TrailN; i++)
-            {
-                float t = c - TrailSpan * i / TrailN;
-                var m = t > 0f ? HalberdMotion.StepAt(step, t) : new HalberdMotion.Pose();
-                trOk[i] = t > 0f && m.Pass > 0;
-                trDir[i] = V2.FromAngle(aim + m.A);
-                trR[i] = reach * m.K;
-                trTip[i] = o + trDir[i] * trR[i];
-            }
-        }
-
-        /// Dust kicked up along the tip's path, drifting out the way the blade went.
-        void HalberdDustTrail(V2 o, float aim, float reach, float c, int step)
-        {
-            float ps, pe;
-            HalberdPassWindow(step, out ps, out pe);
-            int n = step == 4 ? 28 : 16;
-            float sd = step == 2 ? -1f : 1f;
-            for (int j = 0; j < n; j++)
-            {
-                float tj = ps + j * (pe - ps) / n, age = c - tj;
-                if (age <= 0f || age > 0.6f)
-                    continue;
-                var mj = HalberdMotion.StepAt(step, tj);
-                uint r = (uint)(j * 977 + step * 131);
-                float jit = (Rand01(ref r) - 0.5f) * 8f, spread = 10f + Rand01(ref r) * 22f;
-                V2 d = V2.FromAngle(aim + mj.A), side = new V2(-d.Y, d.X);
-                V2 at = o + d * (reach * mj.K + jit + age * 26f) + side * (sd * age * spread);
-                float u = age / 0.6f;
-                Circle(at, 3f + u * 11f, HalberdDust.WithAlpha(0.24f * (1f - u) * (1f - u)), 10);
-            }
-        }
-
-        /// The Overhead Chop's landing: a jagged crack along the floor out to the blade, dust thrown up both sides of it.
-        void ChopCrack(V2 o, float aim, float reach, float c, int seed)
-        {
-            float q = c - HalberdMotion.ChopHit;
-            if (q < 0f || q > 0.55f)
-                return;
-            float u = q / 0.55f, len = reach * HalberdMotion.ChopK;
-            V2 d = V2.FromAngle(aim), n = new V2(-d.Y, d.X);
-            uint r = (uint)seed;
-            V2 prev = o + d * 26f;
-            float grow = Mathf.Min(1f, q / 0.06f);
-            for (int i = 1; i <= 12; i++)  // the crack, opening out from you
-            {
-                float along = 26f + (len - 26f) * i / 12f * grow, off = (Rand01(ref r) - 0.5f) * (5f + i * 0.7f);
-                V2 at = o + d * along + n * off;
-                Line(prev, at, 3.4f * (1f - u * 0.6f), new Rgba(0.08f, 0.06f, 0.05f, 0.7f * (1f - u)));
-                Line(prev, at, 1.3f, HalberdHot.WithAlpha(0.8f * (1f - u) * (1f - u)));
-                prev = at;
-            }
-            for (int i = 0; i < 10; i++)  // dust thrown out either side of the line
-            {
-                float along = 30f + (len - 30f) * Rand01(ref r), sd = i % 2 == 0 ? 1f : -1f, sp = 30f + 60f * Rand01(ref r);
-                V2 at = o + d * along + n * (sd * (6f + sp * q));
-                Circle(at, 4f + u * 13f, HalberdDust.WithAlpha(0.3f * (1f - u) * (1f - u)), 10);
-            }
-        }
-
-        /// The chop's flash where it lands (glow pass).
-        void ChopGlow(V2 o, float aim, float reach, float c)
-        {
-            float q = c - HalberdMotion.ChopHit;
-            if (q < 0f || q > 0.18f)
-                return;
-            float u = q / 0.18f;
-            V2 d = V2.FromAngle(aim);
-            float len = reach * HalberdMotion.ChopK;
-            Line(o + d * 20f, o + d * len, 2f * Game.HbChopHalfW * (1f - 0.5f * u), HalberdOrange.WithAlpha(0.32f * (1f - u)));
-            GlowDisc(o + d * len, 34f, HalberdHot, 0.8f * (1f - u));
-        }
-
-        /// The Reaping Wheel: a faint ring at the blade's reach while it turns (glow pass).
-        void WheelGlow(V2 o, float reach, float c)
-        {
-            float s = c - HalberdMotion.WheelWind, len = HalberdMotion.WheelSpin + 0.2f;
-            if (s < 0f || s > len)
-                return;
-            float u = s / len, fade = u < 0.2f ? u / 0.2f : 1f - (u - 0.2f) / 0.8f;
-            Arc(o, reach * HalberdMotion.WheelK, 10f, HalberdOrange.WithAlpha(0.16f * fade), 40);
-        }
-
-        /// The Reaping Wheel's ring of dust, thrown out as it finishes.
-        void WheelDust(V2 o, float reach, float c, int seed)
-        {
-            float q = c - HalberdMotion.WheelWind - HalberdMotion.WheelSpin * 0.6f;
-            if (q < 0f || q > 0.6f)
-                return;
-            float u = q / 0.6f, rr = reach * HalberdMotion.WheelK * (0.8f + 0.35f * u);
-            Arc(o, rr, 6f * (1f - u) + 1f, HalberdDust.WithAlpha(0.32f * (1f - u)), 40);
-        }
-
-        /// What the edge does to each enemy it reaches, timed to the blade getting there (worked out from the motion and
-        /// where the enemies are drawn: the host's hits are its own): a white flash, orange sparks, a dust ring and a cut
-        /// mark across it. Your own first cut of each step holds the picture a moment and shakes the screen.
-        void HalberdHits(V2 o, float aim, float reach, float c, int step, int id, int seed, bool light)
-        {
-            float first = 99f;
-            Effect self = null;
-            halberdNewest.TryGetValue(id, out self);
-            bool big = step != 2;
-            float sc = step == 2 ? 0.7f : 1f;
-            V2 ad = V2.FromAngle(aim);
-            foreach (var e in game.Enemies.Values)
-            {
-                V2 rel = e.Disp - o;
-                float d = rel.Length;
-                if (d < 1f)
-                    continue;
-                float diff = Mathf.Repeat(rel.Angle - aim + MathX.Pi, MathX.Tau) - MathX.Pi;
-                if (step == 3)
-                {
-                    float along = rel.X * ad.X + rel.Y * ad.Y, across = Mathf.Abs(rel.X * -ad.Y + rel.Y * ad.X);
-                    float len = reach * HalberdMotion.ChopK, hw = Game.HbChopHalfW;
-                    if (along < 0f || along > len + e.Radius || across > hw + e.Radius)
-                        continue;
-                }
-                else if (step == 4)
-                {
-                    if (d - e.Radius > reach * HalberdMotion.WheelK)
-                        continue;
-                }
-                else if (d - e.Radius > reach || Mathf.Abs(diff) > HalberdMotion.Sweep + 0.2f)
-                    continue;
-                float hitT = HalberdMotion.StepCross(step, diff), q = c - hitT;
-                first = Mathf.Min(first, hitT);
-                if (q < 0f || q > 0.55f)
-                    continue;
-                V2 at = e.Disp;
-                if (light)
-                {
-                    if (q < 0.06f)
-                        GlowDisc(at, 30f * sc, HalberdOrange, 0.9f * (1f - q / 0.06f));
-                    continue;
-                }
-                uint r = (uint)(seed + e.Id * 31);
-                if (q < 0.4f)
-                    for (int i = 0; i < (big ? 14 : 8); i++)  // sparks thrown off the cut
-                    {
-                        float th = aim + diff + (Rand01(ref r) - 0.5f) * 2.2f, sp = (130f + 240f * Rand01(ref r)) * sc, rr = sp * q, l = 7f + 9f * Rand01(ref r);
-                        V2 dd = V2.FromAngle(th);
-                        Line(at + dd * rr, at + dd * (rr + l), 2f, (i % 3 == 0 ? HalberdHot : HalberdOrange).WithAlpha(1f - q / 0.4f));
-                    }
-                if (q < 0.45f)
-                    Arc(at, 6f + q * 95f * sc, 5f * (1f - q / 0.45f) + 1f, HalberdDust.WithAlpha(0.4f * (1f - q / 0.45f)), 18);
-                if (q < 0.45f)  // the cut mark, along the way the blade travelled (across the chop's line)
-                {
-                    float al = 1f - q / 0.45f, ba = step == 3 ? aim + MathX.Pi / 2f : aim + HalberdMotion.StepAt(step, hitT).A;
-                    V2 n = new V2(-Mathf.Sin(ba), Mathf.Cos(ba));
-                    Line(at - n * 20f, at + n * 20f, 3.2f, HalberdOrange.WithAlpha(0.7f * al));
-                    Line(at - n * 20f, at + n * 20f, 1.3f, Rgba.White.WithAlpha(al));
-                }
-            }
-            if (!light && step != 3 && self != null && first < 90f && c >= first && id == game.MyId && halberdKicked.Add(self))
-            {
-                halberdKicked.RemoveWhere(e => e.T >= e.Dur || !game.Effects.Contains(e));
-                HalberdOwnCut(step);
-            }
-        }
-
-        /// The weight of your own cut: a hit-stop and a kick, a little less on the return sweep.
-        void HalberdOwnCut(int step)
-        {
-            Hold(step == 2 ? 0.03f : 0.04f, 0.15f);
-            Shake(step == 2 ? 0.08f : step == 4 ? 0.14f : 0.12f);
-        }
-
         /// One segment of a Ground Rend erupting (FxKind.HalberdRend: Pos to Pos2, Radius the owner plus the segment's delay):
         /// the crack glowing hotter until its delay, then rock shards bursting up along it with debris, dust and a flash
         /// (`light`: the glow pass), then the scar fading. With Visual effects off, a line that flashes white as it erupts.
         void DrawHalberdRendFx(Effect fx, bool light)
         {
-            int id = Mathf.FloorToInt(fx.Radius + 0.0001f);
-            float delay = fx.Radius - id, c = fx.T, q = c - delay;
+            float delay = fx.Radius - Mathf.Floor(fx.Radius + 0.0001f), c = fx.T, q = c - delay;
             if (c >= fx.Dur)
                 return;
             V2 a = fx.Pos, b = fx.Pos2, d = (b - a).Normalized(), n = new V2(-d.Y, d.X);
@@ -523,73 +241,43 @@ namespace Arena
                     Circle(a + d * at + n * (side * (8f + 50f * u)), 5f + 14f * u, HalberdDust.WithAlpha(0.3f * (1f - u) * (1f - u)), 10);
                 }
             }
-            Player owner;
-            if (q >= 0f && id == game.MyId && Mathf.Abs(delay - Game.RendDelay) < 0.001f && game.Players.TryGetValue(id, out owner) && halberdKicked.Add(fx))
-            {
-                halberdKicked.RemoveWhere(e => e.T >= e.Dur || !game.Effects.Contains(e));
-                Hold(0.04f, 0.15f);  // your own rend: the floor takes it
-                Shake(0.22f);
-            }
         }
 
-        /// The Halberd itself at a pose: shadow on the floor, arms and gloves, the pole and its axe head. `ghost`: just a
-        /// faint copy of the head.
-        void DrawHalberd(V2 o, float aim, HalberdMotion.Pose m, float reach, Rgba armCol, float alpha, bool ghost)
+        /// The Halberd itself at a pose, from above: its shadow on the floor, arms and gloves, the pole and its axe head.
+        void DrawHalberd(V2 o, float aim, HbPose m, float far, Rgba armCol, float alpha)
         {
-            if (alpha <= 0f)
-                return;
-            float a = aim + m.A, tw = 0.3f * m.A;
+            float a = aim + m.A, tw = 0.3f * MathX.WrapPi(m.A), tipR = m.Out * far, sc = 1f + 0.2f * m.Lift, pole = Mathf.Max(60f, HalberdMotion.Pole * far * Mathf.Clamp(m.Out / 150f, 0.5f, 1f));
             V2 dir = V2.FromAngle(a), side = new V2(-dir.Y, dir.X);
-            float tipR = reach * m.K, sc = 1f + 0.2f * m.Lift, cr = Mathf.Cos(m.Roll), pole = Mathf.Max(reach * 0.95f, tipR - 6f);  // (a long reach slides the pole out through the hands)
-            if (WpPose(o, alpha, "HalberdHead"))  // (the 3D view: Views/Models/WeaponBlender.cs)
-            {
-                wpZ = 16f * m.Lift; wpRoll = m.Roll;
-                V2 tip = o + dir * tipR;
-                WpAdd("HalberdHead", tip, dir);
-                WpAdd("HalberdShaft", tip - dir * pole, dir, 1f, (pole - 24f) / 166f);
-                if (!ghost)
-                    WpArms(o + dir * 16f, o + dir * 40f, dir);
-                WpDone();
-                return;
-            }
             for (int pass = 0; pass < 2; pass++)  // 0: its shadow on the floor, 1: the weapon
             {
                 bool sh = pass == 0;
-                if (ghost && sh)
-                    continue;
                 V2 off = sh ? new V2(5f * m.Lift + 2f, 7f * m.Lift + 3f) : new V2(0f, 0f);
-                hTip = o + dir * tipR + off; hDir = dir; hSide = side; hSc = sc; hCr = cr;
+                hTip = o + dir * tipR + off; hDir = dir; hSide = side; hSc = sc; hCr = Mathf.Cos(m.Roll * Mathf.Deg2Rad);
                 V2 but = hTip - dir * pole;
                 Rgba shc = new Rgba(0f, 0f, 0f, 0.26f * alpha);
-                if (!sh && !ghost)
-                {
+                if (!sh)
                     DrawHalberdArms(o, aim, a, tw, armCol, alpha);
-                }
-                if (!ghost)
+                Line(but, hTip - dir * 24f, 6.2f * sc, sh ? shc : HalberdWood.WithAlpha(alpha));
+                if (sh)
+                    Circle(but, 4.4f * sc, shc, 10);
+                else
                 {
-                    Line(but, hTip - dir * 24f, 6.2f * sc, sh ? shc : HalberdWood.WithAlpha(alpha));
-                    if (!sh)
+                    Line(but, hTip - dir * 24f, 3.6f * sc, MeleeHandle.WithAlpha(alpha));
+                    for (int g = 0; g < 2; g++)  // the grips, where the hands are
                     {
-                        Line(but, hTip - dir * 24f, 3.6f * sc, MeleeHandle.WithAlpha(alpha));
-                        for (int g = 0; g < 2; g++)  // the grips, where the hands are
-                        {
-                            float gd = g == 0 ? 16f : 40f;
-                            Line(o + dir * (gd - 10f), o + dir * (gd + 10f), 7.4f * sc, new Rgba(0.14f, 0.09f, 0.06f, alpha));
-                            Line(o + dir * (gd - 10f), o + dir * (gd + 10f), 4.8f * sc, HalberdLeather.WithAlpha(alpha));
-                        }
-                        Circle(but, 4.4f * sc, new Rgba(0.1f, 0.13f, 0.17f, alpha), 10);
-                        Circle(but, 3.4f * sc, new Rgba(0.6f, 0.65f, 0.72f, alpha), 10);
+                        float gd = g == 0 ? 16f : 40f;
+                        Line(o + dir * (gd - 10f), o + dir * (gd + 10f), 7.4f * sc, new Rgba(0.14f, 0.09f, 0.06f, alpha));
+                        Line(o + dir * (gd - 10f), o + dir * (gd + 10f), 4.8f * sc, HalberdLeather.WithAlpha(alpha));
                     }
-                    else
-                        Circle(but, 4.4f * sc, shc, 10);
+                    Circle(but, 4.4f * sc, new Rgba(0.1f, 0.13f, 0.17f, alpha), 10);
+                    Circle(but, 3.4f * sc, new Rgba(0.6f, 0.65f, 0.72f, alpha), 10);
                 }
-                DrawHalberdHead(sh, ghost, alpha, shc);
+                DrawHalberdHead(sh, alpha, shc);
             }
-            if (!ghost)
-                DrawHalberdHands(o, dir, alpha);
+            DrawHalberdHands(o, dir, alpha);
         }
 
-        void DrawHalberdHead(bool sh, bool ghost, float alpha, Rgba shc)
+        void DrawHalberdHead(bool sh, float alpha, Rgba shc)
         {
             Rgba hi = HalberdSteelHi.WithAlpha(alpha), lo = HalberdSteelLo.WithAlpha(alpha), outl = new Rgba(0.03f, 0.05f, 0.07f, 0.85f * alpha);
             if (sh)
