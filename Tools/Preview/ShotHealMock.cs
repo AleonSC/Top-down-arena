@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using System.Text; using Arena; using UnityEngine;
 // HEALMOCK=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; healmock.sh runs it, 3 players): a rework of one of the Healer Soldier's four abilities acted out by the real figure, allies and enemies in the
 // real arena (Docs/HealerSoldierRework.md says what each is). The moves: ShotHealMend.cs, ShotHealRush.cs, ShotHealKit.cs, ShotHealDecoy.cs, ShotHealSimple.cs. A mockup: no rules are played, nothing is dealt or healed. healmock.sh
-// compiles copies of a few of the game's files that ask this one first, so the game has nothing of it. The stage's people and blows are ShotMockKit.cs's LightMock.
+// (The cards' abilities, ShotCard*.cs, play on the same stage.) It compiles copies of a few of the game's files that ask this one first, so the game has nothing of it. The stage's people and blows are ShotMockKit.cs's LightMock.
 static partial class Shot {
   static bool HealClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("HEALMOCK"); if (env == null) return false;
@@ -11,8 +11,8 @@ static partial class Shot {
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
     var hm = HealMocks.Of(q[0]); var m = hm.M; V2 home = new V2(640f, 450f);
-    me.Kit = Kit.Soldier; me.Role = Role.Healer; foreach (var pl in g.Players.Values) { pl.Stats = new Stats(); pl.AegisT = 0f; foreach (var sl in pl.Slots) sl.Id = AbilityId.None; }
-    me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.Revolver); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f;
+    me.Kit = Kit.Soldier; me.Role = hm.Caster; foreach (var pl in g.Players.Values) { pl.Stats = new Stats(); pl.AegisT = 0f; foreach (var sl in pl.Slots) sl.Id = AbilityId.None; }
+    me.Def = Defs.Get(hm.Caster); me.Weapon = Defs.WeaponOf(WeaponId.Revolver); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f;
     var allies = g.Players.Values.Where(p => p != me).OrderBy(p => p.Id).Take(2).ToList(); var roles = new[] { Role.Tank, Role.Dps };
     for (int i = 0; i < allies.Count; i++) { var a = allies[i]; a.Kit = Kit.Soldier; a.Role = roles[i]; a.Def = Defs.Get(a.Role); a.Weapon = Defs.Weapon(a.Role, Kit.Soldier, 0); a.MaxHp = a.Hp = 200f; a.Aim = 0f; }
     ArenaApp.HqWho.Clear(); ArenaApp.HqWho[me.Id] = 0; for (int i = 0; i < allies.Count; i++) ArenaApp.HqWho[allies[i].Id] = i + 1;
@@ -57,12 +57,13 @@ namespace Arena
     {
         public readonly LightMock M = new LightMock();
         internal ArenaApp.KtClip Me; internal readonly ArenaApp.KtClip[] Mates = new ArenaApp.KtClip[2];
-        public Func<float, float> Aim = t => 0f; public Func<int, float, float> MateAim = (k, t) => 0f, FoeAim = (k, t) => MathX.Pi;
+        public Role Caster = Role.Healer; public Func<float, float> Aim = t => 0f; public Func<int, float, float> MateAim = (k, t) => 0f, FoeAim = (k, t) => MathX.Pi;
         public Func<float, bool> Gun = t => false, Gone = t => false; public Func<int, float, bool> MateGun = (k, t) => true;  // (Gone: it isn't drawn)
         public Rgba Hue = ArenaApp.HqRed, Hue2 = ArenaApp.HqHot; public Func<int, float, float> Red = (k, t) => 0f;  // how much adrenaline is in them: 0 it, 1 and 2 its allies
         internal Action<ArenaApp, float[], Vector3, Vector3> Held = (a, v, r, l) => { };  // what's in its hands, in the figure's units
         public Action<ArenaApp> Solids = a => { };
         public struct Shot_ { public int Who, Foe; public float T; } public readonly List<Shot_> Fires = new List<Shot_>();  // allies' (1, 2) and its own (0) shots at an enemy
+        public bool OwnShots;  // the clip draws its own shots: the stage only gives the kick
         public void Fire(int who, int foe, float from, float to, float every) { for (float t = from; t <= to; t += every) Fires.Add(new Shot_ { Who = who, Foe = foe, T = t }); } public Action<Game, float> Each;
     }
 
@@ -101,7 +102,7 @@ namespace Arena
             return s[0].ToString() + s[1] + (arms ? s[2].ToString() + s[3] : "");
         }
 
-        public static HealMock Of(string id) { var h = Boost(id) ?? Flock(id) ?? Mend(id) ?? Rush(id) ?? Kit_(id) ?? Decoy(id); if (h == null) throw new Exception("no such move: " + id); h.M.Done(); var fx = h.M.Fx; h.M.Fx = (app, glow) => { fx(app, glow); app.HqFires(glow); }; return h; }
+        public static HealMock Of(string id) { var h = Card(id) ?? Boost(id) ?? Flock(id) ?? Mend(id) ?? Rush(id) ?? Kit_(id) ?? Decoy(id); if (h == null) throw new Exception("no such move: " + id); h.M.Done(); var fx = h.M.Fx; h.M.Fx = (app, glow) => { fx(app, glow); app.HqFires(glow); }; return h; }
     }
 
     public partial class ArenaApp
@@ -121,7 +122,7 @@ namespace Arena
         }
         KtBody HqK(Player p)
         {
-            int who = HqWho[p.Id]; var k = hqBody[who]; k.Weapon = p.Weapon.Id; HqFill(who == 0 ? HqNow.Me : HqNow.Mates[who - 1], LkT, who, k.Now);
+            int who = HqWho[p.Id]; var k = hqBody[who]; k.Weapon = p.Weapon.Id; HqFill(who == 0 ? HqNow.Me : (HqNow.Mates[who - 1] ?? HqNow.Me), LkT, who, k.Now);
             k.Stepped = true; k.Walks = false; k.Legs = 9f; k.At = KtClock - 1f; k.LegsOn = 1f; k.Clock = KtClock; k.Path.Clear(); return k;
         }
         /// A hand of it at `t` (s 1 the right, -1 the left), in px from where it all began.
@@ -152,7 +153,7 @@ namespace Arena
                 bool gun = ghost == 0 && (who == 0 ? HqNow.Gun(LkT) : HqNow.MateGun(who - 1, LkT));
                 mU = unit * MsHeroU; heroRodR = gun ? way : Vector3.right; heroRodL = Vector3.Lerp(new Vector3(0.3f, 0f, 0.95f), way, g).normalized; heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero; sdOn = false; sdMoveNow = null;
                 MsHero(p, role, rh, lh, true, true, t); heroRodL = heroRodR = Vector3.right; mU = unit * MsHeroU; msGloss = 0.7f; m3Bias = 0f;
-                if (gun) { if (who == 0) { HqPart("Revolver", rh, way, up); HqPart("RevolverCylinder", rh + (way * 4.3f + up * 1.6f) * SdK, way, up); } else if (who == 1) { HqPart("Scattergun", rh, way, up); HqPart("ScattergunPump", rh + way * (13.5f * SdK), way, up); } else { HqPart("BurstSmg", rh, way, up); HqPart("SmgBarrels", rh + (way * 14.8f + up * 2.2f) * SdK, way, up); } }
+                if (gun) { if (who == 0 && HqNow.Caster == Role.Healer) { HqPart("Revolver", rh, way, up); HqPart("RevolverCylinder", rh + (way * 4.3f + up * 1.6f) * SdK, way, up); } else if (who == 1) { HqPart("Scattergun", rh, way, up); HqPart("ScattergunPump", rh + way * (13.5f * SdK), way, up); } else { HqPart("BurstSmg", rh, way, up); HqPart("SmgBarrels", rh + (way * 14.8f + up * 2.2f) * SdK, way, up); } }
                 if (who == 0 && ghost == 0) HqNow.Held(this, v, rh, lh);
                 msCast = false; mTintA = 0f; MsEnd(MsHeroKey(p.Id, 0) - 400000 * ghost, p.Aim, Time.frameCount); PvModelEnd();
             }
@@ -272,7 +273,7 @@ namespace Arena
         }
         internal void HqFires(bool glow)
         {
-            foreach (var f in HqNow.Fires) { if (LkT < f.T || LkT > f.T + 0.4f) continue; Vector3 a = f.Who == 0 ? HqHand(1, f.T, 15f) : HqMateHand(f.Who - 1, 1, f.T, 24f), b = HqNow.M.Foes[f.Foe].At(f.T) + new Vector3(0f, 0f, 18f); HqTracer(a, b, f.T, HqNow.Red(f.Who, f.T) > 0.4f ? HqNow.Hue.Mix(Rgba.White, 0.12f) : f.Who == 0 ? HqGreen : f.Who == 1 ? new Rgba(0.45f, 0.72f, 1f) : new Rgba(1f, 0.66f, 0.3f), glow); float h = LkT - f.T - (b - a).magnitude / 1100f; if (h >= 0f && h < 0.16f) HqFlash(b, h, 9f, Vector3.right, HqYellow, glow); }
+            foreach (var f in HqNow.Fires) { if (HqNow.OwnShots || LkT < f.T || LkT > f.T + 0.4f) continue; Vector3 a = f.Who == 0 ? HqHand(1, f.T, 15f) : HqMateHand(f.Who - 1, 1, f.T, 24f), b = HqNow.M.Foes[f.Foe].At(f.T) + new Vector3(0f, 0f, 18f); HqTracer(a, b, f.T, HqNow.Red(f.Who, f.T) > 0.4f ? HqNow.Hue.Mix(Rgba.White, 0.12f) : f.Who == 0 && HqNow.Caster == Role.Healer ? HqGreen : f.Who == 1 ? new Rgba(0.45f, 0.72f, 1f) : new Rgba(1f, 0.66f, 0.3f), glow); float h = LkT - f.T - (b - a).magnitude / 1100f; if (h >= 0f && h < 0.16f) HqFlash(b, h, 9f, Vector3.right, HqYellow, glow); }
         }
         /// An orb of health: out of a burst at `from`, then home to somebody at `to`, from t0 to t1. A heart of light in a green shell.
         public void HqOrb(Vector3 from, Func<float, Vector3> to, float t0, float t1, int seed, bool glow, Rgba? col = null)

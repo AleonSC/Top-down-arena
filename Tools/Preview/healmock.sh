@@ -2,6 +2,7 @@
 # The Healer Soldier's four abilities reworked, acted out in the 3D view (ShotHealMock.cs, Docs/HealerSoldierRework.md), several at once, as videos and sheets.
 #   Tools/Preview/healmock.sh <every>[,<from>,<to>] <id> ...   -> out/hq-<id>.mp4 (60 a second) and .png (a sheet)
 # Ids: Mend Pulse: paddles vitals wraps; Adrenaline Shot: needle highfive redline; Deployable Medkit: crab pills volley; Decoy Dummy: tubeman swell surprise. The second round: boosters heartbeat mainline (Adrenaline Shot), popup siren wobbler (Decoy Dummy).
+# The abilities found as cards (ShotCard*.cs, Docs/CardAbilityRework.md): livewire doors redhot sidearms quake thunderclap pinwheel pocketstar suitcase gundog taser cuffs sting swarm moon pair fists haul encore curtain ribcage grip javelins strikes maw belly blacksun nightcloak.
 # Env: HQZOOM, HQLABEL=1 (the move's own time on the sheet), HQBUILD=0 (keep the last build), CROP (1080x600), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4). Needs what gpu.py needs, and ffmpeg.
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/hqsrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
