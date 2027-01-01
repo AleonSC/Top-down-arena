@@ -446,7 +446,7 @@ static partial class Program
         Test("phalanx", "Bone Phalanx (the Tank Summoner's second ultimate) and the lobby's Ultimate pick", () => PhalanxTest(Dt)),
         Test("ninja", "the Ninja", () => NinjaTest(Dt)),
         Test("blood", "the Hemomancer", () => VeinBeamTest(Dt), () => LeechGraspTest(Dt), () => HemomancerTest(Dt)),
-        Test("bloodblast", "the Blood Blast: the six-step chain, its health costs, blood stacks and the kill heal", () => BloodBlastTest(Dt)),
+        Test("bloodblast", "the Blood Blast: the five-step chain, its health costs, blood stacks and the kill heal, the Crimson Tide ridden", () => BloodBlastTest(Dt)),
         Test("bloodlash", "the Blood Lash chain combo: Crack, Backhand, Snap, Reap, the chains and Martyr's Leash", () => BloodLashTest(Dt)),
         Test("melee", "early melee rushers", () => MeleeTest(Dt)),
         Test("snapshot", "run snapshots (F6 / F7): a loaded snapshot puts the run back and plays on tick for tick", () => RunSnapshotTest(Dt)),

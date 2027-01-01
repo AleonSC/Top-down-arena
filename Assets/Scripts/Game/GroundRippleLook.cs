@@ -136,14 +136,12 @@ namespace Arena
                     age -= land.At;
                     return true;
                 }
-                case FxKind.BlastCut:      // Blood Blast: Sanguine Cleave
+                case FxKind.BlastCut:      // Blood Blast: Blood Moon, and where the Crimson Tide breaks
+                case FxKind.BlastTide:
                 {
-                    if (code % 10 != 5)
+                    if (!VbGround(fx, out at, out reach, out float lands))
                         return false;
-                    game.Players.TryGetValue(code / 10, out owner);
-                    at = (owner != null ? owner.Disp : fx.Pos) + (fx.Pos2 - fx.Pos);
-                    reach = Game.BlastCleaveRadius * fx.Pos2.DistanceTo(fx.Pos) / Game.BlastReach[4];
-                    age -= Game.BlastDelay[4];
+                    age -= lands;
                     return true;
                 }
                 default:

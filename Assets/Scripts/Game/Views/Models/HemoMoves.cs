@@ -150,20 +150,14 @@ namespace Arena
         {
             if (!In3D)
                 return;
-            int code;
             switch (fx.Kind)
             {
                 case FxKind.Callout:  // (an ability or the ultimate: its name comes up, AbilityLooks.cs)
                     if (HmCasts.TryGetValue((AbilityId)(int)fx.Pos2.Y, out var cast))
                         HmPlay(BlbOwner((int)fx.Pos2.X), cast, fx.T, 1f, false);
                     break;
-                case FxKind.BlastCut:  // (its life is the move's and a tail: its pace)
-                    code = Mathf.RoundToInt(fx.Radius);
-                    HmPlay(BlbOwner(code / 10), HmMove.BlastSlash + Mathf.Clamp(code % 10 - 1, 0, 5), fx.T, Game.BlastTime[Mathf.Clamp(code % 10 - 1, 0, 5)] / Mathf.Max(0.08f, fx.Dur - BlbTail));
-                    break;
-                case FxKind.BlastTide:
-                    code = Mathf.RoundToInt(fx.Radius);
-                    HmPlay(BlbOwner(code / 10), code % 10 == 1 ? HmMove.TideGather : HmMove.TideWave, fx.T);
+                case FxKind.BlastCut: case FxKind.BlastTide: case FxKind.BlastHit: case FxKind.BlastDrink:
+                    VbSee(fx);  // (and its move: BloodBlastFxLook.cs)
                     break;
                 case FxKind.HemoAlt:
                 {
@@ -296,14 +290,14 @@ namespace Arena
             if (clip != null)
             {
                 over = KtSoft((t - clip.C.End) / 0.24f);
-                into = KtSoft((now - b.Began) / 0.05f);
+                into = clip.Flows ? 1f : KtSoft((now - b.Began) / 0.05f);
                 quiet = over;
                 if (over >= 1f)
                     b.Move = HmMove.None;
             }
             for (int k = 0; k < KtN; k++)
             {
-                float rest = b.Rest[k], at = clip == null ? rest : clip.C.At(k, t, rest);
+                float rest = b.Rest[k], at = clip == null ? rest : clip.Flows ? clip.C.From(k, t, rest, HmFromFor(b, clip.C, k, rest)) : clip.C.At(k, t, rest);
                 if (k == KtYaw || k == KtPitch || k == KtRoll)
                     rest += 360f * Mathf.Round((at - rest) / 360f);
                 at += (rest - at) * over;
@@ -347,6 +341,15 @@ namespace Arena
             HmBleed(p, b, dt, u);
             b.Disp = p.Disp;
             return b;
+        }
+
+        /// Where a move that flows takes channel `k` on from: as it was when the move began, a turn the short way round to its first pose.
+        static float HmFromFor(HmBody b, KtClip c, int k, float rest)
+        {
+            float was = b.K.From[k];
+            if (k == KtYaw || k == KtPitch || k == KtRoll || k == KtBlade || k == TmBlade)
+                was -= 360f * Mathf.Round((was - (c.V[k] == null ? rest : c.V[k][0])) / 360f);
+            return was;
         }
 
         /// The weapons whose looks move its arms: its chest turned after them, and (the Heart Flail) leant back against the heart it swings.
@@ -456,6 +459,7 @@ namespace Arena
         /// With the Katana's trails: the blood off its hands and to them, the world's pass (what covers), then the glow's (what shines).
         void HmDraw(bool glow)
         {
+            VbDraw3D(glow);  // (the Blood Blast's weapons and what they throw up: BloodBlastFxLook.cs)
             foreach (var p in game.Players.Values)
             {
                 if (!HmOn(p) || FormHides(p))
