@@ -7,27 +7,25 @@ PIECES = ('foreU', 'foreL', 'hindU', 'hindL', 'paw', 'pawH', 'tail', 'legU', 'le
 
 # --- Four legs ------------------------------------------------------------------------------------------------------------
 
-def wolf(alpha):
-    fur = look('AlphaBody' if alpha else 'WolfBody', 0.06); sad = look('AlphaSaddle' if alpha else 'WolfSaddle', 0.06); ruff = look('AlphaMane' if alpha else 'WolfRuff', 0.05); muz = look('AlphaMuzzle' if alpha else 'WolfMuzzle', 0.06)
-    pawm = look('WolfPaw', 0.08); nose = look('WolfNose', 0.9); inn = look('WolfEarIn', 0.1); fang = look('WolfFang', 0.7); eyem = look('AlphaEye' if alpha else 'WolfEye'); tip = look('WolfTailTip', 0.06); under = fur.mix(muz, 0.55)
-    if alpha: fur = lighter(fur, 0.06); sad = lighter(sad, 0.05)
+def wolf():
+    fur = look('WolfBody', 0.06); sad = look('WolfSaddle', 0.06); ruff = look('WolfRuff', 0.05); muz = look('WolfMuzzle', 0.06)
+    pawm = look('WolfPaw', 0.08); nose = look('WolfNose', 0.9); inn = look('WolfEarIn', 0.1); fang = look('WolfFang', 0.7); eyem = look('WolfEye'); tip = look('WolfTailTip', 0.06); under = fur.mix(muz, 0.55)
     def groups():
         b = Trunk([(11.5, 0, 15.8), (7, 0, 15.2), (0, 0, 15.4), (-7, 0, 15.6), (-12.5, 0, 15.2), (-15, 0, 15.0)], (1.0, 5.3, 4.8, 3.7, 4.3, 0.9), (1.4, 6.6, 5.5, 4.2, 4.8, 1.2)); c = b.coat(fur, under, sad)
         body = b.body(c, 20, 15)
         if not far(): body.add(b.fur((0.16, 0.30, 0.44, 0.58, 0.72, 0.86) if best() else (0.2, 0.45, 0.75), 4.6, c, 13, 3, 0.4, 0.24))
-        n = Trunk([(4.0, 0, 15.6), (8.0, 0, 18.4), (12.0, 0, 21.4), (14.4, 0, 22.8)], (4.6, 5.0, 4.5, 3.4), (5.6, 5.4, 4.7, 3.4)); nc = n.coat(ruff, ruff, sad if not alpha else ruff, high=(0.5, 0.95)); neck = n.body(nc, 16, 8)
-        neck.add(n.fur((0.86, 0.62, 0.38, 0.14) if fine() else (0.8, 0.35), 7.6 if alpha else 5.4, nc, 12, 11, 0.45, 0.42 if alpha else 0.30))
+        n = Trunk([(4.0, 0, 15.6), (8.0, 0, 18.4), (12.0, 0, 21.4), (14.4, 0, 22.8)], (4.6, 5.0, 4.5, 3.4), (5.6, 5.4, 4.7, 3.4)); nc = n.coat(ruff, ruff, sad, high=(0.5, 0.95)); neck = n.body(nc, 16, 8)
+        neck.add(n.fur((0.86, 0.62, 0.38, 0.14) if fine() else (0.8, 0.35), 5.4, nc, 12, 11, 0.45, 0.30))
         # its head, looking along x
         h = Trunk([(25.0, 0, 20.6), (22.6, 0, 21.0), (19.0, 0, 21.7), (16.4, 0, 23.0), (13.2, 0, 23.6), (10.4, 0, 22.8)], (0.9, 1.45, 1.95, 3.9, 4.3, 2.2), (0.9, 1.35, 1.8, 3.2, 3.9, 2.0))
         hc = h.coat(fur, muz, sad, (-0.7, 0.3), (0.45, 0.9)); hc0 = hc.ramp; hc.ramp = lambda x, y, z: tuple(np.array(hc0(x, y, z)) + (np.array(muz.rgb) - np.array(hc0(x, y, z))) * ss(17.0, 20.0, x) * 0.75)
         head = h.body(hc, 16, 15); head.add(ball((25.0, 0, 21.0), (0.95, 1.05, 0.8), nose, 9, 6), ball((20.2, 0, 20.3), (3.9, 1.15, 0.5), on(MAW, 0.2), 8, 5))
         if fine(): head.add(h.fur((0.80,), 4.6, hc, 11, 21, 0.4, 0.5))
         for s in (-1, 1):
-            head.add(ear((12.6, s * 2.5, 26.0), (11.2, s * 3.9, 32.0), 1.9, 0.85, look('WolfEar', 0.05) if not alpha else sad, inn, face=(1, -0.25 * s, 0.1)))
+            head.add(ear((12.6, s * 2.5, 26.0), (11.2, s * 3.9, 32.0), 1.9, 0.85, look('WolfEar', 0.05), inn, face=(1, -0.25 * s, 0.1)))
             p, d = h.at(0.47, s * 0.98); head.add(lamp(p - np.array(d) * 0.1, (0.62, 0.88, 0.58), eyem, d + np.array([0.5, 0, 0]), BLACK, BLACK if best() else None, tilt=-0.35 * s))
             if fine(): head.add(tube([p + np.array([1.3, -s * 0.5, 0.35]), p + np.array([0.1, 0.1 * s, 1.0]), p + np.array([-1.4, 0.5 * s, 1.1])], [0.2, 0.5, 0.25], sad.but(bias=0.8), 5))
             if fine(): head.add(claw([(23.0, s * 0.95, 20.2), (23.1, s * 1.0, 18.9), (22.8, s * 0.95, 17.9)], 0.36, fang, n=5, steps=4), teeth([(24.4, s * 0.45, 20.0), (23.6, s * 0.8, 20.1)], 0.7, fang, 2, 0.16, (0, 0, -1)), teeth([(22.0, s * 1.1, 20.2), (18.8, s * 1.5, 20.4)], 0.8, fang, 4, 0.2, (0, 0, -1)))
-        if alpha and fine(): head.add(tube([h.at(0.40, 0.55, 0.05)[0], h.at(0.47, 0.75, 0.12)[0], h.at(0.56, 0.95, 0.05)[0]], 0.16, on(look('AlphaScar'), 1.6), 4))
         jw = Trunk([(23.2, 0, 19.2), (20.0, 0, 18.9), (16.6, 0, 19.2), (13.6, 0, 20.4)], (0.7, 1.2, 1.7, 2.2), (0.45, 0.65, 0.9, 1.3)); jc = jw.coat(muz.mix(sad, 0.18), muz, MAW, high=(0.15, 0.5)); jaw = jw.body(jc, 10, 7)
         if fine():
             for s in (-1, 1): jaw.add(claw([(22.4, s * 0.6, 19.3), (22.6, s * 0.75, 20.4), (22.3, s * 0.7, 21.3)], 0.3, fang, n=5, steps=4), teeth([(21.6, s * 0.75, 19.4), (18.6, s * 1.2, 19.6)], 0.7, fang, 4, 0.18))
@@ -161,7 +159,7 @@ def imp(body, wingm, hornm, eyem):
 
 
 W = lambda g: (lambda out, name: write_model(out, name, g, free=PIECES))
-BEASTS = dict(Wolf=W(wolf(False)), WolfAlpha=W(wolf(True)), Bear=W(bear),
+BEASTS = dict(Wolf=W(wolf()), Bear=W(bear),
     Spider=W(spider(look('SpiderBody'), look('SpiderBack'), look('SpiderLeg', 0.5), look('SpiderMark', 0.6), look('SpiderMark'), look('SpiderEye'), hair=look('SpiderMark'))),
     BroodQueen=W(spider(lighter(look('BqBody'), 0.05), look('BqBack'), look('BqLeg', 0.5).mix(look('BqLegLit'), 0.25), look('BqGold'), look('BqFang'), look('BqEye'), True, hair=look('BqLegLit'))),
     Broodling=W(spider(lighter(look('BqBody'), 0.05), look('BqBack'), look('BqLegLit', 0.5).mix(look('BqLeg'), 0.4), look('BqGold'), look('BqFang'), look('BqEye'), sign=None, hair=look('BqLegLit'))),

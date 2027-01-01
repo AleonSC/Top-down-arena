@@ -35,7 +35,7 @@ namespace Arena
                 case Defs.RubberBall: case Defs.Beanbag: return WeaponId.RiotRepeater;  // (whatever its owner holds by now)
                 case Defs.SkipShell: return WeaponId.FlakCannon;
                 case Defs.GrenadeShot: return w == WeaponId.GrenadeLauncher ? w : (WeaponId?)null;
-                case Defs.ArcaneShot: return w == WeaponId.IceShards ? w : (WeaponId?)null;
+                case Defs.ArcaneShot: return w == WeaponId.IceShards || w == WeaponId.Nunchaku ? w : (WeaponId?)null;
                 case Defs.BloodShot: return w == WeaponId.NeedleSwarm ? w : (WeaponId?)null;
                 case Defs.BoulderShot: return w == WeaponId.GolemStaff ? w : (WeaponId?)null;
                 case Defs.FireflyShot: return w == WeaponId.SpriteStaff ? w : (WeaponId?)null;
@@ -47,8 +47,12 @@ namespace Arena
         /// Defs.BulletColor(ArcaneShot) stays violet for the other arcane shots (Aeroaegis reflections and rings).
         static readonly Rgba IceCol = new Rgba(0.56f, 0.89f, 1f), IceLight = new Rgba(0.94f, 0.99f, 1f), IceDark = new Rgba(0.29f, 0.64f, 0.88f);
 
-        /// A shot's colour: Ice Shards' frost blue, or the kind's own.
-        Rgba ShotColor(byte kind, int owner) => kind == Defs.ArcaneShot && ShotWeapon(kind, owner) == WeaponId.IceShards ? IceCol : Defs.BulletColor(kind);
+        /// A shot's colour: Ice Shards' frost blue, the wind of one the Nunchaku sent back, or the kind's own.
+        Rgba ShotColor(byte kind, int owner)
+        {
+            var w = kind == Defs.ArcaneShot ? ShotWeapon(kind, owner) : null;
+            return w == WeaponId.IceShards ? IceCol : w == WeaponId.Nunchaku ? Game.NunWind : Defs.BulletColor(kind);
+        }
 
         /// One ice shard (a kite: pale half, deep half) pointing along `dir`, `len` long and `wid` across.
         void IceShard(V2 at, V2 dir, float len, float wid, float alpha)

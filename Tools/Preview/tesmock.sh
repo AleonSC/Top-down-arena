@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Twin Tessen's rework acted out in the 3D view (ShotTesMock.cs, Docs/TessenRework.md), several clips at once, as videos and sheets.
 #   Tools/Preview/tesmock.sh <every> <name>=<move>[+<move>...][,<tail s>] ...   -> out/tt-<name>.mp4 (60 a second) and .png (a sheet)
-# Moves (TesMocks in ShotTesMock.cs): today's t1-t5 (the Crane Dance) and gust (the Alt), played by the game; new for the dance: snap scoop storm; new Alts: dance cyclone swallows crane; wait:<s>.
+# Moves (TesMocks in ShotTesMock.cs): today's t1-t5 (the Crane Dance) and gust (the Alt), played by the game; new for the dance: snap scoop storm; the Paper Crane chain (ShotTesPaper.cs): unfurl ribbons lotus cranes greatcrane, spare wave moon; new Alts: dance cyclone swallows crane; wait:<s>.
 # Env: TESZOOM (3), TESLOOK=<x>,<y> (where it looks, from the player), TESCAM=still, TESSAY=1 (the move and its time on it), TESBUILD=0 (keep the last build), TESONLY=1 (build and stop), CROP (1080x560),
 # SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.

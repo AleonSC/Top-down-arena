@@ -1,16 +1,31 @@
 # Twin Tessen rework (design)
 
-Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing of it is in the game.
+Status: **mockup** (Jan 1): the owner picked **Crane Dive** for the Alt; round two is a whole new Fire chain, waiting for their pick. Nothing of it is in the game.
 
 ## The owner's ask
 - Rework the Twin Tessen, with an **Alt attack**: today's Alt, Kamikaze Gust, is a held shove that hardly hurts (12).
 - So a normal Alt on a cooldown: one tap, no stances.
+- The first page's chain moves looked simple beside the recent reworks: **build a new combo chain**.
 
 ## Mockup: the pick page
-https://claude.ai/artifact/CbYLJgjunt8Fn34Tv7bkeD: the Alts (pick one, today's beside them), then the Crane Dance as a chain builder.
-Picks are in the page's db, collection `picks`: `gust`, `dance`, `cyclone`, `swallows`, `crane` (`pick`, `note`) and `chain-dance` (`chain`, `note`).
+https://claude.ai/artifact/CbYLJgjunt8Fn34Tv7bkeD: the new chain in one take with Crane Dive after it, the chain builder, then the Alts.
+Picks are in the page's db, collection `picks`: `flow` and `crane`, `dance`, `cyclone`, `swallows`, `gust` (`pick`, `note`), `chain-paper` (`chain`, `note`); `chain-dance` is the first page's chain.
 Clips: `Tools/Preview/tesmock.sh 1 <name>=<move>[+<move>...][,<tail>] ...`. Numbers are first guesses.
 
+### The Paper Crane: the new Fire chain
+Each step leaves one big thing of folded paper, silk or petals in the arena, and the whole body goes with it. In the chain: the first five, in this order, then Crane Dive on Alt.
+
+| Id | Step | What | Time |
+|---|---|---|---|
+| `unfurl` | Great Unfurl | in on a turn; a giant fan opens leaf by leaf across 200 degrees, 168 px: 6 + 6 + 10, then its leaves fly off | 0.78 s |
+| `ribbons` | Silk Whirl | three turns in the air, a long silk off each fan: 4 x 5 in 150 px round you, draws them in, then 12 as the silks crack | 0.9 s |
+| `lotus` | Lotus | a somersault, both fans into the floor: a lotus opens under them, 122 px round a spot 128 px ahead: 16, launches 0.6 s, then 8 | 1.08 s |
+| `cranes` | Thousand Cranes | ten folded cranes fly out of the fans and dive on enemies: 10 x 7 | 1.1 s |
+| `greatcrane` | Great Crane (finisher) | up with the fans as its wings: 12 in 130 px, then a great crane flies 262 px ahead, 250 px wide: 44, launches 0.7 s; 8 healing petals | 1.62 s |
+| `wave` | Paper Wave (spare) | a sea of paper carries them 120 px: 14, then breaks: 12, stuns 0.5 s | 1.02 s |
+| `moon` | Split Moon (spare finisher) | a moon drawn in the air, then cut in two on a 196 px dash: 14 on the way, 30 in 150 px, launches; 8 healing petals | 1.42 s |
+
+### The Alts
 | Id | Alt | What | Cooldown | With a full Breeze bar |
 |---|---|---|---|---|
 | `dance` | Swallow Dance | dashes past up to four foes, 14 each, and back to where it began; the fans shut and everyone near the path takes 18 more | 6 s | six foes |
@@ -21,6 +36,7 @@ Clips: `Tools/Preview/tesmock.sh 1 <name>=<move>[+<move>...][,<tail>] ...`. Numb
 
 Each new Alt ends by sending petals to the most hurt teammate, as the Petal Spin does (5 each).
 
+### The first page's moves for the Crane Dance (turned down as too simple)
 | Id | New move for the dance | What |
 |---|---|---|
 | `snap` | Iron Snap (in Scissor Cut's place) | the fans slapped shut and driven in: a 130 px line, 18, stuns 0.6 s |

@@ -115,11 +115,17 @@ namespace Arena
                     reach = owner != null ? game.SlamRadiusOf(owner) : Game.StaffSlamRadius;
                     age -= StaffLandAt(3);
                     return true;
-                case FxKind.NunStep:       // Nunchaku: Twin Crush
-                    at += dir * Game.NunCrushAt0;
-                    reach = Game.NunCrushR;
-                    age -= NunchakuMotion.Steps[3].Dur * Game.NunCrushAt;
-                    return code % 10 == 4;
+                case FxKind.NunStep:       // Nunchaku: Hammerfall and the Rotor's landing
+                {
+                    if (!NunchakuMotion.IsChange(code % 100))
+                        return false;
+                    game.Players.TryGetValue(code / 100, out owner);
+                    var land = NunchakuMotion.StepOf(code % 100).Hits[0];
+                    at = (owner != null ? owner.Disp : fx.Pos) + dir * land.Ahead;
+                    reach = land.Reach;
+                    age -= land.At;
+                    return true;
+                }
                 case FxKind.BlastCut:      // Blood Blast: Sanguine Cleave
                 {
                     if (code % 10 != 5)

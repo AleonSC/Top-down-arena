@@ -257,7 +257,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Soul Lantern | Healer | built in code | `SoulLantern` |
 | Tortoise Oracle (ult) | Healer | built in code | `TortoiseOracle` |
 | World Tree (ult) | Healer | built in code | `WorldTree` |
-| Alpha Call | DPS | built in code | `WolfAlpha` |
+| Alpha Call | DPS | built in code | `Wolf` |
 | Bat Swarm | DPS | built in code | `Bat` |
 | Brood Queen (ult) | DPS | built in code | `BroodQueen`, `Broodling` |
 | Hydra | DPS | built in code | `Hydra` |
