@@ -175,7 +175,7 @@ namespace Arena
         }
         static void Ring(float t, float r)
         {
-            Func<float, Vector3> c = x => m.Base(x); fx.Add((app, glow) => app.LbHalo(c(t), r, t, 30f, glow)); for (int i = 0; i < 2; i++) Mend(i, t + 0.12f, 0.06f);
+            Func<float, Vector3> c = x => m.Base(x); fx.Add((app, glow) => app.LbHaloMock(c(t), r, t, 30f, glow)); for (int i = 0; i < 2; i++) Mend(i, t + 0.12f, 0.06f);
             foreach (var s in new[] { new Vector3(232f, -30f, 0f), new Vector3(246f, 22f, 0.04f), new Vector3(222f, 58f, 0.02f) }) { Vector3 a = c(t) + V(s.x, s.y, 26f), d = V(s.x, s.y).normalized; Pop(t - 0.2f, t + 0.1f + s.z, a, c(t) + d * (r * 0.92f) + V(0f, 0f, 26f)); }
         }
         static void Pop(float from, float to, Vector3 a, Vector3 b) => m.Shots.Add(new LightMock.Shot_ { From = Mathf.Max(0f, from), To = to, A = a, B = b });
@@ -271,7 +271,7 @@ namespace Arena
         }
 
         /// A level ring of light running out at the height of the blade.
-        public void LbHalo(Vector3 px, float r, float t, float z, bool glow)
+        public void LbHaloMock(Vector3 px, float r, float t, float z, bool glow)
         {
             float a = LkAge(t); if (a < 0f || a > 0.5f) return; float v = a / 0.5f, rr = r * (0.3f + 0.7f * KnUp(v * 1.5f)), fade = 1f - v * v; V2 c = Lk2(LkAt(px)); EfBegin(c, z);
             if (glow) EfWave(c, rr, 20f * fade + 2f, LkGold.WithAlpha(0.5f * fade), 56, 0f, MathX.Tau, 0.1f, z - 6f);

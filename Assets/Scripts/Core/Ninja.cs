@@ -922,8 +922,8 @@ namespace Arena
             LocalBearStep(me);      // the Bear Totem's steps carry you in (BearClaws.cs)
             LocalGreatStep(me);     // the Greatsword's moves carry you (GreatswordChain.cs)
             LocalLightStep(me, dt);  // the Lightbringer's steps forward (Lightbringer.cs)
-            if (LocalBlindingDawn(me, aimAt, pressed))
-                return;  // the Lightbringer's Blinding Dawn (Lightbringer.cs)
+            if (LocalSearingDawn(me, aimAt, pressed))
+                return;  // the Lightbringer's Searing Dawn (Lightbringer.cs)
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
             if (LocalLanceAlt(me, aimAt, pressed))
                 return;  // the Lance's stance change (Lance.cs)
@@ -1314,9 +1314,9 @@ namespace Arena
                     HostTwinFang(p, target);  // (target: where they were aiming)
                 return;
             }
-            if (kind == WeaponAlt.BlindingDawn)
+            if (kind == WeaponAlt.SearingDawn)
             {
-                HostBlindingDawn(p);
+                HostSearingDawn(p);
                 return;
             }
             if (kind == WeaponAlt.Double || kind == WeaponAlt.Effect || kind == WeaponAlt.Beanbag)
