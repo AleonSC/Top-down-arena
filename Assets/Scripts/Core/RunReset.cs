@@ -40,7 +40,7 @@ namespace Arena
             excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windWaves.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
             glassMotes.Clear(); grapples.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
             // Ninja
-            fangs.Clear(); starFlights.Clear(); tessenPetals.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); talismanBursts.Clear();
+            fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); talismanBursts.Clear();
             // Hemomancer
             blastReturns.Clear(); bsHits.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear();
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();

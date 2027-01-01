@@ -500,6 +500,7 @@ namespace Arena
             LnDraw(glow);  // (the Lance's moves: LanceFxLook.cs)
             NodDraw(glow);  // (the Nodachi's wake and what its moves throw up: NodachiFxLook.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
+            SrDraw(glow);  // (the Shuriken's: StarMoves.cs)
             TbDraw(glow);  // (the Thug's: ThugMoves.cs)
             ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)
             NmDraw(glow);  // (the Grenade Launcher's: NadeMoves.cs)

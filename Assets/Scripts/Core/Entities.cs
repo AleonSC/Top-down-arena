@@ -258,6 +258,8 @@ namespace Arena
         StaffShove,
         StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StandHit,
+        StarCatch,  // a Shuriken star back in the hand (Pos the Ninja, Pos2 (whose, Game.StarCatchSmall..), Radius the way it came; Core/SkipStars.cs, Game/Views/Models/StarMoves.cs)
+        StarHit,  // a Shuriken star or the ridden Great Star cutting someone (Pos where, Pos2 (whose, Game.StarHitFirst.. which), Radius the way it went)
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
         StoneSlam,
         Strike,
@@ -1071,7 +1073,10 @@ namespace Arena
         ShotSmg,
         ShotSniper,
         ShotTurret,
+        ShurikenCatch,
+        ShurikenGrind,  // the ridden Great Star's edge on the floor, again and again while it goes (every game plays its own: GreatStar.cs)
         ShurikenRecall,
+        ShurikenSkip,
         ShurikenStance,
         ShurikenThrow,
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
@@ -1410,8 +1415,11 @@ namespace Arena
         public float FumaFastT, FumaRevCd, FumaSwitchCd, FumaMoveDmg;  // host: Reversal's speed-up left, its cooldown, the switch's, the move's damage
         public readonly Dictionary<int, float> FumaCut = new Dictionary<int, float>();  // host: enemy id -> FumaClock of the star's last cut
         public readonly List<int> FumaMiniFrom = new List<int>();  // host: who fired each stolen shot
-        public byte StarStance;                       // the Shuriken's stance: 0 the fan, 1 the Great Star (GreatStar.cs; replicated)
+        public byte StarStance;                       // the Shuriken's stance: 0 the skipping stars, 1 the Great Star (GreatStar.cs; replicated)
         public float StarSwitchCd, StarCatchCd;       // host: the stance switch's cooldown; the wait after the Great Star is caught
+        public bool StarRiding;                       // on the Great Star, out on a route (every game works it out from the star: GreatStar.cs)
+        public byte StarStep;                         // host: the last throw's place in the Shuriken's three (2: the two stars; SkipStars.cs)
+        public float StarIdle = 9f;                   // host: s since it
         public float AmbushT;                         // host: Vanish's double-damage hit is ready for this long
         public float DebtT;                           // Hemomancer: Blood Debt's window, paid-in-full bonus included (replicated; BloodDebt.cs)
         public bool BloodWallOn;                      // Blood Wall is being laid (replicated; BloodWall.cs)

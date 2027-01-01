@@ -31,7 +31,7 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
-                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
+                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
             return false;
@@ -374,6 +374,15 @@ namespace Arena
                 case Game.NadeRain: ClipBlow(0.012f, 4f, 0.3f); break;
                 case Game.NadeRainLast: ClipBlow(0.08f, 12f, 0.3f); break;
             }
+        }
+
+        /// FxKind.StarHit, your own: a skipping star's cut, or the Great Star going through someone under you (Game.StarHitRide).
+        void StarFeel(int what)
+        {
+            if (what >= Game.StarHitRide)
+                ClipBlow(0.028f, 3.6f);
+            else
+                ClipBlow(0.022f, 2.4f);
         }
 
         /// Your own Flak Cannon: a shell out along `dir` (`skip`), or one of Fire for Effect's up.

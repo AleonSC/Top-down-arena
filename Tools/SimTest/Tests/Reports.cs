@@ -490,14 +490,6 @@ static partial class Program
                                 recall = f % 56 < 2;  // its damage is the Alt's Bloodletting, pressed as its cooldown ends (AcupunctureNeedles.cs)
                             if (weapon.Id == WeaponId.Revolver)
                                 fire = f % 15 < 3;  // clicked four times a second: two shots (Weapons.cs RevolverTrigger)
-                            if (weapon.Id == WeaponId.Shuriken)
-                            {
-                                // Throw for a while, then press the weapon-action key to recall the stuck stars for their second hit
-                                // (it goes into the Great Star stance, so press it again to come back to the fan).
-                                int c = f % 90;
-                                fire = c < 54;
-                                recall = c >= 56 && c < 58 || c >= 78 && c < 80;
-                            }
                             host.Poll();
                             // Spirit Chalk draws as you move the cursor (ink fades after 4 s), so it scribbles in a small circle on the target.
                             g.FixedStep(dt, new PlayerInput { Fire = fire, WeaponAction = recall, AimAt = weapon.Id == WeaponId.SpiritChalk ? target.Pos + V2.FromAngle(f * 0.1f) * 8f : target.Pos });

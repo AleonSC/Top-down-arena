@@ -314,6 +314,16 @@ namespace Arena
         /// The Ninja's shots (KitLook.Shot): false for any other kind.
         bool DrawNinjaShot(Bullet b, Rgba c, float t)
         {
+            if (SrDraws(b.Kind))
+                return true;  // the Shuriken's: with its moves (Views/Models/StarMoves.cs)
+            if (Game.IsSkipStar(b.Kind))
+            {
+                if (ShotFlies("Shuriken", b))
+                    ShotPart("Shuriken", b, b.Pos, 0f, 1.4f, t * 34f + b.Id);
+                else
+                    DrawStar(b.Pos, b.Radius + 2f, t * 34f + b.Id, c);
+                return true;
+            }
             if (b.Kind == Defs.GreatStar)
             {
                 DrawGreatStarShot(b, t);  // the Shuriken's Great Star (GreatStarLook.cs)
