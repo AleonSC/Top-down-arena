@@ -10,51 +10,9 @@ namespace Arena
     {
         static readonly Dictionary<WeaponId, KmSet> KmSets = new Dictionary<WeaponId, KmSet>
         {
+            [WeaponId.Halberd] = HbSet(),  // (HalberdMoves.cs)
             // (No wake on a thrust: its look has a light of its own.)
-            [WeaponId.Halberd] = new KmSet(
-                "c 0 3|n 0 12|w 0 22|R 0 -7 9|L 0 8 -7",
-                // 1 Sweep: from high behind its left, down and across to its low right
-                "h 0 0 0 0,.05 -2 9 12,.14 4 5 6,.26 4 2 -4,.36 2 0 -2,.52 0|b 0 0 0,.05 -10 30,.13 0 18,.26 5 -8,.36 8 -6,.54 0"
-                    + "|y 0 0,.05 -34,.15 -4,.26 30,.36 34,.56 0|w 0 22,.05 -36,.13 -20,.26 30,.36 34,.56 22|c 0 3,.05 1,.15 7,.26 9,.36 7,.56 3|n 0 12,.05 0,.16 26,.26 30,.36 24,.56 12|s .05 -8,.26 10,.56 0"
-                    + "|R 0 -7 9,.06 -5 9 3,.15 13 8 0,.4 13 8 0,.56 -7 9 0|L 0 8 -7,.15 -9 -9,.4 -9 -9,.56 8 -7|e .06 0,.08 1,.25 1,.31 0",
-                // 2 Return Sweep: the head turned over, back up to its high left
-                "h 0 4 2 -4,.08 2 4 -6,.18 4 4 4,.29 2 4 12,.39 0 4 10,.56 0|b 0 5 -8,.08 10 -10,.18 0 6,.29 -6 26,.39 -10 28,.58 0"
-                    + "|y 0 30,.08 38,.18 4,.29 -32,.39 -36,.6 0|w 0 30,.08 40,.18 8,.29 -34,.39 -36,.6 22|c 0 8,.08 10,.2 6,.29 2,.39 3,.6 3|n 0 28,.08 32,.2 18,.29 2,.39 0,.6 12|s 0 8,.08 12,.29 -10,.6 0"
-                    + "|R 0 13 8,.1 12 9,.2 6 9 4,.29 -8 10 0,.6 -7 9 0|L 0 -9 -9,.1 -8 -9 3,.22 13 -8 0,.45 13 -8,.6 8 -7|e .09 0,.11 1,.28 1,.34 0",
-                // 3 Overhead Chop: hauled up over the head, off the feet, and all of it down
-                "!h 0 12 2 26,.09 4 7 44,.16 -5 3 54,.2 -3 2 56,.235 16 1 48,.27 26 1 21,.39 25 1 20|b 0 -34 14,.09 -14 66,.16 0 122,.2 0 128,.235 0 62,.27 0 -14,.39 0 -14|g 0 40,.12 30,.27 22,.39 22"
-                    + "|y 0 -20,.12 0|u .1 0,.18 9,.27 0|p .08 0,.19 -12,.27 9,.38 5,.52 0|c 0 3,.09 8,.18 -2,.275 14,.39 12,.54 3|n 0 12,.09 -4,.19 -26,.27 48,.39 42,.56 12|w 0 0,.2 4,.27 0,.4 0,.58 22"
-                    + "|R 0 -7 9,.09 -6 9 0,.18 9 8 9,.27 17 8 0,.42 17 8 0,.58 -7 9 0|L 0 8 -7,.09 4 -7 0,.18 -9 -8 5,.27 -13 -9 0,.42 -13 -9 0,.58 8 -7 0|e .2 0,.21 1,.275 1,.33 0",
-                // 4 Reaping Wheel: wound right back, then round with it, one foot swept wide
-                "h 0 0 0 0,.08 -2 9 6,.2 4 6 0,.42 4 6 -2,.52 2 4 0,.7 0|b 0 0 0,.08 -14 16,.18 0 -5,.27 0 9,.36 0 -5,.42 4 -6,.52 8 -4,.72 0"
-                    + "|y 0 0,.08 -62,.16 -8,.3 170,.42 318,.52 340,.72 360|w 0 22,.08 -40,.2 -24,.42 20,.52 30,.74 22|c 0 3,.08 9,.2 8,.32 4,.42 9,.52 8,.74 3|n 0 12,.08 18,.2 14,.42 24,.74 12|s .08 -8,.2 -14,.42 -8,.74 0|u .12 0,.24 5,.34 0"
-                    + "|r .1 0,.2 -9,.34 -6,.46 0|R 0 -7 9,.08 -8 9 0,.2 -4 15 5,.34 4 14 3,.44 10 9 0,.74 -7 9 0|L 0 8 -7,.1 4 -6,.42 -4 -8,.74 8 -7|e .09 0,.12 1,.41 1,.47 0",
-                // 5 Ground Rend: bent over the pole, hauling its head along the floor
-                "h 0 0 5 4,.15 0 6 6|b 0 0 0,.12 0 -14|y 0 12,.15 18|w 0 22,.15 26|c 0 5,.15 9|n 0 14,.15 34|s .15 7|R 0 -9 9,.15 -11 10|L 0 9 -7,.15 12 -7",
-                // 6 the Rend let go: ripped up out of the floor
-                "!h 0 14 6 22,.05 12 6 20,.13 18 3 42,.24 10 3 48,.4 8 4 36|b 0 0 -14,.05 0 -14,.13 0 46,.24 0 74,.4 -10 40|g 0 34,.4 34"
-                    + "|y 0 18,.13 -6,.4 0|u .05 0,.14 7,.24 0|p .04 0,.14 -10,.4 0|c 0 10,.05 12,.14 -1,.4 3|n 0 36,.05 42,.14 -20,.28 -14,.46 12|w 0 26,.13 -8,.44 22"
-                    + "|R 0 -11 10,.1 -6 9 4,.18 4 9 0,.4 -7 9 0|L 0 12 -7,.3 10 -7,.44 8 -7|e .05 0,.06 1,.16 1,.22 0")
-                { Wide = 62f, Light = new Rgba(1f, 0.86f, 0.66f), Deep = new Rgba(0.86f, 0.36f, 0.12f), Rare = new Rgba(1f, 0.72f, 0.3f) },
-            [WeaponId.Lance] = new KmSet(
-                "c 0 2.5|n 0 8|w 0 14|R 0 -7 8|L 0 8 -6",
-                // 1 Jab: from the shoulder, the shield foot forward
-                "h 0 0,.09 -4 1 7,.156 6 -1 5,.2 5 0 4,.3 0|b 0 0,.09 0 7,.156 0 -3,.2 0 -3,.32 0|y 0 0,.09 22,.156 -20,.2 -18,.34 0|w 0 14,.09 32,.156 -26,.2 -24,.36 14|c 0 2.5,.09 5,.156 8,.21 7,.36 2.5|n 0 8,.09 0,.156 26,.21 24,.36 8"
-                    + "|R 0 -7 8,.15 -12 9,.22 -12 9,.36 -7 8|L 0 8 -6,.1 9 -7 4,.156 17 -7 0,.22 16 -7 0,.36 8 -6",
-                // 2 Second Jab: from the hip and upward, stepping through
-                "h 0 0,.09 -6 2 -6,.156 7 0 -4,.2 6 0 -4,.3 0|b 0 0,.09 0 -5,.156 0 9,.2 0 9,.32 0|y 0 0,.09 28,.156 -32,.2 -30,.34 0|w 0 14,.09 36,.156 -32,.2 -30,.36 14|c 0 2.5,.09 9,.156 10,.21 9,.36 2.5|n 0 8,.09 18,.156 30,.21 26,.36 8"
-                    + "|R 0 -7 8,.09 -8 8 3,.156 18 6 0,.22 17 6 0,.36 -7 8|L 0 8 -6,.156 -11 -8,.22 -11 -8,.36 8 -6",
-                // 3 Wide Sweep: swung from behind its right shoulder, flat across and down to its left
-                "h 0 0,.084 -2 2 13,.16 3 0 4,.236 3 0 -2,.38 0|b 0 0,.084 6 28,.15 0 8,.236 -6 -7,.3 -8 -7,.44 0|y 0 0,.084 46,.15 6,.236 -44,.3 -50,.48 0|w 0 14,.084 42,.236 -34,.3 -38,.48 14|c 0 2.5,.084 0,.16 8,.236 9,.3 8,.48 2.5"
-                    + "|n 0 8,.084 0,.236 28,.3 24,.48 8|s .084 9,.236 -11,.48 0|R 0 -7 8,.1 -6 9 4,.2 14 8 0,.34 14 8,.5 -7 8|L 0 8 -6,.2 -8 -9,.34 -8 -9,.5 8 -6|B .08 0 0,.236 -28 0,.44 0|e .084 0,.1 1,.235 1,.3 0",
-                // 4 Breaching Thrust: coiled right down behind the shield, then all of it through them
-                "h 0 0,.1 -4 2 0,.217 -8 3 -6,.27 2 0 0,.31 9 -2 3,.446 8 -2 3,.62 0|b 0 0,.217 0 -5,.31 0 1,.446 0 1,.62 0|y 0 0,.12 40,.217 64,.25 44,.31 -36,.446 -34,.68 0|w 0 14,.217 42,.31 -36,.446 -34,.68 14|c 0 2.5,.217 12,.26 6,.31 12,.446 12.5,.68 2.5"
-                    + "|n 0 8,.217 30,.31 46,.446 42,.68 8|u .22 0,.265 6,.31 0|R 0 -7 8,.217 -12 9 0,.26 4 8 7,.31 22 5 0,.46 22 5 0,.66 -7 8 0|L 0 8 -6,.217 9 -8 0,.31 -16 -8 0,.46 -16 -8 0,.66 8 -6 0|B .217 0 0,.31 -46 0,.446 -46 0,.66 0"
-                    + "|l .1 0 0 0,.217 4 0 3,.31 0",
-                // 5 Hook & Haul: flung out, dug in, then the back put into it
-                "h 0 0,.08 -4 0 8,.165 6 0 6,.21 6 0 6,.34 -7 3 10,.55 0|b 0 0,.08 0 10,.165 0 0,.21 0 0,.34 0 26,.62 0|y 0 0,.08 26,.165 -28,.21 -28,.34 50,.62 0|w 0 14,.08 28,.165 -28,.21 -28,.34 44,.62 14|c 0 2.5,.165 6,.21 6,.34 11,.62 2.5"
-                    + "|n 0 8,.08 -4,.165 30,.21 30,.34 -24,.62 8|s .21 0,.34 10,.62 0|R 0 -7 8,.165 -12 9,.25 -12 10,.42 -13 10,.62 -7 8|L 0 8 -6,.1 9 -7 4,.165 16 -7 0,.42 13 -8,.62 8 -6")
-                { Shield = "HeaterShield", OneHand = true, Wide = 50f, Light = new Rgba(0.72f, 0.92f, 1f), Deep = new Rgba(0.2f, 0.45f, 0.8f) },
+            [WeaponId.Lance] = LnSet(),  // (LanceMoves.cs)
 
             [WeaponId.Quarterstaff] = new KmSet(
                 "c 0 2|n 0 6|w 0 10|R 0 -6 8|L 0 7 -7",
@@ -225,7 +183,7 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Halberd: KmHalberd(p, ref o); break;
-                case WeaponId.Lance: KmPlay(ref o, LanceFxOf(p.Id), p); break;
+                case WeaponId.Lance: KmLance(p, ref o); break;
                 case WeaponId.Lightbringer: KmPlay(ref o, LightFxOf(p.Id), p); break;
                 case WeaponId.Quarterstaff: KmPlay(ref o, StaffFxOf(p.Id, out _), p); break;
                 case WeaponId.Censer: KmPlay(ref o, CenserFxOf(p.Id, out _), p); break;
@@ -245,7 +203,6 @@ namespace Arena
             int code = Mathf.RoundToInt(fx.Radius) % 10;
             switch (fx.Kind)
             {
-                case FxKind.LanceHook: o.Clip = 5; break;
                 case FxKind.StaffBeam: o.Clip = 4; break;
                 case FxKind.CenserCast: o.Clip = 4; break;
                 case FxKind.BlindingDawn: o.Clip = 4; break;
@@ -317,39 +274,6 @@ namespace Arena
             if (step != null && step.T < KmSetOf(p).Clips[HamStepOf(step)].End + 0.2f)
             {
                 o.Clip = HamStepOf(step); o.T = step.T; o.By = step;
-            }
-        }
-
-        readonly Dictionary<int, bool> kmRend = new Dictionary<int, bool>();     // Ground Rend held last frame
-        readonly Dictionary<int, float> kmRendAt = new Dictionary<int, float>();  // and when it was let go
-
-        void KmHalberd(Player p, ref KmMove o)
-        {
-            int key = unchecked(p.Id + pwSalt);
-            kmRend.TryGetValue(key, out bool was);
-            if (p.HbRend != was)
-            {
-                kmRend[key] = p.HbRend;
-                kmRendAt[key] = KtClock;
-            }
-            kmRendAt.TryGetValue(key, out float since);
-            float held = KtClock - since;
-            if (p.HbRend)
-            {
-                o.Clip = 5; o.T = held; o.By = rendTrail;
-                return;
-            }
-            Effect fx = null;
-            foreach (var e in FxOf(FxKind.HalberdStep))
-                if (e.Kind == FxKind.HalberdStep && e.T < e.Dur && HalberdOwnerOf(e) == p.Id && (fx == null || e.T < fx.T))
-                    fx = e;
-            if (fx != null && !p.Parrying && fx.T < held + 0.02f)
-            {
-                o.Clip = HalberdStepOf(fx); o.T = fx.T; o.By = fx;
-            }
-            else if (since > 0f && held >= 0f && held < 0.6f && !p.Parrying)
-            {
-                o.Clip = 6; o.T = held; o.By = kmRendAt;
             }
         }
     }

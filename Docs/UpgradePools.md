@@ -165,7 +165,7 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 |---|---|---|
 | Warhammer | Quake Hammer | The slam circle is 20% wider and stuns 0.3 s longer |
 | Lance | Breacher | Breaching Thrust shoves 30% farther, and Impact damage is 50% higher |
-| Halberd | Long Haft | The blade reaches 15% farther and sweeps 20° wider |
+| Halberd | Long Haft | The blade reaches 15% farther and sweeps 20° wider (both stances, Hook and Whirl) |
 | Quarterstaff | Pilgrim's Staff | Each hit heals 1 more, and Radiance fills 25% faster |
 | Lightbringer | Daybreak | The light gauge fills 30% faster and the Sunlance heals 30% more |
 | Censer | Thick Incense | Incense clouds are 30% bigger and last 2 s longer |
@@ -198,7 +198,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Katana | Honed Edge | The Momentum Burst shoves 30% farther, and caltrops last 2 s longer |
 | Kunai | Shadow Mark | The blink's hit deals 40% more, and marks last 2 s longer |
 | Nunchaku | Iron Links | The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter |
-| Nodachi | Tamahagane | The sweeps and Tenchi's ring reach 15% farther, and Mamori's jabs block shots in a 30° wider cone |
+| Nodachi | Tamahagane | The sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone |
 
 Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,
 the Bo Staff's shove push (`BoStaff.cs`) and full spin, the Fuma throw's starting speed (the oval scales with it) and

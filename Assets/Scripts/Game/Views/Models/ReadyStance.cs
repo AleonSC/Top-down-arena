@@ -23,7 +23,6 @@ namespace Arena
 
         static readonly Dictionary<WeaponId, WpStanceAt[]> WpStances = new Dictionary<WeaponId, WpStanceAt[]>
         {
-            [WeaponId.Halberd] = new[] { St(-2f, 15f, 18f, 20f, 6f, 22f) },               // levelled at the hip (the owner's pick, Dec 26)
             [WeaponId.BoStaff] = new[] { St(4f, 13f, 20f, 16f, -6f, 27f) },               // across the body
             [WeaponId.Quarterstaff] = new[] { St(4f, 14f, 22f, 16f, -6f, 28f, 14f) },     // the same, its lantern up
             [WeaponId.FrostLance] = new[] { St(0f, 14f, 19f, 18f, -1f, 25f) },

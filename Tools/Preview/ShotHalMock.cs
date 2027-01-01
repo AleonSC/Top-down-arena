@@ -5,31 +5,34 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // halmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static bool HalClip(string name, Action frame) {
+    int altIn = 0;
     var env = Environment.GetEnvironmentVariable("HALCLIP"); if (env == null) return false;
     var inv = System.Globalization.CultureInfo.InvariantCulture; Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); int every = q.Length > 1 ? int.Parse(q[1]) : 1;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    bool today = q[0] == "today-rend";  // the Alt in the game now, played by the game: the blade dragged through them on a walk, and let go
-    var m = HalMocks.Of(today ? "sweep" : q[0]); V2 home = new V2(600f, 520f);
+    bool real_ = q[0] == "game";  // the Halberd as it's built, played by the game itself: Reaper's chain, Hook, Pike's chain, Whirl, and a Sweep after it
+    var m = HalMocks.Of(real_ ? "sweep" : q[0]); V2 home = new V2(600f, 520f);
     me.Kit = Kit.Knight; me.Role = Role.Tank; me.Stats = new Stats(); me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.WeaponOf(WeaponId.Halberd); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
     foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", "2.25"), inv); V2 look = new V2(78f, -12f);
-    int from = q.Length > 2 ? int.Parse(q[2]) : Mathf.RoundToInt(m.Real(HalMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? 150 : Mathf.RoundToInt(m.Real(HalMocks.To) * 60f), n = 0;
+    int from = q.Length > 2 ? int.Parse(q[2]) : Mathf.RoundToInt(m.Real(HalMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : real_ ? 480 : Mathf.RoundToInt(m.Real(HalMocks.To) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
-    ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; if (today) ArenaApp.LkLifts.Clear();
+    ArenaApp.LkHome = home; ArenaApp.LkNow = real_ ? null : m; if (real_) ArenaApp.LkLifts.Clear();
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
-      if (today) {
+      if (real_) {
         int at = i; g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear();
         foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-        HostInput = () => new PlayerInput { Move = at >= 10 && at < 62 ? new V2(0.25f, 0.97f) : new V2(0f, 0f), AimAt = me.Pos + new V2(240f, 0f), WeaponAction = at >= 6 && at < 62 };
-        if (i == -30) { me.Pos = me.Disp = home + new V2(-20f, -62f); }
+        // Fire held, and Alt as each chain ends
+        if (i == -30) { altIn = 0; me.Combo = 0; me.HbStance = 0; }
+        if (altIn == 0 && (me.Combo & 7) == 4 && me.FireCd <= 0.02f && i > 0) altIn = 1; else if (altIn == 1 && (me.Combo & 7) == 0) altIn = 0;
+        bool alt = altIn == 1; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = at >= 20 && !alt, WeaponAction = alt };
         foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; }
         Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos; me.Disp = me.Pos;
       } else {      g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear();
@@ -54,7 +57,7 @@ static partial class Shot {
       }
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? "" : HalMocks.Say(t)); }
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : real_ ? "" : HalMocks.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
