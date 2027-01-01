@@ -1,6 +1,6 @@
 # Transfusion Darts rework
 
-**Status: mockups, nothing is in the game.** Three Fire and four Alt to pick from: [pick page](PICKURL). Mockups: `Tools/Preview/dartmock.sh` (`ShotDartMock.cs`).
+**Status: mockups, nothing is in the game.** Three Fire and four Alt to pick from: [pick page](https://claude.ai/artifact/P8nB89eq1RJ81VyTReA9hk). Mockups: `Tools/Preview/dartmock.sh` (`ShotDartMock.cs`).
 
 ## Today
 
