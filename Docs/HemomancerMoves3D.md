@@ -13,7 +13,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 |---|---|---|
 | Tank | Blood Blast | (Reworked: `Docs/BloodBlastRework.md`) a scythe swung round, two rakes, two saws sent out, fists into the floor, a somersault with a crescent; the Alt ridden |
 | | Blood Lash | Its five moves and Alt, whip and all (`LashMoves.cs`) |
-| | Gore Mortar | Braces while it charges, kicks back as it lobs |
+| | Gore Mortar | Crams the first shell in, tears out a rib for the second and his heart for the third, his fist closing as it beats; blasts off, turns over and comes down feet first for the Red Leap |
 | | Leech Tendrils | Leans into the grasp, yanks as it lets go |
 | Healer | Transfusion Darts | Its own chain and Alt (`DartMoves.cs`, `Docs/TransfusionDartsRework.md`) |
 | | Vein Tether | Holds the beam with both hands |

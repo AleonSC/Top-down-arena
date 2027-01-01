@@ -6,7 +6,7 @@ namespace Arena
     /// The Hemomancer's body in the 3D view (Docs/HemomancerMoves3D.md): each swing, shot, Alt, ability and ultimate thrown with all of it, and the blood
     /// that runs to its hands and off them. The effects themselves are their own looks' (BloodBlastLook.cs, ...); the poses are HemoClips.cs's.
     /// Each frame (HmTick, from UpdateJuice) a player's pose is made in three layers: how it stands with that weapon (HmGuardOf), what it's holding on to
-    /// (HmHoldNow: a tether, a drawn mortar, a spray), and the move it's in (HmPlay), each from wherever the last one left it.
+    /// (HmHoldNow: a tether, a spray), and the move it's in (HmPlay), each from wherever the last one left it.
     /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a replicated state (HmWatch).
     /// The pose is the Katana's kind (KtBody), so BmHero and HeroLean take it as theirs; the hands are given in PvFigureArms and what they hold is
     /// turned with them in WpHeld. Not from above, not in first person.
@@ -22,13 +22,12 @@ namespace Arena
             public HmMove Move;
             public float At = -9f, Began = -9f, Pace = 1f;    // the move: since when (its own time), when it was seen, how fast it plays
             public HmHold Hold;
-            public float Held = 0f, HeldBy = 0f;              // since when; the Charge's: how far
+            public float Held = 0f;                          // since when
             public float Clock = -99f, Feet = 0f;
             public V2 Disp;
             // as last seen
             public readonly int[] Es = new int[2];
             public int Stage, Foe, Beats;
-            public float DrawT;
             public bool Grasp, Wall, Spray, Sunk;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
@@ -102,9 +101,7 @@ namespace Arena
                         BlDrop(b);
                     break;
                 case WeaponId.GoreMortar:
-                    if (!first && p.DrawT <= 0f && b.DrawT > 0f)
-                        HmPlay(p, HmMove.Lob);
-                    b.DrawT = p.DrawT;
+                    GkOwnLeap(p, b);  // (GoreMoves.cs)
                     break;
                 case WeaponId.LeechTendrils:
                 {
@@ -167,7 +164,7 @@ namespace Arena
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : HmMove.TetherSnap;
+                    var move = what % 16 == Game.HaReel ? HmMove.HaulIn : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
@@ -177,6 +174,9 @@ namespace Arena
                     break;
                 case FxKind.VolleySwing: case FxKind.CrimsonMaw:
                     SvSee(fx);  // SanguineMoves.cs
+                    break;
+                case FxKind.MortarWind: case FxKind.RedLeap:
+                    GkSee(fx);  // GoreMoves.cs
                     break;
                 case FxKind.NeedleSwarm:
                     if ((int)fx.Pos2.Y == Game.NsFxMaiden)
@@ -217,10 +217,9 @@ namespace Arena
             }
         }
 
-        /// What it's holding on to now, and (the Charge's) how far.
-        HmHold HmHoldNow(Player p, out float by)
+        /// What it's holding on to now.
+        HmHold HmHoldNow(Player p)
         {
-            by = 0f;
             if (p.VeinPoolT > 0f) return HmHold.Sunk;
             if (Game.HarvestHolding(p)) return HmHold.Ball;
             if (p.SprayOn) return HmHold.Spray;
@@ -228,13 +227,6 @@ namespace Arena
             if (p.ShellOn) return HmHold.Shell;
             switch (p.Weapon.Id)
             {
-                case WeaponId.GoreMortar:
-                    if (p.DrawT > 0f)
-                    {
-                        by = Mathf.Clamp01(game.BowCharge(p, p.DrawT));
-                        return HmHold.Charge;
-                    }
-                    break;
                 case WeaponId.LeechTendrils: if (game.GraspOn(p)) return HmHold.Grasp; break;
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
                 case WeaponId.NeedleSwarm: if (p.FlockT > 0f) return HmHold.Swarm; break;
@@ -268,17 +260,17 @@ namespace Arena
             HmWatch(p, b, first);
 
             // under it all: the guard, or what it's holding on to, easing over
-            var hold = HmHoldNow(p, out b.HeldBy);
+            var hold = HmHoldNow(p);
             if (hold != b.Hold)
             {
                 b.Hold = hold;
                 b.Held = now;
             }
             var held = HmHoldOf(hold);
-            float ht = hold == HmHold.Charge ? b.HeldBy : now - b.Held;
-            if (held != null && hold != HmHold.Charge && ht > held.C.End && held.C.End > held.From)
+            float ht = now - b.Held;
+            if (held != null && ht > held.C.End && held.C.End > held.From)
                 ht = held.From + Mathf.Repeat(ht - held.From, held.C.End - held.From);
-            float ease = hold == HmHold.Charge ? 26f : 15f, near = first ? 1f : 1f - Mathf.Exp(-ease * dt), quiet = 1f;
+            float near = first ? 1f : 1f - Mathf.Exp(-15f * dt), quiet = 1f;
             for (int k = 0; k < KtN; k++)
             {
                 float to = guard.At(k, 0f, 0f);
@@ -323,7 +315,7 @@ namespace Arena
             }
             if (held != null && held.Shake > 0f && !FxCalm)
             {
-                float k = held.Shake * (hold == HmHold.Charge ? b.HeldBy * b.HeldBy * 1.4f : 1f) * quiet;
+                float k = held.Shake * quiet;
                 v[KtHand + 1] += 0.5f * k * Mathf.Sin(now * 47f); v[KtHand + 2] += 0.5f * k * Mathf.Sin(now * 61f + 1f);
                 v[KtLeft + 1] += 0.5f * k * Mathf.Sin(now * 53f + 2f); v[KtLeft + 2] += 0.5f * k * Mathf.Sin(now * 43f); v[KtLean] += 0.7f * k * Mathf.Sin(now * 37f);
             }

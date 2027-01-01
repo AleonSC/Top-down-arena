@@ -593,6 +593,8 @@ static partial class Program
                 dummies.Add(e);
             }
             ((System.Collections.IList)typeof(Game).GetField("pendingSwings", bf).GetValue(g)).Clear();  // the last weapon's swings still in flight don't land in this trial
+            foreach (var left in new[] { "goreWinds", "goreShells" })
+                ((System.Collections.IList)typeof(Game).GetField(left, bf).GetValue(g)).Clear();  // (nor the Gore Mortar's shells)
             me.FireCd = 0f; me.Combo = 0; me.ComboT = 0f;
             me.Weapon = w;
             me.Stats.ExtraShots = extra;
@@ -611,7 +613,7 @@ static partial class Program
             {
                 queue.Clear();
                 me.Pos = w.Id == WeaponId.Kusarigama ? center - new V2(70f, 0f)  // within its sickle cut
-                    : w.Id == WeaponId.GoreMortar ? center - new V2(Game.ClotDistance(1f) * me.Stats.ShotSpeedMult, 0f)  // a full charge lobs the clot onto the cluster
+                    : w.Id == WeaponId.GoreMortar ? center - new V2(320f, 0f)  // its shells land at the cursor: on the cluster
                     : w.Id == WeaponId.OutOfAmmo ? center - new V2(50f, 0f)  // its knife chain works close in front of you
                     : w.Melee ? center - new V2(Game.MeleeRange(w.Id) * 0.5f + 40f, 0f) : from;  // knights stand in reach
                 ally.Pos = new V2(560f, 300f);
@@ -997,6 +999,12 @@ static partial class Program
                     }
                     for (int f = 0; f < 60; f++) { g.Enemies.Clear(); me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
                     if (Math.Abs(reached - range) <= 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.GoreMortar)
+                {
+                    // No bullets: its shells land that far from you (goremortar test); the aim line shows it.
+                    if (Math.Abs(range - Game.GoreReach(me)) < 0.5f) pass++; else off.Add(w.Name + " (" + range.ToString("0") + ")");
                     continue;
                 }
                 if (w.Id == WeaponId.SpiritChalk)

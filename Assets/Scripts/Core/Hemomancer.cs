@@ -8,14 +8,7 @@ namespace Arena
     /// health into protection, healers give their own health away, and DPS are strongest near death.
     public partial class Game
     {
-        // The Gore Mortar : hold to charge, let go to lob a clot over enemies. The charge sets only
-        // how far it lands (ClotMin on a tap to ClotMax at full); the splash hits the same at any range, then a big pool
-        // slows enemies and congeals after PoolCongeal (a look only: it never stops them).
-        // Every shot costs ClotCost of your max health (never below the blood floor, HemoFloor); the pools don't heal.
-        public const float ClotMin = 160f, ClotMax = 520f, ClotSplash = 70f, ClotPoolRadius = 130f, ClotPoolTime = 4f, ClotFan = 0.2f, ClotCost = 0.03f;
-        public static float ClotDistance(float c) => ClotMin + (ClotMax - ClotMin) * c;
-        public static float ClotFlight(float c) => 0.45f + 0.3f * c;
-        public static float ClotApex(float c) => 50f + 110f * c;  // how high it flies (drawing only)
+        // (The Gore Mortar: GoreMortar.cs, RedLeap.cs.) Its pools slow enemies and congeal after PoolCongeal: a look only, it never stops them.
         public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
         const float BloodPriceMax = 0.4f, VeinSteal = 0.4f, VeinRange = 300f;
         public const float VeinBeamHalfWidth = 6f;  // Vein Tether's beam (its length and damage per tick are the weapon's Reach and Damage)
@@ -48,28 +41,8 @@ namespace Arena
                     FireBloodBlast(p, aim, dmg, extra);  // the chain of blood weapons (BloodBlast.cs)
                     break;
                 case WeaponId.GoreMortar:
-                {
-                    // The Gore Mortar: lobbed over enemies like the Golem Staff's boulder, as far as the charge sends it;
-                    // the damage doesn't change with the charge. Extra projectiles fan more clots out to the same distance.
-                    float c = BowCharge(p, p.BowShotDraw), flight = ClotFlight(c);
-                    if (!casting)  // the clot is your own blood: a shot costs health (extra clots come free)
-                    {
-                        float paid = PayHealth(p, p.MaxHp * ClotCost, p.Weapon.Name);
-                        if (paid >= 1f)
-                            BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), paid, 0.55f, Sfx.None);
-                    }
-                    int n = 1 + extra;
-                    for (int i = 0; i < n; i++)
-                    {
-                        V2 vel = V2.FromAngle(Fanned(aim, i, n, ClotFan)) * (ClotDistance(c) / flight);  // SpawnBullet adds Velocity Rounds, which send it farther
-                        var b = SpawnBullet(Defs.ClotShot, p.Pos, vel, 0f, flight, w.Damage * dmg, p.Id);
-                        b.Splash = ClotSplash * AreaMult(p);
-                        b.Pool = ClotPoolRadius * AreaMult(p) * p.Stats.PoolSizeMult;  // (Deep Pool: bigger, longer)
-                        b.PoolTime = ClotPoolTime + p.Stats.PoolBonusTime;
-                        b.Burst = 1;  // marks it as landing (MoveBullets)
-                    }
+                    FireGoreMortar(p, dmg, extra);  // Three Shells: the chain's next one (GoreMortar.cs)
                     break;
-                }
                 case WeaponId.LeechTendrils:
                     // Leech Tendrils: no projectile; each tick the tendrils hold on and reach for more (Collide); TickGrasp charges them.
                     pendingGrasps.Add(new Grasp { Owner = p.Id, Aim = aim, Extra = extra, Dmg = w.Damage * dmg * (1f + p.Stats.LeechBlastBonus) });  // (Hungry Tendrils: bigger blast)
@@ -435,22 +408,6 @@ namespace Arena
             BroadcastFx(FxKind.Implode, e.Pos, new Rgba(0.85f, 0.1f, 0.18f), r, 0.35f, Sfx.Explode);
         }
 
-        /// A Gore Mortar's clot landed: it splashes every enemy under it (weapon mods apply to each, as on a melee hit)
-        /// and spreads a pool of blood.
-        void LandClot(Bullet b)
-        {
-            foreach (var e in FoesInCircle(b.Pos, b.Splash, b.Pos, by: b.Owner))
-            {
-                HurtEnemy(e, b.Dmg, b.Owner);
-                OnBulletHit(b, e);
-            }
-            GateLockBlast(b.Pos, b.Splash, b.Owner);  // Warden.cs
-            Player p;
-            if (Players.TryGetValue(b.Owner, out p))
-                AddZone(ZoneKind.BloodPool, p, b.Pos, b.Pool, b.PoolTime);
-            BroadcastFx(FxKind.Ring, b.Pos, Defs.BulletColor(Defs.ClotShot), b.Splash * 1.4f, 0.32f, Sfx.Explode);
-        }
-
         /// A Gore Mortar's pool sets: it crusts over with a thump (only the look: enemies in it are slowed, never stuck).
         void CongealPool(Zone z)
         {
@@ -579,9 +536,9 @@ namespace Arena
             // Tank
             new WeaponDef { Id = WeaponId.BloodLash, BotAlt = BloodLashBotAlt, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0, Damage = 52f, Reach = 185f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach, +1 link per enemy and +1 max Clot", Name = "Blood Lash", FireInterval = 0.62f,
                 Desc = "Primary Fire: A five-step blood whip. Every hit hooks blood links; the last step rips them out for damage and Clot.\n\nAlternative Fire: Thousand Lashes, ten lashes ahead, then one that throws them (9 s cooldown)." },
-            new WeaponDef { Id = WeaponId.GoreMortar, BotAlt = GoreMortarBotAlt, Charge = true, Range = (g, p, w, x) => ClotDistance(g.LiveDraw(p)) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1, Damage = 27f, BotRange = 380f, ExtraDesc = "+1 glob, fanned out", Name = "Gore Mortar", FireInterval = 0.75f,
-                Desc = "Primary Fire: Hold to charge, then lob a blood clot that leaves a slowing pool.\n\nAlternative Fire: Burst Pool, your newest pool erupts: 50 damage to every enemy in it, taunting them for 2 s; the pool is used up (5 s cooldown).",
-                Sound = Sfx.GoreMortarLob, AreaDesc = "splash and pool 25% wider" },
+            new WeaponDef { Id = WeaponId.GoreMortar, BotAlt = GoreMortarBotAlt, Range = (g, p, w, x) => GoreReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1, Damage = 27f, BotRange = 380f, ExtraDesc = "+1 glob, +4 bones, and the heart bursts 15% harder", Name = "Gore Mortar", FireInterval = 0.82f,
+                Desc = "Primary Fire: Three Shells, lobbed at your cursor for 3% health each: a glob that leaves a slowing pool, a bone that rains spikes and pins, a heart that pulls them in, then bursts and throws them.\n\nAlternative Fire: Red Leap, blast off the floor, shell your landing spot, then crash down on them: throws and taunts (9 s cooldown).",
+                AreaDesc = "every blast and pool 25% wider" },
             new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Cone = true, Range = (g, p, w, x) => p.Def.BodyR + g.GraspReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 80f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril and +20 px reach", Name = "Leech Tendrils", FireInterval = 0.1f,
                 Desc = "Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up.\n\nAlternative Fire: Reel, every enemy the tendrils hold is yanked to you (heavies and bosses stay put) and hit for 10, +20 a second it was held (up to 40), then let go (6 s cooldown).",
                 Sound = Sfx.LeechGrab, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
@@ -650,7 +607,7 @@ namespace Arena
                 Apply = s => { s.HealthCostMult *= 0.8f; s.KillHeal += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodLash }, MaxStacks = 2, Name = "Crimson Whip", Desc = "The Blood Lash reaches 20% farther, each enemy holds one more link, and each Clot stack cuts 1% more damage",
                 Apply = s => { s.LashReachMult += 0.2f; s.LashLinkBonus++; s.ClotCutBonus += 0.01f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GoreMortar }, MaxStacks = 2, Name = "Deep Pool", Desc = "The Gore Mortar's pool is 30% bigger and lasts 2 s longer",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GoreMortar }, MaxStacks = 2, Name = "Deep Pool", Desc = "The Gore Mortar's pools are 30% bigger and last 2 s longer",
                 Apply = s => { s.PoolSizeMult += 0.3f; s.PoolBonusTime += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.LeechTendrils }, MaxStacks = 2, Name = "Hungry Tendrils", Desc = "Leech Tendrils charge 30% faster, and their bursts hit 15% harder",
                 Apply = s => { s.LeechDrainMult += 0.3f; s.LeechBlastBonus += 0.15f; } },
