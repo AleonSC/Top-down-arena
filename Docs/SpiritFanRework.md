@@ -1,10 +1,6 @@
-# Spirit Fan rework (design)
+# Spirit Fan rework
 
-Status: **mockup** (Jan 1): nothing is in the game. The owner picks one Fire (or builds a chain) and one Alt on the pick page.
-
-Pick page: <https://claude.ai/artifact/F69jmjJR2Ntoi8WTppzeRq>. Picks are in its db (`picks`): a card's id, `chain-own` for the chain. Clips: `Tools/Preview/fanmock.sh 1 <look> ...`
-(`ShotFanMock.cs`); `today` and `today-alt` are played by the game on the same spots, the rest is acted out.
-**Damage, heals and cooldowns are first guesses**; the clips don't show them.
+**Status: built. The owner picked `updraft` (Updraft, Fire) and `great` (Great Fan, Alt)** on the [pick page](https://claude.ai/artifact/F69jmjJR2Ntoi8WTppzeRq). Rules: `Core/SpiritFan.cs`, `Core/GreatFan.cs`; look: `Game/Views/Models/FanMoves.cs`; clips of the real thing: `Tools/Preview/fanclip.sh`. The others stay mockups: `Tools/Preview/fanmock.sh` (`ShotFanMock.cs`).
 
 ## Before
 
@@ -31,7 +27,9 @@ Pick page: <https://claude.ai/artifact/F69jmjJR2Ntoi8WTppzeRq>. Picks are in its
 
 Heavies and bosses take the damage but aren't moved, lifted or tripped.
 
-## Open
+## As built
 
-- The Gale Fan card (+25% reach, +30% heal) should fit any pick: reach is the cone, the run, the flight; its text may need a change.
-- Is Fire held (the chain runs by itself) or pressed? Planned: held, as now.
+- Fire held runs the chain, as before; a press during a swing is kept. It starts over a second after the last one, and a parry drops the swing but keeps its place.
+- The clump forms at your cursor, 60 to 140 px out (56% of the reach). The Lift and the Downburst go for it while your cursor is within 90 px of it, else for your cursor.
+- Gale Fan (+25% reach, +30% healing) lengthens the Draw and the Great Fan. Each extra projectile: +15% damage and healing.
+- The Great Fan: 8 s cooldown, 20 damage, 240 px, 104 px throw, heals 10; each shot it turns does 12. No Fire while it grows and sweeps (1 s).

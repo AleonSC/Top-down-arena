@@ -6,9 +6,7 @@ namespace Arena
     /// The late Alts of the Healer Ninja's Spirit Fan and the Engineer's three robot weapons (hub: LateAlts.cs). Each goes over
     /// Msg.WeaponDash with its WeaponAlt kind; the host keeps the cooldown on its clock (Player.NeAltReadyAt), your own screen in
     /// neLocalCd (the ring under you). No wire change: the robots' Alt states ride Minion.Stacks' spare bits (NeBit*), the rest is FX.
-    ///   - Spirit Fan, Spirit Gale (WeaponAlt.SpiritGale, SgCd): one big 180° gust SgReach px out: every enemy shot in it turns
-    ///     into one of your gust shots flying outward (SgShotDmg; marked by SgShotSpin so the look can tell them from the
-    ///     fan's puffs), enemies are shoved SgShove px (not heavies or bosses), allies in it healed SgHeal. FxKind.SpiritGale.
+    ///   - Spirit Fan, the Great Fan (WeaponAlt.GreatFan, GreatFanCd): its rules are in GreatFan.cs.
     ///   - Iron Fist, Ram (WeaponAlt.Ram, BdzCd): the Tank Bot charges to your cursor (up to BdzReach from it, at
     ///     BdzSpeed), hitting each enemy on its path for BdzDmg and shoving it aside, then taunts the regular enemies within
     ///     BdzTaunt px for BdzTauntT s (they go for the bot: NeTauntTarget, from RobotTarget). FxKind.BotRam.
@@ -20,8 +18,6 @@ namespace Arena
     public partial class Game
     {
         // --- Numbers ---
-        public const float SgCd = 6f, SgReach = 220f, SgHalf = MathX.Pi / 2f, SgShove = 90f, SgHeal = 10f;
-        public const float SgShotDmg = 12f, SgShotSpeed = 600f, SgShotLife = 0.75f, SgShotSpin = 0.0001f, SgFxDur = 0.55f;
         public const float BdzCd = 8f, BdzReach = 450f, BdzSpeed = 1100f, BdzDmg = 30f, BdzAside = 80f;
         public const float BdzTaunt = 200f, BdzTauntT = 3f;
         public const float TriageCd = 8f, TriageReach = 500f, TriageHeal = 40f, TriageSpeed = 1400f;
@@ -31,16 +27,16 @@ namespace Arena
         /// Minion.Stacks on a robot (replicated): bit 1 sent at a target (TickBot), and these.
         public const int NeBitOverdrive = 2, NeBitRam = 4, NeBitTriage = 8;
 
-        public static readonly Rgba SgJade = new Rgba(0.6f, 1f, 0.82f), BdzAmber = new Rgba(1f, 0.71f, 0.28f),
+        public static readonly Rgba BdzAmber = new Rgba(1f, 0.71f, 0.28f),
             OdHeat = new Rgba(1f, 0.42f, 0.12f);
 
         /// The Alt kind of a weapon of this group, 0 if not one.
         static byte NeAltOf(WeaponId id) =>
-            id == WeaponId.SpiritFan ? WeaponAlt.SpiritGale : id == WeaponId.IronFist ? WeaponAlt.Ram
+            id == WeaponId.SpiritFan ? WeaponAlt.GreatFan : id == WeaponId.IronFist ? WeaponAlt.Ram
             : id == WeaponId.StasisGun ? WeaponAlt.Triage : id == WeaponId.VectorBlade ? WeaponAlt.Overdrive : (byte)0;
 
         public static float NeAltCdOf(WeaponId id) =>
-            id == WeaponId.SpiritFan ? SgCd : id == WeaponId.IronFist ? BdzCd : id == WeaponId.StasisGun ? TriageCd : id == WeaponId.VectorBlade ? OdCd : 0f;
+            id == WeaponId.SpiritFan ? GreatFanCd : id == WeaponId.IronFist ? BdzCd : id == WeaponId.StasisGun ? TriageCd : id == WeaponId.VectorBlade ? OdCd : 0f;
 
         // --- Your own game ---
 
@@ -53,7 +49,7 @@ namespace Arena
             byte kind = NeAltOf(me.Weapon.Id);
             if (kind == 0 || !pressed || neLocalCd > 0f)
                 return false;
-            if (kind != WeaponAlt.SpiritGale)
+            if (kind != WeaponAlt.GreatFan)
             {
                 var bot = NeReadyBot(me);
                 if (bot == null || kind == WeaponAlt.Triage && NeTriagePick(bot.Pos) == null)
@@ -71,7 +67,7 @@ namespace Arena
         }
 
         public static Rgba? NinjaEngineerAltColor(WeaponId id) =>
-            id == WeaponId.SpiritFan ? SgJade : id == WeaponId.IronFist ? BdzAmber
+            id == WeaponId.SpiritFan ? FanJade : id == WeaponId.IronFist ? BdzAmber
             : id == WeaponId.StasisGun ? Kits.Get(MinionKind.MedicBot).Color : id == WeaponId.VectorBlade ? OdHeat : (Rgba?)null;
 
         /// The player's robot once it has built in (any screen: Wind 2-3 is building, replicated), or null.
@@ -113,13 +109,13 @@ namespace Arena
 
         bool HostNinjaEngineerAlts(Player p, int kind, V2 target)
         {
-            if (kind != WeaponAlt.SpiritGale && kind != WeaponAlt.Ram && kind != WeaponAlt.Triage && kind != WeaponAlt.Overdrive)
+            if (kind != WeaponAlt.GreatFan && kind != WeaponAlt.Ram && kind != WeaponAlt.Triage && kind != WeaponAlt.Overdrive)
                 return false;
             if (NeAltOf(p.Weapon.Id) != kind || p.Downed || p.StunT > 0f || hostClock < p.NeAltReadyAt || State == MatchState.GameOver)
                 return true;
-            if (kind == WeaponAlt.SpiritGale)
+            if (kind == WeaponAlt.GreatFan)
             {
-                HostSpiritGale(p, target);
+                HostGreatFan(p);
                 return true;
             }
             var bot = BotOf(p);
@@ -146,39 +142,6 @@ namespace Arena
             }
             p.NeAltReadyAt = hostClock + NeAltCdOf(p.Weapon.Id);
             return true;
-        }
-
-        /// Spirit Gale: the 180° gust toward `aimAt`.
-        void HostSpiritGale(Player p, V2 aimAt)
-        {
-            p.NeAltReadyAt = hostClock + SgCd;
-            float aim = (aimAt - p.Pos).Angle, reach = SgReach * p.Stats.FanReachMult;  // (Gale Fan reaches it too)
-            var turned = new List<Bullet>();
-            foreach (var b in Bullets.Values)
-                if (Defs.IsEnemyShot(b.Kind) && !Defs.Unblockable(b.Kind) && !b.Pos.FartherThan(p.Pos, reach + b.Radius) && AngleTo(p.Pos, b.Pos, aim) <= SgHalf)
-                    turned.Add(b);
-            foreach (var b in turned)
-            {
-                KillBullet(b.Id);
-                V2 away = AwayFrom(b.Pos, p.Pos, V2.FromAngle(aim));
-                SpawnBullet(Defs.GustShot, b.Pos, away * SgShotSpeed, SgShotSpin, SgShotLife, SgShotDmg * p.Stats.DmgMult, p.Id);
-            }
-            var shoved = new List<Enemy>();
-            foreach (var e in FoesInCone(p.Pos, aim, SgHalf, reach, by: p.Id))
-                shoved.Add(e);
-            foreach (var e in shoved)
-            {
-                V2 away = AwayFrom(e.Pos, p.Pos, V2.FromAngle(aim));
-                WindHit(e, away);  // Wind.cs
-                if (!Heavy(e))
-                    KnockEnemy(e, away * SgShove);
-            }
-            float heal = SgHeal * p.Stats.FanHealMult;
-            foreach (var q in Players.Values)
-                if (q.Id != p.Id && !q.Downed && TtInCone(p.Pos, aim, SgHalf, reach, q))
-                    Heal(q, heal, p, "Spirit Gale");
-            p.Run.ShotsFired++;
-            BroadcastFx(FxKind.SpiritGale, p.Pos, new V2(aim, SgHalf), SgJade, reach, SgFxDur, Sfx.TessenGust);
         }
 
         /// Host, from TickBot: a robot mid-dash moves itself (true: TickBot does nothing else this tick).
@@ -269,6 +232,7 @@ namespace Arena
             foreach (var p in Players.Values)
                 if (p.NeOverdriveT > 0f)
                     p.NeOverdriveT = p.Weapon.Id == WeaponId.VectorBlade && BotOf(p) != null ? Math.Max(0f, p.NeOverdriveT - dt) : 0f;
+            TickGreatFans(dt);  // (GreatFan.cs)
             neDrop.Clear();
             foreach (var kv in neRushes)
                 if (!Minions.ContainsKey(kv.Key))
@@ -302,16 +266,6 @@ namespace Arena
         }
 
         // --- Bots (WeaponDef.BotAlt, BotWeaponAlt.cs) ---
-
-        /// The Spirit Gale when shots are coming in, or into a crowd in front.
-        static bool SpiritFanBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            if (g.NeLocalCd > 0f || v.Incoming < 2 && v.Near < 3)
-                return false;
-            if (v.ShootAt != null)
-                aimAt = v.ShootAt.Pos;
-            return g.Tap(true, 1f);
-        }
 
         /// Ram into what the bot shoots at, once its robot is out and a few enemies are about.
         static bool IronFistBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

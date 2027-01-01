@@ -92,7 +92,7 @@ namespace Arena
             { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Bear Rush (7 s cooldown): a charge through the dummies
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 10.5f, 3.5f), () => g.ShowcaseWolves(me, 4)) },  // Moon Howl (10 s cooldown); kills would grow the pack (10 each), too slow for a preview
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },       // the Rivet Fan (5 s cooldown)
-            { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },       // the Spirit Gale (6 s cooldown)
+            { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },       // the Great Fan (8 s cooldown)
             // The robot weapons: the preview never pulls the trigger, so the robot is put out first (and you hurt, for Triage).
             { WeaponId.IronFist, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },     // Ram (8 s cooldown)
             { WeaponId.StasisGun, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },    // Triage (8 s cooldown)

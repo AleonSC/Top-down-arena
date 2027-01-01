@@ -108,6 +108,10 @@ namespace Arena
         Excalibur,  // Excalibur: the DPS Knight's giant sword (Radius = Game.ExcFxWave/ExcFxJudge: a shockwave from Pos to Pos2 at its full reach; ExcFxBurst: the sword bursting at Pos; ExcFxDraw: the shaft of light, Pos2.X = the caster's id; Core/Excalibur.cs, Game/ExcaliburLook.cs)
         Exsanguinate,
         EyeGust,  // EyeGust: an Eye of Calm's final gust (Pos = the caster, Pos2 = (their id, 1 mastered / 0), Radius = the wall's reach; Core/EyeOfCalm.cs, Game/EyeOfCalmLook.cs)
+        FanDownburst,  // the Spirit Fan's Downburst landing (Pos = where, Pos2.X = whose, Radius = its reach; Core/SpiritFan.cs, Game/Views/Models/FanMoves.cs)
+        FanHit,  // an enemy the Spirit Fan hit (Pos = where, Pos2 = (whose, the step: Game.FanDraw.. or FanSteps for the Great Fan), Radius = its size)
+        FanStep,  // a swing of its chain (Pos = the Ninja, Pos2 = where it goes, Radius = id * 10 + the step: Game.FanDraw.., FanBroken takes the last one back)
+        FanWhirl,  // the whirlwind its Lift throws them up in (Pos = where, Pos2.X = whose, Radius = its reach)
         FistShove,
         FlakBurst,  // a Flak Cannon shell going off (Pos where, Pos2 (whose, Game.FlakSkip.. which kind), Radius its reach; Core/FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
         FlashFire,  // FlashFire: the DPS Elementalist's Flash Fire for its life (Pos = the middle, Pos2 = (the caster's id, the fire's life), Radius = its radius; Core/FlashFire.cs, Game/FlashFireLook.cs)
@@ -134,6 +138,8 @@ namespace Arena
         GrappleHook,  // the Grapple card's rope and hook (Grapple.cs; GrappleLook.cs): Pos where it left, Pos2 where it catches, Radius owner id x 10 + what it caught
         GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
+        GreatFan,  // the Spirit Fan's Alt from its press (Pos = the Ninja, Pos2.X = whose, Radius = its reach; Core/GreatFan.cs, Game/Views/Models/FanMoves.cs)
+        GreatFanSweep,  // ...and swept (Pos2 = (whose, the aim))
         GreatHit,
         GrimoireArc,  // the Grimoire's Chain arc jumping from Pos to Pos2 (Radius = which jump, 0 first; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
         GrimoireNova,  // the Grimoire's Nova ring round Pos (Radius = its reach; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
@@ -273,7 +279,6 @@ namespace Arena
         Spark,
         SpawnGate,  // a single enemy's gate (Pos = where it opens, Pos2 = Pos + the way it faces x 100, Radius = its size, Color = the enemy's colour, Dur = SpawnGates.OpenTime + CloseTime; Core/SpawnGates.cs, Game/SpawnGateLook.cs)
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
-        SpiritGale,  // the Spirit Fan's Spirit Gale (Pos = you, Pos2 = (aim, half-angle), Radius = reach; NinjaEngineerAltsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
         StaffBeam,  // StaffBeam: the Quarterstaff's Lighthouse, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
@@ -649,6 +654,10 @@ namespace Arena
         EyeCast,
         EyeHum,
         EyeRelease,
+        FanDownburst,  // The Spirit Fan (FanSoundBank.cs): its chain's landing, its three swings; the Great Fan opening, and swept. Sent.
+        FanDraw,
+        FanLeap,
+        FanLift,
         FlailCatch,
         FlailReel,
         FlailRupture,
@@ -732,6 +741,8 @@ namespace Arena
         GrappleLatch,  // ...and catching: a metal clank. Sent.
         Graze,  // Graze (Graze.cs, GrazeSoundBank.cs): an enemy shot skimming past you. Played by your own screen, never sent.
         GreatCrash,
+        GreatFanGrow,
+        GreatFanSweep,
         GreatHit,
         GreatHitHeavy,
         GreatHurl,
@@ -1167,7 +1178,6 @@ namespace Arena
         SpiritAvatarCleave,
         SpiritAvatarRelease,
         SpiritAvatarRise,
-        SpiritFanGust,
         SpiritWardBreak,
         SpiritWardSeal,
         SpriteRise,

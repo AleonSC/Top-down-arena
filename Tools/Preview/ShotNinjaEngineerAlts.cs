@@ -5,7 +5,7 @@ using Arena;
 
 // NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>]: the late Alts of the Spirit Fan and the robot weapons
 // (Core/NinjaEngineerAlts.cs, Game/NinjaEngineerAltsLook.cs) played through the real game, the Alt pressed 0.3 s in:
-//   gale: you a Healer Ninja at (520, 450), enemy shots coming in and grunts in front, a hurt friend at (650, 540) (default 0.2 s);
+//   gale: you a Healer Ninja at (520, 450), enemy shots coming in and grunts in front, a hurt friend at (650, 540) (the Great Fan; default 0.72 s: mid-sweep);
 //   ram: you a Tank Engineer, the Tank Bot charging from (470, 450) through a line of grunts to (880, 450) (0.25 s: mid-charge;
 //     0.5 s: the stop and the taunt);
 //   triage: you a Healer Engineer, the Medic Bot dashing to a hurt friend at (820, 540) (0.3 s: the heal);
@@ -16,7 +16,7 @@ static partial class Shot {
     string mode = Environment.GetEnvironmentVariable("NEALT");
     if (mode == null) return;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
-    float after = float.Parse(Environment.GetEnvironmentVariable("NEALTT") ?? (mode == "gale" ? "0.2" : mode == "ram" ? "0.25" : mode == "triage" ? "0.3" : "1"), inv);
+    float after = float.Parse(Environment.GetEnvironmentVariable("NEALTT") ?? (mode == "gale" ? "0.72" : mode == "ram" ? "0.25" : mode == "triage" ? "0.3" : "1"), inv);
     var gm = host.Game; gm.Bot = false;
     var bf = BindingFlags.NonPublic | BindingFlags.Instance;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", bf);
