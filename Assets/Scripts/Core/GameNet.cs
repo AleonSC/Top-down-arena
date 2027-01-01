@@ -862,7 +862,7 @@ namespace Arena
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
             SyncKatana(s, p);  // Katana.cs
-            s.Byte(ref p.BoStep);
+            SyncBoStaff(s, p);  // BoStaff.cs
             s.Byte(ref p.Radiance);  // the Quarterstaff's Radiance (Quarterstaff.cs)
             s.Bool(ref p.StaffBeam);  // and its Lighthouse planted
             byte relic = (byte)p.Relic;

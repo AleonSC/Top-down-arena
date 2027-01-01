@@ -69,6 +69,7 @@ namespace Arena
         public byte Tessen;           // a Twin Tessen step (1-5, 6 the Petal Spin's second turn; TwinTessen.cs): Breeze, its healing and petals
         public byte Vg;               // a Vowguard hit (Vowguard.cs): 1 a Valor link (lights Faith), 2 any other; the parry and the switch take back one still winding up
         public bool Nod;              // a Nodachi hit (Nodachi.cs): the parry and the stance switch take back one still winding up
+        public byte Bo;               // a Bo Staff hit (BoStaff.cs): 1 pushes away from where it's struck, 2 straight ahead; the parry and the switch take back one still winding up
         public int BlastPress;        // != 0: a Blood Blast cut, this press's number: what it hits gets one blood stack per press (BloodBlast.cs)
     }
 
@@ -256,7 +257,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Bo > 0 || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.CenserStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -266,8 +267,6 @@ namespace Arena
                 BroadcastFx(FxKind.Ring, circleAt, GreatRingColor, s.Circle, 0.4f, Sfx.GreatCrash);
             else if (circle)  // the Warhammer's slam: its power rides in the colour's alpha, its radius in the effect's
                 BroadcastFx(FxKind.Jab, origin, circleAt, HammerBoomColor.WithAlpha(0.2f + 0.8f * s.Power), s.Circle, 0.26f, s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
-            else if (box && p.Weapon.Id == WeaponId.BoStaff)  // the Bo Staff's jab: a thrust, drawn like the Rapier's (MeleeLooks.cs)
-                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), -0.3f, 0.24f, s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else if (box)
                 BroadcastFx(FxKind.Jab, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), s.HalfWidth, 0.26f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
@@ -382,6 +381,8 @@ namespace Arena
                 MeleeWeightCue(p, hits.Count, s.Dmg);  // the melee weapons without a cue of their own: your hit-pause and shake (MeleeHit.cs)
             if (s.Nod && hits.Count > 0)
                 BroadcastSound(Sfx.NodHit);  // the Nodachi bit something (the step's own sound was sent at the press)
+            if (s.Bo > 0 && hits.Count > 0)
+                BroadcastSound(Sfx.BoHit);  // the Bo Staff struck something (the step's own sound was sent at the press)
             if (s.Vg > 0 && hits.Count > 0)
             {
                 VgLanded(p, s, hits.Count);  // a Vowguard link lights Faith (Vowguard.cs)
@@ -445,6 +446,11 @@ namespace Arena
                 {
                     if (knock > 0f && !Heavy(e))
                         KnockEnemy(e, TreantKnockDir(s, origin, circleAt, e.Pos, dir) * knock);
+                }
+                else if (s.Bo == 2)  // a Bo Staff's end driven into them: straight ahead
+                {
+                    if (knock > 0f && !Heavy(e))
+                        KnockEnemy(e, dir * knock);
                 }
                 else if (s.Drive)
                 {
