@@ -134,7 +134,7 @@ namespace Arena
             // --- Hemomancer ---
             { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Puppet Flail (10 s cooldown)
-            { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 4f, 2f) },     // Hemorrhage on the dummy (a charge back every click)
+            { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 9.5f, 2f) },   // Dead Weight on the dummies (9 s cooldown)
             { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },     // the Iron Maiden round the dummy (10 s cooldown)
             { WeaponId.EmbolusSpears, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => StickSpears(g, me)) },     // burst the spears
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)

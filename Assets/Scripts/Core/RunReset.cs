@@ -44,10 +44,10 @@ namespace Arena
             // Ninja
             fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); tessenRuns.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
-            blastReturns.Clear(); bsHits.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear();
+            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear();
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
-            arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); falling.Clear(); flashFires.Clear();
+            arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();
             frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); liveRuns.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
             cwFirst.Clear(); cwSeenAt.Clear(); cwWiredT.Clear();
             // Arcanist
@@ -75,7 +75,7 @@ namespace Arena
         /// Your own game's cooldowns and steps that hadn't run out: a new run starts with everything ready.
         void ResetLocalCooldowns()
         {
-            strawDollLocalCd = 0f;
+            strawDollLocalCd = weightLocalCd = 0f;
             drawT = -1f;
             System.Array.Clear(hemoAltCd, 0, hemoAltCd.Length);
             ResetBullLocal();  // Bulldoze.cs

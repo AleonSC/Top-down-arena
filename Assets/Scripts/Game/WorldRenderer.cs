@@ -284,6 +284,7 @@ namespace Arena
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
             DrawSwarms(t);     // the Needle Swarm: its ring, Murmuration and the Iron Maiden (Views/Models/SwarmMoves.cs)
             DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)
+            DrawBloodMoons(t);  // the Implosion's Blood Moons and its Dead Weight (ImplosionLook.cs, DeadWeightLook.cs)
             DrawChalk();       // the Spirit Chalk's Living Drawings and its Whale Breach (Views/Models/ChalkMoves.cs)
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
@@ -465,7 +466,6 @@ namespace Arena
             PruneDarts();  // Poison Dart's stuck darts (PoisonDartLook.cs)
             DrawBambooGroveBack(t);  // Bamboo Grove's far stalks, behind the enemies (BambooGroveLook.cs)
             DrawFlashFireBack(t);  // Flash Fire's far flames, behind the enemies (FlashFireLook.cs)
-            DrawCollapseUnder(t);  // the reworked Implosion: dark cores, the collapse, Hemorrhage's thorns (ImplosionLook.cs)
             DrawDevourerUnder(t);  // the Devourer under the floor, its back out of it (the 3D view: DevourMoves.cs)
             DrawBossShowsUnder(t);  // a boss coming or falling: the floor under it (BossShowIn.cs, BossShowOut.cs)
             segTol = CrowdTol();
@@ -510,7 +510,6 @@ namespace Arena
             DrawImplodeMark(t);
             EfEnd();
             EfAir();
-            DrawCollapseOver(t);  // the reworked Implosion: threads, sigils, the blast (ImplosionLook.cs)
             DrawTauntMarks(t);  // enemies a taunt has turned on its caster (AbilityLooks.cs)
             EfEnd();
             DrawKnightDpsOver(t);  // the Drawbridge falling, the Gauntlet's crests (KnightDpsLook.cs)

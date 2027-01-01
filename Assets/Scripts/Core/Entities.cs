@@ -32,6 +32,7 @@ namespace Arena
         BlastTide,
         Bleed,
         BloodFreeze,
+        BloodMoons,  // the Implosion's fourth press (Pos = the enemy, Pos2 = (whose, its id), Radius = the blast's reach): its moons fall into it, and at Game.ImplodeFall it goes off (Core/Implosion.cs, Game/ImplosionLook.cs)
         BloodSeed,  // a Blood Garden seed flying from Pos to Pos2 over Dur (BloodGarden.cs, Game/BloodGardenLook.cs)
         BloodShell,
         BoilEnd,  // BoilEnd: Blood Boil ending, a burst of steam off the Hemomancer (Pos = where, Pos2.X = their id; Core/BloodBoil.cs, Game/BloodBoilLook.cs)
@@ -95,6 +96,7 @@ namespace Arena
         DartLand,  // ...they come down on an enemy (Pos = it, Pos2 = (the thrower's id, its id), Radius = its size)
         DartSwing,  // ...a move of the chain begins (Pos2 = (id, Game.DartRight... or DartBroken: the last one's taken back), Radius = s until it lands)
         DartTear,  // ...all of them torn out into the ring (Pos = its middle, Pos2 = (id, how many; 0: they only fall out), Radius = the pace)
+        DeadWeight,  // its Alt, from the press (Pos = where, Pos2.X = whose, Radius = its size; Core/DeadWeight.cs, Game/DeadWeightLook.cs)
         DeathLotus,
         Debris,
         DebtCoin,
@@ -176,7 +178,6 @@ namespace Arena
         HeartPulse,
         HeatDump,
         HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
-        Hemorrhage,
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -184,7 +185,6 @@ namespace Arena
         HoneyHarvest,
         ImpBurst,  // an imp, or a few on one enemy, going off (Pos2 = (how many, whose back), Radius = its reach; Core/ImpCaller.cs, Game/ImpCallerLook.cs); ImpSnap: the finger snap that lights them (Pos2.X = the player's id)
         Implode,
-        ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         ImpSnap,
         IronLion,  // the Tank Soldier's Roar (Pos = where it stood, Pos2 = (the player's id, its way), Radius = 0: the breath drawn in; else the roar, and its reach; Core/Roar.cs, Game/Views/Models/IronLion.cs)
         Jab,
@@ -637,6 +637,8 @@ namespace Arena
         DartTear,
         DartThrow,
         DartVolley,
+        DeadWeightRise,  // The Implosion (SpellWeaponSoundBank.cs): a moon hooked, the three coming down and the blast, Dead Weight going up, and down. Sent.
+        DeadWeightSlam,
         DecoyFold,
         DecoyPop,
         DecoySqueak,
@@ -850,8 +852,6 @@ namespace Arena
         IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
         ImpBurst,  // The Imp Caller (ThrowWeaponSoundBank.cs): imps going off, one landing on a back, the finger snap; RingDance, RingDanceBat: the dance, a shot batted away.
         ImpLatch,
-        ImplodeBlast,
-        ImplodeSqueeze,
         ImpRise,
         ImpSend,
         ImpSnap,
@@ -978,7 +978,9 @@ namespace Arena
         MeteorFull,
         MeteorGrow,
         MeteorImpact,
+        MoonHook,
         MoonHowl,
+        MoonsFall,
         MyDomainCast,  // My Domain (ArcanistAbilitySoundBank.cs): time stopping, a stored hit landing, time starting again.
         MyDomainHit,
         MyDomainRelease,
@@ -1611,9 +1613,6 @@ namespace Arena
         public float LeashT, LeashCd;
         public float GrazeGap;                        // host: until the next graze can count (Graze.cs)
         public int Grazes;                            // grazes this run: the host's count for everyone, a client's for its own player (Graze.cs; the HUD flashes the ultimate on a new one)
-        public int ClTarget, ClStage;                 // Implosion: the enemy Collapse is building on and its stage 1-4 (replicated; Implosion.cs); ClT: seconds since the click (replicated)
-        public float ClT;
-        public int HemoCharges = Game.HemoMax;        // Implosion's Alt, Hemorrhage: charges left (replicated; each Implosion click on an enemy gives one back)
         public int BsTarget;                          // Blood Brawler: the marked enemy (replicated; BloodBrawler.cs); BsT: the thread's time left (replicated)
         public float BsT;
         public float PuppetT, PuppetArc, PuppetCd;    // its Puppet Flail (BloodBrawlerPuppet.cs): s since the press (0: none) and the angle it starts from (replicated); cooldown (host)
