@@ -1,6 +1,6 @@
 # Calling weapons rework
 
-**Status: waiting for the owner's picks** from PICKPAGE. Nothing is in the game yet.
+**Status: waiting for the owner's picks** from https://claude.ai/artifact/46rzU2r4c554Sbb8ML63QR. Nothing is in the game yet.
 
 The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two whole reworks for each, beside today's. A replacing or second-slot weapon gets a Fire and an Alt; a shoulder mount works by itself and has no Alt.
 
