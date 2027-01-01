@@ -70,7 +70,8 @@ namespace Arena
         CenserStep,
         CereBlock,
         CereBreak,
-        ChainRod,  // Chain Light's Storm Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/ChainRodLook.cs)
+        ChainCrack,  // Chain Light (LiveChain.cs, ChainWheel.cs; Game/Views/Models/ChainMoves.cs): the Chain Wheel cracked down, the wheel (Pos2 = whose, and 1 when broken off), and below a link going off, one joining, the light on its way down (Radius: LiveUnpack).
+        ChainWheel,
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
@@ -178,11 +179,13 @@ namespace Arena
         LanceStep,
         LeapSlam,
         Lifeline,
-        LightCone,
         LightMark,
         LightShaft,
         LightStep,
         Link,
+        LiveBlast,
+        LiveLink,
+        LiveRun,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
         LowWallSmash,  // LowWallSmash: a Heavy or a boss going through a low wall (Pos = its middle, Pos2 = half its width and height; Core/LowWalls.cs, Game/LowWallLook.cs)
@@ -506,8 +509,8 @@ namespace Arena
         CenserWhirl,
         CereBreak,
         CereSummon,  // Ceremonial Armor (CeremonialArmorSoundBank.cs): a plate summoned (a chime, the drop and the click into its slot, 0.55 s in), a plate shattering. Sent.
-        ChainLightArc,
-        ChainLightCone,
+        ChainWheelCrack,
+        ChainWheelSpin,
         ChakraReservesRefresh,
         ChakraReservesThread,
         ChaliceOfLifeCast,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -838,6 +841,12 @@ namespace Arena
         LitTankHatch,
         LitTankLand,
         LitTankWarn,
+        LiveChainBlast,
+        LiveChainBurn,
+        LiveChainEnd,
+        LiveChainLink,
+        LiveChainRun,
+        LiveChainThrow,
         LumenWardCast,
         LungerDie,
         LungerLand,
@@ -1070,7 +1079,7 @@ namespace Arena
         ShotKunai,  // The Ninja DPS (NinjaSoundBank.cs, the Shinobi set of Docs/Mockups/ninja-dps-sounds.html): the Kunai's whoosh (named Shot so it uses the Weapons; volume), its blink, Shadow Step's smoke and its strike, Vanish, Blade Fan opening and flying out, and Death Lotus darkening the arena. Sent, so quieter for allies.
         ShotNova,
         ShotPistol,
-        ShotRepulse,  // The Air Cannon's blast, and Chain Light's cone and its first arc (SoundBank.cs recipes; named Shot/Spell so they use the Weapons volume).
+        ShotRepulse,  // The Air Cannon's blast (SoundBank.cs; named Shot so it uses the Weapons volume).
         ShotRifle,
         ShotSeed,
         ShotSeedHit,
