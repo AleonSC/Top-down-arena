@@ -33,6 +33,7 @@ namespace Arena
                 case WeaponId.GolemStaff: return new CamProfile(0.045f, 5f, 0.026f, 6f);  // the boulder heaved and hurled
                 case WeaponId.GoreMortar: return new CamProfile(0.04f, 5f, 0.02f, 5f);    // a lob
                 case WeaponId.ArcLightning: return new CamProfile(0.035f, 3f, 0.018f, 3f); // tags gathered, the chain let go
+                case WeaponId.WolfWhistle: return new CamProfile(0.035f, 3f, 0.018f, 3f);  // marks gathered, the pack sent
                 case WeaponId.ImpCaller: return new CamProfile(0.03f, 3f, 0.015f, 2f);    // the finger snap, the lightest
                 default: return default(CamProfile);
             }

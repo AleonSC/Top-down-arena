@@ -129,9 +129,9 @@ namespace Arena
                 firingWeapon = false;
                 return;
             }
-            if (p.Weapon.Id == WeaponId.LeechTendrils || p.Weapon.Id == WeaponId.ArcLightning)
+            if (p.Weapon.Id == WeaponId.LeechTendrils || p.Weapon.Id == WeaponId.ArcLightning || p.Weapon.Id == WeaponId.WolfWhistle)
             {
-                FireVolley(p, aim, extra);  // Barrage adds a tendril or more tags instead (Hemomancer.cs, Minions.cs)
+                FireVolley(p, aim, extra);  // Barrage adds a tendril, more tags or a wolf instead (Hemomancer.cs, Minions.cs, WolfWhistle.cs)
                 return;
             }
             if (p.Weapon.Id == WeaponId.Implosion || p.Weapon.Id == WeaponId.HoneybeeStaff)
@@ -175,17 +175,18 @@ namespace Arena
 
         public float BowFull(Player p) => p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? ArcTagGap(p) * ArcTagMax(p) + 0.05f  // Arc Lightning: every tag in (ArcLock.cs)
             : p.Weapon != null && IsBall(p.Weapon.Id) ? BallFullDraw / FireRate(p)  // the Fireball and its variants (BallCharge.cs)
+            : p.Weapon != null && p.Weapon.Id == WeaponId.WolfWhistle ? WhistleFull(p)  // (every mark out: WolfWhistle.cs)
             : p.Weapon != null && p.Weapon.Id == WeaponId.ImpCaller ? ImpSnapHold / FireRate(p)  // (the finger snap: ImpCaller.cs)
             : (p.Weapon != null && (p.Weapon.Id == WeaponId.Railgun || p.Weapon.Id == WeaponId.Railspike) ? RailFullDraw : BowFullDraw) / FireRate(p) * (p.Weapon != null && p.Weapon.Id == WeaponId.MendersBow ? p.Stats.BowDrawMult : p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? p.Stats.ArcChargeMult : p.Weapon != null && p.Weapon.Id == WeaponId.Railspike ? p.Stats.SpikeChargeMult : 1f);  // (Capacitors: SoldierCallings.cs)  // (Steady Draw, Static Field)  // (Steady Draw: sooner)
 
-        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller and the Gore Mortar.
+        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller, the Wolf Whistle and the Gore Mortar.
         public static bool ChargeWeapon(WeaponId w) => Defs.WeaponOf(w).Charge;  // (WeaponDef.Charge)
 
         /// 0 for a tap, 1 at full draw.
         public float BowCharge(Player p, float draw) => MathX.Clamp01((draw - BowMinDraw) / Math.Max(0.01f, BowFull(p) - BowMinDraw));
 
         /// After a shot, the next draw starts this much later: a ball weapon's taps are its spam (BallCharge.cs).
-        static float BowRecoverOf(Player p) => IsBall(p.Weapon.Id) ? BallRecover : p.Weapon.Id == WeaponId.ImpCaller ? ImpThrowGap : BowRecover;
+        static float BowRecoverOf(Player p) => IsBall(p.Weapon.Id) ? BallRecover : p.Weapon.Id == WeaponId.ImpCaller ? ImpThrowGap : p.Weapon.Id == WeaponId.WolfWhistle ? WhistleRest : BowRecover;
 
         public bool BowPerfect(Player p, float draw) => draw >= BowFull(p) && draw <= BowFull(p) + BowPerfectWindow;
 
