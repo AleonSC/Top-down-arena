@@ -198,11 +198,11 @@ namespace Arena
                 case "whirl-in":  // a hop back behind both of them, and the wheels are already turning
                     m = New(id, "Whirl Back", 0, 1, 0.64f, 0.44f, "h 0 14 10 31,.1 24 -2 31,.24 21 18 31,.64 21 14 31|a 0 60,.07 30,.64 -900|p 0 84 0,.12 30 10,.3 66 30|n 0 10,.12 38,.24 30,.36 12|=0.02",
                         "u 0 0,.13 13,.26 0|c 0 8,.06 11,.16 2,.28 12,.64 7|n 0 30,.08 24,.16 -14,.28 24,.64 14|w 0 20,.08 -20,.2 20,.64 0|R 0 -10 8 0,.13 -8 9 9,.27 -18 10 0,.64 -9 8 0|L 0 8 -8 0,.13 13 -7 9,.28 13 -9 0,.64 9 -7 0", Arc(0.1f, 120f, 160f, 0.8f, 50f, 0f, 0f, true));
-                    m.Steps = new[] { 0.02f, 0.26f, -92f }; m.Shots = new[] { 0.1f, 0.14f, 0.2f, 0.24f }; m.Floor = (a, o, t) => a.NodSkid(o + new V2(-48f, 0f), o + new V2(-92f, 0f), t - 0.18f); m.Air = (a, o, t, glow) => { a.NunWall(o, t - 0.08f, glow); a.NodDust(o + new V2(-92f, 0f), t - 0.25f, 1f, glow); }; break;
+                    m.Steps = new[] { 0.02f, 0.26f, -92f }; m.Shots = new[] { 0.1f, 0.14f, 0.2f, 0.24f }; m.Floor = (a, o, t) => a.NunSkid(o + new V2(-48f, 0f), o + new V2(-92f, 0f), new V2(1f, 0f), t - 0.18f); m.Air = (a, o, t, glow) => { a.NunWall(o, t - 0.08f, glow); a.NunDust(o + new V2(-92f, 0f), t - 0.25f, 1f, glow); }; break;
                 case "burst-out":  // straight through them behind the wheels, and both flung open on the far side
                     m = New(id, "Break Through", 1, 0, 0.78f, 0.54f, "h 0 21 14 31,.08 12 14 31,.16 26 8 28,.27 26 6 28,.34 20 14 30,.42 20 19 30,.54 17 18 30,.76 15 9 30|a 0 0,.28 -780,.3 -800,.42 -630,.54 -612,.78 -658|p 0 66 30,.12 88 0,.24 88 0,.32 4 0,.56 4 0,.76 84 0|n 0 12,.14 18,.28 16,.38 62,.5 54,.62 10|=0",
                         "y .26 0,.52 -360|u .06 0,.14 4,.24 2,.36 8,.48 0|c 0 7,.08 12,.2 10,.34 3,.5 10,.78 8|n 0 14,.08 34,.2 48,.34 6,.5 22,.78 44|w 0 0,.78 24|R 0 -9 8 0,.08 -12 8 0,.18 10 8 5,.26 -12 9 0,.36 -4 8 6,.5 -13 9 0,.78 -11 8 0|L 0 9 -7 0,.08 14 -8 0,.18 -12 -8 5,.26 12 -9 0,.36 3 -8 6,.5 12 -9 0,.78 9 -8 0", Line(0.1f, 90f, 34f, 0.3f, 2f), Line(0.18f, 90f, 34f, 0.3f, 2f), Ring(0.38f, 0f, 132f, 0.9f, 24f, 0f, 0.45f));
-                    m.Steps = new[] { 0.06f, 0.3f, 150f }; m.Floor = (a, o, t) => a.NodSkid(o, o + new V2(140f, 0f), t - 0.06f); m.Air = (a, o, t, glow) => { a.NodRush(o, t - 0.04f, glow); a.NunGust(o + new V2(150f, 0f), t - 0.34f, 132f, Game.NunCrimson, glow); }; break;
+                    m.Steps = new[] { 0.06f, 0.3f, 150f }; m.Floor = (a, o, t) => a.NunSkid(o, o + new V2(140f, 0f), new V2(1f, 0f), t - 0.06f); m.Air = (a, o, t, glow) => { a.NunRush(o, new V2(1f, 0f), t - 0.04f, glow); a.NunGust(o + new V2(150f, 0f), t - 0.34f, 132f, Game.NunCrimson, glow); }; break;
                 case "noose-in":  // the chain round the neck of the one at the back, and it's hauled in to the wheels
                     m = New(id, "Noose", 0, 1, 0.98f, 0.76f, "h 0 14 10 31,.07 2 15 38,.15 27 4 31,.32 27 4 30,.42 2 12 30,.56 -2 14 28,.72 21 14 31|a 0 70,.07 190,.15 0,.5 0,.56 -20,.98 -700|p 0 84 0,.5 60 0,.66 66 30|n 0 10,.09 14,.17 104,.3 100,.5 14,.98 12|H 0 9 13 27,.15 -2 18 30,.34 18 10 30,.44 4 14 28,.6 21 14 31|A 0 74,.4 60,.98 -840|P 0 84 0,.5 66 30|N 0 10,.6 12",
                         "u 0 0|c 0 6,.07 4,.16 12,.32 12,.44 9,.56 11,.98 7|n 0 20,.07 2,.16 42,.32 36,.44 -14,.58 -4,.98 14|w 0 24,.07 44,.16 -36,.32 -32,.44 42,.58 34,.98 0|R 0 -10 8 0,.16 -18 8 0,.34 -18 8 0,.58 -16 9 0,.98 -9 8 0|L 0 8 -7 0,.07 11 -7 6,.15 19 -7 0,.34 19 -7 0,.4 8 -8 4,.48 2 -9 0,.98 9 -7 0", Line(0.17f, 184f, 20f, 0.6f, 0.1f), Ring(0.6f, 66f, 44f, 0.5f, 6f, 0.7f));
@@ -225,7 +225,7 @@ namespace Arena
                 case "fall-out":  // straight up off the wheels, and both brought down out of it
                     m = New(id, "Hammerfall", 1, 0, 1.06f, 0.82f, "h 0 21 14 31,.14 14 12 20,.3 4 9 54,.44 -8 8 50,.54 26 5 22,.8 25 5 22,1.04 16 9 31|a 0 0,.16 -500,.3 -620,.44 -520,.54 -726,.8 -728,1.06 -658|p 0 66 30,.16 88 0|n 0 12,.3 20,.46 24,.56 32,.78 28,.92 10|k .5 0,.56 1,.76 1,.86 0|=0",
                         "u .14 0,.3 44,.42 48,.48 34,.54 0|c 0 7,.13 15,.28 -4,.44 0,.54 16,.8 14,1.06 8|n 0 14,.13 36,.3 -14,.44 -36,.54 56,.8 48,1.06 44|w 0 0,.8 0,1.06 24|s 0 0|R 0 -9 8 0,.13 -10 9 0,.3 -12 7 10,.44 -14 8 16,.54 -14 11 0,.82 -14 11 0,1.06 -11 8 0|L 0 9 -7 0,.13 10 -9 0,.3 0 -7 18,.44 -4 -8 20,.54 13 -11 0,.82 13 -11 0,1.06 9 -8 0", Ring(0.56f, 52f, 122f, 1.6f, 40f, 0.6f, 0.3f, true));
-                    m.Steps = new[] { 0.3f, 0.54f, 30f }; m.Floor = (a, o, t) => a.NunShock(o + new V2(96f, 0f), t - 0.55f, 122f, Game.NunCrimson); m.Air = (a, o, t, glow) => { a.NodDust(o, t - 0.15f, 1f, glow); a.NunRing(o + new V2(96f, 0f), t - 0.55f, 122f, Game.NunCrimson, glow); }; break;
+                    m.Steps = new[] { 0.3f, 0.54f, 30f }; m.Floor = (a, o, t) => a.NunShock(o + new V2(96f, 0f), t - 0.55f, 122f, Game.NunCrimson); m.Air = (a, o, t, glow) => { a.NunDust(o, t - 0.15f, 1f, glow); a.NunRing(o + new V2(96f, 0f), t - 0.55f, 122f, Game.NunCrimson, glow); }; break;
                 default: throw new Exception("no Nunchaku move " + id);
             }
             return m;
@@ -332,7 +332,11 @@ namespace Arena
         }
 
         /// A beat of the Drumroll: a dent with cracks in the floor, and what jumps out of it.
-        public void NunBeat(V2 c, float a, float k) { if (a < 0f || a > 0.8f) return; float f = Mathf.Clamp01((0.8f - a) / 0.5f), g = NodOut(a / 0.08f), hot = Mathf.Clamp01(1f - a / 0.3f); for (int i = 0; i < 7; i++) { V2 d = V2.FromAngle(i * MathX.Tau / 7f + 0.4f * EfNoise(i + (int)c.X)); float l = k * g * (15f + 8f * EfNoise(i * 3 + (int)c.X)); Line(c, c + d * l, 3f * k, new Rgba(0.02f, 0.02f, 0.03f, 0.8f * f)); if (hot > 0f) Line(c, c + d * (l * 0.8f), 1.2f * k, Game.NunCrimson.WithAlpha(hot)); } Circle(c, 5f * k * g, new Rgba(0.02f, 0.02f, 0.03f, 0.85f * f), 12); }
+        public void NunBeat(V2 c, float a, float k)
+        {
+            if (a < 0f || a > 0.5f) return; float f = Mathf.Clamp01((0.5f - a) / 0.35f), g = NodOut(a / 0.08f), hot = Mathf.Clamp01(1f - a / 0.3f); int id = (int)c.X;
+            for (int i = 0; i < 5; i++) { float w = i * MathX.Tau / 5f + 0.5f * EfNoise(i + id); V2 m = c + V2.FromAngle(w) * (k * g * (8f + 3f * EfNoise(i * 3 + id))), e = m + V2.FromAngle(w + 0.7f * EfNoise(i * 7 + id)) * (k * g * (8f + 4f * EfNoise(i * 5 + id))); Line(c, m, 1.9f * k, new Rgba(0.02f, 0.02f, 0.03f, 0.6f * f)); Line(m, e, 1f * k, new Rgba(0.02f, 0.02f, 0.03f, 0.5f * f)); if (hot > 0f) Line(c, m, 1f * k, Game.NunCrimson.WithAlpha(hot)); }
+        }
         public void NunBeatAir(V2 c, float a, float k, bool glow)
         {
             if (a < 0f || a > 0.34f) return; float u = a / 0.34f, f = 1f - u; EfBegin(c, 4f); EfWave(c, k * 34f * NodOut(u), (glow ? 14f : 10f) * f * k, Game.NunCrimson.WithAlpha((glow ? 0.35f : 0.65f) * f)); if (a < 0.07f) EfPuff(c, 9f, k * 17f * (1f - a / 0.09f), (glow ? Game.NunCrimson : Rgba.White).WithAlpha(0.8f));
@@ -340,6 +344,10 @@ namespace Arena
         }
 
         /// A slam: cracks under it, and the ring it sends out.
+        public void NunDust(V2 c, float a, float k, bool glow) { NodDust(c, a, k, glow); }  // (the Nodachi's own, lent)
+        public void NunSkid(V2 a, V2 b, V2 f, float t) { NodSkid(a, b, f, t); }
+        public void NunRush(V2 o, V2 f, float t, bool glow) { NodRush(o, f, t, glow); }
+
         public void NunShock(V2 c, float a, float r, Rgba col)
         {
             if (a < 0f || a > 1.1f) return; float f = Mathf.Clamp01((1.1f - a) / 0.6f), g = NodOut(a / 0.1f), hot = Mathf.Clamp01(1f - a / 0.5f); var ink = new Rgba(0.02f, 0.02f, 0.03f, 0.88f * f);
@@ -369,7 +377,7 @@ namespace Arena
             if (!glow) for (int i = 0; i < 18; i++) { float v = a / (0.34f + 0.12f * EfNoise(i)); if (v >= 1f) continue; V2 d = V2.FromAngle(0.75f * EfNoise(i * 3)); Vector3 q = Nv(c + d * (20f + 130f * NodOut(v)), 26f + 22f * EfNoise(i * 7) * v), w = Nv(c + d * (20f + 130f * NodOut(v) - 26f * (1f - v)), 26f + 18f * EfNoise(i * 7) * v); EfBar(q, w, 2.6f * (1f - v), 0.3f, new Rgba(1f, 0.85f, 0.75f, 1f - v), col.WithAlpha(0f)); }
             EfEnd(); NodDust(c, a, 1.4f, glow);
         }
-        public void NunFans(V2 o, float a) { if (a < 0f || a > 0.9f) return; float g = NodOut(a / 0.16f), f = Mathf.Clamp01((0.9f - a) / 0.6f); for (int i = -3; i <= 3; i++) { V2 d = V2.FromAngle(i * 0.24f + 0.04f * EfNoise(i + 9)); float r1 = 98f + (44f + 16f * EfNoise(i + 20)) * g; Line(o + d * 98f, o + d * r1, 3.4f, new Rgba(0.02f, 0.02f, 0.03f, 0.75f * f)); Line(o + d * 98f, o + d * r1, 1.3f, Game.NunCrimson.WithAlpha(Mathf.Clamp01(1f - a / 0.45f))); } }
+        public void NunFans(V2 o, float a) { if (a < 0f || a > 0.4f) return; float g = NodOut(a / 0.16f), f = Mathf.Clamp01((0.4f - a) / 0.3f); for (int i = -3; i <= 3; i++) { V2 d = V2.FromAngle(i * 0.24f + 0.04f * EfNoise(i + 9)); float r1 = 98f + (44f + 16f * EfNoise(i + 20)) * g; Line(o + d * 98f, o + d * r1, 2.2f, new Rgba(0.02f, 0.02f, 0.03f, 0.5f * f)); Line(o + d * 98f, o + d * r1, 1.3f, Game.NunCrimson.WithAlpha(Mathf.Clamp01(1f - a / 0.45f))); } }
 
         /// The Twin Counter's lash, as the game has it.
         public void NunLash(V2 o, float a, float r, bool glow) { if (a < 0f || a > 0.3f) return; float u = a / 0.3f; EfBegin(o + new V2(r * 0.5f, 0f), 27f); for (int s = -1; s <= 1; s += 2) { NodLens(Nv(o + new V2(40f, 7f * s), 27f), Nv(o + new V2(r, 3f * s), 27f), (glow ? 13f : 7f) * (1f - u), NunMocks.NunWind.WithAlpha((glow ? 0.45f : 0.75f) * (1f - u))); if (!glow) NodLens(Nv(o + new V2(40f, 7f * s), 27f), Nv(o + new V2(r, 3f * s), 27f), 2.6f * (1f - u), Rgba.White.WithAlpha(1f - u)); } EfEnd(); }

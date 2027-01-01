@@ -2,7 +2,7 @@
 # The Nunchaku's rework acted out in the 3D view (ShotNunMock.cs, Docs/NunchakuRework.md), several clips at once, as videos and sheets.
 #   Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...][,<tail s>] ...   -> out/nu-<name>.mp4 (60 a second) and .png (a sheet)
 # Moves (NunMocks in ShotNunMock.cs): today's t1-t4 (the combo), t5 (the Twin Counter); Storm snap coil drum clap; Windmill saw gate cross rise link; the switches whirl-in burst-out noose-in
-# throw-out rotor-in fall-out; wait:<s>. Each goes on at the moment the next press would count; the last one plays out. Env: NUNZOOM (3.5), NUNSAY=1 (the stance and move on it), NUNSWATS (shots
+# throw-out rotor-in fall-out; alt-<move>: one as the Alt of a weapon with no stances; wait:<s>. First move game-fire or game-alt: the game's own presses only. Each goes on at the moment the next press would count; the last one plays out. Env: NUNZOOM (3.5), NUNSAY=1 (the stance and move on it), NUNSWATS (shots
 # already swatted), NUNBUILD=0 (keep the last build; no clips: build only), CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/nusrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
