@@ -345,7 +345,7 @@ namespace Arena
         public float BreachKnockMult = 1f, ImpactMult = 1f;                // Lance: Breacher
         public float HalberdReachMult = 1f, HalberdSweepBonus;             // Halberd: Long Haft (sweep bonus in radians, each side)
         public float StaffHealBonus, StaffGainMult = 1f;                  // Quarterstaff: Pilgrim's Staff
-        public float LightGainMult = 1f, BlindHealMult = 1f;               // Lightbringer: Daybreak
+        public float LightGainMult = 1f, SearHealMult = 1f;               // Lightbringer: Daybreak
         public float IncenseSizeMult = 1f, IncenseBonusTime;               // Censer: Thick Incense
         public float FangTimeMult = 1f, FangDmgMult = 1f;                  // Twin Blades: Whirling Sabres
         public float SkewerRangeMult = 1f, SkewerDmgMult = 1f;             // Greatsword: Lunar Arc (Skewer and Hurl)
@@ -360,7 +360,6 @@ namespace Arena
         public float CharmBurstMult = 1f, CharmHealMult = 1f;              // Ofuda: Blessed Paper
         public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)
         public float StarSkipMult = 1f;
-        public float StarStickCut, StarReturnMult = 1f;                    // the Shuriken's old sticking stars (Ninja.cs: nothing throws them now)
         public float BurstPushMult = 1f, CaltropBonusTime;                 // Katana: Honed Edge
         public float KunaiBlinkMult = 1f, KunaiMarkBonus;                  // Kunai: Shadow Mark
         public int FangBites;                                              // Dragon Fang Kunai: Dragon's Hunger (more bites a throw)

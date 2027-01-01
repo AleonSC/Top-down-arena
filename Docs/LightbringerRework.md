@@ -1,12 +1,12 @@
 # Lightbringer rework (design)
 
-Status: **third rework is a mockup** (Jan 1, below); **second rework built** (Dec 31): the owner picked **Daybreak** (Fire) and **Blinding Dawn** (Alt). The first rework
-(below) is replaced; its Sunlance, crescents and Sundial ring are deleted.
+Status: **third rework built** (Jan 1): the owner picked **Halo Turn** as a new third step and **Searing Dawn** (Alt). It builds on the second rework (Dec 31: **Daybreak**,
+the shafts and column); the first rework (at the end) is replaced, its Sunlance, crescents and Sundial ring deleted.
 
-## Third rework: mockup (Jan 1)
-Waiting for the owner's picks; nothing of it is in the game. The owner wants **no stance change** on the Lightbringer: one chain, and an **Alt that
-heals and damages** (Blinding Dawn deals no damage). Pick page: https://claude.ai/artifact/BrtMW8Yrd21qj4cqzsLJmg (db `picks`: `chain-light`, and the
-Alts by id). Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `take` is the four-step chain and Sunblades in one go. Numbers are first guesses.
+## Third rework: picked from these (Jan 1)
+The owner wants **no stance change** on the Lightbringer: one chain, and an **Alt that heals and damages** (Blinding Dawn, the Alt before, dealt no damage). Picked: the
+chain Dawn, Mercy, Halo, Noon and `flare`; the rest is only in the mockup. Pick page: https://claude.ai/artifact/BrtMW8Yrd21qj4cqzsLJmg (db `picks`).
+Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `today` and `today-alt` are played by the game.
 
 | Id | Chain move | What | Numbers |
 |---|---|---|---|
@@ -29,11 +29,13 @@ Alts by id). Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `
 ## Built
 - **Dawn / Mercy:** cut 16, then a shaft 105 px out, 22° left / right of the aim, 0.25 s after the click: 40 px, 14 damage, heals 8.
   Mercy's also wards 12 HP for 3 s (owner: "Second shaft wards").
+- **Halo Turn:** 0.62 s; lands 0.24 s in: 18 to everyone within the blade's reach (80 px) all round, a light pip each, and a ring out to 130 px that pops shots (not red)
+  and heals the allies in it 6 (not you).
 - **Noon Sunburst:** 1.12 s; the column falls 105 px ahead at 0.66 s: 84 px, 45 damage, launches, heals 20, you 5 anywhere.
   Radiant: 130 px, heals 40, wards everyone in it (you too).
-- **Blinding Dawn:** 9 s cooldown; bursts 0.62 s after the key: 200 px, pops shots (not red), stuns 1.2 s (not bosses), heals 15.
-  No damage and no revive (the Sunlance's part-revive is gone).
-- `+1`: +1 shaft fanned outward on Dawn and Mercy, +30 px column. Daybreak card: +30% gauge and Blinding Dawn heal.
+- **Searing Dawn:** 9 s cooldown; bursts 0.5 s after the key: 200 px, 24 damage (bosses too), pops shots (not red), stuns 1 s (not bosses), heals 15, you too.
+- **Damage a second:** the chain measures 49 on one target (58 with three steps: Halo Turn is for crowds); Searing Dawn adds 24 every 9 s to each foe near.
+- `+1`: +1 shaft fanned outward on Dawn and Mercy, Halo Turn 15% harder, +30 px ring and column. Daybreak card: +30% gauge and Searing Dawn heal.
 
 ## Second rework: mockups
 Picked from these (`Tools/Preview/lightmock.sh`, clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>).

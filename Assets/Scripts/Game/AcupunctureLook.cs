@@ -60,7 +60,7 @@ namespace Arena
             }
         }
 
-        /// Needles in an enemy (WorldEnemies, next to the stuck stars).
+        /// Needles in an enemy (WorldEnemies).
         void DrawNeedlesInEnemy(Enemy e, V2 pos, float r)
         {
             for (int k = 0; k < e.NeedlesIn && k < Game.NeedleMax; k++)

@@ -2,7 +2,7 @@ namespace Arena
 {
     /// The thrown weapons' and Summoner staffs' own sounds (Docs/WeaponSounds.md, steps 1 and 3): weapons that used the shared throw, summon and swing cues, or none.
     ///   Ninja        ShurikenThrow (a steel whirr and tick), ShurikenSkip (a bright ting and a cut), ShurikenCatch (a star slapped back into the hand),
-    ///                ShurikenGrind (the Great Star grinding along the floor under you), ShurikenRecall (the stars ripping back in), ShurikenStance (to the
+    ///                ShurikenGrind (the Great Star grinding along the floor under you), ShurikenStance (to the
     ///                Great Star and back);
     ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick; the rest of the
     ///                Acupuncture Needles' are in NeedleSoundBank.cs); OfudaThrow (paper fluttering, a small bell), OfudaBlastThrow
@@ -71,15 +71,7 @@ namespace Arena
                 Tremolo(Tone(0.28f, S, 2600f, 2300f, 0.08f, noise: 0.9f, lowpass: 0.75f, attack: 0.02f, decay: 0.9f), 33f, 0.8f),
                 Tone(0.3f, S, 88f, 80f, 0.16f, lowpass: 0.2f, attack: 0.03f, decay: 0.8f)), 0.3f), 0.1f);
 
-            // The stuck stars rip out and fly back: a rushing whirr swells in, then three clicks into the hand.
-            var catches = new float[3][];
-            for (int i = 0; i < 3; i++)
-                catches[i] = Delay(Tone(0.025f, S, 2600f + i * 300f, 1500f, 0.3f, noise: 0.9f, lowpass: 0.85f, attack: 0.001f, decay: 3f), 0.2f + i * 0.03f);
-            Set(Sfx.ShurikenRecall, Finish(Room(Mix(Mix(catches),
-                Reverse(Tremolo(Tone(0.22f, S, 600f, 1600f, 0.2f, noise: 0.8f, lowpass: 0.45f, decay: 1.4f), 36f, 0.55f)),
-                Delay(Bell(0.25f, 3720f, 0.05f), 0.22f)), 0.12f), 0.45f), 0.1f);
-
-            // Fan to Great Star and back: a cloth swish and a low steel ring.
+            // Skipping stars to Great Star and back: a cloth swish and a low steel ring.
             Set(Sfx.ShurikenStance, Finish(Room(Mix(
                 Tone(0.16f, S, 500f, 1200f, 0.2f, noise: 0.9f, lowpass: 0.35f, attack: 0.02f, decay: 1.5f),
                 Delay(Tone(0.03f, S, 2200f, 1200f, 0.25f, noise: 1f, lowpass: 0.8f, decay: 3f), 0.08f),

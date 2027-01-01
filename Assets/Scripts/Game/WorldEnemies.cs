@@ -916,8 +916,6 @@ namespace Arena
             LevelEnd();
             if (e.NeedlesIn > 0 && !Ef3D)
                 DrawNeedlesInEnemy(e, pos, r);  // Acupuncture Needles (AcupunctureLook.cs; the 3D view's: NeedleMoves.cs)
-            for (int k = 0; k < e.StarsStuck && k < 8; k++)  // Shuriken stars stuck in it, waiting to be recalled
-                DrawStar(pos + V2.FromAngle(k * 2.4f + e.Id) * (r * 0.75f), 4f, k * 0.7f, Defs.BulletColor(Defs.StarShot));
             foreach (var hunter in game.Players.Values)
                 if (hunter.PreyId == e.Id && hunter.Weapon.Id == WeaponId.WolfWhistle)
                 {

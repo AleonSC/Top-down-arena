@@ -345,7 +345,7 @@ static partial class Program
         Check(near(qs1[0].HealPerHit - qs0[0].HealPerHit, 1f, 0.001f) && near(gain1 / gain0, 1.25f, 0.001f), "Pilgrim's Staff: each hit heals 1 more and Radiance fills 25% faster");
 
         var lightLanded = typeof(Game).GetMethod("LightLanded", flags);
-        var blinding = typeof(Game).GetMethod("LandBlindingDawn", flags);
+        var blinding = typeof(Game).GetMethod("LandSearingDawn", flags);
         Func<int, float[]> dawn = n =>
         {
             arm(WeaponId.Lightbringer, "Daybreak", n);
@@ -360,7 +360,7 @@ static partial class Program
             return new[] { light, friend.Hp - fh };
         };
         var db0 = dawn(0); var db1 = dawn(1);
-        Check(db0[0] == 6 && db1[0] == 7 && me.LightCarry > 0.79f && near(db1[1] / db0[1], 1.3f, 0.01f), "Daybreak: the light gauge fills 30% faster and Blinding Dawn heals 30% more (" + db0[0] + "/" + db1[0] + " light, " + db0[1] + "/" + db1[1] + " HP)");
+        Check(db0[0] == 6 && db1[0] == 7 && me.LightCarry > 0.79f && near(db1[1] / db0[1], 1.3f, 0.01f), "Daybreak: the light gauge fills 30% faster and Searing Dawn heals 30% more (" + db0[0] + "/" + db1[0] + " light, " + db0[1] + "/" + db1[1] + " HP)");
 
         var addZone = typeof(Game).GetMethod("AddZone", flags);
         Func<int, Zone> incense = n => { arm(WeaponId.Censer, "Thick Incense", n); return (Zone)addZone.Invoke(g, new object[] { ZoneKind.Incense, me, there, 42f, 2.5f }); };

@@ -780,95 +780,6 @@ namespace Arena
             }
         }
 
-        // --- Shuriken: stars that stick, recalled -------------------------------------------------
-
-        public const float StarStick = 5f, RecallSpeed = 700f, RecallBack = 0.5f;  // stuck this long (then it comes back on its own); recalled stars fly back this fast, hitting what they pass for this share
-        /// The angle between stars in a fan (was 0.22, when the side stars missed a boss past about 240 px; now all three hit one out to about 650).
-        public const float StarFan = 0.08f;
-        public const int StarCap = 15;
-
-        class StuckStar
-        {
-            public int Enemy, Owner;
-            public float Dmg, T;
-        }
-
-        readonly List<StuckStar> stuckStars = new List<StuckStar>();
-
-        void StarStuck(Bullet b, Enemy e)
-        {
-            if (!b.Sticks)
-                return;
-            int mine = 0;
-            foreach (var st in stuckStars)
-                if (st.Owner == b.Owner)
-                    mine++;
-            if (mine >= StarCap)
-                return;
-            var thrower = PlayerOrNull(b.Owner);
-            stuckStars.Add(new StuckStar { Enemy = e.Id, Owner = b.Owner, Dmg = b.Dmg, T = StarStick - (thrower != null ? thrower.Stats.StarStickCut : 0f) });  // (Barbed Stars: back sooner)
-        }
-
-        void TickStuckStars(float dt)
-        {
-            foreach (var e in Enemies.Values)
-                e.StarsStuck = 0;
-            for (int i = stuckStars.Count - 1; i >= 0; i--)
-            {
-                var st = stuckStars[i];
-                Enemy e;
-                if (!TryFoe(st.Enemy, out e) || e.Hp <= 0f)
-                {
-                    stuckStars.RemoveAt(i);
-                    continue;
-                }
-                if ((st.T -= dt) <= 0f)
-                {
-                    // Its time's up: it comes back by itself, for the same second hit as a recall.
-                    stuckStars.RemoveAt(i);
-                    Player owner;
-                    if (Players.TryGetValue(st.Owner, out owner) && !owner.Downed)
-                        ReturnStar(st, e, owner);
-                    continue;
-                }
-                e.StarsStuck++;
-            }
-        }
-
-        /// Recalled: every star you have stuck in enemies rips out (hitting again) and flies back to you, cutting
-        /// through whatever it passes.
-        void RecallStars(Player p)
-        {
-            int n = 0;
-            for (int i = stuckStars.Count - 1; i >= 0; i--)
-            {
-                var st = stuckStars[i];
-                if (st.Owner != p.Id)
-                    continue;
-                stuckStars.RemoveAt(i);
-                Enemy e;
-                if (!TryFoe(st.Enemy, out e) || e.Hp <= 0f)
-                    continue;
-                ReturnStar(st, e, p);
-                n++;
-            }
-            if (n > 0)
-                BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.StarShot), 30f, 0.25f, Sfx.ShurikenRecall);
-        }
-
-        /// A stuck star rips out of its enemy (another full hit) and flies back to its thrower, cutting what it passes.
-        void ReturnStar(StuckStar st, Enemy e, Player p)
-        {
-            float rip = st.Dmg * p.Stats.StarReturnMult;  // Barbed Stars: the return hits harder
-            WeaponHurt(e, rip, p.Id);
-            ModHit(e, p.Id, rip, Defs.StarShot, default(V2));
-            V2 to = p.Pos - e.Pos;
-            float dist = Math.Max(1f, to.Length);
-            var b = SpawnBullet(Defs.StarShot, e.Pos, to / dist * RecallSpeed / p.Stats.ShotSpeedMult, 0f, dist / RecallSpeed, rip * RecallBack, p.Id);
-            b.Pierce += 99;
-            b.LastHit = e.Id;
-        }
-
         /// Senbon Seekers' poison ticking (SenbonSeekers.cs).
         void TickPoison(Enemy e, float dt)
         {
@@ -913,8 +824,8 @@ namespace Arena
             LocalBearStep(me);      // the Bear Totem's steps carry you in (BearClaws.cs)
             LocalGreatStep(me);     // the Greatsword's moves carry you (GreatswordChain.cs)
             LocalLightStep(me, dt);  // the Lightbringer's steps forward (Lightbringer.cs)
-            if (LocalBlindingDawn(me, aimAt, pressed))
-                return;  // the Lightbringer's Blinding Dawn (Lightbringer.cs)
+            if (LocalSearingDawn(me, aimAt, pressed))
+                return;  // the Lightbringer's Searing Dawn (Lightbringer.cs)
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
             if (LocalLanceAlt(me, aimAt, pressed))
                 return;  // the Lance's stance change (Lance.cs)
@@ -1078,7 +989,7 @@ namespace Arena
             {
                 starSwitchLocalCd = StarSwitchCd;  // the fan to the Great Star and back (GreatStar.cs)
                 if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Recall, me.Pos);  // no move: the stars come back to you
+                    HostWeaponDash(MyId, WeaponAlt.Recall, me.Pos);  // no move: the Shuriken changes stance
                 else
                 {
                     var rw = Proto.Begin(Msg.WeaponDash);
@@ -1305,9 +1216,9 @@ namespace Arena
                     HostTwinFang(p, target);  // (target: where they were aiming)
                 return;
             }
-            if (kind == WeaponAlt.BlindingDawn)
+            if (kind == WeaponAlt.SearingDawn)
             {
-                HostBlindingDawn(p);
+                HostSearingDawn(p);
                 return;
             }
             if (kind == WeaponAlt.Double || kind == WeaponAlt.Effect || kind == WeaponAlt.Beanbag)
@@ -1520,7 +1431,7 @@ namespace Arena
             if (kind == WeaponAlt.Recall)
             {
                 if (w.Id == WeaponId.Shuriken)
-                    HostStarSwitch(p);  // the fan to the Great Star (recalling stuck stars) and back (GreatStar.cs)
+                    HostStarSwitch(p);  // the skipping stars to the Great Star and back (GreatStar.cs)
                 return;
             }
             if (kind == WeaponAlt.Blink)

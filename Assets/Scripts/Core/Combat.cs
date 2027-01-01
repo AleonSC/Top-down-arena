@@ -1504,7 +1504,6 @@ namespace Arena
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)
             ShadowKunaiLanded(b, e.Pos);  // a shadow kunai marks where it hit (Ninja.cs)
             DragonFangBite(b, e);  // the Dragon Fang Kunai bites and goes on to the next (DragonFang.cs)
-            StarStuck(b, e);    // a Shuriken star sticks in it (Ninja.cs)
             SeedHit(b, e);      // Sprite Staff seeds and fireflies stick (KitWeapons.cs)
             ElementBallHit(b, e);  // the Waterball soaks, the Earthball stuns (ElementBalls.cs)
             if (b.Kind == Defs.StoneSpear)

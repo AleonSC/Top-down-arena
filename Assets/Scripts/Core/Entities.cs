@@ -31,7 +31,6 @@ namespace Arena
         BlastReturn,
         BlastTide,
         Bleed,
-        BlindingDawn,
         BloodCoat,
         BloodFreeze,
         BloodSeed,  // a Blood Garden seed flying from Pos to Pos2 over Dur (BloodGarden.cs, Game/BloodGardenLook.cs)
@@ -256,6 +255,7 @@ namespace Arena
         RuinBurst,
         SacScythe,
         ScatterSlam,  // Slamfire's sixth blast throwing an enemy (Pos where, Pos2.X the shooter, Radius the way it went)
+        SearingDawn,
         SeedBloom,
         Sentry,
         ShadowStep,
@@ -403,7 +403,6 @@ namespace Arena
         BlastTideGather,
         BlastTideWave,
         BlastWhirl,
-        BlindingDawn,
         Blink,
         BlinkCast,  // Blink card (ArcanistAbilitySoundBank.cs): the teleport.
         BlizzardCast,
@@ -850,8 +849,9 @@ namespace Arena
         LegionHowl,
         LevelUp,
         LifelineSurge,
-        LightCut1,  // The Lightbringer (LightSoundBank.cs): Dawn and Mercy Cuts, Noon (from the click: the swell up to the blow, then the chord) and a Radiant Noon,; a cut landing, a shaft of sunlight falling, a heal and a ward on an ally, and Blinding Dawn (from the key: the swell up to the burst).
+        LightCut1,  // The Lightbringer (LightSoundBank.cs): Dawn and Mercy Cuts, Halo Turn (from the click), Noon (from the click: the swell up to the blow, then the chord) and a Radiant Noon; a cut landing, a shaft of sunlight falling, a heal and a ward on an ally, and Searing Dawn (from the key: the swell up to the burst).
         LightCut2,
+        LightHalo,
         LightHeal,
         LightHit,
         LightNoon,
@@ -1085,6 +1085,7 @@ namespace Arena
         SanguineRainSiphon,
         ScytheThrowCast,  // Scythe Throw card (ArcanistAbilitySoundBank.cs): the scythe whirling out, and caught.
         ScytheThrowCatch,
+        SearingDawn,
         SenbonSeekersLaunch,
         SenbonSeekersReady,
         ShadowCloneSeal,
@@ -1117,7 +1118,6 @@ namespace Arena
         ShotTurret,
         ShurikenCatch,
         ShurikenGrind,  // the ridden Great Star's edge on the floor, again and again while it goes (every game plays its own: GreatStar.cs)
-        ShurikenRecall,
         ShurikenSkip,
         ShurikenStance,
         ShurikenThrow,
@@ -1442,7 +1442,7 @@ namespace Arena
         public bool LanceRush;                        // Lance: the Rush stance, not the Shield stance (replicated; Lance.cs)
         public float LanceHookCd, LanceVaultCd;       // Lance: until Hook & Haul, the Pole Vault, are ready again (host)
         public bool LancePrimed;                      // Lance: a hook landed, so the next press is the Breaching Thrust (replicated: the fourth pip glows; Lance.cs)
-        public float BlindCd;                         // Lightbringer: until Blinding Dawn is ready again (host)
+        public float SearCd;                         // Lightbringer: until Searing Dawn is ready again (host)
         public float MercyT;                          // a Lightbringer's ward (Mercy's shaft, a Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
         public byte Embers;                           // Censer: Embers lit by hits, spent by Censer Cast (replicated; Censer.cs)
         public float CenserCd;                        // Censer: until Censer Cast can be thrown again (host)
@@ -2178,7 +2178,6 @@ namespace Arena
         public float VenomT, VenomDps, VenomReach, VenomFalloff;  // host: Poison Dart's venom, and how it spreads when this dies (PoisonDart.cs)
         public int VenomBy, VenomJumps;
         public bool Venomed;                 // replicated, for drawing
-        public int StarsStuck;               // Shuriken stars stuck in it (replicated, for drawing)
         public int SeededBy;                 // host: a Sprite Staff seed is stuck in it (killing it frees a sprite)
         public float SeededT;
     }
@@ -2219,7 +2218,6 @@ namespace Arena
         public HashSet<int> Struck;  // host only: a Riot Repeater ball: whom it has hit, bounces and all (RiotRepeater.cs)
         public bool Medicine;     // host only: an Acupuncture Needle: sticks in an enemy or a hurt teammate (AcupunctureNeedles.cs)
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
-        public bool Sticks;       // host only: a Shuriken star, which sticks in what it hits (to be recalled)
         public bool Talisman;     // host only: an Ofuda Healing Talisman (Ofuda.cs)
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)

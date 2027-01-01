@@ -14,7 +14,7 @@ namespace Arena
         public const byte Shove = 6;              // Bo Staff: shove
         public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte HammerSlam = 11;        // Storm Hammer: slam
-        public const byte BlindingDawn = 12;      // Lightbringer: Blinding Dawn
+        public const byte SearingDawn = 12;      // Lightbringer: Searing Dawn
         public const byte Cast = 13;              // Censer: cast
         public const byte Hook = 14;              // Lance: hook
         public const byte Blowback = 15;          // Twin Rifle: Blowback
