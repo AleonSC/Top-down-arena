@@ -532,6 +532,7 @@ namespace Arena
             NmDraw(glow);  // (the Grenade Launcher's: NadeMoves.cs)
             DzDraw(glow);  // (the Tank Soldier's Bulldoze: BulldozeMoves.cs)
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)
+            IlDraw(glow);  // (the Tank Soldier's Roar: IronLion.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             HbDraw(glow);  // (the Halberd's: HalberdMoves.cs)
             CnDraw(glow);  // (the Censer's: CenserMoves.cs)

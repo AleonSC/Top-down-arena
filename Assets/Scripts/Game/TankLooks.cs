@@ -7,10 +7,9 @@ namespace Arena
     /// drawing only; off, the old ring and arc draw as before. Nothing is synced and no gameplay number changes.
     ///
     /// Every cast already sends a FxKind.Callout (Pos = where the caster stood, Pos2 = (player id, AbilityId), lasting
-    /// CalloutTime), so its age is the clock for the cast's look and nothing has to be remembered between frames. The old
-    /// plain Ring each cast also sends is recognised and skipped (`IsTankRing`).
+    /// CalloutTime), so its age is the clock for the cast's look and nothing has to be remembered between frames.
     ///
-    ///   Roar     a short pull-in (0.08 s), then three staggered rings with a filled blast and speed streaks; each enemy flashes
+    ///   Roar     (the cast's wave is the flat view's: in 3D it's the Iron Lion, Views/Models/IronLion.cs) a short pull-in (0.08 s), then three staggered rings with a filled blast and speed streaks; each enemy flashes
     ///            and pops a "!" as the wave reaches it (they were all retargeted at once). While the taunt runs: six armour
     ///            plates orbit the caster (they flicker in the last second), a rim arc drains with the taunt, dashed tethers
     ///            run to the nearest enemies, a soft pulse leaves every second. All from TauntT, so it shows for allies too.
@@ -25,49 +24,23 @@ namespace Arena
         static readonly Rgba BullCyan = new Rgba(0.5f, 0.75f, 1f), BullPale = new Rgba(0.82f, 0.95f, 1f), BullDust = new Rgba(0.6f, 0.55f, 0.47f);
 
         readonly Dictionary<int, float> roarFull = new Dictionary<int, float>();
-        readonly Dictionary<int, float> tankShaken = new Dictionary<int, float>();
         readonly Enemy[] tetherNear = new Enemy[10];
         readonly float[] tetherDist = new float[10];
 
         void ClearTankLooks()
         {
             roarFull.Clear();
-            tankShaken.Clear();
             aegisSeen.Clear();
             frozenSeen.Clear();
         }
 
-        /// The plain ring a Roar (orange, 320 px, 0.5 s) sends, which its look replaces.
-        bool IsTankRing(Effect fx)
-        {
-            if (!fxOn || fx.Kind != FxKind.Ring)
-                return false;
-            return Mathf.Abs(fx.Radius - 320f) < 1f && Mathf.Abs(fx.Dur - 0.5f) < 0.01f && SameRgb(fx.Color, RoarOrange);
-        }
-
         static bool SameRgb(Rgba a, Rgba b) => Mathf.Abs(a.R - b.R) < 0.01f && Mathf.Abs(a.G - b.G) < 0.01f && Mathf.Abs(a.B - b.B) < 0.01f;
 
-        /// Juice.cs, each frame: a fresh Roar kicks the camera once; a Bulldoze's landing too (BulldozeMoves.cs).
+        /// Juice.cs, each frame: your own Bulldoze landing (BulldozeMoves.cs).
         void UpdateTankLooks(float t)
         {
-            if (!fxOn || game == null || game.ShowcaseMode)  // (the lobby's preview doesn't shake the screen)
-                return;
-            DzFeel();
-            foreach (var fx in FxOf(FxKind.Callout))
-            {
-                if (fx.Kind != FxKind.Callout || fx.T > 0.25f)
-                    continue;
-                var id = (AbilityId)(int)fx.Pos2.Y;
-                if (id != AbilityId.Roar)
-                    continue;
-                int who = (int)fx.Pos2.X;
-                float start = t - fx.T, last;
-                if (tankShaken.TryGetValue(who, out last) && Mathf.Abs(last - start) < 0.2f)
-                    continue;
-                tankShaken[who] = start;
-                bool mine = who == game.MyId;
-                Shake(mine ? 0.35f : 0.15f);
-            }
+            if (fxOn && game != null && !game.ShowcaseMode)  // (the lobby's preview doesn't shake the screen)
+                DzFeel();
         }
 
         /// WorldEffects.cs: a Callout's floor look (the name itself is on the HUD, AbilityLooks.cs).
@@ -81,7 +54,8 @@ namespace Arena
             Player p;
             if (!game.Players.TryGetValue((int)fx.Pos2.X, out p) || LaunchHides(p))
                 return;
-            DrawRoarWave(fx, p);
+            if (!Ef3D)  // (the 3D view has the Iron Lion: Views/Models/IronLion.cs)
+                DrawRoarWave(fx, p);
         }
 
         // --- Roar ------------------------------------------------------------------------------------------------------
