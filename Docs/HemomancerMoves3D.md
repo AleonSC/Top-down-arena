@@ -22,7 +22,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | DPS | Needle Swarm | Leads the flock like a conductor; Alt: shuts the Iron Maiden by main force, wrings it and throws it open |
 | | Implosion | Hooks a moon out with its right, its left, then a whole turn; leaps and brings all three down with both fists. Dead Weight: floats, arms rising, and brings it all down |
 | | Blood Brawler | A punch for each of its seven steps; the Puppet Flail (it spins with the puppet, `HmSpin`) and its two-blow hammering |
-| | Embolus Spears | Throws with each arm, calls them back, catches them |
+| | Embolus Spears | Casts with each arm and hauls both back; hurls both up and closes his fist; spins them on their cords; Alt: holds the Great one overhead and hurls it |
 
 - **Alts, the 12 abilities and the 12 ultimates:** each has a cast. What lasts has a pose it holds: Blood Shell, Blood Wall, Arterial Spray,
   the Crimson Harvest ball (carried overhead, then thrown), Blood Boil, Blood Ravager, Vein Tithe, Bloodbath, Heart of the Swarm.

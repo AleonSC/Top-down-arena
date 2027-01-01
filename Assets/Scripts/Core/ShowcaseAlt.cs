@@ -136,7 +136,7 @@ namespace Arena
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Puppet Flail (10 s cooldown)
             { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 9.5f, 2f) },   // Dead Weight on the dummies (9 s cooldown)
             { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },     // the Iron Maiden round the dummy (10 s cooldown)
-            { WeaponId.EmbolusSpears, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => StickSpears(g, me)) },     // burst the spears
+            { WeaponId.EmbolusSpears, (g, me, t, dt) => Tap(t, dt, 10.5f, 2f) },  // Great Embolus (10 s cooldown)
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.
             { WeaponId.GoreMortar, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Red Leap onto the dummies (9 s cooldown)
@@ -198,22 +198,6 @@ namespace Arena
                 {
                     e.SeededT = Game.SeedTime;
                     e.SeededBy = me.Id;
-                }
-        }
-
-        /// The Embolus Spears: both spears pinned into the aimed dummy, ready to burst.
-        static void StickSpears(Game g, Player me)
-        {
-            var e = Dummy(g, me);
-            if (e == null)
-                return;
-            for (int i = 0; i < 2; i++)
-                if (me.EsSt[i] == Game.EsInHand || me.EsSt[i] == Game.EsStuck)
-                {
-                    V2 dir = (e.Pos - me.Pos).Normalized();
-                    me.EsSt[i] = Game.EsStuck;
-                    me.EsDir[i] = dir;
-                    me.EsPos[i] = e.Pos + new V2(-dir.Y, dir.X) * (i == 0 ? -14f : 14f);
                 }
         }
 

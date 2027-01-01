@@ -424,9 +424,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
                 Desc = "Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.\n\nAlternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead.",
                 Sound = Sfx.BrawlerJab },
-            new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => EsRange, BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 42f, ExtraDesc = "+20% spear and blast damage", Name = "Embolus Spears", FireInterval = 0.25f, BotRange = 600f,
-                Desc = "Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.\n\nAlternative Fire: Burst the spears where they are.",
-                Sound = Sfx.Throw, AreaDesc = "the burst 25% wider" },
+            new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => g.EsReach(p), BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 42f, ExtraDesc = "+20% spear and burst damage, and 4 more spears in the Clot Rain", Name = "Embolus Spears", FireInterval = 1.33f, BotRange = 380f,
+                Desc = "Primary Fire: a chain of three. Crosscast: a spear from each hand, crossing at your cursor, then both torn back through everyone. Clot Rain: 16 spears fall at your cursor, then burst. Pinwheel: both swing round you on cords of blood. What you catch, and each enemy a burst hits, gives back the health you paid.\n\nAlternative Fire: Great Embolus: the two become one giant spear; hurled at your cursor, it drags the enemies in front along and blows up (10 s cooldown).",
+                Sound = Sfx.EmbolusThrow, AreaDesc = "the Clot Rain, the Great Embolus and their bursts 25% wider" },
         };
 
         /// The Hemomancer's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons
@@ -435,7 +435,7 @@ namespace Arena
         {
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBlast }, MaxStacks = 2, Name = "Blood Harvest", Desc = "The Blood Blast's stacks heal 1 more each, and an enemy holds 5 more",
                 Apply = s => { s.BlastHealBonus += 1f; s.BlastCapBonus += 5; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.EmbolusSpears }, MaxStacks = 2, Name = "Burst Vessels", Desc = "The Embolus Spears' burst is 30% wider and hits 30% harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.EmbolusSpears }, MaxStacks = 2, Name = "Burst Vessels", Desc = "The Embolus Spears' bursts (Clot Rain, Great Embolus) are 30% wider and hit 30% harder",
                 Apply = s => s.EsBlastMult += 0.3f },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodShell, MaxStacks = 2, Name = "Hardened Blood", Desc = "Blood Shell costs you 25% less health for each bullet it stops, and heals allies inside 50% more",
                 Apply = s => s.ShellBonus += 1f },

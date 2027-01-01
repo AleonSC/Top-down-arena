@@ -11,7 +11,7 @@ namespace Arena
             pendingSwings.Clear(); skewerRuns.Clear(); slams.Clear();
             lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
             holyCrosses.Clear(); bladedRuns.Clear(); lifelines.Clear(); cnEvents.Clear(); chainRuns.Clear(); airRuns.Clear();
-            hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
+            hammerThrows.Clear(); esRuns.Clear(); esGreatCd.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); roarRuns.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
             dolls.Clear();
@@ -75,7 +75,7 @@ namespace Arena
         /// Your own game's cooldowns and steps that hadn't run out: a new run starts with everything ready.
         void ResetLocalCooldowns()
         {
-            strawDollLocalCd = weightLocalCd = 0f;
+            strawDollLocalCd = weightLocalCd = esGreatLocalCd = 0f;
             leapT = -1f;
             drawT = -1f;
             System.Array.Clear(hemoAltCd, 0, hemoAltCd.Length);

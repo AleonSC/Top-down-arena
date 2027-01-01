@@ -918,7 +918,6 @@ namespace Arena
             SyncHiveCenser(s, p);  // HiveCenser.cs
             s.Float(ref p.SupplyT);  // Supply Drop (SupplyDrop.cs)
             s.Float(ref p.Armor);  // an Armor Drop vest's armor (ArmorDrop.cs)
-            SyncEmbolus(s, p);  // EmbolusSpears.cs
             SyncNeedleSwarm(s, p);  // NeedleSwarm.cs
             SyncArcTags(s, p);  // ArcLock.cs
             SyncLiveChain(s, p);  // LiveChain.cs

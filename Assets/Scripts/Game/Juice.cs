@@ -518,6 +518,7 @@ namespace Arena
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             LtTick();  // where the Leech Tendrils have everybody, and their blows (Views/Models/LeechMoves.cs)
+            EmTick();  // your own Embolus Spears' blows, each once (EmbolusLook.cs)
             GkTick();  // your own Gore Mortar's blows, each once (Views/Models/GoreMoves.cs)
             SvTick();  // where the Sanguine Orb's ball is (Views/Models/SanguineMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
@@ -670,8 +671,8 @@ namespace Arena
                 Shake(0.3f);  // a Stonespear slam shakes the ground near you
             if (fx.Kind == FxKind.HoneyHarvest && me != null && (int)fx.Pos2.X == me.Id)
                 Shake(0.2f);  // your harvest bursting
-            if (fx.Kind == FxKind.EmbolusBlast && me != null && (int)fx.Pos2.X == me.Id)
-                Shake(0.25f);  // your Embolus Spears bursting (EmbolusLook.cs)
+            if (fx.Kind == FxKind.EmbolusBlast)
+                EmLanded(fx, me);  // the Embolus Spears' bursts (EmbolusLook.cs)
             if (fx.Kind == FxKind.FrostBurst && fx.Radius > 1.5f && fx.Radius < 4.5f && trauma < 0.35f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
                 Shake(fx.Radius < 2.5f ? 0.24f : fx.Radius < 3.5f ? 0.28f : 0.12f);  // Winterfall landing, bursting; the Shatterquake's stamp (WinterfallLook.cs)
             KnightDpsFeel(fx, me);  // the DPS Knight's cut, impact and executions (KnightDpsLook.cs)

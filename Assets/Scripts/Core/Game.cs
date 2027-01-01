@@ -1899,6 +1899,7 @@ namespace Arena
             TickCenser(dt);      // Censer.cs: the chain forgetting its place, heals and incense coming due, Lifelines
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand, striking and coming back
+            TickEmbolusRuns(dt);    // EmbolusSpears.cs: spears leaving the hands, striking, bursting and coming back
             TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
             TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, Gathering Light draining
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
@@ -2114,7 +2115,7 @@ namespace Arena
                     ClearWyvernStaff(p);  // (WyvernStaff.cs)
                 if ((p.Weapon.Id != WeaponId.Stonespear || p.Downed) && (p.SsMask != 0 || p.SsWindT > 0f || p.SsQueue.Count > 0))
                     ClearStonespear(p);  // (Stonespear.cs)
-                if ((p.Weapon.Id != WeaponId.EmbolusSpears || p.Downed) && (p.EsSt[0] != EsInHand || p.EsSt[1] != EsInHand))
+                if ((p.Weapon.Id != WeaponId.EmbolusSpears || p.Downed) && esRuns.Count > 0)
                     ClearEmbolus(p);  // (EmbolusSpears.cs)
                 if ((p.Weapon.Id != WeaponId.NeedleSwarm || p.Downed) && NsAny(p))
                     ClearNeedleSwarm(p);  // (NeedleSwarm.cs)
@@ -2298,7 +2299,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the flock and the cage; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
-                    TickEmbolus(p, dt);  // the spears thrown, stuck, recalled and hardening; Fire throws or recalls (EmbolusSpears.cs)  // the four-step combo of air waves (WindClash.cs)
+                    TickEmbolus(p);  // the trigger: Crosscast, Clot Rain, Pinwheel (EmbolusSpears.cs)
                 else if (ChargeWeapon(p.Weapon.Id))
                     TickBow(p);  // the bow fires when you let go
                 else if (p.Weapon.Id == WeaponId.Katana || p.Weapon.Id == WeaponId.BoStaff || p.Weapon.Id == WeaponId.Nodachi || p.Weapon.Id == WeaponId.Warhammer)

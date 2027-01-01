@@ -6,7 +6,7 @@ namespace Arena
     ///                Great Star and back);
     ///                NeedleFlick (a tiny bright tick; the rest of the
     ///                Acupuncture Needles' are in NeedleSoundBank.cs).
-    ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
+    ///   Hemomancer   DartThrow (a wet thwip);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
     ///   Summoner     GolemHurl (a stone growl and a heavy scrape);
     ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
@@ -21,7 +21,7 @@ namespace Arena
         {
             Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.NeedleFan, Sfx.NeedlePalm, Sfx.NeedleHeal, Sfx.DollBind, Sfx.DollStab, Sfx.DollNail,
             Sfx.DartThrow, Sfx.DartVolley, Sfx.DartTear, Sfx.DartDive, Sfx.DartMend, Sfx.DrawGather, Sfx.DrawStab, Sfx.DrawDrink, Sfx.DrawKick, Sfx.DrawRam,
-            Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.GolemHurl,
+            Sfx.LashCrack, Sfx.LashSnap, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 
@@ -89,18 +89,6 @@ namespace Arena
             Set(Sfx.DartThrow, Finish(Mix(
                 Tone(0.06f, S, 1700f, 500f, 0.25f, noise: 0.6f, lowpass: 0.6f, attack: 0.002f, decay: 2.5f),
                 Delay(Tone(0.05f, S, 450f, 950f, 0.12f, lowpass: 0.4f, attack: 0.004f, decay: 1.5f), 0.015f)), 0.25f), 0.07f);
-
-            // Embolus Spear thrown: a heavy whoosh, a low push and a wet squelch as it leaves the hand.
-            Set(Sfx.EmbolusThrow, Finish(Mix(
-                Tone(0.3f, S, 420f, 140f, 0.35f, noise: 1f, lowpass: 0.2f, attack: 0.03f, decay: 1.6f),
-                Tone(0.1f, S, 120f, 60f, 0.4f, lowpass: 0.25f, decay: 2.5f),
-                Delay(Tremolo(Tone(0.12f, S, 230f, 140f, 0.25f, noise: 0.3f, lowpass: 0.3f, decay: 2f), 30f, 0.7f), 0.01f)), 0.5f), 0.08f);
-
-            // Spears called home: a reversed slurp swells in, then a wet catch.
-            Set(Sfx.EmbolusRecall, Finish(Mix(
-                Reverse(Tone(0.3f, S, 650f, 150f, 0.3f, noise: 0.7f, lowpass: 0.25f, decay: 1.5f)),
-                Delay(Tremolo(Tone(0.16f, S, 180f, 330f, 0.25f, lowpass: 0.3f, attack: 0.01f, decay: 1.6f), 25f, 0.6f), 0.18f),
-                Delay(Tone(0.08f, S, 140f, 70f, 0.3f, lowpass: 0.25f, decay: 2.5f), 0.29f)), 0.45f), 0.1f);
 
             // Blood Lash, steps 1-2 (and an empty Reap): a swish rising into a crack at the tip, a spatter of blood.
             Set(Sfx.LashCrack, Finish(Mix(

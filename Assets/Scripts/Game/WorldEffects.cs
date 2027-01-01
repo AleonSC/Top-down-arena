@@ -89,7 +89,10 @@ namespace Arena
             d[(int)FxKind.HolyLanceSpear] = (fx, f, t) => DrawLanceRainGround(fx);
             d[(int)FxKind.Airstrike] = (fx, f, t) => DrawAirstrikeFx(fx);  // AirstrikeLook.cs
             d[(int)FxKind.BsBlow] = (fx, f, t) => DrawBsBlowFx(fx);  // BloodBrawlerLook.cs
-            d[(int)FxKind.EmbolusBlast] = (fx, f, t) => DrawEmbolusBlastFx(fx);  // EmbolusLook.cs
+            d[(int)FxKind.EmbolusBlast] = (fx, f, t) => { };  // these four: EmDraw (EmbolusLook.cs)
+            d[(int)FxKind.EmbolusCast] = (fx, f, t) => { };
+            d[(int)FxKind.EmbolusHit] = (fx, f, t) => { };
+            d[(int)FxKind.EmbolusMove] = (fx, f, t) => { };
             d[(int)FxKind.HemoAlt] = DrawHemoAltFx;  // HemomancerAltsLook.cs
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => { };  // over the arena: DrawSwarms (Views/Models/SwarmMoves.cs)
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)

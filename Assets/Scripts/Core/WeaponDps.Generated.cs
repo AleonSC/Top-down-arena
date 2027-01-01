@@ -85,7 +85,7 @@ namespace Arena
             { WeaponId.NeedleSwarm, 130f },
             { WeaponId.Implosion, 104f },
             { WeaponId.BloodBrawler, 108f },
-            { WeaponId.EmbolusSpears, 97f },
+            { WeaponId.EmbolusSpears, 107f },
             { WeaponId.IronFist, 53f },
             { WeaponId.StasisGun, 37f },
             { WeaponId.VectorBlade, 107f },

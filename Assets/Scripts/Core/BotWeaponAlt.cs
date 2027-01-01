@@ -160,15 +160,6 @@ namespace Arena
             return !late && g.Tap(lost, 1f);
         }
 
-        /// Is one of the bot's thrown Embolus Spears within `r` of `at`?
-        static bool EsNear(Player me, V2 at, float r)
-        {
-            for (int i = 0; i < 2; i++)
-                if (EsOut(me.EsSt[i]) && me.EsPos[i].CloserThan(at, r))
-                    return true;
-            return false;
-        }
-
         static int CountBits(int m)
         {
             int n = 0;

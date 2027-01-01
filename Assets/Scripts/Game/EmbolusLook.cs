@@ -1,249 +1,465 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// The DPS Hemomancer's Embolus Spears, look A Clot Javelin (Docs/Mockups/embolus-spears.html). Drawing only: the throws,
-    /// recalls and bursts are Core/EmbolusSpears.cs.
-    ///   Held (CharacterModels.cs DrawHeld): a short javelin in each hand, arms out; an empty hand drips; a new one hardens in
-    ///     (EsHeldGrow).
-    ///   Out (Player.EsSt/EsPos/EsDir): a dark congealed shaft with a faceted ruby head, a dotted blood thread back to its hand.
-    ///     Flying and returning it leaves a drip trail; stuck it shudders, cracks the wall where it went in, and its butt pulses.
-    ///     Other players' spears are moved on between snapshots (EsSpeed, EsBackSpeed) so they fly smoothly.
-    ///   The burst (FxKind.EmbolusBlast): a flash, one heavy ring and a spray of clots.
+    /// The DPS Hemomancer's Embolus Spears in the 3D view (Docs/EmbolusSpearsRework.md; their rules: Core/EmbolusSpears.cs): where every spear is, from effects alone, both passes
+    /// (EmDraw, from KtTrails; `glow`: the additive one). What they're made of and throw up is EmbolusFxLook.cs's; where they are at a time of the move, EmbolusMotion's.
+    ///   - FxKind.EmbolusMove: the body's clip (EmSee; HemoClips.cs), which hands are empty (EsHeldGrow), and the Great Embolus while it's made and held up (EmForge).
+    ///   - FxKind.EmbolusCast: the Crosscast's spears out and back on their cords (EmCross), the Clot Rain (EmRain), the Pinwheel (EmWheels), the Great one in the air (EmGreat). They
+    ///     leave from where the hands have them, which is remembered (emFrom), and come back to where the hands are.
+    ///   - FxKind.EmbolusHit: somebody run through. FxKind.EmbolusBlast: the floor and the air where the rain or the Great one goes off.
+    ///   - EmTick, EmSee, EmFelt, EmLanded: your own hit-stop and shake.
     public partial class ArenaApp
     {
-        static readonly Rgba EsShaft = Hx(0x7a1020), EsShine = Hx(0xe0303f), EsHead = Hx(0xb0142a), EsEdge = Hx(0xff6b7d), EsDrip = Hx(0xa3101f);
-        const float EsWobble = 0.35f;
+        static readonly Rgba EsShaft = Hx(0x7a1020), EsShine = Hx(0xe0303f), EsHead = Hx(0xb0142a), EsEdge = Hx(0xff6b7d);
+        const float EmThrown = 1.27f, EmOver = 24f;  // a spear's size in the air (Crosscast, rain and wheel: larger); px off the floor of what it strikes
 
-        class EsSpearDraw { public V2 Pos, Last; public int St = -1; public float Since; public readonly List<V2> Trail = new List<V2>(); public V2 Crack; public float Seed; }
-        class EsMote { public V2 Pos, Vel; public float Age, Life, Size; }
+        readonly Dictionary<Effect, Vector3[]> emFrom = new Dictionary<Effect, Vector3[]>();  // where the two spears were in the hands as it began: left, right
 
-        readonly Dictionary<int, EsSpearDraw[]> esPlayers = new Dictionary<int, EsSpearDraw[]>();
-        readonly List<EsMote> esMotes = new List<EsMote>();
-        readonly HashSet<Effect> esBlastsSeen = new HashSet<Effect>();
-        Game esGame;
-        float esClock = -1f;
-        int esFrame = -1;
-        readonly System.Random esRng = new System.Random(7);  // (the drips and clots only: not the game's dice)
-        float EsRand() => (float)esRng.NextDouble();
-        float EsRand(float a, float b) => a + (b - a) * EsRand();
+        // --- Whose, and when --------------------------------------------------------------------------------------------------
 
-        EsSpearDraw[] EsOf(Player p)
+        static int EmMoveOf(Effect fx, out int id)
         {
-            EsSpearDraw[] d;
-            if (!esPlayers.TryGetValue(p.Id, out d))
-                esPlayers[p.Id] = d = new[] { new EsSpearDraw(), new EsSpearDraw() };
-            return d;
+            int code = Mathf.RoundToInt(fx.Radius);
+            id = code / 10;
+            return code % 10;
         }
 
-        /// How much of hand i's spear is in the hand, 0..1 (1 held, rising while one hardens, 0 while it's out): CharacterModels.cs.
+        static float EmPace(Effect fx, int move) => EmbolusMotion.Len((EsMove)move) / Mathf.Max(0.05f, fx.Dur - Game.EsTail);
+
+        static bool EmIsMove(int code) => code >= (int)EsMove.Cross && code <= (int)EsMove.Great;
+
+        /// s since what an effect of theirs, `t` s old, shows was taken back or crumbled; -1: it wasn't.
+        float EmGone(int id, float t, bool wheel)
+        {
+            foreach (var fx in FxOf(FxKind.EmbolusMove))
+            {
+                int code = EmMoveOf(fx, out int who);
+                if (who == id && fx.T < t && (code == Game.EsCrumbled || wheel && code == Game.EsDropped))
+                    return fx.T;
+            }
+            return -1f;
+        }
+
+        /// How much of hand i's spear (0 left, 1 right) is in it, 0..1: 0 while it's out, rising while a new one hardens.
         float EsHeldGrow(Player p, int i)
         {
-            int st = p.EsSt[i];
-            if (st == Game.EsInHand)
+            Effect last = null;
+            foreach (var fx in FxOf(FxKind.EmbolusMove))
+                if (EmMoveOf(fx, out int id) >= 0 && id == p.Id && (last == null || fx.T < last.T))
+                    last = fx;
+            if (last == null)
                 return 1f;
-            if (st != Game.EsHardening)
-                return 0f;
-            EsUpdate();
-            return Mathf.Clamp01(EsOf(p)[i].Since / Game.EsRegrow);
+            int move = EmMoveOf(last, out _);
+            if (!EmIsMove(move))
+                return KtSoft(last.T / 0.2f);
+            float t = last.T * EmPace(last, move), from, to, grow = 0.01f;
+            switch ((EsMove)move)
+            {
+                case EsMove.Cross: from = EmbolusMotion.CrossLeave[i]; to = EmbolusMotion.CrossHome[i]; break;
+                case EsMove.Rain: from = EmbolusMotion.RainLeave + (i == 0 ? 0.03f : 0f); to = EmbolusMotion.RainFresh; grow = 0.24f; break;
+                case EsMove.Wheel: from = EmbolusMotion.WheelLeave; to = EmbolusMotion.WheelCatch; break;
+                default: from = EmbolusMotion.GreatLeave; to = EmbolusMotion.GreatFresh; grow = 0.26f; break;
+            }
+            return t < from ? 1f : KtSoft((t - to) / grow);
         }
 
-        /// Once a frame: each spear's drawn place and trail, what changed since the last frame, the bursts' clots and the drips.
-        void EsUpdate()
+        /// Its hand's spear, by its middle, in the arena (`side` -1 left, 1 right).
+        Vector3 EmHand(Player p, int side, float ahead = 14f)
         {
-            if (esFrame == Time.frameCount && esGame == game && esClock == game.AnimT)
-                return;
-            esFrame = Time.frameCount;
-            if (esGame != game)
+            if (HmPosed(p) || HmOn(p))
+                return HmHand(p, HmBodyOf(p), side, ahead);
+            V2 h = Game.EsHand(p.Disp, p.Aim, side < 0 ? 0 : 1);
+            return EfV(h, EmOver);
+        }
+
+        Vector3 EmLeft(Effect fx, Player p, int side)
+        {
+            if (!emFrom.TryGetValue(fx, out var at))
+                emFrom[fx] = at = new[] { EmHand(p, -1), EmHand(p, 1) };
+            return at[side < 0 ? 0 : 1];
+        }
+
+        // --- All of it -----------------------------------------------------------------------------------------------------------
+
+        void EmDraw(bool glow)
+        {
+            foreach (var fx in FxOf(FxKind.EmbolusCast))
             {
-                esGame = game;
-                esPlayers.Clear(); esMotes.Clear(); esBlastsSeen.Clear();
-                esClock = -1f;
-            }
-            float now = game.AnimT, dt = esClock < 0f ? 0f : Mathf.Clamp(now - esClock, 0f, 0.1f);
-            esClock = now;
-            foreach (var p in game.Players.Values)
-            {
-                if (p.Weapon.Id != WeaponId.EmbolusSpears)
+                if (fx.Kind != FxKind.EmbolusCast || fx.T >= fx.Dur)
                     continue;
-                var d = EsOf(p);
-                for (int i = 0; i < 2; i++)
-                    EsTrack(p, i, d[i], dt);
+                Game.EsCastOf(fx, out int id, out EsPart part, out int spears);
+                if (!game.Players.TryGetValue(id, out var p))
+                    continue;
+                float t = Game.EsCastAt(fx, part);
+                switch (part)
+                {
+                    case EsPart.Rain: EmRain(fx, p, t, spears, glow); break;
+                    case EsPart.Wheel: EmWheels(fx, p, t, glow); break;
+                    case EsPart.Great: EmGreat(fx, p, t, glow); break;
+                    default: EmCross(fx, p, t, part == EsPart.CrossL ? 0 : 1, glow); break;
+                }
             }
+            foreach (var fx in FxOf(FxKind.EmbolusMove))
+                if (fx.Kind == FxKind.EmbolusMove && EmMoveOf(fx, out int id) == (int)EsMove.Great && game.Players.TryGetValue(id, out var p))
+                    EmForge(fx, p, glow);
+            if (!fxOn)
+                return;
+            foreach (var fx in FxOf(FxKind.EmbolusHit))
+                if (fx.Kind == FxKind.EmbolusHit && fx.T < 0.5f)
+                {
+                    V2 on = fx.Pos;
+                    float lift = 0f;
+                    if (game.Enemies.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var e))
+                    {
+                        on = e.Disp; lift = LiftOf(e);
+                    }
+                    int part = Mathf.RoundToInt(fx.Pos2.Y) % 100 % Game.EsMore;
+                    bool down = part == (int)EsPart.Rain;
+                    V2 way = V2.FromAngle(fx.Radius);
+                    EmPierce(EfV(on, EmOver + lift), new Vector3(way.X * (down ? 0.3f : 1f), way.Y * (down ? 0.3f : 1f), down ? -1f : part == Game.EsBurstHit ? 0.5f : 0.05f).normalized, fx.T, part == (int)EsPart.Great ? 1.5f : 0.95f, EmSeed(fx), glow);
+                }
             foreach (var fx in FxOf(FxKind.EmbolusBlast))
-                if (fx.Kind == FxKind.EmbolusBlast && esBlastsSeen.Add(fx))
-                    EsSpray(fx.Pos, 26, 420f, 3.2f);
-            esBlastsSeen.RemoveWhere(fx => !game.Effects.Contains(fx));
-            for (int i = esMotes.Count - 1; i >= 0; i--)
-            {
-                var m = esMotes[i];
-                m.Age += dt;
-                m.Pos += m.Vel * dt;
-                m.Vel *= Mathf.Max(0f, 1f - dt * 5f);
-                if (m.Age >= m.Life)
-                    esMotes.RemoveAt(i);
-            }
+                if (fx.Kind == FxKind.EmbolusBlast)
+                    EmGoesOff(fx, glow);
         }
 
-        void EsTrack(Player p, int i, EsSpearDraw s, float dt)
-        {
-            int st = p.EsSt[i];
-            bool changed = st != s.St;
-            V2 hand = Game.EsHand(p.Disp, p.Aim, i);
-            if (changed)
-            {
-                if (s.St == Game.EsReturning && st == Game.EsInHand)
-                    EsSpray(hand, 8, 120f, 1.8f);  // caught
-                if (st == Game.EsFlying)
-                    EsSpray(hand, 7, 150f, 1.6f);  // thrown: blood off the hand
-                if (st == Game.EsStuck)
-                {
-                    s.Crack = p.EsPos[i] + p.EsDir[i] * (Game.EsLen / 2f - Game.EsSink);
-                    s.Seed = EsRand() * 99f;
-                    EsSpray(s.Crack, 10, 200f, 2f);
-                }
-                s.St = st;
-                s.Since = 0f;
-                s.Pos = p.EsPos[i];
-                s.Trail.Clear();
-            }
-            else
-                s.Since += dt;
-            bool fresh = changed || p.EsPos[i].X != s.Last.X || p.EsPos[i].Y != s.Last.Y;
-            s.Last = p.EsPos[i];
-            if (fresh || st != Game.EsFlying && st != Game.EsReturning)
-                s.Pos = p.EsPos[i];  // (the host moves it every tick; another screen gets it 20 times a second and moves it on between)
-            else if (st == Game.EsFlying)
-                s.Pos += p.EsDir[i] * (Game.EsSpeed * dt);
-            else
-            {
-                V2 to = hand - s.Pos;
-                float len = to.Length, move = Game.EsBackSpeed * dt;
-                s.Pos = len > move ? s.Pos + to / len * move : hand;
-            }
-            if ((st == Game.EsFlying || st == Game.EsReturning) && dt > 0f)
-            {
-                s.Trail.Add(s.Pos);
-                if (s.Trail.Count > 10)
-                    s.Trail.RemoveAt(0);
-                if (EsRand() < dt * 40f)  // drips off it as it goes
-                    esMotes.Add(new EsMote { Pos = s.Pos, Vel = new V2(EsRand(-40f, 40f), EsRand(-40f, 40f)), Life = EsRand(0.25f, 0.5f), Size = EsRand(1.2f, 2.2f) });
-            }
-        }
+        static int EmSeed(Effect fx) => (int)(Mathf.Abs(fx.Pos.X) * 7.3f + Mathf.Abs(fx.Pos.Y) * 3.1f) % 997;
 
-        void EsSpray(V2 at, int n, float speed, float size)
+        /// One spear in the air, `way` the way it points, with the blood it drags along `path` (its middle a moment ago, and so on back) and the cord to `hand`.
+        void EmFlies(Vector3 at, Vector3 way, float size, float roll, float hot, float wake, Func<float, Vector3> path, float t, float since, int id, bool glow)
         {
-            for (int k = 0; k < n; k++)
-            {
-                float a = EsRand() * MathX.Tau, v = speed * EsRand(0.3f, 1f);
-                esMotes.Add(new EsMote { Pos = at, Vel = V2.FromAngle(a) * v, Life = EsRand(0.3f, 0.7f), Size = size * EsRand(0.6f, 1.2f) });
-            }
-        }
-
-        /// A player's spears out of their hands, their threads and trails, the cracks they made and the drips (DrawPlayerWrapped).
-        void DrawEmbolus(Player p, float t)
-        {
-            if (p.Weapon.Id != WeaponId.EmbolusSpears)
+            EmSpear(at, way, size, roll * MathX.Tau * t, hot, id, glow);
+            if (wake <= 0f || !fxOn)
                 return;
-            EsUpdate();
-            var d = EsOf(p);
-            for (int i = 0; i < 2; i++)
+            emPath.Clear();
+            emPath.Add(at - way * (4f * size));
+            for (int i = 1; i <= 9 && t - 0.011f * i >= since; i++)
+                emPath.Add(path(t - 0.011f * i));
+            EmWake(emPath, Mathf.Min(size, 1.9f) * wake, t, glow);
+        }
+        readonly List<Vector3> emPath = new List<Vector3>();
+
+        // --- Crosscast -----------------------------------------------------------------------------------------------------------
+
+        void EmCross(Effect fx, Player p, float t, int hand, bool glow)
+        {
+            int side = hand == 0 ? -1 : 1;
+            float leave = EmbolusMotion.CrossLeave[hand], land = leave + EmbolusMotion.CrossFly, pull = EmbolusMotion.CrossPull, home = EmbolusMotion.CrossHome[hand], cut = fx.Color.A;
+            V2 way0 = fx.Pos2 - fx.Pos, dir = way0.Normalized();
+            float d = way0.Length;
+            Vector3 from = EmLeft(fx, p, side), start = EfV(EmbolusMotion.CrossAt(fx.Pos, dir, d, side, 0f), 0f), off = from - start;
+            Func<float, Vector3> there = x =>
             {
-                var s = d[i];
-                int st = p.EsSt[i];
-                if (!Game.EsOut(st))
+                float u = Mathf.Clamp01((x - leave) / EmbolusMotion.CrossFly), e = (1f - u) * (1f - u);
+                V2 q = EmbolusMotion.CrossAt(fx.Pos, dir, d, side, u * cut);
+                return new Vector3(q.X + off.x * e, q.Y + off.y * e, Mathf.Lerp(from.z, 17f, u) + 10f * Mathf.Sin(MathX.Pi * u));
+            };
+            Vector3 stuck = there(land), flat = (stuck - there(land - 0.01f));
+            flat.z = 0f;
+            Vector3 down = (flat.normalized + new Vector3(0f, 0f, -0.42f)).normalized, foot = new Vector3(stuck.x, stuck.y, 9f);
+            if (fxOn)
+            {
+                EmSplash(foot, t - land, 0.8f, glow);
+                EmSplash(foot, t - pull, 0.7f, glow);
+            }
+            float gone = EmGone(p.Id, fx.T, false);
+            if (gone >= 0f || t >= home)
+                return;
+            Vector3 hold = EmHand(p, side);
+            Func<float, Vector3> back = x =>
+            {
+                float w = EmbolusMotion.CrossBack(x, hand);
+                V2 q = EmbolusMotion.CrossHomeAt(fx.Pos, dir, d, side, cut, w, EmXY(hold));
+                return new Vector3(q.X, q.Y, Mathf.Lerp(stuck.z, hold.z, w) + 12f * Mathf.Sin(MathX.Pi * w));
+            };
+            Vector3 at, way;
+            float taut;
+            if (t < land)
+            {
+                at = there(t);
+                way = Vector3.Lerp((there(Mathf.Min(land, t + 0.006f)) - there(Mathf.Max(leave, t - 0.006f))).normalized, down, ShSoft(t, land - 0.03f, land)).normalized;
+                taut = 0.9f;
+            }
+            else if (t < pull)
+            {
+                float q = Mathf.Sin((t - land) * 70f) * Mathf.Exp(-(t - land) * 11f);
+                at = stuck;
+                way = (down + new Vector3(-dir.Y * 0.2f * q, dir.X * 0.2f * q, 0.16f * q)).normalized;
+                taut = 0.35f + 0.65f * ShSoft(t, pull - 0.1f, pull);
+            }
+            else
+            {
+                at = back(t);
+                way = Vector3.Lerp(down, (back(Mathf.Max(pull, t - 0.006f)) - back(Mathf.Min(home, t + 0.006f))).normalized, ShSoft(t, pull, pull + 0.05f)).normalized;
+                taut = 1f;
+            }
+            const float size = 1.5f;
+            bool flies = t < land || t > pull;
+            EmFlies(at, way, size, flies ? 4f : 0f, 0f, flies ? 1.25f : 0f, t < land ? there : back, t, t < land ? leave : pull, p.Id, glow);
+            EmCord(EmHand(p, side, 2f), at - way * (20f * size), taut, glow);
+        }
+
+        // --- Clot Rain -----------------------------------------------------------------------------------------------------------
+
+        void EmRain(Effect fx, Player p, float t, int n, bool glow)
+        {
+            const float size = 1.55f;
+            float leave = EmbolusMotion.RainLeave, off = EmbolusMotion.RainBurst, big = Game.EsRainR * fx.Color.A * 4f;
+            V2 dir = (fx.Pos2 - fx.Pos).Normalized(), lat = dir.Orthogonal();
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float up = leave + (s < 0 ? 0.03f : 0f);
+                Vector3 hand = EmLeft(fx, p, s);
+                if (t < up || t > up + 0.26f)
                     continue;
-                V2 dir = p.EsDir[i].IsZero ? V2.FromAngle(p.Aim) : p.EsDir[i];
-                V2 hand = Game.EsHand(p.Disp, p.Aim, i), butt = s.Pos - dir * (Game.EsLen / 2f);
-                // the thread back to the hand: dotted, crawling toward you, brighter while it reels the spear in
-                V2 root = HmFrom(p, i == 0 ? -1 : 1, hand, out float z), span = butt - root;
-                float len = span.Length;
-                if (len > 8f)
-                {
-                    var tc = st == Game.EsReturning ? EsEdge.WithAlpha(0.7f) : EsHead.WithAlpha(0.45f);
-                    float off = (t * 40f) % 10f;
-                    EfSlope(root, z, butt, EfHand);
-                    for (float u = off; u < len; u += 10f)
-                        Line(root + span * (u / len), root + span * (Mathf.Min(len, u + 3f) / len), 1.2f, tc);
-                    EfLevel(EfHand);
-                }
-                for (int k = 1; k < s.Trail.Count; k++)
-                {
-                    float a = (float)k / s.Trail.Count;
-                    Line(s.Trail[k - 1], s.Trail[k], 4f * a, EsDrip.WithAlpha(0.55f * a));
-                }
-                float ang = dir.Angle;
-                if (st == Game.EsStuck)
-                {
-                    float w = Mathf.Max(0f, EsWobble - s.Since);
-                    ang += Mathf.Sin(w * 60f) * w * 0.5f;  // it shudders as it bites
-                    EsCrack(s.Crack, dir.Angle, s.Seed);
-                }
-                EsJavelin(s.Pos, ang, 1f, 1f, st != Game.EsStuck, BloodRim(p.Id));
-                if (st == Game.EsStuck)
-                {
-                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f + i);  // ready to be called back
-                    Circle(butt, 3f + 2f * pulse, EsEdge.WithAlpha(0.25f + 0.3f * pulse), 10);
-                }
+                V2 go = dir * 90f - lat * (s * 12f);
+                Func<float, Vector3> rise = x => hand + new Vector3(go.X, go.Y, 560f) * ((x - up) / 0.26f);
+                EmFlies(rise(t), new Vector3(go.X, go.Y, 560f).normalized, EmThrown, 6f, 0f, 1.6f, rise, t, up, p.Id, glow);
             }
-            foreach (var m in esMotes)
-                Circle(m.Pos, m.Size * (1f - 0.4f * m.Age / m.Life), EsDrip.WithAlpha(1f - m.Age / m.Life), 6);
-        }
-
-        /// The wall split round where a spear went in: five short cracks and a dark splat.
-        void EsCrack(V2 at, float ang, float seed)
-        {
-            for (int k = 0; k < 5; k++)
+            if (fxOn)
+                EmSplash(EfV(fx.Pos, 0f), t - leave + 0.04f, 0.7f, glow);
+            for (int i = 0; i < n; i++)
             {
-                float a = ang + MathX.Pi + (k - 2) * 0.45f + Mathf.Sin(seed + k) * 0.2f, r = 8f + (k % 2) * 6f;
-                Line(at, at + V2.FromAngle(a) * r, 1.1f, EsEdge.WithAlpha(0.55f));
+                float at = EmbolusMotion.RainAt(i, n), end = off + 0.012f * (i % 5);
+                if (t < at - 0.1f)
+                    continue;
+                V2 spot = EmbolusMotion.RainSpot(fx.Pos2, i, n, big);
+                Vector3 way = new Vector3(dir.X * 0.34f + lat.X * 0.05f * EfNoise(i), dir.Y * 0.34f + lat.Y * 0.05f * EfNoise(i), -1f).normalized, foot = EfV(spot, 0f), stick = foot - way * 21f;
+                if (t < at)
+                {
+                    Func<float, Vector3> fall = x => stick - way * (420f * (at - x) / 0.1f);
+                    EmFlies(fall(t), way, size, 5f, 0f, 1.5f, fall, t, at - 0.1f, p.Id, glow);
+                    continue;
+                }
+                if (t < end)
+                {
+                    float q = 0.16f * Mathf.Sin((t - at) * 75f) * Mathf.Exp(-(t - at) * 13f);
+                    EmSpear(stick, (way + new Vector3(dir.X * q, dir.Y * q, 0f)).normalized, size, 0f, ShSoft(t, off - 0.3f, off), p.Id, glow);
+                }
+                if (!fxOn)
+                    continue;
+                EmSplash(foot, t - at, 0.55f, glow);
+                EmBurst(stick, i % 3 == 0 ? 46f : 34f, t - end, 0.55f, i * 31, glow);
             }
-            Circle(at, 3.5f, EsShaft, 10);
         }
 
-        /// One Clot Javelin, its middle at `at`, point along `ang`: a dark shaft with a red shine, a faceted ruby head, a clot at the butt,
-        /// all edged in its owner's `rim` (HemomancerLook.cs BloodRim).
-        void EsJavelin(V2 at, float ang, float scale, float alpha, bool moving, Rgba rim)
+        // --- Pinwheel ------------------------------------------------------------------------------------------------------------
+
+        void EmWheels(Effect fx, Player p, float t, bool glow)
         {
-            V2 d = V2.FromAngle(ang) * scale, s = new V2(-d.Y, d.X);
-            float h = Game.EsLen / 2f;
-            float long_ = Game.EsLen / 44f;
-            wpTint = Rgba.White.Mix(rim, 0.25f);
-            if (WpLoose("Embolus", at - d * (14.3f * long_), ang, 20f, alpha, scale * long_, moving ? game.AnimT * 12f : 0f))
+            float a = EmbolusMotion.WheelLeave, b = EmbolusMotion.WheelCatch, aim = (fx.Pos2 - fx.Pos).Angle;
+            if (t >= b + 0.05f || EmGone(p.Id, fx.T, true) >= 0f)
+                return;
+            Vector3 mid = EfV(p.Disp, EmOver);
+            if (fxOn)
+                EmWheel(mid, x => aim + EmbolusMotion.WheelTurn(x), x => EmbolusMotion.WheelRad(x, 1f), t, a, b, glow);
+            if (t >= b)
+                return;
+            const float size = 1.75f;
+            for (int s = -1; s <= 1; s += 2)
             {
-                Line(at - d * h, at + d * (h - 9f), (moving ? 11.5f : 9.5f) * scale, rim.WithAlpha((moving ? 0.2f : 0.12f) * alpha));
-                return;  // (the 3D view: Views/Models/WeaponBlender.cs)
+                float ph = aim + (s > 0 ? 0f : MathX.Pi);
+                Func<float, Vector3> round = x =>
+                {
+                    V2 q = V2.FromAngle(ph + EmbolusMotion.WheelTurn(x)) * EmbolusMotion.WheelRad(x, 1f);
+                    return mid + new Vector3(q.X, q.Y, 0f);
+                };
+                V2 o = V2.FromAngle(ph + EmbolusMotion.WheelTurn(t)), w = o * 0.55f + o.Orthogonal() * 0.84f;
+                Vector3 at = round(t), way = new Vector3(w.X, w.Y, 0.02f).normalized;
+                EmFlies(at, way, size, 2f, 0f, 1.7f, round, t, a, p.Id, glow);
+                EmCord(EmHand(p, s, 2f), at - way * (20f * size), 1f, glow);
             }
-            wpTint = Rgba.White;
-            System.Func<float, float, V2> P = (x, y) => at + d * x + s * y;
-            Line(P(-h - 2f, 0f), P(h - 9f, 0f), (moving ? 11.5f : 9.5f) * scale, rim.WithAlpha((moving ? 0.2f : 0.12f) * alpha));  // a glow round it
-            Line(P(-h - 1f, 0f), P(h - 10f, 0f), 7.6f * scale, rim.WithAlpha(0.9f * alpha));
-            Line(P(-h, 0f), P(h - 11f, 0f), 5.6f * scale, Hx(0x2a0408, alpha));  // dark blood between the rim and the shaft
-            Line(P(-h, 0f), P(h - 12f, 0f), 4.5f * scale, EsShaft.WithAlpha(alpha));
-            Line(P(-h + 3f, -1.2f), P(h - 14f, -1.2f), 1.3f * scale, EsShine.WithAlpha(alpha));
-            SetColor(EsHead.WithAlpha(alpha));
-            Tri(P(h - 17f, 0f), P(h - 8f, -5.5f), P(h + 5f, 0f));
-            Tri(P(h - 17f, 0f), P(h + 5f, 0f), P(h - 8f, 5.5f));
-            var e = rim.WithAlpha(alpha);
-            Line(P(h - 17f, 0f), P(h - 8f, -5.5f), 1.6f, e);
-            Line(P(h - 8f, -5.5f), P(h + 5f, 0f), 1.6f, e);
-            Line(P(h + 5f, 0f), P(h - 8f, 5.5f), 1.6f, e);
-            Line(P(h - 8f, 5.5f), P(h - 17f, 0f), 1.6f, e);
-            Line(P(h - 17f, 0f), P(h + 5f, 0f), 0.8f * scale, EsEdge.WithAlpha(alpha));
-            Circle(P(-h, 0f), 3f * scale, EsShaft.WithAlpha(alpha), 8);
         }
 
-        /// FxKind.EmbolusBlast: a flash, a dark burst filling out, one heavy ring (thick, thinning) and an inner one.
-        void DrawEmbolusBlastFx(Effect fx)
+        // --- Great Embolus -------------------------------------------------------------------------------------------------------
+
+        /// Where it's held, over their head, at `t`.
+        Vector3 EmOverhead(Player p, float t, V2 dir)
         {
-            float k = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), R = fx.Radius, r = R * Mathf.Min(1f, k * 2.2f);
-            if (fx.T < 0.08f)
-                Circle(fx.Pos, R * 0.6f, Hx(0xff3d55, 0.8f * (1f - fx.T / 0.08f)), 24);
-            Circle(fx.Pos, r, Hx(0x5a0610, 0.55f * (1f - k)), 28);
-            Arc(fx.Pos, r, 6f * (1f - k) + 1.5f, EsShine.WithAlpha(1f - k), 32);
-            Arc(fx.Pos, r * 0.65f, 1.5f, EsEdge.WithAlpha(0.8f * (1f - k)), 24);
+            float up = HmPosed(p) || HmOn(p) ? HmBodyOf(p).K.Now[KtUp] * p.Def.BodyR / 18f * MsHeroU : 0f, x = 4f - 26f * ShSoft(t, 0.74f, 0.88f);
+            return EfV(p.Disp + dir * x, 66f + up);
         }
+
+        static float EmGreatGrown(float t) => EmThrown + 3.1f * ShSoft(t, EmbolusMotion.GreatMade - 0.04f, EmbolusMotion.GreatGrown) * (1f + 0.04f * Mathf.Sin(t * 40f));
+
+        /// The two out of the hands, one over the head, drinking till it's grown.
+        void EmForge(Effect fx, Player p, bool glow)
+        {
+            float t = fx.T * EmPace(fx, (int)EsMove.Great), a = EmbolusMotion.GreatLeave, made = EmbolusMotion.GreatMade, go = EmbolusMotion.GreatHurl;
+            if (t >= go || EmGone(p.Id, fx.T, false) >= 0f)
+                return;
+            foreach (var cast in FxOf(FxKind.EmbolusCast))  // (it's gone already)
+            {
+                Game.EsCastOf(cast, out int id, out EsPart part, out _);
+                if (id == p.Id && part == EsPart.Great && cast.T < fx.T)
+                    return;
+            }
+            V2 dir = V2.FromAngle(p.Aim), right = new V2(-dir.Y, dir.X);
+            Vector3 over = EmOverhead(p, t, dir);
+            if (fxOn)
+                EmGather(over, dir, 78f, t, 0.1f, go - 0.06f, glow);
+            if (t < a)
+                return;
+            if (t >= made)
+            {
+                EmSpear(over, new Vector3(dir.X, dir.Y, 0.05f).normalized, EmGreatGrown(t), 1.6f * MathX.Tau * t, 0.35f * ShSoft(t, made, EmbolusMotion.GreatGrown), p.Id, glow);
+                return;
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Vector3 hand = EmLeft(fx, p, s);
+                float u = (t - a) / (made - a), q = Mathf.Sin(MathX.Pi * u), turn = -s * 0.5f * (1f - ShSoft(t, a, made));
+                V2 side = right * (s * 26f * q), way = dir + right * turn;
+                EmSpear(Vector3.Lerp(hand, over, u) + new Vector3(side.X, side.Y, 14f * q), new Vector3(way.X, way.Y, 0.1f).normalized, EmThrown, 8f * MathX.Tau * t, 0f, p.Id, glow);
+            }
+        }
+
+        void EmGreat(Effect fx, Player p, float t, bool glow)
+        {
+            float go = EmbolusMotion.GreatHurl, hit = EmbolusMotion.GreatHit, stop = EmbolusMotion.GreatStop, off = EmbolusMotion.GreatBurst, big = fx.Color.A * 4f;
+            V2 to = fx.Pos2 - fx.Pos, dir = to.Normalized();
+            float d = to.Length;
+            if (!emFrom.TryGetValue(fx, out var kept))
+                emFrom[fx] = kept = new[] { EmOverhead(p, go, dir) };
+            Vector3 from = kept[0];
+            if (fxOn)
+                EmSplash(EfV(fx.Pos - dir * 8f, 0f), t - go, 0.9f, glow);
+            if (t >= off)
+                return;
+            Func<float, Vector3> fly = x =>
+            {
+                float u = EmbolusMotion.GreatAt(x, d), v = Mathf.Clamp01((x - go) / (hit - go));
+                V2 q = V2.Lerp(new V2(from.x, from.y), fx.Pos2, u);
+                return EfV(q, Mathf.Lerp(from.z, 30f, v) - 5f * ShSoft(x, hit, stop));
+            };
+            Vector3 at = fly(t);
+            EmFlies(at, new Vector3(dir.X, dir.Y, -0.16f).normalized, EmGreatGrown(t) * big, 0f, 0.35f + 0.65f * ShSoft(t, stop, off), t < stop + 0.1f ? 1.7f : 0f, fly, t, go, p.Id, glow);
+            if (fxOn && t >= stop)
+                EmFuse(at, dir, big, (t - stop) / (off - stop), glow);
+        }
+
+        /// FxKind.EmbolusBlast: the middle of the Clot Rain, or the Great one bursting with a ring of spikes out of the floor.
+        void EmGoesOff(Effect fx, bool glow)
+        {
+            bool great = Mathf.RoundToInt(fx.Pos2.Y) == (int)EsPart.Great;
+            float r = fx.Radius, a = fx.T;
+            int seed = EmSeed(fx);
+            if (!glow)
+                EmCrater(fx.Pos, r * (great ? 0.71f : 0.73f), a, seed);
+            EmBurst(EfV(fx.Pos, great ? 26f : 16f), r, a - (great ? 0f : 0.01f), great ? 1.6f : 1.25f, seed, glow);
+            if (!great)
+                return;
+            float k = r / Game.EsGreatR;
+            for (int i = 0; i < 12; i++)
+            {
+                float g = i * MathX.Tau / 12f + 0.2f, out_ = (40f + 10f * EfNoise(i)) * k;
+                EmSpike(EfV(fx.Pos + V2.FromAngle(g) * out_, 0f), new Vector3(Mathf.Cos(g) * 0.8f, Mathf.Sin(g) * 0.8f, 1f).normalized, (58f + 14f * EfNoise(i + 9)) * k, 6.5f * k, a - 0.006f * (i % 4), 0.34f + 0.012f * (i % 5), 200 + i, glow);
+            }
+        }
+
+        // --- On the floor, under everyone ----------------------------------------------------------------------------------------
+
+        /// The pools under what's stuck in the floor, where the rain is about to come down, the trench the Great one ploughs (WorldRenderer.cs).
+        void DrawEmbolusFloor()
+        {
+            if (!In3D || !fxOn)
+                return;
+            foreach (var fx in FxOf(FxKind.EmbolusCast))
+            {
+                if (fx.Kind != FxKind.EmbolusCast)
+                    continue;
+                Game.EsCastOf(fx, out int id, out EsPart part, out int n);
+                float t = Game.EsCastAt(fx, part);
+                V2 to = fx.Pos2 - fx.Pos, dir = to.Normalized();
+                if (part == EsPart.CrossL || part == EsPart.CrossR)
+                {
+                    int hand = part == EsPart.CrossL ? 0 : 1;
+                    EmPool(EmbolusMotion.CrossAt(fx.Pos, dir, to.Length, hand == 0 ? -1 : 1, fx.Color.A), 20f, t - EmbolusMotion.CrossLeave[hand] - EmbolusMotion.CrossFly, EmbolusMotion.CrossPull + 0.7f - t, id + hand * 40);
+                }
+                else if (part == EsPart.Rain)
+                    for (int i = 0; i < n; i++)
+                    {
+                        float at = EmbolusMotion.RainAt(i, n);
+                        V2 spot = EmbolusMotion.RainSpot(fx.Pos2, i, n, Game.EsRainR * fx.Color.A * 4f);
+                        EmMark(spot, (t - EmbolusMotion.RainMark - 0.01f * i) / (at - EmbolusMotion.RainMark - 0.01f * i));
+                        EmPool(spot, 15f, t - at, 1.9f - t, i);
+                    }
+                else if (part == EsPart.Great)
+                    EmTrench(fx.Pos2 - dir * Mathf.Min(150f, to.Length * 0.6f), fx.Pos2 + dir * 30f, (t - EmbolusMotion.GreatHurl - 0.04f) / 0.22f, 2.3f - t);
+            }
+        }
+
+        // --- What starts the body, and what you feel -----------------------------------------------------------------------------
+
+        /// A new EmbolusMove (HmSee).
+        void EmSee(Effect fx)
+        {
+            int code = EmMoveOf(fx, out int id);
+            var p = BlbOwner(id);
+            if (EmIsMove(code))
+            {
+                float pace = EmPace(fx, code);
+                HmPlay(p, code == (int)EsMove.Great ? HmMove.EsGreat : HmMove.EsCross + (code - 1), fx.T, pace);
+            }
+            else
+                HmPlay(p, HmMove.EsTaken, fx.T);
+        }
+
+        static readonly GkBlow[] emRainBlows = EmRainFelt(), emMade = { new GkBlow { At = EmbolusMotion.GreatMade, Px = 5f }, new GkBlow { At = 0.56f, Px = 6f }, new GkBlow { At = 0.74f, Px = 8f } },
+            emCrossLands = { new GkBlow { At = EmbolusMotion.CrossFly, Px = 6f } }, emHurled = { new GkBlow { At = 0f, Hold = 0.03f, Px = 8f } }, emNone = { };
+
+        static GkBlow[] EmRainFelt()
+        {
+            var all = new GkBlow[Game.EsRainSpears];
+            for (int i = 0; i < all.Length; i++)
+                all[i] = new GkBlow { At = EmbolusMotion.RainAt(i, all.Length) - EmbolusMotion.RainLeave, Hold = i == 0 ? 0.03f : 0f, Px = 4f };
+            return all;
+        }
+
+        /// Once a frame: your own, each moment once.
+        void EmTick()
+        {
+            foreach (var fx in FxOf(FxKind.EmbolusCast))
+            {
+                Game.EsCastOf(fx, out int id, out EsPart part, out _);
+                GkFeel(fx, id, part == EsPart.Rain ? emRainBlows : part == EsPart.Great ? emHurled : part == EsPart.Wheel ? emNone : emCrossLands, 0f, 0f);  // (Views/Models/GoreMoves.cs)
+            }
+            foreach (var fx in FxOf(FxKind.EmbolusMove))
+                if (EmMoveOf(fx, out int id) == (int)EsMove.Great)
+                    GkFeel(fx, id, emMade, 0f, 0f);
+            GkForget(emFrom);
+        }
+
+        /// ClipFeel.cs: one of yours went through somebody.
+        void EmFelt(int code)
+        {
+            bool first = code < Game.EsMore;
+            switch (code % Game.EsMore)
+            {
+                case (int)EsPart.Great: OrbBlow(first ? 0.11f : 0.012f, first ? 12f : 3f); break;
+                case (int)EsPart.Rain: OrbBlow(0.012f, 3f); break;
+                case (int)EsPart.Wheel: OrbBlow(first ? 0.03f : 0.01f, first ? 4f : 2f); break;
+                case Game.EsBurstHit: break;  // (EmLanded)
+                default: OrbBlow(first ? 0.035f : 0.014f, first ? 4f : 2.5f); break;
+            }
+        }
+
+        /// FxKind.EmbolusBlast (Juice.cs).
+        void EmLanded(Effect fx, Player me)
+        {
+            bool great = Mathf.RoundToInt(fx.Pos2.Y) == (int)EsPart.Great;
+            if (me == null)
+                return;
+            if ((int)fx.Pos2.X == me.Id)
+                OrbBlow(great ? 0.16f : 0.14f, great ? 20f : 16f);
+            else if (trauma < 0.3f && me.Pos.DistanceTo(fx.Pos) < 500f)
+                Shake(0.12f);
+        }
+
+        // --- Held ----------------------------------------------------------------------------------------------------------------
 
         /// Hand i's spear in the model's frame (grip at the origin, +x along the aim): CharacterModels.cs DrawHeld.
         void DrawEsHeld(Player p, int i, float t)
