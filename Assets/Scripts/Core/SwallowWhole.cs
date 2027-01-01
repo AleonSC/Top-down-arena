@@ -8,7 +8,9 @@ namespace Arena
     /// lumps run down its throat to you, each healing you SwallowHeal; then it spits them out as one cannonball at your cursor (within SwallowFar), which hits
     /// everyone where it lands (SwallowSpitDmg in SwallowSpitR) and throws them out and up.
     ///   - In its throat (Enemy.GulpBy) an enemy is nowhere: nothing finds, hits or draws it (HeldUp, Targetable, IsHidden).
-    ///   - Heavies, bosses and what never moves take the bite (and heal you) but aren't swallowed; with nobody in it, it spits blood that lands as hard.
+    ///   - Heavies, bosses and what never moves take the bite (and heal you) but aren't swallowed. With nobody in its throat it stays latched on the nearest of those
+    ///     (GulpRun.Latch): it drinks SwallowSips mouthfuls out of them, then, when it would spit, rips itself off: what the cannonball does, there, and a rock
+    ///     towards you. Should they die or get away first, it spits blood at your cursor that lands as hard.
     ///   - Where it lunges is settled at SwallowLock, where it spits at SwallowAim. No Fire meanwhile, and a Thresher under way is dropped. Going down or putting
     ///     the weapon away brings them straight back up.
     /// Its key, cooldown and bots: HemomancerAlts.cs. The look: FxKind.SwallowWhole (Game/Views/Models/LeechMoves.cs).
@@ -17,14 +19,15 @@ namespace Arena
         public const float SwallowCd = 9f, SwallowReach = 214f, SwallowR = 66f, SwallowBiteDmg = 20f, SwallowHeal = 10f, SwallowSpitDmg = 55f, SwallowSpitR = 80f, SwallowFar = 290f;
         public const float SwallowLock = 0.3f, SwallowSuck = 0.42f, SwallowBite = 0.52f, SwallowGulp = 0.84f, SwallowAim = 1.18f, SwallowSpit = 1.28f, SwallowLand = 1.46f, SwallowOver = 2.1f;  // s after the press
         public const float SwallowGap = 0.05f, SwallowLip = 130f, SwallowFxTail = 1.1f;  // between two heals; how far out its lips are as it spits
-        public const int SwallowMost = 5;
-        const float SwallowNear = 90f, SwallowSpitNear = 150f, SwallowPull = 0.55f, SwallowRest = 1.75f, SwallowShove = 58f, SwallowAir = 0.6f;
-        /// FxKind.SwallowWhole's Pos2.Y: the press; where it lunges, and where it spits, as they're settled; broken off; how many mouthfuls (Radius) it heals them for; from SwallowFxIn on: one swallowed.
-        public const int SwallowFxStart = 0, SwallowFxLunge = 1, SwallowFxSpit = 2, SwallowFxCut = 3, SwallowFxFed = 4, SwallowFxIn = 10;
+        public const int SwallowMost = 5, SwallowSips = 3;
+        public const float SwallowSip = 0.16f;  // s between two mouthfuls out of somebody it's latched on
+        const float SwallowNear = 90f, SwallowSpitNear = 150f, SwallowPull = 0.55f, SwallowRest = 1.75f, SwallowShove = 58f, SwallowAir = 0.6f, SwallowStretch = 70f;  // (Stretch: how much further than it lunges it holds on)
+        /// FxKind.SwallowWhole's Pos2.Y: the press; where it lunges, and where it spits, as they're settled; broken off; how many mouthfuls (Radius) it heals them for; who (Radius) it's latched on; from SwallowFxIn on: one swallowed.
+        public const int SwallowFxStart = 0, SwallowFxLunge = 1, SwallowFxSpit = 2, SwallowFxCut = 3, SwallowFxFed = 4, SwallowFxLatch = 5, SwallowFxIn = 10;
 
         class GulpRun
         {
-            public int Owner, Beat, Mouthfuls, Healed;
+            public int Owner, Beat, Mouthfuls, Healed, Latch;  // (Latch: who it's latched on, too big to swallow; 0 nobody)
             public float T, Power;
             public V2 At, To, Lip;
             public readonly List<int> Ids = new List<int>();
@@ -77,7 +80,9 @@ namespace Arena
                     SwallowDoes(p, r, r.Beat++);
                 if (r.T >= SwallowBite && r.T < SwallowLand)
                     SwallowHolds(p, r);
-                while (p != null && r.Healed < r.Mouthfuls && r.T >= SwallowGulp + SwallowGap * r.Healed)
+                if (r.Latch != 0 && r.T < SwallowSpit && SwallowLatched(p, r) == null)
+                    r.Latch = 0;  // (let go of: it has its mouthfuls, and spits them)
+                while (p != null && r.Healed < r.Mouthfuls && r.T >= SwallowGulp + (r.Latch != 0 ? SwallowSip : SwallowGap) * r.Healed)
                 {
                     r.Healed++;
                     Heal(p, SwallowHeal * p.Stats.LeechDrainMult, p, "Swallow Whole");  // (Hungry Tendrils: more)
@@ -105,10 +110,16 @@ namespace Arena
                     break;
                 case 2: SwallowBites(p, r); break;
                 case 3:
-                    r.To = SwallowSpot(p, p.AimAt, true);
+                    var on = SwallowLatched(p, r);
+                    r.To = on != null ? SwallowWound(p, on) : SwallowSpot(p, p.AimAt, true);
                     SwallowSays(p, r.To, SwallowFxSpit, SwallowSpitRadius(p), SwallowAim);
                     break;
                 case 4:
+                    if (r.Latch != 0)
+                    {
+                        SwallowRips(p, r);
+                        break;
+                    }
                     r.Lip = V2.Lerp(p.Pos, r.To, Math.Min(0.8f, SwallowLip / Math.Max(1f, r.To.DistanceTo(p.Pos))));
                     BroadcastSound(Sfx.SwallowSpit);
                     Enemy o;
@@ -123,6 +134,7 @@ namespace Arena
         void SwallowBites(Player p, GulpRun r)
         {
             string src = CreditTo("weapon");
+            Enemy big = null;
             foreach (var e in FoesInCircle(r.At, SwallowRadius(p), by: p.Id))
             {
                 if (!Targetable(e))
@@ -131,6 +143,8 @@ namespace Arena
                     p.Run.ShotsHit++;
                 SwallowHurt(p, r, e, SwallowBiteDmg, p.Pos);
                 RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * -RockHaul);  // (too heavy to swallow: hauled at all the same)
+                if (e.Hp > 0f && Anchors(e) && !OffTheFloor(e) && (big == null || e.Pos.DistanceSq(r.At) < big.Pos.DistanceSq(r.At)))
+                    big = e;
                 if (e.Hp <= 0f || r.Ids.Count >= SwallowMost || !Skewerable(e))
                     continue;
                 SwallowSays(p, e.Pos, SwallowFxIn + r.Ids.Count, e.Id, SwallowBite);
@@ -138,6 +152,12 @@ namespace Arena
                 e.GulpBy = p.Id;
             }
             dmgSrc = src;
+            if (big != null && r.Ids.Count == 0)
+            {
+                r.Latch = big.Id;
+                r.Mouthfuls = Math.Max(SwallowSips, r.Mouthfuls);
+                SwallowSays(p, SwallowWound(p, big), SwallowFxLatch, big.Id, SwallowBite);
+            }
             r.Mouthfuls = Math.Min(SwallowMost, r.Mouthfuls);
             GateLockBlast(r.At, SwallowRadius(p), p.Id);  // Warden.cs
             PropBlast(r.At, SwallowRadius(p), p.Id);
@@ -146,6 +166,28 @@ namespace Arena
                 SwallowSays(p, r.At, SwallowFxFed, r.Mouthfuls, SwallowBite);
                 BroadcastSound(Sfx.SwallowGulp);
             }
+        }
+
+        /// Who it's still latched on: they live, and it reaches.
+        Enemy SwallowLatched(Player p, GulpRun r)
+        {
+            Enemy e;
+            return r.Latch != 0 && Enemies.TryGetValue(r.Latch, out e) && e.Hp > 0f && Targetable(e) && !OffTheFloor(e) && e.Pos.CloserThan(p.Pos, SwallowReach * p.Stats.ShotSpeedMult * PierceReach(p) + e.Radius + SwallowStretch) ? e : null;
+        }
+
+        /// Where its mouth is on somebody: their side towards you.
+        static V2 SwallowWound(Player p, Enemy e) => e.Pos + AwayFrom(p.Pos, e.Pos, V2.FromAngle(p.Aim + MathX.Pi)) * (e.Radius * 0.6f);
+
+        /// Off it comes, with a mouthful of them.
+        void SwallowRips(Player p, GulpRun r)
+        {
+            var e = SwallowLatched(p, r);
+            if (e != null)
+                r.To = SwallowWound(p, e);
+            BroadcastSound(Sfx.SwallowSpit);
+            SwallowLands(p, r);
+            r.Beat = SwallowBeats.Length;  // (that was all of it)
+            r.T = SwallowLand;
         }
 
         /// Down its throat with you, then out in a ball.
@@ -186,7 +228,7 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 SwallowHurt(p, r, e, SwallowSpitDmg, r.To);
-                RockBack(e, AwayFrom(e.Pos, r.To, ahead) * RockHaul);  // (only the ones too heavy to throw: RockBack.cs)
+                RockBack(e, (e.Id == r.Latch ? ahead * -1f : AwayFrom(e.Pos, r.To, ahead)) * RockHaul);  // (only the ones too heavy to throw: RockBack.cs)
                 if (StaysDown(e) || e.Hp <= 0f)
                     continue;
                 ShoveFrom(e, r.To, SwallowShove, ahead);

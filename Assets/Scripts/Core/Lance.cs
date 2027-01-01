@@ -14,7 +14,7 @@ namespace Arena
     ///     forward on your own game (LocalLanceStep).
     ///   - Alt (the weapon-action key), each way ready again on its own: into Rush, Pole Vault (over their heads, landing point first); into Shield, Hook & Haul
     ///     (the lance shoots out to the enemy nearest your cursor, up to HookRange, and hauls it onto the shield: a bash; your next press is then the
-    ///     Breaching Thrust, Player.LancePrimed).
+    ///     Breaching Thrust, Player.LancePrimed). One too heavy to haul (HookFlies) hauls you: in the air and untouchable, to its edge, shield first (LocalHookFly).
     ///   - Impact: an enemy a Lance swing shoved that is still sliding fast (ImpactArmed px or more of the push left) and meets
     ///     another enemy: both take ImpactDmg and the one it hits slides on with ImpactCarry of the push (armed too, so a good
     ///     shove bowls a line). Into a wall: WallImpactDmg and a WallImpactStun. Heavy enemies and bosses aren't
@@ -30,6 +30,7 @@ namespace Arena
         public const float TimberExtraReach = 72f, TimberHalfWidth = 30f, TimberKnock = 44f, TimberLaunch = 0.6f, VaultReach = 104f, VaultHalfWidth = 40f, VaultKnock = 76f, VaultStun = 0.5f;
         /// Each move against the weapon's Damage (14), by LanceMove - 1: 14, 12, 16, 40; 16, 20, 24, 44; Pole Vault 22; Hook & Haul 10, and 10 more with the bash.
         public static readonly float[] LanceMult = { 1f, 12f / 14f, 16f / 14f, 40f / 14f, 16f / 14f, 20f / 14f, 24f / 14f, 44f / 14f, 22f / 14f, 10f / 14f };
+        public const float HookStand = 14f, HookIn = 10f;  // on one too heavy to haul: how far off its edge you land, past your own; how deep the point sits
         public const float HookRange = 260f, HookStun = 0.8f, HookHold = 62f, HookCooldown = 4f, HookMiss = 200f, VaultCooldown = 4f;
         public const float ImpactArmed = 34f, ImpactDmg = 10f, ImpactCarry = 0.7f, WallImpactDmg = 18f, WallImpactStun = 0.8f, ImpactFxTime = 1.1f;
         public static readonly Rgba LanceGlow = new Rgba(0.59f, 0.83f, 1f), LanceEmber = new Rgba(1f, 0.68f, 0.32f), LanceImpactCol = new Rgba(1f, 0.65f, 0.28f);
@@ -41,7 +42,7 @@ namespace Arena
             public LanceMove Move;
             public V2 Dir;
             public float T, Dmg;
-            public bool Caught;
+            public bool Caught, Fly;  // on the point; the hook hauls its owner to who it caught
         }
 
         readonly List<LanceRun> lanceRuns = new List<LanceRun>();
@@ -258,7 +259,7 @@ namespace Arena
                 return false;
             Enemy e;
             if (r.Target >= 0 && TryFoe(r.Target, out e) && e.Hp > 0f)
-                LandHook(p, e, r.Dir);
+                LandHook(p, e, r.Dir, r.Fly);
             return true;
         }
 
@@ -335,10 +336,12 @@ namespace Arena
             return best;
         }
 
-        /// The hook catches: the enemy is hurt, stunned (not bosses) and hauled to your shield (not heavies or bosses), and your next
-        /// press is the Breaching Thrust.
-        void LandHook(Player p, Enemy e, V2 dir)
+        /// The hook catches: the enemy is hurt, stunned (not bosses) and hauled to your shield (not heavies or bosses: those haul you, `fly`), and your
+        /// next press is the Breaching Thrust.
+        void LandHook(Player p, Enemy e, V2 dir, bool fly)
         {
+            if (fly)
+                p.InvulnT = Math.Max(p.InvulnT, LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHome - LanceMotion.HookHit) + 0.04f);
             float dmg = p.Weapon.Damage * p.Stats.DmgMult * LanceMult[(int)LanceMove.HookHaul - 1];
             WeaponHurt(e, dmg, p.Id);
             ModHit(e, p.Id, dmg, Defs.KnightSlash, dir * -1f);
@@ -364,7 +367,7 @@ namespace Arena
             float bd = float.MaxValue;
             foreach (var e in Enemies.Values)
             {
-                if (!Targetable(e) || e.Pos.FartherThan(p.Pos, HookRange))
+                if (!Targetable(e) || e.Pos.FartherThan(p.Pos, HookRange + (Anchors(e) ? e.Radius : 0f)))  // (to the edge of a big one)
                     continue;
                 float d = e.Pos.DistanceSq(aimAt);
                 if (d < bd)
@@ -374,6 +377,18 @@ namespace Arena
                 }
             }
             return best;
+        }
+
+        /// Where a hook in `e` hauls `p` to: its edge, on the side `p` is on.
+        V2 HookSpot(Player p, Enemy e, V2 side) => ClampToArena(e.Pos + side * (e.Radius + p.Def.BodyR + HookStand), p.Def.BodyR);
+
+        /// Does a hook in `e` haul `p` to it, and not the other way? (Too heavy to haul, far enough off, and nothing in between.)
+        bool HookFlies(Player p, Enemy e)
+        {
+            if (!Anchors(e) || OffTheFloor(e) || e.Pos.CloserThan(p.Pos, e.Radius + p.Def.BodyR + HookStand + 20f))
+                return false;
+            V2 to = HookSpot(p, e, (p.Pos - e.Pos).Normalized());
+            return VoidAt(to) < 0 && !WallBetween(ActiveLayout, ShiftWallsNow, p.Pos, to);
         }
 
         /// Host: a tap of the weapon-action key with the Lance, aimed at `aimAt`: the move that changes stance, if it is ready.
@@ -407,10 +422,11 @@ namespace Arena
                 to = e.Pos - p.Pos;
             V2 dir = to.Length > 1f ? to.Normalized() : V2.FromAngle(p.Aim);
             p.LanceHookCd = HookCooldown;
-            lanceRuns.Add(new LanceRun { Owner = p.Id, Move = m, Target = e != null ? e.Id : -1, Dir = dir });
+            bool fly = e != null && HookFlies(p, e);
+            lanceRuns.Add(new LanceRun { Owner = p.Id, Move = m, Target = e != null ? e.Id : -1, Dir = dir, Fly = fly });
             LanceBash(p, dir.Angle, unit * LanceMult[(int)m - 1], LanceMotion.HookBash, m, LanceBashKnock);
-            // The throw and the haul, drawn from its age: Pos2 is where the enemy stood (or the aim point on a miss).
-            BroadcastFx(FxKind.LanceHook, p.Pos, e != null ? e.Pos : p.Pos + dir * HookMiss, LanceGlow, p.Id * 16 + (e != null ? 1 : 0),
+            // The throw and the haul, drawn from its age: Pos2 is where the enemy stood (HookIn px in from its edge, if it hauls you; the aim point on a miss).
+            BroadcastFx(FxKind.LanceHook, p.Pos, fly ? e.Pos - dir * (e.Radius - HookIn) : e != null ? e.Pos : p.Pos + dir * HookMiss, LanceGlow, p.Id * 16 + (fly ? 2 : e != null ? 1 : 0),
                 d.Dur + LanceMotion.Recover, Sfx.LanceHookOut);
         }
 
@@ -542,7 +558,15 @@ namespace Arena
             else
                 vaultLocalCd = VaultCooldown;
             lanceSwitchT = LanceMotion.Of(m).Dur * LanceMotion.Of(m).Next;
-            LanceCarries(m, to.Length > 1f ? to.Normalized() : V2.FromAngle(me.Aim));
+            var on = m == LanceMove.HookHaul ? HookTarget(me, aimAt) : null;
+            if (on != null && HookFlies(me, on))
+            {
+                hookFly = on.Id;
+                hookFlyT = 0f;
+                aimAt = on.Pos;  // (so the host picks the same one)
+            }
+            else
+                LanceCarries(m, to.Length > 1f ? to.Normalized() : V2.FromAngle(me.Aim));
             if (IsHost)
                 HostWeaponDash(MyId, WeaponAlt.Hook, aimAt);
             else
@@ -555,6 +579,50 @@ namespace Arena
             return true;
         }
 
+        int hookFly;     // who your hook is hauling you to, 0 nobody
+        float hookFlyT;  // s since the press
+        V2 hookSide;     // which side of them you come in on
+        /// In the air behind your own hook, or just landed from it.
+        public bool HookFlying => hookFly != 0 && hookFlyT >= LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHit);
+
+        /// Every tick (LocalCling): the hook has hold of one too heavy to haul, and you're hauled to it; then you keep by it till the shield is in.
+        void LocalHookFly(Player me, ref V2 move, float dt)
+        {
+            if (hookFly == 0)
+                return;
+            float from = LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHit), home = LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHome), was = hookFlyT;
+            hookFlyT += dt;
+            Enemy e;
+            if (me.Weapon.Id != WeaponId.Lance || me.Downed || me.StunT > 0f || me.Parrying || DashT > 0f || hookFlyT > LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookBash) + 0.03f
+                || !Enemies.TryGetValue(hookFly, out e) || e.Hp <= 0f || OffTheFloor(e))
+            {
+                hookFly = 0;
+                return;
+            }
+            move = V2.Zero;
+            if (hookFlyT < from)
+            {
+                hookSide = AwayFrom(me.Pos, e.Pos, V2.FromAngle(me.Aim + MathX.Pi));
+                return;
+            }
+            V2 go = HookSpot(me, e, hookSide) - me.Pos;
+            if (go.Length > HookRange + 60f)
+            {
+                hookFly = 0;  // (it has blinked away)
+                return;
+            }
+            float a = HookEase((was - from) / (home - from)), b = HookEase((hookFlyT - from) / (home - from));
+            iceVel = V2.Zero;
+            me.Pos += a >= 1f ? go : go * ((b - a) / (1f - a));
+            me.Aim = hookSide.Angle + MathX.Pi;
+        }
+
+        static float HookEase(float u)
+        {
+            u = MathX.Clamp01(u);
+            return u * (0.35f + 0.65f * u);
+        }
+
         /// WeaponDef.BotAlt (BotWeaponAlt.cs): into Rush, a vault onto one just out of reach while there's health for it; back to the Shield, a hook on one at range,
         /// or whenever it's hurt or shot at.
         static bool LanceBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
@@ -563,7 +631,7 @@ namespace Arena
             bool hurt = v.Me.Hp < v.Me.MaxHp * 0.5f || v.Incoming >= 3;
             if (!v.Me.LanceRush)
                 return e != null && !hurt && v.ShootD > 130f && v.ShootD < 300f && g.Tap(true, VaultCooldown + 0.2f);
-            return e != null && v.ShootD < HookRange - 10f && (hurt || !e.Def.IsBoss && v.ShootD > 130f) && g.Tap(true, HookCooldown + 0.2f);
+            return e != null && v.ShootD < HookRange - 10f && (hurt || v.ShootD - (e.Def.IsBoss ? e.Radius : 0f) > 130f) && g.Tap(true, HookCooldown + 0.2f);
         }
     }
 }
