@@ -31,7 +31,7 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
-                case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
+                case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.SpiritFan: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
             return false;

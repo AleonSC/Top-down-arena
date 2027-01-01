@@ -718,15 +718,15 @@ static partial class Program
                 me.Pos = new V2(120f, 450f);
                 me.Aim = 0f;
                 float range = g.WeaponRange(me);
-                if (w.Id == WeaponId.RadiantOrb)
+                if (w.Id == WeaponId.RadiantOrb || w.Id == WeaponId.SpiritFan)
                 {
-                    // The spike's blast at its reach (the aim line's end) touches an enemy against its edge but not one just past it.
+                    // (The Spirit Fan: its draw.) The spike's blast at its reach (the aim line's end) touches an enemy against its edge but not one just past it.
                     Func<float, bool> Touches = gap =>
                     {
                         g.Enemies.Clear();
                         var dummy = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", flags).Invoke(g, new object[] { EnemyType.Grunt, new V2(120f, 450f), 0f, 0, false });
                         dummy.Hp = dummy.MaxHp = 1e5f; dummy.SpawnT = 0f;
-                        V2 at = new V2(120f + range + Game.OrbSpikeRadius(me) + dummy.Radius + gap, 450f);
+                        V2 at = new V2(120f + range + (w.Id == WeaponId.RadiantOrb ? Game.OrbSpikeRadius(me) : 0f) + dummy.Radius + gap, 450f);
                         for (int f = 0; f < 240; f++)
                         {
                             dummy.Pos = at; dummy.FrozenT = 1f; me.Pos = new V2(120f, 450f);
@@ -737,7 +737,7 @@ static partial class Program
                         return dummy.Hp < dummy.MaxHp;
                     };
                     bool touch = Touches(-4f), past = Touches(4f);
-                    if (touch && !past) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (spike: touching hit " + touch + ", past hit " + past + ")");
+                    if (touch && !past) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (touching hit " + touch + ", past hit " + past + ")");
                     continue;
                 }
                 if (Game.IsBotWeapon(w.Id))

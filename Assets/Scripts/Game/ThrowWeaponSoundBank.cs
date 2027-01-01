@@ -4,7 +4,7 @@ namespace Arena
     ///   Ninja        ShurikenThrow (a steel whirr and tick), ShurikenSkip (a bright ting and a cut), ShurikenCatch (a star slapped back into the hand),
     ///                ShurikenGrind (the Great Star grinding along the floor under you), ShurikenStance (to the
     ///                Great Star and back);
-    ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick), NeedleBloodlet
+    ///                NeedleFlick (a tiny bright tick), NeedleBloodlet
     ///                (three wet flicks), NeedleMeridian (a jade chime chord).
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
@@ -19,7 +19,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
-            Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet,
+            Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.NeedleBloodlet,
             Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
@@ -75,14 +75,6 @@ namespace Arena
                 Tone(0.16f, S, 500f, 1200f, 0.2f, noise: 0.9f, lowpass: 0.35f, attack: 0.02f, decay: 1.5f),
                 Delay(Tone(0.03f, S, 2200f, 1200f, 0.25f, noise: 1f, lowpass: 0.8f, decay: 3f), 0.08f),
                 Delay(Bell(0.35f, 1240f, 0.08f), 0.08f)), 0.15f), 0.4f), 0.1f);
-
-            // Spirit Fan: five puffs a gust; one cue: the fan's flap, a soft breath of wind and a faint wind chime.
-            Set(Sfx.SpiritFanGust, Finish(Mix(
-                Tone(0.06f, S, 190f, 90f, 0.35f, noise: 0.5f, lowpass: 0.3f, attack: 0.002f, decay: 2.5f),
-                Tone(0.32f, S, 700f, 380f, 0.22f, noise: 1f, lowpass: 0.12f, attack: 0.04f, decay: 1.3f),
-                Tone(0.25f, S, 1800f, 1200f, 0.05f, noise: 1f, lowpass: 0.5f, attack: 0.06f, decay: 1.5f),
-                Delay(Bell(0.35f, 2960f, 0.03f), 0.05f),
-                Delay(Bell(0.3f, 3950f, 0.02f), 0.09f)), 0.38f), 0.1f);
 
             // Acupuncture Needles: fast (0.18 s), so tiny: a bright tick and a thin whistle.
             Set(Sfx.NeedleFlick, Finish(Mix(

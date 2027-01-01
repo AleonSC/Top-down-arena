@@ -2,9 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The looks of the late Alts of the Spirit Fan and the Engineer's robot weapons (Core/NinjaEngineerAlts.cs):
-    ///   - Spirit Gale (FxKind.SpiritGale): a jade half-disc of wind racing out, a bright double front, streaks and curling spirit
-    ///     wisps; the shots it turned (gust shots marked by Game.SgShotSpin) fly as bright jade darts with a wind tail (DrawGaleShot).
+    /// The looks of the late Alts of the Engineer's robot weapons (Core/NinjaEngineerAlts.cs):
     ///   - Ram: while it charges (Minion.Stacks NeBitRam) the Tank Bot leans into an amber plough wedge with speed lines
     ///     behind; at the end (FxKind.BotRam) a scarred lane from where it set off and a taunt shockwave out to its reach, with
     ///     amber chevrons pointing in.
@@ -15,64 +13,6 @@ namespace Arena
     public partial class ArenaApp
     {
         static float NeHash(float x) { float s = Mathf.Sin(x * 12.9898f) * 43758.5453f; return s - Mathf.Floor(s); }
-
-        /// FxKind.SpiritGale: Pos2 = (aim, half-angle), Radius the reach.
-        void DrawSpiritGaleFx(Effect fx)
-        {
-            float aim = fx.Pos2.X, half = fx.Pos2.Y, reach = fx.Radius, k = Mathf.Clamp01(fx.T / fx.Dur);
-            float front = reach * Game.TtEase(k * 1.6f), al = 1f - k * k;
-            V2 c = fx.Pos;
-            Rgba col = fx.Color;
-            float seed = fx.Pos.X * 0.37f + fx.Pos.Y * 0.71f;
-            EfDown();
-            TtCone(c, aim, half, front, col.WithAlpha(0.12f * al));
-            TtCone(c, aim, half, front * 0.55f, col.WithAlpha(0.08f * al));
-            EfUp();
-            EfWave(c, front * 0.92f, 22f + 44f * al, col.WithAlpha(0.6f * al), 40, aim - half, 2f * half, 0.6f);  // (3D: the gale's front, standing)
-            EfWave(c, front * 0.66f, 14f + 24f * al, col.WithAlpha(0.3f * al), 32, aim - half * 0.8f, 1.6f * half, 0.6f);
-            Arc(c, front, 10f * al + 2f, col.WithAlpha(0.8f * al), 40, aim - half, 2f * half);
-            Arc(c, front - 13f, 3.5f, Rgba.White.WithAlpha(0.6f * al), 36, aim - half * 0.92f, 1.84f * half);
-            Arc(c, front * 0.72f, 2f, col.WithAlpha(0.45f * al), 30, aim - half * 0.8f, 1.6f * half);
-            for (int s = -1; s <= 1; s += 2)  // the edges
-            {
-                V2 d = V2.FromAngle(aim + s * half);
-                Line(c + d * 18f, c + d * front, 1.6f, col.WithAlpha(0.45f * al));
-            }
-            int streaks = fxReduced ? 16 : 48;
-            for (int i = 0; i < streaks; i++)
-            {
-                float a = aim + (NeHash(seed + i) - 0.5f) * 2f * half, sp = 0.6f + 0.4f * NeHash(seed + i * 2.3f);
-                float d = Mathf.Min(reach, reach * Game.TtEase(k * 1.5f * sp) + 16f), len = 14f + 28f * NeHash(seed + i * 3.9f);
-                V2 dir = V2.FromAngle(a);
-                Line(c + dir * Mathf.Max(10f, d - len), c + dir * d, i % 3 == 0 ? 2.2f : 1.3f, (i % 2 == 0 ? col : Rgba.White).WithAlpha(0.7f * al));
-            }
-            int wisps = fxReduced ? 5 : 11;
-            for (int i = 0; i < wisps; i++)  // curling spirit wisps riding the gust
-            {
-                float a = aim + (NeHash(seed + i * 5.1f) - 0.5f) * 1.8f * half, d = front * (0.35f + 0.6f * NeHash(seed + i * 7.3f));
-                V2 at = c + V2.FromAngle(a) * d;
-                float r = 6f + 5f * NeHash(seed + i * 1.7f), spin = fx.T * 14f + i;
-                Arc(at, r, 2f, col.WithAlpha(0.85f * al), 12, spin, 4.2f);
-                Arc(at, r * 0.5f, 1.5f, Rgba.White.WithAlpha(0.7f * al), 8, spin + 1f, 3.6f);
-                Line(at + V2.FromAngle(a + MathX.Pi) * r, at + V2.FromAngle(a + MathX.Pi) * (r + 12f), 1.2f, col.WithAlpha(0.5f * al));
-            }
-            GlowDisc(c + V2.FromAngle(aim) * front * 0.7f, reach * 0.45f, col, 0.2f * al);
-        }
-
-        /// A shot the Spirit Gale turned: a jade dart with a white core and a wind tail.
-        void DrawGaleShot(Bullet b, float t)
-        {
-            V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
-            Rgba c = Game.SgJade;
-            Line(b.Pos - dir * 22f, b.Pos - dir * 4f, 3f, c.WithAlpha(0.3f));
-            Line(b.Pos - dir * 12f, b.Pos - dir * 3f, 1.6f, Rgba.White.WithAlpha(0.6f));
-            Circle(b.Pos, 7.5f, c.WithAlpha(0.25f), 12);
-            SetColor(c);
-            Tri(b.Pos + dir * 8f, b.Pos - dir * 3f + side * 4.5f, b.Pos - dir * 3f - side * 4.5f);
-            SetColor(Rgba.White.WithAlpha(0.9f));
-            Tri(b.Pos + dir * 5f, b.Pos - dir * 1f + side * 2f, b.Pos - dir * 1f - side * 2f);
-            Arc(b.Pos, 6f, 1.3f, c.WithAlpha(0.7f), 8, b.Vel.Angle + t * 14f + b.Id, 2.4f);
-        }
 
         /// A robot's Alt state (Minion.Stacks bits), under its model: Overdrive's heat, a Ram charge, a Triage dash.
         void DrawBotAltUnder(Minion m, float t)

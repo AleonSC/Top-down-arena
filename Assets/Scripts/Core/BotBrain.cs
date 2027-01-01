@@ -280,7 +280,7 @@ namespace Arena
             pref = (me.Weapon.BotRange - (me.Role == Role.Tank ? 40f : 0f)) * StyleRange;  // (its style: BotPersonality.cs)
             float reach = WeaponRange(me);
             if (!me.Weapon.Melee && reach > 60f && pref > reach * 0.85f)
-                pref = reach * 0.85f + (target != null ? target.Radius : 0f);  // never stand farther off than the weapon reaches (a short Spirit Fan)
+                pref = reach * 0.85f + (target != null ? target.Radius : 0f);  // never stand farther off than the weapon reaches
             if (me.Weapon.Id == WeaponId.Scattergun && target != null && !target.Def.IsBoss && !target.Def.Heavy)
                 pref = Math.Min(pref, 105f);  // point blank (double damage within 120 px) on the small fry; a boss or a heavy is kept at its range
             if (me.Weapon.Melee)  // in swinging distance of the target's edge

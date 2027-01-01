@@ -44,10 +44,11 @@ namespace Arena
                 Go = "h 0 10 -11 37,.05 10 -12 38,.1 25 4 32,.17 17 25 34,.4 14 27 32,.62 13 15 33|b 0 -80 30,.05 -90 30,.1 0 0,.17 60 0,.4 60 5,.62 -10 20|l 0 10 11 33,.05 10 12 34,.1 25 -4 30,.17 17 -25 34,.4 14 -27 32,.62 -2 -25 33"
                     + "|c 0 2,.1 9,.17 11,.4 10.5,.62 -1|n 0 6,.05 10,.1 30,.17 26,.4 22,.62 3|w 0 0|s 0 0|u 0 0|R 0 -4 4 0,.1 -17 6 0,.4 -17 6 0,.62 0 1.5 0|L 0 8 -4 6,.1 18 -5 0,.4 18 -5 0,.5 12 -5 5,.62 5 -4 10.5",
             },
-            [WeaponId.SpiritFan] = new NjAlt  // the fan swept right across at arm's length, off the ground and round after it; down behind the open fan
+            [WeaponId.SpiritFan] = new NjAlt  // the Great Fan: raised as it grows, wound right round, and swept across with the whole body
             {
-                Go = "h 0 9 -20 28,.05 26 -4 30,.1 20 20 36,.2 -4 27 42,.4 12 16 34,.62 14 5 38,.85 14 6 38|b 0 -110 0,.05 -20 0,.1 60 10,.2 110 30,.4 40 30,.62 -70 60,.85 -70 60|l 0 -4 -18 24,.1 -14 -14 30,.2 -8 -22 44,.4 -6 -22 34,.62 -10 -18 30"
-                    + "|y .06 0,.46 360|u 0 0,.08 2,.22 12,.36 9,.46 0|c 0 8,.05 6,.12 -1,.34 -1,.5 11,.7 10,1 0|n 0 24,.05 16,.12 -4,.34 0,.5 26,.7 22,1 3|w 0 -44,.05 0,.1 34,.2 30,.5 -20,.85 -10|s 0 -6,.1 8,.5 0|R 0 -8 8 0,.1 -4 4 0,.24 -6 5 7,.46 -14 8 0,.8 -10 7 0,1 0 1.5 0|L 0 12 -6 0,.12 8 -7 9,.24 4 -8 13,.46 13 -9 0,.8 11 -8 0,1 5 -4 10",
+                Go = "h 0 13 15 33,.12 8 16 20,.26 2 12 56,.44 -2 14 57,.56 -12 20 38,.64 14 16 30,.72 22 -6 28,.82 4 -20 28,1.2 0 -20 28,1.5 12 6 32|b 0 -10 20,.12 40 -10,.26 60 70,.44 80 74,.56 130 32,.64 50 24,.72 -30 20,.82 -110 18,1.2 -116 10,1.5 -10 20|l 0 -2 -25 33,.12 10 -12 20,.26 4 -4 50,.44 0 4 52,.56 -4 12 36,.64 12 8 28,.72 16 -12 27,.82 0 -22 30,1.2 -4 -24 32,1.5 -2 -25 33"
+                    + "|y 0 0,.12 10,.44 24,.56 54,.72 -30,.82 -58,1.2 -54,1.5 0|u .12 0,.26 3,.44 3,.52 0|c 0 0,.12 10,.26 -2,.44 -2,.56 9,.72 12,.82 11,1.2 9,1.5 0|n 0 4,.12 16,.26 -12,.44 -14,.56 -4,.72 30,.82 22,1.2 16,1.5 4|w 0 0,.44 14,.56 32,.72 -18,.82 -34,1.2 -30,1.5 0"
+                    + "|R 0 0 1.5 0,.12 -4 7 0,.44 -4 7 0,.56 -13 9 0,.66 -2 13 4,.74 9 11 0,1.2 9 11 0,1.5 0 1.5 0|L 0 5 -4 10,.12 6 -7 0,.44 7 -7 0,.56 13 -8 0,.74 -4 -11 0,1.2 -4 -11 0,1.5 5 -4 9",
             },
             [WeaponId.Ofuda] = new NjAlt  // the Torii Gate slapped out of the floor and called up; Hold: the Paper Serpent led about, both hands swaying, more charms drawn out of the sleeve
             {
@@ -159,7 +160,7 @@ namespace Arena
                     fx = null;
                     break;
                 case WeaponId.BoStaff: meleeNewest.TryGetValue(p.Id, out fx); fx = fx != null && fx.Kind == FxKind.StaffShove ? fx : null; break;
-                case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
+                case WeaponId.SpiritFan: fx = CmFx(FxKind.GreatFan, p, 0); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); fx = fx != null && Mathf.RoundToInt(fx.Radius) % 10 == 5 ? fx : null; break;
                 case WeaponId.Ofuda:

@@ -453,10 +453,9 @@ static partial class Program
         float ds0 = dose(0), ds1 = dose(1);
         Check(ds0 > 0f && near(ds1 / ds0, 1.3f, 0.001f), "Potent Dose: each Bloodletting needle's bleed (and each healing needle) is 30% stronger");
 
-        Func<int, float[]> fan = n => { arm(WeaponId.SpiritFan, "Gale Fan", n); me.SwingCount = 1; g.Bullets.Clear(); fireN(); var b = g.Bullets.Values.First(x => x.Kind == Defs.GustShot); return new[] { b.HealAlly, b.Life }; };
+        Func<int, float[]> fan = n => { arm(WeaponId.SpiritFan, "Gale Fan", n); return new[] { Game.FanReachOf(me), Game.GreatFanReachOf(me), me.Stats.FanHealMult }; };
         var fa0 = fan(0); var fa1 = fan(1);
-        g.Bullets.Clear();
-        Check(near(fa1[0] / fa0[0], 1.3f, 0.001f) && near(fa1[1] / fa0[1], 1.25f, 0.001f), "Gale Fan: the gust reaches 25% farther and heals 30% more");
+        Check(near(fa1[0] / fa0[0], 1.25f, 0.001f) && near(fa1[1] / fa0[1], 1.25f, 0.001f) && near(fa1[2] / fa0[2], 1.3f, 0.001f), "Gale Fan: the Draw and the Great Fan reach 25% farther, and it heals 30% more");
 
         arm(WeaponId.Ofuda, "Blessed Paper", 0);
         int pc0 = g.SerpentCharmsOf(me);

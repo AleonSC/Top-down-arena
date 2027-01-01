@@ -618,6 +618,7 @@ namespace Arena
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            FanFeel(fx, me);  // the Spirit Fan's swings and the Great Fan (Views/Models/FanMoves.cs)
             WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
