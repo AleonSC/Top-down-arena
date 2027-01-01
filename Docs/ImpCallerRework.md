@@ -1,6 +1,6 @@
 # Imp Caller rework
 
-**Status: mockup** (nothing in the game): waiting for the owner's picks on the [pick page](PAGE). The clips: `Tools/Preview/impmock.sh` (`ShotImpMock.cs`).
+**Status: mockup** (nothing in the game): waiting for the owner's picks on the [pick page](https://claude.ai/artifact/AkBqFvKrp52W1wSgDsYWoV). The clips: `Tools/Preview/impmock.sh` (`ShotImpMock.cs`).
 
 ## Before
 
