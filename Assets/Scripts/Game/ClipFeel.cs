@@ -235,6 +235,10 @@ namespace Arena
                     if ((int)fx.Pos2.X == game.MyId)
                         RpBlow(fx);  // (Views/Models/RapierMoves.cs)
                     return;
+                case FxKind.HammerHit:
+                    if (Mathf.RoundToInt(fx.Pos2.Y) / 100 == game.MyId)
+                        ShBlow(Mathf.RoundToInt(fx.Pos2.Y) % 100);  // (Views/Models/StormMoves.cs)
+                    return;
                 case FxKind.HammerSwingHit:
                     if ((int)fx.Pos2.X != game.MyId)
                         return;

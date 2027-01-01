@@ -112,6 +112,9 @@ namespace Arena
         static readonly KtClip KcCharge = new KtClip("l 0 14 2 30,.2 15 2 31,.25 17 1 34,.4 12 -8 26,.55 8 -13 22|g 0 1,.38 1,.54 0|h 0 -5 0 -2,.2 -5 0 -2,.25 -4 0 2,.55 0|c 0 9,.05 7,.2 7,.25 4,.36 9,.6 3|n 0 44,.05 48,.2 48,.25 30,.36 18,.6 12|w 0 44,.2 46,.25 56,.36 30,.6 0|u 0 0,.04 2,.18 2,.24 0"
             + "|R 0 -16 9,.05 12 7 7,.1 13 7 0,.15 -8 7 5,.2 -16 9 0,.36 -14 9,.6 -8 8|L 0 13 -8,.05 -12 -7 0,.1 -8 -7 7,.15 13 -7 5,.2 16 -8 0,.36 14 -8,.6 8 -7");
 
+        /// Casts this way: a Knight, and who holds the Storm Hammer, whose spells are laid over its pose the same way (StormMoves.cs ShCast).
+        static bool KcHas(Player p) => p.Kit == Kit.Knight || p.Weapon != null && p.Weapon.Id == WeaponId.StormHammer;
+
         /// Its newest cast, when it was called, or the charge that follows a Gauntlet.
         void KcSee(Player p, KcBody b, float now)
         {
@@ -123,7 +126,8 @@ namespace Arena
             {
                 b.Cast = cast;
                 var id = (AbilityId)(int)cast.Pos2.Y;
-                if (cast.T <= 0.15f && KcCasts.TryGetValue(id, out var clip))
+                var clip = cast.T > 0.15f ? null : p.Kit == Kit.Knight ? KcCasts.TryGetValue(id, out var own) ? own : null : ShCast(id);
+                if (clip != null)
                     KcGo(b, id, clip, now - cast.T);
             }
             foreach (var fx in FxOf(FxKind.GauntletCharge))
@@ -148,7 +152,7 @@ namespace Arena
         /// KtTickAll, KtOf (`old`: only if it is an earlier moment's): last frame's cast taken off the pose again, before its weapon's moves go on from it.
         void KcOff(Player p, bool old = false)
         {
-            if (p == null || p.Kit != Kit.Knight || !kcBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) || b.On == null || old && b.Clock == KtClock)
+            if (p == null || !KcHas(p) || !kcBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) || b.On == null || old && b.Clock == KtClock)
                 return;
             for (int i = 0; i < KtN; i++)
                 b.On.Now[i] -= b.Add[i];
@@ -159,7 +163,7 @@ namespace Arena
         /// KtOf: what it casts laid over its pose this frame, once. (Nothing for a lone figure in a menu.)
         KtBody KcLay(Player p, KtBody k)
         {
-            if (k == null || PwLone || game == null || p.Kit != Kit.Knight || ExkOn(p))  // (Excalibur's: ExcaliburMoves.cs)
+            if (k == null || PwLone || game == null || !KcHas(p) || ExkOn(p))  // (Excalibur's: ExcaliburMoves.cs)
                 return k;
             int key = unchecked(p.Id + pwSalt);
             if (!kcBodies.TryGetValue(key, out var b))
