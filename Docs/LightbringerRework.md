@@ -35,7 +35,7 @@ Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `today` and `t
   Radiant: 130 px, heals 40, wards everyone in it (you too).
 - **Searing Dawn:** 9 s cooldown; bursts 0.5 s after the key: 200 px, 24 damage (bosses too), pops shots (not red), stuns 1 s (not bosses), heals 15, you too.
 - **Damage a second:** the chain measures 49 on one target (58 with three steps: Halo Turn is for crowds); Searing Dawn adds 24 every 9 s to each foe near.
-- `+1`: +1 shaft fanned outward on Dawn and Mercy, +30 px ring and column. Daybreak card: +30% gauge and Searing Dawn heal.
+- `+1`: +1 shaft fanned outward on Dawn and Mercy, Halo Turn 15% harder, +30 px ring and column. Daybreak card: +30% gauge and Searing Dawn heal.
 
 ## Second rework: mockups
 Picked from these (`Tools/Preview/lightmock.sh`, clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>).
