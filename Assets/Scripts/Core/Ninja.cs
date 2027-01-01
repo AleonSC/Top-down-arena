@@ -899,8 +899,8 @@ namespace Arena
                 return;  // the Stonespear's volley (Stonespear.cs)
             if (LocalEmbolusBlast(me, pressed, aimAt))
                 return;  // the Embolus Spears burst (EmbolusSpears.cs)
-            if (LocalNeedleBurst(me, pressed, aimAt))
-                return;  // the Needle Swarm's burst (NeedleSwarm.cs)
+            if (LocalMaiden(me, pressed, aimAt))
+                return;  // the Needle Swarm's Iron Maiden (NeedleSwarm.cs)
             if (LocalPuppet(me, pressed, aimAt))
                 return;  // the Blood Brawler's Puppet Flail (BloodBrawlerPuppet.cs)
             if (LocalDeadWeight(me, pressed, aimAt, dt))
@@ -1177,9 +1177,9 @@ namespace Arena
                 HostEmbolusBlast(p);  // the Embolus Spears' Alt (EmbolusSpears.cs)
                 return;
             }
-            if (kind == WeaponAlt.Needles)
+            if (kind == WeaponAlt.IronMaiden)
             {
-                HostNeedleBurst(p, target);  // the Needle Swarm's Alt (NeedleSwarm.cs)
+                HostMaiden(p, target);  // the Needle Swarm's Alt (NeedleSwarm.cs)
                 return;
             }
             if (kind == WeaponAlt.Volley)

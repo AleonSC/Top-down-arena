@@ -3,7 +3,8 @@ namespace Arena
     /// The spell weapons' own sounds (Docs/WeaponSounds.md, steps 4 and 5): weapons that shared SpellArcane, SpellZap, SpellFire or SpellFrost, or borrowed an ability's cue.
     ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), LeechGrab / LeechDrain (a lash that latches with a suck; a slurping gurgle
     ///                while held), SanguineOrbCast (a lub-dub and a thick swirl), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
-    ///                while it drains), NeedleReach / NeedleSpray (a sinew stretching out; a hissing fan of flechettes), MoonHook / MoonsFall /
+    ///                while it drains), SwarmFly / SwarmCut (a flock taking wing; a quick wet shred), MaidenCage / MaidenShut / MaidenBack (needles gathering to a
+    ///                creak; an iron slam and a crunch; the rip back out), MoonHook / MoonsFall /
     ///                DeadWeightRise / DeadWeightSlam (a wet rip set spinning; an in-rush, three thuds and a boom; a hum climbing; the floor giving in twice), BrawlerJab / BrawlerFinisher / BrawlerGrab / BrawlerCrash (meaty slaps on
     ///                a string; a two-fisted smash; strings snapping out and a yank).
     ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal),
@@ -21,8 +22,8 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
-            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.NeedleReach,
-            Sfx.NeedleSpray, Sfx.MoonHook, Sfx.MoonsFall, Sfx.DeadWeightRise, Sfx.DeadWeightSlam, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
+            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
+            Sfx.MaidenCage, Sfx.MaidenShut, Sfx.MaidenBack, Sfx.MoonHook, Sfx.MoonsFall, Sfx.DeadWeightRise, Sfx.DeadWeightSlam, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
             Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.NimbusBolt,
             Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
@@ -78,14 +79,33 @@ namespace Arena
                 Tremolo(Tone(0.45f, S, 200f, 120f, 0.3f, noise: 0.5f, lowpass: 0.08f, attack: 0.04f, decay: 1f), 12f, 0.7f),
                 Plips(0.4f, 3, 0.06f, 200f, 420f)), 0.3f)), 0.35f);
 
-            // Needle Swarm: a tendril of needles stretching out, ratcheting and ending in a wet tick; the burst a hissing fan of flechettes.
-            Set(Sfx.NeedleReach, Takes(3, () => Finish(Mix(
-                Tremolo(Tone(0.22f, T, SwRand(560f, 640f), 1800f, 0.2f, noise: 0.3f, lowpass: 0.5f, attack: 0.02f, decay: 1.2f), 60f, 0.6f),
-                Delay(Tone(0.06f, S, 800f, 300f, 0.3f, noise: 0.5f, lowpass: 0.3f, attack: 0.001f, decay: 3f), 0.18f)), 0.3f)), 0.15f);
-            Set(Sfx.NeedleSpray, Takes(3, () => Finish(Mix(
-                Tone(0.2f, S, 7000f, 3000f, 0.3f, noise: 1f, lowpass: 0.7f, attack: 0.002f, decay: 2.5f),
-                SwGain(Crackle(0.2f, 14), 0.35f),
-                Tone(0.12f, S, 400f, 180f, 0.3f, noise: 0.5f, lowpass: 0.15f, attack: 0.001f, decay: 3f)), 0.45f)), 0.15f);
+            // Needle Swarm: a hundred and twenty needles taking wing, a flutter rising; each pass a hiss of points and a wet shred.
+            Set(Sfx.SwarmFly, Takes(3, () => Finish(Mix(
+                Tremolo(Hiss(0.42f, 900f, SwRand(4200f, 5200f), 0.34f, 0.05f, 1.5f), SwRand(34f, 42f), 0.75f),
+                Tremolo(Tone(0.34f, T, SwRand(300f, 340f), 900f, 0.14f, attack: 0.04f, decay: 1.4f), 38f, 0.7f),
+                SwGain(Crackle(0.3f, 18), 0.18f)), 0.34f)), 0.12f);
+            Set(Sfx.SwarmCut, Takes(4, () => Finish(Mix(
+                Hiss(0.14f, SwRand(5200f, 6200f), 2200f, 0.34f, 0.012f, 2.2f),
+                SwGain(Crackle(0.1f, 12), 0.3f),
+                Delay(Tone(0.09f, S, SwRand(420f, 500f), 160f, 0.4f, noise: 0.6f, lowpass: 0.25f, attack: 0.001f, decay: 3f), 0.015f)), 0.34f)), 0.08f);
+            // The Iron Maiden: the needles pour out and gather, a taut creak climbing as the cage is forced shut...
+            Set(Sfx.MaidenCage, Finish(Room(Mix(
+                Tremolo(Hiss(0.5f, 800f, 4600f, 0.3f, 0.06f, 1.4f), 40f, 0.7f),
+                Delay(Tremolo(Tone(0.6f, W, 110f, 236f, 0.26f, noise: 0.15f, lowpass: 0.12f, attack: 0.12f, decay: 0.5f), 23f, 0.6f), 0.36f),
+                Delay(Mix(Bell(0.35f, 2640f, 0.03f), Delay(Bell(0.3f, 3120f, 0.03f), 0.09f), Delay(Bell(0.3f, 3700f, 0.03f), 0.17f)), 0.5f)), 0.14f), 0.42f), 0.2f);
+            // ... the slam: iron, a deep thud, and a crunch right through...
+            Set(Sfx.MaidenShut, Finish(Room(Mix(
+                Tone(0.05f, S, 3400f, 800f, 0.4f, noise: 1f, lowpass: 0.9f, attack: 0.001f, decay: 3f),
+                Tone(0.5f, S, 104f, 32f, 0.75f, noise: 0.2f, lowpass: 0.24f, attack: 0.001f, decay: 1.9f),
+                Bell(0.6f, 690f, 0.1f), Bell(0.5f, 1034f, 0.07f),
+                Delay(SwGain(Crackle(0.16f, 16), 0.4f), 0.02f),
+                Delay(Plips(0.3f, 5, 0.09f, 180f, 420f), 0.08f)), 0.2f), 0.68f), 0.1f);
+            // ... and torn back out: a snatched breath of steel, a wet rip, drops falling.
+            Set(Sfx.MaidenBack, Finish(Room(Mix(
+                Hiss(0.3f, 2000f, 7200f, 0.36f, 0.008f, 2f),
+                Tone(0.2f, S, 300f, 90f, 0.6f, noise: 0.7f, lowpass: 0.3f, attack: 0.001f, decay: 2.4f),
+                SwGain(Crackle(0.2f, 20), 0.36f),
+                Delay(Plips(0.5f, 9, 0.09f, 240f, 620f), 0.1f)), 0.16f), 0.56f), 0.1f);
 
             // Implosion: a moon torn out wet and set spinning; the three of them rushing in, thudding home one after the other (Game.BloodMoonLands) and going off
             // (ImplodeFall); Dead Weight: a low hum climbing as everything goes up, cut off; then the whole of it on the floor, and the floor again.
@@ -244,7 +264,7 @@ namespace Arena
                 Tone(0.5f, S, 3000f, 800f, 0.45f, noise: 1f, lowpass: 0.35f, attack: 0.002f, decay: 2.4f),
                 Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
 
-            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.NeedleReach, Sfx.NeedleSpray, Sfx.MoonHook, Sfx.BrawlerJab,
+            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.MoonHook, Sfx.BrawlerJab,
                 Sfx.ShardFling, Sfx.GlyphScribe, Sfx.RiftOrbLob, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
                 Sfx.EarthballHurl, Sfx.WaterballLob);
             Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)

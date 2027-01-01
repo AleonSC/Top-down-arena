@@ -135,7 +135,7 @@ namespace Arena
             { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Puppet Flail (10 s cooldown)
             { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 9.5f, 2f) },   // Dead Weight on the dummies (9 s cooldown)
-            { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 5f, 3f) },     // a fan of needles out of the swarm every 5 s
+            { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },     // the Iron Maiden round the dummy (10 s cooldown)
             { WeaponId.EmbolusSpears, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => StickSpears(g, me)) },     // burst the spears
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.

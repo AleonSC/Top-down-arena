@@ -280,6 +280,7 @@ namespace Arena
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
+            DrawSwarms(t);     // the Needle Swarm: its ring, Murmuration and the Iron Maiden (Views/Models/SwarmMoves.cs)
             DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)
             DrawBloodMoons(t);  // the Implosion's Blood Moons and its Dead Weight (ImplosionLook.cs, DeadWeightLook.cs)
             DrawChalk();       // the Spirit Chalk's Living Drawings and its Whale Breach (Views/Models/ChalkMoves.cs)
@@ -1084,7 +1085,6 @@ namespace Arena
         {
             if (LaunchHides(p))
                 return;  // still on its way down in a pillar of light (LaunchIntro.cs)
-            DrawNeedleSwarm(p, t);  // the Needle Swarm's ring and tendrils, under the player (NeedleSwarmLook.cs)
             DrawMoveGhosts(p, t);  // a dash's fading copies (MoveFeel.cs)
             float aim = p.Aim;
             p.Aim += BallTurn(p) + ExkTurn(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs; facing Excalibur while it's in the floor: ExcaliburMoves.cs)

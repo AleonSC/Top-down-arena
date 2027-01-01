@@ -176,8 +176,8 @@ namespace Arena
                     break;
                 }
                 case FxKind.NeedleSwarm:
-                    if (fx.Pos2.Y == 1f)
-                        HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.NeedleBurst, fx.T);
+                    if ((int)fx.Pos2.Y == Game.NsFxMaiden)
+                        HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.IronMaiden, fx.T);
                     break;
                 case FxKind.BloodMoons: HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.MoonFall, fx.T); break;
                 case FxKind.DeadWeight: HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.DeadWeight, fx.T); break;
@@ -249,7 +249,7 @@ namespace Arena
                     break;
                 case WeaponId.LeechTendrils: if (game.GraspOn(p)) return HmHold.Grasp; break;
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
-                case WeaponId.NeedleSwarm: if (p.NsLen[0] > 4f || p.NsLen[1] > 4f || p.NsLen[2] > 4f) return HmHold.Swarm; break;
+                case WeaponId.NeedleSwarm: if (p.FlockT > 0f) return HmHold.Swarm; break;
                 case WeaponId.Implosion: if (p.Moons > 0) return HmHold.Moons; break;
             }
             return Game.HsOn(p) ? HmHold.Heart : Game.RavagerOn(p) ? HmHold.Ravager : Game.BoilOn(p) ? HmHold.Boil : Game.TitheActive(p) ? HmHold.Tithe : game.ActiveBath(p) != null ? HmHold.Bath : HmHold.None;

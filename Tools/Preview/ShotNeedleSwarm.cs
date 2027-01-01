@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// NEEDLESWARM=<seconds held>: the DPS Hemomancer's Needle Swarm (Core/NeedleSwarm.cs, Game/NeedleSwarmLook.cs) played through the
-// real game, the look flown every step: you at (800, 470) holding Fire with the cursor on a grunt 200 px to the right, a second grunt
-// below and a Heavy up left in reach, enemy shots coming in from the left onto the ring. The first tendril reaches its grunt at about
-// 1.1 s and wraps it; the next starts then. NSALT=<s> also throws the Alt's fan that far in. Try 0.6, 1.5, 3. Use with
-// `shot.sh x hud 1 6 1` (6 s in, so the wave is fighting); ZOOM=2 CAMAT=800,470 for a close look.
+// NEEDLESWARM=<seconds held>: the DPS Hemomancer's Needle Swarm (Core/NeedleSwarm.cs, Game/Views/Models/SwarmMoves.cs) played through the real game, the
+// look flown every step: you at (800, 470) holding Fire (Murmuration) with the cursor on a grunt 200 px to the right, another in reach of it, enemy shots
+// coming in from the left onto the ring. NSALT=<s> presses the Alt (Iron Maiden) that far in; its blows land 1 and 1.38 s later. As a video: swarmclip.sh.
+// Use with `shot.sh x hud 1 6 1` (6 s in, so the wave is fighting); ZOOM=2 CAMAT=800,470 for a close look.
 static partial class Shot {
   static void NeedleSwarmScene() {
     string ts = Environment.GetEnvironmentVariable("NEEDLESWARM");
@@ -17,7 +16,8 @@ static partial class Shot {
     var flags = BindingFlags.NonPublic | BindingFlags.Instance;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
     var shoot = typeof(Game).GetMethod("SpawnBullet", flags);
-    var look = typeof(ArenaApp).GetMethod("NsUpdate", flags);
+    var look = typeof(ArenaApp).GetMethod("SwarmTick", flags);
+    var clock = typeof(ArenaApp).GetField("juiceClock", flags);
     typeof(ArenaApp).GetField("juiceGame", flags).SetValue(app, gm);
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
     gm.Props.Clear(); gm.Layout = LayoutId.Open;
@@ -53,8 +53,9 @@ static partial class Shot {
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, Fire = true, WeaponAction = f == altAt || f == altAt + 1 }); gm.Update(1f / 60f);
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
+      clock.SetValue(app, (float)clock.GetValue(app) + 1f / 60f);
       look.Invoke(app, null);
     }
-    Console.Error.WriteLine("needleswarm: needles {0} tendrils {1},{2},{3} bound {4},{5},{6}", me.NsCount, me.NsTen[0], me.NsTen[1], me.NsTen[2], me.NsBound[0], me.NsBound[1], me.NsBound[2]);
+    Console.Error.WriteLine("needleswarm: needles {0} flock {1:0.00} s at {2:0},{3:0} cage {4:0.00} s", me.NsCount, me.FlockT, me.NsFlock.X, me.NsFlock.Y, me.MaidenT);
   }
 }

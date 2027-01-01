@@ -19,7 +19,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Vein Tether | Holds the beam with both hands |
 | | Sanguine Orb | Winds up and throws |
 | | Heart Flail | Turns and leans with the swing |
-| DPS | Needle Swarm | Conducts the ring |
+| DPS | Needle Swarm | Leads the flock like a conductor; Alt: shuts the Iron Maiden by main force, wrings it and throws it open |
 | | Implosion | Hooks a moon out with its right, its left, then a whole turn; leaps and brings all three down with both fists. Dead Weight: floats, arms rising, and brings it all down |
 | | Blood Brawler | A punch for each of its seven steps; the Puppet Flail (it spins with the puppet, `HmSpin`) and its two-blow hammering |
 | | Embolus Spears | Throws with each arm, calls them back, catches them |

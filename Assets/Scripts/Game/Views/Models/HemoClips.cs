@@ -16,7 +16,7 @@ namespace Arena
             LashCrack, LashBack, LashSnap, LashReap, BlastSlash, BlastBack, BlastFlurry, BlastWhirl, BlastCleave, BlastCrescent, Lob, Yank, Dart, OrbThrow,
             MoonHookR, MoonHookL, MoonWhirl, MoonFall, Jab, Cross, Uppercut, DoubleRise, Flurry, Reel, HeartRip, SpearR, SpearL, Recall, CatchR, CatchL,
             // their Alts
-            TideGather, TideWave, PoolBurst, HaulIn, Bond, Outpour, TetherSnap, NeedleBurst, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
+            TideGather, TideWave, PoolBurst, HaulIn, Bond, Outpour, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
@@ -95,9 +95,11 @@ namespace Arena
             [HmMove.TetherSnap] = Hm("h 0 22 5 27,.07 8 -12 31,.1 8 -13 31,.17 26 5 27,.24 21 19 24,.38 16 18 24|b 0 0 0,.09 -70 20,.17 0 0,.24 50 -8,.38 26 0|l 0 10 -8 28,.09 5 -13 25,.18 -5 -16 24,.38 -2 -15 23|n 0 10,.08 2,.18 30,.38 14|c 0 4,.08 3,.18 7.5,.38 5|w 0 -10,.09 -36,.18 14,.25 30,.38 22"
                 + "|L .08 7 -6,.17 15 -6,.38 15 -6|R .08 -7 7,.17 -11 8,.38 -11 8|e .08 0,.1 1,.24 1,.32 0", 0.2f),
 
-            // --- Needle Swarm: its Alt (the swarm's own guard and reach: HmHolds) ---
-            [HmMove.NeedleBurst] = Hm("h 0 8 6 28,.035 26 7 29,.1 27 9 29,.2 21 16 31,.32 17 14 28|l 0 8 -6 28,.035 26 -5 29,.1 27 -7 29,.2 20 -16 31,.32 14 -13 26|n 0 2,.04 32,.11 20,.2 -6,.32 2|c 0 6,.04 6.5,.12 5,.32 3|w 0 -4|L 0 6 -6,.045 16 -7,.32 16 -7|R 0 -7 8,.05 -11 8,.12 -13 8,.32 -13 8"
-                + "|e 0 1,.1 1,.18 0|E 0 1,.1 1,.18 0|g 0 1,.05 0", 0.16f),
+            // --- Needle Swarm: its Alt, the cage shut by main force, wrung over and thrown open (the flock it leads: HmHolds) ---
+            [HmMove.IronMaiden] = Hm("h 0 14 9 25,.1 6 14 28,.2 26 10 32,.34 22 20 34,.55 21 19 33,.9 19 12 31,1.0 18 2 29,1.25 17 2 30,1.36 15 2 26,1.5 14 2 26,1.62 16 22 42,1.85 15 20 38,2.2 14 9 25"
+                + "|l 0 9 -11 22,.1 6 -14 26,.2 26 -10 32,.34 22 -20 34,.55 21 -19 33,.9 19 -12 31,1.0 18 -2 29,1.25 17 -2 28,1.36 15 -2 31,1.5 14 -2 31,1.62 16 -22 42,1.85 15 -20 38,2.2 9 -11 22|w 0 9,.3 0,1.2 0,1.36 26,1.5 26,1.62 0,2.2 9"
+                + "|n 0 7,.1 -4,.2 24,.5 8,.9 16,1.0 30,1.3 24,1.5 30,1.62 -16,1.85 -10,2.2 7|c 0 2,.2 6,.55 4,.95 8,1.0 10,1.5 10.5,1.62 1,1.85 2,2.2 2|u 1.5 0,1.62 4,1.72 0|R 0 -5 6.5,.2 -9 8,1.85 -9 8,2.2 -5 6.5"
+                + "|L 0 5.5 -6,.2 12 -7,1.85 12 -7,2.2 5.5 -6|g .3 0,.6 .6,.95 1,1.5 1,1.6 0|e .08 0,.12 1,.3 1,.4 0,.95 0,.97 1,1.08 1,1.15 0,1.5 0,1.54 1,1.7 1,1.8 0|E .08 0,.12 1,.3 1,.4 0,.95 0,.97 1,1.08 1,1.15 0,1.5 0,1.54 1,1.7 1,1.8 0", 1.75f),
 
             // --- Implosion: a moon hooked out with the right, with the left, with a whole turn; then off the floor and all three down with both fists ---
             [HmMove.MoonHookR] = Hm("h 0 14 9 25,.07 2 20 16,.13 24 13 24,.19 22 -10 42,.3 8 12 36|l 0 9 -11 22,.3 2 -20 16|n 0 7,.07 20,.13 24,.19 2,.3 20|w 0 9,.07 40,.19 -34,.3 -38|c 0 2,.07 8,.19 2,.3 8|R 0 -5 6.5,.13 -10 8,.3 9 8|L 0 5.5 -6,.13 12 -7,.3 -8 -8"
@@ -244,9 +246,10 @@ namespace Arena
             // the tether: one hand on it, the other on its own heart, and both beating
             H(HmHold.Tether, "h 0 14 9 25,.12 23 5 28,.3 22 5 27,.42 24 5 29,.56 22 5 27,.68 23 5 28,1.2 22 6 27|b 0 0 0|l 0 7 -11 24,.14 9 -3 30,.3 9 -3 30,.42 8 -3 29,.56 9 -3 30,.68 8 -3 29,1.2 9 -3 30|n 0 6,.14 12,.3 9,.42 14,.56 9,.68 12,1.2 9|c 0 2,.14 4,.42 5,.56 4,1.2 4|w 0 10,.14 -14,1.2 -14"
                 + "|s .3 0,.8 4,1.2 0|L .06 7 -6,.14 11 -6,1.2 11 -6|R .06 -6 7,.14 -8 8,1.2 -8 8|g .1 0,.3 .5,.42 1,.56 .4,1.2 .5", 0.3f, 0f);
-            // the needles: conducting them
-            H(HmHold.Swarm, "h 0 12 13 30,.1 25 8 32,.3 22 -2 34,.6 24 11 29,.9 21 3 25,1.2 23 13 31,1.5 22 -2 34|l 0 8 -12 24,.12 3 -15 29,.6 8 -14 33,1.05 3 -16 27,1.5 3 -15 29|n 0 6,.1 18,.3 12,.6 18,.9 14,1.5 12|w 0 18,.1 -10,.3 -22,.6 -2,.9 -14,1.2 2,1.5 -22|s .1 0,.3 -4,.6 5,.9 -3,1.2 5,1.5 -4"
-                + "|c 0 2,.12 5,.6 4,.9 6,1.5 5|L .05 7 -6,.13 12 -6,1.5 12 -6|R .05 -6 8,.13 -8 8,1.5 -8 8|g .1 .4,1.5 .4|e .03 0,.1 .8,.4 .5,1.5 .5", 0.3f, 0f);
+            // the flock: one hand leading it like a conductor's, out, over, back through and down, a stroke a lap
+            H(HmHold.Swarm, "h 0 14 9 25,.1 4 18 46,.18 2 16 52,.3 27 4 30,.44 24 -10 26,.6 14 16 50,.74 20 12 46,.9 26 -6 26,1.06 8 -12 34,1.28 4 12 55,1.49 20 8 42,1.7 27 4 30"
+                + "|l 0 9 -11 22,.14 -4 -18 28,.3 -2 -16 24,.6 -6 -18 34,.9 0 -16 22,1.24 -6 -18 36,1.7 -2 -16 24|w 0 9,.16 32,.3 -16,.44 -30,.62 22,.9 -26,1.24 26,1.7 -16|n 0 7,.16 -10,.3 22,.6 -4,.9 22,1.24 -14,1.7 22"
+                + "|c 0 2,.16 1,.3 7,.6 2,.9 7,1.24 1,1.7 7|s .24 0,.44 -6,.62 6,.9 -6,1.24 5,1.7 0|R .05 -5 6.5,.28 -9 8,1.7 -9 8|L .05 5.5 -6,.28 12 -7,1.7 12 -7|g .05 0,.2 .5,1.7 .5|e .06 0,.1 1,1.7 1", 0.3f, 0f);
             // a body held in its grip
             H(HmHold.Moons, "h 0 14 9 25,.14 20 7 30,.8 20 5 31,1.5 20 7 30|l 0 9 -11 23,.14 7 -13 25,1.5 7 -13 25|n 0 7,.14 9|c 0 2,.14 4|w 0 8,.14 -4,.8 -8,1.5 -4|L .06 8 -6,.14 10 -6,1.5 10 -6|R .06 -6 8,.14 -8 8,1.5 -8 8|g .1 .7,1.5 .7", 0.14f, 0.3f);
             // the chains taut: its whole weight against them, a tug every so often

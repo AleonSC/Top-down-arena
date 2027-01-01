@@ -94,7 +94,7 @@ static partial class Program
         Check(Math.Abs((first.Pos + first.Vel * first.Life).X - from.X - 60f) < 10f, "with somebody nearer, the first skip is on them");
         g.Bullets.Clear();
 
-        // The Needle Swarm's bleed (its wrap adds a stack every half second: NeedleSwarm.cs; the swarm itself: the needleswarm suite).
+        // The Needle Swarm's bleed (every cut adds a stack: NeedleSwarm.cs; the swarm itself: the needleswarm suite).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.NeedleSwarm);
         me.Kit = Kit.Hemomancer;
         var cut = typeof(Game).GetMethod("NeedleBleed", flags);

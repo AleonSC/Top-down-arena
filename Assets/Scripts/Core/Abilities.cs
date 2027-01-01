@@ -154,15 +154,7 @@ namespace Arena
                     BarrierThrow(p);  // enemies inside are thrown out (Barrier.cs)
                     break;
                 case AbilityId.Roar:
-                    p.TauntT = (RoarTime + s.RoarBonusTime) * pw;
-                    foreach (var e in Enemies.Values)
-                    {
-                        e.TargetId = p.Id;
-                        e.RetargetT = p.TauntT;
-                    }
-                    if (cap)
-                        Knockback(p.Pos, 250f, 120f, 2f);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.45f, 0.3f), 320f, 0.5f, Sfx.RoarTaunt);  // (SoldierAbilitySoundBank.cs)
+                    CastRoar(p, cap, pw);  // Roar.cs
                     break;
                 case AbilityId.DeployableTurret:
                     CastDeployTurret(p, target, cap);  // DeployableTurret.cs

@@ -77,9 +77,10 @@ namespace Arena
             // the fist driven into the floor, on a knee
             [AbilityId.Barrier] = SdKneels(Sg(Sk(0f, -0.25f, -0.06f, 0f, -0.05f, 7f, -9f, 50f, -1f, 0.3f), 2f, 5f, -9f, 0.6f, -0.3f), Sg(Sk(0.05f, -0.3f, -0.08f, 0f, -0.05f, 6f, -9f, 52f, -1f, 0.5f), 2f, 5f, -9f, 0.6f, -0.3f),
                 Sg(Sk(0.15f, 0.55f, 0.62f, 9f, 0.1f, 19f, -8f, 3.8f), -2f, 6f, -7f, 0.7f, -0.05f), Sg(Sk(0.48f, 0.55f, 0.58f, 9f, -0.12f, 19f, -8f, 3.8f), -2f, 6f, -7f, 0.7f, -0.05f), Sk(0.82f, 0.2f, 0.03f, 0.8f, 0f, 12f, -6f, 22f, -1f, 0f)),
-            // beats its chest, twice, and points at them
-            [AbilityId.Roar] = SdWide(Sk(0f, -0.1f, 0f, 1f, 0f, 19f, -12f, 33f), Sk(0.09f, 0.2f, -0.12f, 1.4f, -0.14f, 9.6f, -1.5f, 29f), Sk(0.22f, -0.1f, 0f, 0.8f, 0f, 20f, -12f, 33f), Sk(0.31f, 0.2f, -0.12f, 1.4f, -0.14f, 9.6f, -1.5f, 29f),
-                Sk(0.42f, -0.1f, 0f, 0.8f, 0f, 14f, -13f, 34f), Sk(0.56f, 0.7f, 0.24f, 3f, -0.05f, 31f, -6f, 33f), Sk(0.9f, 0.7f, 0.2f, 3f, -0.05f, 31f, -6f, 33f), Sk(1.15f, 0.1f, 0.03f, 0.6f, 0f, 12f, -6f, 23f, -1f, 0f)),
+            // breath drawn in, curled over it (to RoarYell); out with everything, chest out and arms thrown back, as long as the lion roars; then bent over, spent (Views/Models/IronLion.cs)
+            [AbilityId.Roar] = SdWide(Sg(Sk(0f, 0f, 0.1f, 2f, 0.1f, 11f, -10f, 23f), 8f, -2f, -9f, -0.3f, -0.1f), Sg(Sk(0.16f, -0.1f, 0.3f, 5f, 0.25f, 12f, -6f, 24f), 7f, -5f, -8f, -0.8f, 0.3f), Sg(Sk(0.33f, -0.1f, 0.48f, 7.5f, 0.3f, 11f, -4f, 25f), 6f, -5f, -8f, -1f, 0.5f),
+                Sg(Sk(0.42f, 0f, -0.3f, 1.5f, -0.42f, -3f, -28f, 36f, 1f, 1f, 0f, 0f, 2f), -3f, 17f, 2f, 1.08f, 0.6f), Sg(Sk(0.52f, 0f, -0.23f, 4f, -0.34f, -3f, -28f, 35f, 1f, 1f, 0f, 0f, 3f), -3f, 16f, 1f, 1.05f, 0.52f), Sg(Sk(1.5f, 0f, -0.25f, 4f, -0.36f, -2f, -28f, 35f, 1f, 1f, 0f, 0f, 3f), -3f, 16f, 1f, 1.05f, 0.52f),
+                Sk(1.66f, 0f, 0.34f, 6f, 0.2f, 12f, -12f, 22f), Sk(1.9f, 0f, 0.16f, 3f, 0.1f, 12f, -9f, 23f), Sk(2.2f, 0.1f, 0.03f, 0.6f, 0f, 12f, -6f, 23f, -1f, 0f)),
             // the gun crosswise in both hands, shoved into them; it skids to a stop
             [AbilityId.Bulldoze] = SdStep(Sg(Sk(0f, 0f, 0.4f, 4f, -0.1f, 20f, -9f, 24f, -1f, 0f), 13f, 1f, -8f, -1.4f, 0.05f, 1f), Sg(Sk(0.05f, 0f, 0.5f, 5f, -0.2f, 20f, -9f, 24f, -1f, 0f), 19f, 1f, -6f, -1.45f, 0.05f, 1f), Sg(Sk(0.32f, 0f, 0.5f, 5f, -0.2f, 20f, -9f, 24f, -1f, 0f), 19f, 1f, -6f, -1.45f, 0.05f, 1f),
                 Sg(Sk(0.42f, 0f, 0.1f, 5f, 0f, 20f, -9f, 24f, -1f, 1f), 23f, 0f, -2f, -1.45f, 0.15f, 1f), Sg(Sk(0.56f, 0f, -0.08f, 3.5f, 0f, 20f, -9f, 24f, -1f, 1f, 0f, 0f, 2f), 15f, 0f, -9f, -1.3f, 0.2f, 1f), Sg(Sk(0.85f, 0.1f, 0.03f, 0.8f, 0f, 12f, -6f, 23f, -1f, 0f), 9f, -2f, -11f, -1f, 0f, 1f)),

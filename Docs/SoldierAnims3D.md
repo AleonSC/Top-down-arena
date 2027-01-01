@@ -25,7 +25,7 @@ Every other ability has a move of its own, for the whole body:
 | Ability | Its move |
 |---|---|
 | Barrier | Drops to a knee and drives a fist into the floor |
-| Roar | Beats its chest twice, then points at them |
+| Roar | Curls over a drawn breath, then roars it out, chest out and arms thrown back, as long as the lion does |
 | Bulldoze | Rams with the gun held crosswise in both hands |
 | Fortress | Halt: the gun planted on its butt, the other palm out |
 | Juggernaut Suit | Arms out, a jolt as each plate lands, then a heavy squat |
