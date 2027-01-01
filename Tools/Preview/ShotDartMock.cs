@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // DARTMOCK=<look>[,<every>] (GPU=1 VIEW=3d; dartmock.sh runs it): the Transfusion Darts' rework acted out by the real figure, ally and enemies in the real arena, with the
 // game's 3D draw code (Docs/TransfusionDartsRework.md says what each look is). A mockup: no rules are played, but for today and today-alt, which are the game itself.
 // Fire: line, thirst, cross. Alt: draw, bag, maiden, stream. The game has none of it: dartmock.sh compiles copies of a few files that ask TxPlay, TxFx and DartClip first.
-// The small helpers are ShotOrbMock.cs's (Ro...) and ShotNeedleMock.cs's (AnPop, AnBurst, AnMark).
+// The small helpers are ShotMockKit.cs's (Ro..., AnPop, AnBurst, AnMark).
 namespace Arena {
   public partial class ArenaApp {
     public static string txLook; public static float txT; public static V2 txHome; static KtClip txClip;

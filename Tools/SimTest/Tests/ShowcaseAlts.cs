@@ -11,7 +11,7 @@ static partial class Program
     {
         WeaponId.TwinPistols, WeaponId.IceShards, WeaponId.HoneybeeStaff, WeaponId.DragonFangKunai, WeaponId.GrenadeLauncher,
         WeaponId.BulwarkBarrier, WeaponId.FumaShuriken, WeaponId.Nodachi,
-        WeaponId.TransfusionDarts, WeaponId.SanguineOrb,
+        WeaponId.TransfusionDarts,
     };
 
     /// Every weapon with an Alt in the preview: a 20 s run with Alt pressed shows something a run without it never does (a field of

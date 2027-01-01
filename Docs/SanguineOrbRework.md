@@ -1,6 +1,6 @@
 # Sanguine Orb rework
 
-**Status: mockup, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/8t4f6hYgq6uxPERTNymGi3). Nothing of it is in the game. Clips: `Tools/Preview/sangmock.sh` (`ShotSangMock.cs`).
+**Status: built. The owner picked `volley` (Blood Volley, Fire) and `maw` (Crimson Maw, Alt)** on the [pick page](https://claude.ai/artifact/8t4f6hYgq6uxPERTNymGi3). Rules: `Core/BloodVolley.cs`, `Core/CrimsonMaw.cs`; look: `Game/Views/Models/SanguineMoves.cs`; clips of the real thing: `Tools/Preview/sangclip.sh`. The mockups' code is gone (git history has it).
 
 ## Before
 
@@ -34,3 +34,12 @@ Heavies and bosses take the damage but aren't swallowed, lifted or carried.
 ## Cards
 
 Rich Blood (+30% reserve, +30% coat) stays as it is. An extra projectile: +1 orb today; for a chain, +15% damage and healing (the Spirit Fan's rule), for the Colony +1 bat.
+
+## As built
+
+- Damage 14, 20, 54 (the first guess did 80 a second on one enemy; this does 62, as the old one's 64). Each hit bleeds and puts 6 in the reserve, the Spike 10.
+- Fire held runs the chain; a press while the ball is out is kept for when it's back. It starts over a second after the last swing. A parry drops the swing but not the ball.
+- The Serve goes for the enemy at your cursor, or the first on the way, then up to two within 200 px; the Return takes those it missed first. Nobody there: to your cursor and back.
+- The Spike coats the hurt by it or by you for 25 of the reserve each, the most hurt first, you last. Nobody hurt: the reserve is kept.
+- Crimson Maw: 8 s, 300 px reach, 104 px, 3 x 25; each bite that finds someone adds 10. Every hurt ally within 400 px, and you, is healed by the whole reserve. No Fire for 1.7 s.
+- Each extra projectile: +15% damage and healing. Homing Rounds widen the burst and the jaws.

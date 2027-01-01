@@ -16,3 +16,11 @@ Code comments and older docs still name `Docs/Mockups/<page>`: that says which d
 git fetch origin 93301e42d560da964ed22935f76acb10a5808d7c
 git show 93301e42d560da964ed22935f76acb10a5808d7c:Docs/Mockups/<page> > page.html
 ```
+
+The preview mockups of finished reworks (`Tools/Preview/Shot<X>Mock.cs`, `<x>mock.sh`) went the same day, as did the Tank Soldier's and the digital characters'
+unpicked looks. Their last commit:
+
+```bash
+git fetch origin db10cef98c7fe507aa0f8c9daf5f31f411458f4e
+git ls-tree --name-only db10cef98c7fe507aa0f8c9daf5f31f411458f4e Tools/Preview/ | grep -i mock
+```

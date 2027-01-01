@@ -187,12 +187,10 @@ namespace Arena
             MFrame(0f, 0f, 0f, 1f, false);
             float rx = sh[0], ry = sh[1], w = Mathf.Sin(t * 3f) * 1.6f;
 
-            mTankLook = tankLookMock >= 0 && p.Kit == Kit.Soldier && role == 0 ? tankLookMock : -1;  // Tools/Preview only (TankSoldierMock.cs)
             bool figure = PvFigureBegin(p, K, RC, sh, role, t);  // a camera view: a standing figure, not the card (Views/Models/ClassFigure.cs)
             if (!figure)
                 MEll(1f, 2f, rx + 2f, ry + 1f, new Rgba(0f, 0f, 0f, 0.28f));
-            if (!figure && mTankLook >= 0) TankMockBody(K, RC, rx, ry, t);
-            else if (!figure)  // (a figure has its own body)
+            if (!figure)  // (a figure has its own body)
             {
             ModelBack(p, kit, role, K, RC, rx, ry, w, t);
             if (p.Weapon.Id == WeaponId.MendersBow)
@@ -302,7 +300,7 @@ namespace Arena
             else if (p.Weapon.Id == WeaponId.TwinPistols)
                 TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy);  // held out in front (TwinPistolsLook.cs)
             else if (p.Weapon.Id == WeaponId.TwinTessen)
-                TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan swept, spun or pulled back (TwinTessenLook.cs)
+                TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan as its move has it (TwinTessenLook.cs)
             bool ownArms = LookDrawsArms(p);
             PvFigureArms(!ownArms, rhx, rhy, lhx, lhy);  // (a figure: at chest height; a sculpted one has its own arms)
             if (!ownArms && !figMs)
@@ -485,7 +483,6 @@ namespace Arena
             switch ((Kit)kit)
             {
                 case Kit.Soldier:  // a helmet with a glowing visor
-                    if (mTankLook >= 0) { TankMockHead(K, RC, x, r, t); break; }
                     MCirc(x, 0f, r, K.Dark, 14); MCirc(x, 0f, r - 1.2f, K.Base, 14);
                     MRect(x + r * 0.15f, -r * 0.55f, r * 0.75f, r * 1.1f, Hx(0x10161c)); MLine(x + r * 0.55f, -r * 0.4f, x + r * 0.55f, r * 0.4f, 1.2f, Hx(0x7bd0ff));
                     if (role == 0) { MRect(x - 4f, -r - 1.5f, 8f, 2.8f, K.Dark); MRect(x - 4f, r - 1.3f, 8f, 2.8f, K.Dark); MLine(x - r + 1f, 0f, x - 1f, 0f, 1.8f, RC); }

@@ -1,4 +1,4 @@
-# ballmock.sh's frames (ShotBallMock.cs) drawn with the game's shaders (gpu.py): ballmock.py <w>x<h> <name> ...; run in out/
+# ballclip.sh's and frostclip.sh's frames drawn with the game's shaders (gpu.py): loopclip.py <w>x<h> <name> ...; run in out/
 import glob, multiprocessing as mp, os, subprocess, sys
 import numpy as np
 from PIL import Image

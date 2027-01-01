@@ -578,8 +578,7 @@ namespace Arena
         void Steer(Bullet b, float dt)
         {
             Enemy best = null;
-            bool late = b.Kind == Defs.SanguineShot;  // a Sanguine Orb only homes at the last moment, but hard
-            float bestD = late ? SanguineHomeRange * SanguineHomeRange : HomingRange * HomingRange, cone = late ? 0.3f : HomingCone;
+            float bestD = HomingRange * HomingRange;
             V2 dir = b.Vel.Normalized();
             foreach (var e in Enemies.Values)
             {
@@ -587,7 +586,7 @@ namespace Arena
                     continue;
                 V2 to = e.Pos - b.Pos;
                 float d = to.LengthSq;
-                if (d < bestD && to.X * dir.X + to.Y * dir.Y > cone * (float)Math.Sqrt(d))
+                if (d < bestD && to.X * dir.X + to.Y * dir.Y > HomingCone * (float)Math.Sqrt(d))
                 {
                     best = e;
                     bestD = d;
@@ -728,7 +727,7 @@ namespace Arena
                 scratchIds.Add(b.Id);  // an Acupuncture Needle sticks in a hurt teammate (AcupunctureNeedles.cs)
                 return;
             }
-            if (b.HealAlly > 0f && HealAllyHit(b) || b.Kind == Defs.SanguineShot && CoatAlly(b))  // RefractThroughAlly: KitWeapons.cs; CoatAlly: Hemomancer.cs
+            if (b.HealAlly > 0f && HealAllyHit(b))  // RefractThroughAlly: KitWeapons.cs
             {
                 scratchIds.Add(b.Id);
                 return;
@@ -786,12 +785,6 @@ namespace Arena
                 {
                     shooter.Run.ShotsHit++;
                 }
-            }
-            if (b.Kind == Defs.SanguineShot)
-            {
-                StartBloodCoat(b, e);  // it circles in and its hit lands when it has covered the enemy (Hemomancer.cs)
-                scratchIds.Add(b.Id);
-                return;
             }
             if (b.StunBack && e.Type == EnemyType.Warden)
                 StunWarden(e);  // its own stun shot, parried back (Warden.cs)

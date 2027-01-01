@@ -177,7 +177,7 @@ namespace Arena
             FistU = "u 0 0,.15 11,.19 10,.24 0", FistR = "R 0 -7 7 0,.13 -7 7 3,.24 -13 8 0,.42 -13 8 0", FistF = "L 0 7 -7 0,.13 6 -7 4,.24 11 -9 0,.42 11 -9 0";
         const float Fist = 0.24f;
 
-        public static BarMock Of(string id) { var m = Bull(id) ?? Make(id); m.Done(); return m; }
+        public static BarMock Of(string id) { var m = Make(id); m.Done(); return m; }
         static BarMock Make(string id)
         {
             BarMock m; float tau = MathX.Tau;
@@ -340,7 +340,6 @@ namespace Arena
                 // ---- Spread Out: half the plates go to its allies; pressed again, they all come home, through whoever is in the way ----
                 default:
                     {
-                        if (id.StartsWith("roar-")) return Roar(id);  // (the Roar's: ShotRoarMock.cs)
                         if (id != "spread") { var c = CovMake(id); if (c != null) return c; throw new Exception("no such move: " + id); }
                         const float send = 0.78f, there = 1.02f, call = 2.1f, home = 2.42f; const float AR = 44f; var al = new[] { V(-34f, -128f), V(-20f, 136f) };
                         m = new BarMock

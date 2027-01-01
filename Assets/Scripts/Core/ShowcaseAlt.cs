@@ -109,7 +109,7 @@ namespace Arena
             { WeaponId.ImpCaller, (g, me, t, dt) => Hold(t, 12f, 3f, 2.2f) },         // the Ring Dance, held (8 s cooldown), with the imps waiting
             // The Honeybee Staff: the honey spray, held while the meter lasts.
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
-            { WeaponId.TwinTessen, (g, me, t, dt) => Hold(t, 10f, 1.5f, 1.2f) },  // the Kamikaze Gust: held back, let go (9 s cooldown)
+            { WeaponId.TwinTessen, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseHurtAllies(false)) },  // the Swallow Dance (6 s cooldown), a hurt teammate for its petals
             // --- Knight ---
             { WeaponId.Warhammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Batter Up (6 s cooldown)
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
@@ -142,7 +142,7 @@ namespace Arena
             { WeaponId.GoreMortar, (g, me, t, dt) => Primed(t, dt, 6f, 2f, () => { var e = Dummy(g, me); if (e != null && g.Zones.Count == 0) g.AddZone(ZoneKind.BloodPool, me, e.Pos, Game.ClotPoolRadius, Game.ClotPoolTime); }) },  // Burst Pool on a pool round the dummy
             { WeaponId.LeechTendrils, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { foreach (var e in g.Enemies.Values) if (me.Grasp.Count < 3 && e.Hp > 0f) { me.Grasp.Add(e.Id); me.GraspCharge.Add(0.3f); } }) },  // Reel the dummies in
             { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 13f, 1.5f) },  // Blood Bond on a stand-in teammate (12 s cooldown)
-            { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // Outpour a filled reserve
+            { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // the Crimson Maw (8 s cooldown), with a filled reserve to spit
             { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy
             // --- Fourth weapons ---
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)

@@ -6,7 +6,7 @@ the shafts and column); the first rework (at the end) is replaced, its Sunlance,
 ## Third rework: picked from these (Jan 1)
 The owner wants **no stance change** on the Lightbringer: one chain, and an **Alt that heals and damages** (Blinding Dawn, the Alt before, dealt no damage). Picked: the
 chain Dawn, Mercy, Halo, Noon and `flare`; the rest is only in the mockup. Pick page: https://claude.ai/artifact/BrtMW8Yrd21qj4cqzsLJmg (db `picks`).
-Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `today` and `today-alt` are played by the game.
+The mockups' code is gone (git history has it).
 
 | Id | Chain move | What | Numbers |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Clips: `Tools/Preview/lightmock.sh 1 <id> ...` (`ShotLbMock.cs`); `today` and `t
 - `+1`: +1 shaft fanned outward on Dawn and Mercy, Halo Turn 15% harder, +30 px ring and column. Daybreak card: +30% gauge and Searing Dawn heal.
 
 ## Second rework: mockups
-Picked from these (`Tools/Preview/lightmock.sh`, clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>).
+Picked from these (clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>).
 The light gauge and the Radiant third press stay with whichever Fire is picked; the new Alts run on a cooldown, so light then
 only powers Radiant. Numbers are first guesses.
 

@@ -1356,6 +1356,7 @@ namespace Arena
             if (TickBullLocal(me, dt))  // in one of Bulldoze's charges: the gun is for hitting with (Bulldoze.cs)
                 firing = false;
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
+            LocalTessenCarry(me, dt);  // the Swallow Dance: past each of them and home (TwinTessen.cs)
             LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             LocalFlameTap(me, firing && !Riding(me), aimAt, dt);  // a stream weapon's tap sends a wave (FlameStream.cs)
@@ -1446,7 +1447,7 @@ namespace Arena
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
             // Touching a boss shoves you back out (its body doesn't hurt: TickEnemies).
-            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar)  // (the blood spirit passes through: SacrificialRitual.cs; so does the Great Star's rider)
+            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar && !TessenDancing)  // (the blood spirit passes through: SacrificialRitual.cs; so do the Great Star's rider and a Swallow Dance)
                 foreach (var e in Enemies.Values)
                     if (e.Def.IsBoss && !IsSpawning(e) && !QueenAirborne(e) && !DevourUnder(e) && !DevourSwallowing(e) && me.Pos.CloserThan(e.Pos, e.Radius + me.Def.HitR + 2f))
                     {
@@ -1908,7 +1909,7 @@ namespace Arena
             TickGrenades(dt);  // GrenadeLauncher.cs: skipping grenades, Danger Close, smoke clouds; the launcher refills when put away
             TickWindClashes(dt);  // WindClash.cs: Wind Clash's blows on their way, the switch's cooldowns
             TickArcBalls(dt);   // StaticShock.cs: Arc Cannon balls and bursts
-            TickTessenPetals(dt);  // TwinTessen.cs: the Petal Spin's petals landing
+            TickTessenRuns(dt);  // TwinTessen.cs: petals landing, the silks, the cranes and the great crane
             TickHeartDrops(dt);  // HeartFlail.cs: the Heart Flail's blood drops landing
             TickHive(dt);       // HiveCenser.cs: the Hive Censer's insects settling, swarms hunting and wrapping, chitin
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
@@ -2120,7 +2121,7 @@ namespace Arena
                 TickBoStaff(p, dt);  // the Bo Staff's step clock, the Whirlpool's pull, the Floodgate's front (BoStaff.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
                 TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
-                TickTessen(p, dt);  // the Twin Tessen's gust charge and cooldown, Tailwind (TwinTessen.cs)
+                TickTessen(p, dt);  // the Twin Tessen's Swallow Dance and its cooldown, Tailwind (TwinTessen.cs)
                 TickHeartFlail(p, dt);  // the Heart Flail's swing, spin, thrown heart and beat (HeartFlail.cs)
                 p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)
                 if (p.Weapon.Id != WeaponId.StaticShock && p.StaticOn)
@@ -2147,6 +2148,14 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if (p.Weapon.Id == WeaponId.SanguineOrb)
+                {
+                    string bvSrc = CreditTo("weapon");
+                    TickBloodVolley(p, dt);  // the ball of blood in flight; Fire smacks it below (BloodVolley.cs)
+                    dmgSrc = bvSrc;
+                }
+                else if (p.Volley.Busy)
+                    ClearBloodVolley(p);
                 if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
                 {
                     string fanSrc = CreditTo("weapon");
@@ -2251,6 +2260,8 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.SanguineOrb)
+                    VolleyTrigger(p);  // Blood Volley: serve, return, spike (BloodVolley.cs)
                 else if (p.Weapon.Id == WeaponId.SpiritFan)
                     FanTrigger(p);  // Updraft: draw, lift, downburst (SpiritFan.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)

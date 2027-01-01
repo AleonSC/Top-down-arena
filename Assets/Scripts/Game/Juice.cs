@@ -309,7 +309,7 @@ namespace Arena
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
-            ttFlows.Clear();  // TwinTessenLook.cs
+            ttViews.Clear();  // TwinTessenLook.cs
             vgViews.Clear();  // VowguardLook.cs
             wallTouchLvl.Clear();  // WallTouchLook.cs
             ClearBodies();  // Bodies.cs
@@ -513,6 +513,7 @@ namespace Arena
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
+            SvTick();  // where the Sanguine Orb's ball is (Views/Models/SanguineMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             CkTick(dt);  // where the Spirit Chalk's crane and fox are, its tiger's and whale's blows (Views/Models/ChalkMoves.cs)
             HwTick();  // where the Wolf Whistle's wolves leap (Views/Models/WolfWhistleMoves.cs)
@@ -626,6 +627,7 @@ namespace Arena
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             FanFeel(fx, me);  // the Spirit Fan's swings and the Great Fan (Views/Models/FanMoves.cs)
+            SvFeel(fx, me);  // the Sanguine Orb's smacks and Spike (Views/Models/SanguineMoves.cs)
             WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.WolfCall)
                 HwFeel(fx, me);  // the Wolf Whistle blown (Views/Models/WolfWhistleMoves.cs)
@@ -1495,7 +1497,7 @@ namespace Arena
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
             DrawRadiantStardust();  // its Light Orbs' trails (RadiantOrbLooks.cs)
             DrawArcLightningGlow();  // Arc Lightning's lock-on chain (ArcLockLook.cs)
-            DrawTessenGlow();  // the Twin Tessen's gust and full Breeze (TwinTessenLook.cs)
+            DrawTessenGlow();  // the Twin Tessen's full Breeze (TwinTessenLook.cs)
             DrawHeartGlow();  // the Heart Flail's beating heart and Cardiac Burst (HeartFlailLook.cs)
             DrawHiveGlow();  // the Hive Censer's insects (HiveCenserLook.cs)
             DrawConduitWebGlow();  // Conduit Web's field, circuit and gold bolts (ConduitWebLook.cs)

@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // IXMOCK=<look>[,<every>] (GPU=1 VIEW=3d; implodemock.sh runs it): the Implosion's rework (DPS Hemomancer) acted out by the real figure and enemies in the real arena, with the game's 3D draw code
 // (Docs/ImplosionRework.md says what each look is). A mockup: no rules are played, but for today and today-alt, which are the game itself.
 // Fire: cage, moons, wring. Alt: sun, gem, clash, weight, maw. The game has none of it: implodemock.sh compiles copies of three files that ask IxPlay, IxFx and ImplodeClip first.
-// The small helpers are other mockups': Ro... ShotOrbMock.cs's, An... ShotNeedleMock.cs's, BwCrater ShotBrawlerMock.cs's.
+// The small helpers (Ro..., An..., BwCrater) are ShotMockKit.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string ixLook; public static float ixT; public static V2 ixHome; static KtClip ixClip;

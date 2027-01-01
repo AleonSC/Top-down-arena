@@ -16,8 +16,7 @@ are only in the mockup. A trial of a stance change for every melee weapon. The r
 
 ## Mockup
 Pick page: <https://claude.ai/artifact/W6UE7PrNRsR3ynXUmxzjRH>. Picks are in its db (`picks`): `chain-reaper` and `chain-pike` (the chains built), `sw-...` (the switch), `alt-...`
-(a normal Alt, so no stances). Clips: `Tools/Preview/halmock.sh 1 <clip> ...`; `game` is the built Halberd played by the game, the rest is
-acted out.
+(a normal Alt, so no stances). The mockups' code is gone (git history has it).
 
 | Stance 1: Reaper (wide, for a crowd) | What | First guess |
 |---|---|---|

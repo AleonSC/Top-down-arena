@@ -2,7 +2,7 @@ namespace Arena
 {
     /// The spell weapons' own sounds (Docs/WeaponSounds.md, steps 4 and 5): weapons that shared SpellArcane, SpellZap, SpellFire or SpellFrost, or borrowed an ability's cue.
     ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), LeechGrab / LeechDrain (a lash that latches with a suck; a slurping gurgle
-    ///                while held), SanguineOrbCast (a lub-dub and a thick swirl), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
+    ///                while held), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
     ///                while it drains), SwarmFly / SwarmCut (a flock taking wing; a quick wet shred), MaidenCage / MaidenShut / MaidenBack (needles gathering to a
     ///                creak; an iron slam and a crunch; the rip back out), ImplodeSqueeze /
     ///                ImplodeBlast (a wet crunch; an in-rush to a crushing thud), BrawlerJab / BrawlerFinisher / BrawlerGrab / BrawlerCrash (meaty slaps on
@@ -22,7 +22,7 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
-            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
+            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
             Sfx.MaidenCage, Sfx.MaidenShut, Sfx.MaidenBack, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
             Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.NimbusBolt,
@@ -61,13 +61,6 @@ namespace Arena
                 Tremolo(Tone(0.5f, S, 95f, 70f, 0.5f, noise: 0.4f, lowpass: 0.07f, attack: 0.08f, decay: 1.2f), SwRand(8f, 11f), 0.8f),
                 Plips(0.45f, 5, 0.08f, 180f, 380f),
                 Reverse(Tone(0.3f, S, 400f, 150f, 0.2f, noise: 1f, lowpass: 0.1f, decay: 2f))), 0.3f)), 0.4f);
-
-            // Sanguine Orb: a heart's lub-dub under a thick, bubbling swirl.
-            Set(Sfx.SanguineOrbCast, Takes(3, () => Finish(Mix(
-                Tone(0.1f, S, 95f, 60f, 0.8f, attack: 0.003f, decay: 3f),
-                Delay(Tone(0.1f, S, 112f, 70f, 0.6f, attack: 0.003f, decay: 3f), 0.12f),
-                Tremolo(Tone(0.42f, T, SwRand(310f, 350f), 520f, 0.18f, noise: 0.2f, lowpass: 0.2f, attack: 0.03f, decay: 1.6f), 14f, 0.6f),
-                Plips(0.3f, 3, 0.08f, 300f, 600f)), 0.42f)), 0.1f);
 
             // Vein Tether: a taut low drone with a slow throb; latched onto an enemy it turns wet, a pulsing suck.
             System.Func<float[]> VeinDrone = () => Tremolo(Mix(
@@ -249,7 +242,7 @@ namespace Arena
                 Tone(0.5f, S, 3000f, 800f, 0.45f, noise: 1f, lowpass: 0.35f, attack: 0.002f, decay: 2.4f),
                 Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
 
-            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
+            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
                 Sfx.ShardFling, Sfx.GlyphScribe, Sfx.RiftOrbLob, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
                 Sfx.EarthballHurl, Sfx.WaterballLob);
             Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)

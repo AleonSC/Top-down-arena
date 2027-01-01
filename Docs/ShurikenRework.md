@@ -11,7 +11,7 @@ As built, where the table below left it open:
 - Ride: one boss takes 90 a ride (60 out, 30 home), so the Alt is for getting about and clearing crowds; Fire is the single-target damage.
 
 Pick page: <https://claude.ai/artifact/L2oauDzf9iKQANntGxTov7>
-Mockup clips: `Tools/Preview/starmock.sh 1 <id> ...`. Numbers were first guesses; the weapon before was 3 x 9 every 0.35 s plus
+The mockups' code is gone (git history has it). Numbers were first guesses; the weapon before was 3 x 9 every 0.35 s plus
 the returns, about 111 DPS on one enemy.
 
 | Id | Fire | What | Numbers |
