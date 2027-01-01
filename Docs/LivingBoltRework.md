@@ -2,7 +2,7 @@
 
 Status: **mockup** (Jan 1): nothing is in the game. One of the five is still to pick on the pick page.
 
-Pick page: <PAGE>. Picks are in its db (`picks`), by the look's id. Clips: `Tools/Preview/boltmock.sh 1 <look> ...` (`ShotBoltMock.cs`);
+Pick page: <https://claude.ai/artifact/G9spY7eixSTAdVCFtzHwnz>. Picks are in its db (`picks`), by the look's id. Clips: `Tools/Preview/boltmock.sh 1 <look> ...` (`ShotBoltMock.cs`);
 `today` is played by the game, the rest is acted out. **Damage is a first guess**; the clips squeeze the 10 s into about 4 and don't show numbers.
 
 ## Before
