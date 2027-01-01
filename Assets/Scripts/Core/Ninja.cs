@@ -929,8 +929,8 @@ namespace Arena
             if (LocalBlindingDawn(me, aimAt, pressed))
                 return;  // the Lightbringer's Blinding Dawn (Lightbringer.cs)
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
-            if (LocalLanceHook(me, aimAt, pressed))
-                return;  // the Lance's Hook & Haul (Lance.cs)
+            if (LocalLanceAlt(me, aimAt, pressed))
+                return;  // the Lance's stance change (Lance.cs)
             if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
@@ -1310,7 +1310,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.Hook)
             {
-                HostLanceHook(p, target);  // (target: where they were aiming; Lance.cs)
+                HostLanceAlt(p, target);  // (target: where they were aiming; Lance.cs)
                 return;
             }
             if (kind == WeaponAlt.RapierOn || kind == WeaponAlt.RapierOff)

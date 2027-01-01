@@ -654,7 +654,7 @@ namespace Arena
                 KnuckleHitFeel(fx, (int)fx.Pos2.X == game.MyId);  // an Arc Knuckles punch connected: sparks, and for your own a hit-stop and shake (below)
             HamFeel(fx);  // the Warhammer's hits (HammerMoves.cs)
             if (fx.Kind == FxKind.LanceHit && (int)fx.Pos2.X == game.MyId)
-                LanceHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Lance hit something (below)
+                LanceHitFeel((LanceMove)(int)fx.Pos2.Y, (int)fx.Radius);  // your own Lance hit something (below)
             if (fx.Kind == FxKind.LanceImpact)
                 ImpactNumber(fx);  // a Lance shove's Impact: its own orange number (below)
             if (fx.Kind == FxKind.HammerSlam && me != null && me.Pos.DistanceTo(fx.Pos2) < 40f)
@@ -1167,15 +1167,17 @@ namespace Arena
 
         /// Your own Lance hit: a hit-pause and a kick sized to the move. The jabs and the sweep get a light kick, the Breaching
         /// Thrust a hold and the biggest kick, the hook a short tug. `hits`: enemies hit, which adds a little.
-        void LanceHitFeel(int kind, int hits)
+        void LanceHitFeel(LanceMove m, int hits)
         {
             float more = Mathf.Min(3, Mathf.Max(0, hits - 1));
-            switch (kind)
+            switch (m)
             {
-                case 1: case 2: Hold(0.02f, 0.12f); Shake(0.05f + 0.01f * more); break;
-                case 3: Shake(0.05f + 0.01f * more); break;
-                case 4: Hold(0.05f + 0.01f * more, 0.2f); Shake(0.2f + 0.02f * more); break;
-                case 5: Hold(0.03f, 0.2f); Shake(0.08f); break;
+                case LanceMove.RimJab: case LanceMove.RunningThrust: Hold(0.02f, 0.12f); Shake(0.05f + 0.01f * more); break;
+                case LanceMove.ShieldBash: Hold(0.04f, 0.16f); Shake(0.12f + 0.01f * more); break;
+                case LanceMove.WideSweep: case LanceMove.RideThrough: Shake(0.05f + 0.01f * more); break;
+                case LanceMove.BreachingThrust: case LanceMove.Timber: Hold(0.05f + 0.01f * more, 0.2f); Shake(0.2f + 0.02f * more); break;
+                case LanceMove.PoleVault: Hold(0.04f, 0.18f); Shake(0.16f + 0.02f * more); break;
+                default: Hold(0.03f, 0.2f); Shake(0.08f); break;
             }
         }
 

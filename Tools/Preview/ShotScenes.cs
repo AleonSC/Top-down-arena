@@ -2635,24 +2635,22 @@ static partial class Shot {
             gm.Effects.Add(new Effect { Kind = FxKind.Jab, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HammerCentre(reach), Color = Game.HammerBoomColor, Radius = Game.HammerRadius, T = st - Game.HamHitAt[2], Dur = 2.4f });
           break;
         }
-        case WeaponId.Lance:  // LANCESTEP=1..4 Jab, Second Jab, Wide Sweep, Breaching Thrust, hook Hook & Haul (at the nearest enemy), 0 held at the ready; PRIMED=1 a hook primed the thrust (SWING = seconds after the click)
+        case WeaponId.Lance:  // LANCESTEP=1..10 a move by its LanceMove (1-4 the Shield stance, 5-8 the Rush stance, 9 Pole Vault, 10 or hook Hook & Haul at the nearest enemy), 0 at the ready (RUSH=1 in the Rush stance); PRIMED=1 a hook primed the thrust (SWING = seconds after the click)
         {
-          string lsn = Environment.GetEnvironmentVariable("LANCESTEP") ?? "1";
-          me.LancePrimed = Environment.GetEnvironmentVariable("PRIMED") == "1";
-          if (lsn == "hook")
+          string lsn = Environment.GetEnvironmentVariable("LANCESTEP") ?? "1"; var lm = (LanceMove)(lsn == "hook" ? 10 : int.Parse(lsn));
+          me.LancePrimed = Environment.GetEnvironmentVariable("PRIMED") == "1"; me.LanceRush = lsn == "0" ? Environment.GetEnvironmentVariable("RUSH") == "1" : lm >= LanceMove.RunningThrust && lm != LanceMove.HookHaul;
+          if (lm == LanceMove.None) break;
+          float ld = LanceMotion.Of(lm).Dur + LanceMotion.Recover, lr = lm == LanceMove.BreachingThrust ? Game.MeleeReach(me, me.Weapon.Reach + Game.BreachExtraReach) : lm == LanceMove.Timber ? Game.MeleeReach(me, me.Weapon.Reach + Game.TimberExtraReach) : lm == LanceMove.WideSweep ? LanceMotion.Len + 17f : reach;
+          if (lm == LanceMove.HookHaul)
           {
             Enemy near = null; foreach (var en in gm.Enemies.Values) if (!en.Def.IsBoss && (near == null || en.Pos.DistanceTo(me.Pos) > near.Pos.DistanceTo(me.Pos))) near = en;
             V2 at = near != null ? near.Pos : me.Pos + V2.FromAngle(me.Aim) * Game.HookMiss;
             if (near != null) { near.Pos = near.Disp = me.Pos + V2.FromAngle(me.Aim) * 230f; at = near.Pos; }
-            gm.Effects.Add(new Effect { Kind = FxKind.LanceHook, Pos = me.Pos, Pos2 = at, Color = Game.LanceGlow, Radius = me.Id * 10 + (near != null ? 1 : 0), T = st, Dur = LanceMotion.Hook.Dur + LanceMotion.Recover });
+            gm.Effects.Add(new Effect { Kind = FxKind.LanceHook, Pos = me.Pos, Pos2 = at, Color = Game.LanceGlow, Radius = me.Id * 16 + (near != null ? 1 : 0), T = st, Dur = ld });
+            break;
           }
-          else if (lsn != "0")
-          {
-            int ls = int.Parse(lsn);
-            float lr = ls == 4 ? Game.MeleeReach(me, me.Weapon.Reach + Game.BreachExtraReach) : ls == 3 ? LanceMotion.Len + 17f : reach;
-            me.Combo = (1 << 3) | ls;
-            gm.Effects.Add(new Effect { Kind = FxKind.LanceStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * lr, Color = Game.LanceGlow.WithAlpha(ls == 4 ? Game.BreachHalfWidth / 100f : 0f), Radius = me.Id * 10 + ls, T = st, Dur = LanceMotion.Steps[ls - 1].Dur + LanceMotion.Recover });
-          }
+          if (lm <= LanceMove.Timber) me.Combo = (1 << 3) | ((int)lm - 1) % 4 + 1;
+          gm.Effects.Add(new Effect { Kind = FxKind.LanceStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * lr, Color = Game.LanceGlow.WithAlpha(lm == LanceMove.BreachingThrust ? Game.BreachHalfWidth / 100f : lm == LanceMove.Timber ? Game.TimberHalfWidth / 100f : 0f), Radius = me.Id * 16 + (int)lm, T = st, Dur = lm == LanceMove.Timber ? ld + 0.75f : ld });
           break;
         }
         case WeaponId.Rapier:  // TEMPO=<0-20> its Tempo (GRACE=<0-1> of the grace period left; 0 = draining); FLOURISH=1 a Flourish sweep instead of a thrust
