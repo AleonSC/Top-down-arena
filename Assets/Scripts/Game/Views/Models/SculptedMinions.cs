@@ -88,6 +88,7 @@ namespace Arena
                     return MathX.Pi / 2f;
                 case MinionKind.Treant: return PwLone ? MathX.Pi / 2f : TnFace(m, t);  // (TreantRodMoves.cs)
                 case MinionKind.Turret: return msGunAng;
+                case MinionKind.Imp: return icNow != null ? icNow.Face : m.Aim;  // (ImpCallerLook.cs)
                 case MinionKind.ThrownScythe: return t * 18f + m.Id;
                 case MinionKind.OrbitShard: return m.Wind > 0.4f && m.Wind < 0.6f ? m.Aim + t * 24f + m.Id : m.Aim;  // (flung: spinning)
             }

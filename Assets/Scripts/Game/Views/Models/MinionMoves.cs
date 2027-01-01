@@ -135,7 +135,7 @@ namespace Arena
             if (m.Kind == MinionKind.Treant)
                 z += TnPoseOf(m, t).Z;  // (on its feet, or in the air: TreantRodMoves.cs)
             float k = MnIn(v, m, t);
-            if (k >= 1f)
+            if (k >= 1f || icNow != null && icNow.Pose != IcPose.Own)  // (thrown already: ImpCallerLook.cs)
                 return;
             switch (m.Kind)
             {
