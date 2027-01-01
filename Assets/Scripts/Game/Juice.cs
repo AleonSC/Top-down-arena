@@ -496,6 +496,7 @@ namespace Arena
             }
             float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);
+            TnShake(dt);  // the Treant Rod's heavy landings (Views/Models/TreantRodMoves.cs)
             JoltStep(realDt);  // the reworked weapons' rattle and recoil, held picture or not (ClipFeel.cs)
             if (holdT > 0f)
             {

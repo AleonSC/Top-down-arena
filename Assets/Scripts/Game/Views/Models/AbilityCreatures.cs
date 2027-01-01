@@ -174,6 +174,8 @@ namespace Arena
             // your root goes out: it heaves both arms up and drives them down after it. Struck: its leaves shake. Coming up: arms out of the floor to the sky
             var mn = MnOf(m, t);  // (MinionMoves.cs)
             float s0 = dazed ? 9f : t - mn.Cue, raise = KtSoft(s0 / 0.09f) * (1f - KtSoft((s0 - 0.09f) / 0.08f)), slam = KtSoft((s0 - 0.09f) / 0.08f) * (1f - KtSoft((s0 - 0.24f) / 0.3f)), come = 1f - KtSoft(MnIn(mn, m, t));
+            var q = PwLone ? default(TnPose) : TnPoseOf(m, t);  // the chain's moves and its own, planted or on its feet (TreantRodMoves.cs)
+            raise = Mathf.Max(raise, q.Raise); slam = Mathf.Max(slam, q.Slam);
             float rattle = mn.Hit * Mathf.Sin(t * 52f), look = dazed ? 0f : MnGlance(t, m.Id, 3.1f);
             if (dazed)
                 bmTint = new Rgba(0.6f, 0.6f, 0.6f);
@@ -181,9 +183,10 @@ namespace Arena
             {
                 float a = MathX.Tau * k / 7f + 0.3f + Mathf.Sin(t * 1.4f + k * 1.9f) * (dazed ? 0.02f : 0.07f);
                 var root = BmBone.Along(MsRound(a, 9f, 7f), V3(Mathf.Cos(a), Mathf.Sin(a), 0f), Vector3.forward);
+                root = TnFoot(q, k, root);
                 BmHang("root", k % 2 == 0 ? root : root.Mirror());
             }
-            float lean = (dazed ? 0.16f : 0f) + 0.012f * sway - 0.12f * raise + 0.20f * slam - 0.05f * mn.Hit;
+            float lean = (dazed ? 0.16f : 0f) + 0.012f * sway - 0.12f * raise + 0.20f * slam - 0.05f * mn.Hit + q.Lean;
             BmHang("trunkF", BmBone.Root.Turn(Vector3.zero, lean * 0.4f, 0.10f * look, 0.012f * sway + 0.01f * rattle));
             var top = BmBone.Root.Turn(V3(0f, 0f, 6f), lean, 0.08f * look, 0.030f * lag + 0.03f * rattle);
             for (int i = 0; i < 2; i++)
@@ -195,6 +198,7 @@ namespace Arena
             {
                 Vector3 hand = dazed ? V3(17f, s * 20f, 9f) : V3(20f + lag * s, s * 24f, 17f + sway * 2f * s);
                 hand = Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(hand, V3(10f, s * 21f, 54f), Mathf.Max(raise, come)), V3(26f, s * 15f, 4f), slam), V3(17f, s * 13f, 34f), 0.5f * mn.Hit);
+                hand = s > 0 ? Vector3.Lerp(hand, q.HR, q.WR) : Vector3.Lerp(hand, q.HL, q.WL);
                 BmLimb("armU", "armL", 16.4f, 13f, V3(1f, s * 9f, 33f), hand, V3(-0.35f, s * 0.8f, 0.55f), out _);
             }
             bmTint = Rgba.White;
