@@ -1,6 +1,6 @@
 # Healer Soldier abilities rework
 
-**Status: waiting for the owner's picks.** Nothing here is in the game. Pick page: to come (picks in its `db`, collection `picks`)
+**Status: waiting for the owner's picks.** Nothing here is in the game. Pick page: https://claude.ai/artifact/Xcxhp3ZjSvZwM4UMU6dnjm (picks in its `db`, collection `picks`)
 
 Clips: `Tools/Preview/healmock.sh 1 <id> ...` (`ShotHealMock.cs`; preview only). In the game a downed player is a disc; the clips lay the figure on the floor.
 
