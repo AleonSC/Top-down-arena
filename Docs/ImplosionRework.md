@@ -1,6 +1,6 @@
 # Implosion rework
 
-**Status: mockup, waiting for the owner's pick**. Nothing of it is in the game. The clips: `Tools/Preview/implodemock.sh` (`ShotImplodeMock.cs`).
+**Status: mockup, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/V4qsBh9krMneqZ943BFRCB). Nothing of it is in the game. The clips: `Tools/Preview/implodemock.sh` (`ShotImplodeMock.cs`).
 
 ## Today
 

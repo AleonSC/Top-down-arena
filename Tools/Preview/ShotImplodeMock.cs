@@ -88,7 +88,7 @@ namespace Arena {
           V2 c = IxF(0); float boom = ixLook == "cage" ? 1.31f : ixLook == "moons" ? 1.32f : 1.29f;
           if (k == 0) {
             st = t > 0.17f;
-            if (ixLook == "cage") { hit(0.18f); hit(0.52f); p.z = 9f * RoOut(t, 0.17f, 0.28f) + 13f * RoOut(t, 0.51f, 0.66f); float q = RoS(t, 0.9f, 1.2f); p.x += 2f * q * Mathf.Sin(t * 71f); p.y += 1.5f * q * Mathf.Sin(t * 57f); turn += 0.35f * Mathf.Sin(t * 9f) * (1f - q); if (q > 0.2f && MathX.Fmod(t, 0.13f) < 0.05f) fl = 0f; }
+            if (ixLook == "cage") { hit(0.18f); hit(0.52f); p.z = 9f * RoOut(t, 0.17f, 0.28f) + 13f * RoOut(t, 0.51f, 0.66f); float q = RoS(t, 0.9f, 1.2f); p.x += 2f * q * Mathf.Sin(t * 71f); p.y += 1.5f * q * Mathf.Sin(t * 57f); turn += 0.35f * Mathf.Sin(t * 9f) * (1f - q); if (q > 0.2f && t < boom && MathX.Fmod(t, 0.13f) < 0.05f) fl = 0f; }
             else if (ixLook == "moons") { foreach (float b in IxBorn) { hit(b); p.x += 5f * Mathf.Sin(MathX.Pi * RoL(t, b, b + 0.16f)); } p.z = 7f * RoS(t, 0.16f, 0.4f) + 9f * RoS(t, 0.7f, 1f) + 1.5f * Mathf.Sin(t * 8f) * RoL(t, 0.3f, 0.5f); foreach (float f in IxFall) hit(f); }
             else { hit(0.28f); hit(0.56f); hit(0.92f); p.z = 14f * RoS(t, 0.18f, 0.3f) + 12f * RoS(t, 0.44f, 0.58f) + 14f * RoS(t, 0.72f, 0.94f) - 32f * RoL(t, 1.14f, 1.24f); turn += 3f * RoS(t, 0.16f, 0.32f) - 5f * RoS(t, 0.42f, 0.6f) - 16f * RoS(t, 0.68f, 1.05f); if (t > 0.72f && t < 1.1f && MathX.Fmod(t, 0.12f) < 0.05f) fl = 0f; }
             p = outOf(c, new V2(-40f, 18f), boom - 0.07f, boom + 0.05f, 46f, 0.6f, p);
