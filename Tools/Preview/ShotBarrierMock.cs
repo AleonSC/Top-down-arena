@@ -10,7 +10,7 @@ static partial class Shot {
     NetPeer.PeerTimeout = 1e9;  // (drawing is slower than real time: the quiet allies would be dropped)
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    var m = BarMocks.Of(q[0]); V2 home = new V2(640f, 450f); ArenaApp.ZbTurn = m.Turn; bool today = q[0] == "today", real_ = today || m.Game;
+    var m = BarMocks.Of(q[0]); V2 home = new V2(640f, 450f); ArenaApp.ZbTurn = m.Turn; bool today = q[0].EndsWith("today") && !m.Game, real_ = today || m.Game;
     me.Kit = Kit.Soldier; foreach (var pl in g.Players.Values) { pl.Stats = new Stats(); pl.AegisT = 0f; foreach (var sl in pl.Slots) sl.Id = AbilityId.None; }
     me.Weapon = Defs.WeaponOf(WeaponId.Scattergun); me.Role = Role.Tank; me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = m.Turn;
     var allies = g.Players.Values.Where(p => p != me).ToList(); var role = new[] { Role.Dps, Role.Dps };
@@ -36,7 +36,9 @@ static partial class Shot {
       }
       if (today) {  // the game's own: its callout (the body's move), its plates and what they feel
         const float cast = BarMocks.TodayAt; float up = t - cast;
-        if (up >= 0f) {
+        if (up >= 0f && m.Cast == AbilityId.Bulldoze) {
+          if (up < Game.CalloutTime) g.Effects.Add(new Effect { Kind = FxKind.Callout, Pos = home + BarMocks.XY(m.Base(0f)), Pos2 = new V2(me.Id, (float)m.Cast), Color = new Rgba(1f, 1f, 1f), T = up, Dur = Game.CalloutTime });
+        } else if (up >= 0f) {
           me.BarrierMax = me.BarrierHp = 360f; me.BarrierT = Mathf.Max(0f, 4f - up); me.BarrierFrac = 1f - 0.022f * m.Knocks.Count(k => !k.Out && t > k.T);
           if (up < Game.CalloutTime) g.Effects.Add(new Effect { Kind = FxKind.Callout, Pos = me.Pos, Pos2 = new V2(me.Id, (float)AbilityId.Barrier), Color = new Rgba(1f, 1f, 1f), T = up, Dur = Game.CalloutTime });
           if (up < 0.4f) g.Effects.Add(new Effect { Kind = FxKind.Ring, Pos = me.Pos, Color = new Rgba(0.5f, 0.8f, 1f), Radius = Game.BarrierRadius, T = up, Dur = 0.4f });
@@ -48,7 +50,7 @@ static partial class Shot {
       if (m.Things != null) g.Zones[76] = new Zone { Id = 76, Kind = ZoneKind.Cover, Owner = me.Id, Radius = 41f, Duration = Game.CoverLife, T = Game.CoverLife - 5f, SoakMax = 400f, BlockHp = 400f, GuardFrac = 1f, Pos = home + new V2(64f, 0f) };
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       V2 shake = V2.Zero; foreach (var v in m.Hits) { float a = real - m.Real(v.T); if (a >= 0f && a < 0.22f) shake += V2.FromAngle(a * 95f + v.T * 7f) * (v.Shake * (1f - a / 0.22f)); }
-      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + BarMocks.XY(new Vector3(m.Look(t).X, m.Look(t).Y, 0f)) - new V2(lean.X, -lean.Y) + shake); set("trauma", 0f);
+      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + BarMocks.XY(m.Look(t)) - new V2(lean.X, -lean.Y) + shake); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("ZBLABEL", "0") == "1" ? t.ToString("0.00") : ""); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
@@ -65,7 +67,9 @@ namespace Arena
     {
         internal ArenaApp.KtClip Body;
         public float Len, Zoom = 2.7f;
-        public Func<float, V2> Look = t => new V2(30f, -10f);
+        public Func<float, Vector3> Look = t => new Vector3(30f, -10f, 0f);
+        public float Turn;  // the way it faces (the whole mockup turned round where it began)
+        public AbilityId Cast = AbilityId.Barrier;  // "today": which of the game's own
         public Func<float, Vector3> Base = t => Vector3.zero;
         public Func<float, bool> Hidden = t => false;  // it's inside the ball
         public List<Vector3> Allies = new List<Vector3>();
@@ -75,7 +79,6 @@ namespace Arena
         public Action<ArenaApp> Things;  // what stands in the arena (ShotCoverMock.cs)
         public Action<Game, Player, float> Each;  // the game's own state, set before each frame is drawn
         public Func<float, Vector3> AllyGo;
-        public float Turn;
         public bool Game;  // the game's own figure, not the mockup's
 
         /// One of the eight plates: its middle, the way it faces, its up; `Heat` 0 to 1 how much its light has soaked up; `Sag` how far its ends bend back.
@@ -112,7 +115,9 @@ namespace Arena
     public static partial class BarMocks
     {
         public const float TodayAt = 0.3f, R0 = Game.BarrierRadius;
-        public static V2 XY(Vector3 v) { float c = Mathf.Cos(ArenaApp.ZbTurn), s = Mathf.Sin(ArenaApp.ZbTurn); return new V2(v.x * c - v.y * s, v.x * s + v.y * c); }  // (it looks along x: its right is down the screen)
+        public static V2 XY(Vector3 v) { float c = Mathf.Cos(ArenaApp.ZbTurn), s = Mathf.Sin(ArenaApp.ZbTurn); return new V2(v.x * c - v.y * s, v.x * s + v.y * c); }
+        public static float Turned(float g) => g + ArenaApp.ZbTurn;
+         // (it looks along x: its right is down the screen)
         static Vector3 V(float x, float y, float z = 0f) => new Vector3(x, y, z);
         static Vector3 Dir(float a, float r = 1f) => new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
         static float Ang(Vector3 v) => Mathf.Atan2(v.y, v.x);
@@ -166,7 +171,7 @@ namespace Arena
             FistU = "u 0 0,.15 11,.19 10,.24 0", FistR = "R 0 -7 7 0,.13 -7 7 3,.24 -13 8 0,.42 -13 8 0", FistF = "L 0 7 -7 0,.13 6 -7 4,.24 11 -9 0,.42 11 -9 0";
         const float Fist = 0.24f;
 
-        public static BarMock Of(string id) { var m = Make(id); m.Done(); return m; }
+        public static BarMock Of(string id) { var m = Bull(id) ?? Make(id); m.Done(); return m; }
         static BarMock Make(string id)
         {
             BarMock m; float tau = MathX.Tau;
@@ -175,7 +180,7 @@ namespace Arena
 
                 // ---- Today: a ring of plates, 4 s, and it's gone ----
                 case "today":
-                    m = new BarMock { Len = 5.0f, Zoom = 2.45f, Look = t => new V2(24f, -8f) };
+                    m = new BarMock { Len = 5.0f, Zoom = 2.45f, Look = t => V(24f, -8f) };
                     Stand(m, 58f, 22f, -46f, -38f, 250f, -60f, 262f, 30f, -196f, 40f);
                     m.Round(TodayAt, V(0f, 0f), R0, 0f, 26f, 0.2f, 0f, 0f, R0 + 74f, false);
                     Charge(m, V(40f, 260f), V(0f, 0f), 1.5f, R0); Charge(m, V(-120f, -230f), V(0f, 0f), 2.3f, R0); Charge(m, V(230f, 120f), V(0f, 0f), 3.2f, R0);
@@ -188,7 +193,7 @@ namespace Arena
                         const float boom = 2.02f;
                         m = new BarMock
                         {
-                            Len = 3.05f, Zoom = 2.35f, Look = t => new V2(26f, -10f),
+                            Len = 3.05f, Zoom = 2.35f, Look = t => V(26f, -10f),
                             Body = C(FistL + ",.62 17 -4 33,1.5 17 -4 33,1.68 12 5 27,1.94 11 6 26,2.02 0 -27 38,2.4 1 -25 36,2.8 11 -10 23|" + FistH + ",.62 5 14 22,1.5 5 14 22,1.68 12 -1 25,1.94 11 -2 24,2.02 0 27 36,2.4 1 25 34,2.8 9 12 21"
                                 + "|b 0 -14 -14,.24 30 -20,.62 6 8,1.5 6 8,1.68 -58 34,1.94 -62 36,2.02 62 30,2.4 58 26,2.8 -14 -14|" + FistN + ",.62 10,1.5 14,1.68 30,1.94 36,2.02 -24,2.4 -18,2.8 4|" + FistC + ",.62 5,1.5 6,1.68 11,1.94 15,2.02 0,2.14 6,2.4 5,2.8 2"
                                 + "|" + FistW + ",.62 26,1.5 26,1.7 0,2.8 0|" + FistU + ",1.92 0,2.03 13,2.1 11,2.2 0|" + FistR + ",.62 -11 8 0,1.96 -11 8 0,2.04 -7 11 3,2.2 -5 13 0,2.8 -7 7 0|" + FistF + ",.62 10 -8 0,1.96 10 -8 0,2.04 7 -11 3,2.2 5 -13 0,2.8 7 -7 0"),
@@ -221,7 +226,7 @@ namespace Arena
                         var at = new[] { 0.86f, 1.26f, 1.64f }; const float fan = 2.16f; var aims = new[] { -0.16f, 0.2f, 0.02f };
                         m = new BarMock
                         {
-                            Len = 3.1f, Zoom = 2.6f, Look = t => new V2(104f, -10f),
+                            Len = 3.1f, Zoom = 2.6f, Look = t => V(104f, -10f),
                             Body = C(FistL + ",.6 2 -16 30,.76 -6 12 30,.82 -3 13 30,.88 22 -10 31,1.0 12 -26 30,1.16 6 -26 28,1.22 5 -27 28,1.28 24 2 30,1.4 14 14 28,1.54 -4 12 34,1.58 -5 12 34,1.66 24 -8 33,1.78 12 -24 30,2.0 -8 -18 44,2.08 -9 -17 46,2.18 25 0 30,2.3 23 6 26,2.5 21 4 27,2.95 11 -10 23"
                                 + "|" + FistH + ",.6 2 15 21,1.9 2 15 21,2.08 0 16 24,2.18 -5 16 20,2.5 -4 16 20,2.95 9 12 21|b 0 -14 -14,.24 30 -20,.6 24 -20,2.95 -14 -14|" + FistN + ",.6 6,.8 10,.9 18,1.05 12,1.28 18,1.42 12,1.58 6,1.68 20,1.85 10,2.06 -14,2.18 32,2.5 26,2.95 4|" + FistC + ",.6 4,.88 7,1.05 5,1.28 7,1.45 5,1.66 8,1.85 5,2.06 2,2.18 11,2.5 9,2.95 2"
                                 + "|" + FistW + ",.6 10,.8 58,.9 -34,1.05 -46,1.2 -50,1.3 36,1.42 46,1.56 54,1.68 -30,1.85 -34,2.06 -46,2.18 34,2.5 28,2.95 0|" + FistU + ",1.98 0,2.08 9,2.18 0|" + FistR + ",.6 -10 8 0,2.02 -10 8 0,2.1 -10 8 5,2.18 -12 9 0,2.95 -7 7 0|" + FistF + ",.6 9 -8 0,.8 8 -8 5,.88 14 -8 0,1.98 14 -8 0,2.08 8 -8 7,2.18 17 -9 0,2.6 17 -9 0,2.95 7 -7 0"),
@@ -258,7 +263,7 @@ namespace Arena
                         Func<float, Vector3> way = t => { float u = run(t); float x = -104f + 322f * (0.25f * u * u * (3f - 2f * u) + 0.75f * u), y = 34f * Mathf.Sin(u * 5.4f) * (1f - 0.55f * u); return V(x, y); };
                         m = new BarMock
                         {
-                            Len = 3.0f, Zoom = 2.35f, Look = t => new V2(62f, -14f), Hidden = t => On(t, shut - 0.03f, open),
+                            Len = 3.0f, Zoom = 2.35f, Look = t => V(62f, -14f), Hidden = t => On(t, shut - 0.03f, open),
                             Body = C(FistL + ",.5 11 4 25,.62 10 5 24,2.3 10 5 24,2.38 0 -26 40,2.62 2 -24 36,2.95 11 -10 23|" + FistH + ",.5 8 2 24,.62 8 2 24,2.3 8 2 24,2.38 0 25 36,2.62 2 23 33,2.95 9 12 21|b 0 -14 -14,.24 30 -20,.5 -60 40,2.3 -60 40,2.38 50 30,2.95 -14 -14"
                                 + "|" + FistN + ",.5 34,.62 44,2.3 44,2.38 -16,2.62 -6,2.95 4|" + FistC + ",.5 13,.62 15,2.3 15,2.4 2,2.5 10,2.7 6,2.95 2|" + FistW + ",.5 0|" + FistU + ",.44 0,.6 14,2.3 16,2.38 20,2.48 0|" + FistR + ",.5 -4 6 0,.6 4 6 8,2.3 4 6 8,2.38 -6 12 6,2.48 -6 13 0,2.95 -7 7 0|" + FistF + ",.5 6 -6 0,.6 6 -6 8,2.3 6 -6 8,2.38 6 -12 6,2.48 6 -13 0,2.95 7 -7 0"),
                             Base = way,
@@ -290,7 +295,7 @@ namespace Arena
                         const float throwAt = 0.36f, land = 0.62f, clench = 2.0f, crush = 2.16f; Vector3 c = V(196f, 0f); const float PR = 82f;
                         m = new BarMock
                         {
-                            Len = 3.05f, Zoom = 2.6f, Look = t => new V2(108f, -14f),
+                            Len = 3.05f, Zoom = 2.6f, Look = t => V(108f, -14f),
                             Body = C("h 0 9 12 21,.2 4 16 22,.36 -2 16 20,.6 2 15 21,1.86 2 15 21,2.0 0 16 24,2.16 -4 17 20,2.5 -2 16 20,2.95 9 12 21|b 0 -14 -14,.36 26 -20,2.5 24 -20,2.95 -14 -14|l 0 11 -10 23,.12 2 -16 14,.24 -13 -16 14,.29 -14 -15 14,.38 24 -8 38,.5 20 -8 44,.72 23 -7 34,1.86 23 -7 34,1.98 26 -8 40,2.08 25 -8 38,2.16 8 -13 20,2.5 9 -12 21,2.95 11 -10 23"
                                 + "|n 0 4,.14 16,.28 24,.38 -4,.52 -6,.72 8,1.86 8,1.98 14,2.16 -10,2.5 -4,2.95 4|c 0 2,.14 6,.28 10,.38 2,.6 5,1.86 5,2.0 3,2.16 9,2.5 6,2.95 2|w 0 0,.14 -22,.28 -44,.38 34,.6 26,1.86 26,2.0 34,2.16 -28,2.5 -20,2.95 0|R 0 -7 7 0,.6 -11 8 0,2.5 -11 8 0,2.95 -7 7 0|L 0 7 -7 0,.24 8 -7 5,.36 15 -8 0,2.5 15 -8 0,2.95 7 -7 0"),
                         };
@@ -333,7 +338,7 @@ namespace Arena
                         const float send = 0.78f, there = 1.02f, call = 2.1f, home = 2.42f; const float AR = 44f; var al = new[] { V(-34f, -128f), V(-20f, 136f) };
                         m = new BarMock
                         {
-                            Len = 3.15f, Zoom = 2.3f, Look = t => new V2(56f, -8f),
+                            Len = 3.15f, Zoom = 2.3f, Look = t => V(56f, -8f),
                             Body = C(FistL + ",.6 6 6 27,.72 6 8 27,.82 4 -28 32,1.0 5 -26 32,1.3 14 -8 30,1.9 14 -8 30,2.04 6 -22 48,2.12 5 -22 50,2.2 13 -2 28,2.44 11 3 27,2.6 11 3 27,3.0 11 -10 23|" + FistH + ",.6 9 -2 22,.72 9 -3 22,.82 4 27 28,1.0 5 25 28,1.3 6 14 22,1.9 6 14 22,2.04 4 20 26,2.2 8 4 22,2.44 8 2 22,2.6 8 2 22,3.0 9 12 21"
                                 + "|b 0 -14 -14,.24 30 -20,.6 -50 10,.72 -54 10,.82 56 6,1.0 54 4,1.3 6 4,1.9 6 4,2.04 40 20,2.2 -40 24,2.6 -44 26,3.0 -14 -14|" + FistN + ",.6 18,.72 20,.82 -12,1.0 -6,1.3 8,1.9 8,2.04 -16,2.2 14,2.44 22,2.6 18,3.0 4|" + FistC + ",.6 8,.72 9,.82 3,1.0 5,1.3 5,1.9 5,2.04 2,2.2 7,2.44 12,2.6 9,3.0 2"
                                 + "|" + FistW + ",.6 0,3.0 0|" + FistU + ",.74 0,.83 7,.92 0|" + FistR + ",.6 -8 8 0,.82 -4 12 0,1.9 -4 12 0,3.0 -7 7 0|" + FistF + ",.6 8 -8 0,.82 6 -12 0,1.9 6 -12 0,3.0 7 -7 0"),
@@ -373,10 +378,9 @@ namespace Arena
     public partial class ArenaApp
     {
         public static BarMock ZbNow;
-        public static float ZbT, ZbReal;
+        public static float ZbT, ZbReal, ZbTurn;
         public static bool ZbAct;
         public static V2 ZbHome;
-        public static float ZbTurn;  // the whole scene turned to its right, so a wall shows its face
         readonly KtBody zbBody = new KtBody();
         const float ZbFore = 12.5f * SdK;
         static readonly Rgba ZbInk = new Rgba(0.03f, 0.03f, 0.05f), ZbFoe = new Rgba(1f, 0.42f, 0.28f), ZbCyan = new Rgba(0.36f, 0.82f, 1f), ZbGold = new Rgba(1f, 0.74f, 0.22f), ZbSteel = new Rgba(0.3f, 0.52f, 0.82f), ZbDark = new Rgba(0.1f, 0.17f, 0.3f);
@@ -408,7 +412,7 @@ namespace Arena
             var d = KtTurn(v, fig - new Vector3(0f, 0f, KtHips));
             return new Vector3(d.x, d.y, d.z + KtHips + v[KtUp]) * u;
         }
-        static Vector3 ZbArena(Vector3 px) { V2 q = ZbHome + BarMocks.XY(px); return new Vector3(q.X, q.Y, Mathf.Max(1f, px.z)); }
+        static Vector3 ZbArena(Vector3 px) { V2 q = BarMocks.XY(px); return new Vector3(ZbHome.X + q.X, ZbHome.Y + q.Y, Mathf.Max(1f, px.z)); }
 
         /// The gun's up: it turns over with the barrels, right round if they do.
         static Vector3 ZbUp(float round, float up) { round *= Mathf.Deg2Rad; up *= Mathf.Deg2Rad; return new Vector3(-Mathf.Sin(up) * Mathf.Cos(round), -Mathf.Sin(up) * Mathf.Sin(round), Mathf.Cos(up)); }
