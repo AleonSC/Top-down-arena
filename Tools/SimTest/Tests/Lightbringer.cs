@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// The Lightbringer (Lightbringer.cs): Dawn, Mercy, Noon, their shafts and column, the light gauge, a Radiant Noon and Blinding Dawn.
+// The Lightbringer (Lightbringer.cs): Dawn, Mercy, Halo, Noon, their shafts, ring and column, the light gauge, a Radiant Noon and Searing Dawn.
 static partial class Program
 {
     static void LightbringerTest(float dt)
@@ -28,7 +28,7 @@ static partial class Program
         var pins = new Dictionary<Enemy, V2>();
         var heard = new HashSet<Sfx>();
         var marks = new HashSet<int>();  // LightMark kinds seen on the client (1 heal burst, 2 ward snap, 3 a shot on the ward)
-        var strikes = new HashSet<int>();  // LightShaft kinds seen on the client (3 shaft, 4 ward shaft, 5 column, 6 Radiant column)
+        var strikes = new HashSet<int>();  // LightShaft kinds seen on the client (Game.LightShaftStrike ...)
         bool burstSeen = false;
         Func<EnemyType, V2, Enemy> foe = (type, at) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; keep.Add(e); pins[e] = at; return e; };
         Func<V2, Enemy> dummy = at => foe(EnemyType.Brute, at);
@@ -49,7 +49,7 @@ static partial class Program
                 {
                     if (e.Kind == FxKind.LightMark) marks.Add((int)Math.Round(e.Pos2.X));
                     if (e.Kind == FxKind.LightShaft) strikes.Add((int)Math.Round(e.Pos2.Y) % 10);
-                    burstSeen |= e.Kind == FxKind.BlindingDawn;
+                    burstSeen |= e.Kind == FxKind.SearingDawn;
                 }
             }
         };
@@ -57,11 +57,11 @@ static partial class Program
         play(0.3f, new PlayerInput());
         typeof(Game).GetField("spawnTimer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 1e6f);  // (no wave arrivals mid-test: which enemies came changed the heals it measures)
 
-        // The chain: held fire runs Dawn, Mercy, Noon and starts over; each enemy a cut hits adds a pip, the column two.
+        // The chain: held fire runs Dawn, Mercy, Halo, Noon and starts over; each enemy a cut hits adds a pip, the column two.
         dummy(from + new V2(75f, 0f));
         var steps = new List<int>();
         var fx = new HashSet<int>();
-        for (int f = 0; f < 400 && steps.Count < 4; f++)
+        for (int f = 0; f < 400 && steps.Count < 5; f++)
         {
             play(1f / 60f, new PlayerInput { Fire = true, AimAt = east });
             foreach (var e in g.Effects) if (e.Kind == FxKind.LightStep) fx.Add((int)Math.Round(e.Radius) % 10);
@@ -72,8 +72,8 @@ static partial class Program
         int gauge = me.Light;
         play(1.6f, new PlayerInput { AimAt = east });
         Console.WriteLine("  chain: steps {0}, effects {1}; gauge after a chain and a bit {2}; after a pause the step is {3}", string.Join(",", steps), string.Join(",", fx.OrderBy(x => x)), gauge, TwinBladesMotion.StepOf(me.Combo));
-        Check(string.Join(",", steps) == "1,2,3,1" && fx.SetEquals(new[] { 1, 2, 3 }), "the Lightbringer chains Dawn Cut, Mercy Cut and Noon Sunburst, then starts over");
-        Check(gauge >= 4, "each enemy a cut hits adds a light pip and the column adds two");
+        Check(string.Join(",", steps) == "1,2,3,4,1" && fx.SetEquals(new[] { 1, 2, 3, 4 }), "the Lightbringer chains Dawn Cut, Mercy Cut, Halo Turn and Noon Sunburst, then starts over");
+        Check(gauge >= 5, "each enemy a cut hits adds a light pip and the column adds two");
         Check(TwinBladesMotion.StepOf(me.Combo) == 0, "the chain starts over after a pause");
         reset();
 
@@ -111,6 +111,29 @@ static partial class Program
         Check(dawnShield <= 0f && shield >= Game.MercyWard - 0.01f && wardSeen, "only Mercy's shaft wards, and every screen sees the ward");
         reset();
 
+        // Halo Turn cuts all round you, and its ring pops shots and heals the allies in it.
+        allyAt = from + new V2(-100f, 0f);
+        ally.Hp = ally.MaxHp * 0.3f;
+        still = ally.Hp;
+        play(Watch, new PlayerInput());
+        float haloAura = ally.Hp - still;
+        var ahead = dummy(from + new V2(60f, 0f)); var behind = dummy(from + new V2(-60f, 0f)); var beyond = dummy(from + new V2(0f, 200f));
+        var spawnShot = typeof(Game).GetMethod("SpawnBullet", flags);
+        Func<byte, V2, Bullet> shot = (kind, at) => (Bullet)spawnShot.Invoke(g, new object[] { kind, at, V2.Zero, 0f, 9f, 5f, 0, false, 0f });
+        var ringSmall = shot(Defs.SmallShot, from + new V2(70f, -100f)); var ringRed = shot(Defs.PierceShot, from + new V2(-70f, -100f)); var ringOut = shot(Defs.SmallShot, from + new V2(0f, -170f));
+        me.Combo = (1 << 3) | 2; me.ComboT = 1f;
+        ally.Hp = ally.MaxHp * 0.3f;
+        float halo0 = ally.Hp;
+        volley.Invoke(g, new object[] { me, 0f, 0 });
+        play(Watch, new PlayerInput());
+        float haloHeal = ally.Hp - halo0 - haloAura, cutA = ahead.MaxHp - ahead.Hp, cutB = behind.MaxHp - behind.Hp, cutC = beyond.MaxHp - beyond.Hp, haloWant = me.Weapon.Damage * Game.HaloMult;
+        int haloPips = me.Light;
+        bool popped = !g.Bullets.ContainsKey(ringSmall.Id), ringKept = g.Bullets.ContainsKey(ringRed.Id) && g.Bullets.ContainsKey(ringOut.Id);
+        Console.WriteLine("  halo: healed {0:0.0}, hit ahead {1:0.0}, behind {2:0.0}, beyond {3:0.0}; {4} pips; shot popped {5}, red and far ones left {6}", haloHeal, cutA, cutB, cutC, haloPips, popped, ringKept);
+        Check(Math.Abs(haloHeal - Game.HaloHeal) < 1f && cutA >= haloWant * 0.99f && cutB >= haloWant * 0.99f && cutC <= 0f && haloPips == 2, "Halo Turn cuts foes ahead and behind, adds their light, and its ring heals allies");
+        Check(popped && ringKept, "Halo Turn's ring pops the shots in it, not red ones");
+        reset();
+
         // Noon's column heals everyone in it (you too) and hurts the foes; a Radiant one heals double, wards them and spends the gauge.
         allyAt = from + new V2(Game.ColumnDist, 0f);
         float colDmg = 0f;
@@ -122,7 +145,7 @@ static partial class Program
             ally.Hp = ally.MaxHp * 0.3f;
             me.Hp = me.MaxHp * 0.3f;
             me.Light = light;
-            me.Combo = (1 << 3) | 2; me.ComboT = 1f;
+            me.Combo = (1 << 3) | Game.LightHalo; me.ComboT = 1f;
             float a0 = ally.Hp, h0 = me.Hp, e0 = e.Hp;
             volley.Invoke(g, new object[] { me, 0f, 0 });
             play(Watch, new PlayerInput());
@@ -145,7 +168,7 @@ static partial class Program
 
         // Raising the parry takes back a column still to fall.
         var spared = dummy(from + new V2(Game.ColumnDist, 0f));
-        me.Combo = (1 << 3) | 2; me.ComboT = 1f;
+        me.Combo = (1 << 3) | Game.LightHalo; me.ComboT = 1f;
         volley.Invoke(g, new object[] { me, 0f, 0 });
         play(0.2f, new PlayerInput());
         typeof(Game).GetMethod("ResetLightChain", flags).Invoke(g, new object[] { me });
@@ -153,35 +176,36 @@ static partial class Program
         Check(spared.Hp >= spared.MaxHp - 0.01f, "raising the parry takes back a column still to fall");
         reset();
 
-        // Blinding Dawn (the weapon-action key): a sun bursts over you: shots near popped (not red aimed ones), foes stunned,
+        // Searing Dawn (the weapon-action key): a sun bursts over you: shots near popped (not red aimed ones), foes hurt and stunned,
         // allies healed; then it takes its cooldown.
         allyAt = from + new V2(-120f, 0f);
         var near = foe(EnemyType.Grunt, from + new V2(0f, 110f));
-        var away = foe(EnemyType.Grunt, from + new V2(0f, Game.BlindRadius + 120f));
-        var spawnShot = typeof(Game).GetMethod("SpawnBullet", flags);
-        Func<byte, V2, Bullet> shot = (kind, at) => (Bullet)spawnShot.Invoke(g, new object[] { kind, at, V2.Zero, 0f, 9f, 5f, 0, false, 0f });
+        var away = foe(EnemyType.Grunt, from + new V2(0f, Game.SearRadius + 120f));
         ally.Hp = ally.MaxHp * 0.3f;
         play(0.2f, new PlayerInput());
         var small = shot(Defs.SmallShot, from + new V2(120f, -60f));
         var red = shot(Defs.PierceShot, from + new V2(-60f, -120f));
-        me.BlindCd = 0f; me.FireCd = 0f;
+        me.SearCd = 0f; me.FireCd = 0f;
         float b0 = ally.Hp;
         play(2f / 60f, new PlayerInput { WeaponAction = true, AimAt = east });
-        float early = near.StunT;
-        play(Watch - 2f / 60f, new PlayerInput { AimAt = east });
+        float early = near.StunT, earlyHp = near.Hp;
+        play(0.66f, new PlayerInput { AimAt = east });
         float healed = ally.Hp - b0;
         float nearStun = near.StunT, awayStun = away.StunT;
         bool smallGone = !g.Bullets.ContainsKey(small.Id), redLeft = g.Bullets.ContainsKey(red.Id);
-        float cd = me.BlindCd;
+        float cd = me.SearCd;
         play(2f / 60f, new PlayerInput { WeaponAction = true, AimAt = east });
-        float cdAgain = me.BlindCd;
-        Console.WriteLine("  blinding dawn: healed {0:0.0} (aura about {1:0.0}); stun {2:0.00} near, {3:0.00} far (before the burst {4:0.00}); small shot gone {5}, red left {6}; cooldown {7:0.0} s",
+        float cdAgain = me.SearCd;
+        Console.WriteLine("  searing dawn: healed {0:0.0} (aura about {1:0.0}); stun {2:0.00} near, {3:0.00} far (before the burst {4:0.00}); small shot gone {5}, red left {6}; cooldown {7:0.0} s",
             healed, aura, nearStun, awayStun, early, smallGone, redLeft, cd);
-        Check(early <= 0f && nearStun > 0.5f && awayStun <= 0f, "Blinding Dawn stuns the foes near you as the sun bursts");
-        Check(smallGone && redLeft, "Blinding Dawn pops enemy shots, not red aimed ones");
-        Check(healed >= Game.BlindHeal * 0.99f && healed < Game.BlindHeal + aura + 1f, "Blinding Dawn heals the allies near you");
-        Check(cd > Game.BlindCooldown - 1.2f && cd <= Game.BlindCooldown && cdAgain < cd, "Blinding Dawn takes a 9 s cooldown");
-        Check(burstSeen, "Blinding Dawn reaches the other screens");
+        Check(early <= 0f && nearStun > 0.5f && awayStun <= 0f, "Searing Dawn stuns the foes near you as the sun bursts");
+        float burn = near.MaxHp - near.Hp, farBurn = away.MaxHp - away.Hp, burnWant = me.Weapon.Damage * Game.SearMult;
+        Console.WriteLine("  burst damage: {0:0.0} near (wants {1:0.0}), {2:0.0} far", burn, burnWant, farBurn);
+        Check(earlyHp >= near.MaxHp - 0.01f && burn >= burnWant * 0.99f && farBurn <= 0f, "Searing Dawn hurts the foes near you as the sun bursts");
+        Check(smallGone && redLeft, "Searing Dawn pops enemy shots, not red aimed ones");
+        Check(healed >= Game.SearHeal * 0.99f && healed < Game.SearHeal + aura + 1f, "Searing Dawn heals the allies near you");
+        Check(cd > Game.SearCooldown - 1.2f && cd <= Game.SearCooldown && cdAgain < cd, "Searing Dawn takes a 9 s cooldown");
+        Check(burstSeen, "Searing Dawn reaches the other screens");
 
         // A shot on a warded ally: the ward soaks it and the plate facing it flashes on every screen.
         reset();
@@ -197,13 +221,13 @@ static partial class Program
         play(0.1f, new PlayerInput());
         Console.WriteLine("  ward struck: health {0:0} -> {1:0}; marks seen {2}; strikes seen {3}", hp0, ally.Hp, string.Join(",", marks.OrderBy(x => x)), string.Join(",", strikes.OrderBy(x => x)));
         Check(ally.Hp >= hp0 - 0.01f && marks.SetEquals(new[] { 1, 2, 3 }), "the ward soaks a shot; heal bursts, the ward snapping shut and a struck ward all reach the other screens");
-        Check(strikes.SetEquals(new[] { 3, 4, 5, 6 }), "the shafts, the column and the Radiant column all reach the other screens");
+        Check(strikes.SetEquals(new int[] { Game.LightShaftStrike, Game.LightWardStrike, Game.LightColumnStrike, Game.LightRadiantFx }), "the shafts, the column and the Radiant column all reach the other screens");
 
         // Its own sound bank (LightSoundBank.cs), and none of the generic swing whooshes.
-        var wanted = new[] { Sfx.LightCut1, Sfx.LightCut2, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LightShaft, Sfx.LightHeal, Sfx.LightWard, Sfx.BlindingDawn };
+        var wanted = new[] { Sfx.LightCut1, Sfx.LightCut2, Sfx.LightHalo, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LightShaft, Sfx.LightHeal, Sfx.LightWard, Sfx.SearingDawn };
         var missing = wanted.Where(x => !heard.Contains(x)).ToList();
         Console.WriteLine("  lightbringer sounds missing: {0}", missing.Count == 0 ? "none" : string.Join(", ", missing));
-        Check(missing.Count == 0, "every Lightbringer sound is raised: both cuts, Noon and a Radiant Noon, a cut landing, a shaft, a heal, a ward and Blinding Dawn");
+        Check(missing.Count == 0, "every Lightbringer sound is raised: both cuts, Halo Turn, Noon and a Radiant Noon, a cut landing, a shaft, a heal, a ward and Searing Dawn");
         Check(!heard.Contains(Sfx.SwingLight) && !heard.Contains(Sfx.SwingHeavy) && !heard.Contains(Sfx.SpellHoly), "the Lightbringer no longer uses the generic swing and spell sounds");
         host.Leave(""); client.Leave("");
     }
