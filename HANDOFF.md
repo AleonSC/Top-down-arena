@@ -358,7 +358,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Imp Caller:** `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.
 - **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
-- **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`, and `today` played by the game): `Docs/BloodBlastRework.md`.
+- **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
 - **The Embolus Spears' rework mockups:** `Tools/Preview/embolusmock.sh <every>[,<from>,<to>] <clip> ...` (`a-<alt> chain c-<move>`, and `today`, the weapon played by the game): `Docs/EmbolusSpearsRework.md`.
 - **The Blood Lash's rework mockups:** `Tools/Preview/lashmock.sh <every>[,<from>,<to>] <clip> ...` (`chain a-<alt> c-<move>`, and `today`, `today-alt`, the built ones played by the game): `Docs/BloodLashRework.md`.
 - **The Nodachi's moves as clips:** `Tools/Preview/nodmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet, and the two stance changes that weren't picked; the move ids are in its header (`Docs/NodachiRework.md`).

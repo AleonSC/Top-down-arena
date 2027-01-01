@@ -2253,9 +2253,9 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // BLOODBLAST=<s>: the Tank Hemomancer's Blood Blast (Core/BloodBlast.cs, Game/BloodBlastLook.cs) that long into its chain, Fire held
-    // from 0: Crimson Slash at 0, Backcut 0.42 s, Thorn Flurry 0.82 s, Vein Whirl 1.32 s, Sanguine Cleave 1.9 s, Crescent Flight 2.68 s.
-    // BBSTEP=<1-6>: start the chain at that step instead. BBALT=1: Alt (Crimson Tide) at 0 instead. BBSTACKS=<n>: the grunts start with
+    // BLOODBLAST=<s>: the Tank Hemomancer's Blood Blast (Core/BloodBlast.cs, Game/BloodBlastFxLook.cs) that long into its chain, Fire held
+    // from 0: Reaper's Hook at 0, Red Talons 0.8 s, Bonesaws 1.6 s, Briar Patch 2.6 s, Blood Moon 3.66 s.
+    // BBSTEP=<1-5>: start the chain at that step instead. BBALT=1: Alt (Crimson Tide) at 0 instead. BBSTACKS=<n>: the grunts start with
     // n stacks; BBKILL=<s>: they all die at that time (the Blood Vortex).
     if (Environment.GetEnvironmentVariable("BLOODBLAST") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
