@@ -1915,7 +1915,7 @@ namespace Arena
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade
             TickArcKnuckles(dt);  // ArcKnuckles.cs, ArcKnucklesChain.cs: the Chain Fist, coming down out of the air
             TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
-            TickHealerKit(dt);   // KitWeapons.cs: Blast Ofudas, seeded enemies
+            TickHealerKit(dt);   // KitWeapons.cs: Torii Gates, seeded enemies
             TickNimbus(dt);      // Nimbus.cs: rain under each cloud heals allies in it
             TickChalk(dt);       // Chalk.cs: drawing, and what the ink does
             TickLarderHost(dt);     // LarderFaction.cs: loose bile pools, morsels stepped on with no Devourer about
@@ -2151,6 +2151,7 @@ namespace Arena
                 else if (p.Wisps.Busy)
                     ClearWisps(p);
                 KeepChainLight(p);  // (LiveChain.cs)
+                KeepSerpent(p);  // (Ofuda.cs)
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
                 if (Seated(p))
@@ -2239,6 +2240,8 @@ namespace Arena
                     WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.ChainLight)
                     TickLiveChain(p, dt);  // the chain, held, and the Chain Wheel (LiveChain.cs, ChainWheel.cs)
+                else if (p.Weapon.Id == WeaponId.Ofuda)
+                    TickSerpent(p, dt);  // the Paper Serpent, held (Ofuda.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)

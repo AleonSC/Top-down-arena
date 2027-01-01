@@ -279,7 +279,6 @@ namespace Arena
         Strike,
         Supernova,  // the Radiant Orb's Alt gathering (Pos = where, Pos2 = the caster, Radius = owner * 1000 + its reach; Core/Supernova.cs)
         SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
-        TalismanBurst,
         Target,
         TaserHit,
         TessenGust,
@@ -291,6 +290,7 @@ namespace Arena
         ThugSlam,  // a Thug's throw or charge ending (Pos = where, Pos2 = (Game.SlamLand a Rioter thrown down / SlamDrop dropped / SlamWall it ran into a wall / SlamWallPlates and its plates broke, the way it sprays), Radius = its reach; Core/ThugToss.cs, Game/Views/Models/ThugMoves.cs)
         TitanSlam,
         TitheSnap,
+        ToriiPass,  // a player walks through a Torii Gate (Pos = where, Pos2 = (their id, the gate's); Core/ToriiGate.cs)
         TreantStep,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
@@ -946,9 +946,6 @@ namespace Arena
         OctopusBurst,
         OctopusPop,
         OctopusSlap,
-        OfudaBlastThrow,
-        OfudaBurst,
-        OfudaThrow,
         OneWayBump,  // A One-way piece's door bumped from the wrong side (OneWayDoorSoundBank.cs): played by your own screen when it holds you back, never sent.
         OniMaskFeed,
         OniMaskOff,
@@ -1082,6 +1079,9 @@ namespace Arena
         SearingDawn,
         SenbonSeekersLaunch,
         SenbonSeekersReady,
+        SerpentPour,
+        SerpentRustle,
+        SerpentScatter,
         ShadowCloneSeal,
         ShadowGongCut,
         ShadowGongDrop,
@@ -1200,6 +1200,9 @@ namespace Arena
         TitleEnter,
         TitleKey,  // The menu title typing out (MenuIntro.cs, look B of Docs/Mockups/menu-typing-sounds.html): a key per letter, the space bar, and Enter on the last. Never sent.
         TitleSpace,
+        ToriiBurn,
+        ToriiDrop,
+        ToriiPass,
         TreantPunch,  // a walking Treant's fist landing; the ground breaking under its fist or its roots; it tearing itself loose (TreantSoundBank.cs)
         TreantRise,
         TreantSmash,
@@ -1979,7 +1982,6 @@ namespace Arena
         public V2 HiveCallAt;               // host: where Hive Call sends the swarms
         public float SupplyT;               // standing in an open Supply Drop: faster cooldowns, shooting and moving while > 0 (replicated; SupplyDrop.cs)
         public float ArcCd;                 // host: until the Arc Cannon can go again
-        public float OfudaCd;               // host: until the Ofuda's Blast Ofuda can go again (Ofuda.cs)
         public V2 RadiantPos;               // host: ...and where it is
         public RunStats Run = new RunStats();
         public int ReviveBy;         // host: who is reviving this downed player (credited when it completes)
@@ -2215,7 +2217,7 @@ namespace Arena
         public bool Medicine;     // host only: an Acupuncture Needle: flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
         public int ReturnTo;      // host only: a needle flying back from a dead enemy to this player, healing HealAlly on arrival
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
-        public bool Talisman;     // host only: an Ofuda Healing Talisman (Ofuda.cs)
+        public bool Gilt;         // one of ours that has been through a Torii Gate: harder, and drawn gold (each screen works it out: ToriiGate.cs)
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
         public bool FanRound;     // host only: a Revolver's Fan the Hammer round (harder on stunned enemies: PistolWhip.cs)
@@ -2311,10 +2313,11 @@ namespace Arena
         public float Marched;       // replicated, a Bone Phalanx or a Stampede: px the line has walked from the gate; a Meteor: how far it has grown (0 to 1)
         public float[] BoneHp, SpearT;  // host, a Bone Phalanx: each skeleton's health and time to its next spear
         public float BoneMax;       // host, a Bone Phalanx: a skeleton's full health
-        public V2 Origin;           // host, a Stampede: where its gate opened; a Blast Ofuda: where on its enemy it rides (Ofuda.cs)
+        public V2 Origin;           // host, a Stampede: where its gate opened
         public float Heading;       // host, a Stampede: the way it charges out (Aim flips to face back on the return)
         public int Leg = -1;        // host, a Stampede: which charge it is on (0 out, 1 back)
         public float Blast;         // host, a Decoy Dummy: how far its confetti blast reaches when it pops (DecoyDummy.cs)
+        public HashSet<int> Passed;  // host, a Torii Gate: the players who have walked through it (ToriiGate.cs)
         public HashSet<int> Trampled, Slammed;  // host, a Stampede: enemy ids already hurt, and already slammed, on this charge
         public Dictionary<int, float> HitAt;  // host, a Mammoth Fall: when (its age) it last trampled each enemy (MammothFall.cs)
         public float Spool, GunCd; public int Side; public bool Quiet, Cap;  // host, a Deployable Turret (Cap also a mastered Blood Totem): Quiet folded away with no blast, Cap mastered; how far the barrels have spun up (0-1), time to its next round, which barrel fires next (DeployableTurret.cs)

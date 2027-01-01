@@ -31,9 +31,11 @@ namespace Arena
 
         public const float HiveEvery = 6.5f, HiveAt = 3f, LeashEvery = 8f, LeashAt = 2.4f;
 
-        /// On ALT FIRE the trigger is never pulled, but for an Alt that works on what Fire leaves: held a moment before it (Hive Call's swarms, Martyr's Leash's chains).
+        public const float ToriiEvery = 9.5f, ToriiAt = 1.2f;  // (9 s cooldown)
+
+        /// On ALT FIRE the trigger is never pulled, but for an Alt that works on what Fire leaves: held a moment before it (Hive Call's swarms, Martyr's Leash's chains), or after it (the Paper Serpent through its Torii Gate).
         public static bool FiresFirst(WeaponId id, float t) =>
-            id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
+            id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.Ofuda ? Hold(t, ToriiEvery, ToriiAt + 0.8f, 3.4f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, the Ring Dance); 0: as for its Fire.
         public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
@@ -151,7 +153,7 @@ namespace Arena
             { WeaponId.HeartFlail, (g, me, t, dt) => me.HfMode == Game.HfRoot ? me.HfT > 1.5f && me.HfT < 1.5f + dt * 2f : me.HfCd <= 0f && Tap(t, dt, 6f, 2f) },  // Open Heart (12 s cooldown: the key waits for it), then the Rupture
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
             { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 1.5f, 0.6f) },  // Bloodletting (0.9 s cooldown)
-            { WeaponId.Ofuda, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.2f) },            // a Blast Ofuda (1.1 s cooldown)     // the Arc Cannon (5 s cooldown)
+            { WeaponId.Ofuda, (g, me, t, dt) => Tap(t, dt, ToriiEvery, ToriiAt) },  // the Torii Gate
             { WeaponId.WindClash, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },       // Tailwind and Thunderclap, in turn (4 s cooldown each)
         };
 

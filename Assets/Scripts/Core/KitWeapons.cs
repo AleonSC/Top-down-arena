@@ -316,10 +316,10 @@ namespace Arena
                 SpawnMinion(MinionKind.Sprite, p, e.Pos, SpriteFreed);
         }
 
-        /// Host, every tick: Blast Ofudas ride their enemies and blow; seeds wear off. (The Censer's incense comes from its swings: Censer.cs.)
+        /// Host, every tick: who walks through a Torii Gate; seeds wear off. (The Censer's incense comes from its swings: Censer.cs.)
         void TickHealerKit(float dt)
         {
-            TickBlastOfudas(dt);  // Ofuda.cs
+            TickToriiGates();  // ToriiGate.cs
             foreach (var e in Enemies.Values)
                 if (e.SeededT > 0f)
                     e.SeededT -= dt;

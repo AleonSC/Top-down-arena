@@ -513,6 +513,7 @@ namespace Arena
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             HwTick();  // where the Wolf Whistle's wolves leap (Views/Models/WolfWhistleMoves.cs)
             ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)
+            SerpentTick();  // where the Ofuda's Paper Serpents are (Views/Models/SerpentMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
