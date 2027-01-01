@@ -44,7 +44,7 @@ namespace Arena
             { WeaponId.WyvernStaff, 12f },
             { WeaponId.SpriteStaff, 14f },
             { WeaponId.TreantRod, 44f },
-            { WeaponId.SpiritChalk, 26f },
+            { WeaponId.SpiritChalk, 44f },
             { WeaponId.HiveCenser, 83f },
             { WeaponId.WolfWhistle, 65f },
             { WeaponId.WispLantern, 80f },

@@ -15,7 +15,7 @@ Dragon Fang Kunai (Ninja DPS set).
 
 ## Steps
 
-1. **Silent**: Nano Sprayer, Spirit Chalk (`Sound = Sfx.None`, nothing else raised).
+1. **Silent**: Nano Sprayer (`Sound = Sfx.None`, nothing else raised). (Spirit Chalk was too; now `ChalkSoundBank.cs`.)
 2. **Generic melee**: Warhammer, Quarterstaff, Rapier, Kusarigama, Fuma Shuriken, Twin Tessen, Wind Clash,
    Iron Fist, Vector Blade, Heart Flail, Out of Ammo (default `Throw` or `SwingLight`/`SwingHeavy`).
 3. **Generic throws and staffs**: Shuriken, Transfusion Darts, Embolus Spears, Blood Lash; the Summoner

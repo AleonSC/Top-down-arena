@@ -111,7 +111,7 @@ static partial class Program
         // Stop clears the per-run lists (a stale entry keyed by enemy id would land on the next run's enemies).
         var steer = typeof(Game).GetField("steerMem", flags);
         g.Stop();
-        Check(((System.Collections.ICollection)steer.GetValue(g)).Count == 0 && g.Ink.Count == 0, "Stop clears the per-run lists (steering, ink)");
+        Check(((System.Collections.ICollection)steer.GetValue(g)).Count == 0, "Stop clears the per-run lists (steering)");
         host.Leave("");
     }
 }

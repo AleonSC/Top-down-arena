@@ -76,6 +76,8 @@ namespace Arena
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
+        ChalkLeg,  // the Spirit Chalk: a length of a crane's or a fox's way (Pos to Pos2, Radius = Game.ChalkLegOf, Dur = how long it takes; Core/Chalk.cs, Game/Views/Models/ChalkMoves.cs)
+        ChalkStep,  // ...a press: what's drawn (Pos = where, Pos2 = where it's meant to go, Radius = Game.ChalkStepId, the colour's alpha its size / 400)
         Claw,
         ClaymoreBlast,  // ClaymoreBlast: a Claymore going off (Pos = the mine, Pos2 = one px along its facing, Radius = the blast's reach; Core/Claymore.cs, Game/ClaymoreLook.cs)
         CloneMedicPuff,  // Shadow Clone Medics' smoke (ShadowCloneMedics.cs): Radius 0 a clone steps out, 1 it goes, 2 a shot it stopped
@@ -558,8 +560,13 @@ namespace Arena
         ChakraReservesThread,
         ChaliceOfLifeCast,  // Knight ability (KnightAbilitySoundBank.cs)
         ChaliceSip,  // Knight ability (KnightAbilitySoundBank.cs)
-        ChalkScratch,
-        ChalkTap,
+        ChalkBite,  // The Spirit Chalk (Chalk.cs, ChalkSoundBank.cs): a fox's bite; a crane or a fox drawn; the crane through someone; its mending; the tiger landing;
+        ChalkDraw,  // Whale Breach's circle drawn; the tiger drawn and rearing up.
+        ChalkHit,
+        ChalkMend,
+        ChalkPounce,
+        ChalkRing,
+        ChalkTiger,
         ChickCatch,
         ChickCross,
         ChickCut1,  // The Rubber Chicken skin's sound pack for the Twin Blades (ChickenSoundBank.cs), one for each Twin cue: picked by the host from
@@ -1314,6 +1321,8 @@ namespace Arena
         WaveStart,
         WebCast,
         WebPulse,
+        WhaleDown,  // Whale Breach (Chalk.cs, ChalkSoundBank.cs): the whale back down on them, and out of the water.
+        WhaleUp,
         WindClap,
         WindCrescent,
         WindLance,
@@ -1658,7 +1667,6 @@ namespace Arena
         public float FfeT;               // Flak Cannon: s left of Fire for Effect (replicated; FlakCannon.cs)
         public float FfeCd, SkipIdle = 9f; public bool SkipBack;  // host: ...its cooldown; Skip Shot: s since the last shell, and whether that was a backhand
         public float ScatCd;             // host: the Scattergun's Alt cools down (TankAlts.cs)
-        public float ChalkIgniteCd;  // host: the Spirit Chalk's Alt (ignite your loops) cooling down (Chalk.cs)
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
         public float BoneFuseCd;             // host: the Bone Guard's Ossuary Fusion cooling down (BoneGuard.cs)
         public byte BoneCharge;              // Bone Guard: enemies hit toward the next Skeleton Guard (replicated: the ring under your feet; BoneGuard.cs)
@@ -2185,9 +2193,6 @@ namespace Arena
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave
         public float WakeReach;             // host: asleep until a player is this close (a placed spawn's `SetSpawn.Wake`); 0 wakes with its room
         public int WakeGroup;               // host: the placed spawn it came from (they wake together)
-        public bool Penned;                 // replicated: held in by an ink loop (Chalk.cs), for drawing
-        public int PenId;                   // host: the ink loop (Chalk.cs InkPen) holding it in, 0 if none
-        public V2 PenPos;                   // host: where it was last inside that loop
         public bool Marked;
         public bool Risen;
         public float FrenzyT;   // host: a Shrieker's scream: 30% faster and set on you (Zombies.cs)

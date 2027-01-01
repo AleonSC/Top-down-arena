@@ -3,590 +3,376 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// One dab of spirit ink. A stroke is a run of dots with the same Stroke id, laid ChalkStep px apart.
-    public class InkDot
+    /// What the Spirit Chalk draws.
+    public enum ChalkMove : byte { None, Crane, Fox, Tiger, Breach }
+
+    /// When each drawing does what, in seconds from the press: read by the rules below and by the look (Game/Views/Models/ChalkMoves.cs).
+    public static class ChalkMotion
     {
-        public V2 Pos;
-        public float T;          // seconds of life left (shots that cross it wear it down)
-        public int Owner, Stroke;
-        public int Pen;          // > 0: this dot is part of a closed loop (an InkPen)
-        public bool Lit;         // the loop it belongs to has been set alight (Alt)
+        public const float CraneOff = 0.22f, CraneNext = 0.56f, FoxOff = 0.22f, FoxNext = 0.54f;  // it gets up and goes; the next press
+        public const float TigerRear = 0.36f, TigerLeap = 0.58f, TigerLand = 0.8f, TigerNext = 1f, TigerDur = 1.6f;
+        public const float BreachRing = 0.4f, BreachUp = 0.6f, BreachDown = 1.34f, BreachRain = 1.5f, BreachDur = 4.8f;  // the circle's drawn; the whale's out; it's back down; it rains
+
+        /// How long the press's own effect is drawn.
+        public static float Dur(ChalkMove m) => m == ChalkMove.Breach ? BreachDur : m == ChalkMove.Tiger ? TigerDur : 0.7f;
     }
 
-    /// A closed loop of ink: the enemies inside it when it closed can't get out until it fades or breaks.
-    public class InkPen
-    {
-        public int Id, Owner;
-        public float T;
-        public bool Lit;         // set alight by its owner's Alt: what it holds burns
-        public List<V2> Poly = new List<V2>();
-        public int Dots;         // how many dots make up its ring
-    }
-
-    /// Spirit Chalk (Healer Summoner): hold and drag to draw a line of spirit ink. It burns and slows enemies touching it, heals
-    /// allies standing on it and (with the Warding Ink card) destroys enemy bullets that cross it, each wearing it down fast. Draw a loop round enemies and they
-    /// are penned in until it fades (bosses aren't held). Clients see it through the snapshot (SyncInk). Looks: Game/ChalkLook.cs.
-    ///   Alt (Msg.WeaponDash WeaponAlt.Ignite): sets every sealed loop of yours alight. The enemies penned in burn ChalkIgniteDps for
-    ///   ChalkIgniteTime and the ring holds that long (or its own remaining time, if more). Needs a loop with enemies in it; cooldown ChalkIgniteCd.
+    /// The Spirit Chalk (Healer Summoner; Docs/SpiritChalkRework.md; the look is Game/Views/Models/ChalkMoves.cs).
+    ///   - Fire, Living Drawings: a chain of three (the step in Player.Combo, as the Twin Blades'), each drawn on the floor in front of you and up off it.
+    ///     A crane flies through everyone toward your cursor, each once, then round to whoever is most hurt and mends them. A fox bounds from enemy to enemy,
+    ///     ChalkBites bites in all, back onto the same one if it's alone. A tiger rears up and comes down on your cursor: hurts, shoves and launches.
+    ///     ChalkWindow without a press and the chain starts over.
+    ///   - Alt, Whale Breach (WeaponAlt.WhaleBreach): a circle at your cursor turns to deep water. A whale leaps out under the enemies there, throws them up and comes down on
+    ///     them; what it threw up falls as rain that heals. Heavy enemies and bosses are hurt but not lifted.
+    ///   - Warding Ink (a card): the drawings swallow the bullets they meet.
+    /// Nothing of it is in the snapshot: FxKind.ChalkStep tells of a press, FxKind.ChalkLeg of each length a crane or a fox goes.
     public partial class Game
     {
-        const float ChalkScratchEvery = 40f, ChalkScratchGap = 0.11f;  // a scratch sound every 40 px drawn, at most one each 0.11 s
-        public const float ChalkSpeed = 700f, ChalkStep = 10f, ChalkLife = 10f, ChalkInk = 600f, ChalkDotR = 11f;
-        public const float ChalkBurn = 26f, ChalkSlow = 0.3f, ChalkHeal = 10f, ChalkWear = 1.5f;  // ink fades out over ChalkLife s; with Warding Ink each bullet it stops takes ChalkWear s off the dot it hit
-        public const float ChalkErase = 0.3f;  // a dot with less life than this is fading out (erased, or about to expire) and no longer counts as ink down
-        public const float ChalkSeal = 3.5f, ChalkCloseDist = 20f, ChalkMinLoopArea = 3600f;  // a loop closes within this of where it began; it holds this long; it must enclose at least about 60 x 60 px
-        public const float ChalkIgniteCd = 6f, ChalkIgniteTime = 3f, ChalkIgniteDps = 40f;
-        public const int ChalkMinLoopDots = 12;  // a loop is at least 120 px of line (so a scribble in place doesn't count)
+        public const float ChalkWindow = 0.7f, ChalkCraneMend = 12f, ChalkCraneSpeed = 640f, ChalkFoxSpeed = 720f, ChalkTigerRadius = 110f, ChalkTigerReach = 300f;
+        public const int ChalkBites = 3, ChalkCraneLegs = 5;
+        public const float ChalkSpot = 54f, ChalkTigerSpot = 84f;  // how far in front of you they're drawn
+        /// Each step against the weapon's Damage (14): 14, 14 a bite, 40.
+        public static readonly float[] ChalkMult = { 1f, 1f, 40f / 14f };
+        public const float WhaleCd = 10f, WhaleReach = 380f, WhaleRadius = 130f, WhaleLift = 20f, WhaleDamage = 50f;
+        public const float WhaleRainRadius = 200f, WhaleRainTime = 3f, WhaleRainHeal = 12f;
+        public static readonly Rgba ChalkColor = new Rgba(0.72f, 0.92f, 1f);
 
-        /// How far from you you can draw (Piercing Rounds stretch it); the aim line ends here too.
+        const float CraneTouch = 24f, CraneHop = 190f, CraneWide = 1.1f, CraneMendReach = 800f, FoxSeek = 170f, FoxHop = 240f, FoxTouch = 44f;
+        const float TigerShove = 52f, TigerAir = 0.55f, WhaleIn = 0.18f, WhaleShove = 66f, WhaleAir = 0.5f, ChalkEats = 34f;
+
+        /// How far from you they go (Piercing Rounds stretch it).
         public static float ChalkReach(Player p) => 450f * PierceReach(p);
+        public static int ChalkStepId(int owner, ChalkMove m) => owner * 16 + (int)m;
 
-        /// Everyone's ink, oldest first. The host runs it; clients rebuild it from each snapshot.
-        public readonly List<InkDot> Ink = new List<InkDot>();
-        readonly Dictionary<int, InkPen> pens = new Dictionary<int, InkPen>();  // host
-        readonly Dictionary<int, ChalkHand> hands = new Dictionary<int, ChalkHand>();  // host: each drawer's pen tip
-        int nextStroke = 1, nextPen = 1;
-        float igniteLocalCd;  // your own game: until the Alt can ignite again (drawn as a ring under your feet)
-        public float IgniteLocalCd => igniteLocalCd;
-        public readonly Dictionary<int, float> InkLitAt = new Dictionary<int, float>();  // everyone's game: pen id -> AnimT when it was first seen alight (for its flare-up)
-
-        /// Where each drawer's chalk is right now (while they hold the button), sent with the ink so the head of a line moves
-        /// smoothly instead of in dab-sized steps. InkTipDisp is what's drawn: it eases toward the tip every frame (UpdateInkView).
-        public readonly Dictionary<int, V2> InkTip = new Dictionary<int, V2>();
-        public readonly Dictionary<int, V2> InkTipDisp = new Dictionary<int, V2>();
-
-        class ChalkHand
+        /// A leg's Radius: whose, which drawing of theirs, what it is, and whether it's on its way home.
+        static float ChalkLegId(int owner, int serial, ChalkMove m, bool home) => owner * 512 + (serial & 63) * 8 + (int)m * 2 + (home ? 1 : 0);
+        public static void ChalkLegOf(float id, out int owner, out int serial, out ChalkMove m, out bool home)
         {
-            public V2 Tip;
-            public bool Down;
-            public int Stroke, LoopFrom;
-            public float Scratched, ScratchCd;  // px drawn since the last scratch sound; until the next can play
-            public readonly List<InkDot> Dots = new List<InkDot>();
+            int n = (int)(id + 0.5f);
+            owner = n / 512; serial = n / 8 & 63; m = (ChalkMove)(n / 2 & 3); home = (n & 1) != 0;
         }
 
-        static float InkWidth(Player p) => p != null ? AreaMult(p) : 1f;
+        /// Host: a drawing, from the press until it crumbles.
+        class ChalkBeast
+        {
+            public int Owner, Serial, Left, Foe, Mate;  // (Left: legs or bites to go; Foe, Mate: who it's going for)
+            public ChalkMove Move;
+            public float T, LegT, LegDur, Dmg, Radius;
+            public bool Out, Home, Done, Landed;        // off the floor; on its way to who it mends
+            public V2 From, To, At, Dir, Aim;
+            public readonly HashSet<int> Hit = new HashSet<int>();
+            public readonly Dictionary<int, V2> Held = new Dictionary<int, V2>();  // (thrown up by the whale: where from its middle)
+        }
 
-        /// Host, every tick: drawing, then what the ink does to enemies, allies and bullets.
+        readonly List<ChalkBeast> chalkBeasts = new List<ChalkBeast>();
+        int chalkSerial;
+        float whaleLocalCd;  // your own game: until Whale Breach is ready again (LocalSummonerAlts)
+
+        /// Host: one press of Fire: the next drawing of the chain. Extra projectiles: another bite, and a harder crane and tiger.
+        void FireSpiritChalk(Player p, float aim, float dmg, int extra)
+        {
+            int last = TwinBladesMotion.StepOf(p.Combo), step = last >= 1 && last < 3 && p.ComboT > 0f ? last + 1 : 1;
+            p.Combo = ((((p.Combo >> 3) + 1) & 31) << 3) | step;
+            float next = step == 1 ? ChalkMotion.CraneNext : step == 2 ? ChalkMotion.FoxNext : ChalkMotion.TigerNext;
+            p.FireCd = next / FireRate(p);
+            p.ComboT = next + ChalkWindow;
+            var move = (ChalkMove)step;
+            V2 dir = V2.FromAngle(aim), to = p.AimAt - p.Pos;
+            float spot = move == ChalkMove.Tiger ? ChalkTigerSpot : ChalkSpot;
+            var b = new ChalkBeast
+            {
+                Owner = p.Id, Serial = ++chalkSerial & 63, Move = move, Dir = dir, At = ClampToArena(p.Pos + dir * spot, 8f),
+                Dmg = p.Weapon.Damage * dmg * HomingCost(p) * ChalkMult[step - 1] * (move == ChalkMove.Fox ? 1f : 1f + 0.15f * extra),
+                Left = move == ChalkMove.Fox ? ChalkBites + extra : ChalkCraneLegs,
+                Aim = p.Pos + to.LimitLength(ChalkReach(p)),
+            };
+            if (move == ChalkMove.Tiger)
+            {
+                b.Aim = ClampToArena(p.Pos + dir * Math.Min(Math.Max(to.Length, ChalkTigerSpot + 30f), ChalkTigerReach * PierceReach(p)), 10f);
+                b.Radius = ChalkTigerRadius * AreaMult(p);
+                b.From = b.At; b.To = b.Aim;
+            }
+            chalkBeasts.Add(b);
+            p.Run.ShotsFired++;
+            ChalkStepFx(p, move, b.At, b.Aim, b.Radius, move == ChalkMove.Tiger ? Sfx.ChalkTiger : Sfx.ChalkDraw);
+        }
+
+        /// The whole press, drawn from its age: Radius says whose and which, the colour's alpha its size (px / 400).
+        void ChalkStepFx(Player p, ChalkMove m, V2 from, V2 to, float size, Sfx sound) =>
+            BroadcastFx(FxKind.ChalkStep, from, to, ChalkColor.WithAlpha(Math.Min(1f, size / 400f)), ChalkStepId(p.Id, m), ChalkMotion.Dur(m), sound);
+
+        /// Host, every tick: what every drawing is doing.
         void TickChalk(float dt)
         {
-            foreach (var p in Players.Values)
-            {
-                p.ChalkIgniteCd = Math.Max(0f, p.ChalkIgniteCd - dt);
-                DrawChalk(p, dt);
-            }
-            if (Ink.Count == 0 && pens.Count == 0)
+            if (chalkBeasts.Count == 0)
                 return;
-            // Wear: dots fade, a broken ring frees its pen.
-            for (int i = Ink.Count - 1; i >= 0; i--)
+            string src = CreditTo("weapon");
+            for (int i = chalkBeasts.Count - 1; i >= 0; i--)
             {
-                var d = Ink[i];
-                d.T -= dt;
-                if (d.T > 0f)
-                    continue;
-                InkPen pen;
-                if (d.Pen != 0 && pens.TryGetValue(d.Pen, out pen) && pen.T > 0.05f)
-                    pen.T = 0f;  // a gap in the ring: they're out
-                Ink.RemoveAt(i);
-            }
-            scratchPensGone.Clear();
-            foreach (var pen in pens.Values)
-            {
-                pen.T -= dt;
-                if (pen.T <= 0f)
-                    scratchPensGone.Add(pen.Id);
-            }
-            foreach (int id in scratchPensGone)
-            {
-                pens.Remove(id);
-                foreach (var d in Ink)
-                    if (d.Pen == id)
-                    {
-                        d.Pen = 0;
-                        d.Lit = false;
-                    }
-            }
-            if (Ink.Count == 0)
-                return;
-            InkTouches(dt);
-        }
-
-        /// Hold to draw: the tip follows your cursor (within reach, at most ChalkSpeed px a second) laying dots, while there's ink.
-        void DrawChalk(Player p, float dt)
-        {
-            ChalkHand h;
-            if (!hands.TryGetValue(p.Id, out h))
-                hands[p.Id] = h = new ChalkHand();
-            if (p.Weapon.Id != WeaponId.SpiritChalk || p.Downed || !p.Firing)
-            {
-                h.Down = false;
-                InkTip.Remove(p.Id);
-                return;
-            }
-            V2 target = ClampToArena(p.Pos + (p.AimAt - p.Pos).LimitLength(ChalkReach(p)), 4f);
-            if (!h.Down)
-            {
-                h.Down = true;
-                h.Tip = target;
-                h.Scratched = 0f;
-                BroadcastSound(Sfx.ChalkTap);  // the chalk meets the floor
-                BeginStroke(p, h);
-                InkTip[p.Id] = h.Tip;
-                return;
-            }
-            V2 to = target - h.Tip;
-            float len = to.Length, move = Math.Min(len, ChalkSpeed * dt);
-            V2 end = len > 0.001f ? h.Tip + to / len * move : h.Tip;
-            if (move > 0f)
-            {
-                V2 last = h.Dots.Count > 0 ? h.Dots[h.Dots.Count - 1].Pos : h.Tip;
-                float gap = last.DistanceTo(end);
-                if (gap >= ChalkStep)
+                var b = chalkBeasts[i];
+                Player p;
+                float was = b.T;
+                b.T += dt;
+                if (!Players.TryGetValue(b.Owner, out p))
+                    b.Done = true;
+                else if (b.Move == ChalkMove.Breach)
+                    WhaleGoes(p, b, was, dt);
+                else if (b.Move == ChalkMove.Tiger)
+                    TigerGoes(p, b);
+                else if (b.Out)
+                    ChalkGoes(p, b, dt);
+                else if (b.T >= (b.Move == ChalkMove.Crane ? ChalkMotion.CraneOff : ChalkMotion.FoxOff))
                 {
-                    int n = (int)(gap / ChalkStep);
-                    for (int k = 1; k <= n; k++)
-                        LayDot(p, h, last + (end - last) / gap * (ChalkStep * k));
+                    b.Out = true;
+                    ChalkNextLeg(p, b);
                 }
+                if (b.Done)
+                    chalkBeasts.RemoveAt(i);
             }
-            h.Tip = end;
-            InkTip[p.Id] = h.Tip;
-            h.ScratchCd -= dt;
-            if ((h.Scratched += move) >= ChalkScratchEvery && h.ScratchCd <= 0f)
+            dmgSrc = src;
+        }
+
+        // --- The crane and the fox ------------------------------------------------------------------------------------------------
+
+        void ChalkNextLeg(Player p, ChalkBeast b)
+        {
+            bool crane = b.Move == ChalkMove.Crane;
+            Enemy e = b.Left-- <= 0 ? null : crane ? CraneNext(p, b) : FoxNext(p, b);
+            if (e == null && !crane && (b.Left < 0 || b.Hit.Count > 0))
             {
-                h.Scratched = 0f;
-                h.ScratchCd = ChalkScratchGap;
-                BroadcastSound(Sfx.ChalkScratch);  // the chalk scratching along as it draws
-            }
-        }
-
-        void BeginStroke(Player p, ChalkHand h)
-        {
-            h.Stroke = nextStroke++;
-            h.LoopFrom = 0;
-            h.Dots.Clear();
-            LayDot(p, h, h.Tip);
-        }
-
-        int InkCap(Player p) => (int)(ChalkInk * (1f + 0.2f * ExtraShots(p)) / ChalkStep);
-
-        /// How much of your ink is down (a dot being erased, or about to fade anyway, no longer counts).
-        int InkCount(int owner)
-        {
-            int n = 0;
-            foreach (var d in Ink)
-                if (d.Owner == owner && d.T > ChalkErase)
-                    n++;
-            return n;
-        }
-
-        /// At the cap, drawing more rubs out the start of your line: the oldest of your dots fades away to make room. If it was
-        /// part of a sealed loop, that ring is broken and what it held goes free.
-        void EraseOldest(Player p)
-        {
-            int cap = InkCap(p);
-            while (InkCount(p.Id) >= cap)
-            {
-                InkDot oldest = null;
-                foreach (var d in Ink)
-                    if (d.Owner == p.Id && d.T > ChalkErase)
-                    {
-                        oldest = d;
-                        break;
-                    }
-                if (oldest == null)
-                    return;
-                oldest.T = ChalkErase * 0.8f;
-                InkPen pen;
-                if (oldest.Pen != 0 && pens.TryGetValue(oldest.Pen, out pen))
-                    pen.T = 0f;
-            }
-        }
-
-        void LayDot(Player p, ChalkHand h, V2 at)
-        {
-            EraseOldest(p);
-            var dot = new InkDot { Pos = at, T = ChalkLife, Owner = p.Id, Stroke = h.Stroke };
-            Ink.Add(dot);
-            h.Dots.Add(dot);
-            TryClose(p, h);
-        }
-
-        /// The newest dot meets an older one of this stroke: a loop. If it holds enough ground, seal it and trap what's inside.
-        void TryClose(Player p, ChalkHand h)
-        {
-            int last = h.Dots.Count - 1;
-            var tail = h.Dots[last];
-            for (int j = h.LoopFrom; j <= last - ChalkMinLoopDots; j++)
-            {
-                var head = h.Dots[j];
-                if (head.T <= ChalkErase || head.Pos.FartherThan(tail.Pos, ChalkCloseDist))
-                    continue;
-                var pen = new InkPen { Id = nextPen++, Owner = p.Id, T = ChalkSeal, Dots = last - j + 1 };
-                for (int k = j; k <= last; k++)
-                    pen.Poly.Add(h.Dots[k].Pos);
-                float area = PolyArea(pen.Poly);
-                if (area < ChalkMinLoopArea)
-                    continue;
-                for (int k = j; k <= last; k++)
-                {
-                    h.Dots[k].Pen = pen.Id;
-                    h.Dots[k].T = Math.Max(h.Dots[k].T, ChalkSeal);  // the ring holds as one
-                }
-                pens[pen.Id] = pen;
-                h.LoopFrom = last;  // the next loop starts from here
-                int caught = 0;
-                foreach (var e in Enemies.Values)
-                    if (Targetable(e) && e.PenId == 0 && !e.Def.IsBoss && !e.Def.Mini && InsidePoly(pen.Poly, e.Pos))
-                    {
-                        e.PenId = pen.Id;
-                        e.PenPos = e.Pos;
-                        e.Penned = true;
-                        caught++;
-                    }
-                V2 c = V2.Zero;
-                foreach (var q in pen.Poly)
-                    c += q;
-                c = c / pen.Poly.Count;
-                BroadcastFx(FxKind.Ring, c, new Rgba(0.8f, 0.92f, 1f), (float)Math.Sqrt(area / Math.PI) + 20f, 0.45f, caught > 0 ? Sfx.SpellHoly : Sfx.None);
+                b.Done = true;  // (the fox has had its bites, or has nobody left)
                 return;
             }
-        }
-
-        /// Your own game: the Spirit Chalk's Alt. True when it sent something (LocalWeaponDash stops there).
-        bool LocalChalkIgnite(Player me, V2 aimAt, bool pressed, float dt)
-        {
-            igniteLocalCd = Math.Max(0f, igniteLocalCd - dt);
-            if (!pressed || me.Weapon.Id != WeaponId.SpiritChalk || igniteLocalCd > 0f || !Ink.Exists(d => d.Owner == me.Id && d.Pen != 0 && !d.Lit))
-                return false;
-            igniteLocalCd = ChalkIgniteCd;
-            if (IsHost)
-                HostWeaponDash(MyId, WeaponAlt.Ignite, aimAt);
+            b.From = b.At;
+            b.Foe = e == null ? 0 : e.Id;
+            if (e != null)
+                b.To = e.Pos;
+            else if (!crane)
+                b.To = ClampToArena(b.At + b.Dir * 90f, 8f);  // nobody about: it runs on
+            else if (b.Hit.Count == 0 && b.Left == ChalkCraneLegs - 1)
+                b.To = ClampToArena(b.At + b.Dir * Math.Max(150f, b.At.DistanceTo(b.Aim)), 8f);  // (straight out, for whoever it meets)
             else
             {
-                var w = Proto.Begin(Msg.WeaponDash);
-                w.Write(WeaponAlt.Ignite);
-                w.Write(aimAt);
-                session.SendToHost(Proto.End(w));
+                var q = CraneMends(p, b.At);
+                b.Home = true;
+                b.Mate = q.Id;
+                b.To = q.Pos;
             }
-            return true;
+            float far = b.From.DistanceTo(b.To);
+            b.LegT = 0f;
+            b.LegDur = crane ? Math.Max(0.08f, far / (b.Home ? ChalkCraneSpeed * 0.85f : ChalkCraneSpeed)) : Math.Min(Math.Max(far / ChalkFoxSpeed, 0.14f), 0.5f);
+            if (far > 4f)
+                b.Dir = (b.To - b.From).Normalized();
+            BroadcastFx(FxKind.ChalkLeg, b.From, b.To, ChalkColor, ChalkLegId(p.Id, b.Serial, b.Move, b.Home), b.LegDur, Sfx.None);
         }
 
-        // --- The smart bot's loops (Docs/BotAi.md) -------------------------------------------------------------------------
-
-        const float BotLoopR = 85f;  // the circle a bot draws round a group (its 534 px of line fit in the ink)
-        bool botLooping;
-        float botLoopA, botLoopDone, botLoopCd;
-        V2 botLoopAt;
-
-        /// The smart bot with the Spirit Chalk (from SmartBot): with three or more enemies bunched in reach (no boss: the
-        /// pen doesn't hold one), it draws a ring round them, the cursor going round a little slower than the chalk's tip
-        /// can follow, and lets go once round with a little overlap; WeaponDef.BotAlt then sets it alight.
-        void BotChalkLoop(Player me, float dt, Enemy target, ref V2 aimAt, ref bool firing)
+        void ChalkGoes(Player p, ChalkBeast b, float dt)
         {
-            if (me.Weapon.Id != WeaponId.SpiritChalk)
-            {
-                botLooping = false;
+            b.LegT += dt;
+            Enemy e;
+            Player q;
+            if (b.Foe != 0 && TryFoe(b.Foe, out e) && e.Hp > 0f)
+                b.To = e.Pos;
+            else if (b.Home && Players.TryGetValue(b.Mate, out q))
+                b.To = q.Pos;
+            b.At = b.From + (b.To - b.From) * MathX.Clamp01(b.LegT / b.LegDur);
+            ChalkSwallows(p, b.At, ChalkEats);
+            if (b.Move == ChalkMove.Crane)
+                foreach (var f in FoesInCircle(b.At, CraneTouch, by: p.Id))
+                    if (Targetable(f) && b.Hit.Add(f.Id))
+                        ChalkHurts(p, b, f, b.Dir, Sfx.ChalkHit);
+            if (b.LegT < b.LegDur)
                 return;
-            }
-            botLoopCd -= dt;
-            if (botLoopCd > 0f)
+            if (b.Home)
             {
-                firing = false;  // a ring just drawn: hold the line, or fresh ink rubs out its start (the cap) before it seals
-                return;
-            }
-            if (!botLooping)
-            {
-                if (target == null || target.Def.IsBoss || EnemiesNear(target.Pos, BotLoopR) < 3 || target.Pos.FartherThan(me.Pos, ChalkReach(me) - BotLoopR - 20f))
-                    return;
-                botLooping = true;
-                botLoopAt = target.Pos;
-                botLoopA = (me.Pos - target.Pos).Angle;  // start on the near side
-                botLoopDone = 0f;
-            }
-            float step = ChalkSpeed * 0.8f / BotLoopR * dt;
-            botLoopA += step;
-            botLoopDone += step;
-            aimAt = botLoopAt + V2.FromAngle(botLoopA) * BotLoopR;
-            firing = botLoopDone < MathX.Tau + 0.35f;
-            if (!firing)
-            {
-                botLooping = false;  // round: let go (the loop seals itself)
-                botLoopCd = ChalkSeal + 0.5f;
-            }
-        }
-
-        /// WeaponDef.BotAlt: set a loop alight once it has penned something in (an unlit loop of yours and a penned
-        /// enemy; the host spends nothing if they turn out to be apart).
-        static bool SpiritChalkBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            if (late || g.igniteLocalCd > 0f)
-                return false;
-            bool loop = false, penned = false;
-            foreach (var d in g.Ink)
-                if (d.Owner == v.Me.Id && d.Pen != 0 && !d.Lit && d.T > 0.5f) { loop = true; break; }
-            if (loop)
-                foreach (var e in g.Enemies.Values)
-                    if (e.Hp > 0f && (e.PenId != 0 || e.Penned)) { penned = true; break; }
-            return g.Tap(loop && penned, ChalkIgniteCd);
-        }
-
-        /// Host: Alt pressed. Every sealed loop of yours that holds enemies is set alight and they burn. Nothing to burn, nothing spent.
-        void HostChalkIgnite(Player p)
-        {
-            if (p.Weapon.Id != WeaponId.SpiritChalk || p.Downed || p.StunT > 0f || p.ChalkIgniteCd > 0f || State == MatchState.GameOver)
-                return;
-            int caught = 0;
-            foreach (var pen in pens.Values)
-            {
-                if (pen.Owner != p.Id || pen.Lit || pen.T <= 0f)
-                    continue;
-                int inside = 0;
-                foreach (var e in Enemies.Values)
+                b.Done = true;
+                if (Players.TryGetValue(b.Mate, out q) && !q.Downed)
                 {
-                    if (e.PenId != pen.Id || e.Hp <= 0f)
-                        continue;
-                    inside++;
-                    e.BurnT = Math.Max(e.BurnT, ChalkIgniteTime + 0.5f);
-                    e.BurnDps = Math.Max(e.BurnDps, ChalkIgniteDps * p.Stats.DmgMult);
-                    e.BurnBy = p.Id;
+                    Heal(q, ChalkCraneMend, p);
+                    BroadcastSound(Sfx.ChalkMend);
                 }
-                if (inside == 0)
-                    continue;
-                caught += inside;
-                pen.Lit = true;
-                pen.T = Math.Max(pen.T, ChalkIgniteTime);
-                V2 c = V2.Zero;
-                foreach (var q in pen.Poly)
-                    c += q;
-                c = c / pen.Poly.Count;
-                foreach (var d in Ink)
-                    if (d.Pen == pen.Id)
-                    {
-                        d.Lit = true;
-                        d.T = Math.Max(d.T, ChalkIgniteTime);
-                    }
-                BroadcastFx(FxKind.Ring, c, new Rgba(1f, 0.55f, 0.15f), (float)Math.Sqrt(PolyArea(pen.Poly) / Math.PI) + 20f, 0.45f, Sfx.SpellFire);
+                return;
             }
-            if (caught > 0)
-                p.ChalkIgniteCd = ChalkIgniteCd;
+            if (b.Move == ChalkMove.Fox && b.Foe != 0 && TryFoe(b.Foe, out e) && Targetable(e) && e.Pos.CloserThan(b.At, FoxTouch + e.Radius))
+            {
+                b.Hit.Add(e.Id);
+                ChalkHurts(p, b, e, b.Dir, Sfx.ChalkBite);
+            }
+            ChalkNextLeg(p, b);
         }
 
-        public static float PolyArea(List<V2> poly)
+        /// The nearest it hasn't been through, ahead of it.
+        Enemy CraneNext(Player p, ChalkBeast b)
         {
-            float a = 0f;
-            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
-                a += poly[j].X * poly[i].Y - poly[i].X * poly[j].Y;
-            return Math.Abs(a) * 0.5f;
+            bool first = b.Hit.Count == 0;
+            float hop = first ? ChalkReach(p) : CraneHop * HomingSeek(p), wide = first ? 0.5f : CraneWide, reach = ChalkReach(p) + 40f;
+            return NearestEnemy(b.At, e => !b.Hit.Contains(e.Id) && e.Pos.CloserThan(p.Pos, reach) && Math.Abs(MathX.WrapPi((e.Pos - b.At).Angle - b.Dir.Angle)) < wide, hop, p.Id);
         }
 
-        /// Ray-casting point-in-polygon.
-        public static bool InsidePoly(List<V2> poly, V2 p)
+        /// First whoever is by your cursor, then the nearest it hasn't bitten, then the nearest again.
+        Enemy FoxNext(Player p, ChalkBeast b)
         {
-            bool inside = false;
-            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
-                if ((poly[i].Y > p.Y) != (poly[j].Y > p.Y) && p.X < (poly[j].X - poly[i].X) * (p.Y - poly[i].Y) / (poly[j].Y - poly[i].Y) + poly[i].X)
-                    inside = !inside;
-            return inside;
+            float seek = HomingSeek(p), reach = ChalkReach(p) + 40f;
+            if (b.Hit.Count == 0)
+                return NearestEnemy(b.Aim, e => e.Pos.CloserThan(p.Pos, reach), FoxSeek * seek, p.Id);
+            return NearestEnemy(b.At, e => !b.Hit.Contains(e.Id), FoxHop * seek, p.Id) ?? NearestEnemy(b.At, e => e.Id != b.Foe, FoxHop * 0.5f, p.Id) ?? NearestEnemy(b.At, FoxHop, p.Id);
         }
 
-        /// What the ink does: burns and slows enemies on it, heals allies on it, and eats enemy bullets (which wears it).
-        void InkTouches(float dt)
+        /// Homing Rounds: they look half again as far a stack.
+        static float HomingSeek(Player p) => 1f + 0.25f * p.Stats.Homing;  // (2 a stack)
+
+        /// Who the crane goes round to: the most hurt of you all, or back to you.
+        Player CraneMends(Player p, V2 from)
         {
-            foreach (var e in Enemies.Values)
+            Player best = p;
+            float low = p.Hp / p.MaxHp;
+            if (!PvpOn)
+                foreach (var q in Players.Values)
+                    if (!q.Downed && q.Hp / q.MaxHp < low - 0.001f && q.Pos.CloserThan(from, CraneMendReach))
+                    {
+                        best = q;
+                        low = q.Hp / q.MaxHp;
+                    }
+            return best;
+        }
+
+        void ChalkHurts(Player p, ChalkBeast b, Enemy e, V2 way, Sfx sound)
+        {
+            if (!b.Landed)
+                p.Run.ShotsHit++;
+            b.Landed = true;
+            HurtEnemy(e, b.Dmg, p.Id);
+            ModHit(e, p.Id, b.Dmg, Defs.ArcaneShot, way);
+            if (sound != Sfx.None)
+                BroadcastSound(sound);
+        }
+
+        /// Warding Ink: the enemy bullets they meet go into the drawing.
+        void ChalkSwallows(Player p, V2 at, float r)
+        {
+            if (!p.Stats.ChalkWard)
+                return;
+            chalkAte.Clear();
+            foreach (var s in Bullets.Values)
+                if (Defs.IsEnemyShot(s.Kind) && !Defs.Unblockable(s.Kind) && s.Pos.CloserThan(at, r + s.Radius))
+                    chalkAte.Add(s);
+            foreach (var s in chalkAte)
+            {
+                BroadcastFx(FxKind.Spark, s.Pos, ChalkColor, 12f, 0.25f, Sfx.None);
+                KillBullet(s.Id);
+            }
+        }
+        readonly List<Bullet> chalkAte = new List<Bullet>();
+
+        // --- The tiger ------------------------------------------------------------------------------------------------------------
+
+        void TigerGoes(Player p, ChalkBeast b)
+        {
+            b.At = b.From + (b.To - b.From) * MathX.Clamp01((b.T - ChalkMotion.TigerLeap) / (ChalkMotion.TigerLand - ChalkMotion.TigerLeap));
+            if (b.T >= ChalkMotion.TigerRear)
+                ChalkSwallows(p, b.At, ChalkEats * 1.5f);
+            if (b.T < ChalkMotion.TigerLand)
+                return;
+            b.Done = true;
+            BroadcastSound(Sfx.ChalkPounce);
+            foreach (var e in FoesInCircle(b.To, b.Radius, by: p.Id))
             {
                 if (!Targetable(e))
                     continue;
-                foreach (var d in Ink)
+                ChalkHurts(p, b, e, AwayFrom(e.Pos, b.To, b.Dir), Sfx.None);
+                if (Heavy(e) || e.Hp <= 0f)
+                    continue;
+                ShoveFrom(e, b.To, TigerShove, b.Dir);
+                Launch(e, TigerAir);
+            }
+            PropBlast(b.To, b.Radius, p.Id);
+        }
+
+        // --- Whale Breach ---------------------------------------------------------------------------------------------------------------
+
+        void HostWhale(Player p, V2 target)
+        {
+            if (AltBlocked(p, WeaponId.SpiritChalk, p.WhaleReadyAt))
+                return;
+            p.WhaleReadyAt = hostClock + WhaleCd - 0.1f;  // (a little slack for the caster's own timer)
+            V2 at = ClampToArena(p.Pos + (target - p.Pos).LimitLength(WhaleReach * PierceReach(p)), 30f);
+            chalkBeasts.Add(new ChalkBeast { Owner = p.Id, Serial = ++chalkSerial & 63, Move = ChalkMove.Breach, At = at, To = at, Dir = (at - p.Pos).Normalized(), Radius = WhaleRadius * AreaMult(p) });
+            p.Combo = (p.Combo >> 3) << 3;  // (the chain starts over)
+            p.FireCd = Math.Max(p.FireCd, 0.9f);
+            p.Run.ShotsFired++;
+            ChalkStepFx(p, ChalkMove.Breach, p.Pos, at, WhaleRadius * AreaMult(p), Sfx.ChalkRing);
+        }
+
+        void WhaleGoes(Player p, ChalkBeast b, float was, float dt)
+        {
+            const float up = ChalkMotion.BreachUp, down = ChalkMotion.BreachDown;
+            if (was < up && b.T >= up)
+            {
+                BroadcastSound(Sfx.WhaleUp);
+                b.Dmg = WhaleLift * p.Stats.DmgMult;
+                foreach (var e in FoesInCircle(b.At, b.Radius, by: p.Id))
                 {
-                    Player owner;
-                    if (!Players.TryGetValue(d.Owner, out owner) || e.Pos.FartherThan(d.Pos, ChalkDotR * InkWidth(owner) + e.Radius))
+                    if (!Targetable(e))
                         continue;
-                    DotDamage(e, ChalkBurn * owner.Stats.DmgMult * dt, owner.Id);
-                    if (!Heavy(e))
-                    {
-                        Slow(e, 0.3f, 1f - ChalkSlow);
-                    }
-                    break;  // once a tick, however many dots it's on
+                    ChalkHurts(p, b, e, b.Dir, Sfx.None);
+                    if (e.Hp <= 0f || StaysDown(e))
+                        continue;
+                    b.Held[e.Id] = e.Pos - b.At;
+                    Launch(e, down - up, true);
                 }
             }
-            if (PvpOn)  // PvP: other players' ink burns you too (Pvp.cs)
-                foreach (var q in Players.Values)
+            if (b.T >= up && b.T < down)
+            {
+                ChalkSwallows(p, b.At, b.Radius);
+                float k = 1f - WhaleIn * MathX.Clamp01((b.T - up) / (down - up));
+                foreach (var kv in b.Held)  // drawn in toward its middle while they're up
                 {
-                    if (q.Downed || q.WarpT > 0f)
+                    Enemy e;
+                    if (!TryFoe(kv.Key, out e) || !Targetable(e) || e.Stand != null)
                         continue;
-                    var s = StandOf(q);
-                    foreach (var d in Ink)
-                    {
-                        Player owner;
-                        if (d.Owner == q.Id || !Players.TryGetValue(d.Owner, out owner) || s.Pos.FartherThan(d.Pos, ChalkDotR * InkWidth(owner) + s.Radius))
-                            continue;
-                        DotDamage(s, ChalkBurn * owner.Stats.DmgMult * dt, owner.Id);
-                        break;
-                    }
+                    e.Pos = ClampToArena(b.At + kv.Value * k, e.Radius);
+                    if (LayoutOn)
+                        e.Pos = PushOutOfSolids(e.Pos, e.Radius * 0.8f);
+                    e.KnockLeft = V2.Zero;
                 }
+            }
+            if (was < down && b.T >= down)
+            {
+                BroadcastSound(Sfx.WhaleDown);
+                b.Dmg = WhaleDamage * p.Stats.DmgMult;
+                foreach (var e in FoesInCircle(b.At, b.Radius, by: p.Id))
+                {
+                    if (!Targetable(e))
+                        continue;
+                    ChalkHurts(p, b, e, AwayFrom(e.Pos, b.At, b.Dir), Sfx.None);
+                    if (Heavy(e) || e.Hp <= 0f)
+                        continue;
+                    ShoveFrom(e, b.At, WhaleShove);
+                    Launch(e, WhaleAir, true);
+                }
+                PropBlast(b.At, b.Radius, p.Id);
+            }
+            if (b.T < ChalkMotion.BreachRain)
+                return;
             foreach (var q in Players.Values)
-            {
-                if (q.Downed)
-                    continue;
-                foreach (var d in Ink)
-                {
-                    Player owner;
-                    if (!Players.TryGetValue(d.Owner, out owner) || q.Pos.FartherThan(d.Pos, ChalkDotR * InkWidth(owner) + q.Def.HitR))
-                        continue;
-                    Heal(q, ChalkHeal * dt, owner);
-                    break;
-                }
-            }
-            var gone = scratchInkShots;
-            gone.Clear();
-            bool anyWard = false;
-            foreach (var q in Players.Values)
-                anyWard |= q.Stats.ChalkWard;
-            if (!anyWard)
-                return;  // plain ink lets every bullet through: skip the bullets x dots check
-            foreach (var b in Bullets.Values)
-            {
-                if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind))
-                    continue;
-                foreach (var d in Ink)
-                {
-                    Player owner;
-                    Players.TryGetValue(d.Owner, out owner);
-                    if (owner == null || !owner.Stats.ChalkWard)
-                        continue;  // plain ink lets bullets through; Warding Ink makes it a wall that wears away
-                    if (b.Pos.FartherThan(d.Pos, ChalkDotR * InkWidth(owner) + b.Radius))
-                        continue;
-                    gone.Add(b.Id);
-                    d.T -= ChalkWear;
-                    BroadcastFx(FxKind.Spark, d.Pos, new Rgba(0.8f, 0.9f, 1f), 12f, 0.25f, Sfx.None);  // a puff of dust where it hit
-                    break;
-                }
-            }
-            foreach (int id in gone)
-            {
-                KillBullet(id);
-            }
+                if (!q.Downed && (!PvpOn || q == p) && q.Pos.WithinReach(b.At, WhaleRainRadius + q.Def.BodyR))
+                    Heal(q, WhaleRainHeal * dt, p);
+            b.Done = b.T >= ChalkMotion.BreachRain + WhaleRainTime;
         }
 
-        readonly List<int> scratchInkShots = new List<int>();
-
-        readonly List<int> scratchPensGone = new List<int>();
-
-        /// Host, after everything has moved: enemies penned in by a loop can't be outside it. A step that would leave slides along
-        /// the ring instead, or stops; a pen that has faded, broken or lost them lets them go.
-        void EnforcePens()
+        /// WeaponDef.BotAlt: on two enemies together, or something big.
+        static bool SpiritChalkBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
-            foreach (var e in Enemies.Values)
-            {
-                e.Penned = e.PenId != 0;  // (the host draws the ring from this too; clients get it in the snapshot)
-                if (e.PenId == 0)
-                    continue;
-                InkPen pen;
-                if (e.Hp <= 0f || !pens.TryGetValue(e.PenId, out pen))
-                {
-                    e.PenId = 0;
-                    e.Penned = false;
-                    continue;
-                }
-                if (InsidePoly(pen.Poly, e.Pos))
-                {
-                    e.PenPos = e.Pos;
-                    continue;
-                }
-                V2 slideX = new V2(e.Pos.X, e.PenPos.Y), slideY = new V2(e.PenPos.X, e.Pos.Y);
-                if (InsidePoly(pen.Poly, slideX))
-                    e.Pos = slideX;
-                else if (InsidePoly(pen.Poly, slideY))
-                    e.Pos = slideY;
-                else
-                    e.Pos = e.PenPos;
-                e.PenPos = e.Pos;
-                e.KnockLeft = V2.Zero;
-            }
+            var e = v.ShootAt;
+            if (late || e == null || v.ShootD > WhaleReach || !g.Tap(g.whaleLocalCd <= 0f && (Heavy(e) || g.EnemiesNear(e.Pos, WhaleRadius) >= 2), 1f))
+                return false;
+            aimAt = e.Pos;
+            return true;
         }
+    }
 
-        /// A pen's ring, for drawing: the dots with this pen's id, in order (clients rebuild it from the snapshot's ink).
-        public void PenRing(int pen, List<V2> into)
-        {
-            into.Clear();
-            foreach (var d in Ink)
-                if (d.Pen == pen)
-                    into.Add(d.Pos);
-        }
-
-        /// Every frame (everyone's game): the drawn chalk tips ease toward where the host says they are, and a client ages its ink
-        /// between snapshots (the host sends each dot's life only 20 times a second).
-        void UpdateInkView(float dt)
-        {
-            if (InkLitAt.Count > 0 || Ink.Exists(d => d.Lit))
-            {
-                foreach (var d in Ink)
-                    if (d.Lit && d.Pen != 0 && !InkLitAt.ContainsKey(d.Pen))
-                        InkLitAt[d.Pen] = AnimT;
-                if (InkLitAt.Count > 0)
-                    foreach (int id in new List<int>(InkLitAt.Keys))
-                        if (!Ink.Exists(d => d.Pen == id && d.Lit))
-                            InkLitAt.Remove(id);
-            }
-            float k = 1f - (float)Math.Exp(-dt * 30f);
-            foreach (var kv in InkTip)
-            {
-                V2 shown;
-                InkTipDisp[kv.Key] = InkTipDisp.TryGetValue(kv.Key, out shown) && shown.CloserThan(kv.Value, 120f) ? V2.Lerp(shown, kv.Value, k) : kv.Value;
-            }
-            if (InkTipDisp.Count > InkTip.Count)
-                foreach (int id in new List<int>(InkTipDisp.Keys))
-                    if (!InkTip.ContainsKey(id))
-                        InkTipDisp.Remove(id);
-            if (!IsHost)
-                foreach (var d in Ink)
-                    d.T -= dt;
-        }
-
-        /// Snapshot: everyone's ink (position, life, owner, stroke, pen) and each drawer's live tip, small enough to send whole each time.
-        void SyncInk(NetSync s)
-        {
-            int count = Ink.Count;
-            s.Short(ref count);
-            if (s.Reading)
-            {
-                Ink.Clear();
-                for (int i = 0; i < count; i++)
-                {
-                    int owner = 0, stroke = 0, pen = 0;
-                    V2 pos = default(V2);
-                    float t = 0f;
-                    s.Short(ref owner); s.Short(ref stroke); s.Short(ref pen); s.Vec(ref pos); s.Float(ref t);
-                    Ink.Add(new InkDot { Owner = owner, Stroke = stroke, Pen = pen & 0x3fff, Lit = (pen & 0x4000) != 0, Pos = pos, T = t });
-                }
-            }
-            else
-                foreach (var d in Ink)
-                {
-                    int owner = d.Owner & 0x7fff, stroke = d.Stroke & 0x7fff, pen = (d.Pen & 0x3fff) | (d.Lit ? 0x4000 : 0);
-                    V2 pos = d.Pos;
-                    float t = d.T;
-                    s.Short(ref owner); s.Short(ref stroke); s.Short(ref pen); s.Vec(ref pos); s.Float(ref t);
-                }
-            int tips = InkTip.Count;
-            s.Byte(ref tips);
-            if (s.Reading)
-            {
-                InkTip.Clear();
-                for (int i = 0; i < tips; i++)
-                {
-                    int owner = 0;
-                    V2 pos = default(V2);
-                    s.Short(ref owner); s.Vec(ref pos);
-                    InkTip[owner] = pos;
-                }
-            }
-            else
-                foreach (var kv in InkTip)
-                {
-                    int owner = kv.Key & 0x7fff;
-                    V2 pos = kv.Value;
-                    s.Short(ref owner); s.Vec(ref pos);
-                }
-        }
+    public partial class Player
+    {
+        public float WhaleReadyAt;  // host: when Whale Breach is ready again, on the host clock
     }
 }

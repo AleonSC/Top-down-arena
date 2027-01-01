@@ -45,7 +45,7 @@ namespace Arena
         public const byte Winterfall = 44;        // Frost Lance: Winterfall, hurled and called back (Winterfall.cs)
         public const byte Puppet = 45;            // Blood Brawler: Puppet Flail
         public const byte Tide = 46;              // Blood Blast: Tide
-        public const byte Ignite = 47;            // Chalk: ignite
+        public const byte WhaleBreach = 47;       // Spirit Chalk: Whale Breach (Chalk.cs)
         public const byte NodStance = 48;         // Nodachi: stance
         public const byte WyvernSlam = 49;        // Wyvern Staff: slam
         public const byte Downpour = 50;          // Twin Pistols: Downpour

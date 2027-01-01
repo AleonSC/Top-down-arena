@@ -753,8 +753,6 @@ namespace Arena
                 return;  // Arc Lightning's Forked Volley (ArcLock.cs)
             if (LocalNimbusStorm(me, aimAt, pressed, dt))
                 return;  // the Nimbus's Eye of the Storm (Nimbus.cs)
-            if (LocalChalkIgnite(me, aimAt, pressed, dt))
-                return;  // the Spirit Chalk's ignite (Chalk.cs)
             if (LocalWindClash(me, move, aimAt, pressed, dt))
                 return;  // Wind Clash's stance, by Tailwind or Thunderclap (WindClash.cs)
             if (LocalWyvernSlam(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
@@ -1188,11 +1186,6 @@ namespace Arena
             if (kind == WeaponAlt.Volley)
             {
                 HostStoneVolley(p, target);  // the Stonespear's Alt (Stonespear.cs)
-                return;
-            }
-            if (kind == WeaponAlt.Ignite)
-            {
-                HostChalkIgnite(p);  // the Spirit Chalk's Alt (Chalk.cs)
                 return;
             }
             if (kind == WeaponAlt.Storm)

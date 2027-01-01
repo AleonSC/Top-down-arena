@@ -43,7 +43,6 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.BoStaff ? game.BoChangeLocalCd(p) / Game.BoChangeCd  // (the switch's Pole Kick and Floodgate: BoStaff.cs)
                     : p.Weapon.Id == WeaponId.Nodachi ? game.NodChangeLocalCd(p) / Game.NodChangeCd  // (the switch's Ebb and Surge: Nodachi.cs)
                     : p.Weapon.Id == WeaponId.Nunchaku ? game.NunChangeLocalCd(p) / Game.NunChangeCd  // (the switch's Rotor and Hammerfall: Nunchaku.cs)
-                    : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd
                     : p.Weapon.Id == WeaponId.ArcKnuckles ? game.ChainFistLocalCd / Game.KnuckleChainCd  // (the Arc Knuckles' Chain Fist: ArcKnucklesChain.cs)
                     : game.LateAltCd(p.Weapon.Id) > 0f ? game.LateAltCd(p.Weapon.Id) : 0f;  // (the late Alts: LateAlts.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
                 if (cd > 0f)

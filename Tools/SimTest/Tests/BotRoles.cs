@@ -111,11 +111,11 @@ static partial class Program
         bot.Downed = false; bot.Hp = bot.MaxHp;
         Check(quiet && said && once, "bot callouts: a lobby bot says \"I'm down!\" once in the run chat; other bots don't talk");
         foreach (var x in s) x.Leave("");
-        BotChalkLoopTest(dt);
+        BotChalkTest(dt);
     }
 
-    /// The Spirit Chalk bot (Chalk.cs BotChalkLoop): it rings a bunched group in ink, the ring pens them, and it sets the ring alight.
-    static void BotChalkLoopTest(float dt)
+    /// The Spirit Chalk bot (Chalk.cs SpiritChalkBotAlt): it draws the whole chain at a bunched group, and sends the whale up under it.
+    static void BotChalkTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
@@ -132,17 +132,17 @@ static partial class Program
             group.Add(e);
         }
         var spots = group.Select(e => e.Pos).ToList();
-        bool penned = false, lit = false;
-        for (float t = 0f; t < 8f && !(penned && lit); t += dt)
+        var drew = new System.Collections.Generic.HashSet<ChalkMove>();
+        for (float t = 0f; t < 10f && drew.Count < 4; t += dt)
         {
-            for (int k = 0; k < group.Count; k++) { group[k].Hp = Math.Max(group[k].Hp, 1000f); group[k].Pos = spots[k]; }  // (held still: the ring is drawn round where they stand)
+            for (int k = 0; k < group.Count; k++) { group[k].Hp = Math.Max(group[k].Hp, 1000f); group[k].Pos = spots[k]; }
             bot.Pos = center;
             Run(s, dt, dt);
-            penned |= group.Any(e => e.PenId != 0);
-            lit |= group.Any(e => e.BurnT > 0f);
+            foreach (var e in g.Effects)
+                if (e.Kind == FxKind.ChalkStep) drew.Add((ChalkMove)((int)e.Radius & 15));
         }
-        Console.WriteLine("  chalk bot: penned {0}, set alight {1}", penned, lit);
-        Check(penned && lit, "bot chalk: a Spirit Chalk bot rings a bunched group in ink and sets the ring alight");
+        Console.WriteLine("  chalk bot drew: {0}", string.Join(", ", drew.Select(m => m.ToString()).ToArray()));
+        Check(drew.Count == 4, "bot chalk: a Spirit Chalk bot draws the crane, the fox and the tiger at a bunched group, and the whale");
         foreach (var x in s) x.Leave("");
     }
 }

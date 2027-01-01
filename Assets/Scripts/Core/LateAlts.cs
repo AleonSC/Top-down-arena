@@ -3,7 +3,7 @@ namespace Arena
     /// The hub for the Alts of the seventeen weapons that had none (owner, Dec 1 2026): each class group keeps its Alts in its own
     /// file and plugs in here, so the groups never edit the same lines.
     ///   - SoldierElementAlts.cs: Burst SMG (Mag Dump), Radiant Orb (Supernova), Chain Light (Chain Wheel)
-    ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Uproot), Wisp Lantern (Lock-Up, LockUp.cs), Imp Caller (Ring Dance, ImpCaller.cs)
+    ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Uproot), Wisp Lantern (Lock-Up, LockUp.cs), Spirit Chalk (Whale Breach, Chalk.cs), Imp Caller (Ring Dance, ImpCaller.cs)
     ///   - HemomancerAlts.cs: Gore Mortar (Burst Pool), Leech Tendrils (Reel), Transfusion Darts (Blood Bond), Sanguine Orb (Outpour),
     ///     Vein Tether (Snap)
     ///   - NinjaEngineerAlts.cs: Spirit Fan (Great Fan, GreatFan.cs), Iron Fist (Ram), Stasis Gun (Triage), Vector Blade (Overdrive)
@@ -53,7 +53,7 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.RadiantOrb: case WeaponId.ChainLight: case WeaponId.BurstSmg:
-                case WeaponId.GolemStaff: case WeaponId.SpriteStaff: case WeaponId.TreantRod: case WeaponId.WispLantern: case WeaponId.ImpCaller:
+                case WeaponId.GolemStaff: case WeaponId.SpriteStaff: case WeaponId.TreantRod: case WeaponId.WispLantern: case WeaponId.ImpCaller: case WeaponId.SpiritChalk:
                 case WeaponId.GoreMortar: case WeaponId.LeechTendrils: case WeaponId.TransfusionDarts: case WeaponId.SanguineOrb: case WeaponId.VeinTether:
                 case WeaponId.SpiritFan: case WeaponId.IronFist: case WeaponId.StasisGun: case WeaponId.VectorBlade:
                     return true;
