@@ -1060,7 +1060,7 @@ namespace Arena
         void DrawHeldBoStaff(Player p, float t, int hold)
         {
             if (fxOn)
-                return;  // with Visual effects on, BoStaffLook.cs draws it in two hands (DrawBoStaffIdle)
+                return;  // with Visual effects on, BoStaffLook.cs draws it in two hands (DrawBoStaff)
             MLine(-22f, 0f, 26f, 0f, 3.2f, MWood); MCirc(26f, 0f, 2.2f, Hx(0x1d1d26), 6); MCirc(-22f, 0f, 2.2f, Hx(0x1d1d26), 6); MLine(-2f, -2f, -2f, 2f, 1.4f, Hx(0x1d1d26)); MLine(14f, -2f, 14f, 2f, 1.4f, Hx(0x1d1d26));
         }
 

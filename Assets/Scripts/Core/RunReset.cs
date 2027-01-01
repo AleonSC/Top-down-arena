@@ -9,7 +9,7 @@ namespace Arena
         {
             // Knight and Soldier weapons
             pendingSwings.Clear(); skewerRuns.Clear(); slams.Clear();
-            lanceRuns.Clear(); blindRuns.Clear(); gauntlets.Clear(); boShoves.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
+            lanceRuns.Clear(); blindRuns.Clear(); gauntlets.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
             holyCrosses.Clear(); bladedRuns.Clear(); castRuns.Clear(); chainRuns.Clear(); airRuns.Clear();
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); ionTrails.Clear(); packBiters.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
@@ -75,7 +75,7 @@ namespace Arena
         {
             arcLocalCd = ballLobCd = bearRushLocalCd = bloodletLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
-            forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
+            boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = blindLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = rivetLocalCd = ringDanceCdLocal = scatLocalCd = 0f;

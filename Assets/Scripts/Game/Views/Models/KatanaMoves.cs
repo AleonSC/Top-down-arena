@@ -500,6 +500,7 @@ namespace Arena
             LnDraw(glow);  // (the Lance's moves: LanceFxLook.cs)
             RpDraw(glow);  // (the Rapier's: RapierMoves.cs)
             NodDraw(glow);  // (the Nodachi's wake and what its moves throw up: NodachiFxLook.cs)
+            BoDraw(glow);  // (the Bo Staff's wake and what its moves throw up: BoStaffFxLook.cs)
             TnDraw(glow);  // (the Treant Rod's: TreantRodMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             TbDraw(glow);  // (the Thug's: ThugMoves.cs)

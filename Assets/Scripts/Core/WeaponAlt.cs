@@ -11,7 +11,7 @@ namespace Arena
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaDash = 5;         // Katana: the Hayate dash
-        public const byte Shove = 6;              // Bo Staff: shove
+        public const byte BoStance = 6;           // Bo Staff: stance
         public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte BlindingDawn = 12;      // Lightbringer: Blinding Dawn

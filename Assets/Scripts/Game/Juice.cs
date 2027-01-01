@@ -282,6 +282,7 @@ namespace Arena
             mfDisp.Clear();  // MammothFallLook.cs
             flowBodies.Clear();  // MeleeFlow.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
+            boViews.Clear(); boPaths.Clear();  // BoStaffLook.cs, BoStaffFxLook.cs
             nodViews.Clear(); nodWays.Clear();  // NodachiLook.cs, NodachiFxLook.cs
             nunViews.Clear();  // NunchakuLook.cs
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs

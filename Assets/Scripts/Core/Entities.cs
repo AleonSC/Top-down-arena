@@ -45,6 +45,7 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BoStep,  // BoStep: one Bo Staff step, drawn from its age (Pos = the Ninja, Pos2 = along the aim as far as it strikes, Radius = their id * 100 + the code: stance * 8 + step; Core/BoStaff.cs, Game/BoStaffPose.cs)
         BothBarrels,  // the Double Barrel's Both Barrels going off (Pos = the muzzles, Pos2 = the end of its cone, Radius = their id; BothBarrels.cs)
         BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
         BotRam,  // the Tank Bot's Ram ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
@@ -268,7 +269,6 @@ namespace Arena
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
         StaffBeam,  // StaffBeam: the Quarterstaff's Lighthouse, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
-        StaffShove,
         StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
@@ -441,9 +441,14 @@ namespace Arena
         BloodWallSplat,
         BlossomStormCast,
         BlossomStormWind,
+        BoFalls,  // The Bo Staff (BoStaffSoundBank.cs): each step (sent at the press, timed to its strikes), a strike landing, a switch with no move. Sent.
+        BoGate,
+        BoHit,
+        BoKick,
         BoltCharge,
         BoltDash,
         BoltDischarge,
+        BoMill,
         BoneClubCrush,
         BoneClubHit,
         BoneClubSmash,
@@ -451,6 +456,10 @@ namespace Arena
         BoneColossusSlam,
         BoneCrumble,
         BoneFuse,
+        BoPillar,
+        BoPool,
+        BoRam,
+        BoReap,
         BossBuzz,
         BossCage,
         BossCharge,
@@ -470,11 +479,11 @@ namespace Arena
         BossThunder,
         BossWarp,
         BossWhoosh,
-        BoStaffJab,
-        BoStaffShove,
-        BoStaffSlash,
-        BoStaffSpin,
+        BoSweep,
+        BoTap,
         BothBarrels,  // the Double Barrel's Alt going off (DoubleBarrelSoundBank.cs)
+        BoToMountain,
+        BoToRiver,
         BrawlerCrash,
         BrawlerFinisher,
         BrawlerGrab,
@@ -1430,8 +1439,10 @@ namespace Arena
         // The Katana (Katana.cs; Docs/KatanaCombo.md): the combo's next step (0-4 a quick slash, 5 Engetsu, 6 the Momentum Burst), the last move
         // (the same, or 7 the Hayate dash) and a count of them (your own game steps or plants you as it changes, and the pose follows it).
         public byte KatanaNext, KatanaStep, KatanaCount;  // (all replicated)
-        public byte BoStep;                           // Bo Staff: which of slash, jab, spin comes next (0, 1, 2); there is no timer, a click always carries on (replicated)
-        public float ShoveCd;                         // host: the Bo Staff's shove cools down for this long
+        public byte BoStance;                         // Bo Staff: 0 River, 1 Mountain (replicated; BoStaff.cs)
+        public byte BoRiver, BoMountain;              // Bo Staff: each stance's place in its chain, the step the next press plays (replicated)
+        public byte BoCode, BoCount;                  // Bo Staff: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
+        public float BoT = 99f, BoAim, BoSwitchCd, BoKickCd, BoGateCd;  // host only: since the last step and its aim, until the key switches again, until each way's move is ready
         public float KatanaIdle, KatanaDashCd;      // host (Katana): time since the last move (the combo starts over after a while); until the next dash
         public float PreyT, PackT;                    // host: until the mark fades; the window for every wolf to bite
         public byte KusariMove, KusariStep;           // Kusarigama: what's playing (Game.KusariCut ... KusariDragnet, 0 none), and the string's last piece (replicated; Kusarigama.cs)
@@ -2382,6 +2393,6 @@ namespace Arena
         public bool Dodge;         // pressed: dodge (Ctrl or a double tap of a movement key; Dodge.cs); this machine only
         public bool DodgeHeld;     // held: the key that started the dodge is still down (keep holding to sprint; Dodge.cs); this machine only
         public bool SwapWeapon;    // pressed: a second-slot Calling's Swap weapon key (SoldierCallings.cs); this machine only
-        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff shove, Kusarigama Dragnet); this machine only
+        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff stance, Kusarigama Dragnet); this machine only
     }
 }
