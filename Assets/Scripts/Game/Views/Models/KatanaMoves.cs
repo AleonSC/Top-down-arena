@@ -532,6 +532,7 @@ namespace Arena
             HbDraw(glow);  // (the Halberd's: HalberdMoves.cs)
             WgDraw(glow);  // (Wind Clash's: WindClashLook.cs)
             HkDraw(glow);  // (the Warhammer's: HammerMoves.cs)
+            QlDraw(glow);  // (the Quarterstaff's: StaffMoves.cs)
             ShDraw(glow);  // (the Storm Hammer's: StormFxLook.cs)
             SerpentDraw(glow);  // (the Ofuda's Paper Serpent and Torii Gates: SerpentMoves.cs)
             ExkDraw(glow);  // (Excalibur's: ExcaliburMoves.cs)

@@ -323,7 +323,7 @@ namespace Arena
                     DrawPlayerAuras(p, t);
             DrawOrbitalCorrupt();  // the circle an Orbital Laser corrupted, and it mending (Views/Arena/OrbitalCorrupt.cs)
             DrawGroundRipples();  // the floor rippling out from a weapon's slam, under every boss's warnings (GroundRippleLook.cs)
-            DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
+            DrawStaffFloor(t);  // the Quarterstaff's circle, cracks and rings (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind < Defs.SmallShot)
                     DrawStandingShot(b, t, true);  // (Views/Models/GunMuzzle.cs)
@@ -1041,7 +1041,7 @@ namespace Arena
                 DrawRapierIdle(p, t);  // the Rapier in its hand (RapierLook.cs)
                 DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
                 DrawGreatsword(p);  // the Greatsword, at the ready or mid-move (GreatswordLook.cs)
-                DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)
+                DrawQuarterstaff(p, t);  // the Quarterstaff held and swung (QuarterstaffLook.cs)
                 DrawBoStaffIdle(p, t);  // the Bo Staff held at the ready (BoStaffLook.cs)
                 DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)
                 DrawTwinIdle(p, t);  // the Twin Blades' sabres held at the ready (TwinBladesLook.cs)

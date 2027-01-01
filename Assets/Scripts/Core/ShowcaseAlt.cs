@@ -121,8 +121,8 @@ namespace Arena
             { WeaponId.Greatsword, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) },      // Skewer and Hurl (5 s cooldown)
             { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 3.5f) },  // Passata, then Riposte (5 s cooldowns)
             { WeaponId.BulwarkBarrier, (g, me, t, dt) => Hold(t, 7f, 1f, 3f) },      // Brace, held
-            // The Quarterstaff: Jab spends its stacks while the key is down.
-            { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.Radiance = (byte)Game.RadianceMax; return Hold(t, 5f, 2.5f, 0.3f); } },
+            // The Quarterstaff: Gathering Light with Radiance full, and hurt teammates standing near (stand-ins).
+            { WeaponId.Quarterstaff, (g, me, t, dt) => Fill(Tap(t, dt, 5f, 2.5f), () => { me.Radiance = (byte)Game.RadianceMax; g.ShowcaseHurtAllies(false); }) },
             // --- Ninja ---
             { WeaponId.Kusarigama, (g, me, t, dt) => Tap(t, dt, 8f, 4f) },        // Dragnet
             { WeaponId.FumaShuriken, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) || Tap(t, dt, 6f, 4.5f) },  // Orbit, then Throw again
@@ -253,8 +253,8 @@ namespace Arena
             return down;
         }
 
-        /// Alts that help teammates (the Lightbringer's Searing Dawn): the preview brings stand-in teammates and aims the press at one.
-        public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer || id == WeaponId.TransfusionDarts;  // (Blood Bond: HemomancerAlts.cs)
+        /// Alts that help teammates (the Lightbringer's Searing Dawn, the Quarterstaff's Gathering Light): the preview brings stand-in teammates and aims the press at one.
+        public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer || id == WeaponId.Quarterstaff || id == WeaponId.TransfusionDarts;  // (Blood Bond: HemomancerAlts.cs)
 
         public static bool Off;  // tests: the preview never presses Alt (to compare a run with and without it)
 

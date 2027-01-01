@@ -274,6 +274,8 @@ namespace Arena
             d[(int)FxKind.KnuckleSlam] = (fx, f, t) => DrawKnuckleSlamFx(fx);  // ArcKnucklesLook.cs
             d[(int)FxKind.KnuckleArc] = (fx, f, t) => DrawKnuckleArcFx(fx);
             d[(int)FxKind.LightStep] = (fx, f, t) => DrawLightStepFx(fx);  // LightbringerLook.cs
+            d[(int)FxKind.StaffGather] = (fx, f, t) => DrawStaffPlain(fx);  // QuarterstaffLook.cs
+            d[(int)FxKind.StaffStep] = (fx, f, t) => DrawStaffPlain(fx);
             d[(int)FxKind.SearingDawn] = (fx, f, t) => DrawSearingDawnFx(fx);
             d[(int)FxKind.LightShaft] = (fx, f, t) => DrawLightShaftFlat(fx);  // (the standing light: LbDraw, LightbringerFxLook.cs)
             d[(int)FxKind.LightMark] = DrawFxLightMark;

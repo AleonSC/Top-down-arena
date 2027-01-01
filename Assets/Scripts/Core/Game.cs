@@ -1334,8 +1334,8 @@ namespace Arena
                 if (ba != null)
                     me.Pos = BaSeat(ba);  // on a Ballista: in its seat, behind the bow (Ballista.cs)
             }
-            if (me.Weapon.Id == WeaponId.Quarterstaff && me.StaffBeam && DashT <= 0f)
-                move = V2.Zero;  // the Quarterstaff's Lighthouse: planted while it burns (Quarterstaff.cs)
+            if (me.Weapon.Id == WeaponId.Quarterstaff && me.StaffGather && DashT <= 0f)
+                move = V2.Zero;  // the Quarterstaff's Gathering Light: rooted until it's let go (Quarterstaff.cs)
             bool oathClick = LocalOathPick(me, aimAt, input.Fire && !Bot, ref firing);  // Guardian's Oath: Fire picks the ally instead of shooting (GuardiansOath.cs)
             bool hospClick = LocalHospPick(me, aimAt, input.Fire && !Bot, ref firing);  // Field Hospital and Safe Room: Fire picks the door instead of shooting (FieldHospital.cs)
             bool octoClick = LocalOctoPick(me, aimAt, input.Fire && !Bot, ref firing);  // Octopus Familiar: Fire picks the player instead of shooting (OctopusFamiliar.cs)
@@ -1887,7 +1887,7 @@ namespace Arena
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand, striking and coming back
             TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
             TickBoShoves(dt);   // BoStaff.cs: the Bo Staff's shoves landing
-            TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, the Lighthouse burning
+            TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, Gathering Light draining
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
             TickBowWind(dt);    // BowFocus.cs: Focus arrows' wind shoving what they pass
             TickBallistaBolts(dt);  // Ballista.cs: its bolts knocking what they pass and the shots in their path

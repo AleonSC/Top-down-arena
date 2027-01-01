@@ -54,7 +54,7 @@ namespace Arena
             { WeaponId.Lance, 57f },
             { WeaponId.Halberd, 47f },
             { WeaponId.BulwarkBarrier, 50f },
-            { WeaponId.Quarterstaff, 41f },
+            { WeaponId.Quarterstaff, 36f },
             { WeaponId.Lightbringer, 49f },
             { WeaponId.Censer, 35f },
             { WeaponId.Vowguard, 71f },

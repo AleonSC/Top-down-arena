@@ -15,21 +15,7 @@ namespace Arena
             // (No wake on a thrust: its look has a light of its own.)
             [WeaponId.Lance] = LnSet(),  // (LanceMoves.cs)
 
-            [WeaponId.Quarterstaff] = new KmSet(
-                "c 0 2|n 0 6|w 0 10|R 0 -6 8|L 0 7 -7",
-                // 1 Sweep: off its right shoulder, down across to its left
-                "h 0 0,.088 -2 8 14,.17 2 7 4,.256 2 6 -3,.34 1 4 0,.5 0|b 0 0,.088 8 32,.17 0 8,.256 -6 -8,.34 -10 -6,.54 0|y 0 0,.088 42,.17 4,.256 -38,.34 -44,.56 0|w 0 10,.088 38,.256 -32,.34 -34,.56 10|c 0 2,.088 0,.17 6,.256 8,.34 7,.56 2"
-                    + "|n 0 6,.088 -4,.256 26,.34 22,.56 6|s .088 10,.256 -10,.56 0|R 0 -6 8,.1 -7 9 4,.2 12 8 0,.42 12 8,.6 -6 8 0|L 0 7 -7,.2 -9 -9,.42 -9 -9,.6 7 -7|e .09 0,.11 1,.25 1,.32 0",
-                // 2 Return Sweep: from the floor on its left, up to its right
-                "h 0 0 7 -2,.08 0 8 -4,.17 2 7 4,.256 1 7 12,.34 0 5 11,.52 0|b 0 -4 -6,.08 -6 -10,.17 0 6,.256 4 28,.34 8 30,.56 0|y 0 -40,.08 -48,.17 -4,.256 36,.34 42,.58 0|w 0 -30,.08 -38,.256 32,.34 34,.58 10|c 0 7,.08 10,.17 6,.256 1,.34 2,.58 2"
-                    + "|n 0 20,.08 28,.256 -2,.34 -4,.58 6|s .08 -10,.256 10,.58 0|R 0 12 8,.1 12 8,.24 -8 10,.42 -8 10,.6 -6 8|L 0 -9 -9,.1 -8 -9 4,.2 13 -8 0,.42 13 -8,.6 7 -7|e .08 0,.1 1,.25 1,.32 0",
-                // 3 Lantern Slam: up over the head and off the floor with it, hung there, and down
-                "!h 0 12 9 24,.14 6 9 42,.28 -5 6 55,.4 -6 5 58,.425 12 5 50,.448 28 7 21,.64 27 7 20|b 0 50 8,.14 34 52,.28 4 108,.4 -2 124,.425 -3 58,.448 -6 -12,.64 -6 -12|g 0 86,.28 60,.4 52,.448 86,.64 86"
-                    + "|y 0 20,.28 0|w 0 24,.28 4,.448 0,.64 0,.84 10|u .2 0,.33 15,.405 14,.448 0|p .16 0,.39 -14,.448 11,.62 6,.76 0|c 0 4,.16 9,.28 -2,.39 0,.45 15,.64 13,.84 2|n 0 8,.16 12,.39 -26,.448 48,.64 42,.84 6"
-                    + "|R 0 -6 8,.2 -6 8 0,.36 5 8 16,.448 16 9 0,.66 16 9 0,.86 -6 8|L 0 7 -7,.2 4 -7 0,.36 -7 -7 9,.448 -13 -9 0,.66 -13 -9 0,.86 7 -7 0|e .39 0,.402 1,.45 1,.52 0",
-                // 4 the Lighthouse: driven into the floor, and held there against its own light
-                "h 0 0,.13 -2 0 16,.25 0,2.3 0|b 0 0,2.3 0|c 0 2,.12 -2,.25 11,.4 8,1.2 9,2.25 8,2.5 2|n 0 6,.12 -10,.25 26,.4 14,2.25 14,2.5 6|w 0 10,.25 0,2.25 0,2.5 10|u .05 0,.14 6,.25 0|R 0 -6 8,.14 -6 9 3,.25 -9 12 0,2.3 -9 12,2.5 -6 8|L 0 7 -7,.14 6 -8 4,.25 8 -11 0,2.3 8 -11,2.5 7 -7")
-                { Wide = 46f, Light = new Rgba(1f, 0.9f, 0.6f), Deep = new Rgba(0.8f, 0.45f, 0.1f), Rare = new Rgba(1f, 0.85f, 0.45f) },
+            [WeaponId.Quarterstaff] = QlSet(),  // (StaffMoves.cs)
 
             [WeaponId.Lightbringer] = new KmSet(
                 "c 0 2|n 0 6|w 0 12|b 0 0 24|R 0 -6 8|L 0 7 -6",
@@ -172,7 +158,7 @@ namespace Arena
                 case WeaponId.Halberd: KmHalberd(p, ref o); break;
                 case WeaponId.Lance: KmLance(p, ref o); break;
                 case WeaponId.Lightbringer: KmPlay(ref o, LightFxOf(p.Id), p); break;
-                case WeaponId.Quarterstaff: KmPlay(ref o, StaffFxOf(p.Id, out _), p); break;
+                case WeaponId.Quarterstaff: KmStaff(p, ref o); break;
                 case WeaponId.Censer: KmPlay(ref o, CenserFxOf(p.Id, out _), p); break;
                 case WeaponId.Vowguard: KmVow(p, ref o); break;
                 case WeaponId.BulwarkBarrier: KmBulwark(p, ref o); break;
@@ -191,7 +177,6 @@ namespace Arena
             int code = Mathf.RoundToInt(fx.Radius) % 10;
             switch (fx.Kind)
             {
-                case FxKind.StaffBeam: o.Clip = 4; break;
                 case FxKind.CenserCast: o.Clip = 4; break;
                 case FxKind.SearingDawn: o.Clip = Game.LightNoon + 1; break;
                 case FxKind.LightStep: o.Clip = Mathf.Min(code, Game.LightNoon); o.Rare = code == Game.LightRadiantNoon; break;

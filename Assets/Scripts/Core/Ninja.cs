@@ -1091,8 +1091,7 @@ namespace Arena
                 }
                 return;
             }
-            if (me.Weapon.Id == WeaponId.Quarterstaff)
-                LocalStaffKey(me, weaponAction, aimAt, dt);  // the Lighthouse, with full Radiance (Quarterstaff.cs)
+            LocalStaff(me, move, weaponAction, aimAt, dt);  // its steps in, and Gathering Light with full Radiance (Quarterstaff.cs)
         }
 
         /// Host: a player's weapon-action key did something (a blink, a recall, a shove, a jab, a guard or whirl going up or down, a Twin Fang).
@@ -1409,9 +1408,9 @@ namespace Arena
                 HostBlowback(p, target);  // (target: where they were aiming; TwinBlowback.cs)
                 return;
             }
-            if (kind == WeaponAlt.Beam)
+            if (kind == WeaponAlt.Gather)
             {
-                HostLighthouse(p, target);  // (target: where they were aiming; Quarterstaff.cs)
+                HostGather(p);  // Quarterstaff.cs
                 return;
             }
             if (kind == WeaponAlt.Shove)

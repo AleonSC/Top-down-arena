@@ -13,15 +13,16 @@ namespace Arena
         public int MaxTargets;        // 0 = everything in the arc; otherwise the nearest few (a Rapier's stab)
         public HashSet<int> Only;     // just these, by id (who the Rapier's Passata marked)
         public bool FollowAim;        // Aim is off wherever they're aiming as it lands (the Rapier)
-        public float HealPerHit, HealRange;
-        public int HealHits;          // most enemies a swing's healing counts (Quarterstaff)
+        public float HealPerHit;      // the Quarterstaff: what each enemy it hits heals (StaffLanded)
+        public float HealRange;
         public float HealSpin;        // heals allies near you once per swing (Censer)
         public bool Heavy, Silent;
         public bool FromWeapon;       // queued by the player's weapon (QueueSwing): the session recording credits its hits to the weapon
         public byte Great;            // a Greatsword hit (Game.GreatMove; GreatswordChain.cs): its hit cue, and the parry takes back one still winding up
         public int Waves;             // sword waves launched as it lands (the Greatsword's Crater with extra projectiles)
         public float WaveDmg;
-        public byte StaffStep;        // a Quarterstaff step (1 Sweep, 2 Return Sweep, 3 Lantern Slam; Quarterstaff.cs): its hits fill Radiance
+        public byte StaffStep;        // a Quarterstaff step (QuarterstaffMotion; Quarterstaff.cs): its hits fill Radiance and heal
+        public bool StaffRing;        // the Halo closing, or the Lantern Slam: bats every bullet in its ring out, and heals
         public bool Thrust;           // a forward jab (Lance, Halberd, Rapier): drawn as a thrust, not a sweep
         public float Stun;            // freezes what it hits for this long (not bosses)
         public float Launch;          // throws what it hits up in the air for this long (Launch.cs; not Heavies or bosses)
@@ -133,7 +134,7 @@ namespace Arena
                     FireHalberd(p, aim, dmg, extra);  // the stance's next step (Halberd.cs)
                     break;
                 case WeaponId.Quarterstaff:
-                    FireQuarterstaff(p, aim, dmg, extra);  // Sweep, Return Sweep, Lantern Slam (Quarterstaff.cs)
+                    FireQuarterstaff(p, aim, dmg, extra);  // Sweep, Return Sweep, Halo, Lantern Slam (Quarterstaff.cs)
                     break;
                 case WeaponId.Lightbringer:
                     FireLightbringer(p, aim, dmg, extra);  // Dawn, Mercy, Halo, Noon (Lightbringer.cs)
@@ -256,7 +257,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.StaffStep > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -352,7 +353,7 @@ namespace Arena
                 hits.RemoveRange(s.MaxTargets, hits.Count - s.MaxTargets);
             }
 
-            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
+            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.StaffStep > 0 ? StaffLanded(p, s, circleAt, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
             if (s.FromWeapon)  // the session's accuracy counts the weapon's swings, not an ability's
             {
                 if (!s.Slice)
@@ -362,8 +363,6 @@ namespace Arena
             }
             if (s.LightKind > 0)  // a Lightbringer cut or strike: the gauge and the strike's healing (Lightbringer.cs)
                 LightLanded(p, s, circleAt, hits.Count);
-            if (s.StaffStep > 0)  // a Quarterstaff step landed: Radiance for every enemy hit, the Slam's ring bats bullets (Quarterstaff.cs)
-                StaffLanded(p, s, circleAt, hits.Count);
             if (hits.Count > 0 && p.Weapon.Melee && !s.Silent)
                 p.MeleeGraceT = MeleeContactGrace;  // you're in the thick of it: touching bodies don't hurt for a moment
             if (s.TwinKind == 5)
@@ -393,7 +392,6 @@ namespace Arena
                 KnuckleLands(p, s, hits);  // an Arc Knuckles blow: up in the air, down again, its crack, your hit-pause and shake (ArcKnuckles.cs)
             if (s.Bulwark > 0 && hits.Count > 0)
                 BulwarkLands(p, s, hits);  // a mark on what the Bulwark Barrier struck (BulwarkBarrier.cs)
-            int healed = 0;
             foreach (var e in hits)
             {
                 float dmg = s.Dmg;
@@ -453,19 +451,12 @@ namespace Arena
                 }
                 else if (knock > 0f && !Heavy(e))
                 {
-                    ShoveFrom(e, s.Bulwark == 4 ? origin - dir * 60f : origin, knock, dir);  // the Vault's kick goes ahead  // slides (Knock.cs)
+                    ShoveFrom(e, s.Bulwark == 4 ? origin - dir * 60f : s.StaffStep > 0 ? circleAt : origin, knock, dir);  // (the Vault's kick goes ahead, the Lantern Slam throws out from its middle)  // slides (Knock.cs)
                 }
                 else if (knock < 0f && !Heavy(e))  // pulled in (Kusarigama), but never into you
                 {
                     float d = Math.Max(e.Pos.DistanceTo(origin) + knock, e.Radius + p.Def.BodyR + 4f);
                     e.Pos = ClampToArena(origin + AwayFrom(e.Pos, origin, dir) * d, e.Radius);
-                }
-                if (s.HealPerHit > 0f && healed < s.HealHits)
-                {
-                    healed++;
-                    foreach (var q in Players.Values)
-                        if (q.Pos.CloserThan(origin, s.HealRange))
-                            Heal(q, s.HealPerHit, p);
                 }
                 if (s.BlastPress != 0)
                     BlastLanded(p, e, s);  // a blood stack (BloodBlast.cs)
@@ -626,8 +617,8 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
                 Desc = "Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.\n\nAlternative Fire: Hold to brace and catch shots, let go to send them all back in one blast." },
             // Healer
-            new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 120f, Melee = true, ExtraDesc = "The Lantern Slam's ring 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
-                Desc = "Primary Fire: Sweep, Return Sweep, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets." },
+            new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 145f, Melee = true, ExtraDesc = "Halo and the Lantern Slam 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
+                Desc = "Primary Fire: Sweep, Return Sweep, a Halo all round you, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, Gathering Light: drains every enemy near you to heal you and allies, then bursts." },
             new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => ShaftDist + ShaftRadius, BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 16f, Reach = 80f, Melee = true, ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out; Halo Turn cuts 15% harder; +30 px on its ring and the Noon column", Name = "Lightbringer", FireInterval = 0.5f,
                 Desc = "Primary Fire: A four-step sword combo that drops healing shafts of sunlight, spins out a healing ring and ends in a column of sun.\n\nAlternative Fire: Searing Dawn, a sunburst that burns and stuns foes, pops shots and heals allies near you." },
             new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 13f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,

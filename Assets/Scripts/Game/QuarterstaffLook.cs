@@ -3,22 +3,16 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Quarterstaff, held and swung (Docs/Mockups/quarterstaff-combo.html, the Beacon look; the motion is
-    /// Core/QuarterstaffMotion.cs, which the host also times the hits from). Drawing only, with Visual effects on. The Knight's
-    /// model leaves its arms out with the staff; this draws, for each player who has it:
-    ///   - the staff in both gloved hands (DrawQuarterstaff, from the player loop): an iron shaft with a leather grip, steel bands
-    ///     and a spike behind, and the lantern: a steel cage round a crystal that Radiance lights from cold steel to white gold.
-    ///     Each step (FxKind.StaffStep, Radius = id * 10 + step) plays from its age, blended in from wherever the staff was;
-    ///     fast swings leave faint after-images and a tapered ribbon of light behind the lantern;
-    ///   - the Lantern Slam: light spiralling into the lantern as it goes overhead, a ring on the floor where it will land, then
-    ///     the impact: a flash and star of rays, a shockwave pushing a ring of dust out, stone chips thrown up and bouncing, and
-    ///     a dark scar under a glow that cools from white to gold to ember (DrawStaffFloor);
-    ///   - the Lighthouse (FxKind.StaffBeam): the staff swung up and planted, a ring of runes under your feet, and the beam
-    ///     itself in the glow pass (DrawStaffGlow): a wide haze, the cone, a white core, drifting god rays, dust motes caught in
-    ///     the light, a flare at the lantern, sparks where it burns enemies and green light on allies it heals;
+    /// The Quarterstaff in its hands (Docs/QuarterstaffRework.md): drawing only, with Visual effects on. The moves are
+    /// Core/QuarterstaffMotion.cs's lines, which the host also times the hits from; in the 3D view the figure plays them and
+    /// Views/Models/StaffMoves.cs has their light. Here:
+    ///   - the staff (DrawQuarterstaff, from the player loop, in place of the model's own): an iron shaft with a leather grip, steel
+    ///     bands and a spike behind, and the lantern: a steel cage round a crystal that Radiance lights from cold steel to white gold;
+    ///   - from straight above (Top-down), the same lines as one turn and reach (StaffPoseAt), with a ribbon of light behind the
+    ///     lantern, the Lantern Slam's ring, scar and flash, and Gathering Light's threads as plain lines;
+    ///   - what each move leaves on the floor (DrawStaffFloor), and a ring under your feet when Radiance is full;
     ///   - Radiance as five diamonds behind you that fill one by one (DrawStaffPips), pulsing when full.
-    /// Everything is worked out from the effects' ages (no particles of its own), so a frame looks the same on every screen and
-    /// in Tools/Preview.
+    /// Everything is worked out from the effects' ages, so a frame looks the same on every screen and in Tools/Preview.
     public partial class ArenaApp
     {
         static readonly Rgba StaffIron = new Rgba(0.29f, 0.32f, 0.38f), StaffIronDark = new Rgba(0.07f, 0.08f, 0.11f), StaffSteel = new Rgba(0.6f, 0.64f, 0.72f),
@@ -29,20 +23,17 @@ namespace Arena
             StaffCold = new Rgba(0.42f, 0.46f, 0.55f);
         public const float StaffLength = QuarterstaffMotion.Length;  // the shaft's length, rear tip to the lantern
 
+        /// The staff from above: the lantern's bearing off the aim, how far out it is (px at the base reach), how high it's raised (0 to 1), the body's turn.
+        struct StaffPose { public float Ha, Hr, Lift, Tw; }
+
         class StaffRig
         {
             public Effect Fx;                       // the move drawn last frame
-            public QuarterstaffMotion.Pose Last, From;
+            public StaffPose Last, From;
             public float LastAim, FromAim;
-            public float BeamAim;
-            public Effect BeamFx;
-            public int Frame = -1;
         }
 
         readonly Dictionary<int, StaffRig> staffRigs = new Dictionary<int, StaffRig>();
-        readonly Dictionary<Effect, V2> staffImpacts = new Dictionary<Effect, V2>();   // where each Slam landed (the player may have walked on)
-        readonly List<Effect> staffGone = new List<Effect>();
-
         static float SEase(float k) { k = Mathf.Clamp01(k); float m = 1f - k; return 1f - m * m * m; }
         static float SSmooth(float k) { k = Mathf.Clamp01(k); return k * k * (3f - 2f * k); }
 
@@ -54,99 +45,89 @@ namespace Arena
             return StaffEmber.Mix(StaffAmber, h / 0.4f);
         }
 
-        /// This player's latest staff move playing now (a step or the Lighthouse), or null at rest.
-        Effect StaffFxOf(int id, out bool beam)
+        static int StaffOwnerOf(Effect fx) => fx.Kind == FxKind.StaffGather ? Mathf.RoundToInt(fx.Radius) : Mathf.RoundToInt(fx.Radius) / 10;
+        static int StaffMoveOf(Effect fx) => fx.Kind == FxKind.StaffGather ? QuarterstaffMotion.Gather : Mathf.RoundToInt(fx.Radius) % 10;
+        static float StaffTailOf(Effect fx) => fx.Kind == FxKind.StaffStep && StaffMoveOf(fx) == QuarterstaffMotion.Slam ? Game.StaffSlamLinger : Game.StaffFxTail;
+
+        /// How far into its own line a move is (s: QuarterstaffMotion's times, at any fire rate), and past its end on real time.
+        static float StaffShown(Effect fx, QuarterstaffMotion.Move m) => StepShown(fx, m.Len, StaffTailOf(fx));
+
+        /// The effect's age when `at` (s of the move) comes.
+        static float StaffAgeAt(Effect fx, QuarterstaffMotion.Move m, float at) => at / m.Len * Mathf.Max(0.05f, fx.Dur - StaffTailOf(fx));
+
+        /// The move `p` is in (or has just been in), its newest; null: none, or the parry or a stun took it back.
+        Effect StaffPlaying(Player p, out QuarterstaffMotion.Move move)
         {
             Effect best = null;
-            beam = false;
-            foreach (var fx in game.Effects)
-            {
-                if (fx.T >= fx.Dur || fx.Kind != FxKind.StaffStep && fx.Kind != FxKind.StaffBeam)
-                    continue;
-                int owner = fx.Kind == FxKind.StaffBeam ? Mathf.RoundToInt(fx.Radius) : Mathf.RoundToInt(fx.Radius) / 10;
-                if (owner != id)
-                    continue;
-                if (fx.Kind == FxKind.StaffStep && Mathf.RoundToInt(fx.Radius) % 10 == 3 && fx.T > StaffStepDur(3) + QuarterstaffMotion.Recover)
-                    continue;  // a Slam's lingering scar, done moving the staff
-                if (best == null || fx.T < best.T)
-                {
+            foreach (var fx in FxOf(FxKind.StaffStep))
+                if (fx.Kind == FxKind.StaffStep && fx.T < fx.Dur && StaffOwnerOf(fx) == p.Id && (best == null || fx.T <= best.T))
                     best = fx;
-                    beam = fx.Kind == FxKind.StaffBeam;
-                }
-            }
+            foreach (var fx in FxOf(FxKind.StaffGather))
+                if (fx.Kind == FxKind.StaffGather && fx.T < fx.Dur && StaffOwnerOf(fx) == p.Id && (best == null || fx.T <= best.T))
+                    best = fx;
+            move = best == null ? null : QuarterstaffMotion.Of(StaffMoveOf(best));
+            if (move == null || p.Parrying || best.Kind == FxKind.StaffGather && !p.StaffGather && best.T > 0.15f && best.T < Game.GatherBurst)
+                return null;
             return best;
         }
 
-        static float StaffStepDur(int step) => QuarterstaffMotion.Steps[Mathf.Clamp(step, 1, 3) - 1].Dur;
-        static float StaffLandAt(int step) { var d = QuarterstaffMotion.Steps[Mathf.Clamp(step, 1, 3) - 1]; return d.Dur * d.Land; }
-
-        /// The Lighthouse's beam angle for its owner: it turns after their aim no faster than the host lets it.
-        float StaffBeamAimOf(Player p, Effect fx)
+        /// The staff from above, `t` into a move (null: at rest), and back to the ready once it's over.
+        static StaffPose StaffPoseAt(QuarterstaffMotion.Move m, float t)
         {
-            StaffRig rig;
-            if (!staffRigs.TryGetValue(p.Id, out rig))
-                staffRigs[p.Id] = rig = new StaffRig();
-            if (rig.BeamFx != fx)
-            {
-                rig.BeamFx = fx;
-                rig.BeamAim = (fx.Pos2 - fx.Pos).Angle;
-            }
-            if (rig.Frame != Time.frameCount)
-            {
-                rig.Frame = Time.frameCount;
-                if (fx.T > Game.LhPlant && fx.T < Game.LhPlant + Game.LhTime)
-                {
-                    float diff = MathX.WrapPi(p.Aim - rig.BeamAim), turn = Game.LhTurn * Mathf.Clamp(Time.deltaTime, 0f, 0.05f);
-                    rig.BeamAim += Mathf.Clamp(diff, -turn, turn);
-                }
-            }
-            return rig.BeamAim;
+            var r = QuarterstaffMotion.Rest;
+            var rest = new StaffPose { Ha = r.Bearing(0f), Hr = r.Out(0f), Lift = 0.13f, Tw = r.At('y', 0, 0f, 0f) * Mathf.Deg2Rad };
+            if (m == null)
+                return rest;
+            var o = new StaffPose { Ha = m.Bearing(t), Hr = m.Out(t), Lift = Mathf.Clamp01(m.At('b', 1, t, 0f) / 90f), Tw = m.At('y', 0, t, 0f) * Mathf.Deg2Rad };
+            return StaffMix(o, rest, SSmooth((t - m.Len) / 0.3f));
         }
 
-        /// The Quarterstaff held, swung or planted, for one player (from the player loop, after the body).
+        static StaffPose StaffMix(StaffPose a, StaffPose b, float k) => new StaffPose
+        {
+            Ha = a.Ha + MathX.WrapPi(b.Ha - a.Ha) * k, Hr = Mathf.Lerp(a.Hr, b.Hr, k), Lift = Mathf.Lerp(a.Lift, b.Lift, k), Tw = a.Tw + MathX.WrapPi(b.Tw - a.Tw) * k
+        };
+
+        /// How brightly the lantern burns for its move (0 to 1), over what Radiance gives it.
+        static float StaffFlareOf(Effect fx, QuarterstaffMotion.Move m)
+        {
+            if (fx == null)
+                return 0f;
+            float t = StaffShown(fx, m), at = fx.Kind == FxKind.StaffGather ? Game.GatherBurst : m.Land > 0f ? m.Land : m.CutTo;
+            return (m.Land > 0f || fx.Kind == FxKind.StaffGather ? 1f : 0.5f) * (t < at ? SSmooth(t / at) : Mathf.Max(0f, 1f - (t - at) / 0.35f));
+        }
+
+        /// The Quarterstaff held or swung, for one player (from the player loop, after the body).
         void DrawQuarterstaff(Player p, float t)
         {
             if (!fxOn || p.Weapon.Id != WeaponId.Quarterstaff || p.Downed)
                 return;
+            var fx = StaffPlaying(p, out var s);
+            float far = Game.StaffFar(p), aim = p.Aim, lit = Game.RadianceFrac(p), bright = StaffFlareOf(fx, s);
+            V2 o = p.Disp;
+            if (KmOn(p) && WpPose(o, 1f, "Quarterstaff", p))  // flat ahead, both hands on it: the clip has the rest (Views/Models/StaffMoves.cs)
+            {
+                float shine = Mathf.Max(lit * 0.75f, bright), len = StaffLength * far;
+                V2 ahead = V2.FromAngle(aim), foot = o - ahead * 50f, top = foot + ahead * len;
+                WpAdd("Quarterstaff", foot, ahead, 1f, (len - 9f) / 149f);
+                wpHot = StaffCold.Mix(StaffHot, Mathf.Clamp01(0.3f + 0.7f * shine)).WithAlpha(1f);
+                WpAdd("StaffLantern", top, ahead, 1.05f);
+                WpAdd("StaffFlame", top, ahead, 0.95f + 0.35f * shine);
+                wpHot = default(Rgba);
+                WpArms(o + ahead * 14f, o + ahead * 42f, ahead);
+                WpDone();
+                return;
+            }
             StaffRig rig;
             if (!staffRigs.TryGetValue(p.Id, out rig))
-                staffRigs[p.Id] = rig = new StaffRig { Last = QuarterstaffMotion.Ready, LastAim = p.Aim };
-            bool beam;
-            var fx = StaffFxOf(p.Id, out beam);
-            V2 o = p.Disp;
-            float reach = p.Weapon.Reach, aim = p.Aim, c = 0f, upright = 0f, bright = 0f;
-            int step = 0;
-            QuarterstaffMotion.Pose m;
-            QuarterstaffMotion.Step s = null;
-            if (fx != null && !beam)
+                staffRigs[p.Id] = rig = new StaffRig { Last = StaffPoseAt(null, 0f), LastAim = p.Aim };
+            float c = fx == null ? 0f : StaffShown(fx, s), upright = fx != null && fx.Kind == FxKind.StaffGather ? SSmooth(c / Game.GatherFrom) * (1f - SSmooth((c - Game.GatherBurst) / 0.3f)) : 0f;
+            var m = StaffPoseAt(fx == null ? null : s, c);
+            if (fx == null)
             {
-                step = Mathf.Clamp(Mathf.RoundToInt(fx.Radius) % 10, 1, 3);
-                s = QuarterstaffMotion.Steps[step - 1];
-                c = fx.T;
-                aim = TwinAimOf(fx, p, s.Dur, QuarterstaffMotion.Recover);
-                reach = (fx.Pos2 - fx.Pos).Length - (step == 2 ? Game.StaffReturnReach : 0f);
-                m = QuarterstaffMotion.At(s, c);
-                if (step == 3)
-                {
-                    float land = StaffLandAt(3);
-                    bright = c < land ? SSmooth(c / land) : Mathf.Max(0f, 1f - (c - land) / 0.35f);
-                }
-            }
-            else if (fx != null)
-            {
-                c = fx.T;
-                aim = StaffBeamAimOf(p, fx);
-                m = QuarterstaffMotion.BeamAt(c, Game.LhPlant, Game.LhTime, Game.LhRecover);
-                upright = m.Lift;
-                bright = c < Game.LhPlant + Game.LhTime ? SSmooth(c / Game.LhPlant) : 1f - SSmooth((c - Game.LhPlant - Game.LhTime) / Game.LhRecover);
-            }
-            else
-            {
-                m = QuarterstaffMotion.Ready;
                 m.Ha += 0.05f * Mathf.Sin(t * 1.9f + p.Id);  // breathing
                 m.Hr += 1.6f * Mathf.Sin(t * 1.3f + p.Id * 2f);
             }
-            // A new move starts from wherever the staff was, not from its own first key; at rest the staff eases after your aim.
+            // A new move starts from wherever the staff was; at rest the staff eases after your aim.
             if (fx != rig.Fx)
             {
                 rig.Fx = fx;
@@ -159,45 +140,35 @@ namespace Arena
                 var from = fx == null ? rig.Last : rig.From;
                 float fromAim = fx == null ? rig.LastAim : rig.FromAim;
                 aim = fromAim + MathX.WrapPi(aim - fromAim) * blend;
-                m = QuarterstaffMotion.Mix(from, m, blend);
+                m = StaffMix(from, m, blend);
             }
             rig.Last = m;
             rig.LastAim = aim;
-
-            float lit = Game.RadianceFrac(p);
-            Rgba armc = p.Def.Color;
             // after-images while the lantern moves fast, then the trail, then the staff
-            if (s != null && step < 3 && !KmWakes(p))  // (its real path instead: Views/Models/KnightMoves.cs)
+            if (fx != null && s.CutTo > 0f && !KmWakes(p) && c > s.CutFrom && c < s.CutTo + 0.05f)  // (its real path instead: Views/Models/KnightMoves.cs)
             {
-                float k = c / s.Dur;
-                if (k > s.Hot0 && k < s.Hot1 + 0.08f)
-                {
-                    DrawStaffTrail(o, aim, s, c, reach);
-                    for (int g = 2; g >= 1; g--)
-                    {
-                        var mg = QuarterstaffMotion.At(s, c - g * 0.022f);
-                        DrawStaffGhost(o, aim, mg, reach, 0.16f / g);
-                    }
-                }
+                DrawStaffTrail(o, aim, s, c, far);
+                for (int g = 2; g >= 1; g--)
+                    DrawStaffGhost(o, aim, StaffPoseAt(s, c - g * 0.022f), far, 0.16f / g);
             }
-            if (step == 3)
-                DrawSlamWindup(p, fx, o, aim, c);
+            if (fx != null && s.Land > 0f && !Pv3D)
+                DrawSlamWindup(p, s, o, aim, c, far);
             wpRest = fx == null ? 0 : -1;
-            DrawStaffModel(o, aim, m, reach, upright, lit, bright, armc, t, p.Id);
+            DrawStaffModel(o, aim, m, far, upright, lit, bright, p.Def.Color, t, p.Id);
             wpRest = -1;
         }
 
         /// Where the lantern sits for a pose: on the floor, raised by Lift toward the camera (up the screen and a little bigger).
-        static V2 StaffLantern(V2 o, float aim, QuarterstaffMotion.Pose m, float reach, out V2 floor)
+        static V2 StaffLantern(V2 o, float aim, StaffPose m, float far, out V2 floor)
         {
-            floor = QuarterstaffMotion.Head(o, aim, m, reach);
+            floor = o + V2.FromAngle(aim + m.Ha) * (m.Hr * far);
             return floor + new V2(0f, -16f * m.Lift);
         }
 
         /// The staff, its lantern, the gloves and the arms to the shoulders.
-        void DrawStaffModel(V2 o, float aim, QuarterstaffMotion.Pose m, float reach, float upright, float lit, float bright, Rgba armc, float t, int seed)
+        void DrawStaffModel(V2 o, float aim, StaffPose m, float far, float upright, float lit, float bright, Rgba armc, float t, int seed)
         {
-            V2 floor, head = StaffLantern(o, aim, m, reach, out floor);
+            V2 floor, head = StaffLantern(o, aim, m, far, out floor);
             V2 to = head - o;
             V2 dir = to.IsZero ? V2.FromAngle(aim) : to.Normalized(), side = dir.Orthogonal();
             float dist = to.Length, lift = m.Lift;
@@ -213,8 +184,8 @@ namespace Arena
             if (WpPose(o, 1f, "Quarterstaff"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
                 // its two ends: through the rear hand, rising with the lift; planted, upright over its foot
-                float shine = Mathf.Max(lit * 0.75f, bright), rise = 0.5f * lift, far = (floor - o).Length;
-                Vector3 top = new Vector3(floor.X, floor.Y, (far - rearAt) * rise), foot = top - new Vector3(dir.X, dir.Y, rise).normalized * StaffLength;
+                float shine = Mathf.Max(lit * 0.75f, bright), rise = 0.5f * lift, outw = (floor - o).Length;
+                Vector3 top = new Vector3(floor.X, floor.Y, (outw - rearAt) * rise), foot = top - new Vector3(dir.X, dir.Y, rise).normalized * StaffLength;
                 if (upright > 0.01f)
                 {
                     top = Vector3.Lerp(top, new Vector3(floor.X, floor.Y, 52f), upright);
@@ -304,7 +275,7 @@ namespace Arena
         }
 
         /// The lantern: a halo, the steel cage (outline, a lit rim, four bars), the crystal and its flame. `lit` is Radiance
-        /// (0 cold steel blue, 1 white gold); `bright` is a flare over it (the Slam, the Lighthouse).
+        /// (0 cold steel blue, 1 white gold); `bright` is a flare over it (the Slam, Gathering Light).
         void DrawStaffLantern(V2 head, float ang, float sc, float lit, float bright, float t, int seed)
         {
             float glow = Mathf.Max(lit * 0.75f, bright), flick = 0.9f + 0.1f * Mathf.Sin(t * 17f + seed * 3.1f) * Mathf.Sin(t * 7.3f + seed);
@@ -340,9 +311,9 @@ namespace Arena
         }
 
         /// A faint after-image of the staff a moment back in a fast swing.
-        void DrawStaffGhost(V2 o, float aim, QuarterstaffMotion.Pose m, float reach, float a)
+        void DrawStaffGhost(V2 o, float aim, StaffPose m, float far, float a)
         {
-            V2 floor, head = StaffLantern(o, aim, m, reach, out floor);
+            V2 floor, head = StaffLantern(o, aim, m, far, out floor);
             V2 dir = (head - o).Normalized();
             Line(head - dir * StaffLength * (1f - 0.42f * m.Lift), head, 5f, StaffSteel.WithAlpha(a));
             Circle(head, 8f, StaffGold.WithAlpha(a * 1.2f), 10);
@@ -350,19 +321,19 @@ namespace Arena
 
         /// The ribbon of light the lantern leaves while a sweep can hit: a fading sheet toward the body, a tapered gold band
         /// along the lantern's path and a white-hot core, sampled back along the motion so it curves with it.
-        void DrawStaffTrail(V2 o, float aim, QuarterstaffMotion.Step s, float c, float reach)
+        void DrawStaffTrail(V2 o, float aim, QuarterstaffMotion.Move s, float c, float far)
         {
             const int N = 18;
             const float Back = 0.012f;
-            float fade = 1f - Mathf.Clamp01((c / s.Dur - s.Hot1) / 0.08f);
+            float fade = 1f - Mathf.Clamp01((c - s.CutTo) / 0.05f);
             V2 pTip = default(V2), pIn = default(V2);
             bool have = false;
             for (int i = 0; i <= N; i++)
             {
-                float ci = c - i * Back, k = ci / s.Dur;
-                if (ci < 0f || k < s.Hot0 - 0.05f)
+                float ci = c - i * Back;
+                if (ci < s.CutFrom - 0.02f)
                     break;
-                V2 floor, tip = StaffLantern(o, aim, QuarterstaffMotion.At(s, ci), reach, out floor), inner = o + (tip - o) * 0.42f;
+                V2 floor, tip = StaffLantern(o, aim, StaffPoseAt(s, ci), far, out floor), inner = o + (tip - o) * 0.42f;
                 if (have)
                 {
                     float a0 = 1f - (i - 1f) / N, a1 = 1f - (float)i / N;
@@ -379,9 +350,9 @@ namespace Arena
             for (int i = 0; i < 6; i++)
             {
                 float back = (i + 1) * 0.03f, ci = c - back;
-                if (ci < s.Dur * s.Hot0)
+                if (ci < s.CutFrom)
                     break;
-                V2 floor, at = StaffLantern(o, aim, QuarterstaffMotion.At(s, ci), reach, out floor);
+                V2 floor, at = StaffLantern(o, aim, StaffPoseAt(s, ci), far, out floor);
                 V2 outw = (at - o).Normalized();
                 at = at + outw * (40f * back + Rand01(ref r) * 6f) + outw.Orthogonal() * ((Rand01(ref r) - 0.5f) * 10f);
                 float a = (1f - back / 0.2f) * fade;
@@ -393,13 +364,12 @@ namespace Arena
         }
 
         /// The Lantern Slam before it lands: light spiralling into the lantern, and the ring on the floor where it will come down.
-        void DrawSlamWindup(Player p, Effect fx, V2 o, float aim, float c)
+        void DrawSlamWindup(Player p, QuarterstaffMotion.Move s, V2 o, float aim, float c, float far)
         {
-            float land = StaffLandAt(3);
-            if (c >= land)
+            if (c >= s.Land)
                 return;
-            float k = c / land;
-            V2 at = o + V2.FromAngle(aim) * Game.StaffSlamAt;
+            float k = c / s.Land;
+            V2 at = o + V2.FromAngle(aim) * (Game.StaffSlamAt * far);
             float R = game.SlamRadiusOf(p), a = SSmooth((k - 0.15f) / 0.6f);
             if (a > 0f)
             {
@@ -416,8 +386,7 @@ namespace Arena
                 GradDisc(at, r, StaffGold.WithAlpha(0.06f * a), StaffGold.WithAlpha(0f), 28);
             }
             // light gathering into the lantern
-            var m = QuarterstaffMotion.At(QuarterstaffMotion.Steps[2], c);
-            V2 floor, head = StaffLantern(o, aim, m, p.Weapon.Reach, out floor);
+            V2 floor, head = StaffLantern(o, aim, StaffPoseAt(s, c), far, out floor);
             for (int i = 0; i < 10; i++)
             {
                 float u = Mathf.Repeat(k * 1.6f + i * 0.1f, 1f), ang = i * 2.39f + k * 7f;
@@ -428,50 +397,29 @@ namespace Arena
             }
         }
 
-        // --- the floor: the Slam's mark and the Lighthouse's runes -------------------------------------------------------
+        // --- the floor -----------------------------------------------------------------------------------------------------
 
-        /// Under the bodies (from DrawArenaContents): each Slam's scar, dust and chips; each Lighthouse's ring of
-        /// runes; a ring under your feet when Radiance is full.
+        /// Under the bodies (from DrawArenaContents): the circle Halo draws, each Slam's mark, how far Gathering Light reaches; a ring under your feet when Radiance is full.
         void DrawStaffFloor(float t)
         {
+            QlStep();  // (Views/Models/StaffMoves.cs: where each move has got to)
             if (!fxOn)
                 return;
-            staffGone.Clear();
-            foreach (var kv in staffImpacts)
-                if (kv.Key.T >= kv.Key.Dur || !game.Effects.Contains(kv.Key))
-                    staffGone.Add(kv.Key);
-            foreach (var g in staffGone)
-                staffImpacts.Remove(g);
-            foreach (var fx in game.Effects)
+            foreach (var kv in qlMarks)
             {
-                if (fx.T >= fx.Dur)
-                    continue;
-                if (fx.Kind == FxKind.StaffStep && Mathf.RoundToInt(fx.Radius) % 10 == 3)
-                {
-                    float age = fx.T - StaffLandAt(3);
-                    if (age < 0f)
-                        continue;
-                    Player owner;
-                    game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius) / 10, out owner);
-                    V2 at;
-                    if (!staffImpacts.TryGetValue(fx, out at))
-                    {
-                        V2 from = owner != null ? owner.Disp : fx.Pos;
-                        at = from + (fx.Pos2 - fx.Pos).Normalized() * Game.StaffSlamAt;
-                        staffImpacts[fx] = at;
-                    }
-                    float R = owner != null ? game.SlamRadiusOf(owner) : Game.StaffSlamRadius;
-                    DrawSlamFloor(at, R, age, (uint)(Mathf.RoundToInt(fx.Pos.X * 13f + fx.Pos.Y * 7f) + fx.GetHashCode()));
-                }
-                else if (fx.Kind == FxKind.StaffBeam)
-                {
-                    Player owner;
-                    if (game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius), out owner))
-                        DrawBeamRunes(owner.Disp, fx.T, t);
-                }
+                var fx = kv.Key;
+                var f = kv.Value;
+                if (f.RingT >= 0f)
+                    QlCircle(f.Ring, f.RingR, f.From, f.Turn, f.ShutT < 0f ? -1f : fx.T - f.ShutT);
+                if (f.BlowT >= 0f && Pv3D)
+                    LbCracks(f.Blow, f.BlowR, fx.T - f.BlowT);  // (LightbringerFxLook.cs)
+                else if (f.BlowT >= 0f)
+                    DrawSlamFloor(f.Blow, f.BlowR, fx.T - f.BlowT, (uint)LbSeed(f.Blow));
+                if (fx.Kind == FxKind.StaffGather && f.Reach > 0.01f)
+                    Arc(f.Ring, Game.GatherReach, 2f, StaffGold.WithAlpha(0.28f * f.Reach), 64);
             }
             foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.Quarterstaff && !p.Downed && p.Radiance >= Game.RadianceMax && !p.StaffBeam)
+                if (p.Weapon.Id == WeaponId.Quarterstaff && !p.Downed && p.Radiance >= Game.RadianceMax && !p.StaffGather)
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f);
                     Arc(p.Disp, 26f + 3f * pulse, 1.6f, StaffGold.WithAlpha(0.35f + 0.25f * pulse), 36);
@@ -549,54 +497,32 @@ namespace Arena
             VTri(at, lit, p2, lit, p3, lit.WithAlpha(a * 0.4f));
         }
 
-        /// The Lighthouse's ring of runes under its owner: two rings, ticks, and three diamonds turning, fading in with the plant.
-        void DrawBeamRunes(V2 o, float c, float t)
-        {
-            float a = SSmooth(c / Game.LhPlant) * (1f - SSmooth((c - Game.LhPlant - Game.LhTime) / Game.LhRecover));
-            if (a <= 0f)
-                return;
-            GradDisc(o, 46f, StaffGold.WithAlpha(0.14f * a), StaffGold.WithAlpha(0f), 28);
-            Arc(o, 34f, 1.8f, StaffGold.WithAlpha(0.6f * a), 40);
-            Arc(o, 42f, 1.2f, StaffGold.WithAlpha(0.35f * a), 44);
-            for (int i = 0; i < 16; i++)
-            {
-                V2 d = V2.FromAngle(i * MathX.Tau / 16f - t * 0.6f);
-                Line(o + d * 35.5f, o + d * (i % 4 == 0 ? 41f : 38.5f), i % 4 == 0 ? 2f : 1.2f, StaffGold.WithAlpha(0.6f * a));
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                V2 at = o + V2.FromAngle(t * 1.1f + i * MathX.Tau / 3f) * 38f;
-                Polygon(at, 4.2f, 4, t * 1.1f + i * MathX.Tau / 3f, StaffIronDark.WithAlpha(0.8f * a));
-                Polygon(at, 3f, 4, t * 1.1f + i * MathX.Tau / 3f, StaffHot.WithAlpha(0.9f * a));
-            }
-        }
+        // --- the glow pass, from above: the Slam's light and Gathering Light's threads (the 3D view's: Views/Models/StaffMoves.cs) ----------
 
-        // --- the glow pass: the Slam's light and the Lighthouse's beam -----------------------------------------------------
-
-        /// Everything of the Quarterstaff that glows, from DrawGlowPass (Juice.cs).
         void DrawStaffGlow()
         {
-            foreach (var fx in game.Effects)
+            if (Pv3D || !fxOn)
+                return;
+            foreach (var kv in qlMarks)
             {
-                if (fx.T >= fx.Dur)
+                var fx = kv.Key;
+                var f = kv.Value;
+                Player p;
+                if (!game.Players.TryGetValue(StaffOwnerOf(fx), out p))
                     continue;
-                if (fx.Kind == FxKind.StaffStep && Mathf.RoundToInt(fx.Radius) % 10 == 3)
-                {
-                    float age = fx.T - StaffLandAt(3);
-                    V2 at;
-                    if (age < 0f || !staffImpacts.TryGetValue(fx, out at))
-                        continue;
-                    Player owner;
-                    game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius) / 10, out owner);
-                    float R = owner != null ? game.SlamRadiusOf(owner) : Game.StaffSlamRadius;
-                    DrawSlamLight(at, R, age, owner != null ? owner.Disp : fx.Pos, (uint)fx.GetHashCode());
-                }
-                else if (fx.Kind == FxKind.StaffBeam)
-                {
-                    Player owner;
-                    if (game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius), out owner) && !owner.Downed)
-                        DrawBeamLight(owner, fx);
-                }
+                if (f.BlowT >= 0f)
+                    DrawSlamLight(f.Blow, f.BlowR, fx.T - f.BlowT, p.Disp, (uint)LbSeed(f.Blow));
+                if (fx.Kind != FxKind.StaffGather)
+                    continue;
+                foreach (var e in game.Enemies.Values)
+                    if (f.Foes.TryGetValue(e.Id, out float k))
+                        SoftLineFade(p.Disp, e.Disp, 4f, StaffHot.WithAlpha(0.8f * k), StaffGold.WithAlpha(0.5f * k));
+                foreach (var q in game.Players.Values)
+                    if (f.Friends.TryGetValue(q.Id, out float k))
+                        SoftLineFade(p.Disp, q.Disp, 7f, StaffHot.WithAlpha(0.8f * k), StaffGold.WithAlpha(0.6f * k));
+                float age = fx.T - Game.GatherBurst;
+                if (f.BurstT >= 0f && age < 0.34f)
+                    StaffBand(p.Disp, Game.GatherReach * SEase(age / 0.34f) * 0.8f, Game.GatherReach * SEase(age / 0.34f), StaffGold, 0.7f * (1f - age / 0.34f));
             }
         }
 
@@ -652,121 +578,35 @@ namespace Arena
             }
         }
 
-        /// The Lighthouse's beam: haze, cone, core, god rays, motes in the light, the flare at the lantern, and the light on
-        /// whatever stands in it.
-        void DrawBeamLight(Player p, Effect fx)
+        /// A step or Gathering Light with Visual effects off: a plain arc for a cut, a ring for a blow. On, its player's staff is the look.
+        void DrawStaffPlain(Effect fx)
         {
-            float c = fx.T, on = c - Game.LhPlant, t = Time.time;
-            if (on < 0f)
+            var m = QuarterstaffMotion.Of(StaffMoveOf(fx));
+            if (fxOn || m == null)
+                return;
+            game.Players.TryGetValue(StaffOwnerOf(fx), out var p);
+            V2 o = p != null ? p.Disp : fx.Pos;
+            float s = StaffShown(fx, m), aim = p != null ? p.Aim : (fx.Pos2 - fx.Pos).Angle, far = p != null ? Game.StaffFar(p) : 1f;
+            bool gather = fx.Kind == FxKind.StaffGather;
+            if (gather && p != null && !p.StaffGather && fx.T > 0.15f && fx.T < Game.GatherBurst)
+                return;
+            if (m.CutTo > 0f)
             {
-                // the lantern catching as the staff goes up
-                var mp = QuarterstaffMotion.BeamAt(c, Game.LhPlant, Game.LhTime, Game.LhRecover);
-                V2 fl, hd = StaffLantern(p.Disp, StaffBeamAimOf(p, fx), mp, p.Weapon.Reach, out fl);
-                GlowDisc(hd, 40f * SSmooth(c / Game.LhPlant), StaffGold, 0.6f);
+                float f = (s - m.CutTo) / 0.15f;
+                if (s < m.CutFrom || f >= 1f)
+                    return;
+                float a = m.Bearing(m.CutFrom), b = m.Bearing(Mathf.Min(s, m.CutTo)), al = 1f - Mathf.Clamp01(f), turn = Mathf.Min(MathX.Tau, Mathf.Abs(b - a));
+                float r = (m == QuarterstaffMotion.Of(QuarterstaffMotion.Halo) && p != null ? game.HaloRadiusOf(p) : QuarterstaffMotion.BaseReach) * far;
+                Arc(o, r * 0.8f, r * 0.36f, StaffGold.WithAlpha(0.26f * al), 28, aim + Mathf.Min(a, b), turn);
+                Arc(o, r, 3f, StaffHot.WithAlpha(0.9f * al), 28, aim + Mathf.Min(a, b), turn);
                 return;
             }
-            float end = Game.LhTime;
-            float env = SEase(on / 0.12f) * (1f - SSmooth((on - end + 0.15f) / 0.3f));
-            if (env <= 0.005f)
-                return;
-            float aim = StaffBeamAimOf(p, fx), L = Game.LhLength * SEase(on / 0.14f);
-            var m = QuarterstaffMotion.BeamAt(c, Game.LhPlant, Game.LhTime, Game.LhRecover);
-            V2 floor, head = StaffLantern(p.Disp, aim, m, p.Weapon.Reach, out floor);
-            V2 dir = V2.FromAngle(aim), side = dir.Orthogonal();
-            float tanH = Mathf.Tan(Game.LhHalf), flick = 0.94f + 0.06f * Mathf.Sin(t * 23f) * Mathf.Sin(t * 9.1f + 1f);
-            System.Func<float, float> half = d => Game.LhNear + d * tanH;
-            // the cone in three widths: haze, body, core; each soft at its edges and fading along its length
-            StaffCone(head, dir, side, L, d => half(d) * 1.7f, StaffGold, 0.1f * env * flick, 0.2f);
-            StaffCone(head, dir, side, L, half, StaffGold, 0.34f * env * flick, 0.45f);
-            StaffCone(head, dir, side, L * 0.96f, d => 3.5f + d * tanH * 0.32f, StaffHot, 0.75f * env * flick, 0.7f);
-            // god rays drifting across it
-            for (int i = 0; i < 7; i++)
-            {
-                float off = Mathf.Sin(t * (0.5f + i * 0.13f) + i * 1.9f) * 0.8f, len = L * (0.55f + 0.4f * Mathf.Abs(Mathf.Sin(i * 2.3f + t * 0.4f)));
-                V2 rd = V2.FromAngle(aim + off * Game.LhHalf);
-                float a = (0.18f + 0.14f * Mathf.Sin(t * 2.1f + i * 1.3f)) * env;
-                SoftLineFade(head, head + rd * len, 7f + 5f * (i % 3), StaffHot.WithAlpha(a), StaffGold.WithAlpha(0f));
-            }
-            // dust motes caught in the light, carried slowly outward
-            for (int i = 0; i < 30; i++)
-            {
-                float hs = Mathf.Repeat(Mathf.Sin(i * 12.9898f) * 43758.5453f, 1f), hs2 = Mathf.Repeat(Mathf.Sin(i * 78.233f) * 12543.12f, 1f);
-                float d = Mathf.Repeat(hs + t * (0.04f + 0.05f * hs2), 1f) * L;
-                float across = (hs2 - 0.5f) * 1.7f * half(d) + Mathf.Sin(t * 1.3f + i) * 3f;
-                V2 at = head + dir * d + side * across;
-                float tw = 0.5f + 0.5f * Mathf.Sin(t * (3f + hs * 4f) + i), a = env * tw * (1f - d / Mathf.Max(1f, L)) * Mathf.Clamp01(d / 30f);
-                GlowDisc(at, 4f + 3f * hs2, StaffHot, 0.55f * a);
-            }
-            // the far end: the light pooling where it gives out
-            GlowDisc(head + dir * L * 0.92f, half(L) * 0.9f, StaffGold, 0.16f * env);
-            // the flare at the lantern: a glow, a cross of spikes turning slowly, a streak across the beam
-            GlowDisc(head, 46f, StaffGold, 0.6f * env * flick);
-            GlowDisc(head, 16f, StaffHot, 0.95f * env);
-            for (int i = 0; i < 4; i++)
-            {
-                V2 sd = V2.FromAngle(t * 0.5f + i * MathX.Pi / 2f);
-                float sl = (i % 2 == 0 ? 34f : 22f) * env;
-                SoftLineFade(head, head + sd * sl, 4f, StaffHot.WithAlpha(0.8f * env), StaffHot.WithAlpha(0f));
-            }
-            SoftLineFade(head, head + side * 60f * env, 3f, StaffHot.WithAlpha(0.45f * env), StaffGold.WithAlpha(0f));
-            SoftLineFade(head, head - side * 60f * env, 3f, StaffHot.WithAlpha(0.45f * env), StaffGold.WithAlpha(0f));
-            // what stands in it: enemies burn, allies glow green
-            foreach (var e in game.Enemies.Values)
-            {
-                float along;
-                if (e.Hp <= 0f || !Game.InLighthouse(p.Pos, aim, e.Pos, e.Radius, out along) || along > L)
-                    continue;
-                float pulse = 0.6f + 0.4f * Mathf.Sin(t * 18f + e.Id);
-                GlowDisc(e.Pos, e.Radius * 2.2f, StaffAmber, 0.45f * env * pulse);
-                GlowDisc(e.Pos - dir * e.Radius * 0.6f, e.Radius * 0.9f, StaffHot, 0.6f * env);
-                for (int k = 0; k < 3; k++)
-                {
-                    float u = Mathf.Repeat(t * 2.2f + k / 3f + e.Id * 0.37f, 1f);
-                    V2 sp = e.Pos + V2.FromAngle(aim + MathX.Pi + (k - 1) * 0.9f + Mathf.Sin(e.Id + k) * 0.3f) * (e.Radius + 14f * u) + new V2(0f, -10f * u);
-                    GlowDisc(sp, 4f, StaffAmber, 0.8f * (1f - u) * env);
-                }
-            }
-            foreach (var q in game.Players.Values)
-            {
-                float along;
-                if (q.Id == p.Id || q.Downed || !Game.InLighthouse(p.Pos, aim, q.Pos, q.Def.BodyR, out along) || along > L)
-                    continue;
-                GlowDisc(q.Disp, 34f, StaffHealCol, 0.4f * env);
-                for (int k = 0; k < 4; k++)
-                {
-                    float u = Mathf.Repeat(t * 0.9f + k * 0.25f + q.Id * 0.2f, 1f);
-                    V2 at = q.Disp + new V2(Mathf.Sin(k * 2.1f + t) * 12f, -8f - 26f * u);
-                    float a = Mathf.Sin(u * MathX.Pi) * env;
-                    GlowDisc(at, 6f, StaffHealCol, 0.6f * a);
-                    Line(at - new V2(2.5f, 0f), at + new V2(2.5f, 0f), 1.4f, StaffHealCol.WithAlpha(a));
-                    Line(at - new V2(0f, 2.5f), at + new V2(0f, 2.5f), 1.4f, StaffHealCol.WithAlpha(a));
-                }
-            }
-        }
-
-        /// A cone of light from `o` along `dir`, `L` long, half as wide as `half(distance)`: brightest down its middle and near
-        /// the lantern, clear at its sides and fading toward its end (`keep` of the brightness is left at the far end).
-        void StaffCone(V2 o, V2 dir, V2 side, float L, System.Func<float, float> half, Rgba col, float a, float keep)
-        {
-            const int N = 14;
-            Rgba z = col.WithAlpha(0f);
-            for (int i = 0; i < N; i++)
-            {
-                float d0 = L * i / N, d1 = L * (i + 1) / N;
-                float f0 = Mathf.Lerp(1f, keep, (float)i / N) * (1f - Mathf.Pow((float)i / N, 6f)), f1 = Mathf.Lerp(1f, keep, (i + 1f) / N) * (1f - Mathf.Pow((i + 1f) / N, 6f));
-                V2 c0 = o + dir * d0, c1 = o + dir * d1;
-                float h0 = half(d0), h1 = half(d1);
-                Rgba m0 = col.WithAlpha(a * f0), m1 = col.WithAlpha(a * f1), q0 = col.WithAlpha(a * f0 * 0.45f), q1 = col.WithAlpha(a * f1 * 0.45f);
-                // middle to half way out (bright), half way out to the edge (soft), both sides
-                for (int sgn = -1; sgn <= 1; sgn += 2)
-                {
-                    V2 i0 = c0 + side * (sgn * h0 * 0.5f), i1 = c1 + side * (sgn * h1 * 0.5f), e0 = c0 + side * (sgn * h0), e1 = c1 + side * (sgn * h1);
-                    VTri(c0, m0, c1, m1, i1, q1);
-                    VTri(c0, m0, i1, q1, i0, q0);
-                    VTri(i0, q0, i1, q1, e1, z);
-                    VTri(i0, q0, e1, z, e0, z);
-                }
-            }
+            float at = gather ? Game.GatherBurst : m.Land, k = (s - at) / 0.3f, big = gather ? Game.GatherReach : p != null ? game.SlamRadiusOf(p) : Game.StaffSlamRadius;
+            V2 c = gather ? o : o + V2.FromAngle(aim) * (Game.StaffSlamAt * far);
+            if (k < 0f && (!gather || s > Game.GatherFrom))
+                Arc(c, big, 2f, StaffGold.WithAlpha(0.45f), 48);
+            else if (k >= 0f && k < 1f)
+                Arc(c, big * (0.4f + 0.6f * SEase(k)), 7f * (1f - k) + 1f, StaffHot.WithAlpha(0.9f * (1f - k)), 48);
         }
 
         // --- Radiance ---------------------------------------------------------------------------------------------------
@@ -774,7 +614,7 @@ namespace Arena
         /// Five diamonds behind you, each a fifth of the gauge, filling from the middle out; all five pulse when it's full.
         void DrawStaffPips(Player p)
         {
-            if (!fxOn || p.Downed || p.Radiance == 0 && !p.StaffBeam)
+            if (!fxOn || p.Downed || p.Radiance == 0)
                 return;
             float frac = Game.RadianceFrac(p), t = Time.unscaledTime, pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
             bool full = frac >= 1f;

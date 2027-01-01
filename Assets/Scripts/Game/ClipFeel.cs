@@ -165,7 +165,7 @@ namespace Arena
                 }
                 return true;
             }
-            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd || me.Weapon.Id == WeaponId.Rapier || me.Weapon.Id == WeaponId.WindClash)
+            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd || me.Weapon.Id == WeaponId.Quarterstaff || me.Weapon.Id == WeaponId.Rapier || me.Weapon.Id == WeaponId.WindClash)
                 return true;  // (with its own effects: ClipEffect)
             return false;
         }
@@ -231,6 +231,10 @@ namespace Arena
                 case FxKind.HalberdHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         HbBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/HalberdMoves.cs)
+                    return;
+                case FxKind.StaffHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        QlBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/StaffMoves.cs)
                     return;
                 case FxKind.WindHit:
                     if ((int)fx.Pos2.X == game.MyId)

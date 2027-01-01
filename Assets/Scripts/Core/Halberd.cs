@@ -336,7 +336,7 @@ namespace Arena
         // --- Your own game ------------------------------------------------------------------------------------------
 
         int hbCountSeen = -1;
-        float hbStepWait = -1f, hbStepTime, hbStepIn;
+        float stepInWait = -1f, stepInTime, stepInFar;  // (the one weapon in your hands: the Quarterstaff's too)
 
         /// Your own game, every tick: the weapon-action key changes stance, and a step carries you in a little if you're standing still.
         /// True while the Halberd is out (nothing else uses the key then).
@@ -348,7 +348,7 @@ namespace Arena
             if (me.Weapon.Id != WeaponId.Halberd)
             {
                 hbCountSeen = -1;
-                hbStepWait = -1f;
+                stepInWait = -1f;
                 return false;
             }
             LocalHalberdStep(me, move, dt);
@@ -370,36 +370,46 @@ namespace Arena
             return true;
         }
 
-        /// The host counts the steps (Combo): a change in the count is a new one. It takes you in only as far as the first of them, and not while you walk.
+        /// A step in, `at` s from now: `far` px over `time` s.
+        void StepIn(float at, float time, float far)
+        {
+            stepInWait = at;
+            stepInTime = time;
+            stepInFar = far;
+        }
+
+        /// Takes you in when it's due, only as far as the first of them, and not while you walk.
+        void TickStepIn(Player me, V2 move, float dt)
+        {
+            if (stepInWait < 0f || (stepInWait -= dt) >= 0f || !move.IsZero || me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying)
+                return;
+            V2 dir = V2.FromAngle(me.Aim);
+            float fwd = stepInFar;
+            foreach (var e in Enemies.Values)
+            {
+                V2 d = e.Pos - me.Pos;
+                float along = Dot(d, dir), off = Math.Abs(Dot(d, dir.Orthogonal()));
+                if (e.Hp > 0f && along > 0f && off < e.Radius + me.Def.BodyR)
+                    fwd = Math.Min(fwd, along - e.Radius - me.Def.BodyR - 4f);
+            }
+            if (fwd < 2f)
+                return;
+            DashDir = dir;
+            dashSpeed = stepInFar / stepInTime;
+            DashT = ClampToArena(me.Pos + dir * fwd, me.Def.BodyR).DistanceTo(me.Pos) / dashSpeed;
+        }
+
+        /// The host counts the steps (Combo): a change in the count is a new one.
         void LocalHalberdStep(Player me, V2 move, float dt)
         {
-            if (hbStepWait >= 0f && (hbStepWait -= dt) < 0f && move.IsZero && !me.Downed && me.StunT <= 0f && DashT <= 0f && !me.Parrying)
-            {
-                V2 dir = V2.FromAngle(me.Aim);
-                float fwd = hbStepIn;
-                foreach (var e in Enemies.Values)
-                {
-                    V2 d = e.Pos - me.Pos;
-                    float along = Dot(d, dir), off = Math.Abs(Dot(d, dir.Orthogonal()));
-                    if (e.Hp > 0f && along > 0f && off < e.Radius + me.Def.BodyR)
-                        fwd = Math.Min(fwd, along - e.Radius - me.Def.BodyR - 4f);
-                }
-                if (fwd >= 2f)
-                {
-                    DashDir = dir;
-                    dashSpeed = hbStepIn / hbStepTime;
-                    DashT = ClampToArena(me.Pos + dir * fwd, me.Def.BodyR).DistanceTo(me.Pos) / dashSpeed;
-                }
-            }
+            TickStepIn(me, move, dt);
             int count = me.Combo >> 3, step = TwinBladesMotion.StepOf(me.Combo);
             bool news = hbCountSeen >= 0 && count != hbCountSeen && step >= 1 && step <= 4;
             hbCountSeen = count;
             if (!news)
                 return;
             var m = HalberdMotion.Of((me.HbStance == 1 ? (int)HbMove.Thrust : (int)HbMove.Sweep) + step - 1);
-            hbStepWait = m.StepAt;
-            hbStepTime = m.StepTime;
-            hbStepIn = m.StepIn;
+            StepIn(m.StepAt, m.StepTime, m.StepIn);
         }
 
         /// Your own game: until the switch's next move (Hook or Whirl) is ready, s.
