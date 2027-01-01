@@ -201,7 +201,7 @@ namespace Arena
         public float TideLocalCd => tideLocalCd;
 
         /// The Tide's radius `age` seconds after it's let go (eases out to its full reach).
-        public static float TideRadius(float age, float reach) => TideR0 + (reach - TideR0) * WcEase(age / TideTravel);
+        public static float TideRadius(float age, float reach) => TideR0 + (reach - TideR0) * WindClashMotion.Out(age / TideTravel);
 
         /// Your own game: Alt with the Blood Blast. True when it sent something (LocalWeaponDash stops there).
         bool LocalTide(Player me, V2 aimAt, bool pressed, float dt)

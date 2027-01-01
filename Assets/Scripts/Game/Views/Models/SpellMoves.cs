@@ -40,6 +40,8 @@ namespace Arena
             public bool Left, Tagged, Gale, Ball, Lift;  // (Lift: holding a Meteor up)
             public float BallAt = -9f;
             public V2 Stood;                    // where it was at Clock
+            public Effect Wind;                 // Wind Clash: the move it last began (WindClashMoves.cs)
+            public float Rate = 1f;             // how fast the clip runs (that one's fire rate)
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
         }
         readonly Dictionary<int, CmBody> cmBodies = new Dictionary<int, CmBody>();
@@ -64,9 +66,12 @@ namespace Arena
             float now = KtClock, dt = Mathf.Clamp(now - b.Clock, 0f, 0.05f);
             bool fresh = b.Weapon != p.Weapon.Id || now - b.Clock > 0.25f || now < b.Clock;
             CmRest(p, c, b.Rest);
+            bool stands = WgStands(p, p.Disp - b.Stood, dt);  // (Wind Clash's stances have feet of their own)
+            if (stands)
+                CmFeet(WgGuards[p.WcStance & 1], b.Rest);
             if (fresh)
             {
-                b.Weapon = p.Weapon.Id; b.Clip = null; b.Hold = CmHold.None; b.Free = b.Step = 0f; b.Gone = now - 9f;
+                b.Weapon = p.Weapon.Id; b.Clip = null; b.Hold = CmHold.None; b.Free = b.Step = 0f; b.Gone = now - 9f; b.Wind = null;
                 b.Trails[0].Clear(); b.Trails[1].Clear();
                 System.Array.Copy(b.Rest, b.Base, KtN);
             }
@@ -84,11 +89,11 @@ namespace Arena
             CmLetGo(b, now, fresh, v);
 
             // the last thing it cast, over that
-            float s = now - b.At, free = 0f;
-            bool steps = hold != null && hold.T[KtFootR] != null;
+            float s = (now - b.At) * b.Rate, free = 0f;
+            bool steps = stands || hold != null && hold.T[KtFootR] != null;
             if (b.Clip != null)
             {
-                float back = KtSoft((s - b.Clip.End) / b.Out), into = KtSoft(s / CmIn);
+                float back = KtSoft((s - b.Clip.End) / b.Out), into = b.Wind != null && !b.Cast ? 1f : KtSoft(s / CmIn);
                 if (back >= 1f)
                     b.Clip = null;
                 else
@@ -151,8 +156,16 @@ namespace Arena
                 float u = p.Def.BodyR / 18f;
                 CmPut(v, KtHand, 13f / MsHeroU, 4.5f / MsHeroU, MsHeldZ); CmPut(v, KtLeft, (13f + off * (0.8f + 0.2f * u) / u) / MsHeroU, 4.5f / MsHeroU, MsHeldZ);
             }
+            var rest = p.Weapon.Id == WeaponId.WindClash ? WgGuards[p.WcStance & 1] : c.Rest;
             for (int k = 0; k < KtN; k++)
-                v[k] = c.Rest.At(k, 0f, v[k]);
+                if (rest == c.Rest || k < KtFootR || k >= KtCut)
+                    v[k] = rest.At(k, 0f, v[k]);
+        }
+
+        static void CmFeet(KtClip rest, float[] v)
+        {
+            for (int k = KtFootR; k < KtCut; k++)
+                v[k] = rest.At(k, 0f, v[k]);
         }
 
         static void CmPut(float[] v, int k, float x, float y, float z)
@@ -252,13 +265,6 @@ namespace Arena
                     v[KtTwist] -= 15f * Mathf.Sin(a) * on; v[KtSide] += 4f * Mathf.Cos(a) * on;
                     break;
                 }
-                case CmHold.Tempest:
-                {
-                    float a = t * 6f;
-                    CmAdd(v, KtHand, 5f * Mathf.Cos(a) * on, 2f * Mathf.Sin(a) * on, 3f * Mathf.Sin(a) * on); CmAdd(v, KtLeft, -5f * Mathf.Cos(a) * on, 2f * Mathf.Sin(a) * on, -3f * Mathf.Sin(a) * on);
-                    v[KtTwist] += 9f * Mathf.Sin(a) * on;
-                    break;
-                }
                 case CmHold.Gather:  // leant into the push of it, weaving
                     CmAdd(v, KtHand, -1.6f * on, 0f, 0f); CmAdd(v, KtLeft, -1.6f * on, 0f, 0f);
                     v[KtTwist] += 4f * Mathf.Sin(t * 2.6f) * on; v[KtSide] += 2f * Mathf.Sin(t * 1.9f + 1f) * on;
@@ -283,7 +289,7 @@ namespace Arena
             System.Array.Copy(b.Now, b.From, KtN);
             foreach (int k in KtRound)
                 b.From[k] -= 360f * Mathf.Round(b.From[k] / 360f);
-            b.Clip = clip; b.El = el; b.Move = move; b.Cast = cast; b.At = now - age; b.Out = cast ? 0.32f : 0.2f;
+            b.Clip = clip; b.El = el; b.Move = move; b.Cast = cast; b.At = now - age; b.Out = cast ? 0.32f : 0.2f; b.Rate = 1f;
             if (gone >= 0f)
                 b.Gone = now + gone;
         }
@@ -431,13 +437,7 @@ namespace Arena
                 }
                 case WeaponId.WindClash:
                 {
-                    hold = p.WcTempestT > 0f ? CmHold.Tempest : CmHold.None;
-                    var wave = CmFx(FxKind.WindWave, p, 4);
-                    if (CmNew(b, 1, wave, fresh))
-                    {
-                        int step = System.Math.Abs((int)wave.Pos2.Y) % 4;
-                        CmPlay(b, step < 2 ? CmMove.WindSwipe : step == 2 ? CmMove.WindLance : CmMove.WindRing, wave.T, step == 1, 0.1f);
-                    }
+                    WgWatch(p, b, fresh);  // (WindClashMoves.cs)
                     break;
                 }
                 case WeaponId.Flamethrower: case WeaponId.WaterGun: case WeaponId.GaleGun:

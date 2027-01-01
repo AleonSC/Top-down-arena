@@ -37,7 +37,7 @@ namespace Arena
         public const byte HoneyOn = 35;           // Honeybee Staff: on
         public const byte HoneyOff = 36;          // Honeybee Staff: off
         public const byte NunGuard = 37;          // Nunchaku: guard
-        public const byte Tempest = 38;           // Wind Clash: Tempest
+        public const byte WcStance = 38;          // Wind Clash: stance, by Tailwind or Thunderclap
         public const byte Embolus = 39;           // Embolus Spears
         public const byte BraceOn = 40;           // Bulwark Barrier: brace on
         public const byte BraceOff = 41;          // Bulwark Barrier: brace off

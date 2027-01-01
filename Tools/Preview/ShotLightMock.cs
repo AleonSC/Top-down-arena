@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // LIGHTCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; lightmock.sh runs it, 3 players): a move of the Lightbringer's rework acted out by the real figure, sword, allies and
-// enemies in the real arena (LightMock below); `today` and `today-alt` are the ones in the game, played by the game (Daybreak and Blinding Dawn, built from these picks). A mockup: nothing else is played by the game's rules, no damage
+// enemies in the real arena (LightMock below); `today` and `today-alt` are the ones in the game, played by the game (Daybreak and Searing Dawn, built from these picks). A mockup: nothing else is played by the game's rules, no damage
 // or healing is dealt; Docs/LightbringerRework.md says what each is. lightmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static readonly Kit[] LkKits = { Kit.Soldier, Kit.Soldier };
