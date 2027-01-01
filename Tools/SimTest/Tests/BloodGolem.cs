@@ -151,6 +151,7 @@ static partial class Program
         step(dt);
         alt = false;
         Check(Math.Abs(coats0 - me.GolCoats - 1f) < 0.01f, "Hurl Clot tears off a coat");
+        Check(me.LashAltT <= 0f && !g.Effects.Any(x => x.Kind == FxKind.LashStep), "and the Blood Lash's own Alt stays put away");
         step(Game.GolClotFlight + 0.1f);
         Check(target.MaxHp - target.Hp > Game.GolClotDamage * dmg * 0.9f, "the clot splashes where it lands (60)");
         Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.BloodPool && z.Pos.DistanceTo(target.Pos) < 5f), "it leaves a Gore Mortar pool");

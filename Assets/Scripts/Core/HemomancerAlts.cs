@@ -80,9 +80,14 @@ namespace Arena
             return true;
         }
 
+        /// The Blood Golem and the Sacrificial Ritual's spirit put your weapon away, its Alt too: the key is theirs.
+        static bool HaPutAway(Player p) => GolOn(p) || SacOn(p);
+
         /// Your own game: would the press do anything? (Those that need something do nothing, and spend no cooldown, without it.)
         bool HaCanLocal(Player me, int k, V2 aimAt)
         {
+            if (HaPutAway(me))
+                return false;
             switch (k)
             {
                 case 0: return NewestPool(me) != null;
@@ -99,7 +104,7 @@ namespace Arena
             int k = Array.IndexOf(HaKinds, (byte)kind);
             if (k < 0)
                 return false;
-            if (p.Weapon.Id != HaWeapons[k] || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
+            if (p.Weapon.Id != HaWeapons[k] || p.Downed || p.StunT > 0f || HaPutAway(p) || State == MatchState.GameOver)
                 return true;
             switch (k)
             {
