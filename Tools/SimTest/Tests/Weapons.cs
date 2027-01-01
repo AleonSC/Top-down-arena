@@ -6,7 +6,7 @@ using System.Threading;
 using Arena;
 
 // Weapons: every weapon over the network, the Air Cannon, Quarterstaff and Tank Knight, extra projectiles,
-// range and aim, and the Frost Lance, Storm Hammer, Golem Staff, Bone Guard, Light Cone, Sanguine Orb and Fireball.
+// range and aim, and the Frost Lance, Storm Hammer, Golem Staff, Bone Guard, Light Cone and Fireball.
 // More in WeaponsByKit.cs and WeaponsSpecial.cs.
 static partial class Program
 {
@@ -675,6 +675,7 @@ static partial class Program
                 case WeaponId.BoneGuard: ok = b[2] == a[2] + 2; break;                     // guards block bullets around you
                 case WeaponId.WolfWhistle: case WeaponId.WispLantern: ok = b[2] == a[2] + 2 && ratio > 1.1f; break;
                 case WeaponId.RadiantOrb: ok = a[2] == 0 && b[2] == 2 && ratio > 1.1f; break;  // the orbs mostly guard and heal you
+                case WeaponId.SanguineOrb: ok = ratio > 1.1f; break;  // one ball, heavier
                 case WeaponId.IronFist: case WeaponId.VectorBlade: case WeaponId.StasisGun:  // the robot weapons: the robot does the fighting; extras widen the basic attack
                 {
                     me.Stats.ExtraShots = 0;
@@ -769,7 +770,7 @@ static partial class Program
                 me.Pos = new V2(120f, 450f);
                 me.Aim = 0f;
                 float range = g.WeaponRange(me);
-                if (w.Id == WeaponId.RadiantOrb || w.Id == WeaponId.SpiritFan)
+                if (w.Id == WeaponId.RadiantOrb || w.Id == WeaponId.SanguineOrb || w.Id == WeaponId.SpiritFan)
                 {
                     // (The Spirit Fan: its draw.) The spike's blast at its reach (the aim line's end) touches an enemy against its edge but not one just past it.
                     Func<float, bool> Touches = gap =>
@@ -777,7 +778,7 @@ static partial class Program
                         g.Enemies.Clear();
                         var dummy = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", flags).Invoke(g, new object[] { EnemyType.Grunt, new V2(120f, 450f), 0f, 0, false });
                         dummy.Hp = dummy.MaxHp = 1e5f; dummy.SpawnT = 0f;
-                        V2 at = new V2(120f + range + (w.Id == WeaponId.RadiantOrb ? Game.OrbSpikeRadius(me) : 0f) + dummy.Radius + gap, 450f);
+                        V2 at = new V2(120f + range + (w.Id == WeaponId.RadiantOrb ? Game.OrbSpikeRadius(me) : w.Id == WeaponId.SanguineOrb ? Game.VolleyBurstRadius(me) : 0f) + dummy.Radius + gap, 450f);
                         for (int f = 0; f < 240; f++)
                         {
                             dummy.Pos = at; dummy.FrozenT = 1f; me.Pos = new V2(120f, 450f);
@@ -1674,78 +1675,6 @@ static partial class Program
         for (int f = 0; f < 150; f++) { foe.BoneMarkT = 99f; play(1f / 60f, false, from); }
         bool slammed = g.Effects.Exists(x => x.Kind == FxKind.BoneSlam) || foe.Hp < foe.MaxHp;
         Check(slammed && foe.Hp < foe.MaxHp, "the Colossus walks to a marked enemy and slams it");
-        host.Leave(""); client.Leave("");
-    }
-
-    static void SanguineOrbTest(float dt)
-    {
-        // The Sanguine Orb: flies straight, homes at the last moment, circles in and coats the enemy (its hit and a bleed
-        // stack land as it closes), charging the heal reserve; with enough reserve it coats a hurt ally in healing blood.
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var volley = typeof(Game).GetMethod("FireVolley", flags);
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        int port = nextPort++;
-        var host = HostAs(new Session { AutoStart = 2 }, port, false, "Healer", Role.Healer, 0, 0, Kit.Hemomancer);
-        var client = JoinAs(port, false, "Tank", Role.Tank, 0);
-        var s = new[] { host, client };
-        WaitForGame(host, client, dt);
-        var g = host.Game;
-        Run(s, dt, 6, () => g.State == MatchState.Fighting);
-        var me = g.Players[1];
-        var ally = g.Players[2];
-        g.DevSetGod(1, true); g.DevSetGod(2, true);
-        g.Bot = client.Game.Bot = false;
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.SanguineOrb);
-        V2 from = new V2(300f, 450f), allyAt = new V2(300f, 200f);
-        var keep = new List<Enemy>();
-        Action<float> play = secs =>
-        {
-            for (int f = 0; f < secs * 60; f++)
-            {
-                foreach (var e in g.Enemies.Values) if (!keep.Contains(e)) e.Hp = 0f;
-                foreach (var e in keep) e.FrozenT = 1f;
-                me.Pos = from; ally.Pos = client.Game.Me.Pos = allyAt;  // the client sends its own position
-                host.Poll(); g.FixedStep(dt, new PlayerInput()); g.Update(dt);
-                client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
-            }
-        };
-        Func<V2, Enemy> dummy = at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; keep.Add(e); return e; };
-        play(0.3f);
-        me.BloodReserve = 0f;
-        // An enemy 40 px off the line of fire: the orb homes onto it at the last moment. One 150 px off is left alone.
-        var near = dummy(from + new V2(260f, 40f));
-        var wide = dummy(from + new V2(200f, 150f));
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        float caught = -1f;
-        for (int f = 0; f < 90 && caught < 0f; f++) { play(1f / 60f); if (g.Effects.Any(fx => fx.Kind == FxKind.BloodCoat)) caught = f / 60f; }
-        float during = near.MaxHp - near.Hp;
-        play(Game.CoatTime + 0.05f);
-        float hit = near.MaxHp - near.Hp, bleed1 = near.BleedDps;
-        Console.WriteLine("  sanguine orb: caught after {0:0.00} s; {1:0.0} while circling, {2:0.0} once covered; bleed {3:0.0}/s; reserve {4:0}; the wide one {5:0.0}",
-            caught, during, hit, bleed1, me.BloodReserve, wide.MaxHp - wide.Hp);
-        Check(caught > 0f && during == 0f && hit > 0f && wide.Hp == wide.MaxHp, "a Sanguine Orb homes onto an enemy near its path at the last moment, circles it, and hits once it's covered");
-        Check(near.BleedT > 0f && Math.Abs(me.BloodReserve - Game.ReserveGain) < 0.5f && client.Game.Players[1].BloodReserve == me.BloodReserve,
-            "covering an enemy makes it bleed and charges the heal reserve (and the client sees it)");
-        volley.Invoke(g, new object[] { me, (near.Pos - from).Angle, 0 });
-        play(1f);
-        Check(near.BleedDps > bleed1 * 1.5f, "each orb that covers an enemy adds a bleed stack");
-        keep.Clear(); near.Hp = wide.Hp = 0f;
-        // Shooting a hurt ally: nothing without enough reserve, a coat of healing blood with it.
-        ally.Hp = ally.MaxHp * 0.3f;
-        me.BloodReserve = Game.AllyCoatCost - 1f;
-        volley.Invoke(g, new object[] { me, (allyAt - from).Angle, 0 });
-        play(0.8f);
-        bool noCoat = ally.CoatT <= 0f;
-        me.BloodReserve = Game.AllyCoatCost + 5f;
-        float h0 = ally.Hp;
-        volley.Invoke(g, new object[] { me, (allyAt - from).Angle, 0 });
-        play(0.8f);
-        bool coated = ally.CoatT > 0f && client.Game.Players[2].CoatT > 0f;
-        float reserveLeft = me.BloodReserve;
-        play(Game.AllyCoatTime);
-        Console.WriteLine("  sanguine orb: ally coated {0} (without reserve {1}); reserve left {2:0}; healed {3:0.0}", coated, !noCoat, reserveLeft, ally.Hp - h0);
-        Check(noCoat && coated && Math.Abs(reserveLeft - 5f) < 0.5f && ally.Hp - h0 >= Game.AllyCoatHeal - 1f && ally.Hp - h0 < Game.AllyCoatHeal + 6f,  // (plus a little from the healer's aura)
-            "with 25 reserve an orb coats a hurt ally in healing blood (30 health over 4 s); without it, nothing");
         host.Leave(""); client.Leave("");
     }
 

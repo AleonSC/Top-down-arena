@@ -4,7 +4,7 @@ namespace Arena
     /// file and plugs in here, so the groups never edit the same lines.
     ///   - SoldierElementAlts.cs: Burst SMG (Mag Dump), Radiant Orb (Supernova), Chain Light (Chain Wheel)
     ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Uproot), Wisp Lantern (Lock-Up, LockUp.cs), Spirit Chalk (Whale Breach, Chalk.cs), Imp Caller (Ring Dance, ImpCaller.cs)
-    ///   - HemomancerAlts.cs: Gore Mortar (Burst Pool), Leech Tendrils (Reel), Transfusion Darts (Blood Bond), Sanguine Orb (Outpour),
+    ///   - HemomancerAlts.cs: Gore Mortar (Burst Pool), Leech Tendrils (Reel), Transfusion Darts (Blood Bond), Sanguine Orb (Crimson Maw),
     ///     Vein Tether (Snap)
     ///   - NinjaEngineerAlts.cs: Spirit Fan (Great Fan, GreatFan.cs), Iron Fist (Ram), Stasis Gun (Triage), Vector Blade (Overdrive)
     /// Each goes over Msg.WeaponDash with its WeaponAlt kind (85-101): LocalWeaponDash calls LocalLateAlts, HostWeaponDash calls

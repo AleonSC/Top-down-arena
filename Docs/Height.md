@@ -12,7 +12,7 @@ A heavy finisher throws enemies in the air. While one is up, **any** teammate's 
 
 | Rule | As built |
 |---|---|
-| Who launches | One move each: **Warhammer** the Upswing (the Slam then drives them back down) · **Greatsword** Skyrip (the Cartwheel and the Crater then catch them in the air: about 10% more damage over the whole chain) · **Quarterstaff** Lantern Slam · **Arc Knuckles** the Rising Uppercut (you go up with them) · **Spirit Fan** the Lift (its Downburst catches them in the air) and the Great Fan · **Blood Brawler** Uppercut and Double Rise, as now |
+| Who launches | One move each: **Warhammer** the Upswing (the Slam then drives them back down) · **Greatsword** Skyrip (the Cartwheel and the Crater then catch them in the air: about 10% more damage over the whole chain) · **Quarterstaff** Lantern Slam · **Arc Knuckles** the Rising Uppercut (you go up with them) · **Spirit Fan** the Lift (its Downburst catches them in the air) and the Great Fan · **Sanguine Orb** the Spike and the Crimson Maw's throw · **Blood Brawler** Uppercut and Double Rise, as now |
 | Time in the air | **0.7 s** (Skyrip 1 s, so the Crater reaches them), stunned (it can't move, shoot or hurt you by touch) |
 | Follow-up | **+25% damage** from anyone (the Blood Brawler's number now). A small "airborne" mark over it, and one clear sound |
 | Can't be launched | Heavies, bosses and what never moves (eggs, wells, portals): they take the hit and stay down |

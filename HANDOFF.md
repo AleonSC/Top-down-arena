@@ -354,6 +354,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Spirit Fan's rework mockups:** `Tools/Preview/fanmock.sh <every>[,<from>,<to>] <look> ...` (`today today-alt updraft weasel flock great screen glide crane`): each as a video and a sheet (`Docs/SpiritFanRework.md`).
 - **The Vein Tether's rework mockups:** `Tools/Preview/veinmock.sh <every> <look> ...` (`today today-alt beat twine stream rebound lamprey tree cradle wire`): each as a video and a sheet (`Docs/VeinTetherRework.md`).
 - **The Sanguine Orb's rework mockups:** `Tools/Preview/sangmock.sh <every>[,<from>,<to>] <look> ...` (`today today-alt volley moons bats drown roll maw strings`): each as a video and a sheet (`Docs/SanguineOrbRework.md`).
+- **The Sanguine Orb, for real:** `Tools/Preview/sangclip.sh <every> [fire] [alt]`: Blood Volley and the Crimson Maw through the real game, as a video and a sheet; `volley` and `maw` of the mockups are these, `today` and `today-alt` are now them too.
 - **The Spirit Fan, for real:** `Tools/Preview/fanclip.sh <every> [fire] [alt]`: Updraft and the Great Fan through the real game, as a video and a sheet; `updraft` and `great` of the mockups are these, `today` and `today-alt` are now them too.
 - **The Lightbringer's rework mockups:** `Tools/Preview/lightmock.sh <every>[,<from>,<to>] <id> ...` (`today today-alt sparks daybreak bell arise guardian flash path`): each as a video and a sheet; `daybreak` and `flash` are now the game's, `today` and `today-alt` play them (`Docs/LightbringerRework.md`).
 - **The Shuriken's rework mockups:** `Tools/Preview/starmock.sh <every>[,<from>,<to>] <id> ...` (`today today-alt crosscut skip buzzsaw star ink pool ride`): each as a video and a sheet; `today` and `today-alt` are the game's own, now the built `skip` and `ride` (`Docs/ShurikenRework.md`).
@@ -493,7 +494,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   `DEVSIDE=1` / `DEVSHEET=4..7` / `DEVWIN=x,y,w,h` / `DEVFOLD=1` / `DEVFADE=<0-1>` (F1 dock (window: place, folded, AUTO HIDE faded that far in): stat editor, sheet: upgrades, enemies, snapshots, gadgets, chests and relics; `SPAWNERMODE=1` the enemy sheet's Spawner row), `DEVSPAWNER=1` (two dev spawner pads in the world), `SHOCK=<s>` (the Shockwave ability that long after the cast, played through the game; `SHOCKCAP=1` mastered), `HAMMER=1` (Storm
   Hammers in flight and an electrified enemy arcing), `BOULDER=<draw secs>` (the Golem Staff charging, with its
   landing marker, and boulders in flight), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
-  Shuriken, Chain Light, Sanguine Orb coating, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4
+  Shuriken, an ally coated in healing blood, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4
   bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's Murmuration and Iron Maiden), `HOOK=<piece 1 to 6>,<s into it>` (a Kusarigama's string, 6: its Dragnet). Env flags: `KNIGHT=<weapon>`,
   `POSE=1`, `THRUST=<0..1>`, `BOW=<draw>`, `MASTERY=1`, `KIT=n` with mode `kitgrid` (every role and weapon of a class,
   drawn big), `NINJA=<weapon>` / `BLOOD=<weapon>` (like `KNIGHT=`), `MOUSE=x,y`, `AIMLINE=<px>` (mouse that far from

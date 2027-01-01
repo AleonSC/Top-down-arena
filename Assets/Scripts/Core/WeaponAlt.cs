@@ -93,7 +93,7 @@ namespace Arena
         public const byte BurstPool = 94;         // Gore Mortar: Burst Pool (HemomancerAlts.cs)
         public const byte Reel = 95;              // Leech Tendrils: Reel (HemomancerAlts.cs)
         public const byte BloodBond = 96;         // Transfusion Darts: Blood Bond (HemomancerAlts.cs)
-        public const byte Outpour = 97;           // Sanguine Orb: Outpour (HemomancerAlts.cs)
+        public const byte CrimsonMaw = 97;        // Sanguine Orb: the Crimson Maw (CrimsonMaw.cs)
         public const byte VeinSnap = 98;          // Vein Tether: Snap (HemomancerAlts.cs)
         public const byte Ram = 99;               // Iron Fist: Ram (NinjaEngineerAlts.cs)
         public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)

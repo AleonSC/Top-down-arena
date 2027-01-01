@@ -47,22 +47,6 @@ namespace Arena
             }
         }
 
-        /// A Sanguine Orb circling in on the enemy it caught (FxKind.BloodCoat): drops spiral in and close over it,
-        /// following the enemy (its id rides in Pos2.X), until it's covered in blood.
-        void DrawBloodCoatFx(Effect fx, float f, float t)
-        {
-            Enemy e;
-            V2 at = game.Enemies.TryGetValue((int)fx.Pos2.X, out e) ? e.Disp : fx.Pos;
-            float r = fx.Radius, ring = (r + 24f) * (1f - f) + r * 0.6f * f;
-            for (int k = 0; k < 4; k++)
-            {
-                V2 d = V2.FromAngle(f * MathX.Tau * 1.6f + k * MathX.Tau / 4f);
-                DrawDrop(at + d * ring, 3f + 1.5f * f, d.Orthogonal(), BloodRed.WithAlpha(0.9f));
-            }
-            Arc(at, ring, 2f, BloodRed.WithAlpha(0.5f * f), 24);  // the blood joining up round it
-            Circle(at, r * (0.4f + 0.6f * f), BloodRed.WithAlpha(0.3f * f), 16);
-        }
-
         /// A player coated in a Sanguine Orb's healing blood: a red sheen with drops running off.
         void DrawHealingCoat(Player p, float t)
         {
@@ -434,17 +418,6 @@ namespace Arena
                     SetColor(BloodWine);
                     Quad(b.Pos + dir * 8f, b.Pos + side * 2.6f, b.Pos - dir * 8f, b.Pos - side * 2.6f);
                     Line(b.Pos - dir * 2f, b.Pos + dir * 5f, 1.2f, BloodGloss);
-                    break;
-                case Defs.SanguineShot:  // a glossy orb
-                    TaperTrail(b, 10, b.Radius * 1.9f, rim, 0.45f);
-                    if (ShotFlies("BloodOrb", b))
-                    {
-                        ShotPart("BloodOrb", b, b.Pos, dir.Angle, (b.Radius + 3f) / 7.5f, t * 5f);
-                        break;
-                    }
-                    Circle(b.Pos, b.Radius + 3.2f, rim, 16);
-                    Circle(b.Pos, b.Radius + 1f, BloodWine, 16);
-                    Circle(b.Pos + new V2(-1.8f, -2f), b.Radius * 0.3f, BloodGloss, 8);
                     break;
                 case Defs.BloodBrawlerShot:  // a long bone shaft, a streak in the owner's colour behind
                     TaperTrail(b, 7, 7f, rim, 0.5f);
