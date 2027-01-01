@@ -61,8 +61,7 @@ namespace Arena
         public const byte Ravager = 61;           // Blood Ravager
         public const byte IronMaiden = 62;        // Needle Swarm: the Iron Maiden (NeedleSwarm.cs)
         public const byte ToriiGate = 63;         // Ofuda: Torii Gate (ToriiGate.cs)
-        public const byte TessenOn = 64;          // Twin Tessen: on
-        public const byte TessenOff = 65;         // Twin Tessen: off
+        public const byte SwallowDance = 64;      // Twin Tessen: Swallow Dance
         public const byte ArmBash = 66;           // Iron Armadillo: bash
         public const byte BumbleBurst = 67;       // Bumble Remote: burst
         public const byte HiveCall = 68;          // Hive Censer: call

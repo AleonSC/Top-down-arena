@@ -6,11 +6,10 @@ using Arena;
 // The Healer Ninja's fourth weapon, the Twin Tessen (TwinTessen.cs).
 static partial class Program
 {
-    /// Holding Fire runs the Crane Dance: the Left Flick hits ahead and heals an ally it brushes, the steps chain to the Crane
-    /// Bloom (the only one that reaches far), the Petal Spin's petals heal the hurt ally, the Bloom gives Tailwind; hits fill
-    /// Breeze (seen on the other screen); a pause starts the dance over. Alt held: the fans pull back (you slow, no attacks), letting
-    /// go throws enemies back, turns enemy shots round, heals the ally and starts the 9 s cooldown; a full Breeze makes it a Typhoon
-    /// that stuns and empties the bar; Divine Wind is its card.
+    /// Holding Fire runs the Paper Crane: the Great Unfurl cuts what's ahead three times and brushes an ally, the Silk Whirl draws enemies in,
+    /// the Lotus throws them up, ten cranes come down on them, the Great Crane turns shots round, goes far and gives Tailwind; petals heal
+    /// the hurt ally; hits fill Breeze (seen on the other screen); a pause or the parry starts it over. Alt, one tap: the Swallow Dance goes
+    /// past four enemies and home, nothing hurts you, the fans shut on everyone round it, 6 s; a full Breeze: two more; Divine Wind is its card.
     static void TwinTessenTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -50,93 +49,145 @@ static partial class Program
         float unit = me.Weapon.Damage * me.Stats.DmgMult;
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
 
-        // the Crane Dance, Fire held
-        var ahead = Dummy(EnemyType.Grunt, from + new V2(80f, -20f));
-        var far = Dummy(EnemyType.Grunt, from + new V2(200f, 0f));
-        var behind = Dummy(EnemyType.Grunt, from + new V2(-90f, 0f));
+        // the Paper Crane, Fire held
+        Func<int, float, bool> UntilStep = (step, secs) =>
+        {
+            for (int f = 0; f < secs / dt; f++)
+            {
+                if (TessenMotion.StepOf(me.Combo) == step) return true;
+                Step(dt, true, false);
+            }
+            return false;
+        };
+        var ahead = Dummy(EnemyType.Grunt, from + new V2(90f, -20f));
+        var far = Dummy(EnemyType.Grunt, from + new V2(250f, 0f));
+        var behind = Dummy(EnemyType.Brute, from + new V2(-120f, 0f));
         ally.Hp = ally.MaxHp * 0.3f;
         float allyHp0 = ally.Hp;
-        Step(0.17f, true, false);
-        Check(Math.Abs(took(ahead) - unit) < 0.6f, "the Left Flick hits the enemy ahead for 10 (" + took(ahead).ToString("0.#") + ")");
+        Step(0.5f, true, false);
+        Check(Math.Abs(took(ahead) - unit * 2.2f) < 0.6f, "the Great Unfurl cuts the enemy ahead three times, for 22 (" + took(ahead).ToString("0.#") + ")");
         Check(took(far) == 0f && took(behind) == 0f, "and not one far off or behind");
-        Check(ally.Hp > allyHp0 + 3f, "it heals the ally it brushes (" + (ally.Hp - allyHp0).ToString("0.#") + ")");
-        Check(me.TtBreeze > 0, "the hit fills Breeze (" + me.TtBreeze + ")");
-        int maxStep = 0;
-        bool spinSeen = false, bloomFar = false;
-        for (int f = 0; f < 1.6f / dt; f++)
-        {
-            int st = Game.TtStepOf(me.Combo);
-            if (st == 4) spinSeen = true;
-            if (maxStep < 5 && took(far) > 0f) bloomFar = true;  // (hit before the Bloom: only the Bloom should reach it)
-            maxStep = Math.Max(maxStep, st);
-            Step(dt, true, false);
-        }
-        Check(maxStep == 5, "the steps chain up to the Crane Bloom (" + maxStep + ")");
-        Check(!bloomFar && took(far) >= unit * 2.8f - 0.6f, "only the Crane Bloom reaches the enemy 200 px off, for 28 (" + took(far).ToString("0.#") + ")");
-        Check(spinSeen && client.Game.Effects.Any(e => e.Kind == FxKind.TessenStep), "the other screen sees the steps (FxKind.TessenStep)");
-        Check(ally.TtTailT > 0f, "the Crane Bloom gives the ally in it Tailwind (" + ally.TtTailT.ToString("0.0") + " s)");
-        Check(client.Game.Players[1].TtBreeze == me.TtBreeze && me.TtBreeze > 0, "Breeze reaches the other screen (" + client.Game.Players[1].TtBreeze + ")");
+        Check(ally.Hp > allyHp0 + 9f, "it heals the ally it reaches 10 (" + (ally.Hp - allyHp0).ToString("0.#") + ")");
+        Check(me.TtBreeze > 0, "the hits fill Breeze (" + me.TtBreeze + ")");
+        Check(client.Game.Effects.Any(e => e.Kind == FxKind.TessenStep), "the other screen sees the steps (FxKind.TessenStep)");
 
-        // the Petal Spin's petals fly to the hurt ally
+        Check(UntilStep(2, 1f), "then the Silk Whirl");
+        ahead.Pos = from + new V2(180f, 0f);
+        float took0 = took(ahead);
+        Step(0.85f, true, false);
+        Check(ahead.Pos.DistanceTo(from) < 130f && took(ahead) > took0 + unit * 2f, "it draws an enemy 180 px off in close (" + ahead.Pos.DistanceTo(from).ToString("0") + " px) and cuts it over and over (" + (took(ahead) - took0).ToString("0.#") + ")");
+
+        Check(UntilStep(3, 1f), "then the Lotus");
+        ahead.Pos = from + new V2(100f, 0f);
+        took0 = took(ahead);
+        bool up = false, petals = false;
         ally.Hp = ally.MaxHp * 0.3f;
         allyPos = from + new V2(-200f, 0f);  // out of every step's reach: only petals can heal it
-        Step(1.0f, false, false);
-        Check(Game.TtStepOf(me.Combo) == 0 || me.ComboT <= 0f, "a pause starts the dance over");
-        float hp0 = ally.Hp;
-        bool petals = false;
-        for (int f = 0; f < 1.6f / dt; f++)
-        {
-            Step(dt, true, false);
-            petals |= client.Game.Effects.Any(e => e.Kind == FxKind.TessenPetals);
-        }
-        Check(petals && ally.Hp >= hp0 + Game.TtPetals * Game.TtPetalHeal - 0.5f, "the Petal Spin's petals heal the hurt ally 6 x 5 (" + (ally.Hp - hp0).ToString("0.#") + ")");
+        for (int f = 0; f < 1f / dt; f++) { Step(dt, true, false); up |= ahead.AirT > 0f; petals |= client.Game.Effects.Any(e => e.Kind == FxKind.TessenPetals); }
+        Check(up && Math.Abs(took(ahead) - took0 - unit * 2.6f) < 0.6f, "it throws up the enemy it opens under and closes on it, for 26 (" + (took(ahead) - took0).ToString("0.#") + ")");
+        Step(0.35f, true, false);
+        Check(petals && Math.Abs(ally.Hp - ally.MaxHp * 0.3f - 3f * Game.TtPetalHeal) < 0.6f, "its 3 petals heal the hurt ally 15 (" + (ally.Hp - ally.MaxHp * 0.3f).ToString("0.#") + ")");
 
-        // Kamikaze Gust: hold, then let go
-        Step(1.0f, false, false);
+        Check(UntilStep(4, 1f), "then the Thousand Cranes");
+        foreach (var e in new[] { ahead, far, behind }) e.Hp = e.MaxHp;
+        int cranes = 0;
+        for (int f = 0; f < 0.9f / dt; f++) { Step(dt, true, false); cranes = Math.Max(cranes, client.Game.Effects.Count(e => e.Kind == FxKind.TessenCrane)); }
+        float all = took(ahead) + took(far) + took(behind);
+        Check(cranes == TessenMotion.Flock, "ten cranes fly on the other screen (" + cranes + ")");
+        Check(Math.Abs(all - unit * 7f) < 1f && took(far) > unit * 3f && took(behind) == 0f, "and come down on those ahead, near and far, for 7 each (" + took(ahead).ToString("0.#") + ", " + took(far).ToString("0.#") + ")");
+
+        Check(UntilStep(5, 1f), "then the Great Crane");
+        foreach (var e in new[] { ahead, far, behind }) e.Hp = e.MaxHp;
+        far.Pos = from + new V2(250f, 0f);
+        allyPos = from + new V2(160f, 60f);
+        ally.TtTailT = 0f; ally.Hp = ally.MaxHp * 0.3f;
+        Step(0.5f, true, false);
+        shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(0f, -115f), new V2(0f, 60f), 0f, 4f, 5f, -1, false, 0f });
+        int enemyShots0 = g.Bullets.Values.Count(b => b.Kind == Defs.SmallShot);
+        Step(0.25f, true, false);
+        Check(enemyShots0 == 1 && !g.Bullets.Values.Any(b => b.Kind == Defs.SmallShot) && g.Bullets.Values.Any(b => b.Kind == Defs.HolyShot && b.Owner == 1), "the beat of its wings turns an enemy shot round");
+        float hurt = ally.Hp;
+        Step(0.45f, true, false);
+        Check(Math.Abs(took(far) - unit * TessenMotion.GcMult) < 0.6f, "it goes through the enemy 250 px off, for 44 (" + took(far).ToString("0.#") + ")");
+        Check(ally.TtTailT > 0f && ally.Hp >= hurt + Game.TtCraneHeal - 0.5f, "the ally it passes is healed and gets Tailwind (" + (ally.Hp - hurt).ToString("0.#") + ", " + ally.TtTailT.ToString("0.0") + " s)");
+        Step(0.6f, false, false);
+        Check(ally.Hp >= hurt + Game.TtCraneHeal + 8f * Game.TtPetalHeal - 1f, "and its 8 petals heal it 40 (" + (ally.Hp - hurt).ToString("0.#") + ")");
+        Check(client.Game.Players[1].TtBreeze == me.TtBreeze && me.TtBreeze > 0, "Breeze reaches the other screen (" + client.Game.Players[1].TtBreeze + ")");
+
+        Step(1.5f, false, false);
+        Check(TessenMotion.StepOf(me.Combo) == 0 || me.ComboT <= 0f, "a pause starts the chain over");
+        Step(dt * 2f, true, false);
+        Check(TessenMotion.StepOf(me.Combo) == 1, "with the Great Unfurl");
+        foreach (var e in new[] { ahead, far, behind }) e.Hp = e.MaxHp;
+        ahead.Pos = from + new V2(90f, 0f);
+        typeof(Game).GetMethod("ResetAttackChains", flags).Invoke(g, new object[] { me });
+        Step(0.6f, false, false);
+        Check(took(ahead) == 0f && TessenMotion.StepOf(me.Combo) == 0, "raising the parry takes back a fan that hasn't opened");
+
+        // the Swallow Dance: one tap
         g.Enemies.Clear(); g.Bullets.Clear();
-        allyPos = from + new V2(150f, 60f);
+        allyPos = from + new V2(-60f, 60f);
+        Action<float, bool> Free = (secs, alt) =>  // (you aren't held in place)
+        {
+            for (int f = 0; f < secs / dt; f++)
+            {
+                ally.Pos = allyPos; client.Game.Players[2].Pos = allyPos; queue.Clear();
+                foreach (var x in s) { x.Poll(); ally.Pos = allyPos; x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = right, Fire = true, WeaponAction = alt && f == 0 } : new PlayerInput()); }
+            }
+        };
+        me.Pos = from; me.TtBreezeF = 0f; me.TtBreeze = 0;
+        var ring = new List<Enemy>();
+        for (int i = 0; i < 6; i++)
+            ring.Add(Dummy(EnemyType.Grunt, from + V2.FromAngle(i * MathX.Tau / 6f) * 130f));
         ally.Hp = ally.MaxHp * 0.3f;
-        me.TtBreezeF = 0f; me.TtBreeze = 0;
-        var target = Dummy(EnemyType.Grunt, from + new V2(220f, 0f));
-        var boss = Dummy(EnemyType.Brute, from + new V2(-150f, 0f));
-        float speed0 = me.Speed;
-        Step(0.6f, true, true);
-        Check(me.TtCharging && client.Game.Players[1].TtCharging, "holding Alt pulls the fans back, on both screens");
-        Check(me.Speed < speed0 * 0.7f, "you move slower while it charges (" + (me.Speed / speed0).ToString("0.00") + ")");
-        float dmgBefore = took(target);
-        Step(0.6f, true, true);
-        Check(took(target) == dmgBefore, "no attacks while charging");
-        shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(120f, 10f), new V2(-300f, 0f), 0f, 2f, 5f, -1, false, 0f });
-        int enemyShots0 = g.Bullets.Values.Count(b => Defs.IsEnemyShot(b.Kind));
-        float allyHp1 = ally.Hp;
-        V2 t0 = target.Pos;
-        Step(dt * 2f, false, false);
-        Check(!me.TtCharging && me.TtGustCd > Game.TtGustCd - 0.2f, "letting go sends the gust and starts the 9 s cooldown (" + me.TtGustCd.ToString("0.0") + ")");
-        Check(took(target) > 0f, "the gust hurts the enemy in it (" + took(target).ToString("0.#") + ")");
-        Step(0.5f, false, false);
-        Check(target.Pos.X - t0.X > 120f, "and throws it back (" + (target.Pos.X - t0.X).ToString("0") + " px)");
-        Check(took(boss) == 0f, "but not the one behind you");
-        Check(g.Bullets.Values.Count(b => Defs.IsEnemyShot(b.Kind)) < enemyShots0, "the enemy shot in it turns round");
-        Check(ally.Hp >= allyHp1 + Game.TtGustHeal - 0.5f && ally.TtTailT > 0f, "the ally in it is healed 20 and gets Tailwind (" + (ally.Hp - allyHp1).ToString("0.#") + ")");
-        Check(client.Game.Effects.Any(e => e.Kind == FxKind.TessenGust) || client.Game.Players[1].TtGustCd > 0f, "the other screen sees the gust");
-        Step(0.3f, false, true);
-        Check(!me.TtCharging, "Alt does nothing while it cools down");
-        Step(0.1f, false, false);
+        g.DevSetGod(1, false);
+        float myHp = me.Hp, went = 0f;
+        int cds = 0;
+        Free(dt * 2f, true);
+        Check(me.TtDanceN == TessenMotion.DanceFoes && me.TtDanceCd > Game.TtDanceCd - 0.2f, "Alt is the Swallow Dance: past four of them, and 6 s until the next (" + me.TtDanceN + ", " + me.TtDanceCd.ToString("0.0") + ")");
+        Check(me.InvulnT > 0.5f, "nothing can hurt you in it");
+        int combo = me.Combo;
+        for (int f = 0; f < (TessenMotion.DanceShut(4) - 0.05f) / dt; f++)
+        {
+            Free(dt, false);
+            went = Math.Max(went, me.Pos.DistanceTo(from));
+            if (client.Game.Players[1].TtDanceN == 4) cds++;
+        }
+        int cut = ring.Count(e => took(e) >= unit * Game.TtDanceMult - 0.5f);
+        Check(cut >= 4 && went > 100f, "you go past them, and each is cut (" + cut + " of 6, " + went.ToString("0") + " px)");
+        Check(cds > 10 && client.Game.Players[1].TtDance[1].DistanceTo(me.TtDance[1]) < 1.5f, "the other screen has the way you went");
+        Check(me.Pos.DistanceTo(from) < 12f, "you're back where you began (" + me.Pos.DistanceTo(from).ToString("0.#") + " px off)");
+        Check(me.Combo == combo, "the chain waits");
+        hurt = ally.Hp;
+        var before = ring.Select(took).ToArray();
+        Free(0.15f, false);
+        Check(ring.Select((e, i) => took(e) - before[i]).All(x => x >= unit * Game.TtShutMult - 0.6f) && ring.Any(e => e.AirT > 0f), "the fans shut: all six are cut for 18 and thrown up (" + ring.Select((e, i) => took(e) - before[i]).Min().ToString("0.#") + ")");
+        Free(0.7f, false);
+        Check(ally.Hp >= hurt + Game.TtDancePetals * Game.TtPetalHeal - 1f, "8 petals heal the hurt ally 40 (" + (ally.Hp - hurt).ToString("0.#") + ")");
+        Check(me.TtDanceN == 0 && me.Hp >= myHp, "and it's over, unhurt");
+        Free(0.3f, true);
+        Check(me.TtDanceN == 0, "Alt does nothing while it cools down");
 
-        // a full Breeze: the Typhoon
-        Step(Game.TtGustCd, false, false);
-        target.Pos = from + new V2(200f, 0f);
+        // a full Breeze: two more; one enemy alone: the same one again
+        g.Enemies.Clear();
+        Free(Game.TtDanceCd, false);
+        me.Pos = from;
+        var lone = Dummy(EnemyType.Brute, from + new V2(120f, 0f));
         me.TtBreezeF = Game.TtBreezeMax; me.TtBreeze = (byte)Game.TtBreezeMax;
-        Step(0.5f, false, true);
-        Step(dt * 2f, false, false);
-        Check(target.StunT > 0.5f && me.TtBreeze == 0, "with a full Breeze the gust is a Typhoon: it stuns (" + target.StunT.ToString("0.0") + " s) and empties the bar (" + me.TtBreeze + ")");
+        Free(dt * 3f, true);
+        Check(me.TtDanceN == TessenMotion.DanceFoes + 2, "with a full Breeze it goes past two more, one enemy over and over (" + me.TtDanceN + ")");
+        Check(me.TtBreeze < 20, "and uses the bar up (" + me.TtBreeze + ")");
+        Free(TessenMotion.DanceDur(6) + 0.1f, false);
+        g.Enemies.Clear();
+        Free(Game.TtDanceCd, false);
+        Free(dt * 3f, true);
+        Check(me.TtDanceN == 0 && me.TtDanceCd <= 0f, "nobody near: no dance, and no cooldown");
 
         // Divine Wind
         var card = Upgrades.All.First(u => u.Name == "Divine Wind");
         Check(card.Weapons != null && card.Weapons.Contains(WeaponId.TwinTessen), "Divine Wind is the Twin Tessen's card");
-        float reach0 = Game.TtGustReachOf(me);
+        int most = Game.TtDanceFoesOf(me);
         card.Apply(me.Stats);
-        Check(Game.TtGustReachOf(me) > reach0 * 1.2f && me.Stats.TtHealMult > 1.4f, "Divine Wind: the gust reaches farther and heals more");
-
+        Check(Game.TtDanceFoesOf(me) == most + 2 && me.Stats.TtHealMult > 1.4f, "Divine Wind: the dance goes past two more, and petals heal more");
     }
 }

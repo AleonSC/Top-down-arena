@@ -170,15 +170,7 @@ namespace Arena
                 // the Paper Serpent: drawn back past the ear and poured out of both hands
                 "h 0 2 20 34,.12 -8 16 40,.22 26 6 30|b 0 60 40,.22 0 10|l 0 2 -18 30,.12 -10 -14 34,.22 14 -6 27|c 0 3,.12 0,.22 8|n 0 2,.12 -12,.22 20|w 0 10,.12 34,.22 -16|s 0 0|g 0 0|u 0 0|R 0 -4 6 0,.12 -8 8 0,.22 -13 9 0|L 0 8 -6 4,.22 13 -7 0",
             },
-            [WeaponId.TwinTessen] = new NjMove[]
-            {
-                "B 0 -16 -22,.1 14 24,.2 8 16|E 0 -5,.1 3|c 0 4,.1 2|n 0 16,.1 6|w 0 30,.1 -34,.2 -26|s 0 8,.1 -8|u 0 0|R 0 -8 5 0,.1 -10 4 3|L 0 8 -5 0|l 0 0 0 0",
-                "B 0 -16 22,.1 14 -24,.2 8 -16|E 0 -5,.1 3|c 0 4,.1 2|n 0 16,.1 6|w 0 -30,.1 34,.2 26|s 0 -8,.1 8|u 0 0|R 0 8 5 0|L 0 -8 -5 0,.1 -10 -4 3",
-                "B 0 -20 0,.12 16 0,.24 12 0|E 0 4,.12 -3|c 0 0,.06 -2,.12 7,.24 6|n 0 -10,.06 -16,.12 34,.24 26|w 0 0|u .02 0,.07 7,.12 0|R 0 -4 4 4,.12 -11 6 0|L 0 6 -4 9,.12 13 -5 0",
-                "B 0 0 10,.18 0 -10,.36 0 0|E 0 0,.1 6,.3 0|c 0 2,.05 6,.14 -2,.36 3|n 0 6|w 0 0|r 0 0,.18 -10,.36 0|u .04 0,.16 14,.24 13,.36 0|R 0 0 2 0,.12 -3 3 6,.24 3 2 8,.36 0 3 0|L 0 5 -4 8,.12 9 -7 13,.24 -9 -7 13,.36 -5 -4 0",
-                "B 0 12 0,.12 -16 0,.3 -12 0|E 0 -4,.12 6|c 0 7,.12 -2,.3 -1|n 0 34,.12 -16,.3 -10|w 0 0|u .06 0,.14 6,.24 0|R 0 -4 4 0|L 0 6 -4 0,.12 8 -3 12,.3 7 -3 11,.42 3 -4 9",
-            },
-            [WeaponId.Kusarigama] = KsMoves,  // KusariMoves.cs
+            [WeaponId.TwinTessen] = TessenPoses.Moves.Skip(1).Select(m => (NjMove)m.Body).ToArray(),  // the Paper Crane, by step (TwinTessenPose.cs)
             [WeaponId.BoStaff] = System.Array.ConvertAll(BoPoses.Moves, m => (NjMove)m.Body),  // by slot (BoStaffPose.cs)
             [WeaponId.Nodachi] = new NjMove[]  // Arashi's four and Surge, Mamori's four and Ebb (NodachiMotion.cs)
             {
@@ -371,7 +363,14 @@ namespace Arena
                     b.Press = press; move = press.Slot; age = now - press.At;
                     return age < press.M.Dur;
                 }
-                case WeaponId.TwinTessen: fx = TtStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
+                case WeaponId.TwinTessen:  // (TwinTessenLook.cs)
+                {
+                    var press = TtSeen(p).Now;
+                    if (press == null || press == b.Press || press.M.Step > TessenMotion.Steps)
+                        return false;
+                    b.Press = press; move = press.M.Step - 1; age = now - press.At;
+                    return age < press.M.Dur;
+                }
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
                 case WeaponId.SpiritFan:
                     fx = SfStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10;  // (FanMoves.cs)
@@ -583,6 +582,11 @@ namespace Arena
                 b.Turned = b.Kind == 1 ? KsNow(p).Yaw : 0f;
                 n[KtYaw] += b.Turned;
             }
+            else if (p.Weapon.Id == WeaponId.TwinTessen && !PwLone)  // (TwinTessenLook.cs)
+            {
+                b.Turned = MathX.WrapPi(TtFacing(p) - p.Aim) * Mathf.Rad2Deg;
+                n[KtYaw] += b.Turned;
+            }
             else if (p.Weapon.Id == WeaponId.BoStaff && !PwLone)  // (the way it was pressed, till it has struck: BoStaffLook.cs)
             {
                 b.Turned = MathX.WrapPi(BoFacing(p) - p.Aim) * Mathf.Rad2Deg;
@@ -668,6 +672,8 @@ namespace Arena
                 figR = BoHand(s, false); figL = BoHand(s, true);
                 heroRodR = Vector3.Lerp(s.X, NjUp, b.HandR).normalized; heroRodL = Vector3.Lerp(s.X, NjUp, b.HandL).normalized;
             }
+            else if (p.Weapon.Id == WeaponId.TwinTessen)  // (TwinTessenFxLook.cs)
+                TtHands(p, v);
             else if (NjSwung(p))
             {
                 Vector3 way = Vector3.right;
@@ -721,6 +727,8 @@ namespace Arena
             var b = NjOf(p);
             var v = b.K.Now;
             float away = Mathf.Clamp01(v[KtCut]);
+            if (part.StartsWith("Tessen"))
+                return false;  // (TtFans has both: TwinTessenFxLook.cs)
             if (!NjSwung(p))
             {
                 if (away > 0.5f && part != "Fuma" && part != "GreatStar")
@@ -732,8 +740,8 @@ namespace Arena
                 x = away > 0.5f ? new Vector3(0.2f, x.y, x.x).normalized : way;
                 return true;
             }
-            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink"))
-                return false;  // (fans up the sleeves, nunchaku in the belt)
+            if (away > 0.5f && (arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink"))
+                return false;  // (nunchaku in the belt)
             if (p.Weapon.Id == WeaponId.BoStaff)
             {
                 var s = BoNow(p);

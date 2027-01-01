@@ -166,7 +166,7 @@ namespace Arena
             d[(int)FxKind.WindCatch] = (fx, f, t) => DrawWindCatch(fx);  // WindClashLook.cs
             d[(int)FxKind.TessenStep] = (fx, f, t) => DrawTessenStep(fx);  // TwinTessenLook.cs
             d[(int)FxKind.TessenPetals] = (fx, f, t) => DrawTessenPetals(fx);
-            d[(int)FxKind.TessenGust] = (fx, f, t) => DrawTessenGust(fx);
+            d[(int)FxKind.TessenCrane] = (fx, f, t) => DrawTessenCrane(fx);
             d[(int)FxKind.HeartDrops] = (fx, f, t) => DrawHeartDrops(fx);  // HeartFlailLook.cs
             d[(int)FxKind.HeartPulse] = (fx, f, t) => DrawHeartPulse(fx);
             d[(int)FxKind.HeartBurst] = (fx, f, t) => DrawHeartBurst(fx);

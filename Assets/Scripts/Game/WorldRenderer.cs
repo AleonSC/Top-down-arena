@@ -316,6 +316,7 @@ namespace Arena
         /// (DrawEnemyShots); the lobby preview draws everything here.
         void DrawArenaContents(float t, bool enemyShotsLater = false)
         {
+            TtSlide(true);  // a Swallow Dance, from one to the next (TwinTessenLook.cs)
             BoSlide(true);  // a Bo Staff's lunge and its way round the pole (BoStaffLook.cs)
             DrawRankTrails(t);  // a rank reward drawn under everyone (RankTrails.cs)
             DrawRavagerStains(t);  // Blood Ravager's footprints (BloodRavagerLook.cs)
@@ -368,6 +369,7 @@ namespace Arena
             DrawFumaFloor();         // the grooves the Fuma Shuriken cuts in the floor (FumaLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
+            TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)
             NunFloor();              // the Nunchaku's cracks and dents (NunchakuFxLook.cs)
@@ -558,6 +560,7 @@ namespace Arena
             }
             KmTrails(false);  // the Knight's weapons' wakes (Views/Models/KnightMoves.cs)
             BoSlide(false);
+            TtSlide(false);
         }
 
         // --- Per-frame buckets: the looks ask for their own kind instead of each filtering the whole list ---------------
@@ -688,7 +691,7 @@ namespace Arena
             EfEnd();
             DrawStonespearUnder(p, t);  // the hovering spears' shadows (StonespearLook.cs)
             EfZone(p.Disp);
-            DrawTessenUnder(p, t);  // the Twin Tessen's charging cone, Tailwind and Breeze arc (TwinTessenLook.cs)
+            DrawTessenUnder(p, t);  // the Twin Tessen's Tailwind and Breeze arc (TwinTessenLook.cs)
             EfEnd();
             EfZone(p.Disp);
             DrawChitin(p, t);  // Hive Censer chitin (HiveCenserLook.cs)

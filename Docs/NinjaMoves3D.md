@@ -37,7 +37,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
   | Acupuncture Needles | a straw doll held up and stabbed three times, slammed down and nailed (`NeedleMoves.cs`) |
   | Spirit Fan | Great Fan: the fan grows huge over its shoulder, then both arms sweep it right across (`FanMoves.cs`) |
   | Ofuda | pours the Paper Serpent out and leads it about with both hands; slaps a charm to the floor and calls the Torii Gate up |
-  | Twin Tessen | winds up low like a spring, lower the longer it's held; then leaps and spins |
+  | Twin Tessen | Swallow Dance: low and gone, one dash and one cut after another (`TwinTessenPose.cs`), home with its back to them, and the fans shut |
   | Shuriken | draws the Great Star over its shoulder and rests it there; slings it back after |
   | Dragon Fang Kunai | falls out of the air onto the mark, kunai first |
   | Nunchaku | bounces from foot to foot behind the wheels; Rotor and Hammerfall are in the air (`Docs/NunchakuRework.md`) |
