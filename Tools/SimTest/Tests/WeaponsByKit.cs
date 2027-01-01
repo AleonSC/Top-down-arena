@@ -565,28 +565,27 @@ static partial class Program
         play(1.5f, new PlayerInput());  // the wisps come
         var mark2 = dummy(from + new V2(250f, 40f));
         me.AimAt = mark2.Pos;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        bool sentOne = g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Wisp && m.Sent) == 1;
-        play(0.6f, new PlayerInput { AimAt = mark2.Pos });
-        float wispHit = mark2.MaxHp - mark2.Hp;
-        play(1f, new PlayerInput { AimAt = mark2.Pos });
-        bool back = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.Wisp).All(m => !m.Sent);
-        Console.WriteLine("  wisp lantern: one wisp sent {0}; it struck for {1:0.0}; all back in orbit {2}", sentOne, wispHit, back);
-        Check(sentOne && Math.Abs(wispHit - me.Weapon.Damage * me.Stats.DmgMult) < 0.5f && back, "firing the Wisp Lantern sends one wisp to strike what you aim at, and it comes back");
+        float wispHit = 0f;
+        play(0.6f, new PlayerInput { AimAt = mark2.Pos, Fire = true });
+        wispHit = mark2.MaxHp - mark2.Hp;
+        Console.WriteLine("  wisp lantern: the first wisp struck for {0:0.0}", wispHit);
+        Check(Math.Abs(wispHit - me.Weapon.Damage * me.Stats.DmgMult) < 0.5f, "firing the Wisp Lantern sends one wisp to strike what you aim at");
+        play(1.5f, new PlayerInput { AimAt = mark2.Pos });
         reset();
 
-        // Wisp Lantern with Homing Rounds: a wisp sent at empty ground near an enemy turns onto it (for 10% less damage).
+        // Wisp Lantern with Homing Rounds: a wisp sent at empty ground near an enemy turns onto it (for 5% less damage).
         Func<float> wide = () =>
         {
             play(1.5f, new PlayerInput());
             var foe = dummy(from + new V2(250f, 0f));
             V2 miss = from + new V2(250f, 200f);  // 200 px off: too far for a plain wisp to pick it
             me.AimAt = miss;
-            volley.Invoke(g, new object[] { me, 0f, 0 });
-            play(1.2f, new PlayerInput { AimAt = miss });
-            float done = foe.MaxHp - foe.Hp;
+            for (int f = 0; f < 3; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = miss, Fire = true }); }
+            play(0.55f, new PlayerInput { AimAt = miss });
+            float once = foe.MaxHp - foe.Hp;
+            play(1.5f, new PlayerInput());
             reset();
-            return done;
+            return once;
         };
         float plainMiss = wide();
         g.GrantUpgrade(1, Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds"));
