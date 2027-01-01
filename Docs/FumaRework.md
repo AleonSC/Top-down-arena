@@ -1,6 +1,6 @@
 # Fuma Shuriken: Throw and Orbit stances (design)
 
-Status: **built** (Nov 2026, protocol 264). The owner chose concept **C, Orbit**. Mockup: [`Docs/Mockups/fuma-shuriken-rework.html`](Mockups/fuma-shuriken-rework.html)
+Status: **built** (Nov 2026, protocol 264); a second rework is a **mockup** (Jan 1, last section), waiting for the owner's picks. The owner chose concept **C, Orbit**. Mockup: [`Docs/Mockups/fuma-shuriken-rework.html`](Mockups/fuma-shuriken-rework.html)
 (https://claude.ai/artifact/H5RR9Yhr9XyDDhQpC2iGC4), version 1. Concepts A (Recall & Buzzsaw) and B (Twin Halves) are in the
 same mockup and were not picked.
 
@@ -30,3 +30,34 @@ same mockup and were not picked.
 - Tests: `Tools/SimTest/Tests/FumaOrbit.cs` (in the `ninja` suite). Preview: `NINJA=2 FUMA=orbit|lash|cyclone|steal Tools/Preview/shot.sh`.
 - The circling stars (and the Lash and Cyclone) cut small enemy bullets like a sword swing (`CutBulletsInCircle`).
 - Not done: bots stay in the Throw stance.
+
+## Second rework (mockup, Jan 1)
+Nothing of it is in the game. Like the Lance and the Halberd: each stance gets a chain of its own, and one **tap** of Alt does a
+move that leaves you in the other stance. Pick page: <https://claude.ai/artifact/UdazwjwRYLoZU5a8SZ8jdg> (its db, collection `picks`: `reel`, `ride` or `normal`; `chain-throw`, `chain-orbit`).
+Clips: `Tools/Preview/fumamock.sh 1 <id> ...`, `show` for both chains with both changes. Damage is a first guess, set near today's 109 a second.
+
+| Id | Throw stance (violet) | What |
+|---|---|---|
+| `wind` | Windmill Throw | 34 out and 34 back, flat loop, 304 px |
+| `rip` | Floor Ripsaw | 36 out and 36 back, rolls 312 px along the floor, launches |
+| `split` | Split Stars | two halves loop round both sides, 34 each, 296 px |
+| `grind` | Buzzsaw Drop (finisher) | drops 190 px ahead, drags them in (10 x6), bursts for 70, flies back |
+| `pin` | Pinball (in Split Stars' place) | 30 a bounce, foe to foe |
+| `carve` | Catch and Carve (in Windmill Throw's place) | 60, a 74 px dash with the star in hand, hop back |
+
+| Id | Orbit stance (gold) | What |
+|---|---|---|
+| `lash` | Lash | 40 across the front, 206 px; the star and its wire both cut |
+| `back` | Backlash | 40, the other way, 216 px |
+| `wheel` | Falling Wheel | 70, over the head and down ahead, launches |
+| `cyclone` | Cyclone (finisher) | 25 a lap x4, widens to 200 px, throws everyone out |
+| `draw` | Drawstring (in Backlash's place) | 45, a wide ring snaps shut and pulls them in |
+| `stone` | Grindstone (in Falling Wheel's place) | 16 x5 + 20 on one foe |
+
+| Id | Alt tap | What |
+|---|---|---|
+| `reel` / `fling` | Reel In, into Orbit / Fling Off, into Throw (proposed) | 40, the wire hauls them all to you / 60, kicks the star out and blasts them away |
+| `ride` / `flip` | Star Ride, into Orbit / Moon Flip, into Throw | 45, surf the star 165 px through them / 45, backflip 165 px clear |
+| `normal` | No stances | one chain, Alt is Pull and Blast, 100 on a cooldown |
+
+Open: whether the parry moves (Reversal, Stolen Stars) stay as they are, the limit on switching, and bots, which never leave Throw.
