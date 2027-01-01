@@ -63,7 +63,7 @@ namespace Arena
             { WeaponId.Rapier, 84f },
             { WeaponId.ArcKnuckles, 87f },
             { WeaponId.Kusarigama, 38f },
-            { WeaponId.BoStaff, 48f },
+            { WeaponId.BoStaff, 47f },
             { WeaponId.FumaShuriken, 109f },
             { WeaponId.Nodachi, 53f },
             { WeaponId.AcupunctureNeedles, 63f },

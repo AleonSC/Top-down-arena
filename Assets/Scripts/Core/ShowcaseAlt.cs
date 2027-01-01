@@ -44,7 +44,7 @@ namespace Arena
             { WeaponId.Flamethrower, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.WaterGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
-            // The Bo Staff: the shove, partway into a chain so the reset shows.
+            // The Bo Staff: both stance changes, each with some of its stance's chain before it.
             { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffSwitch) },
             // The Twin Rifle: hits would load Blowback (60 of them each), too slow for a preview, so it is loaded just before the press.
             { WeaponId.TwinRifle, (g, me, t, dt) =>

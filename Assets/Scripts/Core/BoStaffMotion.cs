@@ -83,12 +83,12 @@ namespace Arena
         {
             new Step { Name = "Twin Tap", Dur = 0.54f, Next = 0.48f, Hits = new[] { Arc(0.10f, 0.175f, 66f, -60f, 122f, 13f, 8f), Arc(0.26f, 0.345f, 70f, -60f, 122f, 13f, 18f) } },
             // down on one heel and right round, the staff along the floor: their feet go
-            new Step { Name = "Ankle Reap", Dur = 0.64f, Next = 0.56f, Hits = new[] { Arc(0.15f, 0.36f, 40f, -320f, 128f, 18f, 10f, 0.3f, 0.35f) } },
+            new Step { Name = "Ankle Reap", Dur = 0.64f, Next = 0.56f, Hits = new[] { Arc(0.15f, 0.36f, 40f, -320f, 128f, 22f, 10f, 0.3f, 0.35f) } },
             // a wheel in front of it: everyone it touches is hit again and again, and small shots go back
             new Step { Name = "Water Wheel", Dur = 0.90f, Next = 0.82f, Bats = new[] { 0.08f, 0.74f },
                 Hits = new[] { Wheel(0, 4f), Wheel(1, 4f), Wheel(2, 4f), Wheel(3, 26f) } },
             // whirled over the head: they're drawn in, and the last turn comes down round them all
-            new Step { Name = "Whirlpool", Dur = 1.16f, Next = 1.04f, Finisher = true, Pull = new[] { 0.18f, 0.62f, 74f }, Hits = new[] { Arc(0.70f, 0.90f, 30f, -330f, 148f, 44f, 62f, 0f, 0.6f) } },
+            new Step { Name = "Whirlpool", Dur = 1.16f, Next = 1.04f, Finisher = true, Pull = new[] { 0.18f, 0.62f, 74f }, Hits = new[] { Arc(0.70f, 0.90f, 30f, -330f, 148f, 52f, 62f, 0f, 0.6f) } },
         };
         static Hit Wheel(int i, float push) => Arc(0.16f + 0.14f * i, 0.17f + 0.14f * i, 30f, -30f, 126f, 9f, push);
 

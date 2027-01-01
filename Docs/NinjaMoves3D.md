@@ -32,7 +32,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
   | | |
   |---|---|
   | Kusarigama | Dragnet: both arms flung wide, then sat right back on the chain (`KusariMoves.cs`) |
-  | Bo Staff | sinks back, then a long low lunge behind the bar, both hands on it |
+  | Bo Staff | the stance changes: Pole Kick plants the staff and swings round it, both feet out; Floodgate runs ahead behind it held across (`BoStaffPose.cs`, every move's keys) |
   | Fuma Shuriken | flings the star up off a turn, leads it round with a hand, snatches it back |
   | Nodachi | Ebb and Surge (`NjFire`); while they cool down: flicks the blade clean and raises it by the ear, side on; swings it overhead on the way out |
   | Acupuncture Needles | arms crossed, then flung wide in a long low step |

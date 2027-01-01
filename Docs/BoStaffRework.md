@@ -1,6 +1,6 @@
 # Bo Staff rework (design)
 
-Status: **mockup** (Jan 1): nothing is in the game. Waiting for the owner's picks.
+Status: **built** (Jan 1): option A, two stances, in the game (`BoStaffMotion.cs` holds every number).
 
 ## The owner's ask
 - Mockups of a reworked Bo Staff, the Alt too.
@@ -9,30 +9,35 @@ Status: **mockup** (Jan 1): nothing is in the game. Waiting for the owner's pick
 
 ## Mockup
 Pick page: <https://claude.ai/artifact/MUggesdNP7sY62CDjQZwzL>. Picks are in its db (`picks`): `way-a`, `way-b` or `way-today`; for A `chain-river`, `chain-mountain`, `perch` or `kick`,
-`gate` or `fly`; for B `chain-one` and `b-<move>`. Clips: `Tools/Preview/bomock.sh 1 <name>=<move>[+<move>...] ...`; `today` is played by the
-game, the rest is acted out. **Damage and times are first guesses.**
+`gate` or `fly`; for B `chain-one` and `b-<move>`. Clips: `Tools/Preview/bomock.sh 1 <name>=<move>[+<move>...] ...`.
 
-| River (held in the middle: quick, all round) | What | First guess |
+## The owner's picks
+Option A. River: Twin Tap, Ankle Reap, Water Wheel, Whirlpool. Mountain: Ram, Long Sweep, Double Fall, Heaven Pillar. Alt: **Pole Kick**
+into Mountain, **Floodgate** into River. Not built: Rising Tail, Lever, Perch and Fall, Flying Mill, and option B (one chain).
+
+## As built
+
+| River | What | Damage, reach |
 |---|---|---|
-| Twin Tap `tap` | one end across, then the other | 9 + 9, 122 px |
-| Ankle Reap `reap` | low, all the way round; trips | 12, 128 px, stun 0.35 s |
-| Water Wheel `mill` | spun in front; bats small shots back | 4 x 6, 126 px |
-| Whirlpool `pool` | finisher: drags them in, then strikes the ring | 30, 148 px, stun 0.6 s |
-| *Rising Tail* `tail` (spare) | the low end comes up and launches | 18, 118 px |
+| Twin Tap `tap` | one end across, then the other | 13 + 13, 122 px |
+| Ankle Reap `reap` | low, all the way round; trips | 22, 128 px, stun 0.35 s |
+| Water Wheel `mill` | spun in front; bats small shots back | 4 x 9, 126 px |
+| Whirlpool `pool` | finisher: drags them in, then strikes the ring | 52, 148 px, 62 px back, stun 0.6 s |
 
-| Mountain (held by its end: long, heavy) | What | First guess |
+| Mountain | What | Damage, reach |
 |---|---|---|
-| Ram `ram` | the end driven through the line, 46 px back | 18, 178 px line |
-| Long Sweep `long` | right round at full length | 24, 172 px |
-| Double Fall `falls` | brought down twice | 18 + 24, 155 px line, stun 0.7 s |
-| Heaven Pillar `pillar` | finisher: it grows and falls on the whole line | 56, 330 px line, launch, stun 1 s |
-| *Lever* `lever` (spare) | pries up a slab with them on it | 28, 66 px circle 128 px out, launch |
+| Ram `ram` | the end driven through the line | 22, 196 px line, 46 px back |
+| Long Sweep `long` | right round at full length | 30, 172 px, 34 px back |
+| Double Fall `falls` | brought down twice | 22 + 30, 150 and 158 px line, stun 0.7 s |
+| Heaven Pillar `pillar` | finisher: it grows and falls on the whole line | 70, 330 px line, launch, stun 1 s |
 
-| Alt (A: each way; B: any one of them, or Heaven Pillar) | What | First guess |
+| Alt (5 s each; still cooling, it only changes stance) | What | Damage, reach |
 |---|---|---|
-| Perch and Fall `perch` (into Mountain) | up on the planted staff, shots pass under; then down with it | 24, 130 px ring, stun 1 s |
-| Pole Kick `kick` (into Mountain) | swings round the planted staff, both feet out | 24, 126 px, throws 64 px |
-| Floodgate `gate` (into River) | today's shove grown: runs them back 110 px | 14 + 8 |
-| Flying Mill `fly` (into River) | thrown out spinning and back to the hand | 14 each way, 250 px out |
+| Pole Kick `kick` (into Mountain) | swings round the planted staff, both feet out, can't be hit | 30, 126 px, 64 px back, stun 0.4 s |
+| Floodgate `gate` (into River) | runs 110 px carrying all but the heavies; stops small shots | 16 + 10, 58 px back |
 
-Today: slash 16, jab 22, spin 30; Alt a shove of 6 that pushes 70 px.
+- No timer: each stance keeps its place; a step broken off by Alt or the parry never lands what's left of it.
+- Damage is above the mockup's first guesses so that it keeps the old staff's damage a second (47 measured; the old one 48).
+- Extra projectile: +15% damage and +20 px reach a copy. Iron Bo: stance changes push 40% farther, both finishers hit 30% harder.
+- The old one: slash 16, jab 22, spin 30; Alt a shove of 6 that pushed 70 px.
+- Tests: the `bostaff` suite.
