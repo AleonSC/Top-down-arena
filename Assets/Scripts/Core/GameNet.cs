@@ -1338,7 +1338,7 @@ namespace Arena
         int SyncZone(NetSync s, Zone z)
         {
             if (!s.Reading)
-                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.Cover || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployableTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.TidalTusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a cover's health left: DeployableCover.cs)  // (a smoke canister's flight distance: GrenadeLauncher.cs)
+                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployableTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.TidalTusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a smoke canister's flight distance: GrenadeLauncher.cs)
                       // a Blood Wall node's place along its wall (BloodWall.cs)
                     : z.Kind == ZoneKind.SmokeBomb ? (z.ExtraSlow > 0f ? 1f : 0f)  // a mastered Smoke Bomb (its slow on enemies), for drawing
                     : z.Kind == ZoneKind.SpiritWard ? (z.SoakMax > 0f ? z.Soak / z.SoakMax : 0f) : z.Def.BlockCapacity > 0f ? z.BlockHp / z.Def.BlockCapacity : 0f;
@@ -1368,7 +1368,7 @@ namespace Arena
                 z.BoltsLeft = bolts;
                 s.Float(ref z.GunCd);
             }
-            if (z.Kind == ZoneKind.BonePhalanx)  // the line's walk and each skeleton's health (BonePhalanx.cs)
+            if (z.Kind == ZoneKind.BonePhalanx || z.Kind == ZoneKind.Cover)  // the line's walk and each skeleton's health (BonePhalanx.cs); when a cover's row last set off and each plate's health (DeployableCover.cs)
             {
                 s.Float(ref z.Marched);
                 int n = z.Bones != null ? z.Bones.Length : 0;
@@ -1377,6 +1377,12 @@ namespace Arena
                     z.Bones = new byte[n];  // (the same line's array is refilled, not a new one every snapshot)
                 for (int i = 0; i < n; i++)
                     s.Byte(ref z.Bones[i]);
+            }
+            if (z.Kind == ZoneKind.Cover)  // the marches it has left
+            {
+                int marches = z.BoltsLeft;
+                s.Byte(ref marches);
+                z.BoltsLeft = marches;
             }
             if (z.Kind == ZoneKind.TrojanHorse)  // how far it has rolled, and parked (TrojanHorse.cs)
             {

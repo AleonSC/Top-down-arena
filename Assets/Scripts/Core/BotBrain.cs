@@ -508,6 +508,13 @@ namespace Arena
                     held[slot] = botHeldLast[slot] = true;
                 return true;
             }
+            if (s.Id == AbilityId.DeployableCover && coverWait <= 0f && CoverToMarch(me) is Zone row)
+            {
+                held[slot] = botHeldLast[slot] = false;
+                if (EnemiesNear(row.Pos + V2.FromAngle(row.Aim) * (CoverStep * 0.6f), CoverStep) >= 2)  // a couple in the way of its next march
+                    held[slot] = botHeldLast[slot] = true;
+                return true;
+            }
             if (s.Id == AbilityId.Barrier && me.BarrierT > 0f)
             {
                 held[slot] = botHeldLast[slot] = false;

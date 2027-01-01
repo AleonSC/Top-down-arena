@@ -155,8 +155,6 @@ namespace Arena
             d[(int)FxKind.GlassShatter] = (fx, f, t) => DrawGlassShatterFx(fx);  // SanctumGlassLook.cs
             d[(int)FxKind.WwSplash] = (fx, f, t) => DrawWwSplashFx(fx);  // WaterWardLook.cs
             d[(int)FxKind.WwBurst] = (fx, f, t) => DrawWwBurstFx(fx);  // WaterWardLook.cs
-            d[(int)FxKind.CoverHit] = DrawFxCoverHit;
-            d[(int)FxKind.CoverBreak] = DrawFxCoverBreak;
             d[(int)FxKind.CoverFold] = (fx, f, t) => DrawCoverFoldFx(fx);  // DeployableCoverLook.cs
             d[(int)FxKind.ClaymoreBlast] = (fx, f, t) => DrawClaymoreBlastFx(fx);  // ClaymoreLook.cs
             d[(int)FxKind.RocketBlast] = (fx, f, t) => DrawRocketBlastFx(fx);  // RocketDropLook.cs
@@ -378,18 +376,6 @@ namespace Arena
         void DrawFxKatanaHop(Effect fx, float f, float t)
         {
             return;  // all light (KatanaLook.cs DrawKatanaGlow); the Burst's rippling ground is DrawGroundRipples
-        }
-
-        void DrawFxCoverHit(Effect fx, float f, float t)
-        {
-            if (fxOn)
-                DrawCoverHitFx(fx);  // DeployableCoverLook.cs
-        }
-
-        void DrawFxCoverBreak(Effect fx, float f, float t)
-        {
-            if (fxOn)
-                DrawCoverBreakFx(fx);  // DeployableCoverLook.cs
         }
 
         void DrawFxBathHeal(Effect fx, float f, float t)

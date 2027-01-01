@@ -874,7 +874,7 @@ namespace Arena
             }
             if (CoverStops(b))
             {
-                scratchIds.Add(b.Id);  // a Deployable Cover: every enemy shot stops on its plates and wears it (DeployableCover.cs)
+                scratchIds.Add(b.Id);  // a Deployable Cover: every enemy shot stops on its plates and wears them (DeployableCover.cs)
                 return;
             }
             if (HorseStops(b))

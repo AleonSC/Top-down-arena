@@ -183,7 +183,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Juggernaut Suit | Tank | ultimate | 75 s | - | 450 armour, and each shard does 18. | Heavy armour draws every enemy and throws flak back at shooters. |
 | A Literal Tank | Tank | ultimate | 80 s | - | 550 armour, and the shells blast 30% wider. | Drive an actual tank for 15 s: heavy armour, big explosive shells, and it runs enemies over. |
 | Armor Drop | Tank | ultimate | 80 s | - | The crate holds a 4th vest. | Call in a crate that hits enemies where it lands, then opens: 3 ballistic vests, 50 armor each. Armor never regenerates. |
-| Deployable Cover | Tank | 1st, choice 5 | 12 s (+1 charges) | - | Covers take 600 damage, and each charge comes back 25% sooner. | Plant steel cover that stops enemy bullets while your team shoots through. |
+| Deployable Cover | Tank | 1st, choice 5 | 12 s (+1 charges) | - | Each plate takes 180 damage, and each charge comes back 25% sooner. | Punch the floor: a row of steel plates bursts up, throws enemies and stops their bullets. Press again to march it on, twice. |
 | Blink | Tank | card | 7 s | - | Erases enemy bullets where you leave and where you land. | Teleport toward your cursor. |
 | Bone Prison | Tank | card | 14 s | - | Lasts 6 s, and the bones hit 50% harder. | A ring of bones at your cursor: enemies inside are held and stabbed. |
 | Meteor Call | Tank | card | 16 s | - | Five meteors. | Three meteors at your cursor; each leaves a pillar that blocks bullets. |

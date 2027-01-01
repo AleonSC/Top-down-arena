@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 678: Deployable Cover's row (Core/DeployableCover.cs): a Cover zone has, after its `Aim`, when it last set off (`Marched`, float), a count (byte) and each plate's health (bytes), then the marches it has left (byte); its `GuardFrac` is unused.
 - 677: the Leech Tendrils' Thresher and Swallow Whole (Core/Thresher.cs, Core/SwallowWhole.cs): whom the tendrils hold and how far each had built up (`SyncGrasp`: `Grasp`, `GraspCharge`) are gone from a snapshot; an enemy's flag bit 3 is now `GulpBy` (swallowed). What they do is effects.
 - 676: the Implosion's Blood Moons (Core/Implosion.cs, `SyncImplosion`): `MoonFoe` (int), `Moons` (byte) and `MoonSince` (float) in place of `ClTarget`, `ClStage` and `ClT`; `HemoCharges` (byte) is gone.
 - 675: the Twin Tessen's Swallow Dance (Core/TwinTessen.cs): `TtDanceN` (byte), and while it's on `TtDance` (N + 1 points), `TtDanceCd` (float) in place of `TtCharging` (bool), `TtCharge`, `TtGustCd` (floats), in the same slot.

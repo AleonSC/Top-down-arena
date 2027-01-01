@@ -17,7 +17,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Double Barrel | Its own moves: the kick, the reload flicked shut with one hand, Both Barrels (`DoubleBarrelMoves.cs`, `Docs/DoubleBarrelRework.md`) |
 | Grenade Launcher | Its own moves: Skipping Stones, swung low from the hip, and Danger Close, leaning back to fire straight up (`NadeMoves.cs`, `Docs/GrenadeLauncherRework.md`) |
 | Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Revolver: after a fan). |
-| Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy, Deployable Cover |
+| Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy |
 | Calls | The left hand to the helmet's radio: Attack Helicopter, Orbital Laser, Rocket Drop |
 
 Every other ability has a move of its own, for the whole body:
@@ -26,6 +26,7 @@ Every other ability has a move of its own, for the whole body:
 |---|---|
 | Barrier | Drops to a knee and drives a fist into the floor |
 | Roar | Curls over a drawn breath, then roars it out, chest out and arms thrown back, as long as the lion does |
+| Deployable Cover | Off the floor and the left fist down into it; each march, a palm shoved at the row (`RampartMoves.cs`). Without a gun to hold (the bow, bare hands): an overarm throw |
 | Bulldoze | Three charges: shoulder first; the gun swung right round; a flying dropkick and a hard landing (`BulldozeMoves.cs`). Without a gun to swing (the bow, bare hands): rams |
 | Fortress | Halt: the gun planted on its butt, the other palm out |
 | Juggernaut Suit | Arms out, a jolt as each plate lands, then a heavy squat |

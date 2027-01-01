@@ -90,6 +90,8 @@ namespace Arena
         CoverBreak,
         CoverFold,
         CoverHit,
+        CoverRise,  // a row of Deployable Cover setting off, drawn from its age (Pos = its middle, Pos2 = a px on the way it faces, Radius = whose, its marches so far and its plates: Game.CoverRiseOwner; Core/DeployableCover.cs, Game/Views/Models/RampartMoves.cs)
+        CoverToss,  // ...somebody hit by a plate coming up (Pos = where, Pos2.X = the owner's id, Radius = the way they're thrown)
         CrimsonMaw,  // the Sanguine Orb's Alt from its press (Pos = the Hemomancer, Pos2 = where the jaws rise, Radius = whose; Core/CrimsonMaw.cs, Game/Views/Models/SanguineMoves.cs)
         DartDive,  // Thirsty Darts: one torn out, up in the ring and down on somebody (Pos = where it was, Pos2 = (the thrower's id * 100 + which, whom: an enemy's id, Game.StandBase - a player's, 0 nobody), Radius = its body's size)
         DartGive,  // ...Full Draw's blood running through the air to who it heals (Pos = from, Pos2.X = their id)
@@ -624,8 +626,9 @@ namespace Arena
         ConsecrateCross,  // Knight ability (KnightAbilitySoundBank.cs)
         CounterHit,  // A counter hit (CounterHits.cs; SkillSoundBank.cs): a hard crack and a rising ring. Sent; the Effects volume.
         CoverBreak,
-        CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): the throw and build, the cover bursting, folding away, a shot ringing off it. Played by each screen from the zone and FxKind.CoverBreak/CoverFold/CoverHit, never sent.
+        CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): a row bursting up, marching on (sent with FxKind.CoverRise); a plate breaking, sinking away, a shot ringing off it (played by each screen from FxKind.CoverBreak/CoverFold/CoverHit, never sent)
         CoverFold,
+        CoverMarch,
         CoverTing,
         CrimsonHarvestRip,
         CrimsonHarvestSplash,
