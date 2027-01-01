@@ -1,6 +1,6 @@
 # Sanguine Orb rework
 
-**Status: mockup, waiting for the owner's pick** on the [pick page](PICKPAGE). Nothing of it is in the game. Clips: `Tools/Preview/sangmock.sh` (`ShotSangMock.cs`).
+**Status: mockup, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/8t4f6hYgq6uxPERTNymGi3). Nothing of it is in the game. Clips: `Tools/Preview/sangmock.sh` (`ShotSangMock.cs`).
 
 ## Before
 
