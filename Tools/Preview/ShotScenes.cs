@@ -2745,13 +2745,13 @@ static partial class Shot {
           for (float a = 1f / 60f; a <= st + 1f / 60f; a += 1f / 60f) { clockG.SetValue(app, c0 + a); tickG.Invoke(app, new object[] { me }); }
           break;
         }
-        case WeaponId.Censer:  // CENSERSTEP=1..3 a step of the Thurible Rite (default 1), CENSERSTEP=cast Censer Cast (SWING = seconds after the click), EMBERS=<n> held
+        case WeaponId.Censer:  // CENSERSTEP=1..5: a Core/CenserMotion.cs CnMove (1-4 the chain, 5 Lifeline, with nobody there; SWING = seconds into it), EMBERS=<n> held
         {
-          string csn = Environment.GetEnvironmentVariable("CENSERSTEP") ?? "1";
+          int ci = int.Parse(Environment.GetEnvironmentVariable("CENSERSTEP") ?? "1"); bool line = ci == (int)CnMove.Lifeline;
           me.Embers = (byte)int.Parse(Environment.GetEnvironmentVariable("EMBERS") ?? "3");
-          if (csn == "cast") gm.Effects.Add(new Effect { Kind = FxKind.CenserCast, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 240f, Color = Game.CenserGold, Radius = me.Id * 10 + 5, T = st, Dur = CenserMotion.CastTotal });
-          else { int ci = int.Parse(csn); me.Combo = (1 << 3) | ci; float cr = Game.MeleeReach(me, me.Weapon.Reach + (ci == 3 ? Game.BenedictionReach : 0f));
-            gm.Effects.Add(new Effect { Kind = FxKind.CenserStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * cr, Color = Game.CenserGold, Radius = me.Id * 10 + ci, T = st, Dur = CenserMotion.Steps[ci - 1].Dur + CenserMotion.Recover }); }
+          if (!line) me.Combo = (1 << 3) | ci;
+          gm.Effects.Add(new Effect { Kind = line ? FxKind.CenserLifeline : FxKind.CenserStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * (line ? 240f : CenserMotion.BaseReach * gm.CenserFar(me)), Color = Game.CenserGold,
+            Radius = line ? me.Id : me.Id * 10 + ci, T = st, Dur = CenserMotion.Of(ci).Len + Game.CnFxTail });
           break;
         }
         case WeaponId.ArcKnuckles:  // KNUCKLEMOVE=<a KnuckleMove> (default Jab), SWING seconds into it; COMBO=<0-5> the pips; AIR=1 up in the air; ARMED=1, HOOKED=1 gold; the Chain Fist and its reel take the nearest enemy

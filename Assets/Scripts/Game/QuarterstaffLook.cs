@@ -103,6 +103,18 @@ namespace Arena
             return rig.BeamAim;
         }
 
+        /// A step's aim, turning to where its owner aims now as it settles back to the ready.
+        static float TwinAimOf(Effect fx, Player owner, float dur, float recover)
+        {
+            float aim = (fx.Pos2 - fx.Pos).Angle;
+            if (owner != null && fx.T > dur)
+            {
+                float diff = Mathf.Repeat(owner.Aim - aim + MathX.Pi, MathX.Tau) - MathX.Pi, u = Mathf.Clamp01((fx.T - dur) / recover);
+                aim += diff * u * u * (3f - 2f * u);
+            }
+            return aim;
+        }
+
         /// The Quarterstaff held, swung or planted, for one player (from the player loop, after the body).
         void DrawQuarterstaff(Player p, float t)
         {

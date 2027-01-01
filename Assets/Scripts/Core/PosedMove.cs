@@ -35,7 +35,7 @@ namespace Arena
         static float Slope(float a, float b) => a * b <= 0f ? 0f : 2f * a * b / (a + b);
 
         /// The way the pole points, off the aim (radians; it runs on past a full turn).
-        public float Bearing(float t) => (At('y', 0, t, 0f) + At('b', 0, t, 0f)) * D2R;
+        public virtual float Bearing(float t) => (At('y', 0, t, 0f) + At('b', 0, t, 0f)) * D2R;
 
         /// One slice of a cut: the edge passes Mid (Half either side of it) at T.
         public struct Slice { public float T, Mid, Half; }
