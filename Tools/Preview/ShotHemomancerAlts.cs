@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// HEMOALT=pool|reel|bond|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
+// HEMOALT=reel|bond|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
 // real game, the Alt pressed through the weapon-action key and the shot taken HEMOALTT s later (defaults below):
-//   pool    Gore Mortar: a pool under four grunts erupts (0.2)
 //   reel    Leech Tendrils: Fire held 1.6 s on two grunts, then Reel (0.12)
 //   bond    Transfusion Darts: Blood Bond on a hurt teammate, darts flying into them (1.2)
 //   snap    Vein Tether: the beam held 2.2 s on a grunt, then Snap (0.14)
@@ -18,15 +17,14 @@ static partial class Shot {
     var gm = host.Game; gm.Bot = false;
     var flags = BindingFlags.NonPublic | BindingFlags.Instance;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-    var addZone = typeof(Game).GetMethod("AddZone", flags);
     typeof(ArenaApp).GetField("juiceGame", flags).SetValue(app, gm);
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
     gm.Props.Clear(); gm.Layout = LayoutId.Open;
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
-    bool tank = which == "pool" || which == "reel";
-    WeaponId wid = which == "pool" ? WeaponId.GoreMortar : which == "reel" ? WeaponId.LeechTendrils : which == "bond" ? WeaponId.TransfusionDarts : WeaponId.VeinTether;
+    bool tank = which == "reel";
+    WeaponId wid = which == "reel" ? WeaponId.LeechTendrils : which == "bond" ? WeaponId.TransfusionDarts : WeaponId.VeinTether;
     me.Kit = Kit.Hemomancer; me.Role = tank ? Role.Tank : Role.Healer; me.Def = Defs.Get(me.Role);
     me.Weapon = Array.Find(Defs.Weapons, w => w.Id == wid);
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
@@ -46,13 +44,6 @@ static partial class Shot {
     bool fire = false;
     float fireFrom = 0f;
     switch (which) {
-      case "pool":
-        V2 spot = home + new V2(230f, 10f);
-        foreach (var o in new[] { new V2(-40f, -30f), new V2(35f, -45f), new V2(50f, 30f), new V2(-25f, 50f) }) make(EnemyType.Grunt, spot + o, true);
-        make(EnemyType.Grunt, spot + new V2(10f, -200f), true);
-        addZone.Invoke(gm, new object[] { ZoneKind.BloodPool, me, spot, Game.ClotPoolRadius, Game.ClotPoolTime + 3f });
-        aim = spot; after = 0.2f;
-        break;
       case "reel":
         make(EnemyType.Grunt, home + V2.FromAngle(-0.45f) * 165f, true);
         make(EnemyType.Grunt, home + V2.FromAngle(0.02f) * 150f, true);

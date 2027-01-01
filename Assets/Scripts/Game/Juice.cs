@@ -255,7 +255,8 @@ namespace Arena
             fumaViews.Clear();  // FumaLook.cs
             galeSeen.Clear(); galeBelts.Clear();  // GaleWallLook.cs, GaleWall3D.cs
             glyphSeen.Clear();  // GlyphStylusLook.cs
-            clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
+            clotHandAt.Clear(); clotWalked.Clear();  // GoreMortarLook.cs
+            gkFelt.Clear(); gkMouths.Clear();  // Views/Models/GoreMoves.cs
             gsTrails.Clear();  // GreatStarLook.cs
             SrForget();  // StarMoves.cs
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
@@ -513,6 +514,7 @@ namespace Arena
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
+            GkTick();  // your own Gore Mortar's blows, each once (Views/Models/GoreMoves.cs)
             SvTick();  // where the Sanguine Orb's ball is (Views/Models/SanguineMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             ImTick();  // the Implosion's moons, and its blows (ImplosionLook.cs)

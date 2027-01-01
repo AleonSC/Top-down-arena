@@ -13,7 +13,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 |---|---|---|
 | Tank | Blood Blast | Two slashes, a flurry, a full spin, an overhead cleave, a leaping cut |
 | | Blood Lash | A crack for each of its four steps |
-| | Gore Mortar | Braces while it charges, kicks back as it lobs |
+| | Gore Mortar | Crams the first shell in, tears out a rib for the second and his heart for the third, his fist closing as it beats; blasts off, turns over and comes down feet first for the Red Leap |
 | | Leech Tendrils | Leans into the grasp, yanks as it lets go |
 | Healer | Transfusion Darts | A kick for each dart |
 | | Vein Tether | Holds the beam with both hands |

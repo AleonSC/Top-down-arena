@@ -402,9 +402,6 @@ namespace Arena
             var rim = BloodRim(b.Owner);
             switch (b.Kind)
             {
-                case Defs.ClotShot:  // the Gore Mortar's clot, lobbed over its shadow (GoreMortarLook.cs)
-                    DrawClotLob(b, t);
-                    break;
                 case Defs.LeechShot:
                 case Defs.TransfuseShot:  // a long dart of blood
                     TaperTrail(b, 9, 6f, rim, 0.55f);

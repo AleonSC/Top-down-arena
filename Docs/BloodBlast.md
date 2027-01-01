@@ -69,7 +69,7 @@
 
 - Measured: 53 damage a second on one target (tank melee runs 45-65), for about 7 health a second while swinging
   nonstop (a full loop costs 23 in 3.3 s; it was 10.5 a second before the owner cut costs by a third), so a 200-health tank
-  empties in about 28 s without kills. The Gore Mortar pays
-  16 a second for 133 damage a second.
+  empties in about 28 s without kills. The Gore Mortar paid
+  16 a second for 133 damage a second then.
 
 - 2 health a stack with 10 max is a first guess: a kill pays 2 to 20. Check sustain against session reports.

@@ -3,7 +3,6 @@ using UnityEngine;
 namespace Arena
 {
     /// The Hemomancer's late Alts (Core/HemomancerAlts.cs), drawn from FxKind.HemoAlt on every screen (DrawHemoAltFx, from WorldEffects.cs):
-    ///   - Burst Pool: the pool heaves and erupts into a ring of blood spikes, a shock ring and flung drops, then is gone.
     ///   - Reel: a taut tendril from you to each held enemy, a speed streak where it was dragged, the tendril snapping home;
     ///     a heavy one strains it until it tears.
     ///   - Blood Bond: a braided vein from you to the ally, drops flowing down it into them, a ring on each of you with the time left.
@@ -13,13 +12,11 @@ namespace Arena
     {
         static float HaSmooth(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
         static float HaHash(float n) { float s = Mathf.Sin(n * 12.9898f) * 43758.5453f; return s - Mathf.Floor(s); }
-        static readonly V2 HaUp = new V2(0f, -1f);
 
         void DrawHemoAltFx(Effect fx, float f, float t)
         {
             switch (Game.HaWhat(fx))
             {
-                case Game.HaPool: DrawHaPool(fx, f); break;
                 case Game.HaReel: DrawHaReel(fx, f, t); break;
                 case Game.HaBond: DrawHaBond(fx, t); break;
                 case Game.HaSnap: DrawHaSnap(fx, f, t); break;
@@ -33,57 +30,6 @@ namespace Arena
                 if (fx.Kind == FxKind.HemoAlt && Game.HaWhat(fx) == Game.HaSnap && Game.HaOwner(fx) == p.Id && fx.T < Game.SnapLock)
                     return true;
             return false;
-        }
-
-        // --- Burst Pool ----------------------------------------------------------------------------
-
-        void DrawHaPool(Effect fx, float f)
-        {
-            V2 c = fx.Pos;
-            float R = fx.Radius;
-            var col = fx.Color;
-            // The pool heaves up, then drains away into the eruption.
-            float pool = 1f - HaSmooth(0.15f, 0.5f, f), heave = HaSmooth(0f, 0.12f, f);
-            if (pool > 0f)
-            {
-                Circle(c, R * (0.97f + 0.06f * heave), BloodDark.WithAlpha(0.45f * pool), 40);
-                Circle(c, R * (0.8f + 0.05f * heave), col.WithAlpha(0.35f * pool), 40);
-                Circle(c, R * 0.45f * (1f + 0.3f * heave), BloodRed.WithAlpha(0.3f * pool * heave), 28);
-            }
-            if (f < 0.22f)  // the flash as it goes up
-                Circle(c, R * (0.5f + 2f * f), new Rgba(1f, 0.6f, 0.6f, 0.3f * (1f - f / 0.22f)), 32);
-            // The shock ring.
-            float ring = R * (0.55f + 0.75f * (1f - (1f - f) * (1f - f)));
-            Arc(c, ring, 12f * (1f - f) + 1f, BloodDark.WithAlpha(0.8f * (1f - f)), 48);
-            Arc(c, ring, 6f * (1f - f) + 0.5f, BloodRed.WithAlpha(0.95f * (1f - f)), 48);
-            Arc(c, ring - 4f, 1.5f, new Rgba(1f, 0.75f, 0.75f, 0.7f * (1f - f)), 48);
-            // Spikes of blood bursting up across it.
-            float rise = HaSmooth(0.02f, 0.2f, f) * (1f - HaSmooth(0.45f, 0.9f, f));
-            for (int i = 0; i < 11; i++)
-            {
-                V2 d = V2.FromAngle(i * 2.39996f + 0.3f);
-                V2 b = c + d * (R * (0.2f + 0.62f * HaHash(i + 0.5f)));
-                float h = (16f + 18f * HaHash(i + 7.1f)) * rise * (0.5f + 0.5f * R / 130f), w = 4.5f + 2.5f * HaHash(i + 3.3f);
-                if (h < 1f)
-                    continue;
-                V2 lean = d * (h * 0.35f), tip = b + HaUp * h + lean, side = new V2(w, 0f);
-                Circle(b, w * 1.1f, BloodDark.WithAlpha(0.7f), 10);  // the hole it rose from
-                Quad(b - side * 1.25f, b + side * 1.25f, tip + HaUp * 2.5f, tip + HaUp * 2.5f, BloodDark.WithAlpha(0.95f));
-                Quad(b - side, b + side, tip, tip, BloodRed);
-                Line(b - side * 0.3f, V2.Lerp(b, tip, 0.75f) - side * 0.15f, 1.4f, new Rgba(1f, 0.65f, 0.65f, 0.75f));
-            }
-            // Drops flung out over the rim.
-            for (int i = 0; i < 22; i++)
-            {
-                V2 d = V2.FromAngle(i * 0.2856f + HaHash(i) * 0.4f);
-                float go = HaSmooth(0.05f, 0.85f, f), dist = R * (0.25f + (0.9f + 0.5f * HaHash(i + 2f)) * go);
-                float hop = (30f + 25f * HaHash(i + 9f)) * Mathf.Sin(Mathf.Clamp01(go) * Mathf.PI);
-                V2 at = c + d * dist + HaUp * hop;
-                float a = 1f - HaSmooth(0.75f, 1f, f);
-                DrawDrop(at, 3.2f + 1.5f * HaHash(i + 4f), (d + HaUp * Mathf.Cos(go * Mathf.PI)).Normalized(), BloodRed.WithAlpha(a));
-                if (f > 0.7f)
-                    Circle(c + d * dist, 3f * (f - 0.7f) / 0.3f + 1f, BloodDark.WithAlpha(0.6f * a), 8);  // its splat
-            }
         }
 
         // --- Reel -------------------------------------------------------------------------------------

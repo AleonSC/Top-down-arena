@@ -139,7 +139,7 @@ namespace Arena
             { WeaponId.EmbolusSpears, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => StickSpears(g, me)) },     // burst the spears
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.
-            { WeaponId.GoreMortar, (g, me, t, dt) => Primed(t, dt, 6f, 2f, () => { var e = Dummy(g, me); if (e != null && g.Zones.Count == 0) g.AddZone(ZoneKind.BloodPool, me, e.Pos, Game.ClotPoolRadius, Game.ClotPoolTime); }) },  // Burst Pool on a pool round the dummy
+            { WeaponId.GoreMortar, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Red Leap onto the dummies (9 s cooldown)
             { WeaponId.LeechTendrils, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { foreach (var e in g.Enemies.Values) if (me.Grasp.Count < 3 && e.Hp > 0f) { me.Grasp.Add(e.Id); me.GraspCharge.Add(0.3f); } }) },  // Reel the dummies in
             { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 13f, 1.5f) },  // Blood Bond on a stand-in teammate (12 s cooldown)
             { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // the Crimson Maw (8 s cooldown), with a filled reserve to spit
