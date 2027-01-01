@@ -395,13 +395,16 @@ namespace Arena
             s.Byte(ref p.NunCount);
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): the Windmill under small shots; back to the Storm with a full volley, or once the shooting stops
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): the Windmill under small shots, or with the Rotor ready and enemies ahead to come down on; back to the
+        /// Storm with a full volley, or with the shooting over and something close for Hammerfall (or that one still cooling)
         static bool NunchakuBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
-            if (late)
+            if (late || v.ShootAt == null || g.nunSwitchLocalCd > 0f)
                 return false;
-            return g.Tap(me.NunStance == 1 ? v.Incoming == 0 && g.BotDanger < 0.5f || me.NunSwats >= NunSwatCap && v.ShootAt != null : v.Incoming >= 3, 1.1f);
+            bool ready = g.NunChangeLocalCd(me) <= 0f;
+            return g.Tap(me.NunStance == 0 ? v.Incoming >= 2 || ready && v.ShootD < 190f && g.EnemiesAhead(me, 200f, 0.8f) >= 2
+                : me.NunSwats >= NunSwatCap || v.Incoming == 0 && (ready ? v.ShootD < 130f : g.BotDanger < 0.5f), 1.2f);
         }
     }
 }

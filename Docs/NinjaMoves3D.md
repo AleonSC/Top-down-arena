@@ -41,7 +41,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
   | Twin Tessen | winds up low like a spring, lower the longer it's held; then leaps and spins |
   | Shuriken | draws the Great Star over its shoulder and rests it there; slings it back after |
   | Dragon Fang Kunai | falls out of the air onto the mark, kunai first |
-  | Nunchaku | bounces from foot to foot behind the discs; the counter is a long lunge |
+  | Nunchaku | bounces from foot to foot behind the wheels; Rotor and Hammerfall are in the air (`Docs/NunchakuRework.md`) |
 - **The Oni Mask** sits on the head wherever the pose puts it (the Katana's poses too).
 
 ## How it plays

@@ -73,7 +73,7 @@ namespace Arena
             { WeaponId.Shuriken, 118f },
             { WeaponId.Katana, 67f },
             { WeaponId.DragonFangKunai, 125f },
-            { WeaponId.Nunchaku, 95f },
+            { WeaponId.Nunchaku, 100f },
             { WeaponId.BloodLash, 119f },
             { WeaponId.GoreMortar, 116f },
             { WeaponId.LeechTendrils, 59f },
