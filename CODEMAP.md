@@ -882,6 +882,13 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Tools/Preview/ShotStage.cs`, `Tools/Preview/stage.sh`: the lobby's loadout preview playing a weapon (main, `:alt`, `:ability`, `:ult`) or the Look tab's weapon skin stage (`:skin`, `:chicken`), frame by frame as the graphics card draws it, a sheet or video each
 - `Game/Views/Models/TwinMoves.cs`: the Twin Blades in the 3D view (`Docs/TwinBlades3D.md`): the chain's five steps, the throw and the catch as poses like the Katana's with a second sabre (`TmMoves`), run from `Player.Combo` and `Player.FangOut` (`TmTick`), both arms and sabres (`TmSabres`), their light (`TmTrails`)
 - `Tools/Preview/ShotBarrierMock.cs`, `Tools/Preview/barriermock.sh`: MOCKUP (preview only): the Barrier's rework acted out (`Docs/BarrierRework.md`): five options and today's (`BarMocks`), drawn by copies of a few game files changed to ask it first
+- `Tools/Preview/ShotCoverMock.cs`: MOCKUP (preview only): the Deployable Cover's rework acted out (`Docs/CoverRework.md`): five options and today's (`CovMake`), played by ShotBarrierMock.cs and `barriermock.sh`: the cover's steel parts toppled, slid and stacked (`ZcWall`), and the flail's tracks and drum (`ZcFlail`)
+- `Tools/Preview/ShotHealMock.cs`, `Tools/Preview/healmock.sh`: MOCKUP (preview only): the Healer Soldier's four abilities reworked (`Docs/HealerSoldierRework.md`), three ways each: the stage, the figures and the shared pieces (`HealMocks`, `Hq...`), drawn by copies of a few game files changed to ask it first
+- `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
+- `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
+- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
+- `Tools/Preview/ShotHealDecoy.cs`: MOCKUP: Decoy Dummy's `tubeman`, `swell`, `surprise`
+- `Tools/Preview/ShotHealSimple.cs`: MOCKUP: the second, simpler round: Adrenaline Shot's `boosters`, `heartbeat`, `mainline` and Decoy Dummy's `popup`, `siren`, `wobbler`
 - `Tools/Preview/ShotThugClip.cs`, `Tools/Preview/thugclip.sh`: the Thug fighting by the game's own rules in the 3D view: `toss` (a throw, then one it drops), `rush` (through a Rioter, a miss, again, into a wall)
 - `Tools/Preview/ShotTesMock.cs`, `Tools/Preview/ShotTesPaper.cs`, `Tools/Preview/tesmock.sh`: the Twin Tessen's moves as clips in the 3D view: the game's own, and the rework's spares (preview only, `Docs/TessenRework.md`): three Alts, three moves for the old chain, a paper wave and a split moon
 - `Tools/Preview/ShotSoldier.cs`, `Tools/Preview/soldier.sh`: its preview: any gun standing by, running, shooting, reloading, dodging or casting, through the real game, as clips
