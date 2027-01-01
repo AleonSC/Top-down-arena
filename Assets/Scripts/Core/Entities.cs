@@ -33,8 +33,8 @@ namespace Arena
         BlastReturn,
         BlastTide,
         Bleed,
-        BloodCoat,
         BloodFreeze,
+        BloodMoons,  // the Implosion's fourth press (Pos = the enemy, Pos2 = (whose, its id), Radius = the blast's reach): its moons fall into it, and at Game.ImplodeFall it goes off (Core/Implosion.cs, Game/ImplosionLook.cs)
         BloodSeed,  // a Blood Garden seed flying from Pos to Pos2 over Dur (BloodGarden.cs, Game/BloodGardenLook.cs)
         BloodShell,
         BoilEnd,  // BoilEnd: Blood Boil ending, a burst of steam off the Hemomancer (Pos = where, Pos2.X = their id; Core/BloodBoil.cs, Game/BloodBoilLook.cs)
@@ -90,6 +90,15 @@ namespace Arena
         CoverBreak,
         CoverFold,
         CoverHit,
+        CrimsonMaw,  // the Sanguine Orb's Alt from its press (Pos = the Hemomancer, Pos2 = where the jaws rise, Radius = whose; Core/CrimsonMaw.cs, Game/Views/Models/SanguineMoves.cs)
+        DartDive,  // Thirsty Darts: one torn out, up in the ring and down on somebody (Pos = where it was, Pos2 = (the thrower's id * 100 + which, whom: an enemy's id, Game.StandBase - a player's, 0 nobody), Radius = its body's size)
+        DartGive,  // ...Full Draw's blood running through the air to who it heals (Pos = from, Pos2.X = their id)
+        DartHeal,  // ...a player healed by them or by Full Draw (Pos2.X = their id)
+        DartIn,  // ...one sticks in somebody and fills (Pos = them, Pos2 = (whom, the way it came from), Radius = the thrower's id * 100 + which; Core/ThirstyDarts.cs, Game/Views/Models/DartMoves.cs)
+        DartLand,  // ...they come down on an enemy (Pos = it, Pos2 = (the thrower's id, its id), Radius = its size)
+        DartSwing,  // ...a move of the chain begins (Pos2 = (id, Game.DartRight... or DartBroken: the last one's taken back), Radius = s until it lands)
+        DartTear,  // ...all of them torn out into the ring (Pos = its middle, Pos2 = (id, how many; 0: they only fall out), Radius = the pace)
+        DeadWeight,  // its Alt, from the press (Pos = where, Pos2.X = whose, Radius = its size; Core/DeadWeight.cs, Game/DeadWeightLook.cs)
         DeathLotus,
         Debris,
         DebtCoin,
@@ -110,6 +119,8 @@ namespace Arena
         DragonBreath,  // a Double Barrel shell loaded on the snap going off (Pos = the muzzle, Pos2 = where its fire ends, Radius = their id; DoubleBarrel.cs)
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
         Drain,
+        DrawDrink,  // Full Draw: an enemy it drinks from (Pos = it, Pos2 = (whose, its id), Radius = its size)
+        DrawRam,  // ...the barrel rammed out (Pos = the player, Pos2 = (their id, the way), Radius = how far)
         EmbolusBlast,
         Excalibur,  // Excalibur: the DPS Knight's giant sword (Radius = Game.ExcFxWave/ExcFxJudge: a shockwave from Pos to Pos2 at its full reach; ExcFxBurst: the sword bursting at Pos; ExcFxDraw: the shaft of light, Pos2.X = the caster's id; Core/Excalibur.cs, Game/ExcaliburLook.cs)
         Exsanguinate,
@@ -126,6 +137,7 @@ namespace Arena
         FrostBurst,
         FrostStep,
         FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2 = (its WeaponId, the owner's id), Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
+        FullDraw,  // the Transfusion Darts' Alt (Pos = the player, Pos2 = (their id, whom it stabs; 0: dropped), Radius = that one's size; Core/FullDraw.cs, Game/Views/Models/DartMoves.cs)
         FumaBlow,  // the Fuma Shuriken strikes the ground, or bursts (Pos = where, Pos2 = (id, Game.FumaSlam...), Radius = its reach; Core/FumaOrbit.cs)
         FumaHaul,  // one Reel In is hauling in: from Pos to Pos2 (Radius = the owner's id)
         FumaHit,  // an enemy a Fuma Shuriken move struck (Pos2 = (id, the move, + 20 past the first), Radius = the way it went)
@@ -167,8 +179,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 4 Outpour, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
-        Hemorrhage,
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -176,7 +187,6 @@ namespace Arena
         HoneyHarvest,
         ImpBurst,  // an imp, or a few on one enemy, going off (Pos2 = (how many, whose back), Radius = its reach; Core/ImpCaller.cs, Game/ImpCallerLook.cs); ImpSnap: the finger snap that lights them (Pos2.X = the player's id)
         Implode,
-        ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         ImpSnap,
         IronLion,  // the Tank Soldier's Roar (Pos = where it stood, Pos2 = (the player's id, its way), Radius = 0: the breath drawn in; else the roar, and its reach; Core/Roar.cs, Game/Views/Models/IronLion.cs)
         Jab,
@@ -330,6 +340,10 @@ namespace Arena
         VgStep,  // VgStep: one Vowguard step, drawn from its age (Pos = the knight, Pos2 = along the aim, Radius = their id * 100 + the VgMove, Dur = the move + Game.VgFxTail; Core/Vowguard.cs, Game/VowguardLook.cs)
         VgToss,  // VgToss: a leg of the thrown shield (Pos = from, Pos2 = to, Radius = their id * 10 + the phase, Dur = the flight)
         VgWall,  // VgWall: Rampart's wall of light for its life (Pos = its centre, Pos2 = along its aim at WallR, Radius = their id)
+        VolleyBurst,  // ...the Spike landing (Pos = where, Pos2.X = whose, Radius = its reach)
+        VolleyGift,  // ...blood on its way to someone (Pos = from, Pos2 = (their id, 0 the Spike's, 1 the Crimson Maw's clot, 2 its strand back to you), Radius = their size)
+        VolleyHop,  // ...a leg of the ball's way (Pos to Pos2, Radius = Game.BvUnpack's, Dur = the flight + Game.BvTail)
+        VolleySwing,  // the Sanguine Orb's Blood Volley (Core/BloodVolley.cs, Game/Views/Models/SanguineMoves.cs): a swing starting (Pos = the player, Pos2 = (their id, the step, Game.BvBroken = dropped), Radius = s until the palm meets the ball)
         VortexWisp,  // VortexWisp: an enemy shot swept away by a Vortex (Pos = where, Pos2 = the storm's middle, Radius = the shot's size, Color = its colour; Core/Vortex.cs, Game/VortexLook.cs)
         WallSplash,
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
@@ -611,6 +625,8 @@ namespace Arena
         CrimsonHarvestSplash,
         CrimsonHarvestThrob,
         CrimsonHarvestThrow,
+        CrimsonMaw,  // The Crimson Maw (CrimsonMaw.cs, SanguineSoundBank.cs): the slam, the jaws rising, three bites and the spit, all in one.
+        CrimsonMawClot,  // ...the clot landing on an ally.
         CrtLine,
         CrtPower,  // New run's CRT boot into the lobby (LobbyCrt.cs, PlayCrtEntryCues): power-on thump, a key per typed character, a beep per log line, the scan line's sweep, and the ready chime. Never sent.
         CrtReady,
@@ -618,7 +634,13 @@ namespace Arena
         CrtType,
         DancingBladeCross,
         DancingBladeCut,
+        DartDive,  // The Transfusion Darts (ThirstyDarts.cs, DartSoundBank.cs): the ring comes down, the healing, torn out, five at once. DrawGather... are Full Draw's (FullDraw.cs).
+        DartMend,
+        DartTear,
         DartThrow,
+        DartVolley,
+        DeadWeightRise,  // The Implosion (SpellWeaponSoundBank.cs): a moon hooked, the three coming down and the blast, Dead Weight going up, and down. Sent.
+        DeadWeightSlam,
         DecoyFold,
         DecoyPop,
         DecoySqueak,
@@ -648,6 +670,11 @@ namespace Arena
         DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
         DrawbridgeChains,  // Knight ability (KnightAbilitySoundBank.cs)
         DrawbridgeSlam,  // Knight ability (KnightAbilitySoundBank.cs)
+        DrawDrink,
+        DrawGather,
+        DrawKick,
+        DrawRam,
+        DrawStab,
         DtBlast,
         DtDrop,  // Deployable Turret (DeployTurretSoundBank.cs): the drop, a heavy round, the barrels spinning up, the overheat, the blast, the early dismount. Played by each screen from the zone, never sent.
         DtHeat,
@@ -827,8 +854,6 @@ namespace Arena
         IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
         ImpBurst,  // The Imp Caller (ThrowWeaponSoundBank.cs): imps going off, one landing on a back, the finger snap; RingDance, RingDanceBat: the dance, a shot batted away.
         ImpLatch,
-        ImplodeBlast,
-        ImplodeSqueeze,
         ImpRise,
         ImpSend,
         ImpSnap,
@@ -955,7 +980,9 @@ namespace Arena
         MeteorFull,
         MeteorGrow,
         MeteorImpact,
+        MoonHook,
         MoonHowl,
+        MoonsFall,
         MyDomainCast,  // My Domain (ArcanistAbilitySoundBank.cs): time stopping, a stored hit landing, time starting again.
         MyDomainHit,
         MyDomainRelease,
@@ -1134,7 +1161,6 @@ namespace Arena
         SanctumGlassShatter,  // Knight ability (KnightAbilitySoundBank.cs)
         SanctumSigilBurst,
         SanctumSigilCast,  // Sanctum Sigil (ArcanistAbilitySoundBank.cs): the runes rising round you and one bursting.
-        SanguineOrbCast,
         SanguineRainEnd,
         SanguineRainPatter,
         SanguineRainSeed,
@@ -1317,6 +1343,11 @@ namespace Arena
         VestExpire,
         VestStrip,
         Victory,
+        VolleyBounce,
+        VolleyBurst,
+        VolleyReturn,
+        VolleyServe,  // The Sanguine Orb (BloodVolley.cs, SanguineSoundBank.cs): the throw; the smack back; the Spike's smack; off an enemy; it landing.
+        VolleySmack,
         VortexCast,
         VortexHum,
         VortexRelease,
@@ -1571,9 +1602,10 @@ namespace Arena
         public float BroodCd;                         // host: Brood Mother's next turret while hitting a boss (Combat.cs)
         public int BroodDue;                          // host: Brood Mother turrets to place behind you this tick
         public float BoltStore, BoltCd;               // host: Ricochet on hits that can't bounce, stored toward the next bounce bolt (Combat.cs)
-        public float BloodReserve;                    // Sanguine Orb: heal reserve charged by coating enemies (replicated, whole points)
+        public float BloodReserve;                    // Sanguine Orb: heal reserve filled by hitting enemies (replicated, whole points)
         public float CoatT;                           // coated in a Sanguine Orb's healing blood: heals while it lasts (replicated)
         public int CoatBy;                            // host: who coated them
+        public float CoatPower = 1f;                  // host: and how strongly (extra projectiles)
         public int Clot, ClotMax = 5;                 // Blood Lash: Clot stacks and the most it can hold (replicated)
         public float ClotT;                           // host: until the next Clot stack fades
         public readonly List<int> Chains = new List<int>();      // Blood Lash: the enemies chained (replicated; BloodLash.cs)
@@ -1583,9 +1615,6 @@ namespace Arena
         public float LeashT, LeashCd;
         public float GrazeGap;                        // host: until the next graze can count (Graze.cs)
         public int Grazes;                            // grazes this run: the host's count for everyone, a client's for its own player (Graze.cs; the HUD flashes the ultimate on a new one)
-        public int ClTarget, ClStage;                 // Implosion: the enemy Collapse is building on and its stage 1-4 (replicated; Implosion.cs); ClT: seconds since the click (replicated)
-        public float ClT;
-        public int HemoCharges = Game.HemoMax;        // Implosion's Alt, Hemorrhage: charges left (replicated; each Implosion click on an enemy gives one back)
         public int BsTarget;                          // Blood Brawler: the marked enemy (replicated; BloodBrawler.cs); BsT: the thread's time left (replicated)
         public float BsT;
         public float PuppetT, PuppetArc, PuppetCd;    // its Puppet Flail (BloodBrawlerPuppet.cs): s since the press (0: none) and the angle it starts from (replicated); cooldown (host)

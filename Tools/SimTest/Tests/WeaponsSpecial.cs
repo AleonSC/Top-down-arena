@@ -541,7 +541,7 @@ static partial class Program
         var core = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f, 600f), 0f, 0, false });
         var far = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f + Game.ImplodeAreaR + 90f, 600f), 0f, 0, false });  // (past the blast's 140 px and the pull)
         core.SpawnT = far.SpawnT = 0f; core.Hp = core.MaxHp = far.Hp = far.MaxHp = 1e6f;
-        hp.ClTarget = core.Id; hp.ClStage = 4; hp.AimAt = core.Pos;  // the 5th click, then the blast
+        hp.MoonFoe = core.Id; hp.Moons = 3; hp.AimAt = core.Pos;  // the fourth press, then the blast
         typeof(Game).GetMethod("FireImplosion", flags).Invoke(g, new object[] { hp, 1f, 0 });
         typeof(Game).GetMethod("TickImplosion", flags).Invoke(g, new object[] { Game.ImplodeFall + 0.05f });
         Check(far.Hp < far.MaxHp && Upgrades.DescFor(Upgrades.All[Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds")], hp.Weapon).StartsWith("Implosion: the implosion"),
@@ -748,7 +748,7 @@ static partial class Program
         // Piercing Rounds on weapons without bullets that run out of pierce: each stack reaches 10% farther.
         var longer = new List<string>();
         bool allLonger = true;
-        foreach (var id in new[] { WeaponId.Flamethrower, WeaponId.FumaShuriken, WeaponId.AirCannon, WeaponId.RadiantOrb,
+        foreach (var id in new[] { WeaponId.Flamethrower, WeaponId.FumaShuriken, WeaponId.AirCannon, WeaponId.RadiantOrb, WeaponId.SanguineOrb,
             WeaponId.ChainLight, WeaponId.SpiritFan, WeaponId.Ofuda, WeaponId.ArcLightning, WeaponId.WispLantern, WeaponId.ImpCaller })
         {
             me.Weapon = Defs.Weapons.First(w => w.Id == id);

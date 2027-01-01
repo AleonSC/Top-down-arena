@@ -94,6 +94,7 @@ namespace Arena
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => { };  // over the arena: DrawSwarms (Views/Models/SwarmMoves.cs)
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
             d[(int)FxKind.NeedleBurst] = d[(int)FxKind.NeedleHeal] = d[(int)FxKind.NeedlePalm] = d[(int)FxKind.PinSwing] = d[(int)FxKind.DollBind] = d[(int)FxKind.DollStab] = d[(int)FxKind.DollWisp] = d[(int)FxKind.StrawDoll] = (fx, f, t) => { };  // over the arena: DrawNeedles (Views/Models/NeedleMoves.cs)
+            d[(int)FxKind.DartDive] = d[(int)FxKind.DartGive] = d[(int)FxKind.DartHeal] = d[(int)FxKind.DartIn] = d[(int)FxKind.DartLand] = d[(int)FxKind.DartSwing] = d[(int)FxKind.DartTear] = d[(int)FxKind.DrawDrink] = d[(int)FxKind.DrawRam] = d[(int)FxKind.FullDraw] = (fx, f, t) => { };  // over the arena: DrawDarts (Views/Models/DartMoves.cs)
             d[(int)FxKind.BoilEnd] = (fx, f, t) => DrawBoilEndFx(fx, f);  // BloodBoilLook.cs
             d[(int)FxKind.TrojanEnd] = (fx, f, t) => DrawTrojanEndFx(fx, f);  // TrojanHorseLook.cs
             d[(int)FxKind.GolemFx] = (fx, f, t) => DrawGolemFx(fx, f);  // BloodGolemLook.cs
@@ -260,7 +261,7 @@ namespace Arena
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
             d[(int)FxKind.BoneFuse] = (fx, f, t) => DrawBoneFuseFx(fx, f, t);
             d[(int)FxKind.BoneSlam] = (fx, f, t) => DrawBoneSlamFx(fx, f, t);
-            d[(int)FxKind.BloodCoat] = (fx, f, t) => DrawBloodCoatFx(fx, f, t);  // HemomancerLook.cs
+            d[(int)FxKind.CrimsonMaw] = d[(int)FxKind.VolleyBurst] = d[(int)FxKind.VolleyGift] = d[(int)FxKind.VolleyHop] = d[(int)FxKind.VolleySwing] = (fx, f, t) => { };  // over the arena: DrawVolleys (Views/Models/SanguineMoves.cs)
             d[(int)FxKind.ArcTag] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcLink] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcFork] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)

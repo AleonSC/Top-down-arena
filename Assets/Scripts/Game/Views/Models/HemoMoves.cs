@@ -7,7 +7,7 @@ namespace Arena
     /// that runs to its hands and off them. The effects themselves are their own looks' (BloodBlastLook.cs, ...); the poses are HemoClips.cs's.
     /// Each frame (HmTick, from UpdateJuice) a player's pose is made in three layers: how it stands with that weapon (HmGuardOf), what it's holding on to
     /// (HmHoldNow: a tether, a drawn mortar, a spray), and the move it's in (HmPlay), each from wherever the last one left it.
-    /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a shot (HmShot), a replicated state (HmWatch).
+    /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a replicated state (HmWatch).
     /// The pose is the Katana's kind (KtBody), so BmHero and HeroLean take it as theirs; the hands are given in PvFigureArms and what they hold is
     /// turned with them in WpHeld. Not from above, not in first person.
     public partial class ArenaApp
@@ -27,10 +27,9 @@ namespace Arena
             public V2 Disp;
             // as last seen
             public readonly int[] Es = new int[2];
-            public int Combo, Stage, Beats;
-            public float DrawT, ShotAt = -9f, CollapseAt = -9f;
+            public int Combo, Stage, Foe, Beats;
+            public float DrawT;
             public bool Grasp, Wall, Spray, Sunk, Leash;
-            public V2 Mark;                                   // Implosion: where its target last was
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
             public readonly List<HmDrop> Drops = new List<HmDrop>();
@@ -115,13 +114,10 @@ namespace Arena
                     break;
                 }
                 case WeaponId.Implosion:
-                    if (game.Enemies.TryGetValue(p.ClTarget, out var e))
-                        b.Mark = e.Disp;
-                    if (!first && p.ClStage > b.Stage)
-                        HmPlay(p, p.ClStage < 3 ? HmMove.Clench : HmMove.Crush);
-                    if (p.ClStage < b.Stage)
-                        b.CollapseAt = KtClock;
-                    b.Stage = p.ClStage;
+                    if (!first && p.Moons > 0 && (p.Moons > b.Stage || p.MoonFoe != b.Foe))  // (Blood Moons: ImplosionLook.cs)
+                        HmPlay(p, p.Moons == 1 ? HmMove.MoonHookR : p.Moons == 2 ? HmMove.MoonHookL : HmMove.MoonWhirl, Mathf.Min(0.1f, p.MoonSince));
+                    b.Stage = p.Moons;
+                    b.Foe = p.MoonFoe;
                     break;
                 case WeaponId.EmbolusSpears:
                     for (int i = 0; i < 2; i++)  // (0 its left, 1 its right)
@@ -167,35 +163,23 @@ namespace Arena
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : what % 16 == Game.HaBond ? HmMove.Bond
-                        : what % 16 == Game.HaOutpour ? HmMove.Outpour : HmMove.TetherSnap;
+                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
                 }
+                case FxKind.DartSwing: case FxKind.FullDraw:
+                    DtSee(fx);  // (DartMoves.cs)
+                    break;
+                case FxKind.VolleySwing: case FxKind.CrimsonMaw:
+                    SvSee(fx);  // SanguineMoves.cs
+                    break;
                 case FxKind.NeedleSwarm:
                     if ((int)fx.Pos2.Y == Game.NsFxMaiden)
                         HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.IronMaiden, fx.T);
                     break;
-                case FxKind.ImplosionBlast: case FxKind.Hemorrhage:  // (they don't say whose: the one who was just at it, else the nearest)
-                {
-                    Player best = null;
-                    float near = 900f;
-                    foreach (var p in game.Players.Values)
-                    {
-                        if (!HmHas(p) || p.Weapon.Id != WeaponId.Implosion)
-                            continue;
-                        var b = HmBodyOf(p);
-                        float d = p.Disp.DistanceTo(fx.Pos) * (b.Mark.DistanceTo(fx.Pos) < 60f && (b.Stage > 0 || KtClock - b.CollapseAt < 0.6f) ? 0.01f : 1f);
-                        if (d < near)
-                        {
-                            near = d;
-                            best = p;
-                        }
-                    }
-                    HmPlay(best, fx.Kind == FxKind.ImplosionBlast ? HmMove.Implode : HmMove.Hemorrhage, fx.T);
-                    break;
-                }
+                case FxKind.BloodMoons: HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.MoonFall, fx.T); break;
+                case FxKind.DeadWeight: HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.DeadWeight, fx.T); break;
                 case FxKind.BsBlow:
                 {
                     int c = Mathf.RoundToInt(fx.Radius);
@@ -229,20 +213,6 @@ namespace Arena
             }
         }
 
-        /// A new shot of its own (SeeShot): the syringe kicks, the orb is thrown, faster the faster they come.
-        void HmShot(Player p, Bullet b)
-        {
-            if (!HmHas(p) || p.Weapon.Id != WeaponId.TransfusionDarts && p.Weapon.Id != WeaponId.SanguineOrb)
-                return;
-            var h = HmBodyOf(p);
-            float now = KtClock, gap = now - h.ShotAt;
-            if (gap < 0.03f)
-                return;  // (one of a fan)
-            h.ShotAt = now;
-            bool dart = p.Weapon.Id == WeaponId.TransfusionDarts;
-            HmPlay(p, dart ? HmMove.Dart : HmMove.OrbThrow, 0f, Mathf.Clamp((dart ? 0.18f : 0.42f) / Mathf.Max(0.05f, gap), 1f, 3f));
-        }
-
         /// What it's holding on to now, and (the Charge's) how far.
         HmHold HmHoldNow(Player p, out float by)
         {
@@ -265,7 +235,7 @@ namespace Arena
                 case WeaponId.LeechTendrils: if (game.GraspOn(p)) return HmHold.Grasp; break;
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
                 case WeaponId.NeedleSwarm: if (p.FlockT > 0f) return HmHold.Swarm; break;
-                case WeaponId.Implosion: if (p.ClStage > 0) return HmHold.Collapse; break;
+                case WeaponId.Implosion: if (p.Moons > 0) return HmHold.Moons; break;
             }
             return Game.HsOn(p) ? HmHold.Heart : Game.RavagerOn(p) ? HmHold.Ravager : Game.BoilOn(p) ? HmHold.Boil : Game.TitheActive(p) ? HmHold.Tithe : game.ActiveBath(p) != null ? HmHold.Bath : HmHold.None;
         }
@@ -283,7 +253,7 @@ namespace Arena
             var guard = HmGuardOf(p.Weapon.Id);
             if (first)
             {
-                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp; b.ShotAt = b.CollapseAt = -9f;
+                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp;
                 foreach (var path in b.Trails)
                     path.Clear();
                 b.Drops.Clear();
@@ -357,6 +327,8 @@ namespace Arena
             HmFlail(p, v, quiet);
             if (b.Move >= HmMove.Flail2 && b.Move <= HmMove.Flail4)
                 HmSpin(p, v, t);
+            if (b.Move == HmMove.FullDraw)
+                DtFace(p, v, t);  // (DartMoves.cs)
 
             // its feet: the move's or the hold's, unless it's walking
             if (dt > 0f)
@@ -623,6 +595,6 @@ namespace Arena
 
         /// Whether its right hand's weapon is itself a ball of blood.
         static bool HmFull(WeaponId w) =>
-            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils || w == WeaponId.TransfusionDarts;
+            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils;
     }
 }

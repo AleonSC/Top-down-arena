@@ -3,14 +3,13 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The DPS Hemomancer's Implosion (Implosion.cs): Collapse stages, the implosion, Hemorrhage.
+// The DPS Hemomancer's Implosion: Blood Moons (Core/Implosion.cs) and its Alt, Dead Weight (Core/DeadWeight.cs).
 static partial class Program
 {
-    /// Clicks on one enemy land Collapse stages 1-4 for 12, 18, 26, 36 (as ratios of the first); another enemy starts over; the
-    /// stages hold, then drop one at a time; the 5th click holds the enemy (stunned) while others are pulled in, then blasts it
-    /// (110) and those round it (50, thrown back), not a far one; the other screen sees the stage and the blast. Hemorrhage spends
-    /// a charge (none left: nothing), cuts it (25) and every enemy close round it (30), with bleed, not a far one; 8 thorns + 2 a
-    /// stage; each Implosion click gives a charge back, up to 2.
+    /// Three presses on one enemy each hook a moon out of it (22), which cuts an enemy it passes once (12); another enemy starts over; the moons hold, then
+    /// go one by one. The fourth press holds it while the others are pulled in, lands the three (18 each) and blasts: 90 to it, 55 round it, thrown up, not
+    /// a far one; an extra projectile takes the blast to one more. Dead Weight: everyone in the circle goes up, a walker-in too, not a Heavy; then 90 and 40 to
+    /// each, no Fire meanwhile, and not again for its cooldown. The other screen sees all of it.
     static void ImplosionTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -26,7 +25,7 @@ static partial class Program
         var me = g.Players[1];
         g.DevSetGod(1, true);
         g.DevSetGod(2, true);
-        Check(me.Weapon.Id == WeaponId.Implosion && me.HemoCharges == Game.HemoMax, "the Hemomancer DPS's second key is the Implosion, Hemorrhage's charges full (" + me.Weapon.Id + ", " + me.HemoCharges + ")");
+        Check(me.Weapon.Id == WeaponId.Implosion && me.Moons == 0, "the Hemomancer DPS's second key is the Implosion (" + me.Weapon.Id + ")");
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
         V2 from = new V2(400f, 450f);
         Func<EnemyType, V2, Enemy> Dummy = (type, at) =>
@@ -47,84 +46,98 @@ static partial class Program
         };
         Func<Enemy, Func<V2>> On = e => () => e.Pos;
         Func<Enemy, float> Lost = e => e.MaxHp - e.Hp;
-        Action<Enemy> Press = e => Step(0.5f, On(e), true, false);  // (a click, then wait out the 0.45 s between them)
+        Action<Enemy> Press = e => Step(0.5f, On(e), true, false);  // (a press, then wait out the time between them)
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
 
-        // Stages 1-4 ramp
+        // Three moons, each hooked a moment after its press
         var a = Dummy(EnemyType.Brute, from + new V2(300f, 0f));
-        var hits = new List<float>();
-        for (int k = 0; k < 4; k++)
-        {
-            float before = Lost(a);
-            Press(a);
-            hits.Add(Lost(a) - before);
-        }
-        float d1 = hits[0];
-        Console.WriteLine("  stages: {0}", string.Join(", ", hits.Select(h => h.ToString("0.0"))));
-        Check(me.ClTarget == a.Id && me.ClStage == 4 && d1 > 0f, "four clicks on an enemy build Collapse to stage 4 (" + me.ClStage + ")");
-        Check(Math.Abs(hits[1] / d1 - 1.5f) < 0.02f && Math.Abs(hits[2] / d1 - 26f / 12f) < 0.02f && Math.Abs(hits[3] / d1 - 3f) < 0.02f,
-            "each stage hits harder: 12, 18, 26, 36");
+        Step(0.05f, On(a), true, false);
+        float early = Lost(a);
+        Step(0.45f, On(a), false, false);
+        float d1 = Lost(a);
+        Check(early < 0.01f && d1 > 0f && me.MoonFoe == a.Id && me.Moons == 1, "a press hooks a moon out of the enemy, " + Game.BloodMoonHook + " s later (" + d1.ToString("0.0") + ")");
+        var near = Dummy(EnemyType.Grunt, a.Pos + new V2(0f, a.Radius + 40f));
+        var far = Dummy(EnemyType.Grunt, a.Pos + new V2(0f, -330f));
+        Press(a); Press(a);
+        float cuts = Lost(near) / d1 / Game.BloodMoonCut;
+        Check(Math.Abs(Lost(a) / d1 - 3f) < 0.02f && me.Moons == 3, "three presses, three moons, the same from each (" + (Lost(a) / d1).ToString("0.00") + ")");
+        Check(Math.Abs(cuts - Math.Round(cuts)) < 0.02f && cuts > 0.9f && cuts < 3.1f && Lost(far) < 0.01f, "each moon cuts an enemy it passes, once (" + cuts.ToString("0.00") + " cuts), and not one far off");
         Step(dt * 3f, On(a), false, false);
-        Check(client.Game.Players[1].ClStage == 4 && client.Game.Players[1].ClTarget == a.Id, "the other screen sees the stage and its enemy");
+        Check(client.Game.Players[1].Moons == 3 && client.Game.Players[1].MoonFoe == a.Id, "the other screen sees the moons and whose they are");
 
-        // Another enemy starts over; going back starts over too
+        // Another enemy starts over; going back starts over too; then they hold, and go one by one
         var b = Dummy(EnemyType.Brute, from + new V2(300f, -200f));
         Press(b);
-        Check(me.ClTarget == b.Id && me.ClStage == 1, "a click on another enemy starts over at stage 1 there");
+        Check(me.MoonFoe == b.Id && me.Moons == 1, "a press on another enemy starts over there");
         Press(a);
-        Check(me.ClTarget == a.Id && me.ClStage == 1, "and back on the first, stage 1 again");
-
-        // Holding, then dropping one at a time
+        Check(me.MoonFoe == a.Id && me.Moons == 1, "and back on the first, one moon again");
         Press(a);
-        Step(Game.ClHold - 0.6f, On(a), false, false);
-        bool held = me.ClStage == 2;
-        Step(0.1f + Game.ClDecay * 0.5f, On(a), false, false);  // (a click, then 0.5 s and 0.9 s: 1.4 s since it)
-        bool dropped = me.ClStage == 1;
-        Step(Game.ClDecay, On(a), false, false);
-        Check(held && dropped && me.ClStage == 0 && me.ClTarget == 0, "stages hold " + Game.ClHold + " s, then drop one every " + Game.ClDecay + " s");
+        Step(Game.BloodMoonHold - 0.6f, On(a), false, false);
+        bool held = me.Moons == 2;
+        Step(0.1f + Game.BloodMoonDrop * 0.5f, On(a), false, false);
+        bool dropped = me.Moons == 1;
+        Step(Game.BloodMoonDrop, On(a), false, false);
+        Check(held && dropped && me.Moons == 0 && me.MoonFoe == 0, "moons stay " + Game.BloodMoonHold + " s, then go one every " + Game.BloodMoonDrop + " s");
         b.Hp = 0f;
 
-        // The implosion
-        var near = Dummy(EnemyType.Grunt, a.Pos + new V2(0f, 110f));
-        var far = Dummy(EnemyType.Grunt, a.Pos + new V2(0f, -330f));
-        for (int k = 0; k < 4; k++)
-            Press(a);
+        // The fourth press
+        Press(a); Press(a); Press(a);
+        near.Pos = a.Pos + new V2(0f, 115f);
+        g.Effects.Clear();
         float aBefore = Lost(a), nearBefore = Lost(near), gap0 = near.Pos.DistanceTo(a.Pos);
         Step(dt * 2f, On(a), true, false);
-        Step(Game.ImplodeFall * 0.8f, On(a), false, false);
+        Step(Game.BloodMoonLands[0] - 0.08f, On(a), false, false);
         float gapMid = near.Pos.DistanceTo(a.Pos);
         bool stunned = a.StunT > 0f, quiet = Lost(a) - aBefore < 0.01f;
-        Step(Game.ImplodeFall * 0.4f + 0.1f, On(a), false, false);
-        float blast = Lost(a) - aBefore, area = Lost(near) - nearBefore;
-        Console.WriteLine("  implosion: target {0:0.0} ({1:0.00}x), near {2:0.0} ({3:0.00}x), pulled {4:0} px, far {5:0.0}", blast, blast / d1, area, area / d1, gap0 - gapMid, Lost(far));
-        Check(stunned && quiet && gap0 - gapMid > 25f, "the 5th click holds it while the others are pulled in (" + (gap0 - gapMid).ToString("0") + " px)");
-        Check(Math.Abs(blast / d1 - Game.ImplodeBlastMult) < 0.05f && Math.Abs(area / d1 - Game.ImplodeAreaMult) < 0.05f && Lost(far) < 0.01f,
-            "then the blast: 110 to it, 50 round it, nothing far off");
-        Check(near.Pos.DistanceTo(a.Pos) > gapMid + 10f && me.ClStage == 0, "the blast throws them back and Collapse starts over");
-        Check(client.Game.Effects.Any(x => x.Kind == FxKind.ImplosionBlast) || g.Effects.Any(x => x.Kind == FxKind.ImplosionBlast), "the implosion's effect plays");
-
-        // Hemorrhage
+        Step(Game.ImplodeFall - Game.BloodMoonLands[0] + 0.1f, On(a), false, false);
+        float blast = (Lost(a) - aBefore) / d1, area = (Lost(near) - nearBefore) / d1, full = Game.BloodMoonFall * 3f + Game.BloodMoonBlast;
+        Console.WriteLine("  the fourth press: target {0:0.00}x, near {1:0.00}x, pulled {2:0} px, far {3:0.0}", blast, area, gap0 - gapMid, Lost(far));
+        Check(stunned && quiet && gap0 - gapMid > 25f, "the fourth press holds it while the others are pulled in (" + (gap0 - gapMid).ToString("0") + " px)");
+        Check(Math.Abs(blast - full) < 0.05f && Math.Abs(area - Game.BloodMoonArea) < 0.05f && Lost(far) < 0.01f, "then the three moons land (18 each) and it goes off: 90 to it, 55 round it, nothing far off");
+        bool up = Game.Airborne(near) && Game.Airborne(a);
         Step(0.3f, On(a), false, false);
-        me.HemoCharges = 0;
-        float a0 = Lost(a);
-        Step(dt * 3f, On(a), false, true);
-        Check(Math.Abs(Lost(a) - a0) < 0.01f, "Hemorrhage with no charge does nothing");
-        Press(a);
-        Check(me.HemoCharges == 1, "an Implosion click gives a charge back");
-        Press(a); Press(a); Press(a);
-        Check(me.HemoCharges == Game.HemoMax, "up to " + Game.HemoMax);
-        near.Pos = a.Pos + new V2(55f, 0f);
-        far.Pos = a.Pos + new V2(0f, -330f);
-        near.BleedT = far.BleedT = a.BleedT = 0f;
-        float aH = Lost(a), nH = Lost(near), fH = Lost(far);
-        g.Effects.Clear();
-        Step(dt * 3f, On(a), false, true);
-        var fx = g.Effects.FirstOrDefault(x => x.Kind == FxKind.Hemorrhage);
-        float cutA = Lost(a) - aH, cutN = Lost(near) - nH;
-        Console.WriteLine("  hemorrhage: target {0:0.0} ({1:0.00}x), near {2:0.0} ({3:0.00}x), thorns {4}", cutA, cutA / d1, cutN, cutN / d1, fx == null ? 0 : fx.Pos2.X);
-        Check(me.HemoCharges == Game.HemoMax - 1 && fx != null && Math.Abs(fx.Pos2.X - (Game.HemoSpikes + Game.HemoPerStage * 4)) < 0.1f, "Hemorrhage spends a charge: 8 thorns + 2 for each of the 4 stages");
-        Check(cutA / d1 > Game.HemoHitMult - 0.05f && a.BleedT > 0f && Math.Abs(cutN / d1 - Game.HemoSpikeMult) < 0.1f && near.BleedT > 0f && Lost(far) - fH < 0.01f,
-            "it cuts the enemy (25) and those close round it (30), both bleeding, not a far one");
+        Check(up && near.Pos.DistanceTo(a.Pos) > gapMid + 10f && me.Moons == 0, "both are thrown up and apart, and the chain starts over (" + (near.Pos.DistanceTo(a.Pos) - gapMid).ToString("0") + " px)");
+        Check(client.Game.Effects.Any(x => x.Kind == FxKind.BloodMoons && (int)x.Pos2.X == 1 && (int)x.Pos2.Y == a.Id), "the other screen sees them fall");
+        Step(2.5f, On(a), false, false);
+
+        // One more projectile: one more enemy takes the blast
+        near.Pos = a.Pos + new V2(0f, Game.ImplodeChain - 5f);
+        me.MoonFoe = a.Id; me.Moons = 3; me.AimAt = a.Pos;
+        nearBefore = Lost(near);
+        typeof(Game).GetMethod("FireImplosion", flags).Invoke(g, new object[] { me, me.Stats.DmgMult, 1 });
+        typeof(Game).GetMethod("TickImplosion", flags).Invoke(g, new object[] { Game.ImplodeFall + 0.01f });
+        Check((Lost(near) - nearBefore) / d1 > Game.BloodMoonBlast * Game.ImplodeChainMult - 0.05f, "an extra projectile: the nearest other enemy takes the blast too, at " + Game.ImplodeChainMult);
+        Step(2.5f, On(a), false, false);
+
+        // Dead Weight
+        a.Hp = 0f; near.Hp = 0f; far.Hp = 0f;
+        Step(0.1f, () => from, false, false);
+        V2 c = from + new V2(260f, 0f);
+        Func<V2> Spot = () => c;
+        var g1 = Dummy(EnemyType.Grunt, c + new V2(-40f, 0f));
+        var g2 = Dummy(EnemyType.Grunt, c + new V2(50f, 30f));
+        var late = Dummy(EnemyType.Grunt, c + new V2(0f, 220f));
+        var big = Dummy(EnemyType.Thunderhead, c + new V2(0f, -60f));
+        Step(Game.DeadWeightRise + 0.1f, Spot, false, true);
+        Check(Game.Airborne(g1) && Game.Airborne(g2) && g1.StunT > 0f && !Game.Airborne(late) && !Game.Airborne(big), "Dead Weight lifts everyone in the circle off the floor, not a Heavy, nor one outside it");
+        late.Pos = c + new V2(0f, 40f);
+        Step(0.3f, Spot, true, false);
+        Check(Game.Airborne(late) && Lost(g1) < 0.01f && me.Moons == 0, "who comes in goes up too, and you can't fire meanwhile");
+        Check(client.Game.Effects.Any(x => x.Kind == FxKind.DeadWeight) && client.Game.Enemies[g1.Id].AirT > 0f, "the other screen sees it");
+        Step(Game.DeadWeightFall - Game.DeadWeightRise - 0.4f + 0.05f, Spot, false, false);
+        float slam = Lost(g1) / d1;
+        Step(Game.DeadWeightCrushAt - Game.DeadWeightFall, Spot, false, false);
+        float both = Lost(g1) / d1;
+        Console.WriteLine("  dead weight: slam {0:0.00}x, with the crush {1:0.00}x, a Heavy {2:0.00}x, who came late {3:0.00}x", slam, both, Lost(big) / d1, Lost(late) / d1);
+        Check(Math.Abs(slam - Game.DeadWeightSlam) < 0.05f && Math.Abs(both - Game.DeadWeightSlam - Game.DeadWeightCrush) < 0.05f && Math.Abs(Lost(late) / d1 - both) < 0.05f && Lost(big) > 0f && !Game.Airborne(g1),
+            "it all comes down: 90 to each, then 40 as the floor gives in");
+        Step(1f, Spot, false, false);
+        float once = Lost(g1);
+        Step(2f, Spot, false, true);
+        Check(Math.Abs(Lost(g1) - once) < 0.01f, "not again so soon");
+        Step(Game.DeadWeightCd - 3.5f, Spot, false, false);
+        Step(1.5f, Spot, false, true);
+        Check(Lost(g1) > once + 1f, "after " + Game.DeadWeightCd + " s, again");
 
         s[0].Leave(""); s[1].Leave("");
     }

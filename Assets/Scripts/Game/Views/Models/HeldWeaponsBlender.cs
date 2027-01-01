@@ -289,7 +289,12 @@ namespace Arena
 
                 // the Hemomancer
                 case WeaponId.HeartFlail: WpPut("HeartGrip"); break;  // (its heart and chain: HeartFlailLook.cs)
-                case WeaponId.TransfusionDarts: WpPut("Transfuser"); break;
+                case WeaponId.TransfusionDarts:
+                    if (PwLone || !HmOn(p))
+                        WpPut("Transfuser");
+                    else
+                        WpNothing();  // (glass darts between its fingers, in the world: DartMoves.cs)
+                    break;
                 case WeaponId.GoreMortar:
                 {
                     float fall = MathX.Fmod(t * 0.9f, 1f);
@@ -315,6 +320,12 @@ namespace Arena
                     }
                     break;
                 case WeaponId.SanguineOrb:
+                    if (SvAway(p))  // (in the air, or not gathered again yet: SanguineMoves.cs)
+                    {
+                        WpPut("BloodDrop", 6f, 0f, 0f, 0f, 0.01f);
+                        DrawBloodReserve(p, t);
+                        break;
+                    }
                     WpPut("BloodOrb", 12f, 0f, 2f, t * 1.4f, 1f + 0.03f * Mathf.Sin(t * 4f));
                     for (int i = 0; i < 3; i++)
                     {

@@ -903,8 +903,8 @@ namespace Arena
                 return;  // the Needle Swarm's Iron Maiden (NeedleSwarm.cs)
             if (LocalPuppet(me, pressed, aimAt))
                 return;  // the Blood Brawler's Puppet Flail (BloodBrawlerPuppet.cs)
-            if (LocalHemorrhage(me, pressed, aimAt))
-                return;  // the Implosion's Hemorrhage (Implosion.cs)
+            if (LocalDeadWeight(me, pressed, aimAt, dt))
+                return;  // the Implosion's Dead Weight (DeadWeight.cs)
             if (LocalPistolWhip(me, pressed, aimAt, dt))
                 return;  // the Revolver's Pistol Whip (PistolWhip.cs)
             if (LocalScatter(me, pressed, aimAt, dt))
@@ -1167,9 +1167,9 @@ namespace Arena
                 HostPuppet(p, target);  // the Blood Brawler's Alt (BloodBrawlerPuppet.cs)
                 return;
             }
-            if (kind == WeaponAlt.Hemorrhage)
+            if (kind == WeaponAlt.DeadWeight)
             {
-                HostHemorrhage(p, target);  // the Implosion's Alt (Implosion.cs)
+                HostDeadWeight(p, target);  // the Implosion's Alt (DeadWeight.cs)
                 return;
             }
             if (kind == WeaponAlt.Embolus)

@@ -6,8 +6,6 @@ namespace Arena
     ///   - Burst Pool: the pool heaves and erupts into a ring of blood spikes, a shock ring and flung drops, then is gone.
     ///   - Reel: a taut tendril from you to each held enemy, a speed streak where it was dragged, the tendril snapping home;
     ///     a heavy one strains it until it tears.
-    ///   - Blood Bond: a braided vein from you to the ally, drops flowing down it into them, a ring on each of you with the time left.
-    ///   - Outpour: the reserve gathers and pours out as a ring of blood, each ally it washes over flaring as it heals.
     ///   - Snap: the beam tears in two and whips back, the target bursts, and the stolen blood flies home; the beam stays off
     ///     meanwhile (VeinSnapped, read by DrawVeinBeams).
     public partial class ArenaApp
@@ -22,8 +20,6 @@ namespace Arena
             {
                 case Game.HaPool: DrawHaPool(fx, f); break;
                 case Game.HaReel: DrawHaReel(fx, f, t); break;
-                case Game.HaBond: DrawHaBond(fx, t); break;
-                case Game.HaOutpour: DrawHaOutpour(fx, f, t); break;
                 case Game.HaSnap: DrawHaSnap(fx, f, t); break;
             }
         }
@@ -162,104 +158,6 @@ namespace Arena
                         V2 d = V2.FromAngle(k * 1.047f + 0.4f);
                         DrawDrop(mid + d * (4f + 24f * g), 2.6f, d, BloodRed.WithAlpha(1f - g));
                     }
-                }
-            }
-        }
-
-        // --- Blood Bond --------------------------------------------------------------------------------
-
-        void DrawHaBond(Effect fx, float t)
-        {
-            Player p, q;
-            if (!game.Players.TryGetValue(Game.HaOwner(fx), out p) || !game.Players.TryGetValue((int)fx.Pos2.Y, out q) || p.Downed || q.Downed)
-                return;
-            var col = fx.Color;
-            float age = fx.T, left = Mathf.Max(0f, fx.Dur - fx.T);
-            float a = HaSmooth(0f, 0.15f, age) * HaSmooth(0f, 0.35f, left);
-            V2 from = p.Disp, to = q.Disp, d = to - from;
-            float len = d.Length;
-            if (len < 1f || a <= 0f)
-                return;
-            V2 dir = d / len, side = dir.Orthogonal();
-            V2 a0 = from + dir * p.Def.BodyR, a1 = to - dir * q.Def.BodyR;
-            float reach = HaSmooth(0f, 0.25f, age), span = Mathf.Max(0f, a0.DistanceTo(a1)) * reach;
-            V2 end = a0 + dir * span;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 7f);
-            // A soft glow, then two veins braided round a bright core.
-            Line(a0, end, 16f + 4f * pulse, col.WithAlpha(0.14f * a));
-            Line(a0, end, 5f, BloodDark.WithAlpha(0.6f * a));
-            Line(a0, end, 3f, col.WithAlpha(0.8f * a));
-            for (int s = 0; s < 2; s++)
-            {
-                V2 prev = a0;
-                for (float u = 8f; u <= span + 0.1f; u += 8f)
-                {
-                    float amp = 5f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / Mathf.Max(1f, span)));
-                    V2 pt = a0 + dir * u + side * (amp * Mathf.Sin(u * 0.07f - t * 6f + s * Mathf.PI));
-                    Line(prev, pt, 4f, BloodDark.WithAlpha(0.9f * a));
-                    Line(prev, pt, 2.2f, BloodRed.WithAlpha(a));
-                    prev = pt;
-                }
-            }
-            // Drops flowing down it into them.
-            if (reach >= 1f)
-                for (int k = 0; k < 5; k++)
-                {
-                    float u = Mathf.Repeat(t * 0.9f + k / 5f, 1f);
-                    DrawDrop(V2.Lerp(a0, a1, u), 4.2f, dir, BloodDark.WithAlpha(0.9f * a * Mathf.Sin(u * Mathf.PI)));
-                    DrawDrop(V2.Lerp(a0, a1, u), 3.2f, dir, new Rgba(1f, 0.55f, 0.6f, a * Mathf.Sin(u * Mathf.PI)));
-                }
-            // A ring on each of you, the bond's time left round the ally's.
-            float frac = Mathf.Clamp01(left / Mathf.Max(0.01f, fx.Dur));
-            Arc(from, p.Def.BodyR + 7f, 2f, col.WithAlpha(0.6f * a), 24);
-            IndRing(to, q.Def.BodyR + 8f + 1.5f * pulse, 3f, BloodDark.WithAlpha(0.7f * a), 2f, col.WithAlpha(0.95f * a), frac, 28);
-            for (int k = 0; k < 3; k++)
-            {
-                V2 o = V2.FromAngle(t * 2f + k * MathX.Tau / 3f);
-                DrawDrop(to + o * (q.Def.BodyR + 13f), 2.4f, o.Orthogonal(), BloodRed.WithAlpha(0.9f * a));
-            }
-        }
-
-        // --- Outpour ----------------------------------------------------------------------------------
-
-        void DrawHaOutpour(Effect fx, float f, float t)
-        {
-            V2 c = fx.Pos;
-            float R = fx.Radius;
-            var col = fx.Color;
-            float g = 1f - (1f - f) * (1f - f) * (1f - f), r = R * (0.12f + 0.88f * g), a = 1f - HaSmooth(0.6f, 1f, f);
-            if (f < 0.2f)  // the reserve gathering into a bright core
-            {
-                float k = f / 0.2f;
-                Circle(c, 10f + 14f * k, BloodRed.WithAlpha(0.6f * (1f - k)), 20);
-                Circle(c, 5f + 6f * k, new Rgba(1f, 0.75f, 0.8f, 0.9f * (1f - k)), 14);
-            }
-            Circle(c, r, col.WithAlpha(0.14f * a), 48);
-            Circle(c, r * 0.7f, BloodRed.WithAlpha(0.08f * a), 40);
-            Arc(c, r, 12f * (1f - f) + 2f, BloodDark.WithAlpha(0.55f * a), 56);
-            Arc(c, r, 7f * (1f - f) + 1.5f, col.WithAlpha(0.95f * a), 56);
-            Arc(c, r - 5f, 1.5f, new Rgba(1f, 0.8f, 0.85f, 0.8f * a), 56);
-            for (int i = 0; i < 20; i++)  // drops riding the wave's crest
-            {
-                V2 d = V2.FromAngle(i * MathX.Tau / 20f + 0.15f * Mathf.Sin(i * 1.7f));
-                DrawDrop(c + d * (r + 2f + 5f * HaHash(i) * (1f - f)), 2.2f + HaHash(i + 1f), d, BloodRed.WithAlpha(a));
-            }
-            // Each ally the wave has reached flares as it heals.
-            foreach (var q in game.Players.Values)
-            {
-                if (q.Downed)
-                    continue;
-                float dq = q.Disp.DistanceTo(c);
-                if (dq > R + q.Def.BodyR || dq > r + q.Def.BodyR)
-                    continue;
-                float since = Mathf.Clamp01((f - Mathf.Clamp01(dq / R) * 0.4f) / 0.5f);
-                float qa = (1f - since) * a;
-                Arc(q.Disp, q.Def.BodyR + 4f + 14f * since, 3f, new Rgba(1f, 0.5f, 0.6f, 0.9f * qa), 24);
-                Circle(q.Disp, q.Def.BodyR + 3f, new Rgba(1f, 0.3f, 0.4f, 0.25f * qa), 20);
-                for (int k = 0; k < 4; k++)
-                {
-                    float u = Mathf.Repeat(since + k * 0.25f, 1f);
-                    DrawDrop(q.Disp + new V2((k - 1.5f) * 7f, q.Def.BodyR * 0.3f) + HaUp * (u * 26f), 2.6f, HaUp, BloodRed.WithAlpha(qa * (1f - u)));
                 }
             }
         }

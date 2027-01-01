@@ -3,12 +3,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// HEMOALT=pool|reel|bond|outpour|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
+// HEMOALT=pool|reel|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
 // real game, the Alt pressed through the weapon-action key and the shot taken HEMOALTT s later (defaults below):
 //   pool    Gore Mortar: a pool under four grunts erupts (0.2)
 //   reel    Leech Tendrils: Fire held 1.6 s on two grunts, then Reel (0.12)
-//   bond    Transfusion Darts: Blood Bond on a hurt teammate, darts flying into them (1.2)
-//   outpour Sanguine Orb: an 80 reserve poured out on two hurt teammates (0.4)
 //   snap    Vein Tether: the beam held 2.2 s on a grunt, then Snap (0.14)
 // Use with `ZOOM=1.6 shot.sh x hud 1 6 3` (3 players: the teammates).
 static partial class Shot {
@@ -27,8 +25,7 @@ static partial class Shot {
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
     bool tank = which == "pool" || which == "reel";
-    WeaponId wid = which == "pool" ? WeaponId.GoreMortar : which == "reel" ? WeaponId.LeechTendrils : which == "bond" ? WeaponId.TransfusionDarts
-      : which == "outpour" ? WeaponId.SanguineOrb : WeaponId.VeinTether;
+    WeaponId wid = which == "pool" ? WeaponId.GoreMortar : which == "reel" ? WeaponId.LeechTendrils : WeaponId.VeinTether;
     me.Kit = Kit.Hemomancer; me.Role = tank ? Role.Tank : Role.Healer; me.Def = Defs.Get(me.Role);
     me.Weapon = Array.Find(Defs.Weapons, w => w.Id == wid);
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
@@ -61,18 +58,6 @@ static partial class Shot {
         make(EnemyType.Grunt, home + V2.FromAngle(0.42f) * 160f, true);
         pressAt = 1.6f; fire = true; after = 0.12f;
         break;
-      case "bond":
-        if (mates.Count > 0) { mateAt[0] = home + new V2(250f, -90f); mates[0].Hp = mates[0].MaxHp * 0.45f; }
-        if (mates.Count > 1) mateAt[1] = home + new V2(-200f, 170f);
-        make(EnemyType.Grunt, home + new V2(420f, 120f), true);
-        aim = mateAt[0]; pressAt = 0.3f; fire = true; fireFrom = 0.5f; after = 1.2f;
-        break;
-      case "outpour":
-        if (mates.Count > 0) { mateAt[0] = home + new V2(95f, -60f); mates[0].Hp = mates[0].MaxHp * 0.5f; }
-        if (mates.Count > 1) { mateAt[1] = home + new V2(-80f, 85f); mates[1].Hp = mates[1].MaxHp * 0.4f; }
-        make(EnemyType.Grunt, home + new V2(330f, -40f), true);
-        me.Hp = 260f; after = 0.4f;
-        break;
       default:  // snap
         make(EnemyType.Grunt, home + new V2(240f, -20f), true);
         aim = home + new V2(240f, -20f); pressAt = 2.2f; fire = true; after = 0.14f;
@@ -82,9 +67,8 @@ static partial class Shot {
     if (ts != null) after = float.Parse(ts, inv);
     int press = (int)Math.Round(pressAt * 60f), frames = (int)Math.Round((pressAt + after) * 60f);
     for (int f = 0; f <= frames; f++) {
-      if (which == "outpour") me.BloodReserve = f <= press ? 80f : me.BloodReserve;
       foreach (var e in mobs) { e.FireT = 99f; if (pin.ContainsKey(e) && !(which == "reel" && f >= press)) e.Pos = pin[e]; }
-      me.Pos = home; if (which != "outpour") me.Hp = me.MaxHp;
+      me.Pos = home; me.Hp = me.MaxHp;
       for (int k = 0; k < mates.Count; k++) { mates[k].Pos = mateAt[k]; mates[k].Firing = false; mates[k].InvulnT = 1f; }
       bool firing = fire && f >= fireFrom * 60f && !(which == "reel" && f > press);
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aim, Fire = firing, WeaponAction = f == press }); gm.Update(1f / 60f);

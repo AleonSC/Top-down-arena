@@ -2,10 +2,10 @@ namespace Arena
 {
     /// The spell weapons' own sounds (Docs/WeaponSounds.md, steps 4 and 5): weapons that shared SpellArcane, SpellZap, SpellFire or SpellFrost, or borrowed an ability's cue.
     ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), LeechGrab / LeechDrain (a lash that latches with a suck; a slurping gurgle
-    ///                while held), SanguineOrbCast (a lub-dub and a thick swirl), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
+    ///                while held), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
     ///                while it drains), SwarmFly / SwarmCut (a flock taking wing; a quick wet shred), MaidenCage / MaidenShut / MaidenBack (needles gathering to a
-    ///                creak; an iron slam and a crunch; the rip back out), ImplodeSqueeze /
-    ///                ImplodeBlast (a wet crunch; an in-rush to a crushing thud), BrawlerJab / BrawlerFinisher / BrawlerGrab / BrawlerCrash (meaty slaps on
+    ///                creak; an iron slam and a crunch; the rip back out), MoonHook / MoonsFall /
+    ///                DeadWeightRise / DeadWeightSlam (a wet rip set spinning; an in-rush, three thuds and a boom; a hum climbing; the floor giving in twice), BrawlerJab / BrawlerFinisher / BrawlerGrab / BrawlerCrash (meaty slaps on
     ///                a string; a two-fisted smash; strings snapping out and a yank).
     ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal),
     ///                RiftOrbLob / RiftOrbCollapse (a hollow warbling whoom; an in-rush to a deep gold thump), GrimoireBolt / GrimoireArc /
@@ -22,8 +22,8 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
-            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
-            Sfx.MaidenCage, Sfx.MaidenShut, Sfx.MaidenBack, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
+            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
+            Sfx.MaidenCage, Sfx.MaidenShut, Sfx.MaidenBack, Sfx.MoonHook, Sfx.MoonsFall, Sfx.DeadWeightRise, Sfx.DeadWeightSlam, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
             Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.NimbusBolt,
             Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
@@ -61,13 +61,6 @@ namespace Arena
                 Tremolo(Tone(0.5f, S, 95f, 70f, 0.5f, noise: 0.4f, lowpass: 0.07f, attack: 0.08f, decay: 1.2f), SwRand(8f, 11f), 0.8f),
                 Plips(0.45f, 5, 0.08f, 180f, 380f),
                 Reverse(Tone(0.3f, S, 400f, 150f, 0.2f, noise: 1f, lowpass: 0.1f, decay: 2f))), 0.3f)), 0.4f);
-
-            // Sanguine Orb: a heart's lub-dub under a thick, bubbling swirl.
-            Set(Sfx.SanguineOrbCast, Takes(3, () => Finish(Mix(
-                Tone(0.1f, S, 95f, 60f, 0.8f, attack: 0.003f, decay: 3f),
-                Delay(Tone(0.1f, S, 112f, 70f, 0.6f, attack: 0.003f, decay: 3f), 0.12f),
-                Tremolo(Tone(0.42f, T, SwRand(310f, 350f), 520f, 0.18f, noise: 0.2f, lowpass: 0.2f, attack: 0.03f, decay: 1.6f), 14f, 0.6f),
-                Plips(0.3f, 3, 0.08f, 300f, 600f)), 0.42f)), 0.1f);
 
             // Vein Tether: a taut low drone with a slow throb; latched onto an enemy it turns wet, a pulsing suck.
             System.Func<float[]> VeinDrone = () => Tremolo(Mix(
@@ -107,16 +100,31 @@ namespace Arena
                 SwGain(Crackle(0.2f, 20), 0.36f),
                 Delay(Plips(0.5f, 9, 0.09f, 240f, 620f), 0.1f)), 0.16f), 0.56f), 0.1f);
 
-            // Implosion: each Collapse a wet crunch squeezing in; the fifth an in-rush to a crushing thud and a low boom.
-            Set(Sfx.ImplodeSqueeze, Takes(3, () => Finish(Mix(
-                Reverse(Tone(0.12f, S, 500f, 200f, 0.4f, noise: 0.6f, lowpass: 0.2f, decay: 2f)),
-                Delay(Tone(0.12f, S, SwRand(220f, 260f), 90f, 0.7f, noise: 0.3f, lowpass: 0.2f, attack: 0.001f, decay: 3f), 0.11f),
-                Delay(SwGain(Crackle(0.08f, 5), 0.25f), 0.11f)), 0.4f)), 0.1f);
-            Set(Sfx.ImplodeBlast, Finish(Room(Mix(
-                Reverse(Tone(0.4f, S, 900f, 150f, 0.4f, noise: 0.9f, lowpass: 0.15f, decay: 2.5f)),
-                Delay(Tone(0.5f, S, 70f, 30f, 1f, lowpass: 0.3f, attack: 0.002f, decay: 2.4f), 0.4f),
-                Delay(Tone(0.25f, S, 600f, 200f, 0.35f, noise: 1f, lowpass: 0.2f, attack: 0.001f, decay: 2.5f), 0.4f),
-                Delay(Plips(0.4f, 6, 0.1f, 200f, 450f), 0.42f)), 0.2f), 0.6f), 0.2f);
+            // Implosion: a moon torn out wet and set spinning; the three of them rushing in, thudding home one after the other (Game.BloodMoonLands) and going off
+            // (ImplodeFall); Dead Weight: a low hum climbing as everything goes up, cut off; then the whole of it on the floor, and the floor again.
+            Set(Sfx.MoonHook, Takes(3, () => Finish(Mix(
+                Reverse(Tone(0.1f, S, 520f, 220f, 0.35f, noise: 0.6f, lowpass: 0.2f, decay: 2f)),
+                Delay(Tone(0.16f, S, SwRand(250f, 300f), 90f, 0.75f, noise: 0.4f, lowpass: 0.22f, attack: 0.001f, decay: 2.6f), 0.12f),
+                Delay(SwGain(Crackle(0.1f, 6), 0.3f), 0.13f),
+                Delay(Tone(0.26f, S, 340f, 620f, 0.14f, noise: 0.8f, lowpass: 0.3f, attack: 0.05f, decay: 1.6f), 0.17f)), 0.45f)), 0.1f);
+            Set(Sfx.MoonsFall, Finish(Room(Mix(
+                Reverse(Tone(0.34f, S, 900f, 150f, 0.4f, noise: 0.9f, lowpass: 0.15f, decay: 2.5f)),
+                Delay(Tone(0.12f, S, 190f, 70f, 0.6f, noise: 0.3f, lowpass: 0.25f, attack: 0.001f, decay: 2.6f), 0.34f),
+                Delay(Tone(0.12f, S, 170f, 62f, 0.65f, noise: 0.3f, lowpass: 0.25f, attack: 0.001f, decay: 2.6f), 0.395f),
+                Delay(Tone(0.5f, S, 72f, 28f, 1f, lowpass: 0.3f, attack: 0.002f, decay: 2.2f), 0.46f),
+                Delay(Tone(0.28f, S, 700f, 180f, 0.4f, noise: 1f, lowpass: 0.24f, attack: 0.001f, decay: 2.4f), 0.46f),
+                Delay(Plips(0.45f, 8, 0.1f, 200f, 480f), 0.5f)), 0.22f), 0.62f), 0.2f);
+            Set(Sfx.DeadWeightRise, Finish(Room(Mix(
+                Tone(0.16f, S, 120f, 60f, 0.5f, noise: 0.4f, lowpass: 0.2f, attack: 0.002f, decay: 2.4f),
+                Delay(Reverse(Tone(0.85f, S, 150f, 46f, 0.5f, lowpass: 0.3f, decay: 1.2f)), 0.16f),
+                Delay(Reverse(Tone(0.8f, S, 900f, 240f, 0.16f, noise: 0.9f, lowpass: 0.25f, decay: 1.6f)), 0.2f),
+                Delay(SwGain(Crackle(0.7f, 16), 0.2f), 0.2f)), 0.2f), 0.5f), 0.2f);
+            Set(Sfx.DeadWeightSlam, Finish(Room(Mix(
+                Tone(0.6f, S, 64f, 24f, 1f, lowpass: 0.3f, attack: 0.001f, decay: 2f),
+                Tone(0.3f, S, 600f, 120f, 0.5f, noise: 1f, lowpass: 0.25f, attack: 0.001f, decay: 2.2f),
+                SwGain(Crackle(0.35f, 20), 0.45f),
+                Delay(Tone(0.4f, S, 52f, 26f, 0.7f, noise: 0.2f, lowpass: 0.25f, attack: 0.002f, decay: 2.2f), 0.22f),
+                Delay(Plips(0.5f, 9, 0.1f, 180f, 420f), 0.1f)), 0.25f), 0.68f), 0.2f);
 
             // Blood Brawler: meaty slaps with the puppet string's twang; the last move a two-fisted smash; the grab strings snapping out and a yank; the Puppet Flail's slam a body through the floor.
             Set(Sfx.BrawlerJab, Takes(4, () => Finish(Mix(
@@ -249,7 +257,7 @@ namespace Arena
                 Tone(0.5f, S, 3000f, 800f, 0.45f, noise: 1f, lowpass: 0.35f, attack: 0.002f, decay: 2.4f),
                 Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
 
-            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
+            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.MoonHook, Sfx.BrawlerJab,
                 Sfx.ShardFling, Sfx.GlyphScribe, Sfx.RiftOrbLob, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
                 Sfx.EarthballHurl, Sfx.WaterballLob);
             Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)

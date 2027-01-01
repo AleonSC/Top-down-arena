@@ -2155,6 +2155,14 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if (p.Weapon.Id == WeaponId.SanguineOrb)
+                {
+                    string bvSrc = CreditTo("weapon");
+                    TickBloodVolley(p, dt);  // the ball of blood in flight; Fire smacks it below (BloodVolley.cs)
+                    dmgSrc = bvSrc;
+                }
+                else if (p.Volley.Busy)
+                    ClearBloodVolley(p);
                 if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
                 {
                     string fanSrc = CreditTo("weapon");
@@ -2165,6 +2173,8 @@ namespace Arena
                     ClearSpiritFan(p);
                 if ((p.Pin.Swing >= 0 || p.Pin.Step != 0) && (p.Downed || p.Weapon.Id != WeaponId.AcupunctureNeedles))
                     ClearPincushion(p);  // AcupunctureNeedles.cs
+                if ((p.Thirst.Swing >= 0 || p.Thirst.Step != 0 || p.Thirst.In.Count > 0) && (p.Downed || p.Weapon.Id != WeaponId.TransfusionDarts))
+                    ClearThirstyDarts(p);  // ThirstyDarts.cs
                 if (p.Weapon.Id == WeaponId.WispLantern)
                 {
                     string wispSrc = CreditTo("weapon");
@@ -2259,10 +2269,14 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.SanguineOrb)
+                    VolleyTrigger(p);  // Blood Volley: serve, return, spike (BloodVolley.cs)
                 else if (p.Weapon.Id == WeaponId.SpiritFan)
                     FanTrigger(p);  // Updraft: draw, lift, downburst (SpiritFan.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
                     TickPincushion(p, dt);  // two throws, the leap, the palm thrust (AcupunctureNeedles.cs)
+                else if (p.Weapon.Id == WeaponId.TransfusionDarts)
+                    TickThirstyDarts(p, dt);  // two throws, the run-up, the tear (ThirstyDarts.cs)
                 else if (p.Weapon.Id == WeaponId.WispLantern)
                     WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.ChainLight)

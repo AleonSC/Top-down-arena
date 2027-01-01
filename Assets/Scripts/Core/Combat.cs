@@ -70,7 +70,6 @@ namespace Arena
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearClaws.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = LeashSoak(p, amount);  // Martyr's Leash sends a share down the chains (BloodLash.cs)
-            amount = BondSoak(p, amount);  // Blood Bond moves a share onto the Hemomancer (HemomancerAlts.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (Ninja.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (Juggernaut.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
@@ -578,8 +577,7 @@ namespace Arena
         void Steer(Bullet b, float dt)
         {
             Enemy best = null;
-            bool late = b.Kind == Defs.SanguineShot;  // a Sanguine Orb only homes at the last moment, but hard
-            float bestD = late ? SanguineHomeRange * SanguineHomeRange : HomingRange * HomingRange, cone = late ? 0.3f : HomingCone;
+            float bestD = HomingRange * HomingRange;
             V2 dir = b.Vel.Normalized();
             foreach (var e in Enemies.Values)
             {
@@ -587,7 +585,7 @@ namespace Arena
                     continue;
                 V2 to = e.Pos - b.Pos;
                 float d = to.LengthSq;
-                if (d < bestD && to.X * dir.X + to.Y * dir.Y > cone * (float)Math.Sqrt(d))
+                if (d < bestD && to.X * dir.X + to.Y * dir.Y > HomingCone * (float)Math.Sqrt(d))
                 {
                     best = e;
                     bestD = d;
@@ -628,8 +626,9 @@ namespace Arena
                 float r = p.Def.BodyR + b.Radius;
                 if (p.Id == b.Owner || p.Downed || p.Hp >= p.MaxHp || b.Pos.DistanceSq(p.Pos) >= r * r)
                     continue;
-                Heal(p, b.HealAlly * (b.Dmg / 9f) * BondHeal(b, p), PlayerOrNull(b.Owner));  // (BondHeal: Blood Bond, HemomancerAlts.cs)
+                Heal(p, b.HealAlly * (b.Dmg / 9f), PlayerOrNull(b.Owner));
                 TransfusionCost(b);  // Transfusion Darts cost their healer (Hemomancer.cs)
+                DartSticks(b, StandBase - p.Id, p.Pos, p.Def.BodyR, true);  // ...and stick in them (ThirstyDarts.cs)
                 return true;
             }
             return false;
@@ -728,7 +727,7 @@ namespace Arena
                 scratchIds.Add(b.Id);  // an Acupuncture Needle sticks in a hurt teammate (AcupunctureNeedles.cs)
                 return;
             }
-            if (b.HealAlly > 0f && HealAllyHit(b) || b.Kind == Defs.SanguineShot && CoatAlly(b))  // RefractThroughAlly: KitWeapons.cs; CoatAlly: Hemomancer.cs
+            if (b.HealAlly > 0f && HealAllyHit(b))  // RefractThroughAlly: KitWeapons.cs
             {
                 scratchIds.Add(b.Id);
                 return;
@@ -786,12 +785,6 @@ namespace Arena
                 {
                     shooter.Run.ShotsHit++;
                 }
-            }
-            if (b.Kind == Defs.SanguineShot)
-            {
-                StartBloodCoat(b, e);  // it circles in and its hit lands when it has covered the enemy (Hemomancer.cs)
-                scratchIds.Add(b.Id);
-                return;
             }
             if (b.StunBack && e.Type == EnemyType.Warden)
                 StunWarden(e);  // its own stun shot, parried back (Warden.cs)
@@ -1488,6 +1481,7 @@ namespace Arena
             SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
             StitchHit(b, e);  // the Burst SMG's third burst lifts who it hits, its last round pops them (BurstSmg.cs)
             NeedleHit(b, e);  // an Acupuncture Needle sticks in it (AcupunctureNeedles.cs)
+            DartSticks(b, e.Id, e.Pos, e.Radius, false);  // a Transfusion Dart sticks in it (ThirstyDarts.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)
             ShadowKunaiLanded(b, e.Pos);  // a shadow kunai marks where it hit (Ninja.cs)
