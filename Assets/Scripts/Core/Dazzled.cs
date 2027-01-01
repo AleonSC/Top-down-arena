@@ -2,7 +2,7 @@ using System;
 
 namespace Arena
 {
-    /// Dazzled (the light status; enemies only): a light hit (the Radiant Orb, Chain Light's cone, standing in a Lumen Ward)
+    /// Dazzled (the light status; enemies only): a light hit (the Radiant Orb, Chain Light's chain, standing in a Lumen Ward)
     /// dazzles what it hits for DazzleTime s (refreshed, never stacked). A dazzled enemy's shots stray up to DazzleStray either
     /// way (bosses DazzleBossStray), as the Censer's incense does (SpawnBullet, Combat.cs). Enemy.Dazzled is replicated for the
     /// icon and the glints round its head (Game/ElementStatusLook.cs).
