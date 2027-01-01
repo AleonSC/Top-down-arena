@@ -9,7 +9,7 @@ namespace Arena
     ///     (DrawLanceIdle), each move (FxKind.LanceStep, Radius = the knight's id * 16 + the LanceMove) from its age with a pale trail, a glowing wedge off a
     ///     thrust and a box off a finisher (DrawLanceStepFx), and Hook & Haul (FxKind.LanceHook; DrawLanceHookFx);
     ///   - each enemy a move hits (FxKind.LanceSpark): a white flash and hot streaks along the push; each Impact (FxKind.LanceImpact): an orange burst and
-    ///     ring, and cracks in the floor when it was a wall (its number and tag are Juice.cs's);
+    ///     ring, and the floor rippling when it was a wall (its number and tag are Juice.cs's);
     ///   - the stance's ring under the feet and the chain's four diamonds over the head (DrawLancePips).
     public partial class ArenaApp
     {
@@ -217,21 +217,14 @@ namespace Arena
                 }
         }
 
-        /// An Impact: an orange burst and ring where a shoved enemy hit another or a wall, and cracks in the floor at a wall.
+        /// An Impact: an orange burst and ring where a shoved enemy hit another or a wall, and the floor rippling at a wall.
         void DrawLanceImpactFx(Effect fx)
         {
             float q = fx.T, seed = fx.Pos.X * 0.53f + fx.Pos.Y * 0.29f;
-            if (Mathf.RoundToInt(fx.Pos2.Y) == -1)  // a wall: the floor cracks where it hit
+            if (Mathf.RoundToInt(fx.Pos2.Y) == -1)  // a wall: the floor ripples where it hit
             {
                 float al = Mathf.Clamp01(1f - q / 1.1f);
-                var crack = new Rgba(0.078f, 0.086f, 0.118f, 0.85f * al);
-                for (int i = 0; i < 8; i++)
-                {
-                    float a = i / 8f * MathX.Tau + LnRnd(seed + i) * 0.5f, l = 16f + LnRnd(seed + i + 3) * 26f;
-                    V2 m = fx.Pos + V2.FromAngle(a) * (l * 0.5f) + new V2(LnRnd(i + seed) * 5f, 0f);
-                    Line(fx.Pos, m, 2f, crack);
-                    Line(m, fx.Pos + V2.FromAngle(a + 0.12f) * l, 2f, crack);
-                }
+                GrRing(fx.Pos, 42f, q);
                 Circle(fx.Pos, 16f, LnImp.WithAlpha(0.22f * al), 16);
             }
             if (q >= 0.4f)

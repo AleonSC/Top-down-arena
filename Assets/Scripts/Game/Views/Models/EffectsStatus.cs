@@ -6,7 +6,7 @@ namespace Arena
     /// The elemental statuses on an enemy in the 3D view ("Living", the owner's pick, Dec 27): the element itself on the body, built from the
     /// effects' solids (EffectSolids.cs). Burning: flames climbing it, embers. Chilled: frost feathers on the floor, small crystals, mist, snow.
     /// Frozen: long crystals round the block of ice (EfIceBlock, EffectsIce.cs). Wet: a puddle, water running off. Charged: bolts crawling over it and
-    /// biting the floor; wet too, it shorts out: more of them, blue-white, from the puddle's rim. Brittle: a stone crust with glowing seams, the floor cracked;
+    /// biting the floor; wet too, it shorts out: more of them, blue-white, from the puddle's rim. Brittle: a stone crust with glowing seams, the floor rippling;
     /// its shatter throws the stones off (ElStones). Dazzled: a burst of light in its face, motes. Bleeding (no element, the same way): gashes open on its
     /// front, blood spurting in heartbeats and pooling under it, more of all three the more it bleeds;
     /// a drop circles it for each stack. Venomed: slime running off it in strands, bubbles, green fumes, the dart in its shoulder. Marked (Mark for Death): red blades
@@ -295,7 +295,10 @@ namespace Arena
         void ElCrust(V2 p, float r, float H, int id, float k, bool floor, float t)
         {
             if (floor)
-                ElCracks(p, r * 2f * k, id, k, t);
+            {
+                ElPool(p, r * 2.2f * k, ElSeam, 0.36f * k);
+                GrHeld(p, r * 2f + 10f, k, 0.3f);
+            }
             for (int i = 0, m = ElN(11); i < m; i++)  // stones over its body, glowing seams between them
             {
                 float u = i / (float)m, z = pvAloft + H * (0.14f + 0.82f * u), n = EfNoise(i * 13 + id);
@@ -573,27 +576,6 @@ namespace Arena
                         Line(at, at + V2.FromAngle(an + s * 0.9f) * (len * (0.24f - 0.05f * k)), 0.9f, c.WithAlpha(a * 0.8f));
                     }
             }
-            EfUp();
-        }
-
-        /// The floor cracked round it: dark splits with a glow down in them.
-        void ElCracks(V2 p, float R, int id, float a, float t)
-        {
-            ElPool(p, R * 1.1f, ElSeam, 0.36f * a);
-            EfDown();
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < 7; i++)
-                {
-                    float an = i * MathX.Tau / 7f + 0.35f * EfNoise(i * 5 + id);
-                    V2 q = p + V2.FromAngle(an) * (R * 0.35f);
-                    for (int k = 1; k <= 3; k++)
-                    {
-                        V2 n = p + V2.FromAngle(an + 0.22f * EfNoise(i * 19 + k * 7 + id)) * (R * (0.35f + 0.22f * k));
-                        float w = 4.4f - k;
-                        Line(q, n, pass == 0 ? w + 1.6f : w * 0.45f, pass == 0 ? new Rgba(0.06f, 0.04f, 0.03f, 0.9f * a) : ElSeamHot.Mix(ElSeam, 0.3f + 0.3f * Mathf.Sin(t * 3f + i)).WithAlpha(0.95f * a));
-                        q = n;
-                    }
-                }
             EfUp();
         }
 

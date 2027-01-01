@@ -671,20 +671,14 @@ namespace Arena
 
         // --- Effects ------------------------------------------------------------------
 
-        /// A Skeleton Guard clawing up out of the floor: cracks spreading, dirt thrown, a teal glow fading.
+        /// A Skeleton Guard clawing up out of the floor: a ripple round it, dirt thrown, a teal glow fading.
         void DrawBoneRiseFx(Effect fx, float f, float t)
         {
             float k = fx.T / fx.Dur, a = 1f - k;
             V2 at = fx.Pos;
             if (fxOn)
                 Circle(at, 22f, OssuSoul.WithAlpha(0.25f * a), 16);
-            for (int i = 0; i < 6; i++)
-            {
-                float ca = i * MathX.Tau / 6f + 0.3f, r = 15f * ClubEase(Mathf.Clamp01(fx.T / 0.25f));
-                V2 p1 = at + V2.FromAngle(ca) * r, p2 = p1 + V2.FromAngle(ca + 0.4f) * r * 0.4f;
-                Line(at, p1, 1.6f, OssuDark.WithAlpha(0.7f * a));
-                Line(p1, p2, 1.1f, OssuSoul.WithAlpha(0.6f * a));
-            }
+            GrRing(at, 30f, fx.T);
             for (int i = 0; i < 9; i++)
             {
                 float da = i * 0.7f, r = 6f + fx.T * 40f;

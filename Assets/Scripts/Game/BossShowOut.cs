@@ -78,13 +78,13 @@ namespace Arena
                     BsShock(c, s, 1.45f, 0.45f, r * 1.4f, 190f, 7f, ShowSteel);
                     if (s > 1.45f && s < go)
                         Arc(c, r * Mathf.Lerp(1.5f, 0.15f, close), 5f, WiInk, 40);
-                    BsCracks(c, TEase((s - go) / 0.12f), 150f, 9, WiInk, after, b.Seed);
+                    GrRing(c, 150f, s - go);
                     break;
                 }
                 case EnemyType.HiveQueen:
                     BsShock(c, s, 0.75f, 0.5f, r, 230f, 9f, ShowHoney);
                     ShowHoneyPool(c, s, 1.3f, after, b.Seed);
-                    BsCracks(c, TEase((s - 0.75f) / 0.12f), 130f, 8, default(Rgba), after, b.Seed);
+                    GrRing(c, 130f, s - 0.75f);
                     break;
                 case EnemyType.ReaperOfDusk: case EnemyType.ReaperOfDawn: case EnemyType.DualReaper:
                 {
@@ -109,7 +109,7 @@ namespace Arena
                 case EnemyType.Colossus:
                     BsShock(c, s, 0.8f, 0.5f, r, 240f, 9f, ShowStone);
                     BsShine(c, 220f, ShowLava, 0.5f * Smooth(s, 0.8f, go) * after);
-                    BsCracks(c, 0.45f * TEase((s - 0.8f) / 0.12f) + 0.55f * TEase((s - go) / 0.15f), 270f, 13, ShowLava.WithAlpha(0.9f), after, b.Seed);
+                    GrRing(c, 140f, s - 0.8f); GrRing(c, 270f, s - go, 1.4f);
                     break;
                 case EnemyType.Duelist:
                 {
@@ -129,12 +129,12 @@ namespace Arena
                     BsShock(c, s, 0.3f, 0.4f, r, 190f, 6f, ShowStorm); BsShock(c, s, 0.95f, 0.45f, r, 230f, 7f, ShowStorm);
                     if (s >= go)
                         FanGradient(c, 110f, new Rgba(0f, 0f, 0.02f, 0.8f * after), new Rgba(0f, 0f, 0f, 0f), 30);
-                    BsCracks(c, 0.4f * TEase((s - 0.95f) / 0.12f) + 0.6f * TEase((s - go) / 0.12f), 230f, 13, ShowStorm.WithAlpha(0.35f + 0.65f * HHash((int)(s * 22f) + b.Seed)), after, b.Seed);
+                    GrRing(c, 120f, s - 0.95f); GrRing(c, 230f, s - go, 1.3f);
                     break;
                 case EnemyType.Devourer:
                 {
                     float open = Smooth(s, 1.55f, 1.95f) * (1f - Smooth(s, go, go + 0.18f));
-                    BsCracks(c, Smooth(s, 1.3f, 1.9f), 220f, 12, ShowGore.WithAlpha(0.8f), after, b.Seed);
+                    GrHeld(c, 220f, Smooth(s, 1.3f, 1.9f) * (1f - Smooth(s, go, go + 0.18f)), 0.8f);
                     BsPool(c, r * 2.1f * open, new Rgba(0.09f, 0f, 0.02f), ShowGore, 1f);
                     for (int i = 0; i < 4; i++)
                         Arc(c, r * 2.1f * open * (1f - MathX.Fmod(s * 2f + i * 0.25f, 1f)), 3f, ShowGore.WithAlpha(0.8f * open), 36);

@@ -243,20 +243,14 @@ namespace Arena
             }
         }
 
-        /// On the floor where she lands from a dive: wax cracks shooting out, honey splashed round, dust rolling out and fading.
+        /// On the floor where she lands from a dive: the floor rippling out, honey splashed round, dust rolling out and fading.
         void DrawDiveLanding(Enemy e, QueenState q, float t)
         {
             if (q.DiveT < Game.DiveLand || q.DiveT >= Game.DiveLand + 0.7f)
                 return;
             float k = (q.DiveT - Game.DiveLand) / 0.7f, ek = 1f - (1f - k) * (1f - k), R = Game.DiveRadius;
             V2 at = q.Shadow;
-            for (int i = 0; i < 7; i++)  // cracks
-            {
-                float an = i * MathX.Tau / 7f + QRnd(i + q.Dives * 7) * 0.5f, len = R * (0.9f + 0.5f * QRnd(i + 20)) * Mathf.Min(1f, k * 5f);
-                V2 d = V2.FromAngle(an), mid = at + d * len * 0.55f + V2.FromAngle(an + 1.4f) * 8f;
-                Line(at + d * 18f, mid, 2.5f, QDark.WithAlpha(0.7f * (1f - k)));
-                Line(mid, at + d * len, 1.6f, QDark.WithAlpha(0.6f * (1f - k)));
-            }
+            GrRing(at, R, q.DiveT - Game.DiveLand, 1.2f);
             for (int i = 0; i < 9; i++)  // honey splashed
             {
                 float an = i * MathX.Tau / 9f + QRnd(i + 40), d = R * (0.35f + 0.5f * QRnd(i + 50)) * Mathf.Min(1f, k * 6f);

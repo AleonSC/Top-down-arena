@@ -493,24 +493,13 @@ namespace Arena
             }
         }
 
-        /// The floor broken open round a spot.
+        /// A hole in the floor, and the ripple running out from it.
         void TnHole(V2 c, float age, float r, float stay)
         {
             float fade = 1f - Mathf.Clamp01((age - stay) / 0.3f), g = KnUp(age / 0.08f);
             if (age < 0f || fade <= 0f)
                 return;
-            int seed = (int)(c.X * 3f + c.Y * 7f);
-            for (int i = 0; i < 9; i++)
-            {
-                float a = i * MathX.Tau / 9f + 0.3f * EfNoise(seed + i);
-                V2 was = c;
-                for (int k = 1; k <= 3; k++)
-                {
-                    V2 n = c + V2.FromAngle(a + 0.2f * EfNoise(seed + i * 9 + k)) * (r * 1.35f * g * (0.8f + 0.25f * EfNoise(seed + i * 5)) * k / 3f);
-                    Line(was, n, r * 0.12f * (1.2f - 0.3f * k), new Rgba(0.05f, 0.04f, 0.03f, 0.75f * fade));
-                    was = n;
-                }
-            }
+            GrRing(c, r * 1.35f, age);
             Circle(c, r * 0.72f * g, TnDirt.WithAlpha(0.8f * fade), 18);
             Circle(c, r * 0.46f * g, new Rgba(0.09f, 0.06f, 0.04f, 0.85f * fade), 16);
         }

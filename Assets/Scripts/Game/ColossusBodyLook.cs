@@ -170,7 +170,7 @@ namespace Arena
                 lift = TEase(1f - ring.Warn / Game.RingWarn);
                 at = V2.Lerp(rest, new V2(8f, sd * 44f), lift);
             }
-            else if (ring != null)  // the slam: fists down in front, the ground cracked under them
+            else if (ring != null)  // the slam: fists down in front
             {
                 slam = 1f - (ring.Radius - e.Radius - 6f) / ColSlamShow;
                 at = new V2(46f, sd * 40f);
@@ -200,18 +200,8 @@ namespace Arena
             Line(sh - fy * (sd * 4f * s), fp - fy * (sd * 4f * s), 3f * s, TitanLite.WithAlpha(0.5f));
             if (lift > 0.05f)  // its shadow, falling away below a raised fist
                 Circle(fp + new V2(14f, 16f) * (lift * s), 22f * s, new Rgba(0f, 0f, 0f, 0.3f * lift), 16);
-            if (kneel || slam > 0f)  // fists in the ground: the floor cracked round each
-            {
-                float k = kneel ? 0.8f : slam;
-                for (int i = 0; i < 5; i++)
-                {
-                    float a = ang + i * 1.25f + sd;
-                    if (molten) ColSeam(fp + V2.FromAngle(a) * 18f * s, fp + V2.FromAngle(a + 0.2f) * 34f * s, 2f * s, k);
-                    else Line(fp + V2.FromAngle(a) * 18f * s, fp + V2.FromAngle(a + 0.2f) * 34f * s, 3f * s, SandDark.WithAlpha(0.8f * k));
-                }
-                if (slam > 0f)
-                    Arc(fp, (24f + 20f * (1f - slam)) * s, 3f * s, SandLite.WithAlpha(0.6f * slam), 16);
-            }
+            if (slam > 0f)  // fists in the ground
+                Arc(fp, (24f + 20f * (1f - slam)) * s, 3f * s, SandLite.WithAlpha(0.6f * slam), 16);
             TitanStone(fp, 24f * fs * s, sd > 0 ? 21f : 22f, 7, glow, 1f);
             if (!molten)
                 for (int k = 0; k < 3; k++)  // knuckles

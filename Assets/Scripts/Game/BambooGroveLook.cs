@@ -5,18 +5,18 @@ namespace Arena
 {
     /// The Tank Ninja's Bamboo Grove (Core/BambooGrove.cs), take B "Ripple" of Docs/Mockups/bamboo-grove.html, drawn from
     /// the one `FxKind.BambooGrove` effect. The wind-up: a pale green wash over the circle, a ring closing in on its edge,
-    /// fourteen dark cracks running out from the caster's feet and a gold ring under them. Then six rings of bamboo burst up
+    /// the floor rippling out from the caster's feet and a gold ring under them. Then six rings of bamboo burst up
     /// one after another behind a bright front racing outward: each stalk pops up past its height and settles, throwing
     /// dirt, a shaded green cane with pale nodes and a slanted pale cut at its tip. The inner rings sink after a moment; the
     /// outer one stands as the fence for its life, then sinks too.
     ///
     /// Stalks are laid out from a hash of the grove's middle, so every screen grows the same grove. They stand up the
     /// screen (turned with the camera), so they're split for depth: the far half is drawn before the enemies, the near half
-    /// after them (`DrawBambooGroveBack` / `DrawBambooGroveFront`); the wash, cracks, front and shadows go under everything
+    /// after them (`DrawBambooGroveBack` / `DrawBambooGroveFront`); the wash, front and shadows go under everything
     /// (`DrawBambooGroveFloor`).
     public partial class ArenaApp
     {
-        static readonly Rgba BgWash = Rgb(127, 176, 74), BgRingCol = Rgb(160, 210, 100), BgCrack = Rgb(70, 55, 35),
+        static readonly Rgba BgWash = Rgb(127, 176, 74), BgRingCol = Rgb(160, 210, 100),
             BgFront = Rgb(200, 230, 150), BgDirt = Rgb(110, 90, 60), BgGold = Rgb(217, 164, 65),
             BgCaneDark = Rgb(47, 85, 32), BgCane = Rgb(127, 176, 74), BgFenceCane = Rgb(140, 191, 85), BgShade = Rgb(60, 106, 38),
             BgNode = Rgb(214, 228, 160), BgCut = Rgb(228, 220, 174);
@@ -67,7 +67,7 @@ namespace Arena
         /// Up the screen, in arena units (the camera may be turned: CameraRotate.cs).
         V2 BgUp => UnrotateView(new V2(0f, -1f));
 
-        /// Under everything: the wash, closing ring, cracks, the front, the caster's gold ring, dirt and shadows.
+        /// Under everything: the wash, closing ring, the ripple, the front, the caster's gold ring, dirt and shadows.
         void DrawBambooGroveFloor(float t)
         {
             foreach (var fx in game.Effects)
@@ -80,33 +80,13 @@ namespace Arena
             float since = fx.T, R = fx.Radius, seed = BgSeed(fx);
             V2 c = fx.Pos, up = BgUp, right = new V2(-up.Y, up.X);
             float k = Mathf.Min(1f, since / Game.BgWindup);
-            if (since < Game.BgWindup + 1.4f)
+            if (since < Game.BgWindup)
             {
-                if (since < Game.BgWindup)
-                {
-                    Circle(c, R, BgWash.WithAlpha(0.07f + 0.1f * k), 48);
-                    Arc(c, R * (1.25f - 0.25f * k), 2.5f, BgRingCol.WithAlpha(0.5f + 0.5f * k), 48);
-                }
-                float fade = since > Game.BgWindup ? Mathf.Max(0f, 1f - (since - Game.BgWindup) / 1.4f) : 1f;
-                for (int i = 0; i < 14; i++)  // cracks running out from the middle
-                {
-                    float a = i / 14f * MathX.Tau + BgRnd(seed + i * 3.1f, -0.15f, 0.15f), r = 0f;
-                    V2 prev = c;
-                    int steps = 0;
-                    while (r < R && steps < 16)
-                    {
-                        steps++;
-                        r = Mathf.Min(R, r + BgRnd(seed + i * 17f + steps * 1.3f, 14f, 26f));
-                        a += BgRnd(seed + i * 29f + steps * 2.7f, -0.3f, 0.3f);
-                        if (r / R > k + 0.001f)
-                            break;
-                        V2 next = c + V2.FromAngle(a) * r;
-                        Line(prev, next, 2f, BgCrack.WithAlpha(0.9f * fade));
-                        Line(prev - up, next - up, 0.8f, BgRingCol.WithAlpha(0.35f * fade));
-                        prev = next;
-                    }
-                }
+                Circle(c, R, BgWash.WithAlpha(0.07f + 0.1f * k), 48);
+                Arc(c, R * (1.25f - 0.25f * k), 2.5f, BgRingCol.WithAlpha(0.5f + 0.5f * k), 48);
+                GrHeld(c, R, k);
             }
+            GrRing(c, R, since - Game.BgWindup);
             if (since > Game.BgWindup && since < Game.BgWindup + 0.55f)  // the wave's front
             {
                 float f = (since - Game.BgWindup) / 0.42f * R;

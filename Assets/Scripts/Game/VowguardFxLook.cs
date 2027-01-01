@@ -114,7 +114,7 @@ namespace Arena
                     if (charge >= 0f)
                         VgHaloLight(drop < 0f ? p.Disp : VgAnchor(fx, p), charge, drop, glow);
                     if (drop >= 0f)
-                        VgSlamDebris(VgAnchor(fx, p), drop, 56f, Game.VgGold, code, glow);
+                        VgSlamDebris(VgAnchor(fx, p), drop, 56f, code, glow);
                     break;
                 }
                 case VgMove.Slam:
@@ -124,7 +124,7 @@ namespace Arena
                     if (a >= 0f)
                     {
                         VgWave(VgSpot(VgAnchor(fx, p), dir, 0f, 0f, 2f), a, Game.VgSlamR, Game.VgJade, glow);
-                        VgSlamDebris(VgAnchor(fx, p) + dir * 30f, a, Game.VgSlamR * 0.8f, Game.VgJade, code, glow);
+                        VgSlamDebris(VgAnchor(fx, p) + dir * 30f, a, Game.VgSlamR * 0.8f, code, glow);
                     }
                     break;
                 }
@@ -235,26 +235,12 @@ namespace Arena
             EfEnd();
         }
 
-        /// What a blow into the floor throws up: cracks lit for a moment, dust rolling out, motes.
-        void VgSlamDebris(V2 c, float a, float r, Rgba col, int seed, bool glow)
+        /// What a blow into the floor throws up: a ripple, dust rolling out, motes.
+        void VgSlamDebris(V2 c, float a, float r, int seed, bool glow)
         {
             if (a > 1.1f)
                 return;
-            float cool = Mathf.Clamp01(1f - (a - 0.5f) / 0.6f), grow = Mathf.Clamp01(a / 0.09f);
-            if (!glow)
-                for (int i = 0; i < 8; i++)
-                {
-                    float g = i * MathX.Tau / 8f + 0.3f * EfNoise(seed + i), len = Mathf.Min(70f, r * 0.7f) * (0.75f + 0.3f * EfNoise(seed + i * 5)) * grow;
-                    V2 was = c;
-                    for (int k = 1; k <= 3; k++)
-                    {
-                        V2 n = c + V2.FromAngle(g + 0.18f * EfNoise(seed + i * 9 + k)) * (len * k / 3f);
-                        Line(was, n, 3.4f * (1f - 0.7f * k / 3f), new Rgba(0.03f, 0.03f, 0.05f, 0.8f * cool));
-                        if (a < 0.6f)
-                            Line(was, n, 1.6f * (1f - 0.7f * k / 3f), col.WithAlpha(1f - a / 0.6f));
-                        was = n;
-                    }
-                }
+            GrRing(c, r, a);
             if (glow)
                 return;
             EfBegin(c, 6f);

@@ -15,8 +15,7 @@ namespace Arena
         readonly Dictionary<int, List<BoAt>> boPaths = new Dictionary<int, List<BoAt>>();
         const float BoWakeLife = 0.17f;
 
-        static readonly Rgba BoFoam = new Rgba(0.86f, 1f, 0.9f), BoStone = new Rgba(0.42f, 0.38f, 0.33f), BoStoneLite = new Rgba(0.68f, 0.62f, 0.53f), BoDust = new Rgba(0.6f, 0.55f, 0.47f),
-            BoGap = new Rgba(0.03f, 0.025f, 0.02f);
+        static readonly Rgba BoFoam = new Rgba(0.86f, 1f, 0.9f), BoStone = new Rgba(0.42f, 0.38f, 0.33f), BoStoneLite = new Rgba(0.68f, 0.62f, 0.53f), BoDust = new Rgba(0.6f, 0.55f, 0.47f);
 
         /// The staff has just been drawn here (`at` its middle, along `x`, in the model's own space): one more point of its ends' wakes.
         void BoSee(Player p, WpItem w, Vector3 at, Vector3 x)
@@ -143,7 +142,7 @@ namespace Arena
             }
         }
 
-        /// Under everyone (from the floor's pass): the Whirlpool's arms, the floor broken, the Floodgate's skids.
+        /// Under everyone (from the floor's pass): the Whirlpool's arms, the floor rippling, the Floodgate's skids.
         void BoFloor()
         {
             if (!Ef3D || !fxOn)
@@ -161,11 +160,11 @@ namespace Arena
                         case 3: BoPool(p.Disp, t, 0.14f, Mathf.Min(0.70f, n.Stop), n.Far); break;
                         case 4: NodSkid(o, NodOn(o, f, 104f, 0f), f, BoSince(n, t, 0.2f)); break;
                         case 10:
-                            BoScar(NodOn(o, f, 112f, 0f), 34f, BoSince(n, t, 0.2f));
-                            BoScar(NodOn(o, f, 122f, 0f), 58f, BoSince(n, t, 0.62f));
+                            GrRing(NodOn(o, f, 112f, 0f), 34f, BoSince(n, t, 0.2f));
+                            GrRing(NodOn(o, f, 122f, 0f), 58f, BoSince(n, t, 0.62f));
                             break;
                         case 11: BoSplit(o, f, BoSince(n, t, 0.845f), n.Far); break;
-                        case 12: BoScar(NodOn(o, f, BoMotion.Pole, 0f), 20f, BoSince(n, t, 0.12f)); break;
+                        case 12: GrRing(NodOn(o, f, BoMotion.Pole, 0f), 20f, BoSince(n, t, 0.12f)); break;
                     }
                 }
             }
@@ -316,27 +315,6 @@ namespace Arena
             EfEnd();
         }
 
-        /// The floor broken round where the staff lands.
-        void BoScar(V2 c, float r, float a)
-        {
-            if (a < 0f || a > 0.8f)
-                return;
-            float g = NodOut(a / 0.08f), cool = Mathf.Clamp01((0.8f - a) / 0.5f), hot = Mathf.Clamp01(1f - a / 0.5f);
-            for (int i = 0; i < 9; i++)
-            {
-                float w = i * MathX.Tau / 9f + 0.35f * EfNoise(i * 3), l = r * (0.75f + 0.3f * EfNoise(i * 7)) * g;
-                V2 was = c;
-                for (int k = 1; k <= 3; k++)
-                {
-                    V2 q = c + V2.FromAngle(w + 0.22f * EfNoise(i * 5 + k)) * (l * k / 3f);
-                    Line(was, q, (5f - 1.3f * k) * Mathf.Min(1.2f, r / 60f) + 0.8f, BoGap.WithAlpha(0.88f * cool));
-                    if (hot > 0f)
-                        Line(was, q, 1.7f - 0.4f * k, BoLight[1].WithAlpha(0.95f * hot));
-                    was = q;
-                }
-            }
-        }
-
         void BoSlam(V2 c, float r, float a, bool glow)
         {
             if (a < 0f || a > 0.8f)
@@ -388,25 +366,7 @@ namespace Arena
             EfEnd();
         }
 
-        /// ... and where it fell: the whole line of the floor.
-        void BoSplit(V2 o, V2 f, float a, float far)
-        {
-            if (a < 0f || a > 0.78f)
-                return;
-            float g = NodOut(a / 0.05f), cool = Mathf.Clamp01((0.78f - a) / 0.35f), hot = Mathf.Clamp01(1f - a / 0.55f), end = 330f * far;
-            V2 p = NodOn(o, f, 40f, 0f), q = NodOn(o, f, 40f + (end - 40f) * g, 0f);
-            Line(p, q, 17f, BoGap.WithAlpha(0.7f * cool));
-            if (hot > 0f)
-                Line(p, q, 7f, BoLight[1].WithAlpha(0.8f * hot));
-            for (int i = 0; 54f + 20f * i <= end * g; i++)
-            {
-                float s = i % 2 == 0 ? 1f : -1f, x = 54f + 20f * i;
-                V2 k = NodOn(o, f, x, 7f * s), e = NodOn(o, f, x + 14f * EfNoise(i * 3), s * (31f + 14f * EfNoise(i * 5)));
-                Line(k, e, 4.2f, BoGap.WithAlpha(0.85f * cool));
-                if (hot > 0.1f)
-                    Line(k, e, 1.6f, BoLight[1].WithAlpha(hot));
-            }
-        }
+        void BoSplit(V2 o, V2 f, float a, float far) => GrLane(NodOn(o, f, 40f, 0f), NodOn(o, f, 330f * far, 0f), 28f, a);
 
         void BoFallen(V2 o, V2 f, float a, float far, bool glow)
         {

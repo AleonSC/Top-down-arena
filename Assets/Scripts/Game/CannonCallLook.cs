@@ -7,7 +7,7 @@ namespace Arena
     /// Color.A = the landing time / 4 s):
     ///   DrawCannonGround (the effects pass): the mark (a red disc, the dashed blast ring, the core ring closing in as the countdown,
     ///     a white countdown arc and four ticks), the ball's shadow growing on it; at the slam a white flash, a shock ring, a dust
-    ///     ring, stone chunks thrown up and out, sparks; then the crater (cracks, a dark pit, the spent ball, smoke) for Game.CcCraterT s
+    ///     ring, stone chunks thrown up and out, sparks; the floor rippling out; then the crater (a dark pit, the spent ball, smoke) for Game.CcCraterT s
     ///   DrawCannonSky (over the arena's contents): the flare streaking from the knight to the mark, and the iron ball dropping in
     ///     from behind and above on its smoke trail, growing smaller as it comes down, its fuse sputtering
     ///   DrawCannonGlow (the glow pass): the flare, the fuse, the slam's flash
@@ -127,20 +127,14 @@ namespace Arena
             }
         }
 
-        /// The crater left by a slam `a` s ago: cracks, a dark pit, the spent ball and smoke, fading over its last second.
+        /// The crater left by a slam `a` s ago: the floor rippling out from it, a dark pit, the spent ball and smoke, fading over its last second.
         void DrawCannonCrater(V2 at, float R, float a, int seed)
         {
             float fade = 1f - Mathf.Clamp01((a - (Game.CcCraterT - 1f)) / 1f);
             if (fade <= 0f)
                 return;
-            float rr = R * 0.42f, grow = EaseOut3(Mathf.Clamp01(a / 0.12f));
-            for (int i = 0; i < 9; i++)
-            {
-                float an = Hash01(seed + i * 3.7f) * MathX.Tau, l = rr * (1.3f + Hash01(seed + i * 9.1f) * 1.3f) * grow;
-                V2 s = at + V2.FromAngle(an) * rr * 0.7f, m = at + V2.FromAngle(an + 0.18f) * l * 0.6f, e = at + V2.FromAngle(an - 0.05f) * l;
-                Line(s, m, 2f, CcInk.WithAlpha(0.55f * fade));
-                Line(m, e, 1.6f, CcInk.WithAlpha(0.45f * fade));
-            }
+            float rr = R * 0.42f;
+            GrRing(at, R, a);
             Ellipse(at, rr * 1.25f, rr * 1.1f, CcPit.WithAlpha(0.45f * fade));
             Ellipse(at, rr, rr * 0.86f, CcPit.WithAlpha(0.8f * fade));
             Arc(at, rr * 0.95f, 2f, CcDust.WithAlpha(0.45f * fade), 28);

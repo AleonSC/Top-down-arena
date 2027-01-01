@@ -391,7 +391,7 @@ namespace Arena
             Arc(head + wdF * wdU, 15.5f * wdU, 1.2f, new Rgba(1f, 1f, 1f, wdSil ? 0f : 0.2f), 12, fa - 0.9f, 1.8f);
         }
 
-        /// Under him: the cross's baton slam (a crack ring and dust), the charge's speed lines and the skid's dust.
+        /// Under him: the cross's baton slam (a ring, a ripple in the floor and dust), the charge's speed lines and the skid's dust.
         void WardenFloorFx(Enemy e, V2 pos, float r, float t)
         {
             var w = e.Warden;
@@ -403,18 +403,7 @@ namespace Arena
                 if (q >= 0f && q < 1f)
                 {
                     Arc(pos, r + 6f + q * 80f, 4f * (1f - q), new Rgba(1f, 0.78f, 0.47f, 1f - q), 40);
-                    int plant = (int)(w.TurnT / 3f);
-                    for (int c = 0; c < 5; c++)  // the cracks
-                    {
-                        float a = c * 1.26f + plant;
-                        V2 prev = pos + V2.FromAngle(a) * (r * 0.5f);
-                        for (int s = 1; s < 4; s++)
-                        {
-                            V2 next = pos + V2.FromAngle(a + (Hash01(c * 7 + s + plant) - 0.5f) * 0.5f) * (r * 0.5f + s * 14f);
-                            Line(prev, next, 2f, new Rgba(1f, 0.67f, 0.31f, 0.8f * (1f - q)));
-                            prev = next;
-                        }
-                    }
+                    GrRing(pos, r + 50f, q * 0.6f);
                     for (int c = 0; c < 6; c++)
                         Circle(pos + V2.FromAngle(c * 1.05f + 0.3f) * (r * 0.6f + q * 40f), 4f + q * 9f, new Rgba(0.6f, 0.55f, 0.5f, 0.22f * (1f - q)), 10);
                 }

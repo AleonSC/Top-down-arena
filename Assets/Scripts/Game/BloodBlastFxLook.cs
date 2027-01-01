@@ -288,7 +288,7 @@ namespace Arena
             VbAddFlash(at, VbV(112f, 0f, 14f), 90f);
             VbAddRipple(at, VbV(112f, 0f), 138f);
             VbAddRipple(at + 0.06f, VbV(112f, 0f), 96f);
-            VbAdd(s.Floor, at, at + 0.9f, glow => VbFissure(VbV(34f, 0f), VbV(232f, 0f), at));
+            VbAdd(s.Floor, at, at + 0.9f, glow => VbFloorWave(VbV(34f, 0f), VbV(232f, 0f), at));
             for (int i = 0; i < 10; i++)
                 for (int e = -1; e <= 1; e += 2)
                 {
