@@ -1,6 +1,6 @@
 # Needle Swarm rework
 
-**Status: mockups, waiting for the owner's pick** (one Fire, one Alt) on the [pick page](PAGE_URL). Nothing is in the game yet. Mockups: `Tools/Preview/swarmmock.sh` (`ShotSwarmMock.cs`).
+**Status: mockups, waiting for the owner's pick** (one Fire, one Alt) on the [pick page](https://claude.ai/artifact/EEvthzCckbDnWuY6tTnXKf). Nothing is in the game yet. Mockups: `Tools/Preview/swarmmock.sh` (`ShotSwarmMock.cs`).
 
 The owner asked (Jan 1): "can you mockup reworks of the weapon: needle storm, i want an alt attack". Read as the DPS Hemomancer's **Needle Swarm**. The Alt is the main wish; the Fires are offered beside it, and today's Fire can stay.
 
