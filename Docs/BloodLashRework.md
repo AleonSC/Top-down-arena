@@ -24,7 +24,7 @@ Rules `Core/BloodLash.cs`, times, poses and numbers `Core/BloodLashMotion.cs`, m
 
 ## Mockup: the pick page
 <https://claude.ai/artifact/TFnkccrSXbXRt6KbCWNUxd>. Picks are in its db (`picks`): `alt-hangman`, `alt-cyclone`, `alt-serpent`, `alt-thousand`, `alt-constrict` or `today` (the Alt), `chain-lash` (the chain built).
-Clips: `Tools/Preview/lashmock.sh 1 <clip> ...`; `today` and `today-alt` play the built ones in the game, the rest is acted out.
+Clips: `Tools/Preview/lashmock.sh 1 <clip> ...`; `today` and `today-alt` play the built ones in the game, the rest is acted out. The clips not picked (`c-reap`, `c-impaler`, `a-hangman`, `a-cyclone`, `a-serpent`, `a-constrict`) are deleted (owner, Jan 1); git and the pick page keep them.
 The tables below are the first guesses, and "today" in them is the weapon before the rework (`BloodLashChains.md`).
 
 Kept from today: hits hook blood chains (up to 4 links an enemy), the last step spends them for damage and Clot, the tip taunts.

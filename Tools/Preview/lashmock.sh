@@ -1,8 +1,8 @@
 #!/bin/bash
 # The Blood Lash's rework acted out in the 3D view (ShotLashMock.cs, Docs/BloodLashRework.md), several clips at once, as videos and sheets.
 #   Tools/Preview/lashmock.sh <every>[,<from>,<to>] <clip> ...   -> out/ls-<clip>.mp4 (60 a second) and .png (a sheet)
-# Clips: chain (the proposed chain), a-hangman a-cyclone a-serpent a-thousand a-constrict (the Alts), today today-alt (the weapon in the game, played by the game); c-<move>: a move cut out for the
-# chain builder; or a move by itself: flay undertow crossfang reap spine impaler viper.
+# Clips: chain (the picked chain), a-thousand (the Alt), today today-alt (the weapon in the game, played by the game); c-<move>: a move cut out for the
+# chain builder; or a move by itself: flay viper crossfang undertow spine thousand.
 # Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build), CROP (1120x620), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/lssrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
