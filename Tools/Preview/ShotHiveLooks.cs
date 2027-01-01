@@ -60,7 +60,7 @@ namespace Arena {
         k.Alt = "h 0 16 10 32,.16 10 16 24,.5 9 17 25,.7 8 17 26,.82 14 14 22,1.1 13 14 23,1.45 13 13 27|b 0 -4 14,.16 20 60,.7 24 66,.82 0 30,1.45 -4 26|l 0 25 -9 34,.16 10 -14 20,.34 16 -12 56,.55 15 -12 62,.7 13 -12 64,.82 27 -5 20,.96 14 -8 18,1.15 13 -9 19,1.45 9 -12 25"
           + "|c 0 7,.16 11,.34 3,.7 1,.82 14,1.1 12,1.45 1|n 0 20,.16 24,.34 -4,.7 -14,.82 42,1.1 30,1.45 5|w 0 -16,.16 20,.34 0,.7 14,.82 -30,1.1 -20,1.45 8|u 0 0,.3 0,.6 4,.72 5,.82 0,1.45 0|R 0 -13 9 0,.7 -10 8 0,.82 -16 9 0,1.1 -16 9 0,1.45 -3 6 0|L 0 12 -9 0,.3 9 -8 0,.72 9 -8 7,.82 17 -9 0,1.1 17 -9 0,1.45 4 -6 0|e 0 1,.9 1,1.3 0|E 0 1,1 1,1.3 0";
       }
-      k.Guard = g; k.GuardC = new KtClip(k.Guard); k.ReadyC = new KtClip(k.Ready.TrimStart('|')); k.AltC = new KtClip(k.Alt); k.Glow = czLook == "wax" ? CzHoney : czLook == "scarab" ? CzTeal : czLook == "silk" ? CzMoon : czLook == "gold" ? CzSun0 : CzEmber;
+      k.Round = 0f; k.Guard = g; k.GuardC = new KtClip(k.Guard); k.ReadyC = new KtClip(k.Ready.TrimStart('|')); k.AltC = new KtClip(k.Alt); k.Glow = czLook == "wax" ? CzHoney : czLook == "scarab" ? CzTeal : czLook == "silk" ? CzMoon : czLook == "gold" ? CzSun0 : CzEmber;
     }
 
     // ---- where they fly

@@ -224,11 +224,18 @@ namespace Arena
                 Delay(TwBuzz(0.5f, 160f, 200f, 0.22f, 28f, attack: 0.15f, decay: 1f), 0.03f),
                 Tone(0.4f, S, 500f, 250f, 0.08f, noise: 1f, lowpass: 0.15f, attack: 0.08f, decay: 1.3f)), 0.15f), 0.45f), 0.15f);
 
-            // Hive Call: every swarm surging off to the spot: the buzz rising in pitch, a censer bell.
+            // Hive Call: every swarm surging off to the spot, the buzz rising in pitch as they climb, a censer bell; then the small sun
+            // bursting as it's seen to, 0.82 s after the press (HiveCenserLook.cs, HvLand): a thump, a rush of wings and gold ringing out.
             Set(Sfx.HiveCenserCall, Finish(Room(Mix(
-                TwBuzz(0.65f, 150f, 330f, 0.25f, 30f, attack: 0.25f, decay: 0.8f),
-                TwBuzz(0.6f, 200f, 420f, 0.15f, 37f, attack: 0.25f, decay: 0.8f),
-                Delay(Bell(0.7f, 1560f, 0.08f), 0.02f)), 0.2f), 0.55f), 0.2f);
+                TwBuzz(0.78f, 150f, 420f, 0.25f, 30f, attack: 0.3f, decay: 0.7f),
+                TwBuzz(0.74f, 200f, 560f, 0.15f, 37f, attack: 0.3f, decay: 0.7f),
+                Delay(Bell(0.7f, 1560f, 0.08f), 0.02f),
+                Delay(Tone(0.4f, S, 150f, 42f, 0.5f, noise: 0.25f, lowpass: 0.3f, decay: 2.2f), 0.82f),
+                Delay(Tone(0.5f, S, 1400f, 300f, 0.14f, noise: 1f, lowpass: 0.3f, decay: 2f), 0.82f),
+                Delay(TwBuzz(0.55f, 330f, 170f, 0.16f, 34f, attack: 0.02f, decay: 1.4f), 0.84f),
+                Delay(Bell(0.9f, 1175f, 0.1f), 0.82f),
+                Delay(Bell(0.8f, 1760f, 0.07f), 0.88f),
+                Delay(Bell(0.7f, 2350f, 0.05f), 0.95f)), 0.2f), 0.6f), 0.2f);
 
             Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.BeeHatch, Sfx.WolfBark);
         }

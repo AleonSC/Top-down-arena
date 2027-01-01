@@ -1,10 +1,10 @@
 # Hive Censer rework
 
-**Status: mockups, nothing is in the game.** The owner likes how the weapon works (2027-01-01), so every rule and number stays (`Core/HiveCenser.cs`); only the look and the body's moves change. The owner then asked for an enhanced version of today's style (2027-01-01): `gold`, first on the page. Waiting for their pick.
+**Status: built** (2027-01-01): `gold`, the Golden Swarm (the owner's pick), in `Game/HiveCenserLook.cs` and `SummonerMoves.cs`. The owner likes how the weapon works (2027-01-01), so every rule and number stays (`Core/HiveCenser.cs`); only the look and the body's moves change. The owner then asked for an enhanced version of today's style (2027-01-01): `gold`, first on the page. The other four looks are mockups only.
 
 Pick page: <https://claude.ai/artifact/8MiV9rrBYpL4CRCYXbjEsq> (db collection `picks`).
 
-Clips: `Tools/Preview/hivemock.sh 1 today gold wax scarab silk plague` (looks: `ShotHiveLooks.cs`, scene: `ShotHiveMock.cs`). The real game runs under them: the insects follow the host's own swarms.
+Clips: `Tools/Preview/hivemock.sh 1 today` is the game as it is now; `gold wax scarab silk plague` are the mockups (looks: `ShotHiveLooks.cs`, scene: `ShotHiveMock.cs`). The real game runs under them: the insects follow the host's own swarms.
 
 ## Today
 
