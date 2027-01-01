@@ -10,7 +10,7 @@ static partial class Shot {
     NetPeer.PeerTimeout = 1e9;  // (drawing is slower than real time: the quiet allies would be dropped)
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    var m = BarMocks.Of(q[0]); V2 home = new V2(640f, 450f); ArenaApp.ZbTurn = m.Turn; bool today = q[0].EndsWith("today") && !m.Game, real_ = today || m.Game;
+    var m = BarMocks.Of(q[0]); V2 home = new V2(640f, 450f); ArenaApp.ZbTurn = m.Turn; bool today = q[0].EndsWith("today") && !m.Game, real_ = today || m.Game, roar = q[0].StartsWith("roar-");
     me.Kit = Kit.Soldier; foreach (var pl in g.Players.Values) { pl.Stats = new Stats(); pl.AegisT = 0f; foreach (var sl in pl.Slots) sl.Id = AbilityId.None; }
     me.Weapon = Defs.WeaponOf(WeaponId.Scattergun); me.Role = Role.Tank; me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = m.Turn;
     var allies = g.Players.Values.Where(p => p != me).ToList(); var role = new[] { Role.Dps, Role.Dps };
@@ -25,16 +25,21 @@ static partial class Shot {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); ArenaApp.ZbT = t; ArenaApp.ZbReal = real;
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); foreach (var o in allies) o.DashT = 0f; ((System.Collections.IDictionary)typeof(ArenaApp).GetField("hurtBars", f2).GetValue(app)).Clear();
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      HostInput = () => new PlayerInput { AimAt = me.Pos + V2.FromAngle(m.Turn) * 220f }; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.BarrierT = 0f;
+      HostInput = () => new PlayerInput { AimAt = me.Pos + V2.FromAngle(m.Turn + m.Aim) * 220f }; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.BarrierT = me.TauntT = 0f;
       foreach (var o in g.Players.Values) o.InvulnT = 9f; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 820f);  // (out of its way while the game plays its frame)
-      Step(host); g.Bullets.Clear(); g.Effects.Clear(); me.InvulnT = 0f; me.Flash = 0f; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.Aim = m.Turn; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
+      Step(host); g.Bullets.Clear(); g.Effects.Clear(); me.InvulnT = 0f; me.Flash = 0f; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.Aim = m.Turn + m.Aim; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
       for (int k = 0; k < allies.Count; k++) { var o = allies[k]; o.InvulnT = 0f; o.Flash = 0f; o.Hp = o.MaxHp; o.Pos = o.Disp = k < m.Allies.Count ? home + BarMocks.XY(m.Allies[k] + (m.AllyGo != null ? m.AllyGo(t) : Vector3.zero)) : new V2(150f, 820f); o.Aim = m.Turn; o.AimAt = o.Pos + V2.FromAngle(m.Turn) * 200f; o.FireCd = 9f; o.Firing = false; }
       for (int k = 0; k < foes.Count; k++) {
-        var e = foes[k]; var f = m.Foes[k]; var at = f.At(t); e.Pos = e.Disp = home + BarMocks.XY(at); e.Hp = e.MaxHp; e.FireT = 99f; e.FrozenT = e.FrostChillT = e.IceT = e.SlowT = 0f; e.StunT = f.Stunned(t) ? 0.2f : 0f; e.Ang = MathX.Pi + m.Turn; if (f.Gone != null && f.Gone(t)) e.Pos = e.Disp = new V2(1500f, 820f);
+        var e = foes[k]; var f = m.Foes[k]; var at = f.At(t); e.Pos = e.Disp = home + BarMocks.XY(at); e.Hp = e.MaxHp; e.FireT = 99f; e.FrozenT = e.FrostChillT = e.IceT = e.SlowT = 0f; e.StunT = f.Stunned(t) ? 0.2f : 0f; e.Ang = MathX.Pi + m.Turn; if (m.Face != null) e.Ang = e.Facing = m.Face(k, t); if (f.Gone != null && f.Gone(t)) e.Pos = e.Disp = new V2(1500f, 820f);
         e.AirFrom = 0f; e.AirMax = 0.96f; if (at.z < 8f) at.z = 0f; e.AirT = at.z <= 0.3f ? 0f : 0.96f * (1f - Mathf.Asin(Mathf.Clamp(at.z / 60.8f, 0f, 1f)) / MathX.Pi); e.Flash = 0f;
         foreach (var b in f.Blows) if (b.Hurts && t >= b.T && real - m.Real(b.T) < 0.09f) e.Flash = 0.1f;
       }
-      if (today) {  // the game's own: its callout (the body's move), its plates and what they feel
+      if (today && roar) {  // the game's own Roar: its callout (the body's move, the wave) and the taunt
+        float up = t - BarMocks.TodayAt;
+        if (up >= 0f) { me.TauntT = Mathf.Max(0f, 5f - up); if (up < Game.CalloutTime) g.Effects.Add(new Effect { Kind = FxKind.Callout, Pos = me.Pos, Pos2 = new V2(me.Id, (float)AbilityId.Roar), Color = new Rgba(1f, 1f, 1f), T = up, Dur = Game.CalloutTime });
+          g.Effects.Add(new Effect { Kind = FxKind.IronLion, Pos = me.Pos, Pos2 = new V2(me.Id, me.Aim), T = up, Dur = Game.RoarFx }); if (up >= Game.RoarYell) g.Effects.Add(new Effect { Kind = FxKind.IronLion, Pos = me.Pos, Pos2 = new V2(me.Id, me.Aim), Radius = Game.RoarReach, T = up - Game.RoarYell, Dur = Game.RoarFx }); }
+      }
+      else if (today) {  // the game's own: its callout (the body's move), its plates and what they feel
         const float cast = BarMocks.TodayAt; float up = t - cast;
         if (up >= 0f && m.Cast == AbilityId.Bulldoze) {
           if (up < Game.CalloutTime) g.Effects.Add(new Effect { Kind = FxKind.Callout, Pos = home + BarMocks.XY(m.Base(0f)), Pos2 = new V2(me.Id, (float)m.Cast), Color = new Rgba(1f, 1f, 1f), T = up, Dur = Game.CalloutTime });
@@ -66,7 +71,8 @@ namespace Arena
     public sealed class BarMock
     {
         internal ArenaApp.KtClip Body;
-        public float Len, Zoom = 2.7f;
+        public float Len, Zoom = 2.7f, Aim;
+        public Func<int, float, float> Face;  // which way each enemy faces (none: back at it)
         public Func<float, Vector3> Look = t => new Vector3(30f, -10f, 0f);
         public float Turn;  // the way it faces (the whole mockup turned round where it began)
         public AbilityId Cast = AbilityId.Barrier;  // "today": which of the game's own
@@ -334,6 +340,7 @@ namespace Arena
                 // ---- Spread Out: half the plates go to its allies; pressed again, they all come home, through whoever is in the way ----
                 default:
                     {
+                        if (id.StartsWith("roar-")) return Roar(id);  // (the Roar's: ShotRoarMock.cs)
                         if (id != "spread") { var c = CovMake(id); if (c != null) return c; throw new Exception("no such move: " + id); }
                         const float send = 0.78f, there = 1.02f, call = 2.1f, home = 2.42f; const float AR = 44f; var al = new[] { V(-34f, -128f), V(-20f, 136f) };
                         m = new BarMock
