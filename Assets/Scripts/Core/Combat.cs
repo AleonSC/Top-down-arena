@@ -672,6 +672,11 @@ namespace Arena
                         skipStops.Add(b);  // it bursts on a wall; enemies, only where it comes down (FlakCannon.cs)
                     continue;
                 }
+                if (b.Kind == Defs.GreatStar)
+                {
+                    StarRideHits(b);  // the Ninja rides it: no wall or enemy stops it, only them (GreatStar.cs)
+                    continue;
+                }
                 if (WorldStops(b))
                 {
                     scratchIds.Add(b.Id);
@@ -744,8 +749,8 @@ namespace Arena
             }
             foreach (var e in AllFoes(by: b.Owner))  // (with PvP on, the other players too: Pvp.cs)
             {
-                if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || HeldUp(e) || FangBit(b, e))
-                    continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFang.cs)
+                if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || HeldUp(e) || FangBit(b, e) || SkipsOver(b, e))
+                    continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFang.cs; a skipping star: SkipStars.cs)
                 float r = e.Radius + b.Radius;
                 if (b.Pos.DistanceSq(e.Pos) < r * r)
                 {
@@ -782,6 +787,12 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Mirrored elite sends it back (Variety.cs)
                 return;
             }
+            ShotLands(b, e);
+        }
+
+        /// ... past its guard: it hurts, and its on-hit effects run.
+        void ShotLands(Bullet b, Enemy e)
+        {
             if (b.FromWeapon && b.LastHit == 0)
             {
                 Player shooter;
@@ -809,6 +820,7 @@ namespace Arena
             foreach (var onHit in Classes.HitHooks)  // each class's KitDef.OnShotHit (BloodShotHit: Hemomancer shots drain, pool and drop orbs)
                 onHit(this, b, e, hit);
             OnBulletHit(b, e);
+            StarSkipped(b, e);  // a skipping star goes on to the next (SkipStars.cs)
             b.PrevHit = b.LastHit;
             b.LastHit = e.Id;
             if (b.Frags > 0)

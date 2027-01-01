@@ -146,12 +146,8 @@ namespace Arena
                     FireTalismans(p, aim, muzzle, dmg, extra);  // Healing Talismans (Ofuda.cs)
                     break;
                 case WeaponId.Shuriken:
-                {
-                    int n = 3 + extra;
-                    for (int i = 0; i < n; i++)
-                        SpawnBullet(Defs.StarShot, muzzle, V2.FromAngle(Fanned(aim, i, n, StarFan)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id).Sticks = true;  // (switching to the Great Star stance recalls them: GreatStar.cs)
+                    ThrowSkipStars(p, aim, muzzle, dmg, extra);  // Skipping Stars (SkipStars.cs); the Great Star stance never fires (GreatStar.cs)
                     break;
-                }
                 case WeaponId.Nodachi:
                     FireNodachi(p, aim, dmg, extra);  // the next step of the stance you're in (Nodachi.cs)
                     break;
@@ -298,8 +294,8 @@ namespace Arena
                 Desc = "Primary Fire: A five-step dance of two war fans that heals the allies it brushes and ends in a petal wave.\n\nAlternative Fire: Hold to pull the fans back, let go for a massive gust that throws enemies back and heals allies.",
                 AreaDesc = "a 25% longer gust" },
             // DPS
-            new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 700f, Life = 0.75f, Damage = 9f, ExtraDesc = "+1 star in the fan", Name = "Shuriken", FireInterval = 0.35f, Sound = Sfx.ShurikenThrow,
-                Desc = "Primary Fire: Tight fans of stars that stick, then rip out and fly back.\n\nAlternative Fire: Switch to a huge star thrown along a route you draw." },
+            new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 780f, Life = 0.7f, Damage = 24f, ExtraDesc = "every star skips twice more and hits 25% harder", Name = "Shuriken", FireInterval = 0.35f, Sound = Sfx.ShurikenThrow,
+                Desc = "Primary Fire: A heavy star that skips from enemy to enemy. Every third throw is two that fly back to you.\n\nAlternative Fire: Switch to a huge star: draw a route and ride it there and back, cutting and throwing enemies aside." },
             new WeaponDef { Id = WeaponId.Katana, BotAlt = KatanaBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1, Damage = 20f, Reach = 100f, Melee = true, ExtraDesc = "+1: the full-moon spin and the dash strike once more (60%), two more caltrops and a wider Momentum Burst", Name = "Katana", FireInterval = 0.22f,
                 Desc = "Primary Fire: Five quick slashes, a full-moon spin, then a ground slam that stuns and scatters caltrops. Parry to start the quick slashes again.\n\nAlternative Fire: A cutting dash, ready again almost at once." },
             new WeaponDef { Id = WeaponId.DragonFangKunai, Range = DragonFangRange, BotAlt = KunaiBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2, Speed = DragonFangSpeed, Life = 0.8f, Damage = 38f, BotRange = 420f, ExtraDesc = "+2 bites a throw (up to 12)", Name = "Dragon Fang Kunai", FireInterval = 0.3f, Sound = Sfx.ShotKunai,
@@ -364,8 +360,8 @@ namespace Arena
                 Apply = s => { s.FanReachMult += 0.25f; s.FanHealMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Ofuda }, MaxStacks = 2, Name = "Blessed Paper", Desc = "Ofuda talisman bursts and Blast Ofudas 25% wider, talismans heal 30% more",
                 Apply = s => { s.CharmBurstMult += 0.25f; s.CharmHealMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Shuriken }, MaxStacks = 2, Name = "Barbed Stars", Desc = "Stuck stars come back 1.5 s sooner, and their return hit is 40% harder",
-                Apply = s => { s.StarStickCut += 1.5f; s.StarReturnMult += 0.4f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Shuriken }, MaxStacks = 2, Name = "Barbed Stars", Desc = "Every star skips once more, and its skips hit 40% harder",
+                Apply = s => { s.StarSkips++; s.StarSkipMult += 0.4f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Katana }, MaxStacks = 2, Name = "Honed Edge", Desc = "The Momentum Burst shoves 30% farther, and caltrops last 2 s longer",
                 Apply = s => { s.BurstPushMult += 0.3f; s.CaltropBonusTime += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.DragonFangKunai }, MaxStacks = 3, Name = "Dragon's Hunger", Desc = "The Dragon Fang Kunai bites 4 more enemies a throw (up to 12)",
@@ -1559,7 +1555,8 @@ namespace Arena
             foreach (var b in Bullets.Values)
                 if (b.Kind == Defs.FumaStar)
                     FumaTurn(b, dt);
-            TickGreatStars(dt);  // the Great Star along its drawn route and home (GreatStar.cs)
+            TickGreatStars(dt);  // the Great Star under its rider (GreatStar.cs)
+            TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (SkipStars.cs)
             TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
         }
 

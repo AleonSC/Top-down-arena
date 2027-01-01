@@ -72,7 +72,7 @@ namespace Arena
         {
             steerScratch.Clear();
             foreach (var b in Bullets.Values)
-                if (b.Homing > 0f || b.Pulled || b.Kind == Defs.GreatStar)  // (the Great Star follows a drawn route only the host knows: GreatStar.cs)
+                if (b.Homing > 0f || b.Pulled)
                     steerScratch.Add(b);
             SendSteerOf(steerScratch);
         }
