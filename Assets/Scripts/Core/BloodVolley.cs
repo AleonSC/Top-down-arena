@@ -29,7 +29,7 @@ namespace Arena
         static readonly float[] BvSpeed = { 760f, 1150f };  // px a second between enemies
         static readonly float[] BvHome = { 0.25f, 0.45f };  // s home after three enemies...
         const float BvHomeMore = 0.1f;  // ...and a higher lob for each one fewer, so a lone enemy isn't hit faster
-        const float BvLegMin = 0.1f, BvLegMax = 0.3f, BvBounce = 200f, BvRest = 0.4f;
+        const float BvLegMin = 0.1f, BvLegMax = 0.3f, BvBounce = 200f, BvRest = 0.4f, BvKept = 0.9f;  // ...the rest after a Spike; with longer than that to wait (the Crimson Maw) a press isn't kept
         const float BvBurst = 112f, BvShove = 52f, BvAir = 0.55f, BvNudge = 8f, BvGiftReach = 300f, BvCoatLeft = 1f;
         const float BvMore = 0.15f;  // an extra projectile, or a Barrage: this much harder, and that much more healed
         static Rgba BvRed => Defs.BulletColor(Defs.SanguineShot);
@@ -63,7 +63,7 @@ namespace Arena
             if (p.Firing && !o.Held)
                 o.Want = true;
             o.Held = p.Firing;
-            if (p.ParryActive || State == MatchState.GameOver)
+            if (p.ParryActive || p.FireCd > BvKept || State == MatchState.GameOver)
             {
                 o.Want = false;
                 return;

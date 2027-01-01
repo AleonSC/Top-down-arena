@@ -179,6 +179,7 @@ static partial class Program
         Check(friend.Hp - f0 > 69f && friend.Hp - f0 < 80f && me.Hp - m0 > 69f && me.Hp - m0 < 80f && me.BloodReserve == 0f, "the whole reserve, 70, heals every hurt ally near and you");
         AltPlay(r, 0.5f, false, at);
         Check(pack.Average(e => e.Pos.DistanceTo(at)) > 90f, "and they land outside it");
+        Check(!me.Volley.Busy && !g.Effects.Any(x => x.Kind == FxKind.VolleySwing), "a press from early in the Maw isn't played after it");
 
         // The cooldown, your own press, nobody hurt, and another weapon.
         g.Effects.Clear();
