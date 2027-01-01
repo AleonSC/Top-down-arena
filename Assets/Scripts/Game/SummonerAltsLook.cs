@@ -13,14 +13,11 @@ namespace Arena
     ///   - FxKind.RootSnare (Pos a rooted enemy, Radius its size, Dur the root): roots coil up round it and let go at the end.
     ///   - FxKind.WispNova (Pos where you cast it, Pos2 the wisp count and the ring's first angle, Radius the reach): a ring of pale
     ///     light races out with a streak behind every wisp.
-    ///   - FxKind.ImpSacrifice (Pos you, Pos2.X the imps, Radius the reach): a hellfire burst: the flash, a ring of flame tongues
-    ///     racing out to the reach, scorch and embers.
     public partial class ArenaApp
     {
         static readonly Rgba RallyStone = new Rgba(0.6f, 0.62f, 0.6f), RallyHot = new Rgba(0.9f, 1f, 1f);
         static readonly Rgba BloomPetal = new Rgba(0.72f, 1f, 0.55f), BloomCore = new Rgba(1f, 0.93f, 0.45f), BloomPollen = new Rgba(1f, 0.97f, 0.7f);
         static readonly Rgba ReplantDirt = new Rgba(0.36f, 0.25f, 0.14f), ReplantDirtLite = new Rgba(0.52f, 0.38f, 0.22f);
-        static readonly Rgba ImpHot = new Rgba(1f, 0.85f, 0.45f), ImpDeep = new Rgba(0.55f, 0.06f, 0.04f);
         const float RallyArcHeight = 70f;
 
         static float SaH(float n) { float x = Mathf.Sin(n * 91.7f + 17.3f) * 43758.5453f; return x - Mathf.Floor(x); }
@@ -34,7 +31,7 @@ namespace Arena
             d[(int)FxKind.TreantReplant] = (fx, f, t) => DrawTreantReplantFx(fx);
             d[(int)FxKind.RootSnare] = (fx, f, t) => DrawRootSnareFx(fx, t);
             d[(int)FxKind.WispNova] = (fx, f, t) => DrawWispNovaFx(fx, t);
-            d[(int)FxKind.ImpSacrifice] = (fx, f, t) => DrawImpSacrificeFx(fx, t);
+            ImpCallerFxDraws(d);  // ImpCallerLook.cs
         }
 
         // --- Golem Staff: Rally -------------------------------------------------------------------------------------------------------
@@ -296,46 +293,6 @@ namespace Arena
                 Circle(tip, 9f, c.WithAlpha(0.25f * fade), 12);
                 Line(tip - d * 7f, tip + d * 7f, 1.5f, Rgba.White.WithAlpha(0.9f * fade));
                 Line(tip - side * 7f, tip + side * 7f, 1.5f, Rgba.White.WithAlpha(0.9f * fade));
-            }
-        }
-
-        // --- Imp Caller: Sacrifice -------------------------------------------------------------------------------------------------
-
-        void DrawImpSacrificeFx(Effect fx, float t)
-        {
-            float age = fx.T, f = Mathf.Clamp01(age / fx.Dur), wave = SaEase(age / 0.25f), fade = 1f - f;
-            int n = Mathf.Max(1, (int)(fx.Pos2.X + 0.5f));
-            Rgba imp = Game.SacrificeColor;
-            // scorch, then the flash
-            Circle(fx.Pos, fx.Radius * wave, ImpDeep.WithAlpha(0.35f * fade), 40);
-            if (age < 0.14f)
-            {
-                float fk = age / 0.14f;
-                Circle(fx.Pos, 26f + 50f * fk, ImpHot.WithAlpha(0.8f * (1f - fk)), 20);
-                Circle(fx.Pos, 14f + 20f * fk, Rgba.White.WithAlpha(0.8f * (1f - fk)), 14);
-            }
-            // the ring of flame racing out, tongues licking outward
-            float r = fx.Radius * wave;
-            Arc(fx.Pos, r, 7f * (1f - f) + 1f, imp.WithAlpha(0.9f * fade), 56);
-            Arc(fx.Pos, r - 3f, 2.5f * (1f - f), ImpHot.WithAlpha(0.9f * fade), 56);
-            int tongues = 10 + 2 * n;
-            for (int i = 0; i < tongues; i++)
-            {
-                float a = i * MathX.Tau / tongues + SaH(i) * 0.2f, fl = 0.6f + 0.4f * Mathf.Sin(t * 30f + i * 2.1f);
-                V2 d = V2.FromAngle(a), side = d.Orthogonal();
-                V2 b0 = fx.Pos + d * r;
-                float h = (14f + 3f * n) * fl * (1f - f);
-                SetColor(imp.WithAlpha(0.85f * fade));
-                Tri(b0 - side * 6f, b0 + side * 6f, b0 + d * h + side * (Mathf.Sin(t * 20f + i) * 3f));
-                SetColor(ImpHot.WithAlpha(0.8f * fade));
-                Tri(b0 - side * 3f, b0 + side * 3f, b0 + d * (h * 0.55f));
-            }
-            // embers flung out and rising
-            for (int i = 0; i < 18; i++)
-            {
-                float a = SaH(i * 2.7f) * MathX.Tau, sp = 70f + 110f * SaH(i * 6.1f);
-                V2 p = fx.Pos + V2.FromAngle(a) * (sp * SaEase(f * 1.4f)) + new V2(0f, -40f * f);
-                Circle(p, 2.2f * (1f - f) + 0.6f, (i % 3 == 0 ? ImpHot : imp).WithAlpha(fade), 6);
             }
         }
     }

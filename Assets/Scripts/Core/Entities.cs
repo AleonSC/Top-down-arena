@@ -152,9 +152,10 @@ namespace Arena
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
         HolyLanceSpear,  // one spear of Holy Lance Rain: its warning, fall, impact and healing glow
         HoneyHarvest,
+        ImpBurst,  // an imp, or a few on one enemy, going off (Pos2 = (how many, whose back), Radius = its reach; Core/ImpCaller.cs, Game/ImpCallerLook.cs); ImpSnap: the finger snap that lights them (Pos2.X = the player's id)
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
-        ImpSacrifice,
+        ImpSnap,
         Jab,
         JuggShard,
         KatanaBurst,
@@ -227,6 +228,7 @@ namespace Arena
         Repulse,
         RiftCollapse,  // a Rift Orb collapsing at Pos (Radius = the burst's reach, Pos2.X = how many it caught; Core/RiftOrb.cs, Game/RiftGrimoireLook.cs)
         Ring,
+        RingDanceEnd,  // RingDanceEnd: the imps let go of each other's hands (Pos2 = (the player's id, how many))
         RiotBlock,
         RocketBlast,
         RodArc,
@@ -749,11 +751,13 @@ namespace Arena
         IceShardsForm,
         IceShardsLaunch,
         IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
+        ImpBurst,  // The Imp Caller (ThrowWeaponSoundBank.cs): imps going off, one landing on a back, the finger snap; RingDance, RingDanceBat: the dance, a shot batted away.
+        ImpLatch,
         ImplodeBlast,
         ImplodeSqueeze,
-        ImpMerge,
         ImpRise,
         ImpSend,
+        ImpSnap,
         IronFistPunch,
         JuggFlakPing,
         JuggShed,
@@ -985,6 +989,8 @@ namespace Arena
         RevolverShot,
         RiftOrbCollapse,
         RiftOrbLob,
+        RingDance,
+        RingDanceBat,
         RiotAttack,
         RiotBag,  // The Riot Repeater (RiotSoundBank.cs): the Beanbag shot, landing and its shell going in; a rubber ball shot (and the lever), bouncing on
         RiotBagHit,
@@ -2302,13 +2308,14 @@ namespace Arena
         public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5)
         public bool NoFrenzy;            // host: Legion's pack, which doesn't frenzy (the frenzy is for your other minions)
         public MinionDef Def => Kits.Get(Kind);
-        public bool Sent;                // host: a Wisp Lantern wisp or Imp Caller imp sent out at something
+        public bool Sent;                // host: a Wisp Lantern wisp sent out at something
         public bool Returning;           // host: a wisp flying back to you
         public int GoalEnemy;            // host: what it was sent at (0: just the point Goal)
         public V2 Goal;
         public float SentT;              // host: how long it has been out
         public int Stings;               // host: a Hive Drone's stings left on this sortie (QueenLoot.cs)
         public int LinkTo;               // replicated: the player a Soul Lantern is linked to (SoulLantern.cs)
+        public int Seat;                 // host: an Imp Caller imp's place behind you, from 1 (0: none yet) (ImpCaller.cs)
         public float Launch;             // host: a Bat Swarm bat circles its owner this long before it dives (BatSwarm in Minions.cs)
         public int BiteN;                // host: a Bat Swarm bat's bites so far (every other one shows a slash)
         public int Head;                 // host: a Hydra's next head to spit (Hydra.cs)

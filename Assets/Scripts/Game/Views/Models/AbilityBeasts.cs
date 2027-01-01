@@ -176,6 +176,11 @@ namespace Arena
         {
             if (!BmAb(name))
                 return false;
+            if (icNow != null && icNow.Pose != IcPose.Own)  // (thrown, clinging, dancing: ImpCallerLook.cs)
+            {
+                BmImpPosed(m, t);
+                return true;
+            }
             var mn = m.Kind == MinionKind.Imp ? MnOf(m, t) : null;  // (MinionMoves.cs)
             float w = t * 26f + m.Id * 1.9f, flap = Mathf.Sin(w), strike = Mathf.Clamp01(m.Wind), tail = Mathf.Sin(t * 9f + m.Id), rush = 0f, urge = 0f, gleeful = 0f, look = 0f;
             var tip = BmBone.Root;
