@@ -2260,7 +2260,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.Ofuda)
                     TickSerpent(p, dt);  // the Paper Serpent, held (Ofuda.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
-                    TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
+                    TickNeedleSwarm(p, dt);  // the siphon, the flock and the cage; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
                     TickEmbolus(p, dt);  // the spears thrown, stuck, recalled and hardening; Fire throws or recalls (EmbolusSpears.cs)  // the four-step combo of air waves (WindClash.cs)
                 else if (ChargeWeapon(p.Weapon.Id))

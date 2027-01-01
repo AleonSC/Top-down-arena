@@ -503,7 +503,7 @@ namespace Arena
         public const int BleedBurstAt = 5;
         public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage
 
-        /// The Needle Swarm's wrap cut `e` again (every NsBleedEvery): another bleed stack, and the one that fills its bleed
+        /// The Needle Swarm's needles went through `e`: another bleed stack, and the one that fills its bleed
         /// (BleedBurstAt stacks, from any source) bursts it, hurting it and every enemy round it and clearing the bleed.
         void NeedleBleed(Player p, Enemy e, float boltDmg)
         {
@@ -683,9 +683,9 @@ namespace Arena
                 Desc = "Primary Fire: Click to swing a living heart that makes enemies bleed and sprays healing blood; every third click smashes down over shields. Its chain catches enemies too close for the heart: click to yank them in. Hold to spin it, healing allies near you with every heartbeat. Hits quicken the beat: at 180 the next beat is a Cardiac Burst.\n\nAlternative Fire: Open Heart: throw the heart to your cursor, harder out of a spin; it roots and heals every ally near it through its veins. Press again to Rupture it: it bursts, bleeding enemies round it, and comes home.",
                 Sound = Sfx.SwingHeavy, AreaDesc = "the heartbeat pulses, the Cardiac Burst, Rupture and Open Heart's veins reach 25% farther" },
             // DPS
-            new WeaponDef { Id = WeaponId.NeedleSwarm, BotAlt = NeedleSwarmBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Damage = 4f, Reach = Game.NsReach, ExtraDesc = "+20 needles in the swarm, +5 wrapped round each enemy and 10% harder cuts, +4 in the burst", Name = "Needle Swarm", FireInterval = 0.1f, BotRange = 220f,
-                Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to grow a tendril to the enemy nearest your cursor; it wraps them and cuts until they die.\n\nAlternative Fire: Throw a fan of needles from the swarm.",
-                Sound = Sfx.NeedleSpray },
+            new WeaponDef { Id = WeaponId.NeedleSwarm, BotAlt = NeedleSwarmBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Damage = 30f, Reach = Game.FlockReach, Range = (g, p, w, x) => w.Reach * p.Stats.ShotSpeedMult, ExtraDesc = "+20 needles in the swarm, and it cuts 15% harder", Name = "Needle Swarm", FireInterval = Game.FlockLap / 2f, BotRange = 260f,
+                Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to send the swarm after your cursor as one flock that cuts everything on each pass.\n\nAlternative Fire: Iron Maiden: shut a cage of needles round a crowd, run them through, then tear the needles back out through them.",
+                Sound = Sfx.SwarmFly, AreaDesc = "the flock and the cage reach 25% wider" },
             new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = ImplosionBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 12f, Reach = 480f, ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (60% damage)", Name = "Implosion", FireInterval = 0.45f,
                 Desc = "Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.\n\nAlternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back.",
                 Sound = Sfx.ImplodeSqueeze, AreaDesc = "the implosion's blast reaches 25% farther" },
