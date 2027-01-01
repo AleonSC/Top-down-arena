@@ -277,6 +277,7 @@ namespace Arena
             DrawSerpentsFlat();  // the Ofuda's Paper Serpent, from above (Views/Models/SerpentMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawLeeches();     // the Leech Tendrils' Thresher and Swallow Whole (Views/Models/LeechMoves.cs)
+            DrawVeins();       // the Vein Tether's Heartline and its Lamprey (Views/Models/VeinMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
             DrawGore();        // the Gore Mortar's shells and its Red Leap (Views/Models/GoreMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
@@ -288,6 +289,7 @@ namespace Arena
             DrawChalk();       // the Spirit Chalk's Living Drawings and its Whale Breach (Views/Models/ChalkMoves.cs)
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
+            GfWrenches();      // the Greatsword stuck in somebody, and out of them (Views/Models/GreatswordWrench.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -406,7 +408,6 @@ namespace Arena
             DrawMysteryDoors();  // sealed mystery doors (MysteryDoorLook.cs)
             DrawArrivals(t);  // arriving rooms' blast doors, their bursts and the tour's brackets (ArrivingRoomLook.cs)
             DrawHospitals(t);  // Field Hospitals' laser gates, and the pick's lit doors (FieldHospitalLook.cs)
-            DrawCoverPick(t);  // Deployable Cover's ghost, grid and reach while placing (DeployableCoverLook.cs)
             DrawBreaches();  // the Expanding arena's breaches: a red hologram barrier in each (BreachLook.cs)
             DrawTourFlash();  // the breach warning's flash on the breach the camera is on (BreachTour.cs)
             DrawProps(t);  // crates, barrels and the chest (PropsLook.cs)
@@ -506,7 +507,7 @@ namespace Arena
             DrawGlSmokeOver(t);  // smoke clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             EfAir();
-            DrawVeinBeams(t);  // HemomancerLook.cs
+            DrawVeinBeams(t);  // the Vein Tether from above (HemomancerLook.cs)
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawImplodeMark(t);
             EfEnd();

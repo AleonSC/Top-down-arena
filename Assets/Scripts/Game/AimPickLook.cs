@@ -21,8 +21,8 @@ namespace Arena
         }
 
         /// Over the floor, while a ghost is up (Game.AimPickSlot, AimPick.cs): the dashed reach ring round you, a dotted tether
-        /// to the ghost, and the ghost itself: the ring of what lands (a spot), the player or enemy it would go to, or where a dash
-        /// would put you.
+        /// to the ghost, and the ghost itself: the ring of what lands (a spot), the player or enemy it would go to, where a dash
+        /// would put you, or the lane the Airstrike's jet will fly.
         void DrawAimPick(Player me, float t)
         {
             int slot = game.AimPickSlot;
@@ -96,6 +96,19 @@ namespace Arena
                         for (int k = 0; k < 4; k++)
                             Arc(at, slam + 6f, 2f, col.WithAlpha(0.7f), 6, spin + k * MathX.Tau / 4f, 0.35f);
                     }
+                    break;
+                case Game.AimShape.Lane:
+                    ringR = 12f;
+                    for (int k = Game.Mastered(me, me.Slots[slot].Id) ? 1 : 0; k >= 0; k--)  // (mastered: the second wall further out, fainter)
+                    {
+                        if (!game.AirLane(me.Disp, me.Aim, me.AimAt, k == 1, out V2 mid, out V2 a, out V2 b))
+                            continue;
+                        float run = a.DistanceTo(b), on = k == 1 ? 0.5f : 1f;
+                        ZnWarnLane(a, (b - a) / run, run, spec.Radius, 0f, false, t, on, col);  // (its arrows run the jet's way; ZoneLook.cs)
+                        IndLane(a, b, spec.Radius, 13f, col.WithAlpha((0.4f + 0.1f * pulse) * on));
+                    }
+                    Arc(at, ringR, 2f, col.WithAlpha(0.9f), 20);  // where the flare lands
+                    AimCross(at, 7f, col.WithAlpha(0.9f));
                     break;
                 default:
                     ringR = spec.Radius;

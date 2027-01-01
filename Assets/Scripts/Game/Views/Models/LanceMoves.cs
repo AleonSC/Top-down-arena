@@ -72,6 +72,11 @@ namespace Arena
                 new LnSays { Body = "h .07 -5 13 24,.16 16 9 27,.24 16 9 27,.44 -9 14 31,.56 -11 14 28,.72 -10 14 28|b .07 0 4,.16 0 -1,.24 0 -1,.4 0 8,.5 24 16,.56 36 14,.72 34 13|g .18 1,.26 0|w .07 34,.16 -18,.24 -16,.42 36,.49 -10,.56 40,.72 36|c .16 9,.24 9,.42 15,.56 9,.72 8"
                         + "|n .16 30,.24 28,.42 -8,.56 28,.72 23|R .16 -13 9 0,.5 -13 9 0,.56 -15 9 0,.72 -15 9 0|L .1 12 -7 5,.16 19 -7 0,.42 13 -8 0,.5 14 -8 5,.56 24 -8 0,.72 24 -8 0|e .09 0,.11 1,.2 1,.26 .5,.42 0",
                     Shield = ".18 17 -7 2 -4 1.15 1,.44 12 -10 2 -14 1.25 0,.5 9 -11 1 -16 1.25 0,.56 37 -4 5 2 1.4 0,.68 35 -4 5 2 1.35 0" },
+                // 11 The same on one too heavy to haul (into Shield): the point holds, and hauls the knight to it, in the air behind the lance, feet first, then the shield
+                new LnSays { Body = "h .07 -5 13 24,.16 16 9 27,.19 18 7 32,.25 8 6 43,.31 9 6 42,.37 17 8 32,.44 -7 14 32,.56 -11 14 28,.72 -10 14 28|b .07 0 4,.17 0 -1,.25 0 57,.31 0 49,.36 0 0,.4 0 -26,.47 14 -8,.5 24 8,.56 38 14,.72 34 13|g .2 1,.3 1,.36 0|w .07 34,.16 -18,.27 -24,.36 10,.46 30,.5 -12,.56 44,.72 36"
+                        + "|p .17 0,.25 58,.31 50,.4 -26,.47 -22,.55 8,.64 0|u .17 0,.24 20,.33 27,.42 22,.5 9,.55 0|c .16 9,.25 0,.33 3,.42 12,.56 13,.72 8|n .16 30,.25 10,.33 16,.42 20,.56 32,.72 23"
+                        + "|R .16 -13 9 0,.25 -21 7 2,.31 -14 7 8,.4 17 8 8,.48 20 9 5,.55 -15 9 0,.72 -15 9 0|L .1 12 -7 5,.16 19 -7 0,.25 -24 -6 5,.32 -10 -7 12,.4 21 -7 5,.48 23 -8 3,.55 24 -8 0,.72 24 -8 0|e .09 0,.11 1,.38 1,.46 0",
+                    Shield = ".2 17 -7 2 -4 1.15 1,.34 14 -10 3 -10 1.25 0,.44 8 -12 4 -26 1.3 0,.5 6 -12 4 -30 1.3 0,.56 40 -3 6 2 1.5 0,.68 36 -4 5 2 1.35 0" },
             };
 
             public static readonly LnPlay[] Plays = Make();
@@ -97,7 +102,7 @@ namespace Arena
             static LnPlay Read(LanceMove m, LnSays say)
             {
                 float len = LanceMotion.Of(m).Dur * LanceMotion.Pace(m);
-                int a = m >= LanceMove.RunningThrust && m != LanceMove.PoleVault ? 1 : 0, b = m >= LanceMove.RunningThrust && m != LanceMove.HookHaul ? 1 : 0;
+                int a = m >= LanceMove.RunningThrust && m != LanceMove.PoleVault ? 1 : 0, b = m >= LanceMove.RunningThrust && !LanceMotion.Hooks(m) ? 1 : 0;
                 var from = Split(guards[a]);
                 var to = Split(guards[b]);
                 var mid = Split(say.Body);
@@ -222,7 +227,7 @@ namespace Arena
             var m = LanceMoveOf(fx);
             o.Clip = 1 + (int)m;
             o.T = fx.T * LanceMotion.Pace(m); o.By = fx; o.Into = 0.07f;
-            o.Rare = m >= LanceMove.RunningThrust && m != LanceMove.HookHaul;
+            o.Rare = m >= LanceMove.RunningThrust && !LanceMotion.Hooks(m);
         }
 
         /// How far (degrees) the figure is turned from where its owner aims now: a move goes on the way it was begun.
@@ -232,8 +237,8 @@ namespace Arena
             return fx == null ? 0f : LnTurnTo(p.Aim * Mathf.Rad2Deg, LanceAim(fx, p, LanceMotion.Of(LanceMoveOf(fx)).Dur) * Mathf.Rad2Deg);
         }
 
-        /// Over their heads on the Pole Vault: drawn solid, though nothing hits it.
-        bool LanceVaults(Player p) => p.Weapon.Id == WeaponId.Lance && LanceFxOf(p.Id) is Effect fx && LanceMoveOf(fx) == LanceMove.PoleVault;
+        /// Over their heads on the Pole Vault, or hauled in by its own hook: drawn solid, though nothing hits it.
+        bool LanceVaults(Player p) => p.Weapon.Id == WeaponId.Lance && LanceFxOf(p.Id) is Effect fx && (LanceMoveOf(fx) == LanceMove.PoleVault || LanceFlies(fx));
 
         /// The short way round from `a` to `b` (degrees).
         static float LnTurnTo(float a, float b) => Mathf.Repeat(b - a + 180f, 360f) - 180f;
@@ -269,7 +274,7 @@ namespace Arena
             float into = KtSoft((now - h.At) / (m.Clip < 2 ? 0.2f : 0.07f));
             for (int i = 0; i < 7; i++)
             {
-                float to = m.Clip < 2 ? (i < 6 ? LnMoves.ShieldGuard[m.Clip][i] : 0f) : i < 6 ? LnMoves.At(LnMoves.Plays[m.Clip - 2].Shield, m.T, i + 1) : LanceSlide(m, LnMoves.Plays[m.Clip - 2]);
+                float to = m.Clip < 2 ? (i < 6 ? LnMoves.ShieldGuard[m.Clip][i] : 0f) : i < 6 ? LnMoves.At(LnMoves.Plays[m.Clip - 2].Shield, m.T, i + 1) : LanceSlide(p, m, LnMoves.Plays[m.Clip - 2]);
                 h.Now[i] = h.From[i] + (to - h.From[i]) * into;
             }
             if (!WpPose(p.Disp, 1f, "Lance", p))
@@ -295,7 +300,7 @@ namespace Arena
         }
 
         /// How far the lance is out through the hands: a hook as far as it was thrown.
-        static float LanceSlide(KmMove m, LnPlay play) => m.By is Effect fx && fx.Kind == FxKind.LanceHook
+        float LanceSlide(Player p, KmMove m, LnPlay play) => m.By is Effect f && LanceFlies(f) ? LnFlySlide(p, f) : m.By is Effect fx && fx.Kind == FxKind.LanceHook
             ? LanceMotion.HookSlide(fx.T, (fx.Pos2 - fx.Pos).Length) : LnMoves.At(play.Slide, m.T, 1);
     }
 }

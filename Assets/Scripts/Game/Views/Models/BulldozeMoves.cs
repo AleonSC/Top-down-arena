@@ -112,6 +112,8 @@ namespace Arena
         /// The pose its gun's own moves have it in, to set off from.
         void DzTake(Player p, float[] v)
         {
+            if (CvCut(p, v))
+                return;  // (out of its cover's move: RampartMoves.cs)
             System.Array.Clear(v, 0, KtN);
             switch (p.Weapon.Id)
             {
@@ -167,8 +169,8 @@ namespace Arena
 
         // --- The figure ----------------------------------------------------------------------------------------------------------
 
-        /// The whole Soldier in a charge: the figure in its pose, its gun in the right hand (PvSoldier3D).
-        bool DzSoldier(Player p, float r, float t, Rgba col)
+        /// The whole Soldier in a charge, or raising its cover (RampartMoves.cs): the figure in the pose `v`, its gun in the right hand (PvSoldier3D).
+        bool DzSoldier(Player p, float r, float t, Rgba col, float[] v)
         {
             EngFrame(p.Disp, p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             if (!PvModelBegin(mO))
@@ -177,7 +179,6 @@ namespace Arena
             MsBeginHere(unit * M3Scale, MsHeroEdge(p.Def.Color));
             HeroLean(p);
             msCast = true;
-            var v = DzOf(p).K.Now;
             int role = Mathf.Min((int)p.Role, 2);
             var id = p.Weapon.Id;
             Vector3 way = KtWay(v[KtBlade], v[KtBlade + 1]), rh = KtV(v, KtHand), lh = KtV(v, KtLeft);

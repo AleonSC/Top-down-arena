@@ -36,11 +36,14 @@ namespace Arena
 
         static bool SameRgb(Rgba a, Rgba b) => Mathf.Abs(a.R - b.R) < 0.01f && Mathf.Abs(a.G - b.G) < 0.01f && Mathf.Abs(a.B - b.B) < 0.01f;
 
-        /// Juice.cs, each frame: your own Bulldoze landing (BulldozeMoves.cs).
+        /// Juice.cs, each frame: your own Bulldoze landing (BulldozeMoves.cs), your cover coming up.
         void UpdateTankLooks(float t)
         {
             if (fxOn && game != null && !game.ShowcaseMode)  // (the lobby's preview doesn't shake the screen)
+            {
                 DzFeel();
+                CvFeel();  // your fist or palm bringing up your cover (RampartMoves.cs)
+            }
         }
 
         /// WorldEffects.cs: a Callout's floor look (the name itself is on the HUD, AbilityLooks.cs).

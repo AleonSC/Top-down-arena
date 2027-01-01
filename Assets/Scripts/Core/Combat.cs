@@ -645,7 +645,7 @@ namespace Arena
             hops.Clear();
             ResolveSwings();  // Knight melee hits land first, through the same on-hit effects as bullets
             string was = CreditTo("weapon");  // (the Hemomancer weapons below)
-            ResolveBeams();   // then Vein Tether's beam ticks (Hemomancer.cs)
+            ResolveBeams();   // then Vein Tether's beam ticks (Heartline.cs)
             dmgSrc = was;
             FindColCover();       // the Colossus's plates and pillars (Colossus.cs)
             FindQuarryCover();    // rubble piles and dropped slabs (QuarryFaction.cs)
@@ -873,7 +873,7 @@ namespace Arena
             }
             if (CoverStops(b))
             {
-                scratchIds.Add(b.Id);  // a Deployable Cover: every enemy shot stops on its plates and wears it (DeployableCover.cs)
+                scratchIds.Add(b.Id);  // a Deployable Cover: every enemy shot stops on its plates and wears them (DeployableCover.cs)
                 return;
             }
             if (HorseStops(b))

@@ -43,7 +43,7 @@ The mockups' code is gone (git history has it). Numbers are first guesses.
 
 ## In the game
 - Shield: Rim Jab, Shield Bash, Wide Sweep, Breaching Thrust. Alt: Pole Vault, into Rush.
-- Rush: Running Thrust, Hoist, Ride Through, Timber. Alt: Hook & Haul, into Shield; the next press is the Breaching Thrust.
+- Rush: Running Thrust, Hoist, Ride Through, Timber. Alt: Hook & Haul, into Shield; the next press is the Breaching Thrust. A heavy or a boss hauls the knight to it instead (`LocalHookFly`).
 - Switching: **4 s cooldown each way**, each its own, so you can go straight back.
 - Changed from the clips: the Shield stance plays 15% faster and the Rush stance 25% (`LanceMotion.ShieldPace`, `RushPace`), and the Shield Bash
   reaches 130 px, so held Fire doesn't miss with it at lance range.

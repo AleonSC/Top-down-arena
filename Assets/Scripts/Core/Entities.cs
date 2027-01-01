@@ -90,6 +90,8 @@ namespace Arena
         CoverBreak,
         CoverFold,
         CoverHit,
+        CoverRise,  // a row of Deployable Cover setting off, drawn from its age (Pos = its middle, Pos2 = a px on the way it faces, Radius = whose, its marches so far and its plates: Game.CoverRiseOwner; Core/DeployableCover.cs, Game/Views/Models/RampartMoves.cs)
+        CoverToss,  // ...somebody hit by a plate coming up (Pos = where, Pos2.X = the owner's id, Radius = the way they're thrown)
         CrimsonMaw,  // the Sanguine Orb's Alt from its press (Pos = the Hemomancer, Pos2 = where the jaws rise, Radius = whose; Core/CrimsonMaw.cs, Game/Views/Models/SanguineMoves.cs)
         DartDive,  // Thirsty Darts: one torn out, up in the ring and down on somebody (Pos = where it was, Pos2 = (the thrower's id * 100 + which, whom: an enemy's id, Game.StandBase - a player's, 0 nobody), Radius = its body's size)
         DartGive,  // ...Full Draw's blood running through the air to who it heals (Pos = from, Pos2.X = their id)
@@ -177,9 +179,9 @@ namespace Arena
         HarvestThrow,
         HeartBurst,
         HeartDrops,
+        Heartline,  // Vein Tether's Fire (Core/Heartline.cs, Game/Views/Models/VeinMoves.cs): Pos2 = (whose, a beat to this many steps or Game.HlFxBurst + a burst of this many), Pos = the enemy, Radius = its id (a beat) or how far (a burst)
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -201,6 +203,7 @@ namespace Arena
         KnuckleHit,
         KnuckleSlam,
         KusariHit,
+        Lamprey,  // Vein Tether's Alt (Core/Lamprey.cs, Game/Views/Models/VeinMoves.cs): Pos2 = (whose, what: Game.LampreyFxStart...), Pos = the Hemomancer, the end of the line, the one swallowed or where it pours, Radius = the line's half width, the one's id or the pour's reach
         LanceHit,
         LanceHoist,  // one on the Hoist's point (Lance.cs): Pos where it was caught, Pos2 its id and its knight's; its height is LanceMotion.HoistAt
         LanceHook,
@@ -628,8 +631,9 @@ namespace Arena
         ConsecrateCross,  // Knight ability (KnightAbilitySoundBank.cs)
         CounterHit,  // A counter hit (CounterHits.cs; SkillSoundBank.cs): a hard crack and a rising ring. Sent; the Effects volume.
         CoverBreak,
-        CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): the throw and build, the cover bursting, folding away, a shot ringing off it. Played by each screen from the zone and FxKind.CoverBreak/CoverFold/CoverHit, never sent.
+        CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): a row bursting up, marching on (sent with FxKind.CoverRise); a plate breaking, sinking away, a shot ringing off it (played by each screen from FxKind.CoverBreak/CoverFold/CoverHit, never sent)
         CoverFold,
+        CoverMarch,
         CoverTing,
         CrimsonHarvestRip,
         CrimsonHarvestSplash,
@@ -816,6 +820,7 @@ namespace Arena
         GreatStarCatch,
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
         GreatSwing,  // The Greatsword (GreatswordSoundBank.cs): the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the Rend uses the Weapons volume.
+        GreatWrench,  // ... wrenched out of somebody too heavy to lift
         GrenadeSkip,  // Grenade Launcher: a skipping grenade going off as it touches the floor
         GrenadeThump,
         GrimoireArc,
@@ -842,6 +847,8 @@ namespace Arena
         HeartbeatFinal,
         HeartbeatPulse,
         HeartbeatWind,
+        HeartlineBeat,  // Vein Tether (Heartline.cs, Lamprey.cs, VeinSoundBank.cs): a heartbeat down the beam; what it built up bursting. Lamprey... are its Alt's.
+        HeartlineBurst,
         HeartOfTheSwarmBeat,
         HeartOfTheSwarmForm,
         HeartOfTheSwarmMend,
@@ -910,6 +917,9 @@ namespace Arena
         KusariSlam,
         KusariSnap,
         KusariThrow,
+        LampreyGulp,
+        LampreyLunge,
+        LampreyPour,
         LanceBreach,
         LanceHaul,
         LanceHitHeavy,

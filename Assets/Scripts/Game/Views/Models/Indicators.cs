@@ -389,6 +389,21 @@ namespace Arena
                 EfWave(c, r, h, col, 48, start, sweep, 0.12f);
         }
 
+        /// The two long sides of a lane from `a` to `b`, `half` px to each side, standing (3D only).
+        void IndLane(V2 a, V2 b, float half, float h, Rgba col)
+        {
+            V2 way = b - a;
+            float len = way.Length;
+            if (!Ef3D || len < 1f)
+                return;
+            V2 side = (way / len).Orthogonal() * half;
+            int n = Mathf.Clamp((int)(len / 80f), 1, 40);
+            var gone = col.WithAlpha(0f);
+            for (int s = -1; s <= 1; s += 2)
+                for (int i = 0; i < n; i++)
+                    EfSheet(a + side * s + way * ((float)i / n), a + side * s + way * ((i + 1f) / n), 0f, h, col, gone);
+        }
+
         /// The sides and the far edge of a cone from `o`, standing (3D only).
         void IndCone(V2 o, float aim, float half, float from, float reach, float h, Rgba col)
         {

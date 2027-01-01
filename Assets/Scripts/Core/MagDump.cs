@@ -5,7 +5,7 @@ namespace Arena
     /// The Burst SMG's Alt, Mag Dump (Docs/BurstSmgRework.md; Msg.WeaponDash, WeaponAlt.MagDump): lunge in, grab one, muzzle in the gut, the whole magazine, then a
     /// boot into the ones behind. Times are s from the press.
     ///   - MagLungeFrom: you lunge up to MagLunge px (your own game: LocalMagDump). MagGrabAt: the nearest enemy ahead within MagReach is grabbed. A light one is
-    ///     held off the floor, harmless, MagHoldOut px in front of you. One too heavy for that (a boss, a Heavy, anything planted: MagRides) you ride instead: you hang on its
+    ///     held off the floor, harmless, MagHoldOut px in front of you. One too heavy for that (a boss, a Heavy, anything planted: Anchors) you ride instead: you hang on its
     ///     near side and go where it goes, its body doesn't hurt you, and a dodge lets go (your own game: LocalMagRide).
     ///   - MagRounds rounds from MagFireFrom, MagDamage each. One that would die is held up till the boot.
     ///   - MagBootAt: the boot, MagBoot, and MagOrbs health orbs out of them. A light one flies MagFar px and bowls over whoever it runs into (MagBowl each: ThrowEnemy,
@@ -76,9 +76,6 @@ namespace Arena
 
         /// Who `p` has by the collar (null: nobody, or it's gone).
         Enemy MagHeld(Player p) => p.MagGrab != 0 && TryFoe(p.MagGrab, out var e) && e.Hp > 0f ? e : null;
-
-        /// Too heavy to hold up, so whoever grabs it rides it (never a player's stand-in). The same on every screen.
-        public static bool MagRides(Enemy e) => e.Stand == null && StaysDown(e);
 
         /// The nearest enemy ahead of `p` within reach; `lifts`: only one that can be picked up.
         Enemy MagNearest(Player p, bool lifts)
@@ -178,7 +175,7 @@ namespace Arena
             var e = MagHeld(p);
             if (e == null)
                 return;
-            bool lifts = p.MagLifts, rides = !lifts && MagRides(e);
+            bool lifts = p.MagLifts, rides = !lifts && Anchors(e);
             V2 dir = rides ? AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) : V2.FromAngle(p.Aim);
             HurtMag(p, e, (rides ? MagBoot + MagBowl : MagBoot) * MagPower(p));  // (nobody to throw it into: it takes that too)
             for (int i = 0; i < MagOrbs; i++)
@@ -227,31 +224,15 @@ namespace Arena
 
         int magRide;             // who you're on, 0 nobody
         bool magOff;             // you've let go, or flipped off: no more of it this time
-        V2 magSide, magFlipDir;  // which side of it you hang on; the way the flip goes
-        float magFlip = -1f;     // s into the flip, under 0: not in it
+        V2 magSide;              // which side of it you hang on
 
         /// Is your own player hanging on somebody in a Mag Dump (no pit takes you, nothing shoves you off), or flipping off them?
         public bool MagRiding => magRide != 0 && !magOff;
-        public bool MagFlipping => magFlip >= 0f;
+        public bool MagFlipping => LeapingOff && Me != null && Me.Weapon.Id == WeaponId.BurstSmg;
 
-        /// Every tick, before you're moved (Game.cs).
+        /// Every tick (LocalCling).
         void LocalMagRide(Player me, ref V2 move, float dt)
         {
-            if (magFlip >= 0f)
-            {
-                magFlip += dt;
-                float f = magFlip / MagFlipTime;
-                bool mine = DashDir.DistanceTo(magFlipDir) < 0.01f;
-                if (!mine || DashT <= 0f || me.Downed || me.StunT > 0f)  // (landed, cut short, or another dash has taken over)
-                {
-                    if (mine)
-                        DashT = 0f;
-                    magFlip = -1f;
-                }
-                else
-                    dashSpeed = MagFlipFar / MagFlipTime * (0.6f + 1.2f * (1f - f) * (1f - f));  // (off it fast)
-                return;
-            }
             float t = Math.Max(magLocalT, me.MagT);
             if (t <= 0f || me.Weapon.Id != WeaponId.BurstSmg)
             {
@@ -264,7 +245,8 @@ namespace Arena
             if (magRide != 0 && t >= MagBootAt - 0.02f)
             {
                 magOff = true;
-                MagFlipOff(me);
+                LeapOff(me, magSide, MagFlipFar, MagFlipTime);  // (Cling.cs)
+                smgDash = true;
                 return;
             }
             Enemy e;
@@ -273,7 +255,7 @@ namespace Arena
                 magOff = magRide != 0;  // (a dodge, a stun, or it's gone)
                 return;
             }
-            if (!MagRides(e))
+            if (!Anchors(e))
                 return;
             if (magRide == 0)
                 magSide = AwayFrom(me.Pos, e.Pos, V2.FromAngle(me.Aim + MathX.Pi));
@@ -288,29 +270,6 @@ namespace Arena
             move = iceVel = V2.Zero;
             me.Pos += go.LimitLength(MagRideSpeed * dt);
             me.Aim = magSide.Angle + MathX.Pi;
-        }
-
-        /// Off it, backward: to the side if straight back is a pit or a wall.
-        void MagFlipOff(Player me)
-        {
-            V2 way = magSide;
-            for (int i = 0; i < 7; i++)
-            {
-                V2 dir = magSide.Rotated(0.5f * ((i + 1) / 2) * (i % 2 == 0 ? -1f : 1f));
-                V2 to = ClampToArena(me.Pos + dir * MagFlipFar, me.Def.BodyR);
-                if (VoidAt(to) < 0 && to.DistanceTo(me.Pos) > MagFlipFar * 0.7f && !WallBetween(ActiveLayout, ShiftWallsNow, me.Pos, to))
-                {
-                    way = dir;
-                    break;
-                }
-            }
-            DashDir = magFlipDir = way;
-            dashSpeed = MagFlipFar / MagFlipTime * 1.8f;
-            DashT = MagFlipTime;
-            kickDash = false;
-            smgDash = true;
-            magFlip = 0f;
-            me.InvulnT = Math.Max(me.InvulnT, MagFlipTime);
         }
 
         /// WeaponDef.BotAlt (BotWeaponAlt.cs): on whoever is close enough to be sure of.

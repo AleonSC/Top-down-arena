@@ -340,6 +340,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Spirit Chalk:** `Tools/Preview/chalkclip.sh <every> [fire] [lone] [alt]`: through the real game.
 - **The Gore Mortar, for real:** `Tools/Preview/goreclip.sh <every> [fire] [alt]`: Three Shells and the Red Leap through the real game, as a video and a sheet.
 - **The Implosion, for real:** `Tools/Preview/implodeclip.sh <every> [fire] [alt]`: Blood Moons and Dead Weight through the real game, as a video and a sheet.
+- **The Honeybee Staff's rework mockups:** `Tools/Preview/beemock.sh <every> [<look> ...]` (`today squad giant comb lift gild wax boil`; `BEEAT=<s>,... ONLYSHEET=1`: a sheet of those moments): `Docs/HoneybeeRework.md`.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Greatsword in the 3D view:** `Tools/Preview/great.sh <out> [<every>]`: the chain, Skewer and Hurl and a parry mid-chain, through the real game, as videos (`SHEET=6`: sheets too; `GREATONLY="chain skewer"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
@@ -350,12 +351,12 @@ The lobby fits about 8 class cards in a row before they get too small.
   how far the picture is off. A mock clip for a new move must shake through `ClipFeel.cs` (`ClipBlow`, `Recoil`) and use the numbers the game will, not a camera shake of its own, or the game won't feel like the clip that was picked.
 - **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
 - **The Bo Staff's moves:** `Tools/Preview/bomock.sh <every> <name>=<move>[+<move>...] ...`: moves played one after another by the game, as a video and a sheet; the move ids and the `BO*` settings (aim, a turn mid-move, zoom) are in its header (`Docs/BoStaffRework.md`).
-- **The Vein Tether's rework mockups:** `Tools/Preview/veinmock.sh <every> <look> ...` (`today today-alt beat twine stream rebound lamprey tree cradle wire`): each as a video and a sheet (`Docs/VeinTetherRework.md`).
 - **The Sanguine Orb, for real:** `Tools/Preview/sangclip.sh <every> [fire] [alt]`: Blood Volley and the Crimson Maw through the real game, as a video and a sheet.
 - **The Spirit Fan, for real:** `Tools/Preview/fanclip.sh <every> [fire] [alt]`: Updraft and the Great Fan through the real game, as a video and a sheet.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.
 - **Chain Light in the game:** `Tools/Preview/chainclip.sh <every> [fire] [alt]`: Live Chain and the Chain Wheel played through the real game (`ShotChain.cs`), as a video and a sheet.
 - **The Imp Caller:** `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.
+- **The Vein Tether:** `Tools/Preview/veinclip.sh <every> [fire] [alt] [boss]`: the real game, each as a video and a sheet.
 - **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
@@ -368,7 +369,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Needle Swarm:** `Tools/Preview/swarmclip.sh <every> [fire] [alt]`: the real game, each as a video and a sheet.
 - **The Transfusion Darts:** `Tools/Preview/dartclip.sh <every> [fire] [mate] [alt]`: the real game, each as a video and a sheet.
 - **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
-- **The Deployable Cover's rework mockups:** the same script, `CROP=1080x608 Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`covtoday kick rampart nest timber flail`; `Docs/CoverRework.md`).
+- **The Deployable Cover:** `CROP=1080x608 Tools/Preview/soldier.sh "rampart|Tank/Scattergun|cover|total=200,side=130,zoom=2.5,aim=0"` (a row up, then marched on twice); among walls, `COVER=2.2 COVERWALL=1 COVERAT=560,420,-90` with the 3D view's shot above.
 - **The Bulldoze:** `soldier.sh "bz|Tank/Scattergun|bull|total=160,side=190,up=10,zoom=2.3,tilt=40"` (`follow=1`: the camera goes with it).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
