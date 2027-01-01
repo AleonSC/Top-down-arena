@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Shuriken's rework acted out in the 3D view (ShotStarMock.cs, Docs/ShurikenRework.md), several moves at once, as videos and sheets.
 #   Tools/Preview/starmock.sh <every>[,<from>,<to>] <move> ...   -> out/sk-<move>.mp4 (60 a second) and .png (a sheet)
-# Moves: crosscut skip buzzsaw (Fire), reel grind rider wire (Alt), today today-alt (the ones in the game, played by the game). Env: LKZOOM (3.05), LKLABEL=1 (the move's own time on the sheet),
+# Moves: crosscut skip buzzsaw (Fire), star ink pool ride (Alt), today today-alt (the ones in the game, played by the game). Env: LKZOOM (3.05), LKLABEL=1 (the move's own time on the sheet),
 # LKBUILD=0 (keep the last build), CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4). The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/sksrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 KNIGHT=1 NOHUD=1

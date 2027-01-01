@@ -13,15 +13,17 @@ Clips: `Tools/Preview/starmock.sh 1 <id> ...` (`today` and `today-alt` are the g
 | `skip` | Skipping Stars | one heavy star skips from enemy to enemy; the third throw is two that come back to the hand | 24, then 12 a skip, 3 skips (third throw 5), ~111 DPS |
 | `buzzsaw` | Buzzsaw | stars keep sawing in the enemy; the third in the same one bursts them all out into those around | 12, saw 3 every 0.25 s, burst 90, shards 14, ~105 DPS |
 
-| Id | Alt (in place of the Great Star stance) | What | Numbers |
-|---|---|---|---|
-| `reel` | Reel In | every stuck star tears loose, drags its enemy closer, whirls once round you and is caught | 12 each, pulls 40 px, ~4 s |
-| `grind` | Grindstone | the Great Star grinds at the cursor, drawing enemies in, then flies home | ~1 s, pulls from 120 px, ~8 s |
-| `rider` | Star Rider | jump on the Great Star, steer it through them, tap again to flip off | 300 px, up to 1.5 s, throws enemies aside |
-| `wire` | Wire Bind | three stars on steel wire, one haul into a heap | 3 targets, stun 1 s, ~8 s |
+The Alt keeps today's rule (owner, Jan 1: "the same where you draw the path"): tap Alt for the Great Star, hold Fire to draw a route
+(900 px of ink), let go. The options differ in what the star does with the route.
 
-Recommended: **Crosscut + Reel In**; the stars Crosscut leaves in enemies are what Reel In pulls back.
+| Id | Alt | What | Numbers |
+|---|---|---|---|
+| `star` | Great Star | today's rule as it is, new moves: taken out with a whirl overhead, the route drawn with the free hand, a discus throw, caught with a skid | 60 out, 30 home (as today) |
+| `ink` | Ink Cut | the line stays on the floor; once the star is caught, the line itself cuts and launches everyone on it | 45 out, 20 home, line 45 |
+| `pool` | Whirlpool | the star stops where the route ends and grinds there, drawing enemies in, then flies home | 45 along it, 8 a hit for 0.8 s, pulls from 120 px |
+| `ride` | Ride the Route | jump on; the star carries you along the route and home, throwing enemies aside | 60 out, 30 home, 470 px/s |
+
+Recommended: **Crosscut + Ink Cut**; the shape you draw then matters twice.
 
 ## Open questions
-1. Reel In needs stuck stars, so with Skipping Stars it would pull only what the last throws left. Buzzsaw gives it plenty.
-2. Does the Great Star go if neither Grindstone nor Star Rider is picked?
+1. Ride the Route: can shots hit you while you ride, and does a wall on the route end it?

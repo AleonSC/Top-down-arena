@@ -10,7 +10,7 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt"; var s = StarMocks.Of(today ? "reel" : q[0]); var m = s.M; V2 home = new V2(620f, 520f);
+    bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt"; var s = StarMocks.Of(today ? "crosscut" : q[0]); var m = s.M; V2 home = new V2(620f, 520f);
     me.Kit = Kit.Ninja; me.Role = Role.Dps; me.Stats = new Stats(); me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.WeaponOf(WeaponId.Shuriken); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0; me.StarStance = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
@@ -104,7 +104,7 @@ namespace Arena
                 var inv = System.Globalization.CultureInfo.InvariantCulture; float end = turned;
                 foreach (var part in s.Split('|'))
                 {
-                    char c = part.Trim()[0]; if (!keys.TryGetValue(c, out var l)) keys[c] = l = new List<KeyValuePair<float, string>>();
+                    char c = part.Trim()[0]; if (!keys.TryGetValue(c, out var l)) keys[c] = l = new List<KeyValuePair<float, string>>(); l.RemoveAll(x => x.Key > at - 0.004f);  // (a new piece takes over from the last one)
                     foreach (var key in part.Trim().Substring(1).Split(','))
                     {
                         var n = key.Trim().Split(' '); float t = at + float.Parse(n[0], inv) * k; string rest = string.Join(" ", n.Skip(1));
@@ -165,6 +165,41 @@ namespace Arena
         }
 
         public static StarMock Of(string id) { var s = Make(id); s.M.Hits.Sort((a, b) => a.T.CompareTo(b.T)); s.M.Slams.Sort((a, b) => a.T.CompareTo(b.T)); s.M.Done(); return s; }
+
+        // the Great Star: taken out with a turn of the wrist over the head (Alt), a route drawn with the free hand while it is held back (Fire), watched, caught
+        const float Pen0 = 0.4f, Pen1 = 0.9f;
+        const string Watch = "h 0 14 -16 34,.2 8 -14 32|b 0 -40 10|l 0 -14 -16 24,.2 -10 -16 26|c 0 10,.2 7|n 0 26,.2 14|w 0 -24,.2 -14|s 0 0|R 0 -13 9 0|L 0 13 -8 0",
+            Caught = "h 0 25 10 44,.07 26 8 42,.16 6 22 34,.28 -14 24 24|b 0 0 20,.16 60 20,.28 140 0|l 0 6 -14 30,.28 18 -6 26|c 0 3,.07 2,.28 12|n 0 14,.07 20,.28 24|w 0 -24,.07 -34,.28 56|s 0 0|R 0 -12 9 0,.07 -10 9 4,.16 -18 12 0|L 0 13 -7 0";
+
+        static Body_ Draw(Ink r)
+        {
+            var l = new List<string>(); var y = new List<string>(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+            for (float t = Pen0; t <= Pen1 + 0.001f; t += 0.05f) { var p = r.At(r.Pen(t)); float g = Mathf.Atan2(p.y, p.x), far = 17f + 8f * Mathf.Clamp01((p.magnitude - 40f) / 200f); l.Add(string.Format(inv, "{0:0.000} {1:0.0} {2:0.0} {3:0.0}", t - 0.3f, Mathf.Cos(g) * far, -3f + Mathf.Sin(g) * far * 1.5f, 27f + 7f * Mathf.Clamp01(p.x / 240f))); y.Add(string.Format(inv, "{0:0.000} {1:0.0}", t - 0.3f, g * Mathf.Rad2Deg * 0.6f)); }
+            return new Body_().Add(0f, Rest).Add(0.02f, "h 0 -4 16 34,.07 2 8 52,.14 -2 3 53,.2 -8 12 46|b 0 160 30,.02 -240 40,.07 -270 80,.14 -120 80,.2 -30 40|l 0 14 -8 22,.14 12 -12 24|c 0 7,.07 9,.14 2,.2 4|n 0 24,.07 20,.14 -6,.2 2|w 0 0,.14 -16,.2 10|u 0 0,.07 0,.13 3,.2 0")
+                .Add(0.3f, "h 0 -14 20 32,.1 -16 21 30,.6 -18 21 28|b 0 125 15,.1 140 20,.6 145 25|l 0 16 -6 28," + string.Join(",", l) + "|y 0 0," + string.Join(",", y) + ",.64 0|c 0 8,.1 10,.6 11|n 0 14,.1 18,.6 20|w 0 24,.1 30,.6 36|s 0 0,.3 -4,.6 4|R 0 -12 10 0,.1 -14 11 0|L 0 10 -9 0,.1 13 -9 0")
+                .Add(Pen1, "b 0 145 25");
+        }
+
+        static Func<float, string> Says(float go, params object[] k) => t =>
+        {
+            if (t < 0.02f) return ""; if (t < Pen0) return "Alt: the Great Star"; if (t < go) return "Hold Fire: draw a route"; string say = "";
+            for (int i = 0; i < k.Length; i++) if (k[i] is string) say = (string)k[i]; else if (t >= (float)k[i]) say = ""; else break; return say;
+        };
+
+        /// A drawn route: a smooth line through points, measured in px; drawn as far as point `last`, and from there the star's way home.
+        public sealed class Ink
+        {
+            readonly Vector3[] at; readonly float[] px; public readonly float Len, Drawn;
+            public Ink(int last, params Vector3[] k)
+            {
+                var way = Way(k.Select((p, i) => new Vector4(p.x, p.y, 22f, i)).ToArray()); int n = (k.Length - 1) * 40; at = new Vector3[n + 1]; px = new float[n + 1];
+                for (int i = 0; i <= n; i++) { at[i] = way(i / 40f); px[i] = i == 0 ? 0f : px[i - 1] + (at[i] - at[i - 1]).magnitude; } Len = px[n]; Drawn = px[last * 40];
+            }
+            public Vector3 At(float x) { if (x <= 0f) return at[0]; if (x >= Len) return at[at.Length - 1]; int i = Array.BinarySearch(px, x); if (i >= 0) return at[i]; i = ~i; return Vector3.Lerp(at[i - 1], at[i], (x - px[i - 1]) / (px[i] - px[i - 1])); }
+            public float Pen(float t) => Drawn * S(t, Pen0, Pen1);
+            public float Px(float t, float go, float back, float home) => t < back ? Drawn * Mathf.Clamp01((t - go) / (back - go)) : Mathf.Lerp(Drawn, Len, (t - back) / (home - back));
+            internal StarMock.Fly Fly(float go, float back, float home) => new StarMock.Fly { T0 = go, T1 = home, Great = true, Size = 1.45f, Turn = 26f, At = t => { var p = At(Px(t, go, back, home)); p.z += 24f * S(t, home - 0.12f, home) + 10f * (1f - S(t, go, go + 0.06f)); return p; } };
+        }
 
         static StarMock Make(string id)
         {
@@ -232,89 +267,73 @@ namespace Arena
                         return s;
                     }
 
-                // ---- Alt: Reel In. Every star you have out there torn loose: home through everyone, dragging them, and once round you before they're caught ----
-                case "reel":
+                // ---- Alt, every one of them the Great Star's own rule: Alt takes it out, hold Fire and draw a route, let go and it flies the route and home ----
+                // Great Star: today's rule as it is, its moves acted out anew
+                case "star":
                     {
-                        s = New(2f); m = s.M; F = m.Foes.ToArray(); const float pull = 0.3f;
-                        s.Body = new Body_().Add(0f, Rest).Add(0.1f, "h 0 12 2 34,.13 13 1.5 35,.2 -8 20 38,.3 -11 21 36|l 0 12 -2 34,.13 13 -1.5 35,.2 -8 -20 38,.3 -11 -21 36|b 0 90 70,.13 90 75,.2 150 30|g 0 2,.13 2,.17 0|c 0 7,.13 9,.2 4,.3 5|n 0 18,.13 26,.2 -18,.34 -14|w 0 0|s 0 0|R 0 -7 8 0,.2 -12 8 0|L 0 8 -7 0,.13 9 -7 3,.2 14 -7 0")
-                            .Add(0.66f, "h 0 4 22 34,.12 2 26 33,.5 2 26 33,.62 10 12 34|l 0 4 -22 34,.12 2 -26 33,.5 2 -26 33,.62 10 -12 34|b 0 90 0|y 0 0,.54 -720|u 0 0,.14 11,.4 11,.54 0|c 0 7,.14 -1,.4 0,.56 11,.7 9|n 0 8,.14 0,.4 2,.56 24|w 0 0|R 0 -4 6 0,.14 -3 4 5,.54 -9 8 0|L 0 6 -6 0,.14 4 -4 10,.54 9 -8 0").Add(1.65f, Rest).Clip;
-                        int n = 0;
-                        for (int i = 0; i < F.Length; i++) for (int k = 0; k < (i < 3 ? 2 : 1); k++)
-                        {
-                            var f = F[i]; Vector3 off = V(-9f + 4f * k, 7f + 2f * k, 19f + 8f * k); float t0 = pull + 0.012f * n, a0 = n * MathX.Tau / 9f + 2.6f, t1 = 0.66f + 0.022f * (i < 3 ? n * 0.5f : n), off1 = 1.24f + 0.012f * n; n++;
-                            s.Flies.Add(new StarMock.Fly { T0 = -1f, T1 = -0.5f, In = f, Off = off, Until = t0, At = x => Vector3.zero });
-                            Vector3 from = f.At(t0) + off; Func<float, Vector3> ring = x => { float g = a0 - (x - 0.66f) * 13f, r = 50f * (1f - 0.8f * S(x, off1 - 0.14f, off1)); return V(Mathf.Cos(g) * r, Mathf.Sin(g) * r, 32f + 5f * Mathf.Sin(g * 2f + a0)); };
-                            s.Flies.Add(new StarMock.Fly { T0 = t0, T1 = off1, Size = 1.15f, At = x => { float u = Mathf.Clamp01((x - t0) / (t1 - t0)); u = u * (0.55f + 0.45f * u); return Vector3.Lerp(from, ring(x), u); } });
-                        }
-                        foreach (var f in F) { Vector3 d = V(-f.Stand.x, -f.Stand.y).normalized; float t = pull + 0.01f; m.Knock(f, t, d * (f.Stand.x > 160f ? 52f : 34f), 5f, 0.34f, 0f); var p = f.At(t); m.Hits.Add(new LightMock.Hit { T = t, At = p + V(0f, 0f, Z + 2f), Size = 1f, Dir = Mathf.Atan2(d.y, d.x), Stop = f == F[0] ? 0.08f : 0f, Shake = f == F[0] ? 6f : 0f }); }
-                        foreach (int i in new[] { 1, 0, 3, 2, 4 }) { float t = 0.42f + 0.03f * i; var p = F[i].At(t); F[i].Struck.Add(t); m.Hits.Add(new LightMock.Hit { T = t, At = p + V(0f, 0f, Z), Size = 0.75f, Dir = 3.1f, Stop = 0.006f, Shake = 1.5f }); }
-                        s.Held = t => t > 1.3f ? 1 : 0; s.Say = t => t < 0.1f ? "" : t < 0.3f ? "Alt: the sign" : t < 0.7f ? "Torn loose" : t < 1.3f ? "Once round you" : "";
-                        m.Fx = (a, glow) => { a.ZkHalo(50f, 0.7f, 1.22f, glow); a.ZkCatch(t => V(12f, 8f, 34f), 1.32f, glow); foreach (var f in F) a.ZkTug(f, pull, glow); };
+                        s = New(2.72f); m = s.M; var r = new Ink(6, V(30f, 8f), V(72f, 28f), V(125f, 33f), V(190f, 26f), V(236f, 2f), V(240f, -30f), V(205f, -48f), V(118f, -20f), V(28f, 8f));
+                        const float go = 1.19f; float back = go + r.Drawn / 1150f, home = back + (r.Len - r.Drawn) / 1000f;
+                        s.Body = Draw(r).Add(go - 0.31f, Discus).Add(go + 0.24f, Watch).Add(home - 0.02f, Caught).Add(2.35f, Rest).Clip;
+                        var star = r.Fly(go, back, home); s.Flies.Add(star); Cuts(s, star, 26f, 15f, 1.2f, 0.026f, 3.2f, 13f, 0.14f);
+                        s.Held = t => t < 0.04f || t > 2.4f ? 1 : t < go || t >= home ? 2 : 0; s.Say = Says(go, "Let go: it flies your route", back, "And home, cutting again", home);
+                        m.Floor = a => a.ZkRoute(r, go, x => r.Px(x, go, back, home), false); m.Fx = (a, glow) => a.ZkCatch(t => V(28f, 8f, 46f), home, glow);
                         return s;
                     }
 
-                // ---- Alt: Grindstone. The Great Star thrown like a discus; it stands still in the crowd and grinds, drawing them in, and flies home ----
-                case "grind":
+                // Ink Cut: the route stays on the floor when the star has gone by; caught, a sign of the hand, and the line itself cuts everyone on it
+                case "ink":
                     {
-                        s = New(2.95f); s.Back = 0.8f; m = s.M; const float go = 0.56f, there = 0.74f, off = 1.72f, home = 1.94f; Vector3 c = V(170f, 2f); F = m.Foes.ToArray();
-                        s.Body = new Body_().Add(0f, Rest).Add(0.02f, "h 0 -8 6 46,.08 -9 5 50,.16 10 14 52|b 0 180 70,.08 180 80,.16 80 50|l 0 14 -8 22,.16 12 -10 28|c 0 7,.08 9,.16 3|n 0 24,.16 -4").Add(0.25f, Discus).Add(0.95f, "h 0 12 14 30,.3 20 6 34,.7 22 8 34|b 0 60 30,.3 30 20|l 0 12 -12 28,.3 -8 -18 26|c 0 8,.3 7|n 0 20,.3 16,.7 16|w 0 0,.3 -14")
-                            .Add(home - 0.02f, "h 0 25 10 44,.07 26 8 42,.16 6 22 34,.28 -14 24 24|b 0 0 20,.16 60 20,.28 140 0|l 0 6 -14 30,.28 18 -6 26|c 0 3,.07 2,.28 12|n 0 14,.07 20,.28 24|w 0 -24,.07 -34,.28 56|R 0 -12 9 0,.07 -10 9 4,.16 -18 12 0|L 0 13 -7 0").Add(2.6f, Rest).Clip;
+                        s = New(3.05f); s.Back = 0.6f; m = s.M; var r = new Ink(6, V(30f, 8f), V(72f, 28f), V(125f, 33f), V(190f, 26f), V(236f, 2f), V(240f, -30f), V(205f, -48f), V(118f, -20f), V(28f, 8f));
+                        const float go = 1.19f; float back = go + r.Drawn / 1150f, home = back + (r.Len - r.Drawn) / 1000f, lit = home + 0.3f;
+                        s.Body = Draw(r).Add(go - 0.31f, Discus).Add(go + 0.24f, Watch).Add(home - 0.02f, Caught)
+                            .Add(lit - 0.14f, "h 0 -12 24 26,.1 -14 24 24,.14 -15 24 22,.5 -14 23 23|b 0 150 0|l 0 10 -4 44,.1 11 -2 47,.14 24 -4 30,.2 25 -4 28,.5 22 -6 28|c 0 8,.1 4,.14 12,.5 11|n 0 16,.1 2,.14 30,.5 24|w 0 20,.1 10,.14 46,.5 40|s 0 0|R 0 -13 9 0|L 0 12 -8 0,.1 10 -7 4,.14 15 -8 0,.5 15 -8 0").Add(2.62f, Rest).Clip;
+                        var star = r.Fly(go, back, home); s.Flies.Add(star); Cuts(s, star, 26f, 6f, 1f, 0.016f, 2.2f, 0f, 0.14f);
+                        foreach (var e in m.Foes) { float best = 1e9f, at = 0f; for (float x = 0f; x < r.Drawn; x += 4f) { var w = r.At(x); float d = V(w.x - e.At(lit).x, w.y - e.At(lit).y).magnitude; if (d < best) { best = d; at = x; } } if (best < 44f) { float t = lit + at / 2600f; var w = r.At(at); var q = e.At(t); Hit(s, t, e, Mathf.Atan2(q.y - w.y, q.x - w.x), 16f, 30f, 1.3f, 0.022f, 3.4f, 0.3f); } }
+                        s.Held = t => t < 0.04f || t > 2.66f ? 1 : t < go || t >= home ? 2 : 0; s.Say = Says(go, "Let go: it flies your route", back, "Home; the ink stays", home, lit, "The line itself cuts");
+                        m.Floor = a => a.ZkRoute(r, go, x => r.Px(x, go, back, home), true, lit); m.Fx = (a, glow) => { a.ZkCatch(t => V(28f, 8f, 46f), home, glow); a.ZkInkCut(r, lit, glow); };
+                        return s;
+                    }
+
+                // Whirlpool: it stops where the route ends and grinds there, drawing them in, and flies home
+                case "pool":
+                    {
+                        s = New(3.5f); s.Back = 0.8f; m = s.M; F = m.Foes.ToArray(); var r = new Ink(6, V(30f, 8f), V(74f, 42f), V(135f, 58f), V(206f, 44f), V(246f, 2f), V(214f, -36f), V(170f, 0f), V(100f, 6f), V(28f, 8f));
+                        const float go = 1.19f; float there = go + r.Drawn / 1150f, off = there + 0.8f, home = off + 0.2f; Vector3 c = r.At(r.Drawn); c.z = 0f;
+                        s.Body = Draw(r).Add(go - 0.31f, Discus).Add(go + 0.24f, Watch).Add(go + 0.62f, "h 0 20 6 34,.5 22 8 34|b 0 30 20|l 0 -8 -18 26|c 0 7|n 0 16|w 0 -14").Add(home - 0.02f, Caught).Add(3.12f, Rest).Clip;
                         foreach (var f in F)
                         {
                             Vector3 st = f.Stand, d = st - c; float g0 = Mathf.Atan2(d.y, d.x), r0 = d.magnitude; var fl = f;
-                            f.Way = Path(s.M.Len, t => { float u = S(t, there, there + 0.5f), b = (t - off) / 0.34f, g = g0 + 2.6f * Mathf.Clamp01((t - there) / (off - there)) * u, r = Mathf.Lerp(r0, 31f, u), z = 0f; if (b > 0f) { float o = Mathf.Clamp01(b); r += 34f * (1f - (1f - o) * (1f - o)); z = 15f * Mathf.Sin(MathX.Pi * o); } else if (u > 0.5f) r += 2.5f * Mathf.Sin(t * 55f + g0); return V(c.x + Mathf.Cos(g) * r, c.y + Mathf.Sin(g) * r, z); });
-                            f.StunFrom = off + 0.3f; f.StunTo = off + 0.75f;
+                            f.Way = Path(s.M.Len, t => { float u = S(t, there, there + 0.45f), b = (t - off) / 0.34f, g = g0 + 2.2f * Mathf.Clamp01((t - there) / (off - there)) * u, q = Mathf.Lerp(r0, 31f, u), z = 0f; if (b > 0f) { float o = Mathf.Clamp01(b); q += 34f * (1f - (1f - o) * (1f - o)); z = 15f * Mathf.Sin(MathX.Pi * o); } else if (u > 0.5f) q += 2.5f * Mathf.Sin(t * 55f + g0); return V(c.x + Mathf.Cos(g) * q, c.y + Mathf.Sin(g) * q, z); });
+                            f.StunFrom = off + 0.3f; f.StunTo = off + 0.7f;
                         }
+                        foreach (var f in F) for (float t = go; t < there; t += 1f / 240f) { var w = r.At(r.Px(t, go, there, home)); if (V(w.x - f.Stand.x, w.y - f.Stand.y).magnitude < 35f) { f.Struck.Add(t); m.Hits.Add(new LightMock.Hit { T = t, At = f.Stand + V(0f, 0f, Z), Dir = Mathf.Atan2(f.Stand.y - w.y, f.Stand.x - w.x), Size = 1f, Stop = 0.014f, Shake = 2.2f }); break; } }
                         int j = 0; for (float t = there + 0.06f; t < off; t += 0.055f, j++) { var f = F[j * 5 % 6]; if (t < there + 0.3f && V(f.At(t).x - c.x, f.At(t).y - c.y).magnitude > 52f) continue; f.Struck.Add(t); var p = f.At(t); float g = Mathf.Atan2(p.y - c.y, p.x - c.x); m.Hits.Add(new LightMock.Hit { T = t, At = V(Mathf.Lerp(c.x, p.x, 0.7f), Mathf.Lerp(c.y, p.y, 0.7f), Z), Dir = g + 1.5f, Size = 0.7f, Stop = 0f, Shake = 1.8f }); }
                         foreach (var f in F) { f.Struck.Add(off); var p = f.At(off); m.Hits.Add(new LightMock.Hit { T = off, At = p + V(0f, 0f, Z), Dir = Mathf.Atan2(p.y - c.y, p.x - c.x), Size = 1f, Stop = f == F[0] ? 0.08f : 0f, Shake = f == F[0] ? 7f : 0f }); }
-                        s.Flies.Add(new StarMock.Fly { T0 = go, T1 = home, Great = true, Size = 1.45f, Turn = 30f, At = t => t < there ? Vector3.Lerp(V(34f, 6f, 32f), c + V(0f, 0f, 22f), (t - go) / (there - go)) : t < off ? c + V(1.2f * Mathf.Sin(t * 90f), 1.2f * Mathf.Cos(t * 80f), 22f) : Vector3.Lerp(c + V(0f, 0f, 22f), V(28f, 8f, 46f), (t - off) / (home - off)) });
-                        s.Held = t => t > 0.1f && t < go || t >= home && t < 2.3f ? 2 : t < go || t > home ? 1 : 0;
-                        s.Say = t => t < go ? "Alt: the Great Star" : t < there + 0.1f ? "Thrown to the cursor" : t < off ? "Grinds there, drawing them in" : t < 2.2f ? "Home" : "";
-                        m.Floor = a => a.ZkScar(c, there, off, 60f); m.Fx = (a, glow) => { a.ZkGrind(t => c + V(0f, 0f, 20f), there, off, 2f, glow); a.ZkDraw(c, there, off - 0.1f, 118f, glow); a.ZkCatch(t => V(28f, 8f, 46f), home, glow); };
+                        s.Flies.Add(new StarMock.Fly { T0 = go, T1 = home, Great = true, Size = 1.45f, Turn = 30f, At = t => t < there ? r.At(r.Px(t, go, there, home)) : t < off ? c + V(1.2f * Mathf.Sin(t * 90f), 1.2f * Mathf.Cos(t * 80f), 22f) : Vector3.Lerp(c + V(0f, 0f, 22f), V(28f, 8f, 46f), (t - off) / (home - off)) });
+                        s.Held = t => t < 0.04f || t > 3.16f ? 1 : t < go || t >= home ? 2 : 0; s.Say = Says(go, "Let go: it flies your route", there, "Grinds where it ends", off, home, "Home");
+                        m.Floor = a => { a.ZkRoute(r, go, x => r.Px(x, go, there, home), false); a.ZkScar(c, there, off, 60f); }; m.Fx = (a, glow) => { a.ZkGrind(t => c + V(0f, 0f, 20f), there, off, 2f, glow); a.ZkDraw(c, there, off - 0.1f, 118f, glow); a.ZkCatch(t => V(28f, 8f, 46f), home, glow); };
                         return s;
                     }
 
-                // ---- Alt: Star Rider. The Great Star thrown low, jumped onto and ridden through them, steered, and off it again with a flip ----
-                case "rider":
+                // Ride the Route: let go and jump on; it carries you along the route you drew, and home
+                case "ride":
                     {
-                        s = New(2.55f); m = s.M; const float go = 0.5f, on = 0.62f, off = 1.84f; F = m.Foes.ToArray();
-                        var way = Way(K(go, 24f, 4f), K(on, 52f, 10f), K(0.78f, 112f, 20f), K(0.94f, 182f, 14f), K(1.1f, 243f, 2f), K(1.22f, 268f, -26f), K(1.34f, 244f, -50f), K(1.5f, 178f, -46f), K(1.67f, 100f, -40f), K(off, 24f, -14f), K(off + 0.12f, -8f, -4f));
+                        s = New(3.25f); m = s.M; F = m.Foes.ToArray(); var r = new Ink(6, V(24f, 4f), V(72f, 24f), V(125f, 30f), V(190f, 24f), V(236f, 2f), V(240f, -30f), V(205f, -48f), V(118f, -26f), V(20f, -8f), V(-8f, -4f));
+                        const float go = 1.15f, on = go + 0.12f; float end = go + r.Len / 470f, off = end - 0.1f;
+                        Func<float, Vector3> way = t => r.At(r.Len * Mathf.Clamp01((t - go) / (end - go)));
                         Func<float, float> head = t => { var d = way(t + 0.01f) - way(t - 0.01f); return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg; };
                         m.Base = t => { if (t <= go) return V(0f, 0f); if (t < on + 0.06f) { float u = S(t, go, on + 0.06f); var p = way(t); return V(p.x * u, p.y * u); } if (t < off) return V(way(t).x, way(t).y); var q = way(off); float w = S(t, off, off + 0.34f); return V(q.x * (1f - w), q.y * (1f - w)); };
-                        // on the star: side on, low, arms out; the body turned the way it goes
-                        var ride = new List<string>(); var yaw = new List<string>(); float prev = 0f; var inv = System.Globalization.CultureInfo.InvariantCulture;
+                        var yaw = new List<string>(); float prev = 0f; var inv = System.Globalization.CultureInfo.InvariantCulture;
                         for (float t = on; t <= off + 0.001f; t += 0.05f) { float h = head(t); while (h - prev > 180f) h -= 360f; while (h - prev < -180f) h += 360f; prev = h; yaw.Add((t - on).ToString("0.000", inv) + " " + h.ToString("0.0", inv)); }
-                        float last = prev; yaw.Add((off - on + 0.32f).ToString("0.000", inv) + " " + (Mathf.Round((last - 360f) / 360f) * 360f).ToString(inv));
+                        yaw.Add((off - on + 0.32f).ToString("0.000", inv) + " " + (Mathf.Round((prev - 360f) / 360f) * 360f).ToString(inv));
                         string lifts = "u 0 15,.06 13," + (off - on).ToString("0.000", inv) + " 13," + (off - on + 0.13f).ToString("0.000", inv) + " 34," + (off - on + 0.34f).ToString("0.000", inv) + " 0";
-                        s.Body = new Body_().Add(0f, Rest).Add(0.02f, "h 0 -8 6 46,.08 -9 5 50,.16 10 14 52|b 0 180 70,.08 180 80,.16 80 50|l 0 14 -8 22,.16 12 -10 28|c 0 7,.08 9,.16 3|n 0 24,.16 -4")
-                            .Add(0.22f, "h 0 -6 22 30,.12 -16 20 18,.24 14 18 9,.28 24 8 8|b 0 130 0,.24 30 0,.28 0 0|l 0 14 -6 28,.24 -6 -18 30|c 0 8,.12 11,.28 13|n 0 20,.12 26,.28 48|w 0 30,.12 48,.28 -28|R 0 -10 9 0,.28 -14 9 0|L 0 10 -8 0,.28 15 -8 0|u 0 0,.28 0")
-                            .Add(on, "h 0 -4 24 36,.2 -12 22 34,.6 -6 25 38,1 -13 22 33|b 0 120 20|l 0 12 -18 34,.2 18 -12 30,.6 12 -20 36,1 18 -12 30|c 0 3,.1 9,.6 7,1 9|n 0 4,.2 16,.6 8,1 16|w 0 50,1 50|R 0 -10 4 0,1.2 -10 4 0|L 0 11 -3 0,1.2 11 -3 0|s 0 0,.5 -12,.7 -14,.9 0|" + lifts + "|y " + string.Join(",", yaw))
-                            .Add(off + 0.05f, "h 0 6 20 48,.14 14 14 50,.3 -10 16 30|l 0 6 -18 44,.3 15 -9 10|c 0 2,.12 6,.3 12|n 0 0,.12 20,.3 42|w 0 10|R 0 -4 6 5,.12 4 5 9,.28 -11 8 0|L 0 5 -6 7,.12 7 -5 10,.28 9 -8 0").Add(2.4f, Rest).Clip;
-                        var star = new StarMock.Fly { T0 = go, T1 = off + 0.12f, Great = true, Size = 1.5f, Turn = 26f, At = t => { var p = way(t); return V(p.x, p.y - 8f, 5f + (t > off ? 180f * (t - off) : 0f)); } }; s.Flies.Add(star);  // (a little behind it, so it stands on top)
-                        foreach (var e in F) { float l = -9f; for (float t = go; t < off; t += 1f / 240f) { Vector3 p = way(t), q = e.At(t), d = way(t + 0.005f) - p; if (t - l > 0.3f && V(p.x - q.x, p.y - q.y).magnitude < 32f) { float side = d.x * (q.y - p.y) - d.y * (q.x - p.x) >= 0f ? 1f : -1f, dir = Mathf.Atan2(d.y, d.x) + side * 1.05f; Hit(s, t, e, dir, 30f, 17f, 1.1f, 0.028f, 3.6f, 0.3f); l = t; } } }
-                        s.Held = t => t > 0.1f && t < go ? 2 : t > off + 0.15f || t <= 0.1f ? 1 : 0;
-                        s.Say = t => t < go ? "Alt: the Great Star" : t < on + 0.1f ? "Jump on" : t < off ? "Steer it with the cursor" : t < 2.25f ? "Tap to hop off" : "";
-                        m.Floor = a => a.ZkFurrow(way, go, off); m.Fx = (a, glow) => { a.ZkGrind(t => way(t) + V(0f, 0f, 7f), go + 0.05f, off, 1.1f, glow); a.ZkDust(V(0f, 0f), off + 0.34f, 1f, glow); };
-                        return s;
-                    }
-
-                // ---- Alt: Wire Bind. Three stars on steel wire into the edges of the crowd; one haul, and all of it is one heap ----
-                case "wire":
-                    {
-                        s = New(2.4f); s.Back = 0.75f; m = s.M; F = m.Foes.ToArray(); const float pull = 0.52f, heap = 0.72f; Vector3 c = V(140f, 4f); Vector3 grip = V(-8f, 0f, 36f);
-                        s.Body = new Body_().Add(0f, Rest).Add(0.02f, Both).Add(0.34f, "h 0 22 4 32,.08 24 2 33,.18 24 2 32,.26 -2 8 38,.36 -12 7 30,.62 -12 7 29|l 0 22 -4 31,.08 24 -2 31,.18 24 -2 30,.26 4 -4 34,.36 -6 -5 28,.62 -6 -5 27|b 0 0 0|g 0 0|c 0 7,.18 5,.28 12,.62 12.5|n 0 22,.18 30,.28 -22,.4 -28,.62 -26|w 0 0,.18 -10,.28 34,.62 30|s 0 0|R 0 -12 8 0,.18 -10 8 3,.26 -14 9 0,.62 -14 9 0|L 0 14 -7 0,.18 14 -7 0,.26 19 -7 0,.62 19 -7 0").Add(1.5f, "h 0 10 16 32|l 0 10 -14 30|n 0 14|c 0 8|w 0 0").Add(2f, Rest).Clip;
-                        var tied = new[] { F[0], F[5], F[2] };
-                        for (int i = 0; i < 3; i++) Stick(s, 0.13f, V(32f, -6f + 6f * i, 34f), tied[i], V(-8f, 7f, 21f), m.Len, 900f, 1f, 3f);
-                        foreach (var f in F)
-                        {
-                            Vector3 st = f.Stand, d = (st - c).normalized; if ((st - c).magnitude < 12f) d = V(-1f, 0f); float later = Array.IndexOf(tied, f) >= 0 ? 0f : 0.03f; Vector3 end = c + d * 15f;
-                            f.Way = Path(m.Len, t => { float u = Mathf.Clamp01((t - pull - later) / (heap - pull - later)); var p = Vector3.Lerp(st, end, u * u); p.z = 12f * Mathf.Sin(MathX.Pi * u); return p; }); f.StunFrom = heap; f.StunTo = 1.72f;
-                            m.Knock(f, heap + 0.01f, d * 9f, 13f, 0.34f, 0f); f.StunFrom = heap; f.StunTo = 1.72f;
-                        }
-                        foreach (var f in tied) { f.Struck.Add(pull); m.Hits.Add(new LightMock.Hit { T = pull, At = f.Stand + V(0f, 0f, Z), Dir = Mathf.Atan2(c.y - f.Stand.y, c.x - f.Stand.x), Size = 0.8f, Stop = f == F[0] ? 0.05f : 0f, Shake = f == F[0] ? 3f : 0f }); }
-                        m.Slams.Add(new LightMock.Slam { T = heap, At = c, R = 66f, Shake = 11f, Stop = 0.12f }); m.Hits.Add(new LightMock.Hit { T = heap, At = c + V(0f, 0f, Z), Size = 1.8f, Dir = 3.1f, Stop = 0f, Shake = 0f });
-                        s.Held = t => t > 1.5f || t < 0.13f ? 1 : 0; s.Say = t => t < 0.02f ? "" : t < 0.36f ? "Alt: three stars on wire" : t < pull ? "Taut" : t < 1.2f ? "Haul" : t < 1.7f ? "Stunned in one heap" : "";
-                        m.Fx = (a, glow) => a.ZkWires(tied, grip, 0.13f, pull, 0.96f, s, glow);
+                        s.Body = Draw(r).Add(go - 0.28f, "h 0 -10 20 28,.12 -16 20 18,.24 14 18 9,.28 24 8 8|b 0 130 0,.24 30 0,.28 0 0|l 0 14 -6 28,.24 -6 -18 30|c 0 8,.12 11,.28 13|n 0 20,.12 26,.28 48|w 0 30,.12 48,.28 -28|R 0 -12 9 0,.28 -14 9 0|L 0 12 -8 0,.28 15 -8 0|u 0 0,.28 0|y 0 0,.28 0")
+                            .Add(on, "h 0 -4 24 36,.2 -12 22 34,.6 -6 25 38,.9 -13 22 33|b 0 120 20|l 0 12 -18 34,.2 18 -12 30,.6 12 -20 36,.9 18 -12 30|c 0 3,.1 9,.6 7,.9 9|n 0 4,.2 16,.6 8,.9 16|w 0 50,.9 50|R 0 -10 4 0,.9 -10 4 0|L 0 11 -3 0,.9 11 -3 0|s 0 0,.35 -12,.6 -14,.8 0|" + lifts + "|y " + string.Join(",", yaw))
+                            .Add(off + 0.05f, "h 0 6 20 48,.14 14 14 50,.3 -10 16 30|l 0 6 -18 44,.3 15 -9 10|c 0 2,.12 6,.3 12|n 0 0,.12 20,.3 42|w 0 10|R 0 -4 6 5,.12 4 5 9,.28 -11 8 0|L 0 5 -6 7,.12 7 -5 10,.28 9 -8 0").Add(off + 0.55f, Rest).Clip;
+                        s.Flies.Add(new StarMock.Fly { T0 = go, T1 = end, Great = true, Size = 1.5f, Turn = 26f, At = t => { var p = way(t); return V(p.x, p.y - 8f, 5f + (t > off ? 180f * (t - off) : 0f)); } });  // (a little behind it, so it stands on top)
+                        foreach (var e in F) { float l = -9f; for (float t = go; t < off; t += 1f / 240f) { Vector3 p = way(t), q = e.At(t), d = way(t + 0.005f) - p; if (t - l > 0.3f && V(p.x - q.x, p.y - q.y).magnitude < 32f) { float side = d.x * (q.y - p.y) - d.y * (q.x - p.x) >= 0f ? 1f : -1f, dir = Mathf.Atan2(d.y, d.x) + side * 1.05f; Hit(s, t, e, dir, 26f, 17f, 1.1f, 0.028f, 3.6f, 0.3f); l = t; } } }
+                        s.Held = t => t < 0.04f ? 1 : t < go ? 2 : t > off + 0.15f ? 1 : 0; float turn = go + (end - go) * r.Drawn / r.Len; s.Say = Says(go, "Let go and jump on: it takes your route", turn, "And home", off);
+                        m.Floor = a => { a.ZkRoute(r, go, x => r.Len * Mathf.Clamp01((x - go) / (end - go)), false); a.ZkFurrow(way, go, off); }; m.Fx = (a, glow) => { a.ZkGrind(t => way(t) + V(0f, 0f, 7f), go + 0.05f, off, 1.1f, glow); a.ZkDust(V(0f, 0f), off + 0.34f, 1f, glow); };
                         return s;
                     }
             }
@@ -433,23 +452,6 @@ namespace Arena
             EfEnd();
         }
 
-        /// Stars whirling round it: a ring of steel.
-        public void ZkHalo(float r, float from, float to, bool glow)
-        {
-            float k = Mathf.Clamp01((LkT - from) / 0.1f) * (1f - Mathf.Clamp01((LkT - to) / 0.12f)); if (k <= 0.02f) return; V2 c = Lk2(LkAt(ZkNow.M.Base(LkT))); EfBegin(c, 30f); r *= LkT > to - 0.1f ? Mathf.Lerp(1f, 0.4f, Mathf.Clamp01((LkT - to + 0.1f) / 0.2f)) : 1f;
-            if (glow) EfWave(c, r, 14f * k, ZkInk.WithAlpha(0.3f * k), 48, 0f, MathX.Tau, 0.1f, 24f);
-            else for (int i = 0; i < 3; i++) EfWave(c, r + 2f * i, 5f * k, (i == 1 ? ZkPale : ZkInk).WithAlpha(0.45f * k), 40, -LkReal * 13f + i * 2.1f, 1.5f, 0.1f, 28f + 3f * i);
-            for (int i = 0; i < 8 && !glow; i++) { float g = i * MathX.Tau / 8f - LkReal * 9f; EfPuff(c + V2.FromAngle(g) * (r * 0.9f), 3f, 7f, LkDust.WithAlpha(0.16f * k)); }
-            EfEnd();
-        }
-
-        /// The jerk as a star is torn out: a line of light from it toward you.
-        public void ZkTug(LightMock.Foe f, float t, bool glow)
-        {
-            float a = LkAge(t); if (a < 0f || a > 0.14f) return; float u = a / 0.14f; Vector3 p = LkAt(f.Stand + new Vector3(0f, 0f, 27f)), q = LkAt(ZkNow.M.Base(LkT) + new Vector3(0f, 0f, 34f)); V2 c = Lk2(p); EfBegin(c, p.z);
-            Vector3 s = Vector3.Lerp(p, q, u * 0.6f), e = Vector3.Lerp(p, q, Mathf.Min(1f, u * 0.6f + 0.5f)); EfBar(s, e, (glow ? 7f : 2.4f) * (1f - u), 0.3f, (glow ? ZkInk : ZkPale).WithAlpha((glow ? 0.3f : 0.9f) * (1f - u)), ZkInk.WithAlpha(0f)); EfEnd();
-        }
-
         /// What the Great Star has ground into the floor.
         public void ZkScar(Vector3 px, float from, float to, float r)
         {
@@ -480,20 +482,30 @@ namespace Arena
             }
         }
 
-        /// Steel wire from its hands to the three stars: slack, taut, and let go.
-        public void ZkWires(LightMock.Foe[] to, Vector3 grip, float t0, float taut, float cut, StarMock s, bool glow)
+        /// The route on the floor, as the game draws it (GreatStarLook.cs): ink, creeping dashes, a ring at its end and the ink left; the star takes it up as it goes, or it stays (`keep`) until it cuts.
+        public void ZkRoute(StarMocks.Ink r, float go, Func<float, float> star, bool keep, float lit = 99f)
         {
-            float a = LkAge(cut); if (LkT < t0 || a > 0.25f) return; float gone = a < 0f ? 0f : a / 0.25f;
-            Vector3 front = new Vector3(30f, 0f, 38f), hand = LkAt(s.M.Base(LkT) + Vector3.Lerp(front, grip, Mathf.Clamp01((LkT - taut) / 0.1f)));
-            for (int i = 0; i < to.Length; i++)
+            float to = LkT < go ? r.Pen(LkT) : r.Drawn, from = LkT < go || keep ? 0f : star(LkT), out_ = Mathf.Clamp01(1f - (LkT - lit) / 0.25f), dim = keep && LkT > go ? 0.75f + 0.25f * Mathf.Sin(LkT * 14f) : 1f; if (to < 2f || from >= to || out_ <= 0f) return;
+            Func<float, V2> at = x => Lk2(LkAt(r.At(x))); V2 was = at(from);
+            for (float x = from; x < to; ) { x = Mathf.Min(to, x + 7f); V2 q = at(x); Line(was, q, 15f, ZkInk.WithAlpha(0.24f * out_ * dim)); was = q; }
+            float creep = Mathf.Repeat(LkReal * 60f, 18f);
+            for (float x = creep - 18f; x < to; x += 18f) { float a = Mathf.Max(from, x), b = Mathf.Min(to, x + 8f); if (b > a) Line(at(a), at(b), 3.2f, ZkInk.WithAlpha(0.95f * out_ * dim)); }
+            V2 end = at(to); Arc(end, 9f + 2f * Mathf.Sin(LkReal * 10f), 2f, ZkInk.WithAlpha(0.9f * out_), 16); if (LkT >= go) return;
+            V2 bar = end + new V2(14f, -18f); float left = 1f - to / Game.GreatStarInkMax; Line(bar, bar + new V2(60f, 0f), 4f, new Rgba(0.05f, 0.04f, 0.1f, 0.75f)); Line(bar, bar + new V2(60f * left, 0f), 2.5f, ZkInk);
+        }
+
+        /// The ink itself cutting: blades of it up out of the line, from one end to the other.
+        public void ZkInkCut(StarMocks.Ink r, float t, bool glow)
+        {
+            if (LkT < t) return;
+            for (float x = 4f; x < r.Drawn; x += 9f)
             {
-                var f = s.Flies[i]; Vector3 end = LkAt(LkT < f.T1 ? f.At(LkT) : s.At(f.In, LkT) + f.Off); V2 c = Lk2(Vector3.Lerp(hand, end, 0.5f)); EfBegin(c, 30f); float sag = 16f * (1f - Mathf.Clamp01((LkT - taut + 0.1f) / 0.08f)) * Mathf.Clamp01((LkT - t0) / 0.15f), hum = LkT > taut - 0.04f && LkT < taut + 0.12f ? 1.5f * Mathf.Sin(LkReal * 160f) : 0f; Vector3 was = hand;
-                for (int j = 1; j <= 8; j++)
-                {
-                    float u = j / 8f; Vector3 q = Vector3.Lerp(hand, end, u); q.z -= sag * 4f * u * (1f - u); q.y += hum * Mathf.Sin(MathX.Pi * u); if (gone > 0f) q.z = Mathf.Max(1f, q.z - 40f * gone * gone);
-                    float lit = LkT > taut - 0.03f && LkT < taut + 0.2f ? 1f : 0.6f; if (glow) EfBar(was, q, 5f, 5f, ZkInk.WithAlpha(0.3f * lit * (1f - gone)), ZkInk.WithAlpha(0.3f * lit * (1f - gone))); else EfBar(was, q, 1.7f, 1.7f, ZkPale.WithAlpha(0.95f * lit * (1f - gone)), ZkPale.WithAlpha(0.95f * lit * (1f - gone))); was = q;
-                }
-                EfEnd();
+                float a = LkT - t - x / 2600f, u = a / 0.34f; if (u < 0f || u > 1f) continue; Vector3 w = LkAt(r.At(x)), n = LkAt(r.At(x + 5f)) - w; V2 c = Lk2(w), d = new V2(n.x, n.y).Normalized(); int seed = (int)x;
+                float up = KnUp(Mathf.Min(1f, u * 2.4f)), fade = 1f - u * u, tall = (34f + 22f * EfNoise(seed)) * up, lean = 7f * EfNoise(seed + 5); EfBegin(c, 8f);
+                if (glow) { EfPuff(c, 14f, 20f * fade, ZkInk.WithAlpha(0.3f * fade)); EfEnd(); continue; }
+                Vector3 foot = new Vector3(c.X, c.Y, 1f + 30f * u * u), tip = new Vector3(c.X + d.X * (12f + lean), c.Y + d.Y * (12f + lean), foot.z + tall);
+                EfBar(foot, tip, 8f * fade, 0.3f, ZkDeep.WithAlpha(0.8f * fade), ZkInk.WithAlpha(0.3f * fade)); EfBar(foot, tip, 3.2f * fade, 0.3f, Rgba.White.WithAlpha(fade), ZkPale.WithAlpha(0.5f * fade));
+                EfBar(new Vector3(c.X - d.X * 6f, c.Y - d.Y * 6f, 2f), new Vector3(c.X + d.X * 6f, c.Y + d.Y * 6f, 2f), 7f * fade, 7f * fade, ZkPale.WithAlpha(0.9f * fade), ZkPale.WithAlpha(0.9f * fade)); EfEnd();
             }
         }
     }
