@@ -2369,7 +2369,7 @@ namespace Arena
         public System.Collections.Generic.HashSet<int> Burrowed;  // host: the enemies a Burrower has already bitten (Burrower.cs)
         public bool Capstone;            // host: a Burrower from a mastered Earthquake (freezes what it bites)
         public float SeedCd;             // host: a Treant Rod Treant's time to its next seed (KitWeapons.cs)
-        public int Alpha;                // host: a Wolf Whistle alpha's wolves merged into it, 0 a normal wolf (WolfPack.cs)
+        public int Alpha;                // host: a Bone Colossus's Skeleton Guards fused into it, 0 a normal minion (BoneGuard.cs)
         public float Ring;               // host: a Twin Scythe's circle round its owner, signed by which way it spins (ReaperLoot.cs)
         public float Feast, FeastT;      // host: a Calling demon's Soul Feast bonus and the time before it fades (Callings.cs)
         public int CrySlot, CryN, CryBullet;  // host, a Clot Crystal: its place round its owner of CryN, and the bullet it is going for (0: none) (ClotCrystals.cs)

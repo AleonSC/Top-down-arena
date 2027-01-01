@@ -84,10 +84,7 @@ namespace Arena
                 v.Hit = Mathf.Min(1f, v.Hit + 0.45f);
             v.Pop = Mathf.Max(0f, v.Pop - dt * 2.4f);
             if (m.Scale > v.Scale + 0.05f)
-            {
                 v.Pop = 1f;
-                v.Calls = t;  // (a wolf merged into the alpha: it says so)
-            }
             if (m.Stacks > v.Stacks && v.Stacks == 0)
                 v.Calls = t + 0.12f * EfNoise(m.Id);  // (Alpha Call: the pack answers, not quite together)
             v.Dive = Mathf.MoveTowards(v.Dive, m.Wind == 2f ? 1f : 0f, dt * 6f);
