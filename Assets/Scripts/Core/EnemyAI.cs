@@ -742,7 +742,7 @@ namespace Arena
                 {
                     if (strikes && !p.Downed)
                         DodgedStrike(p, e.Pos, e.Radius + p.Def.HitR);  // PerfectDodge.cs
-                    if (!Hittable(p) || p.SwallowT > 0f || p.MeleeGraceT > 0f || p.StarRiding && !e.Def.IsBoss || p.MagGrab == e.Id)
+                    if (!Hittable(p) || p.SwallowT > 0f || p.MeleeGraceT > 0f || p.StarRiding && !e.Def.IsBoss || p.MagGrab == e.Id || p.Skewered.Contains(e.Id))
                         continue;  // (the one a Mag Dump has hold of; riding the Great Star they're cut and thrown aside: GreatStar.cs)
                     if ((p.ParryActive || p.BbBrace) && p.Pos.CloserThan(e.Pos, e.Radius + p.Def.BodyR + ParryReachOf(p)) && ParryContact(p, e, contact))
                         continue;

@@ -204,10 +204,34 @@ static partial class Program
         me.InvulnT = 9f;  // (it hits back)
         r.Step(1.1f, aim, false, true);
         Check(boss.GulpBy == 0 && Lost(boss) > 0f && me.Hp > hp + Game.SwallowHeal * 0.85f, "a heavy one is bitten, not swallowed, and still heals you");
-        float rocked = boss.RockAt;
-        Check(rocked > 0f, "the bite rocks it");
-        r.Step(0.5f, boss.Pos);
-        Check(Lost(boss) / bite > 3.5f && boss.RockAt > rocked, "and it takes the spit, which rocks it again");
+        float rocked = boss.RockAt, cannon = Game.SwallowBiteDmg + Game.SwallowSpitDmg;
+        Check(rocked > 0f && r.Seen(FxKind.SwallowWhole, k => k == Game.SwallowFxLatch) == 1, "the bite rocks it, and the leech stays latched on (the other screen sees on whom)");
+        r.Step(0.5f, boss.Pos + new V2(0f, 260f));  // (wherever the cursor is)
+        Console.WriteLine("  on a boss: {0:0.0}, healed {1:0.0}", Lost(boss), me.Hp - hp);
+        Check(Math.Abs(Lost(boss) / bite - cannon / Game.SwallowBiteDmg) < 0.3f && boss.RockAt > rocked, "it rips itself off for what the cannonball does, no more, which rocks it again");
+        Check(me.Hp - hp > Game.SwallowHeal * Game.SwallowSips * 0.85f && me.Hp - hp < Game.SwallowHeal * Game.SwallowSips * 1.4f, "and " + Game.SwallowSips + " mouthfuls out of it heal you");
+
+        // With a light one there too it's the cannonball
+        r.Clear(aim);
+        r.Step(Game.SwallowCd - 2f, aim);
+        boss = r.Foe(EnemyType.Gatekeeper, new V2(180f, 0f));
+        a = r.Foe(EnemyType.Grunt, new V2(150f, 0f));
+        me.InvulnT = 9f;
+        r.Step(1.1f, aim, false, true);
+        Check(a.GulpBy == 1 && boss.GulpBy == 0 && r.Seen(FxKind.SwallowWhole, k => k == Game.SwallowFxLatch) == 0, "with a light one to swallow it doesn't latch on");
+        r.Step(0.5f, aim);
+
+        // They die, or get away, while it's on them: blood, at the cursor
+        r.Clear(aim);
+        r.Step(Game.SwallowCd - 2f, aim);
+        boss = r.Foe(EnemyType.Gatekeeper, new V2(180f, 0f));
+        me.InvulnT = 9f;
+        r.Step(0.7f, aim, false, true);
+        float nip = Lost(boss);
+        boss.Hp = 0f;
+        there = r.Foe(EnemyType.Grunt, new V2(0f, 200f));
+        r.Step(1.1f, there.Pos);
+        Check(Math.Abs(Lost(there) / nip - Game.SwallowSpitDmg / Game.SwallowBiteDmg) < 0.3f, "if they die with it on them it spits blood at the cursor");
 
         // Going down brings them up; a Thresher in hand is dropped
         r.Clear(aim);

@@ -3,7 +3,7 @@ using System;
 namespace Arena
 {
     /// The Lance's moves, by number: a stance's chain, then the two Alt moves that change stance. An effect's Radius carries it (LanceStep: owner x 16 + move).
-    public enum LanceMove : byte { None, RimJab, ShieldBash, WideSweep, BreachingThrust, RunningThrust, Hoist, RideThrough, Timber, PoleVault, HookHaul }
+    public enum LanceMove : byte { None, RimJab, ShieldBash, WideSweep, BreachingThrust, RunningThrust, Hoist, RideThrough, Timber, PoleVault, HookHaul, HookFly }
 
     /// The Lance's two stances as motion (Docs/LanceRework.md): each move's times (s from the press), where it moves you, and a flat pose for it. The host times
     /// each hit from these (Lance.cs). The 3D view has the whole body, the lance and the shield in LanceMoves.cs, in the same moves' own time: `Pace` of it a second.
@@ -12,6 +12,7 @@ namespace Arena
     ///           3 Wide Sweep      flat across the front                7 Ride Through    a dash through the crowd
     ///           4 Breaching Thrust  a wind-up, then the big shove      8 Timber          stood on end and felled along a line
     ///   Alt     9 Pole Vault (into Rush)  over their heads      10 Hook & Haul (into Shield)  one hauled onto the shield
+    ///          11 Hook & Haul on one too heavy to haul: the lance holds, and hauls you to it
     /// The pose is TwinBladesMotion's: R is the lance hand (Rb the lance's angle off the aim), L the shield arm (Lb the way the
     /// shield faces). Every move starts and ends at the guard, lance couched along your right side.
     public static class LanceMotion
@@ -34,7 +35,7 @@ namespace Arena
         static readonly V2[] moved =
         {
             new V2(0.07f, 0.16f), new V2(0.1f, 0.19f), new V2(0.16f, 0.3f), new V2(0.26f, 0.34f), new V2(0.03f, 0.25f), new V2(0.07f, 0.16f), new V2(0.13f, 0.54f),
-            new V2(0.32f, 0.53f), new V2(0.14f, 0.66f), new V2(0.5f, 0.58f),
+            new V2(0.32f, 0.53f), new V2(0.14f, 0.66f), new V2(0.5f, 0.58f), new V2(0.5f, 0.58f),
         };
 
         /// Every move, by number - 1.
@@ -54,6 +55,8 @@ namespace Arena
             M("Pole Vault", 1.16f, 0.84f, 214f, 0.56f, 0.76f, Thrust(0.5f, 0.6f, 1.16f, 0f)),
             M("Hook & Haul", 1.04f, 0.74f, 14f, 9f, 9f, new[] { K(0.16f, 1.04f, P(0.15f, 27f, 0f, -0.95f, 15f, -0.35f, -0.15f)), K(0.24f, 1.04f, P(0.15f, 27f, 0f, -0.95f, 15f, -0.35f, -0.15f)),
                 K(0.42f, 1.04f, P(1.1f, 11f, 0.02f, -0.95f, 15f, -0.35f, 0.3f)), K(0.56f, 1.04f, P(1.5f, 14f, 0.5f, -0.1f, 33f, 0f, -0.5f)), K(1.04f, 1.04f, Ready) }),
+            M("Hook & Haul", 1.04f, 0.74f, 0f, 9f, 9f, new[] { K(0.16f, 1.04f, P(0.15f, 27f, 0f, -0.95f, 15f, -0.35f, -0.15f)), K(0.42f, 1.04f, P(0.15f, 27f, 0f, -0.95f, 15f, -0.35f, -0.15f)),
+                K(0.56f, 1.04f, P(1.5f, 14f, 0.5f, -0.1f, 33f, 0f, -0.5f)), K(1.04f, 1.04f, Ready) }),
         };
 
         static TwinBladesMotion.Key K(float t, float len, TwinBladesMotion.Pose p) => TwinBladesMotion.K(t / len, p);
@@ -82,6 +85,8 @@ namespace Arena
         public static TwinBladesMotion.Step Of(LanceMove m) => Moves[(int)m - 1];
         /// How much of its own time a move plays in a second.
         public static float Pace(LanceMove m) => m <= LanceMove.BreachingThrust ? ShieldPace : RushPace;
+        /// The Alt's hook, whoever it hauls.
+        public static bool Hooks(LanceMove m) => m >= LanceMove.HookHaul;
         /// `own` of a move's own time, in seconds.
         public static float At(LanceMove m, float own) => own / Pace(m);
         /// The move the next press of a chain is: `step` 1-4 of the stance.
