@@ -9,8 +9,6 @@ namespace Arena
     ///   - FxKind.SeedBloom (Pos a seeded enemy, Pos2 you, Radius its size; Radius below 0: the call round you): a mote of light runs to
     ///     the seed, then a six-petal flower bursts open, pollen drifts up and a freed sprite rises.
     ///   - FxKind.RootSnare (Pos a rooted enemy, Radius its size, Dur the root): roots coil up round it and let go at the end.
-    ///   - FxKind.WispNova (Pos where you cast it, Pos2 the wisp count and the ring's first angle, Radius the reach): a ring of pale
-    ///     light races out with a streak behind every wisp.
     public partial class ArenaApp
     {
         static readonly Rgba RallyStone = new Rgba(0.6f, 0.62f, 0.6f), RallyHot = new Rgba(0.9f, 1f, 1f);
@@ -21,13 +19,12 @@ namespace Arena
         static float SaH(float n) { float x = Mathf.Sin(n * 91.7f + 17.3f) * 43758.5453f; return x - Mathf.Floor(x); }
         static float SaEase(float k) { k = Mathf.Clamp01(k); return 1f - (1f - k) * (1f - k) * (1f - k); }
 
-        /// The six looks' entries in the effect table (WorldEffects.cs BuildFxDraws).
+        /// The looks' entries in the effect table (WorldEffects.cs BuildFxDraws).
         void SummonerAltFxDraws(FxDraw[] d)
         {
             d[(int)FxKind.GolemRally] = (fx, f, t) => DrawGolemRallyFx(fx);
             d[(int)FxKind.SeedBloom] = (fx, f, t) => DrawSeedBloomFx(fx, t);
             d[(int)FxKind.RootSnare] = (fx, f, t) => DrawRootSnareFx(fx, t);
-            d[(int)FxKind.WispNova] = (fx, f, t) => DrawWispNovaFx(fx, t);
             ImpCallerFxDraws(d);  // ImpCallerLook.cs
         }
 
@@ -256,41 +253,6 @@ namespace Arena
                 Arc(c, r - 1f + i % 2 * 3f, 1.5f, RootBarkHi.WithAlpha(out_), 14, a - sweep * 0.5f, sweep);
                 V2 bud = c + V2.FromAngle(a + sweep * 0.5f) * (r + 2f);
                 Circle(bud, 2.5f * grow, RootLeaf.WithAlpha(out_), 6);
-            }
-        }
-
-        // --- Wisp Lantern: Nova ----------------------------------------------------------------------------------------------------
-
-        void DrawWispNovaFx(Effect fx, float t)
-        {
-            float age = fx.T, outT = fx.Radius / Game.WispSpeed, k = Mathf.Clamp01(age / outT), fade = 1f - Mathf.Clamp01((age - outT * 0.7f) / Mathf.Max(0.05f, fx.Dur - outT * 0.7f));
-            int n = Mathf.Max(1, (int)(fx.Pos2.X + 0.5f));
-            float r = fx.Radius * k;
-            Rgba c = Game.WispNovaColor;
-            if (age < 0.12f)  // the flash as they all let go
-                Circle(fx.Pos, 30f * (1f - age / 0.12f) + 10f, Rgba.White.WithAlpha(0.5f * (1f - age / 0.12f)), 16);
-            Circle(fx.Pos, r, c.WithAlpha(0.05f * fade), 48);
-            Arc(fx.Pos, r - 5f, 12f, c.WithAlpha(0.1f * fade), 64);  // a soft glow inside the front
-            Arc(fx.Pos, r, 3f * fade + 1f, c.WithAlpha(0.85f * fade), 64);
-            Arc(fx.Pos, r * 0.9f, 1.5f, c.WithAlpha(0.3f * fade), 64);
-            for (int i = 0; i < 24; i++)  // motes riding the front
-            {
-                float a = i * MathX.Tau / 24f + SaH(i) * 0.2f, rr = r - 4f - 10f * SaH(i * 3.7f);
-                Circle(fx.Pos + V2.FromAngle(a) * rr, 1.6f + SaH(i * 1.3f), Rgba.White.WithAlpha(0.7f * fade * (0.5f + 0.5f * Mathf.Sin(t * 14f + i))), 6);
-            }
-            for (int i = 0; i < n; i++)
-            {
-                V2 d = V2.FromAngle(fx.Pos2.Y + MathX.Tau * i / n), side = d.Orthogonal();
-                V2 tip = fx.Pos + d * r;
-                for (int s = 0; s < 3; s++)  // a streak behind each wisp, brighter toward it
-                {
-                    float s0 = Mathf.Max(20f, r - 150f + 50f * s), s1 = Mathf.Max(20f, r - 100f + 50f * s);
-                    Line(fx.Pos + d * s0, fx.Pos + d * Mathf.Min(r, s1), 6f - s, c.WithAlpha((0.06f + 0.12f * s) * fade));
-                }
-                Line(fx.Pos + d * Mathf.Max(20f, r - 90f), tip, 1.5f, c.WithAlpha(0.7f * fade));
-                Circle(tip, 9f, c.WithAlpha(0.25f * fade), 12);
-                Line(tip - d * 7f, tip + d * 7f, 1.5f, Rgba.White.WithAlpha(0.9f * fade));
-                Line(tip - side * 7f, tip + side * 7f, 1.5f, Rgba.White.WithAlpha(0.9f * fade));
             }
         }
     }

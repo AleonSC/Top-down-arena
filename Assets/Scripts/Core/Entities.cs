@@ -187,6 +187,9 @@ namespace Arena
         LiveLink,
         LiveRun,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
+        LockUp,  // the Wisp Lantern's Alt thrown (Pos = where it lands, Pos2 = the thrower, Radius = owner * 1000 + its reach; Core/LockUp.cs)
+        LockUpBlast,  // ...blowing open (Pos2.X = whose, Radius = its reach)
+        LockUpShut,  // ...landing (Pos2.X = whose)
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
         LowWallSmash,  // LowWallSmash: a Heavy or a boss going through a low wall (Pos = its middle, Pos2 = half its width and height; Core/LowWalls.cs, Game/LowWallLook.cs)
         MartyrCast,
@@ -301,7 +304,11 @@ namespace Arena
         WindCatch,
         WindWave,
         WinterfallBack,  // the hurled Frost Lance spinning home (Pos = where it stood, Pos2.X = its owner, Radius = its reach; Core/Winterfall.cs)
-        WispNova,
+        WispFlight,  // the Wisp Lantern: a wisp out and back (Pos, Pos2 = the enemies it goes through, Radius = Game.WispPack, its flag: there are two; Dur = the whole way; Core/WispLantern.cs, Game/Views/Models/WispMoves.cs)
+        WispHaunt,  // ...one going into an enemy and staying (Pos = them, Pos2 = (their id, s on the way), Radius = Game.WispPack, its flag: on from another enemy)
+        WispHome,  // ...one coming home from an enemy (Pos = there, Pos2 = its owner, Radius = Game.WispPack, its flag: torn out; Dur = the way)
+        WispStep,  // ...a step of the chain starting (Pos = the player, Pos2 = (their id, the step, Game.WispBroken = dropped), Radius = how fast)
+        WispTear,  // ...a burst as they're torn out (Pos2 = (whose, 1 on the first of them), Radius = its reach)
         WwBurst,
         WwSplash,
         WyvernSlam,
@@ -847,6 +854,9 @@ namespace Arena
         LiveChainLink,
         LiveChainRun,
         LiveChainThrow,
+        LockUpBlast,  // Lock-Up (LockUp.cs, WispSoundBank.cs): blowing open, landing, thrown.
+        LockUpShut,
+        LockUpThrow,
         LumenWardCast,
         LungerDie,
         LungerLand,
@@ -1250,8 +1260,12 @@ namespace Arena
         WinterfallBurst,
         WinterfallLand,
         WinterfallThrow,  // The Frost Lance hurled, landing, bursting, on its way home (FrostSoundBank.cs). Sent.
+        WispDraw,  // The Wisp Lantern (WispLantern.cs, WispSoundBank.cs): the line drawing them out; one going into an enemy; one striking; a wisp sent; torn out.
+        WispEnter,
+        WispHit,
         WispRise,
         WispSend,
+        WispTear,
         WolfBark,
         WolfHowl,
         WolfWhistleShot,
@@ -2318,8 +2332,8 @@ namespace Arena
         public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5)
         public bool NoFrenzy;            // host: Legion's pack, which doesn't frenzy (the frenzy is for your other minions)
         public MinionDef Def => Kits.Get(Kind);
-        public bool Sent;                // host: a Wisp Lantern wisp sent out at something
-        public bool Returning;           // host: a wisp flying back to you
+        public bool Sent;                // host: an Imp Caller imp sent out at something
+        public bool Returning;           // host: one flying back to you (Apiary bees, soul imps, wyverns; Sent is still on)
         public int GoalEnemy;            // host: what it was sent at (0: just the point Goal)
         public V2 Goal;
         public float SentT;              // host: how long it has been out

@@ -90,7 +90,7 @@ namespace Arena
         public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)
         public const byte Bloom = 89;             // Sprite Staff: Bloom (SummonerAlts.cs)
         public const byte Uproot = 90;            // Treant Rod: Uproot (TreantRod.cs)
-        public const byte WispNova = 91;          // Wisp Lantern: Nova (SummonerAlts.cs)
+        public const byte LockUp = 91;            // Wisp Lantern: Lock-Up (LockUp.cs)
         public const byte RingDance = 92;         // Imp Caller: the Ring Dance begins (ImpCaller.cs)
         public const byte SpiritGale = 93;        // Spirit Fan: Spirit Gale (NinjaEngineerAlts.cs)
         public const byte BurstPool = 94;         // Gore Mortar: Burst Pool (HemomancerAlts.cs)
