@@ -132,7 +132,7 @@ namespace Arena
             if (charge != null && charge != b.Charge)
             {
                 b.Charge = charge;
-                if (b.Id == AbilityId.Gauntlet && now - b.At < 1f)  // (not the Rapier's Riposte, which goes by the same effect)
+                if (b.Id == AbilityId.Gauntlet && now - b.At < 1f)
                     KcGo(b, b.Id, KcCharge, now - charge.T);
             }
         }

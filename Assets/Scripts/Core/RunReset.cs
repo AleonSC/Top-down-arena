@@ -37,7 +37,7 @@ namespace Arena
             // enemies on their way in: a gate left opening would let its enemy out in the next run's countdown
             ResetPortals();  // SpawnPortals.cs, SpawnGates.cs
             // Knight and Soldier
-            excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windWaves.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
+            excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); windWaves.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
             glassMotes.Clear(); grapples.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
             // Ninja
             fangs.Clear(); starFlights.Clear(); tessenPetals.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); talismanBursts.Clear();
@@ -75,7 +75,7 @@ namespace Arena
         {
             arcLocalCd = ballLobCd = bearRushLocalCd = bloodletLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
-            forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = 0f;
+            forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = blindLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = replantLocalCd = rivetLocalCd = ringDanceCdLocal = scatLocalCd = 0f;

@@ -175,10 +175,7 @@ namespace Arena
                 DrawPourReady(game.Me);  // Downpour coming back, over your head (TwinPistolsLook.cs)
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Rapier)
-                {
                     DrawRapierPips(p);  // MeleeLooks.cs
-                    DrawRapierStance(p);
-                }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Quarterstaff)
                     DrawStaffPips(p);  // QuarterstaffLook.cs
@@ -1033,7 +1030,7 @@ namespace Arena
             {
                 PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
                 DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
-                DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
+                DrawRapierIdle(p, t);  // the Rapier in its hand (RapierLook.cs)
                 DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
                 DrawGreatsword(p);  // the Greatsword, at the ready or mid-move (GreatswordLook.cs)
                 DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)

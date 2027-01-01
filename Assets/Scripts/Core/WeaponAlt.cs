@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (10, 23 and 43 are free: they were the Kusarigama's whirl, Tear Gas and the Strider; the next new one is 105). The "classes" sim test (WeaponAltIdsTest,
+    /// number (10, 16, 18, 23 and 43 are free: they were the Kusarigama's whirl, the Rapier's Flourish and its old guard let go, Tear Gas and the Strider; the next new one is 105). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -18,9 +18,7 @@ namespace Arena
         public const byte Cast = 13;              // Censer: cast
         public const byte Hook = 14;              // Lance: hook
         public const byte Blowback = 15;          // Twin Rifle: Blowback
-        public const byte Flourish = 16;          // Rapier: Flourish
-        public const byte RapierOn = 17;          // Rapier: Riposte on
-        public const byte RapierOff = 18;         // Rapier: Riposte off
+        public const byte RapierStance = 17;      // Rapier: stance, by Passata or Riposte
         public const byte PullOn = 19;            // Air Cannon / Blood Lash: pull on
         public const byte PullOff = 20;           // Air Cannon / Blood Lash: pull off
         public const byte Double = 21;            // tank Alt (TankAlts.cs)

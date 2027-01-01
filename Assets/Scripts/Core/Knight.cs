@@ -10,11 +10,13 @@ namespace Arena
         public int Owner;
         public float Aim, Reach, HalfArc, Dmg, Knock, Delay;  // Knock 0 = the weapon's normal shove, by its size (MeleeHit.cs)
         public bool NoKnock;          // dazes but doesn't shove (the Flurry's jabs)
-        public int MaxTargets;        // 0 = everything in the arc; otherwise the nearest few (Rapier)
+        public int MaxTargets;        // 0 = everything in the arc; otherwise the nearest few (a Rapier's stab)
+        public HashSet<int> Only;     // just these, by id (who the Rapier's Passata marked)
+        public bool FollowAim;        // Aim is off wherever they're aiming as it lands (the Rapier)
         public float HealPerHit, HealRange;
         public int HealHits;          // most enemies a swing's healing counts (Quarterstaff)
         public float HealSpin;        // heals allies near you once per swing (Censer)
-        public bool Rapier, Heavy, Silent;
+        public bool Heavy, Silent;
         public bool FromWeapon;       // queued by the player's weapon (QueueSwing): the session recording credits its hits to the weapon
         public byte Great;            // a Greatsword hit (Game.GreatMove; GreatswordChain.cs): its hit cue, and the parry takes back one still winding up
         public int Waves;             // sword waves launched as it lands (the Greatsword's Crater with extra projectiles)
@@ -54,6 +56,9 @@ namespace Arena
         public byte LanceKind;        // a Lance move (LanceMove; Lance.cs): its hits are cued and spark, and what it shoves can Impact; the stance change takes back one still winding up
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
         public byte Ham;              // a Warhammer step (1 Sweep, 2 Upswing, 3 Slam; Warhammer.cs): its hit cue and push, and the parry takes back one still winding up
+        public Game.RapierBlow Rapier;  // a Rapier blow (Rapier.cs): its marks and Tempo; the parry and the switch take back one still winding up
+        public float RapierSide;      // the Rapier's: how much of its push goes sideways
+        public bool Skewer;           // stops enemy shots along its line, big ones too, a few of them (a Rapier's stab)
         public byte Halberd;          // a Halberd move (HbMove, or Game.HbHit...; Halberd.cs): its marks, and the parry and the switch take back one still winding up
         public bool Slice;            // a later part of the same move (a Halberd cut lands in slices): its first stands for it in the accuracy
         public byte Bulwark;          // a Bulwark Barrier hit (1-4 the chain, 6 Repulse; BulwarkBarrier.cs): the parry takes back a chain step still winding up
@@ -147,17 +152,8 @@ namespace Arena
                     FireArcKnuckles(p, aim, dmg, extra);  // the next punch, the Haymaker or the Counter Hammer (ArcKnuckles.cs)
                     break;
                 case WeaponId.Rapier:
-                {
-                    // Tempo sets how soon the next thrust comes: slow at 0, quick at full (Rapier.cs).
-                    p.FireCd = RapierCooldown(p);
-                    var s = NewSwing(p, aim, w.Reach, 36f, w.Damage * dmg);
-                    s.Rapier = true;
-                    s.Thrust = true;
-                    s.MaxTargets = 1 + extra;
-                    s.Sound = Sfx.RapierThrust;
-                    QueueSwing(s);
+                    FireRapier(p, dmg, extra);  // the stance's next step (Rapier.cs)
                     break;
-                }
             }
 
         }
@@ -199,6 +195,8 @@ namespace Arena
                 if (Players.TryGetValue(s.Owner, out p) && !p.Downed)
                 {
                     string was = CreditTo(s.FromWeapon ? "weapon" : null);
+                    if (s.FollowAim)
+                        s.Aim += p.Aim;
                     LandSwing(p, s);
                     dmgSrc = was;
                 }
@@ -256,7 +254,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0 || s.Rapier != null) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -277,12 +275,14 @@ namespace Arena
                 BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, s.Tip > 0f || s.Links > 0 || s.BlastPress != 0 ? LashRed : Defs.BulletColor(Defs.KnightSlash), s.Thrust ? -s.HalfArc : s.HalfArc, s.Heavy ? 0.24f : 0.16f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : s.Heavy ? Sfx.SwingHeavy : Sfx.SwingLight);
 
-            // Who's in the arc (the Rapier only takes the nearest few).
+            // Who's in the arc (a Rapier's stab only takes the nearest few).
             var hits = swingHits;
             hits.Clear();
             foreach (var e in AllFoes(by: p.Id))  // (with PvP on, the other players too: Pvp.cs)
             {
                 float d = e.Pos.DistanceTo(origin);
+                if (s.Only != null && !s.Only.Contains(e.Id))
+                    continue;
                 if (circle)
                 {
                     if (e.Pos.FartherThan(circleAt, s.Circle + e.Radius))
@@ -298,7 +298,7 @@ namespace Arena
                     // The Lance's box: from your body out to its reach, HalfWidth either side of the aim line.
                     V2 rel = e.Pos - origin;
                     float along = Dot(rel, dir), across = Math.Abs(Dot(rel, dir.Orthogonal()));
-                    if (along < -e.Radius - p.Def.BodyR || along > s.Reach + e.Radius || across > s.HalfWidth + e.Radius)
+                    if (along < (s.Skewer ? 0f : -e.Radius - p.Def.BodyR) || along > s.Reach + e.Radius || across > s.HalfWidth + e.Radius)
                         continue;
                     // A Katana dash-cut that runs past an enemy's centre cuts it from behind: a shield facing you can't stop it.
                     V2 blockFrom = s.KatanaMove == 1 && along < s.Reach ? origin + dir * s.Reach : origin;
@@ -320,7 +320,7 @@ namespace Arena
                 }
                 hits.Add(e);
             }
-            GateLockStrike(q =>  // a Warden gate's lock in reach takes the swing as a target LockW wide (Warden.cs)
+            if (s.Only == null) GateLockStrike(q =>  // a Warden gate's lock in reach takes the swing as a target LockW wide (Warden.cs)
             {
                 float lr = LockW / 2f;
                 if (circle)
@@ -352,7 +352,7 @@ namespace Arena
                 hits.RemoveRange(s.MaxTargets, hits.Count - s.MaxTargets);
             }
 
-            bool news = s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
+            bool news = s.Rapier != null ? hits.Count > 0 && RapierLands(p, s, hits) : s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
             if (s.FromWeapon)  // the session's accuracy counts the weapon's swings, not an ability's
             {
                 if (!s.Slice)
@@ -389,8 +389,6 @@ namespace Arena
             }
             if (s.Nun && hits.Count > 0)
                 BroadcastSound(Sfx.NunHit);  // a Nunchaku stick landed (the step's own sound was sent at the press)
-            if (s.Rapier && hits.Count > 0)
-                RapierGainTempo(p, hits.Count);
             if (s.Knuckle > 0)
                 KnuckleLands(p, s, hits);  // an Arc Knuckles blow: up in the air, down again, its crack, your hit-pause and shake (ArcKnuckles.cs)
             if (s.Bulwark > 0 && hits.Count > 0)
@@ -437,6 +435,11 @@ namespace Arena
                 {
                     if (knock > 0f && !nailed && !Heavy(e))
                         KnockEnemy(e, HamKnockDir(s, (e.Pos - (circle ? circleAt : origin)).Normalized(), dir) * knock);
+                }
+                else if (s.Rapier != null)  // a cut outward and along its swing, a stab ahead (Rapier.cs)
+                {
+                    if (knock > 0f && !Heavy(e))
+                        KnockEnemy(e, RapierKnockDir(s, AwayFrom(e.Pos, origin, dir), e.Pos - origin, dir) * knock);
                 }
                 else if (s.Drive)
                 {
@@ -491,10 +494,10 @@ namespace Arena
 
             if (s.Deflect)
                 DeflectBullets(p, origin, s.Aim, s.Reach + p.Def.BodyR * 0.5f, s.HalfArc);
-            else if (s.Rapier)
+            else if (s.Skewer)
             {
-                // The Rapier skewers enemy bullets along its line (big ones too, never red aimed shots). They add no Tempo.
-                int skewered = CutBullets(origin, s.Aim, s.Reach + p.Def.BodyR * 0.5f, s.HalfArc, true, RapierSkewerWidth, RapierSkewerMax + p.Stats.SkewerBonus);  // Duelist's Edge: one more
+                // The Rapier's stab skewers enemy bullets along its line (big ones too, never red aimed shots). They add no Tempo.
+                int skewered = CutBullets(origin, s.Aim, s.Reach + p.Def.BodyR * 0.5f, 0f, true, RapierSkewerWidth, RapierSkewerMax + p.Stats.SkewerBonus);  // Duelist's Edge: one more
                 if (skewered > 0)
                     BroadcastFx(FxKind.Spark, origin + dir * (s.Reach * 0.6f), new Rgba(1f, 1f, 1f), 14f, 0.2f, Sfx.None);
             }
@@ -629,8 +632,8 @@ namespace Arena
                 Desc = "Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.\n\nAlternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back." },
             new WeaponDef { Id = WeaponId.Greatsword, BotAlt = SkewerBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = GreatReach, Melee = true, ExtraDesc = "+1 sword wave: the Crater launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
                 Desc = "Primary Fire: An eight-step flurry with a sword too heavy to stop. It drags you along, throws enemies in the air and ends in a crater.\n\nAlternative Fire: Skewer up to five enemies on the blade and hurl them at your cursor." },
-            new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "Skewers 1 more enemy behind the first", Name = "Rapier", FireInterval = 0.48f,  // the first thrust; Tempo makes them quicker (Rapier.cs)
-                Desc = "Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.\n\nAlternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves." },
+            new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "+1 enemy for every stab of Point, and +10% damage on every other move", Name = "Rapier", FireInterval = 0.36f,  // the Thrust; Tempo makes every move quicker (Rapier.cs)
+                Desc = "Primary Fire: A chain of four by stance. Point stabs down one line, Edge cuts all round you. Every hit builds Tempo, which speeds you up.\n\nAlternative Fire: Change stance with a move. Passata spins straight through the crowd, Riposte sends shots back and lunges." },
             new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
                 Desc = "Primary Fire: Sky Breaker: jab, cross, hook, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.\n\nAlternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. Kill what you caught and half the cooldown comes back." },
         };
@@ -685,7 +688,7 @@ namespace Arena
                 Apply = s => { s.FangTimeMult += 0.25f; s.FangDmgMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Greatsword }, MaxStacks = 2, Name = "Lunar Arc", Desc = "Skewer and Hurl reaches and throws 25% farther and hits 30% harder",
                 Apply = s => { s.SkewerRangeMult += 0.25f; s.SkewerDmgMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Rapier }, MaxStacks = 2, Name = "Duelist's Edge", Desc = "Each thrust skewers 1 more bullet, and Tempo holds 0.5 s longer",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Rapier }, MaxStacks = 2, Name = "Duelist's Edge", Desc = "Each stab skewers 1 more bullet, and Tempo holds 0.5 s longer",
                 Apply = s => { s.SkewerBonus += 1; s.TempoHoldBonus += 0.5f; } },
             new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 1, Name = "Counter Hammer", Desc = "A perfect parry arms the Arc Knuckles' Counter Hammer: your next click is a gold slam that knocks back and stuns",
                 Apply = s => s.CounterHammer = true },

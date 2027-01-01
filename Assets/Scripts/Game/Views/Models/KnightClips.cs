@@ -125,24 +125,7 @@ namespace Arena
                     + "|w 0 -10,.12 14,.18 -8,.6 10|R 0 -17 9 0,.1 -17 9 0,.18 -20 9 0,.42 -20 9 0,.6 -10 8 0|L 0 11 -8 0,.08 11 -8 0,.13 14 -8 5,.18 21 -8 0,.42 21 -8 0,.6 9 -7 0")
                 { Guards = 3, Whole = true, Light = Game.BbGlow, Deep = new Rgba(0.12f, 0.3f, 0.75f) },
 
-            [WeaponId.Rapier] = new KmSet(
-                "c 0 4|n 0 5|w 0 -36|b 0 0 12|l 0 0 0 16|R 0 10 3|L 0 -9 -4",  // en garde: side on, the free hand up behind
-                // 1 the lunge, at the heart
-                "h 0 0,.05 5 0 6,.16 4 0 6,.33 0|b 0 0 12,.05 0 -4,.16 0 -4,.33 0 12|l 0 0 0 16,.05 4 0 0,.16 4 0 0,.34 0 0 16|c 0 4,.05 10,.16 10,.35 4|n 0 5,.05 26,.16 24,.35 5|w 0 -36,.05 -52,.16 -50,.35 -36|R 0 10 3,.05 23 3 0,.17 23 3,.35 10 3|L 0 -9 -4,.05 -15 -6,.17 -15 -6,.35 -9 -4",
-                // 2 under the guard, sunk on the front knee
-                "h 0 0,.05 6 0 -7,.16 5 0 -7,.33 0|b 0 0 12,.05 0 5,.16 0 5,.33 0 12|l 0 0 0 16,.05 4 0 8,.16 4 0 8,.34 0 0 16|c 0 4,.05 14,.16 14,.35 4|n 0 5,.05 38,.16 36,.35 5|w 0 -36,.05 -56,.16 -54,.35 -36|s .02 0,.05 7,.16 7,.35 0|R 0 10 3,.05 21 4 0,.17 21 4,.35 10 3|L 0 -9 -4,.05 -17 -5,.17 -17 -5,.35 -9 -4",
-                // 3 over the top, up on the toes
-                "h 0 0,.05 5 0 14,.16 4 0 13,.33 0|b 0 0 12,.05 0 -10,.16 0 -9,.33 0 12|l 0 0 0 16,.05 6 0 20,.16 6 0 20,.34 0 0 16|u 0 0,.04 4,.12 3,.2 0|c 0 4,.05 1,.16 2,.35 4|n 0 5,.05 32,.16 28,.35 5|w 0 -36,.05 -20,.16 -20,.35 -36|R 0 10 3,.05 20 2 0,.17 20 2,.35 10 3|L 0 -9 -4,.05 -17 -4 6,.14 -15 -4 5,.24 -12 -4 0,.35 -9 -4",
-                // 4 a Flourish swing to its right
-                "h 0 0 0 8,.06 4 0 4,.17 3 0 8,.33 0|b 0 0 30,.05 0 -4,.11 0 14,.17 0 22,.33 0 12|l 0 0 0 12,.1 4 0 18,.34 0 0 16|y 0 -30,.1 26,.17 28,.35 0|w 0 -56,.1 -6,.17 -4,.35 -36|c 0 3,.05 8,.17 5,.35 4|n 0 4,.05 20,.17 8,.35 5|R 0 12 5,.05 15 5 3,.1 18 4 0,.2 18 4,.35 10 3|L 0 -9 -5,.2 -10 -6,.35 -9 -4|e 0 0,.01 1,.1 1,.15 0",
-                // 5 and back to its left
-                "h 0 0 0 4,.06 4 0 5,.17 3 0 0,.33 0|b 0 0 26,.05 0 10,.11 0 -10,.17 0 -6,.33 0 12|l 0 0 0 18,.1 2 0 8,.34 0 0 16|y 0 28,.1 -28,.17 -32,.35 0|w 0 -4,.1 -56,.17 -58,.35 -36|c 0 5,.05 3,.17 8,.35 4|n 0 8,.05 4,.17 22,.35 5|R 0 18 4,.05 15 4 4,.1 13 5 0,.2 13 5,.35 10 3|L 0 -10 -6,.05 -8 -6,.2 -8 -6,.35 -9 -4|e 0 0,.01 1,.1 1,.15 0",
-                // 6 the Riposte stance (its charge, 0 to 1): the blade up across, the weight sinking onto the back foot
-                "h 0 -4 0 10,1 -9 0 13|b 0 0 58,.4 0 40,1 0 4|l 0 0 0 16,1 6 0 14|c 0 7,1 13|n 0 0,1 -6|y 0 0,1 -10|w 0 -44,1 -60|s 0 -3,1 -8|R 0 9 3,1 11 3|L 0 -12 -5,1 -16 -6",
-                // 7 the Riposte's lunge (0.15: it lands): laid out flat behind the point
-                "h 0 0,.03 6 0 8,.15 6 0 6,.3 5 0 4,.5 0|b 0 0 2,.03 0 -2,.3 0 -3,.5 0 12|l 0 0,.03 8 0 4,.3 6 0 2,.5 0 0 16|c 0 10,.04 2,.14 4,.17 14,.32 13,.55 4|n 0 0,.04 52,.14 50,.17 38,.32 34,.55 5|w 0 -60,.04 -50,.32 -52,.55 -36|u 0 0,.05 7,.12 6,.155 0"
-                    + "|R 0 11 3 0,.04 18 3 6,.13 22 3 4,.16 25 3 0,.34 25 3,.55 10 3|L 0 -16 -6 0,.04 -22 -4 10,.13 -22 -4 8,.17 -18 -6 0,.34 -18 -6,.55 -9 -4")
-                { OneHand = true, Slip = 2f, Wide = 34f, Light = new Rgba(0.9f, 0.86f, 1f), Deep = new Rgba(0.45f, 0.35f, 0.85f), Rare = new Rgba(1f, 0.84f, 0.5f) },
+            [WeaponId.Rapier] = RpSet(),  // (RapierMoves.cs)
 
             [WeaponId.Warhammer] = new KmSet(
                 "c 0 5|n 0 9|w 0 6|R 0 -8 9|L 0 8 -7",
@@ -236,35 +219,6 @@ namespace Arena
             else if (caught != null)
             {
                 o.Clip = 8; o.T = caught.T - BbLegTime(caught); o.By = caught;
-            }
-        }
-
-        readonly Dictionary<int, KmThrust> kmThrusts = new Dictionary<int, KmThrust>();
-        struct KmThrust { public Effect Fx; public int N; }  // the Rapier's last thrust, and how many before it
-
-        void KmRapier(Player p, ref KmMove o)
-        {
-            foreach (var fx in FxOf(FxKind.GauntletCharge))  // (the Riposte's lunge: Rapier.cs)
-                if (fx.Kind == FxKind.GauntletCharge && fx.T < fx.Dur && Mathf.RoundToInt(fx.Radius) == p.Id)
-                {
-                    float d = Mathf.Max(0.05f, fx.Dur - 0.8f);
-                    if (fx.T > d + 0.35f || o.By != null && fx.T > o.T)
-                        continue;
-                    o.Clip = 7; o.T = fx.T < d ? fx.T / d * 0.15f : 0.15f + fx.T - d; o.By = fx; o.Into = 0.03f;
-                }
-            if (meleeNewest.TryGetValue(p.Id, out var cut) && cut.Kind == FxKind.Slash && cut.T < Mathf.Min(cut.Dur, 0.36f) && meleeSeen.TryGetValue(cut, out var seen) && seen.Weapon == WeaponId.Rapier && (o.By == null || cut.T < o.T))
-            {
-                kmThrusts.TryGetValue(p.Id, out var last);
-                if (last.Fx != cut)
-                    kmThrusts[p.Id] = last = new KmThrust { Fx = cut, N = last.N + 1 };
-                bool thrust = cut.Radius < 0f;
-                o.Clip = thrust ? 1 + (last.N * 7 / 3) % 3 : seen.Sign > 0f ? 4 : 5;
-                o.T = cut.T; o.By = cut; o.Into = 0.035f;
-                o.Rare = !thrust || p.RapierTempo >= Game.RapierTempoMax;
-            }
-            else if (p.RapierGuard && o.By == null)
-            {
-                o.Clip = 6; o.T = p.RapierCharge / 255f; o.By = kmThrusts; o.Into = 0.12f;
             }
         }
 
