@@ -278,6 +278,7 @@ namespace Arena
             DrawChains();      // Chain Light's chain and its Chain Wheel (Views/Models/ChainMoves.cs)
             DrawSerpentsFlat();  // the Ofuda's Paper Serpent, from above (Views/Models/SerpentMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
             DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)
             DrawChalk();       // the Spirit Chalk's Living Drawings and its Whale Breach (Views/Models/ChalkMoves.cs)
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
@@ -364,6 +365,7 @@ namespace Arena
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)
+            NunFloor();              // the Nunchaku's cracks and dents (NunchakuFxLook.cs)
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
@@ -692,10 +694,10 @@ namespace Arena
                 DrawHealingCoat(p, t);  // a Sanguine Orb's healing blood (HemomancerLook.cs)
                 EfEnd();
             }
-            if (p.NeedleN > 0)
+            if (p.NeedleN > 0 && !Ef3D)
             {
                 EfZone(p.Disp);
-                DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs)
+                DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs; the 3D view's: NeedleMoves.cs)
                 EfEnd();
             }
             if (p.Weapon.Id == WeaponId.Katana)  // where you are in the combo (KatanaLook.cs)
@@ -1044,7 +1046,7 @@ namespace Arena
                 DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)
                 DrawTwinIdle(p, t);  // the Twin Blades' sabres held at the ready (TwinBladesLook.cs)
                 DrawKnuckleIdle(p, t);  // the Arc Knuckles up in a guard (ArcKnucklesLook.cs)
-                DrawNunIdle(p, t);  // the Nunchaku tucked, swung or spinning its guard (NunchakuLook.cs)
+                DrawNunIdle(p, t);  // the Nunchaku at rest, swung or spinning as wheels (NunchakuLook.cs)
                 DrawNodIdle(p, t);  // the Nodachi at the ready or mid-step (NodachiLook.cs)
                 DrawVgIdle(p, t);  // the Vowguard's sword and shield at the ready or mid-step (VowguardLook.cs)
             }

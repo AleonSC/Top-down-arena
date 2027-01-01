@@ -24,7 +24,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # QUICKMET=<n> (the lobby's Quick Play tab with n bosses beaten; mode lobby).
 # TUTORIAL=<lesson 0-4>,<steps done> (the first-run tutorial prompt; mode hud).
 # RAILGUN=<s> (the Railgun's scripted shot: RAILHOLD=<s> held, default 1.6; RAILAIM=<deg>; RAILHEAT=<0-100>; RAILDUMP=1 Heat Dump instead; mode hud).
-# NEEDLES=<s> (the Healer Ninja's Acupuncture Needles: healing needles through a grunt into a teammate, Bloodletting in two grunts; mode hud, 3 players, ZOOM=2.2).
+# NEEDLEPLAY (the Acupuncture Needles in the real game): needleclip.sh.
 # OFUDA=<s> (the Healer Ninja's Ofuda: a Torii Gate ahead, then the Paper Serpent through it round a grunt and a hurt teammate; mode hud, 3 players, ZOOM=1.6).
 # ARCLOCK=<s> (Arc Lightning's lock-on, the spark rider on a clean floor: hold from 0, let go at 1.5 s; ARCFORK=1 the Forked Volley instead; mode hud).
 # OATHPICK=1|0 (Guardian's Oath waiting for the click: cursor on an ally, or off; mode hud, 3 players).
@@ -158,7 +158,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # BONESPEAR=<s> (the Hemomancer DPS Blood Brawler that long into its loop: the seven moves from 0 s, the Puppet Flail at 3.4, its slam at 5.0; BSAIM=<deg> tilts it; BSHAND=1 centres on the bleeding hand; BloodBrawlerLook.cs).
 # EMBOLUS=<s> (the Hemomancer DPS Embolus Spears that long into the mockup's loop: throws at 0 and 0.3 s, recall at 1.7 s, throws at 2.6 and 2.9 s, Alt burst at 4.1 s; ESAIM=<deg> tilts the aim; EmbolusLook.cs).
 # NODACHI=<s> (the Tank Ninja Nodachi that long after Fire is first held: NODGUARD=1 starts in Mamori with shots flying in, NODALT=<s> presses Alt then; NodachiLook.cs).
-# NUNCHAKU=<s> (the Ninja DPS Nunchaku, Twin Storm, that long into the mockup's loop: Fire held 0-1.85 s for the combo, Alt at 2.1 s (the Twin Windmill swats shots from the right), the Twin Counter at 3.7 s; NunchakuLook.cs).
+# NUNCHAKU=<s> (the Ninja DPS Nunchaku that long into a loop: Fire held 0-2.3 s for the Storm's chain, Alt at 2.7 s (Rotor; its wheels send shots back), Fire 4.4-6.8 s for the Windmill's, Alt at 7.5 s (Hammerfall))
 # BULWARK=<s> BBMODE=chain|guard|brace|repulse|melee (the Tank Knight's Bulwark Barrier that long into a scene: Fire held (the chain, the Shield Throw from about 1.8 s), shots at the plate, braced soaking them, a full-Ram Repulse let go at 0.3 s, or braced with Brutes walking into the plate; mode hud; BulwarkBarrierLook.cs).
 # FROSTLANCE=<s> (the Tank Elementalist's Frost Lance that long into its chain, Fire held: Shiver Crescent at 0, Backhand Rime 0.34 s, Crystal Row 0.72 s, Shatterquake 1.2 s; FLALT=1: Winterfall at 0; FLCHILL=<n> chill on the grunts; mode hud; FrostLanceLook.cs).
 # BLOODBLAST=<s> (the Tank Hemomancer's Blood Blast chain that long in; BBSTEP=n start step, BBALT=1 Crimson Tide, BBSTACKS=n BBKILL=<s> the Blood Vortex; mode hud, ZOOM=1.8).

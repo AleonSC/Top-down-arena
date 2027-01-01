@@ -36,7 +36,7 @@ namespace Arena
         public const byte DangerClose = 34;       // Grenade Launcher: Danger Close
         public const byte HoneyOn = 35;           // Honeybee Staff: on
         public const byte HoneyOff = 36;          // Honeybee Staff: off
-        public const byte NunGuard = 37;          // Nunchaku: guard
+        public const byte NunStance = 37;         // Nunchaku: stance
         public const byte WcStance = 38;          // Wind Clash: stance, by Tailwind or Thunderclap
         public const byte Embolus = 39;           // Embolus Spears
         public const byte BraceOn = 40;           // Bulwark Barrier: brace on
@@ -66,7 +66,7 @@ namespace Arena
         public const byte ArmBash = 66;           // Iron Armadillo: bash
         public const byte BumbleBurst = 67;       // Bumble Remote: burst
         public const byte HiveCall = 68;          // Hive Censer: call
-        public const byte Bloodlet = 69;          // Acupuncture Needles: bloodletting
+        public const byte StrawDoll = 69;         // Acupuncture Needles: the Straw Doll (StrawDoll.cs)
         public const byte Clot = 70;              // Blood Golem: Hurl Clot (BloodGolem.cs)
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)

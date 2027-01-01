@@ -16,10 +16,13 @@ namespace Arena
         sealed class NjMove
         {
             readonly string s;
+            readonly float from, to;
             KtClip c;
-            NjMove(string s) { this.s = s; }
+            NjMove(string s, float from = 0f, float to = 0f) { this.s = s; this.from = from; this.to = to; }
             public static implicit operator NjMove(string s) => new NjMove(s);
-            public KtClip Clip => c ?? (c = new KtClip(s));
+            /// What goes on in `s` from one time to another.
+            public static NjMove Part(string s, float from, float to) => new NjMove(s, from, to);
+            public KtClip Clip => c ?? (c = to > 0f ? new KtClip(s).Part(from, to) : new KtClip(s));
         }
 
         sealed class NjBody
@@ -33,14 +36,14 @@ namespace Arena
             public V2 Mv;
             // what this screen last saw it do
             public Effect Step, Cast;         // its combo's newest step, its newest ability
-            public float Threw = -9f, Took = -9f, Gap, Snap = -9f;  // its newest throw, the one its body last made, the time between two, the needles' last snap
+            public float Threw = -9f, Took = -9f, Gap;  // its newest throw, the one its body last made, the time between two
             public float Orbit = -1f;         // the Fuma Shuriken's last lash
             public float Turned;              // the Kusarigama's KsBody.Yaw in Now
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
-            // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Paper Serpent held and the last Torii Gate; the kunai's mark, and where it was itself
-            public bool AltOn, Alt, AltThrew, Charm;
+            // its Alt (NinjaAlts.cs): on, the move it's in is one; the Paper Serpent held and the last Torii Gate; the kunai's mark, and where it was itself
+            public bool AltOn, Alt, Charm;
             public bool Pair, Rode; public float Draws, Rides, Cups;  // the Shuriken's (StarMoves.cs): its newest throw was two stars; on the Great Star a frame ago; how far into drawing a route, riding it, waiting for its stars
             public int Gate;
             public float AltKeep, MarkAt = -9f;
@@ -157,15 +160,7 @@ namespace Arena
                 "h 0 0 14 26,.08 -4 10 24,.2 0 26 32,.4 0 26 30,.56 -6 19 32|b 0 90 0,.4 90 10,.56 150 40|l 0 10 -8 28,.08 8 4 24,.2 0 -26 32,.4 0 -26 30,.56 18 -6 27|y 0 0,.08 -24,.42 360|u .06 0,.2 7,.32 7,.42 0|c 0 7,.08 11,.2 2,.42 11,.6 7|n 0 14,.08 22,.2 2,.42 22,.6 13"
                     + "|w 0 0,.42 0,.6 40|R 0 -8 12 0,.08 -6 13 0,.2 -3 8 7,.34 -6 12 4,.42 -12 13 0,.6 -13 9|L 0 8 -12 0,.08 8 -12 0,.2 4 -7 8,.34 8 -12 4,.42 13 -13 0,.6 12 -7",
             },
-            [WeaponId.AcupunctureNeedles] = new NjMove[]
-            {
-                // both arms swung back, and snapped forward
-                "h 0 16 12 32,.07 -5 22 40,.125 -15 20 43,.17 26 7 32,.23 24 8 31,.42 14 14 33|b 0 0 10,.07 100 60,.125 150 62,.17 0 -8,.23 0 -4,.42 -10 20|l 0 16 -12 32,.07 -5 -22 40,.125 -15 -20 43,.17 26 -7 32,.23 24 -8 31,.42 4 -22 33"
-                    + "|c 0 0,.125 -2,.17 4,.23 3,.42 -1|n 0 8,.07 -8,.125 -16,.17 28,.23 22,.42 5|w 0 0,.23 0,.42 12|s 0 0|u 0 .6,.125 3,.17 .6|R 0 0 1.5 0,.125 -3 2 0,.17 -5 3 0,.42 0 1.5 0|L 0 5 -4 9,.125 6 -5 14,.17 11 -5 5,.42 5 -4 10.5",
-                // the ones between, flicked out of the hands still ahead
-                "h 0 23 9 33,.02 20 10 36,.065 27 7 31,.12 24 8 31,.34 14 14 33|b 0 0 10,.02 0 50,.065 0 -14,.12 0 -4,.34 -10 20|l 0 23 -9 33,.02 20 -10 36,.065 27 -7 31,.12 24 -8 31,.34 4 -22 33"
-                    + "|c 0 3,.065 3.5,.34 -1|n 0 20,.02 16,.065 26,.12 21,.34 5|w 0 0,.12 0,.34 12|s 0 0|u 0 .6|R 0 -5 3 0,.34 0 1.5 0|L 0 11 -5 5,.34 5 -4 10.5",
-            },
+            [WeaponId.AcupunctureNeedles] = PinMoves,  // NeedleMoves.cs
             [WeaponId.SpiritFan] = new NjMove[]
             {
                 // swept up from the low left, on the toes
@@ -228,13 +223,41 @@ namespace Arena
                 "B 0 0 10,.06 0 16,.22 -6 -12,.42 -4 0,.62 0 0|E 0 0,.06 2,.22 6,.42 9,.62 8|c 0 6,.05 9,.12 1,.26 12,.36 11,.62 8|n 0 10,.06 20,.16 -10,.28 20,.62 6|w 0 40,.06 46,.22 -40,.34 10,.62 40|u .03 0,.13 12,.24 0"
                     + "|R 0 -12 10 0,.12 -8 10 8,.24 -20 11 0,.62 -15 7|L 0 9 -10 0,.14 12 -8 8,.26 16 -9 0,.62 14 -5",
             },
-            [WeaponId.Nunchaku] = new NjMove[]
+            [WeaponId.Nunchaku] = new NjMove[]  // the Storm's four and Hammerfall, the Windmill's four and Rotor (NunchakuMotion.cs)
             {
-                "B 0 -10 0,.1 14 0,.3 4 0|E 0 8,.05 10,.1 0|c 0 3,.05 1,.1 9,.3 6|n 0 -6,.05 -12,.1 38,.3 28|w 0 34,.05 42,.1 -34,.3 -10|R 0 -9 7,.1 -14 7,.3 -9 7|L 0 7 -6,.05 9 -6 5,.1 15 -6 0,.3 8 -7",
-                "B 0 6 24,.05 8 28,.14 -8 -24,.32 0 0|E 0 -3,.14 4,.32 0|c 0 7,.05 9,.14 3,.32 6|n 0 34,.14 4,.32 26|w 0 -36,.05 -44,.14 40,.32 10|r 0 0,.14 -10,.32 0|R 0 8 7 0,.08 12 8 10,.14 19 6 20,.2 14 7 12,.3 -8 8 0|L 0 -4 -5 0,.3 6 -7 0",
-                "B 0 0 20,.12 0 -20,.25 0 20,.38 0 -20,.5 0 0|E 0 2|c 0 6,.12 4,.25 7,.38 4,.5 7|n 0 26|w 0 30,.12 -30,.25 30,.38 -30,.5 0|s 0 10,.12 -10,.25 10,.38 -10,.5 0|R 0 -6 7,.25 6 8 0,.5 -9 7|L 0 6 -7,.25 -6 -8 0,.5 8 -7",
-                "B 0 0 0,.35 -24 0,.44 20 0,.75 4 0|E 0 4,.35 16,.44 -5,.75 0|c 0 8,.12 11,.3 -2,.44 12,.6 10,.75 7|n 0 24,.3 -28,.44 52,.6 40,.75 30|w 0 0|y .12 0,.36 -360|u .1 0,.25 20,.36 16,.44 0"
-                    + "|R 0 -6 7 0,.12 -6 7 0,.25 -8 4 12,.35 -9 4 13,.44 -12 9 0|L 0 6 -7 0,.12 6 -7 0,.25 -2 -4 13,.35 -6 -4 13,.44 11 -9 0",
+                // Double Snap: each cocked by the ear and cracked straight out on its chain
+                "c 0 5,.05 3,.14 9,.21 7,.29 10,.54 8|n 0 20,.06 4,.14 36,.21 26,.29 40,.54 40|w 0 24,.06 42,.14 -34,.2 -40,.29 34,.54 24|R 0 -10 8,.14 -15 8,.3 -15 8,.54 -11 8"
+                    + "|L 0 8 -7,.05 11 -7 5,.13 17 -7 0,.36 17 -7 0,.54 9 -8",
+                // Coil: both wrapped round its own body, and the whole of it unwound
+                "y .1 0,.15 30,.5 -360|c 0 6,.13 12,.28 1,.5 10,.7 8|n 0 24,.13 34,.28 4,.5 20,.7 44|w 0 0,.15 -30,.24 10,.5 24|s 0 0|u .14 0,.28 9,.42 0"
+                    + "|R 0 -10 8 0,.15 -9 10 0,.28 -4 8 6,.46 -13 10 0,.7 -11 8 0|L 0 8 -8 0,.15 7 -10 0,.28 3 -8 7,.46 12 -10 0,.7 9 -8 0",
+                // Drumroll: overhand, right and left, six beats down, walking over them
+                "c 0 6,.09 2,.19 11,.24 5,.29 11,.34 5,.39 11,.44 5,.49 11,.54 5,.59 11,.64 5,.7 13,.92 8"
+                    + "|n 0 20,.09 4,.19 36,.24 26,.29 38,.34 26,.39 38,.44 26,.49 38,.54 26,.59 38,.64 24,.7 46,.92 44|w 0 20,.09 30,.19 -24,.29 24,.39 -24,.49 24,.59 -24,.7 26,.92 24"
+                    + "|R 0 -10 8 0,.14 -12 8 0,.24 4 8 6,.3 12 8 0,.44 -4 8 0,.54 4 8 6,.6 12 8 0,.92 -11 8 0"
+                    + "|L 0 8 -8 0,.14 13 -8 0,.3 -6 -8 0,.38 4 -8 6,.45 13 -8 0,.6 -4 -8 0,.66 6 -8 6,.72 15 -8 0,.92 9 -8 0",
+                // Thunderclap: arms thrown wide, off the floor, and both brought together
+                "c 0 6,.12 13,.25 -2,.4 13,.66 12,1.04 8|n 0 24,.12 30,.26 -22,.4 44,.66 38,1.04 44|w 0 24,.14 0,.7 0,1.04 24|u .13 0,.26 15,.34 11,.4 0"
+                    + "|R 0 -10 8 0,.13 -11 9 0,.27 -12 8 10,.4 -14 11 0,.7 -14 11 0,1.04 -11 8 0|L 0 8 -8 0,.13 8 -9 0,.27 -2 -8 13,.4 14 -11 0,.7 14 -11 0,1.04 9 -8 0",
+                // Hammerfall: straight up off the wheels, and both brought down out of it
+                "u .14 0,.3 44,.42 48,.48 34,.54 0|c 0 7,.13 15,.28 -4,.44 0,.54 16,.8 14,1.06 8|n 0 14,.13 36,.3 -14,.44 -36,.54 56,.8 48,1.06 44|w 0 0,.8 0,1.06 24|s 0 0"
+                    + "|R 0 -9 8 0,.13 -10 9 0,.3 -12 7 10,.44 -14 8 16,.54 -14 11 0,.82 -14 11 0,1.06 -11 8 0"
+                    + "|L 0 9 -7 0,.13 10 -9 0,.3 0 -7 18,.44 -4 -8 20,.54 13 -11 0,.82 13 -11 0,1.06 9 -8 0",
+                // Buzzsaw: the right wheel stood up and leaned into them; the left keeps the guard
+                "u 0 0|c 0 6,.09 5,.19 12,.42 12,.62 6|n 0 14,.09 2,.19 36,.42 38,.62 14|w 0 10,.09 40,.19 -36,.42 -40,.62 10|s 0 0|R 0 -9 8 0,.19 -17 8 0,.44 -17 8 0,.62 -9 8 0"
+                    + "|L 0 9 -7 0,.1 12 -7 6,.18 18 -7 0,.44 18 -7 0,.62 9 -7 0",
+                // Gate: the wheels run into each other, and burst apart
+                "u 0 0,.14 4,.24 0|c 0 7,.13 11,.25 6,.42 7,.64 7|n 0 14,.13 32,.25 -4,.42 2,.64 14|w 0 0|s 0 0|R 0 -9 8 0,.13 -8 7 0,.25 -13 13 0,.44 -13 13 0,.64 -9 8 0"
+                    + "|L 0 9 -7 0,.13 10 -6 4,.25 13 -12 0,.44 13 -12 0,.64 9 -7 0",
+                // Crosswind: arms out, the wheels laid flat, and twice round
+                "y .1 0,.18 -20,.8 -720|u 0 0,.2 3,.7 3,.8 0|c 0 7,.14 12,.4 4,.66 4,.8 11,1 7|n 0 14,.14 22,.4 4,.66 4,.8 20,1 14|w 0 0|s 0 0,.3 -8,.66 -8,.8 0"
+                    + "|R 0 -9 8 0,.16 -9 12 0,.3 -3 8 5,.64 -3 8 5,.8 -11 11 0,1 -9 8 0|L 0 9 -7 0,.16 10 -12 0,.3 3 -8 3,.64 3 -8 3,.8 12 -11 0,1 9 -7 0",
+                // Long Link: hooked end to end, once round overhead, and the whole length brought down
+                "u 0 0,.44 0,.52 11,.59 0|c 0 7,.16 10,.34 5,.5 -2,.6 15,.94 14,1.24 7|n 0 14,.16 2,.36 -8,.5 -26,.6 50,.94 46,1.24 14|w 0 0,.16 -24,.34 24,.5 0|s 0 0,.18 -6,.34 6,.5 0"
+                    + "|R 0 -9 8 0,.16 -10 10 0,.44 -10 10 0,.6 -16 9 0,.96 -16 9 0,1.24 -9 8 0|L 0 9 -7 0,.16 10 -9 0,.42 10 -9 0,.52 8 -7 11,.6 17 -8 0,.96 17 -8 0,1.24 9 -7 0",
+                // Rotor: both overhead like a helicopter's blades, up, over them and down
+                "u .12 0,.3 44,.46 52,.6 40,.74 0|c 0 8,.12 15,.26 -3,.6 -2,.74 15,1.04 7|n 0 30,.12 20,.3 4,.6 10,.74 32,1.04 14|w 0 20,.14 0,1.04 0|s 0 0,.3 -6,.46 6,.6 0"
+                    + "|R 0 -10 8 0,.12 -9 9 0,.3 -6 6 12,.58 -2 7 8,.74 -11 12 0,1.04 -9 8 0|L 0 8 -8 0,.12 9 -9 0,.3 3 -6 18,.58 8 -7 10,.74 11 -12 0,1.04 9 -7 0",
             },
         };
 
@@ -247,7 +270,6 @@ namespace Arena
             {
                 case WeaponId.Shuriken: case WeaponId.DragonFangKunai: return 0.11f;
                 case WeaponId.FumaShuriken: return move == 0 ? 0.31f : 0f;
-                case WeaponId.AcupunctureNeedles: return move == 0 ? 0.17f : 0.065f;
                 case WeaponId.SpiritFan: return 0.13f;
                 default: return 0f;
             }
@@ -295,7 +317,6 @@ namespace Arena
                 case WeaponId.Shuriken: return Game.IsSkipStar(shot);  // (the Great Star: StarMoves.cs)
                 case WeaponId.DragonFangKunai: return shot == Defs.DragonFang;
                 case WeaponId.FumaShuriken: return shot == Defs.FumaStar;
-                case WeaponId.AcupunctureNeedles: return shot == Defs.NeedleShot || shot == Defs.BloodNeedle;
                 case WeaponId.SpiritFan: return shot == Defs.GustShot;
                 default: return false;
             }
@@ -310,15 +331,14 @@ namespace Arena
             V2 from = s.Pos - s.Vel * age - p.Pos;
             bool fan = p.Weapon.Id == WeaponId.SpiritFan;
             if (age > 0.25f || (fan ? s.AngVel != 0f : from.LengthSq > 110f * 110f || s.Kind != Defs.FumaStar && s.Vel.Dot(from) < 0f))
-                return;  // (an old one, or not from its hand: a star called back, a needle sent home, an enemy's shot the Spirit Gale turned)
+                return;  // (an old one, or not from its hand: a star called back, an enemy's shot the Spirit Gale turned)
             var b = NjBodyFor(p);
             float gap = now - b.Threw;
             if (gap >= 0f && gap < 0.05f)
                 return;  // (the same volley)
-            b.AltThrew = s.Kind == Defs.BloodNeedle;
             if (gap < 0f || gap > 2.2f * p.Weapon.FireInterval)
                 b.Gap = 0f;
-            else if (!b.AltThrew)
+            else
                 b.Gap = b.Gap > 0f && Mathf.Abs(gap - b.Gap) < 0.35f * b.Gap ? (gap + b.Gap) * 0.5f : gap;
             b.Threw = now;
             b.Pair = s.Kind == Defs.SkipStarTwin;
@@ -331,7 +351,6 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.FumaShuriken: return 0;
-                case WeaponId.AcupunctureNeedles: return when - b.Snap > 0.27f || when < b.Snap ? 0 : 1;  // (they come faster than arms can swing: a whole throw, then flicks till the next)
                 case WeaponId.SpiritFan: return drawn ? 1 : 0;
                 case WeaponId.Shuriken: return b.Shots % 3;  // (the third: two at once)
                 default: return b.Shots % NjFire[p.Weapon.Id].Length;
@@ -347,6 +366,19 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Kusarigama: return KsBegan(p, out move, out age);  // (KusariMoves.cs)
+                case WeaponId.AcupunctureNeedles:
+                    fx = CmFx(FxKind.PinSwing, p, 0);
+                    if (fx == null || fx == b.Step || fx.T > 0.25f)
+                        return false;
+                    b.Step = fx;
+                    move = (int)fx.Pos2.Y;
+                    if (move >= Game.PinBroken)
+                    {
+                        NjDrop(b, now);  // (for a parry)
+                        return false;
+                    }
+                    age = Mathf.Max(0f, PinMeets[move] - fx.Radius + fx.T);  // (begun so far in that the hand lets go when the host's does)
+                    return true;
                 case WeaponId.Ofuda:  // (the Paper Serpent sent out)
                     bool sent = b.Charm;
                     b.Charm = !p.Parrying && (p.Serpent.Charms > 0 || game.HoldingFire(p));
@@ -357,7 +389,7 @@ namespace Arena
                     step = fx.Radius < 0f ? 1 : fx.Radius >= MathX.Pi - 0.01f ? 2 : 0;  // a thrust, all round, or a slash
                     break;
                 case WeaponId.TwinTessen: fx = TtStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
-                case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
+                case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
                 case WeaponId.Nodachi: fx = NodFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
                 case WeaponId.FumaShuriken:
                     if (p.FumaStance == 1)
@@ -386,9 +418,18 @@ namespace Arena
             move = NjThrow(p, b, b.Threw, b.Drawn);
             age = now - b.Threw + NjLeaves(p, move) - NjSnap;
             b.Took = b.Threw; b.Shots++;
-            if (move == 0)
-                b.Snap = b.Threw;
             return true;
+        }
+
+        /// What it's in is broken off: back to its stance.
+        static void NjDrop(NjBody b, float now)
+        {
+            if (b.Kind != 1)
+                return;
+            b.Kind = 0; b.Set = now; b.Into = 0.18f;
+            System.Array.Copy(b.K.Now, b.K.From, KtN);
+            foreach (int k in KtRound)
+                b.K.From[k] -= 360f * Mathf.Round(b.K.From[k] / 360f);
         }
 
         /// The newest ability `p` used, by the callout over it (X of its Pos2: who, Y: the AbilityId); null: none lately.
@@ -422,7 +463,7 @@ namespace Arena
             int role = Mathf.Min((int)p.Role, 2);
             bool swung = NjSwung(p), fresh = dt > 0.2f || dt < 0f;
             if (dt < 0f)
-                b.Threw = b.Took = b.Snap = b.MarkAt = now - 9f;  // (the clock began again)
+                b.Threw = b.Took = b.MarkAt = now - 9f;  // (the clock began again)
             if (fresh)
             {
                 b.Kind = 0; b.Wound = 0f; b.At = b.Set = now - 9f;

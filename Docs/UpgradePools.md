@@ -191,13 +191,13 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Kusarigama | Heavy Weight | The Slam is 25% wider and stuns 0.4 s longer |
 | Bo Staff | Iron Bo | The staff shove knocks 40% farther, and the full spin hits 30% harder |
 | Fuma Shuriken | Long Loop | The thrown loop reaches 20% farther, and the Orbit circle is 20% wider |
-| Acupuncture Needles | Potent Dose | Each needle heals 30% more, and Bloodletting bleeds 30% harder |
+| Acupuncture Needles | Potent Dose | The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder |
 | Spirit Fan | Gale Fan | The gust reaches 25% farther and heals 30% more |
 | Ofuda | Blessed Paper | The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more |
 | Shuriken | Barbed Stars | Every star skips once more, and its skips hit 40% harder |
 | Katana | Honed Edge | The Momentum Burst shoves 30% farther, and caltrops last 2 s longer |
 | Kunai | Shadow Mark | The blink's hit deals 40% more, and marks last 2 s longer |
-| Nunchaku | Iron Links | The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter |
+| Nunchaku | Iron Links | The Windmill's wheels are 25% wider, and each shot thrown back out as you return to Storm deals 3 more |
 | Nodachi | Tamahagane | The sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone |
 
 Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,

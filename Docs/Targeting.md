@@ -55,7 +55,7 @@ struct enumerables: no allocation, they nest, and `HurtEnemy` inside one is safe
 
 8. **Audit clean-up** (done): four damage loops that still walked the raw list moved onto `FoesInCircle` (Supply Drop's
    impact, Bladed Dive's slashes, Iron Armadillo's ball, Bamboo Grove's ring, which keeps its own half-body test inside the
-   circle), and the hand-written "nearest enemy" picks of Poison Dart, Force Pact and the Nunchaku's swatted shots use
+   circle), and the hand-written "nearest enemy" picks of Poison Dart, Force Pact and the Nunchaku's deflected shots use
    `NearestEnemy` (`Targets.cs`). Its overload `NearestEnemy(at, ok, range, by)` takes a filter (Force Pact's `CanPact`; no
    `by` there, as a player can't be bound). Same picks in PvE (the first in the list wins a tie, as before). Still hand-written:
    Shadow Step's landing (`ShadowStepLanding`, Ninja.cs) runs on your own game, where `Targetable` (host-only `SpawnT`) can't be

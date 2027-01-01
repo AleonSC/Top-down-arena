@@ -914,8 +914,8 @@ namespace Arena
             if (e.BlastStacks > 0 && !spawning)
                 DrawBlastStacks(e, pos, r, t);  // BloodBlastLook.cs
             LevelEnd();
-            if (e.NeedlesIn > 0)
-                DrawNeedlesInEnemy(e, pos, r);  // Bloodletting needles (AcupunctureLook.cs)
+            if (e.NeedlesIn > 0 && !Ef3D)
+                DrawNeedlesInEnemy(e, pos, r);  // Acupuncture Needles (AcupunctureLook.cs; the 3D view's: NeedleMoves.cs)
             if (!Ef3D && PackMarked(e.Id))
                 DrawPreyMark(pos, r, t);  // marked for the Wolf Whistle's pack (the 3D view's paws: Views/Models/WolfWhistleMoves.cs)
             LevelRound(pos);

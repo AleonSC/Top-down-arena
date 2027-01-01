@@ -37,7 +37,7 @@ static partial class Program
                         seen.Add(f.Name + ">0");
                 foreach (var m in g.Minions.Values)
                     if (m.Alpha > 0)
-                        seen.Add("alpha wolf");
+                        seen.Add("bone colossus");
                 foreach (var b in g.Bullets.Values)
                     seen.Add("bullet " + b.Kind);
                 foreach (var c in colls)

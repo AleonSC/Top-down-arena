@@ -355,7 +355,7 @@ namespace Arena
         public float KusariSlamMult = 1f, KusariStunBonus;                 // Kusarigama: Heavy Weight
         public float BoKnockMult = 1f, BoSpinDmgMult = 1f;                 // Bo Staff: Iron Bo
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
-        public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (needle healing and bleed)
+        public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (healing, and the palm thrust)
         public float FanReachMult = 1f, FanHealMult = 1f;                  // Spirit Fan: Gale Fan
         public float SerpentHealMult = 1f, ToriiWidthMult = 1f; public int SerpentCharmBonus;  // Ofuda: Blessed Paper
         public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)
@@ -420,7 +420,7 @@ namespace Arena
         public float WyvernPower;                                          // Wyvern Staff: Stormwing
         public float EsBlastMult = 1f;                                     // Embolus Spears: Burst Vessels
         public float PylonSizeMult = 1f, PylonSlowBonus;                   // Drag Pylon: Wide Field
-        public float NunDiscMult = 1f, NunSwatBonus;                       // Nunchaku: Iron Links
+        public float NunDiscMult = 1f, NunSwatBonus;                       // Nunchaku: Iron Links (wider wheels, harder bolts in the volley)
         public float TtGustReachMult = 1f, TtHealMult = 1f;                // Twin Tessen: Divine Wind (TwinTessen.cs)
         public float HfBpmMult = 1f, HfPulseMult = 1f;                     // Heart Flail: Pacemaker (HeartFlail.cs)
         public float NodReachMult = 1f, NodConeBonus;                      // Nodachi: Tamahagane

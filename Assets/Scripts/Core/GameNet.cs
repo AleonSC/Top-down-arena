@@ -1104,7 +1104,7 @@ namespace Arena
             if ((bits & EnBleedStacks) != 0)
                 s.Byte(ref bleedStacks);  // bleed stacks on it, drawn as drops gathering on it
             if ((bits & EnNeedles) != 0)
-                s.Byte(ref needlesIn);  // Bloodletting needles stuck in it (AcupunctureNeedles.cs)
+                s.Byte(ref needlesIn);  // Acupuncture Needles stuck in it (AcupunctureNeedles.cs)
             if ((bits & EnTraits) != 0)
                 s.Byte(ref traits);  // elite traits and a bubble (Variety.cs)
             if ((bits & EnBubble) != 0)

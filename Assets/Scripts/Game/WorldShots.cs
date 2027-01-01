@@ -78,7 +78,7 @@ namespace Arena
             }
             if (!Defs.IsEnemyShot(b.Kind))
                 DrawShotMods(b, t);
-            Rgba c = Defs.BulletColor(b.Kind);
+            Rgba c = ShotColor(b.Kind, b.Owner);
             if (b.Kind == Defs.Caltrop)
             {
                 DrawCaltrop(b, t);  // KatanaLook.cs
@@ -322,7 +322,7 @@ namespace Arena
                 DrawDragonFangShot(b, t);  // the Dragon Fang Kunai and its fire dragon (DragonFangLook.cs)
                 return true;
             }
-            if (b.Kind == Defs.NeedleShot || b.Kind == Defs.BloodNeedle)
+            if (b.Kind == Defs.NeedleShot)
             {
                 DrawAcuNeedleShot(b);  // the Acupuncture Needles (AcupunctureLook.cs)
                 return true;
