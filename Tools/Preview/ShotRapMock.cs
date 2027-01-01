@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // RAPCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; rapmock.sh runs it, 1 player): the Rapier's two-stance rework acted out by the real figure, rapier and enemies in the real arena
 // (RapMocks below): a move (RapMocks.Moves) by itself, or a list of them in RapMocks.Shows played into each other (`loop`: Point's chain, the switch, Edge's chain, the switch back).
-// `today`: the thrusts and the Riposte in the game, played by the game. A mockup: nothing else is played by the game's rules; Docs/RapierRework.md says what each move is.
+// `game`: the Rapier as it's built, played by the game: Point's chain, Passata, Edge's chain, Riposte (shots come in at it). Nothing else here is played by the game's rules; Docs/RapierRework.md says what each move is.
 // It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock, the hits, the shots). rapmock.sh compiles copies of a few of the game's files that ask this one first.
 static partial class Shot {
   static bool RapClip(string name, Action frame) {
@@ -11,31 +11,35 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    bool today = q[0] == "today"; var m = today ? null : RapMocks.Of(q[0]); V2 home = new V2(560f, 330f);
+    int altIn = 0; bool today = q[0] == "game"; var m = today ? null : RapMocks.Of(q[0]); V2 home = new V2(560f, 330f);
     me.Kit = Kit.Knight; me.Role = Role.Dps; me.Stats = new Stats(); me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.WeaponOf(WeaponId.Rapier); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
     if (today) foreach (var at in RapMocks.Stage[0]) foes.Add(put(EnemyType.Grunt, home + new V2(at.x, at.y))); else foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     V2 away = new V2(1560f, 60f); var far = put(EnemyType.Brute, away);  // (the fight goes on)
     float zoom = float.Parse(var_("LKZOOM", "4.6"), inv); V2 look = new V2(52f, -16f);
-    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(RapMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? 260 : Mathf.RoundToInt(m.Real(RapMocks.To) * 60f), n = 0;
+    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(RapMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? 560 : Mathf.RoundToInt(m.Real(RapMocks.To) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
-    var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
+    var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f, eye = 0f;
     ArenaApp.LkHome = home; ArenaApp.LkNow = m;
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real; int at = i;
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!today) { me.FireCd = 1f; g.Effects.Clear(); g.Zones.Clear(); g.Bullets.Clear(); }
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
       if (today) {
-        HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = at >= 8 && at < 130 || at >= 205 && at < 212, WeaponAction = at >= 140 && at < 144 };
-        if (me.RapierGuard && at >= 150 && at < 200 && at % 6 == 0) typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, me.Pos + new V2(230f, (at / 6 * 37) % 60 - 30f), new V2(-420f, 0f), 0f, 2f, 6f, foes[1].Id, false, 0f });
+        // Fire held, and Alt as each chain ends
+        if (i == -30) { altIn = 0; me.Combo = 0; me.RapierStance = 0; }
+        if (altIn == 0 && (me.Combo & 7) == 4 && me.FireCd <= 0.02f && i > 0) altIn = 1; else if (altIn == 1 && (me.Combo & 7) == 0) altIn = 0;
+        bool alt = altIn == 1; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = at >= 20 && !alt, WeaponAction = alt };
+        if (Environment.GetEnvironmentVariable("SLOW") != "0") { me.RapierTempoF = me.RapierTempo = 4; }  // (the chain at its own pace, near enough)
+        if (me.RapierMove == (byte)RpMove.Riposte && me.FireCd > 0.75f && at % 6 == 0) typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, me.Pos + new V2(230f, (at / 6 * 37) % 60 - 30f), new V2(-420f, 0f), 0f, 2f, 6f, foes[1].Id, false, 0f });
         foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; }
       } else {
         me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); foreach (var e in foes) e.Pos = e.Disp = away;  // (out of its way while the game plays its frame)
         if (i > 0) { foreach (var v in m.Hits) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); was = real; }
       }
       Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = away; far.FireT = 99f;
-      if (today) { foreach (var e in foes) e.Disp = e.Pos; me.Disp = me.Pos; }
+      if (today) { foreach (var e in foes) { int k = foes.IndexOf(e); V2 want = me.Pos + (me.RapierStance == 0 ? new V2(RapMocks.Stage[0][k].x, RapMocks.Stage[0][k].y) : V2.FromAngle(-0.35f + k * 2f * MathX.Pi / foes.Count) * (k % 2 == 0 ? 105f : 90f)), go = want - e.Pos; if (e.AirT <= 0f && i > 0 && me.RapierMove != (byte)RpMove.Passata) e.Pos += go.Length > 3f ? go.Normalized() * 3f : go; e.Disp = e.Pos; } me.Disp = me.Pos; eye = i <= 0 ? me.Pos.X : eye + (me.Pos.X - eye) * 0.08f; }  // (they keep up with it: in front on Point, all round on Edge)
       else {
         me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); g.Bullets.Clear(); ArenaApp.RqTint(RapMocks.Side(t) == 1);
         for (int k = 0; k < foes.Count; k++) {
@@ -47,7 +51,7 @@ static partial class Shot {
         g.Effects.Clear(); g.Zones.Clear();
       }
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look + new V2(today ? 30f : RapMocks.Eye(t), 0f) - new V2(lean.X, -lean.Y)); set("trauma", 0f);
+      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look + new V2(today ? 40f + eye - home.X : RapMocks.Eye(t), 0f) - new V2(lean.X, -lean.Y)); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? "" : RapMocks.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();

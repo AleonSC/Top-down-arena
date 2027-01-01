@@ -1035,7 +1035,7 @@ namespace Arena
         void DrawHeldRapier(Player p, float t, int hold)
         {
             if (fxOn)
-                return;  // with Visual effects on, MeleeLooks.cs draws it in hand (DrawRapierIdle)
+                return;  // with Visual effects on, RapierLook.cs draws it in hand (DrawRapierIdle)
             MLine(2f, 0f, 38f, 0f, 1.6f, Hx(0xeef4ff)); MArc(2f, 0f, 6f, -1.6f, 1.6f, 2f, MGold); MLine(-8f, 0f, 0f, 0f, 2.4f, Hx(0x5a3a2a)); MLine(-1f, -6f, -1f, 6f, 1.4f, MGold);
         }
 
