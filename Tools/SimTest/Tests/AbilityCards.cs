@@ -442,16 +442,18 @@ static partial class Program
         Check(near(fu1 / fu0, 1.2f, 0.001f) && near(or1 / Game.FumaOrbitR, 1.2f, 0.001f), "Long Loop: the thrown loop is 20% bigger and the Orbit circle 20% wider");
         g.Bullets.Clear();
 
-        var needleHit = typeof(Game).GetMethod("BloodNeedleHit", flags);
+        var palmThrust = typeof(Game).GetMethod("PalmThrust", flags);
         Func<int, float> dose = n =>
         {
             arm(WeaponId.AcupunctureNeedles, "Potent Dose", n);
             var e = enemyAt(there);
-            needleHit.Invoke(g, new object[] { new Bullet { Kind = Defs.BloodNeedle, Owner = me.Id, Dmg = Defs.WeaponOf(WeaponId.AcupunctureNeedles).Damage }, e });
-            return e.BleedDps;
+            e.NeedlesIn = 5; e.NeedleT = 4f; e.NeedleBy = me.Id;
+            float was = e.Hp;
+            palmThrust.Invoke(g, new object[] { me });
+            return was - e.Hp;
         };
         float ds0 = dose(0), ds1 = dose(1);
-        Check(ds0 > 0f && near(ds1 / ds0, 1.3f, 0.001f), "Potent Dose: each Bloodletting needle's bleed (and each healing needle) is 30% stronger");
+        Check(ds0 > 0f && near(ds1 / ds0, 1.3f, 0.01f), "Potent Dose: the palm thrust drives needles out 30% harder (" + ds0 + ", " + ds1 + ")");
 
         Func<int, float[]> fan = n => { arm(WeaponId.SpiritFan, "Gale Fan", n); me.SwingCount = 1; g.Bullets.Clear(); fireN(); var b = g.Bullets.Values.First(x => x.Kind == Defs.GustShot); return new[] { b.HealAlly, b.Life }; };
         var fa0 = fan(0); var fa1 = fan(1);

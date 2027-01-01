@@ -1074,7 +1074,7 @@ namespace Arena
 
         void DrawHeldAcupunctureNeedles(Player p, float t, int hold)
         {
-            // three healing needles fanned between the fingers (jade beads), a long Bloodletting needle under them (red bead)
+            // three needles fanned between the fingers (jade beads), the straw doll's long one under them (red bead)
             MLine(-2f, 3f, 16f, 5f, 1.1f, MSteel); MCirc(-2f, 3f, 1.6f, Hx(0xff4d61), 6);
             for (int i = -1; i <= 1; i++) { float a = i * 0.3f; MLine(0f, 0f, 12f * Mathf.Cos(a), 12f * Mathf.Sin(a), 1.2f, MSteel); MCirc(-1.5f * Mathf.Cos(a), -1.5f * Mathf.Sin(a), 1.5f, Hx(0x5fe0a3), 6); }
         }

@@ -476,6 +476,7 @@ namespace Arena
                 BuildFlak,  // FlakSoundBank.cs
                 BuildSmg,  // SmgSoundBank.cs
                 BuildDoubleBarrel,  // DoubleBarrelSoundBank.cs
+                BuildNeedles,  // NeedleSoundBank.cs
                 BuildOrb,  // OrbSoundBank.cs
                 BuildWisps,  // WispSoundBank.cs
                 BuildWolves,  // WolfSoundBank.cs

@@ -16,10 +16,13 @@ namespace Arena
         sealed class NjMove
         {
             readonly string s;
+            readonly float from, to;
             KtClip c;
-            NjMove(string s) { this.s = s; }
+            NjMove(string s, float from = 0f, float to = 0f) { this.s = s; this.from = from; this.to = to; }
             public static implicit operator NjMove(string s) => new NjMove(s);
-            public KtClip Clip => c ?? (c = new KtClip(s));
+            /// What goes on in `s` from one time to another.
+            public static NjMove Part(string s, float from, float to) => new NjMove(s, from, to);
+            public KtClip Clip => c ?? (c = to > 0f ? new KtClip(s).Part(from, to) : new KtClip(s));
         }
 
         sealed class NjBody
@@ -34,14 +37,14 @@ namespace Arena
             // what this screen last saw it do
             public Effect Step, Cast;         // its combo's newest step, its newest ability
             public object Press;              // the Bo Staff's newest (BoPress)
-            public float Threw = -9f, Took = -9f, Gap, Snap = -9f;  // its newest throw, the one its body last made, the time between two, the needles' last snap
+            public float Threw = -9f, Took = -9f, Gap;  // its newest throw, the one its body last made, the time between two
             public float Orbit = -1f;         // the Fuma Shuriken's last lash
             public float Turned;              // the Kusarigama's KsBody.Yaw in Now, or how far the Bo Staff's has it off its aim
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
-            // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Paper Serpent held and the last Torii Gate; the kunai's mark, and where it was itself
-            public bool AltOn, Alt, AltThrew, Charm;
+            // its Alt (NinjaAlts.cs): on, the move it's in is one; the Paper Serpent held and the last Torii Gate; the kunai's mark, and where it was itself
+            public bool AltOn, Alt, Charm;
             public bool Pair, Rode; public float Draws, Rides, Cups;  // the Shuriken's (StarMoves.cs): its newest throw was two stars; on the Great Star a frame ago; how far into drawing a route, riding it, waiting for its stars
             public int Gate;
             public float AltKeep, MarkAt = -9f;
@@ -158,15 +161,7 @@ namespace Arena
                 "h 0 0 14 26,.08 -4 10 24,.2 0 26 32,.4 0 26 30,.56 -6 19 32|b 0 90 0,.4 90 10,.56 150 40|l 0 10 -8 28,.08 8 4 24,.2 0 -26 32,.4 0 -26 30,.56 18 -6 27|y 0 0,.08 -24,.42 360|u .06 0,.2 7,.32 7,.42 0|c 0 7,.08 11,.2 2,.42 11,.6 7|n 0 14,.08 22,.2 2,.42 22,.6 13"
                     + "|w 0 0,.42 0,.6 40|R 0 -8 12 0,.08 -6 13 0,.2 -3 8 7,.34 -6 12 4,.42 -12 13 0,.6 -13 9|L 0 8 -12 0,.08 8 -12 0,.2 4 -7 8,.34 8 -12 4,.42 13 -13 0,.6 12 -7",
             },
-            [WeaponId.AcupunctureNeedles] = new NjMove[]
-            {
-                // both arms swung back, and snapped forward
-                "h 0 16 12 32,.07 -5 22 40,.125 -15 20 43,.17 26 7 32,.23 24 8 31,.42 14 14 33|b 0 0 10,.07 100 60,.125 150 62,.17 0 -8,.23 0 -4,.42 -10 20|l 0 16 -12 32,.07 -5 -22 40,.125 -15 -20 43,.17 26 -7 32,.23 24 -8 31,.42 4 -22 33"
-                    + "|c 0 0,.125 -2,.17 4,.23 3,.42 -1|n 0 8,.07 -8,.125 -16,.17 28,.23 22,.42 5|w 0 0,.23 0,.42 12|s 0 0|u 0 .6,.125 3,.17 .6|R 0 0 1.5 0,.125 -3 2 0,.17 -5 3 0,.42 0 1.5 0|L 0 5 -4 9,.125 6 -5 14,.17 11 -5 5,.42 5 -4 10.5",
-                // the ones between, flicked out of the hands still ahead
-                "h 0 23 9 33,.02 20 10 36,.065 27 7 31,.12 24 8 31,.34 14 14 33|b 0 0 10,.02 0 50,.065 0 -14,.12 0 -4,.34 -10 20|l 0 23 -9 33,.02 20 -10 36,.065 27 -7 31,.12 24 -8 31,.34 4 -22 33"
-                    + "|c 0 3,.065 3.5,.34 -1|n 0 20,.02 16,.065 26,.12 21,.34 5|w 0 0,.12 0,.34 12|s 0 0|u 0 .6|R 0 -5 3 0,.34 0 1.5 0|L 0 11 -5 5,.34 5 -4 10.5",
-            },
+            [WeaponId.AcupunctureNeedles] = PinMoves,  // NeedleMoves.cs
             [WeaponId.SpiritFan] = new NjMove[]
             {
                 // swept up from the low left, on the toes
@@ -241,7 +236,6 @@ namespace Arena
             {
                 case WeaponId.Shuriken: case WeaponId.DragonFangKunai: return 0.11f;
                 case WeaponId.FumaShuriken: return move == 0 ? 0.31f : 0f;
-                case WeaponId.AcupunctureNeedles: return move == 0 ? 0.17f : 0.065f;
                 case WeaponId.SpiritFan: return 0.13f;
                 default: return 0f;
             }
@@ -289,7 +283,6 @@ namespace Arena
                 case WeaponId.Shuriken: return Game.IsSkipStar(shot);  // (the Great Star: StarMoves.cs)
                 case WeaponId.DragonFangKunai: return shot == Defs.DragonFang;
                 case WeaponId.FumaShuriken: return shot == Defs.FumaStar;
-                case WeaponId.AcupunctureNeedles: return shot == Defs.NeedleShot || shot == Defs.BloodNeedle;
                 case WeaponId.SpiritFan: return shot == Defs.GustShot;
                 default: return false;
             }
@@ -304,15 +297,14 @@ namespace Arena
             V2 from = s.Pos - s.Vel * age - p.Pos;
             bool fan = p.Weapon.Id == WeaponId.SpiritFan;
             if (age > 0.25f || (fan ? s.AngVel != 0f : from.LengthSq > 110f * 110f || s.Kind != Defs.FumaStar && s.Vel.Dot(from) < 0f))
-                return;  // (an old one, or not from its hand: a star called back, a needle sent home, an enemy's shot the Spirit Gale turned)
+                return;  // (an old one, or not from its hand: a star called back, an enemy's shot the Spirit Gale turned)
             var b = NjBodyFor(p);
             float gap = now - b.Threw;
             if (gap >= 0f && gap < 0.05f)
                 return;  // (the same volley)
-            b.AltThrew = s.Kind == Defs.BloodNeedle;
             if (gap < 0f || gap > 2.2f * p.Weapon.FireInterval)
                 b.Gap = 0f;
-            else if (!b.AltThrew)
+            else
                 b.Gap = b.Gap > 0f && Mathf.Abs(gap - b.Gap) < 0.35f * b.Gap ? (gap + b.Gap) * 0.5f : gap;
             b.Threw = now;
             b.Pair = s.Kind == Defs.SkipStarTwin;
@@ -325,7 +317,6 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.FumaShuriken: return 0;
-                case WeaponId.AcupunctureNeedles: return when - b.Snap > 0.27f || when < b.Snap ? 0 : 1;  // (they come faster than arms can swing: a whole throw, then flicks till the next)
                 case WeaponId.SpiritFan: return drawn ? 1 : 0;
                 case WeaponId.Shuriken: return b.Shots % 3;  // (the third: two at once)
                 default: return b.Shots % NjFire[p.Weapon.Id].Length;
@@ -341,6 +332,19 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Kusarigama: return KsBegan(p, out move, out age);  // (KusariMoves.cs)
+                case WeaponId.AcupunctureNeedles:
+                    fx = CmFx(FxKind.PinSwing, p, 0);
+                    if (fx == null || fx == b.Step || fx.T > 0.25f)
+                        return false;
+                    b.Step = fx;
+                    move = (int)fx.Pos2.Y;
+                    if (move >= Game.PinBroken)
+                    {
+                        NjDrop(b, now);  // (for a parry)
+                        return false;
+                    }
+                    age = Mathf.Max(0f, PinMeets[move] - fx.Radius + fx.T);  // (begun so far in that the hand lets go when the host's does)
+                    return true;
                 case WeaponId.Ofuda:  // (the Paper Serpent sent out)
                     bool sent = b.Charm;
                     b.Charm = !p.Parrying && (p.Serpent.Charms > 0 || game.HoldingFire(p));
@@ -383,9 +387,18 @@ namespace Arena
             move = NjThrow(p, b, b.Threw, b.Drawn);
             age = now - b.Threw + NjLeaves(p, move) - NjSnap;
             b.Took = b.Threw; b.Shots++;
-            if (move == 0)
-                b.Snap = b.Threw;
             return true;
+        }
+
+        /// What it's in is broken off: back to its stance.
+        static void NjDrop(NjBody b, float now)
+        {
+            if (b.Kind != 1)
+                return;
+            b.Kind = 0; b.Set = now; b.Into = 0.18f;
+            System.Array.Copy(b.K.Now, b.K.From, KtN);
+            foreach (int k in KtRound)
+                b.K.From[k] -= 360f * Mathf.Round(b.K.From[k] / 360f);
         }
 
         /// The newest ability `p` used, by the callout over it (X of its Pos2: who, Y: the AbilityId); null: none lately.
@@ -425,7 +438,7 @@ namespace Arena
             int role = Mathf.Min((int)p.Role, 2);
             bool swung = NjSwung(p), fresh = dt > 0.2f || dt < 0f;
             if (dt < 0f)
-                b.Threw = b.Took = b.Snap = b.MarkAt = now - 9f;  // (the clock began again)
+                b.Threw = b.Took = b.MarkAt = now - 9f;  // (the clock began again)
             if (fresh)
             {
                 b.Kind = 0; b.Wound = 0f; b.At = b.Set = now - 9f;

@@ -355,7 +355,7 @@ namespace Arena
         public float KusariSlamMult = 1f, KusariStunBonus;                 // Kusarigama: Heavy Weight
         public float BoKnockMult = 1f, BoFinishMult = 1f;                 // Bo Staff: Iron Bo
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
-        public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (needle healing and bleed)
+        public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (healing, and the palm thrust)
         public float FanReachMult = 1f, FanHealMult = 1f;                  // Spirit Fan: Gale Fan
         public float SerpentHealMult = 1f, ToriiWidthMult = 1f; public int SerpentCharmBonus;  // Ofuda: Blessed Paper
         public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)

@@ -430,6 +430,11 @@ namespace Arena
                 ResetOrbSwing(p);  // RadiantOrb.cs: a swing not landed yet is dropped, the ball flies on
                 return;
             }
+            if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
+            {
+                ResetPincushion(p);  // AcupunctureNeedles.cs: a move not landed yet is dropped, the chain keeps its place
+                return;
+            }
             if (p.Weapon.Id == WeaponId.WispLantern)
             {
                 ResetWispStep(p);  // WispLantern.cs: a step whose wisps haven't gone is dropped

@@ -152,7 +152,7 @@ namespace Arena
             { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, HiveEvery, HiveAt) },       // Hive Call (6 s cooldown)
             { WeaponId.HeartFlail, (g, me, t, dt) => me.HfMode == Game.HfRoot ? me.HfT > 1.5f && me.HfT < 1.5f + dt * 2f : me.HfCd <= 0f && Tap(t, dt, 6f, 2f) },  // Open Heart (12 s cooldown: the key waits for it), then the Rupture
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
-            { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 1.5f, 0.6f) },  // Bloodletting (0.9 s cooldown)
+            { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Straw Doll (9 s cooldown)
             { WeaponId.Ofuda, (g, me, t, dt) => Tap(t, dt, ToriiEvery, ToriiAt) },  // the Torii Gate
             { WeaponId.WindClash, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },       // Tailwind and Thunderclap, in turn (4 s cooldown each)
         };

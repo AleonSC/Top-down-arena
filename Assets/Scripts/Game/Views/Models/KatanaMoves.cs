@@ -70,6 +70,27 @@ namespace Arena
                 }
             }
 
+            /// What goes on in it from `a` to `b`, as a clip of its own.
+            public KtClip Part(float a, float b)
+            {
+                var c = new KtClip("") { End = b - a };
+                for (int k = 0; k < KtN; k++)
+                {
+                    if (T[k] == null)
+                        continue;
+                    List<float> t = c.T[k] = new List<float> { 0f }, v = c.V[k] = new List<float> { At(k, a, 0f) };
+                    for (int i = 0; i < T[k].Count; i++)
+                        if (T[k][i] > a + 0.004f && T[k][i] < b - 0.004f)
+                        {
+                            t.Add(T[k][i] - a);
+                            v.Add(V[k][i]);
+                        }
+                    t.Add(b - a);
+                    v.Add(At(k, b, 0f));
+                }
+                return c;
+            }
+
             /// Channel `k` at `t`: through its poses without swinging past any of them.
             public float At(int k, float t, float rest)
             {
