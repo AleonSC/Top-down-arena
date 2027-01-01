@@ -1,11 +1,10 @@
 # Nodachi (Tank Ninja, 4th weapon)
 
-Status: built (protocol 436). Mockup: https://claude.ai/artifact/7jmWYi6U9oafkebSdAuSnc (the owner picked the two chains below from it).
-A rework is being mocked up (a move on the stance change, shorter chains): `Docs/NodachiRework.md`.
+Status: built; reworked Jan 1 (four-step chains, a move on the stance change: `Docs/NodachiRework.md`).
 
 ## The owner's decisions
 
-- Alt is a **stance change**: Arashi (Storm) is long sweeping AoE, Mamori (Guard) is jabbing defensive moves.
+- Alt is a **stance change**: Arashi (Storm) is long sweeping AoE, Mamori (Guard) is quick defensive moves. The change does a move of its own (Jan 1).
 - Each stance has its own combo, and **switching keeps both places**.
 - The combo **never goes down** on its own (no idle timer); **raising the parry resets** both.
 - Finishers (◆) don't end the combo; they're just a step in it.
@@ -13,25 +12,23 @@ A rework is being mocked up (a move on the stance change, shorter chains): `Docs
 
 ## The chains
 
-| Stance | 1 | 2 | 3 | 4 | 5 |
+| Stance | 1 | 2 | 3 | 4 | The change into it |
 |---|---|---|---|---|---|
-| Arashi | Nukitsuke | Kesagiri | Engetsu | Tenchi ◆ | Nagi |
-| Mamori | Kasumi-zuki | Nidan-zuki | Senbon-zuki ◆ | Tsuka-ate | Hiki-zuki |
+| Arashi | Hikizuri | Kesagiri | Tatsumaki | Kabuto-wari ◆ | Surge |
+| Mamori | Kasumi-zuki | Suriage | Tsuka-ate | Issen ◆ | Ebb |
 
+Ebb and Surge each have a 5 s cooldown (`Game.NodChangeCd`); in between, Alt only changes stance.
 Numbers are in README.md (Ninja weapons table) and `Core/NodachiMotion.cs`.
 
 ## How it flows
 
 Each step's first wind-up eases from wherever the blade was, its strikes play from key poses, and the recovery eases into the
 stance's ready pose (Arashi low and trailing behind, Mamori's point at their eyes). The Storm chain is ordered so each step starts
-near where the last ended: Nukitsuke ends on the right where Kesagiri winds up, Kesagiri ends left where Engetsu winds back,
-Tenchi's spin carries Engetsu's turn on round and its slam comes round to the front, Nagi pulls back from the slam.
+near where the last ended: Hikizuri rips up to the left where Kesagiri starts, Kesagiri ends right where Tatsumaki winds back, and
+Kabuto-wari lifts off out of its last turn. Ebb ends with the point up in Mamori, Surge with the blade where Arashi's next step takes it.
+In the 3D view the blade leaves its own wake (`Game/NodachiFxLook.cs`), and each step has its own body pose (`NjFire`, NinjaMoves.cs).
 
 ## Sounds
 
-`Game/NodachiSoundBank.cs`: one sound per step, sent at the press and timed from the motion; a cut landing, a block, and a
-shing for each stance switch (low and heavy into Arashi, crisp into Mamori).
-
-## Ideas not built
-
-- Bots don't switch stance (they play Arashi).
+`Game/NodachiSoundBank.cs`: one sound per step, sent at the press and timed from the motion; Ebb and Surge have their own;
+a cut landing, a block, and a shing for a switch with no move (low and heavy into Arashi, crisp into Mamori).
