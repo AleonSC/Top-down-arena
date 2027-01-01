@@ -863,7 +863,7 @@ namespace Arena
             SyncKatana(s, p);  // Katana.cs
             SyncBoStaff(s, p);  // BoStaff.cs
             s.Byte(ref p.Radiance);  // the Quarterstaff's Radiance (Quarterstaff.cs)
-            s.Bool(ref p.StaffBeam);  // and its Lighthouse planted
+            s.Bool(ref p.StaffGather);  // and its Gathering Light on
             byte relic = (byte)p.Relic;
             s.Byte(ref relic);          // the relic slot (Relics.cs)
             if (s.Reading && (RelicId)relic != p.Relic) { p.Relic = (RelicId)relic; Recalc(p); } else p.Relic = (RelicId)relic;  // (a faction relic changes stats)
