@@ -12,7 +12,7 @@ Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the gam
 | **Charge** | amber light, shield on the back, both hands on the lance | going through them: every step covers ground |
 
 ## Mockup: the pick page
-PAGE_LINK: both stances and both switches as one take beside today's Lance, then a chain builder.
+<https://claude.ai/artifact/UToHicpwEdVupYYzgrWCBs>: both stances and both switches as one take beside today's Lance, then a chain builder.
 Picks are in the page's db, collection `picks` (`stances` or `normal`, and `chain-lance`).
 Clips: `Tools/Preview/lancemock.sh 1 <id> ...`, `loop` for the whole take. Numbers are first guesses.
 
