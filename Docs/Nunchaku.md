@@ -2,7 +2,7 @@
 
 Status: **built** (Nov 2026, protocol 368). Mockup: `Docs/Mockups/ninja-nunchaku.html`
 (https://claude.ai/artifact/Fm5Agzse8eyNyfXk8cGVDz), variant **Twin Storm**. The page's other variants (Iron Storm, Twin
-Dragons, Tidebreaker) were not picked.
+Dragons, Tidebreaker) were not picked. A rework with two full stances is mocked up: `Docs/NunchakuRework.md`.
 
 > A black lacquered nunchaku with crimson bands in each hand. Fire is a heavy four-step combo; the weapon-action key switches to
 > a defensive stance, the Twin Windmill, where Fire is a counter that grows with every shot the discs swat back.
