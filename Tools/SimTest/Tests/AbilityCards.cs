@@ -763,9 +763,9 @@ static partial class Program
         arm(WeaponId.RadiantOrb, "Sunstone", 1); float ro1 = Game.RadiantSize(me);
         Check(near(ro1 / ro0, 1.3f, 0.001f) && near(me.Stats.OrbHealMult2, 1.3f, 0.001f), "Sunstone: the Radiant Orb is 30% bigger and heals 30% more");
 
-        arm(WeaponId.ChainLight, "Prism", 0); float elPrism0 = Game.LightConeLength(me, 0), ch0 = Game.LightConeHalfFor(me, 1);
-        arm(WeaponId.ChainLight, "Prism", 1); float elPrism1 = Game.LightConeLength(me, 0), ch1 = Game.LightConeHalfFor(me, 1);
-        Check(near(elPrism1 / elPrism0, 1.2f, 0.001f) && near(ch1 - ch0, 10f * MathX.Pi / 180f, 0.001f), "Prism: Chain Light's cone reaches 20% farther and is 20° wider");
+        arm(WeaponId.ChainLight, "Prism", 0); float elPrism0 = Game.LiveReachOf(me); int ch0 = Game.LiveLinksOf(me);
+        arm(WeaponId.ChainLight, "Prism", 1); float elPrism1 = Game.LiveReachOf(me); int ch1 = Game.LiveLinksOf(me);
+        Check(near(elPrism1 / elPrism0, 1.2f, 0.001f) && ch1 - ch0 == 1, "Prism: Chain Light locks on from 20% farther and its chain is a link longer");
 
         arm(WeaponId.Nimbus, "Cloudburst", 1);
         Check(near(me.Stats.RainSizeMult, 1.3f, 0.001f) && near(me.Stats.RainHealMult2, 1.3f, 0.001f), "Cloudburst: the Nimbus's rain is 30% wider and heals 30% more");

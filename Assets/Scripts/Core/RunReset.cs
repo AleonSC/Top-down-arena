@@ -46,7 +46,7 @@ namespace Arena
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
             arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); falling.Clear(); flashFires.Clear();
-            frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
+            frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); liveRuns.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
             cwFirst.Clear(); cwSeenAt.Clear(); cwWiredT.Clear();
             // Arcanist
             arcHits.Clear(); arrayRuns.Clear(); graspRuns.Clear(); grEchoes.Clear(); guardSince.Clear(); prisms.Clear(); prismReady.Clear(); shardHome.Clear(); tethers.Clear();
@@ -74,7 +74,7 @@ namespace Arena
         void ResetLocalCooldowns()
         {
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
-            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = strawDollLocalCd = supernovaLocalCd = 0f;
+            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = strawDollLocalCd = supernovaLocalCd = 0f;
             forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = blindLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;

@@ -923,6 +923,7 @@ namespace Arena
             SyncEmbolus(s, p);  // EmbolusSpears.cs
             SyncNeedleSwarm(s, p);  // NeedleSwarm.cs
             SyncArcTags(s, p);  // ArcLock.cs
+            SyncLiveChain(s, p);  // LiveChain.cs
             float drawT = p.DrawT;
             s.Float(ref drawT);
             s.Short(ref p.Level);

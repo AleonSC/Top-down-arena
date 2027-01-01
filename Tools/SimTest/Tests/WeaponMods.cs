@@ -43,9 +43,9 @@ static partial class Program
         var pistol = Defs.Weapons.First(w => w.Kind == WeaponKind.Shot);
         var flail = Defs.Weapons.First(w => w.Id == WeaponId.HeartFlail);
         var light = Defs.Weapons.First(w => w.Id == WeaponId.ChainLight);
-        Check(katana.Kind == WeaponKind.Melee && light.Kind == WeaponKind.Cone && Defs.Weapons.Any(w => w.Kind == WeaponKind.Area)
-              && Defs.Weapons.Where(w => w.Cone).Select(w => w.Id).OrderBy(i => i).SequenceEqual(new[] { WeaponId.ChainLight, WeaponId.LeechTendrils, WeaponId.AirCannon, WeaponId.NanoSprayer }.OrderBy(i => i)),
-            "weapons sort into shot, area, cone and melee kinds (the cones: Chain Light, Leech Tendrils, Air Cannon, Nano Sprayer)");
+        Check(katana.Kind == WeaponKind.Melee && light.Kind == WeaponKind.Area && Defs.Weapons.Any(w => w.Kind == WeaponKind.Area)
+              && Defs.Weapons.Where(w => w.Cone).Select(w => w.Id).OrderBy(i => i).SequenceEqual(new[] { WeaponId.LeechTendrils, WeaponId.AirCannon, WeaponId.NanoSprayer }.OrderBy(i => i)),
+            "weapons sort into shot, area, cone and melee kinds (the cones: Leech Tendrils, Air Cannon, Nano Sprayer)");
 
         // Homing Rounds on a melee weapon: swings reach farther (it used to only bend Barrage's sword waves).
         int homing = mods.First(x => x.u.Mod == ModId.Homing).id;
@@ -62,7 +62,7 @@ static partial class Program
         Check(flailed.HomingReach == 0f && Upgrades.DescFor(Upgrades.All[homing], flail).StartsWith("Heart Flail: the heartbeat"),
             "the Heart Flail (melee, but its hits land in an area) takes Homing Rounds' area version: a bigger area, not reach");
         Check(Upgrades.DescFor(Upgrades.All[homing], katana).Contains("reach 10% farther")
-              && Upgrades.DescFor(Upgrades.All[homing], light).StartsWith("Chain Light: the cone of light 15% narrower")
+              && Upgrades.DescFor(Upgrades.All[homing], light).StartsWith("Chain Light: each link's blast and the Chain Wheel 25% bigger per stack")
               && Upgrades.DescFor(Upgrades.All[homing], pistol) == Upgrades.All[homing].Desc,
             "the Homing Rounds card says what it does for a melee weapon, Chain Light (its own words) and a gun (the card's own text)");
         var velocity = Upgrades.All[mods.First(x => x.u.Mod == ModId.Velocity).id];

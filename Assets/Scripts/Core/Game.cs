@@ -2147,6 +2147,7 @@ namespace Arena
                     ClearRadiantOrb(p);
                 if ((p.Pin.Swing >= 0 || p.Pin.Step != 0) && (p.Downed || p.Weapon.Id != WeaponId.AcupunctureNeedles))
                     ClearPincushion(p);  // AcupunctureNeedles.cs
+                KeepChainLight(p);  // (LiveChain.cs)
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
                 if (Seated(p))
@@ -2233,6 +2234,8 @@ namespace Arena
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
                     TickPincushion(p, dt);  // two throws, the leap, the palm thrust (AcupunctureNeedles.cs)
+                else if (p.Weapon.Id == WeaponId.ChainLight)
+                    TickLiveChain(p, dt);  // the chain, held, and the Chain Wheel (LiveChain.cs, ChainWheel.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
