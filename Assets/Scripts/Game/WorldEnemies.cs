@@ -916,8 +916,6 @@ namespace Arena
             LevelEnd();
             if (e.NeedlesIn > 0)
                 DrawNeedlesInEnemy(e, pos, r);  // Bloodletting needles (AcupunctureLook.cs)
-            for (int k = 0; k < e.StarsStuck && k < 8; k++)  // Shuriken stars stuck in it, waiting to be recalled
-                DrawStar(pos + V2.FromAngle(k * 2.4f + e.Id) * (r * 0.75f), 4f, k * 0.7f, Defs.BulletColor(Defs.StarShot));
             if (!Ef3D && PackMarked(e.Id))
                 DrawPreyMark(pos, r, t);  // marked for the Wolf Whistle's pack (the 3D view's paws: Views/Models/WolfWhistleMoves.cs)
             LevelRound(pos);

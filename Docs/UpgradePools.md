@@ -194,7 +194,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Acupuncture Needles | Potent Dose | Each needle heals 30% more, and Bloodletting bleeds 30% harder |
 | Spirit Fan | Gale Fan | The gust reaches 25% farther and heals 30% more |
 | Ofuda | Blessed Paper | Charm bursts are 25% wider and heal 30% more |
-| Shuriken | Barbed Stars | Stuck stars come back 1.5 s sooner, and their return hit is 40% harder |
+| Shuriken | Barbed Stars | Every star skips once more, and its skips hit 40% harder |
 | Katana | Honed Edge | The Momentum Burst shoves 30% farther, and caltrops last 2 s longer |
 | Kunai | Shadow Mark | The blink's hit deals 40% more, and marks last 2 s longer |
 | Nunchaku | Iron Links | The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter |
@@ -203,8 +203,8 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,
 the Bo Staff's shove push (`BoStaff.cs`) and full spin, the Fuma throw's starting speed (the oval scales with it) and
 `Game.FumaR` (the Orbit circle, Reversal ring and its look in `FumaLook.cs`), `DoseAlly` / `PoisonHit`
-(`DoseMultOf`), the Spirit Fan's reach and `HealAlly`, `BurstWard` (radius, heal reach, heal), `StarStuck` /
-`ReturnStar`, the Momentum Burst's push and the tossed caltrops' life, `ShadowKunaiLanded` and `NinjaHitMult`
+(`DoseMultOf`), the Spirit Fan's reach and `HealAlly`, `BurstWard` (radius, heal reach, heal), the Shuriken's skips
+(`SkipStars.cs`), the Momentum Burst's push and the tossed caltrops' life, `ShadowKunaiLanded` and `NinjaHitMult`
 (`Player.BlinkBoost`, set by the blink and spent with the ambush). Test: suite `abilitycards`, its Ninja checks.
 
 ### Step 9: Hemomancer weapon cards (built, protocol 316)

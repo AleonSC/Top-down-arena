@@ -1,8 +1,8 @@
 namespace Arena
 {
-    /// Clears the per-run lists the classes, weapons and enemies keep on the host (swings in flight, stuck stars,
+    /// Clears the per-run lists the classes, weapons and enemies keep on the host (swings in flight, caltrops,
     /// shocks, ink, ...). Called by Stop: enemy, bullet and minion ids start again at 1 in the next run, so anything
-    /// left over would land on an unrelated enemy (a stale stuck star, a coating, a steering waypoint).
+    /// left over would land on an unrelated enemy (a stale seed, a coating, a steering waypoint).
     public partial class Game
     {
         void ResetRunLists()
@@ -14,7 +14,7 @@ namespace Arena
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
-            stuckStars.Clear(); fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
+            fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
             coatings.Clear(); freezeWaves.Clear(); shockRuns.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
             Ink.Clear(); pens.Clear(); hands.Clear();
