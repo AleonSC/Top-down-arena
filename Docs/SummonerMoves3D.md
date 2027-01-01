@@ -16,12 +16,12 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 | Wyvern Staff | the staff levelled, the falconer's arm thrown out | the arm goes up with it, and comes down |
 | Bone Guard | sweep, backhand, a two-handed crush | the club raised, a fist hauling the bones up |
 | Sprite Staff | a flick from the toes | once round on the toes, staff overhead |
-| Treant Rod | a whip crack | driven into the floor in both hands, drawn out |
+| Treant Rod | a whip crack, a sweep round, driven into the floor (`TreantRodMoves.cs`) | a thump that tears the Treant loose; swung over and pointed where it lands |
 | Spirit Chalk | stooped over the line, leaning into its curves | struck across the air like a match |
 | Hive Censer | swung round as it pours | hoisted, round, cast at them |
 | Wolf Whistle | at the lips, the chest behind each blast | a long howl at the sky |
-| Wisp Lantern | each wisp waved off with the free hand | hoisted, round once, arms thrown open |
-| Imp Caller | both hands gather overhead; a jab, or all of it thrown | arms crossed, torn apart |
+| Wisp Lantern | a clip a step: waved off, arms thrown open, a hand pushed at them twice, the lantern held out and hauled back | swung round and thrown, a hand up over it, slammed down, caught again |
+| Imp Caller | an imp slung off the free hand; held, that hand goes up and snaps its fingers | both arms up, conducting the dance; flung open at the enemies |
 | Honeybee Staff | a stir and a tap a bee | a hose, held down with both hands |
 
 - **Each of the 23 abilities and ultimates has its own gesture** (`SmCasts`), with any weapon. Iron Armadillo has none: its ball hides you.
@@ -32,7 +32,7 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 - **They arrive**: wolves leap in, imps pop out, the Treant grows from a seed, golems stand up.
 - **They have weight**: they lean into turns, stretch at speed, brake, and flinch when their guard is struck.
 - **They idle**: wolves glance and sniff, imps rub their claws, golems breathe, skeletons rap their shields.
-- **They answer you**: the pack howls on Alpha Call, imps quiver as you gather, the Treant slams on your lash, Hydra heads snap as they spit.
+- **They answer you**: the pack howls on Alpha Call, imps quiver as you gather, the Treant slams on your lash and punches its fist up through the floor, Hydra heads snap as they spit.
 
 ## In code
 

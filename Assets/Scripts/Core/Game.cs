@@ -1261,7 +1261,7 @@ namespace Arena
                     aimAt = nearest.Pos;
                     me.Aim = (aimAt - me.Pos).Angle;
                 }
-                firing = !me.Downed && (!ChargeWeapon(me.Weapon.Id) || MathX.Fmod(botT, 1.2f) < 1f);  // charge weapons: charge, then let go
+                firing = !me.Downed && (me.Weapon.Id == WeaponId.ImpCaller ? BotImpFire(me, nearest != null) : !ChargeWeapon(me.Weapon.Id) || MathX.Fmod(botT, 1.2f) < 1f);  // charge weapons: charge, then let go
                 for (int i = 0; i < held.Length; i++)
                     held[i] = MathX.Fmod(botT + i * 1.3f, 4f) < 0.1f;
             }
@@ -1884,8 +1884,8 @@ namespace Arena
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
             TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
-            TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand
-            TickHammerSlams(dt);    // StormHammer.cs: slams landing and their shockwaves
+            TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand, striking and coming back
+            TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
             TickBoShoves(dt);   // BoStaff.cs: the Bo Staff's shoves landing
             TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, the Lighthouse burning
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
@@ -2145,6 +2145,15 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if (p.Weapon.Id == WeaponId.WispLantern)
+                {
+                    string wispSrc = CreditTo("weapon");
+                    TickWispLantern(p, dt);  // the wisps out; Fire sends them below (WispLantern.cs)
+                    dmgSrc = wispSrc;
+                }
+                else if (p.Wisps.Busy)
+                    ClearWisps(p);
+                KeepChainLight(p);  // (LiveChain.cs)
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
                 if (Seated(p))
@@ -2229,6 +2238,10 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.WispLantern)
+                    WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
+                else if (p.Weapon.Id == WeaponId.ChainLight)
+                    TickLiveChain(p, dt);  // the chain, held, and the Chain Wheel (LiveChain.cs, ChainWheel.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)

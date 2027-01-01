@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Arena
 {
     /// One-off effects in the arena (DrawEffect and its FxKind looks: repulse, shatter, slashes, claws, chains,
-    /// arc fields, light cones, icicles, jabs, bolts).
+    /// arc fields, icicles, jabs, bolts).
     public partial class ArenaApp
     {
         delegate void FxDraw(Effect fx, float f, float t);
@@ -69,6 +69,8 @@ namespace Arena
             d[(int)FxKind.StandHit] = (fx, f, t) => DrawStandHitFx(fx, f);  // LastStandLook.cs
             d[(int)FxKind.HolyCross] = (fx, f, t) => DrawHolyCrossFx(fx);  // HolyCrossLook.cs
             d[(int)FxKind.HammerSlam] = (fx, f, t) => DrawHammerSlamFx(fx);  // StormHammerLook.cs
+            d[(int)FxKind.HammerFly] = (fx, f, t) => DrawHammerFlyFx(fx);  // StormHammerLook.cs; the 3D view: StormFxLook.cs
+            d[(int)FxKind.HammerHit] = (fx, f, t) => { };  // (StormFxLook.cs)
             d[(int)FxKind.HammerThrow] = DrawFxHammerThrow;
             d[(int)FxKind.KatanaDash] = (fx, f, t) => DrawKatanaDashFx(fx);  // KatanaLook.cs (its light: DrawKatanaGlow)
             d[(int)FxKind.KatanaSweep] = DrawFxKatanaHop;
@@ -233,7 +235,7 @@ namespace Arena
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
-            d[(int)FxKind.RootLash] = (fx, f, t) => DrawRootLashFx(fx, f);  // RootLook.cs
+            d[(int)FxKind.TreantStep] = (fx, f, t) => DrawTreantStepFx(fx);  // RootLook.cs (the 3D view: TreantRodMoves.cs)
             d[(int)FxKind.Strike] = (fx, f, t) => DrawStrikeFx(fx, f);  // NimbusLook.cs
             d[(int)FxKind.NimbusStrike] = (fx, f, t) => DrawNimbusStrikeFx(fx);  // NimbusLook.cs
             d[(int)FxKind.NimbusStorm] = DrawFxNimbusStorm;
@@ -246,8 +248,7 @@ namespace Arena
             d[(int)FxKind.RiotBlock] = (fx, f, t) => DrawRiotBlockFx(fx);  // RiotGearLook.cs
             d[(int)FxKind.ShadowStep] = (fx, f, t) => DrawShadowStepFx(fx);  // ShadowStepLook.cs
             d[(int)FxKind.LeapSlam] = (fx, f, t) => DrawLeapSlamFx(fx);  // LeapSlamLook.cs
-            d[(int)FxKind.LightCone] = (fx, f, t) => DrawLightConeFx(fx, f, t);
-            d[(int)FxKind.ChainRod] = (fx, f, t) => DrawChainRodFx(fx, t);  // Chain Light's Storm Rod (ChainRodLook.cs)
+            d[(int)FxKind.ChainCrack] = d[(int)FxKind.ChainWheel] = d[(int)FxKind.LiveBlast] = d[(int)FxKind.LiveLink] = d[(int)FxKind.LiveRun] = (fx, f, t) => { };  // over the arena: DrawChains (Views/Models/ChainMoves.cs)
             d[(int)FxKind.OrbFlight] = d[(int)FxKind.OrbHeal] = d[(int)FxKind.OrbSpike] = d[(int)FxKind.OrbSwing] = d[(int)FxKind.Supernova] = d[(int)FxKind.SupernovaBlast] = (fx, f, t) => { };  // over the arena: DrawOrbs (Views/Models/OrbMoves.cs)
             d[(int)FxKind.BoneSwing] = (fx, f, t) => { };  // drawn with its swinger (DrawBoneGuard, BoneGuardLook.cs)
             d[(int)FxKind.BoneRise] = (fx, f, t) => DrawBoneRiseFx(fx, f, t);  // BoneGuardLook.cs
@@ -361,7 +362,7 @@ namespace Arena
 
         void DrawFxHammerThrow(Effect fx, float f, float t)
         {
-            return;  // a pose and a glow, nothing solid (StormHammerLook.cs)
+            return;  // a move of the body (Views/Models/StormMoves.cs)
         }
 
         void DrawFxKatanaHop(Effect fx, float f, float t)
@@ -669,35 +670,6 @@ namespace Arena
         }
 
         /// The Lance: its rectangular hitbox slides out from the Knight, lance tip leading.
-        /// Chain Light's cone: a flash of light fanning out from the caster, brightest at its edges, with rays
-        /// running out through it.
-        void DrawLightConeFx(Effect fx, float f, float t)
-        {
-            if (ChainLightDrawnAsRadiance(fx))
-                return;  // the radiance, drawn in the glow pass (ChainLightLooks.cs)
-            V2 to = fx.Pos2 - fx.Pos;
-            float reach = to.Length, half = fx.Radius, aim = to.Angle;
-            if (reach < 1f)
-                return;
-            float fade = 1f - f, grow = Mathf.Min(1f, f / 0.15f);
-            float r = reach * (0.6f + 0.4f * grow);
-            const int segs = 14;
-            for (int k = 0; k < segs; k++)  // the cone, filled
-            {
-                float a0 = aim - half + 2f * half * k / segs, a1 = aim - half + 2f * half * (k + 1) / segs;
-                SetColor(fx.Color.WithAlpha(0.22f * fade));
-                Tri(fx.Pos, fx.Pos + V2.FromAngle(a0) * r, fx.Pos + V2.FromAngle(a1) * r);
-            }
-            Line(fx.Pos, fx.Pos + V2.FromAngle(aim - half) * r, 2.5f, Rgba.White.WithAlpha(0.7f * fade));
-            Line(fx.Pos, fx.Pos + V2.FromAngle(aim + half) * r, 2.5f, Rgba.White.WithAlpha(0.7f * fade));
-            Arc(fx.Pos, r, 3f, fx.Color.WithAlpha(0.8f * fade), segs, aim - half, 2f * half);
-            for (int k = 0; k < 5; k++)  // rays
-            {
-                float a = aim - half * 0.8f + half * 1.6f * k / 4f;
-                Line(fx.Pos + V2.FromAngle(a) * (r * 0.15f), fx.Pos + V2.FromAngle(a) * (r * (0.5f + 0.45f * f)), 1.5f, Rgba.White.WithAlpha(0.45f * fade));
-            }
-        }
-
         void DrawJabFx(Effect fx, float f)
         {
             if (DrawJabE(fx, Time.unscaledTime))
@@ -745,8 +717,6 @@ namespace Arena
         /// Jagged lightning between two points.
         void DrawBoltFx(Effect fx, float f)
         {
-            if (ChainLightDrawnAsRadiance(fx))
-                return;  // Chain Light's beam, drawn in the glow pass (ChainLightLooks.cs)
             if (In3D && fxOn && fx.Color.R == Game.ShockColor.R && fx.Color.G == Game.ShockColor.G && fx.Color.B == Game.ShockColor.B)
                 return;  // Skeet's comes down from the grenade (Views/Models/ScatterMoves.cs)
             if (DrawJuicyBolt(fx, f))

@@ -424,6 +424,16 @@ namespace Arena
                 ResetOrbSwing(p);  // RadiantOrb.cs: a swing not landed yet is dropped, the ball flies on
                 return;
             }
+            if (p.Weapon.Id == WeaponId.WispLantern)
+            {
+                ResetWispStep(p);  // WispLantern.cs: a step whose wisps haven't gone is dropped
+                return;
+            }
+            if (p.Weapon.Id == WeaponId.StormHammer)
+            {
+                ResetHammerThrows(p);  // StormHammer.cs
+                return;
+            }
             if (p.Weapon.Id == WeaponId.FrostLance)
             {
                 ResetFrostChain(p);  // FrostLance.cs: the step breaks, the chain keeps its place

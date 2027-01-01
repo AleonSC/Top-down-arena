@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Elementalist and Summoner weapons (FireKitWeapon) and what they leave behind: bleeds, chain lightning, the
     /// Healer kit's seeds and vines, sent minions, orbiters, refracted shots, ion trails, the wolf pack, arc fields,
-    /// light cones, bone cages, boulders and shocks (host only).
+    /// bone cages, boulders and shocks (host only).
     public partial class Game
     {
         const float MinionChaseRange = 600f;
@@ -59,8 +59,8 @@ namespace Arena
                     break;  // held streams, never fired: TickFlameStream (FlameStream.cs)
                 case WeaponId.FrostLance:
                     break;  // its chain goes from TickFrostLance, never from FireVolley (FrostLance.cs)
-                case WeaponId.StormHammer:  // most of its damage is the smash; the electrified enemy's arcs are a little extra
-                    QueueHammerThrow(p, extra, dmg);  // the hammer rises, snaps forward and leaves your hand (StormHammer.cs)
+                case WeaponId.StormHammer:
+                    QueueHammerThrow(p, aim, extra, dmg);  // the chain's next throw (StormHammer.cs)
                     break;
                 case WeaponId.HiveCenser:  // held, never fired (HiveCenser.cs)
                 case WeaponId.StaticShock:
@@ -68,12 +68,7 @@ namespace Arena
                 case WeaponId.RadiantOrb:
                     break;  // its chain goes from OrbTrigger, never from FireVolley (RadiantOrb.cs); extra projectiles become Light Orbs circling you (TickMinions)
                 case WeaponId.ChainLight:
-                {
-                    float total = w.Damage * (1f + LightConeGrow * extra) * ConeFocus(p) * dmg;
-                    LightCone(p, aim, total, extra);  // Homing Rounds condense it (AreaMult narrows it)
-                    ChainRodArcs(p, total);  // a Storm Rod standing arcs too (SoldierElementAlts.cs)
-                    break;
-                }
+                    break;  // held, never fired: TickLiveChain (LiveChain.cs)
                 case WeaponId.Nimbus:
                     NimbusStrike(p, w.Damage * dmg, extra);  // lightning under the cloud (Nimbus.cs)
                     break;
@@ -125,7 +120,7 @@ namespace Arena
                     HatchBees(p, dmg, extra);  // a bee at your cursor (HoneybeeStaff.cs)
                     break;
                 case WeaponId.ImpCaller:
-                    SendImps(p, BowCharge(p, p.BowShotDraw));  // a tap sends them; held to full, they merge into one big imp
+                    FireImpCaller(p, BowCharge(p, p.BowShotDraw));  // a tap throws one; held, the finger snap (ImpCaller.cs)
                     break;
                 case WeaponId.SpriteStaff:
                     // A firefly: seeds the enemy it hits, then hops on to the nearest enemy that isn't seeded (FireflyHop).
@@ -138,22 +133,10 @@ namespace Arena
                 case WeaponId.SpiritChalk:
                     break;  // drawn while you hold, not fired (Chalk.cs)
                 case WeaponId.TreantRod:
-                {
-                    // A thorny root whips out along your aim, hits everything on the line and mends the allies it touches.
-                    // (Extra projectiles grow the Treant instead, below.) Homing Rounds widen it rather than cost damage.
-                    dmg *= HomingCost(p);
-                    var root = NewSwing(p, aim, w.Reach * p.Stats.RootReachMult, 0f, w.Damage * dmg);  // (Deep Roots: farther, heals more)
-                    root.HalfWidth = RootHalfWidth * AreaMult(p);
-                    root.Root = true;
-                    root.RootHeal = RootHeal * p.Stats.RootHealMult;
-                    root.NoCut = true;
-                    QueueSwing(root);
+                    FireTreantRod(p, aim, dmg, extra);  // the chain's next step (TreantRod.cs)
                     break;
-                }
                 case WeaponId.WispLantern:
-                    for (int i = 0; i <= extra; i++)
-                        SendWisp(p);  // your wisps are your shots: one a shot, plus one per extra projectile
-                    break;
+                    break;  // its chain goes from WispTrigger, never from FireVolley (WispLantern.cs); extra projectiles are more wisps
             }
         }
 
@@ -175,10 +158,11 @@ namespace Arena
                 case WeaponId.BumbleRemote: return w.CompanionCount;  // one Bumble Bot; extra projectiles are more stingers and bees (BumbleRemote.cs)
                 case WeaponId.WyvernStaff: return w.CompanionCount;  // one Wyvern; extra projectiles make its breath, gale and slam stronger (WyvernStaff.cs)
                 case WeaponId.GolemStaff: return Math.Min(3, w.CompanionCount + extra);
+                case WeaponId.WispLantern: return w.CompanionCount + extra + p.Stats.Fan + p.Stats.WispExtra;  // (Multishot, Barrage, Will-o'-Wisp: each joins the steps)
                 case WeaponId.GlyphStylus: return 2 * (w.CompanionCount + extra);
                 case WeaponId.Grimoire: return w.CompanionCount;  // one book; extra projectiles make its pages stronger (Grimoire.cs)  // a Harm and a Mend set (GlyphStylus.cs)
                 default: return w.Companion == MinionKind.None ? 0 : w.CompanionCount + extra
-                    + (w.Id == WeaponId.WispLantern ? p.Stats.WispExtra : w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Will-o'-Wisp, Imp Horde)
+                    + (w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Imp Horde)
             }
         }
 
@@ -345,11 +329,13 @@ namespace Arena
 
         public const float VineMax = 360f, VineRegroup = 160f, VineWidth = 14f, VineHeal = 8f, VineDps = 6f, VineSlow = 0.5f;
 
-        /// The Treant roots where it is; once you're VineMax away it walks back toward you (to VineRegroup).
+        /// The Treant roots where it is; once you're VineMax away it walks back toward you (to VineRegroup). Uprooted, it goes after enemies (TreantRod.cs).
         V2 TreantGoal(Minion m, Player owner)
         {
             if (owner.Weapon.Id != WeaponId.TreantRod)
                 return owner.Pos + V2.FromAngle(owner.Aim) * 45f;
+            if (TreantWalks(m))
+                return WalkingTreantGoal(m, owner);
             float d = m.Pos.DistanceTo(owner.Pos);
             if (d > VineMax)
                 m.Returning = true;
@@ -365,7 +351,7 @@ namespace Arena
             foreach (var m in Minions.Values)
             {
                 Player p;
-                if (m.Kind != MinionKind.Treant || !m.Companion || !Players.TryGetValue(m.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.TreantRod)
+                if (m.Kind != MinionKind.Treant || !m.Companion || TreantWalks(m) || !Players.TryGetValue(m.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.TreantRod)
                     continue;
                 V2 a = p.Pos, b = m.Pos;
                 foreach (var q in Players.Values)
@@ -401,9 +387,9 @@ namespace Arena
             SpawnBullet(Defs.TreantSeed, m.Pos + dir * (m.Def.Radius * m.Scale), dir * SeedSpeed, 0f, SeedRange * m.Scale / SeedSpeed, SeedDamage * owner.Stats.DmgMult, m.Owner);
         }
 
-        // --- Wisp Lantern and Imp Caller: companions you send ---------------------------------------
+        // --- Wisp Lantern: companions you send (the Imp Caller's: ImpCaller.cs) -------------------------
 
-        public const float WispReach = 420f, WispSpeed = 650f, SendPick = 120f, ImpReach = 600f, ImpSpeed = 300f, ImpMergeBonus = 1.25f, SentMax = 2.5f;
+        public const float WispReach = 420f, SendPick = 120f;
 
         /// Homing Rounds on a sent wisp or imp: it picks an enemy up to 50% farther from your cursor a stack, and one
         /// sent at empty ground (or whose target dies) turns onto the nearest enemy within HomingRange of it.
@@ -418,128 +404,14 @@ namespace Arena
             m.GoalEnemy = e != null ? e.Id : 0;
             m.Goal = at;
             m.Sent = true;
-            m.Returning = false;
             m.SentT = 0f;
         }
 
-        /// The Wisp Lantern: a waiting wisp flies out at what you're aiming at, strikes it and comes back.
-        void SendWisp(Player p)
+        /// Host, each tick for a Wisp Lantern wisp (instead of its usual moves): it only circles you (WispLantern.cs has those out).
+        void MoveSent(Minion m, Player owner, float dt)
         {
-            Minion pick = null;
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Wisp && !m.Sent && (pick == null || AngleTo(p.Pos, m.Pos, p.Aim) < AngleTo(p.Pos, pick.Pos, p.Aim)))
-                    pick = m;  // the one most in front of you
-            if (pick == null)
-                return;
-            PickGoal(p, pick, WispReach * PierceReach(p));  // Piercing Rounds send it farther
-            p.Run.ShotsFired++;
-            BroadcastSound(Sfx.WispSend);  // (SpellWeaponSoundBank.cs)
-        }
-
-        /// The Imp Caller: a tap sends one imp waiting by you charging at what you're aiming at. Held to full charge
-        /// (with two or more waiting), they all merge first into one big imp whose blast is all of theirs and then some.
-        void SendImps(Player p, float charge)
-        {
-            var idle = new List<Minion>();
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Imp && !m.Sent)
-                    idle.Add(m);
-            if (idle.Count == 0)
-                return;
-            if (charge >= 1f && idle.Count >= 2)
-            {
-                var big = idle[0];
-                big.Power = idle.Count * ImpMergeBonus;
-                big.Scale = 1f + 0.25f * (idle.Count - 1);
-                for (int i = 1; i < idle.Count; i++)
-                    Minions.Remove(idle[i].Id);
-                BroadcastFx(FxKind.Ring, big.Pos, big.Def.Color, 30f * big.Scale, 0.3f, Sfx.ImpMerge);
-                idle.RemoveRange(1, idle.Count - 1);
-            }
-            else
-            {
-                var one = idle[0];  // a tap sends the oldest waiting imp
-                idle.Clear();
-                idle.Add(one);
-                BroadcastSound(Sfx.ImpSend);
-            }
-            foreach (var m in idle)
-                PickGoal(p, m, ImpReach * PierceReach(p));
-        }
-
-        /// Host, each tick for a Wisp Lantern wisp or Imp Caller imp (instead of its usual moves). Returns true if it
-        /// explodes this tick (imps).
-        bool MoveSent(Minion m, Player owner, float dt)
-        {
-            var d = m.Def;
-            bool imp = m.Kind == MinionKind.Imp;
-            if (!m.Sent)
-            {
-                if (imp)  // waiting by you, a little behind
-                {
-                    V2 home = owner.Pos + V2.FromAngle(owner.Aim + MathX.Pi + (m.Id % 5 - 2) * 0.5f) * 36f;
-                    m.Pos += (home - m.Pos).LimitLength(d.Speed * dt);
-                    m.Aim = owner.Aim;
-                }
-                else  // orbiting you
-                {
-                    m.Ang += d.Speed * dt;
-                    m.Pos = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                }
-                return false;
-            }
-            m.SentT += dt;
-            Enemy e = null;
-            if (m.GoalEnemy == 0 || !TryFoe(m.GoalEnemy, out e) || e.Hp <= 0f)
-                e = null;  // sent at a point, or its target is gone
-            if (e == null && owner.Stats.Homing > 0f && !m.Returning && !WispOnNova(m))  // (a Nova's wisps fly straight: SummonerAlts.cs)
-            {
-                e = NearestEnemy(m.Pos, HomingRange, by: owner.Id);  // Homing Rounds: lock onto an enemy close by instead
-                if (e != null)
-                    m.GoalEnemy = e.Id;
-            }
-            bool alive = e != null;
-            if (!imp && m.Returning)
-            {
-                V2 slot = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                V2 back = slot - m.Pos;
-                if (back.Length < WispSpeed * dt + 4f)
-                {
-                    m.Pos = slot;
-                    m.Sent = m.Returning = false;
-                }
-                else
-                    m.Pos += back.Normalized() * WispSpeed * dt;
-                return false;
-            }
-            V2 goal = alive ? e.Pos : m.Goal;
-            V2 to = goal - m.Pos;
-            float speed = imp ? ImpSpeed : WispSpeed;
-            m.Aim = to.Angle;
-            m.Pos += to.LimitLength(speed * dt);
-            // What it reached: its target, or (on the way, for an imp) any enemy it runs into.
-            Enemy hit = null;
-            foreach (var o in AllFoes(by: owner.Id))
-                if (Targetable(o) && o.Pos.CloserThan(m.Pos, o.Radius + d.Radius * m.Scale + 4f) && (imp || o == e))
-                {
-                    hit = o;
-                    break;
-                }
-            bool arrived = to.Length <= speed * dt + 2f || m.SentT > SentMax;
-            if (imp)
-                return hit != null || arrived;  // it blows up on whatever it reached
-            if (hit != null)
-            {
-                float dmg = owner.Weapon.Damage * owner.Stats.DmgMult * m.Power * HomingCost(owner);  // Homing Rounds trade damage for forgiveness
-                WeaponHurt(hit, dmg, owner.Id);
-                ModHit(hit, owner.Id, dmg, Defs.ArcaneShot, to.Normalized());
-                BroadcastFx(FxKind.Spark, hit.Pos, d.Color, hit.Radius + 10f, 0.25f, Sfx.None);
-                owner.Run.ShotsHit++;
-                m.Returning = true;
-            }
-            else if (arrived)
-                m.Returning = true;  // nothing there: back it comes
-            return false;
+            m.Ang += m.Def.Speed * dt;
+            m.Pos = owner.Pos + V2.FromAngle(m.Ang) * m.Def.OrbitRadius;
         }
 
         // --- Ice Shards: the stockpile -----------------------------------------------------------
@@ -699,87 +571,6 @@ namespace Arena
 
         /// Arc Lightning (the lock-on chain: ArcLock.cs): its stun (not bosses) and the damage each extra projectile adds.
         public const float ArcStun = 0.4f, ArcGrow = 0.25f;
-
-        /// Chain Light: a great cone of light in front of you. Its damage is shared out between every enemy in it,
-        /// so one enemy alone takes all of it; light arcs from you to each.
-        public const float LightConeReach = 320f, LightConeHalf = 0.6f, LightConeGrow = 0.25f;
-        // Never a ring round you: one cone is at most 100 degrees across however much Homing and Magnum widen it, and
-        // Barrage's cones together cover at most 200 degrees (they narrow to fit). Barrage's extra cones deal
-        // BarrageCopyDamage (60%) like every other weapon's copies. (A run had three 150-degree cones: a full ring.)
-        public const float LightConeMaxHalf = 0.87f, LightConeMaxSpread = 3.5f;  // reach from your centre; half its angle (about 70 degrees across); +damage per extra projectile
-        public static float LightConeLength(Player p, int extra) => LightConeReach * (1f + 0.15f * extra) * PierceReach(p) * p.Stats.ConeReachMult;  // (Prism: farther)  // Piercing Rounds reach farther
-
-        /// Barrage adds cones edge to edge beside the first, alternating sides, all within LightConeMaxSpread. Each
-        /// enemy belongs to one cone only, the one it's nearest the middle of, and each cone shares its own damage out
-        /// (the extra cones at BarrageCopyDamage), so Barrage reaches more enemies but a lone one takes one cone's worth.
-        /// Half of one cone's angle with n cones: widened by Homing and Magnum Rounds up to LightConeMaxHalf, then
-        /// narrowed so all n fit in LightConeMaxSpread.
-        public static float LightConeHalfFor(Player p, int n) => Math.Min(Math.Min(LightConeHalf * AreaMult(p), LightConeMaxHalf) + p.Stats.ConeWidenBonus, LightConeMaxSpread / (2f * n));  // (Prism: wider)
-
-        void LightCone(Player p, float aim, float total, int extra)
-        {
-            int n = 1 + p.Stats.Fan;
-            float reach = LightConeLength(p, extra), half = LightConeHalfFor(p, n);  // Magnum Rounds widen it, up to a cap; Homing Rounds narrow it
-            float step = 2f * half;
-            var aims = new float[n];
-            for (int v = 0; v < n; v++)
-                aims[v] = aim + (v == 0 ? 0f : (v % 2 == 1 ? 1f : -1f) * step * ((v + 1) / 2));
-            var light = Defs.BulletColor(Defs.HolyShot);
-            for (int v = 0; v < n; v++)  // one cast sound, however many cones
-                BroadcastFx(FxKind.LightCone, p.Pos, p.Pos + V2.FromAngle(aims[v]) * reach, light, half, 0.3f, v == 0 ? Sfx.ChainLightCone : Sfx.None);
-            var hits = new List<Enemy>[n];
-            for (int v = 0; v < n; v++)
-                hits[v] = new List<Enemy>();
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                if (!Targetable(e))
-                    continue;
-                float d = e.Pos.DistanceTo(p.Pos);
-                if (d - e.Radius > reach)
-                    continue;
-                float slack = BodySlack(d, e.Radius);
-                int best = -1;
-                float bestOff = float.MaxValue;
-                for (int v = 0; v < n; v++)
-                {
-                    float off = AngleTo(p.Pos, e.Pos, aims[v]);
-                    if ((off <= half + slack || d <= e.Radius + p.Def.BodyR) && off < bestOff)
-                    {
-                        best = v;
-                        bestOff = off;
-                    }
-                }
-                if (best < 0)
-                    continue;
-                if (BlocksShot(e, p.Pos))
-                    WearShield(e, total);
-                else
-                    hits[best].Add(e);
-            }
-            p.Run.ShotsFired++;
-            bool any = false, arcSounded = false;
-            for (int v = 0; v < n; v++)
-            {
-                if (hits[v].Count == 0)
-                    continue;
-                any = true;
-                float share = total * (v == 0 ? 1f : BarrageCopyDamage) / hits[v].Count;
-                V2 dir = V2.FromAngle(aims[v]), from = p.Pos + dir * p.Def.BodyR;
-                bool firstArc = !arcSounded;  // the arcs crackle once per cast, not once per enemy
-                arcSounded = true;
-                foreach (var e in hits[v])
-                {
-                    Dazzle(e);  // light (Dazzled.cs)
-                    HurtEnemy(e, share, p.Id);
-                    ModHit(e, p.Id, share, Defs.HolyShot, dir);  // weapon mods apply to each share
-                    WetArcs(e.Pos, e, share, p.Id);  // Tsunami.cs
-                    BroadcastFx(FxKind.Bolt, from, e.Pos, light, 0f, 0.2f, firstArc ? Sfx.ChainLightArc : Sfx.None);
-                    firstArc = false;
-                }
-            }
-            if (any)
-                p.Run.ShotsHit++;
-        }
 
         /// Host, every tick for each enemy: a hold (CageT) runs out, and a Bone Guard mark fades (BoneGuard.cs).
         void TickCage(Enemy e, float dt)

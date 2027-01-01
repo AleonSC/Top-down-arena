@@ -565,57 +565,33 @@ static partial class Program
         play(1.5f, new PlayerInput());  // the wisps come
         var mark2 = dummy(from + new V2(250f, 40f));
         me.AimAt = mark2.Pos;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        bool sentOne = g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Wisp && m.Sent) == 1;
-        play(0.6f, new PlayerInput { AimAt = mark2.Pos });
-        float wispHit = mark2.MaxHp - mark2.Hp;
-        play(1f, new PlayerInput { AimAt = mark2.Pos });
-        bool back = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.Wisp).All(m => !m.Sent);
-        Console.WriteLine("  wisp lantern: one wisp sent {0}; it struck for {1:0.0}; all back in orbit {2}", sentOne, wispHit, back);
-        Check(sentOne && Math.Abs(wispHit - me.Weapon.Damage * me.Stats.DmgMult) < 0.5f && back, "firing the Wisp Lantern sends one wisp to strike what you aim at, and it comes back");
+        float wispHit = 0f;
+        play(0.6f, new PlayerInput { AimAt = mark2.Pos, Fire = true });
+        wispHit = mark2.MaxHp - mark2.Hp;
+        Console.WriteLine("  wisp lantern: the first wisp struck for {0:0.0}", wispHit);
+        Check(Math.Abs(wispHit - me.Weapon.Damage * me.Stats.DmgMult) < 0.5f, "firing the Wisp Lantern sends one wisp to strike what you aim at");
+        play(1.5f, new PlayerInput { AimAt = mark2.Pos });
         reset();
 
-        // Wisp Lantern with Homing Rounds: a wisp sent at empty ground near an enemy turns onto it (for 10% less damage).
+        // Wisp Lantern with Homing Rounds: a wisp sent at empty ground near an enemy turns onto it (for 5% less damage).
         Func<float> wide = () =>
         {
             play(1.5f, new PlayerInput());
             var foe = dummy(from + new V2(250f, 0f));
             V2 miss = from + new V2(250f, 200f);  // 200 px off: too far for a plain wisp to pick it
             me.AimAt = miss;
-            volley.Invoke(g, new object[] { me, 0f, 0 });
-            play(1.2f, new PlayerInput { AimAt = miss });
-            float done = foe.MaxHp - foe.Hp;
+            for (int f = 0; f < 3; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = miss, Fire = true }); }
+            play(0.55f, new PlayerInput { AimAt = miss });
+            float once = foe.MaxHp - foe.Hp;
+            play(1.5f, new PlayerInput());
             reset();
-            return done;
+            return once;
         };
         float plainMiss = wide();
         g.GrantUpgrade(1, Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds"));
         float homed = wide();
         Console.WriteLine("  wisp lantern + Homing Rounds: sent beside an enemy, a plain wisp did {0:0.0}, a homing one {1:0.0}", plainMiss, homed);
         Check(plainMiss == 0f && Math.Abs(homed - me.Weapon.Damage * me.Stats.DmgMult * 0.95f) < 0.5f, "Homing Rounds turn a sent wisp onto a nearby enemy, for 5% less damage");
-
-        // Imp Caller.
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.ImpCaller);
-        Func<int> imps = () => g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Imp && !m.Sent);
-        for (int f = 0; f < 600 && imps() < 5; f++) { me.CompanionCd = Math.Min(me.CompanionCd, 0.05f); play(1f / 60f, new PlayerInput()); }
-        var target = dummy(from + new V2(240f, 0f));
-        me.AimAt = target.Pos;
-        me.BowShotDraw = Game.BowMinDraw;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        int afterTap = imps();  // before the 1 s respawn refills it
-        play(1.5f, new PlayerInput { AimAt = target.Pos });
-        float tap = target.MaxHp - target.Hp;
-        for (int f = 0; f < 600 && imps() < 5; f++) { me.CompanionCd = Math.Min(me.CompanionCd, 0.05f); play(1f / 60f, new PlayerInput { AimAt = target.Pos }); }
-        float t1 = target.Hp;
-        me.BowShotDraw = g.BowFull(me);
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        var big = g.Minions.Values.FirstOrDefault(m => m.Owner == 1 && m.Kind == MinionKind.Imp && m.Sent);
-        float bigScale = big != null ? big.Scale : 0f;
-        int sentCount = g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Imp && m.Sent);
-        play(1.5f, new PlayerInput { AimAt = target.Pos });
-        float merged = t1 - target.Hp;
-        Console.WriteLine("  imp caller: a tap sent 1 imp (left {4} waiting) for {0:0.0}; a full charge merged them into one (scale {1:0.00}, {2} sent) for {3:0.0}", tap, bigScale, sentCount, merged, afterTap);
-        Check(tap > 0f && afterTap == 4 && sentCount == 1 && bigScale > 1.2f && merged > tap * 2f, "a tap sends one waiting imp at your cursor; a full charge merges them all into one bigger blast");
         host.Leave(""); client.Leave("");
     }
 

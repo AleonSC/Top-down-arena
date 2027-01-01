@@ -3,13 +3,13 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Radiant Orb Supernova, Chain Light Storm Rod. (The Burst SMG's: BurstSmg.cs.)
+// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Radiant Orb Supernova, Chain Light's Chain Wheel (its Fire: LiveChain.cs). (The Burst SMG's: BurstSmg.cs.)
 static partial class Program
 {
     static void SoldierElementAltsTest(float dt)
     {
         SupernovaTest(dt);
-        ChainRodTest(dt);
+        ChainWheelTest(dt);
     }
 
     /// A host (you, weapon `weapon` of role/kit) and a client friend, fighting, with a few frozen dummies the caller places.
@@ -24,7 +24,6 @@ static partial class Program
         public V2 MePos = new V2(400f, 450f), FriendPos = new V2(400f, 850f);
         public readonly HashSet<int> Shots = new HashSet<int>();  // your bullets seen so far
         public int NewShots;  // your bullets spawned in the last Play
-        public bool RodBoltSeen;  // the client saw a light bolt leave a Storm Rod's tip
     }
 
     static readonly System.Reflection.BindingFlags NonPub = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -62,7 +61,7 @@ static partial class Program
         {
             ((List<EnemyType>)queue.GetValue(r.G)).Clear(); ClearSquads(r.G);
             foreach (var e in r.G.Enemies.Values) if (!r.Keep.Contains(e) && !r.Free.Contains(e)) e.Hp = 0f;
-            foreach (var e in r.Keep) { e.Pos = r.At[e]; e.FrozenT = Math.Max(e.FrozenT, 0.1f); e.FireT = 9f; }
+            foreach (var e in r.Keep) { e.Pos = r.At[e]; e.FrozenT = Math.Max(e.FrozenT, 0.1f); e.WasIced = false; e.FireT = 9f; }  // (held, not iced: a stun over it would "melt" it wet, Steam.cs)
             r.Me.Pos = r.MePos;
             r.G.Players[2].Pos = r.FriendPos; r.Client.Game.Players[2].Pos = r.FriendPos;
             r.Host.Poll(); r.G.FixedStep(dt0, new PlayerInput { Fire = fire, AimAt = aim }); r.G.Update(dt0);
@@ -70,8 +69,6 @@ static partial class Program
             foreach (var b in r.G.Bullets.Values)
                 if (b.Owner == 1 && r.Shots.Add(b.Id))
                     r.NewShots++;
-            foreach (var rod in r.Client.Game.Effects.Where(fx => fx.Kind == FxKind.ChainRod))
-                r.RodBoltSeen |= r.Client.Game.Effects.Any(fx => fx.Kind == FxKind.Bolt && fx.Pos.DistanceTo(Game.ChainRodTipOf(rod.Pos)) < 1f);
         }
     }
 
@@ -144,42 +141,68 @@ static partial class Program
         r.Host.Leave(""); r.Client.Leave("");
     }
 
-    static void ChainRodTest(float dt)
+    static void ChainWheelTest(float dt)
     {
         var r = AltRigFor(Role.Healer, Kit.Elementalist, 1);
-        var me = r.Me;
+        var me = r.Me; var friend = r.G.Players[2];
         Check(me.Weapon.Id == WeaponId.ChainLight, "the Elementalist Healer's second weapon is Chain Light");
-        V2 aim = new V2(700f, 450f);
-        var front = AltDummy(r, new V2(600f, 450f));  // in the cone, alone: each cast's whole damage
-        V2 rodAt = new V2(400f, 750f);                // below you, outside the cone
-        var pack = new[] { AltDummy(r, rodAt + new V2(-60f, -20f)), AltDummy(r, rodAt + new V2(70f, 10f)), AltDummy(r, rodAt + new V2(0f, 80f)) };
-        var beyond = AltDummy(r, rodAt + new V2(260f, 0f));
-        r.FriendPos = new V2(150f, 200f);
-        Func<float> packHp = () => pack.Sum(e => e.Hp);
-        AltPlay(r, 1f, false, aim);
-        AltPress(r, WeaponAlt.StormRod, me.Pos + (rodAt - me.Pos) * 3f);  // 900 px away: it stops at 400
-        Check(me.ChainRodT > 0f && me.ChainRodPos.DistanceTo(me.Pos) <= Game.ChainRodMaxReach + 0.5f, "the rod is planted toward the cursor, at most 400 px from you (" + me.ChainRodPos.DistanceTo(me.Pos).ToString("0") + ")");
-        me.ChainRodReadyAt = 0f;
-        AltPress(r, WeaponAlt.StormRod, rodAt);  // (again, in the middle of the pack)
-        float f0 = front.Hp, p0 = packHp(), b0 = beyond.Hp;
-        AltPlay(r, 2f, true, aim);
-        float hitFront = f0 - front.Hp, hitPack = p0 - packHp();
-        Console.WriteLine("  lightning rod: the enemy in the cone took {0:0}, the three by the rod {1:0} together ({2:0}%), the one past its reach {3:0}",
-            hitFront, hitPack, 100f * hitPack / Math.Max(1f, hitFront), b0 - beyond.Hp);
-        Check(hitFront > 0f && Math.Abs(hitPack / hitFront - Game.ChainRodShare) < 0.08f, "each cast also arcs from the rod to the enemies near it, sharing half its damage");
-        Check(pack.All(e => e.Hp < 1e5f) && beyond.Hp == b0, "every enemy within 200 px of the rod is hit, none past it");
-        Check(ClientSees(r, FxKind.ChainRod) && r.RodBoltSeen, "your friend sees the rod and its arcs from its tip");
-        AltPlay(r, Game.ChainRodTime - 2f + 0.2f, false, aim);
-        Check(me.ChainRodT == 0f, "the rod stands 5 s");
-        p0 = packHp();
-        AltPlay(r, 1.5f, true, aim);
-        Check(packHp() == p0, "once it's gone, the casts don't reach them");
-        AltPress(r, WeaponAlt.StormRod, rodAt);
-        Check(me.ChainRodT == 0f, "Storm Rod waits for its 10 s cooldown");
+        V2 aim = new V2(700f, 450f), at = r.MePos;
+        r.FriendPos = at + new V2(-60f, 70f);
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", NonPub);
+        Func<EnemyType, V2, Enemy> put = (type, by) =>
+        {
+            var e = (Enemy)spawn.Invoke(r.G, new object[] { type, at + by, 0f, 0, false });
+            e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; e.Speed = 0f; e.FrozenT = 5f;
+            r.Free.Add(e);
+            return e;
+        };
+        var round = new[] { put(EnemyType.Grunt, new V2(70f, 10f)), put(EnemyType.Grunt, new V2(5f, -75f)), put(EnemyType.Grunt, new V2(-72f, -10f)) };
+        var held = AltDummy(r, at + new V2(85f, -50f));  // kept in place: every turn goes over it
+        var big = put(EnemyType.Gnomon, new V2(20f, 80f));
+        var far = AltDummy(r, at + new V2(300f, 0f));
+        AltPlay(r, 0.1f, false, aim);
+        foreach (var e in round) e.FrozenT = 5f;
+        V2 bigAt = big.Pos; V2[] was = round.Select(e => e.Pos).ToArray();
+        me.Stats.CritChance = 0f;
+        friend.Hp = friend.MaxHp * 0.3f;
+        float aura = -friend.Hp;  // (your healing aura, on its own)
+        AltPlay(r, Game.ChainWheelTo + 0.05f, false, aim);
+        aura += friend.Hp;
+        float h0 = held.Hp, f0 = friend.Hp;
+        var shot = (byte)10;  // an enemy's plain shot, and a red one
+        var fly = typeof(Game).GetMethod("SpawnBullet", NonPub);
+        AltPress(r, WeaponAlt.ChainWheel, aim);
+        AltPlay(r, 0.5f, true, aim);
+        var plain = (Bullet)fly.Invoke(r.G, new object[] { shot, at + new V2(0f, 105f), new V2(0f, 1f), 0f, 3f, 5f, 0, false, 0f });
+        var red = (Bullet)fly.Invoke(r.G, new object[] { Defs.PierceShot, at + new V2(0f, -105f), new V2(0f, -1f), 0f, 3f, 5f, 0, false, 0f });
+        AltPlay(r, 0.1f, true, aim);
+        Check(!r.G.Bullets.ContainsKey(plain.Id) && r.G.Bullets.ContainsKey(red.Id), "enemy shots break on the Chain Wheel, the red ones get through");
+        Check(me.LiveLinks.Count == 0 && ClientSees(r, FxKind.ChainWheel), "Fire waits while it turns, and your friend sees it");
+        AltPlay(r, Game.ChainWheelTo - 0.6f + 0.05f, false, aim);
+        float turns = h0 - held.Hp, healed = friend.Hp - f0 - aura;
+        Console.WriteLine("  chain wheel: three turns {0:0.0} on one, your friend +{1:0.0}, pushed {2}", turns, healed, string.Join(" / ", round.Select((e, i) => (e.Pos.DistanceTo(at) - was[i].DistanceTo(at)).ToString("0"))));
+        Check(Math.Abs(turns - 3f * Game.ChainWheelDmg) < 0.5f, "the chain goes over an enemy three times, 12 each (" + turns.ToString("0.0") + ")");
+        Check(Math.Abs(healed - 3f * Game.ChainWheelHeal) < 3f, "an ally inside is healed 10 a turn (" + healed.ToString("0.0") + ")");
+        Check(round.Select((e, i) => e.Pos.DistanceTo(at) > was[i].DistanceTo(at) + 20f).All(x => x), "enemies are shoved out");
+        Check(big.Hp < 1e5f && big.Pos.DistanceTo(bigAt) < 1f, "a Heavy is hurt but stands where it was");
+        float h1 = held.Hp;
+        AltPlay(r, Game.ChainWheelCrack - Game.ChainWheelTo + 0.1f, false, aim);
+        Check(Math.Abs(h1 - held.Hp - Game.ChainWheelCrackDmg) < 0.5f && ClientSees(r, FxKind.ChainCrack), "then it's cracked down for 40, and your friend sees it");
+        Check(far.Hp == 1e5f, "nothing past it is hit");
+        AltPlay(r, 0.5f, false, aim);
+        AltPress(r, WeaponAlt.ChainWheel, aim);
+        Check(me.WheelT < 0f, "the Chain Wheel waits for its 9 s cooldown");
+        me.ChainWheelReadyAt = 0f;
+        AltPress(r, WeaponAlt.ChainWheel, aim);
+        AltPlay(r, 0.3f, false, aim);
+        Check(me.WheelT > 0f, "...and turns again after it");
+        me.StunT = 0.2f;
+        AltPlay(r, 0.1f, false, aim);
+        Check(me.WheelT < 0f, "a stun breaks it off");
         me.Weapon = Defs.Weapon(Role.Healer, Kit.Elementalist, 0);
-        me.ChainRodReadyAt = 0f;
-        AltPress(r, WeaponAlt.StormRod, rodAt);
-        Check(me.ChainRodT == 0f, "Storm Rod does nothing with another weapon");
+        me.ChainWheelReadyAt = 0f; me.StunT = 0f;
+        AltPress(r, WeaponAlt.ChainWheel, aim);
+        Check(me.WheelT < 0f, "it does nothing with another weapon");
         r.Host.Leave(""); r.Client.Leave("");
     }
 }

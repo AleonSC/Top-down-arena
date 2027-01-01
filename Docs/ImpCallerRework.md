@@ -1,6 +1,14 @@
 # Imp Caller rework
 
-**Status: mockup** (nothing in the game): waiting for the owner's picks on the [pick page](https://claude.ai/artifact/AkBqFvKrp52W1wSgDsYWoV). The clips: `Tools/Preview/impmock.sh` (`ShotImpMock.cs`).
+**Status: built** (protocol 662, unchanged): the owner picked **Clingers** (`cling`) and **Ring Dance** (`ring`) on the [pick page](https://claude.ai/artifact/AkBqFvKrp52W1wSgDsYWoV). Rules `Core/ImpCaller.cs`, look `Game/ImpCallerLook.cs`, body `SummonerMoves.cs`, tests `run.sh 1 1 impcaller`. The seven mockups: `Tools/Preview/impmock.sh` (`ShotImpMock.cs`).
+
+## Built
+
+- Tap: an imp flies (640 px/s) at the enemy nearest the cursor and lands on its back: 10, then 12 a second for up to 4 s, and it runs home. Its enemy dies: it jumps on another within 160 px. Light enemies stagger about and aim at nothing meanwhile.
+- Hold 0.45 s: the finger snap. Every clinging imp goes off, 45 each in 55 px, +25% for each other one on the same enemy (and 6 px wider), one enemy after the other. None clinging: it throws one.
+- Ring Dance (held, 3 s at most, 8 s from the end): imps that come meanwhile join in. Shots are batted out as your own, 20 a second to what touches the ring. Let go: one imp each at the nearest enemies within 420 px (round again when there are more imps), 45 in 55 px; nobody near: they stay with you.
+- Measured on one boss-sized target: 99 a second (77 before).
+- No new message or field: what an imp does travels in `Minion.Stacks` and `LinkTo`.
 
 ## Before
 
