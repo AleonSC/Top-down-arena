@@ -18,7 +18,7 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Colossus, Grants = AbilityId.MeteorCall, Name = "Meteor Call",
                 Desc = "New ability: call down three of the Colossus's meteors at your cursor, one after another. Each crushes what's under it (70) and leaves a cave-in pillar that blocks enemy bullets for 6 s" },
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Colossus, MaxStacks = 3, Name = "Fault Line",
-                Desc = "Your dodge cracks the floor along its path. Half a second later the crack erupts: 40 damage to every enemy on it and a short stun. +20 damage per stack",
+                Desc = "Your dodge sends a ripple down the floor along its path. Half a second later the line erupts: 40 damage to every enemy on it and a short stun. +20 damage per stack",
                 Apply = s => s.FaultLine += 1 },
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Duelist, MaxStacks = 3, Name = "Masquerade",
                 Desc = "Your dodge leaves a masked double where you started for 3 s: enemies near it go for it instead of you, and it throws blades at them (12 every 0.4 s). More stacks: one more double at a time, and +1 s",

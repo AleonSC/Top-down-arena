@@ -6,7 +6,8 @@ namespace Arena
     /// The ground rippling where a weapon's slam or an Orbital Laser lands (`GrSlam`: which ones). The arena is a program (Views/Arena/ArenaGlitch.cs), so one ring of its
     /// floor turns to the hologram under it (dark, thin lines, lit squares) and runs out past the blow's reach like a shockwave, dying away from there, the
     /// floor whole again behind it. In the 3D view the squares heave as it passes. In the walls' colour: the coming boss's faction's (`Ink`, LayoutLook.cs).
-    /// Drawing only.
+    /// Nothing cracks the floor: a look whose blow lands on it asks for a ring (`GrRing`), one down a line (`GrLane`, `GrPatch`), or rings for as long as
+    /// something works on the floor or warns of a blow (`GrHeld`, `GrHeldLane`). Drawing only.
     public partial class ArenaApp
     {
         const float GrCell = 12f, GrHeave = 18f;  // a square of the floor; how high the ring lifts it (less for a small slam)
@@ -16,14 +17,21 @@ namespace Arena
         const float GrPastWave = 1.15f;           // the Storm Hammer's: its own shockwave is already the reach
 
         /// A wave running out. It outlives the effect that started it (some last a quarter of a second), so it keeps its own age.
-        sealed class GrWave { public Effect Fx; public V2 At; public float Reach, Past, Age, High; }
-        readonly List<GrWave> grWaves = new List<GrWave>();
+        /// `Half` over 0: down a line `Way` from `At`, that far to each side. `Seen`: when a look last asked for it (the held ones go once none does);
+        /// `Asked`: where (a look whose owner walks on asks from a bit further each time; the ring stays where it began).
+        sealed class GrWave { public Effect Fx; public GrShape Shape; public V2 At, Way, Asked; public float Reach, Past, Age, High, Half, On = 1f, Run = GrRun, Seen; }
+        enum GrShape { Ring, Patch, Held }
+        const float GrLaneRun = 0.5f, GrLanePast = 1.15f, GrPatchRun = 0.34f;  // s a ring takes down a line, how far past its end; s a piece of a line heaves
+        const float GrHeldEvery = 46f, GrHeldSpeed = 105f;                     // the held ones: px from one ring to the next, px a second
+        const float GrNear = 12f;                                              // px apart two looks asking are still the same blow
+        const int GrMost = 40;                                                 // rings at once
+        readonly List<GrWave> grWaves = new List<GrWave>(), grHeld = new List<GrWave>();
         Game grGame;
         float grClock;
 
         static readonly FxKind[] GrKinds =
         {
-            FxKind.BlastCut, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.Excalibur, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
+            FxKind.BlastCut, FxKind.BlastTide, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.Excalibur, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
             FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TessenStep, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
         };
 
@@ -34,10 +42,13 @@ namespace Arena
             {
                 grGame = game;
                 grWaves.Clear();
+                grHeld.Clear();
                 grClock = game.AnimT;
             }
-            float dt = Mathf.Clamp(game.AnimT - grClock, 0f, 0.1f), life = FxCalm ? GrStill : GrRun;
+            float dt = Mathf.Clamp(game.AnimT - grClock, 0f, 0.1f), life = FxCalm ? GrStill : GrRun, last = grClock;
             grClock = game.AnimT;
+            if (last != grClock)
+                grHeld.RemoveAll(w => w.Seen < last);  // (nothing has asked for it since the last frame)
             foreach (var w in grWaves)
                 w.Age += dt;
             foreach (var kind in GrKinds)
@@ -55,9 +66,66 @@ namespace Arena
                         grWaves.Add(w = new GrWave { Fx = fx, At = at, Reach = reach, Past = kind == FxKind.HammerSlam ? GrPastWave : GrPast, High = kind == FxKind.OrbitalLaser ? GrOrbital : 1f });
                     w.Age = age;
                 }
-            grWaves.RemoveAll(w => w.Age >= life);
+            grWaves.RemoveAll(w => w.Age >= GrLife(w));
             foreach (var w in grWaves)
                 GroundRipple(w);
+            foreach (var w in grHeld)
+            {
+                w.Age = game.AnimT;
+                GroundRipple(w);
+            }
+        }
+
+        float GrLife(GrWave w) => FxCalm ? GrStill : w.Run;
+
+        /// A blow landed on the floor at `at`, `reach` px round, `age` s ago (below 0: not yet). Ask every frame, or once: the ring then runs out by itself.
+        void GrRing(V2 at, float reach, float age, float high = 1f) => GrNote(new GrWave { At = at, Reach = reach, Past = GrPast, Age = age, High = high });
+
+        /// ... along the line from `a` to `b`, `half` px to each side: the ring runs down it in `run` s.
+        void GrLane(V2 a, V2 b, float half, float age, float high = 1f, float run = GrLaneRun) =>
+            GrNote(new GrWave { At = a, Way = (b - a).Normalized(), Reach = a.DistanceTo(b), Past = GrLanePast, Age = age, High = high, Half = half, Run = run });
+
+        /// ... a piece of a longer, bent line: all of it heaves at once, so the pieces going one after another make the ring.
+        void GrPatch(V2 a, V2 b, float half, float age, float high = 1f) =>
+            GrNote(new GrWave { Shape = GrShape.Patch, At = a, Way = (b - a).Normalized(), Reach = a.DistanceTo(b), Past = 1f, Age = age, High = high, Half = half, Run = GrPatchRun });
+
+        /// Rings running out from `at`, one after another, for as long as it's asked for every frame. `on`: how strong, 0 to 1.
+        void GrHeld(V2 at, float reach, float on, float high = 0.5f) => GrHold(new GrWave { At = at, Reach = reach, On = on, High = high });
+
+        /// ... down the line from `at`, the floor between them the hologram too. `high` 0: it lies still.
+        void GrHeldLane(V2 at, float ang, float len, float half, float on, float high = 0.5f) => GrHold(new GrWave { At = at, Way = V2.FromAngle(ang), Reach = len, Half = half, On = on, High = high });
+
+        static bool GrSame(GrWave a, GrWave b, float near) => a.Fx == null && a.Shape == b.Shape && a.Asked.DistanceTo(b.At) < near && Mathf.Abs(a.Half - b.Half) < 1f && a.Way.DistanceTo(b.Way) < 0.1f;
+
+        void GrNote(GrWave w)
+        {
+            if (grGame != game || w.Age < 0f || w.Age >= GrLife(w) || w.Reach < 1f)
+                return;
+            w.Asked = w.At;
+            foreach (var o in grWaves)
+                if (GrSame(o, w, GrNear) && Mathf.Abs(o.Reach - w.Reach) < 6f && Mathf.Abs(o.Age - w.Age) < 0.2f)
+                {
+                    o.Age = w.Age;
+                    o.Asked = w.At;
+                    return;
+                }
+            if (grWaves.Count < GrMost)
+                grWaves.Add(w);
+        }
+
+        void GrHold(GrWave w)
+        {
+            if (grGame != game || w.On <= 0.02f || w.Reach < 1f)
+                return;
+            w.Shape = GrShape.Held;
+            w.Past = 1f;
+            w.Age = w.Seen = game.AnimT;
+            w.Asked = w.At;
+            int i = grHeld.FindIndex(o => GrSame(o, w, GrNear));
+            if (i >= 0)
+                grHeld[i] = w;
+            else if (grHeld.Count < GrMost)
+                grHeld.Add(w);
         }
 
         /// A weapon's slam: where it lands, how far it reaches and how long ago it landed (below 0: still coming down). False: not a slam on the ground.
@@ -81,8 +149,9 @@ namespace Arena
                     return true;
                 case FxKind.StoneSlam:     // Stonespear (Pos2.X below 1: its wind-up)
                     return fx.Pos2.X >= 1f;
-                case FxKind.TitanSlam:     // Golem Staff: the Golem's slams and Rally (the Titan's, an ultimate, reach further)
-                    return fx.Pos2.X == 0f && reach < GrGolem;
+                case FxKind.TitanSlam:     // Golem Staff: the Golem's slams and Rally; the Titan's and the Stone Colossus's, and it standing up
+                    code = Mathf.RoundToInt(fx.Pos2.X);
+                    return code == 0 || code == 1 || code == Game.TitanEarth || code == Game.TitanEarth + 1;
                 case FxKind.Excalibur:     // the Chop, and the sword driven in at the end
                     code = ExkCode(fx);
                     at = ExkChop(code) ? fx.Pos2 : ExkPlanted(fx);
@@ -149,18 +218,35 @@ namespace Arena
             }
         }
         const float GrOrbital = 1.9f;  // how much higher the Orbital Laser's ring heaves than a weapon's
-        const float GrGolem = 150f;  // the Golem reaches 61, its Rally 100; the Titan 190
 
-        /// How far into the ring a place `d` from the blow is: 0 at its back, 1 at its front; below 0: not in it.
-        static float GrAt(float d, GrWave w, bool calm)
+        /// How far into the ring a place `p` off where it started is: 0 at its back, 1 at its front; below 0: not in it.
+        static float GrAt(V2 p, GrWave w, bool calm)
         {
-            float k = calm ? 1f : w.Age / GrRun, front = calm ? w.Reach : w.Reach * w.Past * k * (1.5f - 0.5f * k);
+            float d = p.Length, far = w.Reach * w.Past;
+            if (w.Half > 0f)
+            {
+                d = p.X * w.Way.X + p.Y * w.Way.Y;
+                if (d < 0f || d > far || Mathf.Abs(p.X * w.Way.Y - p.Y * w.Way.X) > w.Half)
+                    return -1f;
+                if (calm && w.Shape != GrShape.Held)
+                    return d <= w.Reach ? 0.5f : -1f;  // (all of the line)
+            }
+            if (w.Shape == GrShape.Patch)
+                return Mathf.Clamp01(1f - w.Age / w.Run);
+            if (w.Shape == GrShape.Held)
+            {
+                if (d > far)
+                    return -1f;
+                float q = 2f * Mathf.Repeat((d - (calm || w.High <= 0f ? 0f : w.Age * GrHeldSpeed)) / GrHeldEvery, 1f) - 1f;
+                return q >= 0f ? w.High <= 0f ? 0f : q : w.Half > 0f ? 0f : -1f;
+            }
+            float k = calm ? 1f : w.Age / w.Run, front = calm ? w.Reach : far * k * (1.5f - 0.5f * k);
             float wide = Mathf.Clamp(w.Reach * 0.4f, 40f, 60f) * (1f - 0.55f * k * k);
             return d <= front && d > front - wide ? (d - front + wide) / wide : -1f;
         }
 
         /// Its strength, 1 to the blow's reach, then dying away.
-        static float GrStrength(float age) => 1f - ArSmooth(0.45f, 1f, age / GrRun);
+        static float GrStrength(GrWave w) => w.Shape == GrShape.Held ? w.On : 1f - ArSmooth(0.45f, 1f, w.Age / w.Run);
 
         void GroundRipple(GrWave w)
         {
@@ -169,14 +255,25 @@ namespace Arena
             float age = w.Age;
             bool lifts = pvProject && !calm;  // (Reduced effects: a still ring, fading)
             Rgba ink = Ink.WithAlpha(1f), dark = new Rgba(0.03f, 0.045f, 0.06f).Mix(ink, 0.05f), lit = dark.Mix(ink, 0.24f), side = dark.Mix(ink, 0.18f), fringe = ink.Mix(GgPink, 0.7f);
-            int n = Mathf.CeilToInt(w.Reach * (calm ? 1f : w.Past) / GrCell), cx = Mathf.FloorToInt(at.X / GrCell), cy = Mathf.FloorToInt(at.Y / GrCell), beat = calm ? 0 : (int)(age * 8f);
-            for (int y = cy - n; y <= cy + n; y++)  // (far to near: a lifted square covers those behind it)
-                for (int x = cx - n; x <= cx + n; x++)
+            float far = w.Reach * (calm ? 1f : w.Past), fade = w.Shape != GrShape.Held && calm ? 1f - age / GrStill : GrStrength(w);
+            V2 end = at + w.Way * far, pad = w.Half > 0f ? new V2(w.Half, w.Half) : new V2(far, far);
+            int x0i = Mathf.FloorToInt((Mathf.Min(at.X, end.X) - pad.X) / GrCell), x1i = Mathf.FloorToInt((Mathf.Max(at.X, end.X) + pad.X) / GrCell);
+            int y0i = Mathf.FloorToInt((Mathf.Min(at.Y, end.Y) - pad.Y) / GrCell), y1i = Mathf.FloorToInt((Mathf.Max(at.Y, end.Y) + pad.Y) / GrCell), beat = calm ? 0 : (int)(MathX.Fmod(age, 600f) * 8f);
+            for (int y = y0i; y <= y1i; y++)  // (far to near: a lifted square covers those behind it)
+            {
+                int xa = x0i, xb = x1i;
+                if (w.Half > 0f && Mathf.Abs(w.Way.Y) > 0.05f)  // (a slanting line crosses only a few of a row's squares)
+                {
+                    float m = at.X + ((y + 0.5f) * GrCell - at.Y) * w.Way.X / w.Way.Y, h = w.Half / Mathf.Abs(w.Way.Y);
+                    xa = Mathf.Max(xa, Mathf.FloorToInt((m - h) / GrCell));
+                    xb = Mathf.Min(xb, Mathf.FloorToInt((m + h) / GrCell));
+                }
+                for (int x = xa; x <= xb; x++)
                 {
                     float u = GrOf(x, y, w, calm);
                     if (u < 0f)
                         continue;
-                    float x0 = x * GrCell, y0 = y * GrCell, z = lifts ? GrLift(u, w) : 0f, fade = calm ? 1f - age / GrStill : GrStrength(age);
+                    float x0 = x * GrCell, y0 = y * GrCell, z = lifts ? GrLift(u, w) : 0f;
                     int bx = Mathf.FloorToInt(x / (float)GrLine), by = Mathf.FloorToInt(y / (float)GrLine);
                     bool on = Hash01(bx * 73 + by * 419 + beat * 13, 5) < 0.24f;
                     GrRect(x0, y0, GrCell, GrCell, z, (on ? lit : dark).WithAlpha(0.97f * fade));
@@ -187,11 +284,11 @@ namespace Arena
 
                     // Its edges, where it ends.
                     var edge = ink.WithAlpha(0.85f * fade);
-                    if (GrOf(x, y - 1, w, calm) < 0f) GrRect(x0, y0, GrCell, 1.7f, z, edge);
-                    if (GrOf(x - 1, y, w, calm) < 0f) GrRect(x0, y0, 1.7f, GrCell, z, edge);
-                    if (GrOf(x + 1, y, w, calm) < 0f) GrRect(x0 + GrCell - 1.7f, y0, 1.7f, GrCell, z, edge);
+                    if (GrOut(x, y - 1, w, calm)) GrRect(x0, y0, GrCell, 1.7f, z, edge);
+                    if (GrOut(x - 1, y, w, calm)) GrRect(x0, y0, 1.7f, GrCell, z, edge);
+                    if (GrOut(x + 1, y, w, calm)) GrRect(x0 + GrCell - 1.7f, y0, 1.7f, GrCell, z, edge);
                     float v = GrOf(x, y + 1, w, calm);
-                    if (v < 0f) GrRect(x0, y0 + GrCell - 1.7f, GrCell, 1.7f, z, edge);
+                    if (v < 0f && GrOut(x, y + 1, w, calm)) GrRect(x0, y0 + GrCell - 1.7f, GrCell, 1.7f, z, edge);
 
                     // Lifted over the square nearer you: its side, like the hologram's walls.
                     float low = v < 0f ? 0f : GrLift(v, w);
@@ -203,17 +300,27 @@ namespace Arena
                         PvWallQuad(p, q, z - 3.6f, z - 2.4f, fringe.WithAlpha(0.5f * fade).ToColor());
                     PvWallQuad(p, q, Mathf.Max(low, z - 1.4f), z, ink.WithAlpha((v < 0f ? 0.9f : 0.5f) * fade).ToColor());
                 }
+            }
         }
 
         /// GrAt for a square of the floor; none over a pit or a trap.
         float GrOf(int x, int y, GrWave w, bool calm)
         {
             V2 mid = new V2((x + 0.5f) * GrCell, (y + 0.5f) * GrCell);
-            float u = GrAt((mid - w.At).Length, w, calm);
+            float u = GrAt(mid - w.At, w, calm);
             return u >= 0f && FloorTileOnHole(mid.X, mid.Y, GrCell * 0.5f) ? -1f : u;
         }
 
-        static float GrLift(float u, GrWave w) => GrHeave * w.High * Mathf.Clamp(w.Reach / 120f, 0.6f, 1f) * GrStrength(w.Age) * Mathf.Sin(u * Mathf.PI);
+        /// Is it past the ring's edge there? (A piece of a line has none at its ends: the next piece goes on from it.)
+        bool GrOut(int x, int y, GrWave w, bool calm)
+        {
+            if (w.Shape != GrShape.Patch)
+                return GrOf(x, y, w, calm) < 0f;
+            V2 p = new V2((x + 0.5f) * GrCell, (y + 0.5f) * GrCell) - w.At;
+            return Mathf.Abs(p.X * w.Way.Y - p.Y * w.Way.X) > w.Half;
+        }
+
+        static float GrLift(float u, GrWave w) => GrHeave * w.High * (w.Half > 0f ? Mathf.Clamp(w.Half / 30f, 0.5f, 1f) : Mathf.Clamp(w.Reach / 120f, 0.6f, 1f) * Mathf.Min(1f, w.Reach / 45f)) * GrStrength(w) * Mathf.Sin(u * Mathf.PI);
 
         /// A flat box on the floor, or lifted `z` off it.
         void GrRect(float x, float y, float w, float h, float z, Rgba c)

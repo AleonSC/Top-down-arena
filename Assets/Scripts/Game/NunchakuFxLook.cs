@@ -290,14 +290,12 @@ namespace Arena
                         }
                         break;
                     case 3: a = NunSince(fx, p, stop, 0, 0.4f, out o); NunFans(o, f, a, far); break;
-                    case 4: a = NunSince(fx, p, stop, 0, 0.55f, out o); NunShock(NodOn(o, f, 66f, 0f), a, 122f * far, Game.NunCrimson); break;
                     case 8: a = NunSince(fx, p, stop, 0, 0.19f, out o); NunScore(NodOn(o, f, 30f, 6f), NodOn(o, f, 84f * far, 6f), a); break;
                     case 11:
                         a = NunSince(fx, p, stop, 0, 0.625f, out o);
                         for (int k = 0; k <= NunExtra(fx, NunchakuMotion.Windmill[3]) && a >= 0f; k++)
                             NunSplit(o, f, a - Game.NunAftershockDelay * k, k == 0 ? 58f : 262f * far + Game.NunAftershockOut * (k - 1), 262f * far + Game.NunAftershockOut * k);
                         break;
-                    case 12: a = NunSince(fx, p, stop, 0, 0.74f, out o); NunShock(o, a, 116f * far, Game.NunWind); break;
                 }
             }
         }
@@ -348,23 +346,8 @@ namespace Arena
             NodDust(c, a, 1.1f, glow);
         }
 
-        /// A beat of the Drumroll: a dent with cracks in the floor ...
-        void NunBeat(V2 c, float a, float k)
-        {
-            if (a < 0f || a > 0.5f)
-                return;
-            float f = Mathf.Clamp01((0.5f - a) / 0.35f), g = NodOut(a / 0.08f), hot = Mathf.Clamp01(1f - a / 0.3f);
-            int id = (int)c.X;
-            for (int i = 0; i < 5; i++)
-            {
-                float w = i * MathX.Tau / 5f + 0.5f * EfNoise(i + id);
-                V2 m = c + V2.FromAngle(w) * (k * g * (8f + 3f * EfNoise(i * 3 + id))), e = m + V2.FromAngle(w + 0.7f * EfNoise(i * 7 + id)) * (k * g * (8f + 4f * EfNoise(i * 5 + id)));
-                Line(c, m, 1.9f * k, NunFloorInk.WithAlpha(0.6f * f));
-                Line(m, e, k, NunFloorInk.WithAlpha(0.5f * f));
-                if (hot > 0f)
-                    Line(c, m, k, Game.NunCrimson.WithAlpha(hot));
-            }
-        }
+        /// A beat of the Drumroll: a small ripple in the floor ...
+        void NunBeat(V2 c, float a, float k) => GrRing(c, 24f * k, a);
 
         /// ... and what jumps out of it.
         void NunBeatAir(V2 c, float a, float k, bool glow)
@@ -382,33 +365,6 @@ namespace Arena
                 EfShard(Nv(q, Mathf.Max(1f, 4f + 70f * k * u * (1f - u))), 3f * k, a * 11f + i, NodStone);
             }
             EfEnd();
-        }
-
-        /// A slam: the cracks under it ...
-        void NunShock(V2 c, float a, float r, Rgba col)
-        {
-            if (a < 0f || a > 1.1f)
-                return;
-            float f = Mathf.Clamp01((1.1f - a) / 0.6f), g = NodOut(a / 0.1f), hot = Mathf.Clamp01(1f - a / 0.5f);
-            Rgba ink = NunFloorInk.WithAlpha(0.88f * f);
-            for (int i = 0; i < 9; i++)
-            {
-                float w = i * MathX.Tau / 9f + 0.3f * EfNoise(i);
-                V2 was = c;
-                for (int k = 1; k <= 4; k++)
-                {
-                    w += 0.42f * EfNoise(i * 13 + k * 5);
-                    V2 to = was + V2.FromAngle(w) * (g * r * (0.15f + 0.03f * EfNoise(i * 3 + k)));
-                    float wide = 4.6f - k;
-                    Line(was, to, wide, ink);
-                    if (hot > 0f)
-                        Line(was, to, wide * 0.4f, col.WithAlpha(hot * (1.1f - 0.2f * k)));
-                    if (k == 2 && i % 2 == 0)
-                        Line(to, to + V2.FromAngle(w + 0.8f) * (g * r * 0.12f), 1.5f, ink);
-                    was = to;
-                }
-            }
-            Circle(c, 9f * g, ink, 14);
         }
 
         /// ... and the ring it sends out, with stones thrown up.
@@ -601,27 +557,8 @@ namespace Arena
             EfEnd();
         }
 
-        /// Long Link: the line it leaves in the floor, from `from` to `to` ahead ...
-        void NunSplit(V2 o, V2 f, float a, float from, float to)
-        {
-            if (a < 0f || a > 1.2f)
-                return;
-            float g = NodOut(a / 0.07f), fade = Mathf.Clamp01((1.2f - a) / 0.5f), hot = Mathf.Clamp01(1f - a / 0.55f);
-            int n = Mathf.Max(2, Mathf.RoundToInt((to - from) / 20.4f));
-            V2 was = NodOn(o, f, from, 0f);
-            for (int i = 1; i <= n && i <= g * n + 0.2f; i++)
-            {
-                int s = EfNoise(i * 11) > 0f ? 1 : -1;
-                float x = Mathf.Lerp(from, to, i / (float)n), y = 6f * EfNoise(i * 7 + 2), x0 = x + 12f + 5f * EfNoise(i), y0 = y + s * (9f + 5f * EfNoise(i * 3));
-                V2 p = NodOn(o, f, x, y), b0 = NodOn(o, f, x0, y0), b1 = NodOn(o, f, x0 + 5f + 7f * EfNoise(i * 5), y0 + s * (10f + 5f * EfNoise(i * 9)));
-                Line(was, p, 7f, NunFloorInk.WithAlpha(0.9f * fade));
-                if (hot > 0f)
-                    Line(was, p, 2.8f, Game.NunWind.WithAlpha(hot));
-                Line(p, b0, 2.8f, NunFloorInk.WithAlpha(0.85f * fade));
-                Line(b0, b1, 1.6f, NunFloorInk.WithAlpha(0.8f * fade));
-                was = p;
-            }
-        }
+        /// Long Link: the ripple it sends down the floor, from `from` to `to` ahead ...
+        void NunSplit(V2 o, V2 f, float a, float from, float to) => GrLane(NodOn(o, f, from, 0f), NodOn(o, f, to, 0f), 20f, a);
 
         /// ... and the stone thrown up along it.
         void NunSplitAir(V2 o, V2 f, float a, float from, float to, bool glow)

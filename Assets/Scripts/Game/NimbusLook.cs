@@ -123,22 +123,17 @@ namespace Arena
             }
         }
 
-        /// FxKind.NimbusStrike: the Anvil's strike. In its first StrikeFxTime: a forked bolt from the cloud, a white flash, rings and
-        /// sparks; for the rest of its life a scorch mark fades where it landed.
+        /// FxKind.NimbusStrike: the Anvil's strike. In its first StrikeFxTime: a forked bolt from the cloud, a white flash, rings,
+        /// sparks and a ripple in the floor; for the rest of its life a scorch mark fades where it landed.
         void DrawNimbusStrikeFx(Effect fx)
         {
             V2 hit = fx.Pos, top = hit + new V2(0f, -CloudHeight - 20f);
             int seed = Seed(hit);
             float life = Game.NimbusStrikeFxTime, s = 1f - fx.T / life;
-            // The scorch: a dark burn, cracks out of it and an ember rim that cools first.
+            // The scorch: a dark burn and an ember rim that cools first.
             Circle(hit, 22f, new Rgba(0.04f, 0.03f, 0.02f, 0.55f * s), 20);
             Circle(hit, 12f, new Rgba(0.16f, 0.12f, 0.08f, 0.5f * s), 14);
-            for (int i = 0; i < 6; i++)
-            {
-                float ang = i / 6f * MathX.Tau + seed, len = 28f + (seed * (i + 1)) % 9;
-                V2 d = V2.FromAngle(ang);
-                Line(hit + d * 10f, hit + d * len, 1.5f, new Rgba(0.04f, 0.03f, 0.02f, 0.6f * s));
-            }
+            GrRing(hit, fx.Radius, fx.T);
             Arc(hit, 22f, 1f, new Rgba(0.94f, 0.63f, 0.31f, 0.35f * s * s), 20);
             float u = fx.T / Game.StrikeFxTime;
             if (u >= 1f)

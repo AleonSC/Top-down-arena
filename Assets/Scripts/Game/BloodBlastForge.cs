@@ -10,7 +10,7 @@ namespace Arena
     public partial class ArenaApp
     {
         static readonly Rgba VbBlack = new Rgba(0f, 0f, 0f), VbDeep = new Rgba(0.2f, 0f, 0.035f), VbMid = new Rgba(0.8f, 0.03f, 0.1f), VbHot = new Rgba(1f, 0.26f, 0.28f),
-            VbPale = new Rgba(1f, 0.8f, 0.8f), VbFloorC = new Rgba(0.36f, 0.01f, 0.055f), VbGlowC = new Rgba(1f, 0.1f, 0.14f), VbCrack = new Rgba(0.05f, 0.01f, 0.02f);
+            VbPale = new Rgba(1f, 0.8f, 0.8f), VbFloorC = new Rgba(0.36f, 0.01f, 0.055f), VbGlowC = new Rgba(1f, 0.1f, 0.14f);
 
         struct VbFrame
         {
@@ -646,33 +646,8 @@ namespace Arena
             }
         }
 
-        void VbFissure(Vector3 a, Vector3 b, float t)
-        {
-            float age = vbT - t;
-            if (age < 0f || age > 0.9f)
-                return;
-            V2 p = VbXY(VbW(a)), q = VbXY(VbW(b)), d = (q - p).Normalized(), n = new V2(-d.Y, d.X);
-            float grow = Mathf.Clamp01(age / 0.08f), thin = 1f - VbS(age, 0.5f, 0.9f);
-            int sd = (int)(t * 97f);
-            for (int layer = 0; layer < 3; layer++)
-            {
-                V2 was = p;
-                for (int i = 1; i <= 14 && i <= 14f * grow + 0.01f; i++)
-                {
-                    V2 at = p + (q - p) * (i / 14f) + n * (i == 14 ? 0f : 14f * (VbRand(sd + i) - 0.5f));
-                    float w = 15f * Mathf.Sin(MathX.Pi * Mathf.Clamp01(0.12f + 0.84f * i / 14f)) * thin;
-                    Line(was, at, layer == 0 ? w + 7f * thin : layer == 1 ? w : w * 0.34f, layer == 0 ? VbCrack : layer == 1 ? VbFloorC.Mix(VbMid, 0.4f) : VbHot);
-                    if (layer == 0 && i % 2 == 0)
-                        for (int s = -1; s <= 1; s += 2)
-                        {
-                            V2 o = at + (n * s + d * 0.5f) * (26f * (0.5f + VbRand(sd + i * 5 + s)));
-                            Line(at, o, 4f * thin, VbCrack);
-                            Line(at, o, 1.6f * thin, VbMid);
-                        }
-                    was = at;
-                }
-            }
-        }
+        /// The ripple down the floor from `a` to `b`, from `t` on.
+        void VbFloorWave(Vector3 a, Vector3 b, float t) => GrLane(VbXY(VbW(a)), VbXY(VbW(b)), 24f, vbT - t);
 
         /// What a wheel cuts in the floor along `at` from `a` to `b` s.
         void VbGroove(Func<float, Vector3> at, float a, float b)

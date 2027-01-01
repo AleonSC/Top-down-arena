@@ -6,7 +6,7 @@ namespace Arena
     /// strike on the same times.
     ///   Warden       his Lockdown cell closes, the bars drop, he breaks out of it (WardenIntro.cs)     Hive Queen  down out of a swirl of bees, 1.55 lands, 2.25 shrieks
     ///   Reapers      out of a pool each, their scythes going round, 2.2 planted                          Singularity a point draws everything in, 1.7 it opens
-    ///   Colossus     the floor cracks, 0.6 it climbs out of it, 2.62 both fists down                     Duelist     0.75 drops into the spotlight, 1.1 lands, 2.5 salutes
+    ///   Colossus     the floor heaves, 0.6 it climbs out of it, 2.62 both fists down                     Duelist     0.75 drops into the spotlight, 1.1 lands, 2.5 salutes
     ///   Lich         a grave drawn in green fire, 0.95 he climbs out, 2.3 his staff comes down           Herald      0.7 thrown down by lightning, 2.2 calls it again
     ///   Devourer     something under the floor, 1.05 it breaks through, 1.95 it roars                    Eclipse     the sun comes up, 2.2 the moon shuts it
     public partial class ArenaApp
@@ -113,7 +113,7 @@ namespace Arena
                 case EnemyType.Warden:
                     BsShine(c, 150f, WiInk, 0.34f * Mathf.Clamp01((s - WiLit) / 0.3f) * (1f - Smooth(s, WiBreak, WiBreak + 0.7f)));
                     BsShock(c, s, WiClose1, 0.45f, 70f, 210f, 6f, ShowSteel);
-                    BsCracks(c, TEase((s - WiBreak) / 0.2f), 150f, 9, WiInk.WithAlpha(0.8f), 1f - Smooth(s, WiBreak + 0.6f, WiBreak + 1.8f), b.Seed);
+                    GrRing(c, 150f, s - WiBreak);
                     break;
                 case EnemyType.HiveQueen:
                 {
@@ -131,7 +131,7 @@ namespace Arena
                     BsPool(c, r * 1.45f * open, ShowVoid, soul, 1f);
                     BsSigil(c, r * 2.1f, 6, 2, t * (b.E.Type == EnemyType.ReaperOfDusk ? 0.7f : -0.7f), Mathf.Clamp01(s / 0.8f), soul, 0.8f * (1f - Smooth(s, 2.2f, 2.9f)));
                     BsShock(c, s, 2.2f, 0.55f, r, 230f, 8f, soul);
-                    BsCracks(c, TEase((s - 2.2f) / 0.15f), 110f, 7, soul, 1f - Smooth(s, 2.6f, 3.8f), b.Seed);
+                    GrRing(c, 150f, s - 2.2f);
                     break;
                 }
                 case EnemyType.Singularity:
@@ -149,12 +149,11 @@ namespace Arena
                 }
                 case EnemyType.Colossus:
                 {
-                    float gone = 1f - Smooth(s, 3.6f, 5.1f), heat = 0.6f + 0.25f * Mathf.Sin(t * 11f);
                     BsShine(c, 230f, ShowLava, 0.5f * Smooth(s, 0.1f, 0.6f) * (1f - Smooth(s, 1.8f, 2.6f)));
-                    BsCracks(c, Mathf.Clamp01(s / 0.6f), 210f, 13, ShowLava.WithAlpha(heat * (1f - Smooth(s, 2.6f, 4.4f))), gone, b.Seed);
+                    GrHeld(c, 210f, Smooth(s, 0f, 0.5f) * (1f - Smooth(s, 1.8f, 2.6f)), 0.8f);
                     BsPool(c, r * 1.35f * Smooth(s, 0.45f, 0.7f) * (1f - Smooth(s, 1.7f, 2.3f)), new Rgba(0.16f, 0.05f, 0.02f), ShowLava, 1f);
                     BsShock(c, s, 2.62f, 0.7f, r, 380f, 14f, new Rgba(1f, 0.8f, 0.5f)); BsShock(c, s, 2.72f, 0.8f, r, 300f, 6f, ShowLava);
-                    BsCracks(c, TEase((s - 2.62f) / 0.12f), 290f, 9, ShowLava.WithAlpha(1f - Smooth(s, 2.8f, 4.2f)), gone, b.Seed + 7);
+                    GrRing(c, 290f, s - 2.62f, 1.4f);
                     break;
                 }
                 case EnemyType.Duelist:
@@ -174,7 +173,7 @@ namespace Arena
                     BsSigil(c, 118f, 7, 3, t * 0.35f, Mathf.Clamp01(s / 0.9f), ShowGreen, a);
                     BsPool(c, r * 1.5f * open, ShowVoid, ShowGreen, 1f);
                     BsShock(c, s, 2.3f, 0.7f, r, 340f, 12f, ShowGreen); BsShock(c, s, 2.45f, 0.7f, r, 250f, 5f, ShowBone);
-                    BsCracks(c, TEase((s - 2.3f) / 0.15f), 170f, 9, ShowGreen, 1f - Smooth(s, 2.9f, 4.4f), b.Seed);
+                    GrRing(c, 200f, s - 2.3f);
                     break;
                 }
                 case EnemyType.StormHerald:
@@ -185,16 +184,17 @@ namespace Arena
                     BsShine(c, 330f, ShowStorm, Mathf.Max(0.9f * (1f - Smooth(s, 0.7f, 1.15f)) * (s >= 0.7f ? 1f : 0f), 0.6f * (1f - Smooth(s, 2.2f, 2.6f)) * (s >= 2.2f ? 1f : 0f)));
                     if (s >= 0.7f)
                         FanGradient(c, 96f, new Rgba(0f, 0f, 0.02f, 0.75f * a), new Rgba(0f, 0f, 0f, 0f), 30);  // the crater
-                    BsCracks(c, TEase((s - 0.7f) / 0.12f), 190f, 12, ShowStorm.WithAlpha(0.35f + 0.65f * HHash((int)(s * 22f) + b.Seed)), a, b.Seed);
+                    GrRing(c, 200f, s - 0.7f, 1.3f);
                     BsShock(c, s, 0.7f, 0.6f, 20f, 380f, 13f, ShowStorm); BsShock(c, s, 2.2f, 0.6f, r, 280f, 7f, ShowStorm);
                     break;
                 }
                 case EnemyType.Devourer:
                 {
-                    float a = 1f - Smooth(s, 2.7f, 4.4f), stir = Smooth(s, 0f, 0.9f), shut = 1f - Smooth(s, 1.5f, 2.1f);
+                    float stir = Smooth(s, 0f, 0.9f), shut = 1f - Smooth(s, 1.5f, 2.1f);
                     for (int i = 0; i < 3; i++)  // the floor heaving over it
                         Arc(c, 30f + 100f * MathX.Fmod(s * 1.2f + i / 3f, 1f), 5f * (1f - MathX.Fmod(s * 1.2f + i / 3f, 1f)) + 1f, ShowStone.WithAlpha(0.7f * stir * (1f - Smooth(s, 0.95f, 1.05f))), 36);
-                    BsCracks(c, 0.55f * stir + 0.45f * TEase((s - 1.05f) / 0.12f), 230f, 13, ShowGore.WithAlpha(0.85f * (1f - Smooth(s, 1.9f, 3f))), a, b.Seed);
+                    GrHeld(c, 150f, stir * (1f - Smooth(s, 1f, 1.15f)), 0.8f);
+                    GrRing(c, 230f, s - 1.05f, 1.3f);
                     BsPool(c, r * 1.7f * TEase((s - 0.95f) / 0.2f) * shut, new Rgba(0.12f, 0.01f, 0.03f), ShowGore, 1f);
                     BsShock(c, s, 1.05f, 0.65f, r, 330f, 12f, new Rgba(0.9f, 0.7f, 0.6f)); BsShock(c, s, 1.67f, 0.5f, r, 220f, 8f, ShowStone);
                     BsShock(c, s, 1.95f, 0.5f, r, 330f, 7f, ShowGore); BsShock(c, s, 2.1f, 0.5f, r, 330f, 5f, ShowGore); BsShock(c, s, 2.25f, 0.55f, r, 350f, 4f, ShowGore);

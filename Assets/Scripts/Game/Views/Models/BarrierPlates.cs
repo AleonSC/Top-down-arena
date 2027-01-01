@@ -293,7 +293,7 @@ namespace Arena
             EfEnd();
         }
 
-        /// The floor struck: cracks lit from under, a wave standing on it, slabs and dust.
+        /// The floor struck: it ripples, a wave standing on it, slabs and dust.
         void BpSlam(V2 at, float r, float a, int seed, Rgba col, bool glow)
         {
             float u = Mathf.Clamp01(a / 0.36f), grow = KnUp(u), fade = 1f - u, cool = Mathf.Clamp01(1f - (a - 0.5f) / 0.8f);
@@ -312,8 +312,7 @@ namespace Arena
             }
             EfDown();
             Circle(at, r * 0.4f * KnUp(a / 0.08f), BkInk.WithAlpha(0.55f * cool), 28);
-            for (int i = 0; i < 9; i++)
-                BpCrack(at, i * MathX.Tau / 9f + 0.3f * EfNoise(seed + i), r * (0.75f + 0.25f * EfNoise(seed + i * 5)) * KnUp(a / 0.1f), seed + i * 9, a, cool, col);
+            GrRing(at, r, a);
             EfUp();
             if (u < 1f)
             {
@@ -337,18 +336,5 @@ namespace Arena
             EfEnd();
         }
 
-        void BpCrack(V2 at, float g, float len, int seed, float a, float cool, Rgba col)
-        {
-            V2 was = at;
-            for (int k = 1; k <= 4; k++)
-            {
-                V2 q = at + V2.FromAngle(g + 0.16f * EfNoise(seed + k)) * (len * k / 4f);
-                float w = 4.4f * (1f - 0.2f * k);
-                Line(was, q, w, BkInk.WithAlpha(0.85f * cool));
-                if (a < 0.5f)
-                    Line(was, q, w * 0.4f, col.WithAlpha(1f - a / 0.5f));
-                was = q;
-            }
-        }
     }
 }

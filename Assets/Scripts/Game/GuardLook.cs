@@ -5,7 +5,7 @@ namespace Arena
     /// The riot Guard's attacks drawn (Core/GuardSwing.cs, Core/GuardBat.cs; Docs/GuardRework.md): where its stick is, and its warning zones on the floor (ZoneLook.cs).
     ///   ZnSector, ZnLane   lay a zone out: a slice of a circle ahead of it, or a lane, their far corners rounded
     ///   ZnFill, ZnRim      paint it: colours running across it, its lit edge
-    ///   DrawGuardFloor     the zones: as you come near, each swing (filling the way it goes), the smash and a Sergeant's crack, the bat's lane; the cracks a smash leaves
+    ///   DrawGuardFloor     the zones: as you come near, each swing (filling the way it goes), the smash and a Sergeant's lane beyond it, the bat's lane; the ripple a smash sends out
     ///   GuDraw             the blows' light and dust in the air (KtTrails, KatanaMoves.cs)
     /// Its body and moves: Views/Models/GuardModel.cs.
     public partial class ArenaApp
@@ -65,8 +65,6 @@ namespace Arena
             return 0f;
         }
 
-        static readonly Rgba GuCrack = new Rgba(0.03f, 0.03f, 0.05f);
-
         // --- Its attacks --------------------------------------------------------------------------------------------------------
 
         /// Under everyone: every Guard's zone.
@@ -80,7 +78,7 @@ namespace Arena
                 {
                     case Game.LarderIdle: GuReady(e, GuardReady(e), t); break;
                     case Game.SmashWinding: GuSmash(e, t); break;
-                    case Game.SmashStuck: GuCracks(e); break;
+                    case Game.SmashStuck: GuLanded(e); break;
                     case Game.BatWinding: GuBat(e, t); break;
                     case Game.BatThrough: break;
                     default: GuSwing(e); break;
@@ -136,7 +134,7 @@ namespace Arena
                 Arc(pos, R * (0.9f - 0.22f * k), 5f - k * 1.4f, Rgba.White.WithAlpha(0.9f - 0.2f * k), 12, side > 0f ? at : at - sweep, sweep);
         }
 
-        /// The smash: a narrow zone filling out from its feet, red once it no longer turns after you; a Sergeant's crack beyond it.
+        /// The smash: a narrow zone filling out from its feet, red once it no longer turns after you; a Sergeant's lane beyond it.
         void GuSmash(Enemy e, float t)
         {
             float w = Mathf.Max(0f, Game.SmashWindT(e)), beat = Mathf.Sin(t * 40f);
@@ -173,52 +171,17 @@ namespace Arena
 
         const float GuStickAt = 52f;  // px ahead of it: where the stick comes down
 
-        /// The floor cracked where the stick came down, glowing at first; a Sergeant's runs on.
-        void GuCracks(Enemy e)
+        /// The floor rippling out from where the stick came down; a Sergeant's runs on down its lane, at its end as that hits (CrackDelay).
+        void GuLanded(Enemy e)
         {
-            float a = Game.SmashAge(e), cool = 1f - Mathf.Clamp01((a - 0.45f) / (Game.StuckTime - 0.45f)), ember = Mathf.Clamp01(1f - a / 0.35f);
+            float a = Game.SmashAge(e);
             V2 f = V2.FromAngle(e.Facing), at = e.Disp + f * GuStickAt;
-            int seed = e.Id * 97;
             ZnSector(e.Disp, e.Facing, Game.SmashHalf, GuFoot(e), Game.SmashReach, 9f);
             Rgba flash = Rgba.White.WithAlpha(0.6f * Mathf.Clamp01(1f - a / 0.14f));
             ZnFill(0f, 1f, 0f, 1f, flash.WithAlpha(0f), flash);
-            for (int i = 0; i < 9; i++)
-                GuCrackLine(at, e.Facing + i * MathX.Tau / 9f + 0.4f * EfNoise(seed + i), 22f * (0.7f + 0.3f * EfNoise(seed + i * 5)) * KnUp(a / 0.1f), 3, 3f, 0.3f, seed + i * 9, cool, ember);
-            for (int i = -1; i <= 1; i++)
-                GuCrackLine(at, e.Facing + i * 0.26f, (Game.SmashReach - GuStickAt) * (1f - 0.2f * Mathf.Abs(i)) * KnUp(a / 0.12f), 5, 4.2f, 0.14f, seed + 90 + i * 11, cool, ember);
-            if (!Game.IsSergeant(e))
-                return;
-            float run = Mathf.Clamp01((a - 0.06f) / (Game.CrackDelay - 0.06f)), late = Mathf.Clamp01(1f - (a - Game.CrackDelay) / 0.35f);
-            V2 from = e.Disp + f * (Game.SmashReach - 12f), was = from;  // one split across the floor, side to side, a short branch off each turn
-            const int Turns = 8;
-            for (int k = 1; k <= Turns && k <= run * Turns; k++)
-            {
-                float n = Mathf.Repeat(Mathf.Sin((seed + k) * 12.9898f) * 43758.5f, 1f), m = Mathf.Repeat(n * 7.13f, 1f);  // (uneven steps and turns)
-                V2 to = from + f * ((Game.CrackReach - Game.SmashReach + 8f) * (k - (k < Turns ? 0.55f * m : 0f)) / Turns) + f.Orthogonal() * ((k % 3 == 0 ? -1f : 1f) * (k % 2 == 0 ? 1f : -1f) * (0.5f + 7f * n));
-                float w = 5.5f * (1f - 0.7f * k / Turns);
-                Line(was, to, w, GuCrack.WithAlpha(0.9f * cool));
-                if (late > 0f)
-                    Line(was, to, w * 0.45f, ZnAmber.WithAlpha(0.9f * late * cool));
-                GuCrackLine(to, e.Facing + (k % 2 == 0 ? 0.8f : -0.8f), 13f - k, 2, w * 0.7f, 0.3f, seed + 150 + k * 7, cool, late);
-                was = to;
-            }
-        }
-
-        /// One crack from `at` along `ang`, `len` long: dark, thinner toward its end, lit from inside by `ember`.
-        void GuCrackLine(V2 at, float ang, float len, int bits, float width, float stray, int seed, float a, float ember)
-        {
-            if (len < 1f || a <= 0f)
-                return;
-            V2 p = at;
-            for (int k = 1; k <= bits; k++)
-            {
-                V2 q = at + V2.FromAngle(ang + stray * EfNoise(seed + k * 3)) * (len * k / bits);
-                float w = width * (1f - 0.75f * k / bits);
-                Line(p, q, w, GuCrack.WithAlpha(0.88f * a));
-                if (ember > 0f)
-                    Line(p, q, w * 0.45f, ZnAmber.WithAlpha(0.9f * ember * a));
-                p = q;
-            }
+            GrRing(at, Game.SmashReach - GuStickAt, a);
+            if (Game.IsSergeant(e))
+                GrLane(at, e.Disp + f * Game.CrackReach, Game.CrackHalfWide, a, 1.2f, 0.26f);
         }
 
         /// KtTrails: the light of its blows and the dust a smash throws up; `glow`: the additive pass.

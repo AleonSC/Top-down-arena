@@ -285,8 +285,7 @@ namespace Arena
             }
             float cool = Mathf.Clamp01(1f - (a - 0.7f) / 0.8f);
             EfDown(); Circle(c, r * 0.5f * KnUp(a / 0.08f), NmInk.WithAlpha(0.28f * cool), 28); Circle(c, r * 0.34f * KnUp(a / 0.08f), NmInk.WithAlpha(0.4f * cool), 24);
-            for (int i = 0; i < 7; i++)
-                NmCrack(c, i * MathX.Tau / 7f + 0.4f * EfNoise(seed + i), r * (0.62f + 0.2f * EfNoise(seed + i * 5)) * KnUp(a / 0.1f), 3.4f * r / 50f, seed + i * 9, a, cool);
+            GrRing(c, r, a);
             EfUp();
             if (u < 1f) { EfWave(c, r * 1.1f * grow, (14f + 0.16f * r) * fade + 2f, NmFire.Mix(NmHot, 0.5f).WithAlpha(0.85f * fade)); EfWave(c, r * 1.07f * grow, 7f * fade + 2f, OaPale.WithAlpha(0.95f * fade)); }
             int n = Mathf.RoundToInt((r > 66f ? 40 : 22) * much);
@@ -317,17 +316,5 @@ namespace Arena
             }
         }
 
-        void NmCrack(V2 at, float g, float len, float wide, int seed, float a, float cool)
-        {
-            V2 was = at;
-            for (int k = 1; k <= 3; k++)
-            {
-                V2 q = at + V2.FromAngle(g + 0.16f * EfNoise(seed + k)) * (len * k / 3f);
-                Line(was, q, wide * (1f - 0.8f * k / 3f), NmInk.WithAlpha(0.85f * cool));
-                if (a < 0.5f)
-                    Line(was, q, wide * 0.4f * (1f - 0.8f * k / 3f), NmFire.WithAlpha(1f - a / 0.5f));
-                was = q;
-            }
-        }
     }
 }

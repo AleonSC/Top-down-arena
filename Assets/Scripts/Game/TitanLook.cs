@@ -206,7 +206,7 @@ namespace Arena
         readonly System.Collections.Generic.Dictionary<int, V2> titanStep = new System.Collections.Generic.Dictionary<int, V2>();
         readonly System.Collections.Generic.Dictionary<int, float> titanStepPhase = new System.Collections.Generic.Dictionary<int, float>();
 
-        /// The Titan's floor marks (cracks, rubble), drawn under everything on the floor (DrawArenaContents).
+        /// The Titan's floor marks (its rubble), drawn under everything on the floor (DrawArenaContents).
         void DrawTitanFloor()
         {
             foreach (var fx in FxOf(FxKind.TitanSlam))
@@ -214,8 +214,8 @@ namespace Arena
                     DrawTitanFx(fx, true);
         }
 
-        /// FxKind.TitanSlam: Pos2.X 0 = a slam (ring, cracks, chunks), 1 = standing up (bigger), 2 = the rubble it leaves.
-        /// floor true: the cracks and rubble (under everything); false: the ring, flying chunks and dust (over everything).
+        /// FxKind.TitanSlam: Pos2.X 0 = a slam (ring, chunks; the floor ripples: GroundRippleLook.cs), 1 = standing up (bigger), 2 = the rubble it leaves.
+        /// floor true: the rubble (under everything); false: the ring, flying chunks and dust (over everything).
         void DrawTitanFx(Effect fx, bool floor)
         {
             int kind = (int)(fx.Pos2.X + 0.5f);
@@ -266,25 +266,6 @@ namespace Arena
                     float a = TH(seed + i * 2.3f) * MathX.Tau, d = TEase(age / 0.9f) * (0.3f + TH(seed + i) * 0.7f) * fx.Radius * 1.1f;
                     EfUp(EfArcUp(age / 0.9f, 4f, 24f + 46f * TH(seed + i * 4.7f)));  // (3D: thrown up, falling back)
                     TitanStone(fx.Pos + V2.FromAngle(a) * d, 6f + TH(seed + i + 5f) * 10f, seed + i * 3.7f, 5, 0f, 1f - age / 0.9f);
-                }
-            }
-            // cracks stay on the floor, hot at first (not the small Golem's: its slams only ripple, GroundRippleLook.cs)
-            if (!floor || fx.Radius < GrGolem)
-                return;
-            int n = kind == 1 ? 12 : 9;
-            float fade2 = Mathf.Clamp01(1f - (age - fx.Dur * 0.45f) / (fx.Dur * 0.55f)), grow = Mathf.Clamp01(age / 0.18f), hot = Mathf.Clamp01(1f - age / 1.2f);
-            for (int i = 0; i < n; i++)
-            {
-                float a = seed + i * MathX.Tau / n + (TH(seed + i * 11f) - 0.5f) * 0.4f, L = fx.Radius * (0.55f + TH(seed + i * 5f) * 0.5f);
-                V2 prev = fx.Pos;
-                int segs = Mathf.Max(1, Mathf.CeilToInt(4 * grow));
-                for (int j = 1; j <= segs; j++)
-                {
-                    a += (TH(seed + i * 7f + j) - 0.5f) * 0.55f;
-                    V2 next = prev + V2.FromAngle(a) * (L / 4f);
-                    Line(prev, next, 9f, new Rgba(0f, 0f, 0f, 0.7f * fade2));
-                    Line(prev, next, 3.5f, TitanDark.Mix(TitanGlow, hot).WithAlpha((0.35f + 0.6f * hot) * fade2));
-                    prev = next;
                 }
             }
         }

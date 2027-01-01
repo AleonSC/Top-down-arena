@@ -80,7 +80,7 @@ namespace Arena
                     DrawCaveIn(z, t);
                     return true;
                 case ZoneKind.FaultLine:
-                    DrawFaultLine(z, t);
+                    DrawFaultLine(z);
                     return true;
                 case ZoneKind.HangingBlade:
                     DrawHangingBlade(z, t);  // DuelistLootLook.cs

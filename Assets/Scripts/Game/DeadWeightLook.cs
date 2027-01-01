@@ -105,19 +105,7 @@ namespace Arena
                 V2 d = V2.FromAngle(i * MathX.Tau / 24f + t * 0.7f);
                 Line(c + d * (R - (i % 3 == 0 ? 13f : 6f)), c + d * R, 2f, ImHot.WithAlpha(0.8f * on));
             }
-            for (int k = 0; k < 9; k++)  // cracks
-            {
-                float an = k * 0.7f + 0.2f;
-                V2 p = c + V2.FromAngle(an) * 12f;
-                for (int j = 0; j < 4; j++)
-                {
-                    an += (OrbRnd(k * 5 + j) - 0.5f) * 1.1f;
-                    V2 q = p + V2.FromAngle(an) * (R * 0.2f);
-                    Line(p, q, 4f - 0.7f * j, ImVoid.WithAlpha(on));
-                    Line(p, q, 1.6f, ImHot.WithAlpha(0.8f * on));
-                    p = q;
-                }
-            }
+            GrHeld(c, R, on);
             EfUp();
             EfEnd();
             EfWave(c, R, 30f, ImHot.WithAlpha(0.5f * on), 52, 0f, MathX.Tau, 0f);

@@ -131,8 +131,6 @@ namespace Arena
                     BmHang("veins" + n, fore);
                     BmHang("seams" + n, fore);
                 }
-                if (slam > 0f || kneel && !stagger && up <= 0f && !held)  // the floor cracked round it
-                    MsColCracks(fist, s, slam > 0f ? slam : 0.8f, molten ? ColLava.Mix(LavaCore, 0.4f) : SandDark);
                 // its slabs: tipped up by a lifted arm, rattling while it staggers, off as it starts to crumble
                 float shrug = Mathf.Clamp01((fist.z - sh.z) / 22f);
                 if (st == ColStage.Awakening && MsColPlateOn(e, c, s < 0 ? 0 : 1, stagger, out float loose))

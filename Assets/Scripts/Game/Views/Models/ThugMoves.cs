@@ -173,7 +173,7 @@ namespace Arena
             }
         }
 
-        /// The floor struck: cracks, a wave, dust; `big`: lumps of it up too.
+        /// The floor struck: a ripple, a wave, dust; `big`: lumps of it up too.
         void TbSlam(V2 at, float R, float a, int seed, bool glow, bool big)
         {
             if (a > Game.SlamFx)
@@ -193,19 +193,7 @@ namespace Arena
             EfDown();
             int n = big ? 11 : 7;
             Circle(at, R * 0.3f * KnUp(a / 0.08f), new Rgba(0.05f, 0.05f, 0.07f, 0.45f * fade), 26);
-            for (int i = 0; i < n; i++)
-            {
-                float way = i * MathX.Tau / n + 0.3f * EfNoise(seed + i);
-                V2 p = at;
-                for (int k = 1; k <= 4; k++)
-                {
-                    V2 q = at + V2.FromAngle(way + 0.2f * EfNoise(seed + i * 9 + k)) * (R * (0.75f + 0.2f * EfNoise(seed + i * 5)) * KnUp(a / 0.1f) * k / 4f);
-                    Line(p, q, (big ? 4.6f : 3f) * (1f - 0.2f * k), new Rgba(0.04f, 0.04f, 0.06f, 0.85f * fade));
-                    if (a < 0.5f)
-                        Line(p, q, 1.6f, PunchTell.WithAlpha(1f - a / 0.5f));
-                    p = q;
-                }
-            }
+            GrRing(at, R, a);
             EfUp();
             if (w > 0f)
             {

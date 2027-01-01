@@ -564,7 +564,7 @@ namespace Arena
             float reach = to.Length, w = fx.Radius;
             if (reach < 1f)
                 return false;
-            var seen = MeleeOwnerOf(fx, IsHammerSlam(fx) ? HammerLasts : LanceLasts, false, 0.5f);  // (the Slam's cracks cool over about 2 s)
+            var seen = MeleeOwnerOf(fx, IsHammerSlam(fx) ? HammerLasts : LanceLasts, false, 0.5f);  // (the Slam's crater stays about 2 s)
             if (seen == null || seen.Weapon != WeaponId.Lance && seen.Weapon != WeaponId.Warhammer)
                 return false;
             V2 o = MeleeOrigin(fx, seen), dir = to / reach, side = dir.Orthogonal();
@@ -614,7 +614,7 @@ namespace Arena
                 }
         }
 
-        const float HammerLasts = 2.3f;  // s after the Slam its crater and cracks are still there
+        const float HammerLasts = 2.3f;  // s after the Slam its crater is still there
         static readonly Rgba HammerFlash = new Rgba(1f, 0.93f, 0.78f);
 
         /// The Warhammer, held and swung. In the 3D view the body's clips move it (KnightClips.cs); in the flat one its head goes round here.
@@ -744,7 +744,6 @@ namespace Arena
                 float pw = 0.45f + 0.55f * Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f);
                 V2 c = fx.Pos2;  // where it hit, not where the player now stands
                 HammerCrater(c, fx.Radius, pw, fx.T);
-                HkCracks(c, fx.Radius, pw, fx.T, MeleeSeed(fx));
                 HammerDustPuffs(fx.Radius, c, pw, fx.T, MeleeSeed(fx));
                 DrawHammerChips(pw, c, fx.T, MeleeSeed(fx));
             }

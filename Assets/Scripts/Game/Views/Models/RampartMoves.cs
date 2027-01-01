@@ -7,7 +7,7 @@ namespace Arena
     ///   - The moves are KatanaMoves.cs's pose clips (CvBody, cut in three): off the floor and the left fist down into it; then, for each march, a palm
     ///     shoved at the row. Each goes by the age of its FxKind.CoverRise (CvOf), set off from and handed back to the gun's own moves the way
     ///     Bulldoze's are (DzTake, DzGive; the figure: DzSoldier), and sooner if it shoots or walks off.
-    ///   - CvDraw, in both passes: the fist's blow on the floor or the palm's wave, a lit crack running under the floor to each plate, the floor bursting
+    ///   - CvDraw, in both passes: the fist's blow on the floor or the palm's wave, a ripple running through the floor to each plate, the floor bursting
     ///     where it comes up, a blow on everyone thrown (FxKind.CoverToss), sparks off a plate that's hit, one flying to pieces, and, in front of the
     ///     row your key would march on, an arrow for each march it has left.
     ///   - CvFeel: the hit-stop and shake of your own fist or palm. The plates themselves: DeployableCoverLook.cs.
@@ -134,7 +134,7 @@ namespace Arena
                         continue;
                     V2 at = Game.CoverPlate(fx.Pos, aim, i, out float face);
                     float when = Game.CoverWhen(i), set = Game.CoverWind - 0.05f;
-                    CvRunner(march == 0 ? fist : Game.CoverPlate(from, aim, i, out _), at, t - set, when - set + 0.02f, seed + i * 7, glow);
+                    CvRunner(march == 0 ? fist : Game.CoverPlate(from, aim, i, out _), at, t - set, when - set + 0.02f, glow);
                     CvBurst(at, face, t - when, seed + i * 5, glow);
                 }
             }
@@ -184,13 +184,13 @@ namespace Arena
             EfEnd();
         }
 
-        /// The crack running under the floor from `a` to where a plate comes up, there after `life` s.
-        void CvRunner(V2 a, V2 b, float age, float life, int seed, bool glow)
+        /// The ripple running through the floor from `a` to where a plate comes up, there after `life` s.
+        void CvRunner(V2 a, V2 b, float age, float life, bool glow)
         {
             if (age < 0f || age > life + 0.5f)
                 return;
             float u = Mathf.Clamp01(age / life), cool = 1f - Mathf.Clamp01((age - life) / 0.5f);
-            V2 c = V2.Lerp(a, b, u), d = (b - a) / 6f, n = new V2(-d.Y, d.X).Normalized(), was = a;
+            V2 c = V2.Lerp(a, b, u);
             EfBegin(c, 4f);
             if (glow)
             {
@@ -198,19 +198,11 @@ namespace Arena
                 EfEnd();
                 return;
             }
-            EfDown();
-            for (int i = 1; i <= 6 && i / 6f <= u + 0.17f; i++)
-            {
-                V2 q = a + d * i + n * (i < 6 ? 5f * EfNoise(seed + i) : 0f);
-                Line(was, q, 5f, DzInk.WithAlpha(0.85f * cool));
-                Line(was, q, 2.2f, BpGold.Mix(OaPale, 0.4f).WithAlpha(cool));
-                was = q;
-            }
-            EfUp();
+            GrLane(a, b, 13f, age);
             EfEnd();
         }
 
-        /// A plate breaks out of the floor: cracks, dust, sparks and slabs, and a flash along its foot.
+        /// A plate comes up out of the floor: a ripple, dust, sparks and slabs, and a flash along its foot.
         void CvBurst(V2 at, float face, float a, int seed, bool glow)
         {
             if (a < 0f || a > 0.9f)
@@ -223,11 +215,7 @@ namespace Arena
                 return;
             }
             V2 f = V2.FromAngle(face), s = new V2(-f.Y, f.X);
-            float cool = 1f - Mathf.Clamp01((a - 0.5f) / 0.4f);
-            EfDown();
-            for (int i = 0; i < 6; i++)
-                BpCrack(at, i * MathX.Tau / 6f + 0.5f * EfNoise(seed + i), CoverWide * (1f + 0.25f * EfNoise(seed + i * 3)) * KnUp(a / 0.08f), seed + i * 7, a, cool, BpGold);
-            EfUp();
+            GrRing(at, CoverWide, a);
             CvDust(at, f, a / 0.55f, 6, seed, 14f);
             CvSparks(at + f * 3f, 4f, face, 1.3f, a, 0.4f, 9, seed, 150f);
             for (int i = 0; i < 6; i++)
