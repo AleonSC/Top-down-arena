@@ -198,7 +198,7 @@ namespace Arena
                 if (c.Prisoner != 0 && c.Prisoner != b.Owner && b.Pos.CloserThan(c.Pos, CageR + b.Radius))
                 {
                     TakeCageHit(c);
-                    return b.HealAlly <= 0f && !b.Medicine && !b.Talisman && b.Kind != Defs.SanguineShot;
+                    return b.HealAlly <= 0f && !b.Medicine && b.Kind != Defs.SanguineShot;
                 }
             return false;
         }

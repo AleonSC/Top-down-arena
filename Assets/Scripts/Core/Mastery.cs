@@ -62,7 +62,7 @@ namespace Arena
             return was;
         }
 
-        /// A weapon's own hit that isn't a bullet's (a thrown star coming back, a lance shove, a Fuma pass, an Ofuda ward):
+        /// A weapon's own hit that isn't a bullet's (a thrown star coming back, a lance shove, a Fuma pass):
         /// the same as HurtEnemy, credited to the weapon in the session recording.
         void WeaponHurt(Enemy e, float dmg, int attacker)
         {

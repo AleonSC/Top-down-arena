@@ -5,7 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
-- 667: the Bo Staff's stances (Core/BoStaff.cs, `SyncBoStaff`): `BoStance`, `BoRiver`, `BoMountain`, `BoCode` and `BoCount` (bytes) in place of `BoStep` (byte).
+- 668: the Bo Staff's stances (Core/BoStaff.cs, `SyncBoStaff`): `BoStance`, `BoRiver`, `BoMountain`, `BoCode` and `BoCount` (bytes) in place of `BoStep` (byte).
+- 667: the Ofuda's Paper Serpent (Core/Ofuda.cs, `SyncSerpent`): after a player's LiveLinks, `Serpent.Charms` (byte) and, if any, its `Head` (vec); a Blast Ofuda zone's `Side` is gone.
 - 666: an enemy's `StarsStuck` (a byte behind its bit 16) is gone: the Shuriken's sticking stars were deleted.
 - 665: Wind Clash's stances (Core/WindClash.cs, `SyncWindClash`): `WcStance` (byte) in place of `WcTempestT` and `WcTempestCd` (floats).
 - 664: the Rapier's stances (Core/Rapier.cs, `SyncRapier`): `RapierStance` (byte) in place of `RapierGuard` (bool) and `RapierCharge` (byte).

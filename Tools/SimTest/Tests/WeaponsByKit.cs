@@ -663,8 +663,8 @@ static partial class Program
 
     static void HealerFiveTest(float dt)
     {
-        // The Censer's incense heals and spoils enemy aim (its rite and Censer Cast too); the Spirit Fan alternates pushing and pulling; Ofuda
-        // charms lie as wards that burst under enemies; Sprite Staff seeds free sprites from kills; Totem Staff totems
+        // The Censer's incense heals and spoils enemy aim (its rite and Censer Cast too); the Spirit Fan alternates pushing and pulling; the Ofuda's
+        // serpent heals who it winds round; Sprite Staff seeds free sprites from kills; Totem Staff totems
         // are thrown and charged by seed hits.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
@@ -838,20 +838,19 @@ static partial class Program
         Check(Math.Abs(Math.Abs(d1 - d0) - Game.FanShove) < 1f && Math.Abs(d2 - d1 + (d1 - d0)) < 1f, "Spirit Fan shots alternate blowing enemies away and drawing them in");
         reset();
 
-        // Ofuda: a Healing Talisman thrown at a hurt ally heals it (the rest: the ofuda suite, Tests/Ofuda.cs).
+        // Ofuda: the Paper Serpent led past a hurt ally heals it (the rest: the ofuda suite, Tests/Ofuda.cs).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Ofuda);
         me.Pos = from;
         allyAt = from + new V2(200f, 0f);
         play(0.2f, new PlayerInput());  // the ally gets there (its own game sends where it is)
         ally.Hp = ally.MaxHp * 0.3f;
         float ah = ally.Hp;
-        me.AimAt = allyAt;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        play(1f, new PlayerInput { AimAt = allyAt });
+        play(2f, new PlayerInput { AimAt = allyAt, Fire = true });
         float healed = ally.Hp - ah;
-        Console.WriteLine("  ofuda: a talisman thrown at an ally 200 px off healed it {0:0.0}", healed);
-        Check(healed >= Game.TalismanHeal - 0.5f, "an Ofuda Healing Talisman thrown at a hurt ally heals it");
+        Console.WriteLine("  ofuda: the serpent round an ally 200 px off healed it {0:0.0} in 2 s", healed);
+        Check(healed >= Game.SerpentHeal, "an Ofuda Paper Serpent sent to a hurt ally heals it");
         allyAt = new V2(300f, 150f);
+        play(0.1f, new PlayerInput());
         reset();
 
         // Sprite Staff: a seeded enemy that dies frees a sprite.
