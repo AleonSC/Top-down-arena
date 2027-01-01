@@ -59,7 +59,7 @@ namespace Arena
         public const byte HbStance = 58;          // Halberd: stance, by Hook or Whirl
         public const byte Bolt = 60;              // Living Bolt
         public const byte Ravager = 61;           // Blood Ravager
-        public const byte Needles = 62;           // Needle Swarm
+        public const byte IronMaiden = 62;        // Needle Swarm: the Iron Maiden (NeedleSwarm.cs)
         public const byte ToriiGate = 63;         // Ofuda: Torii Gate (ToriiGate.cs)
         public const byte SwallowDance = 64;      // Twin Tessen: Swallow Dance
         public const byte ArmBash = 66;           // Iron Armadillo: bash

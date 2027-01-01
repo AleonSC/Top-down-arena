@@ -174,6 +174,7 @@ namespace Arena
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         ImpSnap,
+        IronLion,  // the Tank Soldier's Roar (Pos = where it stood, Pos2 = (the player's id, its way), Radius = 0: the breath drawn in; else the roar, and its reach; Core/Roar.cs, Game/Views/Models/IronLion.cs)
         Jab,
         JuggShard,
         KatanaBurst,
@@ -216,7 +217,7 @@ namespace Arena
         NeedleBurst,  // the Acupuncture Needles' palm thrust driving them out of an enemy (Pos = it, Pos2 = the thrust, Radius = how many * 1000 + its size; Core/AcupunctureNeedles.cs, Game/Views/Models/NeedleMoves.cs)
         NeedleHeal,  // someone healed by that palm thrust, or by the Straw Doll (Pos = them, Pos2.X = their id)
         NeedlePalm,  // the palm thrust itself (Pos = the player, Pos2 = (their id, its aim), Radius = its reach)
-        NeedleSwarm,  // NeedleSwarm: a needle of the DPS Hemomancer's Needle Swarm leaving the ring (Pos = where, Pos2 = (the owner's id, 0 broken by a shot / 1 the Alt's burst), Radius = the shot's size / needles thrown, Color = the shot's colour; Core/NeedleSwarm.cs, Game/NeedleSwarmLook.cs)
+        NeedleSwarm,  // the DPS Hemomancer's Needle Swarm (Pos2 = (the owner's id, what: Game.NsFxBreak ... NsFxBack)): a shot broke a needle (Pos = where, Radius = the shot's size, Color = its colour), the Iron Maiden's cage and its two blows (Pos = its middle, Radius = its size), an enemy cut (Pos = it, Radius = the way the needles went); Core/NeedleSwarm.cs, Game/Views/Models/SwarmMoves.cs
         NimbusStorm,
         NimbusStrike,
         NodStep,  // NodStep: one Nodachi step, drawn from its age (Pos = the Ninja, Pos2 = along the aim, Radius = their id * 100 + the code: stance * 8 + step; Core/Nodachi.cs, Game/NodachiLook.cs);
@@ -923,6 +924,9 @@ namespace Arena
         LungerTell,
         MaelstromCatch,  // the Maelstrom card (Maelstrom.cs; DodgeSoundBank.cs): a soft magnetic blip as a shot is caught. Sent.
         MaelstromFling,  // ...and the caught shots flung: a rising snap. Sent.
+        MaidenBack,
+        MaidenCage,
+        MaidenShut,
         MammothRift,
         MammothSlam,
         MartyrRevive,
@@ -954,8 +958,6 @@ namespace Arena
         NeedleFlick,
         NeedleHeal,
         NeedlePalm,
-        NeedleReach,
-        NeedleSpray,
         NimbusBolt,
         NimbusRise,
         NinjaBlink,
@@ -1089,6 +1091,8 @@ namespace Arena
         RivetFan,
         RivetShot,
         Roar,
+        RoarBreath,  // the Tank Soldier's Roar (SoldierAbilitySoundBank.cs): the breath drawn in, then the iron lion's roar.
+        RoarLion,
         RoarTaunt,
         RocketCall,
         RocketLaunch,
@@ -1220,9 +1224,11 @@ namespace Arena
         SupplyFlare,
         SupplyLand,
         SupplyPack,
+        SwarmCut,
         SwarmerChomp,  // The melee rushers (MeleeSounds.cs, from Docs/Mockups/melee-enemy-sounds.html): made on every machine from the enemies' replicated state, never sent.
         SwarmerDie,
         SwarmerPatter,
+        SwarmFly,
         SwingBramble,  // The Treant Rod's sweep, and the rod driven in for its fist (TreantSoundBank.cs)
         SwingHeavy,
         SwingLight,
@@ -1911,14 +1917,6 @@ namespace Arena
         public readonly float[] EsPaid = new float[2], EsT = new float[2];  // host only: the health each spear cost; its distance flown, or time stuck or hardening
         public readonly HashSet<int>[] EsHits = { new HashSet<int>(), new HashSet<int>() };  // host only: the enemies each spear has hit this pass
         public bool EsWasFiring;               // host only: Fire was held last tick (a fresh click recalls a spear still flying)
-        public int NsCount;                    // Needle Swarm: needles in the swarm (replicated; NeedleSwarm.cs)
-        public readonly int[] NsTen = new int[3];         // Needle Swarm: the enemy each tendril reaches for or wraps, 0 none (replicated)
-        public readonly float[] NsLen = new float[3];     // Needle Swarm: how far each tendril has grown, px (replicated)
-        public readonly int[] NsBound = new int[3];       // Needle Swarm: needles wrapped round each tendril's enemy (replicated)
-        public float NsBurstCd;                // Needle Swarm: Alt's cooldown (replicated)
-        public bool NsReady;                   // host only: the swarm was filled when the weapon came out
-        public float NsAcc, NsPaid, NsPaidT;   // host only: the siphon's part-needle, the health it cost lately and that spurt's clock
-        public readonly float[] NsWrapAcc = new float[3], NsHurtT = new float[3], NsBleedT = new float[3];  // host only: each wrap's needles arriving, cuts and bleed clocks
         public readonly List<int> SsQueue = new List<int>();  // host only: the volley's slots still to go, in order
         public readonly List<int> ArcTags = new List<int>();  // Arc Lightning: the enemies tagged this draw, in order (replicated; ArcLock.cs)
         public float ArcTagT, ArcIdleT, ForkCdT;  // host only: until the next tag, how long tags have sat with no draw, Forked Volley's cooldown

@@ -1,6 +1,6 @@
 # Twin Tessen rework (design)
 
-Status: **built** (Jan 1, protocol 674): the **Paper Crane** is the Fire chain and **Swallow Dance** the Alt (the owner's picks). The other Alts and moves below are spares, in the preview only.
+Status: **built** (Jan 1, protocol 675): the **Paper Crane** is the Fire chain and **Swallow Dance** the Alt (the owner's picks). The other Alts and moves below are spares, in the preview only.
 
 ## As built
 - Times and numbers: `Core/TwinTessenMotion.cs`; rules: `Core/TwinTessen.cs`; look: `Game/TwinTessenLook.cs`, `TwinTessenPose.cs`, `TwinTessenFxLook.cs`; sounds: `TwinTessenSoundBank.cs`.
