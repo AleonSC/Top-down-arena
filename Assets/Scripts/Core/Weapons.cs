@@ -362,7 +362,7 @@ namespace Arena
         /// The charge of your own draw in progress (0 for anyone else, or with no draw): where a charged weapon's range sits.
         internal float LiveDraw(Player p) => p.Id == MyId && bowDraw >= 0f ? BowCharge(p, bowDraw) : 0f;
 
-        /// WeaponDef.Range of the gust and stream weapons (Flamethrower, Water Gun, Gale Gun, Spirit Fan): the lead shot's reach.
+        /// WeaponDef.Range of the gust and stream weapons (Flamethrower, Water Gun, Gale Gun): the lead shot's reach.
         static float StreamRange(Game g, Player p, WeaponDef w, int x) => p.Def.BodyR + w.Speed * w.Life * (1f + w.Grow * x) * p.Stats.ShotSpeedMult * PierceReach(p);
 
         /// On hit, the bullet throws `n` fragments: out to the sides, or all around.

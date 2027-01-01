@@ -67,7 +67,7 @@ namespace Arena
             { WeaponId.FumaShuriken, 109f },
             { WeaponId.Nodachi, 53f },
             { WeaponId.AcupunctureNeedles, 46f },
-            { WeaponId.SpiritFan, 75f },
+            { WeaponId.SpiritFan, 54f },
             { WeaponId.Ofuda, 44f },
             { WeaponId.TwinTessen, 54f },
             { WeaponId.Shuriken, 118f },

@@ -12,11 +12,11 @@ A heavy finisher throws enemies in the air. While one is up, **any** teammate's 
 
 | Rule | As built |
 |---|---|
-| Who launches | One move each: **Warhammer** the Upswing (the Slam then drives them back down) · **Greatsword** Skyrip (the Cartwheel and the Crater then catch them in the air: about 10% more damage over the whole chain) · **Quarterstaff** Lantern Slam · **Arc Knuckles** the Rising Uppercut (you go up with them) · **Blood Brawler** Uppercut and Double Rise, as now |
+| Who launches | One move each: **Warhammer** the Upswing (the Slam then drives them back down) · **Greatsword** Skyrip (the Cartwheel and the Crater then catch them in the air: about 10% more damage over the whole chain) · **Quarterstaff** Lantern Slam · **Arc Knuckles** the Rising Uppercut (you go up with them) · **Spirit Fan** the Lift (its Downburst catches them in the air) and the Great Fan · **Blood Brawler** Uppercut and Double Rise, as now |
 | Time in the air | **0.7 s** (Skyrip 1 s, so the Crater reaches them), stunned (it can't move, shoot or hurt you by touch) |
 | Follow-up | **+25% damage** from anyone (the Blood Brawler's number now). A small "airborne" mark over it, and one clear sound |
 | Can't be launched | Heavies, bosses and what never moves (eggs, wells, portals): they take the hit and stay down |
-| No endless juggling | Once it lands, 1.5 s before it can go up again. Two launchers can't chain one enemy; a string that launches twice (Blood Brawler) still does |
+| No endless juggling | Once it lands, 1.5 s before it can go up again. Two launchers can't chain one enemy; a string that launches twice (Blood Brawler) still does, and the Spirit Fan's Lift throws them up every chain |
 | In the air | Floor fire and pits don't reach it (shoved over a pit, it falls in as it lands), and a shove carries it over a low wall |
 | Bots | Shoot a launched enemy first if it's in range |
 

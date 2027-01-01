@@ -192,7 +192,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Bo Staff | Iron Bo | The stance changes (Pole Kick, Floodgate) push 40% farther, and Whirlpool and Heaven Pillar hit 30% harder |
 | Fuma Shuriken | Long Loop | The thrown loop reaches 20% farther, and the Orbit circle is 20% wider |
 | Acupuncture Needles | Potent Dose | The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder |
-| Spirit Fan | Gale Fan | The gust reaches 25% farther and heals 30% more |
+| Spirit Fan | Gale Fan | The Draw and the Great Fan reach 25% farther, and it heals 30% more |
 | Ofuda | Blessed Paper | The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more |
 | Shuriken | Barbed Stars | Every star skips once more, and its skips hit 40% harder |
 | Katana | Honed Edge | The Momentum Burst shoves 30% farther, and caltrops last 2 s longer |
@@ -203,7 +203,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,
 the Bo Staff's stance changes' push and both finishers (`PlayBo`, `BoStaff.cs`), the Fuma throw's starting speed (the oval scales with it) and
 `Game.FumaR` (the Orbit circle, Reversal ring and its look in `FumaLook.cs`), `DoseAlly` / `PoisonHit`
-(`DoseMultOf`), the Spirit Fan's reach and `HealAlly`, `BurstWard` (radius, heal reach, heal), the Shuriken's skips
+(`DoseMultOf`), the Spirit Fan's reach (`FanReachOf`, `GreatFanReachOf`) and healing (`FanHeals`), `BurstWard` (radius, heal reach, heal), the Shuriken's skips
 (`SkipStars.cs`), the Momentum Burst's push and the tossed caltrops' life, `ShadowKunaiLanded` and `NinjaHitMult`
 (`Player.BlinkBoost`, set by the blink and spent with the ambush). Test: suite `abilitycards`, its Ninja checks.
 

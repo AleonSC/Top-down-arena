@@ -212,7 +212,7 @@ namespace Arena
             d[(int)FxKind.Cauterize] = (fx, f, t) => DrawCauterizeFx(fx);  // CauterizeLook.cs
             d[(int)FxKind.BreachSmash] = (fx, f, t) => DrawBreachFx(fx);  // EngineerLook.cs
             d[(int)FxKind.FistShove] = (fx, f, t) => DrawFistShoveFx(fx, f);  // EngineerBotLook.cs
-            d[(int)FxKind.SpiritGale] = (fx, f, t) => DrawSpiritGaleFx(fx);  // NinjaEngineerAltsLook.cs
+            d[(int)FxKind.FanDownburst] = d[(int)FxKind.FanHit] = d[(int)FxKind.FanStep] = d[(int)FxKind.FanWhirl] = d[(int)FxKind.GreatFan] = d[(int)FxKind.GreatFanSweep] = (fx, f, t) => { };  // over the arena: DrawFans (Views/Models/FanMoves.cs)
             d[(int)FxKind.BotRam] = (fx, f, t) => DrawBotRamFx(fx, f);
             d[(int)FxKind.BotTriage] = (fx, f, t) => DrawBotTriageFx(fx, f);
             d[(int)FxKind.BotOverdrive] = (fx, f, t) => DrawBotOverdriveFx(fx, f);
