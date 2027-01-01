@@ -344,6 +344,7 @@ static partial class Program
         Test("barrierpush", "the Tank Soldier's Barrier: enemies are thrown out and held out", () => BarrierPushTest(Dt)),
         Test("movingshields", "every shield that moves with its owner stops the shots it is walked at", () => MovingShieldsTest(Dt)),
         Test("payback", "the Tank Soldier's Barrier: the shots it stops heat it, and it goes off", () => PaybackTest(Dt)),
+        Test("roar", "the Tank Soldier's Roar: everyone goes for you, then the iron lion burns shots and enemies down its cone", () => RoarTest(Dt)),
         Test("aim", "aim precision, weapon range, the Frost Lance", () => AimTest(Dt), () => WeaponRangeTest(Dt), () => FrostLanceTest(Dt)),
         Test("abilityshots", "an ability's shots play their own sound (shotSfx), on the host and on clients, never the weapon's", () => AbilityShotSoundsTest(Dt)),
         Test("weaponsounds", "the Air Cannon's blast and Chain Light's links and blasts make their own sounds", () => WeaponSoundsTest(Dt)),

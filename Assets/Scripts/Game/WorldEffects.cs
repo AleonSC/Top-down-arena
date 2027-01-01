@@ -238,6 +238,7 @@ namespace Arena
             d[(int)FxKind.Repulse] = (fx, f, t) => DrawRepulseFx(fx, f);
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
+            d[(int)FxKind.IronLion] = (fx, f, t) => IlFlat(fx);  // the Tank Soldier's Roar (Views/Models/IronLion.cs)
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
             d[(int)FxKind.TreantStep] = (fx, f, t) => DrawTreantStepFx(fx);  // RootLook.cs (the 3D view: TreantRodMoves.cs)
             d[(int)FxKind.Strike] = (fx, f, t) => DrawStrikeFx(fx, f);  // NimbusLook.cs

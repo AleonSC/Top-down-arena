@@ -1,10 +1,21 @@
 # Roar rework
 
-**Status: mockup** (five options; nothing is in the game). Pick page: https://claude.ai/artifact/9X1bjR7iaCUfoHfsXcp3s9 (picks in its `db`, collection `picks`)
+**Status: Iron Lion is built** (the owner's pick, Jan 1 2027, with the note "i want it to aggro enemies on you still"). The other four options stay mockups. Pick page: https://claude.ai/artifact/9X1bjR7iaCUfoHfsXcp3s9 (picks in its `db`, collection `picks`)
 
 Clips: `Tools/Preview/roarmock.sh 1 <id> ...` (`ShotRoarMock.cs`; preview only).
 
-## Today
+## Built: Iron Lion
+
+- Rules (`Core/Roar.cs`): every enemy goes for you from the press, for 5 s, and you take 40% less damage, as before; 14 s cooldown.
+- 0.42 s of breath drawn in, then the lion roars for 1.1 s where you aim as its jaws open. You walk and shoot on; it goes with you and keeps to that way.
+- Three waves run down a cone of 330 px (34 degrees either side) at 720 px/s: 20 damage, then 15 and 15. The first throws enemies back (150 px close up, 68 at the end) and up, and stuns them 1.5 s. Heavies and bosses are hurt and dazed, not moved.
+- Every enemy shot in the cone burns up while it roars. Downed before it comes out, there's no roar.
+- Mastery capstone: as before, everyone within 250 px is knocked back and slowed for 2 s, as it roars. Card Bellow as before.
+- Bots also roar with three or more enemies close and a target in reach.
+- Look: `Game/Views/Models/IronLion.cs`. Feel: `ClipFeel.cs`. Sounds: `Sfx.RoarBreath`, `Sfx.RoarLion`. Tests: suite `roar`.
+- Clip: `NJKIT=Soldier NJZOOM=2.45 NJFREE=1 NJSPOTS="118,-34;128,30;172,-4;188,62;182,-72;236,22;-142,10" NJSHOTS="0-50/3" NJAT="84,-16" CROP=1120x620 NJAIM=17 ninja.sh 1,0,150 roar=cast:Roar`
+
+## Before
 
 - The Tank Soldier's second choice: every enemy goes for you for 5 s and you take 40% less damage; 14 s cooldown.
 - Mastery capstone: knocks back and slows within 250 px. Card Bellow: +2 s, +15% less damage.

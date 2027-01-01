@@ -1872,6 +1872,7 @@ namespace Arena
             TickHarvest(dt);    // CrimsonHarvest.cs: blood torn out, the ball held and thrown
             TickBloodFreeze(dt);  // BloodFreeze.cs: the shockwave freezing what it reaches
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
+            TickRoars(dt);   // Roar.cs: the Tank Soldier's breath drawn, then the Iron Lion's waves
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
             TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths
             string tickSrc = CreditTo("weapon");  // (these are the weapons' own systems: the session recording credits them)

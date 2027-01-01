@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.Linq; using Arena; using UnityEngine;
 // The Tank Soldier's Roar reworked, acted out: five options and today's (Docs/RoarRework.md). A mockup, as the Barrier's: played and drawn by ShotBarrierMock.cs (its moves, hits, shots
-// and figure); here are the options themselves (RoarMocks: ids "roar-<id>") and what they're drawn with (Rz...). Run by roarmock.sh. Nothing of it is in the game.
+// and figure); here are the options themselves (RoarMocks: ids "roar-<id>") and what they're drawn with (Rz...). Run by roarmock.sh. Iron Lion is in the game (Core/Roar.cs, Views/Models/IronLion.cs); the others aren't.
 namespace Arena
 {
     public static partial class BarMocks
@@ -210,7 +210,7 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        static readonly Rgba RzDeep = new Rgba(0.42f, 0.06f, 0.03f), RzRed = new Rgba(0.95f, 0.2f, 0.07f), RzEmber = new Rgba(1f, 0.47f, 0.13f), RzGold = new Rgba(1f, 0.76f, 0.3f), RzPale = new Rgba(1f, 0.95f, 0.8f);
+        static Rgba RzDeep => IlDeep; static Rgba RzRed => IlRed; static Rgba RzEmber => IlEmber; static Rgba RzGold => IlGold; static Rgba RzPale => IlPale;
         static V2 RzAt(Vector3 p) => new V2(ZbHome.X + p.x, ZbHome.Y + p.y);
         static Vector3 RzIn(Vector3 p) => new Vector3(ZbHome.X + p.x, ZbHome.Y + p.y, Mathf.Max(0.6f, p.z));
 
@@ -226,18 +226,10 @@ namespace Arena
             }
         }
 
-        /// The breath before it: air and dust run in to its chest.
-        public void RzBreath(Vector3 at, float r, float on, bool glow)
-        {
-            if (on <= 0.02f) return; V2 c = RzAt(at); EfBegin(c, 26f);
-            if (glow) EfPuff(c, 30f, 30f * on, RzEmber.WithAlpha(0.6f * on));
-            else
-            {
-                for (int i = 0; i < 30; i++) { float u = Mathf.Repeat(0.5f + 0.5f * EfNoise(i * 5) + ZbReal * 3.2f, 1f), g = EfNoise(i * 11) * MathX.Pi + 0.9f * u, l0 = 8f + r * (1f - u), l1 = l0 + 22f * (1f - 0.5f * u), z = 28f + 24f * EfNoise(i * 7) * (1f - u); V2 d = V2.FromAngle(g), e = V2.FromAngle(g - 0.16f); EfBar(new Vector3(c.X + d.X * l0, c.Y + d.Y * l0, z), new Vector3(c.X + e.X * l1, c.Y + e.Y * l1, z), 2.8f, 0.4f, RzPale.WithAlpha(u * on), RzEmber.WithAlpha(0f)); }
-                for (int i = 0; i < 2; i++) { float u = Mathf.Repeat(ZbReal * 3.2f + 0.5f * i, 1f); EfWave(c, r * (1f - u) + 10f, 12f * u, RzEmber.WithAlpha(0.5f * u * on)); }
-            }
-            EfEnd();
-        }
+        /// The breath before it, the head and what comes out of it: the game's own now (Views/Models/IronLion.cs).
+        public void RzBreath(Vector3 at, float r, float on, bool glow) => IlBreath(RzAt(at), r, on, glow);
+        public void RzLion(Vector3 at, float yaw, float pitch, float s, float jaw, float blow, float al, bool glow) => IlLion(RzIn(at), yaw, pitch, s, jaw, blow, al, glow);
+        public void RzBlast(Vector3 from, float aim, float a, float lasts, bool glow) => IlBlast(RzAt(from), RzAt(from), aim, a, lasts, glow);
 
         /// A shout going out every way: a bubble of air, hoops in it, a wall of sound on the floor, streaks.
         public void RzShout(Vector3 at, float a, float r, bool glow, float k = 1f)
@@ -261,90 +253,6 @@ namespace Arena
                 EfEnd();
             }
         }
-
-        // --- Iron Lion ---------------------------------------------------------------------------------------------------------
-
-        struct RzTri { public Vector3 A, B, C; public Color Ca, Cb, Cc; public float D; }
-        readonly List<RzTri> rzTris = new List<RzTri>();
-        void RzAdd(Vector3 a, Vector3 b, Vector3 c, Rgba ca, Rgba cb, Rgba cc, Vector3 mid, float shine, bool both = false)
-        {
-            Vector3 n = Vector3.Cross(b - a, c - a); if (n.magnitude < 1e-4f) return; n = n.normalized; if (Vector3.Dot(n, a - mid) < 0f) n = -n; if (Vector3.Dot(n, a - pvCam) > 0f) { if (!both) return; n = -n; }
-            Vector3 g = (a + b + c) * (1f / 3f) - pvCam; rzTris.Add(new RzTri { A = a, B = b, C = c, Ca = EfInk(EfLit(ca, n, shine)), Cb = EfInk(EfLit(cb, n, shine)), Cc = EfInk(EfLit(cc, n, shine)), D = Vector3.Dot(g, pvFwd) });
-        }
-
-        /// A lion's head of hot iron and embers: `s` px to its half, `jaw` (radians) open, its mane streaming back (`blow`: in its own roar).
-        public void RzLion(Vector3 at, float yaw, float pitch, float s, float jaw, float blow, float al, bool glow)
-        {
-            Vector3 o = RzIn(at); V2 c = new V2(o.x, o.y); float t = ZbReal; o += new Vector3(EfNoise((int)(t * 60f)), EfNoise((int)(t * 60f) + 9), EfNoise((int)(t * 60f) + 21)) * (1.5f * blow);
-            Vector3 F = new Vector3(Mathf.Cos(yaw) * Mathf.Cos(pitch), Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch)), Y = new Vector3(-Mathf.Sin(yaw), Mathf.Cos(yaw), 0f), U = Vector3.Cross(F, Y);
-            Func<float, float, float, Vector3> P = (x, y, z) => o + (F * x + Y * y + U * z) * s;
-            if (glow)
-            {
-                EfBegin(c, o.z); EfPuff(c, o.z, s * 1.9f, RzRed.WithAlpha(0.26f * al)); Vector3 th = P(0.8f, 0f, -0.25f); EfPuff(new V2(th.x, th.y), th.z, s * (0.3f + 0.22f * blow), RzEmber.WithAlpha((0.3f + 0.3f * blow) * al)); for (int e = -1; e <= 1; e += 2) { Vector3 q = P(0.5f, e * 0.48f, 0.47f); EfPuff(new V2(q.x, q.y), q.z, s * 0.15f, RzGold.WithAlpha(0.6f * al)); } EfEnd(); return;
-            }
-            rzTris.Clear(); Vector3 mid = P(0.15f, 0f, 0.15f); Rgba hide = new Rgba(0.86f, 0.42f, 0.14f, al), lite = new Rgba(1f, 0.68f, 0.3f, al), dark = new Rgba(0.5f, 0.16f, 0.06f, al), ink = new Rgba(0.13f, 0.03f, 0.03f, al), eye = new Rgba(1f, 0.97f, 0.66f, al), hot = RzEmber.Mix(RzPale, 0.55f * blow).WithAlpha(al), bone = new Rgba(1f, 0.96f, 0.86f, al);
-            // the mane: four rows of tufts, the back ones longest and darkest
-            for (int row = 0; row < 4; row++)
-            {
-                int n = 15 + row; float x0 = 0.22f - 0.3f * row, r0 = 0.66f + 0.1f * row, len = 0.62f + 0.2f * row; Rgba root = (row == 0 ? hide : row == 1 ? new Rgba(0.8f, 0.3f, 0.09f) : row == 2 ? new Rgba(0.6f, 0.17f, 0.06f) : RzDeep).WithAlpha(al), tip = (row == 0 ? RzGold : row == 1 ? RzEmber : row == 2 ? RzRed : new Rgba(0.75f, 0.12f, 0.05f)).WithAlpha(al);
-                for (int i = 0; i < n; i++)
-                {
-                    float g = (i + 0.5f * (row % 2)) * MathX.Tau / n, cy = Mathf.Cos(g), cz = Mathf.Sin(g), wave = 0.13f * Mathf.Sin(t * (9f + 15f * blow) + i * 1.9f + row * 1.3f), L1 = len * (0.9f + 0.22f * EfNoise(i * 7 + row * 31)) * (1f + 0.14f * blow), half = 0.19f + 0.03f * row, back = 0.45f + 0.16f * row + 0.55f * blow;
-                    Vector3 foot = P(x0, cy * r0, 0.16f + cz * r0 * 0.94f), dir = (F * -back + Y * (cy + wave * cz) + U * (cz - wave * cy + 0.12f)).normalized, across = (Y * -cz + U * cy), top = foot + dir * (L1 * s) - F * (0.1f * s * blow), sh = foot + dir * (L1 * s * 0.45f); Vector3 ridge = sh + F * (0.13f * s), in_ = foot - dir * s;
-                    RzAdd(foot - across * (half * 0.7f * s), sh - across * (half * s), ridge, root, root, root.Mix(tip, 0.45f), in_, 0.2f, true); RzAdd(foot + across * (half * 0.7f * s), sh + across * (half * s), ridge, root, root, root.Mix(tip, 0.45f), in_, 0.2f, true); RzAdd(foot - across * (half * 0.7f * s), foot + across * (half * 0.7f * s), ridge, root, root, root, in_, 0.1f, true);
-                    RzAdd(sh - across * (half * s), top, ridge, root, tip, root.Mix(tip, 0.45f), in_, 0.25f, true); RzAdd(sh + across * (half * s), top, ridge, root, tip, root.Mix(tip, 0.45f), in_, 0.25f, true);
-                }
-            }
-            float cj = Mathf.Cos(jaw), sj = Mathf.Sin(jaw);
-            for (int e = -1; e <= 1; e += 2)
-            {
-                Func<float, float, float, Vector3> p = (x, y, z) => P(x, y * e, z), j = (x, y, z) => { float dx = x - 0.02f, dz = z + 0.2f; return P(0.02f + dx * cj + dz * sj, y * e, -0.2f - dx * sj + dz * cj); };
-                Vector3 C0 = p(-0.6f, 0f, 0.98f), B0 = p(0.26f, 0f, 0.84f), N0 = p(0.9f, 0f, 0.5f), N1 = p(1.24f, 0f, 0.4f), N2 = p(1.27f, 0f, 0.16f), L0 = p(1.18f, 0f, -0.06f), C1 = p(-0.6f, 0.62f, 0.8f), T1 = p(0.04f, 0.7f, 0.62f), B1 = p(0.42f, 0.4f, 0.8f), K1 = p(0.1f, 0.82f, 0.08f), E0 = p(0.58f, 0.25f, 0.56f), E1 = p(0.34f, 0.62f, 0.48f), E2 = p(0.55f, 0.47f, 0.36f), M1 = p(0.9f, 0.25f, 0.43f), M2 = p(1.02f, 0.45f, 0.1f), L2 = p(0.3f, 0.6f, -0.2f), L1 = p(1.04f, 0.37f, -0.13f), N3 = p(1.2f, 0.19f, 0.36f), J1 = p(-0.6f, 0.78f, 0f), H0 = p(-0.25f, 0f, -0.02f);
-                Action<Vector3, Vector3, Vector3, Rgba> T = (a, b, d, k) => RzAdd(a, b, d, k, k, k, mid, 0.35f);
-                T(C0, C1, B1, hide); T(C0, B1, B0, lite); T(C1, T1, B1, hide); T(B0, B1, E0, lite); T(B0, E0, M1, lite); T(B0, M1, N0, hide); T(N0, M1, N3, lite); T(N0, N3, N1, hide); T(B1, T1, E1, lite); T(B1, E1, E0, dark); T(E0, E2, M1, hide); T(E2, M2, M1, lite); T(E1, K1, E2, hide); T(E2, K1, M2, hide); T(T1, K1, E1, hide); T(C1, J1, T1, dark); T(T1, J1, K1, dark); T(K1, L2, M2, hide); T(M2, L2, L1, dark); T(M1, M2, N3, lite); T(N3, M2, L1, lite); T(N3, L1, L0, hide); T(J1, L2, K1, dark);
-                RzAdd(N1, N3, N2, ink, ink, ink, mid, 0.5f); RzAdd(N3, L0, N2, ink, ink, ink, mid, 0.3f);
-                { Vector3 n = Vector3.Cross(E1 - E0, E2 - E0).normalized; if (Vector3.Dot(n, E0 - mid) < 0f) n = -n; Vector3 k = n * (0.02f * s); RzAdd(E0, E1, E2, ink, ink, ink, mid, 0f); Vector3 g = (E0 + E1 + E2) * (1f / 3f) + k; var q = rzTris.Count; RzAdd(Vector3.Lerp(g, E0 + k, 0.8f), Vector3.Lerp(g, E1 + k, 0.8f), Vector3.Lerp(g, E2 + k, 0.62f), eye, eye, eye, mid, 0f); if (rzTris.Count > q) { var w = rzTris[q]; w.Ca = w.Cb = w.Cc = EfInk(eye); w.D -= 2f; rzTris[q] = w; } }
-                // the throat, lit from inside; the roof, the tongue, the lower jaw
-                RzAdd(L0, L1, H0, RzRed.WithAlpha(al), RzRed.WithAlpha(al), hot, mid, 0f, true); RzAdd(L1, L2, H0, RzRed.WithAlpha(al), RzDeep.WithAlpha(al), hot, mid, 0f, true);
-                Vector3 JH = j(0f, 0.6f, -0.2f), JC = j(0.95f, 0.3f, -0.2f), JT = j(1.08f, 0f, -0.18f), CH = j(0.98f, 0f, -0.52f), JB = j(0.1f, 0.48f, -0.58f), CS = j(0.9f, 0.24f, -0.48f), B2 = j(0.1f, 0f, -0.64f), H1 = j(0f, 0f, -0.3f), TG = j(0.9f, 0f, -0.2f), TS = j(0.5f, 0.26f, -0.22f), jm = j(0.5f, 0f, -0.38f);
-                Action<Vector3, Vector3, Vector3, Rgba> J = (a, b, d, k) => RzAdd(a, b, d, k, k, k, jm, 0.3f); J(JH, JB, CS, dark); J(JH, CS, JC, hide); J(JC, CS, CH, lite); J(JC, CH, JT, lite); J(JB, CS, CH, dark); J(JB, CH, B2, dark);
-                RzAdd(JT, JC, H1, RzRed.WithAlpha(al), RzDeep.WithAlpha(al), hot, j(0.5f, 0f, -0.6f), 0f, true); RzAdd(JC, JH, H1, RzDeep.WithAlpha(al), RzDeep.WithAlpha(al), hot, j(0.5f, 0f, -0.6f), 0f, true); RzAdd(H1, TS, TG, hot, RzRed.WithAlpha(al), RzEmber.WithAlpha(al), j(0.5f, 0f, -0.6f), 0.2f, true); RzAdd(JH, L2, H1, RzDeep.WithAlpha(al), RzDeep.WithAlpha(al), hot, mid, 0f, true); RzAdd(L2, H0, H1, RzDeep.WithAlpha(al), hot, hot, mid, 0f, true);
-                Action<Vector3, Vector3, float> fang = (foot, top, w) => { Vector3 ax = (top - foot), x = Vector3.Cross(ax, F).normalized * (w * s), y = Vector3.Cross(ax, x).normalized * (w * s); Vector3 m = foot + ax * 0.3f; for (int i = 0; i < 4; i++) { float g0 = i * MathX.Tau / 4f, g1 = g0 + MathX.Tau / 4f; RzAdd(foot + x * Mathf.Cos(g0) + y * Mathf.Sin(g0), foot + x * Mathf.Cos(g1) + y * Mathf.Sin(g1), top, bone, bone, Rgba.White.WithAlpha(al), m, 0.6f); } };
-                fang(p(1.02f, 0.3f, -0.08f), p(1.06f, 0.29f, -0.56f), 0.085f); fang(p(1.13f, 0.1f, -0.06f), p(1.15f, 0.1f, -0.22f), 0.05f); fang(j(0.96f, 0.22f, -0.2f), j(0.98f, 0.22f, 0.2f), 0.075f); fang(j(1.03f, 0.08f, -0.18f), j(1.05f, 0.08f, -0.05f), 0.045f); for (int i = 0; i < 3; i++) { fang(p(0.82f - 0.19f * i, 0.42f + 0.05f * i, -0.13f), p(0.82f - 0.19f * i, 0.4f + 0.05f * i, -0.34f), 0.06f); fang(j(0.74f - 0.19f * i, 0.36f + 0.06f * i, -0.2f), j(0.74f - 0.19f * i, 0.35f + 0.06f * i, -0.03f), 0.055f); }
-                Vector3 e0 = p(-0.34f, 0.44f, 0.9f), e1 = p(-0.3f, 0.78f, 0.7f), e2 = p(-0.5f - 0.18f * blow, 0.82f, 1.24f), e3 = p(-0.55f, 0.62f, 0.8f); RzAdd(e0, e1, e2, dark, dark, hide, mid, 0.1f, true); RzAdd(e0, e3, e2, hide, hide, lite, mid, 0.3f, true); RzAdd(e1, e3, e2, hide, hide, lite, mid, 0.3f, true);
-            }
-            rzTris.Sort((a, b) => b.D.CompareTo(a.D)); EfBegin(c, o.z); EfSolidAt(c); foreach (var q in rzTris) EfTriCam(EfCam(q.A), EfCam(q.B), EfCam(q.C), q.Ca, q.Cb, q.Cc); EfSolidDone();
-            for (int i = 0; i < 34; i++) { float u = Mathf.Repeat(0.5f + 0.5f * EfNoise(i * 3) + t * (1.1f + 1.3f * blow), 1f), g = EfNoise(i * 11) * MathX.Pi; Vector3 q = P(-0.5f - (1.1f + 1.3f * blow) * u, Mathf.Cos(g) * (0.9f + 0.5f * u), 0.2f + Mathf.Sin(g) * (0.9f + 0.4f * u) + 0.35f * u); EfBall(new V2(q.x, q.y), q.z, 2.6f * (1f - u) * s / 50f, RzGold.Mix(RzRed, u).WithAlpha(al * (1f - u)), 6); }
-            EfEnd();
-        }
-
-        /// What comes out of its mouth: hoops of sound growing down the cone, walls of it over the floor, fire in them, the floor torn.
-        public void RzBlast(Vector3 from, float aim, float a, float lasts, bool glow)
-        {
-            if (a < 0f || a > lasts + 0.5f) return; Vector3 o = RzIn(from), way = new Vector3(Mathf.Cos(aim), Mathf.Sin(aim), 0f); V2 c = new V2(o.x, o.y); const float far = 330f, half = 0.6f; float end = 1f - Mathf.Clamp01((a - lasts) / 0.5f), reach = Mathf.Min(far, a * 720f); int n = 11;
-            for (int i = 0; i < n + 6; i++)
-            {
-                float s = a - 0.085f * i; if (s < 0f || 0.085f * i > lasts - 0.1f) continue; float r = 720f * s, u = r / far; if (u >= 1f) continue; float f = Mathf.Min(1f, u * 7f) * (1f - u * u); V2 q = c + V2.FromAngle(aim) * r; EfBegin(q, 40f);
-                if (glow) { EfWave(c, r + 10f, 52f, RzEmber.WithAlpha(0.28f * f), 20, aim - half, 2f * half); EfEnd(); continue; }
-                EfWave(c, r + 12f, 30f + 44f * u, (i % 2 == 0 ? RzEmber : RzGold).WithAlpha(0.72f * f), 26, aim - half * (0.75f + 0.25f * u), 2f * half * (0.75f + 0.25f * u), 0.55f); EfWave(c, r + 8f, 12f + 10f * u, RzPale.WithAlpha(0.8f * f), 26, aim - half * 0.9f, 1.8f * half, 0.4f);
-                RzHoop(new Vector3(q.X, q.Y, Mathf.Lerp(74f, 48f, u)), way, 15f + 62f * u, 5.5f, RzPale.Mix(RzEmber, u).WithAlpha(0.95f * f), 0.05f, s * 60f, 40, 26f + 30f * u); EfEnd();
-            }
-            EfBegin(c + V2.FromAngle(aim) * 120f, 30f);
-            if (!glow)
-            {
-                EfDown(); for (int i = 0; i < 7; i++) { float g = aim + half * 0.92f * (i - 3f) / 3f, l = Mathf.Max(0f, reach - 40f - 24f * Mathf.Abs(EfNoise(i * 7))); if (l > 10f) ZbRip(c + V2.FromAngle(g) * 26f, g, l, 8, 7f, i * 13 + 5, end); } EfUp();
-                if (a < lasts + 0.15f) for (int i = 0; i < 46; i++) { float u = Mathf.Repeat(0.5f + 0.5f * EfNoise(i * 3) + a * 2.3f, 1f); if (u * far > reach || a - u * far / 720f > lasts) continue; float g = aim + half * 0.95f * EfNoise(i * 17), z = Mathf.Lerp(62f, 34f, u) + (10f + 34f * u) * EfNoise(i * 23); V2 d = V2.FromAngle(g), p = c + d * (u * far), q = c + d * (u * far + 30f); EfBar(new Vector3(p.X, p.Y, Mathf.Max(3f, z)), new Vector3(q.X, q.Y, Mathf.Max(3f, z)), 0.5f, 4f * (1f - 0.6f * u), RzEmber.WithAlpha(0f), (i % 3 == 0 ? RzPale : RzGold).WithAlpha(1f - u * u)); }
-                for (int i = 0; i < 18; i++) { float u = Mathf.Repeat(0.5f + 0.5f * EfNoise(i * 5) + a * 1.2f, 1f); if (u * far > reach) continue; V2 q = c + V2.FromAngle(aim + half * EfNoise(i * 19)) * (u * far); EfPuff(q, 6f + 20f * u, 9f + 20f * u, new Rgba(0.58f, 0.5f, 0.46f, 0.26f * (1f - u) * end)); }
-                for (int i = 0; i < 16; i++) { float s = a - 0.05f * i; if (s < 0f || s > 0.7f) continue; V2 q = c + V2.FromAngle(aim + half * 0.9f * EfNoise(i * 29)) * (60f + 330f * s); ZbChunk(q, 110f * s - 190f * s * s, 3.4f + 1.4f * EfNoise(i), i); }
-            }
-            EfEnd();
-        }
-        /// A furrow: torn floor, embers in it cooling with `cool`.
-        void ZbRip(V2 at, float g, float len, int n, float wide, int seed, float cool)
-        {
-            V2 was = at; for (int k = 1; k <= n; k++) { V2 q = at + V2.FromAngle(g + 0.045f * EfNoise(seed + k)) * (len * k / n); float w = wide * (1f - 0.7f * k / n); Line(was, q, w, ZbInk.WithAlpha(0.8f * Mathf.Min(1f, cool * 2f))); Line(was, q, w * 0.42f, RzEmber.WithAlpha(0.95f * cool)); was = q; }
-        }
-        void ZbChunk(V2 at, float z, float size, int seed) { if (z < 0f) return; EfUp(z + 3f); EfRock(at, size, seed, new Rgba(0.09f, 0.1f, 0.14f), new Rgba(0.27f, 0.29f, 0.36f), new Rgba(0.56f, 0.6f, 0.7f), RzEmber.WithAlpha(0.6f), 1f); }
 
         // --- Chain Gang --------------------------------------------------------------------------------------------------------
 
