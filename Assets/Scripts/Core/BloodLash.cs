@@ -186,11 +186,11 @@ namespace Arena
                 TauntEnemy(p, e, LashTaunt);
                 BroadcastFx(FxKind.Ring, e.Pos, LashRed, e.Radius + 10f, 0.18f, Sfx.None);
             }
-            if (s.Lash == (int)LashMove.Undertow && !Heavy(e))
+            if (s.Lash == (int)LashMove.Undertow)
             {
                 float gap = e.Pos.DistanceTo(p.Pos) - e.Radius - p.Def.BodyR - 4f;
                 if (gap > 0f)
-                    KnockEnemy(e, (p.Pos - e.Pos).Normalized() * Math.Min(LashTug, gap));
+                    PushFoe(e, (p.Pos - e.Pos).Normalized() * Math.Min(LashTug, gap));
             }
             if (s.Lash == (int)LashMove.ThousandLashes && p.LashStruck.Add(e.Id))
                 AddClot(p, 1);
