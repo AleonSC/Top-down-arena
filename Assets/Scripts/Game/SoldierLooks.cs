@@ -47,8 +47,8 @@ namespace Arena
         /// Your dash's ribbon, under your model (DrawPlayer). Remembers where the dash began and where it is now.
         void DrawDashStreak(Player p, float t)
         {
-            if (KtHas(p) || RpMoving(p) || KsOn(p) && p.KusariMove != 0 || game.TwinThrown || game.BagThrown || game.SmgThrown || game.DbBothNow >= 0f || game.RidingStar || In3D && (game.PourNow >= 0f || game.DrawNow >= 0f))
-                return;  // (their own light instead: Views/Models/KatanaMoves.cs, RapierMoves.cs, KusariMoves.cs, TwinRifleMoves.cs, PistolMoves.cs, StarMoves.cs, DartMoves.cs)
+            if (KtHas(p) || RpMoving(p) || KsOn(p) && p.KusariMove != 0 || game.TwinThrown || game.BagThrown || game.SmgThrown || game.DbBothNow >= 0f || game.RidingStar || game.TideHasMe || In3D && (game.PourNow >= 0f || game.DrawNow >= 0f))
+                return;  // (their own light instead: Views/Models/KatanaMoves.cs, RapierMoves.cs, KusariMoves.cs, TwinRifleMoves.cs, PistolMoves.cs, StarMoves.cs, DartMoves.cs, BloodBlastFxLook.cs)
             if (t < dashEndT - 0.5f)  // the clock went back (a new run)
                 ClearSoldierLooks();
             if (game.DashT > 0f)
