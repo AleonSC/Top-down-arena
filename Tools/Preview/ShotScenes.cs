@@ -122,7 +122,7 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(450f, 450f); me.Aim = -0.15f;
       for (int i = 0; i < 150; i++) { me.Pos = me.Disp = new V2(450f, 450f); Step(host); }
       float age = float.Parse(Environment.GetEnvironmentVariable("TREANT"), System.Globalization.CultureInfo.InvariantCulture);
-      host.Game.Effects.Add(new Effect { Kind = FxKind.RootLash, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 250f, Color = new Rgba(0.55f, 0.36f, 0.17f), Radius = Game.RootHalfWidth, Dur = Game.RootFxTime, T = age });
+      host.Game.Effects.Add(new Effect { Kind = FxKind.TreantStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 250f, Color = Game.TreantColor.WithAlpha(Game.RootHalfWidth / 200f), Radius = Game.TreantStepId(me.Id, TreantMove.RootLash), Dur = TreantMotion.LashDur, T = age });
     }
     if (Environment.GetEnvironmentVariable("NIMBUS") != null) {
       // The Nimbus: its cloud over your cursor (200 px out), rain under it, and a strike NIMBUS=<seconds> ago (-1: none).
@@ -970,7 +970,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("STORMSLAM") != null) {
-      // The Storm Hammer's Thunder Slam (StormHammerLook.cs): STORMSLAM=<seconds after impact> (the cracks cool over 2.2 s), with the
+      // The Storm Hammer's Charged Slam (StormFxLook.cs): STORMSLAM=<seconds after impact> (the cracks cool over 2.2 s), with the
       // player and enemies standing on the cracks (drawn in the floor pass, under them). Use with mode hud.
       var gm = host.Game; gm.Bot = false;
       foreach (var e in gm.Enemies.Values) e.Hp = 0f;
@@ -1552,7 +1552,7 @@ static partial class Shot {
     ForbiddenPathScene();  // FORBIDDEN=<s since the cast> (ShotForbiddenPath.cs)
     HoneyRaidScene();  // HONEY=<s since the cast> [HONEYCAP=1]: the Healer Summoner's Honey Raid (ShotHoneyRaid.cs)
     SleepyCatScene();  // CAT=<s since the cast> [CATCAP=1]: the Healer Summoner's Sleepy Cat (ShotSleepyCat.cs)
-    SummonerAltsScene();  // SUMALT=rally|bloom|replant|nova|sacrifice,<s since the press>: the Summoner's late Alts (ShotSummonerAlts.cs)
+    SummonerAltsScene();  // SUMALT=rally|bloom|uproot|nova|ring,<s since the press>: the Summoner's late Alts (ShotSummonerAlts.cs)
     BallsScene();  // BALLS=<s> [BALLKIND=<WeaponId>] [BALLHOLD=<s>]: the Fireball and its variants (ShotBalls.cs)
     MyDomainScene();  // DOMAIN=<s since the cast> [DOMAINCAP=1]: the Tank Arcanist's My Domain (ShotMyDomain.cs)
     TortoiseOracleScene();  // ORACLE=<s since the cast> [ORACLECAP=1]: the Healer Summoner's Tortoise Oracle (ShotTortoiseOracle.cs)
@@ -2525,18 +2525,7 @@ static partial class Shot {
       var wd = System.Array.Find(Defs.Weapons, x => x.Id.ToString() == Environment.GetEnvironmentVariable("SHOTW"));
       me.Weapon = wd; me.Kit = wd.Kit; me.Pos = me.Disp = new V2(420f, 450f); me.Aim = 0f; me.DrawT = 0f;
       var fireV = typeof(Game).GetMethod("FireVolley", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-      if (wd.Id == WeaponId.ChainLight) {
-        // Chain Light: three enemies where the mockup has them (chain-light.html), one cast, the frame SHOTT s into it.
-        var spawnE = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        foreach (var sp in new[] { new V2(-0.25f, 140f), new V2(0.3f, 205f), new V2(-0.45f, 270f) }) {
-          var en = (Enemy)spawnE.Invoke(gm, new object[] { EnemyType.Grunt, me.Pos + V2.FromAngle(sp.X) * sp.Y, 0f, 0, false });
-          en.SpawnT = 0f; en.Disp = en.Pos; en.MaxHp = en.Hp = 1e5f;
-        }
-        fireV.Invoke(gm, new object[] { me, 0f, 0 });
-        float st2 = float.Parse(Environment.GetEnvironmentVariable("SHOTT") ?? "0.1", System.Globalization.CultureInfo.InvariantCulture);
-        foreach (var fx in gm.Effects) fx.T = st2;
-      }
-      else foreach (float age in new[] { 0.3f, 0.18f, 0.06f }) {
+      foreach (float age in new[] { 0.3f, 0.18f, 0.06f }) {
         var before = new System.Collections.Generic.HashSet<int>(gm.Bullets.Keys);
         fireV.Invoke(gm, new object[] { me, 0f, 0 });
         foreach (var bl in gm.Bullets.Values) if (!before.Contains(bl.Id)) { bl.Pos += bl.Vel * age; bl.Life -= age; }
@@ -2868,7 +2857,7 @@ static partial class Shot {
       host.Game.Effects.Add(new Effect { Kind = FxKind.Repulse, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 253f, Color = new Rgba(0.55f, 0.95f, 1f), Radius = 0.61f, Dur = Game.RepulseFxTime, T = rt });
     }
     if (Environment.GetEnvironmentVariable("HAMMERFX") != null) {
-      // The Storm Hammer's throw and slam (StormHammerLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it, then (wave) :<px walked back since>:<rad turned since>
+      // The Storm Hammer's Hurl and Charged Slam (StormMoves.cs, StormFxLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it, then (wave) :<px walked back since>:<rad turned since>
       var hp = Environment.GetEnvironmentVariable("HAMMERFX").Split(':');
       float ha = float.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture);
       var gm = host.Game; gm.Bot = false; gm.Effects.Clear(); gm.Bullets.Clear();
@@ -2879,23 +2868,20 @@ static partial class Shot {
       float[][] spots = { new[] { 120f, 0f }, new[] { 170f, -1.1f }, new[] { 175f, 1.0f }, new[] { 230f, 0.3f }, new[] { 250f, -0.5f }, new[] { 90f, 2.6f } };
       for (int k = 0; k < foes.Count && k < spots.Length; k++) foes[k].Pos = foes[k].Disp = crater + V2.FromAngle(spots[k][1]) * spots[k][0];
       for (int k = spots.Length; k < foes.Count; k++) foes[k].Pos = foes[k].Disp = new V2(1500f, 120f + 30f * k);
+      int hm = hp[0] == "throw" ? 1 : 5; float hl = StormHammerMotion.Of(hm).Len;
+      gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = me.Id * 10 + hm, T = hp[0] == "wave" ? ha + Game.HammerSlamWind : ha, Dur = hl + Game.HammerFxTail });
       if (hp[0] == "throw") {
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(0f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha, Dur = Game.HammerThrowDur });
-        var sbt = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
-        if (ha >= Game.HammerThrowRelease) { var hb = sbt.Invoke(gm, new object[] { Defs.HammerShot, me.Pos + V2.FromAngle(me.Aim) * me.Def.BodyR, V2.FromAngle(me.Aim) * 460f, 0f, 1.1f, 40f, me.Id, false, 0f }) as Bullet; if (hb != null) { hb.Pos += hb.Vel * (ha - Game.HammerThrowRelease); hb.Life -= ha - Game.HammerThrowRelease; } }
-      } else if (hp[0] == "slam") {
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(1f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha, Dur = Game.HammerSlamBack });
-      } else {
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(1f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha + Game.HammerSlamWind, Dur = Game.HammerSlamBack });
-        gm.Effects.Add(new Effect { Kind = FxKind.HammerSlam, Pos = crater, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = Game.HammerSlamRadius, T = ha, Dur = 2.4f });
+        float hf = ha - StormHammerMotion.Of(1).Leave, ht = 0.12f;
+        if (hf >= 0f && hf < ht) gm.Effects.Add(new Effect { Kind = FxKind.HammerFly, Pos = me.Pos, Pos2 = crater + new V2(120f, 0f), Color = Game.HammerStormColor, Radius = me.Id * 10 + (int)HammerLeg.Out, T = hf, Dur = ht + Game.HammerFlyTail });
+      } else if (hp[0] == "wave") {
+        gm.Effects.Add(new Effect { Kind = FxKind.HammerSlam, Pos = crater, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = Game.HammerSlamRadius, T = ha, Dur = Game.HammerBlastTime });
         if (hp.Length > 3) { me.Pos = me.Disp = me.Pos - V2.FromAngle(me.Aim) * float.Parse(hp[3], System.Globalization.CultureInfo.InvariantCulture); if (hp.Length > 4) me.Aim += float.Parse(hp[4], System.Globalization.CultureInfo.InvariantCulture); }
       }
     }
     if (Environment.GetEnvironmentVariable("HAMMER") != null) {
-      // Storm Hammers in flight, and an electrified enemy arcing to the ones round it.
-      var sbh = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
+      // A Storm Hammer in flight, and an electrified enemy arcing to the ones round it.
       me.Pos = me.Disp = new V2(500f, 450f); host.Game.Bot = false;
-      for (int k = 0; k < 3; k++) sbh.Invoke(host.Game, new object[] { Defs.HammerShot, me.Pos + new V2(70f + 70f * k, -20f * k), new V2(460f, 0f), 0f, 1f, 40f, 1, false, 0f });
+      host.Game.Effects.Add(new Effect { Kind = FxKind.HammerFly, Pos = me.Pos, Pos2 = me.Pos + new V2(300f, 0f), Color = Game.HammerStormColor, Radius = me.Id * 10 + (int)HammerLeg.Out, T = 0.1f, Dur = 0.2f + Game.HammerFlyTail });
       var zap = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
       for (int k = 0; k < zap.Count && k < 4; k++) zap[k].Pos = zap[k].Disp = new V2(900f, 450f) + (k == 0 ? new V2(0f, 0f) : V2.FromAngle(k * 2.1f) * 110f);
       for (int k = 1; k < zap.Count && k < 4; k++) host.Game.Effects.Add(new Effect { Kind = FxKind.Bolt, Pos = zap[0].Pos, Pos2 = zap[k].Pos, Color = Defs.BulletColor(Defs.BoltShot), Dur = 0.15f, T = 0.03f });
@@ -3261,7 +3247,7 @@ static partial class Shot {
       foreach (var e in host.Game.Enemies.Values) { if (dk >= 3) break; e.Pos = e.Disp = me.Pos + V2.FromAngle(-0.5f + dk * 1.2f) * 110f; e.DazeT = 10f; e.Dazed = true; dk++; }
     }
     if (Environment.GetEnvironmentVariable("WEAPONS5") != null) {
-      // Five reworked weapons at once: a Fuma Shuriken mid-loop, Chain Light's cone, a Sanguine Orb coating an enemy
+      // Four reworked weapons at once: a Fuma Shuriken mid-loop, a Sanguine Orb coating an enemy
       // (and an ally coated in healing blood), Fireballs, and Arc Lightning going off.
       var sb5 = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
       var gm = host.Game; gm.Bot = false;
@@ -3270,10 +3256,6 @@ static partial class Shot {
       var en = new System.Collections.Generic.List<Enemy>(gm.Enemies.Values);
       V2[] at = { new V2(820f, 260f), new V2(880f, 330f), new V2(760f, 640f), new V2(1150f, 600f), new V2(1260f, 640f) };
       for (int k = 0; k < en.Count && k < at.Length; k++) en[k].Pos = en[k].Disp = at[k];
-      var light = Defs.BulletColor(Defs.HolyShot);
-      V2 caster = new V2(620f, 300f);
-      gm.Effects.Add(new Effect { Kind = FxKind.LightCone, Pos = caster, Pos2 = caster + new V2(320f, 0f), Color = light, Radius = Game.LightConeHalf, Dur = 0.3f, T = 0.06f });
-      for (int k = 0; k < 2 && k < en.Count; k++) gm.Effects.Add(new Effect { Kind = FxKind.Bolt, Pos = caster + new V2(15f, 0f), Pos2 = at[k], Color = light, Dur = 0.2f, T = 0.03f });
       if (en.Count > 2) gm.Effects.Add(new Effect { Kind = FxKind.BloodCoat, Pos = at[2], Pos2 = new V2(en[2].Id, 0f), Color = Defs.BulletColor(Defs.SanguineShot), Radius = en[2].Radius, Dur = Game.CoatTime, T = Game.CoatTime * 0.45f });
       me.CoatT = 3f;
       for (int k = 0; k < 2; k++) sb5.Invoke(gm, new object[] { Defs.FireballShot, new V2(300f + 120f * k, 560f + 30f * k), new V2(430f, 0f), 0f, 1.4f, 22f, 1, false, 0f });

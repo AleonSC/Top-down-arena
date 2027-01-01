@@ -71,7 +71,7 @@ namespace Arena
     {
         /// A move: its body's keys from its own start (KnightMoves.cs's letters; no keys at 0: it begins from wherever the last one left it), s until the next may take over,
         /// the stance it begins in (and ends in, for a switch), and what it does.
-        sealed class Move { public string Name, Body; public float Len, Rest; public int In, Out; public Action<float> Do = t => { }; }
+        internal sealed class Move { public string Name, Body; public float Len, Rest; public int In, Out; public Action<float> Do = t => { }; }
         public struct Rend { public float T, Delay; public V2 A, B; }
 
         // The stances' guards. The Reaper trails the blade low behind its right; the Pike levels the point, hands far up the pole.
@@ -155,16 +155,20 @@ namespace Arena
         };
         public static float From, To;  // the part of the list a clip shows (s)
 
-        static LightMock m; static List<Vector3> home, ends;  // where each enemy walks back to, and where it will be once every blow has run out
+        internal static LightMock m; internal static List<Vector3> home, ends;  // where each enemy walks back to, and where it will be once every blow has run out
         static readonly Dictionary<int, int> walks = new Dictionary<int, int>(); static readonly List<Vector3> stun = new List<Vector3>(); public static readonly List<Rend> Rends = new List<Rend>();
-        static readonly List<KeyValuePair<float, string>> said = new List<KeyValuePair<float, string>>(); static readonly List<Vector4> moved = new List<Vector4>();
-        static readonly List<Action<ArenaApp, bool>> fx = new List<Action<ArenaApp, bool>>(); static ArenaApp.KtClip body;
-        static Vector3 V(float x, float y, float z = 0f) => new Vector3(x, y, z);
-        static float S(float t, float a, float b) { float u = Mathf.Clamp01((t - a) / (b - a)); return u * u * (3f - 2f * u); }
+        static readonly List<KeyValuePair<float, string>> said = new List<KeyValuePair<float, string>>(); internal static readonly List<Vector4> moved = new List<Vector4>();
+        internal static readonly List<Action<ArenaApp, bool>> fx = new List<Action<ArenaApp, bool>>(); internal static ArenaApp.KtClip body;
+        internal static float End;  // (180 while the pole's other end is the one that hits)
+        internal static Vector3 V(float x, float y, float z = 0f) => new Vector3(x, y, z);
+        internal static float S(float t, float a, float b) { float u = Mathf.Clamp01((t - a) / (b - a)); return u * u * (3f - 2f * u); }
         public static bool Stunned(int k, float t) { foreach (var s in stun) if ((int)s.x == k && t >= s.y && t < s.z) return true; return false; }
         public static string Say(float t) { string s = ""; foreach (var k in said) if (t >= k.Key) s = k.Value; return s; }
 
-        public static LightMock Of(string id)
+        public static LightMock Of(string id) => Build(id, Moves, Guards, Stances, Stage, Shows, Cuts);
+
+        /// A clip out of a weapon's moves, guards, stances' names, where the enemies stand in each, lists and cuts (the Quarterstaff's too: ShotStaffMock.cs).
+        internal static LightMock Build(string id, Dictionary<string, Move> Moves, string[] Guards, string[] Stances, Vector2[][] Stage, Dictionary<string, string> Shows, Dictionary<string, string> Cuts)
         {
             int only = -1; if (Cuts.TryGetValue(id, out var cut)) { id = cut.Split(':')[0]; only = int.Parse(cut.Split(':')[1]); }
             bool listed = Shows.TryGetValue(id, out var line), show = listed && only < 0; var ids = (listed ? line : id).Split(' '); int st = Moves[ids[0]].In;
@@ -186,22 +190,22 @@ namespace Arena
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             m.Body = string.Join("|", keys.Select(k => k.Key + " " + string.Join(",", k.Value.Select(v => string.Join(" ", v.Select(x => x.ToString("0.#####", inv)).ToArray())).ToArray())).ToArray());
             body = new ArenaApp.KtClip(m.Body);
-            m.Base = t => { float x = 0f; foreach (var s in moved) x += s.z * S(t, s.x, s.x + s.y); return V(x, 0f); };
+            m.Base = t => { float x = 0f, y = 0f; foreach (var s in moved) { x += s.z * S(t, s.x, s.x + s.y); y += s.w * S(t, s.x, s.x + s.y); } return V(x, y); };
             for (int i = 0; i < ids.Length; i++) Moves[ids[i]].Do(starts[i]);
             m.Fx = (app, glow) => { foreach (var f in fx) f(app, glow); };
             m.Hits.Sort((a, b) => a.T.CompareTo(b.T)); m.Done(); return m;
         }
 
-        static Dictionary<char, List<float[]>> Parse(string s, bool still)
+        internal static Dictionary<char, List<float[]>> Parse(string s, bool still)
         {
             var o = new Dictionary<char, List<float[]>>(); var inv = System.Globalization.CultureInfo.InvariantCulture;
             foreach (var part in s.Split('|')) { var q = part.Trim(); o[q[0]] = q.Substring(1).Split(',').Select(k => ((still ? "0 " : "") + k.Trim()).Split(' ').Select(x => float.Parse(x, inv)).ToArray()).ToList(); }
             return o;
         }
-        static float[] Copy(float[] k, float t) { var c = (float[])k.Clone(); c[0] = t; return c; }
+        internal static float[] Copy(float[] k, float t) { var c = (float[])k.Clone(); c[0] = t; return c; }
 
         /// One move's keys from `at`: every channel is held where it has got to, cut off there, and taken on from; one the move has nothing for eases to the guard. Turns go the short way round.
-        static void Lay(Dictionary<char, List<float[]>> keys, Dictionary<char, List<float[]>> mine, float at, float len, Dictionary<char, List<float[]>> guard)
+        internal static void Lay(Dictionary<char, List<float[]>> keys, Dictionary<char, List<float[]>> mine, float at, float len, Dictionary<char, List<float[]>> guard)
         {
             foreach (char c in keys.Keys.ToList())
             {
@@ -216,12 +220,12 @@ namespace Arena
         }
 
         // ---- What a move does ----
-        static void Step(float t, float dur, float x) => moved.Add(new Vector4(t, dur, x, 0f));
-        static float Bearing(float t) => body.At(9, t, 0f) + body.At(3, t, 0f);  // (the way the pole points, from the aim: deg)
-        static void Hit(int k, float t, float dir, float size, float stop, float shake) { var p = m.Foes[k].At(t); m.Hits.Add(new LightMock.Hit { T = t, At = V(p.x - 5f, p.y, p.z + 26f), Size = size, Dir = dir, Stop = stop, Shake = shake }); }
+        internal static void Step(float t, float dur, float x) => moved.Add(new Vector4(t, dur, x, 0f));
+        internal static float Bearing(float t) => body.At(9, t, 0f) + body.At(3, t, 0f) + End;  // (the way the pole points, from the aim: deg)
+        internal static void Hit(int k, float t, float dir, float size, float stop, float shake) { var p = m.Foes[k].At(t); m.Hits.Add(new LightMock.Hit { T = t, At = V(p.x - 5f, p.y, p.z + 26f), Size = size, Dir = dir, Stop = stop, Shake = shake }); }
 
         /// An enemy knocked `go`, `up` off its feet, stunned; then it walks back to where it stood (`stays`: this is where it stands now).
-        static void Blow(int k, float t, Vector3 go, float up, float dur, float stunned, bool stays = false)
+        internal static void Blow(int k, float t, Vector3 go, float up, float dur, float stunned, bool stays = false)
         {
             var f = m.Foes[k];
             if (walks.TryGetValue(k, out int w))  // (still on its way back: it stops where it has got to)
@@ -235,7 +239,7 @@ namespace Arena
         }
 
         /// The edge swept round: everyone it crosses within `r` is cut as it gets to them.
-        static void Cut(float a, float b, float r, float push, float up, float stunned = 0f, bool heavy = false)
+        internal static void Cut(float a, float b, float r, float push, float up, float stunned = 0f, bool heavy = false)
         {
             var left = Enumerable.Range(0, m.Foes.Count).ToList(); int n = 0; float last = Bearing(a);
             for (float t = a; t <= b; t += 0.002f)
@@ -253,26 +257,26 @@ namespace Arena
             }
         }
         /// Everyone within `half` px of the line ahead, out to `r`.
-        static void Line(float t, float r, float half, float push, float up, float stunned, float stop, float shake)
+        internal static void Line(float t, float r, float half, float push, float up, float stunned, float stop, float shake)
         {
             int n = 0; foreach (int k in Ordered(t)) { Vector3 d = m.Foes[k].At(t) - m.Base(t); if (d.x < 20f || d.x > r || Mathf.Abs(d.y) > half) continue; Hit(k, t + 0.004f * n, 0f, n == 0 ? 1.1f : 0.85f, n == 0 ? stop : 0.004f, n == 0 ? shake : 0.5f); Blow(k, t + 0.004f * n, V(push, 0f), up, up > 10f ? 0.45f : 0.24f, stunned); n++; }
             if (n == 0) m.Hits.Add(new LightMock.Hit { T = t, At = V(-9000f, 0f), Size = 0.01f, Stop = stop * 0.5f, Shake = shake });
         }
-        static List<int> Ordered(float t) => Enumerable.Range(0, m.Foes.Count).OrderBy(k => m.Foes[k].At(t).x).ToList();
+        internal static List<int> Ordered(float t) => Enumerable.Range(0, m.Foes.Count).OrderBy(k => m.Foes[k].At(t).x).ToList();
         /// A cone ahead (half its width in degrees): thrown up.
-        static void Fan(float t, float r, float deg, float push, float up, float stunned, float stop, float shake)
+        internal static void Fan(float t, float r, float deg, float push, float up, float stunned, float stop, float shake)
         {
             int n = 0; foreach (int k in Ordered(t)) { Vector3 d = m.Foes[k].At(t) - m.Base(t); d.z = 0f; if (d.magnitude > r || Mathf.Abs(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg) > deg) continue; float at = t + 0.0004f * d.magnitude; Hit(k, at, 0f, 1.1f, n == 0 ? stop : 0.008f, n == 0 ? shake : 1f); Blow(k, at, d.normalized * push, up, 0.62f, stunned); n++; }
         }
         static void Near(float t, float r, float half, float push, float up, float stunned, float stop, float shake) => Line(t, r, half, push, up, stunned, stop, shake);
 
         static void Stab(float t, float r, float y, float z) => fx.Add((app, glow) => app.HqStab(m.Base(t) + V(70f, y * 0.4f, z), m.Base(t) + V(r, y, z - 2f), t, glow));
-        static void Burst(float t, float x, float y, float r, float shake, float dust = 1f) { Vector3 c = Later(t) + V(x, y); if (shake > 0f) m.Hits.Add(new LightMock.Hit { T = t, At = V(-9000f, 0f), Size = 0.01f, Stop = 0.03f, Shake = shake }); fx.Add((app, glow) => app.HqBurst(c, r, t, glow)); }
+        internal static void Burst(float t, float x, float y, float r, float shake, float dust = 1f) { Vector3 c = Later(t) + V(x, y); if (shake > 0f) m.Hits.Add(new LightMock.Hit { T = t, At = V(-9000f, 0f), Size = 0.01f, Stop = 0.03f, Shake = shake }); fx.Add((app, glow) => app.HqBurst(c, r, t, glow)); }
         static Vector3 Later(float t) => m.Base(t);
-        static void Crack(float t, float a, float b) { Vector3 c = m.Base(t); var f = m.Floor; m.Floor = app => { f(app); app.HqCrack(c + V(a, 0f), c + V(b, 0f), t); }; }
+        internal static void Crack(float t, float a, float b) { Vector3 c = m.Base(t); var f = m.Floor; m.Floor = app => { f(app); app.HqCrack(c + V(a, 0f), c + V(b, 0f), t); }; }
         /// Dust off the floor under the blade's end, all along its path.
-        static void Dust(float a, float b, float r) { for (float t = a; t < b; t += 0.012f) { float g = Bearing(t) * Mathf.Deg2Rad, at = t; Vector3 p = m.Base(t) + V(Mathf.Cos(g) * r, Mathf.Sin(g) * r); fx.Add((app, glow) => app.HqPuff(p, V(Mathf.Cos(g), Mathf.Sin(g)), at, glow)); } }
-        static void Dust2(float t, float far) { for (int i = 0; i < 9; i++) { float at = t + 0.02f * i, y = i % 2 == 0 ? 9f : -9f; Vector3 p = m.Base(at) + V(-6f, y); fx.Add((app, glow) => app.HqPuff(p, V(-Mathf.Sign(far) * 0.8f, y * 0.06f), at, glow)); } }
+        internal static void Dust(float a, float b, float r) { for (float t = a; t < b; t += 0.012f) { float g = Bearing(t) * Mathf.Deg2Rad, at = t; Vector3 p = m.Base(t) + V(Mathf.Cos(g) * r, Mathf.Sin(g) * r); fx.Add((app, glow) => app.HqPuff(p, V(Mathf.Cos(g), Mathf.Sin(g)), at, glow)); } }
+        internal static void Dust2(float t, float far) { for (int i = 0; i < 9; i++) { float at = t + 0.02f * i, y = i % 2 == 0 ? 9f : -9f; Vector3 p = m.Base(at) + V(-6f, y); fx.Add((app, glow) => app.HqPuff(p, V(-Mathf.Sign(far) * 0.8f, y * 0.06f), at, glow)); } }
 
         /// The Ground Rend's crack out along the aim, erupting behind the blow: who stands on it goes up with it.
         static void RendLine(float t, float a, float b, float delay)

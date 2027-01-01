@@ -27,7 +27,7 @@ static partial class Shot {
     var foes = new Dictionary<Enemy, V2>(); Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = at; };
     bool hits = var_("NJFOES", show == "fire" || show == "alt" || show == "cast" || show == "reel" ? "1" : "0") == "1"; float dist = F(var_("NJDIST", w.Melee ? "70" : "150")); if (cast != null) dist = show == "reel" ? w.Melee ? 230f : 330f : 130f;
     var spots = var_("NJSPOTS", "");  // NJSPOTS="90,0;166,-22": grunts there (px from you) instead of the three
-    if (spots != "") foreach (var sp in spots.Split(';')) put(home + new V2(F(sp.Split(',')[0]), F(sp.Split(',')[1])).Rotated(turn), EnemyType.Grunt);
+    if (spots != "") foreach (var sp in spots.Split(';')) put(home + new V2(F(sp.Split(',')[0]), F(sp.Split(',')[1])).Rotated(turn), (EnemyType)Enum.Parse(typeof(EnemyType), var_("NJFOE", "Grunt")));  // (NJFOE=Warden: that one instead of a grunt)
     else if (hits) foreach (float y in new[] { -38f, 0f, 38f }) put(home + new V2(dist + (y == 0f ? 12f : 0f), y).Rotated(turn), EnemyType.Grunt);
     put(new V2(1500f, 80f), EnemyType.Brute);
     float zoom = F(var_("NJZOOM", "4")), tilt = F(var_("NJTILT", "0")); int len = q.Length > 3 ? int.Parse(q[3]) : show == "cast" ? 120 : show == "move" ? 150 : show == "reel" ? 270 : show == "stand" ? 90 : show == "run" ? 120 : show == "dodge" ? 120 : 170, from = q.Length > 2 ? int.Parse(q[2]) : 0;

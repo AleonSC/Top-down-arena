@@ -488,6 +488,8 @@ static partial class Program
                                 recall = f % 70 < 2;  // its damage is the Alt's Blast Ofuda, pressed as its cooldown ends (Ofuda.cs)
                             if (weapon.Id == WeaponId.AcupunctureNeedles)
                                 recall = f % 56 < 2;  // its damage is the Alt's Bloodletting, pressed as its cooldown ends (AcupunctureNeedles.cs)
+                            if (weapon.Id == WeaponId.ImpCaller)
+                                fire = f % 180 < 132 ? f % 12 < 4 : f % 180 >= 138 && f % 180 < 174;  // thrown as they come, and every 3 s the finger snap (ImpCaller.cs)
                             if (weapon.Id == WeaponId.Revolver)
                                 fire = f % 15 < 3;  // clicked four times a second: two shots (Weapons.cs RevolverTrigger)
                             if (weapon.Id == WeaponId.Shuriken)

@@ -569,7 +569,7 @@ namespace Arena
         public static float AreaMult(Player p) => AreaWeapon(p.Weapon.Id)
             ? (ConeWeapon(p.Weapon.Id) ? ConeNarrow(p) : 1f + HomingAreaPerStack * p.Stats.Homing / 2f) * p.Stats.ShotSizeMult : 1f;  // Magnum Rounds widen areas too  // Homing Rounds give 2 turn a stack
 
-        /// Cone weapons (Chain Light, Leech Tendrils, the Air Cannon): Homing Rounds condense the cone instead,
+        /// Cone weapons (Leech Tendrils, the Air Cannon): Homing Rounds condense the cone instead,
         /// 15% narrower and 10% stronger a stack, so a wide cone for crowds or a focused one is a choice.
         public const float HomingConeNarrow = 0.15f, HomingConeFocus = 0.1f;
         public static bool ConeWeapon(WeaponId w) => Defs.WeaponOf(w).Cone;  // WeaponDef.Cone
@@ -1505,8 +1505,6 @@ namespace Arena
             RodentHit(b, e);       // a Rodent Minigun rat shoves, and with Plague Rats bleeds (RodentMinigun.cs)
             if (b.Shock > 0)
                 Electrify(e, b.Dmg, b.Shock, b.Owner);  // the Storm Hammer (KitWeapons.cs)
-            if (b.Kind == Defs.HammerShot)
-                HammerStrikeFx(e.Pos);  // a bolt from the sky where it landed (StormHammer.cs)
             if (b.Ignite > 0f)  // the Flamethrower and the Fireball: burning, the strongest fire on it counts
             {
                 e.BurnT = Math.Max(e.BurnT, FlameBurnTime + b.IgniteBonus);

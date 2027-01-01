@@ -233,6 +233,7 @@ namespace Arena
                     break;
                 }
                 case CmHold.Fork: shake = 0.25f + 0.08f * p.ArcTags.Count; break;
+                case CmHold.Chain: shake = 0.2f + 0.14f * p.LiveLinks.Count; break;
                 case CmHold.Cone:
                     shake = 0.55f;
                     break;
@@ -375,11 +376,25 @@ namespace Arena
                     break;
                 }
                 case WeaponId.ChainLight:
-                    if (CmNew(b, 1, CmFx(FxKind.LightCone, p, 2), fresh))
-                        CmPlay(b, CmMove.LightCast);
-                    if (CmNew(b, 2, CmFx(FxKind.ChainRod, p, 3), fresh))
-                        CmPlay(b, CmMove.RodPlant);
+                {
+                    bool wheel = ChainWheelNow(p) != null, held = !wheel && (firing || p.LiveLinks.Count > 0), lashing = b.Move == CmMove.LiveLash && b.Clip != null && now - b.At < Game.LiveWind + Game.LiveRest;
+                    var spin = CmFx(FxKind.ChainWheel, p, 0);
+                    if (CmNew(b, 1, spin, fresh))
+                    {
+                        if (spin.Pos2.Y > 0.5f)
+                            b.Clip = b.Cast ? b.Clip : null;  // (broken off)
+                        else
+                            CmPlay(b, CmMove.ChainWheel, spin.T);
+                    }
+                    var run = OrbNewest(FxKind.LiveRun, p.Id);
+                    if (CmNew(b, 2, run, fresh))
+                        CmPlay(b, CmMove.LiveLash, run.T + 0.03f);
+                    else if (held && !b.Tagged && !lashing && !fresh)
+                        CmPlay(b, CmMove.LiveCast);
+                    b.Tagged = held && !lashing;
+                    hold = b.Tagged ? CmHold.Chain : CmHold.None;
                     break;
+                }
                 case WeaponId.Nimbus:
                     hold = firing ? CmHold.Conduct : CmHold.None;
                     if (CmNew(b, 1, firing ? CmFx(FxKind.NimbusStrike, p, 7) : null, fresh))
@@ -431,13 +446,6 @@ namespace Arena
                         CmPlay(b, CmMove.GunKick);
                     b.Ball = p.FtBallOn;
                     break;
-                case WeaponId.StormHammer:
-                {
-                    var swing = CmFx(FxKind.HammerThrow, p, 1);
-                    if (CmNew(b, 1, swing, fresh))
-                        CmPlay(b, swing.Pos2.X < 0.5f ? CmMove.HammerThrow : CmMove.HammerSlam, swing.T);
-                    break;
-                }
                 case WeaponId.FrostLance:
                 {
                     var step = CmFx(FxKind.FrostStep, p, 5);
@@ -530,11 +538,6 @@ namespace Arena
             var grip = CmCarries[b.Weapon].Grip;
             if (grip == CmGrip.Own)
             {
-                if (b.Move == CmMove.HammerThrow && b.Clip != null && HammerMoves(p, out var q) && q.Mode == 0 && q.Age >= Game.HammerThrowRelease)  // empty, on their way down from it
-                {
-                    float k = KtSoft((q.Age - Game.HammerThrowRelease) / 0.05f) * (1f - KtSoft((q.Age - Game.HammerThrowHide + 0.1f) / 0.12f));
-                    figR = Vector3.Lerp(figR, KtV(v, KtHand), k); figL = Vector3.Lerp(figL, KtV(v, KtLeft), k);
-                }
                 figL = Vector3.Lerp(figL, KtV(v, KtLeft), b.Free);
                 heroRodL = Vector3.Lerp(heroRodL, Vector3.forward, b.Free).normalized;
                 return;

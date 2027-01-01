@@ -80,7 +80,7 @@ static partial class Program
             WaitForGame(host, client, dt);
             var minions = new HashSet<MinionKind>();
             var zones = new HashSet<ZoneKind>();
-            bool aegis = false, shield = false, wave = false, frenzy = false, bolt = false, boltShot = false, link = false, club = false;
+            bool aegis = false, shield = false, wave = false, frenzy = false, bolt = false, boltShot = false, link = false, live = false, club = false;
             int ghosts = 0, frame = 0;
             Action watch = () =>
             {
@@ -97,12 +97,14 @@ static partial class Program
                 foreach (var fx in client.Game.Effects)
                 {
                     bolt |= fx.Kind == FxKind.Bolt;
+                    live |= fx.Kind == FxKind.LiveLink;  // a link of Chain Light's (LiveChain.cs)
                     link |= fx.Kind == FxKind.ArcLink && fx.Radius >= 0f;  // a hop of Arc Lightning's chain (ArcLock.cs)
                     wave |= fx.Kind == FxKind.Tsunami;
+                    boltShot |= fx.Kind == FxKind.HammerFly;  // the Storm Hammer thrown
                     club |= fx.Kind == FxKind.BoneSwing;  // a Bone Guard combo step (its skeletons come only from hits)
                 }
                 foreach (var b in client.Game.Bullets.Values)
-                    boltShot |= b.Kind == Defs.BoltShot || b.Kind == Defs.HammerShot;
+                    boltShot |= b.Kind == Defs.BoltShot;
                 if (++frame % 60 == 0)
                 {
                     for (int k = 0; k < 5; k++) { Nap(2); client.Poll(); }
@@ -113,9 +115,9 @@ static partial class Program
             // A chain needs two enemies close together when a lightning shot lands; keep going until one does.
             bool lightning = false;
             foreach (var p in client.Game.Players.Values)
-                lightning |= p.Weapon.Id == WeaponId.StormHammer || p.Weapon.Id == WeaponId.ChainLight || p.Weapon.Id == WeaponId.ArcLightning;  // Chain Light's arcs are bolts too
-            if (lightning && !(bolt || link))
-                Run(s, dt, 15, () => bolt || link, watch);
+                lightning |= p.Weapon.Id == WeaponId.StormHammer || p.Weapon.Id == WeaponId.ChainLight || p.Weapon.Id == WeaponId.ArcLightning;
+            if (lightning && !(bolt || link || live))
+                Run(s, dt, 15, () => bolt || link || live, watch);
             foreach (int id in new[] { 1, 2 })
             {
                 var p = client.Game.Players[id];
@@ -123,7 +125,7 @@ static partial class Program
                 bool weaponOk = w.Companion == MinionKind.None || minions.Contains(w.Companion);
                 // Chains need a second enemy nearby, so per run just require the shots; a chain is checked below.
                 if (w.Id == WeaponId.StormHammer) weaponOk = boltShot;
-                if (w.Id == WeaponId.ChainLight) weaponOk = bolt;  // a cone of light, no shots: bolts arc to whatever is in it
+                if (w.Id == WeaponId.ChainLight) weaponOk = live;  // no shots: its links reach the other screen
                 if (w.Id == WeaponId.ArcLightning) weaponOk = link;  // the lock-on chain: its hops reach the other screen
                 if (w.Id == WeaponId.BoneGuard) weaponOk |= club;  // no skeletons until 6 hits: its swings reach the other screen
                 bool abilityOk = true;

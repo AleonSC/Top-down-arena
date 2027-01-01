@@ -278,7 +278,9 @@ namespace Arena
             DrawBalls(t);      // the Fireball, Waterball and Earthball: round you, thrown, lobbed, bursting (BallOrbitLook.cs, BallLobLook.cs)
             DrawFrostGarden(t);  // the Frost Lance's planted crystals (FrostLanceLook.cs)
             DrawWinterfalls(t);  // the Frost Lance hurled: in the air, standing, on its way home (WinterfallLook.cs)
+            DrawChains();      // Chain Light's chain and its Chain Wheel (Views/Models/ChainMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
@@ -360,10 +362,11 @@ namespace Arena
             DrawForbiddenFloor(t);   // Forbidden Path's rakes, claw marks and black sun (ForbiddenPathLook.cs)
             DrawLanceFloor();        // the floor split where the Lance's Timber fell (LanceFxLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
+            TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
-            DrawStormSlamFloor();    // the Storm Hammer's Thunder Slam crater (StormHammerLook.cs)
+            DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
             foreach (var z in game.Zones.Values)
@@ -406,12 +409,14 @@ namespace Arena
                 DrawPlayerLinks(p, t);
             foreach (var p in game.Players.Values)
                 DrawPactTimer(p, t);  // ForcePactLook.cs
+            TnRoots();  // the Treant Rod's roots and fists (Views/Models/TreantRodMoves.cs)
             foreach (var minion in game.Minions.Values)
             {
                 PvStandMinion(minion);  // (a camera view: stood up, Views/Models/Relief.cs)
                 DrawMinion(minion, t);
                 PvFloor();
             }
+            DrawImpRings(t);  // the Ring Dance's ring of fire (ImpCallerLook.cs)
             SweepCloneWalls();  // CloneWallLook.cs
             SweepGolemWalls(t);  // GolemWallLook.cs
             DrawFrenzyMinions(t);  // Alpha Call's frenzied minions (AbilityLooks.cs)
@@ -740,13 +745,14 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.TreantRod)  // the root from you to your Treant (RootLook.cs: the same bark as the lash)
                 foreach (var m in game.Minions.Values)
-                    if (m.Owner == p.Id && m.Kind == MinionKind.Treant && m.Companion)
+                    if (m.Owner == p.Id && m.Kind == MinionKind.Treant && !Game.TreantWalks(m))  // (gone while it's on its feet)
                     {
                         V2 to = m.Disp - p.Disp;
                         float len = to.Length;
                         if (len < 4f)
                             break;
-                        DrawRoot(p.Disp, to / len, len, 5f, 4f, -t * 2f, 0.95f, true, false);
+                        if (!In3D)  // (solid wood there: TnTether)
+                            DrawRoot(p.Disp, to / len, len, 5f, 4f, -t * 2f, 0.95f, true, false);
                         Line(p.Disp, m.Disp, Game.VineWidth * 2f, RootBark.WithAlpha(0.07f));  // how wide it mends and stings
                         break;
                     }
@@ -1050,6 +1056,7 @@ namespace Arena
             if (held) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
             if (held) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
             if (held) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
+            if (held) DrawStormHammerIdle(p);  // the Storm Hammer held and thrown (Views/Models/StormMoves.cs)
             DrawBulwarkHeld(p, t);  // the Bulwark Barrier, and its Ram pips (BulwarkBarrierLook.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)

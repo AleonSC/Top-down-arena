@@ -777,9 +777,9 @@ static partial class Program
                     if (inCone && !pastCone) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (inside " + inCone + ", outside " + pastCone + ")");
                     continue;
                 }
-                if (w.Id == WeaponId.VeinTether || w.Id == WeaponId.Implosion || w.Id == WeaponId.BloodBrawler || w.Id == WeaponId.LeechTendrils || w.Id == WeaponId.AirCannon || w.Id == WeaponId.ChainLight || w.Id == WeaponId.NanoSprayer)
+                if (w.Id == WeaponId.VeinTether || w.Id == WeaponId.Implosion || w.Id == WeaponId.BloodBrawler || w.Id == WeaponId.LeechTendrils || w.Id == WeaponId.AirCannon || w.Id == WeaponId.NanoSprayer)
                 {
-                    // A beam, an implosion, the Blood Brawler's string, a tendril, an air blast or a cone of light has no shots to follow: an enemy just inside its range is hit, one just past it isn't.
+                    // A beam, an implosion, the Blood Brawler's string, a tendril, or an air blast has no shots to follow: an enemy just inside its range is hit, one just past it isn't.
                     Func<float, bool> Hits = edge =>
                     {
                         me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;
@@ -802,12 +802,13 @@ static partial class Program
                     if (inside && !outside) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (inside hit " + inside + ", outside hit " + outside + ")");
                     continue;
                 }
-                if (w.Id == WeaponId.StaticShock)
+                if (w.Id == WeaponId.StaticShock || w.Id == WeaponId.ChainLight)
                 {
-                    // No shots: a cone of crackle out of your hand (StaticShock.cs). Held on an enemy just inside the aim line's end it
+                    // No shots: a cone of crackle out of your hand (StaticShock.cs), a chain that locks on (LiveChain.cs). Held on an enemy just inside the aim line's end it
                     // shocks it; one just past the end isn't touched.
                     Func<float, bool> Shocks = edge =>
                     {
+                        me.FireCd = me.StunT = 0f;  // (none left from the weapon tried before)
                         g.Enemies.Clear();
                         var dummy = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", flags).Invoke(g, new object[] { EnemyType.Grunt, new V2(120f, 450f), 0f, 0, false });
                         dummy.Hp = dummy.MaxHp = 1e5f; dummy.SpawnT = 0f;
@@ -817,7 +818,7 @@ static partial class Program
                             dummy.Pos = at; dummy.FrozenT = 1f; me.Pos = new V2(120f, 450f); me.Aim = 0f;
                             host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = new V2(1500f, 450f) });
                         }
-                        for (int f = 0; f < 5; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                        for (int f = 0; f < 40; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }  // (let go, and its blasts are over)
                         return dummy.Hp < dummy.MaxHp;
                     };
                     bool inside = Shocks(range - 4f), outside = Shocks(range + 4f);
@@ -953,8 +954,19 @@ static partial class Program
                     continue;
                 }
                 volley.Invoke(g, new object[] { me, 0f, extra });
-                if (w.Id == WeaponId.StormHammer)  // the hammer leaves the hand a moment after the click (StormHammer.cs)
-                    for (int f = 0; f < 15; f++) { me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                if (w.Id == WeaponId.StormHammer)
+                {
+                    // No shots: with nobody in the way, Hurl's flight goes to its end before it turns back (StormHammer.cs).
+                    float end = 0f;
+                    for (int f = 0; f < 30; f++)
+                    {
+                        g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
+                        foreach (var fx in g.Effects) if (fx.Kind == FxKind.HammerFly && (int)fx.Radius % 10 == (int)HammerLeg.Out) end = Math.Max(end, fx.Pos2.DistanceTo(me.Pos));
+                    }
+                    if (Math.Abs(end - range) <= 2f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + end.ToString("0") + " vs " + range.ToString("0") + ")");
+                    me.Combo = 0; me.ComboT = 0f;
+                    continue;
+                }
                 if (w.Id == WeaponId.ArcKnuckles || w.Id == WeaponId.Greatsword)
                 {
                     // No shots, and no effect for a swing that hits nothing: the jab or the Heave waiting to land (ArcKnuckles.cs, GreatswordChain.cs).
@@ -975,7 +987,7 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.TreantStep || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                         else if (fx.Kind == FxKind.FlakBurst && w.Id == WeaponId.FlakCannon)
                             far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);  // (each skip is a shot of its own: to the far edge of the last burst)
@@ -1223,8 +1235,8 @@ static partial class Program
 
     static void StormHammerTest(float dt)
     {
-        // The Storm Hammer: a spinning hammer smashes one enemy (most of the damage) and electrifies it; it arcs a
-        // little lightning to the enemies round it, three times over a second.
+        // The Storm Hammer's first throw, Hurl: it smashes one enemy (most of the damage) and electrifies it; that one arcs a
+        // little lightning to the enemies round it, three times over a second. Then the rest of the chain, and the parry that starts it over.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
@@ -1241,9 +1253,11 @@ static partial class Program
         Action<float> step = secs => { for (int f = 0; f < secs * 60; f++) { for (int k = 0; k < dummies.Length; k++) { dummies[k].Pos = spots[k]; dummies[k].FrozenT = 1f; } me.Pos = new V2(200f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(900f, 450f) }); } };
         me.Pos = new V2(200f, 450f);
         volley.Invoke(g, new object[] { me, 0f, 0 });
-        bool early = g.Bullets.Values.Any(b => b.Owner == 1 && b.Kind == Defs.HammerShot);  // the hammer is still in the hand: it leaves HammerThrowRelease after the click
-        step(Game.HammerThrowRelease + 0.04f);
-        bool hammer = !early && g.Bullets.Values.Any(b => b.Owner == 1 && b.Kind == Defs.HammerShot);
+        Func<HammerLeg, int> flights = leg => g.Effects.Count(e => e.Kind == FxKind.HammerFly && (int)e.Radius == 10 + (int)leg);
+        step(0.1f);
+        bool early = flights(HammerLeg.Out) > 0;  // the hammer is still in the hand
+        step(StormHammerMotion.Of(HammerMove.Hurl).Leave - 0.1f + 0.04f);
+        bool hammer = !early && flights(HammerLeg.Out) == 1;
         float landed = 0f;
         for (int f = 0; f < 60 && landed == 0f; f++) { step(1f / 60f); landed = dummies[0].MaxHp - dummies[0].Hp; }
         float first = dummies[1].MaxHp - dummies[1].Hp;
@@ -1251,10 +1265,70 @@ static partial class Program
         float[] took = dummies.Select(e => e.MaxHp - e.Hp).ToArray();
         Console.WriteLine("  storm hammer: target {0:0.0}; round it {1:0.0} / {2:0.0} / {3:0.0} (first arc {4:0.0}); too far {5:0.0}",
             took[0], took[1], took[2], took[3], first, took[4]);
-        Check(hammer && landed > 0f && took[0] == landed, "the Storm Hammer flies as a spinning hammer and smashes the enemy it hits (the arcs never hit it)");
+        Check(hammer && landed > 0f && took[0] == landed, "Hurl leaves the hand after its wind-up and smashes the enemy it hits (the arcs never hit it)");
         Check(Math.Abs(first - landed * Game.HammerArcMult) < 0.2f && took.Skip(1).Take(3).All(d => Math.Abs(d - landed * Game.HammerArcMult * Game.ShockPulses) < 0.3f) && took[4] == 0f,
             "the electrified enemy arcs a little lightning to 3 enemies round it, three times, and not to one too far away");
         Check(took[1] < took[0] * 0.5f, "most of the damage is the hammer's");
+        Check(flights(HammerLeg.Back) == 1 || flights(HammerLeg.Out) == 0, "and it comes back to the hand");
+
+        // the chain, with Fire held: which move each press was, and what each did
+        float dmg = me.Weapon.Damage;
+        Action<V2[]> stand = at =>
+        {
+            g.Enemies.Clear(); g.Effects.Clear();
+            spots = at;
+            dummies = at.Select(q => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, q, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; return e; }).ToArray();
+        };
+        V2 cursor = new V2(420f, 450f);
+        Func<HammerMove, float[]> plays = move =>  // that one move, by itself: what each dummy lost
+        {
+            me.Combo = (int)move - 1; me.ComboT = 9f; me.FireCd = 0f;
+            foreach (var e in dummies) e.Hp = e.MaxHp;
+            bool pressed = false;
+            float len = StormHammerMotion.Of(move).Len;
+            for (int f = 0; f < len * 60f - 2f; f++)
+            {
+                for (int k = 0; k < dummies.Length; k++) { dummies[k].Pos = spots[k]; dummies[k].FrozenT = 1f; }
+                me.Pos = new V2(200f, 450f);
+                host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = cursor, Fire = !pressed });
+                pressed = true;
+            }
+            return dummies.Select(e => e.MaxHp - e.Hp).ToArray();
+        };
+        stand(new[] { new V2(330f, 400f), new V2(360f, 500f), new V2(330f, 620f) });  // on the loop's way out, on its way back, and off it
+        var cut = plays(HammerMove.Crescent);
+        Check(cut[0] >= dmg * Game.CrescentMult - 0.1f && cut[1] >= dmg * Game.CrescentMult - 0.1f && cut[0] <= 2f * dmg * Game.CrescentMult + 0.1f && cut[2] == 0f,
+            "Crescent cuts everyone on its loop, once each way at most (" + string.Join(", ", cut.Select(c => c.ToString("0.0"))) + ")");
+        stand(new[] { new V2(350f, 450f), new V2(450f, 450f), new V2(450f, 540f), new V2(350f, 540f), new V2(560f, 480f), new V2(900f, 800f) });
+        var bounced = plays(HammerMove.Ricochet);
+        Check(bounced.Take(5).All(b => Math.Abs(b - dmg * Game.BounceMult) < 0.1f) && bounced[5] == 0f, "Ricochet bounces to 5 enemies, each once while there are others (" + string.Join(", ", bounced.Select(b => b.ToString("0.0"))) + ")");
+        stand(new[] { new V2(350f, 450f) });
+        var alone = plays(HammerMove.Ricochet);
+        Check(Math.Abs(alone[0] - dmg * Game.BounceMult * Game.HammerBounceMost) < 0.1f, "with one enemy it comes down on it " + Game.HammerBounceMost + " times (" + alone[0].ToString("0.0") + ")");
+        stand(new[] { new V2(420f, 450f), new V2(480f, 500f), new V2(420f, 640f) });
+        var fell = plays(HammerMove.Skyfall);
+        Check(Math.Abs(fell[0] - dmg * Game.SkyfallMult) < 0.1f && Math.Abs(fell[1] - dmg * Game.SkyfallMult) < 0.1f && fell[2] == 0f && g.Effects.Any(e => e.Kind == FxKind.HammerSlam && Game.HammerFell(e) && e.Pos.DistanceTo(cursor) < 2f),
+            "Skyfall lands at the cursor and hits everyone under it (" + string.Join(", ", fell.Select(c => c.ToString("0.0"))) + ")");
+
+        me.Combo = 0; me.ComboT = 0f; me.FireCd = 0f;
+        g.Effects.Clear();
+        var order = new List<int>();
+        var seen = new HashSet<Effect>();
+        for (int f = 0; f < 60 * 6; f++)
+        {
+            me.Pos = new V2(200f, 450f);
+            host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = cursor, Fire = true });
+            foreach (var e in g.Effects) if (e.Kind == FxKind.HammerThrow && seen.Add(e)) order.Add((int)e.Radius % 10);
+        }
+        Check(string.Join("", order.Take(6)) == "123412", "holding Fire plays Hurl, Crescent, Ricochet, Skyfall and round again (" + string.Join("", order) + ")");
+        g.Effects.Clear(); seen.Clear(); order.Clear();
+        for (int f = 0; f < 120; f++)
+        {
+            me.Pos = new V2(200f, 450f);
+            host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = cursor, Fire = f > 20, Parry = f == 4 });
+            foreach (var e in g.Effects) if (e.Kind == FxKind.HammerThrow && e.T < 0.05f && seen.Add(e)) order.Add((int)e.Radius % 10);
+        }
+        Check(order.Count > 0 && order[0] == 1, "raising the parry starts the chain over");
         host.Leave("");
     }
 
@@ -1272,7 +1346,7 @@ static partial class Program
         var me = g.Players[1];
         g.DevSetGod(1, true);
         g.Enemies.Clear(); g.Bullets.Clear(); g.Effects.Clear();
-        var spots = new[] { new V2(330f, 450f), new V2(480f, 450f), new V2(800f, 450f) };  // near the crater (252, 450), inside the reach, far outside it
+        var spots = new[] { new V2(330f, 450f), new V2(480f, 450f), new V2(800f, 450f) };  // near the crater (286, 450), inside the reach, far outside it
         var dummies = spots.Select(at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; return e; }).ToArray();
         Action<float> step = secs => { for (int f = 0; f < secs * 60; f++) { for (int k = 0; k < dummies.Length; k++) { dummies[k].Pos = spots[k]; dummies[k].FrozenT = 1f; } me.Pos = new V2(200f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(900f, 450f) }); } };
         me.Pos = new V2(200f, 450f); me.Aim = 0f;
@@ -1283,9 +1357,10 @@ static partial class Program
         Check(dummies.All(e => e.Hp == e.MaxHp) && !g.Effects.Any(e => e.Kind == FxKind.HammerSlam), "nothing is hurt during the wind-up");
         step(0.1f + 1.2f);
         float[] took = dummies.Select(e => e.MaxHp - e.Hp).ToArray();
+        float whole = me.Weapon.Damage * (Game.HammerSlamDmg + Game.HammerBoltDmg);
         Console.WriteLine("  hammer slam: near {0:0.0}, inside {1:0.0}, outside {2:0.0}", took[0], took[1], took[2]);
         Check(g.Effects.Any(e => e.Kind == FxKind.HammerSlam) || took[0] > 0f, "the impact sends the shockwave effect");
-        Check(took[0] >= me.Weapon.Damage * Game.HammerSlamDmg && took[1] >= me.Weapon.Damage * Game.HammerSlamDmg, "the wave hurts every enemy it crosses for the slam's damage (plus the electrify arcs)");
+        Check(took[0] >= whole - 0.1f && took[1] >= whole - 0.1f, "the wave hurts every enemy it crosses, and then a bolt falls on each (plus the electrify arcs)");
         Check(took[2] == 0f, "an enemy beyond the wave's reach is not hurt");
         host.Leave("");
     }
@@ -1481,70 +1556,6 @@ static partial class Program
         bool slammed = g.Effects.Exists(x => x.Kind == FxKind.BoneSlam) || foe.Hp < foe.MaxHp;
         Check(slammed && foe.Hp < foe.MaxHp, "the Colossus walks to a marked enemy and slams it");
         host.Leave(""); client.Leave("");
-    }
-
-    static void LightConeTest(float dt)
-    {
-        // Chain Light: a cone of light whose damage is shared between every enemy in it; light arcs to each.
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var volley = typeof(Game).GetMethod("FireVolley", flags);
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        int port = nextPort++;
-        var host = HostAs(new Session { AutoStart = 1 }, port, false, "Solo", Role.Healer, 0, 0, Kit.Elementalist);
-        var g = host.Game;
-        host.StartMatch();
-        var me = g.Players[1];
-        g.DevSetGod(1, true);
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.ChainLight);
-        V2 from = new V2(300f, 450f);
-        Func<V2[], float[]> Cast = spots =>
-        {
-            g.Enemies.Clear(); g.Effects.Clear();
-            var dummies = spots.Select(at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; return e; }).ToArray();
-            me.Pos = from;
-            volley.Invoke(g, new object[] { me, 0f, 0 });
-            return dummies.Select(e => e.MaxHp - e.Hp).ToArray();
-        };
-        var one = Cast(new[] { from + new V2(200f, 0f) });
-        int arcs1 = g.Effects.Count(fx => fx.Kind == FxKind.Bolt);
-        var four = Cast(new[] { from + new V2(150f, 0f), from + new V2(200f, 60f), from + new V2(250f, -80f), from + new V2(120f, 30f), from + new V2(-150f, 0f), from + new V2(150f, 260f) });
-        int arcs4 = g.Effects.Count(fx => fx.Kind == FxKind.Bolt);
-        bool cone = g.Effects.Any(fx => fx.Kind == FxKind.LightCone);
-        Console.WriteLine("  chain light: one enemy takes {0:0.0}; four share it: {1:0.0} / {2:0.0} / {3:0.0} / {4:0.0}; behind {5:0.0}, off to the side {6:0.0}; arcs {7} then {8}",
-            one[0], four[0], four[1], four[2], four[3], four[4], four[5], arcs1, arcs4);
-        Check(cone && one[0] > 0f && arcs1 == 1, "Chain Light flashes a cone of light, and one enemy in it takes all of its damage");
-        Check(four.Take(4).All(d => Math.Abs(d - one[0] / 4f) < 0.2f) && four[4] == 0f && four[5] == 0f && arcs4 == 4,
-            "with four enemies in the cone each takes a quarter, light arcs to each, and nothing outside it is hit");
-        // Barrage: more cones side by side, each sharing its own damage; a lone enemy is still in just one.
-        var fanned = typeof(Game).GetMethod("FireFanned", flags);
-        Func<V2[], int, float[]> CastFanned = (spots, fan) =>
-        {
-            g.Enemies.Clear(); g.Effects.Clear();
-            var dummies = spots.Select(at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; return e; }).ToArray();
-            me.Pos = from; me.Stats.Fan = fan;
-            fanned.Invoke(g, new object[] { me, 0f, 0 });
-            me.Stats.Fan = 0;
-            return dummies.Select(e => e.MaxHp - e.Hp).ToArray();
-        };
-        V2 beside = from + V2.FromAngle(2f * Game.LightConeHalf) * 200f;  // the middle of the first Barrage cone
-        var lone = CastFanned(new[] { from + new V2(200f, 0f) }, 3);
-        int cones = g.Effects.Count(fx => fx.Kind == FxKind.LightCone);
-        var noBarrage = CastFanned(new[] { beside }, 0);
-        var withBarrage = CastFanned(new[] { from + new V2(200f, 0f), beside }, 1);
-        Console.WriteLine("  chain light + barrage: lone enemy takes {0:0.0} with 3 stacks ({1} cones); beside the cone {2:0.0} without, {3:0.0} with (and the one ahead {4:0.0})",
-            lone[0], cones, noBarrage[0], withBarrage[1], withBarrage[0]);
-        Check(cones == 4 && Math.Abs(lone[0] - one[0]) < 0.2f, "Barrage on Chain Light adds cones, but a lone enemy still takes one cone's damage");
-        Check(noBarrage[0] == 0f && Math.Abs(withBarrage[1] - one[0] * Game.BarrageCopyDamage) < 0.2f && Math.Abs(withBarrage[0] - one[0]) < 0.2f,
-            "each Barrage cone sits beside the first and shares out its own damage (60%, like other weapons' Barrage copies)");
-        // Widened by Homing and Magnum Rounds and fanned by Barrage, it still never reaches round behind you.
-        me.Stats.Homing = 6f; float size0 = me.Stats.ShotSizeMult; me.Stats.ShotSizeMult = 1.6f;
-        float spread = 2f * Game.LightConeHalfFor(me, 3) * 3f;
-        var round = CastFanned(new[] { from + new V2(-200f, 0f), from + new V2(0f, 200f) }, 2);
-        me.Stats.Homing = 0f; me.Stats.ShotSizeMult = size0;
-        Console.WriteLine("  chain light, 3 Homing + big Magnum + 2 Barrage: cones cover {0:0} degrees; behind you {1:0.0}, beside you {2:0.0}",
-            spread * 180f / MathX.Pi, round[0], round[1]);
-        Check(spread <= Game.LightConeMaxSpread + 1e-3f && round[0] == 0f, "Chain Light's cones never make a ring: at most 200 degrees, nothing behind you is hit");
-        host.Leave("");
     }
 
     static void SanguineOrbTest(float dt)

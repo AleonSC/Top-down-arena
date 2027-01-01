@@ -16,8 +16,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Earthball, Alt | 0 / 2 | 31 / 17 | 28°, 30° | 5 | 3 |  |
 | Radiant Orb (before Keep It Up) | 0 / 2 | 13 / 10 | 10°, 14° | 4 |  |  |
 | Radiant Orb, Alt (Flare, before Supernova) | 0 / 2 | 27 / 27 | 14°, 5° | 6 | 2 |  |
-| Chain Light | 0 / 2 | 13 / 9 | 16°, 24° | 4 |  |  |
-| Chain Light, Alt | 0 / 2 | 34 / 22 | 28°, 20° | 8 |  |  |
+| Chain Light (the cone, before Live Chain) | 0 / 2 | 13 / 9 | 16°, 24° | 4 |  |  |
+| Chain Light, Alt (Storm Rod, before the Chain Wheel) | 0 / 2 | 34 / 22 | 28°, 20° | 8 |  |  |
 | Arc Lightning | 0 / 2 | 16 / 17 | 24°, 34° | 7 |  |  |
 | Arc Lightning, Alt | 0 / 2 | 17 / 15 | 22°, 35° | 6 |  |  |
 | Nimbus | 0 / 2 | 15 / 15 | 16°, 16° | 5 |  |  |
@@ -38,8 +38,6 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Gale Gun, Alt | 0 / 0 | 7 / 7 | 18°, 8° | 6 |  |  |
 | Frost Lance | 33 / 32 | 34 / 32 | 38°, 42° | 10 |  |  |
 | Frost Lance, Alt | 57 / 55 | 55 / 52 | 5°, 6° | 3 |  |  |
-| Storm Hammer | 26 / 33 | 26 / 33 | 18°, 34° | 6 | 3 |  |
-| Storm Hammer, Alt | 28 / 35 | 28 / 35 | 44°, 12° | 11 | 7 |  |
 | Aeroaegis | 0 / 0 | 0 / 39 | 16°, 4° | 7 | 4 | 360° |
 | Blizzard | 0 / 2 | 32 / 21 | 18°, 12° | 5 |  |  |
 | Bullet Rain | 0 / 2 | 34 / 33 | 18°, 14° | 5 |  |  |
@@ -77,7 +75,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 |---|---|
 | Fireball, Waterball, Earthball | a sidearm throw, the next with the other hand; charged: both palms round the ball as it grows, shoved off; Alt: held overhead, lobbed off the back foot |
 | Radiant Orb | tossed and served with a palm, met with the back of the left hand, leapt after and smashed down in both; Alt: shoved out with both palms, dragged shut in the fists, thrown open |
-| Chain Light | the rod dipped into the cone; Alt: up into the sky, then planted |
+| Chain Light | the rod cast out and held on the chain, hauled as it burns; let go: a lash that sends the light down it; Alt: swung round overhead for three turns, then cracked down |
 | Arc Lightning | the fork held up as it marks them, thrust as its bolts leave; Alt: three jabs |
 | Nimbus | conducts, a downbeat for each strike; Alt: the storm gathered overhead and let break |
 | Static Shock | both palms out, shaking; Alt: heaved, and thrown back by it |
@@ -85,7 +83,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Stonespear | leaps and slams both palms down; then each spear called off its shoulder; Alt: sends them hand after hand |
 | Wind Clash | crescents off each hand, a two-palm lance, a full spin; Alt: the arms up, turning the tempest |
 | Flamethrower, Water Gun, Gale Gun | leant into the stream, weaving; a tap or the ball kicks the gun back |
-| Frost Lance, Storm Hammer | their own hands, now with the hips, legs and back in every step; a thrown hammer leaves empty hands on their way down |
+| Frost Lance | its own hands, now with the hips, legs and back in every step |
+| Storm Hammer | reworked since: a clip for each throw and the slam (`StormHammerRework.md`) |
 | Aeroaegis, Water Ward, Eye of Calm | spins on the spot, once, once and twice |
 | Frost Nova, Flood, Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
 | Flame Wall, Gust Gate | drawn with the left hand: a line along the floor, a ring in the air |

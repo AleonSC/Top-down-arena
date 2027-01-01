@@ -419,6 +419,8 @@ namespace Arena
 
         void DrawMinion(Minion m, float t)
         {
+            if (WispOut(m))
+                return;  // sent out: Views/Models/WispMoves.cs
             if (m.Kind == MinionKind.ClotCrystal)
             {
                 DrawClotCrystal(m, t);  // ClotCrystalsLook.cs (first: it draws its own guard, no field ring)
@@ -634,7 +636,7 @@ namespace Arena
                 Circle(m.Disp, d.Radius * 2.2f, c.WithAlpha(0.2f), 12);
             if (m.Kind == MinionKind.LightOrb)  // a soft halo that pulses
                 Circle(m.Disp, rad * (2.4f + 0.3f * Mathf.Sin(t * 6f + m.Id)), c.WithAlpha(0.22f), 16);
-            bool fig = MsMinion(m, t);  // (a figure in the 3D view: Models/SculptedMinions.cs)
+            bool fig = m.Kind == MinionKind.Imp ? DrawImp(m, t) : MsMinion(m, t);  // (an imp: ImpCallerLook.cs)  // (a figure in the 3D view: Models/SculptedMinions.cs)
             if (!fig && m.Kind == MinionKind.Imp)
                 DrawImpBody(m, rad, rot, c, t);
             else if (!fig)
