@@ -345,7 +345,7 @@ namespace Arena
         public float BreachKnockMult = 1f, ImpactMult = 1f;                // Lance: Breacher
         public float HalberdReachMult = 1f, HalberdSweepBonus;             // Halberd: Long Haft (sweep bonus in radians, each side)
         public float StaffHealBonus, StaffGainMult = 1f;                  // Quarterstaff: Pilgrim's Staff
-        public float LightGainMult = 1f, BlindHealMult = 1f;               // Lightbringer: Daybreak
+        public float LightGainMult = 1f, SearHealMult = 1f;               // Lightbringer: Daybreak
         public float IncenseSizeMult = 1f, IncenseBonusTime;               // Censer: Thick Incense
         public float FangTimeMult = 1f, FangDmgMult = 1f;                  // Twin Blades: Whirling Sabres
         public float SkewerRangeMult = 1f, SkewerDmgMult = 1f;             // Greatsword: Lunar Arc (Skewer and Hurl)

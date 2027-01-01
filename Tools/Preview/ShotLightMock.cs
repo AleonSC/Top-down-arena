@@ -33,7 +33,7 @@ static partial class Shot {
     int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 132 : 150) : Mathf.RoundToInt((m.To > 0f ? m.Real(m.To) : m.RealLen) * 60f), from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(m.From) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
-    var blind = typeof(Game).GetMethod("HostBlindingDawn", inst);
+    var blind = typeof(Game).GetMethod("HostSearingDawn", inst);
     ArenaApp.LkHome = home; ArenaApp.LkNow = m;
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
@@ -51,7 +51,7 @@ static partial class Shot {
         }
         a.InvulnT = 0f;
       }
-      if (alt && i == 18) { me.BlindCd = 0f; blind.Invoke(g, new object[] { me }); }
+      if (alt && i == 18) { me.SearCd = 0f; blind.Invoke(g, new object[] { me }); }
       if (!today) {
         me.InvulnT = 9f; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
         // the shake through ClipFeel.cs, by the numbers the game would use (the hit-stop is Script's)

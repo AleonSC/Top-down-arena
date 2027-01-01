@@ -50,7 +50,8 @@ namespace Arena
         public float RootHealArc;     // > 0: the Bramble Sweep: every ally in front of you, this far either side of your aim
         public bool Twin;             // a Twin Blades step (TwinBlades.cs): Twin Fang and the parry take back one still winding up
         public byte TwinKind;         // which step (1-5): its hit cue's sound and your hit-pause (TwinHitCue)
-        public byte LightKind;        // a Lightbringer cut (1 Dawn, 2 Mercy) or strike (a shaft or the column of sun; Lightbringer.cs): fills the gauge, heals what it falls on
+        public byte LightKind;        // a Lightbringer cut (1 Dawn, 2 Mercy, 3 Halo) or strike (a shaft or the column of sun; Lightbringer.cs): fills the gauge, heals what it falls on
+        public float LightRing;       // > 0: Halo Turn's ring of light goes this far as it lands
         public bool LightRadiant;     // a Radiant Noon's column: double the healing, a ward on everyone in it
         public byte BoneStep;         // a Bone Guard combo step (1 Sweep, 2 Backhand, 3 Crush; BoneGuard.cs): its hits mark and charge
         public byte CenserStep;       // a Censer step (1-3; Censer.cs): its hits light Embers, and it leaves incense as it lands
@@ -135,7 +136,7 @@ namespace Arena
                     FireQuarterstaff(p, aim, dmg, extra);  // Sweep, Return Sweep, Lantern Slam (Quarterstaff.cs)
                     break;
                 case WeaponId.Lightbringer:
-                    FireLightbringer(p, aim, dmg, extra);  // Dawn, Mercy, Noon (Lightbringer.cs)
+                    FireLightbringer(p, aim, dmg, extra);  // Dawn, Mercy, Halo, Noon (Lightbringer.cs)
                     break;
                 case WeaponId.Censer:
                     FireCenser(p, aim, dmg, extra);  // the Thurible Rite's next step (Censer.cs)
@@ -627,8 +628,8 @@ namespace Arena
             // Healer
             new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 120f, Melee = true, ExtraDesc = "The Lantern Slam's ring 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
                 Desc = "Primary Fire: Sweep, Return Sweep, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets." },
-            new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => ShaftDist + ShaftRadius, BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 16f, Reach = 80f, Melee = true, ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out, and +30 px on the Noon column", Name = "Lightbringer", FireInterval = 0.5f,
-                Desc = "Primary Fire: A three-step sword combo that drops healing shafts of sunlight and ends in a column of sun.\n\nAlternative Fire: Blinding Dawn, a sunburst that stuns foes, pops shots and heals allies near you." },
+            new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => ShaftDist + ShaftRadius, BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 16f, Reach = 80f, Melee = true, ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out, and +30 px on the Halo ring and the Noon column", Name = "Lightbringer", FireInterval = 0.5f,
+                Desc = "Primary Fire: A four-step sword combo that drops healing shafts of sunlight, spins out a healing ring and ends in a column of sun.\n\nAlternative Fire: Searing Dawn, a sunburst that burns and stuns foes, pops shots and heals allies near you." },
             new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 13f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,
                 Desc = "Primary Fire: A three-step censer swing that heals allies and leaves incense that makes enemy shots stray.\n\nAlternative Fire: Throw the censer to your cursor for a burst and a big healing cloud." },
             new WeaponDef { Id = WeaponId.Vowguard, BotAlt = VowguardBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 3, Damage = 16f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and healing on every step", Name = "Vowguard", FireInterval = 0.3f,
@@ -686,8 +687,8 @@ namespace Arena
                 Apply = s => { s.BbRamMult += 0.3f; s.BbBlastMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Quarterstaff }, MaxStacks = 2, Name = "Pilgrim's Staff", Desc = "Each Quarterstaff hit heals 1 more, and Radiance fills 25% faster",
                 Apply = s => { s.StaffHealBonus += 1f; s.StaffGainMult += 0.25f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lightbringer }, MaxStacks = 2, Name = "Daybreak", Desc = "The light gauge fills 30% faster and Blinding Dawn heals 30% more",
-                Apply = s => { s.LightGainMult += 0.3f; s.BlindHealMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lightbringer }, MaxStacks = 2, Name = "Daybreak", Desc = "The light gauge fills 30% faster and Searing Dawn heals 30% more",
+                Apply = s => { s.LightGainMult += 0.3f; s.SearHealMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Censer }, MaxStacks = 2, Name = "Thick Incense", Desc = "The Censer's incense clouds are 30% bigger and last 2 s longer",
                 Apply = s => { s.IncenseSizeMult += 0.3f; s.IncenseBonusTime += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinBlades }, MaxStacks = 2, Name = "Whirling Sabres", Desc = "The thrown sabres follow your cursor 25% longer and hit 30% harder",
