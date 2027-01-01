@@ -772,6 +772,7 @@ static partial class Program
                 me.KatanaNext = 0;  // (the Katana: a quick slash)
                 me.Pos = new V2(120f, 450f);
                 me.Aim = 0f;
+                me.StunT = 0f; me.InvulnT = 99f;  // (only FixedStep runs here, which wears neither off: a stray stun shot would leave you stuck for the rest of the list)
                 float range = g.WeaponRange(me);
                 if (w.Id == WeaponId.RadiantOrb || w.Id == WeaponId.SanguineOrb || w.Id == WeaponId.SpiritFan)
                 {
