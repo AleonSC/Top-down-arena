@@ -13,7 +13,7 @@ Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the gam
 | **Whirl** (area) | low and wide, a ball of air turning between the hands | a crowd: areas 110 to 170 px round you |
 
 ## Mockup: the pick page
-PAGE_LINK: both stances and both switches as one take beside today's combo, then a chain builder for each stance, the switch moves and the normal Alts.
+<https://claude.ai/artifact/GRwP4SabvxHTKY7KqyfbH8>: both stances and both switches as one take beside today's combo, then a chain builder for each stance, the switch moves and the normal Alts.
 Picks are in the page's db, collection `picks` (`stances` or `normal`, `chain-gust`, `chain-whirl`, `sw-tail` or `sw-under`, `today-alt` or `a-both`).
 Clips: `Tools/Preview/windmock.sh 1 <id> ...`, `show` for the whole take. Damage numbers are first guesses.
 
