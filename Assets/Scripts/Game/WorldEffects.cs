@@ -259,7 +259,7 @@ namespace Arena
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
             d[(int)FxKind.BoneFuse] = (fx, f, t) => DrawBoneFuseFx(fx, f, t);
             d[(int)FxKind.BoneSlam] = (fx, f, t) => DrawBoneSlamFx(fx, f, t);
-            d[(int)FxKind.BloodCoat] = (fx, f, t) => DrawBloodCoatFx(fx, f, t);  // HemomancerLook.cs
+            d[(int)FxKind.CrimsonMaw] = d[(int)FxKind.VolleyBurst] = d[(int)FxKind.VolleyGift] = d[(int)FxKind.VolleyHop] = d[(int)FxKind.VolleySwing] = (fx, f, t) => { };  // over the arena: DrawVolleys (Views/Models/SanguineMoves.cs)
             d[(int)FxKind.ArcTag] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcLink] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcFork] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)

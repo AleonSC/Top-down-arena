@@ -89,7 +89,7 @@ Today: fast 110° slashes; sheathed (0.6 s), the next cut is a 220 px quick-draw
 3. **Moonlit Blade:** the quick-draw also sends a crescent 300 px (60% damage); it takes 0.8 s to sheathe.
 
 ### Sanguine Orb (Hemomancer Healer)
-Today: homing orbs (16 plus a bleed stack) charge a heal reserve; with 25 reserve an orb coats a hurt ally (30 over 4 s).
+When this was written: homing orbs (16 plus a bleed stack) charge a heal reserve; with 25 reserve an orb coats a hurt ally (30 over 4 s). Blood Volley has replaced them (`Docs/SanguineOrbRework.md`).
 
 1. **Blood Moon:** one big, slow orb that pierces (40, two bleed stacks); the reserve fills faster and a coat heals 50.
 2. **Leech Swarm:** three small orbs (6 each) that circle you for 2 s before they seek; a coat heals you as well.

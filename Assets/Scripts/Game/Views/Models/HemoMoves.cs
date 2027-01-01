@@ -173,12 +173,14 @@ namespace Arena
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : what % 16 == Game.HaBond ? HmMove.Bond
-                        : what % 16 == Game.HaOutpour ? HmMove.Outpour : HmMove.TetherSnap;
+                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaReel ? HmMove.HaulIn : what % 16 == Game.HaBond ? HmMove.Bond : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
                 }
+                case FxKind.VolleySwing: case FxKind.CrimsonMaw:
+                    SvSee(fx);  // SanguineMoves.cs
+                    break;
                 case FxKind.NeedleSwarm:
                     if (fx.Pos2.Y == 1f)
                         HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.NeedleBurst, fx.T);
@@ -235,18 +237,17 @@ namespace Arena
             }
         }
 
-        /// A new shot of its own (SeeShot): the syringe kicks, the orb is thrown, faster the faster they come.
+        /// A new shot of its own (SeeShot): the syringe kicks, faster the faster they come.
         void HmShot(Player p, Bullet b)
         {
-            if (!HmHas(p) || p.Weapon.Id != WeaponId.TransfusionDarts && p.Weapon.Id != WeaponId.SanguineOrb)
+            if (!HmHas(p) || p.Weapon.Id != WeaponId.TransfusionDarts)
                 return;
             var h = HmBodyOf(p);
             float now = KtClock, gap = now - h.ShotAt;
             if (gap < 0.03f)
                 return;  // (one of a fan)
             h.ShotAt = now;
-            bool dart = p.Weapon.Id == WeaponId.TransfusionDarts;
-            HmPlay(p, dart ? HmMove.Dart : HmMove.OrbThrow, 0f, Mathf.Clamp((dart ? 0.18f : 0.42f) / Mathf.Max(0.05f, gap), 1f, 3f));
+            HmPlay(p, HmMove.Dart, 0f, Mathf.Clamp(0.18f / Mathf.Max(0.05f, gap), 1f, 3f));
         }
 
         /// What it's holding on to now, and (the Charge's) how far.

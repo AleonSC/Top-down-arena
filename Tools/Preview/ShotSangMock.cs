@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // SANGMOCK=<look>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; sangmock.sh runs it): the Sanguine Orb's rework acted out by the real figure, ally and enemies in the real arena, with the
 // game's 3D draw code (Docs/SanguineOrbRework.md says what each look is). A mockup: no rules are played. Fire: volley, moons, bats. Alt: drown, roll, maw, strings.
-// `today` and `today-alt` are the weapon as it is, played by the game on the same spots. The game has none of the rest: sangmock.sh compiles copies of a few of its files that call
+// `today` and `today-alt` are the weapon as it is now (Blood Volley and the Crimson Maw, once built), played by the game on the same spots. The game has none of the rest: sangmock.sh compiles copies of a few of its files that call
 // DrawSangMock and SqPlay. The eases, hoops and the healed ally are the Radiant Orb mockup's (ShotOrbMock.cs, Ro...); the throw of an enemy and the clap of a hit the Spirit Fan's.
 namespace Arena {
   public partial class ArenaApp {
@@ -46,8 +46,8 @@ namespace Arena {
     /// HemoMoves.cs, before it works out the pose: this look's move, at its own time.
     void SqPlay(Player p, HmBody b, float now) {
       if (sqLook == null || p.Weapon.Id != WeaponId.SanguineOrb) return;
-      if (sqClip == null) { HmClipOf(HmMove.Outpour); hmClips[HmMove.Outpour] = sqClip = Hm(SqClips[sqLook]); }
-      b.Move = HmMove.Outpour; b.At = now - sqT; b.Began = now - 9f; b.Pace = 1f;
+      if (sqClip == null) { HmClipOf(HmMove.CrimsonMaw); hmClips[HmMove.CrimsonMaw] = sqClip = Hm(SqClips[sqLook]); }
+      b.Move = HmMove.CrimsonMaw; b.At = now - sqT; b.Began = now - 9f; b.Pace = 1f;
     }
     /// Is the orb over its palm? (HeldWeaponsBlender.cs asks.)
     static bool SqHeld() { float t = sqT; return sqLook == null || t > SqEnd - 0.34f || (sqLook == "volley" ? t < 0.15f : sqLook == "moons" ? t < 0.1f : sqLook == "bats" ? t < 0.12f : sqLook == "drown" ? t < 0.08f : sqLook == "roll" ? t < 0.06f : sqLook == "maw" ? t < 0.06f : t < 0.14f); }
