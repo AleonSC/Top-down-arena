@@ -22,7 +22,7 @@ namespace Arena
             bool leaping = !p.Downed && LeapHeight(p, out leapH);  // the Knight's Leap Slam (LeapSlamLook.cs)
             if (p.Downed)
                 col = new Rgba(0.45f, 0.45f, 0.5f);
-            else if (!leaping && p.InvulnT > 0f && !NjSteady(p) && !PmPouring(p) && MathX.Fmod(t, 0.12f) < 0.06f)
+            else if (!leaping && p.InvulnT > 0f && !NjSteady(p) && !PmPouring(p) && !LanceVaults(p) && MathX.Fmod(t, 0.12f) < 0.06f)
                 col = col.WithAlpha(0.35f);
             if (p.Flash > 0f)
                 col = Rgba.White;
