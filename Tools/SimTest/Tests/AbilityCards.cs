@@ -499,8 +499,15 @@ static partial class Program
         var la0 = lash(0); var la2 = lash(2);
         Check(near(la2[0] / la0[0], 1.4f, 0.001f) && near(la0[1], 0.2f, 0.001f) && near(la2[1], 0.3f, 0.001f), "Crimson Whip: the lash reaches 20% farther and each Clot stack cuts 1% more, per card");
 
-        var pl0 = shot(WeaponId.GoreMortar, "Deep Pool", 0); var pl2 = shot(WeaponId.GoreMortar, "Deep Pool", 2);
-        Check(near(pl2.Pool / pl0.Pool, 1.6f, 0.001f) && near(pl2.PoolTime - pl0.PoolTime, 4f, 0.001f), "Deep Pool: the clot's pool is 30% bigger and lasts 2 s longer per card");
+        Func<int, float[]> gore = n =>
+        {
+            arm(WeaponId.GoreMortar, "Deep Pool", n); g.Zones.Clear(); fireB();
+            var tickG = typeof(Game).GetMethod("TickGoreMortar", flags);
+            for (int f = 0; f < 90 && g.Zones.Count == 0; f++) tickG.Invoke(g, new object[] { 1f / 60f });
+            var z = g.Zones.Values.First(); g.Zones.Clear(); return new[] { z.Radius, z.Duration };
+        };
+        var pl0 = gore(0); var pl2 = gore(2);
+        Check(near(pl2[0] / pl0[0], 1.6f, 0.001f) && near(pl2[1] - pl0[1], 4f, 0.001f), "Deep Pool: the mortar's pools are 30% bigger and last 2 s longer per card");
 
         var graspsF = typeof(Game).GetField("pendingGrasps", flags);
         var bloodHit = typeof(Game).GetMethod("BloodShotHit", flags);

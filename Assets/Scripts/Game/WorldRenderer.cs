@@ -258,8 +258,6 @@ namespace Arena
                     DrawBoulderCharge(p, p.Id == game.MyId, t);
                 else if (p.Weapon.Id == WeaponId.ArcLightning && p.DrawT > 0f && !p.Downed)
                     DrawArcLockFlatCharge(p, p.Id == game.MyId, t);  // (Visual effects off; on, the glow pass has it: ArcLockLook.cs)
-                else if (p.Weapon.Id == WeaponId.GoreMortar && p.DrawT > 0f && !p.Downed)
-                    DrawClotCharge(p, p.Id == game.MyId, t);  // GoreMortarLook.cs
                 else if (Game.IsBall(p.Weapon.Id) && p.DrawT > 0f && !p.Downed)
                     DrawBallCharge(p, p.Id == game.MyId, t);  // the Fireball and its variants (BallChargeLook.cs)
             }
@@ -279,6 +277,7 @@ namespace Arena
             DrawSerpentsFlat();  // the Ofuda's Paper Serpent, from above (Views/Models/SerpentMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
+            DrawGore();        // the Gore Mortar's shells and its Red Leap (Views/Models/GoreMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
             DrawDarts(t);      // the Transfusion Darts in the air, in bodies and in their ring, Full Draw (Views/Models/DartMoves.cs)
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
