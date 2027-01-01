@@ -47,7 +47,7 @@ namespace Arena
             blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); lashRips.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear(); gulps.Clear(); lampreys.Clear(); goreWinds.Clear(); goreShells.Clear(); redLeaps.Clear();
             pendingBeams.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
-            arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();
+            arcBalls.Clear(); boltShocks.Clear(); boltSmalls.Clear(); boltHitAt.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();
             frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); liveRuns.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
             cwFirst.Clear(); cwSeenAt.Clear(); cwWiredT.Clear();
             // Arcanist

@@ -185,7 +185,7 @@ namespace Arena
             Set(Sfx.BoltDash, Finish(Mix(
                 Tone(0.22f, S, 2800f, 350f, 0.35f, noise: 0.35f, attack: 0.002f, decay: 2f),                   // the zip
                 ElBuzz(0.25f, 330f, 200f, 0.3f, decay: 2.5f),
-                ElCrack(0.35f, 0.02f)), 0.45f), 0.05f);
+                ElCrack(0.35f, 0.02f)), 0.34f), 0.05f);  // (seven a second with Fire held)
             Set(Sfx.BoltDischarge, Finish(Room(Mix(
                 ElCrack(0.9f, 0.05f),
                 ElBuzz(0.7f, 420f, 60f, 0.5f, decay: 2f),                                                      // the burst falling away

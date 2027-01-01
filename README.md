@@ -1034,20 +1034,17 @@ swirling hum while it blows, and its pop at the fling. Bots cast it with four or
 300 px across and 55 a second. Design: `Docs/Mockups/vortex.html`.
 
 **Living Bolt** (DPS Elementalist, key 1 of the lobby's Ultimate row, picked instead of Bullet Rain, 80 s): for **0.5 s**
-arcs gather onto you (you can't move or attack), then you're **electrified for 10 s**. Your weapon is put away and Fire is
-the dash: each **click streaks you to the cursor in 0.09 s**, up to **260 px** (walls and props stop it short), as often as you like
-with only **0.12 s** between dashes (a click in that gap goes as soon as it ends), and you can't be hurt for the dash.
-Every enemy within 30 px of the path is **shocked**: **40** and a 0.3 s stun (heavies and bosses: the damage only) as you pass it; it's
-lightning, so wet enemies arc on. Each path stays live as **static residue** for **3 s**: **12 a second** to enemies
-touching it (once a tick, however many trails cross). When the 10 s run out you **discharge**: 60 to every enemy within
-130 px. Going down or the run ending stops it at once, with no discharge. All damage is by your damage. The look: violet
-arcs jumping inward for the channel; then a cyan halo with arcs on your body and the time left draining round you in
-gold, flickering violet over the last 2 s; each dash is a **comet**: you become a white-hot orb streaking along the path with three
-strands twisting behind it, the path lights up behind you and you land in a starburst of arcs and two rings; the residue
-is a faint lane with a thin bolt crackling along it, and the lanes of a zigzag join smoothly at the turns, each turn
-marked by a glowing knot. Sounds: a chain-arc
-crackle at the cast, a zap for each dash, a boom for the discharge. Bots cast it with a target within 380 px. Mastered:
-13 s, and the residue stays 5 s.
+the floor's static runs in to you (you can't move or attack), then the sky hits you and you are **ball lightning for 10 s**. Your
+weapon is put away and you roll at your own pace. **Hold Fire** to **ricochet** between the enemies within 150 px of your cursor (and
+260 px of you): a new one every **0.14 s**, always the one you've left alone the longest. With only one there you bounce off the floor
+beside it and back, about five hits a second. A **click with nobody there** zips you to the cursor in 0.09 s, 260 px at most (walls and
+props stop it short). You can't be hurt on the way. Every enemy within 30 px of a hop is **shocked** as you pass: **30** and a 0.3 s
+stun (heavies and bosses: the damage only); it's lightning, so wet enemies arc on. Each hit makes you **bigger**, up to 20. For the last
+**0.6 s** you rise, slow and untouchable, dragging in everyone within 190 px, then **slam down**: **100, and 5 for each hit** (200 at
+most), within 148 px, throwing them out and up, and you break into **seven small balls** that skip on for 190 px, **25** each to whoever
+they touch. Press the ultimate again to slam early. Heavies and bosses take it all but aren't dragged or thrown. Going down or the run
+ending stops it at once, with no slam. All damage is by your damage. The time left runs round the ball in gold. Bots cast it with a
+target within 380 px. Mastered: 13 s, and it breaks into twelve small balls.
 
 **Flash Fire** (DPS Elementalist, key 2 of the lobby's Ultimate row, picked instead of Bullet Rain, 80 s): a **0.5 s**
 kindle at your feet (rune arcs close round the edge, embers stream into you), then a ring of fire rolls out to **260 px**

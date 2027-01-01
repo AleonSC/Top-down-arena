@@ -351,7 +351,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   how far the picture is off. A mock clip for a new move must shake through `ClipFeel.cs` (`ClipBlow`, `Recoil`) and use the numbers the game will, not a camera shake of its own, or the game won't feel like the clip that was picked.
 - **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
 - **The Bo Staff's moves:** `Tools/Preview/bomock.sh <every> <name>=<move>[+<move>...] ...`: moves played one after another by the game, as a video and a sheet; the move ids and the `BO*` settings (aim, a turn mid-move, zoom) are in its header (`Docs/BoStaffRework.md`).
-- **Living Bolt's rework mockups:** `Tools/Preview/boltmock.sh <every> <look> ...` (`today raiju skyfall circuit doubles ball`): each as a video and a sheet (`Docs/LivingBoltRework.md`).
+- **Living Bolt:** `Tools/Preview/boltclip.sh <every> [pack] [boss] [friend] [plain]`: the real game, each as a video and a sheet.
 - **The Sanguine Orb, for real:** `Tools/Preview/sangclip.sh <every> [fire] [alt]`: Blood Volley and the Crimson Maw through the real game, as a video and a sheet.
 - **The Spirit Fan, for real:** `Tools/Preview/fanclip.sh <every> [fire] [alt]`: Updraft and the Great Fan through the real game, as a video and a sheet.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.
