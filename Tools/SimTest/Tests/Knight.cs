@@ -57,6 +57,7 @@ static partial class Program
         dummy = Dummy(new V2(700f, 450f));
         Func<int, float> Measure = (weapon) =>
         {
+            for (int f = 0; f < 60; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = dummy.Pos }); g.Update(dt); client.Poll(); Clear(); }  // (the last weapon's swing and dash are over)
             me.Weapon = Defs.Weapon(me.Role, Kit.Knight, weapon);
             me.Pos = s[0].Game.Players[1].Pos = new V2(700f - Game.MeleeRange(me.Weapon.Id) * 0.7f - dummy.Radius, 450f);
             float hp = dummy.Hp;
