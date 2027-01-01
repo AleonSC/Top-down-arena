@@ -38,7 +38,7 @@ namespace Arena
             id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.Ofuda ? Hold(t, ToriiEvery, ToriiAt + 0.8f, 3.4f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, the Ring Dance); 0: as for its Fire.
-        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : id == WeaponId.TransfusionDarts ? Game.DrawReach * 0.75f : 0f;
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
