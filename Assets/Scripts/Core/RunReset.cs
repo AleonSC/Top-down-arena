@@ -12,7 +12,7 @@ namespace Arena
             lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
             holyCrosses.Clear(); bladedRuns.Clear(); lifelines.Clear(); cnEvents.Clear(); chainRuns.Clear(); airRuns.Clear();
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
-            ammoKicks.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
+            ammoKicks.Clear(); roarRuns.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
             dolls.Clear();
             fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();

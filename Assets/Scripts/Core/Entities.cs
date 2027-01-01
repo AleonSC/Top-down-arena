@@ -174,6 +174,7 @@ namespace Arena
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         ImpSnap,
+        IronLion,  // the Tank Soldier's Roar (Pos = where it stood, Pos2 = (the player's id, its way), Radius = 0: the breath drawn in; else the roar, and its reach; Core/Roar.cs, Game/Views/Models/IronLion.cs)
         Jab,
         JuggShard,
         KatanaBurst,
@@ -1089,6 +1090,8 @@ namespace Arena
         RivetFan,
         RivetShot,
         Roar,
+        RoarBreath,  // the Tank Soldier's Roar (SoldierAbilitySoundBank.cs): the breath drawn in, then the iron lion's roar.
+        RoarLion,
         RoarTaunt,
         RocketCall,
         RocketLaunch,
