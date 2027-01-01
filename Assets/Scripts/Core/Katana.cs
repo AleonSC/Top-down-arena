@@ -445,6 +445,11 @@ namespace Arena
                 DropThresh(p);  // Thresher.cs: whoever it's swinging falls
                 return;
             }
+            if (p.Weapon.Id == WeaponId.GoreMortar)
+            {
+                ResetGoreMortar(p);  // GoreMortar.cs: the shell he's loading is dropped, the chain keeps its place
+                return;
+            }
             if (p.Weapon.Id == WeaponId.SpiritFan)
             {
                 ResetFanSwing(p);  // SpiritFan.cs: a swing not landed yet is dropped, the chain keeps its place

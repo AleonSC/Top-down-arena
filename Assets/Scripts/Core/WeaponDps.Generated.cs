@@ -75,7 +75,7 @@ namespace Arena
             { WeaponId.DragonFangKunai, 125f },
             { WeaponId.Nunchaku, 100f },
             { WeaponId.BloodLash, 119f },
-            { WeaponId.GoreMortar, 116f },
+            { WeaponId.GoreMortar, 58f },
             { WeaponId.LeechTendrils, 59f },
             { WeaponId.BloodBlast, 72f },
             { WeaponId.TransfusionDarts, 51f },

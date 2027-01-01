@@ -269,14 +269,13 @@ namespace Arena
         {
             switch (b.Kind)
             {
-                case Defs.BoulderShot: case Defs.ClotShot: case Defs.RocketShell: case Defs.TankShell: case Defs.FlakShell: case Defs.SkipShell: break;
+                case Defs.BoulderShot: case Defs.RocketShell: case Defs.TankShell: case Defs.FlakShell: case Defs.SkipShell: break;
                 default: return false;
             }
             string landSrc = CreditTo(BulletSrc(b));
             switch (b.Kind)
             {
                 case Defs.BoulderShot: LandBoulder(b); break;
-                case Defs.ClotShot: LandClot(b); break;
                 case Defs.RocketShell: RocketBurst(b); break;
                 case Defs.TankShell: TankShellBurst(b); break;
                 case Defs.SkipShell: SkipBurst(b, b.Life > 0f); break;  // (FlakCannon.cs)
@@ -310,8 +309,8 @@ namespace Arena
             return false;
         }
 
-        /// Shots thrown in an arc (grenades, boulders, Gore Mortar clots, medkits): they fly over what's below and land.
-        static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.ClotShot || kind == Defs.MedkitShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
+        /// Shots thrown in an arc (grenades, boulders, medkits): they fly over what's below and land.
+        static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.MedkitShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
 
         static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
 
@@ -657,7 +656,7 @@ namespace Arena
             foreach (var b in Bullets.Values)
             {
                 if (Lobbed(b.Kind) || b.Kind == Defs.FlakShell || b.Tossed)
-                    continue;  // grenades, boulders, Gore Mortar clots, medkits, flak shells and tossed caltrops fly over enemies and land or burst where you aimed
+                    continue;  // grenades, boulders, medkits, flak shells and tossed caltrops fly over enemies and land or burst where you aimed
                 if (b.Kind == Defs.SkipShell)
                 {
                     if (WorldStops(b))
@@ -1571,7 +1570,7 @@ namespace Arena
         {
             Bullet live;
             return b.Id != 0 && Bullets.TryGetValue(b.Id, out live) && live == b && b.Pierce < 50 && !b.Bolts && b.Burst == 0
-                && b.Kind != Defs.BoulderShot && b.Kind != Defs.ClotShot && b.Kind != Defs.FumaStar && b.Kind != Defs.GreatStar;
+                && b.Kind != Defs.BoulderShot && b.Kind != Defs.FumaStar && b.Kind != Defs.GreatStar;
         }
 
         /// The nearest enemy a bounce can go to from `pos`, other than the one it just hit.

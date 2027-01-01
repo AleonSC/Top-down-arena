@@ -3168,19 +3168,11 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("CLOT") != null) {
-      // The Gore Mortar: charging (CLOT=<draw seconds>, with the arc and the landing outline), two clots in flight,
-      // a pool still wet and one congealed with an enemy stuck in it.
-      var sbc2 = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
+      // The Gore Mortar's pools (CLOT=1): one still wet and one congealed with an enemy stuck in it. Its moves: goreclip.sh.
       var addZone = typeof(Game).GetMethod("AddZone", BindingFlags.NonPublic | BindingFlags.Instance);
       var gm = host.Game; gm.Bot = false;
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.GoreMortar); me.Kit = Kit.Hemomancer;
-      me.Pos = me.Disp = new V2(380f, 520f); me.Aim = -0.2f; me.DrawT = float.Parse(Environment.GetEnvironmentVariable("CLOT"), System.Globalization.CultureInfo.InvariantCulture);
-      for (int k = 0; k < 2; k++)
-      {
-        float c = k == 0 ? 1f : 0.4f, fl = Game.ClotFlight(c);
-        var b = (Bullet)sbc2.Invoke(gm, new object[] { Defs.ClotShot, new V2(520f + 260f * k, 300f - 60f * k), new V2(500f, -60f), 0f, fl, 34f, 1, false, 0f });
-        b.Life = fl * (k == 0 ? 0.55f : 0.3f);
-      }
+      me.Pos = me.Disp = new V2(380f, 520f); me.Aim = -0.2f;
       var en = new System.Collections.Generic.List<Enemy>(gm.Enemies.Values);
       V2[] at = { new V2(1020f, 470f), new V2(1080f, 540f), new V2(700f, 700f), new V2(760f, 650f) };
       for (int k = 0; k < en.Count && k < at.Length; k++) { en[k].Pos = en[k].Disp = at[k]; en[k].FrozenT = k < 2 ? 0.6f : 0f; }

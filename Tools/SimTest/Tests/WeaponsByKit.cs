@@ -898,43 +898,16 @@ static partial class Program
         Action reset = () => { foreach (var e in keep) e.Hp = 0f; keep.Clear(); pins.Clear(); g.Bullets.Clear(); g.Zones.Clear(); };
         play(0.3f, new PlayerInput());
 
-        // Gore Mortar: hold to charge, let go to lob a clot over enemies; the charge sets how far it lands, never how hard.
-        // It splashes everything where it lands and leaves a big pool that congeals after a second but never stops the
-        // enemies in it; standing in your own pool no longer guards you.
+        // The Gore Mortar's pool (its shells: GoreMortar.cs): it congeals after a second but never stops the enemies in it; standing in your own doesn't guard you.
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.GoreMortar);
-        Check(Game.ChargeWeapon(WeaponId.GoreMortar) && me.Weapon.Name == "Gore Mortar", "the tank Hemomancer's Gore Mortar charges like a bow");
-        var tapNear = dummy(from + new V2(Game.ClotMin, 0f), 1e5f);
-        var tapFar = dummy(from + new V2(Game.ClotMax, 0f), 1e5f);
-        me.BowShotDraw = Game.BowMinDraw;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        me.Hp = me.MaxHp;  // the shot's cost would raise Blood Price: keep both shots at full health so only the range differs
-        play(Game.ClotFlight(0f) + 0.1f, new PlayerInput());
-        float tapHit = tapNear.MaxHp - tapNear.Hp, tapMiss = tapFar.MaxHp - tapFar.Hp;
-        reset();
-        var under = dummy(from + new V2(Game.ClotMax * 0.5f, 0f), 1e5f);
-        var stuck = dummy(from + new V2(Game.ClotMax, 0f), 1e5f);
-        var beside = dummy(from + new V2(Game.ClotMax, Game.ClotSplash + 40f), 1e5f);  // outside the splash, inside the pool
-        me.BowShotDraw = g.BowFull(me);
-        me.Hp = me.MaxHp;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        float shotCost = me.MaxHp - me.Hp;
-        Console.WriteLine("  clot cannon: a shot cost {0:0.0} of {1:0} health", shotCost, me.MaxHp);
-        Check(Math.Abs(shotCost - me.MaxHp * Game.ClotCost) < 0.01f, "every Gore Mortar shot costs 3% of your max health");
-        me.Hp = me.MaxHp;
-        play(Game.ClotFlight(1f) + 0.05f, new PlayerInput());
-        float fullHit = stuck.MaxHp - stuck.Hp, underHit = under.MaxHp - under.Hp, besideHit = beside.MaxHp - beside.Hp;
-        var pool = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.BloodPool);
-        Console.WriteLine("  clot cannon: tap {0:0.0} at {1} px, {2:0.0} at {3} px; full {4:0.0} at {3} px, under the arc {5:0.0}, beside the splash {6:0.0}; pool {7:0} px",
-            tapHit, Game.ClotMin, tapMiss, Game.ClotMax, fullHit, underHit, besideHit, pool != null ? pool.Radius : 0f);
-        Check(tapHit > 0f && tapMiss == 0f && fullHit > 0f && underHit == 0f && besideHit == 0f,
-            "a tap lobs the clot close, a full charge as far as it goes, over the enemies under its arc");
-        Check(Math.Abs(tapHit - fullHit) < 0.01f, "the clot hits just as hard at any range");
-        Check(pool != null && Math.Abs(pool.Radius - Game.ClotPoolRadius) < 0.5f && Math.Abs(pool.Pos.X - (from.X + Game.ClotMax)) < 12f,
-            "it leaves a big pool where it lands");
+        V2 poolAt = from + new V2(300f, 0f);
+        var stuck = dummy(poolAt, 1e5f);
+        var beside = dummy(poolAt + new V2(0f, 100f), 1e5f);
+        var pool = (Zone)typeof(Game).GetMethod("AddZone", flags).Invoke(g, new object[] { ZoneKind.BloodPool, me, poolAt, Game.ClotPoolRadius, Game.ClotPoolTime });
         play(0.5f, new PlayerInput());
         bool wetFree = stuck.FrozenT <= 0f && beside.FrozenT <= 0f;
         play(0.6f, new PlayerInput());
-        bool setFree = pool != null && pool.Congealed && stuck.FrozenT <= 0f && beside.FrozenT <= 0f;
+        bool setFree = pool.Congealed && stuck.FrozenT <= 0f && beside.FrozenT <= 0f;
         Check(wetFree && setFree, "the pool congeals after a second but never freezes the enemies in it");
         g.DevSetGod(1, false);
         me.Hp = me.MaxHp; me.ShieldHp = 0f; damage.Invoke(g, new object[] { me, 20f, "Test" }); float outside = me.MaxHp - me.Hp;
@@ -942,7 +915,7 @@ static partial class Program
         play(0.02f, new PlayerInput());
         me.Hp = me.MaxHp; me.ShieldHp = 0f; damage.Invoke(g, new object[] { me, 20f, "Test" }); float inside = me.MaxHp - me.Hp;
         g.DevSetGod(1, true);
-        Console.WriteLine("  clot cannon: enemy free while wet {0}, free once it congealed {1}; 20 damage taken outside {2:0.0}, in your pool {3:0.0}",
+        Console.WriteLine("  gore pool: enemy free while wet {0}, free once it congealed {1}; 20 damage taken outside {2:0.0}, in your pool {3:0.0}",
             wetFree, setFree, outside, inside);
         Check(Math.Abs(inside - outside) < 0.01f && outside > 0f, "standing in your own pool doesn't guard you any more");
         // Standing in the pool heals nothing more than standing outside it.
@@ -951,7 +924,7 @@ static partial class Program
         V2 inPool = from; from = new V2(300f, 450f);
         float healOut = gain();
         from = inPool;
-        Console.WriteLine("  clot cannon: 1 s in the pool healed {0:0.0}, outside {1:0.0}", healIn, healOut);
+        Console.WriteLine("  gore pool: 1 s in the pool healed {0:0.0}, outside {1:0.0}", healIn, healOut);
         Check(Kits.Get(ZoneKind.BloodPool).HealRate == 0f && Math.Abs(healIn - healOut) < 0.5f, "the pool doesn't heal (owner Nov 26)");
         from = new V2(300f, 450f);
         reset();

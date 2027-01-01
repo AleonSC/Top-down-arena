@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// HEMOALT=pool|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
+// HEMOALT=snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
 // real game, the Alt pressed through the weapon-action key and the shot taken HEMOALTT s later (defaults below):
-//   pool    Gore Mortar: a pool under four grunts erupts (0.2)
 //   snap    Vein Tether: the beam held 2.2 s on a grunt, then Snap (0.14)
 // Use with `ZOOM=1.6 shot.sh x hud 1 6 3` (3 players: the teammates).
 static partial class Shot {
@@ -16,16 +15,14 @@ static partial class Shot {
     var gm = host.Game; gm.Bot = false;
     var flags = BindingFlags.NonPublic | BindingFlags.Instance;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-    var addZone = typeof(Game).GetMethod("AddZone", flags);
     typeof(ArenaApp).GetField("juiceGame", flags).SetValue(app, gm);
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
     gm.Props.Clear(); gm.Layout = LayoutId.Open;
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
-    bool tank = which == "pool";
-    WeaponId wid = which == "pool" ? WeaponId.GoreMortar : WeaponId.VeinTether;
-    me.Kit = Kit.Hemomancer; me.Role = tank ? Role.Tank : Role.Healer; me.Def = Defs.Get(me.Role);
+    WeaponId wid = WeaponId.VeinTether;
+    me.Kit = Kit.Hemomancer; me.Role = Role.Healer; me.Def = Defs.Get(me.Role);
     me.Weapon = Array.Find(Defs.Weapons, w => w.Id == wid);
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     me.MaxHp = me.Hp = 400f;
@@ -44,13 +41,6 @@ static partial class Shot {
     bool fire = false;
     float fireFrom = 0f;
     switch (which) {
-      case "pool":
-        V2 spot = home + new V2(230f, 10f);
-        foreach (var o in new[] { new V2(-40f, -30f), new V2(35f, -45f), new V2(50f, 30f), new V2(-25f, 50f) }) make(EnemyType.Grunt, spot + o, true);
-        make(EnemyType.Grunt, spot + new V2(10f, -200f), true);
-        addZone.Invoke(gm, new object[] { ZoneKind.BloodPool, me, spot, Game.ClotPoolRadius, Game.ClotPoolTime + 3f });
-        aim = spot; after = 0.2f;
-        break;
       default:  // snap
         make(EnemyType.Grunt, home + new V2(240f, -20f), true);
         aim = home + new V2(240f, -20f); pressAt = 2.2f; fire = true; after = 0.14f;

@@ -99,11 +99,6 @@ namespace Arena
                 GlowDisc(b.Pos, 16f, Rgba.White, 0.5f);  // the parried needle (ParryLook.cs)
                 return;
             }
-            if (b.Kind == Defs.ClotShot)
-            {
-                GlowDisc(b.Pos + new V2(0f, -ClotLift(b)), 34f, Defs.BulletColor(b.Kind), 0.3f);  // up on its arc with it (GoreMortarLook.cs)
-                return;
-            }
             if (b.Kind == Defs.PierceShot)
             {
                 for (int k = 0; k < 6; k++)  // a ring of glow round the rim, so the black heart shows (RedShotLook.cs)

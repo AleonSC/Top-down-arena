@@ -202,11 +202,6 @@ namespace Arena
             }
             if (me.Weapon.Id == WeaponId.ImpCaller)  // thrown one after the other, then held for the snap (ImpCaller.cs)
                 input.Fire = firing && (MathX.Fmod(t, 5f) < 3.2f ? MathX.Fmod(t, 0.6f) < 0.16f : MathX.Fmod(t, 5f) > 3.6f && MathX.Fmod(t, 5f) < 4.15f);
-            if (me.Weapon.Id == WeaponId.GoreMortar)  // the Gore Mortar: held just long enough to lob the clot onto the dummies
-            {
-                float c = MathX.Clamp01((Distance / me.Stats.ShotSpeedMult - Game.ClotMin) / (Game.ClotMax - Game.ClotMin));
-                input.Fire = firing && MathX.Fmod(t, 1.3f) < Game.BowMinDraw + c * (Game.BowFull(me) - Game.BowMinDraw) + 0.02f;
-            }
             if (AltFire)
                 input.Fire = firing && ShowcaseAlt.FiresFirst(me.Weapon.Id, t);  // ALT FIRE: only the Alt, never the trigger (but where the Alt needs it)
             if (firing && Game.IsFlameStream(me.Weapon.Id))

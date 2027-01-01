@@ -134,9 +134,9 @@ namespace Arena
                 FireVolley(p, aim, extra);  // Barrage adds more tags or a wolf instead (Hemomancer.cs, Minions.cs, WolfWhistle.cs)
                 return;
             }
-            if (p.Weapon.Id == WeaponId.Implosion || p.Weapon.Id == WeaponId.HoneybeeStaff)
+            if (p.Weapon.Id == WeaponId.GoreMortar || p.Weapon.Id == WeaponId.Implosion || p.Weapon.Id == WeaponId.HoneybeeStaff)
             {
-                FireVolley(p, aim, extra + p.Stats.Fan);  // no direction to fan in: each copy is another implosion (or another bee)
+                FireVolley(p, aim, extra + p.Stats.Fan);  // no direction to fan in: each copy is another implosion (or another bee, or more in the Gore Mortar's shell)
                 return;
             }
             for (int v = 0; v <= p.Stats.Fan; v++)
@@ -179,7 +179,7 @@ namespace Arena
             : p.Weapon != null && p.Weapon.Id == WeaponId.ImpCaller ? ImpSnapHold / FireRate(p)  // (the finger snap: ImpCaller.cs)
             : (p.Weapon != null && (p.Weapon.Id == WeaponId.Railgun || p.Weapon.Id == WeaponId.Railspike) ? RailFullDraw : BowFullDraw) / FireRate(p) * (p.Weapon != null && p.Weapon.Id == WeaponId.MendersBow ? p.Stats.BowDrawMult : p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? p.Stats.ArcChargeMult : p.Weapon != null && p.Weapon.Id == WeaponId.Railspike ? p.Stats.SpikeChargeMult : 1f);  // (Capacitors: SoldierCallings.cs)  // (Steady Draw, Static Field)  // (Steady Draw: sooner)
 
-        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller, the Wolf Whistle and the Gore Mortar.
+        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller and the Wolf Whistle.
         public static bool ChargeWeapon(WeaponId w) => Defs.WeaponOf(w).Charge;  // (WeaponDef.Charge)
 
         /// 0 for a tap, 1 at full draw.

@@ -13,29 +13,26 @@ namespace Arena
     /// The Hemomancer's late Alts' host state (LateAlts.cs).
     public partial class Player
     {
-        public float HmPoolAt, HmSwallowAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
+        public float HmLeapAt, HmSwallowAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
         public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (ThirstyDarts.cs)
         public readonly List<VeinSnapHit> SnapLog = new List<VeinSnapHit>();  // host: Vein Tether's beam ticks of the last SnapWindow s
     }
 
     /// The Hemomancer's five late Alts (the hub: LateAlts.cs), each on the weapon-action key over Msg.WeaponDash like the Rivet Fan
     /// (RivetGun.cs): your own game keeps the cooldown (hemoAltCd) and sends the press; the host checks it again on its clock.
-    ///   - Gore Mortar, Burst Pool (WeaponAlt.BurstPool): the newest Blood Pool you made erupts, BurstPoolDmg to every enemy in it,
-    ///     taunting them BurstPoolTaunt s; the pool is used up. No pool out: nothing, no cooldown.
+    ///   - Gore Mortar, the Red Leap (WeaponAlt.RedLeap): its own file and effect, RedLeap.cs.
     ///   - Leech Tendrils, Swallow Whole (WeaponAlt.SwallowWhole): its own file and effect, SwallowWhole.cs.
     ///   - Transfusion Darts, Full Draw (WeaponAlt.FullDraw): FullDraw.cs has its rules; only the press and the cooldown are here.
     ///   - Sanguine Orb, the Crimson Maw (WeaponAlt.CrimsonMaw): its own file and effect, CrimsonMaw.cs.
     ///   - Vein Tether, Snap (WeaponAlt.VeinSnap): the beam breaks; what it dealt in the last SnapWindow s (SnapNote, from
     ///     ResolveBeams) lands again at once on what it's on (else the last enemy it hit), healing as the beam does, and the beam
     ///     can't fire for SnapLock s.
-    /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaPool..HaSnap) + 16 x the
+    /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaSnap) + 16 x the
     /// Hemomancer's id, Pos2.Y the other end (the enemy's id).
     public partial class Game
     {
-        public const float BurstPoolCd = 5f, BurstPoolDmg = 50f, BurstPoolTaunt = 2f;
         public const float SnapCd = 6f, SnapWindow = 2f, SnapLock = 0.5f;
-        public const int HaPool = 1, HaSnap = 5;  // FxKind.HemoAlt's kinds
-        public const float HaPoolFx = 0.9f;
+        public const int HaSnap = 5;  // FxKind.HemoAlt's kinds
 
         /// FxKind.HemoAlt's Pos2.X: which Alt, and whose.
         public static float HaCode(int what, int owner) => what + 16 * owner;
@@ -43,8 +40,8 @@ namespace Arena
         public static int HaOwner(Effect fx) => (int)fx.Pos2.X >> 4;
 
         static readonly WeaponId[] HaWeapons = { WeaponId.GoreMortar, WeaponId.LeechTendrils, WeaponId.TransfusionDarts, WeaponId.SanguineOrb, WeaponId.VeinTether };
-        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.SwallowWhole, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
-        static readonly float[] HaCds = { BurstPoolCd, SwallowCd, DrawCd, CrimsonMawCd, SnapCd };
+        static readonly byte[] HaKinds = { WeaponAlt.RedLeap, WeaponAlt.SwallowWhole, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
+        static readonly float[] HaCds = { RedLeapCd, SwallowCd, DrawCd, CrimsonMawCd, SnapCd };
         readonly float[] hemoAltCd = new float[5];  // your own game: until each is ready again
 
         static int HaSlot(WeaponId id) => Array.IndexOf(HaWeapons, id);
@@ -59,7 +56,9 @@ namespace Arena
             if (!pressed || k < 0 || hemoAltCd[k] > 0f || !HaCanLocal(me, k, aimAt))
                 return false;
             hemoAltCd[k] = HaCds[k];
-            if (k == 2)
+            if (k == 0)
+                BeginRedLeap(me, aimAt = RedLeapSpot(me, aimAt));  // (RedLeap.cs)
+            else if (k == 2)
             {
                 var e = DrawPick(me, aimAt);
                 StartFullDraw(e);
@@ -82,7 +81,7 @@ namespace Arena
         {
             switch (k)
             {
-                case 0: return NewestPool(me) != null;
+                case 0: return RedLeapReady(me);
                 case 2: return CanFullDraw(me, aimAt);
                 default: return true;
             }
@@ -98,7 +97,7 @@ namespace Arena
                 return true;
             switch (k)
             {
-                case 0: HostBurstPool(p); break;
+                case 0: HostRedLeap(p, target); break;
                 case 1: HostSwallow(p); break;
                 case 2: HostFullDraw(p, target); break;
                 case 3: HostCrimsonMaw(p, target); break;
@@ -135,54 +134,7 @@ namespace Arena
             TickFullDraws(dt);   // FullDraw.cs
             TickCrimsonMaws(dt);  // CrimsonMaw.cs
             TickGulps(dt);       // the great leeches: SwallowWhole.cs
-        }
-
-        // --- Gore Mortar: Burst Pool -------------------------------------------------------------
-
-        /// The newest Blood Pool `p` made (the highest id), or null. Every screen has the zones, so your own game checks too.
-        Zone NewestPool(Player p)
-        {
-            Zone best = null;
-            foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.BloodPool && z.Owner == p.Id && (best == null || z.Id > best.Id))
-                    best = z;
-            return best;
-        }
-
-        void HostBurstPool(Player p)
-        {
-            var pool = NewestPool(p);
-            if (pool == null || hostClock < p.HmPoolAt)
-                return;
-            p.HmPoolAt = hostClock + BurstPoolCd;
-            bool was = firingWeapon;
-            firingWeapon = true;  // (credited to the weapon)
-            foreach (var e in FoesInCircle(pool.Pos, pool.Radius, by: p.Id))
-            {
-                HurtEnemy(e, BurstPoolDmg * p.Stats.DmgMult, p.Id);
-                TauntEnemy(p, e, BurstPoolTaunt);
-            }
-            firingWeapon = was;
-            GateLockBlast(pool.Pos, pool.Radius, p.Id);  // Warden.cs
-            Zones.Remove(pool.Id);
-            BroadcastFx(FxKind.HemoAlt, pool.Pos, new V2(HaCode(HaPool, p.Id), 0f), pool.Def.Color, pool.Radius, HaPoolFx, Sfx.BloodTotemBurst);
-        }
-
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Burst Pool once two or more stand in your newest pool, or the boss does.
-        static bool GoreMortarBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var pool = g.NewestPool(v.Me);
-            if (pool == null || g.HemomancerAltCd(WeaponId.GoreMortar) > 0f)
-                return false;
-            int n = 0;
-            bool boss = false;
-            foreach (var e in g.Enemies.Values)
-                if (Targetable(e) && e.Pos.CloserThan(pool.Pos, pool.Radius + e.Radius))
-                {
-                    n++;
-                    boss |= e.Def.IsBoss;
-                }
-            return g.Tap(n >= 2 || boss, 1f);
+            TickRedLeaps(dt);     // RedLeap.cs
         }
 
         // --- Vein Tether: Snap ---------------------------------------------------------------------
