@@ -334,9 +334,7 @@ namespace Arena
                     Daze(o);
                     AmmoHitCue(p, o, way, AmmoFxBowl, 0f);
                     BroadcastSound(Sfx.Hit);
-                    if (Heavy(o))
-                        continue;
-                    KnockEnemy(o, way * AmmoBowlKnock);
+                    PushFoe(o, way * AmmoBowlKnock);
                     Launch(o, AmmoBowlAir);
                 }
             }
@@ -434,9 +432,7 @@ namespace Arena
                 Daze(e);  // a close-in hit: it can't attack for a moment (Daze.cs)
                 V2 away = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
                 AmmoHitCue(p, e, away, AmmoFxSpin, last ? 0f : -0.7f);
-                if (Heavy(e))
-                    continue;
-                KnockEnemy(e, away * (last ? AmmoLastKnock : AmmoSpinKnock));
+                PushFoe(e, away * (last ? AmmoLastKnock : AmmoSpinKnock));
                 if (last)
                     Launch(e, AmmoLastAir);
             }

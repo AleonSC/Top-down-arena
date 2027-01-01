@@ -95,10 +95,10 @@ namespace Arena
                 return;
             V2 away = AwayFrom(e.Pos, p.Pos, b.Vel.Normalized());
             BroadcastFx(FxKind.ScatterSlam, e.Pos - away * (e.Radius * 0.6f), new V2(p.Id, 0f), ScatGold, away.Angle, ScatSlamFx, Sfx.None);
+            float far = MathX.Clamp01((p.Pos.DistanceTo(e.Pos) - e.Radius) / ScatSlamFar);
+            PushFoe(e, away * (ScatSlamKnock * p.Stats.ScatterShoveMult * (1f - 0.5f * far)));
             if (Heavy(e))
                 return;
-            float far = MathX.Clamp01((p.Pos.DistanceTo(e.Pos) - e.Radius) / ScatSlamFar);
-            KnockEnemy(e, away * (ScatSlamKnock * p.Stats.ScatterShoveMult * (1f - 0.5f * far)));
             Launch(e, ScatSlamAir);
             Stun(e, ScatSlamStun);
         }

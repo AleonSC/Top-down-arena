@@ -104,8 +104,7 @@ namespace Arena
         void MeleeImpact(Enemy e, V2 away, V2 fallback, float knock = 0f)
         {
             Daze(e);
-            if (!Heavy(e))
-                KnockEnemy(e, (away.IsZero ? fallback : away) * (knock != 0f ? knock : MeleeKnock));
+            PushFoe(e, (away.IsZero ? fallback : away) * (knock != 0f ? knock : MeleeKnock));
         }
     }
 }

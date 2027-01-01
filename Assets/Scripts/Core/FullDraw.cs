@@ -134,7 +134,9 @@ namespace Arena
             else if (k == DrawGulps + 1)
             {
                 BroadcastSound(Sfx.DrawKick);
-                if (on && !StaysDown(e))
+                if (on && StaysDown(e))
+                    RockBack(e, dir * DrawShove);
+                else if (on)
                 {
                     KnockEnemy(e, dir * 14f);
                     Launch(e, DrawHop);
@@ -154,7 +156,10 @@ namespace Arena
                     BroadcastFx(FxKind.DartLand, f.Pos, new V2(p.Id, f.Id), DartRed, f.Radius, DartLandTime, Sfx.None);
                     DrawHurts(p, f, DrawRamDmg, way);
                     if (StaysDown(f) || f.Hp <= 0f)
+                    {
+                        RockBack(f, AwayFrom(f.Pos, p.Pos, way) * DrawShove);
                         continue;
+                    }
                     ShoveFrom(f, p.Pos, DrawShove, way);
                     Launch(f, DrawAir, again: true);
                 }

@@ -177,7 +177,7 @@ namespace Arena
             var foes = SnapFoes(p.Id);
             foreach (var e in foes)
             {
-                if (!Targetable(e) || Heavy(e))
+                if (!Targetable(e))
                     continue;
                 V2 rel = e.Pos - p.Pos;
                 if (pulls)
@@ -185,6 +185,11 @@ namespace Arena
                     float d = rel.Length, far = d - s.Pull[2] - e.Radius;
                     if (far <= 0f || d > MeleeReach(p, BoPullReach) + e.Radius)
                         continue;
+                    if (Heavy(e))
+                    {
+                        RockBack(e, rel * (-BoPullSpeed * dt / d));
+                        continue;
+                    }
                     far -= Math.Min(far, far * (1f - (float)Math.Exp(-BoPullEase * dt)) + BoPullSpeed * dt);
                     e.Pos = ClampToArena(p.Pos + V2.FromAngle(rel.Angle - BoPullTurn * far * dt) * (s.Pull[2] + e.Radius + far), e.Radius);
                     continue;
@@ -192,7 +197,10 @@ namespace Arena
                 float along = Dot(rel, dir), ahead = s.Plow[3] + e.Radius * 0.5f;
                 if (Math.Abs(Dot(rel, side)) > s.Plow[2] + e.Radius * 0.5f || along < -4f || along > ahead || BlocksShot(e, p.Pos))
                     continue;
-                e.Pos = ClampToArena(e.Pos + dir * (ahead - along), e.Radius);
+                if (Heavy(e))
+                    RockBack(e, dir * (ahead - along));
+                else
+                    e.Pos = ClampToArena(e.Pos + dir * (ahead - along), e.Radius);
             }
             Free(foes);
             if (!plows)

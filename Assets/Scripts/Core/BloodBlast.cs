@@ -285,10 +285,7 @@ namespace Arena
                         continue;
                     r.Hit.Add(e.Id);
                     HurtEnemy(e, r.Dmg, p.Id);
-                    if (!Heavy(e))
-                    {
-                        ShoveFrom(e, r.From, TideKnock, V2.FromAngle(r.Aim));
-                    }
+                    PushFoeFrom(e, r.From, TideKnock, V2.FromAngle(r.Aim));
                     StackBlast(p, e, r.Press);
                 }
                 dmgSrc = was;

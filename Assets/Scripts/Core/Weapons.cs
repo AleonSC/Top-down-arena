@@ -80,8 +80,8 @@ namespace Arena
                 ScatterSlam(p, b, e);  // Slamfire's sixth blast (Scattergun.cs)
             if (p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
                 return 1f;
-            if (!Heavy(e) && !b.Slam)
-                ShoveFrom(e, p.Pos, ScatterShove * p.Stats.ScatterShoveMult, b.Vel.Normalized());  // slides (Knock.cs)
+            if (!b.Slam)
+                PushFoeFrom(e, p.Pos, ScatterShove * p.Stats.ScatterShoveMult, b.Vel.Normalized());  // slides (Knock.cs)
             return ScatterPointBlank;
         }
 

@@ -199,11 +199,9 @@ namespace Arena
                     BroadcastFx(FxKind.BulwarkBlock, e.Pos - way * (e.Radius * 0.5f), new V2(p.Id, 3), BbSpark, way.Angle, 0.5f, Sfx.Hit);
                     WeaponHurt(e, dmg, p.Id);
                     ModHit(e, p.Id, dmg, Defs.KnightSlash, way);
+                    PushFoe(e, way * BbThrowKnock);
                     if (!Heavy(e))
-                    {
-                        KnockEnemy(e, way * BbThrowKnock);
                         Stun(e, BbThrowStun);
-                    }
                     th.Left--;
                 }
                 Enemy next = null;
@@ -413,8 +411,7 @@ namespace Arena
             bool wasFull = p.BbRam >= BbRamMax - 0.01f;
             p.BbRam = Math.Min(BbRamMax, p.BbRam + BbRamMelee * p.Stats.BbRamMult);
             bool nowFull = !wasFull && p.BbRam >= BbRamMax - 0.01f;
-            if (!Heavy(e))
-                KnockEnemy(e, dir * BbMeleeShove);
+            PushFoe(e, dir * BbMeleeShove);
             p.BbIdle = 0f;
             BroadcastFx(FxKind.BulwarkBlock, p.Pos + dir * BulwarkRadius(p), new V2(p.Id, 2), BbGlow, e.Radius, 0.4f, nowFull ? Sfx.BulwarkFull : Sfx.Clang);
             return true;

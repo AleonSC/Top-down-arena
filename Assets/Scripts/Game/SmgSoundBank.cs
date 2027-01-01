@@ -5,6 +5,7 @@ namespace Arena
     ///   SmgPop   Stitch's last round popping an enemy: a snap, a bright pluck, a puff of air.
     ///   SmgGrab  Mag Dump's hand shutting on a collar: cloth, a dull knock.
     ///   SmgBoot  ... and the boot: a heavy thump and a rush of air.
+    ///   RockBack  not only its own: a push meeting somebody too heavy to move (Core/RockBack.cs): a deep slam, weight going back onto a heel, the other foot down.
     public partial class SoundBank
     {
         void BuildSmg()
@@ -22,6 +23,11 @@ namespace Arena
                 Tone(0.24f, S, 150f, 42f, 0.6f, noise: 0.3f, lowpass: 0.2f, attack: 0.001f, decay: 2.1f),
                 Tone(0.06f, S, 900f, 240f, 0.3f, noise: 1f, lowpass: 0.45f, attack: 0.001f, decay: 3f),
                 Delay(Hiss(0.28f, 400f, 2400f, 0.16f, 0.02f, 1.8f), 0.03f)), 0.75f), 0.08f);
+            Set(Sfx.RockBack, Takes(3, () => Finish(Room(Mix(
+                Tone(0.34f, S, 105f, 31f, 0.75f, noise: 0.35f, lowpass: 0.16f, attack: 0.001f, decay: 1.9f),
+                Tone(0.05f, S, 620f, 150f, 0.35f, noise: 1f, lowpass: 0.4f, attack: 0.001f, decay: 3f),
+                Delay(Tone(0.3f, Osc.Saw, 62f, 48f, 0.12f, noise: 0.5f, lowpass: 0.12f, attack: 0.06f, decay: 1.6f), 0.05f),
+                Delay(Tone(0.16f, S, 84f, 38f, 0.34f, noise: 0.5f, lowpass: 0.18f, attack: 0.002f, decay: 2.6f), 0.3f)), 0.1f), 0.78f)), 0.1f);
         }
     }
 }

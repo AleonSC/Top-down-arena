@@ -168,13 +168,11 @@ namespace Arena
         void LandBsMove(Player p, Enemy e, BsHit h)
         {
             V2 away = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
-            bool moves = !Heavy(e);
             BsHurt(p, e, h.Dmg, away);
             switch (h.Step)
             {
                 case 2:  // Right Cross: a shove
-                    if (moves)
-                        KnockEnemy(e, away * BfShove);
+                    PushFoe(e, away * BfShove);
                     break;
                 case 3:  // Uppercut: thrown in the air
                     Launch(e, BfUpAir, true);
@@ -189,8 +187,8 @@ namespace Arena
                 case 6:  // Grab & Reel: dragged toward you (never into you)
                 {
                     float room = e.Pos.DistanceTo(p.Pos) - e.Radius - p.Def.BodyR - 20f;
-                    if (moves && room > 0f)
-                        KnockEnemy(e, away * -Math.Min(BfPull, room));
+                    if (room > 0f)
+                        PushFoe(e, away * -Math.Min(BfPull, room));
                     break;
                 }
                 case 7:  // Heart Rip: the fists plunge in, then rip its blood out to you

@@ -339,10 +339,10 @@ namespace Arena
                     int n;
                     inside.TryGetValue(e.Id, out n);
                     WispHits(p, e, WispTearDmg + WispTearMore * Math.Max(0, n - 1), h.At);
-                    if (Heavy(e) || e.Hp <= 0f)
+                    if (e.Hp <= 0f)
                         continue;
                     V2 to = p.Pos - e.Pos;
-                    KnockEnemy(e, to.Normalized() * Math.Min(WispHaul, Math.Max(0f, to.Length - 60f)));
+                    PushFoe(e, to.Normalized() * Math.Min(WispHaul, Math.Max(0f, to.Length - 60f)));
                     Launch(e, 0.45f, true);
                 }
                 PropBlast(h.At, WispTearR, p.Id);

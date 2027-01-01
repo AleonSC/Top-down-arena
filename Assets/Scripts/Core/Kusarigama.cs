@@ -282,6 +282,8 @@ namespace Arena
                     Stun(e, haul + KusariNetStun);
                 if (!Heavy(e) && e.Def.Speed > 0f)
                     p.KusariNet.Add(new KusariCaught { Id = e.Id, From = d, To = Math.Min(d, e.Radius + p.Def.BodyR + KusariNetGap + 40f * d / reach), Ang = off });
+                else
+                    RockBack(e, dir * -RockHaul);
             }
             dmgSrc = src;
             if (caught == 0)

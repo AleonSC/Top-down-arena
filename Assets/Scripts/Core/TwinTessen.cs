@@ -242,10 +242,15 @@ namespace Arena
                 {
                     V2 rel = e.Pos - p.Pos;
                     float d = rel.Length, far = d - e.Radius;
-                    if (!Targetable(e) || Heavy(e) || d < 1f || far > TessenMotion.WhReach * TtFar(p) || WallBetween(ActiveLayout, ShiftWallsNow, p.Pos, e.Pos))
+                    if (!Targetable(e) || d < 1f || far > TessenMotion.WhReach * TtFar(p) || WallBetween(ActiveLayout, ShiftWallsNow, p.Pos, e.Pos))
                         continue;
                     V2 dir = rel / d;
                     float to = Math.Max(-TessenMotion.WhPull * dt, Math.Min(0f, TessenMotion.WhNear - d));
+                    if (Heavy(e))
+                    {
+                        RockBack(e, dir * (-TessenMotion.WhPull * dt));
+                        continue;
+                    }
                     e.Pos = ClampToArena(e.Pos + dir * to + dir.Orthogonal() * (TessenMotion.WhRound * dt), e.Radius);
                 }
                 Free(foes);
@@ -321,8 +326,8 @@ namespace Arena
             TtAddBreeze(p, TtBreezeHit);
             if (launch > 0f)
                 Launch(e, launch);
-            if (knock > 0f && !Heavy(e))
-                KnockEnemy(e, away * knock);
+            if (knock > 0f)
+                PushFoe(e, away * knock);
             MeleeBiteCue(p);
             MeleeWeightCue(p, 1, dmg);
         }

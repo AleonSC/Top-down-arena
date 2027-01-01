@@ -74,11 +74,7 @@ namespace Arena
                 hits++;
                 HurtEnemy(e, hit, p.Id);
                 ModHit(e, p.Id, hit, Defs.HolyShot, V2.FromAngle(aim));  // weapon mods ride the blast
-                if (!Heavy(e))
-                {
-                    V2 away = d > 1f ? rel / d : V2.FromAngle(aim);
-                    KnockEnemy(e, away * push);  // slides (Knock.cs)
-                }
+                PushFoe(e, (d > 1f ? rel / d : V2.FromAngle(aim)) * push);  // slides (Knock.cs)
                 // Knock a tiny health orb loose now and then.
                 if (e.T >= e.ShedT && rng.NextDouble() < ShedChance)
                 {
@@ -187,6 +183,8 @@ namespace Arena
                         e.Pos = ClampToArena(e.Pos - rel / d * Math.Min(d - stop, speed * dt), e.Radius);
                     Slow(e, 0.2f, RepelPullSlow);
                 }
+                else
+                    RockBack(e, rel * (-speed * dt / d));
                 if (!sting)
                     continue;
                 if (BlocksShot(e, p.Pos))

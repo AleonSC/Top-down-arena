@@ -269,8 +269,7 @@ namespace Arena
                     continue;
                 Stun(e, GatherStun);
                 Launch(e, HbAir(GatherUp));
-                if (!Heavy(e))
-                    KnockEnemy(e, away * GatherKnock);
+                PushFoe(e, away * GatherKnock);
             }
             StaffMend(p, GatherBurstHeal + p.Stats.StaffHealBonus, GatherReach, p.Pos, 3);
         }

@@ -213,9 +213,12 @@ namespace Arena
                 Daze(e);
             if (b.Stun > 0f && !e.Def.IsBoss)
                 Stun(e, b.Stun);
-            if (StaysDown(e))
-                return;
             float shove = p.Stats.WcShoveMult;
+            if (StaysDown(e))
+            {
+                RockBack(e, (b.Shape == WcShape.Dash || b.Shape == WcShape.Clap ? way * RockHaul : way * (b.Push * shove)));
+                return;
+            }
             switch (b.Shape)
             {
                 case WcShape.Ram:  // carried out on its nose

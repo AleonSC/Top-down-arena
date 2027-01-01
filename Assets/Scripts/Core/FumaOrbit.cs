@@ -332,7 +332,10 @@ namespace Arena
             if (e.Hp <= 0f)
                 return;
             if (StaysDown(e))
+            {
+                RockBack(e, go);
                 return;
+            }
             if (stun > 0f)
                 Stun(e, stun);
             KnockEnemy(e, go);
@@ -430,6 +433,7 @@ namespace Arena
                 if (StaysDown(e))
                 {
                     FumaStrike(p, e, dmg, V2.Zero, 0f, 0f);
+                    RockBack(e, AwayFrom(e.Pos, p.Pos, dir) * (haul ? -RockHaul : RockHaul));
                     continue;
                 }
                 if (used == all)

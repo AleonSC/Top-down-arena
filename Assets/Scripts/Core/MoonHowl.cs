@@ -47,8 +47,7 @@ namespace Arena
                     if (!Targetable(e) || !o.Stunned.Add(e.Id) || e.Def.IsBoss)
                         continue;
                     Stun(e, MoonStun + p.Stats.HowlStunBonus);
-                    if (!Heavy(e))
-                        ShoveFrom(e, o.HowlAt, MoonShove);
+                    PushFoeFrom(e, o.HowlAt, MoonShove);
                 }
             if (o.HowlT < MoonHunt)
                 return;

@@ -192,7 +192,10 @@ namespace Arena
                 if (hurt > had)
                     HurtEnemy(e, hurt - had, owner);
                 if (Heavy(e) || e.Def.Mini || e.Hp <= 0f)
+                {
+                    RockBack(e, AwayFrom(e.Pos, at - drift, drift.IsZero ? new V2(1f, 0f) : drift.Normalized()) * push);
                     continue;
+                }
                 KnockEnemy(e, AwayFrom(e.Pos, at - drift, drift.IsZero ? new V2(1f, 0f) : drift.Normalized()) * (push * (1f - 0.5f * k)) + drift);
                 if (kind == NadeLast || kind == NadeRainLast)
                     Launch(e, kind == NadeLast ? GlAir : RainAir);
@@ -211,6 +214,8 @@ namespace Arena
                     continue;
                 float d = e.Pos.DistanceTo(b.Pos), k = Math.Min(1f, d / Math.Max(1f, b.Splash));
                 HurtEnemy(e, b.Dmg * (1f - (1f - GlEdge) * k), b.Owner);
+                if (Heavy(e))
+                    RockBack(e, AwayFrom(e.Pos, b.Pos, b.Vel.Normalized()) * (GlShove * (1f - 0.5f * k)));
                 if (!e.Def.IsBoss && !e.Def.Mini && d > 0.5f)
                     KnockEnemy(e, (e.Pos - b.Pos) * (GlShove * (1f - 0.5f * k) / d));
             }
