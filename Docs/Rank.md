@@ -2,7 +2,7 @@
 
 Status: **built** (Nov 2026, protocol 135): `Core/Rank.cs`, the profile fields, the `rank` test suite, the results strip,
 the lobby badge and frame, the menu chip, Records > Rank, the Ember and Gold trails (Frost, Storm, Void and Prism added later, protocol 136; Light Cycle 139) and the Dusk Grid background.
-Mockups: [`Mockups/rank-screens.html`](Mockups/rank-screens.html) (https://claude.ai/artifact/6jPzqJeT4sFbfWhm1Ewkf9).
+Mockups: `Mockups/rank-screens.html` (https://claude.ai/artifact/6jPzqJeT4sFbfWhm1Ewkf9).
 **The badge is the "Engraved crest" (option A of `Docs/Mockups/rank-badges.html`): a bevelled shield with level marks under the number, wings from rank 30, a star from 50 and three from 150, drawn procedurally in `RankLook.cs`. (Earlier: style B, a pixel shield.)** All numbers below are placeholders to tune now that
 it's playable. What was built differently from the mockup is listed under "As built".
 
@@ -219,7 +219,7 @@ From the mockup, in priority order:
 - **Menu chip** (reworked Nov 2026): a generic player figure (no role or class: those are picked in the lobby), your
   name, your rank title and number, the XP bar under them and the badge on the right. It uses your equipped frame
   for its rim. Click the name to rename; click anywhere else on it to open your cosmetics window.
-- **Cosmetics window** (`Game/CosmeticsUi.cs`): look C, the drawer, from [`Mockups/customization.html`](Mockups/customization.html)
+- **Cosmetics window** (`Game/CosmeticsUi.cs`): look C, the drawer, from `Mockups/customization.html`
   (https://claude.ai/artifact/GXoYicaHt5JUazDpKnkfPU): a drawer with your rank and a row per category (Frame, Trail,
   Background, Reward ladder), and the open one on the right with a live preview, how others see you, and the Equip
   list. "Your pick" for the background goes back to the one you had before Dusk Grid. The "example" tiles in the mockup

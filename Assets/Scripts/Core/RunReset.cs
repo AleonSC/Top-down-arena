@@ -15,6 +15,8 @@ namespace Arena
             ammoKicks.Clear(); roarRuns.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
             dolls.Clear();
+            draws.Clear();
+            dartFlocks.Clear();
             fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
             freezeWaves.Clear(); shockRuns.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
@@ -74,6 +76,8 @@ namespace Arena
         void ResetLocalCooldowns()
         {
             strawDollLocalCd = weightLocalCd = 0f;
+            drawT = -1f;
+            System.Array.Clear(hemoAltCd, 0, hemoAltCd.Length);
             ResetBullLocal();  // Bulldoze.cs
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = danceLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;

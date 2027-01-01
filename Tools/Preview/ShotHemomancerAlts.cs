@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// HEMOALT=pool|bond|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
+// HEMOALT=pool|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
 // real game, the Alt pressed through the weapon-action key and the shot taken HEMOALTT s later (defaults below):
 //   pool    Gore Mortar: a pool under four grunts erupts (0.2)
-//   bond    Transfusion Darts: Blood Bond on a hurt teammate, darts flying into them (1.2)
 //   snap    Vein Tether: the beam held 2.2 s on a grunt, then Snap (0.14)
 // Use with `ZOOM=1.6 shot.sh x hud 1 6 3` (3 players: the teammates).
 static partial class Shot {
@@ -25,7 +24,7 @@ static partial class Shot {
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
     bool tank = which == "pool";
-    WeaponId wid = which == "pool" ? WeaponId.GoreMortar : which == "bond" ? WeaponId.TransfusionDarts : WeaponId.VeinTether;
+    WeaponId wid = which == "pool" ? WeaponId.GoreMortar : WeaponId.VeinTether;
     me.Kit = Kit.Hemomancer; me.Role = tank ? Role.Tank : Role.Healer; me.Def = Defs.Get(me.Role);
     me.Weapon = Array.Find(Defs.Weapons, w => w.Id == wid);
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
@@ -51,12 +50,6 @@ static partial class Shot {
         make(EnemyType.Grunt, spot + new V2(10f, -200f), true);
         addZone.Invoke(gm, new object[] { ZoneKind.BloodPool, me, spot, Game.ClotPoolRadius, Game.ClotPoolTime + 3f });
         aim = spot; after = 0.2f;
-        break;
-      case "bond":
-        if (mates.Count > 0) { mateAt[0] = home + new V2(250f, -90f); mates[0].Hp = mates[0].MaxHp * 0.45f; }
-        if (mates.Count > 1) mateAt[1] = home + new V2(-200f, 170f);
-        make(EnemyType.Grunt, home + new V2(420f, 120f), true);
-        aim = mateAt[0]; pressAt = 0.3f; fire = true; fireFrom = 0.5f; after = 1.2f;
         break;
       default:  // snap
         make(EnemyType.Grunt, home + new V2(240f, -20f), true);

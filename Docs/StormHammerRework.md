@@ -22,7 +22,7 @@ Rules `Core/StormHammer.cs`, times and poses `Core/StormHammerMotion.cs`, moves 
 
 ## Mockup: the pick page
 <https://claude.ai/artifact/FiJWVQig3yjakiLn18ZFMU>. Picks are in its db (`picks`): `alt-god`, `alt-storm`, `alt-slam`, `alt-bolt` or `today` (the Alt), `chain-throws` (the chain built).
-Clips: `Tools/Preview/stormmock.sh 1 <clip> ...`; `today` plays the built one in the game, the rest is acted out.
+The mockups' code is gone (git history has it).
 Damage and times below were first guesses. Before the rework: a throw 40 every 0.7 s; Alt, Thunder Slam, 40 in 280 px every 6 s.
 
 | Clip | The chain | What | First guess |

@@ -7,7 +7,7 @@ namespace Arena
     /// that runs to its hands and off them. The effects themselves are their own looks' (BloodBlastLook.cs, ...); the poses are HemoClips.cs's.
     /// Each frame (HmTick, from UpdateJuice) a player's pose is made in three layers: how it stands with that weapon (HmGuardOf), what it's holding on to
     /// (HmHoldNow: a tether, a drawn mortar, a spray), and the move it's in (HmPlay), each from wherever the last one left it.
-    /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a shot (HmShot), a replicated state (HmWatch).
+    /// What starts a move is only what every screen can see: an effect or a cast's name (HmSee), a replicated state (HmWatch).
     /// The pose is the Katana's kind (KtBody), so BmHero and HeroLean take it as theirs; the hands are given in PvFigureArms and what they hold is
     /// turned with them in WpHeld. Not from above, not in first person.
     public partial class ArenaApp
@@ -28,7 +28,7 @@ namespace Arena
             // as last seen
             public readonly int[] Es = new int[2];
             public int Combo, Stage, Foe, Beats;
-            public float DrawT, ShotAt = -9f;
+            public float DrawT;
             public bool Wall, Spray, Sunk, Leash;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
@@ -161,11 +161,14 @@ namespace Arena
                 {
                     int what = Mathf.RoundToInt(fx.Pos2.X);
                     var p = BlbOwner(what / 16);
-                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : what % 16 == Game.HaBond ? HmMove.Bond : HmMove.TetherSnap;
+                    var move = what % 16 == Game.HaPool ? HmMove.PoolBurst : HmMove.TetherSnap;
                     if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
                         HmPlay(p, move, fx.T);
                     break;
                 }
+                case FxKind.DartSwing: case FxKind.FullDraw:
+                    DtSee(fx);  // (DartMoves.cs)
+                    break;
                 case FxKind.VolleySwing: case FxKind.CrimsonMaw:
                     SvSee(fx);  // SanguineMoves.cs
                     break;
@@ -211,19 +214,6 @@ namespace Arena
             }
         }
 
-        /// A new shot of its own (SeeShot): the syringe kicks, faster the faster they come.
-        void HmShot(Player p, Bullet b)
-        {
-            if (!HmHas(p) || p.Weapon.Id != WeaponId.TransfusionDarts)
-                return;
-            var h = HmBodyOf(p);
-            float now = KtClock, gap = now - h.ShotAt;
-            if (gap < 0.03f)
-                return;  // (one of a fan)
-            h.ShotAt = now;
-            HmPlay(p, HmMove.Dart, 0f, Mathf.Clamp(0.18f / Mathf.Max(0.05f, gap), 1f, 3f));
-        }
-
         /// What it's holding on to now, and (the Charge's) how far.
         HmHold HmHoldNow(Player p, out float by)
         {
@@ -263,7 +253,7 @@ namespace Arena
             var guard = HmGuardOf(p.Weapon.Id);
             if (first)
             {
-                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp; b.ShotAt = -9f;
+                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp;
                 foreach (var path in b.Trails)
                     path.Clear();
                 b.Drops.Clear();
@@ -337,6 +327,8 @@ namespace Arena
             HmFlail(p, v, quiet);
             if (b.Move >= HmMove.Flail2 && b.Move <= HmMove.Flail4)
                 HmSpin(p, v, t);
+            if (b.Move == HmMove.FullDraw)
+                DtFace(p, v, t);  // (DartMoves.cs)
 
             // its feet: the move's or the hold's, unless it's walking
             if (dt > 0f)
@@ -593,6 +585,6 @@ namespace Arena
 
         /// Whether its right hand's weapon is itself a ball of blood.
         static bool HmFull(WeaponId w) =>
-            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils || w == WeaponId.TransfusionDarts;
+            w == WeaponId.SanguineOrb || w == WeaponId.Implosion || w == WeaponId.NeedleSwarm || w == WeaponId.GoreMortar || w == WeaponId.VeinTether || w == WeaponId.LeechTendrils;
     }
 }

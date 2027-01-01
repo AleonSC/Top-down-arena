@@ -281,6 +281,7 @@ namespace Arena
             DrawLeeches();     // the Leech Tendrils' Thresher and Swallow Whole (Views/Models/LeechMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
+            DrawDarts(t);      // the Transfusion Darts in the air, in bodies and in their ring, Full Draw (Views/Models/DartMoves.cs)
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
             DrawSwarms(t);     // the Needle Swarm: its ring, Murmuration and the Iron Maiden (Views/Models/SwarmMoves.cs)
             DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)

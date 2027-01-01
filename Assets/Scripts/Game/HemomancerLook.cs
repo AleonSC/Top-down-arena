@@ -8,7 +8,6 @@ namespace Arena
     {
         static readonly Rgba BloodRed = new Rgba(0.85f, 0.1f, 0.18f);
         static readonly Rgba BloodDark = new Rgba(0.35f, 0.03f, 0.08f);
-        static readonly Rgba Bone = new Rgba(0.95f, 0.9f, 0.82f);
 
         /// A blood mage's Blood Price glow, Clot plating and ability feedback over the model.
         void DrawHemomancer(Player p, float r, float t, Rgba col)
@@ -171,41 +170,6 @@ namespace Arena
             }
         }
 
-        /// Where a tendril that leaves `p` toward `angle` starts: across its front; in the 3D view out of its hand, fanning from the palm.
-        V2 HmRoots(Player p, float angle, out float z)
-        {
-            V2 front = p.Disp + V2.FromAngle(angle) * p.Def.BodyR, palm = HmFrom(p, 1, front, out z, 6f);
-            return palm + V2.FromAngle(p.Aim).Orthogonal() * (z == EfHand ? 0f : 9f * Mathf.Sin(angle - p.Aim));
-        }
-
-        static V2 Bezier(V2 a, V2 b, V2 c, float u) => a * ((1f - u) * (1f - u)) + b * (2f * u * (1f - u)) + c * (u * u);
-
-        /// One tendril along a curve from root to tip: a dark rim, a crimson core and a pale sheen, thinning from
-        /// `w0` to `w1`, rippling along its length (`phase`) but fixed at both ends.
-        void DrawTendril(V2 root, V2 bend, V2 tip, float w0, float w1, float phase, float alpha)
-        {
-            const int n = 14;
-            var c = Defs.BulletColor(Defs.LeechShot);
-            V2 prev = root;
-            for (int i = 1; i <= n; i++)
-            {
-                float u = i / (float)n;
-                V2 at = Bezier(root, bend, tip, u), along = at - Bezier(root, bend, tip, u - 1f / n);
-                V2 side = along.IsZero ? new V2(0f, 0f) : along.Normalized().Orthogonal();
-                V2 pt = at + side * (3f * Mathf.Sin(u * 9f - phase) * Mathf.Sin(u * MathX.Pi));
-                float w = w0 + (w1 - w0) * u;
-                Line(prev, pt, w + 2.5f, BloodDark.WithAlpha(0.9f * alpha));
-                Circle(pt, (w + 2.5f) / 2f, BloodDark.WithAlpha(0.9f * alpha), 6);
-                Line(prev, pt, w, c.WithAlpha(alpha));
-                Circle(pt, w / 2f, c.WithAlpha(alpha), 6);
-                if (u < 0.7f)
-                    Line(prev, pt, w * 0.3f, new Rgba(1f, 0.7f, 0.72f, 0.6f * alpha));
-                if (i % 4 == 2)  // a thorn
-                    Line(pt, pt + side * (w * 0.5f + 3f) + (pt - prev) * 0.6f, 1.2f, Bone.WithAlpha(0.7f * alpha));
-                prev = pt;
-            }
-        }
-
         /// A Hemomancer's shield (Blood Shell; Blood Gift cast alone): plates of clotted blood around them, fewer and
         /// cracking as it's worn down, with a glossy sheen.
         void DrawBloodShellOn(Player p, float t)
@@ -331,6 +295,8 @@ namespace Arena
                     break;
                 case Defs.LeechShot:
                 case Defs.TransfuseShot:  // a long dart of blood
+                    if (b.Kind == Defs.TransfuseShot && Ef3D)
+                        break;  // (a glass one: Views/Models/DartMoves.cs)
                     TaperTrail(b, 9, 6f, rim, 0.55f);
                     if (ShotFlies("SwarmNeedle", b))  // (the 3D view: Views/Models/ShotModels.cs)
                     {

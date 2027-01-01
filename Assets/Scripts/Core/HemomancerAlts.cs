@@ -13,9 +13,8 @@ namespace Arena
     /// The Hemomancer's late Alts' host state (LateAlts.cs).
     public partial class Player
     {
-        public float HmPoolAt, HmSwallowAt, HmBondAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
-        public int BondTo;     // host: Blood Bond: the ally you're tethered to (while BondT runs)
-        public float BondT;    // host: Blood Bond's time left
+        public float HmPoolAt, HmSwallowAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
+        public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (ThirstyDarts.cs)
         public readonly List<VeinSnapHit> SnapLog = new List<VeinSnapHit>();  // host: Vein Tether's beam ticks of the last SnapWindow s
     }
 
@@ -24,21 +23,18 @@ namespace Arena
     ///   - Gore Mortar, Burst Pool (WeaponAlt.BurstPool): the newest Blood Pool you made erupts, BurstPoolDmg to every enemy in it,
     ///     taunting them BurstPoolTaunt s; the pool is used up. No pool out: nothing, no cooldown.
     ///   - Leech Tendrils, Swallow Whole (WeaponAlt.SwallowWhole): its own file and effect, SwallowWhole.cs.
-    ///   - Transfusion Darts, Blood Bond (WeaponAlt.BloodBond): a tether to the ally nearest the cursor within BondReach of you for
-    ///     BondTime s: your darts heal them BondHealMult times (BondHeal, from HealAllyHit), and BondShare of the damage they take
-    ///     moves onto you (BondSoak, from Damage), never past your blood floor. No ally in reach: nothing.
+    ///   - Transfusion Darts, Full Draw (WeaponAlt.FullDraw): FullDraw.cs has its rules; only the press and the cooldown are here.
     ///   - Sanguine Orb, the Crimson Maw (WeaponAlt.CrimsonMaw): its own file and effect, CrimsonMaw.cs.
     ///   - Vein Tether, Snap (WeaponAlt.VeinSnap): the beam breaks; what it dealt in the last SnapWindow s (SnapNote, from
     ///     ResolveBeams) lands again at once on what it's on (else the last enemy it hit), healing as the beam does, and the beam
     ///     can't fire for SnapLock s.
-    /// Every screen draws them from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaPool..HaSnap) + 16 x the
-    /// Hemomancer's id, Pos2.Y the other end (the enemy or ally's id).
+    /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaPool..HaSnap) + 16 x the
+    /// Hemomancer's id, Pos2.Y the other end (the enemy's id).
     public partial class Game
     {
         public const float BurstPoolCd = 5f, BurstPoolDmg = 50f, BurstPoolTaunt = 2f;
-        public const float BondCd = 12f, BondTime = 5f, BondReach = 400f, BondHealMult = 2f, BondShare = 0.5f;
         public const float SnapCd = 6f, SnapWindow = 2f, SnapLock = 0.5f;
-        public const int HaPool = 1, HaBond = 3, HaSnap = 5;  // FxKind.HemoAlt's kinds
+        public const int HaPool = 1, HaSnap = 5;  // FxKind.HemoAlt's kinds
         public const float HaPoolFx = 0.9f;
 
         /// FxKind.HemoAlt's Pos2.X: which Alt, and whose.
@@ -47,8 +43,8 @@ namespace Arena
         public static int HaOwner(Effect fx) => (int)fx.Pos2.X >> 4;
 
         static readonly WeaponId[] HaWeapons = { WeaponId.GoreMortar, WeaponId.LeechTendrils, WeaponId.TransfusionDarts, WeaponId.SanguineOrb, WeaponId.VeinTether };
-        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.SwallowWhole, WeaponAlt.BloodBond, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
-        static readonly float[] HaCds = { BurstPoolCd, SwallowCd, BondCd, CrimsonMawCd, SnapCd };
+        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.SwallowWhole, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
+        static readonly float[] HaCds = { BurstPoolCd, SwallowCd, DrawCd, CrimsonMawCd, SnapCd };
         readonly float[] hemoAltCd = new float[5];  // your own game: until each is ready again
 
         static int HaSlot(WeaponId id) => Array.IndexOf(HaWeapons, id);
@@ -58,10 +54,17 @@ namespace Arena
         {
             for (int i = 0; i < hemoAltCd.Length; i++)
                 hemoAltCd[i] = Math.Max(0f, hemoAltCd[i] - dt);
+            LocalFullDraw(me, dt);  // the dash of one under way (FullDraw.cs)
             int k = HaSlot(me.Weapon.Id);
             if (!pressed || k < 0 || hemoAltCd[k] > 0f || !HaCanLocal(me, k, aimAt))
                 return false;
             hemoAltCd[k] = HaCds[k];
+            if (k == 2)
+            {
+                var e = DrawPick(me, aimAt);
+                StartFullDraw(e);
+                aimAt = e.Pos;  // (so the host picks the same one)
+            }
             if (IsHost)
                 HostWeaponDash(MyId, HaKinds[k], aimAt);
             else
@@ -80,7 +83,7 @@ namespace Arena
             switch (k)
             {
                 case 0: return NewestPool(me) != null;
-                case 2: return BondPick(me, aimAt) != null;
+                case 2: return CanFullDraw(me, aimAt);
                 default: return true;
             }
         }
@@ -97,7 +100,7 @@ namespace Arena
             {
                 case 0: HostBurstPool(p); break;
                 case 1: HostSwallow(p); break;
-                case 2: HostBloodBond(p, target); break;
+                case 2: HostFullDraw(p, target); break;
                 case 3: HostCrimsonMaw(p, target); break;
                 case 4: HostSnap(p, target); break;
             }
@@ -125,25 +128,13 @@ namespace Arena
             return null;
         }
 
-        /// Host, every tick: Blood Bonds run out (or break when either of you goes down); the Crimson Maws chew on, the great leeches swallow.
+        /// Host, every tick.
         void TickHemomancerAlts(float dt)
         {
-            foreach (var p in Players.Values)
-            {
-                if (p.BondT <= 0f)
-                    continue;
-                Player q;
-                p.BondT -= dt;
-                if (p.Downed || !Players.TryGetValue(p.BondTo, out q) || q.Downed)
-                    p.BondT = 0f;
-                if (p.BondT <= 0f)
-                {
-                    p.BondT = 0f;
-                    p.BondTo = 0;
-                }
-            }
-            TickCrimsonMaws(dt);  // (CrimsonMaw.cs)
-            TickGulps(dt);  // (SwallowWhole.cs)
+            TickDartsOut(dt);    // the Transfusion Darts in somebody, and those on their way down (ThirstyDarts.cs)
+            TickFullDraws(dt);   // FullDraw.cs
+            TickCrimsonMaws(dt);  // CrimsonMaw.cs
+            TickGulps(dt);       // the great leeches: SwallowWhole.cs
         }
 
         // --- Gore Mortar: Burst Pool -------------------------------------------------------------
@@ -192,70 +183,6 @@ namespace Arena
                     boss |= e.Def.IsBoss;
                 }
             return g.Tap(n >= 2 || boss, 1f);
-        }
-
-        // --- Transfusion Darts: Blood Bond ----------------------------------------------------------
-
-        /// The ally a Blood Bond would tether `p` to: the one nearest the cursor of those within BondReach of you.
-        Player BondPick(Player p, V2 cursor)
-        {
-            Player best = null;
-            foreach (var q in Players.Values)
-                if (q != p && !q.Downed && q.Pos.CloserThan(p.Pos, BondReach) && (best == null || q.Pos.DistanceSq(cursor) < best.Pos.DistanceSq(cursor)))
-                    best = q;
-            return best;
-        }
-
-        void HostBloodBond(Player p, V2 cursor)
-        {
-            var q = BondPick(p, cursor);
-            if (q == null || hostClock < p.HmBondAt)
-                return;
-            p.HmBondAt = hostClock + BondCd;
-            p.BondTo = q.Id;
-            p.BondT = BondTime;
-            BroadcastFx(FxKind.HemoAlt, p.Pos, new V2(HaCode(HaBond, p.Id), q.Id), Defs.BulletColor(Defs.TransfuseShot), BondTime, BondTime, Sfx.BloodGiftTransfuse);
-        }
-
-        /// From HealAllyHit: a Transfusion Dart on the ally its thrower is bonded to heals BondHealMult times.
-        float BondHeal(Bullet b, Player q)
-        {
-            Player p;
-            return b.Kind == Defs.TransfuseShot && Players.TryGetValue(b.Owner, out p) && p.BondT > 0f && p.BondTo == q.Id ? BondHealMult : 1f;
-        }
-
-        /// From Damage: BondShare of a hit on a bonded ally moves onto the Hemomancer who bonded them, as far as their blood floor
-        /// lets them pay. Returns what's left for the ally.
-        float BondSoak(Player q, float amount)
-        {
-            if (amount <= 0f)
-                return amount;
-            foreach (var p in Players.Values)
-            {
-                if (p == q || p.BondT <= 0f || p.BondTo != q.Id || p.Downed)
-                    continue;
-                float paid = Math.Max(0f, Math.Min(amount * BondShare, p.Hp - HealthFloor(p)));
-                if (paid <= 0f)
-                    continue;
-                p.Hp -= paid;
-                amount -= paid;
-                if (paid >= 2f)
-                    BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), paid, 0.55f, Sfx.None);
-            }
-            return amount;
-        }
-
-        /// WeaponDef.BotAlt: Blood Bond on the most hurt ally near you when they're under half health.
-        static bool TransfusionDartsBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var q = v.Lowest;
-            if (late || q == null || q == v.Me || q.Downed || q.Hp > q.MaxHp * 0.5f || !q.Pos.CloserThan(v.Me.Pos, BondReach * 0.9f)
-                || g.HemomancerAltCd(WeaponId.TransfusionDarts) > 0f || v.Me.Hp < v.Me.MaxHp * 0.5f)
-                return false;
-            if (!g.Tap(true, 1f))
-                return false;
-            aimAt = q.Pos;
-            return true;
         }
 
         // --- Vein Tether: Snap ---------------------------------------------------------------------

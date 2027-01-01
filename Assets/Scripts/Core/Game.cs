@@ -2174,6 +2174,8 @@ namespace Arena
                     ClearSpiritFan(p);
                 if ((p.Pin.Swing >= 0 || p.Pin.Step != 0) && (p.Downed || p.Weapon.Id != WeaponId.AcupunctureNeedles))
                     ClearPincushion(p);  // AcupunctureNeedles.cs
+                if ((p.Thirst.Swing >= 0 || p.Thirst.Step != 0 || p.Thirst.In.Count > 0) && (p.Downed || p.Weapon.Id != WeaponId.TransfusionDarts))
+                    ClearThirstyDarts(p);  // ThirstyDarts.cs
                 if (p.Weapon.Id == WeaponId.WispLantern)
                 {
                     string wispSrc = CreditTo("weapon");
@@ -2276,6 +2278,8 @@ namespace Arena
                     FanTrigger(p);  // Updraft: draw, lift, downburst (SpiritFan.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
                     TickPincushion(p, dt);  // two throws, the leap, the palm thrust (AcupunctureNeedles.cs)
+                else if (p.Weapon.Id == WeaponId.TransfusionDarts)
+                    TickThirstyDarts(p, dt);  // two throws, the run-up, the tear (ThirstyDarts.cs)
                 else if (p.Weapon.Id == WeaponId.WispLantern)
                     WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.ChainLight)

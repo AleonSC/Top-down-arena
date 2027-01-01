@@ -2,7 +2,7 @@
 
 **Status: Iron Lion is built** (the owner's pick, Jan 1 2027, with the note "i want it to aggro enemies on you still"). The other four options stay mockups. Pick page: https://claude.ai/artifact/9X1bjR7iaCUfoHfsXcp3s9 (picks in its `db`, collection `picks`)
 
-Clips: `Tools/Preview/roarmock.sh 1 <id> ...` (`ShotRoarMock.cs`; preview only).
+The mockups' code is gone (git history has it).
 
 ## Built: Iron Lion
 

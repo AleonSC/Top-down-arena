@@ -48,7 +48,7 @@ struct enumerables: no allocation, they nest, and `HurtEnemy` inside one is safe
    walls never push you; the Blood Wall still drains its caster as before.
 7. **Marks and other states** (done): each tick a stand-in runs the same status ticks as an enemy (burns, incendiary pools,
    bleeds, poison, venom, wet, bone cages, every class's `TickEnemy` hook), so their damage, timers and stacks work as on an
-   enemy. Holds (Leech Tendrils' grasp, a bone cage, the Heart Lift) are a stun; wet is a slow, and a wet player draws
+   enemy. Holds (the Leech Tendrils' grip, a bone cage, the Heart Lift) are a stun; wet is a slow, and a wet player draws
    Tsunami's arcs; marks (`MarkMult`), a Searchlight and the attacker's damage cards (Blood Price, Vein Tithe, Execute,
    Graviton Rounds, crits, cast power) raise PvP hits (`PvpHitMult`). After a PvP stun a player can't be stunned again for
    `PvpStunImmune` (1.5 s past its end).

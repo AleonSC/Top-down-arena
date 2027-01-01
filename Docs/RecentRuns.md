@@ -1,6 +1,6 @@
 # Recent runs (Records tab with graphs)
 
-Status: **all four phases built** (phase 1 Nov 2026, protocol unchanged; phases 2-4 Nov 30, protocol 575). Mockup: [`Mockups/recent-runs.html`](Mockups/recent-runs.html)
+Status: **all four phases built** (phase 1 Nov 2026, protocol unchanged; phases 2-4 Nov 30, protocol 575). Mockup: `Mockups/recent-runs.html`
 (https://claude.ai/artifact/UE1ttduAmFgTuTaE7ZLeGr). Protocol version when written: 167.
 
 A fifth Records row, **Recent runs**: a strip of your last runs, and for the one you pick, stat tiles and graphs of

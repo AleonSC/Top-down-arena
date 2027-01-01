@@ -510,6 +510,7 @@ namespace Arena
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
+            DartTick();    // the Transfusion Darts in bodies, and Full Draw's blows (Views/Models/DartMoves.cs)
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
@@ -624,6 +625,7 @@ namespace Arena
             }
             ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
+            DartFeel(fx, me);    // the Transfusion Darts sticking, torn out and coming down (Views/Models/DartMoves.cs)
             NeedleFeel(fx, me);  // the Acupuncture Needles' palm thrust and the Straw Doll's stabs (Views/Models/NeedleMoves.cs)
             SwarmFeel(fx, me);  // the Needle Swarm's broken needles, passes and Iron Maiden (Views/Models/SwarmMoves.cs)
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
@@ -887,8 +889,6 @@ namespace Arena
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) || owner.Weapon.Id == WeaponId.TwinPistols ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
                 s.Bounced = owner != null && ShotBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
                 fromGun = fromGun && !s.Bounced;
-                if (fromGun)
-                    HmShot(owner, b);  // (HemoMoves.cs)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
                 if (fromGun)
                     SmShot(owner, b);  // (Views/Models/SummonerMoves.cs)
