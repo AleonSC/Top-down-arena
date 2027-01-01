@@ -37,7 +37,7 @@ namespace Arena
                 DrawPhaseShift(p, t);  // MoveSwapsLook.cs  // Vein Rush's pool under you while you draw the vein (VeinRushLook.cs)
             if (p.Id == game.MyId && fxOn)
                 DrawDashStreak(p, t);  // Comet Streak (SoldierLooks.cs)
-            else if (p.Id == game.MyId && game.DashT > 0f)
+            else if (p.Id == game.MyId && game.DashT > 0f && !game.TideHasMe)
                 Circle(p.Disp - game.DashDir * 18f, r * 0.8f, col.WithAlpha(0.25f), 20);
             // The footprint: a faint disc and a ring in the role's colour, the size of what the body can be hit by.
             // The model (CharacterModels.cs) is drawn over it in the class's own colours, and a downed player is a grey disc.

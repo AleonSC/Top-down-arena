@@ -19,7 +19,7 @@ static partial class Shot {
     foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", BlastMocks.Zoom.ToString(inv)), inv); V2 look = BlastMocks.Look;
-    int from = q.Length > 2 ? int.Parse(q[2]) : Mathf.RoundToInt(m.Real(BlastMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? 330 : Mathf.RoundToInt(m.Real(BlastMocks.To) * 60f), n = 0;
+    int from = q.Length > 2 ? int.Parse(q[2]) : Mathf.RoundToInt(m.Real(BlastMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? 490 : Mathf.RoundToInt(m.Real(BlastMocks.To) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
     ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; if (today) ArenaApp.LkLifts.Clear(); ArenaApp.BzPaint();
@@ -28,9 +28,9 @@ static partial class Shot {
       if (today) {
         int at = i; g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
         foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-        HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = at >= 8 && at < 200, WeaponAction = at >= 228 && at < 232 };
+        HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = at >= 8 && at < 300, WeaponAction = at >= 344 && at < 348 };
         for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = e.MaxHp; V2 back = home + LightMocks.XY(m.Foes[k].Stand) - e.Pos; if (e.StunT <= 0f && e.AirT <= 0f && back.Length > 2f) e.Pos += back.Normalized() * 1.6f; }
-        Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos; me.Pos = me.Disp = home;
+        Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos; if (at < 340) me.Pos = home; me.Disp = me.Pos;
       } else {
         g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear();
         foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
@@ -48,7 +48,7 @@ static partial class Shot {
       }
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look + new V2(eye, 0f) - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? (i < 228 ? "IN THE GAME  Fire, held" : "IN THE GAME  Alt: Crimson Tide") : BlastMocks.Say(t)); }
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? (i < 340 ? "IN THE GAME  Fire, held" : "IN THE GAME  Alt: Crimson Tide") : BlastMocks.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }

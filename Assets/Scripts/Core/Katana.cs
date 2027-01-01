@@ -395,6 +395,11 @@ namespace Arena
                 ResetBulwarkChain(p);  // BulwarkBarrier.cs
                 return;
             }
+            if (p.Weapon.Id == WeaponId.BloodBlast)
+            {
+                StopBlastStep(p);  // a step that hasn't landed is taken back (BloodBlast.cs)
+                return;
+            }
             if (p.Weapon.Id == WeaponId.BloodLash)
             {
                 ResetLashChain(p);  // BloodLash.cs

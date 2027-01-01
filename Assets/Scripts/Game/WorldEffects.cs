@@ -112,8 +112,7 @@ namespace Arena
             d[(int)FxKind.FtBurst] = (fx, f, t) => { };  // drawn with the streams (FlameStreamLook.cs)
             d[(int)FxKind.ArcBall] = (fx, f, t) => DrawArcBallPlain(fx);  // StaticShockLook.cs (Visual effects on: the glow pass)
             d[(int)FxKind.ArcBurst] = (fx, f, t) => DrawArcBurstPlain(fx);
-            d[(int)FxKind.BlastCut] = (fx, f, t) => DrawBlastCut(fx);  // BloodBlastLook.cs
-            d[(int)FxKind.BlastTide] = (fx, f, t) => DrawBlastTide(fx);  // BloodBlastLook.cs
+            d[(int)FxKind.BlastCut] = d[(int)FxKind.BlastTide] = d[(int)FxKind.BlastHit] = d[(int)FxKind.BlastDrink] = (fx, f, t) => { };  // the Blood Blast's moves and hits (VbDraw3D, BloodBlastFxLook.cs)
             d[(int)FxKind.Excalibur] = (fx, f, t) => DrawExcalibur(fx);  // ExcaliburLook.cs
             d[(int)FxKind.BlastReturn] = (fx, f, t) => DrawBlastReturn(fx);  // BloodBlastLook.cs
             d[(int)FxKind.FrostStep] = (fx, f, t) => DrawFrostStepFx(fx);  // FrostLanceLook.cs
