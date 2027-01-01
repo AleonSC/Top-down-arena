@@ -19,8 +19,6 @@ node Tools/PickPage/check.js                  # browser check of the builder and
                            { "id": "rise", "name": "Rising Cut", "file": "axe-rise.mp4", "replaces": "bash" } ] } ] }
 ```
 
-- `order` (optional): the page from top to bottom, every section by its id and every chain as `chain-<id>`, e.g. `["watch", "chain-valor", "switch"]`.
-  Without it the sections come first, then the chains.
 - `pick`: `one`, `any`, or `none` (cards to compare with, no controls). `about` adds a line under a section or chain title.
 - `file`: under `clips` (from the spec's folder): `.mp4`, `.webm`, `.png` or `.jpg`. `trim: [from, to]` cuts a clip
   (seconds); `still` sets the poster's time (default: 45% in). `replaces` on a section's card is free text.
@@ -29,6 +27,8 @@ node Tools/PickPage/check.js                  # browser check of the builder and
   `replaces` (another move's id) takes that move's place everywhere, so give every step its own clip.
 - A chain plays as one video (the clips joined in the browser), so nothing loads between moves. Keep a chain's clips
   alike: one camera and size, all `.mp4` (H.264) or all `.webm`.
+- `order`: the ids of all sections and chains, in the order the page shows them (default: sections, then chains).
+  A chain's `reset` names its reset button when `today` holds a proposed chain (default "Today's chain").
 - Card ids are the db keys: keep them when republishing and the picks stay.
 
 ## Publish
