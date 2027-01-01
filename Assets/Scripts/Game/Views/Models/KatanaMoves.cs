@@ -509,6 +509,7 @@ namespace Arena
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             HbDraw(glow);  // (the Halberd's: HalberdMoves.cs)
+            CnDraw(glow);  // (the Censer's: CenserMoves.cs)
             WgDraw(glow);  // (Wind Clash's: WindClashLook.cs)
             HkDraw(glow);  // (the Warhammer's: HammerMoves.cs)
             ShDraw(glow);  // (the Storm Hammer's: StormFxLook.cs)

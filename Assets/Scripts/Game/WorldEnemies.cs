@@ -155,14 +155,13 @@ namespace Arena
                 }
                 case ZoneKind.Incense:  // the Censer's incense: soft puffs of smoke drifting up and thinning
                 {
-                    for (int k = 0; k < 3; k++)
+                    if (Ef3D)
+                        CnCloud(z.Pos, z.Radius, z.Duration - z.T, z.Duration, z.Id);  // CenserMoves.cs
+                    for (int k = 0; k < 3 && !Ef3D; k++)
                     {
                         float f = MathX.Fmod(t * 0.4f + k * 0.33f + z.Id * 0.21f, 1f);
                         V2 at = z.Pos + new V2(Mathf.Sin(z.Id * 2.1f + k * 2.3f) * z.Radius * 0.4f, -f * 18f);
-                        if (Ef3D)
-                            EfPuff(z.Pos + new V2(at.X - z.Pos.X, Mathf.Cos(z.Id * 1.3f + k * 1.9f) * z.Radius * 0.35f), 6f + f * 24f, z.Radius * (0.4f + 0.25f * f), c.WithAlpha(0.2f * timeLeft * (1f - 0.7f * f)));
-                        else
-                            Circle(at, z.Radius * (0.45f + 0.3f * f), c.WithAlpha(0.13f * timeLeft * (1f - 0.5f * f)), 14);
+                        Circle(at, z.Radius * (0.45f + 0.3f * f), c.WithAlpha(0.13f * timeLeft * (1f - 0.5f * f)), 14);
                     }
                     return;  // no timer ring: it's a trail
                 }

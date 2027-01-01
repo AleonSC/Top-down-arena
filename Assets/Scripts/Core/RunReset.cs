@@ -10,7 +10,7 @@ namespace Arena
             // Knight and Soldier weapons
             pendingSwings.Clear(); skewerRuns.Clear(); slams.Clear();
             lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); boShoves.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
-            holyCrosses.Clear(); bladedRuns.Clear(); castRuns.Clear(); chainRuns.Clear(); airRuns.Clear();
+            holyCrosses.Clear(); bladedRuns.Clear(); lifelines.Clear(); cnEvents.Clear(); chainRuns.Clear(); airRuns.Clear();
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); ionTrails.Clear(); packBiters.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
