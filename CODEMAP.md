@@ -412,6 +412,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `BallLob.cs`, `Game/BallLobLook.cs`: their Alt, the Lob: held to aim (`LocalBallLob`, `BallLobReach`), let go to throw (`WeaponAlt.BallLob`, `ZoneKind.BallLob`, `TickBallLobs`, `FxKind.BallLobBurst`); the aim, the flight and the bursts (`DrawBallBlast`); test `ballcharge`
 - `Game/Views/Models/EffectFlames.cs`: fire for the 3D view: `EfTongue`, `EfTrail`, `EfFire` (standing), `EfBillow` (fire rolling into smoke), `EfFireball`
 - `Tools/Preview/ShotLeech.cs`, `Tools/Preview/leechclip.sh`: the Leech Tendrils through the real game as clips (`fire`, `alt`, `lone`, `boss`)
+- `Tools/Preview/ShotBoltMock.cs`, `Tools/Preview/boltmock.sh`: MOCKUP (preview only): Living Bolt's rework acted out (`Docs/LivingBoltRework.md`): five looks (`raiju`, `skyfall`, `circuit`, `doubles`, `ball`) and `today`, played by the game, drawn by copies of a few game files changed to ask it first
 - `Tools/Preview/ShotVeinMock.cs`, `Tools/Preview/veinmock.sh`: MOCKUP (preview only): the Vein Tether's rework acted out (`Docs/VeinTetherRework.md`): three Fires and five Alts, and `today`/`today-alt` played by the game, drawn by copies of a few game files changed to ask it first
 - `Tools/Preview/ShotWolf.cs`, `Tools/Preview/wolfclip.sh`: the Wolf Whistle through the real game as clips (`sweep`, `one`, `alt`)
 - `Tools/Preview/ShotWisp.cs`, `Tools/Preview/wispclip.sh`: the Wisp Lantern through the real game as clips (`fire`, `alt`)
