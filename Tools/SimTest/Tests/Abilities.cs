@@ -259,11 +259,10 @@ static partial class Program
                 {
                     var sc = new Showcase();
                     sc.Show(role, kit, w, Upgrades.FirstAbility(role, kit, 0), false);
-                    bool burst = false;  // the Ofuda's Healing Talisman deals no damage (Ofuda.cs): it counts when its burst reaches a dummy
+                    bool burst = false;
                     for (int f = 0; f < 360; f++)
                     {
                         sc.Step(dt);
-                        burst |= sc.Game.Effects.Any(fx => fx.Kind == FxKind.TalismanBurst && sc.Game.Enemies.Values.Any(e => e.Pos.WithinReach(fx.Pos, fx.Radius + e.Radius)));
                         burst |= sc.Game.Players.Values.Any(p => p.NeedleN > 0);  // the Acupuncture Needles' Fire heals a teammate instead (AcupunctureNeedles.cs)
                     }
                     var g = sc.Game;
