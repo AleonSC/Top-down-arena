@@ -55,32 +55,7 @@ namespace Arena
                 case WeaponId.AcupunctureNeedles:
                     break;  // its chain goes from TickPincushion, never from FireVolley (AcupunctureNeedles.cs)
                 case WeaponId.SpiritFan:
-                {
-                    // A gust: five short-lived puffs that heal allies they pass, and small enemy bullets in front blown back.
-                    // Shots alternate: a gust out that blows enemies away, then a draw in that pulls them to you.
-                    float reach = (1f + w.Grow * extra) * PierceReach(p) * p.Stats.FanReachMult;  // Piercing Rounds and Gale Fan: the gust reaches farther
-                    bool draw = p.SwingCount % 2 == 0;
-                    float len = w.Speed * w.Life * reach * p.Stats.ShotSpeedMult;
-                    for (int i = 0; i < 5; i++)
-                    {
-                        V2 d = V2.FromAngle(aim + (i / 4f - 0.5f) * 0.7f);
-                        var b = SpawnBullet(Defs.GustShot, draw ? p.Pos + d * (p.Def.BodyR + len) : muzzle, (draw ? -d : d) * w.Speed, 0f, w.Life * reach, w.Damage * dmg, p.Id);  // a draw's puffs fly in
-                        b.Pierce += 99;
-                        b.HealAlly = (3f + extra) * 9f / 6f * p.Stats.FanHealMult;  // (Gale Fan: more)
-                    }
-                    FanEnemies(p, aim, p.Def.BodyR + len + FanReachSlack, draw ? -FanShove : FanShove);
-                    float push = 130f * reach;
-                    foreach (var b in Bullets.Values)
-                    {
-                        if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind) || b.Kind != Defs.SmallShot && b.Kind != Defs.FastShot)
-                            continue;
-                        if (b.Pos.FartherThan(p.Pos, push) || AngleTo(p.Pos, b.Pos, aim) > 0.45f)
-                            continue;
-                        b.Vel = (b.Pos - p.Pos).Normalized() * b.Vel.Length;
-                        b.Pulled = true;  // the host sends its new course
-                    }
-                    break;
-                }
+                    break;  // its chain goes from FanTrigger, never from FireVolley (SpiritFan.cs)
                 case WeaponId.Ofuda:
                     break;  // held, never fired: TickSerpent (Ofuda.cs)
                 case WeaponId.Shuriken:
@@ -223,8 +198,9 @@ namespace Arena
             // Healer
             new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 1300f, Life = 0.46f, Damage = 8f, ExtraDesc = "+1 needle on every throw", Name = "Acupuncture Needles", FireInterval = 0.43f, Sound = Sfx.NeedleFlick,
                 Desc = "Primary Fire: Two needles and a leap that throws five more. They stick in enemies, and in hurt teammates to heal them. Then a palm thrust drives them all out: 6 damage each, or a 20 HP heal.\n\nAlternative Fire: Straw Doll: bind the enemies near your cursor to a doll and stab it. Giant needles drop on all of them: 3 x 16 damage, then 40 that throws them up. Heals the most hurt player for 25 (9 s cooldown)." },
-            new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f, Sound = Sfx.SpiritFanGust, BotAlt = SpiritFanBotAlt,
-                Desc = "Primary Fire: A short gust that heals allies and pushes small bullets back.\n\nAlternative Fire: Spirit Gale, one big gust in front of you: enemy bullets in it turn into your own shots flying outward, enemies are shoved back and allies in it are healed 10 (6 s cooldown)." },
+            new WeaponDef { Id = WeaponId.SpiritFan, Range = (g, p, w, x) => FanReachOf(p), BotAlt = SpiritFanBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Damage = 18f, Reach = 250f, BotRange = 150f, ExtraDesc = "+15% damage and healing", Name = "Spirit Fan", FireInterval = FanBaseInterval, Sound = Sfx.FanDraw,
+                Desc = "Primary Fire: Updraft, a chain of three: draw every enemy ahead of you into one clump, throw it up in a whirlwind, then leap and bring the fan down on it, a blast that heals allies in it.\n\nAlternative Fire: Great Fan: your fan grows huge and sweeps everything in front of you: enemies are thrown back, their bullets turn into your own darts, and allies heal 10 (8 s cooldown).",
+                AreaDesc = "the whirlwind and the Downburst 25% bigger", BarrageDesc = "+15% damage and healing per stack" },
             new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => SerpentReachOf(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Damage = 11f, BotRange = 260f, ExtraDesc = "+8 charms and +15% damage", Name = "Ofuda", FireInterval = 0.25f, Sound = Sfx.SerpentPour,
                 Desc = "Primary Fire: Paper Serpent: hold to pour out a ribbon of charms that follows your cursor. It cuts every enemy along it, heals the allies it coils round, and stops small bullets at the cost of a charm each.\n\nAlternative Fire: Torii Gate: a gate rises ahead for 4 s. Enemy bullets burn on it, your side's shots (and the serpent) come through 40% stronger, and allies who walk through heal and speed up (9 s cooldown).",
                 AreaDesc = "the Paper Serpent cuts and heals 25% wider, and the Torii Gate is 25% wider", BarrageDesc = "+8 charms a stack" },
@@ -294,7 +270,7 @@ namespace Arena
                 Apply = s => { s.FumaLoopMult += 0.2f; s.FumaOrbitMult += 0.2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AcupunctureNeedles }, MaxStacks = 2, Name = "Potent Dose", Desc = "The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder",
                 Apply = s => { s.DoseMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritFan }, MaxStacks = 2, Name = "Gale Fan", Desc = "The Spirit Fan's gust reaches 25% farther and heals 30% more",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritFan }, MaxStacks = 2, Name = "Gale Fan", Desc = "The Spirit Fan's Draw and Great Fan reach 25% farther, and it heals 30% more",
                 Apply = s => { s.FanReachMult += 0.25f; s.FanHealMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Ofuda }, MaxStacks = 2, Name = "Blessed Paper", Desc = "The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more",
                 Apply = s => { s.SerpentCharmBonus += 8; s.ToriiWidthMult += 0.25f; s.SerpentHealMult += 0.3f; } },
@@ -704,28 +680,6 @@ namespace Arena
         // which does the damage (HostWeaponDash).
 
         // The Alt ids (the kind byte of Msg.WeaponDash) are all in WeaponAlt.cs.
-
-        // --- Spirit Fan: push and pull -----------------------------------------------------------
-
-        public const float FanShove = 60f, FanReachSlack = 30f, FanCone = 0.45f;
-
-        /// The Spirit Fan's gust shoves enemies in front of you away (shove > 0) or draws them in (shove < 0, never
-        /// into you). Bosses and heavies don't budge.
-        void FanEnemies(Player p, float aim, float reach, float shove)
-        {
-            foreach (var e in Enemies.Values)
-            {
-                if (!Targetable(e) || Heavy(e))
-                    continue;
-                float d = e.Pos.DistanceTo(p.Pos);
-                if (d - e.Radius > reach || AngleTo(p.Pos, e.Pos, aim) > FanCone + (BodySlack(d, e.Radius)))
-                    continue;
-                V2 away = d > 1f ? (e.Pos - p.Pos) / d : V2.FromAngle(aim);
-                WindHit(e, shove >= 0f ? away : -away);  // Wind.cs
-                float to = Math.Max(e.Radius + p.Def.BodyR + 6f, d + shove);
-                KnockEnemy(e, ClampToArena(p.Pos + away * to, e.Radius) - e.Pos);  // slides (Knock.cs)
-            }
-        }
 
         /// Senbon Seekers' poison ticking (SenbonSeekers.cs).
         void TickPoison(Enemy e, float dt)

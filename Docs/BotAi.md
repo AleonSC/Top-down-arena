@@ -38,7 +38,7 @@ What the numbers say:
   danger map, and ranking the bot's attention by it, were tried and dropped (no better over 6 runs). Step 12's cover
   behind its plates helps only once the bot is hurt.
 - Two weapons play badly: the **Scattergun** (0.33 of its paper damage; its pellets spread, and paper is point blank)
-  and the **Spirit Fan** (0.35; a Healer's shove-and-heal gust, so low boss damage is fair).
+  and the **Spirit Fan** (0.35; its old shove-and-heal gust; Updraft, `Docs/SpiritFanRework.md`, has replaced it).
 
 ## Steps (owner's picks, Nov 29)
 
@@ -53,7 +53,7 @@ What the numbers say:
    Shuriken's Great Star needs a drawn route. Known gap: bots don't draw Spirit Chalk loops, so Ignite seldom fires.
 3. ✅ **Combo and stance weapons**: they all have Alt rules (Katana, Nodachi, Nunchaku, Twin Blades, Censer, Blood Brawler,
    Arc Knuckles, Vowguard) and their chains play on while Fire is held; `botweapons` measures every weapon. Fixed from
-   it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan stood at 330 px with a 126 px
+   it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan of then stood at 330 px with a 126 px
    gust). (A Scattergun bot range of 150 was tried and dropped: the Tank stood point blank and its downs doubled.)
 4. ✅ **Ultimate timing** (`Core/BotUltimates.cs`): in a boss fight kept for the boss (not its adds, unless five are on
    the bot), never into a boss that can't be hurt, at once into a window (the Lich's, the Dual Reaper trapped, the

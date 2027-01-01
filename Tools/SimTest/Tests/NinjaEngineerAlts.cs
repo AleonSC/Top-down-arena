@@ -3,103 +3,12 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of NinjaEngineer (Assets/Scripts/Core/NinjaEngineerAlts.cs): Spirit Fan Spirit Gale, Iron Fist Ram, Stasis Gun Triage, Vector Blade Overdrive.
+// The late Alts of NinjaEngineer (Assets/Scripts/Core/NinjaEngineerAlts.cs): Iron Fist Ram, Stasis Gun Triage, Vector Blade Overdrive.
 static partial class Program
 {
     static void NinjaEngineerAltsTest(float dt)
     {
-        SpiritGaleTest(dt);
         RobotAltsTest(dt);
-    }
-
-    /// Spirit Gale: enemy shots in the half-disc turn into your shots, enemies are shoved, allies healed; the cooldown; other weapons.
-    static void SpiritGaleTest(float dt)
-    {
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var shoot = typeof(Game).GetMethod("SpawnBullet", flags);
-        var dash = typeof(Game).GetMethod("HostWeaponDash", flags);
-        int port = nextPort++;
-        var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, false, "Fan", Role.Healer, 1, 0, Kit.Ninja);
-        var client = JoinAs(port, false, "Friend", Role.Dps);
-        var s = new[] { host, client };
-        WaitForGame(host, client, dt);
-        var g = host.Game;
-        Run(s, dt, 6, () => g.State == MatchState.Fighting);
-        var me = g.Players[1]; var friend = g.Players[2];
-        g.DevSetGod(1, true); g.DevSetGod(2, true);
-        Check(me.Weapon.Id == WeaponId.SpiritFan && me.Weapon.Desc.Contains("Alternative Fire: Spirit Gale"), "the Healer Ninja's Spirit Fan, with Spirit Gale in its description");
-        V2 mePos = new V2(600f, 450f), aim = new V2(900f, 450f), friendPos = new V2(720f, 520f);
-        var keep = new HashSet<Enemy>();
-        Func<EnemyType, V2, Enemy> make = (type, at) =>
-        {
-            var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
-            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.FireT = 99f; e.Speed = 0f; keep.Add(e);
-            return e;
-        };
-        Action<float> step = secs =>
-        {
-            for (int f = 0; f < secs / dt; f++)
-            {
-                me.Pos = mePos; friend.Pos = friendPos;
-                foreach (var e in g.Enemies.Values) { if (!keep.Contains(e)) e.Hp = 0f; e.FireT = 99f; }
-                host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = aim }); g.Update(dt);
-                client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = aim }); client.Game.Update(dt);
-            }
-        };
-        step(0.2f);
-        g.Bullets.Clear();
-        var grunt = make(EnemyType.Grunt, mePos + new V2(120f, 0f));
-        var heavy = make(EnemyType.Gatekeeper, mePos + new V2(30f, -150f));
-        var behind = make(EnemyType.Grunt, mePos + new V2(-120f, 0f));
-        V2 grunt0 = grunt.Pos, heavy0 = heavy.Pos, behind0 = behind.Pos;
-        Func<V2, int> enemyShot = at => ((Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, at, new V2(-200f, 0f), 0f, 3f, 10f, 0, false, 0f })).Id;
-        var inFront = new[] { enemyShot(mePos + new V2(100f, 40f)), enemyShot(mePos + new V2(180f, -60f)), enemyShot(mePos + new V2(60f, 150f)) };
-        int outside = enemyShot(mePos + new V2(-100f, 30f)), far = enemyShot(mePos + new V2(320f, 0f));
-        friend.Hp = friend.MaxHp - 50f;
-        friend.Pos = friendPos;
-        float fhp = friend.Hp;
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.SpiritGale, aim });
-        var turned = g.Bullets.Values.Where(b => b.Owner == 1 && b.Kind == Defs.GustShot && b.AngVel == Game.SgShotSpin).ToList();
-        Console.WriteLine("  spirit gale: {0} shots turned, friend healed {1:0.0}", turned.Count, friend.Hp - fhp);
-        Check(inFront.All(id => !g.Bullets.ContainsKey(id)) && g.Bullets.ContainsKey(outside) && g.Bullets.ContainsKey(far), "the enemy shots in the 180° gust are gone; those behind you or past its 220 px stay");
-        Check(turned.Count == 3 && turned.All(b => b.Vel.Dot(b.Pos - mePos) > 0f) && Math.Abs(turned[0].Dmg - Game.SgShotDmg * me.Stats.DmgMult) < 0.5f,
-            "each turned into your own shot flying outward, for " + Game.SgShotDmg);
-        Check(Math.Abs(friend.Hp - fhp - Game.SgHeal * me.Stats.FanHealMult) < 0.5f, "an ally in it is healed " + Game.SgHeal);
-        Check(me.NeAltReadyAt > 0f, "the cooldown starts");
-        step(0.1f);
-        Check(client.Game.Effects.Any(x => x.Kind == FxKind.SpiritGale), "the client sees the gust");
-        step(0.5f);
-        float shoved = grunt.Pos.X - grunt0.X;
-        Console.WriteLine("  spirit gale: grunt shoved {0:0} px, heavy {1:0} px, behind {2:0} px", shoved, heavy.Pos.DistanceTo(heavy0), behind.Pos.DistanceTo(behind0));
-        Check(shoved > Game.SgShove * 0.8f && shoved < Game.SgShove * 1.25f, "an enemy in it is shoved about " + Game.SgShove + " px (" + shoved.ToString("0") + ")");
-        Check(heavy.Pos.DistanceTo(heavy0) < 3f && behind.Pos.DistanceTo(behind0) < 3f, "heavies, bosses and enemies behind you aren't shoved");
-        // The client sees the turned shots as turned ones (the look tells them from the fan's puffs by their spin).
-        enemyShot(mePos + new V2(80f, 0f));
-        me.NeAltReadyAt = 0f;
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.SpiritGale, aim });
-        step(0.1f);
-        Check(client.Game.Bullets.Values.Any(b => b.Kind == Defs.GustShot && b.AngVel == Game.SgShotSpin), "the client sees the turned shot");
-
-        // The cooldown: a second press does nothing for 6 s.
-        g.Bullets.Clear();
-        int shotA = enemyShot(mePos + new V2(90f, 0f));
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.SpiritGale, aim });
-        Check(g.Bullets.ContainsKey(shotA), "a second press inside the cooldown does nothing");
-        // Your own press: the Alt key, the local cooldown and its ring.
-        me.NeAltReadyAt = 0f;
-        g.Bullets.Clear();
-        int shotB = enemyShot(mePos + new V2(90f, 0f));
-        host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true }); g.Update(dt);
-        Check(!g.Bullets.ContainsKey(shotB) && g.NinjaEngineerAltCd(WeaponId.SpiritFan) > 0.9f && g.LateAltCd(WeaponId.SpiritFan) > 0.9f, "the Alt key fires it, and the ring under you shows its cooldown");
-        // Another weapon: nothing.
-        me.NeAltReadyAt = 0f;
-        me.Weapon = Defs.WeaponOf(WeaponId.Ofuda);
-        g.Bullets.Clear();
-        int shotC = enemyShot(mePos + new V2(90f, 0f));
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.SpiritGale, aim });
-        Check(g.Bullets.ContainsKey(shotC) && me.NeAltReadyAt == 0f, "with another weapon, Spirit Gale does nothing");
-        host.Leave(""); client.Leave("");
     }
 
     /// The robot weapons' Alts: Ram, Triage, Overdrive.
