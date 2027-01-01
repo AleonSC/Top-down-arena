@@ -1,6 +1,6 @@
 # Vein Tether rework (design)
 
-Status: **mockup** (Jan 1): nothing is in the game. The owner picks one Fire (or keeps today's) and one or more Alts on the pick page.
+Status: **mockup** (Jan 1): nothing is in the game. The owner picked `lamprey` (Lamprey) for the Alt; the Fire is still to pick on the pick page.
 
 Pick page: <https://claude.ai/artifact/RfqVAwepBbvgGraQugjn91>. Picks are in its db (`picks`), by the look's id. Clips: `Tools/Preview/veinmock.sh 1 <look> ...` (`ShotVeinMock.cs`);
 `today` and `today-alt` are played by the game, the rest is acted out. **Damage, heals and cooldowns are first guesses**; the clips don't show them.
@@ -13,11 +13,16 @@ Pick page: <https://claude.ai/artifact/RfqVAwepBbvgGraQugjn91>. Picks are in its
 
 ## Fire (one)
 
+The owner wants to keep the tracking beam (Jan 1), so each Fire is one: held, 350 px, on your aim, hitting the first enemy on the line; swung to the next one, it cuts
+whoever is in between. The clips keep it on an enemy that walks across, swing it over a second to a third, and let go.
+
 | Look | What | First guess |
 |---|---|---|
-| `beat` Heartline | Hold. A vein hooks the first enemy, a heart beats in your other hand: each beat pulls a gulp home and on to the ally through a vein of their own. Beat 2 branches to a second enemy, beat 3 to everyone near. Let go: torn out, they all burst | 16 a beat on each (a beat every 0.42 s), 20 in 48 px at the end, heals 40% of it |
-| `cross` Crossed Veins | Three presses: a vein from the right hand, one from the left, then you cross your arms and smash the two together; the blood wrung out flows to you and the ally | 14, 14, 30 in 92 px (55 DPS), heals 40% |
-| `stream` Bloodstream | Hold. A river of blood runs out of them, round you and over the ally; a second enemy's blood joins it. Let go: the coil flies open as a wave | 45 DPS, 24 in 200 px at the end, heals 40% |
+| `beat` Heartline | A vein for a beam, a heart in your other hand. Each beat you keep it on the same enemy it swells and winds round them (three steps); move off or let go and what has built up bursts. The ally has a vein of their own | 40, 55, then 70 DPS (a beat every 0.4 s); burst 10 a step in 62 px; heals 40% |
+| `twine` Twin Veins | A vein out of each hand, wound round each other into one beam; kept on the same enemy it winds tighter, until it drills through to everyone behind. Move off and it slackens | 40 to 70 DPS over 1 s, then pierces to 420 px; heals 40% |
+| `stream` Bloodstream | The beam draws a river out of them, round you and over the ally; let go and the coil flies open as a wave | 45 DPS, 24 in 200 px at the end, heals 40% |
+
+Dropped: the first Fires (a hook that branched on its own, two veins smashed together), which weren't beams on your aim.
 
 ## Alt (one or more; in place of Snap)
 

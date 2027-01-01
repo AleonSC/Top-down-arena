@@ -1,10 +1,10 @@
 #!/bin/bash
 # The Vein Tether rework's mockups (ShotVeinMock.cs, Docs/VeinTetherRework.md) in the 3D view, through the game's shaders:
 #   Tools/Preview/veinmock.sh <every> [<look> ...]   -> out/vn-<look>.mp4 (60 a second) and .png (a sheet); no looks: all ten
-# Looks: today today-alt (the game itself, as it is now) beat cross stream (Fire) rebound lamprey tree cradle wire (Alt). Env: VNLABEL=1 (the time on the sheet), VNZOOM, VNBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
+# Looks: today today-alt (the game itself, as it is now) beat twine stream (Fire) rebound lamprey tree cradle wire (Alt). Env: VNLABEL=1 (the time on the sheet), VNZOOM, VNBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # Needs what gpu.py needs, and ffmpeg. The game's code has nothing of it: copies of a few files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/vnsrc; mkdir -p $S; R=../../Assets/Scripts; every="${1:-1}"; shift
-export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- today today-alt beat cross stream rebound lamprey tree cradle wire
+export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- today today-alt beat twine stream rebound lamprey tree cradle wire
 if [ -z "$NOBUILD" ]; then
   sed 's/^\( *\)DrawHelis(t);/\1VnFx(t); DrawHelis(t);/' $R/Game/WorldRenderer.cs > $S/WorldRenderer.cs
   sed 's/var clip = HmClipOf(b.Move);/var clip = VnClip(p, b, now) ?? HmClipOf(b.Move);/' $R/Game/Views/Models/HemoMoves.cs > $S/HemoMoves.cs
