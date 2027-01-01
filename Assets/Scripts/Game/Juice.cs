@@ -253,7 +253,7 @@ namespace Arena
             floorLast.Clear(); floorVel.Clear();  // FloorGridLook.cs
             stepDue.Clear();  // FloorStylesLook.cs
             flStates.Clear();  // FrostLanceLook.cs
-            fumaShotTrail.Clear(); fumaViews.Clear();  // FumaLook.cs
+            fumaViews.Clear();  // FumaLook.cs
             galeSeen.Clear(); galeBelts.Clear();  // GaleWallLook.cs, GaleWall3D.cs
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
@@ -1429,7 +1429,7 @@ namespace Arena
                 StandingShotGlow(b);  // (Views/Models/GunMuzzle.cs)
             TdGlow(1f);
             EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: in the air, Views/Models/EffectsAir.cs)
-            DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
+            DrawFumaGlow();  // the halos of the Fuma Shuriken's stolen stars (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
             DrawFlameStreamGlow();  // the streams', balls' and fire waves' light (FlameStreamLook.cs)

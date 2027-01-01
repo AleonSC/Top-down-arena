@@ -24,13 +24,9 @@ namespace Arena
                 Go = "c 0 7,.09 11,.17 13,.3 12.5,.5 7|n 0 10,.09 -14,.17 44,.3 40,.5 13|w 0 30,.09 0,.17 0,.3 0,.5 44|s 0 0|B 0 0 0,.09 -8 0,.17 6 0,.5 0 0|E 0 0,.09 3,.17 0"
                     + "|R 0 -10 11 0,.09 -13 10 0,.17 -20 10 0,.3 -20 10 0,.5 -14 8 0|L 0 11 -8 0,.05 9 -8 6,.09 8 -8 6,.17 21 -9 0,.3 21 -9 0,.5 12 -6 0",
             },
-            [WeaponId.FumaShuriken] = new NjAlt  // flung up into its circle off a turn; then a hand leads it round, and it's snatched out of the air
+            [WeaponId.FumaShuriken] = new NjAlt  // the Orbit stance: the wire held out high in both hands (going into it and out of it are moves: FumaMotion.cs)
             {
-                Hold = "g 0 1|h 0 23 9 42,1 7 27 42,2 -15 13 46,3 6 -8 50,4 23 9 42|b 0 0 0|l 0 10 -5 30|c 0 6,2 4,4 6|n 0 14,1 5,2 -9,3 4,4 14|w 0 0,1 48,2 80,3 -36,4 0|s 0 0,1 8,2 0,3 -8,4 0|R 0 -12 9 0|L 0 11 -7 0",
-                Go = "h 0 -14 20 20,.09 -10 24 18,.2 24 12 40,.3 8 10 58,.45 6 12 56|b 0 100 0|l 0 14 -8 26,.2 -8 -18 24,.45 10 -5 30|y 0 0,.09 26,.36 -360|u .08 0,.2 8,.36 0|c 0 9,.09 11,.2 1,.36 9,.5 5|n 0 24,.09 28,.2 0,.3 -14,.5 0|w 0 30,.09 44,.2 -20,.5 0|s 0 0"
-                    + "|R 0 -10 12 0,.2 -4 8 8,.36 -12 10 0|L 0 10 -11 0,.2 6 -7 6,.36 12 -9 0",
-                End = "h 0 25 10 44,.07 26 8 42,.16 6 22 34,.28 -14 24 24,.5 -8 19 33|b 0 0 20,.16 60 20,.28 140 0,.5 150 40|l 0 6 -14 30,.28 18 -6 26|c 0 3,.07 2,.28 12,.5 7|n 0 14,.07 20,.28 24,.5 12|w 0 -24,.07 -34,.28 56,.5 44|s 0 0|g 0 0"
-                    + "|R 0 -12 9 0,.07 -10 9 4,.16 -18 12 0,.28 -18 12 0,.5 -14 8 0|L 0 13 -7 0,.5 12 -6 0",
+                Hold = "h 0 13 13 36|b 0 20 60|l 0 9 -7 32|g 0 1|c 0 7|n 0 5|w 0 8|s 0 0|R 0 -12 9 0|L 0 11 -7 0",
             },
             [WeaponId.Nodachi] = new NjAlt  // the blood flicked off it, and the point brought up by the ear, side on; then over the head and stamped down behind
             {
@@ -99,12 +95,11 @@ namespace Arena
             }
         }
 
-        /// Where in its Hold it is: a turn of the weight or the star (0 to 4, from ahead to its right), a charge (0 to 1), or time going round.
+        /// Where in its Hold it is: a charge (0 to 1), or time going round.
         float NjAltTime(Player p, float now)
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.FumaShuriken: return Mathf.Repeat((Game.FumaBaseAng(p, p.FumaClock) - p.Aim) / MathX.Tau, 1f) * 4f;
                 case WeaponId.TwinTessen: return Mathf.Clamp01(p.TtCharge / Game.TtChargeFull) * (1f - 0.03f * (0.5f + 0.5f * Mathf.Sin(now * 50f)));
                 case WeaponId.Nunchaku: return now * 2.6f % 2f;
                 default: return now % 4f;
@@ -151,7 +146,6 @@ namespace Arena
             Effect fx = null;
             switch (p.Weapon.Id)
             {
-                case WeaponId.FumaShuriken: move = on == was ? null : on ? a.Go : a.End; break;
                 case WeaponId.Shuriken:
                     var star = SrBegan(p, b, fresh);  // (onto the Great Star, or off it: StarMoves.cs)
                     if (star != null)

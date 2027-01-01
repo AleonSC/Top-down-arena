@@ -227,6 +227,14 @@ namespace Arena
                 case FxKind.Excalibur:
                     ExkFeel(fx);  // (Views/Models/ExcaliburMoves.cs)
                     return;
+                case FxKind.FumaHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        FumaBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/FumaMoves.cs)
+                    return;
+                case FxKind.FumaBlow:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        FumaGround(Mathf.RoundToInt(fx.Pos2.Y));
+                    return;
                 case FxKind.HalberdHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         HbBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/HalberdMoves.cs)

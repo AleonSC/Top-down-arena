@@ -245,7 +245,8 @@ namespace Arena
                 }
                 if (p.Weapon.Id == WeaponId.Nodachi)
                     NodSee(p, w, at, x);  // (its wake: NodachiFxLook.cs)
-                WpDraw(w, at, x, w.Px / mU);
+                if (!FumaInHand(p, w, at))  // (drawn in the world: FumaLook.cs)
+                    WpDraw(w, at, x, w.Px / mU);
             }
             KtScabbard(p);  // (KatanaMoves.cs)
             if (arms == 3)

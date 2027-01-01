@@ -241,10 +241,7 @@ namespace Arena
 
                 // the Ninja
                 case WeaponId.FumaShuriken:
-                    if (p.FumaStance == 0 && !FumaReturning(p))  // (circling you or on its way back it's drawn in the world: FumaLook.cs)
-                        WpPut("Fuma", 12f, 0f, 1f, t * 2f, 0.5f);
-                    else
-                        WpNothing();
+                    WpPut("Fuma", 12f, 0f, 1f, t * 2f, 0.5f);  // (in the game it's drawn in the world, from where this has the hand: FumaLook.cs)
                     break;
                 case WeaponId.AcupunctureNeedles:
                     WpPut("BloodNeedle", -1f, 3f, 0.6f, 0.11f);

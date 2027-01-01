@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -34,7 +35,7 @@ namespace Arena
             // what this screen last saw it do
             public Effect Step, Cast;         // its combo's newest step, its newest ability
             public float Threw = -9f, Took = -9f, Gap, Snap = -9f;  // its newest throw, the one its body last made, the time between two, the needles' last snap
-            public float Orbit = -1f;         // the Fuma Shuriken's last lash
+            public float Orbit = -1f;         // when the Fuma Shuriken's move it's in began, by its clock
             public float Turned;              // the Kusarigama's KsBody.Yaw in Now
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
@@ -143,19 +144,7 @@ namespace Arena
                 "h 0 -4 16 40,.035 -8 15 43,.08 18 4 40,.11 27 -2 27,.16 18 -14 17,.25 10 -12 18|b 0 150 60,.08 10 30,.11 0 -5,.16 -50 -50|l 0 20 -4 34,.11 -8 -16 22,.25 -8 -14 24"
                     + "|u .03 0,.07 4,.11 0|c 0 1,.04 -1,.11 7,.25 7|n 0 -6,.04 -14,.11 46,.25 36|w 0 38,.04 48,.11 -42,.25 -20|R 0 -9 7,.07 -10 7 7,.11 -9 7 9,.17 -4 7 5,.25 -10 7 0|L 0 9 -6,.07 10 -5 1,.11 12 -5 0",
             },
-            [WeaponId.FumaShuriken] = new NjMove[]
-            {
-                // wound right round, and let go like a discus
-                "h 0 4 22 24,.12 -14 22 22,.17 -17 20 24,.27 16 20 27,.31 26 6 28,.38 14 -16 34,.6 -4 17 32|b 0 60 0,.15 130 -10,.27 40 0,.31 0 5,.38 -70 20,.6 130 40|l 0 12 -8 28,.12 20 -4 27,.27 -8 -20 26,.38 -14 -16 24,.6 18 -6 26"
-                    + "|y 0 0,.12 34,.16 40,.31 -360|u .15 0,.22 6,.31 0|c 0 7,.14 10,.22 3,.31 11,.6 8|n 0 14,.14 20,.31 34,.6 18|w 0 20,.14 46,.31 -34,.6 34|s 0 0,.14 10,.31 -10,.6 0"
-                    + "|R 0 -6 13,.14 -10 13,.22 -2 9 5,.31 -14 11 0,.6 -13 9|L 0 6 -13,.14 8 -13 2,.22 4 -9 6,.31 15 -11 0,.6 12 -7",
-                // the Orbit stance: the star lashed out across, and back
-                "h 0 -6 22 32,.04 -8 22 32,.13 26 8 28,.22 18 -14 27,.4 -4 18 32|b 0 120 20,.13 0 0,.22 -70 -10,.4 140 40|l 0 16 -6 28,.13 -8 -18 25,.4 17 -6 26|c 0 7,.04 6,.13 10.5,.4 7|n 0 8,.04 2,.13 32,.4 13|w 0 44,.04 52,.13 -34,.22 -38,.4 34|s 0 0|R 0 -13 9,.13 -15 9,.4 -14 8|L 0 11 -6 2,.13 15 -7 0,.4 12 -6",
-                "h 0 14 -16 26,.04 10 -18 25,.13 24 12 30,.22 8 25 33,.4 -6 19 33|b 0 -110 0,.13 10 5,.22 90 30,.4 150 40|l 0 12 -12 26,.13 -6 -20 28,.4 17 -6 26|c 0 9,.04 10.5,.13 6,.4 7|n 0 26,.04 32,.13 12,.4 12|w 0 -34,.04 -42,.13 40,.22 46,.4 44|s 0 0|R 0 -13 9,.4 -14 8|L 0 13 -7 0,.4 12 -6",
-                // and all of them flung round: off the floor in a turn
-                "h 0 0 14 26,.08 -4 10 24,.2 0 26 32,.4 0 26 30,.56 -6 19 32|b 0 90 0,.4 90 10,.56 150 40|l 0 10 -8 28,.08 8 4 24,.2 0 -26 32,.4 0 -26 30,.56 18 -6 27|y 0 0,.08 -24,.42 360|u .06 0,.2 7,.32 7,.42 0|c 0 7,.08 11,.2 2,.42 11,.6 7|n 0 14,.08 22,.2 2,.42 22,.6 13"
-                    + "|w 0 0,.42 0,.6 40|R 0 -8 12 0,.08 -6 13 0,.2 -3 8 7,.34 -6 12 4,.42 -12 13 0,.6 -13 9|L 0 8 -12 0,.08 8 -12 0,.2 4 -7 8,.34 8 -12 4,.42 13 -13 0,.6 12 -7",
-            },
+            [WeaponId.FumaShuriken] = Enumerable.Range(1, FumaMotion.Count).Select(i => (NjMove)FumaMotion.Of(i).Body).ToArray(),  // (its chains and its changes, in FumaMove's order)
             [WeaponId.AcupunctureNeedles] = new NjMove[]
             {
                 // both arms swung back, and snapped forward
@@ -249,7 +238,6 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Shuriken: case WeaponId.DragonFangKunai: return 0.11f;
-                case WeaponId.FumaShuriken: return move == 0 ? 0.31f : 0f;
                 case WeaponId.AcupunctureNeedles: return move == 0 ? 0.17f : 0.065f;
                 case WeaponId.SpiritFan: case WeaponId.Ofuda: return 0.13f;
                 default: return 0f;
@@ -297,7 +285,6 @@ namespace Arena
             {
                 case WeaponId.Shuriken: return Game.IsSkipStar(shot);  // (the Great Star: StarMoves.cs)
                 case WeaponId.DragonFangKunai: return shot == Defs.DragonFang;
-                case WeaponId.FumaShuriken: return shot == Defs.FumaStar;
                 case WeaponId.AcupunctureNeedles: return shot == Defs.NeedleShot || shot == Defs.BloodNeedle;
                 case WeaponId.SpiritFan: return shot == Defs.GustShot;
                 case WeaponId.Ofuda: return shot == Defs.OfudaShot || shot == Defs.BlastOfudaShot;
@@ -313,7 +300,7 @@ namespace Arena
             float age = Mathf.Max(0f, s.Life0 - s.Life), now = KtClock;
             V2 from = s.Pos - s.Vel * age - p.Pos;
             bool fan = p.Weapon.Id == WeaponId.SpiritFan;
-            if (age > 0.25f || (fan ? s.AngVel != 0f : from.LengthSq > 110f * 110f || s.Kind != Defs.FumaStar && s.Vel.Dot(from) < 0f))
+            if (age > 0.25f || (fan ? s.AngVel != 0f : from.LengthSq > 110f * 110f || s.Vel.Dot(from) < 0f))
                 return;  // (an old one, or not from its hand: a star called back, a needle sent home, an enemy's shot the Spirit Gale turned)
             var b = NjBodyFor(p);
             float gap = now - b.Threw;
@@ -334,7 +321,6 @@ namespace Arena
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.FumaShuriken: return 0;
                 case WeaponId.AcupunctureNeedles: return when - b.Snap > 0.27f || when < b.Snap ? 0 : 1;  // (they come faster than arms can swing: a whole throw, then flicks till the next)
                 case WeaponId.SpiritFan: return drawn ? 1 : 0;
                 case WeaponId.Shuriken: return b.Shots % 3;  // (the third: two at once)
@@ -359,15 +345,11 @@ namespace Arena
                 case WeaponId.TwinTessen: fx = TtStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
                 case WeaponId.Nodachi: fx = NodFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 100; step = step >= 8 ? step - 3 : step; break;
-                case WeaponId.FumaShuriken:
-                    if (p.FumaStance == 1)
-                    {
-                        if (p.FumaMove == 0 || p.FumaMoveAt == b.Orbit)
-                            return false;
-                        b.Orbit = p.FumaMoveAt; move = Mathf.Min((int)p.FumaMove, 3);
-                        return true;
-                    }
-                    break;
+                case WeaponId.FumaShuriken:  // (its state says it: FumaLook.cs)
+                    if (p.FumaMove == 0 || p.FumaMoveAt == b.Orbit)
+                        return false;
+                    b.Orbit = p.FumaMoveAt; move = p.FumaMove - 1; age = FumaTick(p).T;
+                    return true;
             }
             if (fx != null)
             {
@@ -513,6 +495,17 @@ namespace Arena
             if (kusari)
                 KsKeep(p, b, now);
 
+            if (b.Kind == 1 && p.Weapon.Id == WeaponId.FumaShuriken && !PwLone && game != null)
+            {
+                if (p.FumaMove != 0 && p.FumaMoveAt == b.Orbit)
+                    b.At = now - FumaTick(p).T;  // (at the speed the star flies)
+                else if (now - b.At < b.Clip.End - 0.06f)  // (a parry, or a change without its move, has cut it off)
+                {
+                    NjFrom(b);
+                    b.Kind = 0; b.Set = now - Mathf.Min(dt, 0.017f); b.Into = 0.16f;
+                }
+            }
+
             // the pose
             float act = 1f - NjActed(b, now, v, n), wound = NjWind(p, b, now, n);
             if (wound <= 0f && b.Wound > 0f && kind == 0)  // (wound up, and nothing thrown: down again)
@@ -578,7 +571,7 @@ namespace Arena
         /// The next throw's wind-up, over the end of the last one, while it holds Fire; how far into it.
         float NjWind(Player p, NjBody b, float now, float[] n)
         {
-            if (b.Kind != 1 || PwLone || Game.InGreatStar(p) || b.Took < 0f || !game.HoldingFire(p) || NjLeaves(p, 0) <= 0f || p.FumaStance == 1)
+            if (b.Kind != 1 || PwLone || Game.InGreatStar(p) || b.Took < 0f || !game.HoldingFire(p) || NjLeaves(p, 0) <= 0f)
                 return 0f;
             float due = b.Took + (b.Gap > 0f ? b.Gap : p.Weapon.FireInterval / Mathf.Max(0.2f, p.Stats.FireRateMult));  // (when it leaves, going by the last ones)
             int i = NjThrow(p, b, due, !b.Drawn);

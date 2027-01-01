@@ -111,6 +111,9 @@ namespace Arena
         FrostBurst,
         FrostStep,
         FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2 = (its WeaponId, the owner's id), Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
+        FumaBlow,  // the Fuma Shuriken strikes the ground, or bursts (Pos = where, Pos2 = (id, Game.FumaSlam...), Radius = its reach; Core/FumaOrbit.cs)
+        FumaHaul,  // one Reel In is hauling in: from Pos to Pos2 (Radius = the owner's id)
+        FumaHit,  // an enemy a Fuma Shuriken move struck (Pos2 = (id, the move, + 20 past the first), Radius = the way it went)
         GaleBlast,
         GaleCatch,
         GasLob,
@@ -669,9 +672,12 @@ namespace Arena
         FtWaterBurst,
         FtWaterLoop,  // the Water Gun's stream (a loop)
         FtWaterWave,
+        FumaBurst,
         FumaCatch,
         FumaCyclone,
         FumaLash,
+        FumaReel,
+        FumaSlam,
         FumaThrow,
         GaleCast,  // Gale Wall (GaleWallSoundBank.cs): the cast, the field's hum (a loop), a catch, the full chime, the unleash. Played by each screen from what it sees, never sent.
         GaleCatch,
@@ -1449,14 +1455,16 @@ namespace Arena
         public float KusariFar;                       //   how far out the Slam lands, or how far the Chop leaps (replicated)
         public float KusariGap, KusariLock;           // host: seconds since the last piece was over (below 0 while it holds Fire); seconds before the next Dragnet
         public readonly System.Collections.Generic.List<Game.KusariCaught> KusariNet = new System.Collections.Generic.List<Game.KusariCaught>();  // host: who the Dragnet has
-        // The Fuma Shuriken's Orbit stance (FumaOrbit.cs; Docs/FumaRework.md). Replicated: the stance (0 Throw, 1 Orbit); the move under
-        // way (0 circling, 1/2 a Lash either way, 3 the Cyclone) and the next one (0-2); stars circling; stolen stars; the stance's clock,
-        // and the orbit's anchor (angle FumaAng0 at clock FumaClk0, turning FumaSpin radians a second) so every screen works out the same
-        // circle from the clock alone; where it came out from (FumaR0); when the move started and along which aim; when the last shot was stolen.
-        public byte FumaStance, FumaMove, FumaStep, FumaStars, FumaMinis;
-        public float FumaClock, FumaAng0, FumaClk0, FumaSpin, FumaR0, FumaMoveAt, FumaLashAim, FumaMiniAt;
-        public float FumaFastT, FumaRevCd, FumaSwitchCd, FumaMoveDmg;  // host: Reversal's speed-up left, its cooldown, the switch's, the move's damage
-        public readonly Dictionary<int, float> FumaCut = new Dictionary<int, float>();  // host: enemy id -> FumaClock of the star's last cut
+        // The Fuma Shuriken (FumaOrbit.cs; Docs/FumaRework.md). Replicated: the stance (0 Throw, 1 Orbit); its move (FumaMotion.cs; 0 none), when that
+        // started, how fast it plays, its aim and where the star came into it from; the stars out; stolen stars; the clock all of that goes by; and the
+        // circle's anchor (angle FumaAng0 at clock FumaClk0, turning FumaSpin radians a second, easing out from FumaR0 since FumaOutAt), so every screen
+        // works out the same star from the clock alone; when the last shot was stolen.
+        public byte FumaStance, FumaMove, FumaStars, FumaMinis;
+        public float FumaClock, FumaAng0, FumaClk0, FumaSpin, FumaR0, FumaOutAt, FumaMoveAt, FumaRate = 1f, FumaLashAim, FumaFromA, FumaFromR, FumaMiniAt;
+        public float FumaFastT, FumaRevCd, FumaSwitchCd, FumaReelCd, FumaFlingCd, FumaMult;  // host: Reversal's speed-up left, its cooldown; until the key switches again, Reel In and Fling Off are ready; the move's damage against its own
+        public V2 FumaHome; public bool FumaHomed;  // host: where the star left the hand in this move
+        public int FumaPass, FumaMarks;             // host: which of the move's passes it's in, and the enemies struck in it
+        public readonly Dictionary<int, float> FumaCut = new Dictionary<int, float>();  // host: who (and, thrown, by which star: FumaSaw) -> FumaClock of the star's last cut
         public readonly List<int> FumaMiniFrom = new List<int>();  // host: who fired each stolen shot
         public byte StarStance;                       // the Shuriken's stance: 0 the skipping stars, 1 the Great Star (GreatStar.cs; replicated)
         public float StarSwitchCd, StarCatchCd;       // host: the stance switch's cooldown; the wait after the Great Star is caught

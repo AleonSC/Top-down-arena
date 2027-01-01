@@ -247,7 +247,7 @@ namespace Arena
                     DrawHeartFlail(p, t);  // the heart, its chain and beat (HeartFlailLook.cs)
                     PvFloor();
                 }
-            DrawFumaWorld(t);  // the Fuma Shuriken's Orbit stance (FumaLook.cs)
+            DrawFumaWorld(t);  // the Fuma Shuriken's stars (FumaLook.cs)
             foreach (var p in game.Players.Values)
             {
                 if (p.DrawT > 0f && !p.Downed)
@@ -358,6 +358,7 @@ namespace Arena
             DrawSpiritFloor();       // Spirit Avatar's ink strokes and stains (SpiritAvatarLook.cs)
             DrawForbiddenFloor(t);   // Forbidden Path's rakes, claw marks and black sun (ForbiddenPathLook.cs)
             DrawLanceFloor();        // the floor split where the Lance's Timber fell (LanceFxLook.cs)
+            DrawFumaFloor();         // the grooves the Fuma Shuriken cuts in the floor (FumaLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)

@@ -332,7 +332,7 @@ namespace Arena
                 DrawAcuNeedleShot(b);  // the Acupuncture Needles (AcupunctureLook.cs)
                 return true;
             }
-            if (b.Kind < Defs.StarShot || b.Kind > Defs.FumaStar)
+            if (b.Kind < Defs.StarShot || b.Kind > Defs.GustShot)
                 return false;
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
             switch (b.Kind)
@@ -348,9 +348,6 @@ namespace Arena
                         ShotPart("Shuriken", b, b.Pos, 0f, (b.Radius + 3f) / 10f, t * 20f + b.Id);
                     else
                         DrawStar(b.Pos, b.Radius + 2f, t * 20f + b.Id, c);
-                    break;
-                case Defs.FumaStar:  // the hooked four-bladed star with its trail (FumaLook.cs)
-                    DrawFumaShot(b, t);
                     break;
                 case Defs.KunaiShot:
                     if (ShotFlies("Kunai", b))

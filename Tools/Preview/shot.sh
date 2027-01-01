@@ -198,7 +198,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # CLOT=<draw s> (the Gore Mortar charging, clots in flight, a wet pool and a congealed one; mode hud).
 # PERFPICK=1|one|none (Shift+F3's Compare captures window with made-up captures, ShotPerfPick.cs; mode hud).
 # LAG=pill|chart|guest LAGFROZEN=1 (the lag chart with made-up numbers, ShotLag.cs; mode hud, 3 players).
-# FUMA=orbit|lash|cyclone|steal FUMAT=<clock s> (with NINJA=2: the Fuma Shuriken's Orbit stance; FumaLook.cs).
+# FUMA=orbit|steal|<a FumaMove, e.g. Cyclone> FUMAT=<s into it> (with NINJA=2: the Fuma Shuriken; FumaLook.cs).
 # BOSSSHOW=<Warden|HiveQueen|Reapers|DualReaper|Singularity|Colossus|Duelist|Lich|StormHerald|Devourer|Eclipse>,in|out[,<s into it>] (a boss coming in or falling, ShotBossShow.cs; mode hud; ZOOM= puts the camera on it).
 # NINJA=n / BLOOD=n (everyone plays that class, with weapon n), CAST="Blood Wall" (cast an ability; CASTT=<seconds after>).
 # WALLTOUCH=1 [WALLT=<s>] (you touching the nearest long wall, crackling; with LAYOUT=3; WallTouchLook.cs).

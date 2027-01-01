@@ -64,7 +64,7 @@ namespace Arena
             { WeaponId.ArcKnuckles, 87f },
             { WeaponId.Kusarigama, 38f },
             { WeaponId.BoStaff, 48f },
-            { WeaponId.FumaShuriken, 109f },
+            { WeaponId.FumaShuriken, 104f },
             { WeaponId.Nodachi, 53f },
             { WeaponId.AcupunctureNeedles, 63f },
             { WeaponId.SpiritFan, 75f },
