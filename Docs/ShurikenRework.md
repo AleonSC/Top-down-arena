@@ -1,6 +1,6 @@
 # Shuriken rework (design)
 
-Status: **mockup** (Jan 1, 2027), waiting for the owner's picks: one Fire, one Alt. Nothing is in the game.
+Status: **mockup** (Jan 1, 2027), the owner picked **Skipping Stars** (Fire); the Alt is still open. Nothing is in the game.
 The DPS Ninja's Shuriken only, not the Tank's Fuma Shuriken. Today's Great Star stance: [`GreatStar.md`](GreatStar.md).
 
 Pick page: <https://claude.ai/artifact/L2oauDzf9iKQANntGxTov7>
@@ -20,10 +20,10 @@ The Alt keeps today's rule (owner, Jan 1: "the same where you draw the path"): t
 |---|---|---|---|
 | `star` | Great Star | today's rule as it is, new moves: taken out with a whirl overhead, the route drawn with the free hand, a discus throw, caught with a skid | 60 out, 30 home (as today) |
 | `ink` | Ink Cut | the line stays on the floor; once the star is caught, the line itself cuts and launches everyone on it | 45 out, 20 home, line 45 |
-| `pool` | Whirlpool | the star stops where the route ends and grinds there, drawing enemies in, then flies home | 45 along it, 8 a hit for 0.8 s, pulls from 120 px |
+| `pool` | Whirlpool | the first page's Grindstone (the owner's pick there) with the route: the star stops where the route ends and grinds there, drawing enemies in, then flies home | 45 along it, 8 a hit for 0.8 s, pulls from 120 px |
 | `ride` | Ride the Route | jump on; the star carries you along the route and home, throwing enemies aside | 60 out, 30 home, 470 px/s |
 
-Recommended: **Crosscut + Ink Cut**; the shape you draw then matters twice.
+Recommended: **Skipping Stars + Whirlpool**, the owner's two first picks with the path kept.
 
 ## Open questions
 1. Ride the Route: can shots hit you while you ride, and does a wall on the route end it?
