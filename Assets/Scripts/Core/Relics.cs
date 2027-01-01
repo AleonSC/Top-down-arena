@@ -262,7 +262,7 @@ namespace Arena
         bool WallBounce(Bullet b)
         {
             bool fang = FangBouncesOffWalls(b);  // a Dragon Fang on its chain always bounces (DragonFang.cs)
-            if (!fang && (b.WallHops >= Relics.WallBounces || Defs.IsEnemyShot(b.Kind) || b.Sticks))
+            if (!fang && (b.WallHops >= Relics.WallBounces || Defs.IsEnemyShot(b.Kind)))
                 return false;
             Player p;
             if (!fang && (!Players.TryGetValue(b.Owner, out p) || p.Relic != RelicId.WallBounce))

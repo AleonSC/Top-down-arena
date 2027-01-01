@@ -988,8 +988,8 @@ namespace Arena
         /// An enemy; returns its id. Reading, a new id brings a new enemy.
         // SyncEnemy's flag word: its yes/no states, then which of its mostly-zero fields follow.
         const uint EnSpawning = 1u << 0, EnElite = 1u << 1, EnWinding = 1u << 2, EnPenned = 1u << 3, EnDormant = 1u << 4, EnWet = 1u << 5,
-            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnDazed = 1u << 11,  // (10 is free)
-            EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnStars = 1u << 16, EnNeedles = 1u << 17,
+            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnDazed = 1u << 11,  // (10 and 16 are free)
+            EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnNeedles = 1u << 17,
             EnTraits = 1u << 18, EnBubble = 1u << 19, EnBleedHits = 1u << 20, EnWetTenths = 1u << 21, EnChallenge = 1u << 22,
             EnVariant = 1u << 23, EnFrostChill = 1u << 24, EnBlast = 1u << 25, EnFpBrands = 1u << 26, EnElem = 1u << 27,
             EnCatNap = 1u << 28, EnSigil = 1u << 29, EnRuin = 1u << 30, EnHuntMiniBoss = 1u << 31;
@@ -1001,7 +1001,7 @@ namespace Arena
             float hp = 0f, maxHp = 0f, facing = 0f;
             bool spawning = false, elite = false, miniBoss = false;
             byte phase = 0, status = 0;
-            int bleedStacks = 0, stars = 0, needlesIn = 0, traits = 0, bubble = 0, cells = 0;
+            int bleedStacks = 0, needlesIn = 0, traits = 0, bubble = 0, cells = 0;
             bool winding = false, penned = false, dormant = false, wet = false, hit = false, venom = false, charged = false, slowed = false;
             int bleedHits = 0, wetTenths = 0;
             if (!s.Reading)
@@ -1046,7 +1046,6 @@ namespace Arena
                 e.Bleeding = e.BleedT > 0f;
                 status = (byte)((e.Marked ? 1 : 0) | (e.Burning ? 2 : 0) | (e.Chilled ? 4 : 0) | (e.Frozen ? 8 : 0) | (e.Bleeding ? 16 : 0) | (e.BoneMarked ? 32 : 0) | (e.Suppress >= SuppressShown ? 64 : 0) | (e.PoisonT > 0f ? 128 : 0));
                 bleedStacks = e.BleedStacks;
-                stars = e.StarsStuck;
                 needlesIn = e.NeedlesIn;
                 e.Suppressed = e.Suppress >= SuppressShown;
                 e.Poisoned = e.PoisonT > 0f;
@@ -1087,7 +1086,7 @@ namespace Arena
                     | (dormant ? EnDormant : 0) | (wet ? EnWet : 0) | (venom ? EnVenom : 0) | (charged ? EnCharged : 0) | (slowed ? EnSlowed : 0)
                     | (hit ? EnHit : 0) | (dazed ? EnDazed : 0) | (hp == maxHp ? EnFullHp : 0)
                     | (phase != 0 ? EnPhase : 0) | (status != 0 ? EnStatus : 0) | (bleedStacks != 0 ? EnBleedStacks : 0)
-                    | (stars != 0 ? EnStars : 0) | (needlesIn != 0 ? EnNeedles : 0) | (traits != 0 ? EnTraits : 0) | (bubble > 0 ? EnBubble : 0)
+                    | (needlesIn != 0 ? EnNeedles : 0) | (traits != 0 ? EnTraits : 0) | (bubble > 0 ? EnBubble : 0)
                     | (bleedHits != 0 ? EnBleedHits : 0) | (wetTenths != 0 ? EnWetTenths : 0) | (challengeBy > 0 ? EnChallenge : 0)
                     | (variant != 0 ? EnVariant : 0) | (frostChill != 0 ? EnFrostChill : 0) | (blastStacks > 0 ? EnBlast : 0)
                     | (fpBrands != 0 ? EnFpBrands : 0) | (elem != 0 ? EnElem : 0) | (catNap != 0 ? EnCatNap : 0) | (sigil != 0 ? EnSigil : 0) | (ruinT != 0 ? EnRuin : 0)
@@ -1105,8 +1104,6 @@ namespace Arena
                 s.Byte(ref status);
             if ((bits & EnBleedStacks) != 0)
                 s.Byte(ref bleedStacks);  // bleed stacks on it, drawn as drops gathering on it
-            if ((bits & EnStars) != 0)
-                s.Byte(ref stars);  // Shuriken stars stuck in it
             if ((bits & EnNeedles) != 0)
                 s.Byte(ref needlesIn);  // Bloodletting needles stuck in it (AcupunctureNeedles.cs)
             if ((bits & EnTraits) != 0)
@@ -1218,7 +1215,6 @@ namespace Arena
                 e.Suppressed = (status & 64) != 0;
                 e.Poisoned = (status & 128) != 0;
                 e.BleedStacks = bleedStacks;
-                e.StarsStuck = stars;
                 e.NeedlesIn = needlesIn;
                 e.Traits = (byte)traits;
                 e.BubbleFrac = bubble / 255f;
