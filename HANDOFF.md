@@ -249,7 +249,7 @@ The lobby fits about 8 class cards in a row before they get too small.
     Suites that cover every entry by themselves: `everyenemy` (each enemy type over the network), `lists` (each modifier,
     path, hunt, challenge room), `ultimates` (each class's ultimates), `stages` (each boss's stages, cycle, faction, relics).
     **Protocol guard** (`protocol`): `Golden/protocol.txt` keeps the version and a hash of the wire
-    read/write lines (stream reads and writes, `NetSync` fields, the order of the `Sync*` calls); after a bump (or a change that sends nothing new) run `PROTOCOL=update run.sh 1 1 protocol`. Big systems span several files (`Weapons`, `WeaponsByKit`,
+    read/write lines (stream reads and writes, `NetSync` fields, the `Sync*`, `Write*` and `Read*` helper calls, and the `if`s, loops, early returns and consts that decide which run; `PROTOCOL=show` prints them); after a bump (or a change that sends nothing new) run `PROTOCOL=update run.sh 1 1 protocol`. Big systems span several files (`Weapons`, `WeaponsByKit`,
     `WeaponsSpecial`; `Bosses`, `BossesLate`, `BossMechanics`).
   - `run.sh 1 30` (or `core`) = the **core** match tests (~165 checks).
   - `run.sh 1 30 features` = the **feature** suite (~247 checks). `music` still works: it was its old name.

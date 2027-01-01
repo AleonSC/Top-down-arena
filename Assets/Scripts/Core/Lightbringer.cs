@@ -25,7 +25,7 @@ namespace Arena
         public const float ColumnDist = 105f, ColumnRadius = 84f, ColumnRadiantRadius = 130f, ColumnGrow = 30f, ColumnKnock = 34f, ColumnLaunch = 0.35f, ColumnHeal = 20f, ColumnSelfHeal = 5f;
         public const float ShaftLife = 0.55f, ColumnLife = 0.95f, StrikeTail = 1.2f;  // s after it lands: how long each light stands, and how long the cracks it leaves last (the look)
         public const float ColumnMark = 0.44f;  // s: the ring where the column will fall shows this long before it does
-        public const float HaloMult = 18f / 16f, HaloRadius = 130f, HaloGrow = 30f, HaloHeal = 6f;
+        public const float HaloMult = 18f / 16f, HaloRadius = 130f, HaloGrow = 30f, HaloHeal = 6f, HaloExtra = 0.15f;  // (HaloExtra: how much harder it cuts for each extra projectile)
         public const float MercyWard = 12f, MercyTime = 3f;
         public const float SearCooldown = 9f, SearAt = 0.5f, SearTail = 1.25f, SearRadius = 200f, SearMult = 24f / 16f, SearStun = 1f, SearShove = 14f, SearHeal = 15f;
         public static readonly Rgba LightGold = new Rgba(1f, 0.84f, 0.47f);
@@ -75,7 +75,7 @@ namespace Arena
             else if (step == LightHalo)
             {
                 reach = HaloRadius + HaloGrow * extra;
-                var s = NewSwing(p, aim, w.Reach, 360f, w.Damage * dmg * HaloMult);
+                var s = NewSwing(p, aim, w.Reach, 360f, w.Damage * dmg * HaloMult * (1f + HaloExtra * extra));
                 s.Delay = d.Dur * LightbringerMotion.HaloHit;
                 s.Silent = s.NoFx = true;  // the step's own effect draws and sounds it
                 s.LightKind = LightHalo;
