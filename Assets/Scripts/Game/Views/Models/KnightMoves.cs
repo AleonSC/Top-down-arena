@@ -24,6 +24,7 @@ namespace Arena
             public Rgba Light = new Rgba(0.85f, 0.93f, 1f), Deep = new Rgba(0.25f, 0.42f, 0.75f), Rare = Game.KatanaRose;
             public string Shield;             // the part in the left hand
             public bool OneHand;              // the left hand isn't on the weapon (l and B move it, g puts it there)
+            public bool HandOwn;              // (OneHand, Laid) the left hand is where the clip has it, in the body's own frame, and g is how long the blade is (the Rapier)
             public float Slip = 14f;          // how far a hand may slide along it to be in reach: past that the weapon comes in with the hand
             public bool Whole;                // its clips say all of where it is (a shield: BulwarkMoves.cs), with Visual effects off too
             public int Guards = 1;            // its first clips are guards
@@ -179,7 +180,7 @@ namespace Arena
                 if (from.T[i] == null)
                     continue;
                 float now = i < 6 ? b.Held[i] : b.K.Now[i];
-                if (i == KtYaw || i == KtBlade || i == KmRoll)
+                if (i == KtYaw || i == KtBlade || i == TmBlade || i == KmRoll)
                     now -= 360f * Mathf.Round((now - from.V[i][0]) / 360f);
                 lay.T[i] = new List<float> { 0f }; lay.V[i] = new List<float> { now };
                 if (from == c)
@@ -205,7 +206,7 @@ namespace Arena
             for (int i = 0; i < KtN; i++)
             {
                 float rest = g.At(i, 0f, 0f), at = b.Lay.At(i, s, rest);
-                if (i == KtYaw || i == KtBlade || i == KmRoll)
+                if (i == KtYaw || i == KtBlade || i == TmBlade || i == KmRoll)
                     rest += 360f * Mathf.Round((at - rest) / 360f);
                 at += (rest - at) * back;
                 if (i < 6)
@@ -278,7 +279,13 @@ namespace Arena
                 bool apart = l >= 0 && set.OneHand && (shield >= 0 || r < 0 || (wpItems[r].At - wpItems[l].At).sqrMagnitude > 64f);  // (the left hand has its own way)
                 Vector3 hold = r < 0 ? wpItems[main].At : l < 0 || apart ? wpItems[r].At : (wpItems[r].At + wpItems[l].At) * 0.5f;
                 Vector3 to = KmGroup(p, b, set, main, hold, apart ? l : -1, dir, side, u, out Vector3 along);
-                if (apart)
+                if (apart && set.HandOwn)
+                {
+                    var w = wpItems[l];
+                    w.At = KtV(v, KtLeft); w.X = KtWay(v[TmBlade], v[TmBlade + 1]);
+                    wpItems[l] = w;
+                }
+                else if (apart)
                     KmLeft(v, shield, l, Mathf.Clamp01(set.Free ? b.Held[KtGrip] : Mathf.Max(v[KtGrip], b.Held[KtGrip] * b.Own)), to - along * set.Grip, along, set.Free);
             }
             KcHand(p, shield, l);  // (KnightCasts.cs)

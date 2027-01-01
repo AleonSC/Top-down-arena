@@ -69,7 +69,7 @@ namespace Arena
             }
             if (p.ParryActive)
                 p.DbAsked = false;
-            if ((p.Firing || p.DbAsked) && !p.ParryActive && !p.RapierGuard && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver)
+            if ((p.Firing || p.DbAsked) && !p.ParryActive && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver)
             {
                 p.DbAsked = false;
                 p.FireCd = DbInterval / FireRate(p);

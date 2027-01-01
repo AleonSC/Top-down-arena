@@ -315,7 +315,7 @@ namespace Arena
         }
 
         /// Raising the parry is an animation cancel for weapons that attack in a fixed order: the wait for the next step is
-        /// cleared and an attack that hasn't landed yet never does. Builds you have earned (the Rapier's streak) are left alone.
+        /// cleared and an attack that hasn't landed yet never does. Builds you have earned (the Rapier's Tempo) are left alone.
         /// The Katana's quick slashes start again (the way to keep cutting fast). Called on the host.
         void ResetAttackChains(Player p)
         {
@@ -382,6 +382,11 @@ namespace Arena
             if (p.Weapon.Id == WeaponId.Halberd)
             {
                 ResetHalberdChain(p);  // Halberd.cs
+                return;
+            }
+            if (p.Weapon.Id == WeaponId.Rapier)
+            {
+                ResetRapierChain(p);  // Rapier.cs
                 return;
             }
             if (p.Weapon.Id == WeaponId.BulwarkBarrier)

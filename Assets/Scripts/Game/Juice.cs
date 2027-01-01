@@ -556,8 +556,6 @@ namespace Arena
             // New effects: blasts shake, spark, scorch and ripple.
             if (me != null && me.Weapon != null && me.Weapon.Id == WeaponId.Rapier)
             {
-                if (me.RapierTempo > lastRapierTempo && me.RapierTempo > 0)
-                    Shake(0.02f + 0.18f * me.RapierTempo / Game.RapierTempoMax);  // each Tempo hit: a small kick, harder as it builds
                 if (me.RapierTempo >= Game.RapierTempoMax && lastRapierTempo < Game.RapierTempoMax)
                     Hold(0.04f);  // the stack that fills Tempo: a short hit-pause
             }

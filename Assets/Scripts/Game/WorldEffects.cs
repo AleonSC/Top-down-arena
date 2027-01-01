@@ -122,6 +122,9 @@ namespace Arena
             d[(int)FxKind.WinterfallBack] = (fx, f, t) => { };  // (over the arena: WinterfallLook.cs)
             d[(int)FxKind.HalberdStep] = (fx, f, t) => DrawHalberdStepFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.HalberdRend] = (fx, f, t) => DrawHalberdRendFx(fx, false);  // HalberdLook.cs
+            d[(int)FxKind.RapierStep] = (fx, f, t) => DrawRapierStepFx(fx);  // RapierLook.cs
+            d[(int)FxKind.RapierWave] = (fx, f, t) => DrawRapierWaveFx(fx);  // RapierLook.cs
+            d[(int)FxKind.RapierMark] = (fx, f, t) => DrawRapierMarkFx(fx);  // RapierLook.cs
             d[(int)FxKind.EyeGust] = (fx, f, t) => DrawEyeGustFx(fx);  // EyeOfCalmLook.cs
             d[(int)FxKind.VortexWisp] = (fx, f, t) => DrawVortexWispFx(fx);  // VortexLook.cs
             d[(int)FxKind.LivingBolt] = (fx, f, t) => DrawLivingBoltFx(fx);
