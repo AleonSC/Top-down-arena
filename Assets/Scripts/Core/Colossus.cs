@@ -664,7 +664,7 @@ namespace Arena
 
         void DropPillar(ColossusState c, V2 at) => c.Drops.Add(new ColDrop { Pos = at, From = at, Dur = 1.2f, Radius = 40f, Kind = ColDrop.Pillar });
 
-        /// The charge: aim (a red line) for a second, then run until a wall, a plate (which breaks and dazes it) or
+        /// The charge: aim (a red line) for a second, then run until a wall, Deployable Cover, a plate (which breaks and dazes it) or
         /// its full length; it stomps where it stops.
         void ColCharge(Enemy e, ColossusState c, float dt)
         {
@@ -682,7 +682,7 @@ namespace Arena
                 return;
             c.ChargeLeft -= ColChargeSpeed * dt;
             V2 next = e.Pos + V2.FromAngle(c.ChargeDir) * ColChargeSpeed * dt;
-            bool stop = c.ChargeLeft <= 0f || ClampToArena(next, e.Radius).DistanceTo(next) > 1f;
+            bool stop = c.ChargeLeft <= 0f || ClampToArena(next, e.Radius).DistanceTo(next) > 1f || CoverStopsCharge(e, next);  // (DeployableCover.cs)
             for (int i = c.Slabs.Count - 1; i >= 0; i--)
                 if (InSlab(c.Slabs[i], next, e.Radius - 6f))
                 {

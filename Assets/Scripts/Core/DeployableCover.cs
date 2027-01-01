@@ -12,7 +12,9 @@ namespace Arena
     ///     marches it has left, Marched its own age when it last set off (all replicated); BoneHp and BoneMax the host's numbers.
     ///   Each plate by itself: `CoverStands` says whether plate i is up and where. Enemy bullets that touch one stop there and wear it (CoverStops, from
     ///     the enemy-bullet loop in Combat.cs); enemies can't walk through it (KeepOffCovers), and a boss or
-    ///     a Heavy that comes up against one rings it and rocks back, once a touch (CoverTouched); your team's shots and bodies pass.
+    ///     a Heavy that comes up against one rings it and rocks back, once a touch (CoverTouched);
+    ///     a charge, a lunge or a dash ends at one as it does at a wall (CoverStopsCharge, asked by each: Warden.cs, Colossus.cs, Duelist.cs, Devourer.cs,
+    ///     Reapers.cs); your team's shots and bodies pass.
     ///   A plate that would come up in a wall, a crate or a pit, or behind a wall, doesn't (`CoverFits`): the row is shorter, and a march drops the
     ///     plates it takes into one. With no room for any, the key does nothing and nothing is spent.
     ///   At most CoverMax rows a player: one more folds away the oldest; all of them fold when the fight ends.
@@ -34,6 +36,7 @@ namespace Arena
         public const float CoverDamage = 40f, CoverAir = 0.62f, CoverThrow = 78f;  // thrown to this far past the plate
         public const float CoverHitAhead = 46f;                      // it catches whoever is this far ahead of it, and CoverStep behind
         public const float CoverBump = 40f;                          // the push a boss or a Heavy walking into a plate rocks back from (RockBack.cs)
+        public const float CoverCrash = 90f;                         // ... and one charging into it
         public const float CoverLife = 3600f, CoverRiseFx = 1.3f, CoverTossFx = 0.5f;  // (an hour: as good as for good, and still fine enough to time a march by)
         const float CoverSlack = 0.15f;                              // the host takes a press this much sooner (it may have bunched up on the way)
 
@@ -405,15 +408,15 @@ namespace Arena
                         if (!Airborne(e) && Targetable(e) && CoverTouches(at, face, e.Pos, e.Radius))
                         {
                             if (Heavy(e) && !OffTheFloor(e) && NewTouch(e, ref e.CoverTouchAt))
-                                CoverTouched(z, e);
+                                CoverTouched(z, e, CoverBump);
                             PushOffPlate(e, at, face);
                         }
                 }
             }
         }
 
-        /// Somebody too heavy to throw has walked into the row: the plate nearest them rings, and they rock back off it.
-        void CoverTouched(Zone z, Enemy e)
+        /// Somebody too heavy to throw has walked into the row: the plate nearest them rings, and they rock back off it (from a push of `bump`).
+        void CoverTouched(Zone z, Enemy e, float bump)
         {
             int on = -1;
             float near = float.MaxValue;
@@ -432,7 +435,47 @@ namespace Arena
             if (on < 0)
                 return;
             BroadcastFx(FxKind.CoverHit, hit, new V2(z.Id, on), z.Def.Color, 14f, 0.3f, Sfx.Clang);
-            RockFrom(e, hit, CoverBump);
+            RockFrom(e, hit, bump);
+        }
+
+        /// Host, for a charge, a lunge or a dash about to take `e` to `next`: do a row's plates stop it on the way? Then `e` is brought up against them,
+        /// the plate rings, and the charge is over, as at a wall. (KeepOffCovers only eases a boss off a plate: a charge would be through it first.)
+        bool CoverStopsCharge(Enemy e, V2 next)
+        {
+            foreach (var z in Zones.Values)
+            {
+                if (z.Kind != ZoneKind.Cover || OffTheFloor(e) || !CoverBars(z, e.Pos, next, e.Radius))
+                    continue;
+                float clear = 0f, hit = 1f;
+                for (int k = 0; k < 6; k++)  // (how far it gets, to a pixel)
+                {
+                    float mid = (clear + hit) * 0.5f;
+                    if (CoverBars(z, e.Pos, V2.Lerp(e.Pos, next, mid), e.Radius))
+                        hit = mid;
+                    else
+                        clear = mid;
+                }
+                e.Pos = ClampToArena(V2.Lerp(e.Pos, next, clear), e.Radius);
+                e.CoverTouchAt = e.T;
+                CoverTouched(z, e, CoverCrash);
+                return true;
+            }
+            return false;
+        }
+
+        /// Would going from `from` to `to` run a body this big into one of the row's plates? (Not one it's leaving, or sliding along.)
+        static bool CoverBars(Zone z, V2 from, V2 to, float radius)
+        {
+            for (int i = 0; i < CoverPlates; i++)
+            {
+                if (!CoverStands(z, i, out V2 at, out float face) || !CoverTouches(at, face, to, radius))
+                    continue;
+                V2 l = CoverLocal(at, face, from), f = V2.FromAngle(face);
+                V2 near = at + f * Math.Max(-CoverThick, Math.Min(CoverThick, l.X)) + CoverAcross(f) * Math.Max(-CoverHalf, Math.Min(CoverHalf, l.Y));
+                if ((near - from).Dot(to - from) > 0f)
+                    return true;
+            }
+            return false;
         }
 
         /// The nearest spot clear of the plate; a heavy or a boss it came up under is eased there.
