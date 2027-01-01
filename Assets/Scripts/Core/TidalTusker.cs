@@ -186,8 +186,7 @@ namespace Arena
             {
                 HurtEnemy(hit, TkDps * TkTick * z.DmgMult, z.Owner);
                 hit.WetT = Math.Max(hit.WetT, TkWet + owner.Stats.TuskWet);
-                if (!Heavy(hit))
-                    KnockEnemy(hit, dir * (TkPush * TkTick));
+                PushFoe(hit, dir * (TkPush * TkTick));
             }
             return hit.Id;
         }
@@ -206,8 +205,7 @@ namespace Arena
                 if (d <= TkStompR + e.Radius * 0.5f)
                     HurtEnemy(e, TkStompDmg * z.DmgMult, z.Owner);
                 e.WetT = Math.Max(e.WetT, TkWet + owner.Stats.TuskWet);
-                if (!Heavy(e))
-                    ShoveFrom(e, z.Pos, TkSplashShove, V2.FromAngle(z.Aim));
+                PushFoeFrom(e, z.Pos, TkSplashShove, V2.FromAngle(z.Aim));
             }
             BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.TidalTusker).Color, TkSplashR, 0.6f, Sfx.TuskerStomp);
             BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.91f, 0.97f, 1f), TkStompR, 0.4f, Sfx.None);  // (the foam of the stomp; TuskerStomp has the splash)

@@ -59,14 +59,17 @@ namespace Arena
                 return;
             foreach (var e in Enemies.Values)
             {
-                if (e.SpawnT > 0f || Heavy(e))
+                if (e.SpawnT > 0f)
                     continue;
                 V2 off = e.Pos - p.Pos;
                 float d = off.Length;
                 if (d > ShellRadius + e.Radius + 70f)
                     continue;
                 V2 away = d > 0.01f ? off / d : V2.FromAngle(e.Id * 0.9f);
-                e.Pos = ClampToArena(e.Pos + away * ShellPopShove, e.Radius);
+                if (Heavy(e))
+                    RockBack(e, away * ShellPopShove);
+                else
+                    e.Pos = ClampToArena(e.Pos + away * ShellPopShove, e.Radius);
             }
             if (p.ShellMastered)
             {

@@ -219,11 +219,11 @@ namespace Arena
                     z.Marched += want.DistanceTo(z.Pos);
                     z.Pos = want;
                     foreach (var e in Enemies.Values)
-                        if (Targetable(e) && !Heavy(e) && HorseTouches(z, e.Pos, e.Radius))
+                        if (Targetable(e) && HorseTouches(z, e.Pos, e.Radius))
                         {
                             V2 side = dir.Orthogonal();
                             float s = (e.Pos - z.Pos).Dot(side) >= 0f ? 1f : -1f;
-                            KnockEnemy(e, side * s * HorseShove);
+                            PushFoe(e, side * s * HorseShove);
                         }
                 }
             }
@@ -262,8 +262,7 @@ namespace Arena
                 owner.UltT = 0f;
             if (!quiet && !broke)
                 foreach (var e in FoesInCircle(z.Pos, HorseSallyR, by: z.Owner))
-                    if (!Heavy(e))
-                        ShoveFrom(e, z.Pos, HorseSallyShove);
+                    PushFoeFrom(e, z.Pos, HorseSallyShove);
             if (!quiet)
                 BroadcastFx(FxKind.TrojanEnd, z.Pos, z.Pos + V2.FromAngle(z.Aim), HorseWood, broke ? 1f : 0f, 1.2f, broke ? Sfx.TrojanHorseBreak : Sfx.TrojanHorseSally);
             z.BlockHp = 0f;

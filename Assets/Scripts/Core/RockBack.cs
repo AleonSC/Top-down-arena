@@ -5,7 +5,8 @@ namespace Arena
     /// A push or a pull meets somebody too heavy to move (a boss or a Heavy enemy: Heavy, LateGame.cs): they stay where they are and rock back on their heels the way it
     /// went. Only to see and hear: no damage, no stun, not a step.
     ///   - Weapons push through PushFoe and PushFoeFrom (KnockEnemy's and ShoveFrom's twins: Knock.cs), which pick between the slide and this. Those that pull a little every
-    ///     tick call RockBack with what they would have moved. So do Roar and Shockwave.
+    ///     tick call RockBack with what they would have moved. So does everything else of yours that pushes: abilities, ultimates, summons, loot, a parry.
+    ///   - What still slides a Heavy (or even a boss) some of the way calls both: it rocks as it slides.
     ///   - Pushes add up till they come to RockMin px (small ones and steady pulls), at most one rock every RockEvery s. A single one of RockLoud px or more is heard.
     /// Host only. FxKind.RockBack: Pos their middle, Pos2 (the way, as an angle, and their id), Radius how hard (0-1). Drawn in Game/RockBackLook.cs, through the flinch (Bodies.cs).
     public partial class Game
@@ -31,9 +32,16 @@ namespace Arena
         void PushFoeFrom(Enemy e, V2 from, float dist)
         {
             if (Heavy(e))
-                RockBack(e, (e.Pos - from).Normalized() * dist);
+                RockFrom(e, from, dist);
             else
                 ShoveFrom(e, from, dist);
+        }
+
+        /// RockBack, away from `from` (some way or other if that's right under them, as ShoveFrom has it).
+        void RockFrom(Enemy e, V2 from, float dist)
+        {
+            if (Heavy(e))
+                RockBack(e, (e.Pos.CloserThan(from, 0.5f) ? RandDir() : (e.Pos - from).Normalized()) * dist);
         }
 
         /// Host: a push of `push` px (a whole one, or a tick's worth) that can't move `e`. Nothing for the ones that could have been.

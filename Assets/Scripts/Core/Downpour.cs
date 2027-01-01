@@ -84,10 +84,11 @@ namespace Arena
                 return;
             p.TpPoured[at.Id] = least + 1;
             WeaponHurt(at, PourDamage * p.Stats.DmgMult, p.Id);
-            if (least > 0 || Heavy(at) || at.Hp <= 0f)
+            if (least > 0 || at.Hp <= 0f)
                 return;
-            KnockEnemy(at, AwayFrom(at.Pos, p.Pos, V2.FromAngle(p.Aim)) * PourPush);
-            Launch(at, PourAir);
+            PushFoe(at, AwayFrom(at.Pos, p.Pos, V2.FromAngle(p.Aim)) * PourPush);
+            if (!Heavy(at))
+                Launch(at, PourAir);
         }
 
         // --- Your own game: the press, and the leap ---

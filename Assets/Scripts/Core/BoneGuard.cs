@@ -280,8 +280,7 @@ namespace Arena
             {
                 HurtEnemy(e, dmg * MarkMult(e), m.Owner);
                 V2 d = e.Pos - at;
-                if (!Heavy(e))
-                    KnockEnemy(e, (d.IsZero ? V2.FromAngle(m.Aim) : d.Normalized()) * ColossusKnock);
+                PushFoe(e, (d.IsZero ? V2.FromAngle(m.Aim) : d.Normalized()) * ColossusKnock);
             }
             BroadcastFx(FxKind.BoneSlam, at, at + V2.FromAngle(m.Aim), BoneWhite, ColossusSlamR, 0.55f, Sfx.BoneColossusSlam);
         }

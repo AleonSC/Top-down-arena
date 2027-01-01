@@ -141,6 +141,7 @@ namespace Arena
                 BroadcastFx(FxKind.NeedleBurst, e.Pos, p.Pos, NeedleJade, n * 1000f + e.Radius, NeedleBurstTime, Sfx.None);  // (Radius: how many, and its body's)
                 WeaponHurt(e, dmg, p.Id);
                 ModHit(e, p.Id, dmg, Defs.NeedleShot, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)));
+                RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * PalmShove);
                 if (StaysDown(e) || e.Hp <= 0f)
                     continue;
                 ShoveFrom(e, p.Pos, PalmShove, V2.FromAngle(p.Aim));

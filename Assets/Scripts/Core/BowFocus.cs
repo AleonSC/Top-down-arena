@@ -97,7 +97,7 @@ namespace Arena
                 V2 fwd = b.Vel.Normalized(), from = b.Pos - b.Vel * dt;
                 foreach (var e in Enemies.Values)
                 {
-                    if (!Targetable(e) || e.Def.IsBoss || b.Gusted.Contains(e.Id))
+                    if (!Targetable(e) || b.Gusted.Contains(e.Id))
                         continue;
                     if (e.Pos.DistanceToSegment(from, b.Pos) > BowWindR + e.Radius)
                         continue;
@@ -106,7 +106,9 @@ namespace Arena
                     float side = Math.Sign(rel.X * across.X + rel.Y * across.Y);
                     if (side == 0f) side = e.Id % 2 == 0 ? 1f : -1f;
                     V2 push = (fwd * 0.8f + across * (side * 0.6f)).Normalized();  // on, and away to its side of the path
-                    KnockEnemy(e, push * BowWindShove * (e.Def.Heavy ? BowWindHeavy : 1f));  // slides (Knock.cs)
+                    RockBack(e, push * BowWindShove);
+                    if (!e.Def.IsBoss)
+                        KnockEnemy(e, push * BowWindShove * (e.Def.Heavy ? BowWindHeavy : 1f));  // slides (Knock.cs)
                 }
             }
         }

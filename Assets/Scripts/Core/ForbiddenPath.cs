@@ -240,12 +240,17 @@ namespace Arena
                 case 3:  // Gnashing Spiral
                     foreach (var e in Enemies.Values)
                     {
-                        if (e.Hp <= 0f || Heavy(e) || !Targetable(e) || e == target || e.Pos.FartherThan(at, FpPullR + e.Radius))
+                        if (e.Hp <= 0f || !Targetable(e) || e == target || e.Pos.FartherThan(at, FpPullR + e.Radius))
                             continue;
                         V2 off = at - e.Pos;
                         float d = off.Length, keep = e.Radius + 30f;
-                        if (d > keep)
-                            e.Pos = ClampToArena(e.Pos + off * (Math.Min(FpPullSpeed * dt, d - keep) / d), e.Radius);
+                        if (d <= keep)
+                            continue;
+                        off = off * (Math.Min(FpPullSpeed * dt, d - keep) / d);
+                        if (Heavy(e))
+                            RockBack(e, off);
+                        else
+                            e.Pos = ClampToArena(e.Pos + off, e.Radius);
                     }
                     for (int k = 0; k < FpBites; k++)
                     {

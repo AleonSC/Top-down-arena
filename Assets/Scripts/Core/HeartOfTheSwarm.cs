@@ -83,13 +83,14 @@ namespace Arena
                     continue;
                 V2 to = p.HsPos - e.Pos;
                 float d = to.Length, gap = d - e.Radius;
-                if (gap > HsReach || d < 1f || Heavy(e))
+                if (gap > HsReach || d < 1f)
                     continue;
                 float pull = Math.Min(HsPull, Math.Max(0f, d - e.Radius - 8f));
                 if (pull <= 0f)
                     continue;
-                KnockEnemy(e, to * (pull / d));
-                p.HsPulls++;
+                PushFoe(e, to * (pull / d));
+                if (!Heavy(e))
+                    p.HsPulls++;
             }
             BroadcastFx(FxKind.Ring, p.HsPos, HbBlood, 80f, 0.25f, Sfx.HeartOfTheSwarmBeat);
         }

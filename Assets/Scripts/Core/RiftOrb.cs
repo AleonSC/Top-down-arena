@@ -106,17 +106,12 @@ namespace Arena
                     if (grind)
                         HurtEnemy(e, Defs.WeaponOf(WeaponId.RiftOrb).Damage * RiftTick * z.DmgMult, z.Owner);
                 }
-                if (e.Def.IsBoss)
-                    continue;  // too big to move
-                if (Heavy(e))
-                {
+                if (Heavy(e) && !e.Def.IsBoss)
                     Slow(e, 0.2f, RiftHeavySlow);
-                    continue;
-                }
                 V2 d = z.Pos - e.Pos;
                 float len = d.Length;
                 if (len > 10f)
-                    KnockEnemy(e, d / len * Math.Min(len - 8f, RiftPull * (0.7f + 0.3f * Math.Min(1f, len / reach)) * dt));
+                    PushFoe(e, d / len * Math.Min(len - 8f, RiftPull * (0.7f + 0.3f * Math.Min(1f, len / reach)) * dt));
             }
             z.Aim = inside;
         }
@@ -144,8 +139,7 @@ namespace Arena
             foreach (var e in riftIn)
             {
                 HurtEnemy(e, dmg, z.Owner);
-                if (!e.Def.IsBoss && !Heavy(e))
-                    ShoveFrom(e, z.Pos, RiftShove * mult);
+                PushFoeFrom(e, z.Pos, RiftShove * mult);
             }
             BroadcastFx(FxKind.RiftCollapse, z.Pos, new V2(caught, mult), z.Def.Color, reach, 0.55f, mult >= 1f ? Sfx.RiftOrbCollapse : Sfx.None);
         }

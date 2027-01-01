@@ -154,8 +154,7 @@ namespace Arena
                         HurtEnemy(o, GauntletBowlDamage * p.Stats.DmgMult * g.Power, p.Id);
                         float sideSign = off.X * g.Dir.Y - off.Y * g.Dir.X > 0f ? -1f : 1f;  // the side of the lane it stands on
                         V2 shove = new V2(-g.Dir.Y, g.Dir.X) * sideSign;
-                        if (!o.Def.IsBoss && !o.Def.Heavy)
-                            KnockEnemy(o, shove * GauntletBowlShove);
+                        PushFoe(o, shove * GauntletBowlShove);
                         BroadcastFx(FxKind.GauntletBowl, o.Pos, shove, new Rgba(0.59f, 0.52f, 0.42f), o.Radius, 0.7f, Sfx.Hit);
                     }
                     if (u < 1f)

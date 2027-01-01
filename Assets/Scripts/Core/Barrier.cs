@@ -52,20 +52,19 @@ namespace Arena
             {
                 if (e.Pos.FartherThan(p.Pos, reach + e.Radius))
                     continue;
-                if (!Heavy(e) && !e.Def.IsBoss)
-                    ShoveFrom(e, p.Pos, BarrierBlastShove);
+                PushFoeFrom(e, p.Pos, BarrierBlastShove);
                 HurtEnemy(e, dmg, p.Id);
             }
             BroadcastFx(FxKind.BarrierBlast, p.Pos, new V2(p.Id, heat), BarrierPushColor, reach, BarrierBlastFx, Sfx.BarrierBlast);
         }
 
-        /// The cast: enemies inside the bubble are knocked out past its edge.
+        /// The cast: enemies inside the bubble are knocked out past its edge (Heavies and bosses rock back, and walk in: only its shot-stopping holds them).
         void BarrierThrow(Player p)
         {
             float r = p.BarrierRadius;
             foreach (var e in Enemies.Values)
             {
-                if (e.SpawnT > 0f || e.Def.Heavy || e.Def.IsBoss)  // (heavies and bosses walk in: only its shot-stopping holds them)
+                if (e.SpawnT > 0f)
                     continue;
                 float lim = r + e.Radius;
                 V2 off = e.Pos - p.Pos;
@@ -73,7 +72,9 @@ namespace Arena
                 if (d >= lim)
                     continue;
                 V2 dir = d > 0.01f ? off * (1f / d) : V2.FromAngle((e.Id % 7) * 0.9f);
-                KnockEnemy(e, dir * (lim - d + BarrierShove));
+                PushFoe(e, dir * (lim - d + BarrierShove));
+                if (Heavy(e))
+                    continue;
                 BarrierPushAt(p, e, dir, r, false);  // (the cast has its own sound)
             }
         }

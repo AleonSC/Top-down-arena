@@ -144,8 +144,7 @@ namespace Arena
                 {
                     if (e.Pos.FartherOrAt(p.Pos, GolBurstRadius + e.Radius))
                         continue;
-                    if (!Heavy(e))
-                        KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * 60f);
+                    PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * 60f);
                     HurtEnemy(e, dmg, p.Id);
                 }
                 Heal(p, p.MaxHp * GolBurstHeal * left, p, "Blood Golem");
@@ -247,8 +246,8 @@ namespace Arena
             p.GolArmor = p.GolCoats * p.GolPer;
             p.GolShown = (int)p.GolCoats;
             foreach (var e in AllFoes(by: p.Id))
-                if (!Heavy(e) && e.Pos.CloserThan(p.Pos, GolFormRadius + e.Radius))
-                    KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFormKnock);
+                if (e.Pos.CloserThan(p.Pos, GolFormRadius + e.Radius))
+                    PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFormKnock);
             BroadcastFx(FxKind.Ring, p.Pos, GolRed, GolFormRadius, 0.55f, Sfx.BloodGolemForm);
         }
 
@@ -270,11 +269,9 @@ namespace Arena
                 {
                     if (e.Pos.FartherOrAt(at, GolSlamRadius + e.Radius))
                         continue;
+                    PushFoe(e, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * GolSlamKnock);
                     if (!Heavy(e))
-                    {
-                        KnockEnemy(e, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * GolSlamKnock);
                         Stun(e, GolSlamStun);
-                    }
                     GolHit(p, e, GolSlamDamage * dmg);
                 }
                 BroadcastFx(FxKind.Ring, at, GolRed, GolSlamRadius, 0.4f, Sfx.BloodGolemSlam);
@@ -286,8 +283,7 @@ namespace Arena
                 V2 d = e.Pos - p.Pos;
                 if (d.Length > GolFistReach + e.Radius || Math.Abs(MathX.WrapPi(d.Angle - p.Aim)) > GolFistHalf && d.Length > e.Radius + 10f)
                     continue;
-                if (!Heavy(e))
-                    KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFistKnock);
+                PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFistKnock);
                 GolHit(p, e, GolFistDamage * dmg);
             }
             BroadcastFx(FxKind.Slash, p.Pos, p.Pos + V2.FromAngle(p.Aim) * GolFistReach, GolRed, GolFistHalf, 0.22f, Sfx.BloodGolemFist);

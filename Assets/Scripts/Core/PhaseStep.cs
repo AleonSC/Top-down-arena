@@ -51,6 +51,7 @@ namespace Arena
                     if (e.Hp <= 0f || IsSpawning(e) || e.PsBy != 0 || !e.Pos.WithinReach(r.At, r.Blast + e.Radius))
                         continue;
                     HurtEnemy(e, r.Dmg, r.Owner);
+                    RockFrom(e, r.At, PhaseShove);
                     if (!e.Def.IsBoss)
                         ShoveFrom(e, r.At, PhaseShove);
                 }

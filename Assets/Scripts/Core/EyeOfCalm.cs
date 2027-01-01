@@ -78,6 +78,7 @@ namespace Arena
             {
                 if (e.SpawnT > 0f || e.Pos.FartherOrAt(p.Pos, R + e.Radius) || DevourUnder(e) || GutwormUnder(e))
                     continue;
+                RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * EyeFling);
                 if (VortexMoves(e))
                     ShoveFrom(e, p.Pos, EyeFling, V2.FromAngle(p.Aim));
                 HurtEnemy(e, dmg, p.Id);

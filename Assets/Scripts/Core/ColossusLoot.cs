@@ -90,10 +90,10 @@ namespace Arena
             foreach (var e in FoesInCircle(m.Pos, reach, by: owner.Id))
             {
                 HurtEnemy(e, m.Def.Damage * owner.Stats.DmgMult, owner.Id);
-                if (Heavy(e))
-                    continue;
                 V2 away = (e.Pos - m.Pos).IsZero ? RandDir() : (e.Pos - m.Pos).Normalized();
-                e.Pos = ClampToArena(e.Pos + away * SentinelShove, e.Radius);
+                RockBack(e, away * SentinelShove);
+                if (!Heavy(e))
+                    e.Pos = ClampToArena(e.Pos + away * SentinelShove, e.Radius);
             }
             EraseEnemyBullets(m.Pos, reach);
             BroadcastFx(FxKind.Ring, m.Pos, m.Def.Color, reach, 0.45f, Sfx.ColossusStomp);

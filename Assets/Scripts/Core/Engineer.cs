@@ -325,11 +325,8 @@ namespace Arena
             foreach (var e in FoesInCircle(hit, blast, by: p.Id))
             {
                 HurtEnemy(e, BreachHitDmg * dmgMult * p.Stats.DmgMult * castPower, p.Id);
-                if (!Heavy(e))
-                {
-                    V2 away = e.Pos - hit;
-                    KnockEnemy(e, (away.Length < 1f ? -dir : away.Normalized()) * BreachShove);
-                }
+                V2 away = e.Pos - hit;
+                PushFoe(e, (away.Length < 1f ? -dir : away.Normalized()) * BreachShove);
             }
             BroadcastFx(FxKind.BreachSmash, hit, hit + dir, new Rgba(1f, 0.71f, 0.28f), blast, BreachFxTime, Sfx.BreachCharge);
             List<ExpansionRoom> made = null;

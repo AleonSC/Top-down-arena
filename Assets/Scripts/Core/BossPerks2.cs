@@ -42,10 +42,13 @@ namespace Arena
             bool any = false;
             foreach (var e in Enemies.Values)
             {
-                if (e.Def.IsBoss || e.Hp <= 0f || IsSpawning(e) || !e.Pos.CloserThan(from, Perks.LandslideR + e.Radius))
+                if (e.Hp <= 0f || IsSpawning(e) || !e.Pos.CloserThan(from, Perks.LandslideR + e.Radius))
                     continue;
                 V2 away = e.Pos - from;
-                KnockEnemy(e, (away.IsZero ? V2.FromAngle(p.Aim) : away.Normalized()) * Perks.LandslidePush);
+                away = (away.IsZero ? V2.FromAngle(p.Aim) : away.Normalized()) * Perks.LandslidePush;
+                RockBack(e, away);  // (Heavies do both)
+                if (!e.Def.IsBoss)
+                    KnockEnemy(e, away);
                 any = true;
             }
             BroadcastFx(FxKind.Ring, from, new Rgba(0.72f, 0.6f, 0.45f), Perks.LandslideR, 0.3f, any ? Sfx.Hit : Sfx.None);
