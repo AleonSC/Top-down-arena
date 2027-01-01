@@ -42,10 +42,10 @@ namespace Arena
             // Ninja
             fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
-            blastReturns.Clear(); bsHits.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear();
+            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); reapRuns.Clear(); tbHits.Clear(); ravRam.Clear();
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
-            arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); falling.Clear(); flashFires.Clear();
+            arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();
             frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); liveRuns.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
             cwFirst.Clear(); cwSeenAt.Clear(); cwWiredT.Clear();
             // Arcanist
@@ -73,7 +73,7 @@ namespace Arena
         /// Your own game's cooldowns and steps that hadn't run out: a new run starts with everything ready.
         void ResetLocalCooldowns()
         {
-            strawDollLocalCd = 0f;
+            strawDollLocalCd = weightLocalCd = 0f;
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;

@@ -20,14 +20,14 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Sanguine Orb | Winds up and throws |
 | | Heart Flail | Turns and leans with the swing |
 | DPS | Needle Swarm | Conducts the ring |
-| | Implosion | Clenches harder at each stage, then crushes |
+| | Implosion | Hooks a moon out with its right, its left, then a whole turn; leaps and brings all three down with both fists. Dead Weight: floats, arms rising, and brings it all down |
 | | Blood Brawler | A punch for each of its seven steps; the Puppet Flail (it spins with the puppet, `HmSpin`) and its two-blow hammering |
 | | Embolus Spears | Throws with each arm, calls them back, catches them |
 
 - **Alts, the 12 abilities and the 12 ultimates:** each has a cast. What lasts has a pose it holds: Blood Shell, Blood Wall, Arterial Spray,
   the Crimson Harvest ball (carried overhead, then thrown), Blood Boil, Blood Ravager, Vein Tithe, Bloodbath, Heart of the Swarm.
 - **Blood at the hands:** it trails off a fast hand, gathers in a hand that's charging, and drips from it.
-- **Out of the hand:** the Vein Tether's beam, the tendrils, Implosion's thread, the Brawler's strings, the spears' recall, the mortar's clot and
+- **Out of the hand:** the Vein Tether's beam, the tendrils, the blood an Implosion hooks out, the Brawler's strings, the spears' recall, the mortar's clot and
   the Arterial Spray leave the hand that casts them. The Spray also falls toward the floor instead of lying on it.
 - **Blood Brawler:** its left fist was a second right hand, and the two strings crossed. Both are fixed.
 

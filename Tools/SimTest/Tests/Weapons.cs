@@ -843,7 +843,7 @@ static partial class Program
                         volley.Invoke(g, new object[] { me, 0f, extra });
                         host.Poll(); dummy.FrozenT = 1f; dummy.Pos = new V2(120f + edge + dummy.Radius, 450f); me.Pos = new V2(120f, 450f);
                         g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
-                        for (int k = 0; w.Id == WeaponId.BloodBrawler && k < 12; k++)  // (the Blood Brawler's move lands a moment after the press)
+                        for (int k = 0; (w.Id == WeaponId.BloodBrawler || w.Id == WeaponId.Implosion) && k < 12; k++)  // (the Blood Brawler's move, and an Implosion's moon, land a moment after the press)
                         {
                             dummy.Pos = new V2(120f + edge + dummy.Radius, 450f); me.Pos = new V2(120f, 450f);
                             g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });

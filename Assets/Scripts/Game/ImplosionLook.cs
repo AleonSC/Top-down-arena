@@ -3,261 +3,354 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Implosion's look (Core/Implosion.cs; preview `IMPLOSION=<s>` in Tools/Preview/ShotImplosion.cs): clicks build Collapse on an
-    /// enemy (a blood thread from the hand, a five-part sigil, blood drawn out of it and orbiting, cracks, a dark core at the 4th; from
-    /// the replicated Player.ClTarget/ClStage/ClT), the 5th click implodes it (FxKind.ImplosionBlast: the world darkens, it falls into a
-    /// point, then a white flash, two shockwaves and shards), and the Alt, Hemorrhage, bursts its blood out as thorns (FxKind.Hemorrhage,
-    /// the thorns' angles from Game.HemoSpikeAngle, as the host cut with).
+    /// The Implosion's Blood Moons (Core/Implosion.cs; the look the owner picked, Docs/ImplosionRework.md; `Tools/Preview/implodeclip.sh`): a stream of blood hooked out of the
+    /// enemy by each of the first three presses, the moons it makes circling it with their tails, and the fourth press: they rise, come down into it, a hole
+    /// opens there and it all comes back out. What it's made of: ImplosionBlood.cs. The body's moves: Views/Models/HemoMoves.cs. The Alt: DeadWeightLook.cs.
+    ///   - Player.MoonFoe, Moons and MoonSince say when each was hooked (ImTick), FxKind.BloodMoons the rest; where they are is the rules' own (Game.BloodMoonAt).
+    ///   - Feel: your own hooks, falls and blast hold and shake the picture (ImTick).
+    /// With Visual effects off, and from above: discs and rings.
     public partial class ArenaApp
     {
-        const float ImplodeCollapse = Game.ImplodeFall;  // falling in, then the blast
-        const float HemoSwell = 0.08f, HemoGrow = 0.07f, HemoHold = 0.4f, HemoTotal = Game.HemoFxTime;
-
-        static readonly Rgba CollapsePale = new Rgba(1f, 0.78f, 0.82f);
-        static readonly Rgba CollapseHot = new Rgba(1f, 0.24f, 0.34f);
-        static readonly Rgba Void = new Rgba(0.02f, 0f, 0.02f);
-
-        static float CollapseEase(float x) { x = MathX.Clamp01(x); return 1f - (1f - x) * (1f - x) * (1f - x); }
-        static float Hash(int i, float seed) => Game.HemoHash(i, seed);
-
-        /// Under the enemies: the darkening, the event horizon and its spiral arms, the 4th stage's core, Hemorrhage's thorns.
-        void DrawCollapseUnder(float t)
+        /// One player's moons as this screen has seen them come out.
+        sealed class ImSeen
         {
-            foreach (var pl in game.Players.Values)
-            {
-                if (pl.ClStage < 4 || !game.Enemies.TryGetValue(pl.ClTarget, out var e))
-                    continue;
-                float r = e.Def.Radius;
-                SoftDot(e.Disp, r * 2.6f, Void, 0.75f);
-                Arc(e.Disp, r * 1.9f + 1.5f * Mathf.Sin(t * 30f), 1.2f, CollapseHot.WithAlpha(0.35f), 28);
-            }
-            foreach (var im in FxOf(FxKind.ImplosionBlast))
-            {
-                if (im.Kind != FxKind.ImplosionBlast || im.T >= ImplodeCollapse)
-                    continue;
-                float k = im.T / ImplodeCollapse, ease = CollapseEase(k);
-                SoftDot(im.Pos, 330f, Void, 0.25f + 0.5f * Mathf.Min(1f, k * 3f));  // the world darkens round it
-                float R = MathX.Lerp(im.Radius + 40f, 14f, ease);
-                SoftDot(im.Pos, R * 1.5f, new Rgba(0.25f, 0f, 0.06f), 0.7f);
-                EfZone(im.Pos);
-                for (int a = 0; a < 6; a++)  // spiral arms winding in
-                {
-                    V2 prev = im.Pos;
-                    for (int s = 0; s <= 18; s++)
-                    {
-                        float u = s / 18f, ang = a * MathX.Tau / 6f + t * 6f + u * 3.2f, rr = R * 1.5f * (1f - u) + 4f;
-                        V2 q = im.Pos + V2.FromAngle(ang) * rr;
-                        EfUp(4f + 30f * u * u);  // (3D: up into its heart)
-                        if (s > 0)
-                            Line(prev, q, 2f * (1f - u) + 0.6f, CollapseHot.WithAlpha((0.25f + 0.35f * k) * (1f - u * 0.6f)));
-                        prev = q;
-                    }
-                }
-                if (Ef3D)
-                    EfHoop(im.Pos, 18f, R, 2f + 3f * k, CollapseHot.WithAlpha(0.45f + 0.55f * k), 40);
-                EfEnd();
-                GlowArc(im.Pos, R, 2f + 3f * k, CollapseHot.WithAlpha(0.45f + 0.55f * k), 40);
-            }
-            foreach (var h in FxOf(FxKind.Hemorrhage))
-                if (h.Kind == FxKind.Hemorrhage)
-                    DrawHemorrhageThorns(h);
+            public int Foe, Moons, Felt;
+            public float T0, Since;                                                     // when the first was pressed for, on juiceClock; MoonSince last
+            public readonly float[] Born = new float[Game.BloodMoonCount];              // ...and when each comes out
+            public readonly HashSet<int>[] Cut = { new HashSet<int>(), new HashSet<int>(), new HashSet<int>() };
+            public Vector3 At;                                                          // the middle of who they're round, last seen
+            public float R;
         }
 
-        /// Over the enemies: threads, sigils, orbiting blood, cracks, the collapse's core and the blast.
-        void DrawCollapseOver(float t)
+        /// A fourth press, or a Dead Weight, going on.
+        sealed class ImMove
         {
-            foreach (var pl in game.Players.Values)
-            {
-                if (pl.ClStage <= 0 || pl.Downed || !game.Enemies.TryGetValue(pl.ClTarget, out var e))
-                    continue;
-                V2 hand = HmFrom(pl, 1, pl.Disp + V2.FromAngle(pl.Aim) * (pl.Def.BodyR + 8f), out float z);
-                EfSlope(hand, z, e.Disp, EfHand);
-                DrawCollapseThread(hand, e.Disp, pl.ClStage, pl.ClT, t, e.Id);
-                EfLevel(EfHand);
-                DrawCollapseSigil(e.Disp, e.Def.Radius, pl.ClStage, pl.ClT, t, e.Id);
-            }
-            foreach (var im in FxOf(FxKind.ImplosionBlast))
-                if (im.Kind == FxKind.ImplosionBlast)
-                    DrawImplosionCore(im, t);
-            foreach (var h in FxOf(FxKind.Hemorrhage))
-                if (h.Kind == FxKind.Hemorrhage && h.T < HemoSwell + 0.25f)  // the burst at the body
-                {
-                    float k = MathX.Clamp01((h.T - HemoSwell) / 0.25f);
-                    if (h.T < HemoSwell)
-                        GlowArc(h.Pos, h.Radius + 6f * (h.T / HemoSwell), 3f, CollapseHot.WithAlpha(0.9f), 24);
-                    else
-                    {
-                        Arc(h.Pos, h.Radius + 70f * CollapseEase(k), 6f * (1f - k) + 1f, CollapseHot.WithAlpha(1f - k), 32);
-                        GlowDisc(h.Pos, h.Radius * 2f, BloodRed, 0.8f * (1f - k));
-                    }
-                }
+            public int Felt;
+            public Vector3 At;
+            public float R = 16f;
+            public readonly List<int> In = new List<int>();  // Dead Weight: who was under it as it fell
+            public readonly List<V2> Lay = new List<V2>();   // ...and where
         }
 
-        /// The blood thread from the open hand: it bows and writhes, thicker each click, flaring for a moment on a click,
-        /// with drops riding it back to the hand.
-        void DrawCollapseThread(V2 hand, V2 at, int stage, float since, float t, int seed)
+        struct ImPop { public Vector3 P; public float R, T; public int Seed; }
+
+        readonly Dictionary<int, ImSeen> imSeen = new Dictionary<int, ImSeen>();
+        readonly Dictionary<Effect, ImMove> imMoves = new Dictionary<Effect, ImMove>();
+        readonly List<Effect> imGone = new List<Effect>();
+        readonly List<ImPop> imPops = new List<ImPop>();
+        static readonly float[] imTips = { 0.34f, -0.3f, 0.12f };  // how each one's round is tipped
+
+        // --- What's going on -----------------------------------------------------------------------------------------------------
+
+        /// UpdateJuice, each frame: the moons hooked, what they meet, and the moves' blows.
+        void ImTick()
         {
-            V2 d = at - hand;
-            float len = d.Length;
-            if (len < 8f)
+            imPops.RemoveAll(q => juiceClock - q.T > 0.36f || q.T > juiceClock);
+            foreach (var p in game.Players.Values)
+                ImWatch(p);
+            foreach (var fx in FxOf(FxKind.BloodMoons))
+                if (fx.Kind == FxKind.BloodMoons)
+                    ImFalls(fx, ImMoveOf(fx));
+            foreach (var fx in FxOf(FxKind.DeadWeight))
+                if (fx.Kind == FxKind.DeadWeight)
+                    DwTick(fx, ImMoveOf(fx));  // DeadWeightLook.cs
+            if (imMoves.Count == 0)
                 return;
-            V2 dir = d / len, side = dir.Orthogonal();
-            float flare = MathX.Clamp01(1f - since / 0.3f);
-            float bow = Mathf.Sin(t * 3f + seed) * 18f;
-            float w = 1.2f + stage * 0.7f + 3f * flare;
-            Rgba col = BloodRed.WithAlpha(0.35f + 0.1f * stage + 0.5f * flare);
-            V2 prev = hand;
-            const int segs = 22;
-            for (int i = 1; i <= segs; i++)
+            imGone.Clear();
+            foreach (var fx in imMoves.Keys)
+                if (fx.T >= fx.Dur || !game.Effects.Contains(fx))
+                    imGone.Add(fx);
+            foreach (var fx in imGone)
+                imMoves.Remove(fx);
+        }
+
+        ImMove ImMoveOf(Effect fx)
+        {
+            if (!imMoves.TryGetValue(fx, out var m))
+                imMoves[fx] = m = new ImMove { At = Orb3(fx.Pos, 20f) };
+            return m;
+        }
+
+        /// The middle of an enemy's body, where it's drawn.
+        Vector3 ImMid(Enemy e) => Orb3(e.Disp, NdMid(e.Radius) + LiftOf(e));
+
+        void ImBurst(Vector3 p, float r, int seed)
+        {
+            if (imPops.Count < 40)
+                imPops.Add(new ImPop { P = p, R = r, T = juiceClock, Seed = seed });
+        }
+
+        void ImWatch(Player p)
+        {
+            imSeen.TryGetValue(p.Id, out var s);
+            if (p.Moons <= 0 || p.Weapon.Id != WeaponId.Implosion)
             {
-                float u = i / (float)segs;
-                float wob = Mathf.Sin(u * MathX.Pi) * (bow + Mathf.Sin(u * 14f + t * 16f + seed) * (2f + 4f * flare));
-                V2 q = hand + dir * (len * u) + side * wob;
-                if (flare > 0f)
-                    Line(prev, q, w + 6f, BloodRed.WithAlpha(0.18f * flare));
-                Line(prev, q, w, col);
-                if (flare > 0f)
-                    Line(prev, q, w * 0.35f, CollapsePale.WithAlpha(0.9f * flare));
-                prev = q;
+                if (s == null || s.Moons == 0)
+                    return;
+                bool dead = !game.Enemies.TryGetValue(s.Foe, out var was) || was.Hp <= 0f;
+                if (dead || p.Downed || p.Weapon.Id != WeaponId.Implosion || s.Since > Game.BloodMoonHold - 0.2f)  // (else they've been brought down)
+                    for (int i = 0; i < s.Moons; i++)
+                        ImBurst(ImMoonAt(s, i, juiceClock, -1f), 14f, i * 13);
+                s.Moons = 0;
+                return;
             }
-            for (int k = 0; k < 2 + stage; k++)
+            if (s == null)
+                imSeen[p.Id] = s = new ImSeen();
+            if (s.Moons == 0 || s.Foe != p.MoonFoe || s.T0 > juiceClock)
             {
-                float u = MathX.Fmod(t * 1.6f + k / (2f + stage), 1f), back = 1f - u;
-                float wob = Mathf.Sin(back * MathX.Pi) * bow;
-                DrawDrop(hand + dir * (len * back) + side * wob, 1.6f + 0.3f * stage, -dir, CollapseHot.WithAlpha(0.9f * Mathf.Sin(u * MathX.Pi)));
+                s.Foe = p.MoonFoe;
+                s.Moons = s.Felt = 0;
+                s.T0 = juiceClock - p.MoonSince;
+                foreach (var c in s.Cut)
+                    c.Clear();
+            }
+            if (game.Enemies.TryGetValue(s.Foe, out var e))
+            {
+                s.At = ImMid(e);
+                s.R = e.Radius;
+            }
+            for (; s.Moons < p.Moons; s.Moons++)
+                s.Born[s.Moons] = juiceClock - p.MoonSince + Game.BloodMoonHook;
+            for (; s.Moons > p.Moons; s.Moons--)
+                ImBurst(ImMoonAt(s, s.Moons - 1, juiceClock, -1f), 14f, s.Moons * 13);
+            s.Felt = Mathf.Min(s.Felt, s.Moons);
+            s.Since = p.MoonSince;
+            if (s.Felt < s.Moons && juiceClock >= s.Born[s.Felt])
+            {
+                ImBurst(s.At, 20f, s.Felt * 13);
+                s.Felt++;
+                if (p.Id == game.MyId)
+                    OrbBlow(s.Felt == Game.BloodMoonCount ? 0.03f : 0.02f, s.Felt == Game.BloodMoonCount ? 3f : 2f);  // ClipFeel.cs
+            }
+            for (int i = 0; i < s.Felt; i++)  // (the host's own word on who they meet: Game.MoonCuts)
+            {
+                V2 at = OrbXY(s.At) + Game.BloodMoonAt(i, juiceClock - s.T0, juiceClock - s.Born[i], s.R);
+                foreach (var o in game.Enemies.Values)
+                    if (o.Id != s.Foe && o.Disp.DistanceTo(at) < Game.BloodMoonSize(i) + 3f + o.Radius && !Game.IsHidden(o) && s.Cut[i].Add(o.Id))
+                        ImBurst(ImMid(o), 15f, o.Id);
             }
         }
 
-        /// The Collapse sigil: five arcs round the enemy, lit one per click and spinning faster each, a gold ring for the time
-        /// the stacks hold, blood drawn out of it orbiting in tighter, a red glow and cracks through its body.
-        void DrawCollapseSigil(V2 at, float r, int stage, float since, float t, int seed)
+        /// The fourth press: each moon home, and the blast.
+        void ImFalls(Effect fx, ImMove m)
         {
-            int st = stage;
-            float spin = t * (0.6f + st * 1.4f) + seed;
-            float R = r + 15f;
-            float squeeze = MathX.Clamp01(1f - since / 0.25f);
-            // glow and cracks over the body
-            SoftDot(at, r * 1.1f, CollapseHot, 0.12f + 0.12f * st + 0.3f * squeeze);
-            for (int i = 0; i < st + (st >= 3 ? 2 : 0); i++)
+            if (fx.T < Game.ImplodeFall && game.Enemies.TryGetValue(Mathf.RoundToInt(fx.Pos2.Y), out var e))
             {
-                float a = i * 2.3f + seed;
-                V2 m = at + V2.FromAngle(a) * (r * 0.5f), tip = at + V2.FromAngle(a + 0.4f) * (r * 0.92f);
-                Line(at, m, 1.4f, CollapseHot.WithAlpha(0.75f));
-                Line(m, tip, 1.1f, CollapseHot.WithAlpha(0.6f));
+                m.At = ImMid(e);
+                m.R = e.Radius;
             }
-            // the hold
-            float left = MathX.Clamp01(1f - since / Game.ClHold);
-            IndClock(at, R + 8f, 1.6f, Rgba.Gold.WithAlpha(0.6f), left, 40);
-            // the five arcs
-            const float gap = 0.13f;
-            for (int i = 0; i < 5; i++)
+            int n = fx.T >= Game.ImplodeFall ? Game.BloodMoonCount + 1 : 0;
+            for (int i = 0; n <= i && i < Game.BloodMoonCount && fx.T >= Game.BloodMoonLands[i]; i++)
+                n = i + 1;
+            bool mine = Mathf.RoundToInt(fx.Pos2.X) == game.MyId;
+            for (; m.Felt < n; m.Felt++)
             {
-                bool on = i < st, ready = st == 4 && i == 4;
-                float a0 = spin + i * MathX.Tau / 5f + gap, sweep = MathX.Tau / 5f - 2f * gap;
-                Rgba col = ready ? Rgba.Gold.WithAlpha(0.55f + 0.45f * Mathf.Sin(t * 14f)) : on ? CollapseHot : new Rgba(0.55f, 0.24f, 0.32f, 0.35f);
-                if (on)
+                if (m.Felt < Game.BloodMoonCount)
                 {
-                    Arc(at, R, 9f + 4f * squeeze, BloodRed.WithAlpha(0.18f), 8, a0, sweep);
-                    Arc(at, R, 3.5f, col, 8, a0, sweep);
+                    ImBurst(m.At, 30f, m.Felt * 17 + 3);
+                    if (mine && m.Felt == 0)
+                        OrbBlow(0.04f, 7f);
+                    continue;
                 }
+                if (In3D)
+                    blasts.Add(new BlastSeen { At = OrbXY(m.At), R = fx.Radius, T = juiceClock });  // (bodies flinch from it: BodyBlows.cs)
+                ImFelt(mine, OrbXY(m.At), 0.08f, 10f);
+            }
+        }
+
+        /// A blast at `at`: yours holds and shakes the picture, somebody else's near you shakes it a little.
+        void ImFelt(bool mine, V2 at, float hold, float px)
+        {
+            if (mine)
+                OrbBlow(hold, px);
+            else if (game.Me != null && trauma < 0.3f && game.Me.Pos.DistanceTo(at) < 500f)
+                Shake(0.1f);
+        }
+
+        /// LiftOf: how high the moons have its enemy off the floor.
+        float ImLift(Enemy e)
+        {
+            if (imSeen.Count == 0 && imMoves.Count == 0 || e.Def.IsBoss || e.Def.Heavy)
+                return 0f;
+            float up = 0f;
+            foreach (var s in imSeen.Values)
+                if (s.Moons > 0 && s.Foe == e.Id)
+                    up = Mathf.Max(up, 7f * OrbSoft(juiceClock, s.Born[0], s.Born[0] + 0.24f) + 1.5f * Mathf.Sin(juiceClock * 8f) * OrbLin(juiceClock, s.Born[0] + 0.14f, s.Born[0] + 0.34f));
+            foreach (var kv in imMoves)
+                if (kv.Key.Kind == FxKind.BloodMoons && Mathf.RoundToInt(kv.Key.Pos2.Y) == e.Id && kv.Key.T < Game.ImplodeFall)
+                    up = Mathf.Max(up, 7f + 9f * OrbSoft(kv.Key.T, 0f, 0.2f));
+            return up;
+        }
+
+        // --- Drawn ---------------------------------------------------------------------------------------------------------------
+
+        /// DrawArenaOver: every Implosion's moons, blasts and weights.
+        void DrawBloodMoons(float t)
+        {
+            bool flat = !Ef3D;
+            EfAir();
+            foreach (var p in game.Players.Values)
+            {
+                if (p.Moons <= 0 || !imSeen.TryGetValue(p.Id, out var s) || s.Moons <= 0)
+                    continue;
+                if (flat)
+                    for (int i = 0; i < s.Moons; i++)
+                        Circle(OrbXY(ImMoonAt(s, i, juiceClock, -1f)), Game.BloodMoonSize(i), ImWet, 16);
                 else
-                    Arc(at, R, ready ? 3f : 1.6f, col, 8, a0, sweep);
-                V2 mid = V2.FromAngle(a0 + sweep / 2f);
-                Line(at + mid * (R - 5f), at + mid * (R + 5f), on ? 2f : 1.2f, col);
+                    ImMoons(p, s, t);
+                float left = 1f - p.MoonSince / Game.BloodMoonHold;
+                if (p.Id == game.MyId && left < 0.66f)  // (yours: how long they'll still be there)
+                {
+                    EfBegin(OrbXY(s.At));
+                    EfDown();
+                    IndClock(OrbXY(s.At), s.R + 9f, 1.8f, ImHot.WithAlpha(0.8f), Mathf.Clamp01(left), 36);
+                    EfUp();
+                    EfEnd();
+                }
             }
-            if (st >= 3)  // a dashed inner ring turning the other way
-                for (int i = 0; i < 16; i += 2)
-                    Arc(at, R - 8f, 1.3f, CollapsePale.WithAlpha(0.5f), 3, -spin * 1.7f + i * MathX.Tau / 16f, MathX.Tau / 32f);
-            // orbiting blood
-            int n = st * 6;
-            float orbit = r + 32f - st * 4f;
-            for (int i = 0; i < n; i++)
+            foreach (var fx in FxOf(FxKind.BloodMoons))
+                if (fx.Kind == FxKind.BloodMoons && imMoves.TryGetValue(fx, out var m))
+                {
+                    if (flat)
+                        ImFlatBlast(OrbXY(m.At), fx.Radius, fx.T, Game.ImplodeFall);
+                    else
+                        ImFall(fx, m, t);
+                }
+            foreach (var fx in FxOf(FxKind.DeadWeight))
+                if (fx.Kind == FxKind.DeadWeight && imMoves.TryGetValue(fx, out var w))
+                {
+                    if (flat)
+                        ImFlatBlast(fx.Pos, fx.Radius, fx.T, Game.DeadWeightFall);
+                    else
+                        DwDraw(fx, w, t);
+                }
+            foreach (var q in imPops)
+                if (flat)
+                    Arc(OrbXY(q.P), q.R * (0.5f + 2f * (juiceClock - q.T)), 2f, ImHot.WithAlpha(1f - (juiceClock - q.T) / 0.36f), 18);
+                else
+                    ImHit(q.P, q.R, juiceClock - q.T, q.Seed);
+            EfEnd();
+        }
+
+        /// A circle closing until it goes off at `boom`, then a ring going out.
+        void ImFlatBlast(V2 c, float R, float age, float boom)
+        {
+            if (age < boom)
             {
-                float h = Hash(i, seed), sp = 2f + h * 1.4f + st * 0.8f;
-                float a = h * MathX.Tau + t * sp;
-                float rr = orbit + (Hash(i + 50, seed) - 0.5f) * 10f;
-                V2 p = at + new V2(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr * 0.9f);
-                V2 tangent = new V2(-Mathf.Sin(a), Mathf.Cos(a));
-                float s = 1.5f + h * 1.3f + st * 0.25f;
-                Line(p, p - tangent * (s * 5f), s * 0.9f, BloodRed.WithAlpha(0.45f));
-                DrawDrop(p, s, tangent, CollapseHot);
+                SoftDot(c, R, ImVoid, 0.5f);
+                Arc(c, R, 2.5f, ImHot.WithAlpha(0.8f), 48);
+                Arc(c, R * (1f - age / boom), 1.6f, ImPale.WithAlpha(0.8f), 40);
+                return;
+            }
+            float k = (age - boom) / 0.35f;
+            if (k < 1f)
+            {
+                SoftDot(c, R, ImWet, 0.7f * (1f - k));
+                Arc(c, R * OrbEase(k, 0f, 1f), 5f * (1f - k) + 1f, ImPale.WithAlpha(1f - k), 48);
             }
         }
 
-        /// Hemorrhage's thorns: each grows out of the enemy in a blink, holds, and sinks back.
-        void DrawHemorrhageThorns(Effect h)
+        /// Where moon `i` is at `clock`, `fall` s into the fourth press (under 0: it hasn't come).
+        Vector3 ImMoonAt(ImSeen s, int i, float clock, float fall)
         {
-            float a = h.T - HemoSwell;
-            if (a <= 0f)
-                return;
-            float grow = CollapseEase(a / HemoGrow), fade = h.T > HemoSwell + HemoGrow + HemoHold ? MathX.Clamp01(1f - (h.T - HemoSwell - HemoGrow - HemoHold) / (HemoTotal - HemoSwell - HemoGrow - HemoHold)) : 1f;
-            int spikes = Mathf.RoundToInt(h.Pos2.X);
-            float seed = h.Pos2.Y;
-            for (int i = 0; i < spikes; i++)
+            V2 o = Game.BloodMoonAt(i, clock - s.T0, clock - s.Born[i], s.R);
+            float high = 0f;
+            if (fall > 0f)
             {
-                float ang = Game.HemoSpikeAngle(i, spikes, seed);
-                float len = Game.HemoReach * Game.HemoSpikeLength(i, seed) * grow * fade;
-                if (len < 3f)
-                    continue;
-                V2 dir = V2.FromAngle(ang), side = dir.Orthogonal();
-                float w = 7f + 2f * Hash(i + 3, seed);
-                if (Ef3D)  // (thorns of clotted blood, up and out of the body)
+                float down = OrbLin(fall, Game.BloodMoonLands[i] - 0.17f, Game.BloodMoonLands[i]), up = OrbSoft(fall, 0.1f, 0.24f);
+                down = 1f - down * down;
+                high = 62f * up * down;
+                o = o.Rotated(14f * fall * fall) * ((1f - 0.35f * up) * down);
+            }
+            return s.At + new Vector3(o.X, o.Y, o.Y * Mathf.Tan(imTips[i]) * 0.6f + high);
+        }
+
+        Vector3 ImHandOf(Player p, int side)
+        {
+            V2 at = HmFrom(p, side, p.Disp + V2.FromAngle(p.Aim) * (p.Def.BodyR + 8f), out float z);  // HemoMoves.cs
+            return Orb3(at, z);
+        }
+
+        /// What `p`'s have hooked: the streams into the hand that tears them out, and the moons.
+        void ImMoons(Player p, ImSeen s, float t)
+        {
+            V2 c = OrbXY(s.At);
+            float most = OrbSoft(juiceClock, s.Born[0] + 0.3f, s.Born[0] + 0.7f);
+            ImSink(c, s.R + 68f, t, 0.45f * most);
+            ImInfall(s.At, s.R + 80f, t, 0.5f * most, 16, 9);
+            for (int i = 0; i < s.Moons; i++)
+            {
+                float age = juiceClock - s.Born[i];
+                if (age < 0.16f)
                 {
-                    V2 foot = h.Pos + dir * (h.Radius * 0.3f);
-                    EfCrystal(EfV(foot, 12f), EfV(foot + dir * len, 14f + len * (0.16f + 0.3f * Hash(i + 9, seed))), w * 0.85f, BloodDark, BloodRed, 0.3f, 0.8f, 0.45f);
-                    continue;
+                    Vector3 hand = ImHandOf(p, i == 1 ? -1 : 1);
+                    if (age < 0f)
+                        ImStream(hand, s.At, t, i * 5, 2.2f, OrbEase(age, -Game.BloodMoonHook, -0.03f), 0.85f, 18f);  // (the hook going out)
+                    else
+                        ImStream(s.At, hand, t, i * 5, 4.4f, 1f, 1f - OrbLin(age, 0.08f, 0.16f));
                 }
-                V2 b = h.Pos + dir * (h.Radius * 0.4f), tip = b + dir * len, bend = side * (w * 0.5f);
-                V2 midL = b + dir * (len * 0.5f) + side * (w * 0.55f) + bend, midR = b + dir * (len * 0.5f) - side * (w * 0.45f) + bend;
-                SoftLine(b, tip, w * 3.2f, BloodRed.WithAlpha(0.22f));
-                Rgba baseCol = BloodDark, midCol = BloodRed, tipCol = new Rgba(1f, 0.6f, 0.66f);
-                VTri(b + side * w, baseCol, midL, midCol, b, baseCol);
-                VTri(b, baseCol, midL, midCol, midR, midCol);
-                VTri(b, baseCol, midR, midCol, b - side * w, baseCol);
-                VTri(midL, midCol, tip, tipCol, midR, midCol);
-                Line(V2.Lerp(b, midL, 0.5f), tip, 1.1f, CollapsePale.WithAlpha(0.55f));  // the glint down one edge
+                if (age > 0f)
+                    ImMoon(s, i, juiceClock, -1f, t);
             }
         }
 
-        /// The collapse's point and, after it, the blast: a white flash, a white ring, a red ring past it, a gold one
-        /// snapping back in, and shards flying out.
-        void DrawImplosionCore(Effect im, float t)
+        /// One moon: a ball of blood with its edge like a saw's, and three tails along the way it has come.
+        void ImMoon(ImSeen s, int i, float clock, float fall, float t)
         {
-            if (im.T < ImplodeCollapse)
+            const int n = 14;
+            float r = Game.BloodMoonSize(i), far = Mathf.Min(0.15f, clock - s.Born[i]);
+            Vector3 m = ImMoonAt(s, i, clock, fall);
+            for (int j = 0; j < 3; j++)
             {
-                float k = im.T / ImplodeCollapse, ease = CollapseEase(k);
-                // blood motes spiralling in
-                for (int i = 0; i < 28; i++)
+                float o = (j - 1) * r * 0.62f, span = far * (j == 1 ? 1f : 0.7f);
+                for (int k = 0; k <= n; k++)
                 {
-                    float u = MathX.Fmod(k * 1.7f + Hash(i, 3f), 1f);
-                    float ang = Hash(i, 7f) * MathX.Tau + u * 3f, rr = (230f * Hash(i, 5f) + 60f) * (1f - u * u);
-                    V2 p = im.Pos + V2.FromAngle(ang) * rr, toward = (im.Pos - p).Normalized();
-                    DrawDrop(p, 1.4f + 1.4f * Hash(i, 2f), toward, (i % 4 == 0 ? CollapsePale : CollapseHot).WithAlpha(Mathf.Sin(u * MathX.Pi)));
+                    float u = k / (float)n;
+                    imWay[k] = ImMoonAt(s, i, clock - span * u, fall < 0f ? -1f : fall - span * u) + new Vector3(0f, 0f, o * (1f - 0.6f * u));
                 }
-                // the body falling in: a shrinking dark shape with a red rim, swallowing the enemy drawn under it
-                float s = MathX.Lerp(1f, 0.1f, ease), br = 22f * s;
-                SoftDot(im.Pos, 40f, Void, 0.9f * Mathf.Min(1f, k * 4f));
-                Polygon(im.Pos, br, 6, k * 2.5f, new Rgba(0.16f, 0.02f, 0.05f));
-                GlowArc(im.Pos, br, 2f, CollapseHot, 6);
-                Circle(im.Pos, 3f + 7f * k, Void, 16);
-                Arc(im.Pos, 3f + 7f * k, 1.5f, CollapsePale.WithAlpha(k), 16);
-                return;
+                ImRun(n, j == 1 ? r * 0.7f : r * 0.34f, 0.4f, 0.95f);
             }
-            float g = (im.T - ImplodeCollapse) / (Game.ImplodeFxTime - ImplodeCollapse), e = CollapseEase(g);
-            if (g < 0.35f)
-                GlowDisc(im.Pos, 90f + 220f * (g / 0.35f), Rgba.White, (1f - g / 0.35f) * 0.95f);
-            Arc(im.Pos, 10f + (im.Radius + 30f) * CollapseEase(g / 0.6f), 10f * (1f - Mathf.Min(1f, g / 0.6f)) + 0.5f, Rgba.White.WithAlpha(Mathf.Max(0f, 1f - g / 0.6f)), 48);
-            Arc(im.Pos, 10f + im.Radius * 1.7f * e, 4f * (1f - g) + 0.5f, CollapseHot.WithAlpha(1f - g), 48);
-            if (g < 0.4f)
-                Arc(im.Pos, MathX.Lerp(im.Radius * 1.2f, 12f, g / 0.4f), 3f, Rgba.Gold.WithAlpha(1f - g / 0.4f), 40);
-            for (int i = 0; i < 32; i++)
+            EfPuff(OrbXY(m), m.z, r * 1.8f, ImHot.WithAlpha(0.35f));
+            for (int j = 0; j < 9; j++)
             {
-                V2 dir = V2.FromAngle(Hash(i, 11f) * MathX.Tau);
-                float d = 20f + (180f + 200f * Hash(i, 13f)) * e, l = 22f * (1f - g) + 2f;
-                Rgba col = i % 4 == 0 ? Rgba.White : i % 4 == 1 ? Rgba.Gold : i % 4 == 2 ? CollapseHot : BloodRed;
-                Line(im.Pos + dir * d, im.Pos + dir * (d + l), 3.2f * (1f - g) + 0.8f, col.WithAlpha(1f - g * g));
+                float an = j * MathX.Tau / 9f - t * 26f;
+                EfStick(m + OrbFace(an - 0.5f) * (r * 0.95f), m + OrbFace(an) * (r * 1.5f), r * 0.42f, 0.3f, ImWet, ImPale);
             }
-            Circle(im.Pos, 10f * (1f - g), Void.WithAlpha(1f - g), 16);
+            EfBall(OrbXY(m), m.z, r + 1.2f, ImDeep, 18);
+            EfBall(OrbXY(m), m.z + 0.3f, r, ImWet, 18);
+            for (int j = 0; j < 4; j++)
+            {
+                Vector3 q = m + OrbFace(j * 1.9f + t * 5f) * (r * 0.55f);
+                EfBall(OrbXY(q), q.z, r * 0.2f, ImDeep, 8);
+            }
+            EfBall(OrbXY(m) + new V2(-r * 0.3f, 0f), m.z + r * 0.45f, r * 0.26f, ImPale, 8);
+            V2 under = OrbXY(m);
+            EfBegin(under);
+            EfDown();
+            Circle(under, r * 1.1f, ImVoid.WithAlpha(0.4f), 14);
+            EfUp();
+            EfEnd();
+        }
+
+        /// The fourth press: the moons up, down and into it, the hole they open, and what comes back out.
+        void ImFall(Effect fx, ImMove m, float t)
+        {
+            const float boom = Game.ImplodeFall;
+            V2 c = OrbXY(m.At);
+            float f = fx.T, pull = (0.45f + 0.55f * OrbSoft(f, 0f, 0.15f)) * (1f - OrbLin(f, boom, boom + 0.06f));
+            ImSink(c, m.R + 68f, t, 0.8f * pull);
+            ImInfall(m.At, m.R + 80f, t, 0.7f * pull, 24, 9);
+            if (imSeen.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var s) && s.Moons == 0 && s.Foe == Mathf.RoundToInt(fx.Pos2.Y) && f < boom)
+            {
+                s.At = m.At;
+                s.R = m.R;
+                for (int i = 0; i < Game.BloodMoonCount; i++)
+                    if (f < Game.BloodMoonLands[i])
+                        ImMoon(s, i, juiceClock, f, t);
+            }
+            if (f > 0.31f && f < boom + 0.03f)
+                ImHole(m.At, Mathf.Max(15f, m.R * 0.9f) * Mathf.Sin(MathX.Pi * OrbLin(f, 0.31f, boom + 0.03f)), t, 1f);
+            ImBlast(c, fx.Radius * 0.8f, f - boom, 23, 66f, fx.Dur - boom - 0.4f);
         }
     }
 }

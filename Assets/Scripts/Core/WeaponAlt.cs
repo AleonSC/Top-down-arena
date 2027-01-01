@@ -71,7 +71,7 @@ namespace Arena
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)
         public const byte HamBatter = 73;         // Warhammer: Batter Up (Warhammer.cs)
-        public const byte Hemorrhage = 74;        // Implosion: Hemorrhage (Implosion.cs)
+        public const byte DeadWeight = 74;        // Implosion: Dead Weight (DeadWeight.cs)
         public const byte RivetFan = 75;          // Rivet Gun: Rivet Fan (RivetGun.cs)
         public const byte BallLob = 76;           // Fireball, Waterball, Earthball: the Lob (BallLob.cs)
         public const byte FlameWave = 77;         // the Flamethrower and its variants: a tap's wave (FlameStream.cs)

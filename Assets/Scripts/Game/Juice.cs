@@ -512,6 +512,7 @@ namespace Arena
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
+            ImTick();  // the Implosion's moons, and its blows (ImplosionLook.cs)
             CkTick(dt);  // where the Spirit Chalk's crane and fox are, its tiger's and whale's blows (Views/Models/ChalkMoves.cs)
             HwTick();  // where the Wolf Whistle's wolves leap (Views/Models/WolfWhistleMoves.cs)
             ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)

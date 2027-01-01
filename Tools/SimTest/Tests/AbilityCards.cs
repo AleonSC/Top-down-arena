@@ -557,11 +557,11 @@ static partial class Program
 
         var implode = typeof(Game).GetMethod("FireImplosion", flags);
         var tickImplode = typeof(Game).GetMethod("TickImplosion", flags);
-        Func<int, float> crush = n =>  // the 5th click's blast
+        Func<int, float> crush = n =>  // the fourth press: the moons landing and the blast
         {
             arm(WeaponId.Implosion, "Event Horizon", n);
             var e = enemyAt(there);
-            me.ClTarget = e.Id; me.ClStage = 4; me.AimAt = e.Pos;
+            me.MoonFoe = e.Id; me.Moons = 3; me.AimAt = e.Pos;
             float hp0 = e.Hp;
             implode.Invoke(g, new object[] { me, 1f, 0 });
             tickImplode.Invoke(g, new object[] { Game.ImplodeFall + 0.05f });

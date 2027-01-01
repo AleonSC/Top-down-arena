@@ -27,10 +27,9 @@ namespace Arena
             public V2 Disp;
             // as last seen
             public readonly int[] Es = new int[2];
-            public int Combo, Stage, Beats;
-            public float DrawT, ShotAt = -9f, CollapseAt = -9f;
+            public int Combo, Stage, Foe, Beats;
+            public float DrawT, ShotAt = -9f;
             public bool Grasp, Wall, Spray, Sunk, Leash;
-            public V2 Mark;                                   // Implosion: where its target last was
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
             public readonly List<HmDrop> Drops = new List<HmDrop>();
@@ -115,13 +114,10 @@ namespace Arena
                     break;
                 }
                 case WeaponId.Implosion:
-                    if (game.Enemies.TryGetValue(p.ClTarget, out var e))
-                        b.Mark = e.Disp;
-                    if (!first && p.ClStage > b.Stage)
-                        HmPlay(p, p.ClStage < 3 ? HmMove.Clench : HmMove.Crush);
-                    if (p.ClStage < b.Stage)
-                        b.CollapseAt = KtClock;
-                    b.Stage = p.ClStage;
+                    if (!first && p.Moons > 0 && (p.Moons > b.Stage || p.MoonFoe != b.Foe))  // (Blood Moons: ImplosionLook.cs)
+                        HmPlay(p, p.Moons == 1 ? HmMove.MoonHookR : p.Moons == 2 ? HmMove.MoonHookL : HmMove.MoonWhirl, Mathf.Min(0.1f, p.MoonSince));
+                    b.Stage = p.Moons;
+                    b.Foe = p.MoonFoe;
                     break;
                 case WeaponId.EmbolusSpears:
                     for (int i = 0; i < 2; i++)  // (0 its left, 1 its right)
@@ -183,25 +179,8 @@ namespace Arena
                     if (fx.Pos2.Y == 1f)
                         HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.NeedleBurst, fx.T);
                     break;
-                case FxKind.ImplosionBlast: case FxKind.Hemorrhage:  // (they don't say whose: the one who was just at it, else the nearest)
-                {
-                    Player best = null;
-                    float near = 900f;
-                    foreach (var p in game.Players.Values)
-                    {
-                        if (!HmHas(p) || p.Weapon.Id != WeaponId.Implosion)
-                            continue;
-                        var b = HmBodyOf(p);
-                        float d = p.Disp.DistanceTo(fx.Pos) * (b.Mark.DistanceTo(fx.Pos) < 60f && (b.Stage > 0 || KtClock - b.CollapseAt < 0.6f) ? 0.01f : 1f);
-                        if (d < near)
-                        {
-                            near = d;
-                            best = p;
-                        }
-                    }
-                    HmPlay(best, fx.Kind == FxKind.ImplosionBlast ? HmMove.Implode : HmMove.Hemorrhage, fx.T);
-                    break;
-                }
+                case FxKind.BloodMoons: HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.MoonFall, fx.T); break;
+                case FxKind.DeadWeight: HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.DeadWeight, fx.T); break;
                 case FxKind.BsBlow:
                 {
                     int c = Mathf.RoundToInt(fx.Radius);
@@ -271,7 +250,7 @@ namespace Arena
                 case WeaponId.LeechTendrils: if (game.GraspOn(p)) return HmHold.Grasp; break;
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
                 case WeaponId.NeedleSwarm: if (p.NsLen[0] > 4f || p.NsLen[1] > 4f || p.NsLen[2] > 4f) return HmHold.Swarm; break;
-                case WeaponId.Implosion: if (p.ClStage > 0) return HmHold.Collapse; break;
+                case WeaponId.Implosion: if (p.Moons > 0) return HmHold.Moons; break;
             }
             return Game.HsOn(p) ? HmHold.Heart : Game.RavagerOn(p) ? HmHold.Ravager : Game.BoilOn(p) ? HmHold.Boil : Game.TitheActive(p) ? HmHold.Tithe : game.ActiveBath(p) != null ? HmHold.Bath : HmHold.None;
         }
@@ -289,7 +268,7 @@ namespace Arena
             var guard = HmGuardOf(p.Weapon.Id);
             if (first)
             {
-                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp; b.ShotAt = b.CollapseAt = -9f;
+                b.Weapon = p.Weapon.Id; b.Move = HmMove.None; b.At = b.Began = now - 9f; b.Pace = 1f; b.Hold = HmHold.None; b.Feet = 0f; b.Disp = p.Disp; b.ShotAt = -9f;
                 foreach (var path in b.Trails)
                     path.Clear();
                 b.Drops.Clear();
