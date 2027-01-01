@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Leech Tendrils Reel, Vein Tether Snap (Transfusion Darts Full Draw: ThirstyDarts.cs; the Sanguine Orb's Crimson Maw: SanguineOrb.cs; the Gore Mortar's Red Leap: GoreMortar.cs).
+// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Vein Tether Snap (the Gore Mortar's Red Leap: GoreMortar.cs; Leech Tendrils' Swallow Whole: LeechTendrils.cs; Transfusion Darts Full Draw: ThirstyDarts.cs; the Sanguine Orb's Crimson Maw: SanguineOrb.cs).
 // Each: its effect in numbers, the cooldown blocking a second press, nothing with another weapon, nothing (and no cooldown) without what
 // it needs, and the other screen seeing it (FxKind.HemoAlt).
 static partial class Program
@@ -56,10 +56,9 @@ static partial class Program
             mine.Clear(); hold.Clear(); g.Enemies.Clear(); g.Bullets.Clear(); fire = false;
             foreach (var z in g.Zones.Values.ToList()) g.Zones.Remove(z.Id);
             make(EnemyType.Grunt, home + new V2(-500f, -380f), true);  // an enemy far off keeps the wave going
-            me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;
             me.Hp = me.MaxHp; ally.Hp = ally.MaxHp; ally.ShieldHp = 0f; me.Downed = ally.Downed = false;
             me.BloodReserve = 0f; me.SnapLog.Clear();
-            me.HmLeapAt = me.HmReelAt = me.HmDrawAt = me.HmMawAt = me.HmSnapAt = 0f;
+            me.HmLeapAt = me.HmSwallowAt = me.HmDrawAt = me.HmMawAt = me.HmSnapAt = 0f;
             step(dt, false);
         };
         Action<byte, V2> alt = (kind, at) => dash.Invoke(g, new object[] { 1, (int)kind, at });
@@ -69,39 +68,6 @@ static partial class Program
         Func<float, float, float, bool> near = (got, want, tol) => got >= want * (1f - tol) && got <= want * (1f + tol);
         // HurtEnemy adds the Hemomancer's Blood Price (15%, more the more health is missing): what a hit of `x` really does.
         float price = 1f + Game.BloodMight;
-
-        // --- Leech Tendrils: Reel ------------------------------------------------------------------------
-        reset();
-        me.Weapon = weapon(WeaponId.LeechTendrils);
-        alt(WeaponAlt.Reel, aim);
-        Check(me.HmReelAt == 0f && fxOf(g, Game.HaReel) == 0, "Reel with nothing held does nothing and spends no cooldown");
-        var light = make(EnemyType.Grunt, home + new V2(150f, 30f), false);
-        var heavy = make(EnemyType.Gatekeeper, home + new V2(150f, -90f), true);
-        V2 heavyAt = heavy.Pos;
-        me.Grasp.Add(light.Id); me.GraspCharge.Add(0.5f);   // held 2.5 s: the full 40
-        me.Grasp.Add(heavy.Id); me.GraspCharge.Add(0.1f);   // held 0.5 s: 10 + 10
-        float hl = light.Hp, hh = heavy.Hp;
-        alt(WeaponAlt.Reel, aim);
-        float dl = hl - light.Hp, dh = hh - heavy.Hp;
-        Check(me.Grasp.Count == 0 && me.GraspCd > 0f, "then the tendrils let go (and need their moment)");
-        step(0.35f, false);
-        float gap = light.Pos.DistanceTo(home);
-        Console.WriteLine("  reel: {0:0.0} to one held 2.5 s, now {1:0} px from you; {2:0.0} to a heavy held 0.5 s, moved {3:0.0} px", dl, gap, dh, heavy.Pos.DistanceTo(heavyAt));
-        Check(gap <= Game.ReelTo + 2f && gap >= Game.ReelTo - 6f, "a held enemy is yanked to 50 px from you");
-        Check(heavy.Pos.DistanceTo(heavyAt) < 1f, "a heavy one stays put");
-        Check(near(dl, Game.ReelMax * mult * price, 0.05f), "hit for 10 + 20 a second held, up to 40 (" + dl.ToString("0.0") + ")");
-        Check(near(dh, (Game.ReelBase + Game.ReelPerSec * 0.5f) * mult * price, 0.05f), "half a second held: 20 (" + dh.ToString("0.0") + ")");
-        Check(Math.Abs(me.HmReelAt - clock() - Game.ReelCd) < 0.5f, "a 6 s cooldown");
-        Check(fxOf(client.Game, Game.HaReel) == 2, "the other screen sees a tendril yank each");
-        me.Grasp.Add(light.Id); me.GraspCharge.Add(0.5f);
-        hl = light.Hp;
-        alt(WeaponAlt.Reel, aim);
-        Check(light.Hp == hl && me.Grasp.Count == 1, "the cooldown blocks a second press");
-        me.HmReelAt = 0f;
-        me.Weapon = weapon(WeaponId.GoreMortar);
-        alt(WeaponAlt.Reel, aim);
-        Check(light.Hp == hl && me.HmReelAt == 0f, "with another weapon it does nothing");
-
 
         // --- Vein Tether: Snap --------------------------------------------------------------------------------
         reset();

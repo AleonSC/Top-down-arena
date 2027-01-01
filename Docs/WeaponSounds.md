@@ -22,7 +22,7 @@ Dragon Fang Kunai (Ninja DPS set).
    staffs Golem, Bone Guard, Bear Totem, Sprite, Wolf Whistle, Imp Caller, Honeybee (default `Throw`/`Summon`).
 4. **Borrowed**: Halberd, Bulwark Barrier, Vowguard (Lance/Greatsword/Knuckle cues); Earthball (`StoneThrow`), Gale Gun
    (`GaleHum`), Waterball (`WwSplash`), Rocket Pod (`HeliShot`), Grenade Launcher (`TankMineLaunch`).
-5. **Shared spells**: `SpellArcane` x10 (Gore Mortar (now its own, `GoreSoundBank.cs`), Leech Tendrils, Vein Tether, Needle Swarm,
+5. **Shared spells**: `SpellArcane` x9 (Gore Mortar (now its own, `GoreSoundBank.cs`), Vein Tether, Needle Swarm,
    Implosion, Blood Brawler, Orbit Shards, Glyph Stylus, Wisp Lantern, Ice Shards); `SpellZap` x6 (Defib Cannon, Storm
    Hammer, Chain Light, Nimbus, Static Shock); `SpellFire` (Wyvern Staff, Flamethrower), `SpellFrost` (Water Gun),
    Stasis Gun (the generic `Ability` cue).

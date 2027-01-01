@@ -32,8 +32,8 @@ namespace Arena
         public const byte ThugHefting = 7, ThugAloft = 8, ThugTossing = 9, ThugFumbled = 10;  // LarderStage values
         public const int SlamLand = 0, SlamDrop = 1, SlamWall = 2, SlamWallPlates = 3;        // FxKind.ThugSlam's Pos2.X
 
-        /// A Rioter over a Thug's head: it's the Thug the shots hit.
-        public static bool HeldUp(Enemy e) => e.LiftZ > 0f;
+        /// A Rioter over a Thug's head: it's the Thug the shots hit. Or in a Hemomancer's leech: nothing does (SwallowWhole.cs).
+        public static bool HeldUp(Enemy e) => e.LiftZ > 0f || e.GulpBy != 0;
 
         /// Has it a Rioter coming, in hand, or on his way out of it?
         public static bool ThugHolding(Enemy e) => e.Type == EnemyType.Thug && (e.LarderStage == ThugHefting || e.LarderStage == ThugAloft || e.LarderStage == ThugTossing && e.LarderT > TossFlight + TossRest);

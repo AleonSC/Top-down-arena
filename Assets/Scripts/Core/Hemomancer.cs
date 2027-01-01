@@ -12,9 +12,6 @@ namespace Arena
         public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
         const float BloodPriceMax = 0.4f, VeinSteal = 0.4f, VeinRange = 300f;
         public const float VeinBeamHalfWidth = 6f;  // Vein Tether's beam (its length and damage per tick are the weapon's Reach and Damage)
-        public const float GraspArc = 70f * MathX.Pi / 180f;  // Leech Tendrils reach across this arc (their reach and damage per tick are the weapon's Reach and Damage)
-        public const int GraspTendrils = 3;                   // enemies held at once (+1 per extra projectile or Barrage stack)
-        const float GraspLetGo = 1.3f, GraspHold = 0.3f, GraspFuse = 5f, GraspCooldown = 1f, GraspCost = 0.02f;      // a held enemy slips free past 130% of the reach; it stays stunned this long after each tick
         public const float TransfuseCost = 0.03f, TransfuseHeal = 20f, TransfuseSteal = 0.5f;  // a dart gives an ally a lot, costs you a little (a share of your max health); each enemy hit steals a sliver
         const float ShellTime = 5f;  // (Blood Gift's shield; Blood Shell itself is BloodShell.cs)
         const float DrainRadius = 220f, DrainAmount = 20f;  // Exsanguinate (Exsanguinate.cs)
@@ -45,9 +42,7 @@ namespace Arena
                     FireGoreMortar(p, dmg, extra);  // Three Shells: the chain's next one (GoreMortar.cs)
                     break;
                 case WeaponId.LeechTendrils:
-                    // Leech Tendrils: no projectile; each tick the tendrils hold on and reach for more (Collide); TickGrasp charges them.
-                    pendingGrasps.Add(new Grasp { Owner = p.Id, Aim = aim, Extra = extra, Dmg = w.Damage * dmg * (1f + p.Stats.LeechBlastBonus) });  // (Hungry Tendrils: bigger blast)
-                    break;
+                    break;  // never a volley: ThreshTrigger and TickThresher play it (Thresher.cs)
                 case WeaponId.VeinTether:
                 {
                     // A real beam: it hits whatever is on your aim line right now, so you have to keep it on them.
@@ -121,23 +116,14 @@ namespace Arena
 
         readonly List<KeyValuePair<float, Enemy>> beamOrder = new List<KeyValuePair<float, Enemy>>();
 
-        // --- Leech Tendrils: hold to grasp the enemies in front of you ----------------------
+        // --- Leech Tendrils (the weapon itself: Thresher.cs, SwallowWhole.cs; the Arterial Spray uses the arc too) -----------
 
-        class Grasp { public int Owner, Extra; public float Aim, Dmg; }
-
-        readonly List<Grasp> pendingGrasps = new List<Grasp>();
         readonly List<Enemy> graspNew = new List<Enemy>();
-        V2 graspFrom;  // the holder, for the sort below (one comparer made once, not a closure every tick)
+        V2 graspFrom;  // the holder, for the sort (one comparer made once, not a closure every time)
         Comparison<Enemy> graspByDist;
 
-        /// How far Leech Tendrils reach from the player's edge.
-        public float GraspReach(Player p) => (p.Weapon.Reach + p.Weapon.Grow * ExtraShots(p)) * p.Stats.ShotSpeedMult;  // Velocity Rounds stretch them
-
-        /// How wide the player's tendrils reach (Homing Rounds narrow it 15% a stack, Magnum Rounds widen it).
-        public static float GraspArcFor(Player p) => GraspArc * AreaMult(p);
-
-        /// Is the enemy (its body) within the tendrils' arc (`arc` wide) in front of you?
-        public static bool InGraspArc(V2 from, float aim, V2 pos, float radius, float arc = GraspArc)
+        /// Is the enemy (its body) within an arc `arc` wide in front of you?
+        public static bool InGraspArc(V2 from, float aim, V2 pos, float radius, float arc)
         {
             V2 rel = pos - from;
             float d = rel.Length;
@@ -147,135 +133,6 @@ namespace Arena
             float off = (float)Math.Acos(Math.Max(-1f, Math.Min(1f, cos))), slack = (float)Math.Asin(radius / d);
             return off <= arc / 2f + slack;
         }
-
-        /// Called from Collide after the beams: each tick, held enemies too far away (or dead) slip free and free
-        /// tendrils grab the nearest enemies in the arc in front of you. (TickGrasp charges and stuns what's held.)
-        void ResolveGrasps()
-        {
-            foreach (var gr in pendingGrasps)
-            {
-                Player p;
-                if (!Players.TryGetValue(gr.Owner, out p) || p.Downed || p.GraspCd > 0f)
-                    continue;
-                p.GraspDmg = gr.Dmg;
-                float reach = p.Def.BodyR + GraspReach(p);
-                int max = GraspTendrils + gr.Extra + p.Stats.Fan;
-                Enemy e;
-                for (int i = p.Grasp.Count - 1; i >= 0; i--)  // (a loop, not RemoveAll: no closure every tick)
-                    if (!TryFoe(p.Grasp[i], out e) || IsSpawning(e) || e.Hp <= 0f || e.Pos.DistanceTo(p.Pos) - e.Radius > reach * GraspLetGo)
-                        DropGrasp(p, i);  // slipped free: its build-up is lost
-                if (p.Grasp.Count > max)
-                    while (p.Grasp.Count > max)
-                        DropGrasp(p, p.Grasp.Count - 1);
-                // Free tendrils reach for the nearest enemies in the arc (shields turn them away).
-                graspNew.Clear();
-                foreach (var o in AllFoes(by: p.Id))
-                    if (!IsSpawning(o) && o.Hp > 0f && !p.Grasp.Contains(o.Id) && o.Pos.DistanceTo(p.Pos) - o.Radius <= reach
-                        && InGraspArc(p.Pos, gr.Aim, o.Pos, o.Radius, GraspArcFor(p)) && !BlocksShot(o, p.Pos))
-                        graspNew.Add(o);
-                graspFrom = p.Pos;
-                graspNew.Sort(graspByDist ?? (graspByDist = (a, b) => a.Pos.DistanceSq(graspFrom).CompareTo(b.Pos.DistanceSq(graspFrom))));
-                int had = p.Grasp.Count;
-                for (int i = 0; i < graspNew.Count && p.Grasp.Count < max; i++)
-                {
-                    p.Grasp.Add(graspNew[i].Id);
-                    p.GraspCharge.Add(0f);
-                }
-                p.Run.ShotsFired++;
-                if (p.Grasp.Count > 0)
-                    p.Run.ShotsHit++;
-                if (p.Grasp.Count > had)
-                {
-                    BroadcastSound(Sfx.LeechGrab);  // the tendrils latch on (SpellWeaponSoundBank.cs)
-                    HeldCue(p, Sfx.LeechDrain, LeechDrainEvery, silent: true);  // (the drain follows a beat later)
-                }
-                else if (p.Grasp.Count > 0)
-                    HeldCue(p, Sfx.LeechDrain, LeechDrainEvery);  // and drain, every half second while they hold
-            }
-            pendingGrasps.Clear();
-        }
-
-        static void DropGrasp(Player p, int i)
-        {
-            p.Grasp.RemoveAt(i);
-            if (i < p.GraspCharge.Count)
-                p.GraspCharge.RemoveAt(i);
-        }
-
-        /// Every host frame: the cooldown runs down, held enemies stay stunned and build up toward their blast, holding
-        /// costs health, and the tendrils burst when one is full or let go of fire.
-        void TickGrasp(Player p, float dt)
-        {
-            if (p.GraspCd > 0f)
-                p.GraspCd = Math.Max(0f, p.GraspCd - dt);
-            while (p.GraspCharge.Count > p.Grasp.Count)
-                p.GraspCharge.RemoveAt(p.GraspCharge.Count - 1);
-            while (p.GraspCharge.Count < p.Grasp.Count)
-                p.GraspCharge.Add(0f);
-            if (p.Grasp.Count == 0)
-                return;
-            bool mine = !p.Downed && !p.ParryActive && p.Weapon.Id == WeaponId.LeechTendrils;
-            if (!mine || !p.Firing)
-            {
-                ReleaseGrasp(p, mine);  // let go of fire: they burst for what's built up (not if you're downed, parrying or swapped)
-                return;
-            }
-            PayHealth(p, p.MaxHp * GraspCost * dt, p.Weapon.Name);
-            bool full = false;
-            for (int i = p.Grasp.Count - 1; i >= 0; i--)
-            {
-                Enemy e;
-                if (!TryFoe(p.Grasp[i], out e) || e.Hp <= 0f)
-                {
-                    DropGrasp(p, i);
-                    continue;
-                }
-                if (!e.Def.IsBoss)
-                    e.GraspT = Math.Max(e.GraspT, GraspHold);  // stunned while held (bosses are too strong to hold still)
-                p.GraspCharge[i] = Math.Min(1f, p.GraspCharge[i] + dt * p.Stats.LeechDrainMult / GraspFuse);
-                full |= p.GraspCharge[i] >= 1f;
-            }
-            if (full)
-                ReleaseGrasp(p, true);
-        }
-
-        /// The tendrils let go: each held enemy bursts for its share of a full blast, and the tendrils need a moment.
-        void ReleaseGrasp(Player p, bool burst)
-        {
-            int held = p.Grasp.Count, max = GraspTendrils + ExtraShots(p) + p.Stats.Fan;
-            if (burst && held > 0)
-            {
-                bool was = firingWeapon;
-                firingWeapon = true;  // (credited to the weapon)
-                for (int i = 0; i < held && i < p.GraspCharge.Count; i++)
-                {
-                    Enemy e;
-                    if (!TryFoe(p.Grasp[i], out e) || e.Hp <= 0f)
-                        continue;  // killed by another blast's on-hit effects
-                    float frac = p.GraspCharge[i];
-                    V2 dir = (e.Pos - p.Pos).Normalized();
-                    float hit = p.GraspDmg * frac * TendrilsOn(max, held, i) * ConeFocus(p) * NinjaHitMult(p.Id, Defs.LeechShot, e);
-                    HurtEnemy(e, hit, p.Id);
-                    var pseudo = new Bullet { Pos = e.Pos, Vel = dir.IsZero ? V2.FromAngle(p.Aim) : dir, Owner = p.Id, Dmg = hit, Kind = Defs.LeechShot };
-                    OnBulletHit(pseudo, e);
-                    if (frac > 0.1f)
-                        BroadcastFx(FxKind.Boom, e.Pos, new Rgba(0.85f, 0.1f, 0.18f), e.Radius + 12f + 30f * frac, 0.3f, Sfx.Explode);
-                }
-                firingWeapon = was;
-                p.GraspCd = GraspCooldown;
-            }
-            p.Grasp.Clear();
-            p.GraspCharge.Clear();
-        }
-
-        /// How many of `max` tendrils hold the i-th of `held` enemies: one each, and spare tendrils (nothing else
-        /// in reach) pile onto the ones already held, nearest first. A lone boss gets all of them.
-        public static int TendrilsOn(int max, int held, int i) => held <= 0 ? 0 : 1 + Math.Max(0, max - held) / held + (i < Math.Max(0, max - held) % held ? 1 : 0);
-
-        /// Are this player's Leech Tendrils out? (Each screen draws them itself, from the held enemies in the snapshot.)
-        public bool GraspOn(Player p) =>
-            p.Weapon.Id == WeaponId.LeechTendrils && !p.Downed && !p.ParryActive && (p.Id == MyId || !IsHost ? p.FiringSeen : p.Firing)
-            && State != MatchState.GameOver && State != MatchState.Victory;
 
         // --- Implosion's targeting (the weapon itself: Implosion.cs; the Blood Brawler uses it too) ---------------------
 
@@ -540,9 +397,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.GoreMortar, BotAlt = GoreMortarBotAlt, Range = (g, p, w, x) => GoreReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1, Damage = 27f, BotRange = 380f, ExtraDesc = "+1 glob, +4 bones, and the heart bursts 15% harder", Name = "Gore Mortar", FireInterval = 0.82f,
                 Desc = "Primary Fire: Three Shells, lobbed at your cursor for 3% health each: a glob that leaves a slowing pool, a bone that rains spikes and pins, a heart that pulls them in, then bursts and throws them.\n\nAlternative Fire: Red Leap, blast off the floor, shell your landing spot, then crash down on them: throws and taunts (9 s cooldown).",
                 AreaDesc = "every blast and pool 25% wider" },
-            new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Cone = true, Range = (g, p, w, x) => p.Def.BodyR + g.GraspReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 80f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril and +20 px reach", Name = "Leech Tendrils", FireInterval = 0.1f,
-                Desc = "Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up.\n\nAlternative Fire: Reel, every enemy the tendrils hold is yanked to you (heavies and bosses stay put) and hit for 10, +20 a second it was held (up to 40), then let go (6 s cooldown).",
-                Sound = Sfx.LeechGrab, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
+            new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Range = (g, p, w, x) => g.ThreshReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 19f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril, +20 px reach and +15% damage", Name = "Leech Tendrils", FireInterval = ThreshBaseInterval,
+                Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). Heavies and bosses are bitten, not moved.",
+                Sound = Sfx.LeechLash, AreaDesc = "the slams, the bite and the cannonball 25% wider" },
             new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
                 Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
             // Healer
@@ -610,7 +467,7 @@ namespace Arena
                 Apply = s => { s.LashReachMult += 0.2f; s.LashLinkBonus++; s.ClotCutBonus += 0.01f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GoreMortar }, MaxStacks = 2, Name = "Deep Pool", Desc = "The Gore Mortar's pools are 30% bigger and last 2 s longer",
                 Apply = s => { s.PoolSizeMult += 0.3f; s.PoolBonusTime += 2f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.LeechTendrils }, MaxStacks = 2, Name = "Hungry Tendrils", Desc = "Leech Tendrils charge 30% faster, and their bursts hit 15% harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.LeechTendrils }, MaxStacks = 2, Name = "Hungry Tendrils", Desc = "Leech Tendrils heal you 30% more and hit 15% harder",
                 Apply = s => { s.LeechDrainMult += 0.3f; s.LeechBlastBonus += 0.15f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "The Transfusion Darts and Full Draw heal 30% more, for the same cost",
                 Apply = s => { s.TransfuseMult += 0.3f; } },
@@ -895,7 +752,6 @@ namespace Arena
             TickBloodTotems(dt);  // BloodTotem.cs: the veins slow (and, mastered, drain) what they hold
             foreach (var p in Players.Values)
             {
-                TickGrasp(p, dt);  // Leech Tendrils: cooldown, charge, cost, bursts
                 if (p.Downed)
                 {
                     EndBloodWall(p);  // BloodWall.cs
@@ -913,31 +769,6 @@ namespace Arena
                 TickBloodWall(p, dt);  // BloodWall.cs
                 TickDebt(p, dt);   // BloodDebt.cs
                 TickSpray(p, dt);  // ArterialSpray.cs
-            }
-        }
-
-        // --- Network: the player's Leech Tendrils fields (SyncPlayer) ---
-
-        void SyncGrasp(NetSync s, Player p)
-        {
-            int grasped = p.Grasp.Count;  // Leech Tendrils' held enemies
-            s.Byte(ref grasped);
-            if (s.Reading)
-            {
-                p.Grasp.Clear();
-                p.GraspCharge.Clear();
-            }
-            for (int k = 0; k < grasped; k++)
-            {
-                int held = s.Reading ? 0 : p.Grasp[k];
-                float charge = s.Reading || k >= p.GraspCharge.Count ? 0f : p.GraspCharge[k];
-                s.Int(ref held);
-                s.Float(ref charge);  // how far this one has built up toward its blast
-                if (s.Reading)
-                {
-                    p.Grasp.Add(held);
-                    p.GraspCharge.Add(charge);
-                }
             }
         }
 

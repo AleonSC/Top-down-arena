@@ -129,9 +129,9 @@ namespace Arena
                 firingWeapon = false;
                 return;
             }
-            if (p.Weapon.Id == WeaponId.LeechTendrils || p.Weapon.Id == WeaponId.ArcLightning || p.Weapon.Id == WeaponId.WolfWhistle)
+            if (p.Weapon.Id == WeaponId.ArcLightning || p.Weapon.Id == WeaponId.WolfWhistle)
             {
-                FireVolley(p, aim, extra);  // Barrage adds a tendril, more tags or a wolf instead (Hemomancer.cs, Minions.cs, WolfWhistle.cs)
+                FireVolley(p, aim, extra);  // Barrage adds more tags or a wolf instead (Hemomancer.cs, Minions.cs, WolfWhistle.cs)
                 return;
             }
             if (p.Weapon.Id == WeaponId.GoreMortar || p.Weapon.Id == WeaponId.Implosion || p.Weapon.Id == WeaponId.HoneybeeStaff)

@@ -357,7 +357,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.
 - **Chain Light in the game:** `Tools/Preview/chainclip.sh <every> [fire] [alt]`: Live Chain and the Chain Wheel played through the real game (`ShotChain.cs`), as a video and a sheet.
 - **The Imp Caller:** `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.
-- **The Leech Tendrils' rework mockups:** `Tools/Preview/leechmock.sh <every> [<look> ...]` (`today today-alt thresh frenzy under swallow stride kraken shield brood`): each as a video and a sheet (`Docs/LeechTendrilsRework.md`).
+- **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
 - **The Embolus Spears' rework mockups:** `Tools/Preview/embolusmock.sh <every>[,<from>,<to>] <clip> ...` (`a-<alt> chain c-<move>`, and `today`, the weapon played by the game): `Docs/EmbolusSpearsRework.md`.

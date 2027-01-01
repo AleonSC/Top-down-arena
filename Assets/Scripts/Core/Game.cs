@@ -2165,6 +2165,14 @@ namespace Arena
                 }
                 else if (p.Volley.Busy)
                     ClearBloodVolley(p);
+                if (p.Weapon.Id == WeaponId.LeechTendrils)
+                {
+                    string ltSrc = CreditTo("weapon");
+                    TickThresher(p, dt);  // whoever its tendrils are swinging; Fire starts it below (Thresher.cs)
+                    dmgSrc = ltSrc;
+                }
+                else if (p.Thresh.On)
+                    DropThresh(p);
                 if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
                 {
                     string fanSrc = CreditTo("weapon");
@@ -2273,6 +2281,8 @@ namespace Arena
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
                 else if (p.Weapon.Id == WeaponId.SanguineOrb)
                     VolleyTrigger(p);  // Blood Volley: serve, return, spike (BloodVolley.cs)
+                else if (p.Weapon.Id == WeaponId.LeechTendrils)
+                    ThreshTrigger(p);  // the Thresher: seize, slam, slam, drive (Thresher.cs)
                 else if (p.Weapon.Id == WeaponId.SpiritFan)
                     FanTrigger(p);  // Updraft: draw, lift, downburst (SpiritFan.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
