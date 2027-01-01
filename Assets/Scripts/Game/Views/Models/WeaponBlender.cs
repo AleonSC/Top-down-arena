@@ -245,7 +245,15 @@ namespace Arena
                 }
                 if (p.Weapon.Id == WeaponId.Nodachi)
                     NodSee(p, w, at, x);  // (its wake: NodachiFxLook.cs)
-                WpDraw(w, at, x, w.Px / mU);
+                if (p.Weapon.Id == WeaponId.Nunchaku)
+                    NunSee(p, w, at, x);  // (NunchakuFxLook.cs)
+                var drawn = w;
+                if (nj && p.Weapon.Id == WeaponId.BoStaff)
+                {
+                    BoSee(p, w, at, x);  // (its wake: BoStaffFxLook.cs)
+                    drawn = BoGrown(p, w);
+                }
+                WpDraw(drawn, at, x, drawn.Px / mU);
             }
             KtScabbard(p);  // (KatanaMoves.cs)
             if (arms == 3)

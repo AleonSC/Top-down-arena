@@ -150,7 +150,7 @@ namespace Arena
             Rgba c = m.Def.Color;
             switch (m.Kind)
             {
-                case MinionKind.Wolf: c = m.Scale > 1.01f ? AlphaGlow : WolfRuff; break;
+                case MinionKind.Wolf: c = WolfRuff; break;
                 case MinionKind.Bat: c = BatEdge; break;
                 case MinionKind.BroodQueen: case MinionKind.Broodling: c = BqRim; break;
                 case MinionKind.SkeletonGuard: c = OssuSoul; break;
@@ -293,11 +293,10 @@ namespace Arena
         void MsWolf(Minion m, float t)
         {
             var v = BearViewOf(m, t);
-            bool alpha = m.Scale > 1.01f;
             MsBiteOf(v, 6f, out float jaw, out float lunge);
+            HwJaws(m, ref jaw, ref lunge);
             float st = Mathf.Sin(v.Phase * 1.3f), b = Mathf.Abs(st) * v.Run * 1.1f, br = 1f + 0.03f * Mathf.Sin(t * 3.4f + m.Id);
-            Rgba body = alpha ? AlphaBody : WolfBody, saddle = alpha ? AlphaSaddle : WolfSaddle, ruff = alpha ? AlphaMane : WolfRuff, muzzle = alpha ? AlphaMuzzle : WolfMuzzle,
-                eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : alpha ? AlphaEye : WolfEye;
+            Rgba body = WolfBody, saddle = WolfSaddle, ruff = WolfRuff, muzzle = WolfMuzzle, eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : WolfEye;
             msGloss = 0.08f;
             float sway = v.Run > 0.3f ? st * 3.5f * v.Run : 2.2f * Mathf.Sin(t * 5f + m.Id);
             MsLimb(V3(-12f, 0f, 15f + b), V3(-18f, sway * 0.4f, 13f + b), 1.6f, 2.7f, body, 8);                                            // a bushy tail
@@ -311,9 +310,6 @@ namespace Arena
             MsBlob(-3f, 0f, 18.2f + b, 10f, 2.9f, 2f, saddle);
             m3Bias = 0.5f;
             MsLimb(V3(7f, 0f, 16.4f + b), V3(12.6f + lunge * 0.7f, 0f, 20.4f + b), 5.4f, 4f, ruff, 9);
-            for (int s = -1; s <= 1 && alpha; s += 2)
-                for (int k = 0; k < 3; k++)                                                                                                 // the mane's shaggy points
-                    MsSpike(V3(9f - k * 3f, s * 3.6f, 19f - k + b), V3(3f - k * 3f, s * 7f, 20.6f - k * 1.6f + b), 2.2f, ruff, 5);
             m3Bias = 0f;
             MsPart(V3(14f + lunge, 0f, 22f + b), 0.1f - jaw * 0.2f);
             MsBlob(0f, 0f, 0f, 4.9f, 4.4f, 4.2f, body);

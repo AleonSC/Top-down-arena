@@ -108,7 +108,7 @@ static partial class Shot {
     GadgetsScene();  // GADGETS=wheel|floor|recall (ShotGadgets.cs)
     PoisonDartScene();  // DART=<s into the scene> [DARTCAP=1] [FXOFF=1] (ShotPoisonDart.cs)
     PhalanxScene();  // PHALANX=<s since the cast> [PHALANXCAP=1] [FXOFF=1] (ShotPhalanx.cs)
-    WolfPackScene();  // WOLFPACK=pack|alpha|merge [WOLFT=<s>] (ShotWolfPack.cs)
+    WolfPackScene();  // WOLFPACK=pack|lineup [WOLFT=<s>] (ShotWolfPack.cs)
     BoneGuardScene();  // BONEGUARD=<s into the scene> [FXOFF=1] (ShotBoneGuard.cs)
     CarrierScene();  // CARRIER=1 (ShotCarrier.cs)
     KnightDpsScene();  // KNIGHTDPS=steel|gauntlet|dive|bridge KDT=<s> (ShotKnightDps.cs)
@@ -1521,7 +1521,6 @@ static partial class Shot {
     DeployTurretScene();  // DEPLOYTURRET=<s since the cast> [FXOFF=1] (ShotDeployTurret.cs)
     NeedleSwarmScene();  // NEEDLESWARM=<s held> [NSALT=<s>] (ShotNeedleSwarm.cs)
     OfudaScene();  // OFUDA=<s> (ShotOfuda.cs)
-    NeedlesScene();  // NEEDLES=<s> (ShotNeedles.cs)
     ImplosionScene();  // IMPLOSION=<s> [ZOOM=<z>] (ShotImplosion.cs)
     ThornBloomScene();  // THORNBLOOM=<s since the cast> [THORNCAP=1] (ShotThornBloom.cs)
     CannonCallScene();  // CANNON=<s since the cast> [CANNONCAP=1] (ShotCannonCall.cs)
@@ -1993,14 +1992,14 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // NUNCHAKU=<s>: the Ninja DPS's Nunchaku, Twin Storm (Core/Nunchaku.cs, Game/NunchakuLook.cs) that long into the mockup's loop: Fire held
-    // from 0 to 1.85 s (Snap, Backhand, Double Figure-8, Twin Crush), Alt at 2.1 s (the Twin Windmill guard; small shots fly in from
-    // the right from 2.2 s and are swatted), Fire at 3.7 s (the Twin Counter), Alt again at 4.5 s.
+    // NUNCHAKU=<s>: the Ninja DPS's Nunchaku (Core/Nunchaku.cs, Game/NunchakuLook.cs) that long into a loop: Fire held from 0 to 2.3 s (Double Snap, Coil, Drumroll,
+    // Thunderclap), Alt at 2.7 s (Rotor into the Windmill; small shots fly in from the right from 3.4 s and go back), Fire from 4.4 to 6.8 s (Buzzsaw, Gate, Crosswind,
+    // Long Link), Alt again at 7.5 s (Hammerfall, and the shots it turned round).
     if (Environment.GetEnvironmentVariable("NUNCHAKU") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
       me.Role = Role.Dps; me.Kit = Kit.Ninja; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Ninja, 3); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(380f, 300f); me.Pos = me.Disp = home; me.Aim = 0f; me.NunGuard = false; me.NunSwats = 0; me.Combo = 0;
+      V2 home = new V2(380f, 300f); me.Pos = me.Disp = home; me.Aim = 0f; me.NunStance = 0; me.NunSwats = 0; me.Combo = 0;
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       var shoot = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
       var foes = new System.Collections.Generic.List<Enemy>();
@@ -2013,9 +2012,9 @@ static partial class Shot {
       for (int f = 0; f < frames; f++) {
         float tt = f / 60f;
         V2 cursor = home + new V2(200f, 0f);
-        bool fire = tt < 1.85f || (tt >= 3.7f && tt < 3.7f + 2f / 60f);
-        bool alt = (tt >= 2.1f && tt < 2.1f + 3f / 60f) || (tt >= 4.5f && tt < 4.5f + 3f / 60f);
-        if (tt >= 2.2f && tt < 3.5f && f % 9 == 0) {
+        bool fire = tt < 2.3f || (tt >= 4.4f && tt < 6.8f);
+        bool alt = (tt >= 2.7f && tt < 2.7f + 3f / 60f) || (tt >= 7.5f && tt < 7.5f + 3f / 60f);
+        if (tt >= 3.4f && tt < 6f && f % 9 == 0) {
           V2 from = home + new V2(420f, ys[shot++ % ys.Length] * 1.3f);
           shoot.Invoke(gm, new object[] { Defs.SmallShot, from, (home - from).Normalized() * 320f, 0f, 3f, 5f, 0, false, 0f });
         }
@@ -2816,14 +2815,10 @@ static partial class Shot {
           else if (mv == "kill" && first != null) gm.Effects.Add(new Effect { Kind = FxKind.KatanaCut, Pos = first.Pos, Pos2 = V2.FromAngle(me.Aim + 1.3f) * first.Def.Sides, Color = first.Def.Color.WithAlpha(1f), Radius = first.Radius, T = st, Dur = 0.9f });
           break;
         }
-        case WeaponId.BoStaff:  // BOSTEP=0 slash, 1 jab, 2 spin, 3 shove (the Bo Staff's chain; default the slash)
+        case WeaponId.BoStaff:  // BOSTEP=<code>: stance * 8 + step (BoMotion; 4 the Floodgate, 12 the Pole Kick; default Twin Tap)
         {
-          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0");
-          V2 bdir = V2.FromAngle(me.Aim);
-          if (bs == 0) fx(FxKind.Slash, to, Game.BoSlashArc * MathX.Pi / 360f, 0f, 0.16f);
-          else if (bs == 1) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoJabReach), -0.3f, 0f, 0.24f);
-          else if (bs == 2) fx(FxKind.Slash, me.Pos + bdir * Game.MeleeReach(me, Game.BoSpinReach), MathX.Pi, 0f, 0.24f);
-          else fx(FxKind.StaffShove, me.Pos + bdir * Game.BoShoveReach, Game.BoShoveHalf, 0f, Game.BoShoveTime + 0.45f);
+          int bs = int.Parse(Environment.GetEnvironmentVariable("BOSTEP") ?? "0"); var bm = BoMotion.StepOf(bs); me.BoStance = (byte)BoMotion.StanceOf(bs); me.BoCode = (byte)bs;
+          gm.Effects.Add(new Effect { Kind = FxKind.BoStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, bm.Reach), Color = BoMotion.StanceOf(bs) == 0 ? Game.BoJade : Game.BoAmber, Radius = me.Id * 100 + bs, T = st, Dur = bm.Dur + bm.Tail });
           break;
         }
         default: fx(FxKind.Slash, to, 1.31f, 0f, 0.24f); break;

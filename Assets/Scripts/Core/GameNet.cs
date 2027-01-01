@@ -854,7 +854,7 @@ namespace Arena
             SyncFumaOrbit(s, p);  // FumaOrbit.cs
             SyncBurstSmg(s, p);  // BurstSmg.cs, MagDump.cs
             SyncTwinRifle(s, p);  // TwinRifle.cs
-            s.Int(ref p.PreyId);
+            SyncPack(s, p);  // the Wolf Whistle's marks (WolfWhistle.cs)
             s.Byte(ref p.PackKills);
             s.Byte(ref p.BoneCharge);  // the Bone Guard's charge toward the next skeleton (BoneGuard.cs)
             s.Byte(ref p.Orbiters);
@@ -862,7 +862,7 @@ namespace Arena
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
             SyncKatana(s, p);  // Katana.cs
-            s.Byte(ref p.BoStep);
+            SyncBoStaff(s, p);  // BoStaff.cs
             s.Byte(ref p.Radiance);  // the Quarterstaff's Radiance (Quarterstaff.cs)
             s.Bool(ref p.StaffBeam);  // and its Lighthouse planted
             byte relic = (byte)p.Relic;
@@ -1106,7 +1106,7 @@ namespace Arena
             if ((bits & EnBleedStacks) != 0)
                 s.Byte(ref bleedStacks);  // bleed stacks on it, drawn as drops gathering on it
             if ((bits & EnNeedles) != 0)
-                s.Byte(ref needlesIn);  // Bloodletting needles stuck in it (AcupunctureNeedles.cs)
+                s.Byte(ref needlesIn);  // Acupuncture Needles stuck in it (AcupunctureNeedles.cs)
             if ((bits & EnTraits) != 0)
                 s.Byte(ref traits);  // elite traits and a bubble (Variety.cs)
             if ((bits & EnBubble) != 0)

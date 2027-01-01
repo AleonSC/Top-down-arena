@@ -11,7 +11,7 @@ namespace Arena
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaDash = 5;         // Katana: the Hayate dash
-        public const byte Shove = 6;              // Bo Staff: shove
+        public const byte BoStance = 6;           // Bo Staff: stance
         public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte SearingDawn = 12;      // Lightbringer: Searing Dawn
@@ -30,13 +30,13 @@ namespace Arena
         public const byte Both = 28;              // Double Barrel: both barrels
         public const byte BoneFuse = 29;          // Bone Guard: Ossuary Fusion (BoneGuard.cs)
         public const byte Volley = 30;            // Stonespear: volley
-        public const byte Pack = 31;              // Wolf Pack
+        public const byte Howl = 31;              // Wolf Whistle: Moon Howl (MoonHowl.cs)
         public const byte Fork = 32;              // Arc Lock: fork
         public const byte Storm = 33;             // Nimbus: Eye of the Storm
         public const byte DangerClose = 34;       // Grenade Launcher: Danger Close
         public const byte HoneyOn = 35;           // Honeybee Staff: on
         public const byte HoneyOff = 36;          // Honeybee Staff: off
-        public const byte NunGuard = 37;          // Nunchaku: guard
+        public const byte NunStance = 37;         // Nunchaku: stance
         public const byte WcStance = 38;          // Wind Clash: stance, by Tailwind or Thunderclap
         public const byte Embolus = 39;           // Embolus Spears
         public const byte BraceOn = 40;           // Bulwark Barrier: brace on
@@ -66,7 +66,7 @@ namespace Arena
         public const byte ArmBash = 66;           // Iron Armadillo: bash
         public const byte BumbleBurst = 67;       // Bumble Remote: burst
         public const byte HiveCall = 68;          // Hive Censer: call
-        public const byte Bloodlet = 69;          // Acupuncture Needles: bloodletting
+        public const byte StrawDoll = 69;         // Acupuncture Needles: the Straw Doll (StrawDoll.cs)
         public const byte Clot = 70;              // Blood Golem: Hurl Clot (BloodGolem.cs)
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)

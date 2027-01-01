@@ -279,7 +279,9 @@ namespace Arena
             DrawSerpentsFlat();  // the Ofuda's Paper Serpent, from above (Views/Models/SerpentMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
+            DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
             DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)
+            DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
@@ -312,6 +314,7 @@ namespace Arena
         /// (DrawEnemyShots); the lobby preview draws everything here.
         void DrawArenaContents(float t, bool enemyShotsLater = false)
         {
+            BoSlide(true);  // a Bo Staff's lunge and its way round the pole (BoStaffLook.cs)
             DrawRankTrails(t);  // a rank reward drawn under everyone (RankTrails.cs)
             DrawRavagerStains(t);  // Blood Ravager's footprints (BloodRavagerLook.cs)
             DrawBoilFloor(t);  // Blood Boil's boiling puddles (BloodBoilLook.cs)
@@ -362,7 +365,9 @@ namespace Arena
             DrawLanceFloor();        // the floor split where the Lance's Timber fell (LanceFxLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
+            BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)
+            NunFloor();              // the Nunchaku's cracks and dents (NunchakuFxLook.cs)
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
@@ -551,6 +556,7 @@ namespace Arena
                 WpFlush();  // (the 3D view: a swing's weapon and arms, Views/Models/WeaponBlender.cs)
             }
             KmTrails(false);  // the Knight's weapons' wakes (Views/Models/KnightMoves.cs)
+            BoSlide(false);
         }
 
         // --- Per-frame buckets: the looks ask for their own kind instead of each filtering the whole list ---------------
@@ -693,15 +699,15 @@ namespace Arena
                 DrawHealingCoat(p, t);  // a Sanguine Orb's healing blood (HemomancerLook.cs)
                 EfEnd();
             }
-            if (p.NeedleN > 0)
+            if (p.NeedleN > 0 && !Ef3D)
             {
                 EfZone(p.Disp);
-                DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs)
+                DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs; the 3D view's: NeedleMoves.cs)
                 EfEnd();
             }
             if (p.Weapon.Id == WeaponId.Katana)  // where you are in the combo (KatanaLook.cs)
                 DrawKatanaHud(p, t);
-            if (p.Weapon.Id == WeaponId.BoStaff)  // where you are in the slash, jab, spin chain (BoStaffLook.cs)
+            if (p.Weapon.Id == WeaponId.BoStaff)  // both stances' places in their chains (BoStaffLook.cs)
                 DrawBoStaffPips(p, t);
             DrawStarRide(p, t);  // the Great Star's ink going and its furrow as they ride it (Views/Models/StarMoves.cs)
             if (p.Id == game.MyId && Game.InGreatStar(p))
@@ -1041,11 +1047,11 @@ namespace Arena
                 DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
                 DrawGreatsword(p);  // the Greatsword, at the ready or mid-move (GreatswordLook.cs)
                 DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)
-                DrawBoStaffIdle(p, t);  // the Bo Staff held at the ready (BoStaffLook.cs)
+                DrawBoStaff(p, t);  // the Bo Staff in its hands, at the ready or mid-move (BoStaffLook.cs)
                 DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)
                 DrawTwinIdle(p, t);  // the Twin Blades' sabres held at the ready (TwinBladesLook.cs)
                 DrawKnuckleIdle(p, t);  // the Arc Knuckles up in a guard (ArcKnucklesLook.cs)
-                DrawNunIdle(p, t);  // the Nunchaku tucked, swung or spinning its guard (NunchakuLook.cs)
+                DrawNunIdle(p, t);  // the Nunchaku at rest, swung or spinning as wheels (NunchakuLook.cs)
                 DrawNodIdle(p, t);  // the Nodachi at the ready or mid-step (NodachiLook.cs)
                 DrawVgIdle(p, t);  // the Vowguard's sword and shield at the ready or mid-step (VowguardLook.cs)
             }

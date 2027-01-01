@@ -24,7 +24,7 @@ namespace Arena
             return p >= at && p < at + len;
         }
 
-        public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
+        public const float BoStaffEvery = 5.6f, BoStaffSwitch = 3.9f;  // most of a stance's chain, then the other stance's by its move (BoStaff.cs)
         public const float TwinBlowEvery = 3f, TwinBlowAt = 0.8f;    // Blowback, then the walk back (TwinBlowback.cs)
 
         public const float DoubleEvery = 5.5f, DoubleAt = 1.2f;      // Both Barrels (5 s cooldown; BothBarrels.cs)
@@ -46,8 +46,8 @@ namespace Arena
             { WeaponId.Flamethrower, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.WaterGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
-            // The Bo Staff: the shove, partway into a chain so the reset shows.
-            { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffShove) },
+            // The Bo Staff: both stance changes, each with some of its stance's chain before it.
+            { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffSwitch) },
             // The Twin Rifle: hits would load Blowback (60 of them each), too slow for a preview, so it is loaded just before the press.
             { WeaponId.TwinRifle, (g, me, t, dt) =>
                 {
@@ -89,9 +89,8 @@ namespace Arena
             { WeaponId.ChainLight, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },      // the Chain Wheel (9 s cooldown)
             // --- Summoner ---
             { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
-            // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.
             { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Bear Rush (7 s cooldown): a charge through the dummies
-            { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 6f, 2f), () => g.ShowcaseWolves(me, 4)) },
+            { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 10.5f, 3.5f), () => g.ShowcaseWolves(me, 4)) },  // Moon Howl (10 s cooldown); kills would grow the pack (10 each), too slow for a preview
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },       // the Rivet Fan (5 s cooldown)
             { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },       // the Great Fan (8 s cooldown)
             // The robot weapons: the preview never pulls the trigger, so the robot is put out first (and you hurt, for Triage).
@@ -132,7 +131,7 @@ namespace Arena
             { WeaponId.Vowguard, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // the stance switch           // the stance switch
             { WeaponId.DragonFangKunai, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => { var e = Dummy(g, me); if (e != null && me.KunaiMarkT <= 0f) { me.KunaiMark = e.Pos + new V2(45f, 35f); me.KunaiMarkT = 1f; } }) },             // blink to the mark
             { WeaponId.Shuriken, (g, me, t, dt) => Tap(t, dt, StarEvery, 0.5f) || Tap(t, dt, StarEvery, 5.2f) },  // to the Great Star, a route drawn and ridden (StarAim), and back
-            { WeaponId.Nunchaku, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the guard up, then down
+            { WeaponId.Nunchaku, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // Rotor into the Windmill, and Hammerfall back
             // --- Hemomancer ---
             { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Puppet Flail (10 s cooldown)
@@ -153,7 +152,7 @@ namespace Arena
             { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, HiveEvery, HiveAt) },       // Hive Call (6 s cooldown)
             { WeaponId.HeartFlail, (g, me, t, dt) => me.HfMode == Game.HfRoot ? me.HfT > 1.5f && me.HfT < 1.5f + dt * 2f : me.HfCd <= 0f && Tap(t, dt, 6f, 2f) },  // Open Heart (12 s cooldown: the key waits for it), then the Rupture
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
-            { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 1.5f, 0.6f) },  // Bloodletting (0.9 s cooldown)
+            { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Straw Doll (9 s cooldown)
             { WeaponId.Ofuda, (g, me, t, dt) => Tap(t, dt, ToriiEvery, ToriiAt) },  // the Torii Gate
             { WeaponId.WindClash, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },       // Tailwind and Thunderclap, in turn (4 s cooldown each)
         };

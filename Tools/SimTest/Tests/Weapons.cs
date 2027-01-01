@@ -548,6 +548,7 @@ static partial class Program
             me.Stats.ExtraShots = extra;
             me.RevCocked = true; me.RevCockT = 0f; me.RevStep = Game.RevIdle; me.RevCharge = 0; me.RevHoldT = 0f; me.RevFanReload = 0f; me.TapQueued = false;
             me.Cinder = Game.CinderMax;  // (the Wyvern Staff's meter starts full each trial)
+            me.Pin.Step = 0; me.Pin.Swing = -1;  // (the Acupuncture Needles' chain from its first throw)
             me.CompanionCd = 0f;
             me.PackStarted = false;  // (the Wolf Whistle's starting wolves come again: WolfPack.cs)
             me.SsMask = 0; me.SsWindT = 0f; me.SsCdT = 0f; me.SsQueue.Clear();  // (the Stonespear starts each trial with no spears up)
@@ -596,7 +597,7 @@ static partial class Program
                 case WeaponId.SpriteStaff: ok = b[2] == a[2] + 2; break;                 // +1 sprite each
                 case WeaponId.SpiritChalk: ok = b[3] > a[3]; break;                      // more ink: a longer line
                 case WeaponId.Ofuda: ok = ratio > 1.2f; break;  // a longer Paper Serpent that hits 15% harder each (Ofuda.cs)
-                case WeaponId.AcupunctureNeedles: ok = b[1] >= a[1] * 2.5f; break;       // the healing needles deal no damage (AcupunctureNeedles.cs): more needles
+                case WeaponId.AcupunctureNeedles: ok = b[1] > a[1] * 1.5f && ratio > 1.2f; break;  // +1 on each throw and on the leap; no more in a body than five
                 case WeaponId.MendersBow: ok = b[1] >= a[1] * 2.5f && ratio > 1.2f; break;  // full draws loose extra arrows
                 case WeaponId.Greatsword: ok = b[1] > a[1] && ratio > 1.05f; break;      // the Crater's sword waves: only one step in eight has them
                 case WeaponId.TwinBlades: ok = b[1] > a[1] && ratio > 1.1f; break;       // crescents off the Rising Spiral and the Moonfall: two steps in five have them
@@ -948,6 +949,28 @@ static partial class Program
                     if (Math.Abs(reached - range) <= 12f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
+                if (w.Id == WeaponId.WolfWhistle)
+                {
+                    // No shots: the held whistle marks whoever's body is within its reach, and nobody past it (WolfWhistle.cs).
+                    V2 stand = new V2(120f, 450f);
+                    var whistled = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    Func<float, bool> marks = past =>
+                    {
+                        g.Enemies.Clear();
+                        me.Pack.Marks.Clear(); me.Pack.Calls.Clear();
+                        var e = (Enemy)whistled.Invoke(g, new object[] { EnemyType.Grunt, stand, 0f, 0, false });
+                        e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.Speed = 0f; e.FireT = 99f;
+                        V2 at = stand + new V2(range + e.Radius + past, 0f);
+                        for (int f = 0; f < 60; f++) { me.Pos = stand; e.Pos = at; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = f > 30 }); }
+                        int n = me.Pack.MarksOn(e.Id);
+                        me.Pack.Marks.Clear();
+                        for (int f = 0; f < 3; f++) { me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                        g.Enemies.Clear();
+                        return n > 0;
+                    };
+                    if (marks(-4f) && !marks(4f)) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + marks(-4f) + " and " + marks(4f) + " at " + range.ToString("0") + ")");
+                    continue;
+                }
                 if (w.Id == WeaponId.RiftOrb)
                 {
                     // The orb lands at the cursor, no farther than its reach.
@@ -958,6 +981,18 @@ static partial class Program
                     float reached = 0f;
                     foreach (var z in g.Zones.Values) if (z.Owner == 1 && z.Kind == ZoneKind.RiftOrb && z.Landed) reached = Math.Max(reached, z.Pos.DistanceTo(stand));
                     if (Math.Abs(reached - range) <= 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (landed " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.AcupunctureNeedles)
+                {
+                    // Its chain goes from the trigger (AcupunctureNeedles.cs): a click, and its first needle flies to its end.
+                    float end = 0f;
+                    for (int f = 0; f < 60; f++)
+                    {
+                        g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = f == 1 });
+                        foreach (var b in g.Bullets.Values) if (b.Owner == 1 && b.Kind == Defs.NeedleShot) end = Math.Max(end, b.Pos.DistanceTo(me.Pos));
+                    }
+                    if (Math.Abs(end - range) <= 1700f / 60f + 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + end.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
                 volley.Invoke(g, new object[] { me, 0f, extra });
@@ -994,7 +1029,7 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.TreantStep || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.RapierStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.BoStep || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.TreantStep || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.RapierStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                         else if (fx.Kind == FxKind.FlakBurst && w.Id == WeaponId.FlakCannon)
                             far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);  // (each skip is a shot of its own: to the far edge of the last burst)

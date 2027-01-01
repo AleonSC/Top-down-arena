@@ -79,7 +79,6 @@ namespace Arena
             d[(int)FxKind.PerfectDodge] = (fx, f, t) => DrawPerfectDodgeFx(fx, f, t);  // SkillLook.cs
             d[(int)FxKind.CounterHit] = (fx, f, t) => DrawCounterHitFx(fx, f);  // SkillLook.cs
             d[(int)FxKind.KatanaCut] = (fx, f, t) => DrawKatanaCutFx(fx);
-            d[(int)FxKind.StaffShove] = DrawFxStaffShove;
             d[(int)FxKind.CavalryCall] = (fx, f, t) => DrawCavalryCallFx(fx);  // CavalryCallLook.cs
             d[(int)FxKind.WarhornVolley] = (fx, f, t) => DrawWarhornGround(fx);  // WarhornVolleyLook.cs
             d[(int)FxKind.CannonCall] = (fx, f, t) => DrawCannonGround(fx);  // CannonCallLook.cs
@@ -94,7 +93,7 @@ namespace Arena
             d[(int)FxKind.HemoAlt] = DrawHemoAltFx;  // HemomancerAltsLook.cs
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => DrawNeedleSwarmFx(fx, f);  // NeedleSwarmLook.cs
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
-            d[(int)FxKind.NeedleBurst] = (fx, f, t) => DrawNeedleBurstFx(fx, f);  // AcupunctureLook.cs
+            d[(int)FxKind.NeedleBurst] = d[(int)FxKind.NeedleHeal] = d[(int)FxKind.NeedlePalm] = d[(int)FxKind.PinSwing] = d[(int)FxKind.DollBind] = d[(int)FxKind.DollStab] = d[(int)FxKind.DollWisp] = d[(int)FxKind.StrawDoll] = (fx, f, t) => { };  // over the arena: DrawNeedles (Views/Models/NeedleMoves.cs)
             d[(int)FxKind.BoilEnd] = (fx, f, t) => DrawBoilEndFx(fx, f);  // BloodBoilLook.cs
             d[(int)FxKind.TrojanEnd] = (fx, f, t) => DrawTrojanEndFx(fx, f);  // TrojanHorseLook.cs
             d[(int)FxKind.GolemFx] = (fx, f, t) => DrawGolemFx(fx, f);  // BloodGolemLook.cs
@@ -266,11 +265,12 @@ namespace Arena
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
-            d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Twin Crush's shockwave (NunchakuLook.cs)
+            d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Nunchaku's hits from above (NunchakuLook.cs; the 3D view's: NunchakuFxLook.cs)
+            d[(int)FxKind.BoStep] = (fx, f, t) => DrawBoStepFx(fx);  // the Bo Staff's, flat or plain (BoStaffLook.cs; the 3D view's: BoStaffFxLook.cs)
             d[(int)FxKind.NodStep] = (fx, f, t) => DrawNodStepFx(fx);  // the Nodachi's crescents and streaks (NodachiLook.cs; the 3D view's: NodachiFxLook.cs)
             d[(int)FxKind.VgStep] = (fx, f, t) => DrawVgStepFx(fx);  // the Vowguard's cuts, lanes, pulses (VowguardLook.cs)
             d[(int)FxKind.VgWall] = (fx, f, t) => DrawVgWallFx(fx);  // Rampart's wall (the standing light: VgDraw, VowguardFxLook.cs)
-            d[(int)FxKind.NunCounter] = (fx, f, t) => DrawNunCounterFx(fx);  // NunchakuLook.cs
+            d[(int)FxKind.NunSwat] = (fx, f, t) => DrawNunSwatFx(fx);  // a shot turned round (NunchakuLook.cs)
             d[(int)FxKind.KnuckleSlam] = (fx, f, t) => DrawKnuckleSlamFx(fx);  // ArcKnucklesLook.cs
             d[(int)FxKind.KnuckleArc] = (fx, f, t) => DrawKnuckleArcFx(fx);
             d[(int)FxKind.LightStep] = (fx, f, t) => DrawLightStepFx(fx);  // LightbringerLook.cs
@@ -372,12 +372,6 @@ namespace Arena
         void DrawFxKatanaHop(Effect fx, float f, float t)
         {
             return;  // all light (KatanaLook.cs DrawKatanaGlow); the Burst's rippling ground is DrawGroundRipples
-        }
-
-        void DrawFxStaffShove(Effect fx, float f, float t)
-        {
-            if (!fxOn || !DrawStaffShoveLayer(fx, false))
-                DrawStaffShovePlain(fx, f);  // BoStaffLook.cs
         }
 
         void DrawFxCoverHit(Effect fx, float f, float t)

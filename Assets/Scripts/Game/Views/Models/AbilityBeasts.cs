@@ -64,17 +64,17 @@ namespace Arena
 
         bool BmWolf(Minion m, float t)
         {
-            bool alpha = m.Scale > 1.01f;
-            if (!BmAb(alpha ? "WolfAlpha" : "Wolf"))
+            if (!BmAb("Wolf"))
                 return false;
             var v = BearViewOf(m, t);
             MsBiteOf(v, 8f, out float jaw, out float lunge);
+            HwJaws(m, ref jaw, ref lunge);  // (the Wolf Whistle's: its leaps, WolfWhistleMoves.cs)
             var mn = MnOf(m, t);  // (MinionMoves.cs)
             float ph = v.Phase * 1.9f, bound = v.Run * Mathf.Sin(ph + 0.6f), still = 1f - v.Run, breath = Mathf.Sin(t * 3.4f + m.Id) * still, come = 1f - KtSoft(MnIn(mn, m, t) / 0.85f);
             // a howl, its forelegs braced and its muzzle up; or a look about, now and then with its nose to the floor
-            float howl = MnHeld(t, mn.Calls, 0.16f, 0.95f, 0.25f), calm = still * (1f - howl) * (v.Biting ? 0.2f : 1f), look = MnGlance(t, m.Id), sniff = calm * KtSoft((MnGlance(t, m.Id + 50, 3.3f) - 0.35f) * 5f);
+            float howl = Mathf.Max(HwHowls(m), MnHeld(t, mn.Calls, 0.16f, 0.95f, 0.25f)), calm = still * (1f - howl) * (v.Biting ? 0.2f : 1f), look = MnGlance(t, m.Id), sniff = calm * KtSoft((MnGlance(t, m.Id + 50, 3.3f) - 0.35f) * 5f);
             float turn = Mathf.Clamp(mn.Turn / 5f, -1f, 1f), brace = Mathf.Clamp(mn.Push.Dot(mDir) / 1400f, -1f, 1f), worry = lunge > 0f && jaw <= 0f ? 0.3f * Mathf.Sin(t * 55f) : 0f;  // (what it has bitten, shaken)
-            var body = BmBone.Root.Turn(V3(-2f, 0f, 13f), 0.17f * bound - 0.03f * jaw - 0.014f * lunge - 0.10f * howl - 0.14f * brace - 0.35f * come, 0.10f * turn * v.Run, -0.20f * turn * v.Run,
+            var body = BmBone.Root.Turn(V3(-2f, 0f, 13f), HwPitch(m) + 0.17f * bound - 0.03f * jaw - 0.014f * lunge - 0.10f * howl - 0.14f * brace - 0.35f * come, 0.10f * turn * v.Run, -0.20f * turn * v.Run,
                 V3(lunge * 0.45f, 0f, 0.2f * breath + 0.3f * lunge + v.Run * (0.8f + 1.4f * Mathf.Cos(ph * 2f))));
             BmHang("body", body);
             AbLegs(wolfGait, body, ph, Mathf.Max(v.Run, come));

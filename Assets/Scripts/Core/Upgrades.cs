@@ -353,9 +353,9 @@ namespace Arena
         public float KnuckleChainMult = 1f, KnuckleStunBonus;               // Arc Knuckles: Live Wire
         // Ninja weapon cards (Docs/UpgradePools.md step 8)
         public float KusariSlamMult = 1f, KusariStunBonus;                 // Kusarigama: Heavy Weight
-        public float BoKnockMult = 1f, BoSpinDmgMult = 1f;                 // Bo Staff: Iron Bo
+        public float BoKnockMult = 1f, BoFinishMult = 1f;                 // Bo Staff: Iron Bo
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
-        public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (needle healing and bleed)
+        public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (healing, and the palm thrust)
         public float FanReachMult = 1f, FanHealMult = 1f;                  // Spirit Fan: Gale Fan
         public float SerpentHealMult = 1f, ToriiWidthMult = 1f; public int SerpentCharmBonus;  // Ofuda: Blessed Paper
         public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)
@@ -387,7 +387,7 @@ namespace Arena
         public float PsBonusTime, PsSiphonMult = 1f;                       // Possess: Deep Possession
         public int FireflyHopBonus; public float StaffSpriteHealMult = 1f; // Sprite Staff: Wildfire Seeds
         public float RootReachMult = 1f, RootHealMult = 1f;                // Treant Rod: Deep Roots
-        public float TakedownMult = 1f, TakedownStunBonus;                 // Wolf Whistle: Alpha Pack
+        public float PounceMult = 1f, HowlStunBonus;                       // Wolf Whistle: Alpha Pack
         public int WispExtra;                                              // Wisp Lantern: Will-o'-Wisp
         public int ImpExtra; public float ImpRateMult = 1f;                // Imp Caller: Imp Horde
         // Soldier weapon cards (Docs/UpgradePools.md step 11)
@@ -420,7 +420,7 @@ namespace Arena
         public float WyvernPower;                                          // Wyvern Staff: Stormwing
         public float EsBlastMult = 1f;                                     // Embolus Spears: Burst Vessels
         public float PylonSizeMult = 1f, PylonSlowBonus;                   // Drag Pylon: Wide Field
-        public float NunDiscMult = 1f, NunSwatBonus;                       // Nunchaku: Iron Links
+        public float NunDiscMult = 1f, NunSwatBonus;                       // Nunchaku: Iron Links (wider wheels, harder bolts in the volley)
         public float TtGustReachMult = 1f, TtHealMult = 1f;                // Twin Tessen: Divine Wind (TwinTessen.cs)
         public float HfBpmMult = 1f, HfPulseMult = 1f;                     // Heart Flail: Pacemaker (HeartFlail.cs)
         public float NodReachMult = 1f, NodConeBonus;                      // Nodachi: Tamahagane

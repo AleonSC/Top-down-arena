@@ -12,18 +12,11 @@ namespace Arena
         {
             public NjMove Go, End;      // as it's pressed (what's held: as it's let go), and as it's switched back or done
             public NjMove Hold;         // what it keeps to while it's on, in the time NjAltTime tells
-            public float Leaves;        // s: when what's thrown leaves the hand, in Go
             public float Reach = 999f;  // how far ahead its staff goes at most: as far as its arms
         }
 
         static readonly Dictionary<WeaponId, NjAlt> NjAlts = new Dictionary<WeaponId, NjAlt>
         {
-            [WeaponId.BoStaff] = new NjAlt  // the gate slammed: sunk back, then the whole body behind the bar, a long low step under it
-            {
-                Reach = 33f,
-                Go = "c 0 7,.09 11,.17 13,.3 12.5,.5 7|n 0 10,.09 -14,.17 44,.3 40,.5 13|w 0 30,.09 0,.17 0,.3 0,.5 44|s 0 0|B 0 0 0,.09 -8 0,.17 6 0,.5 0 0|E 0 0,.09 3,.17 0"
-                    + "|R 0 -10 11 0,.09 -13 10 0,.17 -20 10 0,.3 -20 10 0,.5 -14 8 0|L 0 11 -8 0,.05 9 -8 6,.09 8 -8 6,.17 21 -9 0,.3 21 -9 0,.5 12 -6 0",
-            },
             [WeaponId.FumaShuriken] = new NjAlt  // flung up into its circle off a turn; then a hand leads it round, and it's snatched out of the air
             {
                 Hold = "g 0 1|h 0 23 9 42,1 7 27 42,2 -15 13 46,3 6 -8 50,4 23 9 42|b 0 0 0|l 0 10 -5 30|c 0 6,2 4,4 6|n 0 14,1 5,2 -9,3 4,4 14|w 0 0,1 48,2 80,3 -36,4 0|s 0 0,1 8,2 0,3 -8,4 0|R 0 -12 9 0|L 0 11 -7 0",
@@ -38,12 +31,7 @@ namespace Arena
                 Go = "c 0 4,.08 9,.2 5,.34 8|n 0 0,.08 26,.2 0,.34 6|w 0 40,.08 -44,.2 0,.34 40|s 0 -8,.08 10,.34 -6|B 0 -14 0,.08 30 -14,.2 -8 0,.34 -2 0|E 0 4,.08 -8,.34 13|u 0 0|R 0 -8 9 0,.12 -8 9 5,.24 -16 7 0,.34 -15 7 0|L 0 10 -8 0,.34 14 -5 0",
                 End = "c 0 4,.12 -1,.24 12,.36 10,.5 7|n 0 -4,.12 -18,.24 34,.36 26,.5 12|w 0 0,.12 0,.24 48,.5 44|s 0 0|B 0 -20 0,.12 -46 0,.24 12 0,.5 0 0|E 0 10,.12 18,.24 -4,.5 0|u .05 0,.12 5,.2 0|R 0 -12 8 0,.24 -15 10 0,.5 -14 8 0|L 0 12 -5 5,.12 10 -5 13,.22 14 -8 0,.5 12 -6 0",
             },
-            [WeaponId.AcupunctureNeedles] = new NjAlt  // drawn from crossed arms and flung open, dropped into a long low step
-            {
-                Leaves = 0.1f,
-                Go = "h 0 10 -11 37,.05 10 -12 38,.1 25 4 32,.17 17 25 34,.4 14 27 32,.62 13 15 33|b 0 -80 30,.05 -90 30,.1 0 0,.17 60 0,.4 60 5,.62 -10 20|l 0 10 11 33,.05 10 12 34,.1 25 -4 30,.17 17 -25 34,.4 14 -27 32,.62 -2 -25 33"
-                    + "|c 0 2,.1 9,.17 11,.4 10.5,.62 -1|n 0 6,.05 10,.1 30,.17 26,.4 22,.62 3|w 0 0|s 0 0|u 0 0|R 0 -4 4 0,.1 -17 6 0,.4 -17 6 0,.62 0 1.5 0|L 0 8 -4 6,.1 18 -5 0,.4 18 -5 0,.5 12 -5 5,.62 5 -4 10.5",
-            },
+            [WeaponId.AcupunctureNeedles] = new NjAlt { Go = DollGo },  // the straw doll stabbed and nailed down (NeedleMoves.cs)
             [WeaponId.SpiritFan] = new NjAlt  // the Great Fan: raised as it grows, wound right round, and swept across with the whole body
             {
                 Go = "h 0 13 15 33,.12 8 16 20,.26 2 12 56,.44 -2 14 57,.56 -12 20 38,.64 14 16 30,.72 22 -6 28,.82 4 -20 28,1.2 0 -20 28,1.5 12 6 32|b 0 -10 20,.12 40 -10,.26 60 70,.44 80 74,.56 130 32,.64 50 24,.72 -30 20,.82 -110 18,1.2 -116 10,1.5 -10 20|l 0 -2 -25 33,.12 10 -12 20,.26 4 -4 50,.44 0 4 52,.56 -4 12 36,.64 12 8 28,.72 16 -12 27,.82 0 -22 30,1.2 -4 -24 32,1.5 -2 -25 33"
@@ -76,10 +64,9 @@ namespace Arena
                 Go = "h 0 10 2 56,.05 14 2 52,.12 20 2 14,.34 19 2 13,.6 -11 15 27|b 0 0 -50,.05 0 -64,.12 0 -74,.34 0 -72,.6 160 25|l 0 9 -2 58,.05 13 -2 54,.12 19 -2 17,.34 18 -2 16,.5 14 -10 14,.6 15 -9 6"
                     + "|u 0 26,.05 18,.12 0|c 0 -2,.05 0,.12 14,.34 13.5,.6 8|n 0 -14,.05 6,.12 52,.34 50,.6 44|w 0 0,.34 0,.6 24|s 0 0|R 0 -9 5 9,.05 -10 5 9,.12 -15 8 0,.6 -11 8 0|L 0 -5 -5 13,.05 4 -6 10,.12 11 -10 0,.6 9 -8 0",
             },
-            [WeaponId.Nunchaku] = new NjAlt  // light on its feet: it bounces from one to the other behind the discs; then all of it goes into the lash
+            [WeaponId.Nunchaku] = new NjAlt  // light on its feet: it bounces from one to the other behind the wheels (Rotor and Hammerfall: NjFire)
             {
                 Hold = "u 0 0,.5 4,1 0,1.5 4,2 0|c 0 7,.5 2,1 7,1.5 2,2 7|n 0 14|w 0 16,1 -16,2 16|s 0 -8,1 8,2 -8|B 0 0 0|E 0 0|R 0 -8 8 0,.5 -9 8 3,1 -10 7 0,1.5 -9 8 5,2 -8 8 0|L 0 9 -7 0,.5 9 -7 5,1 8 -8 0,1.5 9 -7 3,2 9 -7 0",
-                Go = "u 0 0,.12 5,.22 0|c 0 7,.1 3,.25 12,.4 11,.6 6|n 0 4,.1 -14,.25 46,.4 42,.6 14|w 0 0|s 0 0|B 0 0 0,.12 -12 0,.25 10 0,.6 0 0|E 0 0,.12 6,.25 0|R 0 -9 8 0,.25 -19 8 0,.4 -19 8 0,.6 -9 8 0|L 0 9 -7 0,.12 11 -7 9,.25 20 -7 0,.4 20 -7 0,.6 9 -7 0",
             },
         };
 
@@ -94,7 +81,7 @@ namespace Arena
                 case WeaponId.Nodachi: return p.NodStance == 1;
                 case WeaponId.Shuriken: return p.StarStance == 1;
                 case WeaponId.TwinTessen: return p.TtCharging;
-                case WeaponId.Nunchaku: return p.NunGuard;
+                case WeaponId.Nunchaku: return p.NunStance == 1;
                 case WeaponId.Ofuda: return b.Charm;
                 default: return false;
             }
@@ -159,10 +146,18 @@ namespace Arena
                     move = on == was || fx != null && fx.T < 0.25f && NodachiMotion.IsChange(Mathf.RoundToInt(fx.Radius) % 100) ? null : on ? a.Go : a.End;
                     fx = null;
                     break;
-                case WeaponId.BoStaff: meleeNewest.TryGetValue(p.Id, out fx); fx = fx != null && fx.Kind == FxKind.StaffShove ? fx : null; break;
                 case WeaponId.SpiritFan: fx = CmFx(FxKind.GreatFan, p, 0); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;
-                case WeaponId.Nunchaku: fx = NunFxOf(p.Id); fx = fx != null && Mathf.RoundToInt(fx.Radius) % 10 == 5 ? fx : null; break;
+                case WeaponId.AcupunctureNeedles:
+                    fx = CmFx(FxKind.StrawDoll, p, 0);
+                    if (fx != null && fx.Pos2.Y > 0.5f)
+                    {
+                        if (fx != b.AltFx)
+                            NjDrop(b, now);
+                        b.AltFx = fx;
+                        fx = null;
+                    }
+                    break;
                 case WeaponId.Ofuda:
                     var gate = ToriiOf(p);  // (SerpentMoves.cs)
                     if (gate != null && gate.Id != b.Gate && gate.Duration - gate.T < 0.25f)
@@ -170,16 +165,6 @@ namespace Arena
                         b.Gate = gate.Id; age = gate.Duration - gate.T;
                         return a.Go.Clip;
                     }
-                    break;
-                case WeaponId.AcupunctureNeedles:
-                    if (b.AltThrew && b.Threw > b.Took)
-                    {
-                        b.Took = b.Threw; b.AltThrew = false;
-                        age = now - b.Threw + a.Leaves - NjSnap;
-                        return a.Go.Clip;
-                    }
-                    if (was && !on)
-                        move = a.End;
                     break;
                 case WeaponId.DragonFangKunai:  // (a jump onto its mark; a mate's place and mark needn't come together)
                     if (!fresh && now - b.MarkAt < 0.3f && p.Pos.CloserThan(b.Mark, 40f) && p.Pos.FartherThan(b.MarkBy, 40f))
@@ -195,7 +180,7 @@ namespace Arena
             }
             if (fx != null && fx != b.AltFx && fx.T < 0.25f)
             {
-                b.AltFx = fx; b.Step = p.Weapon.Id == WeaponId.Nunchaku ? fx : b.Step;
+                b.AltFx = fx;
                 move = a.Go; age = fx.T;
             }
             return move?.Clip;
