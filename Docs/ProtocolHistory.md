@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 680: the Embolus Spears' Crosscast, Clot Rain, Pinwheel and Great Embolus (Core/EmbolusSpears.cs): each hand's spear (`SyncEmbolus`: `EsSt`, `EsPos`, `EsDir`, twice) is gone from a player's snapshot; where they are is effects.
 - 679: Deployable Cover's row (Core/DeployableCover.cs): a Cover zone has, after its `Aim`, when it last set off (`Marched`, float), a count (byte) and each plate's health (bytes), then the marches it has left (byte); its `GuardFrac` is unused.
 - 678: the Blood Lash's rework (Core/BloodLash.cs, `SyncBloodLash`): `LeashOn` and `LeashT` are gone from the player's snapshot (Martyr's Leash is out).
 - 677: the Leech Tendrils' Thresher and Swallow Whole (Core/Thresher.cs, Core/SwallowWhole.cs): whom the tendrils hold and how far each had built up (`SyncGrasp`: `Grasp`, `GraspCharge`) are gone from a snapshot; an enemy's flag bit 3 is now `GulpBy` (swallowed). What they do is effects.

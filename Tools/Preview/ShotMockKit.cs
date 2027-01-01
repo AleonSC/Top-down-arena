@@ -179,40 +179,6 @@ namespace Arena {
       if (age < 0f || age > 0.9f) return; float k = age / 0.9f, a = 1f - RoL(k, 0.5f, 1f); EfBegin(at); EfDown(); Circle(at, 26f, RoHeal.WithAlpha(0.28f * a), 24); Arc(at, 26f, 2.4f, RoHeal.WithAlpha(0.9f * a), 32); EfUp(); EfEnd(); EfWave(at, 23f, 30f, RoHeal.WithAlpha(0.45f * a), 26, 0f, MathX.Tau, 0f); RoHoop(Ro(at, 4f + 46f * RoOut(k, 0f, 1f)), 21f, 0f, 0f, 2.2f, RoHeal.WithAlpha(a * (1f - k)), 22);
       for (int i = 0; i < 6; i++) { float an = RoH(i + seed) * MathX.Tau; Vector3 p = Ro(at + V2.FromAngle(an) * (13f + 9f * RoH(i + seed + 5)), 8f + (40f + 26f * RoH(i + seed + 11)) * k); float s = 4.2f; EfStick(p - RoFace(0f) * s, p + RoFace(0f) * s, 2.6f, 2.6f, RoHeal.WithAlpha(a), RoHeal.WithAlpha(a)); EfStick(p - RoFace(MathX.Pi / 2f) * s, p + RoFace(MathX.Pi / 2f) * s, 2.6f, 2.6f, RoHeal.WithAlpha(a), RoHeal.WithAlpha(a)); }
     }
-    static readonly Rgba BwMid = Hx(0xb3162c), BwDust = Hx(0x8a6a62);
-    static float BwH(int i) => Hash01(i * 7 + 5);
-    static float BwOut(float x) { x = Mathf.Clamp01(x); return 1f - (1f - x) * (1f - x) * (1f - x); }
-    static Vector3 Bw3(V2 p, float z) => new Vector3(p.X, p.Y, Mathf.Max(0.5f, z));
-    static V2 BwXY(Vector3 v) => new V2(v.x, v.y);
-    /// A cord of two veins wound round each other from your hand to `b`; `pulse` 0-1: a beat of blood on its way to the fist; `taut` 0-1.
-    void BwCord(Vector3 a, Vector3 b, float t, float pulse, float taut, float w = 1f) {
-      Vector3 d = b - a; float len = d.magnitude; if (len < 6f) return; Vector3 f = d / len, s = Vector3.Cross(f, new Vector3(0f, 0f, 1f)).normalized, u = Vector3.Cross(s, f); int n = Mathf.Clamp((int)(len / 9f), 5, 30); float sag = (1f - taut) * Mathf.Min(16f, len * 0.12f);
-      Func<float, Vector3> mid = q => { Vector3 p = a + d * q - new Vector3(0f, 0f, sag * 4f * q * (1f - q)); p.z = Mathf.Max(p.z, 2f); return p; };
-      for (int k = 0; k < 2; k++) { Vector3 p = a; float w0 = 1f;
-        for (int i = 1; i <= n; i++) { float q = i / (float)n, an = q * len * 0.11f - t * 5f + k * MathX.Pi, r = 2.5f * w * Mathf.Sin(q * MathX.Pi), g = pulse > 0f && pulse < 1f ? Mathf.Exp(-(q - pulse) * (q - pulse) * 160f) : 0f; Vector3 at = mid(q) + (s * Mathf.Cos(an) + u * Mathf.Sin(an)) * (r + 1.6f * g); float wide = (2.6f + 0.8f * Mathf.Sin(q * 40f)) * w * (1f + 1.6f * g);
-          Rgba c = (k == 0 ? BsRedC : BwMid).Mix(BsHot, g * 0.8f); EfStick(p, at, w0, wide, c, c); p = at; w0 = wide; } }
-      if (pulse > 0f && pulse < 1f) { Vector3 p = mid(pulse); EfPuff(BwXY(p), p.z, 8f * w, BsBright.WithAlpha(0.6f)); }
-    }
-    void BwHoop(Vector3 c, Vector3 way, float r, float w, Rgba col) {
-      Vector3 s = Vector3.Cross(way, Mathf.Abs(way.z) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 0f, 1f)).normalized, u = Vector3.Cross(s, way); Vector3 p = c + s * r;
-      for (int i = 1; i <= 24; i++) { float a = MathX.Tau * i / 24f; Vector3 q = c + s * (Mathf.Cos(a) * r) + u * (Mathf.Sin(a) * r); if (q.z > 0.5f && p.z > 0.5f) EfStick(p, q, w, w, col, col); p = q; }
-    }
-    /// A blow landing: a small white heart, a hoop standing across the way it went, the blood knocked out the far side.
-    void BwImpact(Vector3 at, Vector3 way, float a, float size, int seed) {
-      const float life = 0.34f; if (a < 0f || a > life) return; way = way.normalized; float k = a / life, e = BwOut(k * 1.3f), f = 1f - k; Vector3 s = Vector3.Cross(way, Mathf.Abs(way.z) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 0f, 1f)).normalized, u = Vector3.Cross(s, way);
-      if (a < 0.07f) { float q = 1f - a / 0.07f; EfBall(BwXY(at), at.z, 7f * size * q, Rgba.White); for (int i = 0; i < 6; i++) { float an = i * MathX.Tau / 6f + seed; Vector3 o = s * Mathf.Cos(an) + u * Mathf.Sin(an) - way * 0.25f; EfStick(at + o * (6f * size), at + o * ((12f + 16f * BwH(seed + i)) * size), 3.2f * size * q, 0.4f, Rgba.White, BsHot.WithAlpha(0.2f)); } }
-      BwHoop(at + way * (10f * size * e), way, (8f + 24f * e) * size, 4.6f * size * f * f + 0.4f, BsBright.WithAlpha(f)); BwHoop(at + way * (24f * size * e), way, (5f + 15f * e) * size, 2.6f * size * f * f + 0.3f, BsHot.WithAlpha(f * 0.8f));
-      int n = (int)(8 + 5 * size); for (int i = 0; i < n; i++) { float an = i * 2.4f + seed, open = 0.18f + 0.5f * BwH(seed + i * 3), l = (24f + 44f * BwH(seed + i)) * size; Vector3 d = (way + (s * Mathf.Cos(an) + u * Mathf.Sin(an)) * open).normalized, h = at + d * (l * e + 6f), b = at + d * (l * BwOut(k * 0.8f - 0.12f) * 0.8f + 2f); float drop = 60f * a * a * (1f + BwH(i)); h.z = Mathf.Max(1f, h.z - drop); b.z = Mathf.Max(1f, b.z - drop * 0.6f); EfStick(h, b, (4.2f + 2.4f * BwH(i + 9)) * size * f + 0.3f, 0.5f, BsRedC.Mix(BsHot, 0.5f * f * BwH(i + 4)), BsDark.WithAlpha(0.5f * f)); if (i % 2 == 0) EfBall(BwXY(h), h.z, (1.6f + 1.8f * BwH(i + 2)) * size * f + 0.3f, BsRedC); }
-    }
-    /// The floor broken: a dent, cracks run out of it with blood in them, the dust and the wave.
-    void BwCrater(V2 at, float R, float a, int seed) {
-      if (a < 0f || a > 1.6f) return; float e = BwOut(a / 0.18f), fade = Mathf.Clamp01((1.6f - a) / 0.6f);
-      EfDown(); Circle(at, R * 0.62f * e, BsDark.WithAlpha(0.55f * fade), 30); Circle(at, R * 0.36f * e, new Rgba(0.06f, 0f, 0.02f).WithAlpha(0.7f * fade), 26);
-      for (int i = 0; i < 11; i++) { float an = i * MathX.Tau / 11f + 0.3f * BwH(seed + i); V2 p = at + V2.FromAngle(an) * (R * 0.2f); for (int j = 0; j < 4; j++) { an += (BwH(seed + i * 5 + j) - 0.5f) * 0.9f; V2 q = p + V2.FromAngle(an) * (R * (0.17f + 0.12f * BwH(i + j)) * e); Line(p, q, (6f - 1.4f * j) * R / 90f, new Rgba(0.05f, 0f, 0.02f).WithAlpha(0.85f * fade)); Line(p, q, (2.6f - 0.6f * j) * R / 90f, BsRedC.Mix(BsBright, Mathf.Clamp01(1f - a * 2f)).WithAlpha(0.9f * fade)); p = q; } } EfUp(EfHand);
-      float w = Mathf.Clamp01(1f - a / 0.45f); if (w > 0f) { EfWave(at, R * (0.35f + 0.75f * BwOut(a / 0.4f)), R * 0.42f * w, BsRedC.WithAlpha(0.95f * w), 44); EfWave(at, R * (0.2f + 0.6f * BwOut(a / 0.4f)), R * 0.7f * w * (1f - w * 0.4f), BsBright.WithAlpha(0.6f * w), 40, 0.3f); EfHoop(at, 3f, R * (0.4f + 0.85f * BwOut(a / 0.35f)), 5f * w, BsHot.WithAlpha(w), 44); }
-      for (int i = 0; i < 26; i++) { V2 d = V2.FromAngle(i * 2.4f + seed); float v = R * (0.5f + 1.6f * BwH(seed + i + 11)), up = 90f + 190f * BwH(seed + i + 23); Func<float, Vector3> way = q => Bw3(at + d * (R * 0.25f + v * q), 6f + up * q - 330f * q * q); if (6f + up * a - 330f * a * a < 0f) continue; EfStick(way(a), way(Mathf.Max(0f, a - 0.055f)), 5.4f * R / 90f, 0.6f, BsRedC.Mix(BsHot, 0.3f * BwH(i)), BsDark.WithAlpha(0.3f)); }
-      for (int i = 0; i < 9; i++) { float s = Mathf.Clamp01(a / 0.8f); if (s >= 1f) break; V2 q = at + V2.FromAngle(i * 0.7f) * (R * (0.45f + 0.7f * BwOut(s))); EfPuff(q, 7f + 12f * s, (11f + 13f * s) * R / 90f, BwDust.WithAlpha(0.42f * (1f - s))); }
-    }
     static string pnLook;  // which; null: the game's own
     static bool PnIs(string look) => look == "warfan" || look == "tatami" || look == "ink" || look == "blades";
   }

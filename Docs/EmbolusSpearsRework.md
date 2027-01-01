@@ -1,16 +1,30 @@
 # Embolus Spears rework (design)
 
-Status: **mockup** (Jan 1), preview only: nothing is in the game. Waiting for the owner's picks.
+Status: **built** (Jan 1). The owner picked the chain Crosscast, Clot Rain, Pinwheel and the Alt Great Embolus.
+
+## As built
+Rules `Core/EmbolusSpears.cs`, times and paths `Core/EmbolusMotion.cs`, looks `Game/EmbolusLook.cs`, `Game/EmbolusFxLook.cs`, body `HemoClips.cs`, sounds `Game/EmbolusSoundBank.cs`. About 107 a second on one enemy (97 before).
+
+| Move | Time | Damage | Also |
+|---|---|---|---|
+| Crosscast | 1 s | 42 a spear out, 42 back | they cross at the cursor going out and coming back; 520 px at most |
+| Clot Rain | 1.66 s, bursts at 1.26 s | 30 once each, then 90 in 126 px | 16 spears in 100 px, 420 px at most; stun 0.9 s, thrown up |
+| Pinwheel | 1.32 s | 28 a pass | 152 px round him, a 74 px step in |
+| Great Embolus (Alt) | 2.1 s, hurled at 0.94 s, bursts at 1.5 s | 100 on the line, then 130 in 166 px | carries who's in front along, 480 px at most; stun 1 s, thrown up, 10 s cooldown |
+
+- Each move costs 12% of max health as it's thrown. A catch gives it all back; a burst 4% for each enemy in it, up to what it cost.
+- The chain starts over 0.9 s after a move ends, or when the parry is raised. A parry doesn't stop a Great Embolus.
+- Extra projectiles: +20% damage and 4 more spears in the rain. Burst Vessels: both bursts 30% wider and harder.
 
 ## The owner's ask (Jan 1)
 - Mockups of reworks for the DPS Hemomancer's Embolus Spears, **with an Alt attack**. So: one chain, no stances, and a strong Alt to pick.
 
-## The weapon today
-Rules `Core/EmbolusSpears.cs`, looks `Game/EmbolusLook.cs`. Fire throws the left spear, then the right (42 each, 12% of max health each, pierce, stick in the wall); a third Fire calls both back through enemies and gives the health back. Alt bursts the stuck ones where they are. About 97 a second.
+## The weapon before
+Fire threw the left spear, then the right (42 each, 12% of max health each, pierce, stick in the wall); a third Fire called both back through enemies and gave the health back. Alt burst the stuck ones where they were. About 97 a second.
 
 ## Mockup: the pick page
 <https://claude.ai/artifact/TE5peLnQTieadnXsQhMfjF>. Picks are in its db (`picks`): `alt-impaler`, `alt-great`, `alt-maiden`, `alt-tourniquet`, `alt-descent` or `today` (the Alt), `chain-spears` (the chain built).
-Clips: `Tools/Preview/embolusmock.sh 1 <clip> ...`; `today` is played by the game, the rest is acted out.
+The mockups' code is gone (git history has it).
 Damage and times are first guesses. Every move starts and ends with both spears in hand (they come back, or new ones harden).
 Health, a proposal: a move costs what a throw costs today, a spear that comes back returns its cost, and a burst returns a little for each enemy it hits.
 
