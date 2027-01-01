@@ -350,12 +350,12 @@ The lobby fits about 8 class cards in a row before they get too small.
   how far the picture is off. A mock clip for a new move must shake through `ClipFeel.cs` (`ClipBlow`, `Recoil`) and use the numbers the game will, not a camera shake of its own, or the game won't feel like the clip that was picked.
 - **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
 - **The Bo Staff's moves:** `Tools/Preview/bomock.sh <every> <name>=<move>[+<move>...] ...`: moves played one after another by the game, as a video and a sheet; the move ids and the `BO*` settings (aim, a turn mid-move, zoom) are in its header (`Docs/BoStaffRework.md`).
-- **The Vein Tether's rework mockups:** `Tools/Preview/veinmock.sh <every> <look> ...` (`today today-alt beat twine stream rebound lamprey tree cradle wire`): each as a video and a sheet (`Docs/VeinTetherRework.md`).
 - **The Sanguine Orb, for real:** `Tools/Preview/sangclip.sh <every> [fire] [alt]`: Blood Volley and the Crimson Maw through the real game, as a video and a sheet.
 - **The Spirit Fan, for real:** `Tools/Preview/fanclip.sh <every> [fire] [alt]`: Updraft and the Great Fan through the real game, as a video and a sheet.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.
 - **Chain Light in the game:** `Tools/Preview/chainclip.sh <every> [fire] [alt]`: Live Chain and the Chain Wheel played through the real game (`ShotChain.cs`), as a video and a sheet.
 - **The Imp Caller:** `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.
+- **The Vein Tether:** `Tools/Preview/veinclip.sh <every> [fire] [alt] [boss]`: the real game, each as a video and a sheet.
 - **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.

@@ -179,9 +179,9 @@ namespace Arena
         HarvestThrow,
         HeartBurst,
         HeartDrops,
+        Heartline,  // Vein Tether's Fire (Core/Heartline.cs, Game/Views/Models/VeinMoves.cs): Pos2 = (whose, a beat to this many steps or Game.HlFxBurst + a burst of this many), Pos = the enemy, Radius = its id (a beat) or how far (a burst)
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -203,6 +203,7 @@ namespace Arena
         KnuckleHit,
         KnuckleSlam,
         KusariHit,
+        Lamprey,  // Vein Tether's Alt (Core/Lamprey.cs, Game/Views/Models/VeinMoves.cs): Pos2 = (whose, what: Game.LampreyFxStart...), Pos = the Hemomancer, the end of the line, the one swallowed or where it pours, Radius = the line's half width, the one's id or the pour's reach
         LanceHit,
         LanceHoist,  // one on the Hoist's point (Lance.cs): Pos where it was caught, Pos2 its id and its knight's; its height is LanceMotion.HoistAt
         LanceHook,
@@ -846,6 +847,8 @@ namespace Arena
         HeartbeatFinal,
         HeartbeatPulse,
         HeartbeatWind,
+        HeartlineBeat,  // Vein Tether (Heartline.cs, Lamprey.cs, VeinSoundBank.cs): a heartbeat down the beam; what it built up bursting. Lamprey... are its Alt's.
+        HeartlineBurst,
         HeartOfTheSwarmBeat,
         HeartOfTheSwarmForm,
         HeartOfTheSwarmMend,
@@ -914,6 +917,9 @@ namespace Arena
         KusariSlam,
         KusariSnap,
         KusariThrow,
+        LampreyGulp,
+        LampreyLunge,
+        LampreyPour,
         LanceBreach,
         LanceHaul,
         LanceHitHeavy,

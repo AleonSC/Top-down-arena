@@ -277,6 +277,7 @@ namespace Arena
             DrawSerpentsFlat();  // the Ofuda's Paper Serpent, from above (Views/Models/SerpentMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawLeeches();     // the Leech Tendrils' Thresher and Swallow Whole (Views/Models/LeechMoves.cs)
+            DrawVeins();       // the Vein Tether's Heartline and its Lamprey (Views/Models/VeinMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
             DrawGore();        // the Gore Mortar's shells and its Red Leap (Views/Models/GoreMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
@@ -506,7 +507,7 @@ namespace Arena
             DrawGlSmokeOver(t);  // smoke clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             EfAir();
-            DrawVeinBeams(t);  // HemomancerLook.cs
+            DrawVeinBeams(t);  // the Vein Tether from above (HemomancerLook.cs)
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawImplodeMark(t);
             EfEnd();

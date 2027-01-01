@@ -2153,6 +2153,7 @@ namespace Arena
                 }
                 else if (p.Thresh.On)
                     DropThresh(p);
+                TickHeartline(p);  // whom its Vein Tether is in, and the burst when it lets go (Heartline.cs)
                 if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
                 {
                     string fanSrc = CreditTo("weapon");
