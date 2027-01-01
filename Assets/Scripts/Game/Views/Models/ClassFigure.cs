@@ -162,7 +162,7 @@ namespace Arena
                 PvReliefEnd();
                 if (figLast)
                     PvFigureBody();
-                else if (figArms && !held)
+                else if (figArms && !held && !(BkHas(figP) && KmOn(figP)))  // (the Bulwark Barrier is before its hands, not in them: BulwarkMoves.cs)
                     PvFigureFists();
                 return;
             }
