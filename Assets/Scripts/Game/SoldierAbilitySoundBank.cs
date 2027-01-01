@@ -69,6 +69,20 @@ namespace Arena
                 Delay(SolPlate(0.3f, 190f, 0.2f), 0.33f)), 0.8f);
             Set(Sfx.BulldozeCharge, bulldoze, 0.05f);
 
+            // ...its clothesline: the gun whistling right round, steel on whoever is there; its dropkick: a rush of air, then both boots and the floor.
+            var swing = Finish(Mix(
+                Tone(0.3f, S, 420f, 1500f, 0.4f, noise: 0.9f, lowpass: 0.35f, attack: 0.08f, decay: 1.6f),
+                Delay(SolPlate(0.4f, 260f, 0.35f), 0.1f),
+                Delay(SolThump(0.25f, 130f, 55f, 0.8f), 0.1f)), 0.8f);
+            var kick = Finish(Room(Mix(
+                Reverse(SolHiss(0.38f, 0.45f, 0.3f, decay: 1.6f)),
+                Delay(SolThump(0.2f, 150f, 70f, 0.7f), 0.12f),
+                Delay(SolThump(0.6f, 95f, 26f, 1.1f), 0.4f),
+                Delay(Crackle(0.5f, 70), 0.41f),
+                Delay(SolPlate(0.4f, 150f, 0.25f), 0.4f)), 0.2f), 0.85f);
+            Set(Sfx.BullSwing, swing, 0.05f);
+            Set(Sfx.BullKick, kick, 0.05f);
+
             // Adrenaline Shot: the auto-injector's click and hiss, two racing heartbeats, a rising whine.
             var adren = Finish(Mix(
                 Tone(0.025f, Q, 2200f, 1600f, 0.4f, noise: 0.6f, lowpass: 0.6f, attack: 0.001f, decay: 2f),
@@ -353,7 +367,7 @@ namespace Arena
             Set(Sfx.FoamBreak, foamBreak, 0.08f);
             Set(Sfx.FoamSputter, sputter, 0.1f);
 
-            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.AdrenalineShot, Sfx.MedkitToss,
+            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.BullSwing, Sfx.BullKick, Sfx.AdrenalineShot, Sfx.MedkitToss,
                 Sfx.MedkitBurst, Sfx.AirstrikeCall, Sfx.ClaymorePlant, Sfx.VestStrip, Sfx.PoisonDartPuff, Sfx.PoisonDartSpread,
                 Sfx.MendPulseWave, Sfx.HospitalRaise, Sfx.HospitalPack, Sfx.SafeRoomSeal, Sfx.SafeRoomUnseal, Sfx.SupplyLand,
                 Sfx.SupplyPack, Sfx.ArmorLand, Sfx.ArmorVestsOut, Sfx.ArmorDon, Sfx.ArmorCrack, Sfx.RocketPodLand, Sfx.RocketTubeDrop,

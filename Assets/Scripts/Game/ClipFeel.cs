@@ -213,6 +213,10 @@ namespace Arena
                     if ((int)fx.Pos2.X == game.MyId)
                         ClipBlow(0.06f + 0.06f * Mathf.Clamp01(fx.Pos2.Y), 8f + 6f * Mathf.Clamp01(fx.Pos2.Y));
                     return;
+                case FxKind.BullHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        BzBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/BulldozeMoves.cs)
+                    return;
                 case FxKind.BulwarkBlock:
                     if ((int)fx.Pos2.X != game.MyId || (int)fx.Pos2.Y != 3)
                         return;

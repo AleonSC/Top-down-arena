@@ -178,7 +178,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 |---|---|---|---|---|---|---|
 | Barrier | Tank | 1st, choice 1 | 12 s | - | Bullets that hit the barrier are reflected back as your own. | A ring of plates that stops bullets and keeps enemies out. Press again to blow it outward: the more it stopped, the harder it hits. |
 | Roar | Tank | 1st, choice 2 | 14 s | - | Also knocks enemies within 250 px back and slows them for 2 s. | Every enemy targets you, and you take less damage. |
-| Bulldoze | Tank | 1st, choice 3 | 9 s | - | Erases enemy bullets along the charge. | Charge forward, damaging and knocking back everything in your path. |
+| Bulldoze | Tank | 1st, choice 3 | 10 s | - | Erases enemy bullets along each charge. | Charge through them with your shoulder. Press again for a clothesline, and again for a dropkick that shakes the floor. |
 | Fortress | Tank | ultimate | 70 s | - | Lasts 14 s. | A dome only players and their bullets can cross. |
 | Juggernaut Suit | Tank | ultimate | 75 s | - | 450 armour, and each shard does 18. | Heavy armour draws every enemy and throws flak back at shooters. |
 | A Literal Tank | Tank | ultimate | 80 s | - | 550 armour, and the shells blast 30% wider. | Drive an actual tank for 15 s: heavy armour, big explosive shells, and it runs enemies over. |

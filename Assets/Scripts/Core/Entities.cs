@@ -52,6 +52,8 @@ namespace Arena
         BreachSmash,
         BridgeSpark,
         BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), the Puppet Flail's grab 30, bash 21, hammer 32 or crater 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
+        BullCharge,  // one of Bulldoze's three charges setting off, drawn from its age (Pos = where from, Pos2 = where to, Radius = the owner's id * 10 + which, 1-3; Core/Bulldoze.cs, Game/Views/Models/BulldozeMoves.cs)
+        BullHit,  // ...somebody hit by one (Pos = where, Pos2 = (the owner's id, which), Radius = the way they're thrown)
         BulwarkBlock,
         BulwarkRepulse,
         BulwarkStep,
@@ -527,6 +529,8 @@ namespace Arena
         BubbleFeed,
         BubbleFizzle,
         BulldozeCharge,
+        BullKick,
+        BullSwing,
         BulwarkBrace,
         BulwarkFull,
         BulwarkRepulse,

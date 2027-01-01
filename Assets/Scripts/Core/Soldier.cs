@@ -200,9 +200,9 @@ namespace Arena
             },
             new AbilityDef
             {
-                Id = AbilityId.Bulldoze, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2, Instant = true,
-                Name = "Bulldoze", Cooldown = 9f, Desc = "Charge forward, damaging and knocking back everything in your path.",
-                Capstone = "Erases enemy bullets along the charge.",
+                Id = AbilityId.Bulldoze, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2,
+                Name = "Bulldoze", Cooldown = 10f, Desc = "Charge through them with your shoulder. Press again for a clothesline, and again for a dropkick that shakes the floor.",
+                Capstone = "Erases enemy bullets along each charge.",
             },
             new AbilityDef
             {

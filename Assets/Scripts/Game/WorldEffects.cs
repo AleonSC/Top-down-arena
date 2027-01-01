@@ -234,9 +234,10 @@ namespace Arena
             d[(int)FxKind.WallSplash] = (fx, f, t) => DrawWallSplashFx(fx, f);  // BloodWallLook.cs
             d[(int)FxKind.Link] = DrawFxLink;
             d[(int)FxKind.ChakraThread] = (fx, f, t) => DrawChakraThreadFx(fx, t);  // Chakra Reserves (ChakraReservesLook.cs)
-            d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar and Bulldoze's floor looks (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
+            d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar's floor look (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
             d[(int)FxKind.Repulse] = (fx, f, t) => DrawRepulseFx(fx, f);
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
+            d[(int)FxKind.BullCharge] = (fx, f, t) => DrawBulldoze(fx);  // flat; TankLooks.cs (3D: BulldozeMoves.cs)
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
             d[(int)FxKind.TreantStep] = (fx, f, t) => DrawTreantStepFx(fx);  // RootLook.cs (the 3D view: TreantRodMoves.cs)
@@ -337,7 +338,7 @@ namespace Arena
             if (IsShadowStepPlain(fx))
                 return;  // the Shadow Step's plain ring: its look draws from FxKind.ShadowStep (ShadowStepLook.cs)
             if (IsTankRing(fx))
-                return;  // Roar's and Bulldoze's plain rings: their looks draw from the cast's Callout (TankLooks.cs)
+                return;  // Roar's plain ring: its look draws from the cast's Callout (TankLooks.cs)
             Arc(fx.Pos, fx.Radius * (0.2f + 0.8f * f), 4f, fx.Color.WithAlpha(1f - f), 64);
         }
 
