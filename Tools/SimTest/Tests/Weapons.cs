@@ -953,6 +953,18 @@ static partial class Program
                     if (Math.Abs(reached - range) <= 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (landed " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
+                if (w.Id == WeaponId.AcupunctureNeedles)
+                {
+                    // Its chain goes from the trigger (AcupunctureNeedles.cs): a click, and its first needle flies to its end.
+                    float end = 0f;
+                    for (int f = 0; f < 60; f++)
+                    {
+                        g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = f == 1 });
+                        foreach (var b in g.Bullets.Values) if (b.Owner == 1 && b.Kind == Defs.NeedleShot) end = Math.Max(end, b.Pos.DistanceTo(me.Pos));
+                    }
+                    if (Math.Abs(end - range) <= 1700f / 60f + 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + end.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
                 volley.Invoke(g, new object[] { me, 0f, extra });
                 if (w.Id == WeaponId.StormHammer)
                 {
