@@ -233,7 +233,7 @@ namespace Arena
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
-            d[(int)FxKind.RootLash] = (fx, f, t) => DrawRootLashFx(fx, f);  // RootLook.cs
+            d[(int)FxKind.TreantStep] = (fx, f, t) => DrawTreantStepFx(fx);  // RootLook.cs (the 3D view: TreantRodMoves.cs)
             d[(int)FxKind.Strike] = (fx, f, t) => DrawStrikeFx(fx, f);  // NimbusLook.cs
             d[(int)FxKind.NimbusStrike] = (fx, f, t) => DrawNimbusStrikeFx(fx);  // NimbusLook.cs
             d[(int)FxKind.NimbusStorm] = DrawFxNimbusStorm;

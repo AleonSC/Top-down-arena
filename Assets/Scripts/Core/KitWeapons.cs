@@ -138,18 +138,8 @@ namespace Arena
                 case WeaponId.SpiritChalk:
                     break;  // drawn while you hold, not fired (Chalk.cs)
                 case WeaponId.TreantRod:
-                {
-                    // A thorny root whips out along your aim, hits everything on the line and mends the allies it touches.
-                    // (Extra projectiles grow the Treant instead, below.) Homing Rounds widen it rather than cost damage.
-                    dmg *= HomingCost(p);
-                    var root = NewSwing(p, aim, w.Reach * p.Stats.RootReachMult, 0f, w.Damage * dmg);  // (Deep Roots: farther, heals more)
-                    root.HalfWidth = RootHalfWidth * AreaMult(p);
-                    root.Root = true;
-                    root.RootHeal = RootHeal * p.Stats.RootHealMult;
-                    root.NoCut = true;
-                    QueueSwing(root);
+                    FireTreantRod(p, aim, dmg, extra);  // the chain's next step (TreantRod.cs)
                     break;
-                }
                 case WeaponId.WispLantern:
                     for (int i = 0; i <= extra; i++)
                         SendWisp(p);  // your wisps are your shots: one a shot, plus one per extra projectile
@@ -345,11 +335,13 @@ namespace Arena
 
         public const float VineMax = 360f, VineRegroup = 160f, VineWidth = 14f, VineHeal = 8f, VineDps = 6f, VineSlow = 0.5f;
 
-        /// The Treant roots where it is; once you're VineMax away it walks back toward you (to VineRegroup).
+        /// The Treant roots where it is; once you're VineMax away it walks back toward you (to VineRegroup). Uprooted, it goes after enemies (TreantRod.cs).
         V2 TreantGoal(Minion m, Player owner)
         {
             if (owner.Weapon.Id != WeaponId.TreantRod)
                 return owner.Pos + V2.FromAngle(owner.Aim) * 45f;
+            if (TreantWalks(m))
+                return WalkingTreantGoal(m, owner);
             float d = m.Pos.DistanceTo(owner.Pos);
             if (d > VineMax)
                 m.Returning = true;
@@ -365,7 +357,7 @@ namespace Arena
             foreach (var m in Minions.Values)
             {
                 Player p;
-                if (m.Kind != MinionKind.Treant || !m.Companion || !Players.TryGetValue(m.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.TreantRod)
+                if (m.Kind != MinionKind.Treant || !m.Companion || TreantWalks(m) || !Players.TryGetValue(m.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.TreantRod)
                     continue;
                 V2 a = p.Pos, b = m.Pos;
                 foreach (var q in Players.Values)

@@ -122,7 +122,7 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(450f, 450f); me.Aim = -0.15f;
       for (int i = 0; i < 150; i++) { me.Pos = me.Disp = new V2(450f, 450f); Step(host); }
       float age = float.Parse(Environment.GetEnvironmentVariable("TREANT"), System.Globalization.CultureInfo.InvariantCulture);
-      host.Game.Effects.Add(new Effect { Kind = FxKind.RootLash, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 250f, Color = new Rgba(0.55f, 0.36f, 0.17f), Radius = Game.RootHalfWidth, Dur = Game.RootFxTime, T = age });
+      host.Game.Effects.Add(new Effect { Kind = FxKind.TreantStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 250f, Color = Game.TreantColor.WithAlpha(Game.RootHalfWidth / 200f), Radius = Game.TreantStepId(me.Id, TreantMove.RootLash), Dur = TreantMotion.LashDur, T = age });
     }
     if (Environment.GetEnvironmentVariable("NIMBUS") != null) {
       // The Nimbus: its cloud over your cursor (200 px out), rain under it, and a strike NIMBUS=<seconds> ago (-1: none).

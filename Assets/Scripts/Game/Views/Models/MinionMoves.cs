@@ -21,6 +21,7 @@ namespace Arena
             public float Calls = -99f, Cue = -99f;      // when it last howled; when its summoner last shot
             public float Dive, Breath;                  // a Wyvern's two states, eased
             public float Fast;                          // 0-1: how near its full speed
+            public float Face;                          // a walking Treant's: where it's turned, eased (TreantRodMoves.cs)
         }
         readonly Dictionary<int, MnView> mnViews = new Dictionary<int, MnView>();
 
@@ -60,7 +61,7 @@ namespace Arena
                 if (mnViews.Count > 160)
                     mnViews.Clear();  // (ones long gone; those still here begin again, already in)
                 bool back = v != null;
-                mnViews[key] = v = new MnView { LastT = t, Born = back || PwLone ? -99f : t, Last = m.Disp, Aim = m.Aim, Guard = m.GuardFrac, Scale = m.Scale, Stacks = m.Stacks };
+                mnViews[key] = v = new MnView { LastT = t, Born = back || PwLone ? -99f : t, Last = m.Disp, Aim = m.Aim, Guard = m.GuardFrac, Scale = m.Scale, Stacks = m.Stacks, Face = MathX.Pi / 2f };
             }
             float dt = t - v.LastT;
             if (dt <= 0.0005f)
@@ -69,8 +70,8 @@ namespace Arena
                 v.Cue = t;
             v.Cued = false;
             V2 moved = m.Disp - v.Last;
-            if (m.Kind == MinionKind.Treant && moved.Length > 70f)
-                v.Born = t;  // (Replant: up out of the floor again)
+            if (m.Kind == MinionKind.Treant)
+                v.Face += MathX.WrapPi((Game.TreantWalks(m) ? m.Aim : MathX.Pi / 2f) - v.Face) * (1f - Mathf.Exp(-dt * 11f));
             V2 now = dt > 0.25f || moved.Length > 120f ? V2.Zero : moved * (1f / dt);
             float k = 1f - Mathf.Exp(-dt * 10f);
             V2 was = v.V;
@@ -131,6 +132,8 @@ namespace Arena
                 return;
             var v = MnOf(m, t);
             size *= 1f + 0.22f * Mathf.Sin(v.Pop * MathX.Pi);
+            if (m.Kind == MinionKind.Treant)
+                z += TnPoseOf(m, t).Z;  // (on its feet, or in the air: TreantRodMoves.cs)
             float k = MnIn(v, m, t);
             if (k >= 1f)
                 return;

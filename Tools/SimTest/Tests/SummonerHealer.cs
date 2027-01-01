@@ -40,7 +40,7 @@ static partial class Program
             }
         };
         Action reset = () => { foreach (var e in keep) e.Hp = 0f; keep.Clear(); pins.Clear(); g.Bullets.Clear(); g.Minions.Clear(); g.Zones.Clear(); };
-        Action fire = () => volley.Invoke(g, new object[] { me, 0f, 0 });
+        Action fire = () => { me.Combo = 0; volley.Invoke(g, new object[] { me, 0f, 0 }); };  // (the Treant Rod's chain from its first step)
         play(0.3f);
 
         // --- Sprite Staff: the firefly.
@@ -131,14 +131,14 @@ static partial class Program
         play(0.1f);
         float n0 = near.Hp, m0 = mid.Hp, f0 = far.Hp, w0 = wide.Hp, a0 = ally.Hp;
         fire();
-        play(1f / 60f);
+        play(TreantMotion.LashHit + 2f / 60f);
         Console.WriteLine("  root lash: near {0:0.0}, mid {1:0.0}, beyond the reach {2:0.0}, off to the side {3:0.0} (a lash is {4:0.0}); ally on the line healed {5:0.0}",
             n0 - near.Hp, m0 - mid.Hp, f0 - far.Hp, w0 - wide.Hp, lash, ally.Hp - a0);
         Check(Math.Abs(n0 - near.Hp - lash) < 1f && Math.Abs(m0 - mid.Hp - lash) < 1f, "the root lash hits everything on its line, once each");
         Check(f0 - far.Hp < 0.01f && w0 - wide.Hp < 0.01f, "it misses an enemy past its reach and one off to the side");
         Check(ally.Hp - a0 >= Game.RootHeal - 0.5f, "an ally standing on the lash is healed " + (int)Game.RootHeal);
-        play(0.1f);
-        Check(client.Game.Effects.Any(e => e.Kind == FxKind.RootLash), "the other player sees the root lash");
+        play(0.05f);
+        Check(client.Game.Effects.Any(e => e.Kind == FxKind.TreantStep), "the other player sees the root lash");
 
         // An ally off the line gets nothing from it.
         allyAt = from + new V2(150f, 150f);
@@ -146,10 +146,8 @@ static partial class Program
         play(0.1f);
         a0 = ally.Hp;
         fire();
-        play(1f / 60f);
+        play(TreantMotion.LashHit + 2f / 60f);
         Check(ally.Hp - a0 < 1f, "an ally off the lash's line isn't healed by it");
-        // Timing: the weapon fires about every 0.55 s.
-        Check(Math.Abs(me.Weapon.FireInterval - 0.55f) < 0.001f && me.Weapon.Damage * (1f / me.Weapon.FireInterval) > 25f && me.Weapon.Damage * (1f / me.Weapon.FireInterval) < 30f, "the lash is sized to about 27 damage a second on one target");
         reset();
 
         // --- Treant Rod: the Treant's seeds (tiny, 3 damage, every 0.4 s, nearest enemy within 320 px).

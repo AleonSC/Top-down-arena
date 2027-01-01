@@ -11,35 +11,32 @@ namespace Arena
     ///     flies its slam timer (SlamT) is held in the wind-up, so TickTitan neither walks it nor slams on its own.
     ///   - Sprite Staff, Bloom (WeaponAlt.Bloom): every enemy you seeded pops at once for BloomDamage and frees a healing sprite as a
     ///     kill on it would (SeededKill, up to FreedCap out); the seeds are used up.
-    ///   - Treant Rod, Replant (WeaponAlt.Replant): the Treant sinks and regrows at your cursor (ReplantReach: inside the vine's
-    ///     VineMax, past which it would walk straight back), rooting enemies within ReplantRoot of it for ReplantRootT (a full slow:
-    ///     they still shoot; heavy enemies and bosses shrug slows off).
+    ///   - Treant Rod, Uproot (WeaponAlt.Uproot): the Treant changes stance (TreantRod.cs).
     ///   - Wisp Lantern, Nova (WeaponAlt.WispNova): every wisp flies out at once in an even ring to the wisps' reach, hitting each enemy
     ///     it passes through once for a full wisp hit (wispNovaHits), then comes home (MoveSent flies it; Homing Rounds don't bend it).
     ///   - Imp Caller, Sacrifice (WeaponAlt.Sacrifice): every imp waiting by you blows up: SacrificeDamage per imp to enemies within
     ///     SacrificeReach of you, shoved SacrificeShove away; the imps come back at the usual rate.
-    /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, TreantReplant, RootSnare, WispNova, ImpSacrifice).
+    /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, RootSnare, WispNova, ImpSacrifice).
     public partial class Game
     {
         public const float RallyCd = 7f, RallyReach = 450f, RallySlam = 100f, RallyTaunt = 150f, RallyTauntT = 3f, RallyDamage = 40f, RallyLeapT = 0.5f, RallyLinger = 1.1f;
         public const float BloomCd = 6f, BloomDamage = 12f, BloomFxT = 0.8f;
-        public const float ReplantCd = 8f, ReplantReach = 350f, ReplantRoot = 110f, ReplantRootT = 1.5f, ReplantFxT = 1.1f;
         public const float WispNovaCd = 6f, WispNovaFxT = 0.75f;
         public const float SacrificeCd = 5f, SacrificeDamage = 35f, SacrificeReach = 120f, SacrificeShove = 80f, SacrificeFxT = 0.8f;
         public const float RallyGolemRing = 46f;  // extra Golems land round the first
 
-        public static readonly Rgba RallyColor = new Rgba(0.44f, 0.89f, 1f), BloomColor = new Rgba(0.62f, 1f, 0.45f), ReplantColor = new Rgba(0.35f, 0.77f, 0.42f),
+        public static readonly Rgba RallyColor = new Rgba(0.44f, 0.89f, 1f), BloomColor = new Rgba(0.62f, 1f, 0.45f),
             WispNovaColor = new Rgba(0.85f, 1f, 0.95f), SacrificeColor = new Rgba(1f, 0.35f, 0.2f);
 
         // --- your own game -------------------------------------------------------------------------------------------------------
 
-        float rallyLocalCd, bloomLocalCd, replantLocalCd, wispNovaLocalCd, sacrificeLocalCd;
+        float rallyLocalCd, bloomLocalCd, wispNovaLocalCd, sacrificeLocalCd;
 
         bool LocalSummonerAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {
             rallyLocalCd = Math.Max(0f, rallyLocalCd - dt);
             bloomLocalCd = Math.Max(0f, bloomLocalCd - dt);
-            replantLocalCd = Math.Max(0f, replantLocalCd - dt);
+            uprootLocalCd = Math.Max(0f, uprootLocalCd - dt);
             wispNovaLocalCd = Math.Max(0f, wispNovaLocalCd - dt);
             sacrificeLocalCd = Math.Max(0f, sacrificeLocalCd - dt);
             if (!pressed)
@@ -57,10 +54,10 @@ namespace Arena
                     bloomLocalCd = BloomCd;
                     return SendSummonerAlt(WeaponAlt.Bloom, aimAt);
                 case WeaponId.TreantRod:
-                    if (replantLocalCd > 0f || !OwnsMinion(me, MinionKind.Treant))
+                    if (uprootLocalCd > 0f || !OwnsMinion(me, MinionKind.Treant))
                         return false;
-                    replantLocalCd = ReplantCd;
-                    return SendSummonerAlt(WeaponAlt.Replant, aimAt);
+                    uprootLocalCd = UprootCd;
+                    return SendSummonerAlt(WeaponAlt.Uproot, aimAt);
                 case WeaponId.WispLantern:
                     if (wispNovaLocalCd > 0f || !OwnsMinion(me, MinionKind.Wisp))
                         return false;
@@ -105,7 +102,7 @@ namespace Arena
             {
                 case WeaponId.GolemStaff: return rallyLocalCd / RallyCd;
                 case WeaponId.SpriteStaff: return bloomLocalCd / BloomCd;
-                case WeaponId.TreantRod: return replantLocalCd / ReplantCd;
+                case WeaponId.TreantRod: return uprootLocalCd / UprootCd;
                 case WeaponId.WispLantern: return wispNovaLocalCd / WispNovaCd;
                 case WeaponId.ImpCaller: return sacrificeLocalCd / SacrificeCd;
             }
@@ -118,7 +115,7 @@ namespace Arena
             {
                 case WeaponId.GolemStaff: return RallyColor;
                 case WeaponId.SpriteStaff: return BloomColor;
-                case WeaponId.TreantRod: return ReplantColor;
+                case WeaponId.TreantRod: return TreantColor;
                 case WeaponId.WispLantern: return WispNovaColor;
                 case WeaponId.ImpCaller: return SacrificeColor;
             }
@@ -134,7 +131,7 @@ namespace Arena
             {
                 case WeaponAlt.Rally: want = WeaponId.GolemStaff; break;
                 case WeaponAlt.Bloom: want = WeaponId.SpriteStaff; break;
-                case WeaponAlt.Replant: want = WeaponId.TreantRod; break;
+                case WeaponAlt.Uproot: want = WeaponId.TreantRod; break;
                 case WeaponAlt.WispNova: want = WeaponId.WispLantern; break;
                 case WeaponAlt.Sacrifice: want = WeaponId.ImpCaller; break;
                 default: return false;
@@ -145,7 +142,7 @@ namespace Arena
             {
                 case WeaponAlt.Rally: HostRally(p, target); break;
                 case WeaponAlt.Bloom: HostBloom(p); break;
-                case WeaponAlt.Replant: HostReplant(p, target); break;
+                case WeaponAlt.Uproot: HostUproot(p, target); break;
                 case WeaponAlt.WispNova: HostWispNova(p); break;
                 case WeaponAlt.Sacrifice: HostSacrifice(p); break;
             }
@@ -156,6 +153,7 @@ namespace Arena
         {
             TickRallyLeaps(dt);
             TickNovaWisps();
+            TickTreants(dt);  // TreantRod.cs
         }
 
         // Rally -----------------------------------------------------------------------------------------------------------------
@@ -265,32 +263,6 @@ namespace Arena
                 WeaponHurt(e, dmg, p.Id);
             }
             BroadcastFx(FxKind.SeedBloom, p.Pos, p.Pos, BloomColor, -1f, BloomFxT * 0.6f, Sfx.SpriteRise);  // the call: a ring of pollen off the staff
-        }
-
-        // Replant ------------------------------------------------------------------------------------------------------------------
-
-        void HostReplant(Player p, V2 target)
-        {
-            if (hostClock < p.ReplantReadyAt)
-                return;
-            Minion treant = null;
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Treant && m.Companion)
-                    treant = m;
-            if (treant == null)
-                return;
-            p.ReplantReadyAt = hostClock + ReplantCd;
-            V2 at = ClampToArena(p.Pos + (target - p.Pos).LimitLength(ReplantReach), treant.Def.Radius * treant.Scale);
-            V2 from = treant.Pos;
-            treant.Pos = at;
-            treant.Returning = false;
-            BroadcastFx(FxKind.TreantReplant, at, from, ReplantColor, ReplantRoot, ReplantFxT, Sfx.TreantRise);
-            foreach (var e in FoesInCircle(at, ReplantRoot, by: p.Id))
-            {
-                Slow(e, ReplantRootT, 0f);  // rooted: no walking (they still shoot)
-                if (!Heavy(e))
-                    BroadcastFx(FxKind.RootSnare, e.Pos, at, ReplantColor, e.Radius, ReplantRootT, Sfx.None);
-            }
         }
 
         // Nova -------------------------------------------------------------------------------------------------------------------
@@ -410,15 +382,6 @@ namespace Arena
             return g.Tap(g.bloomLocalCd <= 0f && v.Near >= 3 && v.Lowest != null && v.Lowest.Hp < v.Lowest.MaxHp * 0.85f, 1f);
         }
 
-        /// Replant the Treant into a knot of enemies in reach.
-        static bool TreantRodBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            if (g.replantLocalCd > 0f || v.ShootAt == null || v.ShootD > ReplantReach || g.EnemiesNear(v.ShootAt.Pos, ReplantRoot) < 2)
-                return false;
-            aimAt = v.ShootAt.Pos;
-            return g.Tap(true, 1f);
-        }
-
         /// The Nova when enemies are all round.
         static bool WispLanternBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
@@ -434,6 +397,6 @@ namespace Arena
 
     public partial class Player
     {
-        public float RallyReadyAt, BloomReadyAt, ReplantReadyAt, NovaReadyAt, SacrificeReadyAt;  // host clock: when each Summoner late Alt is ready (SummonerAlts.cs)
+        public float RallyReadyAt, BloomReadyAt, NovaReadyAt, SacrificeReadyAt;  // host clock: when each Summoner late Alt is ready (SummonerAlts.cs)
     }
 }

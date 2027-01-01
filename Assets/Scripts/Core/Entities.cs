@@ -232,7 +232,6 @@ namespace Arena
         RodArc,
         RodBolt,
         RodGround,
-        RootLash,
         RootSnare,
         RuinBurst,
         SacScythe,
@@ -275,7 +274,7 @@ namespace Arena
         ThugSlam,  // a Thug's throw or charge ending (Pos = where, Pos2 = (Game.SlamLand a Rioter thrown down / SlamDrop dropped / SlamWall it ran into a wall / SlamWallPlates and its plates broke, the way it sprays), Radius = its reach; Core/ThugToss.cs, Game/Views/Models/ThugMoves.cs)
         TitanSlam,
         TitheSnap,
-        TreantReplant,
+        TreantStep,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
         TwinBlast,  // the Twin Rifle's Blowback going off: Radius its reach, Pos2.X whose (Core/TwinBlowback.cs, Game/Views/Models/TwinRifleMoves.cs)
@@ -1128,6 +1127,7 @@ namespace Arena
         SwarmerChomp,  // The melee rushers (MeleeSounds.cs, from Docs/Mockups/melee-enemy-sounds.html): made on every machine from the enemies' replicated state, never sent.
         SwarmerDie,
         SwarmerPatter,
+        SwingBramble,  // The Treant Rod's sweep, and the rod driven in for its fist (TreantSoundBank.cs)
         SwingHeavy,
         SwingLight,
         SwingRoot,  // The Treant Rod (TreantSoundBank.cs, from Docs/Mockups/treant-rod-sounds-seeds.html): the root lash's leaf rustle, the Treant's seed shot (Pod Pop) and a seed landing (Tick). Sent, so quieter for allies.
@@ -1158,7 +1158,10 @@ namespace Arena
         TitleEnter,
         TitleKey,  // The menu title typing out (MenuIntro.cs, look B of Docs/Mockups/menu-typing-sounds.html): a key per letter, the space bar, and Enter on the last. Never sent.
         TitleSpace,
+        TreantPunch,  // a walking Treant's fist landing; the ground breaking under its fist or its roots; it tearing itself loose (TreantSoundBank.cs)
         TreantRise,
+        TreantSmash,
+        TreantTear,
         TrojanHorseArrow,  // Knight ability (KnightAbilitySoundBank.cs)
         TrojanHorseBoard,  // Knight ability (KnightAbilitySoundBank.cs)
         TrojanHorseBreak,  // Knight ability (KnightAbilitySoundBank.cs)

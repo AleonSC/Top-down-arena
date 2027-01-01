@@ -663,6 +663,11 @@ namespace Arena
                         break;
                     }
                     case MinionAttack.Slam:
+                        if (TreantWalks(m))
+                        {
+                            TickTreantPunch(m, owner, rate, dt);  // TreantRod.cs
+                            break;
+                        }
                         if (m.Kind == MinionKind.Treant)
                             TickTreantSeeds(m, owner, rate, dt);  // KitWeapons.cs
                         if (m.Cd <= 0f && NearestEnemy(m.Pos, reach, by: owner.Id) != null)

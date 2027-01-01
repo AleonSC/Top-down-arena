@@ -1,6 +1,17 @@
 # Treant Rod rework (design)
 
-Status: **picked** (Jan 1), not built: Fire is Root Lash, Bramble Sweep, Treant's Fist; the Alt is Uproot. Nothing is in the game.
+Status: **built** (Jan 1): Fire is Root Lash, Bramble Sweep, Treant's Fist; the Alt is Uproot. Rules `Core/TreantRod.cs`, look `Game/Views/Models/TreantRodMoves.cs`.
+The other moves below are only in the mockup.
+
+## As built
+- **Fire**: 15, 16, 40 at 0.5, 0.5, 0.9 s: about 37 damage a second. The lash and the sweep heal the allies they touch 10. The fist comes up at the cursor, 50 to 250 px away.
+  The chain is the same in both stances (owner).
+- **Uproot, out** (tap): 12 in 60 px. It walks to the nearest enemy within 360 px of you and punches, 22 and 22, then a 1 s breath: about 22 a second.
+- **Uproot, planted** (tap again): a leap of up to 350 px; 30 in 110 px, roots 1.5 s, heals allies within 200 px 20 (not you).
+- **The price of walking** (owner): no healing root and no seeds. Its body still blocks bullets.
+- 4 s between changes, as on the Lance. A new Treant comes up planted.
+- **Cards**: Deep Roots covers the lash, the sweep's reach and all its healing. +1 projectile grows the Treant, and its fist 15%.
+- **Bots** send it walking when an enemy is in its reach and nobody is hurt, and plant it on two or more enemies, or when a teammate is under 60% health.
 
 ## The idea
 - **You and the Treant fight as a pair.** Today Fire is one whip on repeat and the Treant only stands there.
@@ -30,8 +41,3 @@ Picked chain: `lash`, `sweep`, `fist`: about 37, plus the seeds.
 | `uproot` | Uproot | the Treant tears loose and fights on foot; tap again and it leaps and plants itself | punches 22; landing 30 in 110 px, roots them 1.5 s, heals 20 |
 | `swing` | Root Swing | the root grabs the Treant and flings you to it, feet first | 360 px reach, 25 in 92 px, heals 15 |
 | `fruit` | Windfall | the Treant throws a fruit to each ally and a spiked one at the enemy | heals 35 each, 30 in 72 px |
-
-## Open
-- Uproot: if picked, should Fire get its own steps while the Treant walks? And while it walks there is no healing root and no bullet blocking; is that the price?
-- The `Deep Roots` card and +1 projectile (a bigger Treant) on a chain.
-- Bots: when they tap the new Alt.

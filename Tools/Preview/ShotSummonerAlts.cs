@@ -7,7 +7,7 @@ using UnityEngine;
 // SUMALT=<alt>,<seconds since the press>: one of the Summoner's late Alts (Core/SummonerAlts.cs, Game/SummonerAltsLook.cs) played
 // through the real game: you stand at (520, 470) with a knot of still grunts ahead (and one to the side), your companions are let
 // out first, then Alt is pressed with the cursor on the knot. <alt>: rally (Golem Staff; try 0.25 in the air, 0.6 the slam),
-// bloom (Sprite Staff, the grunts seeded first; 0.3), replant (Treant Rod; 0.3), nova (Wisp Lantern; 0.35), sacrifice (Imp Caller,
+// bloom (Sprite Staff, the grunts seeded first; 0.3), uproot (Treant Rod: loose; 0.4), nova (Wisp Lantern; 0.35), sacrifice (Imp Caller,
 // the knot round you instead; 0.12). Use with `ZOOM=1.5 CAMAT=700,450 shot.sh x hud 1 6 1`.
 static partial class Shot {
   static void SummonerAltsScene() {
@@ -25,12 +25,12 @@ static partial class Shot {
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear(); gm.Coins.Clear();
-    Role role = alt == "rally" ? Role.Tank : alt == "bloom" || alt == "replant" ? Role.Healer : Role.Dps;
-    int key = alt == "rally" || alt == "bloom" ? 0 : alt == "replant" || alt == "nova" ? 1 : 2;
+    Role role = alt == "rally" ? Role.Tank : alt == "bloom" || alt == "uproot" ? Role.Healer : Role.Dps;
+    int key = alt == "rally" || alt == "bloom" ? 0 : alt == "uproot" || alt == "nova" ? 1 : 2;
     me.Kit = Kit.Summoner; me.Role = role; me.Def = Defs.Get(role); me.Weapon = Defs.Weapon(role, Kit.Summoner, key); me.MaxHp = me.Hp = me.Def.Hp;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     foreach (var q in gm.Players.Values) { q.AegisT = 0f; q.UltT = 0f; q.DevGod = true; if (q != me) q.Pos = q.Disp = new V2(260f, 300f); }
-    V2 home = new V2(520f, 470f), knot = home + new V2(alt == "replant" ? 290f : 270f, -20f);
+    V2 home = new V2(520f, 470f), knot = home + new V2(alt == "uproot" ? 290f : 270f, -20f);
     var spots = alt == "sacrifice"
       ? new[] { new V2(85f, -20f), new V2(60f, 70f), new V2(-75f, 50f), new V2(-30f, -90f), new V2(95f, 55f), new V2(230f, -60f) }
       : alt == "nova"

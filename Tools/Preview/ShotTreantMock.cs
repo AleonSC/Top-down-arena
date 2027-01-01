@@ -20,9 +20,9 @@ static partial class Shot {
     if (today) foreach (var at in TreantMocks.Crowd) foes.Add(put(EnemyType.Grunt, home + LightMocks.XY(at))); else foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     V2 away = new V2(1560f, 860f); var far = put(EnemyType.Brute, away);  // (the fight goes on)
     float zoom = float.Parse(Environment.GetEnvironmentVariable("LKZOOM") ?? (m == null ? "3.3" : m.Zoom.ToString(inv)), inv); V2 look = m == null ? TreantMocks.Look : m.Look;
-    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 130 : 108) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0, warm = today ? 90 : 40;
+    int len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 250 : 126) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0, warm = today ? 90 : 40;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
-    var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); var replant = typeof(Game).GetMethod("HostReplant", inst); float was = -1f; bool label = Environment.GetEnvironmentVariable("LKLABEL") == "1";
+    var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); var replant = typeof(Game).GetMethod("HostUproot", inst); float was = -1f; bool label = Environment.GetEnvironmentVariable("LKLABEL") == "1";
     ArenaApp.LkHome = home; ArenaApp.TrNow = w;
     for (int i = -warm; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
@@ -33,7 +33,7 @@ static partial class Shot {
       for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Pos = a.Disp = home + (today ? spots[k] : LightMocks.XY(m.Allies[k].At(t))); if (!today) a.Hp = a.MaxHp * w.Health(k, t); else if (i <= 0) a.Hp = a.MaxHp * hp0[k]; a.FireCd = 9f; a.InvulnT = 0f; }
       var tree = g.Minions.Values.FirstOrDefault(x => x.Kind == MinionKind.Treant && x.Owner == me.Id);
       if (tree != null && (!today || i < 0)) tree.Pos = tree.Disp = home + LightMocks.XY(today ? TreantMocks.Spot : w.Tree(t).At);
-      if (alt && i == 14) { me.ReplantReadyAt = 0f; replant.Invoke(g, new object[] { me, home + new V2(165f, 0f) }); }
+      if (alt && (i == 14 || i == 170)) { me.UprootReadyAt = 0f; replant.Invoke(g, new object[] { me, home + new V2(i == 14 ? 165f : 120f, i == 14 ? 0f : -40f) }); }  // (loose, a round of punches, planted again)
       if (!today) {
         foreach (var e in foes) e.Pos = e.Disp = away;  // (out of its way while the game plays its frame)
         if (i > 0) { foreach (var v in m.Hits) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); foreach (var v in m.Slams) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); was = real; }
@@ -333,7 +333,6 @@ namespace Arena
 
         // --- Wood ------------------------------------------------------------------------------------------------------------------
 
-        static Vector3 Own(Vector3 v) => new Vector3(v.x, -v.y, v.z);  // (a figure's y is up the screen)
 
         bool TrFigure(int id, Vector3 px, Rgba edge, float tall, Action build, float face = 0f)
         {
