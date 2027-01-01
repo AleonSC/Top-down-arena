@@ -932,7 +932,6 @@ namespace Arena
             Senbon = 81,       // a Senbon Seekers needle curving in on an enemy (SenbonSeekers.cs, Game/SenbonSeekersLook.cs)
             RodentShot = 80,   // a Rodent Minigun rodent: a mouse, rat or hamster by its id (Game.RodentOf; RodentMinigun.cs, Game/RodentMinigunLook.cs)
             AstralBolt = 83,   // Astral Projection's bolt, shot from the spirit (AstralProjection.cs)
-            BloodNeedle = 84,  // the Acupuncture Needles' Bloodletting needle: long, red-beaded; sticks and bleeds (AcupunctureNeedles.cs, Game/AcupunctureLook.cs)
             HorseArrow = 85,   // an arrow shot out of a Trojan Horse's side slit (TrojanHorse.cs, Game/TrojanHorseLook.cs)
             DragonFang = 96,   // the Dragon Fang Kunai: one huge kunai bouncing from enemy to enemy (DragonFang.cs, Game/DragonFangLook.cs)
             FoamGlob = 88,     // a Hazard Foam glob: flies over everything and lands as foam (HazardFoam.cs, Game/HazardFoamLook.cs)
@@ -1024,7 +1023,6 @@ namespace Arena
             Row(table, SkipStarTwin, radius: 7.5f, color: new Rgba(0.74f, 0.72f, 1f));
             Row(table, StarShot, radius: 5.5f, color: new Rgba(0.8f, 0.85f, 0.95f));
             Row(table, NeedleShot, radius: 3f, color: new Rgba(0.55f, 1f, 0.75f));
-            Row(table, BloodNeedle, radius: 3.5f, color: new Rgba(1f, 0.3f, 0.38f));
             Row(table, KunaiShot, radius: 4f, color: new Rgba(0.8f, 0.85f, 0.95f));
             Row(table, DragonFang, radius: 10f, color: new Rgba(1f, 0.55f, 0.15f));  // huge, burning
             Row(table, GustShot, radius: 9f, color: new Rgba(0.7f, 1f, 0.85f));

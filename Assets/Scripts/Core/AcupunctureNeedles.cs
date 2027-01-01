@@ -3,77 +3,222 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Healer Ninja's Acupuncture Needles (was Medicine Darts; mockup Docs/Mockups/acupuncture-needles.html).
-    ///   Fire (Ninja.cs FireNinjaWeapon): fast needles (Bullet.Medicine) that fly through enemies and stick in the first hurt
-    ///     teammate they touch (NeedleTouches). Each needle in you heals NeedleHeal a second; up to NeedleMax at once, all
-    ///     falling out NeedleTime after the last one went in. The NeedleMax-th opens the meridian: they all come out at
-    ///     once for a burst of MeridianHeal (FxKind.NeedleBurst).
-    ///   Alt (Msg.WeaponDash WeaponAlt.Bloodlet): Bloodletting, three long needles (Defs.BloodNeedle) fanned at the cursor, every
-    ///     BloodletCd. Each hits for the weapon's damage, sticks (Enemy.NeedlesIn) and adds a stack of the shared bleed
-    ///     (BloodBleed a second). The NeedleMax-th in one enemy bursts at the pressure point: PressureDmg (bosses
-    ///     PressureBoss), the bleed renewed, the needles out.
-    ///   Needles Return: an enemy that dies with needles in it sends them back (ReturnNeedles) to the most hurt player,
-    ///     each healing ReturnHeal on arrival.
-    ///   Potent Dose (Stats.DoseMult) strengthens the needles' healing and the bleed; damage upgrades do too (b.Dmg).
+    /// The Healer Ninja's Acupuncture Needles: Pincushion (picked from Docs/NeedlesRework.md), a chain of four presses, or Fire held:
+    ///   - two throws, a needle from each hand at your cursor;
+    ///   - a spinning leap that throws PinFanN more, shared out between the enemies and hurt allies ahead of you, nearest your cursor first;
+    ///   - the palm thrust: every needle you have in an enemy is driven out through its back, PalmDmg each, shoving it and throwing it up (not Heavies and
+    ///     bosses), and an ally with your needles in is healed PalmHeal.
+    /// A needle (Defs.NeedleShot, Bullet.Medicine) hurts the enemy it hits and sticks in it, or sticks in the first hurt ally it touches and heals it
+    /// NeedleHeal a second. Up to NeedleMax in one body; they all fall out NeedleTime after the last went in.
+    /// The host plays it (Player.Pin, TickPincushion): a press starts a move, and it lands PinWind later. A press ahead of time counts for the next one; left
+    /// alone for PinReset, the chain starts over. Every screen gets one FxKind.PinSwing a move, FxKind.NeedlePalm for the thrust, FxKind.NeedleBurst on every
+    /// enemy it drives needles out of and FxKind.NeedleHeal on every ally (Game/Views/Models/NeedleMoves.cs). The Alt, the Straw Doll: StrawDoll.cs.
+    /// Potent Dose (Stats.DoseMult) strengthens all of its healing, and the palm.
     public partial class Game
     {
-        public const float NeedleHeal = 3f, NeedleTime = 4f, MeridianHeal = 15f;
-        public const int NeedleMax = 5;
-        public const float BloodletCd = 0.9f, BloodSpeed = 760f, BloodRange = 420f, BloodFan = 0.04f, BloodBleed = 3f;
-        public const float PressureDmg = 25f, PressureBoss = 15f, ReturnHeal = 4f, ReturnSpeed = 700f, ReturnTurn = 9f;
-        public static readonly Rgba NeedleJade = new Rgba(0.37f, 0.88f, 0.64f), NeedleBlood = new Rgba(1f, 0.3f, 0.38f);
+        public const int PinRight = 0, PinLeft = 1, PinFan = 2, PinPalm = 3, PinSteps = 4, PinBroken = 4;  // the chain; a PinSwing's step: PinBroken takes the last one back (a parry)
+        public static readonly float[] PinWind = { 0.11f, 0.11f, 0.17f, 0.35f };  // s from a move starting to its needles leaving the hand, or the palm striking
+        static readonly float[] PinRest = { 0.1f, 0.105f, 0.265f, 0.5f };         // ... and from there until the next one may start
+        public const float PinBaseInterval = 0.43f;  // the weapon's FireInterval these times are for
+        public const float PinReset = 1.2f, PinSwingTail = 0.5f;
+        public const int PinFanN = 5, NeedleMax = 5;
+        public const float NeedleHeal = 3f, NeedleTime = 4f, PalmDmg = 6f, PalmHeal = 20f;
+        public const float PalmTime = 0.45f, NeedleBurstTime = 0.95f, NeedleHealTime = 0.9f;  // how long the effects are seen
+        const float PinFanMult = 6f / 8f, PinFanHalf = 0.7f, PinFanStep = 0.1f;  // a needle of the leap's against a thrown one; how far to either side it looks (radians); how far apart with nobody there
+        const float PalmShove = 45f, PalmAir = 0.45f;
+        public static readonly Rgba NeedleJade = new Rgba(0.3f, 0.95f, 0.6f), NeedleBlood = new Rgba(1f, 0.22f, 0.3f);
 
-        float DoseMultOf(int owner) => Players.ContainsKey(owner) ? Players[owner].Stats.DoseMult : 1f;
-        static float NeedlePower(Bullet b) => b.Dmg / Defs.WeaponOf(WeaponId.AcupunctureNeedles).Damage;  // damage upgrades
+        /// How far a needle flies, and the palm reaches.
+        public static float NeedleReach(Player p) => p.Weapon.Speed * p.Weapon.Life * p.Stats.ShotSpeedMult;
 
-        // --- Fire: healing needles -----------------------------------------------------------------
+        float PinPace(Player p) => FireRate(p) * PinBaseInterval / p.Weapon.FireInterval;
+        static float DosePower(Player p) => p.Stats.DmgMult * p.Stats.DoseMult;
 
-        /// Host, in the shot loop: a healing needle touching a hurt teammate sticks in them (a returning one heals on
-        /// arrival). True when it is spent; it never touches enemies.
+        // --- The chain -------------------------------------------------------------------------------------------------------------
+
+        /// Host, from TickPlayers with the weapon in hand and nothing in its way.
+        void TickPincushion(Player p, float dt)
+        {
+            var n = p.Pin;
+            if (p.Firing && !n.Held)
+                n.Want = true;
+            n.Held = p.Firing;
+            if (n.Swing >= 0 && (n.Wind -= dt) <= 0.0001f)
+                PinLands(p);
+            n.Idle = n.Swing >= 0 ? 0f : n.Idle + dt;
+            if (n.Idle > PinReset)
+                n.Step = PinRight;
+            if (p.ParryActive || State == MatchState.GameOver || DollOf(p) != null)
+            {
+                n.Want = false;
+                return;
+            }
+            if (!p.Firing && !n.Want || n.Swing >= 0 || p.FireCd > 0f)
+                return;
+            n.Want = false;
+            n.Swing = n.Step;
+            n.Wind = PinWind[n.Step] / PinPace(p);
+            BroadcastFx(FxKind.PinSwing, p.Pos, new V2(p.Id, n.Swing), NeedleJade, n.Wind, n.Wind + PinSwingTail, Sfx.None);
+        }
+
+        void PinLands(Player p)
+        {
+            var n = p.Pin;
+            int step = n.Swing;
+            n.Swing = -1;
+            n.Step = (step + 1) % PinSteps;
+            p.FireCd = PinRest[step] / PinPace(p);
+            if (step == PinPalm)
+                PalmThrust(p);
+            else if (step == PinFan)
+                ThrowFan(p);
+            else
+            {
+                int count = 1 + ExtraShots(p);
+                for (int i = 0; i < count; i++)
+                    ThrowNeedle(p, Fanned(p.Aim, i, count, 0.08f), 1f);
+                BroadcastSound(Sfx.NeedleFlick);
+            }
+        }
+
+        void ThrowNeedle(Player p, float ang, float mult)
+        {
+            var w = p.Weapon;
+            V2 dir = V2.FromAngle(ang);
+            bool was = firingWeapon;
+            firingWeapon = true;  // counted as the weapon's shots (accuracy, mods)
+            var b = SpawnBullet(Defs.NeedleShot, p.Pos + dir * (p.Def.BodyR + 4f), dir * w.Speed, 0f, w.Life, w.Damage * mult * p.Stats.DmgMult, p.Id);
+            b.Medicine = true;
+            firingWeapon = was;
+        }
+
+        /// The leap: five at once, one after another to whoever is ahead of you; nobody there, fanned at your cursor.
+        void ThrowFan(Player p)
+        {
+            int count = PinFanN + ExtraShots(p);
+            float reach = NeedleReach(p) * 0.9f;
+            var spots = new List<KeyValuePair<float, V2>>();  // (how far from your cursor, where)
+            Action<V2, float> see = (at, r) =>
+            {
+                V2 rel = at - p.Pos;
+                float d = rel.Length;
+                if (d < reach + r && Math.Abs(MathX.WrapPi(rel.Angle - p.Aim)) < PinFanHalf + BodySlack(d, r))
+                    spots.Add(new KeyValuePair<float, V2>(at.DistanceTo(p.AimAt), at));
+            };
+            foreach (var e in AllFoes(by: p.Id))
+                if (Targetable(e))
+                    see(e.Pos, e.Radius);
+            foreach (var q in Players.Values)
+                if (q != p && !q.Downed && q.Hp < q.MaxHp)
+                    see(q.Pos, q.Def.BodyR);
+            spots.Sort((a, b) => a.Key.CompareTo(b.Key));
+            int some = Math.Min(spots.Count, count);
+            for (int i = 0; i < count; i++)
+            {
+                if (some == 0)
+                {
+                    ThrowNeedle(p, Fanned(p.Aim, i, count, PinFanStep), PinFanMult);
+                    continue;
+                }
+                V2 to = spots[i % some].Value - p.Pos;
+                ThrowNeedle(p, (to + to.Normalized().Orthogonal() * (3f * (i / some - (count - 1) / some * 0.5f))).Angle, PinFanMult);  // (side by side into the same body)
+            }
+            BroadcastSound(Sfx.NeedleFan);
+        }
+
+        /// The palm: every needle of yours that's in somebody within reach comes out.
+        void PalmThrust(Player p)
+        {
+            float reach = NeedleReach(p);
+            BroadcastFx(FxKind.NeedlePalm, p.Pos, new V2(p.Id, p.Aim), NeedleJade, reach, PalmTime, Sfx.NeedlePalm);
+            foreach (var e in FoesInCircle(p.Pos, reach, by: p.Id))
+            {
+                if (!Targetable(e) || e.NeedlesIn == 0 || e.NeedleBy != p.Id)
+                    continue;
+                int n = e.NeedlesIn;
+                e.NeedlesIn = 0;
+                float dmg = PalmDmg * n * DosePower(p);
+                BroadcastFx(FxKind.NeedleBurst, e.Pos, p.Pos, NeedleJade, n * 1000f + e.Radius, NeedleBurstTime, Sfx.None);  // (Radius: how many, and its body's)
+                WeaponHurt(e, dmg, p.Id);
+                ModHit(e, p.Id, dmg, Defs.NeedleShot, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)));
+                if (StaysDown(e) || e.Hp <= 0f)
+                    continue;
+                ShoveFrom(e, p.Pos, PalmShove, V2.FromAngle(p.Aim));
+                Launch(e, PalmAir);
+            }
+            foreach (var q in Players.Values)
+            {
+                if (q.NeedleN == 0 || q.NeedleBy != p.Id || q.Downed || !q.Pos.WithinReach(p.Pos, reach + q.Def.BodyR))
+                    continue;
+                q.NeedleN = 0;
+                q.NeedleT = 0f;
+                NeedlesHeal(p, q, PalmHeal);
+            }
+        }
+
+        void NeedlesHeal(Player p, Player q, float amount)
+        {
+            Heal(q, amount * DosePower(p), p);
+            BroadcastFx(FxKind.NeedleHeal, q.Pos, new V2(q.Id, 0f), NeedleJade, q.Def.BodyR, NeedleHealTime, Sfx.NeedleHeal);
+        }
+
+        /// Parry: a move that hasn't landed yet never does. The chain keeps its place, and the needles stay in.
+        void ResetPincushion(Player p)
+        {
+            var n = p.Pin;
+            n.Want = false;
+            p.FireCd = 0f;
+            if (n.Swing < 0)
+                return;
+            n.Swing = -1;
+            BroadcastFx(FxKind.PinSwing, p.Pos, new V2(p.Id, PinBroken), NeedleJade, 0f, 0.1f, Sfx.None);
+        }
+
+        /// Down, or put away: the chain at its start.
+        static void ClearPincushion(Player p)
+        {
+            var n = p.Pin;
+            n.Step = PinRight;
+            n.Swing = -1;
+            n.Want = false;
+            n.Idle = 0f;
+        }
+
+        // --- Needles in somebody -------------------------------------------------------------------------------------------------------
+
+        /// Host, in the shot loop: a needle touching a hurt teammate sticks in them. True when it is spent (else it may still hit an enemy).
         bool NeedleTouches(Bullet b)
         {
             foreach (var q in Players.Values)
             {
-                bool returning = b.ReturnTo != 0;
-                if (returning ? q.Id != b.ReturnTo : q.Id == b.Owner || q.Hp >= q.MaxHp)
-                    continue;
                 float r = q.Def.BodyR + b.Radius;
-                if (q.Downed || b.Pos.DistanceSq(q.Pos) >= r * r)
+                if (q.Id == b.Owner || q.Downed || q.Hp >= q.MaxHp || b.Pos.DistanceSq(q.Pos) >= r * r)
                     continue;
-                if (returning)
-                {
-                    Heal(q, b.HealAlly, PlayerOrNull(b.Owner), "Needles Return");
-                    BroadcastFx(FxKind.Spark, b.Pos, NeedleJade, 5f, 0.25f, Sfx.None);
-                    return true;
-                }
-                StickNeedle(q, b);
+                var owner = PlayerOrNull(b.Owner);
+                q.NeedleHps = NeedleHeal * (owner == null ? 1f : DosePower(owner));
+                q.NeedleT = NeedleTime;
+                q.NeedleBy = b.Owner;
+                q.NeedleN = Math.Min(NeedleMax, q.NeedleN + 1);
+                if (owner != null)
+                    owner.Run.ShotsHit++;
                 return true;
             }
             return false;
         }
 
-        void StickNeedle(Player q, Bullet b)
+        /// A needle in an enemy (OnBulletHit): it sticks.
+        void NeedleHit(Bullet b, Enemy e)
         {
-            q.NeedleHps = NeedleHeal * NeedlePower(b) * DoseMultOf(b.Owner);
-            q.NeedleT = NeedleTime;
-            q.NeedleBy = b.Owner;
-            q.NeedleN = Math.Min(NeedleMax, q.NeedleN + 1);
-            var owner = PlayerOrNull(b.Owner);
-            if (owner != null)
-                owner.Run.ShotsHit++;
-            if (q.NeedleN < NeedleMax)
+            if (!b.Medicine || e.Hp <= 0f)
                 return;
-            // Meridian Open: all five come out at once for a burst of healing.
-            Heal(q, MeridianHeal * NeedlePower(b) * DoseMultOf(b.Owner), owner, "Meridian Open");
-            q.NeedleN = 0;
-            q.NeedleT = 0f;
-            BroadcastFx(FxKind.NeedleBurst, q.Pos, new V2(0f, q.Id), NeedleJade, q.Def.BodyR, 0.55f, Sfx.NeedleMeridian);
+            e.NeedlesIn = e.NeedlesIn > 0 && e.NeedleBy != b.Owner ? 1 : Math.Min(NeedleMax, e.NeedlesIn + 1);  // (another's are pushed out)
+            e.NeedleT = NeedleTime;
+            e.NeedleBy = b.Owner;
         }
 
         /// Host, every tick (TickNinjas): the needles in you heal until they fall out.
         void TickNeedlesInPlayer(Player p, float dt)
         {
-            p.BloodletCd = Math.Max(0f, p.BloodletCd - dt);
             if (p.NeedleT <= 0f)
                 return;
             p.NeedleT = p.Downed ? 0f : Math.Max(0f, p.NeedleT - dt);
@@ -83,119 +228,11 @@ namespace Arena
                 p.NeedleN = 0;
         }
 
-        // --- Alt: Bloodletting -------------------------------------------------------------------------
-
-        float bloodletLocalCd;  // your own game: until the Alt can go again (the cooldown ring under your feet)
-        public float BloodletLocalCd => bloodletLocalCd;
-
-        /// Your own game: Alt with the Acupuncture Needles. True when the weapon is out (the Alt is its own).
-        bool LocalBloodletting(Player me, bool pressed, V2 aimAt, float dt)
-        {
-            bloodletLocalCd = Math.Max(0f, bloodletLocalCd - dt);
-            if (me.Weapon.Id != WeaponId.AcupunctureNeedles)
-                return false;
-            if (pressed && bloodletLocalCd <= 0f)
-            {
-                bloodletLocalCd = BloodletCd;
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Bloodlet, aimAt);
-                else
-                {
-                    var w = Proto.Begin(Msg.WeaponDash);
-                    w.Write(WeaponAlt.Bloodlet);
-                    w.Write(aimAt);
-                    session.SendToHost(Proto.End(w));
-                }
-            }
-            return true;
-        }
-
-        /// Host: Alt pressed with the Acupuncture Needles: three long needles fanned at the cursor, if the cooldown is done.
-        void HostBloodletting(Player p, V2 target)
-        {
-            if (p.Weapon.Id != WeaponId.AcupunctureNeedles || p.Downed || p.StunT > 0f || p.SwallowT > 0f || p.BloodletCd > 0f || State == MatchState.GameOver)
-                return;
-            p.BloodletCd = BloodletCd;
-            V2 to = target - p.Pos;
-            float aim = to.Length > 1f ? to.Angle : p.Aim;
-            V2 muzzle = p.Pos + V2.FromAngle(aim) * (p.Def.BodyR + 4f);
-            int n = 3 + ExtraShots(p);
-            float dmg = p.Weapon.Damage * p.Stats.DmgMult;
-            bool was = firingWeapon;
-            firingWeapon = true;  // counted as the weapon's shots (accuracy, mods)
-            for (int i = 0; i < n; i++)
-                SpawnBullet(Defs.BloodNeedle, muzzle, V2.FromAngle(Fanned(aim, i, n, BloodFan)) * BloodSpeed, 0f, BloodRange * PierceReach(p) / BloodSpeed, dmg, p.Id);
-            firingWeapon = was;
-            BroadcastSound(Sfx.NeedleBloodlet);
-        }
-
-        /// A Bloodletting needle in an enemy (OnBulletHit): it sticks and bleeds; the fifth bursts at the pressure point.
-        void BloodNeedleHit(Bullet b, Enemy e)
-        {
-            if (b.Kind != Defs.BloodNeedle || e.Hp <= 0f)
-                return;
-            float power = NeedlePower(b) * DoseMultOf(b.Owner);
-            ApplyBleed(e, BloodBleed * power, b.Owner);
-            e.NeedlesIn = Math.Min(NeedleMax, e.NeedlesIn + 1);
-            e.NeedleT = BleedTime;
-            e.NeedleBy = b.Owner;
-            if (e.NeedlesIn < NeedleMax)
-                return;
-            // Pressure Point: the needles burst out of the wound (a kill sends them back first: ReturnNeedles).
-            BroadcastFx(FxKind.NeedleBurst, e.Pos, new V2(1f, e.Id), NeedleBlood, e.Radius, 0.55f, Sfx.Hit);
-            HurtEnemy(e, (e.Def.IsBoss ? PressureBoss : PressureDmg) * NeedlePower(b), b.Owner);  // (b.Dmg carries the damage upgrades)
-            ApplyBleed(e, BloodBleed * power, b.Owner);  // (the bleed renewed)
-            if (e.Hp > 0f)
-                e.NeedlesIn = 0;
-        }
-
-        /// Host, every tick for each enemy: Bloodletting needles fall out with the bleed.
+        /// Host, every tick for each enemy.
         void TickNeedlesIn(Enemy e, float dt)
         {
-            if (e.NeedlesIn == 0)
-                return;
-            if ((e.NeedleT -= dt) <= 0f)
+            if (e.NeedlesIn > 0 && (e.NeedleT -= dt) <= 0f)
                 e.NeedlesIn = 0;
-        }
-
-        // --- Needles Return ------------------------------------------------------------------------------
-
-        /// Host (EnemyDied): its needles fly back to the most hurt player, healing ReturnHeal each.
-        void ReturnNeedles(Enemy e)
-        {
-            int n = e.NeedlesIn;
-            e.NeedlesIn = 0;
-            if (n == 0 || !Players.ContainsKey(e.NeedleBy))
-                return;
-            Player to = null;
-            foreach (var q in Players.Values)
-                if (!q.Downed && q.Hp < q.MaxHp && (to == null || q.Hp / q.MaxHp < to.Hp / to.MaxHp))
-                    to = q;
-            if (to == null)
-                return;
-            float heal = ReturnHeal * DoseMultOf(e.NeedleBy);
-            for (int i = 0; i < n; i++)
-            {
-                float a = (to.Pos - e.Pos).Angle + (i - (n - 1) / 2f) * 0.5f;  // they fan out, then curve in
-                var b = SpawnBullet(Defs.NeedleShot, e.Pos + V2.FromAngle(a) * e.Radius, V2.FromAngle(a) * ReturnSpeed, 0f, 2.5f, 0f, e.NeedleBy);
-                b.Medicine = true;
-                b.ReturnTo = to.Id;
-                b.HealAlly = heal;
-            }
-        }
-
-        /// Host, every tick: a returning needle curves in on its player (it gives up if they're gone or down).
-        void SteerReturnNeedle(Bullet b, float dt)
-        {
-            if (!Players.TryGetValue(b.ReturnTo, out var q) || q.Downed)
-            {
-                b.Life = 0f;
-                return;
-            }
-            float diff = MathX.WrapPi((q.Pos - b.Pos).Angle - b.Vel.Angle);
-            float turn = Math.Max(-ReturnTurn * dt, Math.Min(ReturnTurn * dt, diff));
-            b.Vel = b.Vel.Rotated(turn);
-            b.Pulled = true;  // the host sends its new course
         }
 
         // --- Network: the player's Acupuncture Needles fields (SyncPlayer) ---
@@ -205,15 +242,13 @@ namespace Arena
             s.Float(ref p.NeedleT);  // Acupuncture Needles in you
             s.Byte(ref p.NeedleN);
         }
+    }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Bloodletting at what it shoots, in reach
-        static bool AcupunctureNeedlesBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var e = v.ShootAt;
-            if (late || e == null || v.ShootD >= BloodRange || !g.Tap(g.BloodletLocalCd <= 0f, 1f))
-                return false;
-            aimAt = e.Pos;  // (Fire may be aimed at a hurt teammate)
-            return true;
-        }
+    /// Host: where one player is in the Pincushion (AcupunctureNeedles.cs).
+    public class PinPlay
+    {
+        public int Step, Swing = -1;  // the chain's next move; the one being made (-1: none)
+        public float Wind, Idle;      // until it lands; how long since the last one
+        public bool Want, Held;
     }
 }
