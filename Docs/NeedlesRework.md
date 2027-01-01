@@ -1,6 +1,6 @@
 # Acupuncture Needles rework
 
-**Status: mockup, waiting for the owner's picks** on the [pick page](PAGE). Nothing of it is in the game. Clips: `Tools/Preview/needlemock.sh` (`ShotNeedleMock.cs`).
+**Status: mockup, waiting for the owner's picks** on the [pick page](https://claude.ai/artifact/3Qk3GgahVfWd8JhaNMQ2Sf). Nothing of it is in the game. Clips: `Tools/Preview/needlemock.sh` (`ShotNeedleMock.cs`).
 
 ## Today
 
