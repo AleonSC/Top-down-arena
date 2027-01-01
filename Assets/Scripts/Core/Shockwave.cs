@@ -7,7 +7,7 @@ namespace Arena
     /// `FxKind.Shockwave` and starts a wave at the caster's feet: its front runs out to ShockwaveRange (ShockwaveCapRange mastered)
     /// in ShockwaveSweep s, fast then slowing (`ShockwaveR`). Enemy bullets vanish as the front reaches them; each enemy it reaches
     /// takes ShockwaveDamage once and is shoved ShockwaveKnock px straight away from where it was cast (Heavies ShockwaveHeavyKnock,
-    /// bosses not at all). Every screen draws the wave from the effect's age (Game/ShockwaveLook.cs).
+    /// bosses not at all: they and the Heavies rock back on their heels, RockBack.cs). Every screen draws the wave from the effect's age (Game/ShockwaveLook.cs).
     public partial class Game
     {
         public const float ShockwaveSweep = 0.42f, ShockwaveKnock = 120f, ShockwaveHeavyKnock = 50f, ShockwaveCapRange = 300f;
@@ -78,7 +78,10 @@ namespace Arena
                 string was = CreditTo("ability:" + Upgrades.Ability(AbilityId.Shockwave).Name);  // (the session recording)
                 HurtEnemy(e, w.Dmg, w.Owner);
                 dmgSrc = was;
-                if (e.Hp <= 0f || e.Def.IsBoss)
+                if (e.Hp <= 0f)
+                    continue;
+                RockBack(e, AwayFrom(e.Pos, w.Pos, V2.FromAngle(e.Facing + MathX.Pi)) * ShockwaveKnock);  // (bosses and Heavies only)
+                if (e.Def.IsBoss)
                     continue;
                 ShoveFrom(e, w.Pos, Heavy(e) ? ShockwaveHeavyKnock : ShockwaveKnock);  // slides (Knock.cs)
             }
