@@ -949,6 +949,8 @@ namespace Arena
             RubberBall = 98,   // a Riot Repeater ball: bounces from enemy to enemy (RiotRepeater.cs, Game/Views/Models/RiotMoves.cs)
             Beanbag = 99,      // the Riot Repeater's Beanbag: throws whoever it hits (RiotRepeater.cs)
             SkipShell = 100,   // a Flak Cannon shell skimming the floor: one stretch between two bursts (FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
+            SkipStar = 101,    // a Shuriken star skipping from enemy to enemy (SkipStars.cs, Game/Views/Models/StarMoves.cs)
+            SkipStarTwin = 102,  // ... one of the third throw's two, which fly home
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)
 
         public static bool IsEnemyShot(byte kind) => kind >= 10 && kind < 20 || kind == CrescentShot || kind == TaserBolt || kind == TracerRound || kind == StingBolt || kind == MagmaBolt || kind == ThrownDagger || kind == EmberSpark || kind == BottleShot;
@@ -1018,6 +1020,8 @@ namespace Arena
             Row(table, ArrowShot, radius: 8f, color: new Rgba(0.5f, 1f, 0.65f));
             Row(table, FocusArrow, radius: 12f, color: Rgba.Gold);
             Row(table, ScatterArrow, radius: 5.5f, color: new Rgba(0.5f, 0.9f, 0.85f));
+            Row(table, SkipStar, radius: 7.5f, color: new Rgba(0.74f, 0.72f, 1f));
+            Row(table, SkipStarTwin, radius: 7.5f, color: new Rgba(0.74f, 0.72f, 1f));
             Row(table, StarShot, radius: 5.5f, color: new Rgba(0.8f, 0.85f, 0.95f));
             Row(table, NeedleShot, radius: 3f, color: new Rgba(0.55f, 1f, 0.75f));
             Row(table, KunaiShot, radius: 4f, color: new Rgba(0.8f, 0.85f, 0.95f));

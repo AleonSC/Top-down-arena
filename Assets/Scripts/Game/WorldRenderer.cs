@@ -702,6 +702,7 @@ namespace Arena
                 DrawKatanaHud(p, t);
             if (p.Weapon.Id == WeaponId.BoStaff)  // where you are in the slash, jab, spin chain (BoStaffLook.cs)
                 DrawBoStaffPips(p, t);
+            DrawStarRide(p, t);  // the Great Star's ink going and its furrow as they ride it (Views/Models/StarMoves.cs)
             if (p.Id == game.MyId && Game.InGreatStar(p))
                 DrawGreatStarRoute(p, t);  // the Great Star's ink route as you draw it (GreatStarLook.cs)
             if (p.Id == game.MyId && game.VeinDrawSlot >= 0)
@@ -856,7 +857,7 @@ namespace Arena
                 DrawDashWake(p, t);
                 EfEnd();
             }
-            else if (p.Id == game.MyId ? game.SprintT > 0f : p.Sprint > 0)  // the Dodge's held sprint (NinjaLooks.cs)
+            else if (!p.StarRiding && (p.Id == game.MyId ? game.SprintT > 0f : p.Sprint > 0))  // the Dodge's held sprint (NinjaLooks.cs)
             {
                 EfZone(p.Disp);
                 DrawSprintWake(p, t, p.Id == game.MyId ? game.SprintFade : p.Sprint / 255f);

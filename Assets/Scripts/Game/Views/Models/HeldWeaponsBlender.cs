@@ -257,12 +257,12 @@ namespace Arena
                     WpPut("Ofuda", 18f, 11.5f + Mathf.Sin(t * 2.4f), 3f + Mathf.Sin(t * 1.9f + 1f), -mAng - 0.25f, 0.62f, 1f, -0.3f);
                     break;
                 case WeaponId.Shuriken:
-                    if (GreatStarHeld(p))  // the Great Star stance: the huge star over your shoulder (GreatStarLook.cs)
-                        WpPut("GreatStar", 2f, -15f, 4f, t * 1.6f, 0.75f);
-                    else if (!Game.InGreatStar(p))
-                        WpPut("Shuriken", 6f, 0f, 1f, t * 4f, 0.65f);
-                    else
-                        WpNothing();
+                    switch (SrInHand(p, out float drawn))  // (StarMoves.cs)
+                    {
+                        case 0: WpNothing(); break;
+                        case 1: WpPut("Shuriken", 6f, 0f, 1f, t * 4f, 0.65f); break;
+                        default: WpPut("GreatStar", Mathf.Lerp(2f, 14f, drawn), Mathf.Lerp(-15f, 0f, drawn), Mathf.Lerp(4f, 2f, drawn), t * 1.6f, Mathf.Lerp(0.75f, 0.95f, drawn)); break;  // over the shoulder, or hauled back to throw
+                    }
                     break;
                 case WeaponId.DragonFangKunai:
                 {

@@ -9,7 +9,7 @@ if [ "$LKBUILD" != 0 ]; then
   M=$R/Game/Views/Models
   sed 's/^\( *\)OaDraw(glow);/\1ZkFx(glow); OaDraw(glow);/' $M/KatanaMoves.cs > $S/KatanaMoves.cs
   sed 's/^\( *\)if (!PwLone \&\& game != null)$/\1if (!ZkBody(p, b, now) \&\& !PwLone \&\& game != null)/' $M/NinjaMoves.cs > $S/NinjaMoves.cs
-  sed 's/^\( *\)if (GreatStarHeld(p))  \/\/ the Great Star stance/\1if (ZkHand(p, t)) break;\n&/' $M/HeldWeaponsBlender.cs > $S/HeldWeaponsBlender.cs
+  sed 's/^\( *\)switch (SrInHand(p, out float drawn))/\1if (ZkHand(p, t)) break;\n&/' $M/HeldWeaponsBlender.cs > $S/HeldWeaponsBlender.cs
   sed '/void DrawHammerFloor()/{n;s/{/{ ZkFloor();/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed 's/float LiftOf(Enemy e) => /&LkLift(e, out float lk) ? lk : /' $R/Game/LaunchLook.cs > $S/LaunchLook.cs
   sed 's/if (StageClip(name)/if (StarClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs

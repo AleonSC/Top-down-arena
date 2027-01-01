@@ -742,8 +742,8 @@ namespace Arena
                 {
                     if (strikes && !p.Downed)
                         DodgedStrike(p, e.Pos, e.Radius + p.Def.HitR);  // PerfectDodge.cs
-                    if (!Hittable(p) || p.SwallowT > 0f || p.MeleeGraceT > 0f)
-                        continue;
+                    if (!Hittable(p) || p.SwallowT > 0f || p.MeleeGraceT > 0f || p.StarRiding && !e.Def.IsBoss)
+                        continue;  // (riding the Great Star they're cut and thrown aside: GreatStar.cs)
                     if ((p.ParryActive || p.BbBrace) && p.Pos.CloserThan(e.Pos, e.Radius + p.Def.BodyR + ParryReachOf(p)) && ParryContact(p, e, contact))
                         continue;
                     if (p.Pos.CloserThan(e.Pos, e.Radius + p.Def.HitR))
