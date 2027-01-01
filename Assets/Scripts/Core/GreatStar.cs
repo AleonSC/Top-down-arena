@@ -296,7 +296,6 @@ namespace Arena
             if (p.StarStance == 0)
             {
                 p.StarStance = 1;
-                RecallStars(p);
                 BroadcastFx(FxKind.Ring, p.Pos, GreatStarInk, 30f, 0.3f, Sfx.ShurikenStance);
                 return;
             }

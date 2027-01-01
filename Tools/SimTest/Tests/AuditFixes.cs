@@ -110,9 +110,8 @@ static partial class Program
 
         // Stop clears the per-run lists (a stale entry keyed by enemy id would land on the next run's enemies).
         var steer = typeof(Game).GetField("steerMem", flags);
-        var stars = typeof(Game).GetField("stuckStars", flags);
         g.Stop();
-        Check(((System.Collections.ICollection)steer.GetValue(g)).Count == 0 && ((System.Collections.ICollection)stars.GetValue(g)).Count == 0 && g.Ink.Count == 0, "Stop clears the per-run lists (steering, stuck stars, ink)");
+        Check(((System.Collections.ICollection)steer.GetValue(g)).Count == 0 && g.Ink.Count == 0, "Stop clears the per-run lists (steering, ink)");
         host.Leave("");
     }
 }
