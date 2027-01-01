@@ -103,7 +103,7 @@ namespace Arena
             MsLimb(b, b + w * 2f, 7f, 6f, HqWhite, 14); MsLimb(b + w * 2f, b + w * 6f, 4.2f, 2f, HqCross, 10); MsLimb(b + w * 6f, b + w * 27f, 1.3f, 0.2f, HqSteel, 7); HqPlus(a + w * 4f + up * 6.5f, up, w, 2.4f, HqCross);
         }
         /// An auto-injector in a fist, its needle out of the thumb's far end.
-        internal void HqShot(Vector3 r, Vector3 w, float full) { w = w.normalized; MsLimb(r - w * 7f, r + w * 4f, 2f, 2f, HqWhite, 10); MsLimb(r - w * 6.4f, r - w * (6.4f - 6f * full), 2.25f, 2.25f, HqRed, 10); MsLimb(r + w * 4f, r + w * 6f, 2f, 1f, HqCross, 9); MsLimb(r + w * 6f, r + w * 12f, 0.6f, 0.2f, HqSteel, 6); MsLimb(r - w * 9.5f, r - w * 7f, 1.3f, 1.3f, HqYellow, 8); }
+        internal void HqShot(Vector3 r, Vector3 w, float full) { w = w.normalized; MsLimb(r - w * 7f, r + w * 4f, 2f, 2f, HqWhite, 10); MsLimb(r - w * 6.4f, r - w * (6.4f - 6f * full), 2.25f, 2.25f, HqNow.Hue, 10); MsLimb(r + w * 4f, r + w * 6f, 2f, 1f, HqCross, 9); MsLimb(r + w * 6f, r + w * 12f, 0.6f, 0.2f, HqSteel, 6); MsLimb(r - w * 9.5f, r - w * 7f, 1.3f, 1.3f, HqYellow, 8); }
         public void HqStreak(Vector3 a, Vector3 b, float w, Rgba col, float k) { if (k <= 0.02f) return; Vector3 A = LkAt(a), B = LkAt(b); EfBegin(Hq2(A), a.z); EfStick(A, B, 0.4f, w, col.WithAlpha(0f), col.WithAlpha(k)); EfEnd(); }
         /// A jet of something from way(0) to way(1): `go` how far it has come, `cut` how much of its tail is gone.
         public void HqJet(Func<float, Vector3> way, float cut, float go, float w, Rgba col, Rgba hot, bool glow)
