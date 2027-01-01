@@ -368,7 +368,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Needle Swarm:** `Tools/Preview/swarmclip.sh <every> [fire] [alt]`: the real game, each as a video and a sheet.
 - **The Transfusion Darts:** `Tools/Preview/dartclip.sh <every> [fire] [mate] [alt]`: the real game, each as a video and a sheet.
 - **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
-- **The Deployable Cover's rework mockups:** the same script, `CROP=1080x608 Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`covtoday kick rampart nest timber flail`; `Docs/CoverRework.md`).
+- **The Deployable Cover:** `CROP=1080x608 Tools/Preview/soldier.sh "rampart|Tank/Scattergun|cover|total=200,side=130,zoom=2.5,aim=0"` (a row up, then marched on twice); among walls, `COVER=2.2 COVERWALL=1 COVERAT=560,420,-90` with the 3D view's shot above.
 - **The Bulldoze:** `soldier.sh "bz|Tank/Scattergun|bull|total=160,side=190,up=10,zoom=2.3,tilt=40"` (`follow=1`: the camera goes with it).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).

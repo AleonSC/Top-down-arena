@@ -88,7 +88,7 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Roar, MaxStacks = 2, Name = "Bellow", Desc = "Roar lasts 2 s longer and blocks 15% more damage",
                 Apply = s => { s.RoarBonusTime += 2f; s.RoarExtraReduction += 0.15f; } },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Bulldoze, MaxStacks = 2, Name = "Juggernaut", Desc = "Bulldoze deals double damage", Apply = s => s.BulldozeMult += 1f },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DeployableCover, MaxStacks = 2, Name = "Reinforced Plating", Desc = "Deployable Cover takes 40% more damage, and one more can stand at once",
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DeployableCover, MaxStacks = 2, Name = "Reinforced Plating", Desc = "Deployable Cover's plates take 40% more damage, and one more row can stand at once",
                 Apply = s => { s.CoverHpMult += 0.4f; s.CoverExtra += 1; } },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DeployableTurret, MaxStacks = 2, Name = "Overclocked Barrels", Desc = "Deployable Turret rounds hit 25% harder, and it fires 2 s longer",
                 Apply = s => { s.DtDmgMult += 0.25f; s.DtBonusTime += 2f; } },
@@ -208,8 +208,8 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.DeployableCover, Kit = Kit.Soldier, Role = Role.Tank, Choice = AbilityDef.Fourth, ExtraCharges = 1,  // the lobby's 4th choice (DeployableCover.cs)
-                Name = "Deployable Cover", Cooldown = CoverCooldown, Desc = "Plant steel cover that stops enemy bullets while your team shoots through.",
-                Capstone = "Covers take 600 damage, and each charge comes back 25% sooner.",
+                Name = "Deployable Cover", Cooldown = CoverCooldown, Desc = "Punch the floor: a row of steel plates bursts up, throws enemies and stops their bullets. Press again to march it on, twice.",
+                Capstone = "Each plate takes 180 damage, and each charge comes back 25% sooner.",
                 Bot = b => b.Danger || b.NearEnemies >= 3,
             },
             new AbilityDef

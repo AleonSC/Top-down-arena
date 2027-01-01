@@ -1,16 +1,26 @@
 # Deployable Cover rework
 
-**Status: mockups to pick from** (preview only; nothing is in the game). Pick page: https://claude.ai/artifact/K2sLfjRkWanwytDtnWQ3yv (picks in its `db`, collection `picks`)
+**Status: built: `rampart`, Rampart.** Rules `Core/DeployableCover.cs`, look `Game/Views/Models/RampartMoves.cs` and `Game/DeployableCoverLook.cs`, suite `cover`; the other options aren't in the game. Pick page: https://claude.ai/artifact/K2sLfjRkWanwytDtnWQ3yv (picks in its `db`, collection `picks`)
 
-Clips: `Tools/Preview/barriermock.sh 1 <id> ...` (`ShotCoverMock.cs`, played by `ShotBarrierMock.cs`; `CROP=1080x608`).
+The mockups' code is gone (git history has it).
 
-## Today
+## As built
+
+- One press, no placing: seven plates in a curved row 300 px wide, its middle 92 px ahead along your aim. The fist lands at 0.13 s, the middle plate is up at 0.15 s, the outer ones at 0.3 s.
+- Each plate hits whoever is from 84 px behind it to 46 px ahead for 40, once a rise, and throws them to about 78 px past it (0.62 s in the air, stunned). Heavies and bosses only take the damage.
+- Press again within 200 px of a row: it marches 84 px on and does it again, twice in all, for nothing, 0.45 s apart at the soonest (a press too soon waits). With no marches left, or too far off: a new row, for a charge.
+- Each plate has 120 health of its own (mastered 180; Reinforced Plating +40%), and keeps its wear as it marches. Two rows at most (+1 a Reinforced Plating).
+- **Walls:** each plate checks its own spot. One that would come up in a wall, a crate or a pit, off the floor or behind a wall doesn't; on a march those are left behind for good. No room for any: the key does nothing, nothing is spent; a row with nowhere to go stays and keeps its march.
+- A plate coming up where another row stands takes that plate's place.
+- Shots wear it; enemies pushing against it don't.
+
+## Before
 
 - The Tank Soldier's 4th choice: two charges of 12 s; a "[" of steel plate placed on a 41 px grid, 400 health, up to three standing.
 - It stops enemy shots and bodies; your team's shots pass.
 - Nothing to do with it once it stands: no second press, no damage, nothing for the team but the wall.
 
-Kept in every option: the steel, its wear and its break, two charges, your team's shots pass. Placing stays as it is (ghost, turn, click) except Rampart. Pressing again is for the cover you're nearest to. Heavies and bosses take the damage but aren't moved. All numbers are first guesses.
+Kept in every option: the steel, its wear and its break, two charges, your team's shots pass. Pressing again is for the cover you're nearest to. Heavies and bosses take the damage but aren't moved. All numbers are first guesses.
 
 ## Options (one)
 
