@@ -130,7 +130,8 @@ namespace Arena
             d[(int)FxKind.RapierMark] = (fx, f, t) => DrawRapierMarkFx(fx);  // RapierLook.cs
             d[(int)FxKind.EyeGust] = (fx, f, t) => DrawEyeGustFx(fx);  // EyeOfCalmLook.cs
             d[(int)FxKind.VortexWisp] = (fx, f, t) => DrawVortexWispFx(fx);  // VortexLook.cs
-            d[(int)FxKind.LivingBolt] = (fx, f, t) => DrawLivingBoltFx(fx);
+            d[(int)FxKind.LivingBolt] = (fx, f, t) => DrawLivingBoltFx(fx);  // (the 3D view: Views/Models/BallLightning.cs)
+            d[(int)FxKind.LivingBoltSlam] = (fx, f, t) => DrawBoltSlamFx(fx);
             d[(int)FxKind.StaticBurst] = (fx, f, t) => DrawStaticBurstFx(fx);  // StaticBubbleLook.cs  // LivingBoltLook.cs
             d[(int)FxKind.OniMask] = (fx, f, t) => DrawOniMaskFx(fx, t);  // OniMaskLook.cs
             d[(int)FxKind.PaperCrane] = (fx, f, t) => DrawPaperCraneFx(fx);  // HundredPaperCranesLook.cs

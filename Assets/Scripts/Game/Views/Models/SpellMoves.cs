@@ -463,6 +463,8 @@ namespace Arena
             var call = CmFx(FxKind.Callout, p, 0);
             if (CmNew(b, 0, call, fresh) && CmCasts.TryGetValue((AbilityId)Mathf.RoundToInt(call.Pos2.Y), out var spell))
                 CmPlay(b, spell.Clip, spell.El, CmMove.None, call.T, true);
+            if (CmNew(b, 4, CmFx(FxKind.LivingBoltSlam, p, 0), fresh))
+                CmPlay(b, CmOfMove(CmMove.BoltLand).Clip, CmEl.Spark, CmMove.BoltLand, 0f, true);  // out of the ball (BallLightning.cs)
             bool lift = game.HeldMeteor(p.Id) != null;
             if (b.Lift && !lift && !fresh)
                 CmPlay(b, CmOfMove(CmMove.MeteorDrop).Clip, CmEl.Fire, CmMove.MeteorDrop, 0f, true);  // let go of (MeteorLook.cs)
@@ -686,7 +688,7 @@ namespace Arena
             foreach (var p in game.Players.Values)
             {
                 var b = CmOf(p);
-                if (b == null || p.VanishT > 0f || PvHidesMe(p))
+                if (b == null || p.VanishT > 0f || PvHidesMe(p) || BoltHides(p))
                     continue;
                 var el = CmElOf(b);
                 for (int i = 0; i < 2; i++)

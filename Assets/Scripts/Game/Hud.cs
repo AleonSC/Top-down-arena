@@ -102,7 +102,7 @@ namespace Arena
                 r *= UiWorldScale;
                 if (banner && !LaunchHoldsBanner && at.X > BannerRect.x - 100f && at.X < BannerRect.xMax + 100f && at.Y > BannerRect.y - 20f && at.Y < BannerRect.yMax + r + 60f)
                     continue;
-                if (LaunchHides(p))
+                if (LaunchHides(p) && !BoltHides(p))
                     continue;  // not landed yet (LaunchIntro.cs)
                 DrawLaunchIcon(p, at, r);
                 float over = Mathf.Max(-OverheadTop(p) * UiWorldScale, r + NameLift(p) + 6f);  // the top of the bars over them (OverheadStack.cs), or of an Aeroaegis bubble

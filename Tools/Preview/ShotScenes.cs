@@ -1162,7 +1162,7 @@ static partial class Shot {
       foreach (var e in gm.Enemies.Values) e.Hp = 0f;
       gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear();
       me.Kit = Kit.Elementalist; me.Role = Role.Dps; me.Def = Defs.Get(Role.Dps); me.Slots[Upgrades.UltSlot].Id = AbilityId.LivingBolt;
-      V2 at0 = new V2(330f, 520f), at1 = new V2(520f, 360f), at2 = new V2(600f, 600f), from = new V2(800f, 440f);
+      V2 at2 = new V2(600f, 600f), from = new V2(800f, 440f);
       float bt = float.Parse(Environment.GetEnvironmentVariable("BOLT"));
       bool charged = bt >= Game.BoltChannel;
       if (!charged) from = new V2(640f, 440f);
@@ -1178,12 +1178,6 @@ static partial class Shot {
         if (charged && i < 3) { en.StunT = 0.3f; en.FrozenT = 0.3f; }
       }
       if (charged) {
-        V2[] path = { at0, at1, at2, from };
-        float[] left = { 1.1f, 2f, 2.9f };
-        for (int i = 0; i < 3; i++) {
-          V2 a = path[i], b = path[i + 1], d = b - a;
-          gm.Zones[9000 + i] = new Zone { Id = 9000 + i, Kind = ZoneKind.StaticResidue, Owner = me.Id, Pos = a + d * 0.5f, Radius = d.Length * 0.5f, Aim = d.Angle, T = left[i], Duration = Game.ResidueTime };
-        }
         float fxAge = float.Parse(Environment.GetEnvironmentVariable("BOLTFX") ?? "0.14");  // BOLTFX=<s into the last dash>: 0.03 mid-streak (you are the orb), 0.14 just landed
         gm.Effects.Add(new Effect { Kind = FxKind.LivingBolt, Pos = at2, Pos2 = from, Color = Game.BoltCyan, Radius = me.Id, Dur = Game.BoltDashFx, T = fxAge });
         if (fxAge < Game.BoltTravel) me.Pos = me.Disp = V2.Lerp(at2, from, Game.BoltHeadAt(fxAge));  // mid-streak: you are at its head

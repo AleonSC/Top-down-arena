@@ -72,6 +72,12 @@ namespace Arena
                 EndStand(p, true);
                 return;
             }
+            if (BoltPress(p, slot))  // Living Bolt pressed again: the slam, now (no cooldown spent for the press)
+            {
+                p.Run.AbilitiesUsed++;
+                BringBoltDown(p);
+                return;
+            }
             if (ShellRelease(p, slot))  // Blood Shell pressed again: it comes down (no cooldown spent for the press)
             {
                 p.Run.AbilitiesUsed++;

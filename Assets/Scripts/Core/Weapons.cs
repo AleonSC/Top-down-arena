@@ -219,8 +219,8 @@ namespace Arena
             bowCd -= dt;
             float release = 0f;
             bowFocusOut = false;
-            if (!ChargeWeapon(me.Weapon.Id) || me.Downed || me.ParryActive || me.StunShots > 0)
-                bowDraw = -1f;  // the shield (or going down) cancels a draw
+            if (!ChargeWeapon(me.Weapon.Id) || me.Downed || me.ParryActive || me.StunShots > 0 || BoltOn(me))
+                bowDraw = -1f;  // the shield (or going down, or Living Bolt: Fire is its ricochet) cancels a draw
             else if (firing && !(me.Weapon.Id == WeaponId.ImpCaller && bowDraw >= BowFull(me)))  // (the Imp Caller's snap goes by itself when it's held long enough)
             {
                 if (bowDraw < 0f && (bowCd <= 0f || IsBall(me.Weapon.Id)))

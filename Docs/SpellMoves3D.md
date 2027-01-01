@@ -92,7 +92,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Meteor, Bullet Rain | reached for and dragged down out of the sky (Meteor: held up over the head for as long as the key is) |
 | Blizzard, Vortex | stirred overhead; wound between the hands and let go |
 | Tsunami, Gale Wall | heaved up from behind; swept up from both sides |
-| Glacial Tomb, Living Bolt, Flash Fire, Conduit Web | drawn in tight, then thrown open |
+| Glacial Tomb, Flash Fire, Conduit Web | drawn in tight, then thrown open |
+| Living Bolt | gathered in, curled up into the ball; out of its slam, a skid with one hand down (`CmMove.BoltLand`) |
 
 With a weapon in both hands, the left lets go of it to cast. Its element runs off the hands as they go: licks of flame, drops, slivers of ice, threads of wind, grit off
 the floor, arcs, rising motes. **Reduced effects** keeps the moves and drops the light and the shaking.
@@ -100,7 +101,7 @@ the floor, arcs, rising motes. **Reduced effects** keeps the moves and drops the
 ## Changing one
 
 - `Game/Views/Models/SpellClips.cs`: a move is a line of poses in time (the letters are explained at its top), in the Katana's own form (`KtClip`, [`KatanaMoves3D.md`](KatanaMoves3D.md)).
-  The hit of a move sits at the moment the game does it: Stonespear's slam at 0.3 s, Living Bolt's burst at 0.5 s.
+  The hit of a move sits at the moment the game does it: Stonespear's slam at 0.3 s, Living Bolt's ball at 0.5 s.
 - `Game/Views/Models/SpellMoves.cs` plays them from what every screen already has (effects, shots, held Fire), so nothing is sent and nothing in the game waits for them.
 - A new weapon needs a line in `CmCarries` and a case in `CmWatch`; a new ability only a line in `CmCasts`.
 - `Tools/Preview/cast.sh look a:Meteor Fireball:tap` shows them; `CASTSTAT=1` gives the numbers above.
