@@ -280,6 +280,7 @@ namespace Arena
             DrawVeins();       // the Vein Tether's Heartline and its Lamprey (Views/Models/VeinMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
             DrawGore();        // the Gore Mortar's shells and its Red Leap (Views/Models/GoreMoves.cs)
+            DrawHoneyBees();   // the Honeybee Staff's bees, their stings and bursts, its globs (Views/Models/HoneyBeeMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
             DrawDarts(t);      // the Transfusion Darts in the air, in bodies and in their ring, Full Draw (Views/Models/DartMoves.cs)
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)

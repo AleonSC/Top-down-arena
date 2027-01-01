@@ -258,6 +258,7 @@ namespace Arena
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotHandAt.Clear(); clotWalked.Clear();  // GoreMortarLook.cs
             gkFelt.Clear(); gkMouths.Clear();  // Views/Models/GoreMoves.cs
+            hyBees.Clear();  // Views/Models/HoneyBeeMoves.cs
             gsTrails.Clear();  // GreatStarLook.cs
             SrForget();  // StarMoves.cs
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
@@ -521,6 +522,7 @@ namespace Arena
             EmTick();  // your own Embolus Spears' blows, each once (EmbolusLook.cs)
             VtTick();  // where each Vein Tether's beam ends, and whom a Lamprey has (Views/Models/VeinMoves.cs)
             GkTick();  // your own Gore Mortar's blows, each once (Views/Models/GoreMoves.cs)
+            HyTick();  // where the Honeybee Staff's bees are, and how high (Views/Models/HoneyBeeMoves.cs)
             SvTick();  // where the Sanguine Orb's ball is (Views/Models/SanguineMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             ImTick();  // the Implosion's moons, and its blows (ImplosionLook.cs)
@@ -672,6 +674,7 @@ namespace Arena
                 Shake(0.3f);  // a Stonespear slam shakes the ground near you
             if (fx.Kind == FxKind.HoneyHarvest && me != null && (int)fx.Pos2.X == me.Id)
                 Shake(0.2f);  // your harvest bursting
+            HyFeel(fx, me);  // your own golden bees' stings (Views/Models/HoneyBeeMoves.cs)
             if (fx.Kind == FxKind.EmbolusBlast)
                 EmLanded(fx, me);  // the Embolus Spears' bursts (EmbolusLook.cs)
             if (fx.Kind == FxKind.FrostBurst && fx.Radius > 1.5f && fx.Radius < 4.5f && trauma < 0.35f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)

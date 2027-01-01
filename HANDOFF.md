@@ -340,7 +340,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Spirit Chalk:** `Tools/Preview/chalkclip.sh <every> [fire] [lone] [alt]`: through the real game.
 - **The Gore Mortar, for real:** `Tools/Preview/goreclip.sh <every> [fire] [alt]`: Three Shells and the Red Leap through the real game, as a video and a sheet.
 - **The Implosion, for real:** `Tools/Preview/implodeclip.sh <every> [fire] [alt]`: Blood Moons and Dead Weight through the real game, as a video and a sheet.
-- **The Honeybee Staff's rework mockups:** `Tools/Preview/beemock.sh <every> [<look> ...]` (`today squad giant comb lift gild wax boil`; `BEEAT=<s>,... ONLYSHEET=1`: a sheet of those moments): `Docs/HoneybeeRework.md`.
+- **The Honeybee Staff, for real:** `Tools/Preview/beeclip.sh <every> [fire] [gold]`: clicks on a bare floor; the spray, clicks on the honey and a harvest, through the real game, as a video and a sheet.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Greatsword in the 3D view:** `Tools/Preview/great.sh <out> [<every>]`: the chain, Skewer and Hurl and a parry mid-chain, through the real game, as videos (`SHEET=6`: sheets too; `GREATONLY="chain skewer"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for

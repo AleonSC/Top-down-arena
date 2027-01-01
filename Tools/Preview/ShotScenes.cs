@@ -1843,7 +1843,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // HONEYBEE=<s>: the Summoner DPS's Honeybee Staff (Core/HoneybeeStaff.cs, Game/HoneybeeLook.cs) that long into a scripted loop: clicks
-    // by the left dummy at 0, 0.4 and 0.8 s (they swarm it), Alt held 1.0-1.9 s at the right pack (honey puddles), then a click at 2.0 s on
+    // by the left dummy at 0, 0.4 and 0.8 s, Alt held 1.0-1.9 s at the right pack (honey puddles), then a click at 2.0 s on
     // the weak dummy standing in the honey (it dies there at about 2.5 s: the harvest's two bees fly at the others).
     if (Environment.GetEnvironmentVariable("HONEYBEE") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
