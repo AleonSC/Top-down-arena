@@ -6,7 +6,7 @@ namespace Arena
     /// the fusion (Game.FuseTime): Dusk and Dawn spiral in trailing afterimages, scythes raised toward the middle,
     /// over a moon-and-sun sigil drawing itself in and closing; they merge in a column of gold light and the Dual
     /// Reaper unfurls out of it (ReaperBodyLook.cs scales it up). The split (Game.SplitTime): it shakes, its seam
-    /// burns white and the floor cracks under it; then it bursts, the chain snaps into links flying out, and the
+    /// burns white and the floor ripples under it; then it bursts, the chain snaps into links flying out, and the
     /// two fly apart trailing afterimages. The banner and the floor streaks stay StageShiftLook.cs's.
     public partial class ArenaApp
     {
@@ -17,7 +17,7 @@ namespace Arena
             return R != null && R.Trans == 1 ? Mathf.Clamp01((R.TransT - Game.FuseMerge) / 0.7f) : 1f;
         }
 
-        /// On the floor, under everything: the sigil, the column of light, the cracks, the snapped chain.
+        /// On the floor, under everything: the sigil, the column of light, the ripples, the snapped chain.
         void DrawReaperShiftFloor(float t)
         {
             var R = game.Reapers;
@@ -68,17 +68,7 @@ namespace Arena
                 if (d == null)
                     return;
                 float f = u / Game.SplitBurst;
-                for (int k = 0; k < 7; k++)  // cracks running out under it, glowing red
-                {
-                    float a = k * 0.9f + 0.4f;
-                    V2 prev = d.Disp;
-                    for (int s = 1; s <= 4; s++)
-                    {
-                        V2 pt = d.Disp + V2.FromAngle(a + 0.25f * Mathf.Sin(k * 3.1f + s * 1.7f)) * (d.Radius + 160f * f * s / 4f);
-                        Line(prev, pt, 3f - 0.5f * s, new Rgba(1f, 0.35f, 0.35f, 0.75f * f));
-                        prev = pt;
-                    }
-                }
+                GrHeld(d.Disp, d.Radius + 60f + 100f * f, f);
                 return;
             }
             Enemy da = null, db = null;

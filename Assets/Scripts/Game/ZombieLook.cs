@@ -186,7 +186,7 @@ namespace Arena
             }
         }
 
-        /// A Grave Caller's grave: cracks glowing soul cyan and spreading, pulsing faster as it opens; then a dark pit with
+        /// A Grave Caller's grave: the floor rippling in a soul cyan glow, pulsing faster as it opens; then a dark pit with
         /// two bony hands reaching out, fading. Gone at once if no Grave Caller is left (its graves close with it).
         void DrawGravePatch(PathPatch pt, float t)
         {
@@ -206,13 +206,7 @@ namespace Arena
             {
                 Circle(pt.Pos, r * (0.7f + 0.5f * k), soul.WithAlpha(0.1f + 0.08f * k), 20);
                 Circle(pt.Pos, r * (0.4f + 0.4f * k), soul.WithAlpha(0.12f + 0.25f * k * pulse), 16);
-                for (int i = 0; i < 6; i++)
-                {
-                    float q = MathX.Tau * i / 6f + pt.Id * 1.7f, len = r * (0.35f + 0.75f * k) * (i % 2 == 0 ? 1f : 0.7f);
-                    V2 dir = new V2(Mathf.Cos(q), Mathf.Sin(q) * 0.65f), kink = pt.Pos + dir * (len * 0.55f) + dir.Orthogonal() * (len * 0.15f);
-                    Line(pt.Pos, kink, 2.5f, soul.WithAlpha(0.55f + 0.45f * pulse));
-                    Line(kink, pt.Pos + dir * len, 1.5f, soul.WithAlpha(0.35f + 0.4f * pulse));
-                }
+                GrHeld(pt.Pos, r, 0.4f + 0.6f * k);
                 Arc(pt.Pos, r, 1.5f, soul.WithAlpha(0.25f + 0.3f * k), 24);
                 return;
             }

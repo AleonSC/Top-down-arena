@@ -6,10 +6,10 @@ namespace Arena
     /// every screen draws the same rain:
     ///   FxKind.HolyLanceRain (Radius = the caster's id): a faint gold disc and a turning dashed rim round wherever the caster is
     ///   FxKind.HolyLanceSpear (Pos = the spot, Color.A = the glow's time / 10): the shrinking gold warning ring; the spear dropping
-    ///     out of the sky with its trail (DrawLanceRainSky, over the arena's contents); the white flash, shock ring and gold cracks;
+    ///     out of the sky with its trail (DrawLanceRainSky, over the arena's contents); the white flash, shock ring and a ripple in the floor;
     ///     then the mint healing glow with its rim, rising motes and the spear left standing in it, fading
     ///   DrawLanceRainGlow (the glow pass): the falling spear's light, the flash and the glows' soft light
-    /// Visual effects off drops the trail, motes and cracks; Reduced effects drops the flash.
+    /// Visual effects off drops the trail, motes and ripple; Reduced effects drops the flash.
     public partial class ArenaApp
     {
         static readonly Rgba LrGold = new Rgba(1f, 0.84f, 0.42f), LrPale = new Rgba(1f, 0.96f, 0.86f), LrMint = new Rgba(0.49f, 1f, 0.69f);
@@ -84,16 +84,9 @@ namespace Arena
             {
                 float k = land / LrBurstT;
                 Arc(c, Game.LrHit * (0.4f + 1.1f * k), 3f * (1f - k) + 1f, LrPale.WithAlpha(1f - k), 32);
-                if (fxOn)
-                {
-                    float grow = Mathf.Min(1f, k * 3f);
-                    for (int i = 0; i < 6; i++)
-                    {
-                        V2 d = V2.FromAngle(i * 1.047f + CavHash(seed + i) * 0.6f);
-                        Line(c, c + d * (Game.LrHit * 0.85f * grow), 1.3f, LrGold.WithAlpha(0.8f * (1f - k)));
-                    }
-                }
             }
+            if (fxOn)
+                GrRing(c, Game.LrHit * 0.6f, land, 0.7f);
             if (AbThing("HolyLance"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
                 AbHolyLance(c, 0f, 0.85f, Mathf.Clamp01(1.6f - land / 0.875f), CavHash(seed) - 0.5f);
             else

@@ -424,11 +424,10 @@ namespace Arena
             }
         }
 
-        /// The floor split ahead of a planted shield: one long crack, slabs thrown up along it as it runs.
+        /// The floor ahead of a planted shield: a ripple down it, slabs thrown up along it as it runs.
         void BkLine(V2 at, float dir, float len, float a, int seed, bool glow)
         {
             V2 d = V2.FromAngle(dir), s = new V2(-d.Y, d.X);
-            float run = Mathf.Clamp01(a / 0.16f), cool = Mathf.Clamp01(1f - (a - 0.5f) / 0.8f);
             for (int i = 0; i < 9; i++)
             {
                 float f = (i + 0.5f) / 9f, b = a - 0.16f * f;
@@ -454,10 +453,7 @@ namespace Arena
             }
             if (glow)
                 return;
-            EfDown();
-            for (int k = -1; k <= 1; k++)
-                BkCrack(at + d * (len * 0.16f * Mathf.Abs(k)), dir + 0.24f * k, (len * (k == 0 ? 1f : 0.7f)) * run, 7, k == 0 ? 7f : 4f, seed + k * 13, a, cool);
-            EfUp();
+            GrLane(at, at + d * len, 24f, a);
         }
 
         void BkSlab(V2 at, float z, float size, int seed, float a)
@@ -468,17 +464,5 @@ namespace Arena
             EfRock(at, size, seed, new Rgba(0.09f, 0.1f, 0.14f), new Rgba(0.27f, 0.29f, 0.36f), new Rgba(0.56f, 0.6f, 0.7f), Game.BbGlow.WithAlpha(0.6f), 1f);
         }
 
-        void BkCrack(V2 at, float g, float len, int n, float wide, int seed, float a, float cool)
-        {
-            V2 was = at;
-            for (int k = 1; k <= n; k++)
-            {
-                V2 q = at + V2.FromAngle(g + 0.16f * EfNoise(seed + k)) * (len * k / n);
-                Line(was, q, wide * (1f - 0.8f * k / n), BkInk.WithAlpha(0.85f * cool));
-                if (a < 0.5f)
-                    Line(was, q, wide * 0.4f * (1f - 0.8f * k / n), Game.BbGlow.WithAlpha(1f - a / 0.5f));
-                was = q;
-            }
-        }
     }
 }

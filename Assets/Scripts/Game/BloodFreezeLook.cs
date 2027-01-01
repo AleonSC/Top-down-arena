@@ -7,7 +7,7 @@ namespace Arena
     /// runs off its age (`Effect.T`), so nothing is synced and the particles keep no state (each one is worked out from its spawn time):
     ///   charge  a rune circle spins up at the caster's feet and blood streams in from every side (0.55 s)
     ///   wave    a crimson-to-white ring tears out slowing as it goes, with a flash, a kick of the screen and ice shards and blood thrown
-    ///           off its front; frost and cracks spread over the floor behind it and stay for the whole freeze
+    ///           off its front; the floor ripples under it, and frost spreads behind it and stays for the whole freeze
     ///   frozen  each enemy is sealed in a hexagonal crystal as the wave reaches it, with red veins, a glint and a timer ring that drains;
     ///           a banner at the top counts down
     ///   thaw    in the last second the crystals flicker and crack, then shatter into shards, blood and mist
@@ -20,8 +20,6 @@ namespace Arena
         /// One frozen enemy: when its crystal starts to grow (renderer clock), when the freeze should end, and when it broke (0 = still held).
         class BfState { public float Start, End, Thaw, Seed; }
         readonly Dictionary<int, BfState> bfStates = new Dictionary<int, BfState>();
-        class BfCrack { public V2[] Pts; public bool Red; public float W; }
-        readonly Dictionary<Effect, List<BfCrack>> bfCracks = new Dictionary<Effect, List<BfCrack>>();
         readonly HashSet<Effect> bfKicked = new HashSet<Effect>();
         readonly List<Effect> bfGone = new List<Effect>();
         readonly List<int> bfDead = new List<int>();
@@ -29,7 +27,6 @@ namespace Arena
         void ClearBloodFreezeLook()
         {
             bfStates.Clear();
-            bfCracks.Clear();
             bfKicked.Clear();
         }
 
@@ -50,20 +47,14 @@ namespace Arena
                         Shake(0.32f);  // the mockup's 7 px kick that dies away over half a second
                 }
             }
-            if (bfKicked.Count > 0 || bfCracks.Count > 0)
+            if (bfKicked.Count > 0)
             {
                 bfGone.Clear();
                 foreach (var k in bfKicked)
                     if (!game.Effects.Contains(k))
                         bfGone.Add(k);
-                foreach (var k in bfCracks.Keys)
-                    if (!game.Effects.Contains(k))
-                        bfGone.Add(k);
                 foreach (var k in bfGone)
-                {
                     bfKicked.Remove(k);
-                    bfCracks.Remove(k);
-                }
             }
             if (bfStates.Count > 0)
             {
@@ -76,7 +67,7 @@ namespace Arena
             }
         }
 
-        // --- The floor: frost and cracks, the rune circle, the wave ----------------------------------------------------
+        // --- The floor: the ripple and the frost, the rune circle, the wave ----------------------------------------------------
 
         void DrawBloodFreezeFloor(float t)
         {
@@ -87,50 +78,12 @@ namespace Arena
                     DrawBfFloor(fx);
         }
 
-        List<BfCrack> BfCracksFor(Effect fx)
-        {
-            if (bfCracks.TryGetValue(fx, out var list))
-                return list;
-            list = new List<BfCrack>();
-            float seed = fx.Pos.X * 0.37f + fx.Pos.Y * 1.91f;
-            const int n = 30;
-            for (int i = 0; i < n; i++)
-            {
-                float a = i * MathX.Tau / n + BfRnd(seed + i, -0.07f, 0.07f), d = 0f;
-                var pts = new List<V2> { fx.Pos };
-                int step = 0;
-                while (d < Game.FreezeMaxR + 40f)
-                {
-                    step++;
-                    d += BfRnd(seed + i * 31f + step, 16f, 34f) * BfScreen;
-                    a += BfRnd(seed + i * 17f + step * 3f, -0.07f, 0.07f);
-                    V2 at = fx.Pos + V2.FromAngle(a) * d;
-                    pts.Add(at);
-                    if (d > 50f * BfScreen && Hash01(seed + i * 7f + step * 5f) < 0.28f)
-                    {
-                        float ba = a + (Hash01(seed + i + step * 9f) < 0.5f ? -1f : 1f) * BfRnd(seed + step * 2f + i, 0.5f, 0.9f);
-                        V2 bp = at;
-                        var branch = new List<V2> { bp };
-                        for (int k = 0; k < 3; k++)
-                        {
-                            ba += BfRnd(seed + i * 3f + step * 11f + k, -0.2f, 0.2f);
-                            bp += V2.FromAngle(ba) * (BfRnd(seed + i + step + k * 13f, 14f, 26f) * BfScreen);
-                            branch.Add(bp);
-                        }
-                        list.Add(new BfCrack { Pts = branch.ToArray(), Red = false, W = 0.7f });
-                    }
-                }
-                list.Add(new BfCrack { Pts = pts.ToArray(), Red = i % 5 == 0, W = 1f });
-            }
-            bfCracks[fx] = list;
-            return list;
-        }
-
         void DrawBfFloor(Effect fx)
         {
             float age = fx.T, hold = fx.Pos2.Y, wr = Game.FreezeWaveR(age);
             V2 c = fx.Pos;
-            // frost over what the wave has crossed, and cracks racing out along the floor
+            GrRing(c, Game.FreezeMaxR, age - Game.FreezeCharge);
+            // frost over what the wave has crossed
             if (age >= Game.FreezeCharge && wr > 0f)
             {
                 float A = Mathf.Clamp01((Game.FreezeCharge + hold - age) / 1.2f);
@@ -139,19 +92,6 @@ namespace Arena
                     Circle(c, wr, new Rgba(0.43f, 0.75f, 0.94f, 0.05f * A), 96);
                     for (int k = 0; k < 4; k++)  // brighter toward the rim
                         Arc(c, wr * (1f - 0.04f * k), wr * 0.08f, new Rgba(0.56f, 0.86f, 1f, 0.035f * A), 96);
-                    foreach (var cr in BfCracksFor(fx))
-                    {
-                        Rgba col = cr.Red ? new Rgba(BfBlood.R, BfBlood.G, BfBlood.B, 0.45f * A) : new Rgba(0.78f, 0.93f, 1f, 0.4f * A);
-                        for (int i = 0; i + 1 < cr.Pts.Length; i++)
-                        {
-                            V2 p0 = cr.Pts[i];
-                            if (p0.DistanceTo(c) > wr)
-                                break;
-                            if (p0.X < -60f || p0.X > Game.Width + 60f || p0.Y < -60f || p0.Y > Game.Height + 60f)
-                                continue;
-                            Line(p0, cr.Pts[i + 1], 1.4f * cr.W * BfZ, col);
-                        }
-                    }
                 }
             }
             DrawBfSigil(fx, age, hold);

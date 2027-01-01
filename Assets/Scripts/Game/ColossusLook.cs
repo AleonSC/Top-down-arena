@@ -4,7 +4,7 @@ namespace Arena
 {
     /// How the Colossus's fight looks (Colossus.cs): its stomp rings (orbs like the Singularity's disk, with a few
     /// small openings; a Stomper's are push blocks like the Warden's gates), where a held boulder will land and the
-    /// shadows of boulders, meteors and falling pillars, fissures and the scars they leave, the charge line, fallen
+    /// shadows of boulders, meteors and falling pillars, fissures (the floor rippling down a line) and the still lanes they leave, the charge line, fallen
     /// plates, pillars, and under its body the glow and the Break meter while it's staggered (the body itself:
     /// ColossusBodyLook.cs; its shell blasting off: ColossusShellLook.cs).
     public partial class ArenaApp
@@ -31,7 +31,7 @@ namespace Arena
             if (c == null)
                 return;
             DrawColossusShell(boss, c, t, false);  // shards of its shell lying where they landed (ColossusShellLook.cs)
-            CoCracks(boss);  // where its blows broke it (the 3D view: Views/Models/ColMoves.cs)
+            CoStruck(boss);  // where its blows landed (the 3D view: Views/Models/ColMoves.cs)
             foreach (var k in c.Cracks)
                 DrawColCrack(k, t);
             if (c.ChargeWarn > 0f)  // where it's about to charge
@@ -220,29 +220,18 @@ namespace Arena
         void DrawCrackWarn(ColCrack k, float t, float half)
         {
             ZnWarnLane(k.From, V2.FromAngle(k.Ang), k.Max, half, k.Len / Mathf.Max(1f, k.Max), k.Len >= k.Max, t, 0.8f);
-            DrawCrack(k, t);
+            DrawCrack(k, half);
         }
 
-        /// A fissure: a dark jagged crack with a hot line in it, glowing and flickering once it's about to erupt.
-        void DrawCrack(ColCrack k, float t)
+        /// A fissure: ripples running down the floor as far as it has come, heaving once it's about to erupt.
+        void DrawCrack(ColCrack k, float half)
         {
-            const int segs = 20;
-            float seg = k.Max / segs;
             bool ready = k.Len >= k.Max;
-            V2 dir = V2.FromAngle(k.Ang), side = dir.Orthogonal(), prev = k.From;
-            var hot = ready ? new Rgba(1f, 0.55f + 0.3f * Mathf.Sin(t * 30f), 0.25f) : new Rgba(1f, 0.47f, 0.2f, 0.7f);
-            for (int i = 1; i <= segs && (i - 1) * seg < k.Len; i++)
-            {
-                float d = Mathf.Min(i * seg, k.Len), jag = (Hash(k.Seed * 31 + i) - 0.5f) * 20f;
-                V2 at = k.From + dir * d + side * (i == segs ? 0f : jag);
-                Line(prev, at, 12f, new Rgba(0.08f, 0.04f, 0.02f, 0.9f));
-                Line(prev, at, ready ? 5f : 3f, hot);
-                prev = at;
-            }
+            GrHeldLane(k.From, k.Ang, Mathf.Min(k.Len, k.Max), half, ready ? 1f : 0.75f, ready ? 1f : 0.35f);
         }
 
-        /// One of the Colossus's fissures: racing out and about to erupt like a Stomper's crack (DrawCrack), then a
-        /// burning trench while it erupts, then a dark scar with a faint ember line until the phase ends.
+        /// One of the Colossus's fissures: racing out and about to erupt like a Stomper's (DrawCrack), then
+        /// burning while it erupts, the floor heaving under it, then a faint still lane until the phase ends.
         void DrawColCrack(ColCrack k, float t)
         {
             if (k.State == ColCrack.Racing || k.State == ColCrack.Waiting)
@@ -250,25 +239,16 @@ namespace Arena
                 DrawCrackWarn(k, t, Game.CrackHurtR);
                 return;
             }
-            const int segs = 20;
-            float seg = k.Max / segs;
-            V2 dir = V2.FromAngle(k.Ang), side = dir.Orthogonal(), prev = k.From;
-            bool erupt = k.State == ColCrack.Erupting;
-            float fade = erupt ? 1f - Mathf.Clamp01((k.Wait - (Game.CrackErupt - 0.3f)) / 0.3f) : 0f;
-            for (int i = 1; i <= segs && (i - 1) * seg < k.Len; i++)
+            float len = Mathf.Min(k.Len, k.Max), fade = k.State == ColCrack.Erupting ? 1f - Mathf.Clamp01((k.Wait - (Game.CrackErupt - 0.3f)) / 0.3f) : 0f;
+            if (fade <= 0f)
             {
-                float d = Mathf.Min(i * seg, k.Len), jag = (Hash(k.Seed * 31 + i) - 0.5f) * 20f;
-                V2 at = k.From + dir * d + side * (i == segs ? 0f : jag);
-                Line(prev, at, 14f, new Rgba(0.07f, 0.04f, 0.02f, 0.92f));
-                if (erupt)
-                {
-                    Line(prev, at, Game.CrackHurtR * 2f, Magma.WithAlpha(0.35f * fade));
-                    Line(prev, at, 10f + 3f * Mathf.Sin(t * 40f + i), new Rgba(1f, 0.85f, 0.5f, fade));
-                }
-                else
-                    Line(prev, at, 2.5f, new Rgba(0.65f, 0.25f, 0.08f, 0.45f + 0.15f * Mathf.Sin(t * 2f + i * 0.7f)));
-                prev = at;
+                GrHeldLane(k.From, k.Ang, len, Game.CrackHurtR * 0.5f, 0.45f, 0f);
+                return;
             }
+            GrHeldLane(k.From, k.Ang, len, Game.CrackHurtR, 1f, 1.4f * fade);
+            V2 to = k.From + V2.FromAngle(k.Ang) * len;
+            Line(k.From, to, Game.CrackHurtR * 2f, Magma.WithAlpha(0.35f * fade));
+            Line(k.From, to, 10f + 3f * Mathf.Sin(t * 40f), new Rgba(1f, 0.85f, 0.5f, 0.75f * fade));
         }
 
         /// A fallen plate: a stone slab with cracks that spread as enemy shots wear it down.

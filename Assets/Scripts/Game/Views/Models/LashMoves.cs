@@ -7,7 +7,7 @@ namespace Arena
     ///   - The whip: every joint goes the way the grip did a moment ago, later the further out (BlCurve), so it follows from the hand's real path at any frame rate: the
     ///     grip is kept every BlStep s of the move's own time. Slack, it sinks to the floor; in Viper its end is held to whoever it bites (FxKind.LashMark).
     ///   - BlHold (DrawMeleeHeldIdle): the grip in its hand and the lash joint by joint. BlSheet: the blood it leaves where it has just been.
-    ///   - BlEvents: what a move does by itself (a crack, the floor split), as its time comes: marks, drawn by BloodLashFxLook.cs.
+    ///   - BlEvents: what a move does by itself (a crack, a ripple down the floor), as its time comes: marks, drawn by BloodLashFxLook.cs.
     public partial class ArenaApp
     {
         const int BlJoints = 84, BlKept = 48, BlLines = 12;

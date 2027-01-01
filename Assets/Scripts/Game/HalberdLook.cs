@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Knight's Halberd, held and swung, and Ground Rend's crack (Docs/HalberdRework.md; the rules: Core/Halberd.cs). Drawing only.
+    /// The Knight's Halberd, held and swung, and Ground Rend's line (Docs/HalberdRework.md; the rules: Core/Halberd.cs). Drawing only.
     ///   - With Visual effects on the halberd is drawn in both hands (DrawHalberdIdle, from the player loop: the model leaves its stick out). On a figure
     ///     it's laid flat ahead and the stance's clips do the rest (Views/Models/HalberdMoves.cs: the body, the wake, the floor and the hits); otherwise the
     ///     same poses (HalberdMotion) seen from above, with a short trail.
@@ -163,19 +163,9 @@ namespace Arena
             Line(o, tip, 2.5f, Rgba.White.WithAlpha(0.9f * (1f - k)));
         }
 
-        /// A short fissure branching off the crack between a and b.
-        void RendFissure(V2 a, V2 b, uint r, float heat)
-        {
-            V2 d = (b - a).Normalized();
-            float side = Rand01(ref r) < 0.5f ? -1f : 1f, l = 8f + 10f * Rand01(ref r);
-            V2 from = a + (b - a) * (0.3f + 0.4f * Rand01(ref r)), to = from + V2.FromAngle(d.Angle + side * (0.7f + 0.5f * Rand01(ref r))) * l;
-            Line(from, to, 3f, new Rgba(0.07f, 0.05f, 0.04f, 0.7f));
-            Line(from, to, 1.2f, HalberdOrange.WithAlpha(0.6f * heat));
-        }
-
         /// One segment of a Ground Rend erupting (FxKind.HalberdRend: Pos to Pos2, Radius the owner plus the segment's delay):
-        /// the crack glowing hotter until its delay, then rock shards bursting up along it with debris, dust and a flash
-        /// (`light`: the glow pass), then the scar fading. With Visual effects off, a line that flashes white as it erupts.
+        /// its line glowing hotter until its delay, then the floor heaving and rock shards bursting up along it with debris, dust and a flash
+        /// (`light`: the glow pass). With Visual effects off, a line that flashes white as it erupts.
         void DrawHalberdRendFx(Effect fx, bool light)
         {
             float delay = fx.Radius - Mathf.Floor(fx.Radius + 0.0001f), c = fx.T, q = c - delay;
@@ -204,23 +194,15 @@ namespace Arena
                 }
                 return;
             }
-            // the crack: jagged in the middle, its ends exact so the segments join
-            V2 mid1 = a + d * (len * 0.33f) + n * ((Rand01(ref r) - 0.5f) * 7f), mid2 = a + d * (len * 0.66f) + n * ((Rand01(ref r) - 0.5f) * 7f);
-            float w = q < 0f ? 5f : 5f + 3f * Mathf.Clamp01(q / 0.1f);
-            Rgba glow = HalberdOrange.WithAlpha(Mathf.Clamp01(q < 0f ? 0.1f + 0.15f * heat : 0.25f * scar * scar));
-            Line(a, mid1, 12f, glow); Line(mid1, mid2, 12f, glow); Line(mid2, b, 12f, glow);
-            Rgba dark = new Rgba(0.07f, 0.05f, 0.04f, 0.8f * scar);
-            Line(a, mid1, w, dark); Line(mid1, mid2, w, dark); Line(mid2, b, w, dark);
-            Rgba ember = (q < 0f && heat > 0.8f ? HalberdHot : HalberdOrange).WithAlpha(Mathf.Clamp01(q < 0f ? 0.45f + 0.55f * heat : 0.9f * scar * scar));
-            Line(a, mid1, 2.2f, ember); Line(mid1, mid2, 2.2f, ember); Line(mid2, b, 2.2f, ember);
-            if (((int)(a.X * 0.37f + a.Y * 0.53f) & 3) == 0)
-                RendFissure(a, b, r, Mathf.Clamp01(q < 0f ? heat : scar));
+            GrPatch(a, b, Game.RendHalfW, q);
+            if (q < 0f)
+                Line(a, b, 2f, HalberdOrange.WithAlpha(0.35f + 0.55f * heat));
             if (q < 0f)
                 return;
             if (q < Game.RendBurst)
             {
                 float u = q / Game.RendBurst;
-                for (int i = 0; i < 2; i++)  // rock shards jutting up out of the crack, then sinking back
+                for (int i = 0; i < 2; i++)  // rock shards jutting up out of the floor, then sinking back
                 {
                     float at = (0.25f + 0.5f * Rand01(ref r)) * len, side = i == 0 ? 1f : -1f, hgt = (16f + 14f * Rand01(ref r)) * (q < 0.06f ? q / 0.06f : 1f - Mathf.Pow(Mathf.Clamp01((q - 0.2f) / 0.3f), 2f));
                     float bw = 6f + 4f * Rand01(ref r), lean = (Rand01(ref r) - 0.5f) * 10f;

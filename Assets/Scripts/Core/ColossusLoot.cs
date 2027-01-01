@@ -5,7 +5,7 @@ namespace Arena
     /// The Colossus's legendaries, each one of its own moves turned yours (Docs/BossLegendaries.md; the cards and hooks
     /// are in LateLoot.cs): Stone Sentinel (a small quarry golem at your back that blocks bullets and stomps rings
     /// like the Colossus's), Meteor Call (a 2nd, 3rd or 4th ability: its meteors at your cursor, each leaving a cave-in
-    /// pillar that blocks enemy bullets) and Fault Line (your dodge cracks the floor and the crack erupts, like its
+    /// pillar that blocks enemy bullets) and Fault Line (your dodge ripples the floor and the line erupts, like its
     /// fissures).
     public partial class Game
     {

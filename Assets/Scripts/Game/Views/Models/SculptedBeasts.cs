@@ -48,16 +48,12 @@ namespace Arena
             for (int s = -1; s <= 1; s += 2)
             {
                 Vector3 rest = kneel && !stagger ? V3(20f, s * 15f, 8f) : V3(9f + wk * s * 3f, s * 27f, 13f), at = rest;
-                float slam = 0f;
                 if (holds && s == c.HoldSide)
                     at = Vector3.Lerp(rest, V3(14f * k, s * 56f * k, z + 24f), TEase((Game.ColHoldTime - c.HoldT) / 0.35f));
                 else if (ring != null && ring.Warn > 0f)
                     at = Vector3.Lerp(rest, V3(4f, s * 17f, z + 32f), TEase(1f - ring.Warn / Game.RingWarn));
                 else if (ring != null)
-                {
-                    slam = 1f - (ring.Radius - e.Radius - 6f) / ColSlamShow;
                     at = V3(19f, s * 15f, 8f);
-                }
                 else if (charging)
                     at = V3(26f, s * 11f, 22f);
                 else if (bracing)
@@ -87,8 +83,6 @@ namespace Arena
                     MsVein(mid + V3(6f, 0f, 3f), mid + V3(6f, s * 2f, -4f), 0.9f, lava);
                 }
                 m3Bias = 0f;
-                if (slam > 0f || kneel && !stagger)                                  // the floor cracked round it
-                    MsColCracks(at, s, slam > 0f ? slam : 0.8f, molten ? lava : SandDark);
                 if (st == ColStage.Awakening)                                         // the pauldron, or its socket once it's torn off
                     MsColPlate(e, c, s < 0 ? 0 : 1, sh + V3(-1f, s * 3f, 8f), 0f, -s * 0.35f, stagger, t);
                 else
@@ -150,17 +144,6 @@ namespace Arena
             if (st == ColStage.Crumbling && !roaring)                                   // chips breaking off it all through Crumbling
                 MsColChips(t, lite);
             msFlat = false;
-        }
-
-        /// The floor cracked round a fist on it.
-        void MsColCracks(Vector3 fist, int s, float far, Rgba col)
-        {
-            for (int q = 0; q < 5; q++)
-            {
-                float a = q * 1.25f + s;
-                Vector3 o = V3(fist.x, fist.y, 0.8f);
-                MsVein(o + MsRound(a, 7f, 0f), o + MsRound(a + 0.2f, 7f + 9f * far, 0f), 1f, col);
-            }
         }
 
         void MsColDaze(Vector3 head, float t)

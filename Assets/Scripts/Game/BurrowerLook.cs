@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Burrower (Burrower.cs; Docs/Mockups/burrower-visuals.html, look A "dirt mound"), drawn from the minion's age:
-    /// cracks creep out of the ground at the cursor (telegraph), it breaks out in a burst of rock and dust and rises with its
+    /// the floor ripples at the cursor (telegraph), it breaks out in a burst of rock and dust and rises with its
     /// mandibles open (breach), dives, then shows only as a moving mound of soil with cracks fanning out ahead, dust puffs
     /// behind and a dark scar that fades over 2.4 s (tunnel). When its run ends the mound shrinks into the ground. The scar and
     /// puffs come from a short history of where it has been, kept here per minion. FxKind.BurrowSnap is the head popping up
@@ -141,16 +141,12 @@ namespace Arena
                 }
             }
 
-            // telegraph: cracks creep out of the ground where it will break out
+            // telegraph: the floor ripples where it will break out
             if (age < Game.BurrowerTelegraph + 0.05f)
             {
                 float k = Mathf.Clamp01(age / Game.BurrowerTelegraph);
                 Arc(at, 34f - 14f * k + 2f * Mathf.Sin(t * 24f), 2f, new Rgba(1f, 0.82f, 0.48f, 0.35f + 0.4f * k), 28);
-                for (int i = 0; i < 6; i++)
-                {
-                    float a = i * MathX.Tau / 6f + 0.3f, len = 10f + 26f * k * (0.7f + TH(seed + i) * 0.6f);
-                    Line(at, at + V2.FromAngle(a) * len, 3f, BurrowScar.WithAlpha(0.9f));
-                }
+                GrHeld(at, 40f, k);
             }
 
             // breach: rock and dust, and the head rising

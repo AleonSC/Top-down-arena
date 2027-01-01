@@ -342,7 +342,7 @@ namespace Arena
                 GkSwell(GkHand(p, 1, 20f), OrbLin(t, 0.05f, 0.28f));
             GkFire(GkMouthOf(fx, owner, up), t - up, way, -1.4f, 1.3f, 0);
             GkCrown(foot, 78f, t - up, 12, 1.25f);
-            GkCracks(foot, 50f, t - up);
+            GrRing(foot, 50f, t - up);
             GkSpout(5, fx.Pos + way * 8f, 20f, 74f * GkUp(t - up, 0.16f, 0.06f, 0.34f), 9);
             GkMark(fx.Pos2, R * 0.95f, OrbLin(t, 0.5f, 0.65f) * (1f - OrbLin(t, Game.RedLeapLand - 0.07f, Game.RedLeapLand)));
             if (t < up + 0.02f || !there)
@@ -401,7 +401,7 @@ namespace Arena
         {
             float k = OrbLin(t, 0f, 0.4f), s = R / Game.RedLeapR;
             GkCrown(c, R * 1.13f, t, 54, 1.45f);
-            GkCracks(c, R, t);
+            GrRing(c, R, t);
             GkShards(9, c, 62f * s, GkUp(t, 0.08f, 0.3f, 0.35f), 3);
             if (k < 1f)
                 EfWave(c, 130f * s * OrbEase(k, 0f, 1f) + 16f, 64f * (1f - k), GkWet.Mix(GkFoam, 0.35f).WithAlpha(0.85f * (1f - k)), 54);
@@ -824,27 +824,5 @@ namespace Arena
             }
         }
 
-        void GkCracks(V2 at, float R, float age)
-        {
-            float e = OrbEase(age, 0f, 0.14f), f = 1f - OrbLin(age, 0.8f, 1.3f);
-            if (age < 0f || f <= 0f)
-                return;
-            EfBegin(at);
-            EfDown();
-            for (int i = 0; i < 11; i++)
-            {
-                float a = i * MathX.Tau / 11f + 0.3f * OrbRnd(i);
-                V2 q = at;
-                for (int j = 1; j <= 5; j++)
-                {
-                    a += 0.5f * (OrbRnd(i * 7 + j) - 0.5f);
-                    V2 p = at + V2.FromAngle(a) * (R * 1.15f * e * j / 5f);
-                    Line(q, p, 5.5f * (1f - j / 6.5f), new Rgba(0.05f, 0f, 0.01f, 0.9f * f));
-                    q = p;
-                }
-            }
-            EfUp();
-            EfEnd();
-        }
     }
 }

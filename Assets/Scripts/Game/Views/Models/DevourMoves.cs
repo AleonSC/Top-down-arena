@@ -693,7 +693,7 @@ namespace Arena
 
         static float DvClosed(DvBurst b) => Mathf.Clamp01((b.T - (DvBurstTime - 0.5f)) / 0.5f);
 
-        /// The holes it went in and out by, and the floor cracked round them (under everyone: DrawDevourerFloor).
+        /// The holes it went in and out by, and the floor rippling round them (under everyone: DrawDevourerFloor).
         void DvHoles(Enemy e)
         {
             var s = DvBroke(e);
@@ -703,13 +703,8 @@ namespace Arena
             {
                 if (b.Clip == null)
                     continue;
-                float run = TEase(b.T / 0.12f), fade = 1f - DvClosed(b), r = (b.Hole ? 21f : 8f) * b.Unit * run * (0.5f + 0.5f * fade);
-                for (int k = 0; k < 9; k++)
-                {
-                    float a = b.Face + k * MathX.Tau / 9f + 0.5f * TH(k * 3.1f), far = r + b.Wide * (0.5f + 0.7f * TH(k * 5.7f)) * run * b.Unit;
-                    V2 mid = b.At + V2.FromAngle(a) * ((r + far) * 0.5f), end = b.At + V2.FromAngle(a + 0.3f * (TH(k * 9.1f) - 0.5f)) * far;
-                    Line(b.At, mid, 1.6f * b.Unit, new Rgba(0.07f, 0.04f, 0.02f, 0.92f * fade)); Line(mid, end, 0.8f * b.Unit, new Rgba(0.07f, 0.04f, 0.02f, 0.92f * fade));
-                }
+                float fade = 1f - DvClosed(b), r0 = (b.Hole ? 21f : 8f) * b.Unit, r = r0 * TEase(b.T / 0.12f) * (0.5f + 0.5f * fade);
+                GrRing(b.At, r0 + b.Wide * b.Unit, b.T);
                 if (b.Hole)
                     Circle(b.At, r * 1.16f, new Rgba(0.33f, 0.24f, 0.13f, 0.9f * fade), 15);
                 Circle(b.At, r, new Rgba(0.05f, 0.025f, 0.02f, 0.96f * fade), 15);
