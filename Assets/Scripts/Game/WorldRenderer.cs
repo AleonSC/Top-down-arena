@@ -288,6 +288,7 @@ namespace Arena
             DrawChalk();       // the Spirit Chalk's Living Drawings and its Whale Breach (Views/Models/ChalkMoves.cs)
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
+            GfWrenches();      // the Greatsword stuck in somebody, and out of them (Views/Models/GreatswordWrench.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
