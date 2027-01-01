@@ -260,7 +260,7 @@ namespace Arena
             gsTrails.Clear();  // GreatStarLook.cs
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
-            halberdNewest.Clear(); rendTrail.Clear();  // HalberdLook.cs
+            hbFloors.Clear();  // HalberdMoves.cs
             HkForget();  // HammerMoves.cs
             fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs
@@ -282,7 +282,7 @@ namespace Arena
             mfDisp.Clear();  // MammothFallLook.cs
             flowBodies.Clear();  // MeleeFlow.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
-            nodViews.Clear();  // NodachiLook.cs
+            nodViews.Clear(); nodWays.Clear();  // NodachiLook.cs, NodachiFxLook.cs
             nunViews.Clear();  // NunchakuLook.cs
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs

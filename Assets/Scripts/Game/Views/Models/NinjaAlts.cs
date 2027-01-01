@@ -151,7 +151,12 @@ namespace Arena
             Effect fx = null;
             switch (p.Weapon.Id)
             {
-                case WeaponId.FumaShuriken: case WeaponId.Nodachi: case WeaponId.Shuriken: move = on == was ? null : on ? a.Go : a.End; break;
+                case WeaponId.FumaShuriken: case WeaponId.Shuriken: move = on == was ? null : on ? a.Go : a.End; break;
+                case WeaponId.Nodachi:  // (Ebb or Surge when the switch has its move: NjFire; the turn of the blade when it hasn't)
+                    fx = NodFxOf(p.Id);
+                    move = on == was || fx != null && fx.T < 0.25f && NodachiMotion.IsChange(Mathf.RoundToInt(fx.Radius) % 100) ? null : on ? a.Go : a.End;
+                    fx = null;
+                    break;
                 case WeaponId.BoStaff: meleeNewest.TryGetValue(p.Id, out fx); fx = fx != null && fx.Kind == FxKind.StaffShove ? fx : null; break;
                 case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
                 case WeaponId.TwinTessen: fx = NjAltFx(p, FxKind.TessenGust); break;

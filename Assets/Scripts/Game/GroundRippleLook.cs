@@ -24,7 +24,7 @@ namespace Arena
         static readonly FxKind[] GrKinds =
         {
             FxKind.BlastCut, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.Excalibur, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
-            FxKind.NodStep, FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
+            FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
         };
 
         /// On the floor, under everyone (DrawArenaContents).
@@ -120,19 +120,6 @@ namespace Arena
                     reach = Game.NunCrushR;
                     age -= NunchakuMotion.Steps[3].Dur * Game.NunCrushAt;
                     return code % 10 == 4;
-                case FxKind.NodStep:       // Nodachi: Tenchi
-                {
-                    var step = NodachiMotion.StepOf(code % 100);
-                    if (step != null)
-                        foreach (var g in step.Segs)
-                            if (g.K == NodachiMotion.Kind.Slam)
-                            {
-                                reach = g.Reach;
-                                age -= g.T0;
-                                return true;
-                            }
-                    return false;
-                }
                 case FxKind.BlastCut:      // Blood Blast: Sanguine Cleave
                 {
                     if (code % 10 != 5)
