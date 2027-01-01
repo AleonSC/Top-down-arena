@@ -13,7 +13,7 @@ namespace Arena
     /// The Hemomancer's late Alts' host state (LateAlts.cs).
     public partial class Player
     {
-        public float HmPoolAt, HmReelAt, HmDrawAt, HmOutpourAt, HmSnapAt;  // host: the host clock when each Alt is ready again
+        public float HmPoolAt, HmReelAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
         public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (ThirstyDarts.cs)
         public readonly List<VeinSnapHit> SnapLog = new List<VeinSnapHit>();  // host: Vein Tether's beam ticks of the last SnapWindow s
     }
@@ -25,21 +25,19 @@ namespace Arena
     ///   - Leech Tendrils, Reel (WeaponAlt.Reel): every enemy the tendrils hold is yanked to ReelTo px from you (Heavy ones and
     ///     bosses stay put) and hit for ReelBase + ReelPerSec a second it was held (up to ReelMax), then let go. Nothing held: nothing.
     ///   - Transfusion Darts, Full Draw (WeaponAlt.FullDraw): FullDraw.cs has its rules; only the press and the cooldown are here.
-    ///   - Sanguine Orb, Outpour (WeaponAlt.Outpour): with OutpourMin or more in the heal reserve, it all pours out as an OutpourR
-    ///     pulse, healing you and every ally in it by the reserve's amount.
+    ///   - Sanguine Orb, the Crimson Maw (WeaponAlt.CrimsonMaw): its own file and effect, CrimsonMaw.cs.
     ///   - Vein Tether, Snap (WeaponAlt.VeinSnap): the beam breaks; what it dealt in the last SnapWindow s (SnapNote, from
     ///     ResolveBeams) lands again at once on what it's on (else the last enemy it hit), healing as the beam does, and the beam
     ///     can't fire for SnapLock s.
     /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaPool..HaSnap) + 16 x the
-    /// Hemomancer's id, Pos2.Y the other end (the enemy or ally's id, or Outpour's amount).
+    /// Hemomancer's id, Pos2.Y the other end (the enemy's id).
     public partial class Game
     {
         public const float BurstPoolCd = 5f, BurstPoolDmg = 50f, BurstPoolTaunt = 2f;
         public const float ReelCd = 6f, ReelTo = 50f, ReelBase = 10f, ReelPerSec = 20f, ReelMax = 40f;
-        public const float OutpourCd = 8f, OutpourMin = 10f, OutpourR = 150f;
         public const float SnapCd = 6f, SnapWindow = 2f, SnapLock = 0.5f;
-        public const int HaPool = 1, HaReel = 2, HaOutpour = 4, HaSnap = 5;  // FxKind.HemoAlt's kinds
-        public const float HaPoolFx = 0.9f, HaReelFx = 0.55f, HaOutpourFx = 0.9f;
+        public const int HaPool = 1, HaReel = 2, HaSnap = 5;  // FxKind.HemoAlt's kinds
+        public const float HaPoolFx = 0.9f, HaReelFx = 0.55f;
 
         /// FxKind.HemoAlt's Pos2.X: which Alt, and whose.
         public static float HaCode(int what, int owner) => what + 16 * owner;
@@ -47,8 +45,8 @@ namespace Arena
         public static int HaOwner(Effect fx) => (int)fx.Pos2.X >> 4;
 
         static readonly WeaponId[] HaWeapons = { WeaponId.GoreMortar, WeaponId.LeechTendrils, WeaponId.TransfusionDarts, WeaponId.SanguineOrb, WeaponId.VeinTether };
-        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.Reel, WeaponAlt.FullDraw, WeaponAlt.Outpour, WeaponAlt.VeinSnap };
-        static readonly float[] HaCds = { BurstPoolCd, ReelCd, DrawCd, OutpourCd, SnapCd };
+        static readonly byte[] HaKinds = { WeaponAlt.BurstPool, WeaponAlt.Reel, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap };
+        static readonly float[] HaCds = { BurstPoolCd, ReelCd, DrawCd, CrimsonMawCd, SnapCd };
         readonly float[] hemoAltCd = new float[5];  // your own game: until each is ready again
 
         static int HaSlot(WeaponId id) => Array.IndexOf(HaWeapons, id);
@@ -89,7 +87,6 @@ namespace Arena
                 case 0: return NewestPool(me) != null;
                 case 1: return me.Grasp.Count > 0;
                 case 2: return CanFullDraw(me, aimAt);
-                case 3: return me.BloodReserve >= OutpourMin;
                 default: return true;
             }
         }
@@ -107,7 +104,7 @@ namespace Arena
                 case 0: HostBurstPool(p); break;
                 case 1: HostReel(p); break;
                 case 2: HostFullDraw(p, target); break;
-                case 3: HostOutpour(p); break;
+                case 3: HostCrimsonMaw(p, target); break;
                 case 4: HostSnap(p, target); break;
             }
             return true;
@@ -139,6 +136,7 @@ namespace Arena
         {
             TickDartsOut(dt);    // the Transfusion Darts in somebody, and those on their way down (ThirstyDarts.cs)
             TickFullDraws(dt);   // FullDraw.cs
+            TickCrimsonMaws(dt);  // CrimsonMaw.cs
         }
 
         // --- Gore Mortar: Burst Pool -------------------------------------------------------------
@@ -235,34 +233,6 @@ namespace Arena
             foreach (var c in me.GraspCharge)
                 most = Math.Max(most, c);
             return g.Tap(most * GraspFuse >= (ReelMax - ReelBase) / ReelPerSec, 1f);
-        }
-
-        // --- Sanguine Orb: Outpour -------------------------------------------------------------------
-
-        void HostOutpour(Player p)
-        {
-            if (p.BloodReserve < OutpourMin || hostClock < p.HmOutpourAt)
-                return;
-            p.HmOutpourAt = hostClock + OutpourCd;
-            float amt = p.BloodReserve, r = OutpourR * AreaMult(p);
-            p.BloodReserve = 0f;
-            foreach (var q in Players.Values)
-                if (!q.Downed && q.Pos.CloserThan(p.Pos, r + q.Def.BodyR))
-                    Heal(q, amt, p, "Outpour");
-            BroadcastFx(FxKind.HemoAlt, p.Pos, new V2(HaCode(HaOutpour, p.Id), amt), Defs.BulletColor(Defs.SanguineShot), r, HaOutpourFx, Sfx.HeartOfTheSwarmMend);
-        }
-
-        /// WeaponDef.BotAlt: Outpour when the reserve would mostly go to someone hurt nearby (you or an ally).
-        static bool SanguineOrbBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            if (me.BloodReserve < 40f || g.HemomancerAltCd(WeaponId.SanguineOrb) > 0f)
-                return false;
-            float r = OutpourR * AreaMult(me), missing = 0f;
-            foreach (var q in g.Players.Values)
-                if (!q.Downed && q.Pos.CloserThan(me.Pos, r))
-                    missing += Math.Min(me.BloodReserve, q.MaxHp - q.Hp);
-            return g.Tap(missing >= me.BloodReserve * 0.8f, 1f);
         }
 
         // --- Vein Tether: Snap ---------------------------------------------------------------------

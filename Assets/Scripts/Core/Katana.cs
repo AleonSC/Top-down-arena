@@ -430,6 +430,11 @@ namespace Arena
                 ResetOrbSwing(p);  // RadiantOrb.cs: a swing not landed yet is dropped, the ball flies on
                 return;
             }
+            if (p.Weapon.Id == WeaponId.SanguineOrb)
+            {
+                ResetVolleySwing(p);  // BloodVolley.cs: a swing not landed yet is dropped, the ball flies on
+                return;
+            }
             if (p.Weapon.Id == WeaponId.SpiritFan)
             {
                 ResetFanSwing(p);  // SpiritFan.cs: a swing not landed yet is dropped, the chain keeps its place

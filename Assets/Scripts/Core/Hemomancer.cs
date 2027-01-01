@@ -93,12 +93,7 @@ namespace Arena
                     break;
                 }
                 case WeaponId.SanguineOrb:
-                {
-                    int n = 1 + extra;
-                    for (int i = 0; i < n; i++)
-                        SpawnBullet(Defs.SanguineShot, muzzle, V2.FromAngle(Fanned(aim, i, n, 0.35f)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id, false, SanguineTurn);  // it homes only at the last moment (Steer)
-                    break;
-                }
+                    break;  // never a volley: VolleyTrigger and TickBloodVolley play it (BloodVolley.cs)
                 case WeaponId.Implosion:
                 {
                     FireImplosion(p, dmg * (casting && !firingWeapon ? castPower : 1f), extra);  // Collapse on the enemy under the cursor (Implosion.cs; ImplodeReady made sure there is one)
@@ -421,81 +416,6 @@ namespace Arena
             }
         }
 
-        // --- Sanguine Orb: coat enemies in blood, then coat allies in healing blood -------------------------
-
-        public const float SanguineTurn = 9f, SanguineHomeRange = 110f;  // it flies straight, then homes hard on an enemy this close
-        public const float CoatTime = 0.45f, SanguineBleed = 0.3f;       // circling in to coat an enemy; then it bleeds this share of the hit a second (a stack)
-        public const float ReserveMax = 100f, ReserveGain = 10f, AllyCoatCost = 25f, AllyCoatTime = 4f, AllyCoatHeal = 30f;  // the heal reserve, and coating an ally from it
-
-        /// An orb circling in on the enemy it caught.
-        class Coating
-        {
-            public int Enemy, Owner;
-            public float T, Dmg;
-        }
-
-        readonly List<Coating> coatings = new List<Coating>();
-
-        /// A Sanguine Orb caught an enemy: it circles in and covers it with blood (BloodCoat; Pos2.X carries the
-        /// enemy's id so everyone draws it on the enemy as it moves). The hit lands when it closes in (TickCoatings).
-        void StartBloodCoat(Bullet b, Enemy e)
-        {
-            coatings.Add(new Coating { Enemy = e.Id, Owner = b.Owner, T = CoatTime, Dmg = b.Dmg });
-            BroadcastFx(FxKind.BloodCoat, e.Pos, new V2(e.Id, 0f), Defs.BulletColor(Defs.SanguineShot), e.Radius, CoatTime, Sfx.None);
-        }
-
-        /// A Sanguine Orb touching a hurt ally: with enough heal reserve, it coats them in healing blood instead.
-        bool CoatAlly(Bullet b)
-        {
-            Player owner;
-            if (!Players.TryGetValue(b.Owner, out owner) || owner.BloodReserve < AllyCoatCost)
-                return false;
-            foreach (var q in Players.Values)
-            {
-                float r = q.Def.BodyR + b.Radius;
-                if (q == owner || q.Downed || q.Hp >= q.MaxHp || b.Pos.DistanceSq(q.Pos) >= r * r)
-                    continue;
-                owner.BloodReserve -= AllyCoatCost;
-                q.CoatT = AllyCoatTime;
-                q.CoatBy = owner.Id;
-                BroadcastFx(FxKind.Ring, q.Pos, Defs.BulletColor(Defs.SanguineShot), q.Def.BodyR + 14f, 0.3f, Sfx.SpellHoly);
-                return true;
-            }
-            return false;
-        }
-
-        /// Host, every tick: coatings close in and land (damage, a bleed stack, heal reserve), and coated allies heal.
-        void TickCoatings(float dt)
-        {
-            for (int i = coatings.Count - 1; i >= 0; i--)
-            {
-                var c = coatings[i];
-                if ((c.T -= dt) > 0f)
-                    continue;
-                coatings.RemoveAt(i);
-                Enemy e;
-                Player p;
-                if (!TryFoe(c.Enemy, out e) || e.Hp <= 0f)
-                    continue;
-                WeaponHurt(e, c.Dmg, c.Owner);
-                ApplyBleed(e, c.Dmg * SanguineBleed, c.Owner);  // KitWeapons.cs: each coat is another stack
-                ModHit(e, c.Owner, c.Dmg, Defs.SanguineShot, default(V2));
-                if (Players.TryGetValue(c.Owner, out p))
-                    p.BloodReserve = Math.Min(ReserveMax, p.BloodReserve + ReserveGain * p.Stats.ReserveGainMult);  // (Rich Blood: faster)
-            }
-            foreach (var q in Players.Values)
-            {
-                if (q.CoatT <= 0f)
-                    continue;
-                q.CoatT = q.Downed ? 0f : Math.Max(0f, q.CoatT - dt);
-                if (q.CoatT > 0f)
-                {
-                    var coater = PlayerOrNull(q.CoatBy);
-                    Heal(q, AllyCoatHeal / AllyCoatTime * dt * (coater != null ? coater.Stats.CoatHealMult : 1f), coater);  // (Rich Blood: more)
-                }
-            }
-        }
-
         // --- Needle Swarm: hemorrhage (NeedleSwarm.cs) ---------------------------------------------------
 
         public const int BleedBurstAt = 5;
@@ -671,9 +591,9 @@ namespace Arena
             // Healer
             new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 5f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
                 Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown)." },
-            new WeaponDef { Id = WeaponId.SanguineOrb, BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 1.4f, Damage = 16f, ExtraDesc = "+1 orb, fanned out", Name = "Sanguine Orb", FireInterval = 0.45f, BotRange = 380f,
-                Desc = "Primary Fire: Homing orbs that make enemies bleed, or heal a hurt ally once charged.\n\nAlternative Fire: Outpour, with 10 or more in the heal reserve, it all pours out in a 150 px pulse, healing you and every ally in it by that much (8 s cooldown).",
-                Sound = Sfx.SanguineOrbCast },
+            new WeaponDef { Id = WeaponId.SanguineOrb, Range = (g, p, w, x) => g.VolleyReach(p), BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Damage = 14f, Reach = 360f, BotRange = 260f, ExtraDesc = "+15% damage and healing", Name = "Sanguine Orb", FireInterval = 0.5f,
+                Desc = "Primary Fire: Blood Volley, a growing orb that bounces through 3 enemies, is smacked back through 3 more, then spiked at your cursor in a blast that throws them. Its blood heals hurt allies.\n\nAlternative Fire: Crimson Maw, jaws rise at your cursor, drag enemies in and bite three times, then spit your heal reserve at hurt allies (8 s cooldown).",
+                Sound = Sfx.VolleyServe, AreaDesc = "the Spike's burst and the Crimson Maw 25% wider" },
             new WeaponDef { Id = WeaponId.VeinTether, BotAlt = VeinTetherBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * (1f + w.Grow * x) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2, Damage = 4f, Reach = 350f, Grow = 0.25f, ExtraDesc = "+25% beam length and +25% damage", Name = "Vein Tether", FireInterval = 0.08f,
                 Desc = "Primary Fire: A draining beam that hurts enemies and heals you and the nearest ally.\n\nAlternative Fire: Snap, the beam breaks and the damage it dealt in the last 2 s lands again at once on its target, healing as the beam does; it can't fire for 0.5 s (6 s cooldown).",
                 Sound = Sfx.VeinTetherHum, AreaDesc = "the beam 25% wider" },
@@ -737,7 +657,7 @@ namespace Arena
                 Apply = s => { s.LeechDrainMult += 0.3f; s.LeechBlastBonus += 0.15f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "The Transfusion Darts and Full Draw heal 30% more, for the same cost",
                 Apply = s => { s.TransfuseMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SanguineOrb }, MaxStacks = 2, Name = "Rich Blood", Desc = "The Sanguine Orb's heal reserve fills 30% faster, and its healing coat heals 30% more",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SanguineOrb }, MaxStacks = 2, Name = "Rich Blood", Desc = "The Sanguine Orb's heal reserve fills 30% faster, and its coats of healing blood heal 30% more",
                 Apply = s => { s.ReserveGainMult += 0.3f; s.CoatHealMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.VeinTether }, MaxStacks = 2, Name = "Red Thread", Desc = "15% more of the Vein Tether's damage heals",
                 Apply = s => { s.VeinStealBonus += 0.15f; } },
@@ -1004,7 +924,7 @@ namespace Arena
         /// Host, every tick: Blood Wall drains and is laid, Blood Debt's window runs out, Arterial Spray gushes.
         void TickHemomancers(float dt)
         {
-            TickCoatings(dt);
+            TickCoats(dt);  // (BloodVolley.cs)
             TickRain(dt);  // SanguineRain.cs
             TickTithe(dt);  // VeinTithe.cs
             foreach (var p in Players.Values)  // a Bloodbath cleared with the wave's zones: its channel's time goes too (Bloodbath.cs)

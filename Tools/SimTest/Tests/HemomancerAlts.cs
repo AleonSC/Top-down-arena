@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Gore Mortar Burst Pool, Leech Tendrils Reel, Sanguine Orb Outpour, Vein Tether Snap (Transfusion Darts Full Draw: ThirstyDarts.cs).
+// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Gore Mortar Burst Pool, Leech Tendrils Reel, Vein Tether Snap (Transfusion Darts Full Draw: ThirstyDarts.cs; the Sanguine Orb's Crimson Maw: SanguineOrb.cs).
 // Each: its effect in numbers, the cooldown blocking a second press, nothing with another weapon, nothing (and no cooldown) without what
 // it needs, and the other screen seeing it (FxKind.HemoAlt, the pool gone).
 static partial class Program
@@ -59,7 +59,7 @@ static partial class Program
             me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;
             me.Hp = me.MaxHp; ally.Hp = ally.MaxHp; ally.ShieldHp = 0f; me.Downed = ally.Downed = false;
             me.BloodReserve = 0f; me.SnapLog.Clear();
-            me.HmPoolAt = me.HmReelAt = me.HmDrawAt = me.HmOutpourAt = me.HmSnapAt = 0f;
+            me.HmPoolAt = me.HmReelAt = me.HmDrawAt = me.HmMawAt = me.HmSnapAt = 0f;
             step(dt, false);
         };
         Action<byte, V2> alt = (kind, at) => dash.Invoke(g, new object[] { 1, (int)kind, at });
@@ -133,37 +133,6 @@ static partial class Program
         alt(WeaponAlt.Reel, aim);
         Check(light.Hp == hl && me.HmReelAt == 0f, "with another weapon it does nothing");
 
-        // --- Sanguine Orb: Outpour -------------------------------------------------------------------------
-        reset();
-        me.Weapon = weapon(WeaponId.SanguineOrb);
-        allyAt = home + new V2(100f, 40f);
-        step(dt, false);
-        me.BloodReserve = 8f;
-        alt(WeaponAlt.Outpour, aim);
-        Check(me.BloodReserve == 8f && me.HmOutpourAt == 0f, "Outpour under 10 in the reserve does nothing and spends no cooldown");
-        me.BloodReserve = 60f;
-        me.Hp = me.MaxHp - 100f; ally.Hp = ally.MaxHp - 100f;
-        float m0 = me.Hp, a0p = ally.Hp;
-        step(dt, true);  // the real key path, on your own game
-        float hm = me.Hp - m0, ha = ally.Hp - a0p;
-        Console.WriteLine("  outpour: reserve 60: you +{0:0.0}, the ally 108 px off +{1:0.0}; ring {2:0.00}", hm, ha, g.HemomancerAltCd(WeaponId.SanguineOrb));
-        Check(me.BloodReserve == 0f && near(hm, 60f, 0.05f) && near(ha, 60f, 0.05f), "the whole reserve pours out: you and an ally in 150 px heal by its amount");
-        Check(g.HemomancerAltCd(WeaponId.SanguineOrb) > 0.95f && Math.Abs(me.HmOutpourAt - clock() - Game.OutpourCd) < 0.1f, "an 8 s cooldown, shown on your ring");
-        step(0.1f, false);
-        Check(fxOf(client.Game, Game.HaOutpour) == 1, "the other screen sees the pulse");
-        me.BloodReserve = 60f;
-        alt(WeaponAlt.Outpour, aim);
-        Check(me.BloodReserve == 60f, "the cooldown blocks a second press");
-        me.HmOutpourAt = 0f;
-        allyAt = home + new V2(400f, 0f);
-        step(dt, false);
-        ally.Hp = ally.MaxHp - 100f; a0p = ally.Hp;
-        alt(WeaponAlt.Outpour, aim);
-        Check(me.BloodReserve == 0f && ally.Hp == a0p, "an ally 400 px off is out of the pulse");
-        me.HmOutpourAt = 0f; me.BloodReserve = 60f;
-        me.Weapon = weapon(WeaponId.VeinTether);
-        alt(WeaponAlt.Outpour, aim);
-        Check(me.BloodReserve == 60f && me.HmOutpourAt == 0f, "with another weapon it does nothing");
 
         // --- Vein Tether: Snap --------------------------------------------------------------------------------
         reset();

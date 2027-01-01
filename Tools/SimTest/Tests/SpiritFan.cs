@@ -10,6 +10,8 @@ static partial class Program
     {
         var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", NonPub).Invoke(r.G, new object[] { type, at, 0f, 0, false });
         e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.Speed = 0f; e.FireT = 99f;
+        if (type == EnemyType.Gatekeeper)
+            e.T2 = 99f;  // (none of its own attacks: one is a charge)
         r.Free.Add(e);
         return e;
     }
