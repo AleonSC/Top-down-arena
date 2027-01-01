@@ -786,7 +786,7 @@ namespace Arena
 
         readonly System.Collections.Generic.Dictionary<int, float> sigilShown = new System.Collections.Generic.Dictionary<int, float>();
 
-        /// The Grand Sigil's rune binds, over the enemies (WorldRenderer): runes rise from cracks round each, circle it faster and
+        /// The Grand Sigil's rune binds, over the enemies (WorldRenderer): runes rise out of the rippling floor round each, circle it faster and
         /// tighter, snap into a turning glyph chained to the floor while it's bound, then shatter. SigilT arrives in 1/60 s steps
         /// in snapshots, so it's run on here and only reset when it drifts.
         void DrawSigilBindsOver(float t)
@@ -821,19 +821,15 @@ namespace Arena
         /// One rune bind at `u` s (`s` scales it to the enemy's size; `a0` turns it).
         void DrawSigilBind(V2 at, float s, float u, float a0, float t)
         {
-            if (u < Game.SigilRise)  // rise: cracks in the floor, runes lifting out of them with motes
+            if (u < Game.SigilRise)  // rise: the floor ripples, runes lifting out of it with motes
             {
                 float p = u / Game.SigilRise, sc = SigilBack(p);
+                GrHeld(at, 44f * s, p, 0.3f);
                 for (int k = 0; k < 3; k++)
                 {
                     float a = a0 + MathX.Tau * k / 3f;
                     V2 c = at + V2.FromAngle(a) * 36f * s;
                     Arc(c, (4f + 9f * SigilEase(p)) * s, 1.2f, ArcViolet.WithAlpha(0.7f), 16);
-                    for (int j = 0; j < 4; j++)
-                    {
-                        V2 d = V2.FromAngle(a + j * 1.57f + 0.4f);
-                        Line(c + d * 3f * s, c + d * (5f + 7f * p) * s, 1f, ArcGold.WithAlpha(0.55f));
-                    }
                     for (int m = 0; m < 3; m++)
                     {
                         float mp = Mathf.Repeat(p * 1.4f + m * 0.3f, 1f);

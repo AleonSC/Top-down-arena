@@ -8,7 +8,7 @@ namespace Arena
     ///     the Guard, bright through a strike and faint outside it; sparks where the point runs on the floor;
     ///   - in the air (NodDraw, both passes, from KtTrails), by the step and its age: Kasumi-zuki's line of light, Tatsumaki's wind, Kabuto-wari's
     ///     slabs, Suriage's fan, Issen's held breath and line, Ebb's dust and Surge's rush of air;
-    ///   - on the floor (NodFloor, under everyone): Kabuto-wari's crack (one more for each extra projectile), Ebb's and Surge's skids.
+    ///   - on the floor (NodFloor, under everyone): Kabuto-wari's ripple (one more for each extra projectile), Ebb's and Surge's skids.
     /// Nothing starts that a stance switch or the parry cut off (NodStopAt).
     public partial class ArenaApp
     {
@@ -18,7 +18,7 @@ namespace Arena
         const float NodWakeLife = 0.2f, NodWakeDim = 0.16f;
 
         static readonly Rgba NodStone = new Rgba(0.3f, 0.31f, 0.36f), NodStoneDark = new Rgba(0.13f, 0.13f, 0.17f), NodStoneLite = new Rgba(0.6f, 0.62f, 0.7f),
-            NodDirt = new Rgba(0.5f, 0.52f, 0.6f), NodGap = new Rgba(0.02f, 0.02f, 0.03f);
+            NodDirt = new Rgba(0.5f, 0.52f, 0.6f);
 
         /// When a step's wake shines: through its strikes, or through the cut they come from.
         static void NodLit(int code, NodachiMotion.Step s, out float from, out float to)
@@ -195,7 +195,7 @@ namespace Arena
             }
         }
 
-        /// Under everyone (from the floor's pass): the crack and the skids.
+        /// Under everyone (from the floor's pass): the ripple and the skids.
         void NodFloor()
         {
             if (!Ef3D)
@@ -214,9 +214,9 @@ namespace Arena
                         float a = NodSince(fx, 0.6f, NodStopAt(fx, p)), far = p.Stats.NodReachMult;
                         int extra = Mathf.Max(0, Mathf.RoundToInt((fx.Dur - s.Dur - s.Tail) / Game.NodAftershockDelay));
                         V2 at = NodOn(o, f, 90f, 0f);
-                        NodCrack(at, f, a, 38f, 270f * far, 13f, 0);
+                        NodRipple(at, f, a, 38f, 270f * far, 30f);
                         for (int k = 1; k <= extra && a >= 0f; k++)
-                            NodCrack(at, f, a - Game.NodAftershockDelay * k, (270f + Game.NodAftershockOut * (k - 1)) * far, (270f + Game.NodAftershockOut * k) * far, 9f, k);
+                            NodRipple(at, f, a - Game.NodAftershockDelay * k, (270f + Game.NodAftershockOut * (k - 1)) * far, (270f + Game.NodAftershockOut * k) * far, 22f);
                         break;
                     }
                     case 4: NodSkid(o, NodOn(o, f, 140f, 0f), f, fx.T - 0.04f); break;
@@ -304,35 +304,8 @@ namespace Arena
             EfEnd();
         }
 
-        /// Kabuto-wari's crack: down the line from where it lands, hot at first.
-        void NodCrack(V2 o, V2 f, float a, float from, float to, float wide, int seed)
-        {
-            if (a < 0f || a > 1.3f)
-                return;
-            float grow = NodOut(a / 0.16f), cool = Mathf.Clamp01((1.3f - a) / 0.5f), hot = Mathf.Clamp01(1f - a / 0.7f);
-            int n = Mathf.Max(3, Mathf.RoundToInt((to - from) / 21f));
-            V2 was = NodOn(o, f, from, 0f);
-            for (int i = 1; i <= n; i++)
-            {
-                float u = i / (float)n;
-                if (u > grow + 0.02f)
-                    break;
-                float x = Mathf.Lerp(from, to, u), w = wide * (1.1f - u);
-                V2 p = NodOn(o, f, x, 9f * EfNoise(i * 7 + 2 + seed * 31) * (i % 2 == 0 ? 1f : -1f));
-                Line(was, p, w, NodGap.WithAlpha(0.92f * cool));
-                if (hot > 0f)
-                    Line(was, p, w * 0.42f, Game.NodVermilion.WithAlpha(0.95f * hot));
-                if (i % 2 == 0)
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        V2 b = p + NodOn(default(V2), f, 13f + 7f * EfNoise(i), s * (22f + 9f * EfNoise(i * 3))) * (1.15f - 0.5f * u);
-                        Line(p, b, 4f * (1.1f - u), NodGap.WithAlpha(0.85f * cool));
-                        if (hot > 0.2f)
-                            Line(p, b, 1.5f * (1.1f - u), Game.NodVermilion.WithAlpha(0.8f * hot));
-                    }
-                was = p;
-            }
-        }
+        /// Kabuto-wari's ripple: down the line from where it lands.
+        void NodRipple(V2 o, V2 f, float a, float from, float to, float half) => GrLane(NodOn(o, f, from, 0f), NodOn(o, f, to, 0f), half, a);
 
         /// ... and the slabs standing up along it, the light in it.
         void NodSplit(V2 o, V2 f, float a, float far, bool glow)

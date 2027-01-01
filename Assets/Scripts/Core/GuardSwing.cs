@@ -7,7 +7,7 @@ namespace Arena
     /// then brings the stick down in both hands: SmashWind, following you until SmashLock s before it lands, SmashDamage in a narrow wedge
     /// (SmashHalf, SmashReach). The stick is stuck in the floor for StuckTime: it can't move, turn or hurt you by touch. Then StringRest.
     /// The string runs to its end once begun, unless its target gets BreakOff away. A shield facing it stops each blow; one that stops the
-    /// smash leaves it reeling (SmashReel). A Sergeant's smash cracks the floor on out to CrackReach, CrackDelay later (SmashCrackDamage).
+    /// smash leaves it reeling (SmashReel). A Sergeant's smash runs on down the floor out to CrackReach, CrackDelay later (SmashCrackDamage).
     /// It comes no nearer than GuardStand, and walks slowly while it draws back (GuardPace). Its other attack, batting Rioters: GuardBat.cs.
     /// It reuses the Butcher's state (Enemy.LarderStage / LarderT / LarderCd, replicated by SyncLarder) with its own stages. Look: Game/GuardLook.cs.
     public partial class Game

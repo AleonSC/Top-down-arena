@@ -319,35 +319,17 @@ namespace Arena
             EfEnd();
         }
 
-        /// The floor split along the line Timber was felled on, under everyone (next to DrawHammerFloor).
+        /// The floor rippling down the line Timber was felled on, under everyone (next to DrawHammerFloor).
         void DrawLanceFloor()
         {
             if (!fxOn)
                 return;
             foreach (var fx in FxOf(FxKind.LanceStep))
             {
-                float age = fx.T - LanceMotion.At(LanceMove.Timber, LanceMotion.TimberHit), cool = Mathf.Clamp01((fx.Dur - fx.T) / 0.4f);
-                if (fx.T >= fx.Dur || age < 0f || LanceMoveOf(fx) != LanceMove.Timber)
+                if (fx.T >= fx.Dur || LanceMoveOf(fx) != LanceMove.Timber)
                     continue;
-                V2 d = (fx.Pos2 - fx.Pos).Normalized(), s = new V2(-d.Y, d.X), a = fx.Pos + d * 48f, was = a;
-                float len = (fx.Pos2 - fx.Pos).Length - 22f, aim = d.Angle;
-                const int n = 18;
-                for (int i = 1; i <= n && (float)i / n <= Mathf.Clamp01(age / 0.12f); i++)
-                {
-                    float thin = 1f - 0.5f * i / n;
-                    V2 p = a + d * (len * i / n) + s * (7f * EfNoise(i * 7));
-                    Line(was, p, 7f * thin, new Rgba(0.03f, 0.03f, 0.05f, 0.9f * cool));
-                    if (age < 0.8f)
-                        Line(was, p, 3.4f * thin, LnEmber.WithAlpha(1f - age / 0.8f));
-                    if (i % 2 == 0)
-                    {
-                        V2 e = p + V2.FromAngle(aim + (i % 4 == 0 ? 1f : -1f) * (0.8f + 0.3f * EfNoise(i))) * (22f + 12f * EfNoise(i * 3));
-                        Line(p, e, 3f, new Rgba(0.03f, 0.03f, 0.05f, 0.85f * cool));
-                        if (age < 0.5f)
-                            Line(p, e, 1.4f, LnEmber.WithAlpha(1f - age / 0.5f));
-                    }
-                    was = p;
-                }
+                V2 d = (fx.Pos2 - fx.Pos).Normalized(), a = fx.Pos + d * 48f;
+                GrLane(a, a + d * ((fx.Pos2 - fx.Pos).Length - 22f), 24f, fx.T - LanceMotion.At(LanceMove.Timber, LanceMotion.TimberHit));
             }
         }
 

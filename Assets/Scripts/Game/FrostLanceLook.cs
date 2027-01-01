@@ -9,7 +9,7 @@ namespace Arena
     ///     from Winterfall's throw and catch; whenever the source changes (a new step, a step ending, a parry breaking it) the drawn
     ///     pose blends from where the lance was (FlBlendIn / FlBlendOut), so the chain flows: each step already starts about where
     ///     the one before ended.
-    ///   - each step (DrawFrostStepFx): the frost crescents of Shiver Crescent and Backhand Rime, Crystal Row's crack running out,
+    ///   - each step (DrawFrostStepFx): the frost crescents of Shiver Crescent and Backhand Rime, Crystal Row's ripple running down the floor,
     ///     the Shatterquake's rune, the lines to its crystals and the ring; flung shards are worked out from the age (hash-seeded),
     ///     so every screen draws the same.
     ///   - the planted crystals (ZoneKind.FrostCrystal, DrawFrostGarden), standing till the quake or their time is up.
@@ -328,26 +328,13 @@ namespace Arena
             FlCrystal(at, V2.FromAngle(ang), -h * 0.18f, h, h * 0.24f + 1.5f, a);
         }
 
-        /// Rime on the floor: a pale patch with a few cracks (none under the Avalanche Slam).
-        void FlRime(V2 c, float r, float a, float seed, bool cracks = true)
+        /// Rime on the floor: a pale patch.
+        void FlRime(V2 c, float r, float a)
         {
             if (a <= 0.01f)
                 return;
             EfDown();
             FanGradient(c, r, new Rgba(0.8f, 0.95f, 1f, 0.26f * a), new Rgba(0.47f, 0.78f, 0.94f, 0f), 16);
-            float cs = Mathf.Min(r, 50f) * 0.28f;
-            for (int i = 0; i < 6 && cracks; i++)
-            {
-                float an = seed + i * 1.05f;
-                V2 p = c;
-                for (int j = 0; j < 3; j++)
-                {
-                    float aa = an + Mathf.Sin(seed * 7f + i * 3f + j) * 0.5f;
-                    V2 q = p + V2.FromAngle(aa) * cs;
-                    Line(p, q, 1f, new Rgba(0.86f, 0.97f, 1f, 0.3f * a));
-                    p = q;
-                }
-            }
             EfUp();
         }
 
@@ -432,7 +419,7 @@ namespace Arena
                         for (int i = 0; i < 9; i++)
                         {
                             float b = -1.35f + i * 0.33f, rr = (110f + 40f * WcHash(seed + i)) * s;
-                            FlRime(g + V2.FromAngle(aim + b) * rr, (18f + 10f * WcHash(seed + i * 3f)) * s, Mathf.Clamp01((c - 0.1f) / 0.08f) * (1f - FlSeg(c, 1.6f, 2.4f)), seed + i);
+                            FlRime(g + V2.FromAngle(aim + b) * rr, (18f + 10f * WcHash(seed + i * 3f)) * s, Mathf.Clamp01((c - 0.1f) / 0.08f) * (1f - FlSeg(c, 1.6f, 2.4f)));
                         }
                     if (broken && c > 0.12f)
                         break;
@@ -458,7 +445,7 @@ namespace Arena
             }
         }
 
-        /// Crystal Row: a crack of frost runs out along the aim, ice bursting up beside it.
+        /// Crystal Row: frost and a ripple in the floor run out along the aim, ice bursting up beside it.
         void DrawCrystalRow(V2 o, V2 d, float c, float s, float seed)
         {
             if (c < 0f)
@@ -467,16 +454,7 @@ namespace Arena
             V2 n = d.Orthogonal();
             EfDown();
             VQuad(o + d * from - n * 6f, FlIce.WithAlpha(0.1f * fade), o + d * from + n * 6f, FlIce.WithAlpha(0.1f * fade), o + d * run + n * (w * 0.75f), FlRim.WithAlpha(0.45f * fade), o + d * run - n * (w * 0.75f), FlRim.WithAlpha(0.45f * fade));
-            V2 was = o + d * from;
-            for (int i = 1; i <= 11; i++)  // the crack
-            {
-                float x = from + (reach - from) * i / 11f;
-                if (x > run)
-                    break;
-                V2 at = o + d * x + n * (9f * s * EfNoise((int)seed + i * 3));
-                Line(was, at, 3.2f, Rgba.White.WithAlpha(0.85f * fade));
-                was = at;
-            }
+            GrLane(o + d * from, o + d * reach, w, c);
             EfUp();
             float jet = 1f - FlSeg(c, 0.1f, 0.24f);
             if (jet > 0f && Ef3D)  // the frost jet off the point
@@ -535,7 +513,7 @@ namespace Arena
                 int seed = z.Id % 97;
                 float ang = z.Pos.X * 0.13f + z.Pos.Y * 0.07f, shake = 1f + 0.1f * lit * Mathf.Sin(t * 62f + seed);
                 EfBegin(z.Pos);
-                FlRime(z.Pos, 34f * size, Mathf.Clamp01(age / 0.1f) * Mathf.Clamp01(z.T / 0.35f), seed);
+                FlRime(z.Pos, 34f * size, Mathf.Clamp01(age / 0.1f) * Mathf.Clamp01(z.T / 0.35f));
                 FlSpike(z.Pos, (27f + 6f * (seed % 3)) * size * up * shake, ang, 1f, seed);
                 if (age < 0.7f)
                     FlShards(z.Pos, age, 5, 130f, seed * 3f, 3.6f);
@@ -567,7 +545,7 @@ namespace Arena
             float c = fx.T, seed = fx.Pos.X * 0.53f + fx.Pos.Y * 0.29f;
             if (kind == 0)
             {
-                FlRime(fx.Pos, 32f, Mathf.Clamp01(c / 0.08f) * (1f - FlSeg(c, 1.6f, 2.4f)), seed);
+                FlRime(fx.Pos, 32f, Mathf.Clamp01(c / 0.08f) * (1f - FlSeg(c, 1.6f, 2.4f)));
                 float k = FlSeg(c, 0f, 0.3f);
                 if (k < 1f)
                     Arc(fx.Pos, 14f + k * 24f, 2f, FlRim.WithAlpha(1f - k), 28);
@@ -581,7 +559,7 @@ namespace Arena
                 FlBloom(fx.Pos, fx.Pos2.X, c, seed, 16);
             else if (kind == 1)
             {
-                FlRime(fx.Pos, 40f, Mathf.Clamp01(c / 0.05f) * (1f - FlSeg(c, 0.5f, 0.9f)), seed);
+                FlRime(fx.Pos, 40f, Mathf.Clamp01(c / 0.05f) * (1f - FlSeg(c, 0.5f, 0.9f)));
                 float k = FlSeg(c, 0f, 0.4f);
                 if (k < 1f)
                 {

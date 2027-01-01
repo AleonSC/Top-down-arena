@@ -229,7 +229,7 @@ namespace Arena
             Line(head + f * r * 0.12f - s * r * 0.15f, head + f * r * 0.12f + s * r * 0.15f, 2.2f, new Rgba(1f, 0.7f, 0.28f).Mix(Rgba.White, lift * 0.4f));
         }
 
-        /// On the floor, under everyone: each Stomper's ring and each crack (the Colossus's looks, ColossusLook.cs).
+        /// On the floor, under everyone: each Stomper's ring and each fissure (the Colossus's looks, ColossusLook.cs).
         void DrawQuarryFloor(float t)
         {
             foreach (var e in game.Enemies.Values)

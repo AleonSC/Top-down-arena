@@ -4,11 +4,11 @@ using UnityEngine;
 namespace Arena
 {
     /// The Elementalist's Meteor, drawn (Core/Meteor.cs; Docs/MeteorRework.md, "Big One").
-    ///   Held     (DrawMeteor, from DrawZone) the rock hangs over the cursor and grows; its shadow, its reach and the floor cracking under it;
+    ///   Held     (DrawMeteor, from DrawZone) the rock hangs over the cursor and grows; its shadow, its reach and the floor rippling under it;
     ///            loose stones and embers go up to it, and it flares when it's full.
     ///   Let go   it drops: the same rock, faster and faster.
-    ///   Lands    (FxKind.Meteor, DrawMeteorFx) flash, shock, the floor flung up in pieces, fire rolling off it, a column of smoke, and a crater
-    ///            whose cracks cool from white to black. The bigger it had grown (Pos2.X, 0 to 1), the more of all of it.
+    ///   Lands    (FxKind.Meteor, DrawMeteorFx) flash, shock, the floor flung up in pieces, fire rolling off it, a column of smoke, a ripple
+    ///            through the floor and a crater that cools from white to black. The bigger it had grown (Pos2.X, 0 to 1), the more of all of it.
     /// What a screen has of it comes in steps (the snapshot), so where it hangs and how big it is are smoothed here (MtVis).
     /// The body: SpellClips.cs (the raise, CmMove.MeteorDrop) and CmWatch. Top-down keeps a plain ring and rock (DrawMeteorFlat).
     public partial class ArenaApp
@@ -150,14 +150,14 @@ namespace Arena
             AbMeteor(id, at, z, new V2(w.x, w.y) / Mathf.Max(0.12f, w.z), r, t);
         }
 
-        /// What's under it on the floor: its shadow, how far it reaches, the cracks that start to glow (`g`: how far it has grown).
+        /// What's under it on the floor: its shadow, how far it reaches, the floor starting to ripple (`g`: how far it has grown).
         void MtMark(V2 c, float R, float g, float t)
         {
             EfBegin(c);
             EfDown();
             FanGradient(c, R * (0.45f + 0.5f * g), new Rgba(0f, 0f, 0f, 0.2f + 0.45f * g), new Rgba(0f, 0f, 0f, 0f), 40);
             FanGradient(c, R, MtFire.WithAlpha(0.1f), MtFire.WithAlpha(0.16f + 0.16f * g), 48);
-            MtCracks(c, 4f, R * 0.7f, 0.35f + 0.5f * g, g * g, 0.8f, 5, 9);
+            GrHeld(c, R * 0.8f, g * 0.9f, 0.2f + 0.4f * g);
             ZnWarnDisc(c, R, g, ZnLate(g), t, 1f, -1, MtGold);  // (ZoneLook.cs)
             for (int k = 0; k < 4; k++)
             {
@@ -168,44 +168,7 @@ namespace Arena
             EfEnd();
         }
 
-        /// Jagged cracks out from `c`: `heat` 1 white hot to 0 cold, `open` how far they have run.
-        void MtCracks(V2 c, float r0, float R, float heat, float open, float a, int seed, int n = 11)
-        {
-            if (a <= 0.01f || open <= 0.01f)
-                return;
-            Rgba glow = MtEmber.Mix(MtFire, MtRise(heat, 0f, 0.4f)).Mix(MtGold, MtRise(heat, 0.35f, 0.75f)).Mix(MtWhite, MtRise(heat, 0.75f, 1f));
-            float lit = a * Mathf.Min(1f, heat * 2f);
-            const int Joints = 6;
-            for (int i = 0; i < n; i++)
-            {
-                float way = (i + 0.7f * MtRnd(i + seed)) * MathX.Tau / n, len = R * (0.72f + 0.4f * MtRnd(i + seed + 20)) * open;
-                V2 from = c + V2.FromAngle(way) * r0;
-                for (int j = 1; j <= Joints; j++)
-                {
-                    float u = j / (float)Joints, d = r0 + (len - r0) * u;
-                    if (d < r0)
-                        break;
-                    V2 to = c + V2.FromAngle(way + 0.26f * (MtRnd(i * 9 + j + seed) - 0.5f)) * d;
-                    float w = (R * 0.055f + 1.5f) * (1.08f - u);
-                    Line(from, to, w + 2.4f, MtSoot.WithAlpha(0.85f * a));
-                    if (heat > 0.03f)
-                    {
-                        Line(from, to, w, glow.WithAlpha(lit * (1f - 0.35f * u)));
-                        Line(from, to, w * 0.4f, glow.Mix(MtWhite, 0.5f).WithAlpha(a * Mathf.Min(1f, heat * 1.6f) * (1f - 0.5f * u)));
-                    }
-                    if (j == 3 && i % 2 == 0)  // a side crack
-                    {
-                        V2 end = to + V2.FromAngle(way + (MtRnd(i + seed + 3) > 0.5f ? 0.8f : -0.8f)) * (len * 0.24f);
-                        Line(to, end, w * 0.7f + 1.6f, MtSoot.WithAlpha(0.8f * a));
-                        if (heat > 0.03f)
-                            Line(to, end, w * 0.6f, glow.WithAlpha(0.85f * lit));
-                    }
-                    from = to;
-                }
-            }
-        }
-
-        /// What's left: a burnt bowl, cracks cooling from white to black, broken floor pushed up round its lip (`gone`: 1 faded out).
+        /// What's left: a burnt bowl cooling from white to black, broken floor pushed up round its lip (`gone`: 1 faded out).
         void MtCrater(V2 c, float R, float age, float gone, int seed)
         {
             float a = 1f - gone, heat = Mathf.Exp(-age * 1.15f);
@@ -215,7 +178,7 @@ namespace Arena
             EfDown();
             FanGradient(c, R * 0.95f, MtSoot.WithAlpha(0.88f * a), MtSoot.WithAlpha(0f), 44);
             FanGradient(c, R * 0.42f, MtFire.Mix(MtGold, heat).WithAlpha(0.9f * heat * a), MtEmber.WithAlpha(0f), 32);
-            MtCracks(c, R * 0.12f, R * 0.98f, heat, MtOut(age, 0f, 0.12f), a, seed);
+            GrRing(c, R, age, 1.2f);
             EfUp();
             EfEnd();
             const int Lip = 19;
