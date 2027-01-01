@@ -3,95 +3,174 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Lance (Tank Knight): the Breach (Docs/Mockups/lance-rework.html; the motion is LanceMotion.cs, the look Game/LanceLook.cs).
-    ///   - Chain: Jab, Second Jab (quick thrusts, a small shove), Wide Sweep (the shaft swung flat across 150 degrees, batting
-    ///     enemies to your left), Breaching Thrust (a wind-up, a step in, a 205 x 88 px box that shoves 160 px and stuns 1 s).
-    ///     The next press counts once a step is Next of the way through; LanceChainWindow after a step ends without one, the chain
-    ///     starts over. The step and a count of steps share Player.Combo with the Twin Blades (StepOf), and each step moves you
-    ///     forward a little on your own game (LocalLanceStep).
+    /// The Lance (Tank Knight): two stances, changed by a tap of Alt that is a move of its own (Docs/LanceRework.md; the motion is LanceMotion.cs, the look
+    /// Game/LanceLook.cs and, in the 3D view, LanceMoves.cs and LanceFxLook.cs).
+    ///   - Shield stance: Rim Jab, Shield Bash (the nearest punched back into the rest), Wide Sweep (the shaft swung flat across, batting enemies to your left),
+    ///     Breaching Thrust (a wind-up, a step in, a 205 x 88 px box that shoves 160 px and stuns 1 s).
+    ///   - Rush stance (Player.LanceRush): Running Thrust, Hoist (one lifted on the point and thrown into the rest: LanceRun), Ride Through (a dash that throws
+    ///     them to both sides), Timber (the lance felled along a line: launches).
+    ///     The next press counts once a move is Next of the way through; LanceChainWindow after a move ends without one, the chain
+    ///     starts over. The step and a count of steps share Player.Combo with the Twin Blades (StepOf), and most moves carry you
+    ///     forward on your own game (LocalLanceStep).
+    ///   - Alt (the weapon-action key), each way ready again on its own: into Rush, Pole Vault (over their heads, landing point first); into Shield, Hook & Haul
+    ///     (the lance shoots out to the enemy nearest your cursor, up to HookRange, and hauls it onto the shield: a bash; your next press is then the
+    ///     Breaching Thrust, Player.LancePrimed).
     ///   - Impact: an enemy a Lance swing shoved that is still sliding fast (ImpactArmed px or more of the push left) and meets
     ///     another enemy: both take ImpactDmg and the one it hits slides on with ImpactCarry of the push (armed too, so a good
     ///     shove bowls a line). Into a wall: WallImpactDmg and a WallImpactStun. Heavy enemies and bosses aren't
     ///     shoved, so they never take it (Knock.cs calls in from TickKnock).
-    ///   - Alt (the weapon-action key): Hook & Haul. The lance shoots out to the enemy nearest your cursor (up to HookRange),
-    ///     hooks it and hauls it to your tip, stunned; your next press is the Breaching Thrust (Player.LancePrimed).
     public partial class Game
     {
         public const float LanceChainWindow = 0.7f;
         public const float LanceJabHalfWidth = 16f, LanceJabKnock = 30f, LanceSweepKnock = 85f;
-        public const int LanceSweepSteps = 8;
+        public const int LanceSweepSteps = 8, LanceRideSteps = 7;
         public const float BreachExtraReach = 27f, BreachHalfWidth = 44f, BreachKnock = 160f, BreachStun = 1f;
-        public static readonly float[] LanceMult = { 1f, 1f, 16f / 14f, 40f / 14f };  // each step against the weapon's Damage (14, 14, 16, 40)
-        public const float HookRange = 260f, HookMult = 10f / 14f, HookStun = 0.8f, HookHold = 62f, HookCooldown = 4f, HookMiss = 200f;
+        public const float LanceBashReach = 130f, LanceBashArc = 70f, LanceBashKnock = 80f, LanceBashStun = 0.4f, LanceRunHalfWidth = 20f, LanceRunKnock = 55f;
+        public const float HoistReach = 156f, HoistHalfWidth = 26f, HoistRadius = 62f, HoistKnock = 50f, LanceRideReach = 120f, LanceRideHalfWidth = 32f, LanceRideKnock = 72f, LanceRideStun = 0.5f;
+        public const float TimberExtraReach = 72f, TimberHalfWidth = 30f, TimberKnock = 44f, TimberLaunch = 0.6f, VaultReach = 104f, VaultHalfWidth = 40f, VaultKnock = 76f, VaultStun = 0.5f;
+        /// Each move against the weapon's Damage (14), by LanceMove - 1: 14, 12, 16, 40; 16, 20, 24, 44; Pole Vault 22; Hook & Haul 10, and 10 more with the bash.
+        public static readonly float[] LanceMult = { 1f, 12f / 14f, 16f / 14f, 40f / 14f, 16f / 14f, 20f / 14f, 24f / 14f, 44f / 14f, 22f / 14f, 10f / 14f };
+        public const float HookRange = 260f, HookStun = 0.8f, HookHold = 62f, HookCooldown = 4f, HookMiss = 200f, VaultCooldown = 4f;
         public const float ImpactArmed = 34f, ImpactDmg = 10f, ImpactCarry = 0.7f, WallImpactDmg = 18f, WallImpactStun = 0.8f, ImpactFxTime = 1.1f;
-        public static readonly Rgba LanceGlow = new Rgba(0.59f, 0.83f, 1f), LanceImpactCol = new Rgba(1f, 0.65f, 0.28f);
+        public static readonly Rgba LanceGlow = new Rgba(0.59f, 0.83f, 1f), LanceEmber = new Rgba(1f, 0.68f, 0.32f), LanceImpactCol = new Rgba(1f, 0.65f, 0.28f);
 
-        class HookRun
+        /// A hook out after an enemy, or one on the Hoist's point.
+        class LanceRun
         {
             public int Owner, Target;
+            public LanceMove Move;
             public V2 Dir;
-            public float T;
+            public float T, Dmg;
+            public bool Caught;
         }
 
-        readonly List<HookRun> hookRuns = new List<HookRun>();
-        float hookLocalCd;  // your own game: until the key throws again (the host checks its own)
-        public float LanceHookCd => hookLocalCd;
+        readonly List<LanceRun> lanceRuns = new List<LanceRun>();
+        float hookLocalCd, vaultLocalCd, lanceSwitchT;  // your own game: until the key does each again, and until the one playing is over (the host checks its own)
+        /// How long until a tap of Alt works (your own game): the move it would do now.
+        public float LanceAltCd(Player me) => me.LanceRush ? hookLocalCd : vaultLocalCd;
+        public static float LanceAltCooldown(Player p) => p.LanceRush ? HookCooldown : VaultCooldown;
+        static Rgba LanceColor(Player p) => p.LanceRush ? LanceEmber : LanceGlow;
 
-        /// Host: one press of the primary with the Lance (from FireKnightWeapon): the next step of the chain.
+        /// WeaponDef.Range: how far the next press reaches.
+        static float LanceRange(Game g, Player p, WeaponDef w, int extra)
+        {
+            int last = TwinBladesMotion.StepOf(p.Combo);
+            switch (LanceMotion.Chain(p.LanceRush, p.LancePrimed ? 4 : last >= 1 && last < 4 ? last + 1 : 1))
+            {
+                case LanceMove.ShieldBash: return MeleeReach(p, LanceBashReach);
+                case LanceMove.BreachingThrust: return MeleeReach(p, w.Reach + BreachExtraReach + w.Grow * extra);
+                case LanceMove.Hoist: return MeleeReach(p, HoistReach);
+                case LanceMove.Timber: return MeleeReach(p, w.Reach + TimberExtraReach + w.Grow * extra);
+                default: return MeleeReach(p, w.Reach);
+            }
+        }
+
+        /// Host: one press of the primary with the Lance (from FireKnightWeapon): the next move of the stance's chain.
         void FireLance(Player p, float aim, float dmg, int extra)
         {
             var w = p.Weapon;
             int last = TwinBladesMotion.StepOf(p.Combo);
             int step = p.LancePrimed ? 4 : last >= 1 && last < 4 && p.ComboT > 0f ? last + 1 : 1;
             p.LancePrimed = false;
+            var m = LanceMotion.Chain(p.LanceRush, step);
             int count = ((p.Combo >> 3) + 1) & 31;
             p.Combo = (count << 3) | step;
-            var d = LanceMotion.Steps[step - 1];
+            var d = LanceMotion.Of(m);
             p.ComboT = d.Dur + LanceChainWindow;
             p.FireCd = d.Dur * d.Next / FireRate(p);
-            float hit = w.Damage * dmg * LanceMult[step - 1], reach = w.Reach, half = 0f;
-            switch (step)
+            float hit = w.Damage * dmg * LanceMult[(int)m - 1], reach = w.Reach, half = 0f;
+            var cry = Sfx.None;  // (the move's own sound, from the press)
+            switch (m)
             {
-                case 1:
-                case 2:
-                {
-                    var s = LanceSwing(p, aim, w.Reach, 0f, hit, d.Dur * LanceMotion.JabHit, step, Sfx.LanceJab);
-                    s.HalfWidth = LanceJabHalfWidth;
-                    s.Knock = LanceJabKnock;
-                    s.Thrust = true;
+                case LanceMove.RimJab:
+                    LanceBox(p, aim, reach, LanceJabHalfWidth, hit, LanceMotion.JabHit, m, LanceJabKnock, Sfx.LanceJab);
                     break;
-                }
-                case 3:
+                case LanceMove.ShieldBash:
+                    reach = LanceBashReach;
+                    LanceBash(p, aim, hit, LanceMotion.BashHit, m, LanceBashKnock);
+                    break;
+                case LanceMove.WideSweep:
                     reach = LanceSweep(p, aim, hit, d);
                     break;
-                default:
+                case LanceMove.BreachingThrust:
                 {
-                    reach = w.Reach + BreachExtraReach + w.Grow * extra;
+                    reach += BreachExtraReach + w.Grow * extra;
                     half = BreachHalfWidth + 12f * extra;
-                    var s = LanceSwing(p, aim, reach, 0f, hit, d.Dur * LanceMotion.BreachHit, step, Sfx.None);  // (its sound plays from the click, wind-up and all)
-                    s.HalfWidth = half;
-                    s.Knock = (BreachKnock + 60f * extra) * p.Stats.BreachKnockMult;  // Breacher: farther
+                    var s = LanceBox(p, aim, reach, half, hit, LanceMotion.BreachHit, m, (BreachKnock + 60f * extra) * p.Stats.BreachKnockMult, Sfx.None);  // Breacher: farther
                     s.Stun = BreachStun;
                     s.Heavy = true;
-                    s.Thrust = true;
+                    cry = Sfx.LanceBreach;
+                    break;
+                }
+                case LanceMove.RunningThrust:
+                    LanceBox(p, aim, reach, LanceRunHalfWidth, hit, LanceMotion.RunHit, m, LanceRunKnock, Sfx.LanceJab);
+                    break;
+                case LanceMove.Hoist:
+                    reach = HoistReach;
+                    lanceRuns.Add(new LanceRun { Owner = p.Id, Move = m, Target = -1, Dir = V2.FromAngle(aim), Dmg = hit });
+                    break;
+                case LanceMove.RideThrough:
+                {
+                    int group = ++sweepCount;  // (each enemy is hit once, as the point gets to it)
+                    reach = LanceRideReach;
+                    for (int i = 0; i < LanceRideSteps; i++)
+                    {
+                        var s = LanceBox(p, aim, reach, LanceRideHalfWidth, hit, LanceMotion.RideFrom + (LanceMotion.RideTo - LanceMotion.RideFrom) * i / (LanceRideSteps - 1), m, LanceRideKnock,
+                            i == 0 ? Sfx.LanceSweep : Sfx.None);
+                        s.Sweep = group;
+                        s.Stun = LanceRideStun;
+                    }
+                    break;
+                }
+                default:
+                {
+                    reach += TimberExtraReach + w.Grow * extra;
+                    half = TimberHalfWidth + 12f * extra;
+                    var s = LanceBox(p, aim, reach, half, hit, LanceMotion.TimberHit, m, TimberKnock + 30f * extra, Sfx.HammerSlam);
+                    s.Launch = TimberLaunch;
+                    s.Heavy = true;
                     break;
                 }
             }
-            // The whole move, drawn from its age: Radius carries who and which step, the colour's alpha the Breaching Thrust's half width.
-            BroadcastFx(FxKind.LanceStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), LanceGlow.WithAlpha(half / 100f), p.Id * 10 + step,
-                d.Dur + LanceMotion.Recover, step == 4 ? Sfx.LanceBreach : Sfx.None);
+            LanceStepFx(p, aim, reach, half, m, cry);
         }
 
-        /// One hit of a step. `sound` plays as it lands (Sfx.None: nothing).
-        Swing LanceSwing(Player p, float aim, float reach, float arcDeg, float dmg, float delay, int step, Sfx sound)
+        /// The whole move, drawn from its age: Radius carries who and which move, the colour's alpha the half width of a finisher.
+        void LanceStepFx(Player p, float aim, float reach, float half, LanceMove m, Sfx sound)
+        {
+            BroadcastFx(FxKind.LanceStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), LanceColor(p).WithAlpha(half / 100f), p.Id * 16 + (int)m,
+                LanceMotion.Of(m).Dur + (m == LanceMove.Timber ? 1f : LanceMotion.Recover), sound);
+        }
+
+        /// One hit of a move, `at` of the move's own time in. `sound` plays as it lands (Sfx.None: nothing).
+        Swing LanceSwing(Player p, float aim, float reach, float arcDeg, float dmg, float at, LanceMove m, Sfx sound)
         {
             var s = NewSwing(p, aim, reach, arcDeg, dmg);
-            s.Delay = delay;
-            s.NoFx = true;  // the step's own effect draws it
-            s.LanceKind = (byte)step;
+            s.Delay = LanceMotion.At(m, at);
+            s.NoFx = true;  // the move's own effect draws it
+            s.LanceKind = (byte)m;
             s.Sound = sound;
+            s.StarStun = true;
             QueueSwing(s);
             return s;
+        }
+
+        /// A hit down the lance: a box `half` either side of the aim.
+        Swing LanceBox(Player p, float aim, float reach, float half, float dmg, float at, LanceMove m, float knock, Sfx sound)
+        {
+            var s = LanceSwing(p, aim, reach, 0f, dmg, at, m, sound);
+            s.HalfWidth = half;
+            s.Knock = knock;
+            s.Thrust = true;
+            return s;
+        }
+
+        /// The shield punched out at what's in front.
+        void LanceBash(Player p, float aim, float dmg, float at, LanceMove m, float knock)
+        {
+            var s = LanceSwing(p, aim, LanceBashReach, LanceBashArc, dmg, at, m, Sfx.VowBash);
+            s.Knock = knock;
+            s.Stun = LanceBashStun;
         }
 
         /// The Wide Sweep: LanceSweepSteps cones that follow the lance across, each landing when the motion has the lance there
@@ -100,17 +179,18 @@ namespace Arena
         float LanceSweep(Player p, float aim, float hit, TwinBladesMotion.Step d)
         {
             int group = ++sweepCount;
-            float a0 = LanceMotion.At(d, d.Dur * LanceMotion.SweepFrom).Rb, a1 = LanceMotion.At(d, d.Dur * LanceMotion.SweepTo).Rb;
-            float gap = Math.Abs(a1 - a0) / (LanceSweepSteps - 1), u = LanceMotion.SweepFrom, reach = 0f;
+            float from = LanceMotion.At(LanceMove.WideSweep, LanceMotion.SweepFrom), to = LanceMotion.At(LanceMove.WideSweep, LanceMotion.SweepTo);
+            float a0 = LanceMotion.At(d, from).Rb, a1 = LanceMotion.At(d, to).Rb;
+            float gap = Math.Abs(a1 - a0) / (LanceSweepSteps - 1), t = from, reach = 0f;
             for (int i = 0; i < LanceSweepSteps; i++)
             {
                 float target = a0 + (a1 - a0) * i / (LanceSweepSteps - 1);
-                while (u < LanceMotion.SweepTo && (a1 < a0 ? LanceMotion.At(d, d.Dur * u).Rb > target : LanceMotion.At(d, d.Dur * u).Rb < target))
-                    u += 0.004f;
-                var m = LanceMotion.At(d, d.Dur * u);
+                while (t < to && (a1 < a0 ? LanceMotion.At(d, t).Rb > target : LanceMotion.At(d, t).Rb < target))
+                    t += 0.002f;
+                var m = LanceMotion.At(d, t);
                 V2 tip = V2.FromAngle(m.Ra) * m.Rr + V2.FromAngle(m.Rb) * LanceMotion.Len;  // off the aim, from your centre
                 reach = Math.Max(reach, tip.Length);
-                var s = LanceSwing(p, aim + tip.Angle, tip.Length, gap * 1.15f * 180f / MathX.Pi, hit, d.Dur * u, 3, i == 0 ? Sfx.LanceSweep : Sfx.None);
+                var s = LanceSwing(p, aim + tip.Angle, tip.Length, gap * 1.15f * 180f / MathX.Pi, hit, t * LanceMotion.ShieldPace, LanceMove.WideSweep, i == 0 ? Sfx.LanceSweep : Sfx.None);
                 s.Sweep = group;
                 s.Knock = LanceSweepKnock;
                 s.LanceAcross = aim + m.Rb + (a1 < a0 ? -1f : 1f) * MathX.Pi / 2f;
@@ -119,59 +199,148 @@ namespace Arena
         }
 
         /// Host, from LandSwing: which way a Lance swing pushes what it hit. The thrusts drive straight ahead; the Wide Sweep bats
-        /// along its swing, a little outward.
+        /// along its swing, a little outward; Ride Through and Timber throw to both sides of their line.
         static V2 LanceKnockDir(Swing s, V2 away, V2 dir)
         {
-            if (s.LanceKind == 3)
+            switch ((LanceMove)s.LanceKind)
             {
-                V2 across = V2.FromAngle(s.LanceAcross) * 0.7f + (away.IsZero ? dir : away) * 0.45f;
-                return across.Normalized();
+                case LanceMove.WideSweep:
+                    return (V2.FromAngle(s.LanceAcross) * 0.7f + (away.IsZero ? dir : away) * 0.45f).Normalized();
+                case LanceMove.ShieldBash:
+                case LanceMove.HookHaul:
+                    return (dir + (away.IsZero ? dir : away) * 0.5f).Normalized();
+                case LanceMove.RideThrough:
+                case LanceMove.Timber:
+                {
+                    V2 side = new V2(-dir.Y, dir.X);
+                    return (side * (Dot(away, side) < 0f ? -0.88f : 0.88f) + dir * 0.45f).Normalized();
+                }
+                default:
+                    return dir;
             }
-            return dir;
         }
 
-        /// Host: a Lance step (1-4) or the hook (5) hit `hits` enemies. Sent as an effect that draws nothing: it carries the hit's
+        static bool LanceHeavy(LanceMove m) => m == LanceMove.BreachingThrust || m == LanceMove.Timber || m == LanceMove.PoleVault;
+
+        /// Host: a Lance move (LanceMove; HookHaul: the hook catching) hit `hits` enemies. Sent as an effect that draws nothing: it carries the hit's
         /// sound, and the knight's own game holds the picture and shakes (Game/Juice.cs, LanceHitFeel).
-        void LanceHitCue(Player p, int kind, int hits)
+        void LanceHitCue(Player p, LanceMove m, int hits, bool haul = false)
         {
-            BroadcastFx(FxKind.LanceHit, p.Pos, new V2(p.Id, kind), LanceGlow, hits, 0.2f, kind == 5 ? Sfx.LanceHaul : kind == 4 ? Sfx.LanceHitHeavy : Sfx.LanceHitSfx);
+            BroadcastFx(FxKind.LanceHit, p.Pos, new V2(p.Id, (int)m), LanceGlow, hits, 0.2f, haul ? Sfx.LanceHaul : LanceHeavy(m) ? Sfx.LanceHitHeavy : Sfx.LanceHitSfx);
         }
 
-        /// Host, every tick: the hook's cooldown, hooks landing.
+        /// Host, every tick: the Alt's cooldowns, hooks landing, one on the Hoist's point.
         void TickLance(float dt)
         {
             foreach (var p in Players.Values)
             {
                 p.LanceHookCd = Math.Max(0f, p.LanceHookCd - dt);
+                p.LanceVaultCd = Math.Max(0f, p.LanceVaultCd - dt);
                 if (p.LancePrimed && (p.Downed || p.Weapon.Id != WeaponId.Lance))
                     p.LancePrimed = false;
+                if (p.LanceRush && p.Weapon.Id != WeaponId.Lance)
+                    p.LanceRush = false;
             }
-            for (int i = hookRuns.Count - 1; i >= 0; i--)
+            for (int i = lanceRuns.Count - 1; i >= 0; i--)
             {
-                var r = hookRuns[i];
+                var r = lanceRuns[i];
                 r.T += dt;
-                if (r.T < LanceMotion.Hook.Dur * LanceMotion.HookHit)
-                    continue;
-                hookRuns.RemoveAt(i);
                 Player p;
-                Enemy e;
-                if (!Players.TryGetValue(r.Owner, out p) || p.Downed || r.Target < 0 || !TryFoe(r.Target, out e) || e.Hp <= 0f)
-                    continue;
-                LandHook(p, e, r.Dir);
+                if (!Players.TryGetValue(r.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.Lance || (r.Move == LanceMove.Hoist ? TickHoist(r, p) : TickHook(r, p)))
+                    lanceRuns.RemoveAt(i);
             }
         }
 
-        /// The hook catches: the enemy is hurt, stunned (not bosses) and hauled to your tip (not heavies or bosses), and your next
+        /// True once it's over.
+        bool TickHook(LanceRun r, Player p)
+        {
+            if (r.T < LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHit))
+                return false;
+            Enemy e;
+            if (r.Target >= 0 && TryFoe(r.Target, out e) && e.Hp > 0f)
+                LandHook(p, e, r.Dir);
+            return true;
+        }
+
+        /// Hoist: the nearest on the lance's line is caught, heaved up over your head and thrown down into whoever is ahead: an Impact for all of them. Heavy
+        /// enemies and bosses stay where they are, and take the Impact there.
+        bool TickHoist(LanceRun r, Player p)
+        {
+            Enemy e;
+            if (r.Target < 0)
+            {
+                if (r.T < LanceMotion.At(LanceMove.Hoist, LanceMotion.HoistCatch))
+                    return false;
+                e = HoistTarget(p, r.Dir);
+                if (e == null)
+                    return true;
+                r.Target = e.Id;
+                r.Caught = !Heavy(e) && e.Stand == null;
+                WeaponHurt(e, r.Dmg, p.Id);
+                ModHit(e, p.Id, r.Dmg, Defs.KnightSlash, r.Dir);
+                if (r.Caught)
+                    BroadcastFx(FxKind.LanceHoist, e.Pos, new V2(e.Id, p.Id), LanceEmber, 1f, LanceMotion.Of(LanceMove.Hoist).Dur, Sfx.LanceSweep);
+                LanceHitCue(p, LanceMove.Hoist, 1);
+            }
+            V2 at = ClampToArena(p.Pos + r.Dir * LanceMotion.HoistAt(r.T).X, 14f);
+            bool there = TryFoe(r.Target, out e) && e.Hp > 0f;
+            if (!r.Caught && there)
+                at = e.Pos;
+            else if (there)
+            {
+                e.KnockLeft = V2.Zero;
+                e.ImpactBy = 0;
+                Stun(e, 0.25f);
+                e.Pos = PushOutOfSolids(at, e.Radius * 0.8f);
+            }
+            if (r.T < LanceMotion.At(LanceMove.Hoist, LanceMotion.HoistLand))
+                return false;
+            float dmg = ImpactDmg * p.Stats.DmgMult * p.Stats.ImpactMult;
+            foreach (var g in FoesInCircle(at, HoistRadius, by: p.Id))
+            {
+                WeaponHurt(g, dmg, p.Id);
+                if (Heavy(g))
+                    continue;
+                Stun(g, LanceBashStun);
+                if (g != e)
+                {
+                    ShoveFrom(g, at, HoistKnock, r.Dir);
+                    g.ImpactBy = p.Id + 1;
+                    g.ImpactLast = there ? e.Id : -1;
+                }
+            }
+            BroadcastFx(FxKind.LanceImpact, at, new V2(r.Target, -3), LanceImpactCol, dmg, ImpactFxTime, Sfx.LanceImpactSfx);
+            return true;
+        }
+
+        /// The nearest enemy on the lance's line, within HoistReach.
+        Enemy HoistTarget(Player p, V2 dir)
+        {
+            Enemy best = null;
+            float bd = float.MaxValue, reach = MeleeReach(p, HoistReach);
+            foreach (var e in AllFoes(by: p.Id))
+            {
+                if (!Targetable(e) || e.SpawnT > 0f)
+                    continue;
+                V2 d = e.Pos - p.Pos;
+                float along = Dot(d, dir), off = Math.Abs(d.X * dir.Y - d.Y * dir.X);
+                if (along < -e.Radius || along > reach + e.Radius || off > HoistHalfWidth + e.Radius || along >= bd || BlocksShot(e, p.Pos))
+                    continue;
+                bd = along;
+                best = e;
+            }
+            return best;
+        }
+
+        /// The hook catches: the enemy is hurt, stunned (not bosses) and hauled to your shield (not heavies or bosses), and your next
         /// press is the Breaching Thrust.
         void LandHook(Player p, Enemy e, V2 dir)
         {
-            float dmg = p.Weapon.Damage * p.Stats.DmgMult * HookMult;
+            float dmg = p.Weapon.Damage * p.Stats.DmgMult * LanceMult[(int)LanceMove.HookHaul - 1];
             WeaponHurt(e, dmg, p.Id);
             ModHit(e, p.Id, dmg, Defs.KnightSlash, dir * -1f);
             if (!e.Def.IsBoss)
-            {
-                Hold(e, HookStun);
-            }
+                Stun(e, HookStun);
             if (!Heavy(e))
             {
                 V2 to = ClampToArena(p.Pos + dir * HookHold, e.Radius);
@@ -180,7 +349,7 @@ namespace Arena
                 KnockEnemy(e, to - e.Pos);
             }
             p.LancePrimed = true;
-            LanceHitCue(p, 5, 1);
+            LanceHitCue(p, LanceMove.HookHaul, 1, true);
         }
 
         /// The enemy Hook & Haul from `p` aimed at `aimAt` goes for: the one nearest the aim point within HookRange of `p`, or null.
@@ -202,30 +371,58 @@ namespace Arena
             return best;
         }
 
-        /// Host: the weapon-action key with the Lance, aimed at `aimAt`: Hook & Haul, if it is ready.
-        void HostLanceHook(Player p, V2 aimAt)
+        /// Host: a tap of the weapon-action key with the Lance, aimed at `aimAt`: the move that changes stance, if it is ready.
+        void HostLanceAlt(Player p, V2 aimAt)
         {
-            if (p.Weapon.Id != WeaponId.Lance || p.LanceHookCd > 0f || p.Downed || p.StunT > 0f || p.ParryActive || State == MatchState.GameOver)
+            if (p.Weapon.Id != WeaponId.Lance || (p.LanceRush ? p.LanceHookCd : p.LanceVaultCd) > 0f || p.Downed || p.StunT > 0f || p.ParryActive || State == MatchState.GameOver)
                 return;
+            LanceCancel(p);  // a move still winding up never lands
+            p.LanceRush = !p.LanceRush;
+            p.Combo &= ~7;
+            p.ComboT = 0f;
+            p.LancePrimed = false;
+            var m = p.LanceRush ? LanceMove.PoleVault : LanceMove.HookHaul;
+            var d = LanceMotion.Of(m);
+            p.FireCd = Math.Max(p.FireCd, d.Dur * d.Next);
+            V2 to = aimAt - p.Pos;
+            float unit = p.Weapon.Damage * p.Stats.DmgMult;
+            if (m == LanceMove.PoleVault)
+            {
+                V2 ahead = to.Length > 1f ? to.Normalized() : V2.FromAngle(p.Aim);
+                p.LanceVaultCd = VaultCooldown;
+                p.InvulnT = Math.Max(p.InvulnT, LanceMotion.At(m, LanceMotion.VaultHit));  // (over their heads)
+                var s = LanceBox(p, ahead.Angle, VaultReach, VaultHalfWidth, unit * LanceMult[(int)m - 1], LanceMotion.VaultHit, m, VaultKnock, Sfx.LeapSlamLand);
+                s.Stun = VaultStun;
+                s.Heavy = true;
+                LanceStepFx(p, ahead.Angle, VaultReach, 0f, m, Sfx.LeapSlamJump);
+                return;
+            }
             var e = HookTarget(p, aimAt);
-            V2 to = (e != null ? e.Pos : aimAt) - p.Pos;
+            if (e != null)
+                to = e.Pos - p.Pos;
             V2 dir = to.Length > 1f ? to.Normalized() : V2.FromAngle(p.Aim);
             p.LanceHookCd = HookCooldown;
-            p.FireCd = Math.Max(p.FireCd, LanceMotion.Hook.Dur * LanceMotion.Hook.Next);
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.LanceKind > 0 && s.Delay > 0f);  // a step still winding up never lands
-            hookRuns.Add(new HookRun { Owner = p.Id, Target = e != null ? e.Id : -1, Dir = dir });
+            lanceRuns.Add(new LanceRun { Owner = p.Id, Move = m, Target = e != null ? e.Id : -1, Dir = dir });
+            LanceBash(p, dir.Angle, unit * LanceMult[(int)m - 1], LanceMotion.HookBash, m, LanceBashKnock);
             // The throw and the haul, drawn from its age: Pos2 is where the enemy stood (or the aim point on a miss).
-            BroadcastFx(FxKind.LanceHook, p.Pos, e != null ? e.Pos : p.Pos + dir * HookMiss, LanceGlow, p.Id * 10 + (e != null ? 1 : 0),
-                LanceMotion.Hook.Dur + LanceMotion.Recover, Sfx.LanceHookOut);
+            BroadcastFx(FxKind.LanceHook, p.Pos, e != null ? e.Pos : p.Pos + dir * HookMiss, LanceGlow, p.Id * 16 + (e != null ? 1 : 0),
+                d.Dur + LanceMotion.Recover, Sfx.LanceHookOut);
         }
 
-        /// Raising the parry cancels the chain: back to the Jab, a step still winding up never lands (a primed thrust is kept).
+        /// What `p` has still winding up never lands, and nobody is on the point.
+        void LanceCancel(Player p)
+        {
+            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.LanceKind > 0 && s.Delay > 0f);
+            lanceRuns.RemoveAll(r => r.Owner == p.Id && !r.Caught);
+        }
+
+        /// Raising the parry cancels the chain: back to its first move, one still winding up never lands (a primed thrust is kept).
         void ResetLanceChain(Player p)
         {
             p.Combo &= ~7;
             p.ComboT = 0f;
             p.FireCd = 0f;
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.LanceKind > 0 && s.Delay > 0f);
+            LanceCancel(p);
         }
 
         // --- Impact (from TickKnock) ------------------------------------------------------------------------------
@@ -269,7 +466,7 @@ namespace Arena
             float dmg = WallImpactDmg * (owner != null ? owner.Stats.DmgMult * owner.Stats.ImpactMult : 1f);
             e.KnockLeft = V2.Zero;
             e.KnockSpeed = 0f;
-            Hold(e, WallImpactStun);
+            Stun(e, WallImpactStun);
             WeaponHurt(e, dmg, e.ImpactBy - 1);
             BroadcastFx(FxKind.LanceImpact, at, new V2(e.Id, -1), LanceImpactCol, dmg, ImpactFxTime, Sfx.LanceWall);
             e.ImpactBy = 0;
@@ -282,11 +479,12 @@ namespace Arena
         float lanceStepWait = -1f, lanceStepFwd, lanceStepTime;
         V2 lanceStepDir;
 
-        /// Each step moves you forward a little while it plays (the host counts the steps; a change in the count is a new one):
-        /// from LanceMotion.MoveFrom to MoveTo of the step, as the mockup's.
+        /// Most moves carry you forward while they play (the host counts the steps; a change in the count is a new one).
         void LocalLanceStep(Player me, float dt)
         {
             hookLocalCd = Math.Max(0f, hookLocalCd - dt);
+            vaultLocalCd = Math.Max(0f, vaultLocalCd - dt);
+            lanceSwitchT = Math.Max(0f, lanceSwitchT - dt);
             if (lanceStepWait >= 0f && (lanceStepWait -= dt) < 0f)
                 StartLanceStep(me);
             int count = me.Combo >> 3;
@@ -302,11 +500,16 @@ namespace Arena
             int step = TwinBladesMotion.StepOf(me.Combo);
             if (step < 1 || step > 4 || me.Downed || me.StunT > 0f || me.Parrying || KatanaStriking)
                 return;
-            var d = LanceMotion.Steps[step - 1];
-            lanceStepDir = V2.FromAngle(me.Aim);
-            lanceStepFwd = d.Fwd;
-            lanceStepTime = d.Dur * (LanceMotion.MoveTo[step - 1] - LanceMotion.MoveFrom[step - 1]);
-            lanceStepWait = d.Dur * LanceMotion.MoveFrom[step - 1];
+            LanceCarries(LanceMotion.Chain(me.LanceRush, step), V2.FromAngle(me.Aim));
+        }
+
+        /// A move of yours that has begun: when and how far it takes you.
+        void LanceCarries(LanceMove m, V2 dir)
+        {
+            lanceStepDir = dir;
+            lanceStepFwd = LanceMotion.Of(m).Fwd;
+            lanceStepTime = LanceMotion.MoveTime(m);
+            lanceStepWait = LanceMotion.MoveFrom(m);
         }
 
         void StartLanceStep(Player me)
@@ -320,12 +523,19 @@ namespace Arena
             DashT = to.DistanceTo(me.Pos) / dashSpeed;
         }
 
-        /// Your own game: the weapon-action key with the Lance. True when it threw (and the key is used up).
-        bool LocalLanceHook(Player me, V2 aimAt, bool pressed)
+        /// Your own game: a tap of the weapon-action key with the Lance. True when it did its move (and the key is used up).
+        bool LocalLanceAlt(Player me, V2 aimAt, bool pressed)
         {
-            if (me.Weapon.Id != WeaponId.Lance || !pressed || hookLocalCd > 0f || me.Downed || me.StunT > 0f)
+            if (me.Weapon.Id != WeaponId.Lance || !pressed || LanceAltCd(me) > 0f || lanceSwitchT > 0f || me.Downed || me.StunT > 0f || me.Parrying)
                 return false;
-            hookLocalCd = HookCooldown;
+            V2 to = aimAt - me.Pos;
+            var m = me.LanceRush ? LanceMove.HookHaul : LanceMove.PoleVault;
+            if (me.LanceRush)
+                hookLocalCd = HookCooldown;
+            else
+                vaultLocalCd = VaultCooldown;
+            lanceSwitchT = LanceMotion.Of(m).Dur * LanceMotion.Of(m).Next;
+            LanceCarries(m, to.Length > 1f ? to.Normalized() : V2.FromAngle(me.Aim));
             if (IsHost)
                 HostWeaponDash(MyId, WeaponAlt.Hook, aimAt);
             else
@@ -338,11 +548,15 @@ namespace Arena
             return true;
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Hook & Haul an enemy just out of reach, then Fire is the Breaching Thrust
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): into Rush, a vault onto one just out of reach while there's health for it; back to the Shield, a hook on one at range,
+        /// or whenever it's hurt or shot at.
         static bool LanceBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var e = v.ShootAt;
-            return e != null && !e.Def.IsBoss && v.ShootD > 110f && v.ShootD < HookRange - 10f && g.Tap(true, HookCooldown + 0.2f);
+            bool hurt = v.Me.Hp < v.Me.MaxHp * 0.5f || v.Incoming >= 3;
+            if (!v.Me.LanceRush)
+                return e != null && !hurt && v.ShootD > 130f && v.ShootD < 300f && g.Tap(true, VaultCooldown + 0.2f);
+            return e != null && v.ShootD < HookRange - 10f && (hurt || !e.Def.IsBoss && v.ShootD > 130f) && g.Tap(true, HookCooldown + 0.2f);
         }
     }
 }

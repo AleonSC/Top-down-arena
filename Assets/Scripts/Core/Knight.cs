@@ -51,10 +51,11 @@ namespace Arena
         public bool LightRadiant;     // a Radiant Noon's column: double the healing, a ward on everyone in it
         public byte BoneStep;         // a Bone Guard combo step (1 Sweep, 2 Backhand, 3 Crush; BoneGuard.cs): its hits mark and charge
         public byte CenserStep;       // a Censer step (1-3; Censer.cs): its hits light Embers, and it leaves incense as it lands
-        public byte LanceKind;        // a Lance step (1-4; Lance.cs): its hits are cued and spark, and what it shoves can Impact; Hook & Haul takes back one still winding up
+        public byte LanceKind;        // a Lance move (LanceMove; Lance.cs): its hits are cued and spark, and what it shoves can Impact; the stance change takes back one still winding up
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
         public byte Ham;              // a Warhammer step (1 Sweep, 2 Upswing, 3 Slam; Warhammer.cs): its hit cue and push, and the parry takes back one still winding up
-        public byte Halberd;          // a Reaper's Wheel step (1-4; Halberd.cs): the parry takes back one still winding up
+        public byte Halberd;          // a Halberd move (HbMove, or Game.HbHit...; Halberd.cs): its marks, and the parry and the switch take back one still winding up
+        public bool Slice;            // a later part of the same move (a Halberd cut lands in slices): its first stands for it in the accuracy
         public byte Bulwark;          // a Bulwark Barrier hit (1-4 the chain, 6 Repulse; BulwarkBarrier.cs): the parry takes back a chain step still winding up
         public byte Knuckle;          // an Arc Knuckles hit (its KnuckleMove; ArcKnuckles.cs): the parry takes back one still winding up
         public bool Nun;              // a Nunchaku hit (Nunchaku.cs): a stick landing sounds Sfx.NunHit
@@ -85,10 +86,6 @@ namespace Arena
         /// The Warhammer's slam radius for this player: Reach upgrades widen it, and Quake Hammer.
         public static float HammerR(Player p) => HammerRadius * MeleeReach(p, p.Weapon.Reach) / p.Weapon.Reach * p.Stats.HammerAreaMult;
 
-        // The Halberd's sweeps (Reaper's Wheel steps 1 and 2; Halberd.cs): a thin 18-degree cone swept across 80 degrees in six steps.
-        public const int HalberdSteps = 6;
-        const float HalberdSweep = 0.7f, HalberdConeDeg = 18f;
-        public const float HalberdStepTime = 0.035f;
         int sweepCount;
 
         // --- Weapons ------------------------------------------------------------------
@@ -126,7 +123,7 @@ namespace Arena
                     FireBulwark(p, aim, dmg, extra);  // the chain's next step, or Repulse while braced (BulwarkBarrier.cs)
                     break;
                 case WeaponId.Halberd:
-                    FireHalberd(p, aim, dmg, extra);  // Reaper's Wheel's next step (Halberd.cs)
+                    FireHalberd(p, aim, dmg, extra);  // the stance's next step (Halberd.cs)
                     break;
                 case WeaponId.Quarterstaff:
                     FireQuarterstaff(p, aim, dmg, extra);  // Sweep, Return Sweep, Lantern Slam (Quarterstaff.cs)
@@ -259,7 +256,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0 || s.Halberd > 0) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.ClawSide != 0f)
@@ -355,10 +352,12 @@ namespace Arena
                 hits.RemoveRange(s.MaxTargets, hits.Count - s.MaxTargets);
             }
 
+            bool news = s.Halberd == 0 || hits.Count > 0 && HalberdLands(p, s, hits);  // a mark on each, what Hook caught, where Whirl sends them (Halberd.cs)
             if (s.FromWeapon)  // the session's accuracy counts the weapon's swings, not an ability's
             {
-                p.Run.ShotsFired++;
-                if (hits.Count > 0)
+                if (!s.Slice)
+                    p.Run.ShotsFired++;
+                if (hits.Count > 0 && news && s.Halberd != HbHitWheel && s.Halberd != HbHitRend)
                     p.Run.ShotsHit++;
             }
             if (s.LightKind > 0)  // a Lightbringer cut or strike: the gauge and the strike's healing (Lightbringer.cs)
@@ -376,7 +375,7 @@ namespace Arena
             if (s.Ham > 0)
                 HammerLands(p, s, hits);  // a mark on what the Warhammer struck, and its sound (Warhammer.cs)
             if (hits.Count > 0 && s.LanceKind > 0)
-                LanceHitCue(p, s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
+                LanceHitCue(p, (LanceMove)s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
             if (hits.Count > 0 && s.FromWeapon)
                 MeleeBiteCue(p);  // the ones whose hits sounded like a miss (MeleeHit.cs)
             if (hits.Count > 0 && s.FromWeapon)
@@ -432,7 +431,7 @@ namespace Arena
                         e.ImpactBy = p.Id + 1;
                         e.ImpactLast = -1;
                     }
-                    BroadcastFx(FxKind.LanceSpark, e.Pos, e.Pos + kd, LanceGlow, s.LanceKind == 4 ? 1f : 0.5f, 0.4f, Sfx.None);
+                    BroadcastFx(FxKind.LanceSpark, e.Pos, e.Pos + kd, LanceColor(p), LanceHeavy((LanceMove)s.LanceKind) ? 1f : 0.5f, 0.4f, Sfx.None);
                 }
                 else if (s.Ham > 0)  // the Warhammer's Sweep bats along its swing, the Slam throws out from its middle (Warhammer.cs)
                 {
@@ -610,10 +609,10 @@ namespace Arena
             // Tank
             new WeaponDef { Id = WeaponId.Warhammer, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 60f, Reach = 110f, Grow = 75f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage. The swings reach 20 px further and hit 10% harder", Name = "Warhammer", FireInterval = 0.52f,
                 Desc = "Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.\n\nAlternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown)." },
-            new WeaponDef { Id = WeaponId.Lance, Range = (g, p, w, x) => MeleeReach(p, p.LancePrimed || TwinBladesMotion.StepOf(p.Combo) == 3 ? w.Reach + BreachExtraReach + w.Grow * x : w.Reach), BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust: +30 px reach, 24 px wider and +60 px knockback", Name = "Lance", FireInterval = 0.24f,
-                Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
-            new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and the rend", Name = "Halberd", FireInterval = 0.6f,
-                Desc = "Primary Fire: A long, thin sweep that hits each enemy once.\n\nAlternative Fire: Hold to drag the blade and cut a crack in the ground, let go and it erupts, stunning everything on it." },
+            new WeaponDef { Id = WeaponId.Lance, Range = LanceRange, BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust and Timber: +30 px reach, 24 px wider and +60 px knockback (Timber +30 px)", Name = "Lance", FireInterval = 0.24f,
+                Desc = "Primary Fire: A four-step combo for each stance: the Shield stance keeps them off you, the Rush stance drives through them.\n\nAlternative Fire: Change stance with a move: vault over them into Rush, hook one onto your shield to go back." },
+            new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every move", Name = "Halberd", FireInterval = 0.6f,
+                Desc = "Primary Fire: A chain of four by stance. Reaper sweeps the crowd in front and all round you. Pike thrusts down a line and splits the ground.\n\nAlternative Fire: Change stance with a move. Hook hauls the crowd into a line, Whirl bats it back out." },
             new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
                 Desc = "Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.\n\nAlternative Fire: Hold to brace and catch shots, let go to send them all back in one blast." },
             // Healer

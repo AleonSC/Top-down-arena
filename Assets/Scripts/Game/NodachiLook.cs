@@ -9,9 +9,9 @@ namespace Arena
     ///   - each step (FxKind.NodStep, Radius = id * 100 + code) posed from its age, eased in from wherever the blade was, with a
     ///     brush trail behind each sweep's edge out to its full reach (DrawNodIdle);
     ///   - a stance switch or a step ending eases into the ready pose over NodBlend, so a combo flows from step to step;
-    ///   - on the ground (DrawNodStepFx): each sweep's crescent left behind, Engetsu's moon, Tenchi's shockwave, the
-    ///     jabs' streaks and the pommel's knock;
-    ///   - the Storm's armour as a gold shimmer on the wind-up, the Guard's cone while a jab plays, and two rows of five pips over
+    ///   - on the ground in the flat view (DrawNodStepFx): each sweep's crescent, the thrusts' streaks and the pommel's knock; the 3D view has
+    ///     the blade's own wake and each move's effects instead (NodachiFxLook.cs);
+    ///   - the Storm's armour as a gold shimmer on the wind-up, the Guard's cone while a step plays, and two rows of four pips over
     ///     the head: the stance you're in bright, the other one's kept place dim under it.
     public partial class ArenaApp
     {
@@ -20,7 +20,7 @@ namespace Arena
         const float NodBlend = 0.2f, NodTrailDt = 0.003f;
         const int NodTrailN = 48;
 
-        class NodView { public int Key = -1; public float Since = 99f, LastAim; public NodachiMotion.Pose From, Last; }
+        class NodView { public int Key = -1; public float Since = 99f, LastAim; public NodachiMotion.Pose From, Last; public Effect Cut; public float CutAt; }
         readonly Dictionary<int, NodView> nodViews = new Dictionary<int, NodView>();
 
         static Rgba NodCol(int stance) => stance == 0 ? Game.NodSteel : Game.NodJade;
@@ -57,6 +57,11 @@ namespace Arena
             var fx = NodFxOf(p.Id);
             int code = fx != null ? Mathf.RoundToInt(fx.Radius) % 100 : -1;
             var step = fx != null ? NodachiMotion.StepOf(code) : null;
+            if (step != null && fx.T < step.Dur && v.Cut != fx && (NodachiMotion.StanceOf(code) != p.NodStance || p.Parrying))
+            {
+                v.Cut = fx;  // (what it hadn't done yet never comes: NodStopAt)
+                v.CutAt = fx.T;
+            }
             if (step != null && (fx.T >= step.Dur || NodachiMotion.StanceOf(code) != p.NodStance))
                 step = null;  // over, or cut short by a switch: the ready pose takes it from here
             float aim = step != null ? (fx.Pos2 - fx.Pos).Angle : p.Aim;
@@ -101,6 +106,8 @@ namespace Arena
         /// The brush trail behind a sweep's edge: the blade's path a few moments back, from its middle out to the sweep's reach.
         void DrawNodTrail(V2 o, float aim, NodachiMotion.Step s, int stance, float c, NodachiMotion.Pose from)
         {
+            if (Ef3D)
+                return;  // (the blade's wake: NodachiFxLook.cs)
             Rgba col = NodCol(stance);
             V2 pIn = default(V2), pOut = default(V2);
             bool have = false;
@@ -210,7 +217,7 @@ namespace Arena
             IndRim(o, 22f - 3f * u, 1f, NodGuardGold.WithAlpha(0.7f), 24, 8f, -MathX.Pi / 2f, MathX.Tau * u);
         }
 
-        /// The Guard's cone in front while a jab plays: a faint jade fan and its rim where shots stop.
+        /// The Guard's cone in front while a step plays: a faint jade fan and its rim where shots stop.
         void DrawNodCone(Player p, V2 o, float aim, float c, NodachiMotion.Step s)
         {
             float half = (Game.NodConeDeg + p.Stats.NodConeBonus) * MathX.Pi / 360f, k = Mathf.Clamp01(c / 0.06f) * Mathf.Clamp01((s.StrikesEnd + 0.05f - c) / 0.08f);
@@ -227,7 +234,7 @@ namespace Arena
             EfShield(o, Game.NodConeOut, aim - half, 2f * half, 3f, 26f, Game.NodJade.WithAlpha(0.14f * k), Game.NodJade.WithAlpha(0.6f * k), 1.6f);  // (the 3D view: a guard standing where shots stop)
         }
 
-        /// Two rows of five pips over the head: the stance you're in on top, lit up to its place (the finisher larger, pulsing
+        /// Two rows of four pips over the head: the stance you're in on top, lit up to its place (the finisher larger, pulsing
         /// when it's next), and the other stance's kept place dim and small under it.
         void DrawNodPips(Player p, float t)
         {
@@ -240,7 +247,7 @@ namespace Arena
                 for (int i = 0; i < NodachiMotion.Steps; i++)
                 {
                     bool fin = (stance == 0 ? NodachiMotion.Storm : NodachiMotion.Guard)[i].Finisher;
-                    V2 q = rc + new V2((i - 2f) * gap, 0f);
+                    V2 q = rc + new V2((i - 1.5f) * gap, 0f);
                     float r = (fin ? 3.8f : 3f) * sc;
                     bool lit = i < at, next = i == at && fin;
                     Rgba col = NodCol(stance);
@@ -250,13 +257,15 @@ namespace Arena
             }
         }
 
-        /// A step on the ground, drawn from its age: each sweep's crescent, Engetsu's moon, Tenchi's shockwave, the jabs' streaks.
+        /// A step on the ground, drawn from its age: each sweep's crescent, the thrusts' streaks (in the 3D view Kabuto-wari's only).
         void DrawNodStepFx(Effect fx)
         {
             int code = Mathf.RoundToInt(fx.Radius) % 100, stance = NodachiMotion.StanceOf(code);
             var s = NodachiMotion.StepOf(code);
-            if (s == null)
+            if (s == null || Ef3D && code != 3)
                 return;
+            if (Ef3D && game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius) / 100, out var who) && NodStopAt(fx, who) < 90f)
+                return;  // (cut off by a switch or the parry)
             float aim = (fx.Pos2 - fx.Pos).Angle;
             V2 fwd = V2.FromAngle(aim);
             Rgba col = NodCol(stance);
@@ -267,7 +276,7 @@ namespace Arena
                 switch (g.K)
                 {
                     case NodachiMotion.Kind.Walk:
-                        moved += g.Reach * 0.5f;  // (Nagi's sweeps are drawn from the middle of its walk)
+                        moved += g.Reach * 0.5f;  // (drawn from the middle of its walk)
                         break;
                     case NodachiMotion.Kind.Hop:
                         moved += g.Reach;
@@ -287,11 +296,6 @@ namespace Arena
                             float k = al * (0.25f + 0.75f * w);
                             VTri(q0, col.WithAlpha(0f), p0, col.WithAlpha(0.2f * k), p1, col.WithAlpha(0.2f * k));
                             VTri(q0, col.WithAlpha(0f), p1, col.WithAlpha(0.2f * k), q1, col.WithAlpha(0f));
-                        }
-                        if (code == 2)  // Engetsu: the full moon drawn round you by the tip
-                        {
-                            Arc(o, g.Reach, 2.4f * al + 0.4f, NodEdge.WithAlpha(0.7f * al), 48);
-                            Arc(o, g.Reach + 3f, 1f, Game.NodVermilion.WithAlpha(0.5f * al), 48);
                         }
                         break;
                     }
@@ -317,26 +321,6 @@ namespace Arena
                         VTri(a + side * w * 0.3f, col.WithAlpha(0f), b - side * w, col.WithAlpha(0.5f * al), b + side * w, col.WithAlpha(0.5f * al));
                         VTri(b + side * w, col.WithAlpha(0.6f * al), b - side * w, col.WithAlpha(0.6f * al), b + d * 12f, col.WithAlpha(0f));
                         Line(a, b + d * 6f * al, 1.2f, NodEdge.WithAlpha(al));
-                        break;
-                    }
-                    case NodachiMotion.Kind.Slam:
-                    {
-                        int extra = Mathf.Max(0, Mathf.RoundToInt((fx.Dur - s.Dur - 0.6f) / Game.NodAftershockDelay));
-                        for (int k = 0; k <= extra; k++)
-                        {
-                            float u = fx.T - g.T0 - Game.NodAftershockDelay * k;
-                            if (u < 0f || u > 0.75f)
-                                continue;
-                            float R = g.Reach + Game.NodAftershockOut * k, v = Mathf.Clamp01(u / 0.28f), e = 1f - (1f - v) * (1f - v) * (1f - v);
-                            Arc(o, R * e, 4f * (1f - v) + 0.8f, NodEdge.WithAlpha((1f - v) * 0.9f), 56);
-                            Arc(o, R * e * 0.93f, 1.6f, Game.NodVermilion.WithAlpha((1f - v) * 0.8f), 56);
-                            Arc(o, R * e * 0.8f, 1f, NodEdge.WithAlpha((1f - v) * 0.35f), 56);
-                            if (k > 0)
-                                continue;
-                            V2 land = o + fwd * (NodachiMotion.Tip * 0.8f);
-                            if (u < 0.12f)
-                                Circle(land, 12f + 70f * u, new Rgba(1f, 1f, 1f, 0.5f * (1f - u / 0.12f)), 20);
-                        }
                         break;
                     }
                 }

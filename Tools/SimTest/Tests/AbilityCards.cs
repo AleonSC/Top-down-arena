@@ -336,7 +336,7 @@ static partial class Program
         Check(near(bk1 / bk0, 1.3f, 0.001f) && im0 > 0f && near(im1 / im0, 1.5f, 0.01f), "Breacher: Breaching Thrust shoves 30% farther and Impact hits 50% harder (" + im0 + " -> " + im1 + ")");
 
         var hb0 = swing(WeaponId.Halberd, "Long Haft", 0); var hb2 = swing(WeaponId.Halberd, "Long Haft", 2);
-        float sw0 = hb0.Max(x => Math.Abs(x.Aim)), sw2 = hb2.Max(x => Math.Abs(x.Aim));
+        float sw0 = hb0.Max(x => Math.Abs(x.Aim) + x.HalfArc), sw2 = hb2.Max(x => Math.Abs(x.Aim) + x.HalfArc);
         Check(near(hb2.Max(x => x.Reach) / hb0.Max(x => x.Reach), 1.3f, 0.01f) && near(sw2 - sw0, 20f * MathX.Pi / 180f, 0.001f),
             "Long Haft: the Halberd reaches 15% farther and sweeps 10° more each way per card");
 
