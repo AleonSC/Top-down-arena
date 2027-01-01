@@ -84,7 +84,7 @@ namespace Arena
             Circle(b, 3.9f, fill, 12);
         }
 
-        /// The Kusarigama and Blood Lash held at the ready in their own hands (the model leaves its arms and weapon out); a swing draws the
+        /// The Kusarigama and Blood Lash in their own hands (the model leaves its arms and weapon out): their moves', else at the ready; a swing draws the
         /// weapon and comes back to this pose (DrawSwingModel), and it waits until then.
         void DrawMeleeHeldIdle(Player p)
         {
@@ -96,6 +96,8 @@ namespace Arena
                 KsDraw(p);  // (KusariMoves.cs)
                 return;
             }
+            if (id == WeaponId.BloodLash && BlHold(p))
+                return;  // (Views/Models/LashMoves.cs)
             float ang, reach, bend;
             if (!MeleeRest(p, id, out ang, out reach, out bend) || MeleeSwingShowing(p))
                 return;
@@ -216,8 +218,6 @@ namespace Arena
             if (alternates && !(thrust && best.Weapon.Id == WeaponId.Katana))  // (a Katana lunge or a Quarterstaff jab is a thrust between swipes: it doesn't turn the next swipe round)  // (the Katana's lunge is a thrust between its swipes: it doesn't turn the next swipe round)
                 meleeFlip[best.Id] = flip = flip > 0f ? -1f : 1f;
             float sign = alternates ? flip : 1f;
-            if (best.Weapon.Id == WeaponId.BloodLash)
-                sign = Game.LashStepOf(best.Combo) == 2 ? -1f : 1f;  // the Backhand sweeps back (BloodLash.cs)
             seen = new MeleeSeen { Owner = best.Id, Weapon = best.Weapon.Id, Sign = sign, BaseReach = Game.MeleeReach(best, best.Weapon.Reach) };
             meleeSeen[fx] = seen;
             meleeNewest[best.Id] = fx;
@@ -301,9 +301,6 @@ namespace Arena
             float T = fx.T;
             int seed = MeleeSeed(fx);
             ownerOfModel = seen.Owner;
-            if (seen.Weapon == WeaponId.BloodLash && !thrust)
-                return DrawLashSwing(fx, light, seen, o, aim, half, reach, T, col);  // a whip: BloodLashLook.cs
-
             if (thrust)
             {
                 V2 dir = V2.FromAngle(aim);
@@ -1063,7 +1060,10 @@ namespace Arena
             DrawKusariSickle(blade, ang + 0.1f, 1f, alpha);
         }
 
-        /// WeaponLook.Model of the Blood Lash: a wavy whip, thinning out, in a gloved hand.
+        const int LashSegs = 18;
+        readonly V2[] lashPts = new V2[LashSegs + 1];
+
+        /// WeaponLook.Model of the Blood Lash where its figure has no moves (LashMoves.cs): a wavy whip, thinning out, in a gloved hand.
         void DrawBloodLashModel(MeleeModel m)
         {
             V2 o = m.O, dir = m.Dir, side = m.Side; float reach = m.Reach, alpha = m.Alpha, bend = m.Bend; Rgba arm = m.Arm;

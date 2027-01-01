@@ -29,13 +29,13 @@ namespace Arena
 
         public const float DoubleEvery = 5.5f, DoubleAt = 1.2f;      // Both Barrels (5 s cooldown; BothBarrels.cs)
 
-        public const float HiveEvery = 6.5f, HiveAt = 3f, LeashEvery = 8f, LeashAt = 2.4f;
+        public const float HiveEvery = 6.5f, HiveAt = 3f;
 
         public const float ToriiEvery = 9.5f, ToriiAt = 1.2f;  // (9 s cooldown)
 
-        /// On ALT FIRE the trigger is never pulled, but for an Alt that works on what Fire leaves: held a moment before it (Hive Call's swarms, Martyr's Leash's chains), or after it (the Paper Serpent through its Torii Gate).
+        /// On ALT FIRE the trigger is never pulled, but for an Alt that works on what Fire leaves: held a moment before it (Hive Call's swarms), or after it (the Paper Serpent through its Torii Gate).
         public static bool FiresFirst(WeaponId id, float t) =>
-            id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.Ofuda ? Hold(t, ToriiEvery, ToriiAt + 0.8f, 3.4f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
+            id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.Ofuda && Hold(t, ToriiEvery, ToriiAt + 0.8f, 3.4f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, the Ring Dance); 0: as for its Fire.
         public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : id == WeaponId.TransfusionDarts ? Game.DrawReach * 0.75f : 0f;
@@ -132,7 +132,7 @@ namespace Arena
             { WeaponId.Shuriken, (g, me, t, dt) => Tap(t, dt, StarEvery, 0.5f) || Tap(t, dt, StarEvery, 5.2f) },  // to the Great Star, a route drawn and ridden (StarAim), and back
             { WeaponId.Nunchaku, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // Rotor into the Windmill, and Hammerfall back
             // --- Hemomancer ---
-            { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
+            { WeaponId.BloodLash, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },       // Thousand Lashes (9 s cooldown)
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Puppet Flail (10 s cooldown)
             { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 9.5f, 2f) },   // Dead Weight on the dummies (9 s cooldown)
             { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },     // the Iron Maiden round the dummy (10 s cooldown)

@@ -18,7 +18,7 @@ static partial class Shot {
     for (int i = -60; i < Math.Min(end, to) * 60f; i++) {
       float t = i / 60f; const float dt = 1f / 60f; bool press = t >= (look == "boss" ? 2.1f : 0.1f) && t < (look == "boss" ? 2.12f : 0.12f), held = !alt && t >= 0.1f && t < (look == "boss" ? 2f : 3.3f); V2 to1 = V2.Lerp(aim, next, look == "fire" ? MathX.Clamp01((t - 2.1f) / 0.14f) : 0f);
       foreach (int id in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id);
-      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Ang = MathX.Pi; if (t < 0f || look == "boss" && k == 0) e.Pos = home + spots[k]; } g.State = MatchState.Fighting; me.Pos = home; me.InvulnT = 0f; friend.Pos = friend.Disp = mate; friend.InvulnT = 0f; g.Bullets.Clear(); friend.Hp = Math.Min(friend.Hp, friend.MaxHp * 0.6f);
+      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Ang = MathX.Pi; if (t < 0f || look == "boss" && k == 0) e.Pos = home + spots[k]; } g.State = MatchState.Fighting; me.Pos = home; me.InvulnT = 0f; friend.Pos = friend.Disp = mate; friend.InvulnT = 0f; friend.FireCd = 9f; g.Bullets.Clear(); friend.Hp = Math.Min(friend.Hp, friend.MaxHp * 0.6f);
       foreach (var c in others) c.Poll();  // (drawing is slow: a guest that stays silent is dropped)
       host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = to1, Fire = held, WeaponAction = press && look != "fire" }); g.Update(dt); me.Disp = me.Pos = home;
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;

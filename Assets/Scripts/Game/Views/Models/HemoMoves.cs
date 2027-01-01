@@ -27,13 +27,15 @@ namespace Arena
             public V2 Disp;
             // as last seen
             public readonly int[] Es = new int[2];
-            public int Combo, Stage, Foe, Beats;
-            public bool Wall, Spray, Sunk, Leash;
+            public int Stage, Foe, Beats;
+            public bool Wall, Spray, Sunk;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
             public readonly List<HmDrop> Drops = new List<HmDrop>();
             public readonly float[] Shed = new float[2];      // px each hand has moved since its last drop
             public int Seed;
+            public KtClip Lay;                                // a Blood Lash move, from the pose it began in
+            public readonly BlWhip Whip = new BlWhip();       // ... and the whip (LashMoves.cs)
         }
         readonly Dictionary<int, HmBody> hmBodies = new Dictionary<int, HmBody>();
 
@@ -62,6 +64,7 @@ namespace Arena
             foreach (int k in KtRound)
                 b.K.From[k] -= 360f * Mathf.Round(b.K.From[k] / 360f);
             b.Move = move; b.At = now - age; b.Began = now; b.Pace = Mathf.Max(0.2f, pace);
+            b.Lay = BlIsMove(move) ? BlLay(HmClipOf(move).C, BlRest, b.K.From) : null;
         }
 
         static readonly Dictionary<AbilityId, HmMove> HmCasts = new Dictionary<AbilityId, HmMove>
@@ -77,15 +80,14 @@ namespace Arena
         /// What changed about `p` since the last frame (`first`: nothing to compare it with yet).
         void HmWatch(Player p, HmBody b, bool first)
         {
-            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f, leash = p.LeashOn;
+            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f;
             if (!first)
             {
                 if (b.Wall && !wall) HmPlay(p, HmMove.WallSet, 0f, 1f, false);
                 if (b.Spray && !spray) HmPlay(p, HmMove.SprayClose, 0f, 1f, false);
                 if (b.Sunk && !sunk) HmPlay(p, HmMove.VeinSurface, 0f, 1f, false);
-                if (!b.Leash && leash) HmPlay(p, HmMove.LeashCast);
             }
-            b.Wall = wall; b.Spray = spray; b.Sunk = sunk; b.Leash = leash;
+            b.Wall = wall; b.Spray = spray; b.Sunk = sunk;
 
             int beats = Game.HbOn(p) ? HmBeats(p.HbT, Game.HbBeatAt) : Game.HsOn(p) ? HmBeats(p.HsT, Game.HsBeatAt) : 0;
             if (!first && beats > b.Beats)
@@ -95,9 +97,8 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.BloodLash:
-                    if (!first && p.Combo != b.Combo && Game.LashStepOf(p.Combo) != 0)
-                        HmPlay(p, HmMove.LashCrack + Mathf.Clamp(Game.LashStepOf(p.Combo) - 1, 0, 3));
-                    b.Combo = p.Combo;
+                    if (p.Parrying && b.Whip.Move != null && b.Whip.Move.Id != LashMove.ThousandLashes)
+                        BlDrop(b);
                     break;
                 case WeaponId.GoreMortar:
                     GkOwnLeap(p, b);  // (GoreMoves.cs)
@@ -144,6 +145,9 @@ namespace Arena
                 case FxKind.Callout:  // (an ability or the ultimate: its name comes up, AbilityLooks.cs)
                     if (HmCasts.TryGetValue((AbilityId)(int)fx.Pos2.Y, out var cast))
                         HmPlay(BlbOwner((int)fx.Pos2.X), cast, fx.T, 1f, false);
+                    break;
+                case FxKind.LashStep: case FxKind.LashMark:
+                    BlSee(fx);  // LashMoves.cs
                     break;
                 case FxKind.BlastCut: case FxKind.BlastTide: case FxKind.BlastHit: case FxKind.BlastDrink:
                     VbSee(fx);  // (and its move: BloodBlastFxLook.cs)
@@ -212,7 +216,6 @@ namespace Arena
             if (p.ShellOn) return HmHold.Shell;
             switch (p.Weapon.Id)
             {
-                case WeaponId.BloodLash: if (p.LeashOn) return HmHold.Leash; break;
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
                 case WeaponId.NeedleSwarm: if (p.FlockT > 0f) return HmHold.Swarm; break;
                 case WeaponId.Implosion: if (p.Moons > 0) return HmHold.Moons; break;
@@ -265,20 +268,22 @@ namespace Arena
             }
 
             // the move: out of the pose before it, on to that rest once it's over
+            if (BlIsMove(b.Move) && b.Whip.Move != null && b.Whip.Step.T < b.Whip.Step.Dur)
+                b.At = now - b.Whip.Step.T;  // (BlTick)
             var clip = HmClipOf(b.Move);
-            float t = (now - b.At) * b.Pace, over = 1f, into = 1f;
+            float t = (now - b.At) * b.Pace, over = 1f, into = KtSoft((now - b.Began) / 0.05f);
             if (clip != null)
             {
                 over = KtSoft((t - clip.C.End) / 0.24f);
-                into = clip.Flows ? 1f : KtSoft((now - b.Began) / 0.05f);
+                into = clip.Flows ? 1f : into;
                 quiet = over;
                 if (over >= 1f)
                     b.Move = HmMove.None;
             }
             for (int k = 0; k < KtN; k++)
             {
-                float rest = b.Rest[k], at = clip == null ? rest : clip.Flows ? clip.C.From(k, t, rest, HmFromFor(b, clip.C, k, rest)) : clip.C.At(k, t, rest);
-                if (k == KtYaw || k == KtPitch || k == KtRoll)
+                float rest = b.Rest[k], at = clip == null ? rest : clip.Flows ? clip.C.From(k, t, rest, HmFromFor(b, clip.C, k, rest)) : (b.Lay ?? clip.C).At(k, t, rest);
+                if (k == KtYaw || k == KtPitch || k == KtRoll || k == KtBlade)
                     rest += 360f * Mathf.Round((at - rest) / 360f);
                 at += (rest - at) * over;
                 v[k] = into >= 1f ? at : b.K.From[k] + (at - b.K.From[k]) * into;
@@ -316,6 +321,8 @@ namespace Arena
                 bool walks = p.Disp.DistanceTo(b.Disp) > 40f * dt, own = clip != null && t < clip.C.End || hold != HmHold.None && held.C.T[KtFootR] != null, air = v[KtUp] > 0.8f && clip != null && clip.C.T[KtFootR] != null;
                 b.Feet = Mathf.MoveTowards(b.Feet, air || own && !walks ? 1f : 0f, dt / 0.1f);
             }
+            if (p.Weapon.Id == WeaponId.BloodLash)
+                BlTick(p, b, first, u);
             b.K.Stepped = true;
             b.K.At = now - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
             HmBleed(p, b, dt, u);
@@ -335,7 +342,7 @@ namespace Arena
         /// The weapons whose looks move its arms: its chest turned after them, and (the Heart Flail) leant back against the heart it swings.
         void HmFlail(Player p, float[] v, float quiet)
         {
-            if (!LookDrawsArms(p))
+            if (!LookDrawsArms(p) || p.Weapon.Id == WeaponId.BloodLash)
                 return;
             v[KtTwist] = Mathf.Lerp(v[KtTwist], 57.3f * HeroSwing(WpBodyOf(p.Id)), p.Weapon.Id == WeaponId.HeartFlail ? quiet : 0.75f);
             if (p.Weapon.Id != WeaponId.HeartFlail)

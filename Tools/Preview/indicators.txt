@@ -27,7 +27,7 @@ honey|show|HoneybeeStaff|0.2|2.6|0,0|HoneyFill=60
 cinder|show|WyvernStaff|0.2|2.6|0,0|Cinder=60
 greatsword|show|Greatsword|0.2|2.6|0,0|GreatStep=5;g.fangLocalCd=3
 heartflail|show|HeartFlail|0.2|2.6|0,0|HfCd=2
-bloodlash|show|BloodLash|0.2|2.6|0,0|LeashOn=1;LeashT=0.8
+bloodlash|show|BloodLash|0.2|2.6|0,0|
 censer|show|Censer|0.2|2.6|0,0|Embers=3;g.censerLocalCd=3
 lance|show|Lance|0.2|2.6|0,0|Combo=2;g.hookLocalCd=3
 lightbringer|show|Lightbringer|0.2|2.6|0,0|Combo=1;g.lanceLocalCd=3

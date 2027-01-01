@@ -13,10 +13,10 @@ namespace Arena
         {
             None,
             // the weapons' strings and shots
-            LashCrack, LashBack, LashSnap, LashReap, BlastHook, BlastTalons, BlastSaws, BlastBriar, BlastMoon, GoreGlob, GoreBone, GoreHeart, Thresher, DartRight, DartLeft, DartRun, DartRip, VolleyServe, VolleyReturn, VolleySpike,
+            LashFlay, LashViper, LashCross, LashUndertow, LashSpine, LashThousand, BlastHook, BlastTalons, BlastSaws, BlastBriar, BlastMoon, GoreGlob, GoreBone, GoreHeart, Thresher, DartRight, DartLeft, DartRun, DartRip, VolleyServe, VolleyReturn, VolleySpike,
             MoonHookR, MoonHookL, MoonWhirl, MoonFall, Jab, Cross, Uppercut, DoubleRise, Flurry, Reel, HeartRip, SpearR, SpearL, Recall, CatchR, CatchL,
             // their Alts
-            TideRide, RedLeap, SwallowWhole, FullDraw, CrimsonMaw, HeartJerk, HeartTear, Lamprey, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
+            TideRide, RedLeap, SwallowWhole, FullDraw, CrimsonMaw, HeartJerk, HeartTear, Lamprey, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst,
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
@@ -41,14 +41,13 @@ namespace Arena
 
         static Dictionary<HmMove, HmClip> HmBuild() => new Dictionary<HmMove, HmClip>
         {
-            // --- Blood Lash: the whip's own look has its right arm (BloodLashLook.cs); the rest of the body throws it ---
-            [HmMove.LashCrack] = Hm("h 0 12 14 26|l 0 9 -12 23,.08 -4 -16 25,.24 -6 -16 24|c 0 3,.07 6.5,.24 5|n 0 2,.08 22,.2 16,.3 10|R 0 -6 7,.08 -10 8,.3 -10 8|L 0 5 -6,.08 13 -6,.3 13 -6|u .02 0,.06 1.4,.11 0|e .02 0,.05 1,.16 1,.22 0"),
-            [HmMove.LashBack] = Hm("h 0 14 -8 26|l 0 -4 -16 25,.09 10 -13 27,.24 7 -15 24|c 0 5,.05 3,.12 7,.28 5|n 0 14,.09 26,.2 16,.3 8|R 0 -8 8,.08 11 8,.3 11 8|L 0 11 -6,.08 -8 -7,.3 -8 -7|e .02 0,.05 1,.16 1,.22 0"),
-            [HmMove.LashSnap] = Hm("h 0 6 13 40|l 0 13 -10 30,.12 17 -9 32,.18 0 -15 22,.36 -3 -15 22|c 0 4,.1 1,.18 8.5,.36 6|n 0 -4,.1 -16,.18 34,.3 28,.4 14|w 0 24,.1 34,.18 -16,.36 -8|R 0 -7 8,.18 -11 8,.4 -11 8|L 0 6 -6,.1 9 -6 4,.18 16 -6 0,.4 16 -6 0"
-                + "|u .02 0,.1 3,.17 0|e .1 0,.13 1,.24 1,.3 0"),
-            [HmMove.LashReap] = Hm("h 0 24 6 28,.1 25 6 28,.26 6 14 22,.36 3 14 21|b 0 0 0,.26 14 18|l 0 22 -6 28,.1 25 -4 27,.26 8 -8 22,.36 5 -10 21|c 0 4,.1 6,.26 9,.4 8|n 0 16,.1 24,.26 -20,.38 -16|w 0 -12,.1 -16,.26 26,.38 22|R 0 -8 8,.26 -13 9,.4 -13 9"
-                + "|L 0 11 -6,.4 11 -6|e .08 0,.12 1,.26 1,.32 0|E .08 0,.12 1,.26 1,.32 0"),
-            [HmMove.LeashCast] = Hm("h 0 6 16 26,.08 24 5 28,.2 21 7 27|l 0 6 -16 26,.08 24 -5 28,.2 21 -7 27|c 0 4,.08 7|n 0 -4,.08 28,.2 10|w 0 0|L .02 6 -6,.09 13 -7,.2 12 -7|R .09 -9 8,.2 -11 9|e 0 0,.03 1,.12 1,.18 0|E 0 0,.03 1,.12 1,.18 0"),
+            // --- Blood Lash: Core/BloodLashMotion.cs has the poses (the host times its hits by them); each is laid on from where the last got to (BlLay, LashMoves.cs) ---
+            [HmMove.LashFlay] = Hm(BloodLashMotion.Of(LashMove.Flay).Body),
+            [HmMove.LashViper] = Hm(BloodLashMotion.Of(LashMove.Viper).Body),
+            [HmMove.LashCross] = Hm(BloodLashMotion.Of(LashMove.Crossfang).Body),
+            [HmMove.LashUndertow] = Hm(BloodLashMotion.Of(LashMove.Undertow).Body),
+            [HmMove.LashSpine] = Hm(BloodLashMotion.Of(LashMove.SpineSplitter).Body),
+            [HmMove.LashThousand] = Hm(BloodLashMotion.Of(LashMove.ThousandLashes).Body),
 
             // --- Blood Blast: what it forges is in its hands (BloodBlastFxLook.cs); the times are BlastMotion's, and each goes on from wherever the last left it ---
             [HmMove.BlastHook] = Hm("h .1 2 17 27,.19 -5 18 31,.25 4 19 29,.31 23 3 26,.37 14 -16 26,.44 5 -19 28,.58 7 -17 27,.8 13 12 23|b .1 70 22,.19 104 20,.25 92 6,.31 4 0,.37 -78 0,.44 -116 8,.58 -112 12,.8 0 10|l .1 8 9 25,.19 4 11 28,.25 10 12 27,.31 15 -7 27,.37 5 -17 25,.44 -3 -17 26,.58 2 -15 25,.8 14 -11 25"
@@ -235,7 +234,7 @@ namespace Arena
 
         // --- What it holds on to ------------------------------------------------------------------------------------------------
 
-        enum HmHold { None, Tether, Swarm, Moons, Leash, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
+        enum HmHold { None, Tether, Swarm, Moons, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
 
         /// A pose kept up while something goes on: into it, then round from `From` to its last pose for as long as it lasts;
         /// `Shake`: how much it strains.
@@ -264,9 +263,6 @@ namespace Arena
                 + "|c 0 2,.16 1,.3 7,.6 2,.9 7,1.24 1,1.7 7|s .24 0,.44 -6,.62 6,.9 -6,1.24 5,1.7 0|R .05 -5 6.5,.28 -9 8,1.7 -9 8|L .05 5.5 -6,.28 12 -7,1.7 12 -7|g .05 0,.2 .5,1.7 .5|e .06 0,.1 1,1.7 1", 0.3f, 0f);
             // a body held in its grip
             H(HmHold.Moons, "h 0 14 9 25,.14 20 7 30,.8 20 5 31,1.5 20 7 30|l 0 9 -11 23,.14 7 -13 25,1.5 7 -13 25|n 0 7,.14 9|c 0 2,.14 4|w 0 8,.14 -4,.8 -8,1.5 -4|L .06 8 -6,.14 10 -6,1.5 10 -6|R .06 -6 8,.14 -8 8,1.5 -8 8|g .1 .7,1.5 .7", 0.14f, 0.3f);
-            // the chains taut: its whole weight against them, a tug every so often
-            H(HmHold.Leash, "h 0 21 8 27,.2 19 9 26,.55 18 9 26,.68 10 12 24,.95 18 9 26|l 0 21 -8 27,.2 19 -9 26,.55 18 -9 26,.68 11 -11 24,.95 18 -9 26|b 0 0 0|n 0 6,.2 -14,.55 -14,.68 -28,.95 -14|c 0 5,.2 8,.55 7.5,.68 10,.95 7.5|w .55 0,.68 14,.95 0|L .04 11 -7,.95 11 -7|R .04 -11 9,.95 -11 9"
-                + "|g .1 .4,.68 .9,.95 .4", 0.2f, 0.7f);
             // behind the shell: arms up to it
             H(HmHold.Shell, "h 0 14 13 32,.6 14 13 34,1.2 14 13 32|l 0 14 -13 32,.6 14 -13 34,1.2 14 -13 32|n 0 8|c 0 5,.6 4,1.2 5|L 0 7 -7|R 0 -6 8|g 0 .35", 0f, 0.15f);
             // the wall rising out of its hands as it walks
@@ -300,7 +296,8 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BloodLash: case WeaponId.HeartFlail: return HmGuardLash;
+                case WeaponId.BloodLash: return BlRest;
+                case WeaponId.HeartFlail: return HmGuardLash;
                 case WeaponId.GoreMortar: return HmGuardMortar;
                 case WeaponId.BloodBlast: return HmGuardClaws;
                 case WeaponId.TransfusionDarts: return HmGuardDarts;

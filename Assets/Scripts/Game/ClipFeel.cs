@@ -30,7 +30,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.AcupunctureNeedles:
+                case WeaponId.AcupunctureNeedles: case WeaponId.BloodLash:
                 case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.Censer: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GoreMortar: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Implosion: case WeaponId.Kusarigama: case WeaponId.LeechTendrils: case WeaponId.OutOfAmmo:
                 case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.SanguineOrb: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.SpiritFan: case WeaponId.TransfusionDarts: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
@@ -237,6 +237,14 @@ namespace Arena
                 case FxKind.CenserHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         CnBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/CenserMoves.cs)
+                    return;
+                case FxKind.LashHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        BlBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/LashMoves.cs)
+                    return;
+                case FxKind.LashRip:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        ClipBlow(0.03f, 3f + fx.Pos2.Y);
                     return;
                 case FxKind.Excalibur:
                     ExkFeel(fx);  // (Views/Models/ExcaliburMoves.cs)

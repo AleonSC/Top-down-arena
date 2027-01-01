@@ -76,9 +76,9 @@ static partial class Program
         Check(plain.Max() > plain.Min(), "a heavier move weighs more (" + plain.Min() + " to " + plain.Max() + ")");
         Check(strong.Max() == plain.Max() && strong.Min() == plain.Min(), "damage upgrades don't change the weight (" + strong.Min() + " to " + strong.Max() + ")");
         Check(Cues(Defs.WeaponOf(WeaponId.HeartFlail), true, 4f, 1f, false)[0].Any(x => x < 0f), "the Heart Flail's held whirl sends the kick-only kind");
-        foreach (var id in new[] { WeaponId.TwinBlades, WeaponId.Greatsword, WeaponId.Lance, WeaponId.Katana })
+        foreach (var id in new[] { WeaponId.TwinBlades, WeaponId.Greatsword, WeaponId.Lance, WeaponId.Katana, WeaponId.BloodLash })
             Check(Cues(Defs.WeaponOf(id), true, 2f, 1f, false)[0].Count == 0, id + " has its own feel and sends none");
-        foreach (var id in new[] { WeaponId.Vowguard, WeaponId.TwinTessen, WeaponId.Nunchaku, WeaponId.BloodLash, WeaponId.BloodBlast, WeaponId.BoneGuard, WeaponId.VectorBlade, WeaponId.BulwarkBarrier })
+        foreach (var id in new[] { WeaponId.Vowguard, WeaponId.TwinTessen, WeaponId.Nunchaku, WeaponId.BloodBlast, WeaponId.BoneGuard, WeaponId.VectorBlade, WeaponId.BulwarkBarrier })
             Check(Game.LightMeleeFeel(id) && Game.PlainMeleeFeel(id), id + " hits with a light weight");
         // The shove goes by the weapon's size: one normal hit of each, on something light.
         var big = new[] { WeaponId.Nodachi }; var medium = new[] { WeaponId.Lightbringer }; var small = new[] { WeaponId.TwinBlades };

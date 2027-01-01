@@ -170,7 +170,7 @@ namespace Arena
         struct VtBeast
         {
             public Player P;
-            public float T, Wide, PourR;
+            public float T, Wide, PourR, Short;  // Short: how much sooner its run ends, latched on to somebody too heavy to swallow
             public bool Cut;
             public V2 You, Dir, Lips, End, Spot;
         }
@@ -180,11 +180,18 @@ namespace Arena
             var b = new VtBeast { P = p, T = start.T, Wide = Game.LampreyHalfW, PourR = Game.LampreyHealR, You = p.Disp, Spot = p.Disp };
             b.End = p.Disp + V2.FromAngle(p.Aim) * Game.LampreyReach;  // (until it's told)
             V2 root = p.Disp;
+            Enemy heavy = null;
+            bool held = false;
+            b.Short = 1f;
             foreach (var fx in FxOf(FxKind.Lamprey))
             {
                 if ((int)fx.Pos2.X != p.Id || fx.T > start.T + 0.03f)
                     continue;
-                switch ((int)fx.Pos2.Y)
+                int code = (int)fx.Pos2.Y;
+                held |= code >= Game.LampreyFxIn && code < Game.LampreyFxHeavy;
+                if (code == Game.LampreyFxHeavy && heavy == null)
+                    game.Enemies.TryGetValue(Mathf.RoundToInt(fx.Radius), out heavy);
+                switch (code)
                 {
                     case Game.LampreyFxLine: b.End = fx.Pos; b.Wide = fx.Radius; root = start.Pos; break;
                     case Game.LampreyFxPour: b.Spot = fx.Pos; b.PourR = fx.Radius; break;
@@ -193,6 +200,13 @@ namespace Arena
             }
             b.Lips = Game.LampreyLips(root, b.End);
             b.Dir = (b.End - root).Normalized();
+            if (heavy != null && !held)  // it drinks where that one stands
+            {
+                V2 to = heavy.Disp - root;
+                float far = b.Lips.DistanceTo(root), at = Mathf.Clamp(to.X * b.Dir.X + to.Y * b.Dir.Y - heavy.Radius * 0.6f, 40f, far);
+                b.Lips = root + b.Dir * at;
+                b.Short = at / far;
+            }
             return b;
         }
 
@@ -389,7 +403,7 @@ namespace Arena
             Vector3 far = Orb3(b.Lips, 30f), from = Orb3(b.You + b.Dir * 26f, 27f), along = new Vector3(b.Dir.X, b.Dir.Y, 0f), side = new Vector3(-b.Dir.Y, b.Dir.X, 0f);
             if (t < Game.LampreyFull)
             {
-                float u = Game.LampreyOut(t);
+                float u = Mathf.Min(1f, Game.LampreyOut(t) / b.Short);
                 return Vector3.Lerp(from, far, u) + side * (13f * Mathf.Sin(u * 7f) * (1f - u)) + new Vector3(0f, 0f, 9f * Mathf.Sin(u * MathX.Pi));
             }
             float buck = 0f;
