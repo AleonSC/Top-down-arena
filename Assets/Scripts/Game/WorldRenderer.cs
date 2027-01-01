@@ -407,7 +407,6 @@ namespace Arena
             DrawMysteryDoors();  // sealed mystery doors (MysteryDoorLook.cs)
             DrawArrivals(t);  // arriving rooms' blast doors, their bursts and the tour's brackets (ArrivingRoomLook.cs)
             DrawHospitals(t);  // Field Hospitals' laser gates, and the pick's lit doors (FieldHospitalLook.cs)
-            DrawCoverPick(t);  // Deployable Cover's ghost, grid and reach while placing (DeployableCoverLook.cs)
             DrawBreaches();  // the Expanding arena's breaches: a red hologram barrier in each (BreachLook.cs)
             DrawTourFlash();  // the breach warning's flash on the breach the camera is on (BreachTour.cs)
             DrawProps(t);  // crates, barrels and the chest (PropsLook.cs)

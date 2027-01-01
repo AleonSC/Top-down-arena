@@ -247,7 +247,6 @@ namespace Arena
             cwHeat.Clear(); cwHeatSeen.Clear();  // ConduitWebLook.cs
             decoyGhost.Clear();  // DecoyDummyLook.cs
             dtVis.Clear();  // DeployTurretLook.cs
-            coverGhost.Clear();  // DeployableCoverLook.cs
             fangTrails.Clear();  // DragonFangLook.cs
             kunaiThrown.Clear(); kunaiLastId.Clear();
             decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
@@ -298,6 +297,7 @@ namespace Arena
             ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
             ClearBulldozeLooks();  // BulldozeMoves.cs
+            ClearCoverLooks();  // RampartMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
@@ -538,7 +538,7 @@ namespace Arena
             UpdateSentryNovaLook(t);  // SentryNovaLook.cs: turret heads and recoil, and the Nova and Turret sounds
             UpdateBulletRainSound(t);  // BulletRainLook.cs: the rain's cast, patter and end sounds
             UpdateFloodSound();  // FloodLook.cs: Flood's stamp, lapping and drain
-            UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's build and break
+            UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
             UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's throw, squeaks, pop and deflate
             UpdateConduitWebLook(dt);  // ConduitWebLook.cs: each wired enemy's heat and sparks
             UpdateStaticShockLook(dt);  // StaticShockLook.cs: sparks off wired enemies and the Arc Cannon, Overcharge trails
@@ -663,7 +663,7 @@ namespace Arena
             if (fx.Kind == FxKind.HeatDump && me != null && fx.Pos.DistanceTo(me.Pos) < 30f)
                 Shake(0.08f + 0.25f * fx.Radius / Game.RailHeatMax);  // your own Heat Dump
             if (fx.Kind == FxKind.CoverBreak && me != null && me.Pos.DistanceTo(fx.Pos) < 450f)
-                Shake(0.22f);  // a Deployable Cover bursting near you (DeployableCoverLook.cs)
+                Shake(0.14f);  // a Deployable Cover's plate bursting near you (RampartMoves.cs)
             if (fx.Kind == FxKind.LowWallSmash && me != null && me.Pos.DistanceTo(fx.Pos) < 450f)
                 Shake(0.2f);  // a low wall smashed near you (LowWallLook.cs)
             if (fx.Kind == FxKind.StoneSlam && fx.Pos2.X >= 1f && me != null && fx.Pos.DistanceTo(me.Pos) < 500f)

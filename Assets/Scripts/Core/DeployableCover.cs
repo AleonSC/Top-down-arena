@@ -3,99 +3,97 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Deployable Cover, the Tank Soldier's 4th choice (`AbilityId.DeployableCover`, `AbilityDef.Fourth`: the lobby's 4th
-    /// ability key), from Docs/Mockups/deployable-cover.html (look A, Stake Drop). Two charges; each plants a "[" of steel plate
-    /// CoverAhead px in front of you along your aim, its back wall facing out and its two arms reaching back toward you:
-    ///   a `ZoneKind.Cover` zone: Pos its middle, Aim the way it faces, BlockHp its health and SoakMax its full health
-    ///     (replicated as GuardFrac), Duration CoverLife (its age is Duration - T);
-    ///   solid from CoverSolid s after the throw: enemy bullets that touch a plate stop there and wear it (CoverStops, from the
-    ///     enemy-bullet loop in Combat.cs) and enemies can't walk through it (KeepOffCovers); your team's shots and bodies pass;
-    ///   at most CoverMax standing per player: one more folds away the oldest; all of them fold when the fight ends.
-    /// Mastered: CoverHpMastered health and CoverCdMastered of the cooldown. Its Rare card Reinforced Plating adds Stats.CoverHpMult
-    /// and CoverExtra (one more standing). FxKind.CoverHit is a shot ringing off a plate,
-    /// CoverBreak one bursting apart and CoverFold one folding away (Game/DeployableCoverLook.cs draws them and the cover).
+    /// Deployable Cover, the Tank Soldier's 4th choice (`AbilityId.DeployableCover`, `AbilityDef.Fourth`: the lobby's 4th ability key; "Rampart",
+    /// Docs/CoverRework.md). Two charges. The cast: fist to the floor, and a curved row of CoverPlates steel plates bursts up CoverAhead px ahead of
+    /// you, from the middle out (`CoverWhen`), each hitting whoever stands there or between it and where it came from and throwing them out past it.
+    /// Pressed again within CoverReach of a row with marches left (`CoverToMarch`), that row sinks and bursts up CoverStep px further on, CoverMarches
+    /// times in all, for nothing.
+    ///   The row is one `ZoneKind.Cover` zone: Pos its middle, Aim the way it faces, Bones each plate's health (255 whole, 0 gone), BoltsLeft the
+    ///     marches it has left, Marched its own age when it last set off (all replicated); BoneHp and BoneMax the host's numbers.
+    ///   Each plate by itself: `CoverStands` says whether plate i is up and where. Enemy bullets that touch one stop there and wear it (CoverStops, from
+    ///     the enemy-bullet loop in Combat.cs); enemies can't walk through it (KeepOffCovers); your team's shots and bodies pass.
+    ///   A plate that would come up in a wall, a crate or a pit, or behind a wall, doesn't (`CoverFits`): the row is shorter, and a march drops the
+    ///     plates it takes into one. With no room for any, the key does nothing and nothing is spent.
+    ///   At most CoverMax rows a player: one more folds away the oldest; all of them fold when the fight ends.
+    /// Mastered: CoverHpMastered a plate and CoverCdMastered of the cooldown. Its Rare card Reinforced Plating adds Stats.CoverHpMult and CoverExtra (one
+    /// more row). Effects: FxKind.CoverRise (a row setting off), CoverToss (somebody thrown), CoverHit (a shot ringing off a plate), CoverBreak (one bursting apart), CoverFold
+    /// (plates sinking away). The look: Game/Views/Models/RampartMoves.cs, Game/DeployableCoverLook.cs.
     public partial class Game
     {
         public const float CoverCooldown = 12f, CoverCdMastered = 0.75f;
-        public const float CoverHp = 400f, CoverHpMastered = 600f;
-        public const int CoverMax = 3;
-        public const float CoverAhead = 64f, CoverSolid = 0.4f, CoverLife = 100000f;
-        /// The bracket in its own frame (x out along Aim, y across): the back wall and the two arms reaching back from its ends.
-        public const float CoverHalf = 41f, CoverThick = 5f, CoverArm = 31f, CoverArmW = 10f;
-        /// The pick: the ghost snaps its middle to a CoverGrid px lattice (the wall spans two cells, so covers line up end to end)
-        /// within CoverReach px of you, and turns CoverTurnStep at a time. Its facing rides in Msg.Ability's cast-from as a point
-        /// CoverFaceMark px out from the middle (the target).
-        public const float CoverGrid = 41f, CoverReach = 240f, CoverTurnStep = MathX.Pi / 4f, CoverFaceMark = 8f;
+        public const float CoverHp = 120f, CoverHpMastered = 180f;   // a plate's
+        public const int CoverPlates = 7, CoverMarches = 2, CoverMax = 2;
+        public const float CoverAhead = 92f, CoverStep = 84f;        // the row's middle from you, and how far a march takes it
+        public const float CoverGap = 44f, CoverBend = 0.0016f;      // plate to plate, and how the row curves back round you
+        public const float CoverHalf = 22f, CoverThick = 5f;         // half a plate's width, and half its thickness
+        public const float CoverWind = 0.15f, CoverLag = 0.05f;      // s from the press to the middle plate, and from one plate to the next out
+        public const float CoverSolid = 0.06f, CoverSink = 0.05f;    // s after it bursts up that it stops things; a marching plate sinks this long before
+        public const float CoverAgain = 0.45f;                       // s between presses (one sooner waits)
+        public const float CoverReach = 200f;                        // you march a row whose nearest plate is this near
+        public const float CoverDamage = 40f, CoverAir = 0.62f, CoverThrow = 78f;  // thrown to this far past the plate
+        public const float CoverHitAhead = 46f;                      // it catches whoever is this far ahead of it, and CoverStep behind
+        public const float CoverLife = 3600f, CoverRiseFx = 1.3f, CoverTossFx = 0.5f;  // (an hour: as good as for good, and still fine enough to time a march by)
+        const float CoverSlack = 0.15f;                              // the host takes a press this much sooner (it may have bunched up on the way)
 
-        /// Your own game: the slot being placed (-1: not placing), and the ghost's facing.
-        public int CoverPickSlot = -1;
-        public float CoverPickRot;
-        bool coverFireWas, coverFireHold, coverParryWas;
+        // --- The row ---------------------------------------------------------------------------------------------------------
 
-        /// Where the ghost sits: its middle and facing, and why it can't go there (null: it can).
-        public struct CoverSpot
-        {
-            public V2 At;
-            public float Aim;
-            public string Why;
-            public bool Ok => Why == null;
-        }
-
-        /// Seconds since this cover was thrown.
+        /// Seconds since this row was cast.
         public static float CoverAge(Zone z) => z.Duration - z.T;
 
-        /// Is it up and blocking (thrown, landed and unfolded enough)?
-        public static bool CoverUp(Zone z) => z.Kind == ZoneKind.Cover && z.T > 0f && CoverAge(z) >= CoverSolid;
+        /// How long after the row sets off plate i comes up: the middle one first.
+        public static float CoverWhen(int i) => CoverWind + CoverLag * Math.Abs(i - CoverPlates / 2);
 
-        /// A world point in the cover's own frame: x out along its Aim, y across.
-        public static V2 CoverLocal(Zone z, V2 pos)
+        /// How long ago (s) plate i came up where the row is now; below 0: it hasn't yet.
+        public static float CoverUpFor(Zone z, int i) => CoverAge(z) - z.Marched - CoverWhen(i);
+
+        /// Has the row marched yet (so its plates leave somewhere)?
+        public static bool CoverMoved(Zone z) => z.BoltsLeft < CoverMarches;
+
+        /// Where the row's middle was before its last march.
+        public static V2 CoverWas(Zone z) => z.Pos - V2.FromAngle(z.Aim) * CoverStep;
+
+        /// Plate i's place in a row with its middle `at` facing `aim`, and the way the plate itself faces.
+        public static V2 CoverPlate(V2 at, float aim, int i, out float face)
         {
-            V2 d = pos - z.Pos, f = V2.FromAngle(z.Aim);
-            return new V2(d.X * f.X + d.Y * f.Y, -d.X * f.Y + d.Y * f.X);
+            float y = (i - CoverPlates / 2) * CoverGap;
+            V2 f = V2.FromAngle(aim);
+            face = aim + 2f * CoverBend * y;
+            return at - f * (CoverBend * y * y) + CoverAcross(f) * y;
         }
 
-        /// A point in the cover's frame back in the world.
-        public static V2 CoverWorld(Zone z, float lx, float ly)
+        /// Plate i's health left, 0-1 (0: broken, or never came up).
+        public static float CoverFrac(Zone z, int i) => z.Bones == null || i >= z.Bones.Length ? 0f : z.Bones[i] / 255f;
+
+        /// Is plate i up and stopping things, and where? (In the middle of a march: still where it was, or nowhere.)
+        public static bool CoverStands(Zone z, int i, out V2 at, out float face)
         {
-            V2 f = V2.FromAngle(z.Aim);
-            return z.Pos + new V2(lx * f.X - ly * f.Y, lx * f.Y + ly * f.X);
+            float up = CoverUpFor(z, i);
+            bool old = up < -CoverSink;
+            at = CoverPlate(old ? CoverWas(z) : z.Pos, z.Aim, i, out face);
+            return z.T > 0f && CoverFrac(z, i) > 0f && (old ? CoverMoved(z) : up >= CoverSolid);
         }
 
-        /// Piece k of the bracket (0 the wall, 1 and 2 the arms) as a box in the cover's frame.
-        public static void CoverPiece(int k, out float x0, out float x1, out float y0, out float y1)
+        /// Along a plate that faces `f`: toward greater angles.
+        static V2 CoverAcross(V2 f) => new V2(-f.Y, f.X);
+
+        /// A world point in the frame of a plate at `at` facing `face`: x out along it, y across.
+        static V2 CoverLocal(V2 at, float face, V2 pos)
         {
-            if (k == 0)
-            {
-                x0 = -CoverThick; x1 = CoverThick; y0 = -CoverHalf; y1 = CoverHalf;
-                return;
-            }
-            x0 = -CoverArm; x1 = -CoverThick;
-            y0 = k == 1 ? -CoverHalf : CoverHalf - CoverArmW;
-            y1 = k == 1 ? -CoverHalf + CoverArmW : CoverHalf;
+            V2 d = pos - at, f = V2.FromAngle(face);
+            return new V2(d.Dot(f), d.Dot(CoverAcross(f)));
         }
 
-        /// Does a circle of this radius at pos touch the bracket?
-        public static bool CoverTouches(Zone z, V2 pos, float radius) => CoverTouchesAt(z.Pos, z.Aim, pos, radius);
-
-        /// The same for a bracket at `at` facing `aim` (the pick's ghost).
-        public static bool CoverTouchesAt(V2 at, float aim, V2 pos, float radius)
+        /// Does a circle touch a plate at `at` facing `face`?
+        public static bool CoverTouches(V2 at, float face, V2 pos, float radius)
         {
-            V2 d = pos - at, f = V2.FromAngle(aim);
-            V2 l = new V2(d.X * f.X + d.Y * f.Y, -d.X * f.Y + d.Y * f.X);
-            for (int k = 0; k < 3; k++)
-            {
-                CoverPiece(k, out float x0, out float x1, out float y0, out float y1);
-                float cx = Math.Max(x0, Math.Min(x1, l.X)), cy = Math.Max(y0, Math.Min(y1, l.Y));
-                if ((l.X - cx) * (l.X - cx) + (l.Y - cy) * (l.Y - cy) <= radius * radius)
-                    return true;
-            }
-            return false;
+            if (pos.FartherThan(at, CoverHalf + CoverThick + radius))
+                return false;
+            V2 l = CoverLocal(at, face, pos);
+            float dx = Math.Max(0f, Math.Abs(l.X) - CoverThick), dy = Math.Max(0f, Math.Abs(l.Y) - CoverHalf);
+            return dx * dx + dy * dy <= radius * radius;
         }
 
-        /// Its health left, 0-1 (the host's own numbers, or the snapshot's GuardFrac on a client).
-        public float CoverFrac(Zone z) => IsHost && z.SoakMax > 0f ? Math.Max(0f, z.BlockHp / z.SoakMax) : z.GuardFrac;
-
-        /// How many covers this player has standing, oldest first.
+        /// This player's rows, oldest first.
         public List<Zone> CoversOf(int owner)
         {
             var list = new List<Zone>();
@@ -106,143 +104,215 @@ namespace Arena
             return list;
         }
 
-        /// How many covers this player can have standing: CoverMax, plus one per Reinforced Plating.
+        /// How many rows this player can have standing: CoverMax, plus one per Reinforced Plating.
         public static int CoverCap(Player p) => CoverMax + p.Stats.CoverExtra;
 
-        /// A grid point near pos (the lattice is fixed to the arena, so every cover shares it).
-        public static V2 CoverSnap(V2 pos) => new V2((float)Math.Round(pos.X / CoverGrid) * CoverGrid, (float)Math.Round(pos.Y / CoverGrid) * CoverGrid);
+        // --- Where there's room ----------------------------------------------------------------------------------------------
 
-        /// A facing turned to the nearest CoverTurnStep.
-        public static float CoverSnapAim(float aim) => (float)Math.Round(aim / CoverTurnStep) * CoverTurnStep;
-
-        /// The ghost for a cursor at aimAt: up to CoverReach out from you along it, snapped to the grid, facing CoverPickRot.
-        public CoverSpot CoverPickTarget(Player me, V2 aimAt)
+        /// Can a plate come up at `at` facing `face`, its crack running there from `from`? Not off the floor, in a wall, a crate or a pit, or behind a wall.
+        bool CoverFits(V2 from, V2 at, float face)
         {
-            V2 at = CoverSnap(me.Pos + (aimAt - me.Pos).LimitLength(CoverReach));
-            var folds = CoverFolds(me);
-            return new CoverSpot { At = at, Aim = CoverPickRot, Why = CoverBlocked(at, CoverPickRot, folds != null ? folds.Id : 0) };
-        }
-
-        /// The cover a new one would fold away (your oldest, when you're at your cap), or null.
-        public Zone CoverFolds(Player me)
-        {
-            var mine = CoversOf(me.Id);
-            return mine.Count >= CoverCap(me) ? mine[0] : null;
-        }
-
-        /// Why a cover can't stand at `at` facing `aim` (null: it can): off the floor, in a wall or pillar, on a crate, over
-        /// another cover (but `skip`, the one it would fold), or on a player.
-        public string CoverBlocked(V2 at, float aim, int skip = 0)
-        {
-            V2 f = V2.FromAngle(aim), s = new V2(-f.Y, f.X);
-            for (int k = 0; k < 3; k++)
+            V2 side = CoverAcross(V2.FromAngle(face));
+            for (int k = -1; k <= 1; k++)
             {
-                CoverPiece(k, out float x0, out float x1, out float y0, out float y1);
-                for (int i = 0; i <= 6; i++)  // along the piece's middle line, just in from its ends (covers may touch end to end)
+                V2 q = at + side * (k * (CoverHalf - 4f));
+                if (ClampToArena(q, CoverThick).FartherThan(q, 0.5f) || NearSolid(q, CoverThick) || PitAt(q) >= 0 || LowWallAt(q, CoverThick) >= 0)
+                    return false;
+                foreach (var pr in Props.Values)
+                    if (Solid(pr) && pr.Hp > 0f && PropCovers(pr, q, CoverThick))
+                        return false;
+            }
+            return !WallBetween(ActiveLayout, ShiftWallsNow, from, at);
+        }
+
+        /// The plates (a bit each) a cast from `from` facing `aim` has room for.
+        public int CoverRoom(V2 from, float aim)
+        {
+            int room = 0;
+            V2 mid = from + V2.FromAngle(aim) * CoverAhead;
+            for (int i = 0; i < CoverPlates; i++)
+            {
+                V2 at = CoverPlate(mid, aim, i, out float face);
+                if (CoverFits(from, at, face))
+                    room |= 1 << i;
+            }
+            return room;
+        }
+
+        /// ...and those of this row that its next march has room for.
+        public int CoverNextRoom(Zone z)
+        {
+            int room = 0;
+            V2 next = z.Pos + V2.FromAngle(z.Aim) * CoverStep;
+            for (int i = 0; i < CoverPlates; i++)
+            {
+                if (CoverFrac(z, i) <= 0f)
+                    continue;
+                V2 from = CoverPlate(z.Pos, z.Aim, i, out _), at = CoverPlate(next, z.Aim, i, out float face);
+                if (CoverFits(from, at, face))
+                    room |= 1 << i;
+            }
+            return room;
+        }
+
+        /// The row the key would march on: the nearest of yours in reach that has a march left and somewhere to go (null: none, so the key casts a new one).
+        public Zone CoverToMarch(Player p)
+        {
+            Zone best = null;
+            float near = CoverReach;
+            foreach (var z in Zones.Values)
+            {
+                if (z.Kind != ZoneKind.Cover || z.Owner != p.Id || z.T <= 0f || z.BoltsLeft <= 0)
+                    continue;
+                for (int i = 0; i < CoverPlates; i++)
                 {
-                    float u = 0.08f + 0.84f * i / 6f;
-                    float lx = k == 0 ? 0f : x0 + (x1 - x0) * u, ly = k == 0 ? y0 + (y1 - y0) * u : (y0 + y1) * 0.5f;
-                    V2 pt = at + f * lx + s * ly;
-                    if (ClampToArena(pt, CoverThick).FartherThan(pt, 0.5f))
-                        return "OFF THE FLOOR";
-                    if (NearSolid(pt, CoverThick))
-                        return "IN A WALL";
-                    foreach (var pr in Props.Values)
-                        if (Solid(pr) && pr.Hp > 0f && PropCovers(pr, pt, CoverThick))
-                            return "ON A CRATE";
-                    foreach (var z in Zones.Values)
-                        if (z.Kind == ZoneKind.Cover && z.T > 0f && z.Id != skip && !pt.FartherThan(z.Pos, CoverHalf + CoverArm + 2f) && CoverTouches(z, pt, 1f))
-                            return "ON A COVER";
+                    float d = CoverFrac(z, i) <= 0f ? near : CoverPlate(z.Pos, z.Aim, i, out _).DistanceTo(p.Pos);
+                    if (d < near && (best == z || CoverNextRoom(z) != 0))
+                    {
+                        near = d;
+                        best = z;
+                    }
                 }
             }
-            foreach (var pl in Players.Values)
-                if (!pl.Downed && CoverTouchesAt(at, aim, pl.Pos, pl.Def.BodyR))
-                    return "ON A PLAYER";
-            return null;
+            return best;
         }
 
-        /// Your own game, each tick before the ability keys: while placing, Fire plants instead of shooting and Parry turns the
-        /// ghost instead of raising the shield. Returns true on the tick a click lands on a spot it can go (the cast); cancels the
-        /// pick when you go down, run out of charges or the slot changes.
-        bool LocalCoverPick(Player me, V2 aimAt, bool fireDown, bool parryDown, ref bool firing, ref bool parry)
+        // --- Your own machine ------------------------------------------------------------------------------------------------
+
+        float coverWait;  // s until the key is heard again
+        bool coverNext;   // pressed meanwhile
+
+        void ResetCoverLocal()
         {
-            bool click = fireDown && !coverFireWas, turn = parryDown && !coverParryWas;
-            coverFireWas = fireDown;
-            coverParryWas = parryDown;
-            if (coverFireHold && !fireDown)
-                coverFireHold = false;
-            if (CoverPickSlot >= 0 && (me.Downed || HoldControls || State == MatchState.GameOver || me.Slots[CoverPickSlot].Id != AbilityId.DeployableCover
-                || me.Slots[CoverPickSlot].Charges <= 0))
-                CoverPickSlot = -1;
-            if (CoverPickSlot < 0)
-            {
-                if (coverFireHold)
-                    firing = false;  // (the click that planted it doesn't also shoot)
+            coverWait = 0f; coverNext = false;
+        }
+
+        /// The key, for a slot with Deployable Cover: a press too soon after the last waits its turn.
+        void LocalCoverKey(Player me, int slot, ref bool pressed, float dt)
+        {
+            if (me.Slots[slot].Id != AbilityId.DeployableCover)
+                return;
+            coverWait = Math.Max(0f, coverWait - dt);
+            coverNext = (coverNext || pressed) && !me.Downed;
+            pressed = coverNext && coverWait <= 0f;
+            if (pressed)
+                coverNext = false;
+        }
+
+        /// It goes: a march says so by a cast-from on its target, the row's own middle; a cast's target is where the new row's middle comes up.
+        V2 LocalCover(Player me, ref V2 castFrom)
+        {
+            coverWait = CoverAgain;
+            var z = CoverToMarch(me);
+            if (z != null)
+                return castFrom = z.Pos;
+            return me.Pos + V2.FromAngle(me.Aim) * CoverAhead;
+        }
+
+        // --- Host ------------------------------------------------------------------------------------------------------------
+
+        /// Pressed for a march (host): the row goes on; one that's gone meanwhile costs nothing. False: not that, so an ordinary cast.
+        bool CoverPressed(Player p, int slot, V2 target)
+        {
+            if (p.Slots[slot].Id != AbilityId.DeployableCover || !StepFrom.HasValue || StepFrom.Value.FartherThan(target, 0.01f))
                 return false;
-            }
-            firing = false;
-            parry = false;
-            if (turn)
-                CoverTurn(1);
-            if (!click || !CoverPickTarget(me, aimAt).Ok)
-                return false;
-            coverFireHold = true;
+            foreach (var z in CoversOf(p.Id))
+                if (z.BoltsLeft > 0 && z.Pos.CloserThan(target, 1f) && CoverAge(z) - z.Marched >= CoverAgain - CoverSlack)
+                {
+                    p.Run.AbilitiesUsed++;
+                    MarchCover(z);
+                    break;
+                }
             return true;
         }
 
-        /// Turns the ghost a step (dir 1 clockwise on screen, -1 back): Parry, and the mouse wheel (CameraZoom.cs).
-        public void CoverTurn(int dir)
-        {
-            if (CoverPickSlot >= 0)
-                CoverPickRot = CoverSnapAim(CoverPickRot + Math.Sign(dir) * CoverTurnStep);
-        }
-
-        /// Pressing the key: the ghost comes up facing your aim (nothing is spent until the click).
-        void StartCoverPick(Player me, int slot)
-        {
-            CoverPickSlot = slot;
-            CoverPickRot = CoverSnapAim(me.Aim);
-        }
-
-        /// Host: the cast. From the pick (`StepFrom` CoverFaceMark px out from the target) it stands at the target facing that
-        /// way, if the spot is still free and in reach; otherwise (bots, the lobby preview, a spot taken meanwhile) CoverAhead px
-        /// ahead along the aim, as before.
+        /// The cast: a new row ahead of `p`, toward `target`.
         void CastCover(Player p, V2 target, bool cap)
         {
+            float aim = target.CloserThan(p.Pos, 1f) ? p.Aim : (target - p.Pos).Angle;
+            int room = CoverRoom(p.Pos, aim);
+            if (room == 0)
+                return;
             var mine = CoversOf(p.Id);
             for (int i = 0; i <= mine.Count - CoverCap(p); i++)
-                FoldCover(mine[i]);  // a fourth folds away the oldest
-            V2 at;
-            float aim;
-            float mark = StepFrom.HasValue ? StepFrom.Value.DistanceTo(target) : 0f;
-            if (mark > CoverFaceMark - 1f && mark < CoverFaceMark + 1f && target.CloserThan(p.Pos, CoverReach + CoverGrid * 1.5f)
-                && CoverBlocked(CoverSnap(target), CoverSnapAim((StepFrom.Value - target).Angle)) == null)
-            {
-                at = CoverSnap(target);
-                aim = CoverSnapAim((StepFrom.Value - target).Angle);
-            }
-            else
-            {
-                V2 to = target - p.Pos;
-                aim = to.LengthSq > 1f ? to.Angle : p.Aim;
-                at = ClampToArena(p.Pos + V2.FromAngle(aim) * CoverAhead, CoverHalf * 0.5f);
-            }
-            var z = AddZone(ZoneKind.Cover, p, at, CoverHalf, CoverLife);
+                FoldCover(mine[i]);
+            var z = AddZone(ZoneKind.Cover, p, p.Pos + V2.FromAngle(aim) * CoverAhead, CoverPlates * CoverGap * 0.5f, CoverLife);
             z.Aim = aim;
-            z.SoakMax = z.BlockHp = (cap ? CoverHpMastered : CoverHp) * p.Stats.CoverHpMult;
-            z.GuardFrac = 1f;  // (its sounds play on each screen: DeployableCoverLook.cs UpdateCoverSound)
+            z.BlockHp = 0f;  // (its plates stop shots one by one: CoverStops)
+            z.BoltsLeft = CoverMarches;
+            z.BoneMax = (cap ? CoverHpMastered : CoverHp) * p.Stats.CoverHpMult;
+            z.BoneHp = new float[CoverPlates];
+            z.Bones = new byte[CoverPlates];
+            for (int i = 0; i < CoverPlates; i++)
+                if ((room & 1 << i) != 0)
+                    SetCoverHp(z, i, z.BoneMax);
+            CoverSetsOff(z);
         }
 
-        /// Folds a cover away (FxKind.CoverFold draws it sinking); it goes at the end of this tick.
+        /// The row sinks and comes up again a step further on, less the plates there's no room for.
+        void MarchCover(Zone z)
+        {
+            int room = CoverNextRoom(z);
+            if (room == 0)
+                return;
+            SinkPlates(z, ~room);
+            z.Pos += V2.FromAngle(z.Aim) * CoverStep;
+            z.BoltsLeft--;
+            z.Marched = CoverAge(z);
+            CoverSetsOff(z);
+        }
+
+        void CoverSetsOff(Zone z)
+        {
+            int march = CoverMarches - z.BoltsLeft;
+            z.Side = 0;  // (the plates that have come up)
+            z.Slammed = new HashSet<int>();
+            int up = 0;
+            for (int i = 0; i < CoverPlates; i++)
+                up |= z.Bones[i] > 0 ? 1 << i : 0;
+            BroadcastFx(FxKind.CoverRise, z.Pos, z.Pos + V2.FromAngle(z.Aim), z.Def.Color, (z.Owner * 4 + march) * 128 + up, CoverRiseFx, march == 0 ? Sfx.CoverDeploy : Sfx.CoverMarch);
+        }
+
+        /// A FxKind.CoverRise's: whose row, its marches so far, and the plates that come up (a bit each).
+        public static int CoverRiseOwner(Effect fx) => (int)fx.Radius >> 9;
+        public static int CoverRiseMarch(Effect fx) => (int)fx.Radius >> 7 & 3;
+        public static int CoverRisePlates(Effect fx) => (int)fx.Radius & 127;
+
+        static void SetCoverHp(Zone z, int i, float hp)
+        {
+            z.BoneHp[i] = Math.Max(0f, hp);
+            z.Bones[i] = (byte)(hp <= 0f ? 0 : Math.Max(1, (int)Math.Round(255f * Math.Min(1f, hp / z.BoneMax))));
+        }
+
+        /// The plates in `which` (a bit each) sink away for good (FxKind.CoverFold: Pos and Pos2 the row's, Radius which).
+        void SinkPlates(Zone z, int which)
+        {
+            int gone = 0;
+            for (int i = 0; i < CoverPlates; i++)
+                if ((which & 1 << i) != 0 && z.Bones[i] > 0)
+                {
+                    gone |= 1 << i;
+                    SetCoverHp(z, i, 0f);
+                }
+            if (gone != 0)
+                BroadcastFx(FxKind.CoverFold, z.Pos, z.Pos + V2.FromAngle(z.Aim), z.Def.Color, gone, 0.45f, Sfx.None);  // (its sound plays on each screen)
+            CoverEmpty(z);
+        }
+
+        /// With no plate left the row is gone, at the end of this tick.
+        static void CoverEmpty(Zone z)
+        {
+            if (!Array.Exists(z.Bones, b => b > 0))
+                z.T = 0f;
+        }
+
         void FoldCover(Zone z)
         {
-            if (z.T <= 0f)
-                return;
-            BroadcastFx(FxKind.CoverFold, z.Pos, z.Pos + V2.FromAngle(z.Aim), Kits.Get(ZoneKind.Cover).Color, CoverFrac(z), 0.45f, Sfx.None);
-            z.T = 0f;
+            if (z.T > 0f)
+                SinkPlates(z, ~0);
         }
 
-        /// Host, as the wave is cleared: every cover folds away.
+        /// Host, as the wave is cleared: every row folds away.
         void FoldAllCovers()
         {
             foreach (var z in Zones.Values)
@@ -250,79 +320,100 @@ namespace Arena
                     FoldCover(z);
         }
 
-        /// Host, every tick, for each cover (TickZones): it folds away when the fight ends.
+        /// Host, every tick, for each row (TickZones): its plates coming up; it folds away when the fight ends.
         void TickCover(Zone z)
         {
             if (!Battle)
+            {
                 FoldCover(z);
+                return;
+            }
+            for (int i = 0; i < CoverPlates; i++)
+                if ((z.Side & 1 << i) == 0 && z.Bones[i] > 0 && CoverUpFor(z, i) >= 0f)
+                {
+                    z.Side |= 1 << i;
+                    CoverBurst(z, i);
+                }
         }
 
-        /// Host, from the enemy-bullet loop in Combat.cs: does a cover stop this shot? It wears the cover by what it would have hit for.
+        /// Plate i comes up: whoever is there is hit and thrown out past it (each once a row), and another row's plate there makes way.
+        void CoverBurst(Zone z, int i)
+        {
+            V2 at = CoverPlate(z.Pos, z.Aim, i, out float face), dir = V2.FromAngle(face);
+            foreach (var o in Zones.Values)
+                if (o != z && o.Kind == ZoneKind.Cover)
+                    for (int k = 0; k < CoverPlates; k++)
+                        if (CoverStands(o, k, out V2 there, out _) && there.CloserThan(at, CoverHalf))
+                            SinkPlates(o, 1 << k);
+            string was = CreditTo("shot");  // (an ability's damage: RunBreakdown.cs)
+            foreach (var e in AllFoes(by: z.Owner))
+            {
+                V2 l = CoverLocal(at, face, e.Pos);
+                if (z.Slammed.Contains(e.Id) || Math.Abs(l.Y) > CoverHalf + e.Radius || l.X > CoverHitAhead + e.Radius || l.X < -CoverStep - e.Radius)
+                    continue;
+                z.Slammed.Add(e.Id);
+                HurtEnemy(e, CoverDamage * z.DmgMult, z.Owner);
+                BroadcastFx(FxKind.CoverToss, e.Pos, new V2(z.Owner, 0f), z.Def.Color, face, CoverTossFx, Sfx.None);
+                if (e.Hp <= 0f || StaysDown(e))
+                    continue;
+                Launch(e, CoverAir, again: true);
+                KnockEnemy(e, dir * Math.Max(12f, CoverThrow - l.X));
+            }
+            dmgSrc = was;
+        }
+
+        /// Host, from the enemy-bullet loop in Combat.cs: does a plate stop this shot? It wears the plate by what it would have hit for.
         bool CoverStops(Bullet b)
         {
             foreach (var z in Zones.Values)
             {
-                if (z.Kind != ZoneKind.Cover || !CoverUp(z) || b.Pos.FartherThan(z.Pos, CoverHalf + CoverArm + b.Radius))
+                if (z.Kind != ZoneKind.Cover || b.Pos.FartherThan(z.Pos, z.Radius + CoverStep + CoverHalf + b.Radius))
                     continue;
-                if (!CoverTouches(z, b.Pos, b.Radius))
-                    continue;
-                float dmg = b.Dmg * EnemyDamageScale(Math.Max(1, Wave));
-                z.BlockHp -= dmg;
-                z.GuardFrac = Math.Max(0f, z.BlockHp / Math.Max(1f, z.SoakMax));
-                BroadcastFx(FxKind.CoverHit, b.Pos, z.Pos + V2.FromAngle(z.Aim), Kits.Get(ZoneKind.Cover).Color, b.Radius, 0.22f, Sfx.None);
-                if (z.BlockHp <= 0f)
+                for (int i = 0; i < CoverPlates; i++)
                 {
-                    BroadcastFx(FxKind.CoverBreak, z.Pos, z.Pos + V2.FromAngle(z.Aim), Kits.Get(ZoneKind.Cover).Color, z.Id, 3f, Sfx.None);  // (its crash plays on each screen)
-                    z.T = 0f;  // gone at the end of this tick
+                    if (!CoverStands(z, i, out V2 at, out float face) || !CoverTouches(at, face, b.Pos, b.Radius))
+                        continue;
+                    SetCoverHp(z, i, z.BoneHp[i] - b.Dmg * EnemyDamageScale(Math.Max(1, Wave)));
+                    BroadcastFx(FxKind.CoverHit, b.Pos, new V2(z.Id, i), z.Def.Color, b.Radius, 0.3f, Sfx.None);
+                    if (z.Bones[i] == 0)
+                    {
+                        BroadcastFx(FxKind.CoverBreak, at, at + V2.FromAngle(face), z.Def.Color, z.Id * 8 + i, 1.2f, Sfx.None);  // (its crash plays on each screen)
+                        CoverEmpty(z);
+                    }
+                    return true;
                 }
-                return true;
             }
             return false;
         }
 
-        /// Host, every tick: enemies can't walk through a cover's plates.
+        /// Host, every tick: enemies can't walk through the plates (one thrown over them flies on).
         void KeepOffCovers()
         {
             foreach (var z in Zones.Values)
             {
-                if (z.Kind != ZoneKind.Cover || !CoverUp(z))
+                if (z.Kind != ZoneKind.Cover)
                     continue;
-                foreach (var e in Enemies.Values)
+                for (int i = 0; i < CoverPlates; i++)
                 {
-                    if (!Targetable(e) || e.Pos.FartherThan(z.Pos, CoverHalf + CoverArm + e.Radius))
+                    if (!CoverStands(z, i, out V2 at, out float face))
                         continue;
-                    V2 l = CoverLocal(z, e.Pos);
-                    bool moved = false;
-                    for (int k = 0; k < 3; k++)
-                    {
-                        CoverPiece(k, out float x0, out float x1, out float y0, out float y1);
-                        float cx = Math.Max(x0, Math.Min(x1, l.X)), cy = Math.Max(y0, Math.Min(y1, l.Y));
-                        float dx = l.X - cx, dy = l.Y - cy, d2 = dx * dx + dy * dy, r = e.Radius;
-                        if (d2 >= r * r)
-                            continue;
-                        if (d2 > 0.0001f)
-                        {
-                            float d = (float)Math.Sqrt(d2);
-                            l = new V2(cx + dx / d * (r + 0.5f), cy + dy / d * (r + 0.5f));
-                        }
-                        else  // its middle is inside the plate: out by the shortest way
-                        {
-                            float left = l.X - x0, right = x1 - l.X, top = l.Y - y0, bottom = y1 - l.Y;
-                            float m = Math.Min(Math.Min(left, right), Math.Min(top, bottom));
-                            if (m == right) l.X = x1 + r + 0.5f;
-                            else if (m == left) l.X = x0 - r - 0.5f;
-                            else if (m == top) l.Y = y0 - r - 0.5f;
-                            else l.Y = y1 + r + 0.5f;
-                        }
-                        moved = true;
-                    }
-                    if (moved)
-                    {
-                        e.Pos = ClampToArena(CoverWorld(z, l.X, l.Y), e.Radius);
-                        e.KnockLeft = V2.Zero;
-                    }
+                    foreach (var e in Enemies.Values)
+                        if (!Airborne(e) && Targetable(e) && CoverTouches(at, face, e.Pos, e.Radius))
+                            PushOffPlate(e, at, face);
                 }
             }
+        }
+
+        /// The nearest spot clear of the plate; a heavy or a boss it came up under is eased there.
+        void PushOffPlate(Enemy e, V2 at, float face)
+        {
+            V2 l = CoverLocal(at, face, e.Pos);
+            float r = e.Radius, cx = Math.Max(-CoverThick, Math.Min(CoverThick, l.X)), cy = Math.Max(-CoverHalf, Math.Min(CoverHalf, l.Y));
+            V2 off = new V2(l.X - cx, l.Y - cy);
+            l = off.LengthSq > 0.0001f ? new V2(cx, cy) + off.Normalized() * (r + 0.5f) : new V2((l.X < 0f ? -1f : 1f) * (CoverThick + r + 0.5f), l.Y);
+            V2 f = V2.FromAngle(face), to = at + f * l.X + CoverAcross(f) * l.Y;
+            e.Pos = ClampToArena(StaysDown(e) ? e.Pos + (to - e.Pos).LimitLength(5f) : to, e.Radius);
+            e.KnockLeft = V2.Zero;
         }
     }
 }
