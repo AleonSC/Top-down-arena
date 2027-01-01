@@ -30,7 +30,7 @@ namespace Arena
         public const byte Both = 28;              // Double Barrel: both barrels
         public const byte BoneFuse = 29;          // Bone Guard: Ossuary Fusion (BoneGuard.cs)
         public const byte Volley = 30;            // Stonespear: volley
-        public const byte Pack = 31;              // Wolf Pack
+        public const byte Howl = 31;              // Wolf Whistle: Moon Howl (MoonHowl.cs)
         public const byte Fork = 32;              // Arc Lock: fork
         public const byte Storm = 33;             // Nimbus: Eye of the Storm
         public const byte DangerClose = 34;       // Grenade Launcher: Danger Close
@@ -66,7 +66,7 @@ namespace Arena
         public const byte ArmBash = 66;           // Iron Armadillo: bash
         public const byte BumbleBurst = 67;       // Bumble Remote: burst
         public const byte HiveCall = 68;          // Hive Censer: call
-        public const byte Bloodlet = 69;          // Acupuncture Needles: bloodletting
+        public const byte StrawDoll = 69;         // Acupuncture Needles: the Straw Doll (StrawDoll.cs)
         public const byte Clot = 70;              // Blood Golem: Hurl Clot (BloodGolem.cs)
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)

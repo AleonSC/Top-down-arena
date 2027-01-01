@@ -322,7 +322,7 @@ namespace Arena
                 DrawDragonFangShot(b, t);  // the Dragon Fang Kunai and its fire dragon (DragonFangLook.cs)
                 return true;
             }
-            if (b.Kind == Defs.NeedleShot || b.Kind == Defs.BloodNeedle)
+            if (b.Kind == Defs.NeedleShot)
             {
                 DrawAcuNeedleShot(b);  // the Acupuncture Needles (AcupunctureLook.cs)
                 return true;

@@ -191,7 +191,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Kusarigama | Heavy Weight | The Slam is 25% wider and stuns 0.4 s longer |
 | Bo Staff | Iron Bo | The staff shove knocks 40% farther, and the full spin hits 30% harder |
 | Fuma Shuriken | Long Loop | The thrown loop reaches 20% farther, and the Orbit circle is 20% wider |
-| Acupuncture Needles | Potent Dose | Each needle heals 30% more, and Bloodletting bleeds 30% harder |
+| Acupuncture Needles | Potent Dose | The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder |
 | Spirit Fan | Gale Fan | The gust reaches 25% farther and heals 30% more |
 | Ofuda | Blessed Paper | The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more |
 | Shuriken | Barbed Stars | Every star skips once more, and its skips hit 40% harder |
@@ -241,7 +241,7 @@ Spirit Chalk already has its card (Warding Ink), so it gets none here.
 | Bear Totem | Deep Claws | The claws reach 15% farther, and their bleed is 30% stronger |
 | Sprite Staff | Wildfire Seeds | The firefly hops to 1 more enemy, and the sprites heal 20% more |
 | Treant Rod | Deep Roots | The root reaches 20% farther, and its healing is 30% stronger |
-| Wolf Whistle | Alpha Pack | Takedowns hit 30% harder and stun 0.3 s longer |
+| Wolf Whistle | Alpha Pack | Pounces hit 30% harder, and Moon Howl stuns 0.3 s longer |
 | Wisp Lantern | Will-o'-Wisp | One more wisp orbits you and joins every step |
 | Imp Caller | Imp Horde | Hold 1 more imp, and they come 20% faster |
 | Honeybee Staff | Bigger Hive | A harvest bursts into one more bee, and the honey puddles spread 20% wider |
@@ -249,7 +249,7 @@ Spirit Chalk already has its card (Warding Ink), so it gets none here.
 Built (owner approved all eight): in `Game.SummonerCards`. Hooks: `MinionTough` (Pack Bond and Granite Golem, used at
 spawn and when a staggered minion recovers), the boulder's `Splash`, `BoneDartHit`'s cage time, the minion attack rate
 for Bone Guard's skeletons, `FireBearClaws` (reach, bleed), the firefly's `Hops` and the staff sprites' `HealRate`
-(`SpawnMinion`, not cast ones), the Treant Rod's root reach and `RootHeal`, the Wolf Whistle takedown,
+(`SpawnMinion`, not cast ones), the Treant Rod's root reach and `RootHeal`, the Wolf Whistle pounce,
 `CompanionCount` (wisps and imps) and the imps' `CompanionCd`. Test: suite `abilitycards`, its Summoner checks.
 
 ### Step 11: Soldier weapon cards (built, protocol 320)

@@ -51,7 +51,7 @@ namespace Arena
                     if (e.Hp > 0f && !game.IsSpawning(e) && !GfRides(e) && !WgRides(e))
                         FeedAir(AirEnemyKey + e.Id, e.Disp, e.Radius, e.Def.Color, dt);
                 foreach (var m in game.Minions.Values)
-                    if (!game.ImpFlies(m))  // (fire behind it: ImpCallerLook.cs)
+                    if (!game.ImpFlies(m) && (m.Kind != MinionKind.Wolf || m.T >= 0f))  // (fire behind an imp: ImpCallerLook.cs; a pack wolf leaves its own light: Views/Models/WolfWhistleMoves.cs)
                         FeedAir(AirMinionKey + m.Id, m.Disp, m.Def.Radius * m.Scale, m.Def.Color, dt);
             }
             airGone.Clear();

@@ -114,7 +114,7 @@ namespace Arena
                     break;
                 }
                 case WeaponId.WolfWhistle:
-                    SpawnBullet(Defs.BoneShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
+                    WhistleBlown(p);  // every mark is called (WolfWhistle.cs)
                     break;
                 case WeaponId.HoneybeeStaff:
                     HatchBees(p, dmg, extra);  // a bee at your cursor (HoneybeeStaff.cs)
@@ -491,82 +491,6 @@ namespace Arena
             foreach (var kv in trailOn)
                 if (TryFoe(kv.Key, out Enemy e))
                     WeaponHurt(e, kv.Value.Dps * dt, kv.Value.Owner);
-        }
-
-        // --- Wolf Whistle: the pack hunt ----------------------------------------------------------
-
-        public const float PreyTime = 4f, PackWindow = 1f, PackTakedown = 20f, PackStun = 0.6f;  // marked for this long; every wolf biting within this; the takedown's damage per wolf
-
-        readonly Dictionary<int, HashSet<int>> packBiters = new Dictionary<int, HashSet<int>>();
-
-        /// A Wolf Whistle dart marks what it hit as the pack's prey.
-        void WolfDartHit(Bullet b, Enemy e)
-        {
-            Player p;
-            if (b.Kind != Defs.BoneShot || !Players.TryGetValue(b.Owner, out p) || p.Weapon.Id != WeaponId.WolfWhistle)
-                return;
-            var cur = Prey(p);
-            if (cur != null && cur != e && e.Pos.FartherOrAt(p.AimAt, cur.Pos.DistanceTo(p.AimAt)))
-                return;  // a fanned or piercing dart that clipped something else doesn't pull the pack off what you're aiming at
-            if (p.PreyId != e.Id)
-                p.PackT = 0f;
-            p.PreyId = e.Id;
-            p.PreyT = PreyTime;
-        }
-
-        Enemy Prey(Player p)
-        {
-            Enemy e;
-            return p.PreyT > 0f && TryFoe(p.PreyId, out e) && Targetable(e) ? e : null;
-        }
-
-        /// A pack wolf bit something: if it's the prey and every wolf has now bitten it within PackWindow, a takedown
-        /// (a lone wolf: two bites). It hits for PackTakedown a wolf, an alpha counting as the wolves in it.
-        void PackBite(Player owner, Minion wolf, Enemy e)
-        {
-            if (e.Id != owner.PreyId || owner.PreyT <= 0f)
-                return;
-            HashSet<int> bit;
-            if (!packBiters.TryGetValue(owner.Id, out bit))
-                packBiters[owner.Id] = bit = new HashSet<int>();
-            if (owner.PackT <= 0f)
-            {
-                bit.Clear();
-                owner.PackT = PackWindow;
-            }
-            if (!wolf.Companion)
-                return;  // Alpha Call's and Legion's wolves hunt, but the takedown is the pack's
-            int wolves = 0, strength = 0;
-            foreach (var m in Minions.Values)
-                if (PackWolf(m, owner.Id))
-                {
-                    wolves++;
-                    strength += Math.Max(1, m.Alpha);  // an alpha is worth the wolves in it (WolfPack.cs)
-                }
-            if (wolves == 1 && bit.Contains(wolf.Id))
-                bit.Add(-1);  // a lone wolf (or alpha) bites twice in the window instead
-            bit.Add(wolf.Id);
-            if (bit.Count < Math.Max(2, wolves))
-                return;
-            WeaponHurt(e, PackTakedown * strength * owner.Stats.DmgMult * owner.Stats.TakedownMult, owner.Id);  // (Alpha Pack: harder, longer)
-            if (!e.Def.IsBoss)
-                e.FrozenT = Math.Max(e.FrozenT, PackStun + owner.Stats.TakedownStunBonus);
-            BroadcastFx(FxKind.Claw, e.Pos - new V2(30f, 0f), e.Pos + new V2(30f, 0f), new Rgba(0.85f, 0.85f, 0.95f), 0.9f, 0.3f, Sfx.SwingHeavy);
-            bit.Clear();
-            owner.PackT = 0f;
-        }
-
-        void TickPack(float dt)
-        {
-            foreach (var p in Players.Values)
-            {
-                p.PackT = Math.Max(0f, p.PackT - dt);
-                if (p.PreyT > 0f && ((p.PreyT -= dt) <= 0f || Prey(p) == null))
-                {
-                    p.PreyT = 0f;
-                    p.PreyId = 0;
-                }
-            }
         }
 
         /// Arc Lightning (the lock-on chain: ArcLock.cs): its stun (not bosses) and the damage each extra projectile adds.

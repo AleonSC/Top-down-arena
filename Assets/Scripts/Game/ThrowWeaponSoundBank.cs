@@ -4,14 +4,14 @@ namespace Arena
     ///   Ninja        ShurikenThrow (a steel whirr and tick), ShurikenSkip (a bright ting and a cut), ShurikenCatch (a star slapped back into the hand),
     ///                ShurikenGrind (the Great Star grinding along the floor under you), ShurikenStance (to the
     ///                Great Star and back);
-    ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick), NeedleBloodlet
-    ///                (three wet flicks), NeedleMeridian (a jade chime chord).
+    ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick; the rest of the
+    ///                Acupuncture Needles' are in NeedleSoundBank.cs).
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
     ///   Summoner     ChalkTap, ChalkScratch (chalk on stone, every 40 px drawn); GolemHurl (a stone growl and a heavy scrape);
     ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
     ///                SkeletonSlash, BoneCrumble (a skeleton falls apart), BoneFuse (Ossuary Fusion), BoneColossusSlam;
-    ///                SpriteShot (a fairy's three-note twinkle); WolfWhistleShot (a short whistle), WolfBark (a wolf joins), WolfHowl (the alpha);
+    ///                SpriteShot (a fairy's three-note twinkle); WolfBark (a wolf joins; the rest of the Wolf Whistle: WolfSoundBank.cs);
     ///                ImpSend (an imp's cackle and a flame whoosh), ImpLatch (a squeal and a chomp), ImpSnap (fingers snapped), ImpBurst (a fire pop with a cackle in it), RingDance (a giggling jig), RingDanceBat (a bonk); BeeHatch (a buzz), BeeHarvest (a swarm
     ///                bursting out), HoneySpray (a sticky squirt); HiveCenserPour (censer clinks and a rising swarm), HiveCenserCall (a swarm surge).
     public partial class SoundBank
@@ -19,7 +19,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
-            Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet,
+            Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleFan, Sfx.NeedlePalm, Sfx.NeedleHeal, Sfx.DollBind, Sfx.DollStab, Sfx.DollNail,
             Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
@@ -84,24 +84,11 @@ namespace Arena
                 Delay(Bell(0.35f, 2960f, 0.03f), 0.05f),
                 Delay(Bell(0.3f, 3950f, 0.02f), 0.09f)), 0.38f), 0.1f);
 
-            // Acupuncture Needles: fast (0.18 s), so tiny: a bright tick and a thin whistle.
+            // Acupuncture Needles: one thrown, a bright tick and a thin whistle.
             Set(Sfx.NeedleFlick, Finish(Mix(
                 Tone(0.015f, S, 5200f, 3000f, 0.3f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3f),
                 Tone(0.07f, S, 3300f, 2600f, 0.07f, attack: 0.004f, decay: 2f)), 0.2f), 0.07f);
 
-            // Bloodletting: three quick wet flicks and a low splat.
-            var flicks = new float[3][];
-            for (int i = 0; i < 3; i++)
-                flicks[i] = Delay(Tone(0.045f, S, 2600f - i * 250f, 900f, 0.25f, noise: 0.8f, lowpass: 0.6f, attack: 0.001f, decay: 2.5f), i * 0.03f);
-            Set(Sfx.NeedleBloodlet, Finish(Mix(Mix(flicks),
-                Delay(Tremolo(Tone(0.1f, S, 300f, 150f, 0.2f, noise: 0.5f, lowpass: 0.2f, decay: 2f), 40f, 0.6f), 0.06f)), 0.4f), 0.08f);
-
-            // Meridian opened: a reversed shimmer into a soft jade chime chord.
-            Set(Sfx.NeedleMeridian, Finish(Room(Mix(
-                Reverse(Tone(0.2f, S, 1500f, 3500f, 0.06f, noise: 0.7f, lowpass: 0.5f, decay: 1.2f)),
-                Delay(Bell(0.8f, 1320f, 0.1f), 0.18f),
-                Delay(Bell(0.8f, 1980f, 0.07f), 0.2f),
-                Delay(Bell(0.7f, 2640f, 0.04f), 0.22f)), 0.2f), 0.45f), 0.15f);
 
             // --- Hemomancer ---------------------------------------------------------------------
 
@@ -224,25 +211,11 @@ namespace Arena
                 Delay(Bell(0.3f, 3136f, 0.07f), 0.07f),
                 Tone(0.2f, S, 6000f, 8000f, 0.04f, noise: 1f, lowpass: 0.9f, attack: 0.03f, decay: 1.5f)), 0.35f), 0.1f);
 
-            // Wolf Whistle: a short rising whistle with a breath on it.
-            Set(Sfx.WolfWhistleShot, Finish(Mix(
-                Tone(0.13f, S, 1700f, 2700f, 0.3f, noise: 0.06f, lowpass: 0.9f, attack: 0.012f, decay: 1.3f),
-                Tone(0.1f, S, 2500f, 3000f, 0.04f, noise: 1f, lowpass: 0.6f, attack: 0.01f, decay: 1.5f)), 0.3f), 0.06f);
-
             // A wolf joins the pack: a short gruff bark.
             Set(Sfx.WolfBark, Finish(Room(Mix(
                 Tone(0.13f, W, 430f, 250f, 0.4f, noise: 0.3f, lowpass: 0.22f, attack: 0.006f, decay: 1.6f),
                 Tone(0.09f, S, 950f, 500f, 0.15f, noise: 0.6f, lowpass: 0.4f, attack: 0.004f, decay: 2f),
                 Tone(0.06f, S, 160f, 110f, 0.2f, lowpass: 0.3f, decay: 2f)), 0.15f), 0.45f), 0.12f);
-
-            // The pack merges into an alpha: a howl rising and falling.
-            var howl = Concat(
-                Tone(0.3f, T, 360f, 620f, 0.3f, noise: 0.05f, lowpass: 0.45f, attack: 0.1f, decay: 0.05f),
-                Tone(0.55f, T, 620f, 430f, 0.3f, noise: 0.05f, lowpass: 0.45f, attack: 0.001f, decay: 1.4f));
-            Set(Sfx.WolfHowl, Finish(Room(Mix(Tremolo(howl, 6f, 0.25f),
-                Tremolo(Concat(
-                    Tone(0.3f, S, 720f, 1240f, 0.06f, lowpass: 0.5f, attack: 0.1f, decay: 0.05f),
-                    Tone(0.55f, S, 1240f, 860f, 0.06f, lowpass: 0.5f, attack: 0.001f, decay: 1.4f)), 6f, 0.3f)), 0.3f), 0.5f), 0.3f);
 
             // Imp Caller: an imp sent off: a squeaky three-note cackle and a whoosh of hellfire.
             var cackle = new float[3][];
@@ -316,7 +289,7 @@ namespace Arena
                 TwBuzz(0.6f, 200f, 420f, 0.15f, 37f, attack: 0.25f, decay: 0.8f),
                 Delay(Bell(0.7f, 1560f, 0.08f), 0.02f)), 0.2f), 0.55f), 0.2f);
 
-            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.WolfWhistleShot, Sfx.BeeHatch, Sfx.ChalkScratch, Sfx.WolfBark);
+            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.BeeHatch, Sfx.ChalkScratch, Sfx.WolfBark);
         }
     }
 }

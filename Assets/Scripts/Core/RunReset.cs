@@ -12,8 +12,9 @@ namespace Arena
             lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); boShoves.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
             holyCrosses.Clear(); bladedRuns.Clear(); lifelines.Clear(); cnEvents.Clear(); chainRuns.Clear(); airRuns.Clear();
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
-            ammoKicks.Clear(); ionTrails.Clear(); packBiters.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
+            ammoKicks.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
+            dolls.Clear();
             fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
             coatings.Clear(); freezeWaves.Clear(); shockRuns.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
@@ -73,15 +74,16 @@ namespace Arena
         /// Your own game's cooldowns and steps that hadn't run out: a new run starts with everything ready.
         void ResetLocalCooldowns()
         {
-            arcLocalCd = ballLobCd = bearRushLocalCd = bloodletLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
+            strawDollLocalCd = 0f;
+            arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = searLocalCd = 0f;
-            ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = toriiLocalCd = packLocalCd = pourLocalCd = 0f;
+            ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = toriiLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = rivetLocalCd = ringDanceCdLocal = scatLocalCd = 0f;
             ringDanceLocal = -1f;
             scatterLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = 0f;
-            tideLocalCd = twinLocalCd = uprootLocalCd = vgSlamLocalCd = vgSnapLocalCd = vgSwitchLocalCd = wcClapLocalCd = wcDashLocalCd = wcSwitchLocalCd = wfLocalCd = whipLocalCd = lockUpLocalCd = wyvLocalCd = 0f;
+            tideLocalCd = twinLocalCd = uprootLocalCd = vgSlamLocalCd = vgSnapLocalCd = vgSwitchLocalCd = wcClapLocalCd = wcDashLocalCd = wcSwitchLocalCd = wfLocalCd = whipLocalCd = lockUpLocalCd = howlLocalCd = wyvLocalCd = 0f;
             twinStepWait = lanceStepWait = hbStepWait = dbU = dbBothT = magLocalT = pourT = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
         }
     }

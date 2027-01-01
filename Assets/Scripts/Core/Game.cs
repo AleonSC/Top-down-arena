@@ -1871,7 +1871,6 @@ namespace Arena
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
             TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths
-            TickPack(dt);     // KitWeapons.cs: the Wolf Whistle's prey
             string tickSrc = CreditTo("weapon");  // (these are the weapons' own systems: the session recording credits them)
             TickShardSpin(dt);  // IceShardSpin.cs: Ice Shards' Alt, the orbit spun into a contact ring
             TickOrbiters(dt);  // KitWeapons.cs: Ice Shards (WeaponId.IceShards) launching
@@ -2143,6 +2142,8 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if ((p.Pin.Swing >= 0 || p.Pin.Step != 0) && (p.Downed || p.Weapon.Id != WeaponId.AcupunctureNeedles))
+                    ClearPincushion(p);  // AcupunctureNeedles.cs
                 if (p.Weapon.Id == WeaponId.WispLantern)
                 {
                     string wispSrc = CreditTo("weapon");
@@ -2237,6 +2238,8 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
+                    TickPincushion(p, dt);  // two throws, the leap, the palm thrust (AcupunctureNeedles.cs)
                 else if (p.Weapon.Id == WeaponId.WispLantern)
                     WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.ChainLight)
