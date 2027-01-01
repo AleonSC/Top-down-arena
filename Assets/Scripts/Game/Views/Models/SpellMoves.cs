@@ -431,13 +431,6 @@ namespace Arena
                         CmPlay(b, CmMove.GunKick);
                     b.Ball = p.FtBallOn;
                     break;
-                case WeaponId.StormHammer:
-                {
-                    var swing = CmFx(FxKind.HammerThrow, p, 1);
-                    if (CmNew(b, 1, swing, fresh))
-                        CmPlay(b, swing.Pos2.X < 0.5f ? CmMove.HammerThrow : CmMove.HammerSlam, swing.T);
-                    break;
-                }
                 case WeaponId.FrostLance:
                 {
                     var step = CmFx(FxKind.FrostStep, p, 5);
@@ -530,11 +523,6 @@ namespace Arena
             var grip = CmCarries[b.Weapon].Grip;
             if (grip == CmGrip.Own)
             {
-                if (b.Move == CmMove.HammerThrow && b.Clip != null && HammerMoves(p, out var q) && q.Mode == 0 && q.Age >= Game.HammerThrowRelease)  // empty, on their way down from it
-                {
-                    float k = KtSoft((q.Age - Game.HammerThrowRelease) / 0.05f) * (1f - KtSoft((q.Age - Game.HammerThrowHide + 0.1f) / 0.12f));
-                    figR = Vector3.Lerp(figR, KtV(v, KtHand), k); figL = Vector3.Lerp(figL, KtV(v, KtLeft), k);
-                }
                 figL = Vector3.Lerp(figL, KtV(v, KtLeft), b.Free);
                 heroRodL = Vector3.Lerp(heroRodL, Vector3.forward, b.Free).normalized;
                 return;
