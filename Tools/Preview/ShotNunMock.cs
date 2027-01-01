@@ -12,34 +12,44 @@ static partial class Shot {
     var q = env.Split(','); int every = q.Length > 1 ? int.Parse(q[1]) : 1; float tail = q.Length > 2 ? float.Parse(q[2], inv) : 0f; var list = q[0].Split('+'); V2 home = new V2(700f, 450f);
     foreach (var o in g.Players.Values.Where(p => p != me)) o.Pos = o.Disp = new V2(150f, 820f);
     me.Kit = Kit.Ninja; me.Role = Role.Dps; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.WeaponOf(WeaponId.Nunchaku); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
-    bool real = list[0].StartsWith("game-"); var first = NunMocks.Of(real ? "t1" : list.First(x => !x.StartsWith("wait:"))); me.NunGuard = first.From == 1; me.Combo = 0; me.NunSwats = (byte)int.Parse(var_("NUNSWATS", first.From == 1 ? "3" : "0"));
+    bool real = list[0].StartsWith("game-"); var first = NunMocks.Of(real ? "t1" : list.First(x => !x.Contains(":"))); me.NunGuard = first.From == 1; me.Combo = 0; me.NunSwats = (byte)int.Parse(var_("NUNSWATS", first.From == 1 ? "3" : "0"));
     var spots = new[] { new V2(78f, -4f), new V2(108f, -46f), new V2(104f, 42f), new V2(52f, -82f), new V2(158f, 8f), new V2(-66f, 54f) }; var foes = new List<Enemy>();
     foreach (var s in spots) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, home + s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = home + s; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); }
     var far = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, new V2(1500f, 80f), 0f, 0, false }); far.Hp = far.MaxHp = 1e6f;
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); float zoom = float.Parse(var_("NUNZOOM", "3.5"), inv); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
-    var steps = new List<string>(); int n = 0, at = 0, shot = 0; float next = 0f, end = 1e9f; string say = ""; V2 cam = home; var clock = typeof(ArenaApp).GetProperty("KtClock", f2); var due = new List<int>(); ArenaApp.NunPressed.Clear(); ArenaApp.NunOn = !real; var fire = typeof(Game).GetMethod("FireNunchaku", inst); var swap = typeof(Game).GetMethod("HostNunSwitch", inst);
+    var steps = new List<string>(); bool hold = false; int n = 0, at = 0, shot = 0; float next = 0f, end = 1e9f; string say = ""; V2 cam = home; var clock = typeof(ArenaApp).GetProperty("KtClock", f2); var due = new List<int>(); ArenaApp.NunPressed.Clear(); ArenaApp.NunOn = !real; var fire = typeof(Game).GetMethod("FireNunchaku", inst); var swap = typeof(Game).GetMethod("HostNunSwitch", inst);
     NunMove now_ = null; int began = 0; float went = 0f; var free = new float[foes.Count];
     for (int i = -40; i < 3600; i++) {
       float now = i / 60f; if (now >= end - 0.001f) break;
       g.State = MatchState.Fighting; me.InvulnT = 9f; me.Hp = me.MaxHp; me.Flash = 0f; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = e.MaxHp; V2 d = me.Pos + spots[k] - e.Pos; float l = d.Length; if (i < 0) e.Pos = me.Pos + spots[k]; else if (e.AirT <= 0f && now >= free[k] && l > 1f) e.Pos += d * Math.Min(0.07f, 3.4f / l); }  // (they close in again)
+      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = e.MaxHp; V2 spot = spots[k] * (hold ? 1.5f : 1f); V2 d = me.Pos + spot - e.Pos; float l = d.Length; if (i < 0) e.Pos = me.Pos + spots[k] * (list[0].StartsWith("hold:") ? 1.5f : 1f); else if (e.AirT <= 0f && now >= free[k] && l > 1f) e.Pos += d * Math.Min(0.07f, 3.4f / l); }  // (they close in again)
       HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f) };
       if (i >= 0 && now >= next - 0.001f) {
         if (at >= list.Length) { if (end > 1e8f) end = now + tail; }
+        else if (list[at].StartsWith("hold:")) { next = now + float.Parse(list[at++].Substring(5), inv); say = "the guard, standing"; hold = true; }
         else if (list[at].StartsWith("wait:")) { next = now + float.Parse(list[at++].Substring(5), inv); }
         else if (real) { if (list[at] == "game-alt") { me.NunSwitchCd = 0f; swap.Invoke(g, new object[] { me }); next = now + 0.15f; say = me.NunGuard ? "Twin Windmill" : ""; for (int k = 0; me.NunGuard && k < 6; k++) due.Add(i + 2 + 7 * k); }
           else { me.FireCd = 0f; fire.Invoke(g, new object[] { me, 0f, 1f, 0 }); next = now + me.FireCd; say = me.NunGuard ? "Twin Counter" : NunchakuMotion.Steps[Game.NunStepOf(me.Combo) - 1].Name; } at++; }
         else {
-          var m = NunMocks.Of(list[at++]); say = (m.From != m.To || m.Id != list[at - 1] ? "ALT:  " : "") + m.Say; bool last = at >= list.Length || list[at].StartsWith("wait:");
-          me.NunGuard = m.To == 1; if (m.To == 0) me.NunSwats = 0; now_ = m; began = i; went = 0f; g.NunMockPress(me, m);
+          hold = false; var m = NunMocks.Of(list[at++]); say = (m.From != m.To || m.Id != list[at - 1] ? "ALT:  " : "") + m.Say; bool last = at >= list.Length || list[at].StartsWith("wait:") || list[at].StartsWith("hold:");
+          me.NunGuard = m.To == 1; int had = me.NunSwats; if (m.To == 0) me.NunSwats = 0; if (m.Volley) for (int k = 0; k < had; k++) ArenaApp.NunBolts.Add(new ArenaApp.NunBolt { Me = true, To = foes[k % foes.Count], T = (float)clock.GetValue(app) + 0.37f + 0.025f * k }); now_ = m; began = i; went = 0f; g.NunMockPress(me, m);
           ArenaApp.NunPressed.Add(new ArenaApp.NunPress { M = m, At = (float)clock.GetValue(app) + 1f / 60f, O = me.Pos, Swats = me.NunSwats }); if (m.Spends) me.NunSwats = 0;
-          foreach (float s in m.Shots) due.Add(i + Mathf.RoundToInt(s * 60f)); next = now + (last ? m.Dur : m.Next);
+          next = now + (last ? m.Dur : m.Next);
         }
       }
       if (now_ != null && i >= began) { float t = (i - began) / 60f, to = now_.Way(t); me.Pos += new V2(to - went, 0f); went = to; }
       if (now_ != null && i >= began) { float t = (i - began) / 60f; if (t >= now_.Drag0 && t < now_.Drag1) for (int k = 0; k < foes.Count; k++) { V2 d = me.Pos - foes[k].Pos; if (d.Length > 66f) foes[k].Pos += d.Normalized() * 2.1f + new V2(-d.Y, d.X).Normalized() * -0.9f; free[k] = now + 0.25f; } }
       foreach (int s in due) if (s == i) { V2 from = me.Pos + new V2(new[] { 172f, 186f, 198f, 180f, 205f }[shot % 5], new[] { -34f, 16f, -6f, 38f, -24f }[shot++ % 5]), d = me.Pos - from; typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, from, d.Normalized() * 340f, 0f, 3f, 5f, -1, false, 0f }); }
+      if (!real) {
+        float ck = (float)clock.GetValue(app) + 1f / 60f, t = now_ == null ? 9f : (i - began) / 60f; bool inMove = now_ != null && i >= began && t < now_.Dur;
+        if (me.NunGuard && i >= -34 && i % 7 == 0) { float a = new[] { -0.3f, 0.12f, 0.52f, -0.62f, 0.3f, -0.1f, -0.45f }[shot % 7]; V2 from = me.Pos + V2.FromAngle(a) * 250f, to = Game.NunDiscAt(me.Pos, 0f, a > 0f); shot++; typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, from, (to - from).Normalized() * 330f, 0f, 3f, 5f, -1, false, 0f }); }
+        var zones = new List<Vector3>(); if (inMove && now_.Bat != null) zones.AddRange(now_.Bat(t)); else if (me.NunGuard) { zones.AddRange(NunMocks.Wheels); }
+        foreach (var b in g.Bullets.Values.Where(b => b.Kind == Defs.SmallShot).ToList()) foreach (var z in zones) if (b.Pos.CloserThan(me.Pos + new V2(z.x, z.y), z.z + b.Radius)) {
+          g.Bullets.Remove(b.Id); var to = foes.OrderBy(e => (e.Pos - b.Pos).Length + 60f * ((e.Id + shot) % 3)).First(); ArenaApp.NunBolts.Add(new ArenaApp.NunBolt { From = b.Pos, To = to, T = ck }); if (me.NunGuard) me.NunSwats = Math.Min(Game.NunSwatCap, me.NunSwats + 1); break; }
+        me.NunAttackT = 0.5f; if (i == 0) me.NunSwats = int.Parse(var_("NUNSWATS", "0"));
+        foreach (var b in ArenaApp.NunBolts) { if (b.Me && b.T <= ck && b.From.IsZero) b.From = me.Pos; if (!b.Done && b.T <= ck && ck - b.T >= b.Trip) { b.Done = true; b.To.Flash = 0.1f; } }
+      }
       Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp; me.Disp = me.Pos; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; ArenaApp.NunLifts.Clear(); ArenaApp.NunTied = null;
       if (now_ != null && now_.Held != null && ArenaApp.NunPressed.Count > 0) {  // the one on the chain goes where the move has it
         float t = (float)clock.GetValue(app) + 1f / 60f - ArenaApp.NunPressed[ArenaApp.NunPressed.Count - 1].At; var e = foes[now_.Foe]; var h = now_.Held(t, spots[now_.Foe]);
@@ -96,8 +106,8 @@ namespace Arena
     public struct NunHeld { public bool On, Tied; public Vector3 At; }  // the foe on the chain: where it is from where the move began (z: off the floor)
     public sealed class NunMove
     {
-        public string Id, Say, Body; public int From, To, Foe; public float Dur, Next, Stop = 9f; public Func<int, float, NunArm> Arm; public Swing[] Hits = new Swing[0]; public float[] Shots = new float[0], Steps = new float[0];  // (Steps: from s, to s, px)
-        public bool Spends; public float Drag0 = 9f, Drag1 = 9f; public Func<float, bool> Link = t => false; public Func<float, V2, NunHeld> Held;
+        public string Id, Say, Body; public int From, To, Foe; public float Dur, Next, Stop = 9f; public Func<int, float, NunArm> Arm; public Swing[] Hits = new Swing[0]; public float[] Steps = new float[0];  // (Steps: from s, to s, px)
+        public bool Spends, Volley; public Func<float, Vector3[]> Bat; public float Drag0 = 9f, Drag1 = 9f; public Func<float, bool> Link = t => false; public Func<float, V2, NunHeld> Held;
         public Action<ArenaApp, V2, float, bool> Air; public Action<ArenaApp, V2, float> Floor;  // (from where it was pressed, seconds since)
         public float Way(float t) { float x = 0f; for (int i = 0; i + 2 < Steps.Length; i += 3) { float u = Mathf.Clamp01((t - Steps[i]) / (Steps[i + 1] - Steps[i])); x += Steps[i + 2] * u * u * (3f - 2f * u); } return x; }
     }
@@ -135,6 +145,7 @@ namespace Arena
         public static NunArm Rest(int stance, int hand, float t) => stance == 0
             ? hand == 0 ? new NunArm { X = 17f, Y = 8f, Z = 31f + 0.8f * Mathf.Sin(t * 3f), A = 62f + 5f * Mathf.Sin(t * 3f), P = 84f, N = 10f } : new NunArm { X = 9f, Y = 13f, Z = 27f + 0.8f * Mathf.Sin(t * 3f + 1f), A = 74f + 5f * Mathf.Sin(t * 3f + 1f), P = 84f, N = 10f }
             : new NunArm { X = 21f, Y = 14f, Z = 31f, A = -Spin * t + 180f * hand, P = Tip, Q = Turn, N = 12f };
+        static readonly Vector3 Wr = new Vector3(20f, 15f, 32f), Wl = new Vector3(20f, -15f, 32f); public static readonly Vector3[] Wheels = { Wr, Wl };  // (the wheels at rest: where, and how far they reach)
         public const float Spin = 1500f, Tip = 66f, Turn = 30f;
         static readonly string[] bodies = { ArenaApp.NunBodyToday(0), ArenaApp.NunBodyToday(1), ArenaApp.NunBodyToday(2), ArenaApp.NunBodyToday(3) };
         static string W(float t0, float a0, float t1, float turns) => "a " + N(t0) + " " + N(a0) + "," + N(t1) + " " + N(a0 - 360f * turns);
@@ -143,7 +154,8 @@ namespace Arena
 
         public static NunMove Of(string id)
         {
-            NunMove m; if (id.StartsWith("alt-")) { m = Of(id.Substring(4)); m.From = m.To = 0; return m; }  // (a move of a stance as the Alt of a weapon with none)
+            NunMove m; if (id == "burst-volley") { m = Of("burst-out"); m.Volley = true; return m; }  // (every shot it has turned round goes back out with it)
+            if (id.StartsWith("alt-")) { m = Of(id.Substring(4)); m.From = m.To = 0; return m; }  // (a move of a stance as the Alt of a weapon with none)
             switch (id)
             {
                 // --- the game's now -------------------------------------------------------------------------------------------------
@@ -176,38 +188,38 @@ namespace Arena
                 case "saw":  // the right wheel stood up and leaned into them, grinding; the left keeps the guard
                     m = New(id, "Buzzsaw", 1, 1, 0.62f, 0.44f, "h 0 21 14 31,.09 8 18 33,.18 27 6 25,.42 28 5 24,.62 21 14 31|" + W(0f, 0f, 0.62f, 4.3f) + "|p 0 66 30,.14 90 0,.44 90 0,.62 66 30|n 0 12,.18 30,.42 30,.56 12|H 0 21 14 31,.18 13 16 33,.42 13 16 33,.62 21 14 31|A 0 0,.62 -930|P 0 66 30|N 0 12",
                         "u 0 0|c 0 6,.09 5,.19 12,.42 12,.62 6|n 0 14,.09 2,.19 36,.42 38,.62 14|w 0 10,.09 40,.19 -36,.42 -40,.62 10|s 0 0|R 0 -9 8 0,.19 -17 8 0,.44 -17 8 0,.62 -9 8 0|L 0 9 -7 0,.1 12 -7 6,.18 18 -7 0,.44 18 -7 0,.62 9 -7 0", Line(0.2f, 112f, 24f, 0.35f, 2f), Line(0.27f, 112f, 24f, 0.35f, 2f), Line(0.34f, 112f, 24f, 0.35f, 2f), Line(0.42f, 112f, 24f, 0.5f, 26f));
-                    m.Steps = new[] { 0.06f, 0.2f, 34f }; m.Shots = new[] { 0f, 0.05f }; m.Air = (a, o, t, glow) => a.NunGrind(o + new V2(106f, 6f), t - 0.19f, 0.25f, glow); m.Floor = (a, o, t) => a.NunScore(o + new V2(62f, 6f), o + new V2(116f, 6f), t - 0.19f); break;
+                    m.Bat = t => new[] { t > 0.14f && t < 0.48f ? new Vector3(44f, 6f, 34f) : Wr, Wl }; m.Steps = new[] { 0.06f, 0.2f, 34f }; m.Air = (a, o, t, glow) => a.NunGrind(o + new V2(106f, 6f), t - 0.19f, 0.25f, glow); m.Floor = (a, o, t) => a.NunScore(o + new V2(62f, 6f), o + new V2(116f, 6f), t - 0.19f); break;
                 case "gate":  // the wheels run into each other, and burst apart
                     m = New(id, "Gate", 1, 1, 0.64f, 0.44f, "h 0 21 14 31,.13 21 -3 31,.24 19 18 30,.4 16 21 30,.62 21 14 31|a 0 -20,.13 -150,.24 -20,.34 88,.44 96,.64 -240|p 0 66 30,.1 14 0,.42 10 0,.6 66 30|n 0 12,.14 10,.27 52,.4 46,.52 12|=0",
                         "u 0 0,.14 4,.24 0|c 0 7,.13 11,.25 6,.42 7,.64 7|n 0 14,.13 32,.25 -4,.42 2,.64 14|w 0 0|s 0 0|R 0 -9 8 0,.13 -8 7 0,.25 -13 13 0,.44 -13 13 0,.64 -9 8 0|L 0 9 -7 0,.13 10 -6 4,.25 13 -12 0,.44 13 -12 0,.64 9 -7 0", Arc(0.25f, 122f, 170f, 0.8f, 92f, 0f, 0f, true));
-                    m.Shots = new[] { 0f, 0.02f, 0.05f, 0.08f }; m.Air = (a, o, t, glow) => a.NunWall(o, t - 0.22f, glow); break;
+                    m.Bat = t => t < 0.22f ? new[] { new Vector3(22f, 0f, 34f) } : t < 0.42f ? new[] { new Vector3(50f, 0f, 62f) } : new[] { Wr, Wl }; m.Air = (a, o, t, glow) => a.NunWall(o, t - 0.22f, glow); break;
                 case "cross":  // arms out, the wheels laid flat, and twice round: the wind it makes drags them in
                     m = New(id, "Crosswind", 1, 1, 1f, 0.8f, "h 0 21 14 31,.16 4 25 33,.78 4 25 33,1 21 14 31|" + W(0f, 0f, 1f, 5f) + "|p 0 66 30,.16 6 0,.76 6 0,1 66 30|n 0 12,.22 38,.7 38,.88 12|=0",
                         "y .1 0,.18 -20,.8 -720|u 0 0,.2 3,.7 3,.8 0|c 0 7,.14 12,.4 4,.66 4,.8 11,1 7|n 0 14,.14 22,.4 4,.66 4,.8 20,1 14|w 0 0|s 0 0,.3 -8,.66 -8,.8 0|R 0 -9 8 0,.16 -9 12 0,.3 -3 8 5,.64 -3 8 5,.8 -11 11 0,1 -9 8 0|L 0 9 -7 0,.16 10 -12 0,.3 3 -8 3,.64 3 -8 3,.8 12 -11 0,1 9 -7 0", Ring(0.28f, 0f, 145f, 0.4f, 0.1f), Ring(0.5f, 0f, 145f, 0.4f, 0.1f), Ring(0.72f, 0f, 145f, 0.5f, 0.1f));
-                    m.Drag0 = 0.2f; m.Drag1 = 0.74f; m.Shots = new[] { 0.1f, 0.2f, 0.3f }; m.Air = (a, o, t, glow) => a.NunPull(o, t - 0.14f, 0.66f, glow); break;
+                    m.Bat = t => t < 0.12f || t > 0.84f ? new[] { Wr, Wl } : new[] { new Vector3(0f, 0f, 68f) }; m.Drag0 = 0.2f; m.Drag1 = 0.74f; m.Air = (a, o, t, glow) => a.NunPull(o, t - 0.14f, 0.66f, glow); break;
                 case "rise":  // both wheels run backwards along the floor and up through them
                     m = New(id, "Updraft", 1, 1, 0.68f, 0.48f, "h 0 21 14 31,.13 10 13 14,.22 24 9 20,.34 25 9 46,.46 21 11 46,.68 21 14 31|a 0 -40,.13 -150,.36 150,.44 190,.68 -40|p 0 66 30,.12 88 0,.46 88 0,.68 66 30|n 0 12,.14 14,.27 46,.4 38,.54 12|=0",
                         "u 0 0,.2 0,.33 13,.46 0|c 0 7,.13 15,.3 -2,.46 8,.68 7|n 0 14,.13 42,.32 -16,.46 4,.68 14|w 0 0|s 0 0|R 0 -9 8 0,.13 -13 9 0,.33 -7 8 8,.48 -10 9 0,.68 -9 8 0|L 0 9 -7 0,.13 14 -9 0,.33 4 -7 11,.48 10 -8 0,.68 9 -7 0", Arc(0.26f, 125f, 110f, 0.9f, 6f, 0f, 0.55f));
-                    m.Steps = new[] { 0.1f, 0.26f, 16f }; m.Shots = new[] { 0f, 0.05f }; m.Floor = (a, o, t) => a.NunScore(o + new V2(30f, 0f), o + new V2(96f, 0f), t - 0.14f); m.Air = (a, o, t, glow) => a.NunUp(o + new V2(82f, 0f), t - 0.22f, glow); break;
+                    m.Bat = t => t > 0.14f && t < 0.46f ? new[] { new Vector3(38f, 0f, 48f) } : new[] { Wr, Wl }; m.Steps = new[] { 0.1f, 0.26f, 16f }; m.Floor = (a, o, t) => a.NunScore(o + new V2(30f, 0f), o + new V2(96f, 0f), t - 0.14f); m.Air = (a, o, t, glow) => a.NunUp(o + new V2(82f, 0f), t - 0.22f, glow); break;
                 case "link":  // the two hooked end to end: once round overhead, and the whole length brought down
                     m = New(id, "Long Link", 1, 1, 1.24f, 1.02f, "h 0 21 10 31,.14 8 4 46,.34 2 5 53,.48 -6 4 50,.58 25 1 24,.94 24 1 22,1.24 21 14 31|a 0 0,.14 150,.3 20,.4 -110,.5 -222,.6 -366,.94 -366,1.24 -640|p 0 66 30,.14 8 0,.38 10 0,.5 88 0,1 88 0,1.24 66 30|n 0 12,.3 22,.5 24,.6 34,.94 34,1.08 12|k 0 1,.96 1,1.1 0"
                         + "|H 0 21 14 31,.14 9 2 41,.34 3 1 47,.48 -5 2 45,.58 20 3 24,.94 19 3 22,1.24 21 14 31|A 0 0,.14 150,.3 20,.4 -110,.5 -222,.6 -366,.94 -366,1.24 -640|P 0 66 30,.14 8 0,.38 10 0,.5 88 0,1 88 0,1.24 66 30|N 0 12",
                         "u 0 0,.44 0,.52 11,.59 0|c 0 7,.16 10,.34 5,.5 -2,.6 15,.94 14,1.24 7|n 0 14,.16 2,.36 -8,.5 -26,.6 50,.94 46,1.24 14|w 0 0,.16 -24,.34 24,.5 0|s 0 0,.18 -6,.34 6,.5 0|R 0 -9 8 0,.16 -10 10 0,.44 -10 10 0,.6 -16 9 0,.96 -16 9 0,1.24 -9 8 0|L 0 9 -7 0,.16 10 -9 0,.42 10 -9 0,.52 8 -7 11,.6 17 -8 0,.96 17 -8 0,1.24 9 -7 0", Line(0.63f, 262f, 30f, 1.5f, 20f, 0.8f, true));
-                    m.Spends = true; m.Link = t => t > 0.1f && t < 1.04f; m.Floor = (a, o, t) => a.NunSplit(o, t - 0.625f); m.Air = (a, o, t, glow) => a.NunSplitAir(o, t - 0.625f, glow); break;
+                    m.Bat = t => t < 0.54f ? new[] { new Vector3(0f, 0f, 76f) } : t < 1f ? new Vector3[0] : new[] { Wr, Wl }; m.Spends = true; m.Link = t => t > 0.1f && t < 1.04f; m.Floor = (a, o, t) => a.NunSplit(o, t - 0.625f); m.Air = (a, o, t, glow) => a.NunSplitAir(o, t - 0.625f, glow); break;
                 // --- The switch: into the Windmill, and back to the Storm ------------------------------------------------------------
                 case "whirl-in":  // a hop back behind both of them, and the wheels are already turning
                     m = New(id, "Whirl Back", 0, 1, 0.64f, 0.44f, "h 0 14 10 31,.1 24 -2 31,.24 21 18 31,.64 21 14 31|a 0 60,.07 30,.64 -900|p 0 84 0,.12 30 10,.3 66 30|n 0 10,.12 38,.24 30,.36 12|=0.02",
                         "u 0 0,.13 13,.26 0|c 0 8,.06 11,.16 2,.28 12,.64 7|n 0 30,.08 24,.16 -14,.28 24,.64 14|w 0 20,.08 -20,.2 20,.64 0|R 0 -10 8 0,.13 -8 9 9,.27 -18 10 0,.64 -9 8 0|L 0 8 -8 0,.13 13 -7 9,.28 13 -9 0,.64 9 -7 0", Arc(0.1f, 120f, 160f, 0.8f, 50f, 0f, 0f, true));
-                    m.Steps = new[] { 0.02f, 0.26f, -92f }; m.Shots = new[] { 0.1f, 0.14f, 0.2f, 0.24f }; m.Floor = (a, o, t) => a.NunSkid(o + new V2(-48f, 0f), o + new V2(-92f, 0f), new V2(1f, 0f), t - 0.18f); m.Air = (a, o, t, glow) => { a.NunWall(o, t - 0.08f, glow); a.NunDust(o + new V2(-92f, 0f), t - 0.25f, 1f, glow); }; break;
+                    m.Steps = new[] { 0.02f, 0.26f, -92f }; m.Floor = (a, o, t) => a.NunSkid(o + new V2(-48f, 0f), o + new V2(-92f, 0f), new V2(1f, 0f), t - 0.18f); m.Air = (a, o, t, glow) => { a.NunWall(o, t - 0.08f, glow); a.NunDust(o + new V2(-92f, 0f), t - 0.25f, 1f, glow); }; break;
                 case "burst-out":  // straight through them behind the wheels, and both flung open on the far side
                     m = New(id, "Break Through", 1, 0, 0.78f, 0.54f, "h 0 21 14 31,.08 12 14 31,.16 26 8 28,.27 26 6 28,.34 20 14 30,.42 20 19 30,.54 17 18 30,.76 15 9 30|a 0 0,.28 -780,.3 -800,.42 -630,.54 -612,.78 -658|p 0 66 30,.12 88 0,.24 88 0,.32 4 0,.56 4 0,.76 84 0|n 0 12,.14 18,.28 16,.38 62,.5 54,.62 10|=0",
                         "y .26 0,.52 -360|u .06 0,.14 4,.24 2,.36 8,.48 0|c 0 7,.08 12,.2 10,.34 3,.5 10,.78 8|n 0 14,.08 34,.2 48,.34 6,.5 22,.78 44|w 0 0,.78 24|R 0 -9 8 0,.08 -12 8 0,.18 10 8 5,.26 -12 9 0,.36 -4 8 6,.5 -13 9 0,.78 -11 8 0|L 0 9 -7 0,.08 14 -8 0,.18 -12 -8 5,.26 12 -9 0,.36 3 -8 6,.5 12 -9 0,.78 9 -8 0", Line(0.1f, 90f, 34f, 0.3f, 2f), Line(0.18f, 90f, 34f, 0.3f, 2f), Ring(0.38f, 0f, 132f, 0.9f, 24f, 0f, 0.45f));
-                    m.Steps = new[] { 0.06f, 0.3f, 150f }; m.Floor = (a, o, t) => a.NunSkid(o, o + new V2(140f, 0f), new V2(1f, 0f), t - 0.06f); m.Air = (a, o, t, glow) => { a.NunRush(o, new V2(1f, 0f), t - 0.04f, glow); a.NunGust(o + new V2(150f, 0f), t - 0.34f, 132f, Game.NunCrimson, glow); }; break;
+                    m.Bat = t => t < 0.4f ? new[] { new Vector3(28f, 0f, 44f) } : new Vector3[0]; m.Steps = new[] { 0.06f, 0.3f, 150f }; m.Floor = (a, o, t) => a.NunSkid(o, o + new V2(140f, 0f), new V2(1f, 0f), t - 0.06f); m.Air = (a, o, t, glow) => { a.NunRush(o, new V2(1f, 0f), t - 0.04f, glow); a.NunGust(o + new V2(150f, 0f), t - 0.34f, 132f, Game.NunCrimson, glow); }; break;
                 case "noose-in":  // the chain round the neck of the one at the back, and it's hauled in to the wheels
                     m = New(id, "Noose", 0, 1, 0.98f, 0.76f, "h 0 14 10 31,.07 2 15 38,.15 27 4 31,.32 27 4 30,.42 2 12 30,.56 -2 14 28,.72 21 14 31|a 0 70,.07 190,.15 0,.5 0,.56 -20,.98 -700|p 0 84 0,.5 60 0,.66 66 30|n 0 10,.09 14,.17 104,.3 100,.5 14,.98 12|H 0 9 13 27,.15 -2 18 30,.34 18 10 30,.44 4 14 28,.6 21 14 31|A 0 74,.4 60,.98 -840|P 0 84 0,.5 66 30|N 0 10,.6 12",
                         "u 0 0|c 0 6,.07 4,.16 12,.32 12,.44 9,.56 11,.98 7|n 0 20,.07 2,.16 42,.32 36,.44 -14,.58 -4,.98 14|w 0 24,.07 44,.16 -36,.32 -32,.44 42,.58 34,.98 0|R 0 -10 8 0,.16 -18 8 0,.34 -18 8 0,.58 -16 9 0,.98 -9 8 0|L 0 8 -7 0,.07 11 -7 6,.15 19 -7 0,.34 19 -7 0,.4 8 -8 4,.48 2 -9 0,.98 9 -7 0", Line(0.17f, 184f, 20f, 0.6f, 0.1f), Ring(0.6f, 66f, 44f, 0.5f, 6f, 0.7f));
                     m.Foe = 4; m.Held = (t, s) => { float u = (t - 0.3f) / 0.26f, v = Soft(u); return new NunHeld { On = t > 0.16f && t < 0.72f, Tied = t > 0.17f && t < 0.58f, At = new Vector3(Mathf.Lerp(s.X, 66f, v), Mathf.Lerp(s.Y, 2f, v), u > 0f && u < 1f ? 62f * u * (1f - u) : 0f) }; };
-                    m.Shots = new[] { 0.42f, 0.48f, 0.54f }; m.Air = (a, o, t, glow) => { a.NunCrack(o + new V2(158f, 8f), t - 0.165f, 1.1f, NunWind, glow); a.NunGrind(o + new V2(60f, 2f), t - 0.58f, 0.2f, glow); }; break;
+                    m.Air = (a, o, t, glow) => { a.NunCrack(o + new V2(158f, 8f), t - 0.165f, 1.1f, NunWind, glow); a.NunGrind(o + new V2(60f, 2f), t - 0.58f, 0.2f, glow); }; break;
                 case "throw-out":  // the nearest one caught by the neck, once round on the end of the chain, and let go into the rest
                     m = New(id, "Hammer Throw", 1, 0, 1.08f, 0.84f, "h 0 21 14 31,.06 8 16 36,.13 26 4 31,.22 24 4 30,.5 24 3 31,.6 25 2 32,.72 20 8 31,1.04 16 9 31|a 0 120,.06 190,.13 0,.6 0,.7 -30,1.08 62|p 0 66 20,.1 84 0|n 0 12,.08 12,.14 24,.22 22,.5 34,.58 44,.72 40,.86 10|H 0 21 14 31,.14 8 8 30,.24 18 0 29,.5 20 1 29,.64 8 18 30,1.04 10 12 27|A 0 0,.14 40,1.08 74|P 0 66 30,.14 84 0|N 0 10",
                         "y .2 0,.27 24,.56 -360|u 0 0|c 0 7,.13 12,.22 13,.4 9,.56 13,.76 11,1.08 8|n 0 14,.13 34,.22 20,.4 -14,.56 34,.76 30,1.08 44|w 0 0,.06 30,.13 -24,.3 0,.56 -30,.76 -26,1.08 24|R 0 -9 8 0,.13 -15 8 0,.24 -14 10 0,.34 -2 10 5,.42 -11 11 0,.58 -16 9 0,.78 -16 9 0,1.08 -11 8 0|L 0 9 -7 0,.13 16 -7 0,.24 13 -10 0,.4 11 -11 0,.48 4 -9 6,.58 17 -8 0,.78 17 -8 0,1.08 9 -8 0", Line(0.15f, 100f, 22f, 0.5f, 0.1f), Ring(0.8f, 190f, 82f, 1.3f, 44f, 0.4f, 0f, true));
@@ -221,7 +233,7 @@ namespace Arena
                 case "rotor-in":  // both overhead like the blades of a helicopter: up, over them, and down on the other side
                     m = New(id, "Rotor", 0, 1, 1.04f, 0.82f, "h 0 14 10 31,.14 8 9 50,.3 5 8 56,.66 5 8 56,.78 14 15 36,1.04 21 14 31|a 0 60,.1 20,.72 -1500,1.04 -2200|p 0 84 0,.16 4 0,.66 4 0,.84 66 30|n 0 10,.2 34,.66 34,.8 12|H 0 9 13 27,.14 2 9 46,.3 0 8 50,.66 0 8 50,.78 14 15 36,1.04 21 14 31|A 0 74,.1 200,.72 -1320,1.04 -2020|P 0 84 0,.16 4 0,.66 4 0,.84 66 30|N 0 10,.2 34,.66 34,.8 12",
                         "u .12 0,.3 44,.46 52,.6 40,.74 0|c 0 8,.12 15,.26 -3,.6 -2,.74 15,1.04 7|n 0 30,.12 20,.3 4,.6 10,.74 32,1.04 14|w 0 20,.14 0,1.04 0|s 0 0,.3 -6,.46 6,.6 0|R 0 -10 8 0,.12 -9 9 0,.3 -6 6 12,.58 -2 7 8,.74 -11 12 0,1.04 -9 8 0|L 0 8 -8 0,.12 9 -9 0,.3 3 -6 18,.58 8 -7 10,.74 11 -12 0,1.04 9 -7 0", Ring(0.74f, 0f, 116f, 0.9f, 42f, 0f, 0f, true));
-                    m.Steps = new[] { 0.14f, 0.72f, 112f }; m.Shots = new[] { 0.76f, 0.82f }; m.Floor = (a, o, t) => a.NunShock(o + new V2(112f, 0f), t - 0.74f, 116f, NunWind); m.Air = (a, o, t, glow) => { a.NunLiftAir(o, t - 0.12f, glow); a.NunRing(o + new V2(112f, 0f), t - 0.74f, 116f, NunWind, glow); }; break;
+                    m.Steps = new[] { 0.14f, 0.72f, 112f }; m.Floor = (a, o, t) => a.NunShock(o + new V2(112f, 0f), t - 0.74f, 116f, NunWind); m.Air = (a, o, t, glow) => { a.NunLiftAir(o, t - 0.12f, glow); a.NunRing(o + new V2(112f, 0f), t - 0.74f, 116f, NunWind, glow); }; break;
                 case "fall-out":  // straight up off the wheels, and both brought down out of it
                     m = New(id, "Hammerfall", 1, 0, 1.06f, 0.82f, "h 0 21 14 31,.14 14 12 20,.3 4 9 54,.44 -8 8 50,.54 26 5 22,.8 25 5 22,1.04 16 9 31|a 0 0,.16 -500,.3 -620,.44 -520,.54 -726,.8 -728,1.06 -658|p 0 66 30,.16 88 0|n 0 12,.3 20,.46 24,.56 32,.78 28,.92 10|k .5 0,.56 1,.76 1,.86 0|=0",
                         "u .14 0,.3 44,.42 48,.48 34,.54 0|c 0 7,.13 15,.28 -4,.44 0,.54 16,.8 14,1.06 8|n 0 14,.13 36,.3 -14,.44 -36,.54 56,.8 48,1.06 44|w 0 0,.8 0,1.06 24|s 0 0|R 0 -9 8 0,.13 -10 9 0,.3 -12 7 10,.44 -14 8 16,.54 -14 11 0,.82 -14 11 0,1.06 -11 8 0|L 0 9 -7 0,.13 10 -9 0,.3 0 -7 18,.44 -4 -8 20,.54 13 -11 0,.82 13 -11 0,1.06 9 -8 0", Ring(0.56f, 52f, 122f, 1.6f, 40f, 0.6f, 0.3f, true));
@@ -237,6 +249,8 @@ namespace Arena
     {
         public class NunPress { public NunMove M; public float At; public V2 O; public int Swats; }
         public static bool NunOn; public static readonly List<NunPress> NunPressed = new List<NunPress>(); public static readonly Dictionary<int, float> NunLifts = new Dictionary<int, float>(); public static Enemy NunTied;
+        public class NunBolt { public V2 From; public Enemy To; public float T; public bool Done, Me; public float Trip => Mathf.Max(0.05f, (To.Pos - From).Length / 720f); }
+        public static readonly List<NunBolt> NunBolts = new List<NunBolt>(); readonly Vector3[] nunHub = new Vector3[2], nunA = new Vector3[2], nunB = new Vector3[2]; readonly float[] nunRim = new float[2], nunSpin = new float[2];
         static NjMove[] nunToday;
         static void NunKeep() { if (nunToday == null) { var f = NjFire[WeaponId.Nunchaku]; nunToday = new[] { f[0], f[1], f[2], f[3], NjAlts[WeaponId.Nunchaku].Go }; } }
         public static string NunBodyToday(int i) => "=" + i;
@@ -264,6 +278,8 @@ namespace Arena
                 Func<float, float> ago = s => { float w = now - s; for (int i = was.Count - 1; i > 0; i--) if (was[i - 1].x <= w) return Mathf.Lerp(was[i - 1].y, was[i].y, (w - was[i - 1].x) / Mathf.Max(0.0001f, was[i].x - was[i - 1].x)); return was[0].y; };
                 float lag = m.A - ago(0.045f), fast = Mathf.Max(KtSoft((Mathf.Abs(lag) - 6f) / 14f), m.K); nunFast[h] += (fast - nunFast[h]) * (1f - Mathf.Exp(-dt * (fast > nunFast[h] ? 60f : 11f)));
                 Vector3 hand = new Vector3(m.X, side * m.Y, m.Z), rod = m.Way(side, m.A), end = hand + rod * stick, loose = Vector3.Lerp(new Vector3(0.12f, 0.1f * side, -1f).normalized, m.Way(side, m.A - lag * 1.15f * (1f - m.K)), nunFast[h]).normalized;
+                float spin = Mathf.Clamp01((Mathf.Abs(lag) / 0.045f - 850f) / 450f) * (p.NunGuard ? 1f : 0f); nunSpin[h] += (spin - nunSpin[h]) * (1f - Mathf.Exp(-dt * 16f)); if (h == 1 && link) nunSpin[h] = 0f; nunRim[h] = (2f * stick + m.N) * (link ? 1.5f : 1f) * u; nunHub[h] = Nv(flat(hand), hand.z * u);
+                Vector3 w0 = m.Way(side, 0f), w1 = m.Way(side, 90f); nunA[h] = Nv(flat(hand + w0), (hand.z + w0.z) * u) - nunHub[h]; nunB[h] = Nv(flat(hand + w1), (hand.z + w1.z) * u) - nunHub[h];
                 float sink = 0f; if (njBodies.TryGetValue(unchecked(p.Id + pwSalt), out var body)) sink = 0.75f * body.K.Now[KtCrouch] - body.K.Now[TmCut] - body.K.Now[KtUp];  // (how much lower the pose holds it all)
                 if (h == 1 && link) { wpZ = (hand.z - MsHeldZ) * u; wpSlope = rod.z; WpArm(-1, flat(hand), f * rod.x + sd * rod.y); wpSlope = 0f; continue; }  // (the left's two sticks are on the end of the right's chain)
                 Vector3 tied = Vector3.zero; bool noose = h == 0 && NunTied != null; if (noose) { V2 d = NunTied.Disp - p.Disp; tied = new Vector3(d.Dot(f) / u, d.Dot(sd) / u, (NunLifts.TryGetValue(NunTied.Id, out var up) ? up : 0f) / u + 31f + sink); float yaw = body == null ? 0f : -body.K.Now[KtYaw] * Mathf.Deg2Rad; tied = new Vector3(tied.x * Mathf.Cos(yaw) - tied.y * Mathf.Sin(yaw), tied.x * Mathf.Sin(yaw) + tied.y * Mathf.Cos(yaw), tied.z); rod = (tied - hand).normalized; end = hand + rod * stick; loose = rod; }
@@ -311,7 +327,32 @@ namespace Arena
             EfEnd();
         }
 
-        void NunMockFx(bool glow) { if (!NunOn) return; NunWake(nunPath[0], glow); NunWake(nunPath[1], glow); foreach (var n in NunPressed) { float t = KtClock - n.At; if (t >= 0f && t < n.M.Dur + 0.9f) n.M.Air?.Invoke(this, n.O, t, glow); } }
+        /// The wheels as a guard: a clear rim round each, brighter the more shots it has turned round, and lit up as it turns one.
+        void NunGuardLook(bool glow)
+        {
+            var me = game.Players[game.MyId]; float load = me.NunSwats / (float)Game.NunSwatCap, hit = 0f; foreach (var b in NunBolts) if (!b.Me && KtClock >= b.T) hit = Mathf.Max(hit, 1f - (KtClock - b.T) / 0.16f);
+            for (int h = 0; h < 2; h++)
+            {
+                float on = nunSpin[h]; if (on < 0.03f) continue; float r = nunRim[h] / (me.Def.BodyR / 18f * MsHeroU); Rgba c = NunMocks.NunWind.Mix(Rgba.White, 0.25f + 0.45f * hit); const int N = 36; EfBegin(me.Disp, 4f);
+                for (int i = 0; i < N; i++)
+                {
+                    float a0 = i * MathX.Tau / N, a1 = (i + 1) * MathX.Tau / N; Vector3 d0 = nunA[h] * Mathf.Cos(a0) + nunB[h] * Mathf.Sin(a0), d1 = nunA[h] * Mathf.Cos(a1) + nunB[h] * Mathf.Sin(a1), p0 = nunHub[h] + d0 * r, p1 = nunHub[h] + d1 * r, q0 = nunHub[h] + d0 * (r * 0.45f), q1 = nunHub[h] + d1 * (r * 0.45f);
+                    float al = on * (glow ? 0.06f + 0.1f * load + 0.2f * hit : 0.07f + 0.07f * load + 0.15f * hit); TmStrip(q0, q1, p1, p0, c.WithAlpha(0f), c.WithAlpha(0f), c.WithAlpha(al), c.WithAlpha(al));
+                    if (!glow) EfBar(p0, p1, 1.1f + 1f * load + 1f * hit, 1.1f + 1f * load + 1f * hit, c.WithAlpha(on * (0.38f + 0.4f * load)), c.WithAlpha(on * (0.38f + 0.4f * load)));
+                }
+                EfEnd();
+            }
+        }
+
+        /// A shot turned round: the flash where the wheel met it, and the bolt going back to whoever's nearest.
+        void NunBoltLook(NunBolt b, bool glow)
+        {
+            float a = KtClock - b.T, trip = b.Trip; if (a < 0f || a > trip + 0.2f || b.From.IsZero) return; Rgba c = NunMocks.NunWind; V2 to = b.To.Pos, d = (to - b.From).Normalized(); if (!b.Me) NunCrack(b.From, a, 0.62f, c, glow);
+            if (a < trip) { V2 at = b.From + (to - b.From) * (a / trip); float len = Mathf.Min((at - b.From).Length, 46f); EfBegin(at, 27f); NodLens(Nv(at - d * len, 27f), Nv(at + d * 9f, 27f), glow ? 11f : 5f, c.WithAlpha(glow ? 0.55f : 0.95f)); if (!glow) NodLens(Nv(at - d * (len * 0.5f), 27f), Nv(at + d * 9f, 27f), 2.6f, Rgba.White); EfPuff(at, 27f, glow ? 11f : 4.5f, (glow ? c : Rgba.White).WithAlpha(0.9f)); EfEnd(); }
+            else NunCrack(to - d * 8f, a - trip, 0.7f, c, glow);
+        }
+
+        void NunMockFx(bool glow) { if (!NunOn) return; NunGuardLook(glow); foreach (var b in NunBolts) NunBoltLook(b, glow); NunWake(nunPath[0], glow); NunWake(nunPath[1], glow); foreach (var n in NunPressed) { float t = KtClock - n.At; if (t >= 0f && t < n.M.Dur + 0.9f) n.M.Air?.Invoke(this, n.O, t, glow); } }
         void NunMockFloor() { if (!NunOn) return; foreach (var n in NunPressed) { float t = KtClock - n.At; if (t >= 0f && t < n.M.Dur + 1.1f) n.M.Floor?.Invoke(this, n.O, t); } }
 
         // --- What the moves throw up (from a place on the floor, `a` seconds since; `glow`: the additive pass). NodOut, Nv, NodLens, NodDust ...: ShotNodMock.cs -----------
