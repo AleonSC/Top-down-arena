@@ -24,6 +24,8 @@ static partial class Program
         return rocks;
     }
 
+    static bool rockSlid;  // the boss was pushed along at some point
+
     static void RockBackTest(float dt)
     {
         var r = AltRigFor(Role.Healer, Kit.Soldier, 0);
@@ -57,6 +59,31 @@ static partial class Program
         me.Pos = new V2(440f, 450f);
         int blown = RockPlay(r, 1.5f, f => new PlayerInput { AimAt = at, Fire = true }, f => { boss.Pos = at; boss.FireT = 99f; });
         Check(blown > 0 && boss.Hp < hp, "the Air Cannon's blasts rock it (" + blown + ")");
+
+        // the abilities that push: Roar's three waves, Shockwave's one
+        var ability = typeof(Game).GetMethod("HostAbility", NonPub, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null);
+        var heavy = SmgFoe(r, EnemyType.Thunderhead, new V2(440f, 330f), 1e5f);
+        V2 by = heavy.Pos;
+        Func<AbilityId, int> cast = id =>
+        {
+            RockPlay(r, 1f, still, f => { boss.Pos = at; heavy.Pos = by; heavy.KnockLeft = V2.Zero; });
+            boss.Hp = heavy.Hp = 1e5f; boss.StunT = 0f;
+            me.Pos = new V2(440f, 450f); me.Aim = 0f;
+            me.Slots[0].Id = id; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+            ability.Invoke(r.G, new object[] { me.Id, 0, at, false });
+            return RockPlay(r, 1.6f, f => new PlayerInput { AimAt = at }, f =>
+            {
+                rockSlid |= !boss.KnockLeft.IsZero;
+                boss.Pos = at; boss.FireT = heavy.FireT = 99f; me.InvulnT = 1f;
+            });
+        };
+        rockSlid = false;
+        int roar = cast(AbilityId.Roar);
+        Check(roar == 3 && boss.Hp < 1e5f && boss.StunT <= 0f && !rockSlid, "each of Roar's three waves rocks a boss in its cone, without moving or stunning it (" + roar + ")");
+        int wave = cast(AbilityId.Shockwave);
+        float slid = heavy.Pos.DistanceTo(by);
+        Check(wave == 2 && boss.Hp < 1e5f && !rockSlid, "Shockwave rocks the boss and the Heavy it reaches, once each (" + wave + ")");
+        Check(slid > 30f && slid < 60f, "and still shoves the Heavy its 50 px (" + slid.ToString("0") + ")");
         r.Host.Leave(""); r.Client.Leave("");
     }
 
