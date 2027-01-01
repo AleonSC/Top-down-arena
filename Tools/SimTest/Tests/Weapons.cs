@@ -191,7 +191,7 @@ static partial class Program
         var red = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(600f, 450f), new V2(-60f, 0f), 0f, 5f, 16f, 0, false, 0f });
         int idSmall = small.Id, idBig = big.Id, idRed = red.Id;
         int before = g.Bullets.Values.Count(b => b.Owner == 1 && b.Kind == Defs.HolyShot);
-        for (int f = 0; f < 40; f++)  // (the Sweep lands 0.18 s after the press)
+        for (int f = 0; f < 22; f++)  // (the lantern goes by 0.09 to 0.3 s after the press)
         {
             me.Pos = from; queue.Clear();
             foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f == 0 } : new PlayerInput()); }
@@ -200,15 +200,15 @@ static partial class Program
         Console.WriteLine("  quarterstaff: dummy pushed {0:0} px, took {1:0}; {2} bullets batted back; small gone {3}, big gone {4}, red still flying {5}",
             dummy.Pos.X - d0.X, dummy.MaxHp - dummy.Hp, deflected, !g.Bullets.ContainsKey(idSmall), !g.Bullets.ContainsKey(idBig), g.Bullets.ContainsKey(idRed));
         Check(Game.QuarterstaffStepOf(me) == 1, "the first press is the Sweep");
-        Check(dummy.Pos.X - d0.X > 40f && dummy.Hp < dummy.MaxHp, "its swings knock enemies back and hurt them");
+        Check((dummy.Pos - d0).Length > 8f && (dummy.Pos - d0).Length < 20f && dummy.MaxHp - dummy.Hp > 11f && dummy.MaxHp - dummy.Hp < 14f, "its Sweep hurts them once and knocks them back a little, still in reach");
         Check(me.Hp > hp0, "each enemy it hits heals you (and allies near you)");
         Check(deflected == 2 && !g.Bullets.ContainsKey(idSmall) && !g.Bullets.ContainsKey(idBig) && g.Bullets.ContainsKey(idRed),
             "each sweep parries: bullets in its arc fly back at enemies as yours (red aimed shots get through)");
         s[0].Leave(""); s[1].Leave("");
     }
 
-    /// The Quarterstaff's chain (Sweep, Return Sweep, Lantern Slam), its Radiance (filled by hits, never fading, capped) and
-    /// the Lighthouse: a beam that burns what's in it, heals allies in it, erases bullets crossing it and roots you.
+    /// The Quarterstaff's chain (Sweep, Return Sweep, Halo, Lantern Slam), its Radiance (filled by hits, never fading, capped) and
+    /// Gathering Light: it drains every enemy near into you and your allies, then lets it all go; it roots you, and a stun breaks it.
     static void QuarterstaffStacksTest(float dt)
     {
         var s = StartScripted(dt, 1, 0);
@@ -242,7 +242,7 @@ static partial class Program
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
         Check(me.Radiance == 0, "Radiance starts empty");
         Step(30, false, true);
-        Check(!me.StaffBeam, "the Alt does nothing without full Radiance");
+        Check(!me.StaffGather, "the Alt does nothing without full Radiance");
 
         // The chain: hold Fire and watch the steps go by; two dummies close in front take every step.
         var a = Dummy(new V2(600f, 440f)); var b2 = Dummy(new V2(590f, 480f));
@@ -250,9 +250,9 @@ static partial class Program
         var dmg = new List<float>();
         float lastHp = a.Hp;
         int seen = 0;
-        for (int f = 0; f < 120; f++)
+        for (int f = 0; f < 170; f++)
         {
-            Step(1, f < 70, false);
+            Step(1, f < 100, false);
             int st = Game.QuarterstaffStepOf(me);
             if (st != seen && st != 0) { steps.Add(st); seen = st; }
             a.Pos = new V2(600f, 440f); b2.Pos = new V2(590f, 480f);
@@ -260,20 +260,58 @@ static partial class Program
         }
         Console.WriteLine("  staff chain: steps {0}; one dummy took {1}; Radiance {2}; stunned {3:0.00} s",
             string.Join(",", steps), string.Join(" / ", dmg.Select(d => d.ToString("0"))), me.Radiance, a.StunT);
-        Check(steps.Count >= 3 && steps[0] == 1 && steps[1] == 2 && steps[2] == 3, "held Fire plays Sweep, Return Sweep, Lantern Slam");
-        Check(dmg.Count >= 3 && dmg[2] > dmg[0] * 2.5f && dmg[1] > dmg[0], "each step hits harder, the Slam hardest (" + string.Join(",", dmg.Select(d => d.ToString("0"))) + ")");
-        Check(me.Radiance == 2 * Game.StaffSweepGain * 2 + 2 * Game.StaffSlamGain, "Radiance: 6 for each enemy a sweep hits, 10 for each the Slam hits (" + me.Radiance + ")");
+        Check(string.Join(",", steps) == "1,2,3,4", "held Fire plays Sweep, Return Sweep, Halo, Lantern Slam");
+        Check(dmg.Count == 4 && dmg[1] > dmg[0] && dmg[2] > dmg[1] && dmg[3] > dmg[0] * 2.5f, "each step hits each enemy once, harder and harder, the Slam hardest (" + string.Join(",", dmg.Select(d => d.ToString("0"))) + ")");
+        int full = 3 * Game.StaffSweepGain * 2 + 2 * Game.StaffSlamGain;
+        Check(me.Radiance == full, "Radiance: 6 for each enemy a sweep or Halo hits, 10 for each the Slam hits (" + me.Radiance + ")");
         Step(60 * 6, false, false);
-        Check(me.Radiance == 2 * Game.StaffSweepGain * 2 + 2 * Game.StaffSlamGain, "it never fades");
+        Check(me.Radiance == full, "it never fades");
         me.Radiance = 98;
         Step(40, true, false);
         Check(me.Radiance == Game.RadianceMax, "it stops at 100 (" + me.Radiance + ")");
+
+        // Halo: everyone round you, hit once each, thrown up and stunned; the bullets in its ring go back out.
+        g.Enemies.Clear(); g.Bullets.Clear();
+        Step(90, false, false);
+        var round = Enumerable.Range(0, 8).Select(k => Dummy(from + V2.FromAngle(k * MathX.Tau / 8f) * 100f)).ToList();
+        var wide = Dummy(from + new V2(-190f, 0f));
+        me.Combo = (byte)((me.Combo & ~7) | 2); me.ComboT = 1f;  // the next press is Halo
+        var behind = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(-60f, 20f), new V2(0f, 0f), 0f, 5f, 12f, 0, false, 0f });
+        int idBehind = behind.Id, up = 0;
+        var ally = g.Players[2];
+        float selfGot = 0f, allyGot = 0f;
+        Action<int> Tally = frames =>  // (both kept at 40%, so nothing they're healed is lost)
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                s[1].Game.Players[2].Pos = ally.Pos = new V2(500f, 600f); me.Hp = me.MaxHp * 0.4f; ally.Hp = ally.MaxHp * 0.4f;
+                float a0 = me.Hp, a1 = ally.Hp;
+                Step(1, false, false);
+                selfGot += me.Hp - a0; allyGot += ally.Hp - a1;
+            }
+        };
+        Step(1, true, false);
+        for (int f = 0; f < 45; f++) { Tally(1); up = Math.Max(up, round.Count(e => Game.Airborne(e))); }
+        float haloGot = allyGot;
+        allyGot = selfGot = 0f;
+        float one = round[0].MaxHp - round[0].Hp;
+        Console.WriteLine("  halo: {0} of 8 hit for {1:0}, {2} in the air at once; healed {3:0}", round.Count(e => e.Hp < e.MaxHp), one, up, haloGot);
+        Check(round.All(e => Math.Abs(e.MaxHp - e.Hp - one) < 0.5f) && one > dmg[1] && wide.Hp == wide.MaxHp, "Halo hits everyone round you once, and nobody past its ring");
+        Check(up >= 4 && round.All(e => e.StunT > 0f || Game.Airborne(e) || e.AirRestT > 0f), "it throws them up and stuns them");
+        Check(!g.Bullets.ContainsKey(idBehind), "its ring bats the bullets in it back out");
+        g.Enemies.Clear();
+        Step(60, false, false);
+        allyGot = selfGot = 0f;
+        Tally(60);
+        float selfIdle = selfGot / 60f, allyIdle = allyGot / 60f;  // (what each gets by itself a tick)
+        haloGot -= 45f * allyIdle;
+        Check(Math.Abs(haloGot - (Game.StaffHaloHeal + Game.StaffHealHits * Game.StaffHitHeal)) < 1f, "it heals the allies near for its first 4 hits, and " + Game.StaffHaloHeal + " more as it closes (" + haloGot.ToString("0.0") + ")");
 
         // The Slam: a ring ahead that stuns and bats every bullet in it back out (red aimed shots get through).
         g.Enemies.Clear(); g.Bullets.Clear();
         Step(90, false, false);  // (the chain forgets its place)
         var ring = Dummy(new V2(640f, 470f));
-        me.Combo = (byte)((me.Combo & ~7) | 2); me.ComboT = 1f;  // the next press is the Slam
+        me.Combo = (byte)((me.Combo & ~7) | 3); me.ComboT = 1f;  // the next press is the Slam
         var orb = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, new V2(560f, 420f), new V2(0f, 0f), 0f, 5f, 20f, 0, false, 0f });
         var redS = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(600f, 460f), new V2(0f, 0f), 0f, 5f, 16f, 0, false, 0f });
         int idOrb = orb.Id, idRedS = redS.Id;
@@ -283,34 +321,46 @@ static partial class Program
         Check(ring.StunT > 0f && ring.Hp < ring.MaxHp, "the Slam's ring hurts and stuns what's in it");
         Check(!g.Bullets.ContainsKey(idOrb) && g.Bullets.ContainsKey(idRedS), "it bats the bullets in it back out (not red aimed shots)");
 
-        // The Lighthouse.
+        // Gathering Light.
         g.Enemies.Clear(); g.Bullets.Clear();
-        var lit = Dummy(new V2(800f, 450f)); var off = Dummy(new V2(700f, 650f));
-        var ally = g.Players[2];
-        ally.Pos = new V2(680f, 450f); ally.Hp = ally.MaxHp * 0.4f; float ah = ally.Hp;
+        Step(90, false, false);
+        var near = Dummy(new V2(600f, 450f)); var back = Dummy(new V2(350f, 450f)); var off = Dummy(new V2(800f, 450f));
+        selfGot = allyGot = 0f;
         me.Radiance = (byte)Game.RadianceMax;
         Step(1, false, true);
-        Check(me.StaffBeam && me.Radiance == 0, "with full Radiance the Alt plants the Lighthouse and spends it all");
-        Step(20, false, false);
-        Check(s[1].Game.Players[1].StaffBeam, "the Lighthouse replicates (your own game roots you)");
-        var smallB = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, new V2(760f, 470f), new V2(0f, -40f), 0f, 5f, 12f, 0, false, 0f });
-        var redB = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(740f, 470f), new V2(0f, -40f), 0f, 5f, 16f, 0, false, 0f });
-        int idSmallB = smallB.Id, idRedB = redB.Id;
-        Step(6, false, false);
-        Check(!g.Bullets.ContainsKey(idSmallB) && g.Bullets.ContainsKey(idRedB), "bullets crossing the beam turn to light (not red aimed shots)");
+        Check(me.StaffGather && me.Radiance == 0, "with full Radiance the Alt starts Gathering Light and spends it all");
         pin = false;
         V2 p0 = me.Pos;
-        Step(30, false, false);
-        Check(me.Pos.DistanceTo(p0) < 1f, "you can't move while it burns");
+        Tally(20);
+        Check(s[1].Game.Players[1].StaffGather, "it replicates (your own game roots you)");
+        var close = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(40f, 40f), new V2(0f, 0f), 0f, 5f, 12f, 0, false, 0f });
+        var redB = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, from + new V2(-40f, 50f), new V2(0f, 0f), 0f, 5f, 16f, 0, false, 0f });
+        var out_ = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(0f, -160f), new V2(0f, 0f), 0f, 5f, 12f, 0, false, 0f });
+        int idClose = close.Id, idRedB = redB.Id, idOut = out_.Id;
+        Tally(2);
+        Check(!g.Bullets.ContainsKey(idClose) && g.Bullets.ContainsKey(idRedB) && g.Bullets.ContainsKey(idOut), "bullets that come near go into the lantern (not red aimed shots)");
+        Tally(62);
+        float drained = near.MaxHp - near.Hp;
+        Check(me.Pos.DistanceTo(p0) < 1f, "you can't move while it gathers");
         pin = true;
-        Step(150, false, false);
-        float burnt = lit.MaxHp - lit.Hp;
-        Console.WriteLine("  lighthouse: in the beam took {0:0}, off to the side took {1:0}; the ally healed {2:0}; still planted {3}",
-            burnt, off.MaxHp - off.Hp, ally.Hp - ah, me.StaffBeam);
-        Check(burnt >= Game.LhDps * Game.LhTime * 0.9f, "it burns what's in the beam for 45 a second over 2 s");
-        Check(off.Hp == off.MaxHp, "and misses what's outside it");
-        Check(ally.Hp - ah >= Game.LhHealPs * Game.LhTime * 0.9f, "allies in the beam heal 18 a second");
-        Check(!me.StaffBeam, "it ends and the staff comes back");
+        Tally(50);
+        selfGot -= 134f * selfIdle; allyGot -= 134f * allyIdle;
+        float took = near.MaxHp - near.Hp;
+        Console.WriteLine("  gathering light: drained {0:0}, {1:0} with the burst, {2:0} behind, {3:0} out of reach; you healed {4:0}, the ally {5:0}; still on {6}",
+            drained, took, back.MaxHp - back.Hp, off.MaxHp - off.Hp, selfGot, allyGot, me.StaffGather);
+        Check(drained >= Game.GatherDps * 1.1f * 0.9f && drained < Game.GatherDps * 1.3f * 1.15f, "it drains 30 a second for 1.2 s");
+        Check(took - drained > Game.GatherBurstDmg * 0.9f && Math.Abs(back.Hp - near.Hp) < 1f, "then the burst hits all of them for 30, whichever side they're on");
+        Check(off.Hp == off.MaxHp && !g.Bullets.ContainsKey(idOut), "nobody past its reach is touched, and the burst takes the bullets in it");
+        Check(allyGot > 55f && allyGot < 70f && selfGot > 55f && selfGot < 75f, "you and the allies near heal what it drains, and some more with the burst");
+        Check(!me.StaffGather, "it ends and the staff comes back");
+        me.Radiance = (byte)Game.RadianceMax;
+        Step(20, false, false);
+        Step(1, false, true);
+        Step(30, false, false);
+        float mid = near.Hp;
+        me.StunT = 0.5f;
+        Step(90, false, false);
+        Check(!me.StaffGather && near.Hp >= mid - 1f, "a stun breaks it off: no more drained, no burst");
         s[0].Leave(""); s[1].Leave("");
     }
 
