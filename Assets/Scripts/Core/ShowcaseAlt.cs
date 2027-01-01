@@ -38,7 +38,7 @@ namespace Arena
             id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.Ofuda ? Hold(t, ToriiEvery, ToriiAt + 0.8f, 3.4f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, the Ring Dance); 0: as for its Fire.
-        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : id == WeaponId.TransfusionDarts ? Game.DrawReach * 0.75f : 0f;
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
@@ -141,7 +141,7 @@ namespace Arena
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.
             { WeaponId.GoreMortar, (g, me, t, dt) => Primed(t, dt, 6f, 2f, () => { var e = Dummy(g, me); if (e != null && g.Zones.Count == 0) g.AddZone(ZoneKind.BloodPool, me, e.Pos, Game.ClotPoolRadius, Game.ClotPoolTime); }) },  // Burst Pool on a pool round the dummy
             { WeaponId.LeechTendrils, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { foreach (var e in g.Enemies.Values) if (me.Grasp.Count < 3 && e.Hp > 0f) { me.Grasp.Add(e.Id); me.GraspCharge.Add(0.3f); } }) },  // Reel the dummies in
-            { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 13f, 1.5f) },  // Blood Bond on a stand-in teammate (12 s cooldown)
+            { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Full Draw (9 s cooldown)
             { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // the Crimson Maw (8 s cooldown), with a filled reserve to spit
             { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy
             // --- Fourth weapons ---
@@ -226,7 +226,7 @@ namespace Arena
         }
 
         /// Alts that help teammates (the Lightbringer's Searing Dawn, the Quarterstaff's Gathering Light): the preview brings stand-in teammates and aims the press at one.
-        public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer || id == WeaponId.Quarterstaff || id == WeaponId.TransfusionDarts;  // (Blood Bond: HemomancerAlts.cs)
+        public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer || id == WeaponId.Quarterstaff;
 
         public static bool Off;  // tests: the preview never presses Alt (to compare a run with and without it)
 

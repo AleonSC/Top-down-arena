@@ -1,8 +1,16 @@
 # Transfusion Darts rework
 
-**Status: mockups, nothing is in the game.** Three Fire and four Alt to pick from: [pick page](https://claude.ai/artifact/P8nB89eq1RJ81VyTReA9hk). Mockups: `Tools/Preview/dartmock.sh` (`ShotDartMock.cs`).
+**Status: built.** The owner picked Thirsty Darts (Fire) and Full Draw (Alt) on the [pick page](https://claude.ai/artifact/P8nB89eq1RJ81VyTReA9hk). Mockups: `Tools/Preview/dartmock.sh` (`ShotDartMock.cs`); the game itself: `Tools/Preview/dartclip.sh`.
 
-## Today
+## In the game
+
+- Rules: `Core/ThirstyDarts.cs` (the chain, darts in a body, the tear and the dive) and `Core/FullDraw.cs`. Look, body and feel: `Game/Views/Models/DartMoves.cs`. Sounds: `Game/DartSoundBank.cs`. Test suite: `thirstydarts`.
+- Numbers as in the tables below; 51 DPS measured on one enemy with nobody hurt (all nine darts dive into it), about 40 when a third go to somebody hurt.
+- The darts that hit a hurt ally still give 20 health for 3% of yours, and an enemy hit still gives you back 0.5. Everything drawn is from effects: no message or snapshot changed.
+- Full Draw needs an enemy within 300 px. A dodge once the needle is in lets you go early and the rest still comes; a parry drops it.
+- Blood Bond is gone: its rules, look and tests were deleted (owner OK).
+
+## Before the rework
 
 - Fire: a dart every 0.2 s, 7 damage (about 37 DPS). In an ally it heals 20 for 3% of your max health; an enemy it hits gives you back 0.5. Every shot is the same flick.
 - Alt, Blood Bond (12 s): ties you to an ally. It doesn't attack, and does nothing when you're alone.
@@ -27,8 +35,3 @@ Every look below hurts enemies and heals allies, and works alone too. None has s
 | `stream` Bloodstream | a harpoon dart through a row of enemies; you turn to blood, race down its line through them, and tear the line up behind you | 10, 20, then 40 along 280 px, can't be hit on the way, heals 25, 8 s |
 
 Heavies and bosses take the damage but aren't moved, lifted or held.
-
-## If picked
-
-- Blood Bond's look and rules would go; the owner decides before any code is deleted.
-- **Generous Blood** (+30% dart healing) would cover all the new healing.

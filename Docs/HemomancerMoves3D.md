@@ -15,7 +15,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Blood Lash | A crack for each of its four steps |
 | | Gore Mortar | Braces while it charges, kicks back as it lobs |
 | | Leech Tendrils | Leans into the grasp, yanks as it lets go |
-| Healer | Transfusion Darts | A kick for each dart |
+| Healer | Transfusion Darts | Its own chain and Alt (`DartMoves.cs`, `Docs/TransfusionDartsRework.md`) |
 | | Vein Tether | Holds the beam with both hands |
 | | Sanguine Orb | An overarm serve, a spinning smack, a leaping spike; the Crimson Maw: slams it down with both hands, then bites along with the jaws |
 | | Heart Flail | Turns and leans with the swing |
