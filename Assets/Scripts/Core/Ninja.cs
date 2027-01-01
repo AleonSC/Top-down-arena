@@ -931,8 +931,8 @@ namespace Arena
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
             if (LocalLanceAlt(me, aimAt, pressed))
                 return;  // the Lance's stance change (Lance.cs)
-            if (LocalHalberd(me, aimAt, pressed, released, dt))
-                return;  // the Halberd's Ground Rend, held (Halberd.cs)
+            if (LocalHalberd(me, move, aimAt, pressed, dt))
+                return;  // the Halberd's stance, by Hook or Whirl (Halberd.cs)
             LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
             LocalStitchSteps(me, move, dt);  // the Burst SMG's steps in (BurstSmg.cs)
             if (LocalMagDump(me, aimAt, pressed, dt))
@@ -1270,9 +1270,9 @@ namespace Arena
                 HostDragnet(p, target);
                 return;
             }
-            if (kind == WeaponAlt.RendOn || kind == WeaponAlt.RendOff)
+            if (kind == WeaponAlt.HbStance)
             {
-                HostRend(p, kind == WeaponAlt.RendOn);  // the Halberd's Ground Rend (Halberd.cs)
+                HostHbSwitch(p);  // the Halberd's Reaper to Pike and back (Halberd.cs)
                 return;
             }
             if (kind == WeaponAlt.BraceOn || kind == WeaponAlt.BraceOff)
