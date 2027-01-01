@@ -177,58 +177,21 @@ namespace Arena
             }
         }
 
-        /// The Deployable Cover: a front plate folded out of ribbed panels, two arms back round you, struts and a lit strip inside.
-        void MsCover(Zone z, float wall, float arm, float dmg, float flash, float led, float jit)
+        /// A plate of the Deployable Cover (id: its own), `up` out of the floor, `dmg` of it worn, leaning back a little; its lamp (lit by `led`) and its edges gold, red as it gives.
+        void MsCover(int id, V2 at, float face, float up, float dmg, float flash, float led)
         {
-            if (wall <= 0.01f || !MsThingBegin(z.Id, z.Pos + V2.FromAngle(z.Aim) * jit, z.Aim, 1f, CoverLed, 60f, (int)(wall * 40f) + (int)(arm * 40f) * 64 + (int)(dmg * 20f) * 4096 + (led > 0.5f ? 1 << 20 : 0), 1f, flash))
+            Rgba lamp = CoverLamp.Mix(CoverHurt, Mathf.Clamp01(dmg * 1.6f - 0.4f));
+            if (up < 0.02f || !MsThingBegin(100000000 + id, at, face, 1f, lamp, 60f, (int)(up * 40f) + (int)(dmg * 20f) * 64 + (int)(led * 7f) * 4096, 1f, flash))
                 return;
+            var root = BmBone.Root.Turn(V3(-4f, 0f, 0f), -0.105f);
+            root.O += V3(0f, 0f, (Mathf.Min(1f, up) - 1f) * CoverTall);
             if (BmAb("Cover"))
+                AbCover(id, root, dmg, lamp.Mix(CoverSide, 1f - led));
+            else
             {
-                AbCover(z, wall, arm, dmg, led);
-                MsThingEnd();
-                return;
-            }
-            float th = Game.CoverThick, half = Game.CoverHalf * Mathf.Min(1.05f, wall), h = 30f;
-            Rgba top = CoverTop.Mix(CoverWorn, dmg), dark = CoverSide, hz = dmg > 0.5f ? CoverHazard.Mix(CoverWorn, 0.45f) : CoverHazard;
-            msGloss = 0.6f * (1f - dmg);
-            const int panels = 4;
-            for (int i = 0; i < panels; i++)
-            {
-                float w = half / panels, y = -half + w * (2 * i + 1), lean = i == 1 && dmg > 0.6f ? 1.6f : 0f, high = h - (i == 2 && dmg > 0.35f ? 5f : 0f) - (i == 0 && dmg > 0.7f ? 8f : 0f);
-                MsBox(-lean, y, high * 0.5f, th * 0.62f, w - 0.7f, high * 0.5f, 1.4f, top);
-                m3Bias = 1f;
-                MsBox(th * 0.62f - lean, y, high * 0.62f, 1.2f, w - 3f, high * 0.2f, 0.8f, top.Mix(MWhite, 0.14f));
-                MsBox(th * 0.62f - lean, y, high * 0.2f, 1.4f, w - 0.9f, 3.2f, 0.6f, dark);
-                m3Bias = 2f;
-                for (int q = -1; q <= 1; q += 2)                                                              // the hazard band
-                    MsVein(V3(th * 0.62f + 1.6f - lean, y + q * w * 0.45f - 2f, high * 0.2f - 2.4f), V3(th * 0.62f + 1.6f - lean, y + q * w * 0.45f + 2f, high * 0.2f + 2.4f), 1.4f, hz);
-                m3Bias = 0f;
-                MsBox(-lean, y, high + 0.4f, th * 0.72f, w - 0.7f, 1.3f, 0.6f, dark);
-            }
-            for (int s = -1; s <= 1; s += 2)
-            {
-                float len = Game.CoverArm * Mathf.Clamp01(arm) * 0.5f, y = s * (Game.CoverHalf - Game.CoverArmW * 0.5f) * Mathf.Min(1f, wall);
-                if (len > 1f)
-                {
-                    MsBox(-len, y, h * 0.42f, len, Game.CoverArmW * 0.32f, h * 0.42f, 1.3f, top);
-                    MsBox(-len, y, h * 0.84f + 0.6f, len, Game.CoverArmW * 0.42f, 1.2f, 0.5f, dark);
-                    MsBlob(-len * 2f + 3f, y, 1.4f, 4.6f, 4.6f, 1.8f, dark);
-                }
-                MsLimb(V3(0f, y, 0f), V3(0f, y, h + 2f), 3f, 2.6f, dark, 9); MsBlob(0f, y, h + 2.6f, 2.8f, 2.8f, 2.2f, hz);
-                MsLimb(V3(-2f, s * half * 0.45f, h * 0.7f), V3(-15f * Mathf.Clamp01(arm), s * half * 0.45f, 1f), 1.4f, 1.4f, dark, 6);
-            }
-            if (led > 0f)
-            {
-                m3Bias = 2f; msPlain = true;
-                MsGlow(-th * 0.7f, 0f, h * 0.75f, 0.9f, half * 0.7f, 1f, CoverLed.Mix(dark, 1f - led));
-                msPlain = false; m3Bias = 0f;
-            }
-            for (int k = 0; k < Mathf.FloorToInt(dmg * 7f); k++)                                              // cracks
-            {
-                float y = -34f + CoverHash(z.Id * 40 + k) * 68f, z0 = 4f + CoverHash(z.Id * 40 + k * 7) * 16f, x = th * 0.62f + 2f;
-                m3Bias = 3f;
-                MsVein(V3(x, y, z0), V3(x, y + 3f, z0 + 5f), 0.7f, new Rgba(0.08f, 0.09f, 0.1f)); MsVein(V3(x, y + 3f, z0 + 5f), V3(x, y - 1f, z0 + 10f), 0.6f, new Rgba(0.08f, 0.09f, 0.1f));
-                m3Bias = 0f;
+                msGloss = 0.6f * (1f - dmg);
+                MsBox(root.At(V3(0f, 0f, CoverTall * 0.5f)), root.X, root.Y, root.Z, V3(3f, CoverWide, CoverTall * 0.5f), 1.4f, CoverTop.Mix(CoverWorn, dmg));
+                MsBox(root.At(V3(0f, 0f, CoverTall * 0.8f)), root.X, root.Y, root.Z, V3(3.8f, CoverWide * 0.5f, 1.2f), 0.6f, lamp.Mix(CoverSide, 1f - led));
             }
             MsThingEnd();
         }

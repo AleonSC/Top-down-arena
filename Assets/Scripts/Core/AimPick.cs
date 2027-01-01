@@ -9,13 +9,13 @@ namespace Arena
     /// again, right click (Parry) or Esc (ArenaApp.cs, `CancelPicks`) put it away with nothing spent. Your own game only: the
     /// click sends the ordinary Msg.Ability with the cursor as its target, so nothing on the wire changes. Off with the
     /// Settings switch "Aim abilities first" (`AimPicksOn`, false for bots, the lobby preview and the sim tests).
-    /// Right click and Esc also cancel the older picks (Guardian's Oath, Field Hospital, Octopus Familiar, Mending Web); Deployable
-    /// Cover keeps right click for turning its ghost.
+    /// Right click and Esc also cancel the older picks (Guardian's Oath, Field Hospital, Octopus Familiar, Mending Web).
     public partial class Game
     {
         /// What the ghost shows: a spot (a ring of Radius at the cursor, kept within Range of you), a player or an enemy near the
-        /// cursor (within Range of you), or where a dash or blink would put you.
-        public enum AimShape : byte { None, Spot, Ally, Mate, Foe, Dash }
+        /// cursor (within Range of you), where a dash or blink would put you, or the lane across your aim the Airstrike's jet bombs
+        /// (Radius to each side, wall to wall: `AirLane`, Airstrike.cs).
+        public enum AimShape : byte { None, Spot, Ally, Mate, Foe, Dash, Lane }
 
         public struct AimSpec
         {
@@ -42,7 +42,7 @@ namespace Arena
         {
             // Spots: (radius of what lands, reach from you; 0 = anywhere)
             [AbilityId.AegisStandard] = Spot(StdShieldRadius, BannerThrowReach),
-            [AbilityId.Airstrike] = Spot(AirBombRadius),
+            [AbilityId.Airstrike] = new AimSpec(AimShape.Lane, AirFireHalf, 0f),
             [AbilityId.ArmorDrop] = Spot(ArmorBlast, ArmorReach),
             [AbilityId.Blizzard] = Spot(130f, SpellRange),
             [AbilityId.BloodRitual] = Spot(RitRadius, RitReach),
@@ -120,7 +120,7 @@ namespace Arena
                 return aimAt;
             var s = AimSpecOf(me.Slots[AimPickSlot].Id);
             V2 at = s.Range > 0f ? me.Pos + (aimAt - me.Pos).LimitLength(s.Range) : aimAt;
-            return ClampToArena(at, s.Shape == AimShape.Dash ? me.Def.BodyR : 10f);
+            return ClampToArena(at, s.Shape == AimShape.Dash ? me.Def.BodyR : s.Shape == AimShape.Lane ? AirEdgeInset : 10f);
         }
 
         /// While aiming an Ally ability: the player a click sends it to (the one nearest the cursor within reach; you count), or null.
@@ -212,8 +212,8 @@ namespace Arena
         /// Puts away every ghost and pick (Esc, right click): nothing is cast or spent. True if one was up.
         public bool CancelPicks()
         {
-            bool any = AimPickSlot >= 0 || OathPickSlot >= 0 || HospPickSlot >= 0 || OctoPickSlot >= 0 || WebPickSlot >= 0 || CoverPickSlot >= 0;
-            AimPickSlot = OathPickSlot = HospPickSlot = OctoPickSlot = WebPickSlot = CoverPickSlot = -1;
+            bool any = AimPickSlot >= 0 || OathPickSlot >= 0 || HospPickSlot >= 0 || OctoPickSlot >= 0 || WebPickSlot >= 0;
+            AimPickSlot = OathPickSlot = HospPickSlot = OctoPickSlot = WebPickSlot = -1;
             WebFirst = null;
             return any;
         }

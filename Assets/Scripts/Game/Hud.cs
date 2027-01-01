@@ -140,7 +140,6 @@ namespace Arena
             DrawCellEdHud();     // the Cell Editor mode: every room's name, the plate and EDIT THIS ROOM (CellEditorModeUi.cs)
             DrawHospitalHint();  // the Field Hospital's pick hint, time left and eject countdown (FieldHospitalLook.cs)
             DrawAimPickHint();   // an ability's ghost up: its name and the keys (AimPickLook.cs)
-            DrawCoverPickHint();  // Deployable Cover's placing keys, or why it can't go there (DeployableCoverLook.cs)
             DrawZoomHint();      // the open Rooms map: "scroll to zoom out" (CameraZoom.cs)
             DrawGateToast(me);   // the boss gate just opened (BossGateLook.cs)
             DrawKitToasts();     // the team just gained a room kit (RoomKitLook.cs)

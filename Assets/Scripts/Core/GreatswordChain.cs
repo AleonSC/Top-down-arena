@@ -12,8 +12,8 @@ namespace Arena
     /// The look is Game/Views/Models/GreatswordMoves.cs (the moves) and Game/GreatswordLook.cs.
     public partial class Game
     {
-        /// A step of the chain, in the order they play; then the Alt.
-        public enum GreatMove : byte { None, Heave, Topple, Rebound, Mill, Whirl, Skyrip, Cartwheel, Crater, Skewer }
+        /// A step of the chain, in the order they play; then the Alt, and its sword stuck in somebody too heavy to lift.
+        public enum GreatMove : byte { None, Heave, Topple, Rebound, Mill, Whirl, Skyrip, Cartwheel, Crater, Skewer, Wrench }
 
         public struct GreatHit
         {
@@ -53,6 +53,7 @@ namespace Arena
             new GreatMoveDef { Name = "Cartwheel", Dur = 0.4f, Fwd = 50f, MoveTime = 0.2f, Aloft = 0.35f, Hits = new[] { GreatArc(0.24f, 110f, GreatReach, 0.9f, 1f) } },
             new GreatMoveDef { Name = "Crater", Dur = 0.9f, Hits = new[] { new GreatHit { T = 0.12f, Circle = 125f, At = 115f, Mult = 2.3f, Knock = 45f } } },
             new GreatMoveDef { Name = "Skewer and Hurl", Dur = SkewerDur, Fwd = 55f, MoveTime = 0.15f, Hits = new GreatHit[0] },
+            new GreatMoveDef { Name = "Wrench", Dur = WrenchDur, Hits = new GreatHit[0] },
         };
 
         /// How fast this player's Greatsword moves play (1: as in GreatMoves).

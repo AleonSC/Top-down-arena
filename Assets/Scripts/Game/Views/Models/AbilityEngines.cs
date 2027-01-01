@@ -205,40 +205,27 @@ namespace Arena
 
         // --- Deployable Cover ------------------------------------------------------------------------------------------
 
-        /// Four steel panels between two posts, a wing back from each: panel by panel shot to pieces as it takes damage. After its MsThingBegin.
-        void AbCover(Zone z, float wall, float arm, float dmg, float led)
+        /// A plate of it on `root`: two steel panels between two posts, panel by panel shot to pieces as it takes damage (id: which goes first), and its lamp. After its MsThingBegin.
+        void AbCover(int id, BmBone root, float dmg, Rgba lamp)
         {
-            float half = Game.CoverHalf * Mathf.Min(1.05f, wall), w = half / 4f, wide = w / (Game.CoverHalf / 4f), back = Mathf.Clamp01(arm);
-            int first = z.Id & 3, cracks = Mathf.FloorToInt(dmg * 7f);
-            for (int i = 0; i < 4; i++)
+            const float w = CoverWide * 0.5f, made = 41f;  // (the parts were modelled for a wall of four panels, 41 px to each side)
+            for (int i = 0; i < 2; i++)
             {
-                int k = (i * 3 + first) & 3;  // (which panel goes first: its own to each cover)
-                bool bent = dmg > 0.30f + 0.18f * k;
-                Vector3 at = V3(0f, -half + w * (2 * i + 1), 0f);
-                AbPut(bent ? "bent" : "panel", at, Vector3.right, Vector3.up * wide, Vector3.forward);
-                if (!bent && cracks > k)
-                    AbPut("crack", at, Vector3.right, Vector3.up * ((i + first) % 2 == 0 ? wide : -wide), Vector3.forward);
+                int k = i * 3 + id & 3;
+                bool bent = dmg > 0.34f + 0.16f * k;
+                Vector3 at = root.At(V3(0f, -CoverWide + w * (2 * i + 1), 0f)), wide = root.Y * (w / (made / 4f));
+                AbPut(bent ? "bent" : "panel", at, root.X, wide, root.Z);
+                if (!bent && dmg * 7f > k + 0.6f)
+                    AbPut("crack", at, root.X, i == 0 ? wide : -wide, root.Z);
             }
             for (int s = -1; s <= 1; s += 2)
             {
-                float y = s * (Game.CoverHalf - Game.CoverArmW * 0.5f) * Mathf.Min(1f, wall);
-                var post = BmBone.Root;
-                post.O = V3(-1f, y + s * 4.6f * Mathf.Min(1f, wall), 0f);
+                var post = root;
+                post.O = root.At(V3(-1f, s * (CoverWide - 0.4f), 0f));
                 BmHang("post", post);
-                if (back < 0.06f)
-                    continue;
-                post.O = V3(-4f, y, 0f);
-                BmHang("arm", post, 0f, 1f, back * (Game.CoverArm - 4f) / 31f);
-                if (back > 0.6f)
-                {
-                    post.O = V3(0f, s * half * 0.42f, 0f);
-                    BmHang("strut", post, 0f, 1f, back);
-                }
             }
-            if (led <= 0f)
-                return;
-            bmHot = CoverLed.Mix(CoverSide, 1f - led);
-            BmHang("led", BmBone.Root);
+            bmHot = lamp;
+            AbPut("led", root.O, root.X, root.Y * (CoverWide / made), root.Z);
         }
 
         // --- What falls from the sky -----------------------------------------------------------------------------------

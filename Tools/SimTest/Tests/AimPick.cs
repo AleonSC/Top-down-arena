@@ -110,6 +110,17 @@ static partial class Program
         // A dash with a slam shows the slam's ring where you land (bigger with your cards).
         Check(Game.AimSpecOf(AbilityId.LeapSlam).Radius > 0f && Game.AimSpecOf(AbilityId.Blink).Radius == 0f, "Leap Slam's ghost has its slam ring, Blink's none");
 
+        // Airstrike: the ghost is the jet's lane, and the cast bombs that same lane.
+        me.Slots[0].Id = AbilityId.Airstrike; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+        hin.AimAt = mePos + new V2(300f, 120f);
+        g.Effects.Clear();
+        press();
+        Check(g.AimPickSlot == 0 && Game.AimSpecOf(AbilityId.Airstrike).Shape == Game.AimShape.Lane, "Airstrike's ghost is a lane");
+        bool lane = g.AirLane(me.Pos, me.Aim, hin.AimAt, false, out V2 flare, out V2 from, out V2 to);
+        click(); frames(2);
+        var run = g.Effects.FirstOrDefault(e => e.Kind == FxKind.Airstrike && e.Color.A > 0.75f);
+        Check(lane && flare.DistanceTo(hin.AimAt) < 0.5f && run != null && run.Pos.DistanceTo(from) < 1f && run.Pos2.DistanceTo(to) < 1f, "the jet flies the lane the ghost showed, the same way");
+
         // Every table entry is a real ability.
         Check(Game.AimSpecs.Keys.All(id => id != AbilityId.None && Upgrades.Ability(id) != null), "every ghost is for a real ability");
         host.Leave(""); client.Leave("");

@@ -7,7 +7,7 @@ namespace Arena
     /// pose language, played through the Soldier's own body (SdTick, SoldierPose3D.cs) as the Scattergun's are, so it still walks, casts and dodges as with any gun:
     ///   - SgStitch: from the hip, from the shoulder, then a step in and the muzzle climbing. Each burst (Player.SmgSeq) puts the clip where it belongs (SgBurstAt).
     ///   - SgDump: the lunge and grab, the magazine into the gut, the boot. Who's held stands where the hand has them (SgCarry), a little off the floor (SgLift).
-    ///   - SgRide: Mag Dump on one too heavy to lift (Game.MagRides): up onto its front (SgBodyLean), and a backward flip off it with the boot.
+    ///   - SgRide: Mag Dump on one too heavy to lift (Game.Anchors): up onto its front (SgBodyLean), and a backward flip off it with the boot.
     ///   - DrawSmgMoves: the seam up whoever the third burst hits, the pops (FxKind.SmgPop), Mag Dump's rounds out of its back, the air behind who's booted.
     /// The rounds are the real ones (ShotLooks.cs); a burst's fly as high as the gun pointed (SgRise). The barrels' heat, flash and brass: DpsGunLooks.cs.
     public partial class ArenaApp
@@ -135,7 +135,7 @@ namespace Arena
             bool own = p == game.Me;
             if (!s.Flip)
             {
-                bool on = p.MagGrab != 0 && game.Enemies.TryGetValue(p.MagGrab, out var e) && e.Hp > 0f && Game.MagRides(e) && (!own || game.MagRiding);
+                bool on = p.MagGrab != 0 && game.Enemies.TryGetValue(p.MagGrab, out var e) && e.Hp > 0f && Game.Anchors(e) && (!own || game.MagRiding);
                 if (on)
                 {
                     s.Ride = true;
