@@ -7,7 +7,7 @@ Status: **mockup, waiting for the owner's picks** (Jan 1). Nothing is in the gam
 - So: one chain and a strong Alt, no stances, as on the Storm Hammer.
 
 ## Mockup: the pick page
-Not published yet. Picks are in its db (`picks`): `alt-hangman`, `alt-cyclone`, `alt-serpent`, `alt-thousand`, `alt-constrict` or `today` (the Alt), `chain-lash` (the chain built).
+<https://claude.ai/artifact/TFnkccrSXbXRt6KbCWNUxd>. Picks are in its db (`picks`): `alt-hangman`, `alt-cyclone`, `alt-serpent`, `alt-thousand`, `alt-constrict` or `today` (the Alt), `chain-lash` (the chain built).
 Clips: `Tools/Preview/lashmock.sh 1 <clip> ...`; `today` and `today-alt` play the built ones in the game, the rest is acted out.
 
 Kept from today: hits hook blood chains (up to 4 links an enemy), the last step spends them for damage and Clot, the tip taunts.
