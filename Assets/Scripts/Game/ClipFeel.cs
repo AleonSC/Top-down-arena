@@ -30,7 +30,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
+                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
                 case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
@@ -164,7 +164,7 @@ namespace Arena
                 }
                 return true;
             }
-            if (me.Weapon.Id == WeaponId.Warhammer)
+            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd)
                 return true;  // (with its own effects: ClipEffect)
             return false;
         }
@@ -226,6 +226,10 @@ namespace Arena
                     return;
                 case FxKind.Excalibur:
                     ExkFeel(fx);  // (Views/Models/ExcaliburMoves.cs)
+                    return;
+                case FxKind.HalberdHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        HbBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/HalberdMoves.cs)
                     return;
                 case FxKind.HammerSwingHit:
                     if ((int)fx.Pos2.X != game.MyId)
