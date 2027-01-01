@@ -2145,6 +2145,14 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if (p.Weapon.Id == WeaponId.WispLantern)
+                {
+                    string wispSrc = CreditTo("weapon");
+                    TickWispLantern(p, dt);  // the wisps out; Fire sends them below (WispLantern.cs)
+                    dmgSrc = wispSrc;
+                }
+                else if (p.Wisps.Busy)
+                    ClearWisps(p);
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
                 if (Seated(p))
@@ -2229,6 +2237,8 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.WispLantern)
+                    WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)

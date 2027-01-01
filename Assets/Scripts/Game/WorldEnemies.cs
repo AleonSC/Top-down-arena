@@ -419,6 +419,8 @@ namespace Arena
 
         void DrawMinion(Minion m, float t)
         {
+            if (WispOut(m))
+                return;  // sent out: Views/Models/WispMoves.cs
             if (m.Kind == MinionKind.ClotCrystal)
             {
                 DrawClotCrystal(m, t);  // ClotCrystalsLook.cs (first: it draws its own guard, no field ring)

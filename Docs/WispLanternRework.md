@@ -1,8 +1,22 @@
 # Wisp Lantern rework
 
-**Status: mockups, waiting for the owner's picks** on the [pick page](https://claude.ai/artifact/BrCWjpnXFpDySwJDgpLxx1). Nothing of it is in the game. Clips: `Tools/Preview/wispmock.sh` (`ShotWispMock.cs`): the real figure, wisps and enemies drawn by the game's 3D code, acting a script; damage numbers are proposals.
+**Status: built. The owner picked a chain of five from two looks (Fire) and `cage` (Lock-Up, Alt, in place of Nova)** on the [pick page](https://claude.ai/artifact/BrCWjpnXFpDySwJDgpLxx1). Rules: `Core/WispLantern.cs`, `Core/LockUp.cs`; look: `Game/Views/Models/WispMoves.cs`; clips of the real thing: `Tools/Preview/wispclip.sh`. The others stay mockups: `Tools/Preview/wispmock.sh` (`ShotWispMock.cs`).
 
-## Today
+## As built
+
+| Step | From | What | Numbers |
+|---|---|---|---|
+| Flick | `lights` 1 | one wisp through two enemies and back | 30 each, 0.6 s |
+| Cross | `lights` 2 | two from both sides, crossing | 26 each, 0.5 s |
+| Haunt | `haunt` 1 | one into an enemy, burning it from inside for up to 3 s | 12, then 20 a second, 0.6 s |
+| Haunt | `haunt` 2 | two more, into fresh enemies first | the same, 0.53 s |
+| Tear out | `haunt` 3 | all torn out at once, hauling them 34 px toward you | 70 in 46 px, +10 a further wisp in the same one, 1 s |
+
+- One enemy on its own: 80 DPS measured (84 before). With no wisp in anyone, Tear out is passed over.
+- A dead enemy's wisp goes on to another within 180 px. Wisps over three join the steps, half of them in each Haunt.
+- Lock-Up: 9 s; 60 over 0.9 s in 78 px, then 50 in 115 px; each wisp over three burns a third more.
+
+## Before
 
 - Fire: three wisps circle you and go one at a time to the enemy you aim at: 22 damage each, 4 a second, up to 420 px (about 84 DPS). One pose, every press the same.
 - Alt, Nova (6 s): a ring runs out to 420 px, 22 damage.

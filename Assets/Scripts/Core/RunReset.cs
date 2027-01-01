@@ -51,7 +51,7 @@ namespace Arena
             // Arcanist
             arcHits.Clear(); arrayRuns.Clear(); graspRuns.Clear(); grEchoes.Clear(); guardSince.Clear(); prisms.Clear(); prismReady.Clear(); shardHome.Clear(); tethers.Clear();
             // Summoner
-            broodPending.Clear(); dogmaBit.Clear(); octoArms.Clear(); rallyLeaps.Clear(); wispNovaHits.Clear(); InkLitAt.Clear(); InkTip.Clear(); InkTipDisp.Clear();
+            broodPending.Clear(); dogmaBit.Clear(); octoArms.Clear(); rallyLeaps.Clear(); lockUps.Clear(); InkLitAt.Clear(); InkTip.Clear(); InkTipDisp.Clear();
             // boss loot
             coronaCd.Clear(); eyes.Clear(); lateDodges.Clear(); orbSplit.Clear(); pendingJaws.Clear(); salutes.Clear(); swallows.Clear(); totality.Clear(); wailCd.Clear();
             // enemies
@@ -80,7 +80,7 @@ namespace Arena
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
             scatterLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;
-            tideLocalCd = twinLocalCd = vgSlamLocalCd = vgSnapLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = wispNovaLocalCd = wyvLocalCd = 0f;
+            tideLocalCd = twinLocalCd = vgSlamLocalCd = vgSnapLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = lockUpLocalCd = wyvLocalCd = 0f;
             twinStepWait = lanceStepWait = hbStepWait = dbU = dbBothT = magLocalT = pourT = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
         }
     }

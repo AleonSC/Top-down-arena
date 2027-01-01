@@ -20,7 +20,7 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 | Spirit Chalk | stooped over the line, leaning into its curves | struck across the air like a match |
 | Hive Censer | swung round as it pours | hoisted, round, cast at them |
 | Wolf Whistle | at the lips, the chest behind each blast | a long howl at the sky |
-| Wisp Lantern | each wisp waved off with the free hand | hoisted, round once, arms thrown open |
+| Wisp Lantern | a clip a step: waved off, arms thrown open, a hand pushed at them twice, the lantern held out and hauled back | swung round and thrown, a hand up over it, slammed down, caught again |
 | Imp Caller | both hands gather overhead; a jab, or all of it thrown | arms crossed, torn apart |
 | Honeybee Staff | a stir and a tap a bee | a hose, held down with both hands |
 

@@ -507,6 +507,7 @@ namespace Arena
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
+            WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
@@ -613,6 +614,7 @@ namespace Arena
             ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
             if (fx.Kind == FxKind.TwinBlast)

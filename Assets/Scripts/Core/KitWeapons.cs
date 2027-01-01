@@ -151,9 +151,7 @@ namespace Arena
                     break;
                 }
                 case WeaponId.WispLantern:
-                    for (int i = 0; i <= extra; i++)
-                        SendWisp(p);  // your wisps are your shots: one a shot, plus one per extra projectile
-                    break;
+                    break;  // its chain goes from WispTrigger, never from FireVolley (WispLantern.cs); extra projectiles are more wisps
             }
         }
 
@@ -175,10 +173,11 @@ namespace Arena
                 case WeaponId.BumbleRemote: return w.CompanionCount;  // one Bumble Bot; extra projectiles are more stingers and bees (BumbleRemote.cs)
                 case WeaponId.WyvernStaff: return w.CompanionCount;  // one Wyvern; extra projectiles make its breath, gale and slam stronger (WyvernStaff.cs)
                 case WeaponId.GolemStaff: return Math.Min(3, w.CompanionCount + extra);
+                case WeaponId.WispLantern: return w.CompanionCount + extra + p.Stats.Fan + p.Stats.WispExtra;  // (Multishot, Barrage, Will-o'-Wisp: each joins the steps)
                 case WeaponId.GlyphStylus: return 2 * (w.CompanionCount + extra);
                 case WeaponId.Grimoire: return w.CompanionCount;  // one book; extra projectiles make its pages stronger (Grimoire.cs)  // a Harm and a Mend set (GlyphStylus.cs)
                 default: return w.Companion == MinionKind.None ? 0 : w.CompanionCount + extra
-                    + (w.Id == WeaponId.WispLantern ? p.Stats.WispExtra : w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Will-o'-Wisp, Imp Horde)
+                    + (w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Imp Horde)
             }
         }
 
@@ -403,7 +402,7 @@ namespace Arena
 
         // --- Wisp Lantern and Imp Caller: companions you send ---------------------------------------
 
-        public const float WispReach = 420f, WispSpeed = 650f, SendPick = 120f, ImpReach = 600f, ImpSpeed = 300f, ImpMergeBonus = 1.25f, SentMax = 2.5f;
+        public const float WispReach = 420f, SendPick = 120f, ImpReach = 600f, ImpSpeed = 300f, ImpMergeBonus = 1.25f, SentMax = 2.5f;
 
         /// Homing Rounds on a sent wisp or imp: it picks an enemy up to 50% farther from your cursor a stack, and one
         /// sent at empty ground (or whose target dies) turns onto the nearest enemy within HomingRange of it.
@@ -418,22 +417,7 @@ namespace Arena
             m.GoalEnemy = e != null ? e.Id : 0;
             m.Goal = at;
             m.Sent = true;
-            m.Returning = false;
             m.SentT = 0f;
-        }
-
-        /// The Wisp Lantern: a waiting wisp flies out at what you're aiming at, strikes it and comes back.
-        void SendWisp(Player p)
-        {
-            Minion pick = null;
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Wisp && !m.Sent && (pick == null || AngleTo(p.Pos, m.Pos, p.Aim) < AngleTo(p.Pos, pick.Pos, p.Aim)))
-                    pick = m;  // the one most in front of you
-            if (pick == null)
-                return;
-            PickGoal(p, pick, WispReach * PierceReach(p));  // Piercing Rounds send it farther
-            p.Run.ShotsFired++;
-            BroadcastSound(Sfx.WispSend);  // (SpellWeaponSoundBank.cs)
         }
 
         /// The Imp Caller: a tap sends one imp waiting by you charging at what you're aiming at. Held to full charge
@@ -467,79 +451,41 @@ namespace Arena
                 PickGoal(p, m, ImpReach * PierceReach(p));
         }
 
-        /// Host, each tick for a Wisp Lantern wisp or Imp Caller imp (instead of its usual moves). Returns true if it
-        /// explodes this tick (imps).
+        /// Host, each tick for a Wisp Lantern wisp (it only circles you: WispLantern.cs has those out) or Imp Caller imp (instead of its usual moves).
+        /// Returns true if it explodes this tick (imps).
         bool MoveSent(Minion m, Player owner, float dt)
         {
             var d = m.Def;
-            bool imp = m.Kind == MinionKind.Imp;
-            if (!m.Sent)
+            if (m.Kind != MinionKind.Imp)
             {
-                if (imp)  // waiting by you, a little behind
-                {
-                    V2 home = owner.Pos + V2.FromAngle(owner.Aim + MathX.Pi + (m.Id % 5 - 2) * 0.5f) * 36f;
-                    m.Pos += (home - m.Pos).LimitLength(d.Speed * dt);
-                    m.Aim = owner.Aim;
-                }
-                else  // orbiting you
-                {
-                    m.Ang += d.Speed * dt;
-                    m.Pos = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                }
+                m.Ang += d.Speed * dt;
+                m.Pos = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
+                return false;
+            }
+            if (!m.Sent)  // waiting by you, a little behind
+            {
+                V2 home = owner.Pos + V2.FromAngle(owner.Aim + MathX.Pi + (m.Id % 5 - 2) * 0.5f) * 36f;
+                m.Pos += (home - m.Pos).LimitLength(d.Speed * dt);
+                m.Aim = owner.Aim;
                 return false;
             }
             m.SentT += dt;
             Enemy e = null;
             if (m.GoalEnemy == 0 || !TryFoe(m.GoalEnemy, out e) || e.Hp <= 0f)
                 e = null;  // sent at a point, or its target is gone
-            if (e == null && owner.Stats.Homing > 0f && !m.Returning && !WispOnNova(m))  // (a Nova's wisps fly straight: SummonerAlts.cs)
+            if (e == null && owner.Stats.Homing > 0f)
             {
                 e = NearestEnemy(m.Pos, HomingRange, by: owner.Id);  // Homing Rounds: lock onto an enemy close by instead
                 if (e != null)
                     m.GoalEnemy = e.Id;
             }
-            bool alive = e != null;
-            if (!imp && m.Returning)
-            {
-                V2 slot = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                V2 back = slot - m.Pos;
-                if (back.Length < WispSpeed * dt + 4f)
-                {
-                    m.Pos = slot;
-                    m.Sent = m.Returning = false;
-                }
-                else
-                    m.Pos += back.Normalized() * WispSpeed * dt;
-                return false;
-            }
-            V2 goal = alive ? e.Pos : m.Goal;
-            V2 to = goal - m.Pos;
-            float speed = imp ? ImpSpeed : WispSpeed;
+            V2 to = (e != null ? e.Pos : m.Goal) - m.Pos;
             m.Aim = to.Angle;
-            m.Pos += to.LimitLength(speed * dt);
-            // What it reached: its target, or (on the way, for an imp) any enemy it runs into.
-            Enemy hit = null;
-            foreach (var o in AllFoes(by: owner.Id))
-                if (Targetable(o) && o.Pos.CloserThan(m.Pos, o.Radius + d.Radius * m.Scale + 4f) && (imp || o == e))
-                {
-                    hit = o;
-                    break;
-                }
-            bool arrived = to.Length <= speed * dt + 2f || m.SentT > SentMax;
-            if (imp)
-                return hit != null || arrived;  // it blows up on whatever it reached
-            if (hit != null)
-            {
-                float dmg = owner.Weapon.Damage * owner.Stats.DmgMult * m.Power * HomingCost(owner);  // Homing Rounds trade damage for forgiveness
-                WeaponHurt(hit, dmg, owner.Id);
-                ModHit(hit, owner.Id, dmg, Defs.ArcaneShot, to.Normalized());
-                BroadcastFx(FxKind.Spark, hit.Pos, d.Color, hit.Radius + 10f, 0.25f, Sfx.None);
-                owner.Run.ShotsHit++;
-                m.Returning = true;
-            }
-            else if (arrived)
-                m.Returning = true;  // nothing there: back it comes
-            return false;
+            m.Pos += to.LimitLength(ImpSpeed * dt);
+            foreach (var o in AllFoes(by: owner.Id))  // it blows up on its target, any enemy it runs into on the way, or where it was sent
+                if (Targetable(o) && o.Pos.CloserThan(m.Pos, o.Radius + d.Radius * m.Scale + 4f))
+                    return true;
+            return to.Length <= ImpSpeed * dt + 2f || m.SentT > SentMax;
         }
 
         // --- Ice Shards: the stockpile -----------------------------------------------------------

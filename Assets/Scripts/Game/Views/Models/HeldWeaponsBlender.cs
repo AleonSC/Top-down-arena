@@ -453,6 +453,11 @@ namespace Arena
                     break;
                 case WeaponId.WolfWhistle: WpPut("WolfWhistle"); break;
                 case WeaponId.WispLantern:
+                    if (WispThrown(p))  // (Lock-Up: the lantern itself is out there, WispMoves.cs)
+                    {
+                        WpPut("WispStick");
+                        break;
+                    }
                     WpPut("WispLantern");
                     wpTint = Rgba.White.Mix(new Rgba(1.4f, 1.6f, 1.8f), work);
                     WpPut("WispFlame", 15f, 0f, -7f, t * 1.5f, 0.95f + 0.08f * Mathf.Sin(t * 9f) + 0.5f * work);

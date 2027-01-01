@@ -332,7 +332,7 @@ static partial class Shot {
       float real = Mathf.Max(0f, i / 60f), t = script(real), dt = i <= 0 ? 1f / 60f : Mathf.Max(0f, t - was); was = t; ArenaApp.wlT = t; g.State = MatchState.Fighting; me.Flash = 0f; me.Hp = me.MaxHp;
       if (today) {  // the game's own, played by the game
         foreach (var o in g.Players.Values) if (o != me) { o.Downed = true; o.Pos = o.Disp = new V2(60f, 880f); }
-        bool fire = look == "today" && i >= 6 && i < 110; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(235f, 0f), Fire = fire }; if (look == "today-alt" && i == 20) { me.NovaReadyAt = 0; typeof(Game).GetMethod("HostWispNova", inst).Invoke(g, new object[] { me }); }
+        bool fire = look == "today" && i >= 6 && i < 110; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(235f, 0f), Fire = fire }; if (look == "today-alt" && i == 20) { me.LockUpReadyAt = 0; typeof(Game).GetMethod("HostLockUp", inst).Invoke(g, new object[] { me, me.Pos + new V2(150f, 0f) }); }
         foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id); foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; } g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
         me.InvulnT = 9f; me.Pos = me.Disp = home; Step(host); me.Pos = me.Disp = home; me.InvulnT = 0f; for (int k = 0; k < foes.Count; k++) { foes[k].Pos = foes[k].Disp = home + spots[k]; foes[k].Ang = MathX.Pi; }
       } else {

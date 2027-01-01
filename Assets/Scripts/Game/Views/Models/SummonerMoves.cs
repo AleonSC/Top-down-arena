@@ -8,7 +8,7 @@ namespace Arena
     /// A move is a few poses in time in the Katana's words (KtClip, KatanaMoves.cs): h the right hand, b the way what it holds points, l the left
     /// hand (g: on the shaft too), B the head (round, up), e and E how much light the weapon's head and the left hand give. h, l and y are to its
     /// right. Three layers: the guard, what a held button does (Ready, by its charge or its time), and the move (SmKits, SmCasts).
-    /// What starts one is seen in what every screen already gets: a slot's charge spent, a bullet, bee or wisp leaving, an effect (SmSee). Nothing is
+    /// What starts one is seen in what every screen already gets: a slot's charge spent, a bullet or bee leaving, an effect (SmSee). Nothing is
     /// sent for it. The body takes the pose in BmHero and HeroLean (KtOf), the hands in PvFigureArms, what they hold in WpHeld (SmPlace).
     public partial class ArenaApp
     {
@@ -17,7 +17,7 @@ namespace Arena
         sealed class SmKit
         {
             public string Guard, Ready, Shot, Alt, Idle;
-            public string[] Combo;        // (the Bone Guard: a clip a step)
+            public string[] Combo;        // (the Bone Guard, the Wisp Lantern: a clip a step)
             public float Head = 28f;      // from the hand to what shines on it
             public float Grip = 10f;      // from the hand to where the left one takes the shaft
             public bool Charged;          // its ready pose goes by its charge, not by time
@@ -112,16 +112,39 @@ namespace Arena
                     + "|n 0 8,.1 30,.26 -22,.62 -24,.8 6|c 0 2,.1 11,.26 0,.62 0,.8 3|B 0 0 0,.1 0 -14,.26 0 34,.62 0 36,.8 0 0|u .12 0,.24 2,.6 2,.72 0|R 0 -5 7,.26 -8 8|L 0 6 -7,.26 9 -8|e .12 0,.24 1,.62 1,.8 0",
                 Idle = "h 0 12 9 27,.25 14 9 24,.4 15 8 33,.62 15 8 33,.8 14 9 25,1.1 12 9 27|b 0 -16 24,.25 -16 10,.4 -16 60,.6 344 60,.8 344 20,1.1 344 24|l 0 5 -14 21,1.1 5 -14 21|B .3 0 0,.45 8 16,.6 8 12,.85 0 0|c 0 2,.3 3,.45 1,.8 3,1.1 2",
             },
-            // Wisp Lantern: held up to see by; each wisp is waved off with the other hand.
+            // Wisp Lantern: held up to see by; the other hand sends the wisps, a clip for each step of the chain (Core/WispLantern.cs).
             [WeaponId.WispLantern] = new SmKit
             {
                 Glow = new Rgba(0.5f, 0.82f, 1f), Head = 15f, Grip = -6f,
                 Guard = "h 0 14 12 30|b 0 -6 12|l 0 7 -13 23|c 0 1|n 0 4|w 0 8|R 0 -3 6|L 0 4 -6",
-                Ready = "h 0 17 11 34|b 0 -6 14|l 0 13 -2 31|c 0 1.5|n 0 4|w 0 -10|R 0 -5 6|L 0 8 -6|e 0 .4|E 0 .35",
-                Shot = "h 0 16 11 33,.05 19 10 38,.14 18 11 34,.25 17 11 34|b 0 -6 8,.05 -6 24,.14 -6 10,.25 -6 14|l 0 14 0 30,.05 25 -5 34,.12 24 -13 33,.25 13 -3 31|n 0 2,.06 16,.25 5|w 0 -16,.05 14,.12 22,.25 -6|c 0 0,.06 3,.25 1.5|e 0 1,.08 1,.2 .3|E 0 1,.08 1,.2 0",
-                // Nova: hoisted, round once, both arms thrown open
-                Alt = "h 0 14 8 24,.08 13 6 22,.18 3 9 55,.44 3 9 56,.62 15 13 32|b 0 -6 10,.18 0 34,.44 0 34,.62 -6 12|l 0 12 -4 26,.08 11 -2 24,.18 4 -19 40,.44 1 -20 38,.62 8 -14 25|y .06 0,.16 -60,.38 -330,.48 -360"
-                    + "|c 0 4,.08 10,.18 -2,.44 0,.52 5,.62 1|n 0 14,.08 26,.18 -12,.44 -10,.62 5|u .08 0,.18 6,.34 6,.46 0|B .06 0 -10,.18 0 20,.44 0 20,.6 0 0|e 0 .3,.16 1,.46 1,.66 0|E .1 0,.18 1,.4 .5,.5 0",
+                Ready = "h 0 14 12 30|b 0 -6 12|l 0 10 -10 27|c 0 1.5|n 0 6|w 0 2|R 0 -4 6|L 0 6 -6|e 0 .3|E 0 .2",
+                Combo = new[]
+                {
+                    // Flick: waved off across it
+                    "h 0 14 12 30,.1 12 12 34,.2 17 11 38,.45 15 12 32,.56 20 -4 32,.6 17.9 2.5 33|b 0 -6 12,.45 -6 12,.56 -40 20,.6 -16.7 21.8"
+                        + "|l 0 7 -13 23,.06 12 6 30,.13 23 -8 34,.22 18 -20 34,.45 12 -6 30,.56 20 6 30,.6 18 -1.5 31.6|w 0 8,.06 -22,.14 26,.45 0,.56 -4,.6 -1.4|n 0 4,.06 -2,.14 18,.45 6,.56 20,.6 12.7"
+                        + "|c 0 1,.14 4,.45 2,.56 7,.6 5.4|B 0 0 0,.6 0 6.7|R 0 -3 6,.14 -5 6,.56 -4 7,.6 -4 7|L 0 4 -6,.14 9 -6,.56 8 -7,.6 7.9 -7|e 0 0.2,.12 0.8,.4 0.2,.56 1,.6 0.9|E 0 0,.08 1,.24 1,.4 0,.56 1",
+                    // Cross: both arms thrown open
+                    "h 0 17.9 2.5 33,.08 12 21 36,.35 13 15 32|b 0 -16.7 21.8,.08 50 24,.35 0 16|l 0 18 -1.5 31.6,.08 12 -23 36,.35 10 -15 30|w 0 -1.4,.08 6,.35 2.2|n 0 12.7,.08 -8,.35 2|c 0 5.4,.08 1,.35 1.6"
+                        + "|B 0 0 6.7,.35 0 14|R 0 -4 7,.35 -5.5 7|L 0 7.9 -7,.35 6 -7|e 0 0.9,.2 0.2,.35 0.5|E 0 1,.16 1,.35 0",
+                    // Haunt: pushed at one of them
+                    "h 0 14 12 30,.1 15 12 34,.5 14 12 31|b 0 -6 12|l 0 7 -13 23,.05 8 -6 42,.12 26 0 34,.3 26 0 33,.5 10 -12 28|w 0 8,.05 -14,.12 22,.3 20,.5 4|n 0 4,.05 -8,.12 18,.3 16,.5 4|c 0 1,.12 4,.5 2"
+                        + "|B 0 0 0,.5 0 0.8|R 0 -3 6,.12 -8 7,.5 -3 6|L 0 4 -6,.12 11 -6,.5 4 -6|e 0 0.2,.5 0.2|E 0 0,.08 1,.3 1,.45 0,.5 0.2",
+                    // Haunt again: two more
+                    "h 0 11 13.5 30.2,.04 10 14 30,.14 15 12 34,.44 14.2 10.8 32.2|b 0 -6 12,.44 -5.7 12.5|l 0 4.4 -15.7 38.8,.14 24 -12 36,.32 23 -12 35,.44 12.6 -12 30.3|w 0 -17.9,.14 24,.32 20,.44 10"
+                        + "|n 0 -7,.14 18,.32 16,.44 14.8|c 0 2.6,.14 4|B 0 0 1.1,.44 0 3.2|R 0 -4.4 6.2,.14 -8 7,.44 -8.7 7.9|L 0 6 -6,.14 11 -6,.44 11.9 -6.8|e 0 0.2,.44 0.3|E 0 0.9,.04 1,.32 1,.44 0",
+                    // Tear out: the lantern held out on the line, then hauled back
+                    "h 0 19.2 9.3 37.2,.03 20 9 38,.37 22 8 40,.49 2 16 34,.59 -4 18 33,.87 2 15 32,1.17 14 12 30|b 0 -0.6 22.5,.03 0 24,.37 0 28,.49 30 40,.59 40 46,1.17 -6 12"
+                        + "|l 0 21.2 -7 31.5,.03 23 -6 32,.37 24 -5 34,.49 -2 -19 30,.59 -7 -20 30,.87 2 -16 26,1.17 7 -13 23|w 0 0.6,.03 0,.37 0,.49 26,.59 30,1.17 8|n 0 14,.03 14,.37 22,.49 -18,.59 -22,.87 -6,1.17 4"
+                        + "|c 0 4,.03 4,.37 7,.49 6,.59 8,.87 4,1.17 1|B 0 0 3.8,.03 0 4,.49 0 20,.87 0 0|R 0 -8.9 8,.03 -9 8,.37 -10 8,.49 -13 8,.87 -10 7,1.17 -3 6"
+                        + "|L 0 12 -7,.03 12 -7,.37 12 -7,.49 8 -7,.87 6 -7,1.17 4 -6|e 0 0.9,.03 1,.67 1,.97 0.2|E 0 0.9,.03 1,.67 1,.87 0",
+                },
+                // Lock-Up: swung round and thrown, a hand up over it, and slammed down; caught again
+                Alt = "h 0 14 12 30,.1 2 18 24,.16 4 17 26,.24 22 8 54,.34 20 9 50,.5 14 11 55,.58 16 10 56,.68 24 7 22,1.1 23 8 22,1.46 22 8 26,1.54 10 18 42,1.9 20 8 40,2 16 11 32,2.3 14 12 30"
+                    + "|b 0 -6 12,.1 20 -40,.24 0 60,.34 0 50,.58 0 70,.68 0 0,1.54 30 40,1.9 0 20,2 -6 4,2.3 -6 12"
+                    + "|l 0 7 -13 23,.1 14 -6 28,.24 2 -17 30,.5 12 -13 54,.58 13 -12 56,.68 23 -9 22,1.1 22 -9 22,1.46 21 -9 26,1.54 9 -23 42,1.9 8 -14 28,2.3 7 -13 23|w 0 8,.1 40,.24 -18,.5 0,1.54 0,2.3 8"
+                    + "|n 0 4,.1 10,.24 -6,.58 -12,.68 34,1.46 28,1.54 -12,1.9 2,2.3 4|c 0 1,.1 8,.24 -1,.58 0,.68 11,1.46 9,1.54 1,1.9 1,2.3 1|u .16 0,.25 5,.34 0|B 0 0 0,.24 0 26,.58 0 26,.68 0 0"
+                    + "|R 0 -3 6,.1 -8 8,.24 6 7,.58 -4 7,.68 -10 9,1.46 -10 9,2.3 -3 6|L 0 4 -6,.1 7 -7,.24 -6 -7,.58 5 -7,.68 12 -8,1.46 12 -8,2.3 4 -6|e 0 .2,.1 1,.3 0,2 .2|E 0 0,.58 1,1.6 1,1.8 0",
                 Idle = "h 0 14 12 30,.4 17 8 40,1.1 17 5 40,1.5 14 12 30|b 0 -6 12,1.5 -6 12|B .2 0 0,.45 -20 12,.8 20 12,1.1 14 10,1.4 0 0|w 0 8,.45 -4,.8 16,1.5 8|e .2 0,.5 .8,1.1 .8,1.4 0|n 0 4,.5 8,1.5 4",
             },
             // Imp Caller: both hands gathering overhead; a tap jabs one off, a full one throws the lot.
@@ -308,7 +331,6 @@ namespace Arena
             public readonly Vector2[] CastAt = new Vector2[Upgrades.SlotCount]; public Effect Called;  // (SmBegan); the newest callout seen
             public int Bee, Seen;                   // the newest bee; how many ticks it's been watched
             public float Pack, Wind;                // its biggest wolf; its wyvern's state
-            public readonly HashSet<int> Out = new HashSet<int>();  // wisps away from it
             public Rgba Glow, CastGlow;
             public readonly List<SmLight> Head = new List<SmLight>(), Left = new List<SmLight>();
         }
@@ -467,13 +489,13 @@ namespace Arena
                 MnCue(b.Who, b.Weapon == WeaponId.TreantRod ? MinionKind.Treant : MinionKind.Sprite);  // (its companion answers: MinionMoves.cs)
         }
 
-        /// What this player's own things tell: a charge spent, a bee out, a wisp gone, the pack grown into one, the wyvern diving.
+        /// What this player's own things tell: a charge spent, a bee out, the pack grown into one, the wyvern diving.
         void SmWatch(Player p, SmBody b, float now)
         {
             SmSlots(p, b);
             var kit = SmKitOf(p.Weapon.Id);
             var id = p.Weapon.Id;
-            if (id == WeaponId.HoneybeeStaff || id == WeaponId.WispLantern || id == WeaponId.WolfWhistle || id == WeaponId.WyvernStaff)
+            if (id == WeaponId.HoneybeeStaff || id == WeaponId.WolfWhistle || id == WeaponId.WyvernStaff)
             {
                 bool shot = false, called = false;
                 int bee = b.Bee;
@@ -486,13 +508,6 @@ namespace Arena
                     {
                         bee = Mathf.Max(bee, m.Id);
                         shot |= now - b.FiredAt < 0.25f && !b.Spray;
-                    }
-                    else if (m.Kind == MinionKind.Wisp && id == WeaponId.WispLantern)
-                    {
-                        if (m.Disp.DistanceTo(p.Disp) <= SmWispRing)
-                            b.Out.Remove(m.Id);
-                        else if (b.Out.Add(m.Id))
-                            shot |= now - b.FiredAt < 0.25f;
                     }
                     else if (m.Kind == MinionKind.Wolf && id == WeaponId.WolfWhistle && m.T < 0f)
                         pack = Mathf.Max(pack, m.Scale);
@@ -522,7 +537,6 @@ namespace Arena
                 b.Clip = null;
             }
         }
-        const float SmWispRing = 58f;  // px: farther from you than its ring, it has been sent
 
         /// An ability of its was cast: a charge went since the last frame (your own at once, without the round trip), or its callout is new (a cast in the
         /// Hangout has its charge back in the same step, and one a little early never had it). Whichever is second is the same cast.
@@ -584,7 +598,8 @@ namespace Arena
                     if (fx.Radius < 0f)
                         SmFrom(SmNear(fx.Pos, WeaponId.SpriteStaff, 60f), SmMove.Alt);
                     break;
-                case FxKind.WispNova: SmFrom(SmNear(fx.Pos, WeaponId.WispLantern, 60f), SmMove.Alt); break;
+                case FxKind.WispStep: SmLanternStep(fx); break;
+                case FxKind.LockUp: SmFrom(game.Players.TryGetValue((int)fx.Radius / 1000, out var thrower) ? thrower : null, SmMove.Alt); break;
                 case FxKind.ImpSacrifice: SmFrom(SmNear(fx.Pos, WeaponId.ImpCaller, 60f), SmMove.Alt); break;
                 case FxKind.HiveCall: SmFrom(game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var q) ? q : null, SmMove.Alt); break;
                 case FxKind.BoneFuse:
@@ -606,6 +621,19 @@ namespace Arena
                 return;
             var b = SmBodyOf(p);
             SmBegin(b, SmKitOf(WeaponId.BoneGuard).ComboC[step - 1], SmMove.Shot, 1f);
+        }
+
+        /// A step of the Wisp Lantern's chain starting, or dropped for a parry.
+        void SmLanternStep(Effect fx)
+        {
+            if (!game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var p) || !SmHas(p) || p.Weapon.Id != WeaponId.WispLantern)
+                return;
+            var b = SmBodyOf(p);
+            int step = Mathf.RoundToInt(fx.Pos2.Y);
+            if (step < Game.WispSteps)
+                SmBegin(b, SmKitOf(WeaponId.WispLantern).ComboC[step], SmMove.Shot, fx.Radius);
+            else if (b.Move == SmMove.Shot && b.Clip != null)
+                b.At = Mathf.Min(b.At, KtClock - b.Clip.End / b.Pace);  // (back to what's under it)
         }
 
         /// SeeShot: a new bullet that left a Summoner's weapon.
