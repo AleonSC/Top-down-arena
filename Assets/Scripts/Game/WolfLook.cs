@@ -2,15 +2,15 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Wolf Whistle's pack (Core/WolfPack.cs), drawn as real wolves from above instead of the old grey triangles.
+    /// Wolves: the Wolf Whistle's pack (Core/WolfPack.cs; its leaps and howl in the 3D view: Views/Models/WolfWhistleMoves.cs), Alpha Call's and Legion's.
     ///   - A wolf: a lean grey body with a darker saddle and a pale ruff, a bushy tail that swings as it runs, four
     ///     slim legs striding, a long cream muzzle with a black nose, pricked ears and amber eyes. Its jaw opens and its
     ///     head lunges before each bite (the Bear's guessed bite: BearViewOf, BearLooks.cs). Every wolf (Alpha Call's and
     ///     Legion's too) uses it.
-    ///   - An alpha (Scale > 1: Game.AlphaSize wolves in it): bigger, a charcoal coat with a thick silver mane, a
-    ///     scar over one eye, ember eyes and a faint ring under it with one notch per wolf in it.
+    ///   - One with Scale > 1 (none has it now: the Wolf Whistle's old Alt made an alpha): bigger, a charcoal coat with a
+    ///     thick silver mane, a scar over one eye and ember eyes.
     ///   - A pack wolf's health (Minion.GuardFrac) as a thin bar under it once it's hurt.
-    ///   - Behind its owner: PackMax paw pips, lit for the slots the pack fills (the alpha's bigger), and a ring closing
+    ///   - Behind its owner: a paw pip per slot (Game.PackCap), lit for those the pack fills, and a ring closing
     ///     round the next empty one as kills come in (Player.PackKills).
     public partial class ArenaApp
     {
@@ -24,7 +24,6 @@ namespace Arena
         {
             var v = BearViewOf(m, t);
             bool alpha = m.Scale > 1.01f;
-            int size = Game.AlphaSize(m);
             bAlpha = m.T >= 0f && m.T < 1.5f && MathX.Fmod(t, 0.2f) < 0.1f ? 0.4f : 1f;
             bS = m.Scale;
             bO = m.Disp;
@@ -45,20 +44,9 @@ namespace Arena
             Rgba body = alpha ? AlphaBody : WolfBody, saddle = alpha ? AlphaSaddle : WolfSaddle, ruff = alpha ? AlphaMane : WolfRuff,
                 muzzle = alpha ? AlphaMuzzle : WolfMuzzle, eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : alpha ? AlphaEye : WolfEye;
 
-            if (alpha && fxOn)  // the alpha's ring: one notch per wolf in it
-            {
-                float r = 20f * bS;
-                Circle(bO, r + 3f, AlphaGlow.WithAlpha(0.08f * bAlpha), 24);
-                Arc(bO, r, 1.6f, AlphaGlow.WithAlpha(0.45f * bAlpha), 32);
-                for (int i = 0; i < size; i++)
-                {
-                    V2 d = V2.FromAngle(m.Aim + MathX.Pi + (i - (size - 1) / 2f) * 0.32f);
-                    Line(bO + d * (r - 3f), bO + d * (r + 3f), 2.2f, AlphaGlow.WithAlpha(0.85f * bAlpha));
-                }
-            }
             BEll(-1f, 2.5f, 17f, 8f, 0f, new Rgba(0f, 0f, 0f, 0.25f));  // shadow
 
-            if (!MsMinion(m, t, bAlpha))
+            if (!MsMinion(m, t, bAlpha, 1f, HwLift(m)))
             {
                 // Tail: a bushy brush behind, hanging low and swinging with the stride (wagging when it stands).
                 float sway = run > 0.3f ? st * 3.5f * run : 2.2f * Mathf.Sin(t * 5f + m.Id);
@@ -150,29 +138,22 @@ namespace Arena
             }
         }
 
-        /// Behind a Wolf Whistle player: one paw pip per pack slot, lit for the wolves you have (the alpha's bigger and
-        /// ember), and a ring closing round the next empty one as your kills bring the next wolf.
+        /// Behind a Wolf Whistle player: one paw pip per pack slot, lit for the wolves you have, and a ring closing round the next empty one as your kills bring the next wolf.
         void DrawPackPips(Player p)
         {
             if (p.Downed)
                 return;
-            int wolves = 0, alphaSize = 0;
+            int wolves = 0, cap = Game.PackCap(p);
             foreach (var m in game.Minions.Values)
                 if (m.Owner == p.Id && m.Kind == MinionKind.Wolf && m.T < 0f)  // (a pack wolf never runs out; Companion isn't sent)
-                {
                     wolves++;
-                    if (m.Scale > 1.01f)
-                        alphaSize = Game.AlphaSize(m);
-                }
             V2.Axes(p.Aim + MathX.Pi, out V2 back, out V2 side);
-            for (int i = 0; i < Game.PackMax; i++)
+            for (int i = 0; i < cap; i++)
             {
-                V2 c = p.Disp + back * 30f + side * ((i - (Game.PackMax - 1) / 2f) * 11f);
-                bool on = i < wolves, big = on && i == 0 && alphaSize > 0;
-                Rgba col = big ? AlphaGlow : on ? WolfRuff : new Rgba(1f, 1f, 1f, 0.16f);
-                float s = big ? 1.35f : 1f;
-                if (big && fxOn)
-                    Circle(c, 6.5f, AlphaGlow.WithAlpha(0.18f), 12);
+                V2 c = p.Disp + back * 30f + side * ((i - (cap - 1) / 2f) * 11f);
+                bool on = i < wolves;
+                Rgba col = on ? WolfRuff : new Rgba(1f, 1f, 1f, 0.16f);
+                const float s = 1f;
                 if (Ef3D)  // (a paw of small stones, facing you)
                 {
                     IndPaw(c, back, side, s, col, on);

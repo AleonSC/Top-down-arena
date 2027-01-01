@@ -510,6 +510,7 @@ namespace Arena
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
+            HwTick();  // where the Wolf Whistle's wolves leap (Views/Models/WolfWhistleMoves.cs)
             ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
@@ -617,6 +618,8 @@ namespace Arena
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
+            if (fx.Kind == FxKind.WolfCall)
+                HwFeel(fx, me);  // the Wolf Whistle blown (Views/Models/WolfWhistleMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
             if (fx.Kind == FxKind.ImpBurst)

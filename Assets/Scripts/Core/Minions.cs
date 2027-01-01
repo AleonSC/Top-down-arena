@@ -272,9 +272,13 @@ namespace Arena
                 var kind = CompanionKind(p);
                 int extra = ExtraShots(p);
                 if (w.Id == WeaponId.WolfWhistle)
-                    TickWolfPack(p);  // the pack grows with kills instead (WolfPack.cs)
+                    TickWolfPack(p, dt);  // the pack grows with kills instead (WolfPack.cs)
                 else
+                {
                     p.PackStarted = false;
+                    if (p.Pack.Busy || p.MoonT > 0f)
+                        ClearWhistle(p);
+                }
                 if (w.Id == WeaponId.BoneGuard)
                     TickBoneSquad(p, dt);  // skeletons are raised by club hits instead (BoneGuard.cs)
                 else
@@ -365,6 +369,8 @@ namespace Arena
                     MoveImp(m, owner, dt);  // the Imp Caller's imps (ImpCaller.cs; before the shared moves, which use Stacks)
                     continue;
                 }
+                if (PackWolf(m, owner.Id) && owner.Weapon.Id == WeaponId.WolfWhistle && MovePackWolf(m, owner, dt))
+                    continue;  // the Wolf Whistle's: at your heel, or leaping at what you marked (WolfWhistle.cs)
                 if (m.Kind == MinionKind.ClotCrystal)
                 {
                     TickClotCrystal(m, owner, dt);  // ClotCrystals.cs
@@ -395,7 +401,7 @@ namespace Arena
                     m.Stacks = ScentStartFor(owner);
                 else if (!scent && m.Stacks != 0)
                     m.Stacks = 0;
-                float speed = d.Speed * PackSpeed(m) * (scent ? 1f + ScentSpeedPer * m.Stacks : frenzy ? 1.6f : 1f) * (m.NoFrenzy && owner.LegionT > 0f ? LegionSpeed : 1f);
+                float speed = d.Speed * (scent ? 1f + ScentSpeedPer * m.Stacks : frenzy ? 1.6f : 1f) * (m.NoFrenzy && owner.LegionT > 0f ? LegionSpeed : 1f);
                 float rate = owner.Stats.FireRateMult * (scent ? 1f + ScentRatePer * m.Stacks : frenzy ? 2f : 1f);
                 float dmg = d.Damage * owner.Stats.DmgMult * (frenzy ? 1.3f : 1f) * m.Scale * m.Power;
                 float reach = d.Range * m.Scale;
@@ -561,7 +567,7 @@ namespace Arena
                             m.Aim = (m.Pos - before).Angle;
                             break;
                         }
-                        target = (m.Kind == MinionKind.Wolf ? Prey(owner) : null) ?? NearestEnemy(m.Pos, MinionChaseRange, by: owner.Id);  // wolves hunt the Wolf Whistle's prey
+                        target = NearestEnemy(m.Pos, MinionChaseRange, by: owner.Id);
                         V2 goal = target != null ? target.Pos : owner.Pos + V2.FromAngle(m.Id) * 50f;
                         V2 to = goal - m.Pos;
                         float stop = target != null ? target.Radius + d.Radius * m.Scale : 10f;
@@ -643,8 +649,6 @@ namespace Arena
                                 else
                                     m.Stacks++;
                             }
-                            if (m.Kind == MinionKind.Wolf)
-                                PackBite(owner, m, e);
                             // Bear Totem's extra projectiles: the bear's bites also hit enemies around its target.
                             int extraBear = m.Kind == MinionKind.Bear && owner.Weapon.Id == WeaponId.BearTotem ? ExtraShots(owner) : 0;
                             if (extraBear > 0)

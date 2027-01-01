@@ -639,7 +639,7 @@ static partial class Program
         Check(near(rt1[0].Reach / rt0[0].Reach, 1.2f, 0.01f) && near(rt1[0].RootHeal / rt0[0].RootHeal, 1.3f, 0.001f), "Deep Roots: the root whip reaches 20% farther and heals 30% more");
 
         arm(WeaponId.WolfWhistle, "Alpha Pack", 1);
-        Check(near(me.Stats.TakedownMult, 1.3f, 0.001f) && near(me.Stats.TakedownStunBonus, 0.3f, 0.001f), "Alpha Pack: takedowns hit 30% harder and stun 0.3 s longer");
+        Check(near(me.Stats.PounceMult, 1.3f, 0.001f) && near(me.Stats.HowlStunBonus, 0.3f, 0.001f), "Alpha Pack: pounces hit 30% harder and Moon Howl stuns 0.3 s longer");
 
         arm(WeaponId.WispLantern, "Will-o'-Wisp", 0); int wc0 = g.CompanionCount(me);
         arm(WeaponId.WispLantern, "Will-o'-Wisp", 1); int wc1 = g.CompanionCount(me);

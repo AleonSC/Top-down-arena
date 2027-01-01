@@ -854,7 +854,7 @@ namespace Arena
             SyncFumaOrbit(s, p);  // FumaOrbit.cs
             SyncBurstSmg(s, p);  // BurstSmg.cs, MagDump.cs
             SyncTwinRifle(s, p);  // TwinRifle.cs
-            s.Int(ref p.PreyId);
+            SyncPack(s, p);  // the Wolf Whistle's marks (WolfWhistle.cs)
             s.Byte(ref p.PackKills);
             s.Byte(ref p.BoneCharge);  // the Bone Guard's charge toward the next skeleton (BoneGuard.cs)
             s.Byte(ref p.Orbiters);

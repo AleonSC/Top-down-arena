@@ -290,36 +290,9 @@ static partial class Program
                 client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
             }
         };
-        Action reset = () => { foreach (var e in keep) e.Hp = 0f; keep.Clear(); pins.Clear(); g.Bullets.Clear(); };
         play(0.3f);
 
         allyAt = new V2(420f, 200f);
-
-        // Wolf Whistle.
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.WolfWhistle);
-        play(1f);  // the wolves come
-        var near = dummy(from + new V2(-80f, 60f));
-        var prey = dummy(from + new V2(260f, 0f));
-        pins.Remove(prey);  // the prey stays where it is (frozen only by the takedown)
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        bool marked = false, clientSaw = false;
-        float stun = 0f, preyBefore = prey.Hp, nearAtMark = -1f;
-        for (int f = 0; f < 240 && stun <= 0f; f++)
-        {
-            play(1f / 60f);
-            prey.Pos = from + new V2(260f, 0f);
-            marked |= me.PreyId == prey.Id;
-            if (marked && nearAtMark < 0f) nearAtMark = near.Hp;
-            clientSaw |= client.Game.Players[1].PreyId == prey.Id;
-            if (f % 20 == 0) volley.Invoke(g, new object[] { me, 0f, 0 });
-            stun = Math.Max(stun, prey.FrozenT);
-        }
-        int wolves = g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Wolf);
-        Console.WriteLine("  wolf whistle: prey marked {0} (client saw {1}); {2} wolves; takedown stun {3:0.00} s; prey took {4:0.0}, the near one {5:0.0} after the mark",
-            marked, clientSaw, wolves, stun, preyBefore - prey.Hp, nearAtMark - near.Hp);
-        Check(marked && clientSaw && wolves >= 1, "Wolf Whistle darts mark the prey, and everyone sees the mark");
-        Check(stun > 0.5f && near.Hp == nearAtMark, "once it's marked, the wolves hunt the prey (not the nearer enemy) and a pack takedown stuns it");
-        reset();
 
         // Railgun (a full charge: RailBeam.cs; the rest is the railgun suite).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Railgun);

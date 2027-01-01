@@ -810,21 +810,6 @@ static partial class Program
         Console.WriteLine("  radiant orb + Multishot + Barrage: {0} light orbs, {1:0} px from the ball at their nearest (ring {2})", lights.Count, farthest, Game.LightOrbRing);
         Check(lights.Count == 2 && farthest < Game.LightOrbRing + 5f, "Radiant Orb: Multishot and Barrage each add a light orb, circling the orb while it's out");
 
-        // Wolf Whistle: a dart that clips an enemy farther from your cursor than the prey doesn't move the pack off it.
-        clear();
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.WolfWhistle);
-        var dartHit = typeof(Game).GetMethod("WolfDartHit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        var preyA = dummy(from + new V2(200f, 0f)); var preyB = dummy(from + new V2(260f, 80f));
-        me.AimAt = preyA.Pos;
-        dartHit.Invoke(g, new object[] { new Bullet { Kind = Defs.BoneShot, Owner = 1 }, preyA });
-        dartHit.Invoke(g, new object[] { new Bullet { Kind = Defs.BoneShot, Owner = 1 }, preyB });
-        bool kept = me.PreyId == preyA.Id;
-        me.AimAt = preyB.Pos;
-        dartHit.Invoke(g, new object[] { new Bullet { Kind = Defs.BoneShot, Owner = 1 }, preyB });
-        bool moved = me.PreyId == preyB.Id;
-        Console.WriteLine("  wolf whistle: a stray dart kept the prey {0}; aiming at the other and hitting it moved it {1}", kept, moved);
-        Check(kept && moved, "Wolf Whistle: stray (fanned or piercing) darts don't pull the pack off the enemy you aim at");
-
         // Magnum Rounds: shots 15% bigger a stack, the same size on the client; area weapons' areas 15% wider.
         clear();
         build("Magnum Rounds", 0);  // (no stacks: the plain round)
