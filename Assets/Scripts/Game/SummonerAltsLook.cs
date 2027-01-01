@@ -8,8 +8,6 @@ namespace Arena
     ///     is a TitanSlam, TitanLook.cs). The Golem's body is lifted off the floor while it flies (GolemRallyLift, from DrawTitan).
     ///   - FxKind.SeedBloom (Pos a seeded enemy, Pos2 you, Radius its size; Radius below 0: the call round you): a mote of light runs to
     ///     the seed, then a six-petal flower bursts open, pollen drifts up and a freed sprite rises.
-    ///   - FxKind.TreantReplant (Pos the new spot, Pos2 the old, Radius the root reach): the Treant tears out (a hole, clods), a ridge
-    ///     of earth runs under the floor, and a ring of thorny roots bursts out round the new spot.
     ///   - FxKind.RootSnare (Pos a rooted enemy, Radius its size, Dur the root): roots coil up round it and let go at the end.
     ///   - FxKind.WispNova (Pos where you cast it, Pos2 the wisp count and the ring's first angle, Radius the reach): a ring of pale
     ///     light races out with a streak behind every wisp.
@@ -17,7 +15,7 @@ namespace Arena
     {
         static readonly Rgba RallyStone = new Rgba(0.6f, 0.62f, 0.6f), RallyHot = new Rgba(0.9f, 1f, 1f);
         static readonly Rgba BloomPetal = new Rgba(0.72f, 1f, 0.55f), BloomCore = new Rgba(1f, 0.93f, 0.45f), BloomPollen = new Rgba(1f, 0.97f, 0.7f);
-        static readonly Rgba ReplantDirt = new Rgba(0.36f, 0.25f, 0.14f), ReplantDirtLite = new Rgba(0.52f, 0.38f, 0.22f);
+        static readonly Rgba TreantDirt = new Rgba(0.36f, 0.25f, 0.14f), TreantDirtLite = new Rgba(0.52f, 0.38f, 0.22f);
         const float RallyArcHeight = 70f;
 
         static float SaH(float n) { float x = Mathf.Sin(n * 91.7f + 17.3f) * 43758.5453f; return x - Mathf.Floor(x); }
@@ -28,7 +26,6 @@ namespace Arena
         {
             d[(int)FxKind.GolemRally] = (fx, f, t) => DrawGolemRallyFx(fx);
             d[(int)FxKind.SeedBloom] = (fx, f, t) => DrawSeedBloomFx(fx, t);
-            d[(int)FxKind.TreantReplant] = (fx, f, t) => DrawTreantReplantFx(fx);
             d[(int)FxKind.RootSnare] = (fx, f, t) => DrawRootSnareFx(fx, t);
             d[(int)FxKind.WispNova] = (fx, f, t) => DrawWispNovaFx(fx, t);
             ImpCallerFxDraws(d);  // ImpCallerLook.cs
@@ -184,17 +181,18 @@ namespace Arena
             EfStandEnd();
         }
 
-        // --- Treant Rod: Replant ---------------------------------------------------------------------------------------------------
+        // --- Treant Rod: Uproot ----------------------------------------------------------------------------------------------------
 
-        void DrawTreantReplantFx(Effect fx)
+        /// The flat look of the Treant planting itself again (DrawTreantStepFx, RootLook.cs).
+        void DrawTreantPlantFx(Effect fx, float radius)
         {
             float age = fx.T, f = Mathf.Clamp01(age / fx.Dur);
-            V2 from = fx.Pos2, to = fx.Pos, path = to - from;
+            V2 from = fx.Pos, to = fx.Pos2, path = to - from;
             float dist = path.Length;
             V2 dir = dist > 1f ? path / dist : new V2(1f, 0f), side = dir.Orthogonal();
             // the old spot: torn up, clods thrown out
             float hole = 1f - Mathf.Clamp01(age / (fx.Dur * 0.9f));
-            Ellipse(from, 22f, 12f, ReplantDirt.WithAlpha(0.7f * hole));
+            Ellipse(from, 22f, 12f, TreantDirt.WithAlpha(0.7f * hole));
             Ellipse(from, 14f, 7f, new Rgba(0.1f, 0.06f, 0.03f, 0.8f * hole));
             for (int i = 0; i < 10; i++)
             {
@@ -202,7 +200,7 @@ namespace Arena
                 if (k >= 1f)
                     break;
                 V2 p = from + V2.FromAngle(a) * (14f + sp * k) + new V2(0f, -90f * k + 160f * k * k);
-                Circle(p, 3f + 2f * SaH(i * 9.3f), (i % 2 == 0 ? ReplantDirt : ReplantDirtLite).WithAlpha(1f - k), 6);
+                Circle(p, 3f + 2f * SaH(i * 9.3f), (i % 2 == 0 ? TreantDirt : TreantDirtLite).WithAlpha(1f - k), 6);
             }
             // a ridge of earth running under the floor to the new spot
             float head = SaEase(age / 0.22f);
@@ -214,20 +212,20 @@ namespace Arena
                     break;
                 float since = (head - s) * 0.22f + Mathf.Max(0f, age - 0.22f), a = 1f - Mathf.Clamp01(since / 0.7f);
                 V2 p = from + path * s + side * (Mathf.Sin(s * 11f) * 4f);
-                Circle(p, 6f + 2f * SaH(i), ReplantDirtLite.WithAlpha(0.6f * a), 8);
-                Circle(p - new V2(0f, 2f), 3f, ReplantDirt.WithAlpha(0.7f * a), 6);
+                Circle(p, 6f + 2f * SaH(i), TreantDirtLite.WithAlpha(0.6f * a), 8);
+                Circle(p - new V2(0f, 2f), 3f, TreantDirt.WithAlpha(0.7f * a), 6);
             }
             if (age < 0.18f)
                 return;
             // the new spot: a ring of thorny roots bursting out to the root reach
             float g = age - 0.18f, grow = SaEase(g / 0.3f), out_ = 1f - Mathf.Clamp01((f - 0.65f) / 0.35f);
-            Circle(to, fx.Radius * grow, Game.ReplantColor.WithAlpha(0.1f * out_), 36);
-            Arc(to, fx.Radius * grow, 3f * out_, Game.ReplantColor.WithAlpha(0.65f * out_), 48);
+            Circle(to, radius * grow, Game.TreantColor.WithAlpha(0.1f * out_), 36);
+            Arc(to, radius * grow, 3f * out_, Game.TreantColor.WithAlpha(0.65f * out_), 48);
             for (int i = 0; i < 9; i++)
             {
                 float a = i * MathX.Tau / 9f + SaH(i + to.X) * 0.3f;
                 V2 d = V2.FromAngle(a);
-                DrawRoot(to + d * 14f, d, (fx.Radius - 14f) * grow * (0.8f + 0.2f * SaH(i * 3.3f)), 8f, 5f, i * 1.3f, out_, true, true, true);
+                DrawRoot(to + d * 14f, d, (radius - 14f) * grow * (0.8f + 0.2f * SaH(i * 3.3f)), 8f, 5f, i * 1.3f, out_, true, true, true);
             }
             for (int i = 0; i < 12; i++)  // leaves shaken loose
             {
@@ -245,7 +243,7 @@ namespace Arena
             float r = fx.Radius + 4f;
             float shake = left < 0.25f ? Mathf.Sin(t * 60f) * 1.5f : 0f;
             V2 c = fx.Pos + new V2(shake, 0f);
-            Ellipse(c + new V2(0f, r * 0.55f), r * 1.15f, r * 0.45f, ReplantDirt.WithAlpha(0.45f * out_));
+            Ellipse(c + new V2(0f, r * 0.55f), r * 1.15f, r * 0.45f, TreantDirt.WithAlpha(0.45f * out_));
             // roots climb from the ground and coil round it
             for (int i = 0; i < 4; i++)
             {
