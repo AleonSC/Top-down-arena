@@ -99,10 +99,11 @@ static partial class Program
                     bolt |= fx.Kind == FxKind.Bolt;
                     link |= fx.Kind == FxKind.ArcLink && fx.Radius >= 0f;  // a hop of Arc Lightning's chain (ArcLock.cs)
                     wave |= fx.Kind == FxKind.Tsunami;
+                    boltShot |= fx.Kind == FxKind.HammerFly;  // the Storm Hammer thrown
                     club |= fx.Kind == FxKind.BoneSwing;  // a Bone Guard combo step (its skeletons come only from hits)
                 }
                 foreach (var b in client.Game.Bullets.Values)
-                    boltShot |= b.Kind == Defs.BoltShot || b.Kind == Defs.HammerShot;
+                    boltShot |= b.Kind == Defs.BoltShot;
                 if (++frame % 60 == 0)
                 {
                     for (int k = 0; k < 5; k++) { Nap(2); client.Poll(); }
