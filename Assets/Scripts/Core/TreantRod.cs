@@ -257,8 +257,8 @@ namespace Arena
             foreach (var e in FoesInCircle(at, r, by: p.Id))
             {
                 WeaponHurt(e, damage * p.Stats.DmgMult, p.Id);
-                if (shove > 0f && !Heavy(e))
-                    ShoveFrom(e, from, shove);
+                if (shove > 0f)
+                    PushFoeFrom(e, from, shove);
                 BroadcastFx(FxKind.Spark, e.Pos, TreantColor, e.Radius + 10f, 0.25f, Sfx.None);
                 n++;
             }

@@ -231,8 +231,7 @@ namespace Arena
                 if (e.Def.IsBoss)
                     continue;
                 Stun(e, SearStun);
-                if (!Heavy(e))
-                    ShoveFrom(e, p.Pos, SearShove, V2.FromAngle(p.Aim));
+                PushFoeFrom(e, p.Pos, SearShove, V2.FromAngle(p.Aim));
             }
             bool healed = false;
             foreach (var q in Players.Values)

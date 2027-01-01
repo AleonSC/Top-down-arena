@@ -293,6 +293,7 @@ namespace Arena
                     continue;
                 any = true;
                 LeechHurt(p, e, drive ? ThreshDriveMult : 1f, at);
+                RockBack(e, AwayFrom(e.Pos, at, ahead) * (drive ? RockHaul : ThreshKnock));  // (only the ones too heavy to throw: RockBack.cs)
                 if (StaysDown(e) || e.Hp <= 0f || !drive && o.Ids.Contains(e.Id))
                     continue;
                 ShoveFrom(e, at, drive ? ThreshShove : ThreshKnock, ahead);

@@ -227,10 +227,10 @@ namespace Arena
             BroadcastSound(called ? Sfx.WolfPounce : Sfx.WolfNip);
             if (called)
                 p.Run.ShotsHit++;
-            if (Heavy(e) || e.Hp <= 0f)
+            if (e.Hp <= 0f)
                 return;
             bool up = Airborne(e);
-            KnockEnemy(e, dir * (!called ? 5f : up ? 10f : PounceShove));  // (the first one throws it, the rest worry it where it is)
+            PushFoe(e, dir * (!called ? 5f : up ? 10f : PounceShove));  // (the first one throws it, the rest worry it where it is)
             if (called && !up)
                 Launch(e, PounceAir);
         }

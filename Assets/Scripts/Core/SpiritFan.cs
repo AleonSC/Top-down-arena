@@ -215,8 +215,8 @@ namespace Arena
                 FanHits(p, e, FanBurst, AwayFrom(e.Pos, o.Eye, V2.FromAngle(p.Aim)), n++);
                 if (Airborne(e))
                     SetAir(e, 0.05f, 0.05f);  // (slammed down)
-                if (!Heavy(e) && e.Hp > 0f)
-                    ShoveFrom(e, o.Eye, FanShove, V2.FromAngle(p.Aim));
+                if (e.Hp > 0f)
+                    PushFoeFrom(e, o.Eye, FanShove, V2.FromAngle(p.Aim));
             }
             PropBlast(o.Eye, r, p.Id);
             foreach (var q in Players.Values)

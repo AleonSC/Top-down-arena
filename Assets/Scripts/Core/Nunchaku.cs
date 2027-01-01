@@ -203,8 +203,7 @@ namespace Arena
                 V2 away = AwayFrom(e.Pos, c, V2.FromAngle(p.Aim));
                 WeaponHurt(e, p.Weapon.Damage * NunDiscMult * p.Stats.DmgMult, p.Id);
                 Daze(e);  // a melee hit: it can't hit back for a split second (Daze.cs)
-                if (!Heavy(e))
-                    KnockEnemy(e, away * NunDiscKnock);
+                PushFoe(e, away * NunDiscKnock);
                 AddFx(FxKind.Spark, e.Pos - away * e.Radius, NunWind, 10f, 0.22f);
             }
             if (nunTouched.Count > 0)
@@ -256,9 +255,9 @@ namespace Arena
             reach = MeleeReach(p, reach);
             foreach (var e in Enemies.Values)
             {
-                if (!Targetable(e) || Heavy(e) || e.Pos.FartherThan(p.Pos, reach + e.Radius) || e.Pos.CloserThan(p.Pos, NunPullStop + e.Radius))
+                if (!Targetable(e) || e.Pos.FartherThan(p.Pos, reach + e.Radius) || e.Pos.CloserThan(p.Pos, NunPullStop + e.Radius))
                     continue;
-                KnockEnemy(e, (p.Pos - e.Pos).Normalized() * (NunPullSpeed * dt));
+                PushFoe(e, (p.Pos - e.Pos).Normalized() * (NunPullSpeed * dt));
             }
         }
 

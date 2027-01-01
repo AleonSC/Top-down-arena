@@ -184,8 +184,7 @@ namespace Arena
                     V2 side = dir.Orthogonal();
                     if (rel.Dot(side) < 0f)
                         side = -side;
-                    if (!Heavy(e))
-                        KnockEnemy(e, side * BdzAside + dir * 25f);
+                    PushFoe(e, side * BdzAside + dir * 25f);
                     BroadcastFx(FxKind.Spark, e.Pos, BdzAmber, e.Radius + 14f, 0.25f, r.Hit.Count == 1 ? Sfx.BruteBash : Sfx.None);
                 }
             }

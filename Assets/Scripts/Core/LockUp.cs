@@ -115,9 +115,9 @@ namespace Arena
                 c.Hit = true;
                 HurtEnemy(e, c.Dmg, p.Id);
                 ModHit(e, p.Id, c.Dmg, Defs.ArcaneShot, AwayFrom(e.Pos, c.At, V2.FromAngle(p.Aim)));
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                ShoveFrom(e, c.At, LockUpShove);
+                PushFoeFrom(e, c.At, LockUpShove);
                 Launch(e, LockUpAir);
             }
             PropBlast(c.At, LockUpBlast, p.Id);

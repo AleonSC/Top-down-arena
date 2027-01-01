@@ -130,6 +130,7 @@ namespace Arena
                 if (r.Mouthfuls++ == 0)
                     p.Run.ShotsHit++;
                 SwallowHurt(p, r, e, SwallowBiteDmg, p.Pos);
+                RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * -RockHaul);  // (too heavy to swallow: hauled at all the same)
                 if (e.Hp <= 0f || r.Ids.Count >= SwallowMost || !Skewerable(e))
                     continue;
                 SwallowSays(p, e.Pos, SwallowFxIn + r.Ids.Count, e.Id, SwallowBite);
@@ -185,6 +186,7 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 SwallowHurt(p, r, e, SwallowSpitDmg, r.To);
+                RockBack(e, AwayFrom(e.Pos, r.To, ahead) * RockHaul);  // (only the ones too heavy to throw: RockBack.cs)
                 if (StaysDown(e) || e.Hp <= 0f)
                     continue;
                 ShoveFrom(e, r.To, SwallowShove, ahead);

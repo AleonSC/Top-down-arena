@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Burst SMG with the whole body, in the 3D view (rules: Core/BurstSmg.cs, Core/MagDump.cs; what was picked: Docs/BurstSmgRework.md). Two clips in KatanaMoves.cs's
+    /// The Burst SMG with the whole body, in the 3D view (rules: Core/BurstSmg.cs, Core/MagDump.cs; what was picked: Docs/BurstSmgRework.md). Three clips in KatanaMoves.cs's
     /// pose language, played through the Soldier's own body (SdTick, SoldierPose3D.cs) as the Scattergun's are, so it still walks, casts and dodges as with any gun:
     ///   - SgStitch: from the hip, from the shoulder, then a step in and the muzzle climbing. Each burst (Player.SmgSeq) puts the clip where it belongs (SgBurstAt).
     ///   - SgDump: the lunge and grab, the magazine into the gut, the boot. Who's held stands where the hand has them (SgCarry), a little off the floor (SgLift).
+    ///   - SgRide: Mag Dump on one too heavy to lift (Game.MagRides): up onto its front (SgBodyLean), and a backward flip off it with the boot.
     ///   - DrawSmgMoves: the seam up whoever the third burst hits, the pops (FxKind.SmgPop), Mag Dump's rounds out of its back, the air behind who's booted.
     /// The rounds are the real ones (ShotLooks.cs); a burst's fly as high as the gun pointed (SgRise). The barrels' heat, flash and brass: DpsGunLooks.cs.
     public partial class ArenaApp
@@ -22,6 +23,13 @@ namespace Arena
             + "|g 0 1,.05 1,.1 0,1.4 0,1.6 1|l 0 14 -6 24,.1 16 -8 32,.2 34 -5 35,.8 35 -4 39,.88 22 -8 38,1.0 -10 -13 30,1.2 -6 -12 24,1.7 13 -5 24"
             + "|w 0 28,.1 44,.22 -6,.8 -4,.88 20,.98 -30,1.2 0,1.7 34|n 0 4,.1 10,.22 16,.8 6,.88 2,.98 -22,1.1 -16,1.25 4,1.7 3|c 0 2,.1 6,.22 7,.8 4,.88 3,.98 1,1.2 3,1.7 2"
             + "|R 0 " + SgR0 + ",.8 -11 7 0,.88 2 7 17,.97 31 3 25,1.07 30 3 24,1.18 8 6 8,1.28 5 7 0,1.6 " + SgR0 + "|L 0 " + SgL0 + ",.1 7 -5 7,.2 11 -6 0,.85 4 -5 0,1.3 0 -5 0,1.6 " + SgL0);
+        // on one too heavy to lift: as SgDump to the grab, then up onto it, a hand in its collar and both feet on its front, and off it backward (SgBodyLean turns the body)
+        static readonly KtClip SgRide = new KtClip("h 0 9 8 26,.1 -2 12 20,.2 6 12 22,.3 15 8 27,.8 15 8 29,.9 7 9 27,1.0 5 14 36,1.16 4 9 25,1.34 6 10 24,1.5 8 8 27,1.7 9 7 28"
+            + "|b 0 0 0,.1 0 -10,.22 0 8,.32 0 -24,.8 0 -12,.9 0 -20,1.0 -30 20,1.16 0 30,1.34 0 10,1.7 0 0|g 0 1,.05 1,.1 0,1.34 0,1.55 1"
+            + "|l 0 14 -6 24,.1 16 -8 32,.2 32 -6 38,.3 31 -9 41,.8 32 -9 42,.9 30 -9 38,1.0 8 -20 40,1.16 7 -10 22,1.34 12 -14 20,1.5 12 -10 18,1.7 13 -5 24"
+            + "|w 0 28,.1 44,.22 -4,.8 2,.9 10,1.0 -14,1.16 0,1.7 34|n 0 4,.1 10,.22 14,.34 24,.8 18,.9 34,1.0 -20,1.12 30,1.3 34,1.45 22,1.7 3|c 0 2,.1 6,.22 7,.34 6,.8 5,.9 11,.99 0,1.12 11,1.3 10,1.42 9,1.7 2"
+            + "|R 0 " + SgR0 + ",.1 " + SgR0 + ",.2 -2 7 9,.3 8 9 8,.8 8 9 7,.9 6 9 9,.99 12 7 0,1.12 9 6 15,1.3 4 7 10,1.42 -7 8 0,1.7 " + SgR0
+            + "|L 0 " + SgL0 + ",.1 7 -5 7,.2 10 -7 6,.3 11 -8 1,.8 11 -8 2,.9 8 -8 5,.99 13 -7 0,1.12 11 -5 16,1.3 8 -6 9,1.42 9 -6 0,1.7 " + SgL0);
         static readonly float[] SgBurstAt = { 0.12f, 0.55f, 0.98f };  // s into SgStitch each burst's first round goes
         const float SgStitchEnd = 2.15f, SgDumpEnd = 1.7f, SgHeld = 15f, SgSeamLife = 0.55f;  // (SgHeld: px off the floor at the end of the magazine)
         static readonly Rgba SgPale = new Rgba(0.9f, 1f, 0.93f);
@@ -34,6 +42,7 @@ namespace Arena
             public float Began = -9f, Told = -9f, Rate = 1f, Feet, Clock = -9f;  // when that burst began, by its first round; when Seq last rose
             public bool Dump; public float DumpAt = -9f; public int Shot, Foe;   // Mag Dump: running, since when, its rounds so far, who's held (kept after)
             public float BootAt = -9f, Way;            // when Foe was booted, and which way
+            public bool Ride, Flip; public bool Down; public float FlipAt, On, High, Back;  // on one too heavy to lift, and off it again; how far up onto it; how high it hangs; the way off it
             public readonly List<float> Shots = new List<float>();               // when each round went
             public readonly List<SgStitchAt> Seam = new List<SgStitchAt>();
         }
@@ -98,7 +107,7 @@ namespace Arena
                 {
                     if (!s.Dump)
                     {
-                        s.Shot = 0; s.Foe = 0; s.BootAt = -9f;
+                        s.Shot = 0; s.Foe = 0; s.BootAt = -9f; s.Ride = s.Flip = s.Down = false; s.On = 0f;
                     }
                     s.DumpAt = juiceClock - t;
                 }
@@ -111,6 +120,7 @@ namespace Arena
             if (p.MagGrab != 0)
                 s.Foe = p.MagGrab;
             float at = juiceClock - s.DumpAt;
+            SgRiding(p, s, at);
             while (s.Shot < Game.MagRounds && at >= Game.MagFireFrom + Game.MagGap * s.Shot)
             {
                 s.Shot++;
@@ -119,12 +129,75 @@ namespace Arena
             }
         }
 
+        /// On one too heavy to lift: up onto it, and the flip.
+        void SgRiding(Player p, SgState s, float at)
+        {
+            bool own = p == game.Me;
+            if (!s.Flip)
+            {
+                bool on = p.MagGrab != 0 && game.Enemies.TryGetValue(p.MagGrab, out var e) && e.Hp > 0f && Game.MagRides(e) && (!own || game.MagRiding);
+                if (on)
+                {
+                    s.Ride = true;
+                    float u = HeroUnit(p), top = MsLookOf(e.Type) != null ? MsLookOf(e.Type).Top * e.Radius / MsUnits : e.Radius * 1.4f;
+                    s.High = Mathf.Clamp(top * 0.5f, 22f * u, 52f * u);
+                    s.Back = (p.Disp - e.Disp).Angle;
+                }
+                else if (own ? game.MagFlipping : s.Ride && at > Game.MagBootAt - 0.08f)
+                {
+                    s.Flip = true;
+                    s.FlipAt = own ? juiceClock : s.DumpAt + Game.MagBootAt;
+                    if (own && !game.DashDir.IsZero)
+                        s.Back = game.DashDir.Angle;
+                }
+                else
+                    s.Ride = false;
+            }
+            s.On = Mathf.MoveTowards(s.On, s.Ride && !s.Flip ? 1f : 0f, Time.deltaTime / 0.11f);
+            if (s.Flip && !s.Down && juiceClock - s.FlipAt > Game.MagFlipTime)
+            {
+                s.Down = true;
+                Puff(p.Disp + new V2(0f, p.Def.BodyR * 0.4f), V2.FromAngle(s.Back + MathX.Pi), 9);
+            }
+        }
+
+        /// Is it on a boss in a Mag Dump, or flipping off one? No dash streak and no blinking then: the move has its own light.
+        bool SgOnOne(Player p) => SgHas(p) && !PwLone && sgStates.TryGetValue(unchecked(p.Id + pwSalt), out var s) && s.Dump && (s.Ride || s.Flip) && juiceClock - s.Clock < 0.5f;
+
+        const float SgHang = 0.8f, SgHop = 30f;  // how far back it leans off who it's on, radians; how much higher the flip goes
+
+        /// HeroLean (Bodies.cs): the body hung on a boss's front, or going over backward off it.
+        bool SgBodyLean(Player p)
+        {
+            if (FxCalm || p == null || p.Downed || PwLone || !SgHas(p) || !sgStates.TryGetValue(unchecked(p.Id + pwSalt), out var s) || !s.Dump)
+                return false;
+            float u = HeroUnit(p), mid = 21f * u;
+            V2 back = V2.FromAngle(s.Back);
+            if (s.Flip)
+            {
+                float f = Mathf.Clamp01((juiceClock - s.FlipAt) / (Game.MagFlipTime * 1.04f));
+                if (f >= 1f)
+                    return false;
+                float turn = Mathf.Lerp(SgHang, MathX.Tau, 1f - Mathf.Pow(1f - f, 1.7f)), tuck = Mathf.Sin(MathX.Pi * f);
+                LeanAbout(back, turn, 0f, 1f - 0.16f * tuck, 1f, mid, Mathf.Lerp(s.High, mid, f) + SgHop * u * 4f * f * (1f - f));
+                return true;
+            }
+            float on = OrbEase(s.On, 0f, 1f);
+            if (on <= 0f)
+                return false;
+            float jolt = s.Shots.Count > 0 ? Mathf.Clamp01(1f - (juiceClock - s.Shots[s.Shots.Count - 1]) / 0.05f) : 0f;
+            LeanAbout(back, (SgHang + 0.07f * jolt) * on, 0f, 1f, 1f, mid, Mathf.Lerp(mid, s.High, on) + SgHop * u * 0.6f * on * (1f - on));
+            return true;
+        }
+
         /// A round of it into who's held (the ones that miss are real rounds, and show themselves).
         void SgGutShot(Player p, SgState s)
         {
             s.Shots.Add(juiceClock);
             V2 dir = V2.FromAngle(p.Aim), at = p.Disp + dir * 30f;
             float z = 0f;
+            if (s.Ride && seenEnemies.TryGetValue(s.Foe, out var foe))
+                foe.RockV += dir * 0.55f;  // (RockBackLook.cs)
             if (GunTipOf(p, 1, out V2 tip, out float tz))
             {
                 at = tip; z = tz;
@@ -191,7 +264,7 @@ namespace Arena
             if (s.Dump)
             {
                 at = juiceClock - s.DumpAt;
-                return at < SgDumpEnd ? SgDump : null;
+                return at < SgDumpEnd ? s.Ride || s.Flip ? SgRide : SgDump : null;
             }
             if (s.Num == 0)
                 return null;
@@ -305,6 +378,8 @@ namespace Arena
                     SgFlying(e, s.Way, g);
                 else if (p.MagGrab == e.Id)
                     SgOutOfBack(p, s, e);
+                if (s.Flip)
+                    SgFlipping(p, s, juiceClock - s.FlipAt);
             }
         }
 
@@ -320,7 +395,11 @@ namespace Arena
             if (code == Game.SmgFxStitch)
                 SgPopAt(Orb3(fx.Pos, 50f), 46f, fx.T, seed);
             else if (code == Game.SmgFxBoot)
+            {
                 SgPopAt(Orb3(fx.Pos, 27f), 30f, fx.T, seed);
+                if (sgStates.TryGetValue(unchecked((int)fx.Pos2.X + pwSalt), out var s) && s.Flip)
+                    SgKickOff(Orb3(fx.Pos, s.High), V2.FromAngle(fx.Radius), fx.T, seed);
+            }
             else
                 SgGrabRing(Orb3(fx.Pos, 34f), 16f, fx.T);
         }
@@ -379,13 +458,71 @@ namespace Arena
                     continue;
                 int seed = (int)(s.Shots[i] * 997f);
                 float yaw = p.Aim + 0.28f * (2f * OrbRnd(seed) - 1f), up = 0.3f * (OrbRnd(seed + 1) - 0.3f), k = 1f - a / 0.14f;
-                Vector3 o = Orb3(e.Disp + V2.FromAngle(p.Aim) * (e.Radius * 0.8f), 26f + LiftOf(e)), d = new Vector3(Mathf.Cos(yaw), Mathf.Sin(yaw), up);
+                Vector3 o = Orb3(e.Disp + V2.FromAngle(p.Aim) * (e.Radius * 0.8f), (s.Ride ? s.High + 4f : 26f) + LiftOf(e)), d = new Vector3(Mathf.Cos(yaw), Mathf.Sin(yaw), up);
                 Vector3 from = o + d * (900f * Mathf.Max(0f, a - 0.05f)), to = o + d * (900f * a + 8f);
                 float w = 3.4f * k + 1f;
                 Rgba col = Game.SmgGreen;
                 EfStick(from, to, 0.6f, w * 2.3f, col.WithAlpha(0f), col.WithAlpha(0.4f));
                 EfStick(from, to, 0.4f, w, col.WithAlpha(0.15f), col);
                 EfStick(Vector3.Lerp(from, to, 0.45f), to, 0.3f, w * 0.55f, SgPale.WithAlpha(0f), Rgba.White);
+            }
+        }
+
+        /// Both feet off a boss's front, `a` s ago: rings along the kick, and sparks thrown back past whoever kicked.
+        void SgKickOff(Vector3 c, V2 dir, float a, int seed)
+        {
+            float k = a / 0.42f, f = 1f - k, o = OrbEase(k, 0f, 1f);
+            if (k >= 1f)
+                return;
+            V2 side = dir.Orthogonal();
+            for (int j = 0; j < 2; j++)
+            {
+                float r = (20f + 44f * o) * (1f - 0.35f * j);
+                Vector3 at = c - Sg3(dir * (10f * j * o), 0f), was = default(Vector3);
+                for (int i = 0; i <= 26; i++)
+                {
+                    float q = i * MathX.Tau / 26f;
+                    Vector3 to = at + Sg3(side * (Mathf.Cos(q) * r), Mathf.Sin(q) * r);
+                    if (i > 0)
+                        EfStick(was, to, 4.5f * f + 0.4f, 4.5f * f + 0.4f, (j == 0 ? SgPale : Game.SmgGreen).WithAlpha(f), (j == 0 ? SgPale : Game.SmgGreen).WithAlpha(f));
+                    was = to;
+                }
+            }
+            for (int i = 0; i < 18; i++)
+            {
+                float q = (i + OrbRnd(seed + i)) * MathX.Tau / 18f, wide = 0.5f + 0.7f * OrbRnd(seed + i + 40), far = 34f + 60f * OrbRnd(seed + i + 80);
+                Vector3 d = Sg3(dir * -0.8f + side * (Mathf.Cos(q) * wide), Mathf.Sin(q) * wide * 0.8f + 0.15f);
+                EfStick(c + d * (far * o * 0.75f), c + d * (far * o + 8f), 0.4f, 3.2f * f, Game.SmgGreen.WithAlpha(0f), SgPale.WithAlpha(f));
+            }
+        }
+
+        static Vector3 Sg3(V2 d, float z) => new Vector3(d.X, d.Y, z);
+
+        /// The flip off a boss, `g` s into it: what its arc leaves in the air.
+        void SgFlipping(Player p, SgState s, float g)
+        {
+            float f = g / Game.MagFlipTime, u = HeroUnit(p), mid = 21f * u, left = 1f - Mathf.Clamp01((f - 0.7f) / 0.5f);
+            if (f > 1.2f)
+                return;
+            V2 back = V2.FromAngle(s.Back), side = back.Orthogonal();
+            System.Func<float, Vector3> arc = q =>  // (where its hips were, as the dash carries it: Game.LocalMagRide)
+            {
+                float far = 0.6f * q + 0.4f * (1f - Mathf.Pow(1f - q, 3f)), now = 0.6f * Mathf.Min(1f, f) + 0.4f * (1f - Mathf.Pow(1f - Mathf.Min(1f, f), 3f));
+                return Orb3(p.Disp - back * (Game.MagFlipFar * (now - far)), Mathf.Lerp(s.High, mid, q) + SgHop * u * 4f * q * (1f - q));
+            };
+            float to = Mathf.Min(1f, f), from = Mathf.Max(0f, to - 0.5f);
+            for (int j = -1; j <= 1; j++)
+            {
+                Vector3 off = Sg3(side * (j * 7f * u), j == 0 ? 7f * u : 0f);
+                Vector3 was = arc(from) + off;
+                for (int i = 1; i <= 9; i++)
+                {
+                    float a0 = (i - 1) / 9f, a1 = i / 9f;
+                    Vector3 at = arc(Mathf.Lerp(from, to, a1)) + off;
+                    Rgba c = j == 0 ? SgPale : Game.SmgGreen;
+                    EfStick(was, at, (j == 0 ? 4f : 2.6f) * a0 + 0.3f, (j == 0 ? 4f : 2.6f) * a1 + 0.3f, c.WithAlpha(0.6f * a0 * left), c.WithAlpha(0.6f * a1 * left));
+                    was = at;
+                }
             }
         }
 

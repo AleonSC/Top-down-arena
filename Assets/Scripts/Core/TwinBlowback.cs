@@ -106,10 +106,10 @@ namespace Arena
                 V2 away = AwayFrom(e.Pos, at, dir);
                 WeaponHurt(e, dmg, p.Id);
                 Daze(e);
+                PushFoe(e, away * TwinBlastKnock);
                 if (Heavy(e))
                     continue;
                 Stun(e, TwinBlastStun);
-                KnockEnemy(e, away * TwinBlastKnock);
                 Launch(e, TwinBlastAir);
             }
             BroadcastFx(FxKind.TwinBlast, at, new V2(p.Id, 0f), Defs.BulletColor(Defs.GrenadeShot), r, TwinBlastFx, Sfx.TwinBlast);

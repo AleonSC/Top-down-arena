@@ -173,7 +173,10 @@ namespace Arena
                 WeaponHurt(e, dmg, p.Id);
                 ModHit(e, p.Id, dmg, Defs.TransfuseShot, home);
                 if (StaysDown(e) || e.Hp <= 0f)
+                {
+                    RockBack(e, home * DartPull);
                     continue;
+                }
                 KnockEnemy(e, home * DartPull);
                 Launch(e, DartTearAir);
             }
@@ -231,7 +234,10 @@ namespace Arena
                 WeaponHurt(e, dmg, p.Id);
                 ModHit(e, p.Id, dmg, Defs.TransfuseShot, away);
                 if (StaysDown(e) || e.Hp <= 0f)
+                {
+                    RockBack(e, away * DartShove);
                     continue;
+                }
                 KnockEnemy(e, away * DartShove);
                 Launch(e, DartAir, again: true);
             }

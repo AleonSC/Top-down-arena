@@ -96,9 +96,9 @@ namespace Arena
                 hit = true;
                 Dazzle(e);  // light (Dazzled.cs)
                 WeaponHurt(e, s.Dmg, p.Id);
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                ShoveFrom(e, s.At, SupernovaShove);
+                PushFoeFrom(e, s.At, SupernovaShove);
                 Launch(e, SupernovaAir);
             }
             PropBlast(s.At, s.R, p.Id);

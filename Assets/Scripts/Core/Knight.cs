@@ -428,42 +428,48 @@ namespace Arena
                         e.ImpactBy = p.Id + 1;
                         e.ImpactLast = -1;
                     }
+                    else if (knock > 0f)
+                        RockBack(e, kd * knock);
                     BroadcastFx(FxKind.LanceSpark, e.Pos, e.Pos + kd, LanceColor(p), LanceHeavy((LanceMove)s.LanceKind) ? 1f : 0.5f, 0.4f, Sfx.None);
                 }
                 else if (s.Ham > 0)  // the Warhammer's Sweep bats along its swing, the Slam throws out from its middle (Warhammer.cs)
                 {
-                    if (knock > 0f && !nailed && !Heavy(e))
-                        KnockEnemy(e, HamKnockDir(s, (e.Pos - (circle ? circleAt : origin)).Normalized(), dir) * knock);
+                    if (knock > 0f && !nailed)
+                        PushFoe(e, HamKnockDir(s, (e.Pos - (circle ? circleAt : origin)).Normalized(), dir) * knock);
                 }
                 else if (s.Rapier != null)  // a cut outward and along its swing, a stab ahead (Rapier.cs)
                 {
-                    if (knock > 0f && !Heavy(e))
-                        KnockEnemy(e, RapierKnockDir(s, AwayFrom(e.Pos, origin, dir), e.Pos - origin, dir) * knock);
+                    if (knock > 0f)
+                        PushFoe(e, RapierKnockDir(s, AwayFrom(e.Pos, origin, dir), e.Pos - origin, dir) * knock);
                 }
                 else if (s.Treant > 0)
                 {
-                    if (knock > 0f && !Heavy(e))
-                        KnockEnemy(e, TreantKnockDir(s, origin, circleAt, e.Pos, dir) * knock);
+                    if (knock > 0f)
+                        PushFoe(e, TreantKnockDir(s, origin, circleAt, e.Pos, dir) * knock);
                 }
                 else if (s.Bo == 2)  // a Bo Staff's end driven into them: straight ahead
                 {
-                    if (knock > 0f && !Heavy(e))
-                        KnockEnemy(e, dir * knock);
+                    if (knock > 0f)
+                        PushFoe(e, dir * knock);
                 }
                 else if (s.Drive)
                 {
                     if (!Heavy(e))
                         RushDrive(e, origin, dir, knock, p.Def.BodyR);  // (BearClaws.cs)
+                    else
+                        RockBack(e, dir * knock);
                 }
-                else if (knock > 0f && !Heavy(e))
+                else if (knock > 0f)
                 {
-                    ShoveFrom(e, s.Bulwark == 4 ? origin - dir * 60f : s.StaffStep > 0 ? circleAt : origin, knock, dir);  // (the Vault's kick goes ahead, the Lantern Slam throws out from its middle)  // slides (Knock.cs)
+                    PushFoeFrom(e, s.Bulwark == 4 ? origin - dir * 60f : s.StaffStep > 0 ? circleAt : origin, knock, dir);  // (the Vault's kick goes ahead, the Lantern Slam throws out from its middle)  // slides (Knock.cs)
                 }
                 else if (knock < 0f && !Heavy(e))  // pulled in (Kusarigama), but never into you
                 {
                     float d = Math.Max(e.Pos.DistanceTo(origin) + knock, e.Radius + p.Def.BodyR + 4f);
                     e.Pos = ClampToArena(origin + AwayFrom(e.Pos, origin, dir) * d, e.Radius);
                 }
+                else if (knock < 0f)
+                    RockBack(e, AwayFrom(e.Pos, origin, dir) * knock);
                 if (s.BlastPress != 0)
                     BlastLanded(p, e, s);  // a blood stack (BloodBlast.cs)
                 if (s.Links > 0)

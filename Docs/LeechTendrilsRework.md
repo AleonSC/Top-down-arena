@@ -33,7 +33,7 @@ Heavies and bosses take the damage but aren't moved, held or swallowed.
 ## As built
 
 - **Thresher** (1.72 s a go, held or pressed): seizes the nearest 3 in a 100° arc, 160 px from your edge, half a slam's damage each. A slam left and one right (19 in 60 px), then the drive at the cursor (38 in 95 px), which flings them apart and throws them up. Heals 12. About 59 DPS, as before.
-- A lone enemy does both slams; with nobody there the tendrils slam all the same. Heavies and bosses are latched onto and every slam comes down on them.
+- A lone enemy does both slams; with nobody there the tendrils slam all the same. Heavies and bosses are latched onto, every slam comes down on them, and they rock back from it.
 - The way each held enemy goes is worked out alike by host and screens (`ThreshAt`), so nothing is sent while it swings.
 - **Swallow Whole** (9 s): lunges to the cursor (up to 214 px), bites 20 in 66 px, swallows 5, heals 10 for each bitten, spits them where the cursor is then (up to 290 px): 55 in 80 px, thrown up.
 - Cards: Barrage adds a tendril, 20 px and 15% damage; Hungry Tendrils heals 30% more and hits 15% harder; Homing Rounds widens every hit (it's an area weapon now).

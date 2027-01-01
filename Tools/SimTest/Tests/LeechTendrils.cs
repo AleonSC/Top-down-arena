@@ -126,6 +126,7 @@ static partial class Program
         r.Step(Game.ThreshTime + 0.05f, aim, true);
         Check(boss.Pos.DistanceTo(at) < 12f && Lost(boss) / full > 4.2f, "a heavy one isn't lifted: latched on to, and every slam comes down on it (" + (Lost(boss) / full).ToString("0.00") + ")");
         Check(r.Seen(FxKind.Thresh, k => k >= Game.ThreshFxLatch) == 1, "the other screen hears it's latched on to");
+        Check(boss.RockAt > 0f && boss.T - boss.RockAt < 0.6f, "and the drive rocks it back");
 
         // Stunned: they fall
         r.Clear(aim);
@@ -203,8 +204,10 @@ static partial class Program
         me.InvulnT = 9f;  // (it hits back)
         r.Step(1.1f, aim, false, true);
         Check(boss.GulpBy == 0 && Lost(boss) > 0f && me.Hp > hp + Game.SwallowHeal * 0.85f, "a heavy one is bitten, not swallowed, and still heals you");
+        float rocked = boss.RockAt;
+        Check(rocked > 0f, "the bite rocks it");
         r.Step(0.5f, boss.Pos);
-        Check(Lost(boss) / bite > 3.5f, "and takes the spit");
+        Check(Lost(boss) / bite > 3.5f && boss.RockAt > rocked, "and it takes the spit, which rocks it again");
 
         // Going down brings them up; a Thresher in hand is dropped
         r.Clear(aim);

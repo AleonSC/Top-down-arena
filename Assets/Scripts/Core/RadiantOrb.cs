@@ -234,8 +234,8 @@ namespace Arena
             Dazzle(e);  // light (Dazzled.cs)
             HurtEnemy(e, dmg, p.Id);
             ModHit(e, p.Id, dmg, Defs.HolyShot, dir);  // weapon mods ride it
-            if (!Heavy(e) && e.Hp > 0f)
-                KnockEnemy(e, dir * OrbNudge);
+            if (e.Hp > 0f)
+                PushFoe(e, dir * OrbNudge);
         }
 
         /// One hit a swing, however many it touches (the run's accuracy).
@@ -265,8 +265,8 @@ namespace Arena
                 Dazzle(e);
                 HurtEnemy(e, dmg, p.Id);
                 ModHit(e, p.Id, dmg, Defs.HolyShot, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)));
-                if (!Heavy(e) && e.Hp > 0f)
-                    ShoveFrom(e, at, OrbShove, V2.FromAngle(p.Aim));
+                if (e.Hp > 0f)
+                    PushFoeFrom(e, at, OrbShove, V2.FromAngle(p.Aim));
             }
             PropBlast(at, r, p.Id);
             foreach (var q in Players.Values)

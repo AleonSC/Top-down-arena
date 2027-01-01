@@ -216,9 +216,9 @@ namespace Arena
             WeaponHurt(o, dmg, p.Id);
             Daze(o);
             dmgSrc = src;
+            PushFoe(o, way * HamBowlKnock);
             if (Heavy(o))
                 return;
-            KnockEnemy(o, way * HamBowlKnock);
             Launch(o, HamBowlAir);
             Stun(o, HamBowlStun);
         }

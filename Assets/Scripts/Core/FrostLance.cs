@@ -246,8 +246,8 @@ namespace Arena
                 return;
             if (chill > 0 && !frozen)
                 Chill(e, chill, FlChillHold, 1f - FlChillSlow, false, owner.Stats.IceFreezeBonus);  // Chill.cs
-            if (!Heavy(e) && !IceFrozen(e))
-                KnockEnemy(e, shove);
+            if (!IceFrozen(e))
+                PushFoe(e, shove);
         }
 
         /// Parry: the step in your hands breaks (its hits still to come never land); your place in the chain stays.

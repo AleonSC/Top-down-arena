@@ -57,8 +57,8 @@ namespace Arena
                     if (!Targetable(e) || !WheelPasses(p, e.Pos, s0, s1))
                         continue;
                     p.WheelHit |= LiveHits(p, e, dmg, p.Pos);
-                    if (!Heavy(e) && e.Hp > 0f)
-                        ShoveFrom(e, p.Pos, ChainWheelPush, V2.FromAngle(p.Aim));
+                    if (e.Hp > 0f)
+                        PushFoeFrom(e, p.Pos, ChainWheelPush, V2.FromAngle(p.Aim));
                 }
                 foreach (var q in Players.Values)
                     if (q != p && !q.Downed && q.Pos.WithinReach(p.Pos, r + q.Def.BodyR) && WheelPasses(p, q.Pos, s0, s1))
@@ -111,9 +111,9 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 p.WheelHit |= LiveHits(p, e, dmg, p.Pos);
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                ShoveFrom(e, p.Pos, ChainWheelShove, V2.FromAngle(p.Aim));
+                PushFoeFrom(e, p.Pos, ChainWheelShove, V2.FromAngle(p.Aim));
                 Launch(e, ChainWheelAir);
             }
             PropBlast(at, r, p.Id);
