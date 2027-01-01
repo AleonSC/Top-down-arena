@@ -32,7 +32,7 @@ censer|show|Censer|0.2|2.6|0,0|Embers=3;g.censerLocalCd=3
 lance|show|Lance|0.2|2.6|0,0|Combo=2;g.hookLocalCd=3
 lightbringer|show|Lightbringer|0.2|2.6|0,0|Combo=1;g.lanceLocalCd=3
 twinblades|show|TwinBlades|0.2|2.6|0,0|Combo=3;g.fangLocalCd=3
-tessen|show|TwinTessen|0.2|1.8|60,0|TtBreeze=70;TtCharging=1;TtCharge=0.6;Combo=2
+tessen|show|TwinTessen|0.2|1.8|60,0|TtBreeze=70;Combo=2
 bulwark|show|BulwarkBarrier|0.2|2.6|0,0|BbRam=65;BbBrace=1
 vowguard|show|Vowguard|0.2|2.6|0,0|VgFaith=4
 frostlance|show|FrostLance|0.2|2.6|0,0|FlRime=1

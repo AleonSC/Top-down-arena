@@ -23,7 +23,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.BoneGuard ? game.BoneFuseLocalCd / Game.BoneFuseCd
                     : p.Weapon.Id == WeaponId.Nimbus ? game.StormLocalCd / Game.NimbusStormCd
                     : p.Weapon.Id == WeaponId.WindClash ? game.WcAltLocalCd(p) / Game.WcAltCd  // (the switch's Tailwind and Thunderclap: WindClash.cs)
-                    : p.Weapon.Id == WeaponId.TwinTessen ? p.TtGustCd / Game.TtGustCd  // (the Twin Tessen's Kamikaze Gust: TwinTessen.cs)
+                    : p.Weapon.Id == WeaponId.TwinTessen ? p.TtDanceCd / Game.TtDanceCd  // (the Twin Tessen's Swallow Dance: TwinTessen.cs)
                     : p.Weapon.Id == WeaponId.Ofuda ? game.ToriiLocalCd / Game.ToriiCd  // (the Ofuda's Torii Gate: ToriiGate.cs)
                     : p.Weapon.Id == WeaponId.AcupunctureNeedles ? game.StrawDollLocalCd / Game.DollCd  // (the Straw Doll: StrawDoll.cs)
                     : p.Weapon.Id == WeaponId.HiveCenser ? game.HiveLocalCd / Game.HiveCallCd  // (the Hive Censer's Hive Call: HiveCenser.cs)

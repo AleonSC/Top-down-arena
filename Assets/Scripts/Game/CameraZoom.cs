@@ -60,8 +60,8 @@ namespace Arena
             PlayerPrefs.Save();
         }
 
-        /// What the camera follows: you, or your spirit while it's out (Astral Projection, AstralProjection.cs).
-        static V2 CamSubject(Player me) => Game.ApAway(me) ? me.ApPos : me.Disp;
+        /// What the camera follows: you, or your spirit while it's out (Astral Projection, AstralProjection.cs); not along with a Swallow Dance (TwinTessenLook.cs).
+        V2 CamSubject(Player me) => Game.ApAway(me) ? me.ApPos : TtCamAt(me);
 
         /// This frame's turn of the wheel for the zoom (0: none, or something else has the wheel).
         float ZoomWheel(Player me)

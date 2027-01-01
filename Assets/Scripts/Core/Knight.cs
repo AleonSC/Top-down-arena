@@ -67,7 +67,7 @@ namespace Arena
         public byte Bulwark;          // a Bulwark Barrier hit (1-4 the chain, 6 Repulse; BulwarkBarrier.cs): the parry takes back a chain step still winding up
         public byte Knuckle;          // an Arc Knuckles hit (its KnuckleMove; ArcKnuckles.cs): the parry takes back one still winding up
         public bool Nun;              // a Nunchaku hit (Nunchaku.cs): a stick landing sounds Sfx.NunHit
-        public byte Tessen;           // a Twin Tessen step (1-5, 6 the Petal Spin's second turn; TwinTessen.cs): Breeze, its healing and petals
+        public byte Tessen;           // a Twin Tessen hit (its step * 10 + which of it; TwinTessen.cs): Breeze, its healing and petals
         public byte Vg;               // a Vowguard hit (Vowguard.cs): 1 a Valor link (lights Faith), 2 any other; the parry and the switch take back one still winding up
         public bool Nod;              // a Nodachi hit (Nodachi.cs): the parry and the stance switch take back one still winding up
         public byte Bo;               // a Bo Staff hit (BoStaff.cs): 1 pushes away from where it's struck, 2 straight ahead; the parry and the switch take back one still winding up

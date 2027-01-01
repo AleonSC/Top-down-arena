@@ -359,6 +359,7 @@ namespace Arena
                 Sfx.FrostSlam, Sfx.FrostBreak, Sfx.BlastSlash, Sfx.BlastFlurry, Sfx.BlastWhirl, Sfx.BlastCleave, Sfx.BlastFlight, Sfx.BlastTideGather, Sfx.BlastTideWave,
                 Sfx.ChickCut1, Sfx.ChickCut2, Sfx.ChickDraw, Sfx.ChickSpin, Sfx.ChickMoonfall, Sfx.ChickHit, Sfx.ChickHitHeavy, Sfx.ChickThrow, Sfx.ChickCross,
                 Sfx.BoTap, Sfx.BoReap, Sfx.BoMill, Sfx.BoPool, Sfx.BoRam, Sfx.BoSweep, Sfx.BoFalls, Sfx.BoPillar, Sfx.BoKick, Sfx.BoGate, Sfx.BoToRiver, Sfx.BoToMountain,
+                Sfx.TessenUnfurl, Sfx.TessenWhirl, Sfx.TessenLotus, Sfx.TessenCranes, Sfx.TessenGreatCrane, Sfx.TessenDash, Sfx.TessenShut,
                 Sfx.NodHikizuri, Sfx.NodKesagiri, Sfx.NodTatsumaki, Sfx.NodKabuto, Sfx.NodKasumi, Sfx.NodSuriage, Sfx.NodTsuka, Sfx.NodIssen, Sfx.NodEbb, Sfx.NodSurge,
                 Sfx.NodToStorm, Sfx.NodToGuard, Sfx.DtShot, Sfx.DtSpool, Sfx.LitTankEngine, Sfx.LitTankCannon, Sfx.LitTankFall,
                 Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch, Sfx.FtFireLoop, Sfx.FtWaterLoop, Sfx.FtGaleLoop, Sfx.FtFireWave, Sfx.FtWaterWave,
@@ -452,6 +453,7 @@ namespace Arena
                 BuildFireball,  // FireballSoundBank.cs
                 BuildNunchaku,  // NunchakuSoundBank.cs
                 BuildBoStaff,  // BoStaffSoundBank.cs
+                BuildTwinTessen,  // TwinTessenSoundBank.cs
                 BuildNodachi,  // NodachiSoundBank.cs
                 BuildHeli,  // HeliSoundBank.cs
                 BuildLitTank,  // LitTankSoundBank.cs

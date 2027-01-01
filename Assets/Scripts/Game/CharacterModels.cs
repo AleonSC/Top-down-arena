@@ -302,7 +302,7 @@ namespace Arena
             else if (p.Weapon.Id == WeaponId.TwinPistols)
                 TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy);  // held out in front (TwinPistolsLook.cs)
             else if (p.Weapon.Id == WeaponId.TwinTessen)
-                TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan swept, spun or pulled back (TwinTessenLook.cs)
+                TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan as its move has it (TwinTessenLook.cs)
             bool ownArms = LookDrawsArms(p);
             PvFigureArms(!ownArms, rhx, rhy, lhx, lhy);  // (a figure: at chest height; a sculpted one has its own arms)
             if (!ownArms && !figMs)
