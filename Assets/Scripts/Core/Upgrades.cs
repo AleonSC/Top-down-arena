@@ -357,7 +357,7 @@ namespace Arena
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
         public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (healing, and the palm thrust)
         public float FanReachMult = 1f, FanHealMult = 1f;                  // Spirit Fan: Gale Fan
-        public float CharmBurstMult = 1f, CharmHealMult = 1f;              // Ofuda: Blessed Paper
+        public float SerpentHealMult = 1f, ToriiWidthMult = 1f; public int SerpentCharmBonus;  // Ofuda: Blessed Paper
         public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)
         public float StarSkipMult = 1f;
         public float BurstPushMult = 1f, CaltropBonusTime;                 // Katana: Honed Edge

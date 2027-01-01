@@ -894,7 +894,7 @@ namespace Arena
             KnightWave = 30,   // a crescent of steel or light thrown by a swing
             ArrowShot = 31,    // a Mender's Bow arrow
             // Ninja
-            StarShot = 32, NeedleShot = 33, KunaiShot = 34, OfudaShot = 35, GustShot = 36, FumaStar = 37,
+            StarShot = 32, NeedleShot = 33, KunaiShot = 34, /* 35 is free */ GustShot = 36, FumaStar = 37,
             FrostLance = 38,  // retired: the Frost Lance no longer flies (it is an icicle swing, Minions.cs)
             // Hemomancer
             BloodShot = 39, ClotShot = 40, LeechShot = 41, TransfuseShot = 42, SanguineShot = 43, VeinShot = 44, ImplodeShot = 45, BloodBrawlerShot = 46,
@@ -931,7 +931,6 @@ namespace Arena
             TankShell = 79,    // A Literal Tank's shell: bursts on what it hits, or at the cursor (LiteralTank.cs, Game/LiteralTankLook.cs)
             Senbon = 81,       // a Senbon Seekers needle curving in on an enemy (SenbonSeekers.cs, Game/SenbonSeekersLook.cs)
             RodentShot = 80,   // a Rodent Minigun rodent: a mouse, rat or hamster by its id (Game.RodentOf; RodentMinigun.cs, Game/RodentMinigunLook.cs)
-            BlastOfudaShot = 82, // the Ofuda's Blast Ofuda: a red-sealed charm that sticks to what it hits and blows up (Ofuda.cs, Game/WorldShots.cs)
             AstralBolt = 83,   // Astral Projection's bolt, shot from the spirit (AstralProjection.cs)
             HorseArrow = 85,   // an arrow shot out of a Trojan Horse's side slit (TrojanHorse.cs, Game/TrojanHorseLook.cs)
             DragonFang = 96,   // the Dragon Fang Kunai: one huge kunai bouncing from enemy to enemy (DragonFang.cs, Game/DragonFangLook.cs)
@@ -1026,8 +1025,6 @@ namespace Arena
             Row(table, NeedleShot, radius: 3f, color: new Rgba(0.55f, 1f, 0.75f));
             Row(table, KunaiShot, radius: 4f, color: new Rgba(0.8f, 0.85f, 0.95f));
             Row(table, DragonFang, radius: 10f, color: new Rgba(1f, 0.55f, 0.15f));  // huge, burning
-            Row(table, OfudaShot, radius: 6f, color: new Rgba(1f, 0.92f, 0.75f));  // the Ofuda's Healing Talisman
-            Row(table, BlastOfudaShot, radius: 6f, color: new Rgba(1f, 0.9f, 0.78f));
             Row(table, GustShot, radius: 9f, color: new Rgba(0.7f, 1f, 0.85f));
             Row(table, FumaStar, radius: 20f, color: new Rgba(0.8f, 0.85f, 0.95f));  // giant
             Row(table, GreatStar, radius: 24f, color: new Rgba(0.8f, 0.85f, 0.95f));  // huger

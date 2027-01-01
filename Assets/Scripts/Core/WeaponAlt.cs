@@ -60,7 +60,7 @@ namespace Arena
         public const byte Bolt = 60;              // Living Bolt
         public const byte Ravager = 61;           // Blood Ravager
         public const byte Needles = 62;           // Needle Swarm
-        public const byte Ofuda = 63;             // Ofuda
+        public const byte ToriiGate = 63;         // Ofuda: Torii Gate (ToriiGate.cs)
         public const byte TessenOn = 64;          // Twin Tessen: on
         public const byte TessenOff = 65;         // Twin Tessen: off
         public const byte ArmBash = 66;           // Iron Armadillo: bash

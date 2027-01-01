@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // OFUDACLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; ofudamock.sh runs it, 3 players): the Ofuda's rework acted out by the real Ninja, charms, allies and enemies in the real arena
-// (OfudaMocks below); `today` and `today-alt` are the ones in the game, played by the game. A mockup: nothing else is played by the game's rules; Docs/OfudaRework.md says what each is.
+// (OfudaMocks below); `today` and `today-alt` are what was built (the Paper Serpent, the Torii Gate), played by the game on the same stages. A mockup: nothing else is played by the game's rules; Docs/OfudaRework.md says what each is.
 // It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock, the hits, the shots). ofudamock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static bool OfudaClip(string name, Action frame) {
@@ -11,7 +11,7 @@ static partial class Shot {
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
     bool today = q[0].StartsWith("today"), alt = q[0] == "today-alt";
-    var m = OfudaMocks.Of(today ? "cling" : q[0]); V2 home = new V2(600f, 520f); float aim = today ? 0f : OfudaMocks.Aim;
+    var m = OfudaMocks.Of(alt ? "gate" : today ? "serpent" : q[0]); V2 home = new V2(600f, 520f); float aim = today && !alt ? 0f : OfudaMocks.Aim;
     me.Kit = Kit.Ninja; me.Role = Role.Healer; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.Ofuda); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = aim; me.Combo = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     var allies = g.Players.Values.Where(p => p != me).OrderBy(p => p.Id).Take(2).ToList(); 
@@ -20,7 +20,7 @@ static partial class Shot {
     foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", m.Zoom.ToString(inv)), inv); V2 look = m.Look;
-    int len = q.Length > 3 ? int.Parse(q[3]) : today ? 156 : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
+    int len = q.Length > 3 ? int.Parse(q[3]) : today ? alt ? 240 : 200 : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
     ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; ArenaApp.LkLifts.Clear();
@@ -28,16 +28,18 @@ static partial class Shot {
       float real = Mathf.Max(0f, i / 60f), t = today ? real : m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!today) { me.FireCd = 1f; g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); }
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      bool fire = today && !alt && i >= 6, press = alt && (i >= 6 && i < 9 || i >= 90 && i < 93);
-      HostInput = () => new PlayerInput { AimAt = me.Pos + V2.FromAngle(aim) * 240f, Fire = fire, WeaponAction = press };
+      bool fire = today && (alt ? i >= 100 && i < 225 : i >= 6 && i < 175), press = alt && i >= 6 && i < 9;
+      V2 at0 = me.Pos + V2.FromAngle(aim) * 240f, cursor = !today ? at0 : home + (alt ? i < 95 ? V2.FromAngle(aim) * 104f : LightMocks.XY(m.Foes[0].Stand) : i < 70 ? LightMocks.XY(m.Foes[0].Stand) : i < 120 ? LightMocks.XY(m.Allies[0].Stand) : LightMocks.XY(m.Foes[m.Foes.Count - 1].Stand));
+      if (alt && i > 45 && i % 9 == 0 && i < 190) typeof(Game).GetMethod("SpawnBullet", inst).Invoke(g, new object[] { Defs.SmallShot, home + V2.FromAngle(aim) * 330f + V2.FromAngle(aim).Orthogonal() * (-50f + i * 37 % 100), V2.FromAngle(aim) * -260f, 0f, 4f, 1f, 0, false, 0f });
+      HostInput = () => new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = press };
       me.Pos = me.Disp = home + (today ? V2.Zero : LightMocks.XY(m.Base(t)));
-      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; var w = m.Allies[k]; a.Pos = a.Disp = home + LightMocks.XY(today ? w.Stand : w.At(t)); if (!today || i <= 0) a.Hp = a.MaxHp * (today ? w.Hp : w.Health(t)); a.DashT = 0f; a.FireCd = 9f; a.InvulnT = 0f; }
+      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; var w = m.Allies[k]; a.Pos = a.Disp = home + LightMocks.XY(today && !alt ? w.Stand : w.At(t)); if (!today || i <= 0) a.Hp = a.MaxHp * (today ? w.Hp : w.Health(t)); a.DashT = 0f; a.FireCd = 9f; a.InvulnT = 0f; }
       if (!today) {
         foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
         if (i > 0) { foreach (var v in m.Hits) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); foreach (var v in m.Slams) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); was = real; }
       } else for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = e.MaxHp; e.Pos += (home + LightMocks.XY(m.Foes[k].Stand) - e.Pos) * 0.08f; }
       Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = aim; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
-      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Aim = aim; a.Flash = a.DashT = a.ShieldT = a.ShieldHp = 0f; a.Disp = a.Pos = home + LightMocks.XY(today ? m.Allies[k].Stand : m.Allies[k].At(t)); }
+      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Aim = aim; a.Flash = a.DashT = a.ShieldT = a.ShieldHp = 0f; a.Disp = a.Pos = home + LightMocks.XY(today && !alt ? m.Allies[k].Stand : m.Allies[k].At(t)); }
       if (today) { foreach (var e in foes) e.Disp = e.Pos; me.Disp = me.Pos; }
       else {
         me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear();

@@ -12,7 +12,6 @@ namespace Arena
         {
             public NjMove Go, End;      // as it's pressed (what's held: as it's let go), and as it's switched back or done
             public NjMove Hold;         // what it keeps to while it's on, in the time NjAltTime tells
-            public float Leaves;        // s: when what's thrown leaves the hand, in Go
             public float Reach = 999f;  // how far ahead its staff goes at most: as far as its arms
         }
 
@@ -44,13 +43,13 @@ namespace Arena
                 Go = "h 0 9 -20 28,.05 26 -4 30,.1 20 20 36,.2 -4 27 42,.4 12 16 34,.62 14 5 38,.85 14 6 38|b 0 -110 0,.05 -20 0,.1 60 10,.2 110 30,.4 40 30,.62 -70 60,.85 -70 60|l 0 -4 -18 24,.1 -14 -14 30,.2 -8 -22 44,.4 -6 -22 34,.62 -10 -18 30"
                     + "|y .06 0,.46 360|u 0 0,.08 2,.22 12,.36 9,.46 0|c 0 8,.05 6,.12 -1,.34 -1,.5 11,.7 10,1 0|n 0 24,.05 16,.12 -4,.34 0,.5 26,.7 22,1 3|w 0 -44,.05 0,.1 34,.2 30,.5 -20,.85 -10|s 0 -6,.1 8,.5 0|R 0 -8 8 0,.1 -4 4 0,.24 -6 5 7,.46 -14 8 0,.8 -10 7 0,1 0 1.5 0|L 0 12 -6 0,.12 8 -7 9,.24 4 -8 13,.46 13 -9 0,.8 11 -8 0,1 5 -4 10",
             },
-            [WeaponId.Ofuda] = new NjAlt  // slapped out low; two fingers up till it goes off, and cut down with it
+            [WeaponId.Ofuda] = new NjAlt  // the Torii Gate slapped out of the floor and called up; Hold: the Paper Serpent led about, both hands swaying, more charms drawn out of the sleeve
             {
-                Leaves = 0.09f,
-                Hold = "g 0 1|h 0 -6 19 22|b 0 120 -10|l 0 13 -2 38,2 13 -2 39,4 13 -2 38|c 0 9,2 8.4,4 9|n 0 12,2 9,4 12|w 0 24|s 0 0|u 0 0|R 0 -14 9 0|L 0 13 -7 0",
-                Go = "h 0 -6 18 16,.04 -4 18 15,.09 27 3 26,.2 26 4 26,.36 -6 19 22|b 0 160 -10,.09 0 -5,.2 0 0,.36 120 -10|l 0 12 -8 34,.09 -10 -16 26,.2 -8 -16 26,.36 13 -2 38|g .3 0,.34 1|c 0 7,.09 12,.2 11,.36 9|n 0 18,.09 38,.2 34,.36 12|w 0 40,.09 -34,.2 -30,.36 24|s 0 0|u 0 0"
-                    + "|R 0 -6 6 0,.09 -17 8 0,.36 -14 9 0|L 0 10 -6 5,.09 18 -7 0,.36 13 -7 0",
-                End = "g 0 1,.3 1,.34 0|h 0 -8 20 22,.4 13 14 31|b 0 120 -10,.4 -10 20|l 0 10 -4 48,.03 10 -4 50,.09 20 -10 20,.26 18 -11 19,.45 -4 -22 38|c 0 6,.09 12,.26 11,.45 0|n 0 0,.09 30,.26 26,.45 4|w 0 30,.09 -14,.45 10|s 0 0|u 0 0|R 0 -14 9 0,.3 -12 8 0,.45 0 1.5 0|L 0 13 -7 0,.3 12 -6 0,.45 5 -4 10",
+                Hold = "h 0 24 14 27,.3 23 -10 38,.6 20 -18 40,.9 24 -4 28,1.2 24 14 32,1.5 25 -8 36,1.8 24 14 27|b 0 30 0,.3 -30 20,.6 -50 20,.9 0 -10,1.2 30 10,1.5 -30 20,1.8 30 0"
+                    + "|l 0 14 0 24,.15 4 -12 24,.3 14 -14 32,.45 4 -12 24,.6 12 -20 34,.75 4 -12 26,.9 14 -8 25,1.05 4 -12 24,1.2 14 2 28,1.35 4 -12 24,1.5 15 -12 32,1.65 4 -10 24,1.8 14 0 24"
+                    + "|c 0 9,.3 6,.6 5,.9 9,1.5 8,1.8 9|n 0 16,.3 10,.6 6,.9 20,1.5 14,1.8 16|w 0 14,.3 -26,.6 -38,.9 0,1.2 24,1.5 -28,1.8 14|s 0 7,.3 -8,.6 -10,.9 0,1.2 8,1.5 -8,1.8 7|g 0 0|u 0 0|R 0 -13 9 0|L 0 13 -7 0",
+                Go = "h 0 4 16 44,.12 0 12 54,.2 -2 10 55,.3 22 4 5,.58 21 5 5,.76 24 8 44,1.05 24 8 42|b 0 90 60,.2 120 70,.3 0 -30,.58 0 -30,.76 0 60|l 0 10 -8 34,.2 14 -10 30,.3 6 -18 20,.58 6 -18 20,.76 -6 -18 30"
+                    + "|c 0 2,.2 -2,.3 15,.58 14,.76 4,1.05 5|n 0 0,.2 -16,.3 50,.58 46,.76 -2|w 0 0,.2 20,.3 -14,.58 -14,.76 -18|s 0 0|u .08 0,.2 9,.3 0|g 0 0|R 0 -6 5 0,.2 -4 4 6,.3 -15 9 0,.58 -15 9 0,.76 -11 8 0|L 0 8 -6 0,.2 6 -5 8,.3 12 -8 0",
             },
             [WeaponId.TwinTessen] = new NjAlt  // wound down and round like a spring; let go, it's up in the air and round
             {
@@ -102,6 +101,7 @@ namespace Arena
                 case WeaponId.FumaShuriken: return Mathf.Repeat((Game.FumaBaseAng(p, p.FumaClock) - p.Aim) / MathX.Tau, 1f) * 4f;
                 case WeaponId.TwinTessen: return Mathf.Clamp01(p.TtCharge / Game.TtChargeFull) * (1f - 0.03f * (0.5f + 0.5f * Mathf.Sin(now * 50f)));
                 case WeaponId.Nunchaku: return now * 2.6f % 2f;
+                case WeaponId.Ofuda: return now % 1.8f;
                 default: return now % 4f;
             }
         }
@@ -134,12 +134,6 @@ namespace Arena
             var a = NjAltOf(p);
             if (a == null)
                 return null;
-            if (p.Weapon.Id == WeaponId.Ofuda)  // (the charm it threw is on its way, or stuck and burning down)
-            {
-                b.Charm = now - b.CharmAt < 0.95f;
-                foreach (var z in game.Zones.Values)
-                    b.Charm |= z.Kind == ZoneKind.BlastOfuda && z.Owner == p.Id;
-            }
             bool on = NjAltOn(p, b), was = fresh ? on : b.AltOn;
             b.AltOn = on;
             NjMove move = null;
@@ -173,15 +167,12 @@ namespace Arena
                     }
                     break;
                 case WeaponId.Ofuda:
-                    if (b.AltThrew && b.Threw > b.Took)
+                    var gate = ToriiOf(p);  // (SerpentMoves.cs)
+                    if (gate != null && gate.Id != b.Gate && gate.Duration - gate.T < 0.25f)
                     {
-                        b.Took = b.Threw; b.AltThrew = false;
-                        age = now - b.Threw + a.Leaves - NjSnap;
-                        b.Charm = b.AltOn = true; b.CharmAt = now;
+                        b.Gate = gate.Id; age = gate.Duration - gate.T;
                         return a.Go.Clip;
                     }
-                    if (was && !on)
-                        move = a.End;
                     break;
                 case WeaponId.DragonFangKunai:  // (a jump onto its mark; a mate's place and mark needn't come together)
                     if (!fresh && now - b.MarkAt < 0.3f && p.Pos.CloserThan(b.Mark, 40f) && p.Pos.FartherThan(b.MarkBy, 40f))

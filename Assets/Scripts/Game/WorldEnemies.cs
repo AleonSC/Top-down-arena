@@ -189,8 +189,8 @@ namespace Arena
                 case ZoneKind.SmokeShell:  // a Smoke Bomb gadget's smoke (GrenadeLauncherLook.cs)
                     DrawGlSmoke(z, t);
                     return;
-                case ZoneKind.BlastOfuda:  // a Blast Ofuda stuck to an enemy or lying lit, its fuse burning (OfudaLook.cs)
-                    DrawBlastOfuda(z, t);
+                case ZoneKind.ToriiGate:  // the Ofuda's Torii Gate: its marks on the floor; what stands is drawn by SerpentDraw (Views/Models/SerpentMoves.cs)
+                    ToriiFloor(z);
                     return;
                 case ZoneKind.Sanctum:  // a shining dome
                     if (fxOn)
