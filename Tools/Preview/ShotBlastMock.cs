@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // BLASTCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; blastmock.sh runs it, 1 player): the Blood Blast's rework acted out by the real figure and enemies in the real arena
 // (BlastMocks below): a move (BlastMocks.Moves) by itself, or a list of them in BlastMocks.Shows played into each other (`show-<alt>`: the chain, then that Alt).
-// A mockup: nothing but `today` is played by the game's rules; Docs/BloodBlastRework.md says what each move is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock, the hits).
+// A mockup: nothing but `today` is played by the game's rules; Docs/BloodBlastRework.md says what each move is. It borrows the shared stage (ShotMockKit.cs: LightMock, the hits).
 // blastmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it. The blood itself: ShotBlastBlood.cs.
 static partial class Shot {
   static bool BlastClip(string name, Action frame) {

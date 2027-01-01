@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Imp Caller's imps in the 3D view (rules: Core/ImpCaller.cs; Docs/ImpCallerRework.md; its mockup: Tools/Preview/ShotImpMock.cs).
+    /// The Imp Caller's imps in the 3D view (rules: Core/ImpCaller.cs; Docs/ImpCallerRework.md).
     ///   Thrown, flung   out of your hand in an arc, claws out, fire behind it
     ///   Clinging        on its enemy's back (the next ones on its head, its shoulders, its chest), biting; snapped: it cheers, swells and glows
     ///   Dancing         round you hand in hand, leaning out as they go faster, in a ring of fire

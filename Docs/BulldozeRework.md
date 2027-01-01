@@ -2,7 +2,7 @@
 
 **Status: built: `downs`, Three Downs.** Rules `Core/Bulldoze.cs`, look `Game/Views/Models/BulldozeMoves.cs`, suite `bulldoze`; the other options aren't in the game. Pick page: https://claude.ai/artifact/9KVXHCpDzG7T2sDyxdjmpQ (picks in its `db`, collection `picks`)
 
-Clips: `Tools/Preview/bullmock.sh 1 <id> ...` (`ShotBullMock.cs`; preview only).
+The mockups' code is gone (git history has it).
 
 ## As built
 

@@ -167,7 +167,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # WYVERN=<s> (the Tank Summoner's Wyvern Staff that long into a loop: hovering with its gale until 1.0 s, then Fire held; WYALT=1: the Wyrm Slam at 1.0 s instead; mode hud).
 # TESSEN=<s> (the Healer Ninja's Twin Tessen that long into the Paper Crane, Fire held: steps about 0, 0.8, 1.7, 2.8, 3.9 s; TTALT=1: the Swallow Dance; TTBREEZE=100; the 3D view as a clip: tesmock.sh);
 # HEARTFLAIL=<s> (the Healer Hemomancer's Heart Flail that long in; HFMODE=swing|smash|catch|spin|throw|rupture|burst: a click, three clicks, enemies too close, Fire held, Alt (Open Heart), Alt again at 1.3 s, the beat at 180 for a Cardiac Burst; mode hud; HeartFlailLook.cs).
-# WINDCLASH=<s> (the Tank Elementalist's Wind Clash that long into Gust's chain, Fire held; WCALT=1: Tailwind at 0; mode hud; WindClashLook.cs; windmock.sh's `game` plays both stances).
+# WINDCLASH=<s> (the Tank Elementalist's Wind Clash that long into Gust's chain, Fire held; WCALT=1: Tailwind at 0; mode hud; WindClashLook.cs).
 # STONESPEAR=<s> (the Elementalist DPS Stonespear that long into the mockup's loop: slam at 0, throws at 1.3 and 1.85 s, Alt volley at 2.6 s; SSMOVE=1 walking down (the spears trail); SSTECT=1 with Tectonic; mode hud; StonespearLook.cs).
 # THROWN=<weapon>:<bullet kind>[:<aim, rad>],... (each weapon in a stand-in player's hands with that shot of it in flight, THROWNAT=<s> flown, 0.2; mode hud; Game/Views/Models/ShotModels.cs).
 # GRENADE=<s> (the Tank Soldier's Grenade Launcher that long into a fight: fire held at a pack GLAT px ahead; GLSMOKE=1 Danger Close, then fire; GLSWAP=1 Danger Close only; GLIDLE=1; mode hud; GrenadeLauncherLook.cs).

@@ -42,8 +42,6 @@ namespace Arena
                 || Game.RocketOn(p) || Game.FoamOn(p) && !(PvHeroes && HeroBlender) || Game.TankOn(p) && !(PvHeroes && HeroBlender && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
                 return false;
             int role = Mathf.Min((int)p.Role, 2);
-            if (tankLookMock >= 0 && role == 0)
-                return false;
             if (PvHeroes && MsHeroOff(p.Disp, p.Def.BodyR))
                 return true;
             var id = p.Weapon.Id;

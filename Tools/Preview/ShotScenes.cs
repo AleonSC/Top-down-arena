@@ -1503,8 +1503,7 @@ static partial class Shot {
     SpriteStaffScene();  // SPRITESTAFF=<s> [SPRITEPATH=<file>] (ShotSpriteStaff.cs)
     HeliScene();  // HELI=<s since the cast> [HELICAP=1] [FXOFF=1] (ShotHeli.cs)
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
-    DigiScene();  // DIGI=<0-4> [DIGIT=<s>] (ShotDigital.cs)
-    TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
+    DigiScene();  // DIGI=1 [DIGIT=<s>] (ShotDigital.cs)
     ScatFireScene();  // SCATFIRE=<s> (ShotScatterFire.cs)
     ShockNadeScene();  // SHOCKNADE=<s> (ShotShockGrenade.cs)
     ChaliceScene();  // CHALICE=<s since the cast> [FXOFF=1] (ShotChalice.cs)
@@ -2181,7 +2180,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // WINDCLASH=<s>: the Tank Elementalist's Wind Clash (Core/WindClash.cs, Game/WindClashLook.cs) that long into Gust's chain, Fire held from 0:
-    // Twin Palms, Scythe Kick at 0.46 s, Updraft at 1 s, Point Blank at 1.64 s. WCALT=1: Alt (Tailwind) at 0 instead. Both chains and switches: windmock.sh's `game`.
+    // Twin Palms, Scythe Kick at 0.46 s, Updraft at 1 s, Point Blank at 1.64 s. WCALT=1: Alt (Tailwind) at 0 instead.
     if (Environment.GetEnvironmentVariable("WINDCLASH") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();

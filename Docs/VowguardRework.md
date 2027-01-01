@@ -14,8 +14,8 @@ in the game is `Docs/Vowguard.md`; this page is the record of the mockups.
 new ones, watch it play move after move, and watch both stances with the Alt switch. The picks are in the page's db:
 `chains/valor`, `chains/sanctuary` (`steps`), `chains/switch` (`id`), `chains/note` (`text`).
 It replaced a page of separate clips, which was too confusing; the owner had picked Slam and Snap, Rising Cut and Shield Toss
-there, and the builder starts from those. Clips: `Tools/Preview/vowmock.sh 1 mv-<VgMove> c-<name> ...`
-(today's moves are played by the game, the new ones are mockups). Numbers are first guesses.
+there, and the builder starts from those. The mockups' code is gone (git history has it).
+ Numbers are first guesses.
 
 | Id | Switch | To Sanctuary | To Valor | Limit |
 |---|---|---|---|---|

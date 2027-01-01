@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // EMBOLUSCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; embolusmock.sh runs it, 1 player): the Embolus Spears' rework acted out by the real figure, spears and enemies in the real
 // arena (EmbolusMocks below): a move (EmbolusMocks.Moves) by itself, or a list of them in EmbolusMocks.Shows played into each other. `today` is the weapon as it is, played by the game.
-// A mockup: nothing else is played by the game's rules; Docs/EmbolusSpearsRework.md says what each move is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock) and the Blood Brawler's blood (ShotBrawlerMock.cs).
+// A mockup: nothing else is played by the game's rules; Docs/EmbolusSpearsRework.md says what each move is. It borrows the shared stage and blood (ShotMockKit.cs: LightMock, Bw...).
 // embolusmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static bool EmbolusClip(string name, Action frame) {

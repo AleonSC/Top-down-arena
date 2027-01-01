@@ -1,6 +1,6 @@
 # Fuma Shuriken: Throw and Orbit stances (design)
 
-Status: the **second rework is built** (Jan 1, the section "As built"): two chains, and a move each way between them. The first one (Nov 2026, protocol 264) chose concept **C, Orbit**, below; of it the circle, the parry and Stolen Stars are left. Its mockup: [`Docs/Mockups/fuma-shuriken-rework.html`](Mockups/fuma-shuriken-rework.html)
+Status: the **second rework is built** (Jan 1, the section "As built"): two chains, and a move each way between them. The first one (Nov 2026, protocol 264) chose concept **C, Orbit**, below; of it the circle, the parry and Stolen Stars are left. Its mockup: `Docs/Mockups/fuma-shuriken-rework.html`
 (https://claude.ai/artifact/H5RR9Yhr9XyDDhQpC2iGC4), version 1. Concepts A (Recall & Buzzsaw) and B (Twin Halves) are in the
 same mockup and were not picked.
 
@@ -47,7 +47,7 @@ The owner picked **Reel In / Fling Off** and both chains as proposed.
 ## Second rework (the mockup, Jan 1)
 What was offered. Like the Lance and the Halberd: each stance gets a chain of its own, and one **tap** of Alt does a
 move that leaves you in the other stance. Pick page: <https://claude.ai/artifact/UdazwjwRYLoZU5a8SZ8jdg> (its db, collection `picks`: `reel`, `ride` or `normal`; `chain-throw`, `chain-orbit`).
-Clips: `Tools/Preview/fumamock.sh 1 <id> ...`, `show` for both chains with both changes. Damage is a first guess, set near today's 109 a second.
+The mockups' code is gone (git history has it). Damage is a first guess, set near today's 109 a second.
 
 | Id | Throw stance (violet) | What |
 |---|---|---|
