@@ -51,7 +51,7 @@ namespace Arena
             // Arcanist
             arcHits.Clear(); arrayRuns.Clear(); graspRuns.Clear(); grEchoes.Clear(); guardSince.Clear(); prisms.Clear(); prismReady.Clear(); shardHome.Clear(); tethers.Clear();
             // Summoner
-            broodPending.Clear(); dogmaBit.Clear(); octoArms.Clear(); rallyLeaps.Clear(); wispNovaHits.Clear(); InkLitAt.Clear(); InkTip.Clear(); InkTipDisp.Clear();
+            broodPending.Clear(); dogmaBit.Clear(); octoArms.Clear(); rallyLeaps.Clear(); treantActs.Clear(); wispNovaHits.Clear(); InkLitAt.Clear(); InkTip.Clear(); InkTipDisp.Clear();
             // boss loot
             coronaCd.Clear(); eyes.Clear(); lateDodges.Clear(); orbSplit.Clear(); pendingJaws.Clear(); salutes.Clear(); swallows.Clear(); totality.Clear(); wailCd.Clear();
             // enemies
