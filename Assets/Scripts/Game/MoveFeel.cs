@@ -117,9 +117,10 @@ namespace Arena
                     s.SV += FeelSquashLand;
                 s.Dashing = dashing;
                 SeeDodge(p, s, dashStarts);
-                if (dashing && s.GhostCd <= 0f && !(KsOn(p) && p.KusariMove != 0))  // (the Kusarigama's steps leave ink instead)
+                bool boosted = p.AdrenalineT > 0f && !fxReduced && s.Speed > 120f && !dashing;  // (an Adrenaline Shot: fewer, farther apart)
+                if ((dashing || boosted) && s.GhostCd <= 0f && !(KsOn(p) && p.KusariMove != 0))  // (the Kusarigama's steps leave ink instead)
                 {
-                    s.GhostCd = FeelGhostGap;
+                    s.GhostCd = dashing ? FeelGhostGap : FeelGhostGap * 2.6f;
                     for (int i = FeelGhostMax - 1; i > 0; i--)
                         s.Ghosts[i] = s.Ghosts[i - 1];
                     s.Ghosts[0] = new FeelGhost { Pos = p.Disp, T = juiceClock, Aim = p.Aim };
@@ -213,8 +214,10 @@ namespace Arena
                     continue;  // (still under you)
                 p.Disp = g.Pos;
                 p.Aim = g.Aim;
+                msGhost = i + 1;
                 DrawPlayerModel(p, p.Def.BodyR * (0.92f + 0.08f * f), t, col.WithAlpha(0.42f * f * (1f - i * 0.12f)));
             }
+            msGhost = 0;
             p.Disp = keepAt;
             p.Aim = keepAim;
         }

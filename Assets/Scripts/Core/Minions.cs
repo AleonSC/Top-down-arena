@@ -911,6 +911,16 @@ namespace Arena
                     TickClaymore(z, dt);  // Claymore.cs
                     continue;  // (nothing below applies)
                 }
+                if (z.Kind == ZoneKind.MendPulse)
+                {
+                    TickMendPulse(z);  // MendPulse.cs
+                    continue;  // (its own tick: nothing below applies)
+                }
+                if (z.Kind == ZoneKind.Medkit)
+                {
+                    TickMedkit(z, dt);  // Medkit.cs
+                    continue;  // (not a circle: nothing below applies)
+                }
                 if (z.Kind == ZoneKind.DecoyDummy)
                 {
                     TickDecoy(z, dt);  // DecoyDummy.cs

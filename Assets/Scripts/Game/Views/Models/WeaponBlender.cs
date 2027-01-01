@@ -266,7 +266,7 @@ namespace Arena
                 if (p.Weapon.Id == WeaponId.StaticShock)
                     MarkGunTip(p, 1, M3W((hr + hl) * 0.5f + V3(5f, 0f, 1f)));  // (its lightning starts between its palms: StaticShock3D.cs)
             }
-            pvJoin = p.Id + 1;
+            pvJoin = p.Id + 1 + msGhost * 100000;
             MsEnd(MsHeroKey(p.Id, 2), body.Aim, 0);
             pvJoin = 0;  // (nothing drawn, its weapon put away: what comes next isn't part of the body)
             WpEnd(keep);

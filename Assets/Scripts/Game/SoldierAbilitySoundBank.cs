@@ -105,27 +105,6 @@ namespace Arena
             Set(Sfx.BullSwing, swing, 0.05f);
             Set(Sfx.BullKick, kick, 0.05f);
 
-            // Adrenaline Shot: the auto-injector's click and hiss, two racing heartbeats, a rising whine.
-            var adren = Finish(Mix(
-                Tone(0.025f, Q, 2200f, 1600f, 0.4f, noise: 0.6f, lowpass: 0.6f, attack: 0.001f, decay: 2f),
-                Delay(SolHiss(0.14f, 0.3f, 0.45f, attack: 0.005f, decay: 1.5f), 0.02f),
-                Delay(SolThump(0.11f, 75f, 45f, 0.9f), 0.17f),
-                Delay(SolThump(0.11f, 80f, 48f, 0.75f), 0.29f),
-                Delay(Tone(0.4f, S, 500f, 1500f, 0.1f, attack: 0.15f, decay: 1.2f), 0.15f)), 0.65f);
-            Set(Sfx.AdrenalineShot, adren, 0.05f);
-
-            // Medkit: a plastic case tumbling through the air; bursting open, latches pop and the orbs plip out with a soft chime.
-            var toss = Finish(Mix(
-                Tone(0.25f, S, 500f, 200f, 0.4f, noise: 1f, lowpass: 0.18f, attack: 0.03f, decay: 1.6f),
-                Tremolo(Tone(0.2f, T, 900f, 800f, 0.08f, noise: 0.5f, lowpass: 0.4f, attack: 0.01f, decay: 1.5f), 16f, 0.8f)), 0.45f);
-            var burst = Finish(Mix(
-                Tone(0.04f, Q, 900f, 500f, 0.35f, noise: 0.5f, lowpass: 0.5f, attack: 0.001f, decay: 2f),
-                Delay(Tone(0.04f, Q, 1000f, 600f, 0.3f, noise: 0.5f, lowpass: 0.5f, attack: 0.001f, decay: 2f), 0.035f),
-                Plips(0.3f, 7, 0.3f, 900f, 1700f),
-                Delay(Bell(0.7f, 1046f, 0.18f), 0.05f)), 0.6f);
-            Set(Sfx.MedkitToss, toss, 0.05f);
-            Set(Sfx.MedkitBurst, burst, 0.05f);
-
             // Airstrike: a radio call-in and the flare's pop and fizz; then the jet screaming over (a Doppler swell and fall).
             var call = Finish(Mix(
                 SolRadio(2, 1400f, 0.09f),
@@ -182,14 +161,6 @@ namespace Arena
                 Tremolo(Tone(0.4f, S, 170f, 110f, 0.3f, noise: 0.3f, lowpass: 0.06f, attack: 0.02f, decay: 1.4f), 13f, 0.7f)), 0.55f);
             Set(Sfx.PoisonDartPuff, puff, 0.05f);
             Set(Sfx.PoisonDartSpread, spread, 0.08f);
-
-            // Mend Pulse: a warm wave rolling out: a soft low swell, a major triad blooming, sparkles rising.
-            var mend = Finish(Room(Mix(
-                Tone(0.6f, S, 196f, 262f, 0.5f, attack: 0.08f, decay: 1.6f),
-                Delay(Partials(0.8f, 523f, 0.3f, new[] { 1f, 1.26f, 1.5f, 2f }, new[] { 1f, 0.8f, 0.7f, 0.4f }, new[] { 1f, 0.9f, 0.8f, 0.6f }, 0.04f), 0.05f),
-                Tone(0.4f, S, 800f, 300f, 0.2f, noise: 1f, lowpass: 0.12f, attack: 0.04f, decay: 1.5f),
-                Delay(Plips(0.4f, 6, 0.12f, 1300f, 2200f), 0.15f)), 0.35f), 0.6f);
-            Set(Sfx.MendPulseWave, mend, 0.05f);
 
             // Fortress [U]: the dome slamming down round you: a sub-bass boom, steel ringing, a shimmering hum swelling over it.
             var fortress = Finish(Room(Mix(
@@ -389,9 +360,9 @@ namespace Arena
             Set(Sfx.FoamBreak, foamBreak, 0.08f);
             Set(Sfx.FoamSputter, sputter, 0.1f);
 
-            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarBreath, Sfx.RoarLion, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.BullSwing, Sfx.BullKick, Sfx.AdrenalineShot, Sfx.MedkitToss,
-                Sfx.MedkitBurst, Sfx.AirstrikeCall, Sfx.ClaymorePlant, Sfx.VestStrip, Sfx.PoisonDartPuff, Sfx.PoisonDartSpread,
-                Sfx.MendPulseWave, Sfx.HospitalRaise, Sfx.HospitalPack, Sfx.SafeRoomSeal, Sfx.SafeRoomUnseal, Sfx.SupplyLand,
+            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarBreath, Sfx.RoarLion, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.BullSwing, Sfx.BullKick,
+                Sfx.AirstrikeCall, Sfx.ClaymorePlant, Sfx.VestStrip, Sfx.PoisonDartPuff, Sfx.PoisonDartSpread,
+                Sfx.HospitalRaise, Sfx.HospitalPack, Sfx.SafeRoomSeal, Sfx.SafeRoomUnseal, Sfx.SupplyLand,
                 Sfx.SupplyPack, Sfx.ArmorLand, Sfx.ArmorVestsOut, Sfx.ArmorDon, Sfx.ArmorCrack, Sfx.RocketPodLand, Sfx.RocketTubeDrop,
                 Sfx.FoamBreak, Sfx.FoamSputter, Sfx.JuggShed);
             Jitter(0.1f, Sfx.JuggFlakPing, Sfx.RocketLaunch, Sfx.FoamSpray, Sfx.VestExpire);

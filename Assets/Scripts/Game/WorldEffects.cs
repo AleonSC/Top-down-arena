@@ -162,7 +162,9 @@ namespace Arena
             d[(int)FxKind.CoverFold] = (fx, f, t) => DrawCoverFoldFx(fx);  // DeployableCoverLook.cs
             d[(int)FxKind.ClaymoreBlast] = (fx, f, t) => DrawClaymoreBlastFx(fx);  // ClaymoreLook.cs
             d[(int)FxKind.RocketBlast] = (fx, f, t) => DrawRocketBlastFx(fx);  // RocketDropLook.cs
-            d[(int)FxKind.DecoyHit] = (fx, f, t) => DrawDecoyHitFx(fx);  // DecoyDummyLook.cs
+            d[(int)FxKind.AdrenalineDart] = d[(int)FxKind.DecoyBonk] = d[(int)FxKind.DecoyHit] = (fx, f, t) => { };  // drawn with the moves, like those below (Views/Models/HealerSoldierMoves.cs)
+            d[(int)FxKind.MedPill] = (fx, f, t) => DrawMedPillFx(fx);
+            d[(int)FxKind.MedPillLand] = d[(int)FxKind.PulseBeat] = d[(int)FxKind.PulseClose] = d[(int)FxKind.PulseFist] = (fx, f, t) => { if (!fxOn) DrawFxRing(fx, f, t); };
             d[(int)FxKind.DecoyPop] = (fx, f, t) => DrawDecoyPopFx(fx);  // DecoyDummyLook.cs
             d[(int)FxKind.DecoyFold] = (fx, f, t) => DrawDecoyFoldFx(fx);  // DecoyDummyLook.cs
             d[(int)FxKind.WindCatch] = (fx, f, t) => DrawWindCatch(fx);  // WindClashLook.cs
@@ -328,11 +330,6 @@ namespace Arena
 
         void DrawFxRing(Effect fx, float f, float t)
         {
-            if (IsMendPulse(fx))
-            {
-                DrawMendPulseFx(fx, f);  // MendPulseLook.cs
-                return;
-            }
             if (IsFrostNova(fx))
             {
                 return;  // drawn on the floor, under everything: DrawFrostNovaGround (FrostNovaLook.cs)

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// The Healer Soldier's Adrenaline Shot: goes to the living player closest to the cursor (you, alone), and for 8 s gives +30% speed,
-// +40% fire rate (not stacked with Overdrive) and 30% less damage. The capstone gives the nearest other ally within 250 px half a dose.
+// The Healer Soldier's Adrenaline Shot (Adrenaline.cs): one cast boosts you and every ally within 250 px at once, for 8 s: +30% speed,
+// +40% fire rate (not stacked with Overdrive) and 30% less damage. The capstone reaches 400 px and lasts 2 s longer.
 static partial class Program
 {
     static void AdrenalineTest(float dt)
@@ -29,14 +29,15 @@ static partial class Program
         Action<float> run = secs => Run(s, dt, secs, null, calm);
         Action<V2> use = at => { me.Slots[0].Charges = 1; cast.Invoke(g, new object[] { 1, 0, at, true }); };
         Func<Player, float> rate = p => (float)fireRate.Invoke(g, new object[] { p });
-        Action place = () => { me.Pos = new V2(300f, 450f); ally.Pos = new V2(800f, 450f); };
+        Action place = () => { me.Pos = new V2(300f, 450f); ally.Pos = client.Game.Players[2].Pos = new V2(500f, 450f); };
         calm(); place(); run(0.3f); place();
 
-        // Closest to the cursor wins, whoever that is.
+        // Both of you at once, wherever the cursor is.
         float baseSpeed = ally.Speed, baseRate = rate(ally), meSpeed = me.Speed, meRate = rate(me);
-        use(new V2(760f, 420f));
-        Console.WriteLine("  shot at the ally: ally {0:0.0} s, you {1:0.0} s", ally.AdrenalineT, me.AdrenalineT);
-        Check(ally.AdrenalineT > 7.9f && ally.AdrenalineT <= 8.01f && me.AdrenalineT == 0f, "the shot goes to the ally nearest the cursor, 8 s long");
+        use(new V2(900f, 420f));
+        Console.WriteLine("  one shot: ally {0:0.0} s, you {1:0.0} s", ally.AdrenalineT, me.AdrenalineT);
+        Check(ally.AdrenalineT > 7.9f && ally.AdrenalineT <= 8.01f && me.AdrenalineT == ally.AdrenalineT, "you and the ally within 250 px get it together, 8 s long");
+        Check(g.Effects.Count(e => e.Kind == FxKind.AdrenalineDart && (int)e.Pos2.Y == 1) == 2, "a dart goes to each, as a look");
         Check(Math.Abs(ally.Speed / baseSpeed - 1.3f) < 0.001f && Math.Abs(rate(ally) / baseRate - 1.4f) < 0.001f, "it gives +30% move speed and +40% fire rate");
         run(0.3f);
         Check(client.Game.Players[2].AdrenalineT > 7f, "the buff is replicated to the other players' screens");
@@ -50,10 +51,11 @@ static partial class Program
         Console.WriteLine("  40 damage: {0:0.0} with the shot, {1:0.0} without", buffedLoss, plainLoss);
         Check(plainLoss > 1f && Math.Abs(buffedLoss / plainLoss - 0.7f) < 0.01f, "it cuts damage taken by 30%");
 
-        ally.Hp = ally.MaxHp; ally.InvulnT = 0f;
-        use(new V2(330f, 450f));
-        Check(me.AdrenalineT > 7.9f, "the cursor near you shoots yourself");
-        Check(ally.AdrenalineT == 0f, "and only the closest player gets it");
+        ally.Hp = ally.MaxHp; ally.InvulnT = 0f; me.AdrenalineT = 0f;
+        ally.Pos = new V2(600f, 450f);
+        use(ally.Pos);
+        Check(me.AdrenalineT > 7.9f && ally.AdrenalineT == 0f, "an ally farther than 250 px is left out");
+        place();
 
         // Overdrive doesn't stack with it: the bigger wins.
         float withShot = rate(me);
@@ -61,7 +63,7 @@ static partial class Program
         Check(Math.Abs(withShot / meRate - 1.4f) < 0.001f && Math.Abs(rate(me) / meRate - 2f) < 0.001f, "with Overdrive up, fire rate is the larger of the two (x2), not both (x2.8)");
         me.OverdriveT = 0f;
 
-        // A downed ally is skipped, even if the cursor is right on them.
+        // A downed ally is skipped, however near.
         me.AdrenalineT = 0f; ally.Downed = true;
         use(new V2(800f, 450f));
         Check(me.AdrenalineT > 7.9f && ally.AdrenalineT == 0f, "downed players are skipped");
@@ -90,17 +92,17 @@ static partial class Program
         Check(me.Downed && me.AdrenalineT == 0f, "going down ends the buff");
         me.Downed = false; me.Hp = me.MaxHp;
 
-        // Capstone: the nearest other ally within 250 px gets half a dose; one farther away gets nothing.
+        // Capstone: allies within 400 px, 2 s longer.
         place(); me.AdrenalineT = ally.AdrenalineT = 0f;
+        ally.Pos = new V2(650f, 450f);
+        use(me.Pos);
+        float plain = me.AdrenalineT;
+        Check(ally.AdrenalineT == 0f, "(350 px is out of a plain one's reach)");
+        me.AdrenalineT = 0f;
         me.MasteryXp[AbilityId.Adrenaline] = Game.MasteryXpFor[Game.MasteryMax - 1];
-        ally.Pos = new V2(450f, 450f);
         use(me.Pos);
-        float full = me.AdrenalineT, half = ally.AdrenalineT;
-        Console.WriteLine("  capstone, ally 150 px away: you {0:0.0} s, ally {1:0.0} s", full, half);
-        Check(full > 7.9f && Math.Abs(half - full / 2f) < 0.05f, "mastered: the nearest other ally within 250 px gets a half-length dose");
-        me.AdrenalineT = ally.AdrenalineT = 0f; ally.Pos = new V2(700f, 450f);
-        use(me.Pos);
-        Check(me.AdrenalineT > 7.9f && ally.AdrenalineT == 0f, "mastered: an ally farther than 250 px is left out");
+        Console.WriteLine("  capstone, ally 350 px away: you {0:0.0} s, ally {1:0.0} s", me.AdrenalineT, ally.AdrenalineT);
+        Check(me.AdrenalineT > plain + 1.9f && ally.AdrenalineT == me.AdrenalineT, "mastered: an ally 350 px away gets it too, and it lasts 2 s longer");
         me.MasteryXp.Remove(AbilityId.Adrenaline);
 
         host.Leave(""); client.Leave("");

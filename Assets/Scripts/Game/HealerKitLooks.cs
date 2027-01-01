@@ -2,15 +2,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Healer's new pair (Docs/Mockups/soul-lantern.html look B, Docs/Mockups/deployable-medkit.html look A).
-    /// Soul Lantern: a small iron cage round a cold teal flame, a ghostly ribbon to the player it is linked to, and
-    /// flames that are twisting wisps (the shots themselves are drawn by the wisp shot). Deployable Medkit: a white
-    /// first-aid case with a red cross tumbling through the air, and the healing orbs it bursts into. Drawing only;
-    /// the link, heal and flames are SoulLantern.cs and the case and orbs are Medkit.cs.
+    /// The Healer's pair (Docs/Mockups/soul-lantern.html look B). Soul Lantern: a small iron cage round a cold teal flame, a ghostly
+    /// ribbon to the player it is linked to, and flames that are twisting wisps (the shots themselves are drawn by the wisp shot);
+    /// and the medic orbs a Field Hospital or a Supply Drop leaves. Drawing only; the link, heal and flames are SoulLantern.cs.
     public partial class ArenaApp
     {
         static readonly Rgba LanternTeal = new Rgba(0.47f, 1f, 0.88f), LanternIron = new Rgba(0.36f, 0.42f, 0.46f),
-            KitWhite = new Rgba(0.95f, 0.97f, 0.98f), KitRed = new Rgba(0.9f, 0.28f, 0.25f), KitGreen = new Rgba(0.35f, 1f, 0.55f);
+            KitGreen = new Rgba(0.35f, 1f, 0.55f);
 
         void DrawSoulLantern(Minion m, float t)
         {
@@ -59,29 +57,7 @@ namespace Arena
                 IndClock(m.Disp, 24f, 2f, LanternTeal.WithAlpha(0.45f * fade), MathX.Clamp01(m.T / m.Duration), 28);
         }
 
-        /// The Deployable Medkit in flight: a first-aid case tumbling over its shadow.
-        void DrawMedkitShot(Bullet b, float t)
-        {
-            float flight = Mathf.Max(0.01f, b.Life0), k = 1f - MathX.Clamp01(b.Life / flight);
-            float lift = Mathf.Sin(k * MathX.Pi) * 70f;
-            V2 at = b.Pos + new V2(0f, -lift);
-            Circle(b.Pos + new V2(0f, 6f), 12f - 4f * lift / 70f, new Rgba(0f, 0f, 0f, 0.35f), 14);
-            float spin = k * 9f;
-            if (AbThing("Gadgets"))  // (Views/Models/AbilityEngines.cs)
-            {
-                AbMedkitShot(b, lift, spin);
-                return;
-            }
-            PvShotUp(lift);
-            V2.Axes(spin, out V2 dx, out V2 dy);
-            SetColor(KitWhite);
-            Quad(at - dx * 13f - dy * 10f, at + dx * 13f - dy * 10f, at + dx * 13f + dy * 10f, at - dx * 13f + dy * 10f);
-            Line(at - dx * 13f - dy * 9f, at + dx * 13f - dy * 9f, 2.5f, new Rgba(0.55f, 0.6f, 0.64f));
-            Line(at - dx * 7f, at + dx * 7f, 5f, KitRed);
-            Line(at - dy * 7f, at + dy * 7f, 5f, KitRed);
-        }
-
-        /// A medkit's orb (the Slate look, Dec 2026): a small kit box, a dark slab with green scanlines in a crisp green frame, a
+        /// A medic orb (a Field Hospital's, a Supply Drop's) (the Slate look, Dec 2026): a small kit box, a dark slab with green scanlines in a crisp green frame, a
         /// handle on top and a white first-aid cross, breathing through its glow, so it reads as a pickup you can walk to.
         void DrawMedOrb(Orb o, float t)
         {

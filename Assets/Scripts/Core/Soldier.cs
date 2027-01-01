@@ -104,9 +104,9 @@ namespace Arena
                 Apply = s => s.GrenadeRadiusMult += 0.5f },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Claymore, MaxStacks = 2, Name = "Shaped Charge", Desc = "Claymore's blast deals 40% more damage",
                 Apply = s => s.ClaymoreDmgMult += 0.4f },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Medkit, MaxStacks = 2, Name = "Field Surgeon", Desc = "Medkit bursts into 3 more orbs, and each heals 5 more",
-                Apply = s => { s.MedkitExtraOrbs += 3; s.MedkitHealBonus += 5f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Kit = Arena.Kit.Soldier, MaxStacks = 2, Name = "Quartermaster", Desc = "Health and medkit orbs you pick up heal 30% more, and your 2nd, 3rd and 4th abilities recharge 10% faster",
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Medkit, MaxStacks = 2, Name = "Field Surgeon", Desc = "Medkit fires 1 more pill, and each pill heals 10 more",
+                Apply = s => { s.MedkitExtraPills += 1; s.MedkitHealBonus += 10f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Kit = Arena.Kit.Soldier, MaxStacks = 2, Name = "Quartermaster", Desc = "Health orbs you pick up heal 30% more, and your 2nd, 3rd and 4th abilities recharge 10% faster",
                 Apply = s => { s.OrbHealMult += 0.3f; s.BonusCdMult *= 0.9f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Scattergun }, MaxStacks = 2, Name = "Point Blank", Desc = "The Scattergun's close-range double damage reaches 30% farther, and its shove is 30% harder",
                 Apply = s => { s.PointBlankReachMult += 0.3f; s.ScatterShoveMult += 0.3f; } },
@@ -146,9 +146,9 @@ namespace Arena
             },
             new AbilityDef
             {
-                Id = AbilityId.MendPulse, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0, Instant = true,
-                Name = "Mend Pulse", Cooldown = 10f, Desc = "Heal everyone nearby and revive downed allies.",
-                Capstone = "Also erases enemy bullets within its range.",
+                Id = AbilityId.MendPulse, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0,
+                Name = "Mend Pulse", Cooldown = 10f, Desc = "A heartbeat line runs round you: each beat heals an ally or hits an enemy. When it closes, it heals everyone inside and revives the downed.",
+                Capstone = "As it closes, it also erases enemy bullets inside.",
                 Bot = b => b.AllyHurt,
             },
             new AbilityDef
@@ -215,22 +215,22 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Adrenaline, Kit = Kit.Soldier, Role = Role.Healer, Choice = 1,
-                Name = "Adrenaline Shot", Cooldown = AdrenalineCooldown, Desc = "Boost a player's speed and fire rate and cut their damage taken.",
-                Capstone = "Also gives the nearest other ally within 250 px a half-length (4 s) dose.",
+                Name = "Adrenaline Shot", Cooldown = AdrenalineCooldown, Desc = "A shot for you and a dart for every ally near: you all run faster, shoot faster and take less damage.",
+                Capstone = "Reaches allies within 400 px, and lasts 2 s longer.",
                 Bot = b => b.HaveTarget,
             },
             new AbilityDef
             {
                 Id = AbilityId.Medkit, Kit = Kit.Soldier, Role = Role.Healer, Choice = 2,
-                Name = "Deployable Medkit", Cooldown = MedkitCooldown, Desc = "Throw a medkit that bursts into health orbs anyone can grab.",
-                Capstone = "Bursts into 9 orbs worth 20 health each.",
+                Name = "Deployable Medkit", Cooldown = MedkitCooldown, Desc = "The case opens into a mortar. It fires pills that heal allies, pick up the downed or hit enemies, then a giant one at your cursor.",
+                Capstone = "Fires 5 pills before the giant one.",
                 Bot = b => b.AllyHurt,
             },
             new AbilityDef
             {
                 Id = AbilityId.DecoyDummy, Kit = Kit.Soldier, Role = Role.Healer, Choice = AbilityDef.Fourth, ExtraCharges = DecoyCharges - 1,  // the lobby's 4th choice (DecoyDummy.cs)
-                Name = "Decoy Dummy", Cooldown = DecoyCooldown, Desc = "Throw an inflatable soldier that enemies shoot at instead of you.",
-                Capstone = "Dummies have 50% more health, and the confetti blast reaches 130 px.",
+                Name = "Decoy Dummy", Cooldown = DecoyCooldown, Desc = "Put down an inflatable soldier. Enemies near it run over and beat it up, and it swings back at them.",
+                Capstone = "Dummies have 50% more health and hit back twice as hard.",
                 Bot = b => b.Danger || b.NearEnemies >= 3,
             },
             new AbilityDef

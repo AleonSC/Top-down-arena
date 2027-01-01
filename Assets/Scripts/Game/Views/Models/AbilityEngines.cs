@@ -606,16 +606,6 @@ namespace Arena
             return true;
         }
 
-        /// The Deployable Medkit in flight, `lift` px up: a first-aid case tumbling.
-        void AbMedkitShot(Bullet b, float lift, float spin)
-        {
-            if (!MsThingBegin(EngineThings + 600000 + (b.Id & 0xffff), b.Pos, b.Vel.Angle, 1.33f, KitGreen, 16f, FormPose(spin), 1f, 0f, lift + 7f))
-                return;
-            if (BmAb("Gadgets"))
-                BmHang("medkit", BmBone.Root.Turn(Vector3.zero, spin, spin * 0.35f));
-            MsThingEnd();
-        }
-
         /// The Field Hospital's shrine (and a map's): stone steps and lit posts, the cross turning over them; grey and still once you've had yours.
         void AbShrine(V2 c, bool used, Rgba ink, float pulse, float t)
         {

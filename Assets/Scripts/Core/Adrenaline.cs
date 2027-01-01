@@ -4,33 +4,26 @@ namespace Arena
 {
     public partial class Game
     {
-        /// The Healer Soldier's Adrenaline Shot: the living player closest to the cursor (you, if alone) gets AdrenalineTime
-        /// seconds of faster movement (Player.Speed), faster fire (FireRate) and less damage taken (Combat.cs).
-        /// Mastered, the nearest other ally within AdrenalineSplashRange gets a short dose too.
-        void Adrenaline(Player p, V2 cursor, bool cap, float pw)
+        /// The Healer Soldier's Adrenaline Shot ("Booster Shots", Docs/HealerSoldierRework.md): one into your own chest and a dart to every ally within
+        /// AdrenalineReach px. Each gets AdrenalineTime seconds of faster movement (Player.Speed), faster fire (FireRate) and less damage taken
+        /// (Combat.cs), all at once. Mastered, it reaches AdrenalineReachMastered px and lasts AdrenalineMasteredTime s longer. Nothing to enemies.
+        /// Each one it reaches is sent as a FxKind.AdrenalineDart (from the caster, to player Pos2.X; Pos2.Y the caster), whose look is
+        /// Game/Views/Models/BoosterMoves.cs's and, while it lasts, Game/AdrenalineLook.cs's.
+        void Adrenaline(Player p, bool cap, float pw)
         {
-            Player to = p;
+            float time = (AdrenalineTime + (cap ? AdrenalineMasteredTime : 0f) + p.Stats.AdrenalineBonusTime) * pw, reach = cap ? AdrenalineReachMastered : AdrenalineReach;
             foreach (var q in Players.Values)
-                if (!q.Downed && q.Pos.DistanceSq(cursor) < to.Pos.DistanceSq(cursor))
-                    to = q;
-            float time = (AdrenalineTime + p.Stats.AdrenalineBonusTime) * pw;
-            Inject(to, time, p);
-            if (!cap)
-                return;
-            Player other = null;
-            foreach (var q in Players.Values)
-                if (q != to && !q.Downed && q.Pos.WithinReach(to.Pos, AdrenalineSplashRange) && (other == null || q.Pos.DistanceSq(to.Pos) < other.Pos.DistanceSq(to.Pos)))
-                    other = q;
-            if (other != null)
-                Inject(other, time * AdrenalineSplashTime, p);
+            {
+                if (q.Downed || Jailed(q) || q != p && !q.Pos.WithinReach(p.Pos, reach))
+                    continue;
+                q.AdrenalineT = Math.Max(q.AdrenalineT, time);
+                if (q != p)
+                    castHits++;
+                BroadcastFx(FxKind.AdrenalineDart, p.Pos, new V2(q.Id, p.Id), AdrenalineGold, reach, AdrenalineFxTime, Sfx.None);  // (its sounds: HealerSoldierMoves.cs)
+            }
         }
 
-        void Inject(Player to, float time, Player by)
-        {
-            to.AdrenalineT = Math.Max(to.AdrenalineT, time);
-            if (to != by)
-                castHits++;
-            BroadcastFx(FxKind.Ring, to.Pos, new Rgba(1f, 0.31f, 0.35f), 60f, 0.5f, Sfx.AdrenalineShot);
-        }
+        public static readonly Rgba AdrenalineGold = new Rgba(1f, 0.62f, 0.1f);
+        public const float AdrenalineFxTime = 1f;
     }
 }

@@ -43,6 +43,7 @@ namespace Arena
             {
                 DzFeel();
                 CvFeel();  // your fist or palm bringing up your cover (RampartMoves.cs)
+                MdcFeel();  // the Healer Soldier's four (HealerSoldierMoves.cs)
             }
         }
 

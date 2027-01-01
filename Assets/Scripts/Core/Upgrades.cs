@@ -316,7 +316,7 @@ namespace Arena
         public float BatDmgMult = 1f, BatBonusTime;                        // Bat Swarm: Blood Bats
         public float HydraSlow, HydraBonusTime;                            // Hydra: Venom Glands
         public float ScentBonusTime; public int ScentStartBonus;           // Alpha Call: Pack Leader
-        public int MedkitExtraOrbs; public float MedkitHealBonus;          // Medkit: Field Surgeon (Soldier)
+        public int MedkitExtraPills; public float MedkitHealBonus;          // Medkit: Field Surgeon (Soldier)
         // Class cards (Kit; Docs/UpgradePools.md step 6)
         public float OrbHealMult = 1f, BonusCdMult = 1f;                   // Soldier: Quartermaster (orbs you pick up; 2nd, 3rd or 4th cooldowns)
         public float SurgeRate;                                            // Elementalist: Arcane Surge (fire rate for SurgeTime after a 1st ability cast)

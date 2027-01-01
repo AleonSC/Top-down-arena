@@ -7,7 +7,7 @@ Status: **built** (November 2026): every ability below has its own cues, in the 
 
 **Ability shots** (fixed, protocol 581): a bullet an ability spawns used to play the player's weapon sound (Combat.cs `ShotSound`).
 The host sends a shot's sound in `Msg.Spawn` when it isn't its kind's or weapon's own, so clients agree (test `abilityshots`). A shot spawned while casting is silent, and ability code sets `shotSfx = Sfx.X` around its `SpawnBullet` calls (then
-`shotSfx = null`) to give its shots a sound: Medkit, Ballista bolts, Hazard Foam globs, Astral Projection bolts,
+`shotSfx = null`) to give its shots a sound: Ballista bolts, Hazard Foam globs, Astral Projection bolts,
 Lightning Rod, Possess, Rocket Drop, Soul Lantern, Telekinetic Crush, Blade Fan, Stun Gun.
 
 Already unique: Attack Helicopter, Ceremonial Armor, Decoy Dummy, Deployable Cover, Deployable Turret, Dragon's Dogma,
@@ -16,7 +16,7 @@ Bullet Rain, Starburst, Turret, Shadow Step, Vanish, Blade Fan, Death Lotus.
 
 ## To do, by kit ([U] ultimate; G = only shared cues, B = borrows another's cues, S = silent)
 
-- **Soldier**: S Medkit (throw). G Adrenaline, Airstrike, Barrier, Bulldoze, Claymore, Mend Pulse, Poison Dart, Roar,
+- **Soldier**: G Adrenaline, Airstrike, Barrier, Bulldoze, Claymore, Mend Pulse, Poison Dart, Roar,
   Tactical Vest, Armor Drop [U], Field Hospital [U] (also the Engineer's Safe Room cast), Fortress [U], Juggernaut Suit
   [U], Lifeline [U], Supply Drop [U]. B Hazard Foam [U] (TankGasHiss), Rocket Drop [U] (LitTank*, KnuckleRocket).
 - **Knight**: S Leap Slam. G Aegis/Pilgrim's/War Standard [U], Bladed Dive, Caltrop Run, Cannon Call, Cavalry Call,
