@@ -40,5 +40,5 @@
 - The moons stay 1.5 s after the last press, then go one every 0.4 s. They wait while you hang in a Dead Weight.
 - **Dead Weight:** up from 0.18 s, down at 1.1 s (90) and 1.32 s (40), no Fire till 1.35 s. Who walks in goes up too. In the air every player's hits do +25%; the slam itself doesn't.
 - Heavies, bosses and what never moves take all of the damage and stay on the floor.
-- **Cards:** Event Horizon: the falling moons and the blast +40%, pull and blast 30% wider. Extra Projectile: one more enemy takes the blast at 60%. Area: the blast and Dead Weight's circle.
+- **Cards:** Event Horizon: the falling moons and the blast +40%, pull and blast 30% wider. Extra Projectile: one more enemy takes the blast at 80% (at 60% it added too little to a crowd). Area: the blast and Dead Weight's circle.
 - Hemorrhage and the Collapse stages are gone.

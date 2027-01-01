@@ -23,7 +23,7 @@ namespace Arena
         static readonly float[] bloodMoonFar = { 28f, 42f, 50f };                  // how far out of its edge each circles
         public const float ImplodeFall = 0.46f, ImplodeFxTime = 2.4f, ImplodeRest = 0.78f;  // the blast, s after the fourth press; the effect's life, the puddle with it; until you can hook again
         public const float ImplodeAreaR = 135f, ImplodePullR = 200f, ImplodePull = 60f, ImplodeThrow = 50f;
-        public const float ImplodeChain = 180f, ImplodeChainMult = 0.6f;
+        public const float ImplodeChain = 180f, ImplodeChainMult = 0.8f;
         const float ImplodeAir = 0.6f, BloodMoonNudge = 7f;
         static readonly Rgba ClRed = new Rgba(0.9f, 0.12f, 0.2f);
 
