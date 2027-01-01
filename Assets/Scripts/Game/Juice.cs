@@ -294,6 +294,7 @@ namespace Arena
             ClearNadeMoves();  // NadeMoves.cs
             ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
+            ClearBulldozeLooks();  // BulldozeMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
@@ -521,7 +522,7 @@ namespace Arena
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
-            UpdateTankLooks(t);  // Roar and Bulldoze kick the camera (TankLooks.cs)
+            UpdateTankLooks(t);  // Roar and Bulldoze kick the camera (TankLooks.cs, BulldozeMoves.cs)
             var me = game.Me;
 
             UpdateTombLook(t);  // GlacialTombLook.cs: remembers the enemy shots a Glacial Tomb is about to erase

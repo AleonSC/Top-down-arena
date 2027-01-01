@@ -1483,7 +1483,7 @@ static partial class Shot {
         me.Pos = new V2(800f, 450f); me.InvulnT = 1f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = me.AimAt }); gm.Update(1f / 60f);
       }
       me.Disp = me.Pos;
-      if (aid == AbilityId.Bulldoze) me.Disp = me.Pos + V2.FromAngle(me.Aim) * System.Math.Min(200f, 750f * System.Math.Min(ct, 0.35f));  // the charge itself is the player's own game; show how far it has got
+      if (aid == AbilityId.Bulldoze) me.Disp = me.Pos + V2.FromAngle(me.Aim) * (Game.BullMoves[0].Dist * System.Math.Min(1f, ct / Game.BullMoves[0].Time));  // the charge itself is the player's own game; show how far it has got
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }

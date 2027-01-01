@@ -1353,6 +1353,8 @@ namespace Arena
                 me.Parrying = false;
                 DashT = 0f;
             }
+            if (TickBullLocal(me, dt))  // in one of Bulldoze's charges: the gun is for hitting with (Bulldoze.cs)
+                firing = false;
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
             LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
@@ -1484,6 +1486,7 @@ namespace Arena
             {
                 bool pressed = held[slot] && !abilityWasDown[slot];
                 abilityWasDown[slot] = held[slot];
+                LocalBullKey(me, slot, ref pressed);  // Bulldoze: a press too soon waits for the charge to end (Bulldoze.cs)
                 if (AimPickSlot == slot)
                 {
                     if (pressed)
@@ -1614,12 +1617,13 @@ namespace Arena
                 bool sprayOut = SprayRelease(me, slot);  // Arterial Spray pressed again: the host closes the vein (ArterialSpray.cs)
                 bool wallOut = WallRelease(me, slot);  // Blood Wall pressed again: the host stops it (BloodWall.cs)
                 bool galeOut = GalePress(me, slot);  // Gale Wall pressed again: the host unleashes it (GaleWall.cs)
+                bool bullOut = BullPress(me, slot);  // Bulldoze pressed again: its next charge (Bulldoze.cs)
                 bool barrierOut = BarrierPress(me, slot);  // Barrier pressed again: the host sets it off (Barrier.cs)
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
-                if (!psOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                if (!psOut && !bullOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)
@@ -1702,10 +1706,7 @@ namespace Arena
                         break;
                     }
                     case AbilityId.Bulldoze:
-                        DashDir = V2.FromAngle(me.Aim);
-                        DashT = BulldozeTime;
-                        dashSpeed = BulldozeSpeed;
-                        target = ClampToArena(me.Pos + DashDir * BulldozeSpeed * BulldozeTime, me.Def.BodyR);  // where the charge ends
+                        target = LocalBull(me, slot);  // where the charge ends (Bulldoze.cs)
                         break;
                     case AbilityId.Airstrike:
                         target = ClampToArena(aimAt, AirEdgeInset);  // the flare lands anywhere in the arena (Airstrike.cs)
@@ -2047,6 +2048,7 @@ namespace Arena
                 TickFlow(p, dt);  // Flow.cs
                 if (p.BarrierT > 0f && ((p.BarrierT -= dt) <= 0f || p.BarrierBroke))
                     BarrierGoesOff(p);  // out of time, or shattered (Barrier.cs)
+                TickBull(p, dt);  // Bulldoze's charges (Bulldoze.cs)
                 p.InvulnT = Math.Max(0f, p.InvulnT - dt);
                 p.HitGraceT = Math.Max(0f, p.HitGraceT - dt);
                 p.PhaseShiftT = Math.Max(0f, p.PhaseShiftT - dt);  // Phase Shift (MoveSwaps.cs)
