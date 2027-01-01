@@ -24,7 +24,7 @@ static partial class Program
             Check(me.Slots[0].Id == AbilityId.Hydra, "the Summoner DPS's 2nd choice is Hydra");
             for (int f = 0; f < 360 && g.State != MatchState.Fighting; f++) Step(host, dt);
             var dummies = new List<Enemy>();
-            V2[] spots = { new V2(560f, 300f), new V2(560f, 450f), new V2(560f, 600f), new V2(640f, 450f) };
+            V2[] spots = { new V2(560f, 300f), new V2(560f, 450f), new V2(560f, 600f), new V2(400f, 250f) };  // (none behind another: a spit stops at the first one it meets)
             foreach (var sp in spots)
             {
                 var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, sp, 0f, 0, false });
