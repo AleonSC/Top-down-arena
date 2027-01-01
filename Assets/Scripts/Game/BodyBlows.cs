@@ -50,7 +50,7 @@ namespace Arena
                     break;
                 case FxKind.ArcBurst: case FxKind.BallBurst: case FxKind.BallLobBurst: case FxKind.BoneSlam: case FxKind.BumbleBurst: case FxKind.ChainCrack: case FxKind.ClaymoreBlast: case FxKind.EmbolusBlast: case FxKind.FanDownburst:
                 case FxKind.FtBurst: case FxKind.GraspBurst: case FxKind.GrimoireNova: case FxKind.HammerSlam: case FxKind.HeartBurst: case FxKind.KatanaBurst: case FxKind.LiveBlast: case FxKind.Meteor: case FxKind.NadeBlast:
-                case FxKind.OrbSpike: case FxKind.RocketBlast: case FxKind.Shockwave: case FxKind.StaticBurst: case FxKind.SupernovaBlast: case FxKind.LockUpBlast: case FxKind.WispTear:
+                case FxKind.OrbSpike: case FxKind.RocketBlast: case FxKind.Shockwave: case FxKind.StaticBurst: case FxKind.SupernovaBlast: case FxKind.LockUpBlast: case FxKind.VolleyBurst: case FxKind.WispTear:
                     break;
                 default:
                     return;

@@ -142,7 +142,7 @@ namespace Arena
             { WeaponId.GoreMortar, (g, me, t, dt) => Primed(t, dt, 6f, 2f, () => { var e = Dummy(g, me); if (e != null && g.Zones.Count == 0) g.AddZone(ZoneKind.BloodPool, me, e.Pos, Game.ClotPoolRadius, Game.ClotPoolTime); }) },  // Burst Pool on a pool round the dummy
             { WeaponId.LeechTendrils, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { foreach (var e in g.Enemies.Values) if (me.Grasp.Count < 3 && e.Hp > 0f) { me.Grasp.Add(e.Id); me.GraspCharge.Add(0.3f); } }) },  // Reel the dummies in
             { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 13f, 1.5f) },  // Blood Bond on a stand-in teammate (12 s cooldown)
-            { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // Outpour a filled reserve
+            { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // the Crimson Maw (8 s cooldown), with a filled reserve to spit
             { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy
             // --- Fourth weapons ---
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)

@@ -31,7 +31,6 @@ namespace Arena
         BlastReturn,
         BlastTide,
         Bleed,
-        BloodCoat,
         BloodFreeze,
         BloodMoons,  // the Implosion's fourth press (Pos = the enemy, Pos2 = (whose, its id), Radius = the blast's reach): its moons fall into it, and at Game.ImplodeFall it goes off (Core/Implosion.cs, Game/ImplosionLook.cs)
         BloodSeed,  // a Blood Garden seed flying from Pos to Pos2 over Dur (BloodGarden.cs, Game/BloodGardenLook.cs)
@@ -89,6 +88,7 @@ namespace Arena
         CoverBreak,
         CoverFold,
         CoverHit,
+        CrimsonMaw,  // the Sanguine Orb's Alt from its press (Pos = the Hemomancer, Pos2 = where the jaws rise, Radius = whose; Core/CrimsonMaw.cs, Game/Views/Models/SanguineMoves.cs)
         DeadWeight,  // its Alt, from the press (Pos = where, Pos2.X = whose, Radius = its size; Core/DeadWeight.cs, Game/DeadWeightLook.cs)
         DeathLotus,
         Debris,
@@ -167,7 +167,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
-        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 4 Outpour, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
@@ -328,6 +328,10 @@ namespace Arena
         VgStep,  // VgStep: one Vowguard step, drawn from its age (Pos = the knight, Pos2 = along the aim, Radius = their id * 100 + the VgMove, Dur = the move + Game.VgFxTail; Core/Vowguard.cs, Game/VowguardLook.cs)
         VgToss,  // VgToss: a leg of the thrown shield (Pos = from, Pos2 = to, Radius = their id * 10 + the phase, Dur = the flight)
         VgWall,  // VgWall: Rampart's wall of light for its life (Pos = its centre, Pos2 = along its aim at WallR, Radius = their id)
+        VolleyBurst,  // ...the Spike landing (Pos = where, Pos2.X = whose, Radius = its reach)
+        VolleyGift,  // ...blood on its way to someone (Pos = from, Pos2 = (their id, 0 the Spike's, 1 the Crimson Maw's clot, 2 its strand back to you), Radius = their size)
+        VolleyHop,  // ...a leg of the ball's way (Pos to Pos2, Radius = Game.BvUnpack's, Dur = the flight + Game.BvTail)
+        VolleySwing,  // the Sanguine Orb's Blood Volley (Core/BloodVolley.cs, Game/Views/Models/SanguineMoves.cs): a swing starting (Pos = the player, Pos2 = (their id, the step, Game.BvBroken = dropped), Radius = s until the palm meets the ball)
         VortexWisp,  // VortexWisp: an enemy shot swept away by a Vortex (Pos = where, Pos2 = the storm's middle, Radius = the shot's size, Color = its colour; Core/Vortex.cs, Game/VortexLook.cs)
         WallSplash,
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
@@ -609,6 +613,8 @@ namespace Arena
         CrimsonHarvestSplash,
         CrimsonHarvestThrob,
         CrimsonHarvestThrow,
+        CrimsonMaw,  // The Crimson Maw (CrimsonMaw.cs, SanguineSoundBank.cs): the slam, the jaws rising, three bites and the spit, all in one.
+        CrimsonMawClot,  // ...the clot landing on an ally.
         CrtLine,
         CrtPower,  // New run's CRT boot into the lobby (LobbyCrt.cs, PlayCrtEntryCues): power-on thump, a key per typed character, a beep per log line, the scan line's sweep, and the ready chime. Never sent.
         CrtReady,
@@ -1134,7 +1140,6 @@ namespace Arena
         SanctumGlassShatter,  // Knight ability (KnightAbilitySoundBank.cs)
         SanctumSigilBurst,
         SanctumSigilCast,  // Sanctum Sigil (ArcanistAbilitySoundBank.cs): the runes rising round you and one bursting.
-        SanguineOrbCast,
         SanguineRainEnd,
         SanguineRainPatter,
         SanguineRainSeed,
@@ -1317,6 +1322,11 @@ namespace Arena
         VestExpire,
         VestStrip,
         Victory,
+        VolleyBounce,
+        VolleyBurst,
+        VolleyReturn,
+        VolleyServe,  // The Sanguine Orb (BloodVolley.cs, SanguineSoundBank.cs): the throw; the smack back; the Spike's smack; off an enemy; it landing.
+        VolleySmack,
         VortexCast,
         VortexHum,
         VortexRelease,
@@ -1571,9 +1581,10 @@ namespace Arena
         public float BroodCd;                         // host: Brood Mother's next turret while hitting a boss (Combat.cs)
         public int BroodDue;                          // host: Brood Mother turrets to place behind you this tick
         public float BoltStore, BoltCd;               // host: Ricochet on hits that can't bounce, stored toward the next bounce bolt (Combat.cs)
-        public float BloodReserve;                    // Sanguine Orb: heal reserve charged by coating enemies (replicated, whole points)
+        public float BloodReserve;                    // Sanguine Orb: heal reserve filled by hitting enemies (replicated, whole points)
         public float CoatT;                           // coated in a Sanguine Orb's healing blood: heals while it lasts (replicated)
         public int CoatBy;                            // host: who coated them
+        public float CoatPower = 1f;                  // host: and how strongly (extra projectiles)
         public int Clot, ClotMax = 5;                 // Blood Lash: Clot stacks and the most it can hold (replicated)
         public float ClotT;                           // host: until the next Clot stack fades
         public readonly List<int> Chains = new List<int>();      // Blood Lash: the enemies chained (replicated; BloodLash.cs)

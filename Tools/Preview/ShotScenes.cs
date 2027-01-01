@@ -1526,7 +1526,7 @@ static partial class Shot {
     SiegeBellScene();  // BELL=<s since the cast> [BELLCAP=1] (ShotSiegeBell.cs)
     ClotCrystalsScene();  // CLOTCRYSTALS=<s since the cast> [CRYCAP=1] [CRYHURT=<0-1>] (ShotClotCrystals.cs)
     BloodTotemScene();  // TOTEM=<s since the last plant> [TOTEMCAP=1] (ShotBloodTotem.cs)
-    HemomancerAltsScene();  // HEMOALT=pool|reel|bond|outpour|snap [HEMOALTT=<s after the press>] (ShotHemomancerAlts.cs)
+    HemomancerAltsScene();  // HEMOALT=pool|reel|bond|snap [HEMOALTT=<s after the press>] (ShotHemomancerAlts.cs)
     ChakraScene();  // CHAKRA=<s since the cast> [CHAKRACAP=1] (ShotChakra.cs)
     AimPickScene();  // AIMPICK=<AbilityId>: an ability's ghost while aiming (ShotAimPick.cs)
     OctopusScene();  // OCTO=<s since the cast> [OCTOHP=<0-1>] or OCTOPICK=1 (ShotOctopus.cs)
@@ -3230,8 +3230,7 @@ static partial class Shot {
       foreach (var e in host.Game.Enemies.Values) { if (dk >= 3) break; e.Pos = e.Disp = me.Pos + V2.FromAngle(-0.5f + dk * 1.2f) * 110f; e.DazeT = 10f; e.Dazed = true; dk++; }
     }
     if (Environment.GetEnvironmentVariable("WEAPONS5") != null) {
-      // Four reworked weapons at once: a Fuma Shuriken mid-loop, a Sanguine Orb coating an enemy
-      // (and an ally coated in healing blood), Fireballs, and Arc Lightning going off.
+      // Reworked weapons at once: a Fuma Shuriken mid-loop, an ally coated in healing blood, Fireballs, and Arc Lightning going off.
       var sb5 = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
       var gm = host.Game; gm.Bot = false;
       me.Pos = me.Disp = new V2(260f, 300f);
@@ -3239,7 +3238,6 @@ static partial class Shot {
       var en = new System.Collections.Generic.List<Enemy>(gm.Enemies.Values);
       V2[] at = { new V2(820f, 260f), new V2(880f, 330f), new V2(760f, 640f), new V2(1150f, 600f), new V2(1260f, 640f) };
       for (int k = 0; k < en.Count && k < at.Length; k++) en[k].Pos = en[k].Disp = at[k];
-      if (en.Count > 2) gm.Effects.Add(new Effect { Kind = FxKind.BloodCoat, Pos = at[2], Pos2 = new V2(en[2].Id, 0f), Color = Defs.BulletColor(Defs.SanguineShot), Radius = en[2].Radius, Dur = Game.CoatTime, T = Game.CoatTime * 0.45f });
       me.CoatT = 3f;
       for (int k = 0; k < 2; k++) sb5.Invoke(gm, new object[] { Defs.FireballShot, new V2(300f + 120f * k, 560f + 30f * k), new V2(430f, 0f), 0f, 1.4f, 22f, 1, false, 0f });
       V2 arcFrom = new V2(960f, 760f);

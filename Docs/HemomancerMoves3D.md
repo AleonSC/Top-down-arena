@@ -17,7 +17,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Leech Tendrils | Leans into the grasp, yanks as it lets go |
 | Healer | Transfusion Darts | A kick for each dart |
 | | Vein Tether | Holds the beam with both hands |
-| | Sanguine Orb | Winds up and throws |
+| | Sanguine Orb | An overarm serve, a spinning smack, a leaping spike; the Crimson Maw: slams it down with both hands, then bites along with the jaws |
 | | Heart Flail | Turns and leans with the swing |
 | DPS | Needle Swarm | Leads the flock like a conductor; Alt: shuts the Iron Maiden by main force, wrings it and throws it open |
 | | Implosion | Hooks a moon out with its right, its left, then a whole turn; leaps and brings all three down with both fists. Dead Weight: floats, arms rising, and brings it all down |

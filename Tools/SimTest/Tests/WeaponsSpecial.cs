@@ -748,7 +748,7 @@ static partial class Program
         // Piercing Rounds on weapons without bullets that run out of pierce: each stack reaches 10% farther.
         var longer = new List<string>();
         bool allLonger = true;
-        foreach (var id in new[] { WeaponId.Flamethrower, WeaponId.FumaShuriken, WeaponId.AirCannon, WeaponId.RadiantOrb,
+        foreach (var id in new[] { WeaponId.Flamethrower, WeaponId.FumaShuriken, WeaponId.AirCannon, WeaponId.RadiantOrb, WeaponId.SanguineOrb,
             WeaponId.ChainLight, WeaponId.SpiritFan, WeaponId.Ofuda, WeaponId.ArcLightning, WeaponId.WispLantern, WeaponId.ImpCaller })
         {
             me.Weapon = Defs.Weapons.First(w => w.Id == id);
