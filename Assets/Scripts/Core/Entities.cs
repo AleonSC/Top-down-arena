@@ -879,17 +879,17 @@ namespace Arena
         NinjaStepCast,
         NinjaStepStrike,
         NinjaVanish,
-        NodBlock,
-        NodHiki,
+        NodBlock,  // The Nodachi (NodachiSoundBank.cs): each step (sent at the press, timed to its strikes), a cut landing, a shot blocked, a switch with no move. Sent.
+        NodEbb,
+        NodHikizuri,
         NodHit,
+        NodIssen,
+        NodKabuto,
         NodKasumi,
-        NodKesa,
-        NodMoon,
-        NodNagi,
-        NodNidan,
-        NodNuki,  // The Nodachi (NodachiSoundBank.cs): each step (sent at the press, timed to its strikes), a cut landing, a shot blocked, the stance switch. Sent.
-        NodSenbon,
-        NodTenchi,
+        NodKesagiri,
+        NodSurge,
+        NodSuriage,
+        NodTatsumaki,
         NodToGuard,
         NodToStorm,
         NodTsuka,
@@ -1777,7 +1777,7 @@ namespace Arena
         public byte NodStance;                 // Nodachi: 0 Arashi (Storm), 1 Mamori (Guard) (replicated; Nodachi.cs)
         public byte NodStorm, NodGuard;        // Nodachi: each stance's place in its combo, the step the next press plays (replicated)
         public byte NodCode, NodCount;         // Nodachi: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
-        public float NodT = 99f, NodSwitchCd;  // host only: since the last step, until the key switches again
+        public float NodT = 99f, NodSwitchCd, NodEbbCd, NodSurgeCd;  // host only: since the last step, until the key switches again, until each way's move is ready
         public byte VgStance;                  // Vowguard: 0 Valor, 1 Sanctuary (replicated; Vowguard.cs)
         public byte VgAtV, VgAtS;              // Vowguard: each stance's place in its chain, the step the next press plays (replicated)
         public byte VgMoveId = (byte)VgMove.None, VgCount;  // Vowguard: the last step's move and a count of steps (replicated)
