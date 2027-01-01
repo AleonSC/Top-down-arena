@@ -81,13 +81,14 @@ static partial class Program
         foreach (var id in new[] { WeaponId.Vowguard, WeaponId.TwinTessen, WeaponId.Nunchaku, WeaponId.BloodLash, WeaponId.BloodBlast, WeaponId.BoneGuard, WeaponId.VectorBlade, WeaponId.BulwarkBarrier })
             Check(Game.LightMeleeFeel(id) && Game.PlainMeleeFeel(id), id + " hits with a light weight");
         // The shove goes by the weapon's size: one normal hit of each, on something light.
-        var big = new[] { WeaponId.Nodachi }; var medium = new[] { WeaponId.BoStaff, WeaponId.Lightbringer }; var small = new[] { WeaponId.Rapier, WeaponId.TwinBlades, WeaponId.TwinTessen };
+        var big = new[] { WeaponId.Nodachi }; var medium = new[] { WeaponId.BoStaff, WeaponId.Lightbringer }; var small = new[] { WeaponId.TwinBlades, WeaponId.TwinTessen };
         foreach (var id in big.Concat(medium).Concat(small))
         {
             float want = big.Contains(id) ? 26f : medium.Contains(id) ? 18f : 10f, far = MeleeShove(id, dt);
             Check(Math.Abs(far - want) < 2f && Game.MeleeKnockBy(id) == want, id + ": a normal hit shoves " + want + " px (" + far.ToString("0.0") + ")");
         }
         Check(Math.Abs(MeleeShove(WeaponId.Halberd, dt) - 9f) < 1.5f, "the Halberd's moves have their own: its Sweep shoves 9 px");
+        Check(Math.Abs(MeleeShove(WeaponId.Rapier, dt) - 6f) < 1.5f, "so do the Rapier's: its Thrust shoves 6 px");
         // The bite: heard only when the swing lands, once for a sweep that lands in steps.
         foreach (var id in new[] { WeaponId.Halberd, WeaponId.Quarterstaff, WeaponId.Rapier, WeaponId.TwinTessen, WeaponId.BloodLash, WeaponId.BearTotem })
         {
