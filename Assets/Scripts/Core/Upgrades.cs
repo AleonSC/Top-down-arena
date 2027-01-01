@@ -360,7 +360,6 @@ namespace Arena
         public float CharmBurstMult = 1f, CharmHealMult = 1f;              // Ofuda: Blessed Paper
         public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)
         public float StarSkipMult = 1f;
-        public float StarStickCut, StarReturnMult = 1f;                    // the Shuriken's old sticking stars (Ninja.cs: nothing throws them now)
         public float BurstPushMult = 1f, CaltropBonusTime;                 // Katana: Honed Edge
         public float KunaiBlinkMult = 1f, KunaiMarkBonus;                  // Kunai: Shadow Mark
         public int FangBites;                                              // Dragon Fang Kunai: Dragon's Hunger (more bites a throw)

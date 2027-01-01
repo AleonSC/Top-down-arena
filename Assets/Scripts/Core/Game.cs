@@ -1915,7 +1915,6 @@ namespace Arena
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, crystals and chill
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade
             TickArcKnuckles(dt);  // ArcKnuckles.cs, ArcKnucklesChain.cs: the Chain Fist, coming down out of the air
-            TickStuckStars(dt);  // Ninja.cs: Shuriken stars falling out
             TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
             TickHealerKit(dt);   // KitWeapons.cs: Blast Ofudas, seeded enemies
             TickNimbus(dt);      // Nimbus.cs: rain under each cloud heals allies in it
