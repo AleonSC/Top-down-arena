@@ -99,9 +99,9 @@ namespace Arena
                 WeaponHurt(e, GreatFanDmg * p.Stats.DmgMult * power, p.Id);
                 if (n++ < FanHitFx)
                     BroadcastFx(FxKind.FanHit, e.Pos, new V2(p.Id, FanSteps), FanJade, e.Radius, FanHitTime, Sfx.None);
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                KnockEnemy(e, away * GreatFanThrow);
+                PushFoe(e, away * GreatFanThrow);
                 Launch(e, GreatFanAir, true);
             }
             foreach (var q in Players.Values)

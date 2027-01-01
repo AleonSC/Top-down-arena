@@ -174,7 +174,11 @@ namespace Arena
             foreach (int id in h.Caught)
             {
                 Enemy e;
-                if (TryFoe(id, out e) && e.Hp > 0f && !StaysDown(e))
+                if (!TryFoe(id, out e) || e.Hp <= 0f)
+                    continue;
+                if (StaysDown(e))
+                    RockBack(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * -RockHaul);
+                else
                     got.Add(e);
             }
             got.Sort((a, b) => a.Pos.DistanceSq(p.Pos).CompareTo(b.Pos.DistanceSq(p.Pos)));
@@ -200,7 +204,10 @@ namespace Arena
             foreach (var e in hits)
             {
                 if (StaysDown(e))
+                {
+                    RockBack(e, AwayFrom(e.Pos, p.Pos, dir) * RockHaul);
                     continue;
+                }
                 V2 rel = e.Pos - p.Pos;
                 float x = Dot(rel, dir) / w.Far, y = Dot(rel, side) / w.Far;
                 int best = -1;

@@ -95,8 +95,8 @@ namespace Arena
                     continue;
                 any = true;
                 WeaponHurt(e, dmg, p.Id);
-                if (e.Hp > 0f && !Heavy(e))
-                    KnockEnemy(e, (d > 1f ? (e.Pos - p.Pos) / d : V2.FromAngle(p.Aim)) * (SsSlamKnock * (0.5f + 0.5f * Math.Max(0f, 1f - d / r))));
+                if (e.Hp > 0f)
+                    PushFoe(e, (d > 1f ? (e.Pos - p.Pos) / d : V2.FromAngle(p.Aim)) * (SsSlamKnock * (0.5f + 0.5f * Math.Max(0f, 1f - d / r))));
             }
             Free(snap);
             p.Run.ShotsFired++;

@@ -97,8 +97,13 @@ namespace Arena
             r.Closed = true;
             foreach (var e in FoesInCircle(r.At, r.R, by: r.Owner))
             {
-                if (!Targetable(e) || e.Stand != null || StaysDown(e))
+                if (!Targetable(e) || e.Stand != null)
                     continue;
+                if (StaysDown(e))
+                {
+                    RockBack(e, (r.At - e.Pos) * CrimsonMawPull);
+                    continue;
+                }
                 r.Held.Add(e.Id);
                 KnockEnemy(e, (r.At - e.Pos) * CrimsonMawPull);
                 Stun(e, CrimsonMawSpit - CrimsonMawRise);

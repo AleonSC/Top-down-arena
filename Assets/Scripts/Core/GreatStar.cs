@@ -443,7 +443,10 @@ namespace Arena
                     ShotLands(b, e);
                 BroadcastFx(FxKind.StarHit, e.Pos, new V2(b.Owner, f.Back ? StarHitRideHome : StarHitRide), GreatStarInk, way.Angle, SkipStarFxTime, Sfx.ShurikenSkip);
                 if (StaysDown(e) || e.Hp <= 0f)
+                {
+                    RockBack(e, way * StarRideShove);
                     continue;
+                }
                 float side = way.Orthogonal().Dot(e.Pos - b.Pos) >= 0f ? 1f : -1f;
                 KnockEnemy(e, way.Rotated(-side * StarRideSide) * StarRideShove);
                 Launch(e, StarRideAir);

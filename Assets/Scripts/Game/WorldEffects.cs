@@ -237,6 +237,7 @@ namespace Arena
             d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar's floor look (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
             d[(int)FxKind.Repulse] = (fx, f, t) => DrawRepulseFx(fx, f);
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
+            d[(int)FxKind.RockBack] = (fx, f, t) => { };  // the figure rocks (RockBackLook.cs)
             d[(int)FxKind.BullCharge] = (fx, f, t) => DrawBulldoze(fx);  // flat; TankLooks.cs (3D: BulldozeMoves.cs)
             d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.IronLion] = (fx, f, t) => IlFlat(fx);  // the Tank Soldier's Roar (Views/Models/IronLion.cs)

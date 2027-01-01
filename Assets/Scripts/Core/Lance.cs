@@ -300,7 +300,10 @@ namespace Arena
             {
                 WeaponHurt(g, dmg, p.Id);
                 if (Heavy(g))
+                {
+                    PushFoeFrom(g, at, HoistKnock, r.Dir);
                     continue;
+                }
                 Stun(g, LanceBashStun);
                 if (g != e)
                 {
@@ -348,6 +351,8 @@ namespace Arena
                 e.ImpactBy = 0;
                 KnockEnemy(e, to - e.Pos);
             }
+            else
+                RockBack(e, dir * -RockHaul);
             p.LancePrimed = true;
             LanceHitCue(p, LanceMove.HookHaul, 1, true);
         }
@@ -447,6 +452,8 @@ namespace Arena
                     KnockEnemy(g, left * ImpactCarry);
                     g.ImpactBy = e.ImpactBy;
                 }
+                else
+                    RockBack(g, left);
                 e.KnockLeft = left * (1f - ImpactCarry);
                 e.KnockSpeed *= 1f - ImpactCarry;
                 WeaponHurt(e, dmg, e.ImpactBy - 1);

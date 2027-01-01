@@ -283,6 +283,7 @@ namespace Arena
         Ring,
         RingDanceEnd,  // RingDanceEnd: the imps let go of each other's hands (Pos2 = (the player's id, how many))
         RiotBlock,
+        RockBack,  // somebody too heavy to move pushed or pulled (RockBack.cs: Pos them, Pos2 (the way, their id), Radius how hard 0-1)
         RocketBlast,
         RodArc,
         RodBolt,
@@ -1148,6 +1149,7 @@ namespace Arena
         RoarBreath,  // the Tank Soldier's Roar (SoldierAbilitySoundBank.cs): the breath drawn in, then the iron lion's roar.
         RoarLion,
         RoarTaunt,
+        RockBack,  // somebody too heavy to move rocking back from a push (RockBack.cs; SoundBank.cs)
         RocketCall,
         RocketLaunch,
         RocketPodLand,

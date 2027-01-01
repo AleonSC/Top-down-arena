@@ -280,9 +280,9 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 ChalkHurts(p, b, e, AwayFrom(e.Pos, b.To, b.Dir), Sfx.None);
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                ShoveFrom(e, b.To, TigerShove, b.Dir);
+                PushFoeFrom(e, b.To, TigerShove, b.Dir);
                 Launch(e, TigerAir);
             }
             PropBlast(b.To, b.Radius, p.Id);
@@ -345,9 +345,9 @@ namespace Arena
                     if (!Targetable(e))
                         continue;
                     ChalkHurts(p, b, e, AwayFrom(e.Pos, b.At, b.Dir), Sfx.None);
-                    if (Heavy(e) || e.Hp <= 0f)
+                    if (e.Hp <= 0f)
                         continue;
-                    ShoveFrom(e, b.At, WhaleShove);
+                    PushFoeFrom(e, b.At, WhaleShove);
                     Launch(e, WhaleAir, true);
                 }
                 PropBlast(b.At, b.Radius, p.Id);

@@ -283,10 +283,8 @@ namespace Arena
                 FangHurt(p, o, hit * KnuckleThrowMult, e.Pos);
                 if (!o.Def.IsBoss)
                     Stun(o, KnuckleThrowStun);
-                if (Heavy(o))
-                    heavy = true;
-                else
-                    KnockEnemy(o, (AwayFrom(o.Pos, e.Pos, r.Dir) + r.Dir).Normalized() * KnuckleThrowKnock);
+                heavy |= Heavy(o);
+                PushFoe(o, (AwayFrom(o.Pos, e.Pos, r.Dir) + r.Dir).Normalized() * KnuckleThrowKnock);
             }
             if (!wall && !heavy && r.Flown < KnuckleThrowRange)
                 return true;

@@ -151,7 +151,9 @@ namespace Arena
             if (s.Sweep > 0)
             {
                 float room = e.Pos.DistanceTo(p.Pos) - e.Radius - p.Def.BodyR - 6f;
-                if (!Heavy(e) && room > 0f)
+                if (Heavy(e))
+                    RockBack(e, way * -BlastMotion.HookPull);
+                else if (room > 0f)
                     KnockEnemy(e, way * -Math.Min(BlastMotion.HookPull, room));
                 way = way.Orthogonal();  // (the way the blade goes)
             }
@@ -181,8 +183,8 @@ namespace Arena
             Daze(e);
             if (launch > 0f)
                 Launch(e, launch, again && e.Stand == null);
-            if (knock > 0f && !Heavy(e))
-                KnockEnemy(e, way * knock);
+            if (knock > 0f)
+                PushFoe(e, way * knock);
             p.MeleeGraceT = Math.Max(p.MeleeGraceT, MeleeContactGrace);
             BlastBlood(e, way, much, press);
             StackBlast(p, e, press);

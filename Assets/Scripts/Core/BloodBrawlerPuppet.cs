@@ -192,9 +192,9 @@ namespace Arena
                 BroadcastFx(FxKind.BsBlow, o.Pos, new V2(o.Id, p.Id), BsRed, BfCodeBash, BfBashFx, Sfx.BrawlerJab);
                 if (e != null)
                     BsHurt(p, e, dmg * PuppetHurt, -along);
+                PushFoe(o, last ? d * 46f + along * 34f : along * 46f);
                 if (Heavy(o))
                     continue;
-                KnockEnemy(o, last ? d * 46f + along * 34f : along * 46f);
                 if (last)
                     Launch(o, PuppetHop);
                 else
@@ -221,10 +221,12 @@ namespace Arena
                     continue;
                 V2 away = AwayFrom(o.Pos, at, V2.FromAngle(p.Aim));
                 BsHurt(p, o, dmg, away);
-                if (o == e || Heavy(o))
+                if (o == e)
+                    continue;
+                PushFoe(o, away * 40f);
+                if (Heavy(o))
                     continue;
                 Stun(o, PuppetCrashStun);
-                KnockEnemy(o, away * 40f);
                 Launch(o, PuppetHop);
             }
             p.PuppetSrc = 0;  // (let go)

@@ -33,8 +33,8 @@ namespace Arena
             Slow(e, GaleSlowFor, 1f - GaleSlow);
             V2 dir = b.Vel.IsZero ? b.Vel : b.Vel.Normalized();
             WindHit(e, dir);  // Wind.cs
-            if (!Heavy(e) && !IceFrozen(e))
-                KnockEnemy(e, dir * GaleWaveShove);
+            if (!IceFrozen(e))
+                PushFoe(e, dir * GaleWaveShove);
         }
     }
 }

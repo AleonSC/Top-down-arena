@@ -146,6 +146,8 @@ namespace Arena
                 return;  // (down a pit: Views/ThreeD/ThreeDFalls.cs)
             if (KtBodyLean(p))
                 return;  // (the Katana's and the Arc Knuckles' moves: Views/Models/KatanaMoves.cs)
+            if (SgBodyLean(p))
+                return;  // (Mag Dump, on a boss and flipping off it: Views/Models/SmgMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
             if (CmBodyLean(p))
@@ -213,8 +215,13 @@ namespace Arena
                 M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k * flat, w.Y * k * flat, c * wide));
                 return;
             }
-            if (FxCalm || PwLone || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f)
+            if (FxCalm || PwLone || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f && s.Rock.LengthSq < 1e-5f)
                 return;
+            if (s.Rock.LengthSq >= 1e-5f)
+            {
+                RockLean(e, s);  // (RockBackLook.cs)
+                return;
+            }
             M3Lean(Vector3.right, Vector3.up, new Vector3(s.Tip.X, s.Tip.Y, 1f - 0.3f * s.Tip.Length));
         }
 
