@@ -26,7 +26,6 @@ namespace Arena
             public float Clock = -99f, Feet = 0f;
             public V2 Disp;
             // as last seen
-            public readonly int[] Es = new int[2];
             public int Stage, Foe, Beats;
             public bool Wall, Spray, Sunk;
             // the blood
@@ -109,21 +108,6 @@ namespace Arena
                     b.Stage = p.Moons;
                     b.Foe = p.MoonFoe;
                     break;
-                case WeaponId.EmbolusSpears:
-                    for (int i = 0; i < 2; i++)  // (0 its left, 1 its right)
-                    {
-                        int was = b.Es[i], st = p.EsSt[i];
-                        b.Es[i] = st;
-                        if (first || st == was)
-                            continue;
-                        if (was == Game.EsInHand && Game.EsOut(st))
-                            HmPlay(p, i == 1 ? HmMove.SpearR : HmMove.SpearL);
-                        else if (st == Game.EsReturning)
-                            HmPlay(p, HmMove.Recall);
-                        else if (was == Game.EsReturning)
-                            HmPlay(p, i == 1 ? HmMove.CatchR : HmMove.CatchL);
-                    }
-                    break;
             }
         }
 
@@ -152,15 +136,9 @@ namespace Arena
                 case FxKind.BlastCut: case FxKind.BlastTide: case FxKind.BlastHit: case FxKind.BlastDrink:
                     VbSee(fx);  // (and its move: BloodBlastFxLook.cs)
                     break;
-                case FxKind.HemoAlt:
-                {
-                    int what = Mathf.RoundToInt(fx.Pos2.X);
-                    var p = BlbOwner(what / 16);
-                    var move = HmMove.TetherSnap;
-                    if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
-                        HmPlay(p, move, fx.T);
+                case FxKind.Heartline: case FxKind.Lamprey:
+                    VtSee(fx);  // VeinMoves.cs
                     break;
-                }
                 case FxKind.DartSwing: case FxKind.FullDraw:
                     DtSee(fx);  // (DartMoves.cs)
                     break;
@@ -189,8 +167,8 @@ namespace Arena
                         HmPlay(p, fx.Dur < Game.PuppetOver(1) - 0.1f ? HmMove.Hammer : HmMove.Flail2 + Mathf.Clamp(Mathf.RoundToInt((fx.Dur - Game.PuppetOver(2)) / Game.PuppetRound), 0, 2), fx.T);
                     break;
                 }
-                case FxKind.EmbolusBlast:
-                    HmPlay(BlbOwner((int)fx.Pos2.X), HmMove.SpearBurst, fx.T);
+                case FxKind.EmbolusMove:
+                    EmSee(fx);  // EmbolusLook.cs
                     break;
                 case FxKind.ShellPop:
                     if (fx.Pos2.Y != 2f)

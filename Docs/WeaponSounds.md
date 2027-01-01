@@ -18,11 +18,11 @@ Dragon Fang Kunai (Ninja DPS set).
 1. **Silent**: Nano Sprayer (`Sound = Sfx.None`, nothing else raised). (Spirit Chalk was too; now `ChalkSoundBank.cs`.)
 2. **Generic melee**: Warhammer, Quarterstaff, Rapier, Kusarigama, Fuma Shuriken, Wind Clash,
    Iron Fist, Vector Blade, Heart Flail, Out of Ammo (default `Throw` or `SwingLight`/`SwingHeavy`).
-3. **Generic throws and staffs**: Shuriken, Transfusion Darts, Embolus Spears, Blood Lash; the Summoner
+3. **Generic throws and staffs**: Shuriken, Transfusion Darts, Embolus Spears (now their own, `EmbolusSoundBank.cs`), Blood Lash; the Summoner
    staffs Golem, Bone Guard, Bear Totem, Sprite, Wolf Whistle, Imp Caller, Honeybee (default `Throw`/`Summon`).
 4. **Borrowed**: Halberd, Bulwark Barrier, Vowguard (Lance/Greatsword/Knuckle cues); Earthball (`StoneThrow`), Gale Gun
    (`GaleHum`), Waterball (`WwSplash`), Rocket Pod (`HeliShot`), Grenade Launcher (`TankMineLaunch`).
-5. **Shared spells**: `SpellArcane` x9 (Gore Mortar (now its own, `GoreSoundBank.cs`), Vein Tether, Needle Swarm,
+5. **Shared spells**: `SpellArcane` x9 (Gore Mortar (now its own, `GoreSoundBank.cs`), Vein Tether (now its own, `VeinSoundBank.cs`), Needle Swarm,
    Implosion, Blood Brawler, Orbit Shards, Glyph Stylus, Wisp Lantern, Ice Shards); `SpellZap` x6 (Defib Cannon, Storm
    Hammer, Chain Light, Nimbus, Static Shock); `SpellFire` (Wyvern Staff, Flamethrower), `SpellFrost` (Water Gun),
    Stasis Gun (the generic `Ability` cue).

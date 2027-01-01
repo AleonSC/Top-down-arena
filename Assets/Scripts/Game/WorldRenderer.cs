@@ -277,6 +277,7 @@ namespace Arena
             DrawSerpentsFlat();  // the Ofuda's Paper Serpent, from above (Views/Models/SerpentMoves.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawLeeches();     // the Leech Tendrils' Thresher and Swallow Whole (Views/Models/LeechMoves.cs)
+            DrawVeins();       // the Vein Tether's Heartline and its Lamprey (Views/Models/VeinMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
             DrawGore();        // the Gore Mortar's shells and its Red Leap (Views/Models/GoreMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
@@ -380,6 +381,7 @@ namespace Arena
             NunFloor();              // the Nunchaku's cracks and dents (NunchakuFxLook.cs)
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
+            DrawEmbolusFloor();      // the Embolus Spears' pools, the rain's marks, the Great one's trench (EmbolusLook.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
             BlFloor();               // the floor the Blood Lash splits, and its pools (BloodLashFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
@@ -506,7 +508,7 @@ namespace Arena
             DrawGlSmokeOver(t);  // smoke clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             EfAir();
-            DrawVeinBeams(t);  // HemomancerLook.cs
+            DrawVeinBeams(t);  // the Vein Tether from above (HemomancerLook.cs)
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawImplodeMark(t);
             EfEnd();
@@ -1099,7 +1101,6 @@ namespace Arena
             DrawSoldierMount(p, t);  // a Soldier Calling's shoulder mount (SoldierCallingsLook.cs)
             if (!p.Downed)
                 DrawStonespears(p, t);  // the hovering spears (StonespearLook.cs)
-            DrawEmbolus(p, t);  // the Embolus Spears out of the hands (EmbolusLook.cs)
             DrawHoneySpray(p, t);  // the Honeybee Staff's spray (HoneybeeLook.cs)
             if (game.IsHunted(p) && !p.Downed)
                 DrawHuntedMark(p.Disp, p.Def.BodyR, t);  // ModifiersUi.cs

@@ -45,7 +45,7 @@ namespace Arena
         readonly List<Enemy> skewerLine = new List<Enemy>();  // (scratch)
 
         /// Can it be lifted on the blade (or swung by the Blood Brawler's Puppet Flail, or Leech Tendrils)?
-        bool Skewerable(Enemy e) => !StaysDown(e) && e.Stand == null && e.Hp > 0f && e.SpawnT <= 0f && !IsSkewered(e.Id) && !IsPuppet(e.Id) && !IsPinned(e.Id) && !IsThreshed(e.Id) && e.GulpBy == 0;
+        bool Skewerable(Enemy e) => !StaysDown(e) && e.Stand == null && e.Hp > 0f && e.SpawnT <= 0f && !IsSkewered(e.Id) && !IsPuppet(e.Id) && !IsPinned(e.Id) && !IsThreshed(e.Id) && !IsDrunk(e.Id) && e.GulpBy == 0;
 
         bool IsSkewered(int id)
         {

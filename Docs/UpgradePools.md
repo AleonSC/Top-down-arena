@@ -221,7 +221,7 @@ One Rare card per Hemomancer weapon (`Weapons = { that weapon }`, `MaxStacks = 2
 | Vein Tether | Lifeline | 15% more of the beam's damage heals (40% → 55%) |
 | Needle Swarm | Hemophilia | The Needle Swarm bursts an enemy one bleed stack sooner (5 → 4), 30% wider |
 | Implosion | Event Horizon | Pulls enemies in from 30% farther, and the falling moons and the blast hit 40% harder |
-| Embolus Spears | Burst Vessels | The burst is 30% wider and hits 30% harder |
+| Embolus Spears | Burst Vessels | Both bursts (Clot Rain, Great Embolus) are 30% wider and hit 30% harder |
 | Blood Brawler | Puppeteer | The Puppet Flail swings one more round before the slam |
 
 Built (owner approved all nine): in `Game.HemomancerCards`. Hooks (all in `Hemomancer.cs`): the lash's reach and

@@ -89,8 +89,10 @@ namespace Arena
             d[(int)FxKind.HolyLanceSpear] = (fx, f, t) => DrawLanceRainGround(fx);
             d[(int)FxKind.Airstrike] = (fx, f, t) => DrawAirstrikeFx(fx);  // AirstrikeLook.cs
             d[(int)FxKind.BsBlow] = (fx, f, t) => DrawBsBlowFx(fx);  // BloodBrawlerLook.cs
-            d[(int)FxKind.EmbolusBlast] = (fx, f, t) => DrawEmbolusBlastFx(fx);  // EmbolusLook.cs
-            d[(int)FxKind.HemoAlt] = DrawHemoAltFx;  // HemomancerAltsLook.cs
+            d[(int)FxKind.EmbolusBlast] = (fx, f, t) => { };  // these four: EmDraw (EmbolusLook.cs)
+            d[(int)FxKind.EmbolusCast] = (fx, f, t) => { };
+            d[(int)FxKind.EmbolusHit] = (fx, f, t) => { };
+            d[(int)FxKind.EmbolusMove] = (fx, f, t) => { };
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => { };  // over the arena: DrawSwarms (Views/Models/SwarmMoves.cs)
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
             d[(int)FxKind.NeedleBurst] = d[(int)FxKind.NeedleHeal] = d[(int)FxKind.NeedlePalm] = d[(int)FxKind.PinSwing] = d[(int)FxKind.DollBind] = d[(int)FxKind.DollStab] = d[(int)FxKind.DollWisp] = d[(int)FxKind.StrawDoll] = (fx, f, t) => { };  // over the arena: DrawNeedles (Views/Models/NeedleMoves.cs)
@@ -260,6 +262,7 @@ namespace Arena
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
             d[(int)FxKind.BoneFuse] = (fx, f, t) => DrawBoneFuseFx(fx, f, t);
             d[(int)FxKind.BoneSlam] = (fx, f, t) => DrawBoneSlamFx(fx, f, t);
+            d[(int)FxKind.Heartline] = d[(int)FxKind.Lamprey] = (fx, f, t) => { };  // over the arena: DrawVeins (Views/Models/VeinMoves.cs)
             d[(int)FxKind.SwallowWhole] = d[(int)FxKind.Thresh] = (fx, f, t) => { };  // over the arena: DrawLeeches (Views/Models/LeechMoves.cs)
             d[(int)FxKind.MortarShell] = d[(int)FxKind.MortarWind] = d[(int)FxKind.RedLeap] = (fx, f, t) => { };  // over the arena: DrawGore (Views/Models/GoreMoves.cs)
             d[(int)FxKind.CrimsonMaw] = d[(int)FxKind.VolleyBurst] = d[(int)FxKind.VolleyGift] = d[(int)FxKind.VolleyHop] = d[(int)FxKind.VolleySwing] = (fx, f, t) => { };  // over the arena: DrawVolleys (Views/Models/SanguineMoves.cs)

@@ -1,121 +1,199 @@
-using System.Linq;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The DPS Hemomancer's fourth weapon, the Embolus Spears (EmbolusSpears.cs).
+// The Embolus Spears (Assets/Scripts/Core/EmbolusSpears.cs, EmbolusMotion.cs): Crosscast, Clot Rain, Pinwheel, what they cost and give back, the chain, the parry, walls; the Great Embolus.
 static partial class Program
 {
-    /// Fire throws the left spear, then the right, for 20% max health each; they pierce every enemy and stick at the arena's edge; a
-    /// third Fire recalls both, piercing again, and the catch gives the health back. Alt bursts the spears out for half the health
-    /// back and new ones harden; holding Fire throws and recalls on its own; the other screen sees the spears; Burst Vessels widens
-    /// the burst; putting the weapon away crumbles them.
+    static int EsCasts(AltRig r, EsPart part) => r.G.Effects.Count(x => { if (x.Kind != FxKind.EmbolusCast) return false; Game.EsCastOf(x, out _, out EsPart p, out _); return p == part; });
+
+    /// The Alt's key, for a tick.
+    static void EsPress(AltRig r, V2 aim)
+    {
+        r.G.FixedStep(dt0, new PlayerInput { AimAt = aim, WeaponAction = true });
+        r.G.Update(dt0);
+    }
+
     static void EmbolusTest(float dt)
     {
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        int port = nextPort++;
-        var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, false, "Bleeder", Role.Dps, 3, 0, Kit.Hemomancer);
-        var client = JoinAs(port, false, "Friend", Role.Tank, 0, 0, Kit.Soldier);
-        var s = new[] { host, client };
-        WaitForGame(host, client, dt);
-        var g = host.Game;
-        g.Bot = client.Game.Bot = false;
-        Run(s, dt, 6, () => g.State == MatchState.Fighting);
-        var me = g.Players[1];
-        g.DevSetGod(2, true);
-        Check(me.Weapon.Id == WeaponId.EmbolusSpears && Defs.WeaponCount(Role.Dps, Kit.Hemomancer) == 4, "the Hemomancer DPS's fourth key is the Embolus Spears (" + me.Weapon.Id + ")");
-        var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
-        V2 from = new V2(400f, 450f), far = new V2(1500f, 450f);
-        Func<V2, Enemy> Dummy = at =>
-        {
-            var d = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false });
-            d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
-            return d;
-        };
-        Action<float, V2, bool, bool> Step = (secs, cursor, fire, alt) =>
-        {
-            for (int f = 0; f < secs / dt; f++)
+        var r = AltRigFor(Role.Dps, Kit.Hemomancer, 3);
+        var me = r.Me;
+        var g = r.G;
+        me.Stats.CritChance = 0f;
+        V2 from = r.MePos, aim = from + new V2(230f, 0f);
+        r.FriendPos = from + new V2(0f, 380f);
+        Func<Enemy, float> lost = e => e.MaxHp - e.Hp;
+        float unit = me.Stats.DmgMult;
+        Func<float, float, bool> about = (x, want) => x > want * unit * 0.95f && x < want * unit * 1.45f;  // (Blood Price on top)
+        Action heal = () => { foreach (var e in g.Enemies.Values) e.Hp = e.MaxHp; me.Hp = me.MaxHp; };
+        Check(me.Weapon.Id == WeaponId.EmbolusSpears && me.Weapon.Desc.Contains("Clot Rain") && me.Weapon.Desc.Contains("Alternative Fire: Great Embolus"), "the Hemomancer DPS's fourth key is the Embolus Spears, the chain and the Great Embolus in its description");
+        AltPlay(r, 0.4f, false, aim);
+
+        // Where the two go: crossing at the cursor, and never far off it.
+        bool cross = true;
+        foreach (float d in new[] { 90f, 150f, 230f, 440f })
+            for (int s = -1; s <= 1; s += 2)
             {
-                me.Pos = from; queue.Clear();
-                foreach (var e in g.Enemies.Values) { e.FireT = 99f; e.Speed = 0f; }
-                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = alt && f < 3 } : new PlayerInput()); }
+                float far = EmbolusMotion.CrossFar(d), u = (d - Game.EsHandFwd) / (far - Game.EsHandFwd);
+                cross &= EmbolusMotion.CrossAt(V2.Zero, new V2(1f, 0f), d, s, u).DistanceTo(new V2(d, 0f)) < 0.5f && OrbNear(EmbolusMotion.CrossAt(V2.Zero, new V2(1f, 0f), d, s, 1f).X, far, 0.5f);
+                for (float x = 0f; x <= 1f; x += 0.05f)
+                    cross &= Math.Abs(EmbolusMotion.CrossAt(V2.Zero, new V2(1f, 0f), d, s, x).Y) < 57f;
+                cross &= EmbolusMotion.CrossAt(V2.Zero, new V2(1f, 0f), d, s, 1f).Y * s < 0f;
             }
-        };
-        Action Click = () => { Step(dt * 2f, far, true, false); Step(0.3f, far, false, false); };
-        queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
-        me.Hp = me.MaxHp;
-        float full = me.Hp, cost = me.MaxHp * Game.EsCost;
+        Check(cross, "both of a Crosscast's spears pass over the cursor, each from its own side to the other");
 
-        // two clicks: the left spear, then the right, each for 20% max health
-        var a = Dummy(from + new V2(150f, 0f));
-        var b = Dummy(from + new V2(320f, 0f));
-        Step(dt * 2f, far, true, false);
-        Check(me.EsSt[0] == Game.EsFlying && me.EsSt[1] == Game.EsInHand, "the first click throws the left spear");
-        Check(Math.Abs(me.Hp - (full - cost)) < 0.5f, "it costs 20% of max health (" + (full - me.Hp).ToString("0.#") + " of " + me.MaxHp.ToString("0") + ")");
-        Step(0.3f, far, false, false);
-        Click();
-        Check(me.EsSt[1] != Game.EsInHand && Math.Abs(me.EsPaid[1] - cost) < 0.5f && me.Hp < full - 2f * cost + 6f, "the second throws the right one, another 20% (hits steal a little back: " + me.Hp.ToString("0.#") + ")");
-        float aOut = a.MaxHp - a.Hp, bOut = b.MaxHp - b.Hp;
-        Check(aOut > 50f && bOut > 50f && aOut < 2.2f * Defs.WeaponOf(WeaponId.EmbolusSpears).Damage * 1.5f, "both spears pierce both enemies on the line, once each (" + aOut.ToString("0") + ", " + bOut.ToString("0") + ")");
-        Step(1.5f, far, false, false);
-        Check(me.EsSt[0] == Game.EsStuck && me.EsSt[1] == Game.EsStuck, "both stick in the wall");
-        float edge = g.ArenaMax.X;
-        Check(me.EsPos.All(p => p.X + Game.EsLen / 2f >= edge && p.X + Game.EsLen / 2f <= edge + Game.EsSink + 7f), "with their tips just into the arena's right edge (" + (me.EsPos[0].X + Game.EsLen / 2f).ToString("0") + " vs " + edge.ToString("0") + ")");
-        Step(dt * 3f, far, false, false);
-        var other = client.Game.Players[1];
-        Check(other.EsSt[0] == Game.EsStuck && other.EsSt[1] == Game.EsStuck && other.EsPos[0].DistanceTo(me.EsPos[0]) < 1f, "the other screen sees them stuck where they are");
+        // Crosscast.
+        var on = AltDummy(r, aim);
+        var off = AltDummy(r, from + new V2(100f, 130f));
+        var behind = AltDummy(r, from + new V2(-90f, 0f));
+        heal();
+        AltPlay(r, dt0, true, aim);
+        AltPlay(r, 0.1f, false, aim);
+        Check(ClientSees(r, FxKind.EmbolusMove) && EsCasts(r, EsPart.CrossL) == 0 && me.Hp >= me.MaxHp - 0.01f, "a press begins the move: nothing thrown or paid yet, and your friend sees it");
+        AltPlay(r, 0.12f, false, aim);
+        float paid1 = me.MaxHp - me.Hp;
+        Check(EsCasts(r, EsPart.CrossL) == 1 && EsCasts(r, EsPart.CrossR) == 0 && OrbNear(paid1, me.MaxHp * 0.06f, 0.5f), "the left one goes first, for 6% of your max health (" + paid1.ToString("0.0") + ")");
+        AltPlay(r, 0.3f, false, aim);
+        Check(EsCasts(r, EsPart.CrossR) == 1 && ClientSees(r, FxKind.EmbolusCast) && OrbNear(me.MaxHp - me.Hp, me.MaxHp * Game.EsCost, 0.5f), "then the right one: 12% in all");
+        float out_ = lost(on);
+        Check(about(out_, 84f) && lost(off) == 0f && lost(behind) == 0f, "what's at the cursor takes both, 42 each (" + out_.ToString("0") + "), nobody else");
+        AltPlay(r, 0.45f, false, aim);
+        Console.WriteLine("  crosscast: out {0:0}, and back {1:0}", out_, lost(on) - out_);
+        Check(lost(on) - out_ > 42f * unit * 0.95f && about(lost(on), 168f) && ClientSees(r, FxKind.EmbolusHit), "both tear back through it, 42 each again");
+        Check(me.Hp >= me.MaxHp - 0.1f, "and caught, they give the health back");
 
-        // the third click recalls both: they pierce again on the way back, and the catch heals what they cost
-        float aBefore = a.Hp;
-        Click();
-        Check(me.EsSt.All(x => x == Game.EsReturning || x == Game.EsInHand), "the third click recalls both");
-        Step(1.5f, far, false, false);
-        Check(me.EsSt.All(x => x == Game.EsInHand), "both are caught back in the hands");
-        Check(a.Hp < aBefore, "they hit again on the way back (" + (aBefore - a.Hp).ToString("0") + ")");
-        Check(Math.Abs(me.Hp - full) < 0.5f, "and the health they cost is back (" + me.Hp.ToString("0.#") + " of " + full.ToString("0.#") + ")");
+        // Clot Rain.
+        heal();
+        var near = FanFoe(r, EnemyType.Grunt, aim + new V2(60f, 40f));
+        AltPlay(r, 0.12f, false, aim);
+        AltPlay(r, dt0, true, aim);
+        AltPlay(r, 0.5f, false, aim);
+        Check(EsCasts(r, EsPart.Rain) == 1 && lost(on) == 0f && OrbNear(me.MaxHp - me.Hp, me.MaxHp * Game.EsCost, 0.5f), "the second is the Clot Rain: both hurled up, nothing down yet");
+        AltPlay(r, 0.6f, false, aim);
+        float stabbed = lost(on);
+        Check((stabbed == 0f || about(stabbed, 30f)) && lost(near) < 31f * unit * 1.45f, "one that comes down on somebody is 30, once each (" + stabbed.ToString("0") + ", " + lost(near).ToString("0") + ")");
+        float hp0 = me.Hp;
+        AltPlay(r, 0.25f, false, aim);
+        Console.WriteLine("  clot rain: {0:0} then {1:0}; the grunt {2:0}", stabbed, lost(on) - stabbed, lost(near));
+        Check(lost(on) - stabbed > 90f * unit * 0.55f && lost(on) - stabbed < 91f * unit * 1.45f && Game.Airborne(near) && lost(behind) == 0f, "then all of them burst for 90 and throw up who's in it");
+        Check(OrbNear(me.Hp - hp0, me.MaxHp * Game.EsBurstHeal * 2f, 0.6f) && ClientSees(r, FxKind.EmbolusBlast), "two in the burst: 8% of your health back (" + (me.Hp - hp0).ToString("0.0") + ")");
+        near.Hp = 0f; r.Free.Remove(near);
+        int spots = 0;
+        for (int n = 16; n <= 40; n += 4)  // (every number of spears: no two in one place, all of them inside)
+            for (int i = 0; i < n; i++)
+            {
+                V2 a = EmbolusMotion.RainSpot(aim, i, n, 100f);
+                if (a.DistanceTo(aim) > 100.5f || Enumerable.Range(0, i).Any(j => EmbolusMotion.RainSpot(aim, j, n, 100f).DistanceTo(a) < 14f))
+                    spots++;
+            }
+        Check(spots == 0, "they fall spread out in the circle, whatever their number");
 
-        // Alt: the spears out burst where they are, for half the health back; new ones harden in the hands
-        g.Enemies.Clear();
-        var wall = Dummy(new V2(edge - 70f, 470f));
-        var safe = Dummy(new V2(edge - 400f, 700f));
-        Click(); Click();
-        Step(1.3f, far, false, false);
-        float wallBefore = wall.Hp, hpBefore = me.Hp;
-        Step(dt * 4f, far, false, true);
-        Check(g.Effects.Any(e => e.Kind == FxKind.EmbolusBlast), "Alt bursts them (FxKind.EmbolusBlast)");
-        Check(wall.Hp < wallBefore - 2f * 30f && safe.Hp == safe.MaxHp, "the burst hurts an enemy by the wall hard, not one far off (" + (wallBefore - wall.Hp).ToString("0") + ")");
-        Check(me.Hp - hpBefore >= cost - 0.5f && me.Hp - hpBefore < 1.5f * cost, "and gives back only half the health (+" + (me.Hp - hpBefore).ToString("0.#") + " for 2 x " + cost.ToString("0") + " spent)");
-        Check(me.EsSt.All(x => x == Game.EsHardening), "new spears harden in the hands");
-        Step(Game.EsRegrow + 0.05f, far, false, false);
-        Check(me.EsSt.All(x => x == Game.EsInHand), "and are ready after " + Game.EsRegrow + " s");
-        Step(dt * 4f, far, false, true);
-        Check(me.EsSt.All(x => x == Game.EsInHand), "Alt with nothing out does nothing");
+        // Pinwheel.
+        heal();
+        r.At[on] = from + new V2(140f, 0f);
+        AltPlay(r, 0.1f, false, aim);
+        for (int f = 0; f < 45 && EsCasts(r, EsPart.Wheel) == 0; f++)
+            AltPlay(r, dt0, f < 25, aim);
+        Check(EsCasts(r, EsPart.Wheel) == 1, "the third is the Pinwheel");
+        AltPlay(r, 0.97f, false, aim);
+        Console.WriteLine("  pinwheel: {0:0} ahead, {1:0} behind", lost(on), lost(behind));
+        Check(lost(on) >= 28f * 2f * unit * 0.95f && lost(on) <= 28f * 4f * unit * 1.45f && lost(behind) > 0f && lost(off) > 0f, "it hits all round you, the same one more than once");
+        Check(me.Hp >= me.MaxHp - 0.1f, "caught, it gives all of its health back");
+        r.At[on] = aim;
 
-        // held down: throws both, waits for them to stick, recalls, and goes again
-        me.Hp = me.MaxHp;
-        g.Enemies.Clear();
-        int recalls = 0, last = 0;
-        for (int f = 0; f < 4f / dt; f++)
+        // The chain.
+        AltPlay(r, 2f, false, aim);
+        g.Effects.Clear();
+        var casts = new List<EsPart>();
+        var seen = new HashSet<Effect>();
+        for (int f = 0; f < 60 * 9; f++)
         {
-            Step(dt, far, true, false);
-            if (me.EsSt[0] == Game.EsReturning && last != Game.EsReturning) recalls++;
-            last = me.EsSt[0];
+            AltPlay(r, dt0, true, aim);
+            foreach (var x in g.Effects)
+                if (x.Kind == FxKind.EmbolusCast && seen.Add(x))
+                {
+                    Game.EsCastOf(x, out _, out EsPart p, out _);
+                    casts.Add(p);
+                }
         }
-        Check(recalls >= 2, "holding Fire throws and recalls on its own (" + recalls + " recalls in 4 s)");
-        Step(1.5f, far, false, false);
+        Console.WriteLine("  held: " + string.Join(" ", casts));
+        Check(casts.Count >= 8 && casts.Select((p, i) => p == new[] { EsPart.CrossL, EsPart.CrossR, EsPart.Rain, EsPart.Wheel }[i % 4]).All(x => x), "Fire held runs the three over and over");
+        AltPlay(r, 3f, false, aim);
+        g.Effects.Clear();
+        AltPlay(r, 0.5f, true, aim);
+        Check(EsCasts(r, EsPart.CrossL) == 1, "left alone for a while, it starts over at the Crosscast");
+        AltPlay(r, 2.5f, false, aim);
 
-        // Burst Vessels; putting the weapon away crumbles the spears out
-        float r0 = g.EsBlastRadius(me);
-        var card = Upgrades.All.First(u => u.Name == "Burst Vessels");
-        Check(card.Weapons != null && card.Weapons.Contains(WeaponId.EmbolusSpears), "Burst Vessels is an Embolus Spears card");
-        card.Apply(me.Stats);
-        Check(Math.Abs(g.EsBlastRadius(me) - r0 * 1.3f) < 0.5f, "and widens the burst by 30% (" + r0.ToString("0") + " -> " + g.EsBlastRadius(me).ToString("0") + ")");
-        Click();
-        var keep = me.Weapon;
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Implosion);
-        Step(dt * 2f, far, false, false);
-        Check(me.EsSt.All(x => x == Game.EsInHand), "putting the weapon away crumbles the spears out");
-        me.Weapon = keep;
+        // A parry: what hasn't left the hands is taken back.
+        var reset = typeof(Game).GetMethod("ResetEmbolus", NonPub);
+        heal(); g.Effects.Clear();
+        AltPlay(r, dt0, true, aim); AltPlay(r, 0.2f, false, aim);
+        reset.Invoke(g, new object[] { me });
+        AltPlay(r, 0.9f, false, aim);
+        Check(EsCasts(r, EsPart.CrossL) == 1 && EsCasts(r, EsPart.CrossR) == 0 && (me.Combo & 7) == 0 && me.Hp >= me.MaxHp - 0.1f, "a parry keeps the right one in his hand, the left comes back, and the chain starts over");
+
+        // Extra projectiles, and a wall.
+        heal(); g.Effects.Clear();
+        me.Stats.ExtraShots = 1;
+        AltPlay(r, dt0, true, aim); AltPlay(r, 1.05f, false, aim);
+        Check(about(lost(on), 168f * 1.2f), "an extra projectile: 20% more (" + lost(on).ToString("0") + ")");
+        AltPlay(r, dt0, true, aim); AltPlay(r, 0.5f, false, aim);
+        Check(g.Effects.Any(x => { if (x.Kind != FxKind.EmbolusCast) return false; Game.EsCastOf(x, out _, out EsPart p, out int n); return p == EsPart.Rain && n == Game.EsRainSpears + Game.EsExtraRain; }), "and 4 more spears in the rain");
+        me.Stats.ExtraShots = 0;
+        AltPlay(r, 3f, false, aim);
+        V2 was = r.MePos;
+        r.MePos = new V2(g.ArenaMax.X - 130f, 450f);
+        V2 wall = r.MePos + new V2(300f, 0f);
+        AltPlay(r, 0.2f, false, wall);
+        g.Effects.Clear();
+        AltPlay(r, dt0, true, wall); AltPlay(r, 0.5f, false, wall);
+        Check(g.Effects.Where(x => x.Kind == FxKind.EmbolusCast).All(x => x.Color.A < 0.5f) && EsCasts(r, EsPart.CrossL) == 1, "the arena's edge stops them");
+        r.MePos = was;
+        AltPlay(r, 3f, false, aim);
+
+        // Great Embolus.
+        heal(); g.Effects.Clear();
+        var front = FanFoe(r, EnemyType.Grunt, from + new V2(150f, 0f));
+        var beside = FanFoe(r, EnemyType.Grunt, from + new V2(170f, 26f));
+        var heavy = FanFoe(r, EnemyType.Gatekeeper, aim + new V2(20f, -90f));
+        V2 heavy0 = heavy.Pos;
+        EsPress(r, aim);
+        AltPlay(r, 0.8f, false, aim);
+        Check(ClientSees(r, FxKind.EmbolusMove) && EsCasts(r, EsPart.Great) == 0 && me.Hp >= me.MaxHp - 0.01f, "the Great Embolus: made over your head first");
+        AltPlay(r, 0.5f, false, aim);
+        Check(EsCasts(r, EsPart.Great) == 1 && OrbNear(me.MaxHp - me.Hp, me.MaxHp * Game.EsCost, 0.5f) && about(lost(front), 100f) && about(lost(beside), 100f), "hurled through everyone on its way for 100 (" + lost(front).ToString("0") + ")");
+        Check(front.Pos.X > aim.X - 40f && Math.Abs(front.Pos.Y - from.Y) < 20f && Math.Abs(beside.Pos.Y - from.Y) > 40f, "who's in front is carried to where it stops, who's beside it thrown aside");
+        float f0 = lost(front), h0 = lost(heavy);
+        hp0 = me.Hp;
+        AltPlay(r, 0.25f, false, aim);
+        Console.WriteLine("  great: {0:0} then {1:0}; the heavy {2:0}", f0, lost(front) - f0, lost(heavy) - h0);
+        Check(lost(front) - f0 > 130f * unit * 0.55f && lost(front) - f0 < 131f * unit * 1.45f && lost(heavy) > h0 && Game.Airborne(front), "then it blows up for 130 and throws them up");
+        Check(heavy.Pos.DistanceTo(heavy0) < 3f && me.Hp >= me.MaxHp - 0.5f && me.Hp > hp0, "a heavy stays put; four in it give all the health back");
+        AltPlay(r, 1f, false, aim);
+        g.Effects.Clear();
+        EsPress(r, aim); AltPlay(r, 1.2f, false, aim);
+        Check(EsCasts(r, EsPart.Great) == 0 && g.EsGreatLeft > 5f, "then 10 s to wait");
+        AltPlay(r, Game.EsGreatCd - 3.6f, false, aim);
+        g.Effects.Clear();
+        EsPress(r, aim); AltPlay(r, 0.3f, false, aim);
+        reset.Invoke(g, new object[] { me });
+        AltPlay(r, 1.5f, false, aim);
+        Check(EsCasts(r, EsPart.Great) == 1, "after that, again; a parry on the way doesn't stop it");
+
+        // Burst Vessels.
+        float r0 = g.EsBurstRadius(me, EsPart.Rain), r1 = g.EsBurstRadius(me, EsPart.Great);
+        Upgrades.All.First(u => u.Name == "Burst Vessels").Apply(me.Stats);
+        Check(OrbNear(g.EsBurstRadius(me, EsPart.Rain), r0 * 1.3f, 0.5f) && OrbNear(g.EsBurstRadius(me, EsPart.Great), r1 * 1.3f, 0.5f), "Burst Vessels: both bursts 30% wider");
+
+        // Put away: what's on a cord crumbles.
+        AltPlay(r, 1.5f, false, aim);
+        heal(); g.Effects.Clear();
+        AltPlay(r, dt0, true, aim); AltPlay(r, 0.55f, false, aim);
+        float there = lost(on);
+        me.Weapon = Defs.WeaponOf(WeaponId.Implosion);
+        AltPlay(r, 0.6f, false, aim);
+        Check(there > 0f && lost(on) == there && me.Hp < me.MaxHp - 5f, "putting them away crumbles what's out, its health lost");
+        r.Host.Leave(""); r.Client.Leave("");
     }
 }
