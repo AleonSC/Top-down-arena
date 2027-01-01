@@ -2,11 +2,6 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // What the rework mockups still waiting for a pick share (Shot*Mock.cs): the stage they act on, and the small shapes and timings that came with mockups since built and deleted.
 // Nothing here is a mockup by itself. Delete what no mockup uses any more.
 
-static partial class Shot {
-  /// What the drawing remembers of a player's body: a jump is no movement, so it leaves no trail.
-  static void Forget(int id) { foreach (var f in typeof(ArenaApp).GetFields(BindingFlags.NonPublic | BindingFlags.Instance)) { var t = f.FieldType; if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Dictionary<,>) && t.GetGenericArguments()[0] == typeof(int) && t.GetGenericArguments()[1].IsNested && t.GetGenericArguments()[1].IsClass) { var d = f.GetValue(app) as System.Collections.IDictionary; if (d != null) d.Remove(id); } } }
-}
-
 namespace Arena {
     /// A move of the mockup. Body: a clip of KnightMoves.cs's (h the sword hand, b the way the sword points: round, up; g the other hand on it too; E turned about itself, 90: flat;
     /// the chest, the feet and the whole body), with the weapon to itself. Everything else in px from where it began: x ahead, y to its right, z up.
@@ -154,11 +149,6 @@ namespace Arena {
     void AnMote(Vector3 p, float s, float a, Rgba col) { if (a <= 0f || s < 0.2f) return; p.z = Mathf.Max(1f, p.z); Rgba core = col.Mix(Rgba.White, 0.65f); for (int k = 0; k < 2; k++) { Vector3 d = RoFace(k * MathX.Pi / 2f + p.x) * (s * 1.7f); EfStick(p - d, p + d, s * 0.7f, s * 0.7f, core.WithAlpha(a), col.WithAlpha(a)); } }
     /// Where needle `i` in a body stands, and which way it points.
     static Vector3 AnIn(Vector3 body, int i, out Vector3 dir) { float an = MathX.Pi + (new[] { 0.1f, -0.75f, -1.25f, 0.5f, -0.35f, 0.9f })[i % 6], up = (new[] { 0.35f, 0.15f, 0.5f, 0.6f, 0.8f, 0.2f })[i % 6]; var o = new Vector3(Mathf.Cos(an), Mathf.Sin(an), up).normalized; dir = -o; return body + new Vector3(o.x * 6f, o.y * 6f, (new[] { 2f, 9f, -5f, 12f, 5f, -2f })[i % 6]); }
-    /// A hit: a flat ring facing you and a few sparks.
-    void AnPop(Vector3 p, float r, float age, Rgba col) {
-      if (age < 0f || age > 0.2f) return; float k = age / 0.2f; EfPuff(RoXY(p), p.z, r * 0.8f * (1f - k), col.Mix(Rgba.White, 0.5f).WithAlpha(0.9f)); RoHoop(p, r * (0.4f + 1.1f * RoOut(k, 0f, 1f)), 0f, MathX.Pi / 2f - 0.64f, 2.6f * (1f - k) + 0.4f, col.WithAlpha(1f - k), 20);
-      for (int i = 0; i < 8; i++) { Vector3 d = RoFace(i * MathX.Tau / 8f + p.x); EfStick(p + d * (r * (0.5f + 1.2f * k)), p + d * (r * (0.9f + 1.8f * RoOut(k, 0f, 1f))), 2.6f * (1f - k), 0.4f, Rgba.White.WithAlpha(1f - k), col.WithAlpha(1f - k)); }
-    }
     /// It goes off on the floor at `at`: `hot` its heart, `col` the rest.
     void AnBurst(V2 at, float R, float age, int seed, Rgba hot, Rgba col, float pillar = 0f) {
       if (age < 0f || age > 0.95f) return; float e = RoOut(age, 0f, 0.3f), k = RoL(age, 0f, 0.42f), f = 1f - RoL(age, 0.08f, 0.8f);

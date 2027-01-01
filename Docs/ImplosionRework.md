@@ -1,8 +1,8 @@
 # Implosion rework
 
-**Status: mockup, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/V4qsBh9krMneqZ943BFRCB). Nothing of it is in the game. The clips: `Tools/Preview/implodemock.sh` (`ShotImplodeMock.cs`).
+**Status: built. The owner picked `moons` (Blood Moons, Fire) and `weight` (Dead Weight, Alt)** on the [pick page](https://claude.ai/artifact/V4qsBh9krMneqZ943BFRCB). Rules: `Core/Implosion.cs`, `Core/DeadWeight.cs`; look: `Game/ImplosionLook.cs`, `Game/ImplosionBlood.cs`, `Game/DeadWeightLook.cs`; clips of the real thing: `Tools/Preview/implodeclip.sh`. The mockups' code is gone (git history has it).
 
-## Today
+## Before
 
 - Implosion (DPS Hemomancer): five clicks on one enemy within 480 px. The first four are Collapse stages (12, 18, 26, 36), the fifth holds it 0.45 s, pulls what's within 200 px and goes off: 110 to it, 50 in 140 px. About 109 a second.
 - Alt, Hemorrhage (2 charges; each Fire click gives one back): thorns out of the enemy, 160 px, 25 to it and 30 to each crossed, and bleed.
@@ -33,7 +33,12 @@
 | `weight` | Dead Weight | everything in a circle floats up, you too; then your fists bring all of it down | 100 px round; 0.8 s in the air; 90, then 40; 9 s |
 | `maw` | Swallow | held: a black hole before your palms eats enemy shots and drags enemies in; let go and it all comes back as a beam, each shot flying home | up to 1 s held; beam 60 (+12 a shot eaten, 10 at most); 20 a shot sent home; 8 s |
 
-## To decide
+## As built
 
-- One Fire and one Alt, or keep today's.
-- Hemorrhage: gone, or kept as a card on the new Alt?
+- **Blood Moons:** the numbers above; the weapon's Damage is a moon (22) and the rest are shares of it. A moon comes out 0.14 s after its press and cuts each other enemy once. After the
+  fourth press the next hook waits 0.78 s, so a whole chain is 2.04 s: 104 DPS in the simulation (109 before).
+- The moons stay 1.5 s after the last press, then go one every 0.4 s. They wait while you hang in a Dead Weight.
+- **Dead Weight:** up from 0.18 s, down at 1.1 s (90) and 1.32 s (40), no Fire till 1.35 s. Who walks in goes up too. In the air every player's hits do +25%; the slam itself doesn't.
+- Heavies, bosses and what never moves take all of the damage and stay on the floor.
+- **Cards:** Event Horizon: the falling moons and the blast +40%, pull and blast 30% wider. Extra Projectile: one more enemy takes the blast at 80% (at 60% it added too little to a crowd). Area: the blast and Dead Weight's circle.
+- Hemorrhage and the Collapse stages are gone.

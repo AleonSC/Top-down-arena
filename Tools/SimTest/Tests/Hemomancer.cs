@@ -576,7 +576,7 @@ static partial class Program
         typeof(Game).GetMethod("FireVolley", flags).Invoke(g, new object[] { hp, 0f, 0 });
         Check(Math.Abs(hp.Hp - 50f) < 0.01f && !g.Bullets.Values.Any(b => b.Kind == Defs.BloodBrawlerShot), "a Blood Brawler press with no enemy under the cursor does nothing");
 
-        // Implosion: the enemy you click takes Collapse stage 1 (12); nothing under the cursor, nothing fires (the rest: suite implosion).
+        // Implosion: a moon is hooked out of the enemy you click (22); nothing under the cursor, nothing fires (the rest: suite implosion).
         hp.Hp = hp.MaxHp;
         place(1, 600f); run(0.2f);
         hp.Weapon = Defs.Weapon(Role.Dps, Kit.Hemomancer, 1);
@@ -586,10 +586,10 @@ static partial class Program
             "Implosion picks the enemy under the cursor (with a little slack), nothing on empty ground or out of reach");
         hp.AimAt = d1.Pos;
         typeof(Game).GetMethod("FireVolley", flags).Invoke(g, new object[] { hp, 0f, 0 });
-        run(0.1f);
+        run(Game.BloodMoonHook + 0.05f);
         float t1 = a1 - d1.Hp;
-        Console.WriteLine("  implosion: stage 1 {0:0.0}", t1);
-        Check(Math.Abs(t1 - 12f * Might) < 0.5f && hp.ClStage == 1 && hp.ClTarget == d1.Id, "Implosion: a click lands Collapse stage 1 (12)");
+        Console.WriteLine("  implosion: a moon {0:0.0}", t1);
+        Check(Math.Abs(t1 - 22f * Might) < 0.5f && hp.Moons == 1 && hp.MoonFoe == d1.Id, "Implosion: a press hooks a moon out of it (22)");
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Hemomancer, 0);
 
         // (The Blood Lash became the chain combo: tests in BloodLash.cs, suite bloodlash.)
