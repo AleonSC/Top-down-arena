@@ -128,7 +128,7 @@ namespace Arena
             { WeaponId.Nodachi, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },
             { WeaponId.Vowguard, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // the stance switch           // the stance switch
             { WeaponId.DragonFangKunai, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => { var e = Dummy(g, me); if (e != null && me.KunaiMarkT <= 0f) { me.KunaiMark = e.Pos + new V2(45f, 35f); me.KunaiMarkT = 1f; } }) },             // blink to the mark
-            { WeaponId.Shuriken, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the fan to the Great Star and back
+            { WeaponId.Shuriken, (g, me, t, dt) => Tap(t, dt, StarEvery, 0.5f) || Tap(t, dt, StarEvery, 5.2f) },  // to the Great Star, a route drawn and ridden (StarAim), and back
             { WeaponId.Nunchaku, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the guard up, then down
             // --- Hemomancer ---
             { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
@@ -180,6 +180,17 @@ namespace Arena
             }
             draw = false;
             return target;
+        }
+
+        public const float StarEvery = 6f, StarDrawAt = 1f, StarDrawEnd = 1.9f;
+
+        /// The Shuriken's preview draws a route with the Great Star: round behind the dummies (Fire held while `draw`). `target`: the middle dummy's spot.
+        public static V2 StarAim(float t, V2 target, out bool draw)
+        {
+            float p = MathX.Fmod(t, StarEvery);
+            draw = p >= StarDrawAt && p < StarDrawEnd;
+            float u = MathX.Clamp01((p - StarDrawAt) / (StarDrawEnd - StarDrawAt - 0.1f));
+            return target + V2.FromAngle(MathX.Pi * (0.85f - 1.25f * u) * -1f) * 110f;
         }
 
         // ALT FIRE shows the Alt without the trigger, so an Alt that spends what the main fire builds (heat, stacks, a mark, spears out)

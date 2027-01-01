@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // The Wolf Whistle through the real game (Core/WolfWhistle.cs, Core/MoonHowl.cs; looks Views/Models/WolfWhistleMoves.cs), a frame at a time for wolfclip.sh:
 //   WOLFPLAY=<sweep|one|alt>[,<every>] (GPU=1 VIEW=3d). sweep: marks swept over four and called, twice. one: every mark on a Brute. alt: Moon Howl on a crowd, a whistle in its light.
-// Env: WOLFPACKN: how many wolves (4; one: 2).
+// Env: WOLFPACKN: how many wolves (4; one: 2), WOLFZOOM, WOLFLABEL=1 (the time on the sheet).
 static partial class Shot {
   static bool WolfPlayClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("WOLFPLAY"); if (env == null) return false;

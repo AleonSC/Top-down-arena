@@ -9,7 +9,7 @@ if [ -z "$NOBUILD" ]; then
   sed 's/^\( *\)DrawHelis(t);/\1DrawWolfMock(t); DrawHelis(t);/' $R/Game/WorldRenderer.cs > $S/WorldRenderer.cs
   sed 's/^\( *\)SmWatch(p, b, now);/\1{ if (!WmPlay(p, b, now)) SmWatch(p, b, now); }/' $M/SummonerMoves.cs > $S/SummonerMoves.cs
   sed 's/HwLift(m)))/HwLift(m) + WmLift(m)))/' $R/Game/WolfLook.cs > $S/WolfLook.cs
-  sed 's/MsBiteOf(v, 8f, out float jaw, out float lunge);/& WmJaw(m, ref jaw, ref lunge);/; s/howl = Mathf.Max(HwHowls(m), /&WmHowl(m), /; s/HwPitch(m)/& + WmPitch(m)/' $M/AbilityBeasts.cs > $S/AbilityBeasts.cs
+  sed 's/MsBiteOf(v, 8f, out float jaw, out float lunge);/& WmJaw(m, ref jaw, ref lunge);/; s/howl = Mathf.Max(HwHowls(m), /howl = Mathf.Max(Mathf.Max(HwHowls(m), WmHowl(m)), /; s/HwPitch(m)/& + WmPitch(m)/' $M/AbilityBeasts.cs > $S/AbilityBeasts.cs
   sed 's/if (StageClip(name)/if (WolfClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   grep -q DrawWolfMock $S/WorldRenderer.cs && grep -q WmPlay $S/SummonerMoves.cs && grep -q WmLift $S/WolfLook.cs && grep -q WmJaw $S/AbilityBeasts.cs && grep -q WmHowl $S/AbilityBeasts.cs && grep -q WmPitch $S/AbilityBeasts.cs && grep -q WolfClip $S/ShotGpu.cs || { echo "the game's code has moved: a hook found no place"; exit 1; }
   mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/wolfmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v '/WorldRenderer.cs$\|/SummonerMoves.cs$\|/WolfLook.cs$\|/AbilityBeasts.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }

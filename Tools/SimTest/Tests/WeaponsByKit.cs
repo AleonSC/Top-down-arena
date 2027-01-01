@@ -570,8 +570,7 @@ static partial class Program
 
     static void FourMoreTest(float dt)
     {
-        // Shuriken stars stick and are recalled; the
-        // Treant Rod's Treant roots with a vine to you that heals and slows.
+        // The Treant Rod's Treant roots with a vine to you that heals and slows.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
@@ -606,28 +605,7 @@ static partial class Program
         Action reset = () => { foreach (var e in keep) e.Hp = 0f; keep.Clear(); pins.Clear(); g.Bullets.Clear(); g.Minions.Clear(); g.Zones.Clear(); };
         play(0.3f, new PlayerInput());
 
-        // Shuriken.
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Shuriken);
-        var star = dummy(from + new V2(120f, 0f));
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        play(0.4f, new PlayerInput());
-        int stuck = star.StarsStuck;
-        bool clientStars = client.Game.Enemies.ContainsKey(star.Id) && client.Game.Enemies[star.Id].StarsStuck == stuck;
-        float before = star.Hp;
-        for (int f = 0; f < 3; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { WeaponAction = f == 0, AimAt = star.Pos }); star.Pos = from + new V2(120f, 0f); }  // the weapon-action key
-        float recalled = before - star.Hp;
-        play(0.4f, new PlayerInput());
-        Console.WriteLine("  shuriken: {0} stars stuck (client saw them {1}); the recall ripped them out for {2:0.0}; stuck now {3}", stuck, clientStars, recalled, star.StarsStuck);
-        Check(stuck >= 2 && clientStars && recalled >= stuck * me.Weapon.Damage * me.Stats.DmgMult * 0.99f && star.StarsStuck < stuck,  // (the recall's own throws stick again)
-            "Shuriken stars stick in what they hit; the weapon-action key (into the Great Star stance) recalls them, ripping them out for another hit");
-        reset();
-        GreatStarTest(g, client, me, play, dummy, from);  // the Great Star stance (GreatStar.cs)
-        me.StarStance = 0;
-        reset();
-
-
-
+        // (The Shuriken has its own suite: run.sh 1 30 shuriken, Tests/Shuriken.cs.)
         // (The Lightbringer has its own suite: run.sh 1 30 lightbringer, Tests/Lightbringer.cs.)
 
         // Treant Rod.
@@ -652,25 +630,6 @@ static partial class Program
             stayed, vineHeal, vineHurt, slow, followed);
         Check(treant != null && stayed < 2f && vineHeal >= Game.VineHeal * 0.9f && vineHurt > 0f && slow <= 1f - Game.VineSlow + 0.01f && followed > 200f,
             "the Treant roots where it is; a vine to you heals allies and slows enemies crossing it, and the Treant follows if you go too far");
-        // Shuriken again, last (it takes a while, which would shift the wave's end into the healing checks above).
-        reset();
-        from = new V2(300f, 450f);
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Shuriken);
-        me.Kit = Kit.Ninja;
-        play(0.1f, new PlayerInput());  // (back to the start spot)
-        // The fan is tight enough that a boss-sized target 400 px away takes all three stars.
-        var far = dummy(from + new V2(400f, 0f));
-        far.Radius = Defs.Get(EnemyType.Warden).Radius;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        play(0.8f, new PlayerInput());
-        int farStuck = far.StarsStuck;
-        // Left alone, stuck stars come back by themselves after StarStick seconds, for their second hit.
-        float beforeBack = far.Hp;
-        play(Game.StarStick + 0.3f, new PlayerInput());
-        float back = beforeBack - far.Hp;
-        Console.WriteLine("  shuriken: {0} of 3 stars stuck in a boss-sized target 400 px off; left alone they came back for {1:0.0} (stuck now {2})", farStuck, back, far.StarsStuck);
-        Check(farStuck == 3, "a Shuriken fan lands all three stars on a boss 400 px away");
-        Check(far.StarsStuck == 0 && back >= 3 * me.Weapon.Damage * me.Stats.DmgMult * 0.99f, "stuck stars come back on their own after 5 s, hitting again");
         reset();
         host.Leave(""); client.Leave("");
     }

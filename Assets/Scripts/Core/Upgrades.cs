@@ -358,7 +358,9 @@ namespace Arena
         public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (needle healing and bleed)
         public float FanReachMult = 1f, FanHealMult = 1f;                  // Spirit Fan: Gale Fan
         public float CharmBurstMult = 1f, CharmHealMult = 1f;              // Ofuda: Blessed Paper
-        public float StarStickCut, StarReturnMult = 1f;                    // Shuriken: Barbed Stars
+        public int StarSkips;                                              // Shuriken: Barbed Stars (more skips, and how hard they hit)
+        public float StarSkipMult = 1f;
+        public float StarStickCut, StarReturnMult = 1f;                    // the Shuriken's old sticking stars (Ninja.cs: nothing throws them now)
         public float BurstPushMult = 1f, CaltropBonusTime;                 // Katana: Honed Edge
         public float KunaiBlinkMult = 1f, KunaiMarkBonus;                  // Kunai: Shadow Mark
         public int FangBites;                                              // Dragon Fang Kunai: Dragon's Hunger (more bites a throw)
