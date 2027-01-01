@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // VEINMOCK=<look>[,<every>] (GPU=1 VIEW=3d; veinmock.sh runs it): the Vein Tether's rework acted out by the real figure, ally and enemies in the real arena, with the game's 3D
 // draw code (Docs/VeinTetherRework.md says what each look is). A mockup: no rules are played, but for today and today-alt, which are the game itself.
 // Fire: beat, twine, stream: all three a beam held on your aim, acted out on enemies that walk (VnWalk, VnTip). Alt: rebound, lamprey, tree, cradle, wire. The game has none of it: veinmock.sh compiles copies of a few files that ask VnClip, VnFx and VeinClip first.
-// The small helpers (Ro...) are ShotOrbMock.cs's.
+// The small helpers (Ro...) are ShotMockKit.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string vnLook; public static float vnT; public static V2 vnHome; static HmClip vnClip; static string vnClipOf;

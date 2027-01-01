@@ -1,6 +1,6 @@
 # Meteor rework
 
-**Status: built** (protocol 658): the owner picked **Big One** (`grow`) on the [pick page](https://claude.ai/artifact/GfhroAFoqZYhLFPHe8Prem). Rules `Core/Meteor.cs`, look `Game/MeteorLook.cs`, tests `run.sh 1 1 meteor`; see it with `CASTCAM=150 CASTZOOM=1.7 CASTHOLD=1.7 CASTTO=4.6 Tools/Preview/cast.sh big a:Meteor`. The four mockups: `Tools/Preview/meteormock.sh` (`ShotMeteorMock.cs`).
+**Status: built** (protocol 658): the owner picked **Big One** (`grow`) on the [pick page](https://claude.ai/artifact/GfhroAFoqZYhLFPHe8Prem). Rules `Core/Meteor.cs`, look `Game/MeteorLook.cs`, tests `run.sh 1 1 meteor`; see it with `CASTCAM=150 CASTZOOM=1.7 CASTHOLD=1.7 CASTTO=4.6 Tools/Preview/cast.sh big a:Meteor`. The mockups' code is gone (git history has it).
 
 ## Built
 

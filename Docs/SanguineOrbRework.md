@@ -1,6 +1,6 @@
 # Sanguine Orb rework
 
-**Status: built. The owner picked `volley` (Blood Volley, Fire) and `maw` (Crimson Maw, Alt)** on the [pick page](https://claude.ai/artifact/8t4f6hYgq6uxPERTNymGi3). Rules: `Core/BloodVolley.cs`, `Core/CrimsonMaw.cs`; look: `Game/Views/Models/SanguineMoves.cs`; clips of the real thing: `Tools/Preview/sangclip.sh`. The others stay mockups: `Tools/Preview/sangmock.sh` (`ShotSangMock.cs`).
+**Status: built. The owner picked `volley` (Blood Volley, Fire) and `maw` (Crimson Maw, Alt)** on the [pick page](https://claude.ai/artifact/8t4f6hYgq6uxPERTNymGi3). Rules: `Core/BloodVolley.cs`, `Core/CrimsonMaw.cs`; look: `Game/Views/Models/SanguineMoves.cs`; clips of the real thing: `Tools/Preview/sangclip.sh`. The mockups' code is gone (git history has it).
 
 ## Before
 

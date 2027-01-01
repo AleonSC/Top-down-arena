@@ -1,6 +1,6 @@
 # Radiant Orb rework
 
-**Status: built. The owner picked `keep` (Keep It Up, Fire) and `nova` (Supernova, Alt)** on the [pick page](https://claude.ai/artifact/NB51ZhWAdRn9wqUNn4ed78). Rules: `Core/RadiantOrb.cs`, `Core/Supernova.cs`; look: `Game/Views/Models/OrbMoves.cs`; clips of the real thing: `Tools/Preview/orbclip.sh`. The others stay mockups: `Tools/Preview/orbmock.sh` (`ShotOrbMock.cs`).
+**Status: built. The owner picked `keep` (Keep It Up, Fire) and `nova` (Supernova, Alt)** on the [pick page](https://claude.ai/artifact/NB51ZhWAdRn9wqUNn4ed78). Rules: `Core/RadiantOrb.cs`, `Core/Supernova.cs`; look: `Game/Views/Models/OrbMoves.cs`; clips of the real thing: `Tools/Preview/orbclip.sh`. The mockups' code is gone (git history has it).
 
 ## Before
 

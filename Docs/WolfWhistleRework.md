@@ -1,6 +1,6 @@
 # Wolf Whistle rework
 
-**Status: built. The owner picked `point` (Fire) and `howl` (Alt)** on the [pick page](https://claude.ai/artifact/K3SGfdJMr3URXMsGCkvEED). Rules: `Core/WolfWhistle.cs`, `Core/MoonHowl.cs`, `Core/WolfPack.cs`; look: `Game/Views/Models/WolfWhistleMoves.cs`; sounds: `Game/WolfSoundBank.cs`; clips of the real thing: `Tools/Preview/wolfclip.sh`. The others stay mockups: `Tools/Preview/wolfmock.sh`.
+**Status: built. The owner picked `point` (Fire) and `howl` (Alt)** on the [pick page](https://claude.ai/artifact/K3SGfdJMr3URXMsGCkvEED). Rules: `Core/WolfWhistle.cs`, `Core/MoonHowl.cs`, `Core/WolfPack.cs`; look: `Game/Views/Models/WolfWhistleMoves.cs`; sounds: `Game/WolfSoundBank.cs`; clips of the real thing: `Tools/Preview/wolfclip.sh`. The mockups' code is gone (git history has it).
 
 ## As built
 

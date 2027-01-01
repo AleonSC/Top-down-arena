@@ -12,7 +12,7 @@ Status: **built** (Jan 1): the chain as proposed and Gathering Light, the owner'
 
 ## The mockup
 Pick page: <https://claude.ai/artifact/PdWoVW1n62KgCkWLa9uTDW>. Picks are in its db (`picks`): `alt-...` (the Alt) and `chain-staff` (the chain built).
-Clips: `Tools/Preview/staffmock.sh 1 <clip> ...`; `today` and `today-alt` are played by the game (now the rework itself), the rest is acted out.
+The mockups' code is gone (git history has it).
 **Damage, heals and times are first guesses**; none of them is in the clips.
 
 | Alt | What | First guess |

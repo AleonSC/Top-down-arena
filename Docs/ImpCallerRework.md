@@ -1,6 +1,6 @@
 # Imp Caller rework
 
-**Status: built** (protocol 662, unchanged): the owner picked **Clingers** (`cling`) and **Ring Dance** (`ring`) on the [pick page](https://claude.ai/artifact/AkBqFvKrp52W1wSgDsYWoV). Rules `Core/ImpCaller.cs`, look `Game/ImpCallerLook.cs`, body `SummonerMoves.cs`, tests `run.sh 1 1 impcaller`. The seven mockups: `Tools/Preview/impmock.sh` (`ShotImpMock.cs`).
+**Status: built** (protocol 662, unchanged): the owner picked **Clingers** (`cling`) and **Ring Dance** (`ring`) on the [pick page](https://claude.ai/artifact/AkBqFvKrp52W1wSgDsYWoV). Rules `Core/ImpCaller.cs`, look `Game/ImpCallerLook.cs`, body `SummonerMoves.cs`, tests `run.sh 1 1 impcaller`. The mockups' code is gone (git history has it).
 
 ## Built
 

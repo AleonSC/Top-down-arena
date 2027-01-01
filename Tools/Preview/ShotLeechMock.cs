@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // LEECHMOCK=<look>[,<every>] (GPU=1 VIEW=3d; leechmock.sh runs it): the Leech Tendrils' rework acted out by the real figure and enemies in the real arena, with the
 // game's 3D draw code (Docs/LeechTendrilsRework.md says what each look is). A mockup: no rules are played, but for today and today-alt, which are the game itself.
 // Fire: thresh, frenzy, under. Alt: swallow, stride, kraken, shield, brood. The game has none of it: leechmock.sh compiles copies of a few files that ask LcPlay, LcFx, LcLift, LcBig and LeechClip first.
-// The small helpers (Ro...) are ShotOrbMock.cs's, the enemies' shots (MmFoeShot) ShotMeteorMock.cs's.
+// The small helpers (Ro..., MmFoeShot) are ShotMockKit.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string lcLook; public static float lcT; public static V2 lcHome; public static Player lcMe; static KtClip lcClip;

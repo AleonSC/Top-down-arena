@@ -10,7 +10,7 @@ namespace Arena
     ///   marks    the time left as a line at its foot, the charge under the caster, the blast's reach on the caster's own screen
     ///   blast    every stream peels off the belt and flies down the cone, a shot at its head (FxKind.GaleBlast), gusts running along the floor
     /// The look keeps what it needs of each wall (GaleBelt), so a blast starts from the wall it was. FxCalm: fewer pieces.
-    /// Preview: `Tools/Preview/galemock.sh 1 now`.
+    /// Preview: `Tools/Preview/cast.sh gale a:GaleWall`.
     public partial class ArenaApp
     {
         static readonly Rgba GaleDeep = new Rgba(0.1f, 0.4f, 0.5f), GaleMid = new Rgba(0.36f, 0.82f, 0.86f), GalePale = new Rgba(0.74f, 0.98f, 0.97f), GaleWhite = new Rgba(0.97f, 1f, 1f);
