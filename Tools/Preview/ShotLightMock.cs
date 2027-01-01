@@ -341,7 +341,7 @@ namespace Arena
         public static LightMock LkNow; public static float LkT, LkReal; public static V2 LkHome;
         public static readonly Dictionary<int, float> LkLifts = new Dictionary<int, float>();
         public static readonly List<KeyValuePair<V2, float>> LkBarsOf = new List<KeyValuePair<V2, float>>();
-        static readonly Rgba LkGold = new Rgba(1f, 0.8f, 0.38f), LkWarm = new Rgba(1f, 0.93f, 0.68f), LkWhite = new Rgba(1f, 0.99f, 0.94f), LkDeep = new Rgba(0.95f, 0.62f, 0.18f), LkGreen = new Rgba(0.55f, 0.98f, 0.62f), LkDust = new Rgba(0.62f, 0.58f, 0.52f), LkRed = new Rgba(1f, 0.42f, 0.28f);
+        static Rgba LkGold = new Rgba(1f, 0.8f, 0.38f), LkWarm = new Rgba(1f, 0.93f, 0.68f), LkWhite = new Rgba(1f, 0.99f, 0.94f), LkDeep = new Rgba(0.95f, 0.62f, 0.18f), LkGreen = new Rgba(0.55f, 0.98f, 0.62f), LkDust = new Rgba(0.62f, 0.58f, 0.52f), LkRed = new Rgba(1f, 0.42f, 0.28f);
         static KmSet lkSet; static LightMock lkOf;
         static bool LightMockOn => LkNow != null || LkBarsOf.Count > 0;  // (today's clips too)
 
