@@ -195,6 +195,7 @@ namespace Arena
         MartyrCast,
         MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
         Meteor,
+        MoonHowl,  // ...its Alt (Pos2.X = whose, Radius = how far it stuns, Dur: until the moon has gone)
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
         NadeBlast,  // a Grenade Launcher's blast (Pos2.X its owner, Pos2.Y which: Game.NadeSkip, NadeLast, NadeRain, NadeRainLast; Radius its reach; Game/Views/Models/NadeMoves.cs)
         NeedleBurst,  // NeedleBurst: Acupuncture Needles coming out of a body at once (Pos = it, Pos2 = (0 Meridian Open on a player / 1 Pressure Point on an enemy, its id), Radius = its size, Color = jade or blood; Core/AcupunctureNeedles.cs, Game/AcupunctureLook.cs)
@@ -316,6 +317,9 @@ namespace Arena
         WispHome,  // ...one coming home from an enemy (Pos = there, Pos2 = its owner, Radius = Game.WispPack, its flag: torn out; Dur = the way)
         WispStep,  // ...a step of the chain starting (Pos = the player, Pos2 = (their id, the step, Game.WispBroken = dropped), Radius = how fast)
         WispTear,  // ...a burst as they're torn out (Pos2 = (whose, 1 on the first of them), Radius = its reach)
+        WolfCall,  // the Wolf Whistle blown: the marks are called (Pos2 = (whose, aim), Radius = how many)
+        WolfMark,  // ...a mark on an enemy as you whistle (Pos2 = (whose, the enemy), Radius = how many are on)
+        WolfPounce,  // ...one wolf's leap (Pos = from, Pos2 = (the enemy, how long it's in the air), Radius = the wolf's id x 2, +1 when it hunts by itself)
         WwBurst,
         WwSplash,
         WyvernSlam,
@@ -903,6 +907,7 @@ namespace Arena
         MeteorFull,
         MeteorGrow,
         MeteorImpact,
+        MoonHowl,
         MyDomainCast,  // My Domain (ArcanistAbilitySoundBank.cs): time stopping, a stored hit landing, time starting again.
         MyDomainHit,
         MyDomainRelease,
@@ -1292,7 +1297,9 @@ namespace Arena
         WispSend,
         WispTear,
         WolfBark,
-        WolfHowl,
+        WolfMark,
+        WolfNip,
+        WolfPounce,
         WolfWhistleShot,
         WorldTreeButterfly,
         WorldTreeGrow,
@@ -1404,9 +1411,9 @@ namespace Arena
         public int OrbitN;                            // ...and how many there are (replicated)
         public float OrbitClock;                      // host: counts up while they orbit, for each enemy's 0.5 s between cuts
         public readonly Dictionary<int, float> OrbitCut = new Dictionary<int, float>();  // host: enemy id -> OrbitClock of its last cut
-        public int PreyId;                            // Wolf Whistle: the enemy the pack is hunting (replicated)
         public byte PackKills;                        // Wolf Whistle: kills towards the next wolf (replicated; WolfPack.cs)
         public bool PackStarted;                      // host: the Wolf Whistle's starting wolves came
+        public int PackGiven;                         // host: how many starting wolves (extra projectiles and Barrage add to them) have come
         public int Orbiters;                          // Ice Shards: shards circling you, waiting for an enemy (replicated)
         public bool ShardSpin;                        // Ice Shards: Alt held, the orbit spinning as a contact ring (replicated; IceShardSpin.cs)
         public float LaunchCd;                        // host: until the next one launches
@@ -1456,7 +1463,6 @@ namespace Arena
         public byte BoCode, BoCount;                  // Bo Staff: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
         public float BoT = 99f, BoAim, BoSwitchCd, BoKickCd, BoGateCd;  // host only: since the last step and its aim, until the key switches again, until each way's move is ready
         public float KatanaIdle, KatanaDashCd;      // host (Katana): time since the last move (the combo starts over after a while); until the next dash
-        public float PreyT, PackT;                    // host: until the mark fades; the window for every wolf to bite
         public byte KusariMove, KusariStep;           // Kusarigama: what's playing (Game.KusariCut ... KusariDragnet, 0 none), and the string's last piece (replicated; Kusarigama.cs)
         public float KusariT, KusariRate = 1f, KusariAim;  //   how far into it (s at its own speed), how fast it plays, the way it was aimed (replicated)
         public float KusariFar;                       //   how far out the Slam lands, or how far the Chop leaps (replicated)

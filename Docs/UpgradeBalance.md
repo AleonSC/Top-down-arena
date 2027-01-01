@@ -126,7 +126,7 @@ Spirit Fan's -42% and the Golem Staff's were that), named five weapons. Changes:
 | Frost Lance | Multishot | a longer icicle only (0 damage) | +25% damage per extra too (`FrostLanceGrow`) |
 | Radiant Orb | Multishot | light orbs circled you, far from what the orb was burning | they circle the orb while it's out (`LightOrbRing` 45 px) |
 | Radiant Orb | Barrage | nothing | +1 light orb a stack as well |
-| Wolf Whistle | Barrage, Piercing | -30% in a pack: fanned / piercing darts kept moving the prey | a dart only moves the prey to an enemy nearer your cursor |
+| Wolf Whistle | Barrage, Piercing | -30% in a pack: fanned / piercing darts kept moving the prey | a dart only moves the prey to an enemy nearer your cursor (gone with the darts: `WolfWhistleRework.md`) |
 
 Left as they are: the Sprite Staff (+1 healing Sprite), Totem Staff (totems more often) and Treant Rod (a bigger
 Treant that blocks more) put Multishot into healing and protection, which is their job as Healer weapons; they

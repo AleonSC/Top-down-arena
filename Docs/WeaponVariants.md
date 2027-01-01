@@ -67,7 +67,7 @@ Today: a short stream: 3 to the first enemy, 1 to the rest, burning 5 a second f
    bullets in the cone.
 
 ### Wolf Whistle (Summoner DPS)
-Today: darts mark prey and two wolves hunt it; all wolves biting within a second is a takedown (20 each, 0.6 s stun).
+Then (since reworked: `WolfWhistleRework.md`): darts marked prey and two wolves hunted it; all wolves biting within a second was a takedown (20 each, 0.6 s stun).
 
 1. **Alpha:** one big wolf (twice the health) instead of two; its takedown hits for 50 and stuns for 1 s.
 2. **Hunting Horn:** marks up to 3 prey; the wolves split up; no takedowns, but bites do 1.5× to marked enemies.
