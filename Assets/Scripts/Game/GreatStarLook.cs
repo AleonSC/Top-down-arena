@@ -7,7 +7,7 @@ namespace Arena
     ///   - DrawGreatStarHeld (CharacterModels.cs): the huge star over the Ninja's shoulder while it's in the hand.
     ///   - DrawGreatStarRoute (WorldRenderer.cs, your own Ninja only): the ink route you're drawing, from you to the cursor, and
     ///     how much ink is left.
-    ///   - DrawGreatStarShot (WorldShots.cs): the thrown star, spinning, with an ink-violet trail.
+    ///   - DrawGreatStarShot (WorldShots.cs): the star under its rider, spinning, with an ink-violet trail (the 3D view's: Views/Models/StarMoves.cs).
     public partial class ArenaApp
     {
         static readonly Rgba GsSteel = new Rgba(0.82f, 0.82f, 0.9f), GsShade = new Rgba(0.45f, 0.43f, 0.56f), GsEdge = new Rgba(0.97f, 0.96f, 1f), GsBore = new Rgba(0.08f, 0.07f, 0.12f);
@@ -101,35 +101,44 @@ namespace Arena
             var route = game.GreatStarRoute;
             if (route.Count == 0)
                 return;
-            V2 prev = p.Disp;
-            foreach (var q in route)
-            {
-                Line(prev, q, 14f, GreatInk(0.2f));
-                prev = q;
-            }
-            float creep = MathX.Fmod(t * 60f, 18f), along = 0f;  // the dashes creep along toward the end
-            prev = p.Disp;
-            foreach (var q in route)
-            {
-                float seg = prev.DistanceTo(q);
-                V2 d = seg > 0f ? (q - prev) / seg : V2.Zero;
-                for (float s = -MathX.Fmod(along - creep, 18f); s < seg; s += 18f)
-                {
-                    float a = Mathf.Max(0f, s), b = Mathf.Min(seg, s + 7f);
-                    if (b > a)
-                        Line(prev + d * a, prev + d * b, 3f, GreatInk(0.95f));
-                }
-                along += seg;
-                prev = q;
-            }
+            starInkLine.Clear();
+            starInkLine.Add(p.Disp);
+            starInkLine.AddRange(route);
+            StarInk(starInkLine, 0f, Game.InkLength(p.Disp, route), t, 1f);
             V2 end = route[route.Count - 1];
             float left = Mathf.Clamp01(1f - Game.InkLength(p.Pos, route) / Game.GreatStarInkMax);
-            Arc(end, 9f + 2f * Mathf.Sin(t * 10f), 2f, GreatInk(0.9f), 16);
             V2 bar = end + new V2(14f, -18f);  // the ink left
             Line(bar, bar + new V2(60f, 0f), 4f, new Rgba(0.05f, 0.04f, 0.1f, 0.75f));
             Line(bar, bar + new V2(60f, 0f), 2.5f, GreatInk(0.25f));
             if (left > 0f)
                 Line(bar, bar + new V2(60f * left, 0f), 2.5f, left < 0.15f ? new Rgba(1f, 0.55f, 0.6f) : GreatInk(1f));
+        }
+
+        readonly List<V2> starInkLine = new List<V2>();
+
+        /// Ink on the floor along `line`, from px `from` to px `to` along it: a soft stroke, bright dashes creeping along to its end, and a ring there.
+        void StarInk(List<V2> line, float from, float to, float t, float a)
+        {
+            float creep = MathX.Fmod(t * 60f, 18f), along = 0f;
+            V2 end = line[0];
+            for (int i = 1; i < line.Count && along < to; i++)
+            {
+                float seg = line[i - 1].DistanceTo(line[i]), s0 = Mathf.Max(0f, from - along), s1 = Mathf.Min(seg, to - along);
+                if (seg > 0f && s1 > s0)
+                {
+                    V2 o = line[i - 1], d = (line[i] - o) / seg;
+                    end = o + d * s1;
+                    Line(o + d * s0, end, 14f, GreatInk(0.22f * a));
+                    for (float s = -MathX.Fmod(along - creep + 1800f, 18f); s < s1; s += 18f)
+                    {
+                        float u = Mathf.Max(s0, s), v = Mathf.Min(s1, s + 8f);
+                        if (v > u)
+                            Line(o + d * u, o + d * v, 3.2f, GreatInk(0.95f * a));
+                    }
+                }
+                along += seg;
+            }
+            Arc(end, 9f + 2f * Mathf.Sin(t * 10f), 2f, GreatInk(0.9f * a), 16);
         }
 
         /// Is this Ninja's Great Star in their hand (so drawn on them)?

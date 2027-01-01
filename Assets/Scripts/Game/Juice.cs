@@ -258,6 +258,7 @@ namespace Arena
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
             gsTrails.Clear();  // GreatStarLook.cs
+            SrForget();  // StarMoves.cs
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
             hbFloors.Clear();  // HalberdMoves.cs
@@ -635,6 +636,8 @@ namespace Arena
                 SkeetFeel(fx);  // TankAltFx.cs
             if (fx.Kind == FxKind.FlakBurst)
                 FlakBurstFeel(fx, me);  // ClipFeel.cs
+            if (fx.Kind == FxKind.StarHit && me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id)
+                StarFeel(Mathf.RoundToInt(fx.Pos2.Y));  // ClipFeel.cs
             RailBeamFeel(fx, me);  // a Railgun beam leaving its gun (RailBeamLook.cs)
             if (fx.Kind == FxKind.HeatDump && me != null && fx.Pos.DistanceTo(me.Pos) < 30f)
                 Shake(0.08f + 0.25f * fx.Radius / Game.RailHeatMax);  // your own Heat Dump
@@ -889,7 +892,7 @@ namespace Arena
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
-                if (fromGun && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
+                if (fromGun && !SrDraws(b.Kind) && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     V2 muzzle = ShotMuzzle(b);
@@ -902,7 +905,7 @@ namespace Arena
                 if (b.Owner <= 0 && GunShotOf(b, out var foe))
                     OnFoeShot(b, foe);  // (BasicBlender.cs)
             }
-            else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f)
+            else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f || SrDraws(b.Kind))
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later
             else
             {
@@ -1079,6 +1082,8 @@ namespace Arena
 
         void BulletEnding(ShotSeen s)
         {
+            if (SrDraws(s.Kind) && WhyGone(s.Pos, s.Vel, s.Life, s.Radius, s.Owner) != Ending.Blocked)
+                return;  // (caught, or flipped off: Views/Models/StarMoves.cs)
             var c = ShotColor(s.Kind, s.Owner);
             float r = Mathf.Max(2.5f, s.Radius);
             V2 dir = s.Vel.IsZero ? V2.FromAngle(0f) : s.Vel.Normalized();

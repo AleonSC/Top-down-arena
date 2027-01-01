@@ -1355,6 +1355,7 @@ namespace Arena
                 DashT = 0f;
             }
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
+            LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             LocalFlameTap(me, firing && !Riding(me), aimAt, dt);  // a stream weapon's tap sends a wave (FlameStream.cs)
             if (me.Downed)
@@ -1444,7 +1445,7 @@ namespace Arena
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
             // Touching a boss shoves you back out (its body doesn't hurt: TickEnemies).
-            if (!me.Downed && shoveT <= 0f && !SacSpirit(me))  // (the blood spirit passes through: SacrificialRitual.cs)
+            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar)  // (the blood spirit passes through: SacrificialRitual.cs; so does the Great Star's rider)
                 foreach (var e in Enemies.Values)
                     if (e.Def.IsBoss && !IsSpawning(e) && !QueenAirborne(e) && !DevourUnder(e) && !DevourSwallowing(e) && me.Pos.CloserThan(e.Pos, e.Radius + me.Def.HitR + 2f))
                     {

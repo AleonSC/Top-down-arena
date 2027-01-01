@@ -118,10 +118,10 @@ namespace Arena
                 if (dt <= 0f || p.Downed)
                     continue;
                 float speed = step.Length / dt;
-                bool moving = speed > 90f && speed < 1500f;  // (a wrap round the arena's edge isn't a step)
+                bool moving = speed > 90f && speed < 1500f && !p.StarRiding;  // (a wrap round the arena's edge isn't a step)
                 V2 dir = moving ? step / step.Length : s.Dir;
                 bool setOff = moving && !s.Moving, turn = moving && s.Moving && dir.Dot(s.Dir) < 0.2f;
-                bool dash = p.Id == game.MyId && game.DashT > 0f && myDash <= 0f;
+                bool dash = p.Id == game.MyId && game.DashT > 0f && myDash <= 0f && !game.RidingStar;
                 if ((setOff || turn || dash) && s.Cool <= 0f)
                 {
                     Puff(p.Disp + new V2(0f, p.Def.BodyR * 0.6f) - dir * (p.Def.BodyR * 0.6f), dir, dash ? 8 : 4);

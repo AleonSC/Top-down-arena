@@ -503,6 +503,7 @@ namespace Arena
             BoDraw(glow);  // (the Bo Staff's wake and what its moves throw up: BoStaffFxLook.cs)
             TnDraw(glow);  // (the Treant Rod's: TreantRodMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
+            SrDraw(glow);  // (the Shuriken's: StarMoves.cs)
             TbDraw(glow);  // (the Thug's: ThugMoves.cs)
             ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)
             NmDraw(glow);  // (the Grenade Launcher's: NadeMoves.cs)
