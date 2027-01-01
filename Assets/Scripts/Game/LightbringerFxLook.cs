@@ -167,21 +167,28 @@ namespace Arena
                 LbStrikeOf(fx, out _, out _, out _, out float a);
                 if (a < 0f || a > 1.2f)
                     continue;
-                V2 c = fx.Pos;
-                int seed = LbSeed(c);
-                float cool = Mathf.Clamp01(1f - (a - 0.6f) / 0.6f), grow = Mathf.Clamp01(a / 0.09f);
-                for (int i = 0; i < 8; i++)
+                LbCracks(fx.Pos, fx.Radius, a);
+            }
+        }
+
+        /// The floor cracked `a` s ago by light `r` px wide (the Quarterstaff's Lantern Slam too).
+        void LbCracks(V2 c, float r, float a)
+        {
+            if (a < 0f || a > 1.2f)
+                return;
+            int seed = LbSeed(c);
+            float cool = Mathf.Clamp01(1f - (a - 0.6f) / 0.6f), grow = Mathf.Clamp01(a / 0.09f);
+            for (int i = 0; i < 8; i++)
+            {
+                float g = i * MathX.Tau / 8f + 0.3f * EfNoise(seed + i), len = Mathf.Min(70f, r * 0.7f) * (0.75f + 0.3f * EfNoise(seed + i * 5)) * grow;
+                V2 was = c;
+                for (int k = 1; k <= 3; k++)
                 {
-                    float g = i * MathX.Tau / 8f + 0.3f * EfNoise(seed + i), len = Mathf.Min(70f, fx.Radius * 0.7f) * (0.75f + 0.3f * EfNoise(seed + i * 5)) * grow;
-                    V2 was = c;
-                    for (int k = 1; k <= 3; k++)
-                    {
-                        V2 n = c + V2.FromAngle(g + 0.18f * EfNoise(seed + i * 9 + k)) * (len * k / 3f);
-                        Line(was, n, 3.4f * (1f - 0.7f * k / 3f), new Rgba(0.03f, 0.03f, 0.05f, 0.8f * cool));
-                        if (a < 0.6f)
-                            Line(was, n, 1.6f * (1f - 0.7f * k / 3f), LbSun.WithAlpha(1f - a / 0.6f));
-                        was = n;
-                    }
+                    V2 n = c + V2.FromAngle(g + 0.18f * EfNoise(seed + i * 9 + k)) * (len * k / 3f);
+                    Line(was, n, 3.4f * (1f - 0.7f * k / 3f), new Rgba(0.03f, 0.03f, 0.05f, 0.8f * cool));
+                    if (a < 0.6f)
+                        Line(was, n, 1.6f * (1f - 0.7f * k / 3f), LbSun.WithAlpha(1f - a / 0.6f));
+                    was = n;
                 }
             }
         }

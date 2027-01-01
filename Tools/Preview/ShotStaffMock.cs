@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // STAFFCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; staffmock.sh runs it, 3 players): the Quarterstaff's rework acted out by the real figure, staff, allies and enemies in the
 // real arena (StaffMocks below): a move by itself, or a list of them in StaffMocks.Shows played into each other (`chain`: the chain as proposed). `today` and
-// `today-alt`: the chain and the Lighthouse in the game, played by the game. A mockup: nothing else is played by the game's rules; Docs/QuarterstaffRework.md says what each move is.
+// `today-alt`: the chain and Gathering Light in the game, played by the game. A mockup: nothing else is played by the game's rules; Docs/QuarterstaffRework.md says what each move is.
 // It borrows the Halberd mockup's way of laying moves after each other (HalMocks.Build) and the Lightbringer mockup's stage and light (ShotLightMock.cs).
 // staffmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
@@ -18,15 +18,15 @@ static partial class Shot {
     Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
     var foes = m.Foes.Select(f => put(f.Type, home + LightMocks.XY(f.At(0f)))).ToList(); var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", "2.9"), inv); V2 look = new V2(64f, -34f); int n = 0;
-    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(HalMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : alt ? 170 : today ? 128 : Mathf.RoundToInt(m.Real(HalMocks.To) * 60f);
+    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(HalMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : alt ? 140 : today ? 176 : Mathf.RoundToInt(m.Real(HalMocks.To) * 60f);
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f; ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; if (today) ArenaApp.LkLifts.Clear();
     for (int i = -200; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real;
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Pos = a.Disp = home + LightMocks.XY(m.Allies[k].Stand); a.Hp = a.MaxHp; a.FireCd = 9f; a.InvulnT = 0f; }
+      for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Pos = a.Disp = home + LightMocks.XY(m.Allies[k].Stand); a.Hp = today ? a.MaxHp * 0.6f : a.MaxHp; a.FireCd = 9f; a.InvulnT = 0f; }
       if (today) {
-        bool fire = !alt && i >= 8, press = alt && i == 8; if (i < 8) me.Radiance = (byte)(alt ? 100 : 40); HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, alt && i > 30 ? 90f * Mathf.Sin((i - 30) * 0.035f) : 0f), Fire = fire, WeaponAction = press };
+        bool fire = !alt && i >= 8, press = alt && i == 8; if (i < 8) me.Radiance = (byte)(alt ? 100 : 40); HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = fire, WeaponAction = press };
         foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; } Step(host); me.Pos = me.Disp = home; me.InvulnT = 0f; me.Flash = 0f; foreach (var e in foes) e.Disp = e.Pos;
       } else {
         me.FireCd = 1f; g.Effects.Clear(); g.Zones.Clear(); HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f) }; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)

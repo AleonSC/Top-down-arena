@@ -336,7 +336,7 @@ namespace Arena
         // --- Your own game ------------------------------------------------------------------------------------------
 
         int hbCountSeen = -1;
-        float hbStepWait = -1f, hbStepTime, hbStepIn;
+        float stepInWait = -1f, stepInTime, stepInFar;  // (the one weapon in your hands: the Quarterstaff's too)
 
         /// Your own game, every tick: the weapon-action key changes stance, and a step carries you in a little if you're standing still.
         /// True while the Halberd is out (nothing else uses the key then).
@@ -348,7 +348,7 @@ namespace Arena
             if (me.Weapon.Id != WeaponId.Halberd)
             {
                 hbCountSeen = -1;
-                hbStepWait = -1f;
+                stepInWait = -1f;
                 return false;
             }
             LocalHalberdStep(me, move, dt);
@@ -370,20 +370,32 @@ namespace Arena
             return true;
         }
 
-        /// The host counts the steps (Combo): a change in the count is a new one. Not while you walk.
+        /// A step in, `at` s from now: `far` px over `time` s.
+        void StepIn(float at, float time, float far)
+        {
+            stepInWait = at;
+            stepInTime = time;
+            stepInFar = far;
+        }
+
+        /// Takes you in when it's due. Not while you walk.
+        void TickStepIn(Player me, V2 move, float dt)
+        {
+            if (stepInWait >= 0f && (stepInWait -= dt) < 0f && move.IsZero)
+                StepAhead(me, stepInFar, stepInTime);
+        }
+
+        /// The host counts the steps (Combo): a change in the count is a new one.
         void LocalHalberdStep(Player me, V2 move, float dt)
         {
-            if (hbStepWait >= 0f && (hbStepWait -= dt) < 0f && move.IsZero)
-                StepAhead(me, hbStepIn, hbStepTime);
+            TickStepIn(me, move, dt);
             int count = me.Combo >> 3, step = TwinBladesMotion.StepOf(me.Combo);
             bool news = hbCountSeen >= 0 && count != hbCountSeen && step >= 1 && step <= 4;
             hbCountSeen = count;
             if (!news)
                 return;
             var m = HalberdMotion.Of((me.HbStance == 1 ? (int)HbMove.Thrust : (int)HbMove.Sweep) + step - 1);
-            hbStepWait = m.StepAt;
-            hbStepTime = m.StepTime;
-            hbStepIn = m.StepIn;
+            StepIn(m.StepAt, m.StepTime, m.StepIn);
         }
 
         /// Your own game: a step ahead of `len` px over `time` s, only as far as the first enemy in the way.
