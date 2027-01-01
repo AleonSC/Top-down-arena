@@ -284,8 +284,8 @@ namespace Arena
                 Desc = "Primary Fire: A three-swing staff combo that cuts small bullets.\n\nAlternative Fire: Shove a wall of staff ahead of you." },
             new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaSize(x) * p.Stats.ShotSpeedMult * PierceReach(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Life = 1.1f, Damage = 39f, BotRange = 300f, ExtraDesc = "+1 shuriken, looping the other way", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
                 Desc = "Primary Fire: A giant star thrown in a loop that cuts everything both ways.\n\nAlternative Fire: Switch to the Orbit stance: the star circles you, cutting small shots, and Fire lashes it out." },
-            new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 ring after Tenchi's slam, 45 px farther out (60%)", Name = "Nodachi", FireInterval = 0.3f,
-                Desc = "Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.\n\nAlternative Fire: Switch stance." },
+            new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)", Name = "Nodachi", FireInterval = 0.3f,
+                Desc = "Primary Fire: A tall katana with two four-step combo stances: wide sweeps, or quick moves that block.\n\nAlternative Fire: Switch stance with a cut: hop back into guard, or dash through them into the storm (5 s cooldown each way; in between, it only switches)." },
             // Healer
             new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 900f, Life = 0.8f, Damage = 10f, ExtraDesc = "+1 healing needle, fanned out, and +1 Bloodletting needle", Name = "Acupuncture Needles", FireInterval = 0.18f, Sound = Sfx.NeedleFlick,
                 Desc = "Primary Fire: Fast needles that fly through enemies and stick in hurt teammates, healing over time. Five open the meridian for a burst of healing.\n\nAlternative Fire: Bloodletting, three needles that cut and bleed enemies. Five in one enemy burst at the pressure point; a dying enemy's needles fly back to heal the most hurt teammate." },
@@ -374,7 +374,7 @@ namespace Arena
                 Apply = s => { s.KunaiBlinkMult += 0.4f; s.KunaiMarkBonus += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nunchaku }, MaxStacks = 2, Name = "Iron Links", Desc = "The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter",
                 Apply = s => { s.NunDiscMult += 0.25f; s.NunSwatBonus += 2f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nodachi }, MaxStacks = 2, Name = "Tamahagane", Desc = "The Nodachi's sweeps and Tenchi's ring reach 15% farther, and Mamori's jabs block shots in a 30° wider cone",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nodachi }, MaxStacks = 2, Name = "Tamahagane", Desc = "The Nodachi's sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone",
                 Apply = s => { s.NodReachMult += 0.15f; s.NodConeBonus += 30f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinTessen }, MaxStacks = 2, Name = "Divine Wind", Desc = "The Twin Tessen's Kamikaze Gust reaches 25% farther, and it and the Petal Spin's petals heal 50% more",
                 Apply = s => { s.TtGustReachMult += 0.25f; s.TtHealMult += 0.5f; } },
@@ -929,8 +929,8 @@ namespace Arena
             if (LocalBlindingDawn(me, aimAt, pressed))
                 return;  // the Lightbringer's Blinding Dawn (Lightbringer.cs)
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
-            if (LocalLanceHook(me, aimAt, pressed))
-                return;  // the Lance's Hook & Haul (Lance.cs)
+            if (LocalLanceAlt(me, aimAt, pressed))
+                return;  // the Lance's stance change (Lance.cs)
             if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
@@ -998,7 +998,7 @@ namespace Arena
             if (LocalHammer(me, aimAt, pressed, dt))
                 return;  // the Warhammer's Batter Up, and its steps moving you (Warhammer.cs)
             if (LocalNodachi(me, aimAt, pressed, dt))
-                return;  // the Nodachi's stance switch, Nagi's walk and Hiki-zuki's hop (Nodachi.cs)
+                return;  // the Nodachi's stance switch, and the way a step carries you (Nodachi.cs)
             if (me.Weapon.Id == WeaponId.Kusarigama)  // Dragnet (Kusarigama.cs)
             {
                 if (!pressed)
@@ -1310,7 +1310,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.Hook)
             {
-                HostLanceHook(p, target);  // (target: where they were aiming; Lance.cs)
+                HostLanceAlt(p, target);  // (target: where they were aiming; Lance.cs)
                 return;
             }
             if (kind == WeaponAlt.RapierOn || kind == WeaponAlt.RapierOff)

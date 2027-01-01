@@ -36,25 +36,7 @@ namespace Arena
                     + "|y 0 18,.13 -6,.4 0|u .05 0,.14 7,.24 0|p .04 0,.14 -10,.4 0|c 0 10,.05 12,.14 -1,.4 3|n 0 36,.05 42,.14 -20,.28 -14,.46 12|w 0 26,.13 -8,.44 22"
                     + "|R 0 -11 10,.1 -6 9 4,.18 4 9 0,.4 -7 9 0|L 0 12 -7,.3 10 -7,.44 8 -7|e .05 0,.06 1,.16 1,.22 0")
                 { Wide = 62f, Light = new Rgba(1f, 0.86f, 0.66f), Deep = new Rgba(0.86f, 0.36f, 0.12f), Rare = new Rgba(1f, 0.72f, 0.3f) },
-            [WeaponId.Lance] = new KmSet(
-                "c 0 2.5|n 0 8|w 0 14|R 0 -7 8|L 0 8 -6",
-                // 1 Jab: from the shoulder, the shield foot forward
-                "h 0 0,.09 -4 1 7,.156 6 -1 5,.2 5 0 4,.3 0|b 0 0,.09 0 7,.156 0 -3,.2 0 -3,.32 0|y 0 0,.09 22,.156 -20,.2 -18,.34 0|w 0 14,.09 32,.156 -26,.2 -24,.36 14|c 0 2.5,.09 5,.156 8,.21 7,.36 2.5|n 0 8,.09 0,.156 26,.21 24,.36 8"
-                    + "|R 0 -7 8,.15 -12 9,.22 -12 9,.36 -7 8|L 0 8 -6,.1 9 -7 4,.156 17 -7 0,.22 16 -7 0,.36 8 -6",
-                // 2 Second Jab: from the hip and upward, stepping through
-                "h 0 0,.09 -6 2 -6,.156 7 0 -4,.2 6 0 -4,.3 0|b 0 0,.09 0 -5,.156 0 9,.2 0 9,.32 0|y 0 0,.09 28,.156 -32,.2 -30,.34 0|w 0 14,.09 36,.156 -32,.2 -30,.36 14|c 0 2.5,.09 9,.156 10,.21 9,.36 2.5|n 0 8,.09 18,.156 30,.21 26,.36 8"
-                    + "|R 0 -7 8,.09 -8 8 3,.156 18 6 0,.22 17 6 0,.36 -7 8|L 0 8 -6,.156 -11 -8,.22 -11 -8,.36 8 -6",
-                // 3 Wide Sweep: swung from behind its right shoulder, flat across and down to its left
-                "h 0 0,.084 -2 2 13,.16 3 0 4,.236 3 0 -2,.38 0|b 0 0,.084 6 28,.15 0 8,.236 -6 -7,.3 -8 -7,.44 0|y 0 0,.084 46,.15 6,.236 -44,.3 -50,.48 0|w 0 14,.084 42,.236 -34,.3 -38,.48 14|c 0 2.5,.084 0,.16 8,.236 9,.3 8,.48 2.5"
-                    + "|n 0 8,.084 0,.236 28,.3 24,.48 8|s .084 9,.236 -11,.48 0|R 0 -7 8,.1 -6 9 4,.2 14 8 0,.34 14 8,.5 -7 8|L 0 8 -6,.2 -8 -9,.34 -8 -9,.5 8 -6|B .08 0 0,.236 -28 0,.44 0|e .084 0,.1 1,.235 1,.3 0",
-                // 4 Breaching Thrust: coiled right down behind the shield, then all of it through them
-                "h 0 0,.1 -4 2 0,.217 -8 3 -6,.27 2 0 0,.31 9 -2 3,.446 8 -2 3,.62 0|b 0 0,.217 0 -5,.31 0 1,.446 0 1,.62 0|y 0 0,.12 40,.217 64,.25 44,.31 -36,.446 -34,.68 0|w 0 14,.217 42,.31 -36,.446 -34,.68 14|c 0 2.5,.217 12,.26 6,.31 12,.446 12.5,.68 2.5"
-                    + "|n 0 8,.217 30,.31 46,.446 42,.68 8|u .22 0,.265 6,.31 0|R 0 -7 8,.217 -12 9 0,.26 4 8 7,.31 22 5 0,.46 22 5 0,.66 -7 8 0|L 0 8 -6,.217 9 -8 0,.31 -16 -8 0,.46 -16 -8 0,.66 8 -6 0|B .217 0 0,.31 -46 0,.446 -46 0,.66 0"
-                    + "|l .1 0 0 0,.217 4 0 3,.31 0",
-                // 5 Hook & Haul: flung out, dug in, then the back put into it
-                "h 0 0,.08 -4 0 8,.165 6 0 6,.21 6 0 6,.34 -7 3 10,.55 0|b 0 0,.08 0 10,.165 0 0,.21 0 0,.34 0 26,.62 0|y 0 0,.08 26,.165 -28,.21 -28,.34 50,.62 0|w 0 14,.08 28,.165 -28,.21 -28,.34 44,.62 14|c 0 2.5,.165 6,.21 6,.34 11,.62 2.5"
-                    + "|n 0 8,.08 -4,.165 30,.21 30,.34 -24,.62 8|s .21 0,.34 10,.62 0|R 0 -7 8,.165 -12 9,.25 -12 10,.42 -13 10,.62 -7 8|L 0 8 -6,.1 9 -7 4,.165 16 -7 0,.42 13 -8,.62 8 -6")
-                { Shield = "HeaterShield", OneHand = true, Wide = 50f, Light = new Rgba(0.72f, 0.92f, 1f), Deep = new Rgba(0.2f, 0.45f, 0.8f) },
+            [WeaponId.Lance] = LnSet(),  // (LanceMoves.cs)
 
             [WeaponId.Quarterstaff] = new KmSet(
                 "c 0 2|n 0 6|w 0 10|R 0 -6 8|L 0 7 -7",
@@ -225,7 +207,7 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Halberd: KmHalberd(p, ref o); break;
-                case WeaponId.Lance: KmPlay(ref o, LanceFxOf(p.Id), p); break;
+                case WeaponId.Lance: KmLance(p, ref o); break;
                 case WeaponId.Lightbringer: KmPlay(ref o, LightFxOf(p.Id), p); break;
                 case WeaponId.Quarterstaff: KmPlay(ref o, StaffFxOf(p.Id, out _), p); break;
                 case WeaponId.Censer: KmPlay(ref o, CenserFxOf(p.Id, out _), p); break;
@@ -245,7 +227,6 @@ namespace Arena
             int code = Mathf.RoundToInt(fx.Radius) % 10;
             switch (fx.Kind)
             {
-                case FxKind.LanceHook: o.Clip = 5; break;
                 case FxKind.StaffBeam: o.Clip = 4; break;
                 case FxKind.CenserCast: o.Clip = 4; break;
                 case FxKind.BlindingDawn: o.Clip = 4; break;

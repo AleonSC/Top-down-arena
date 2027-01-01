@@ -27,6 +27,15 @@ namespace Arena
             public float Slip = 14f;          // how far a hand may slide along it to be in reach: past that the weapon comes in with the hand
             public bool Whole;                // its clips say all of where it is (a shield: BulwarkMoves.cs), with Visual effects off too
             public int Guards = 1;            // its first clips are guards
+            public float Grip = 6f;           // the left hand on the weapon: how far behind the right one (less than 0: ahead of it)
+            public bool Free;                 // its clips have the weapon to themselves, guards too, know the floor, and keep to the way a move was begun (the Lance: LanceMoves.cs)
+
+            public KmSet(KtClip[] clips)
+            {
+                Clips = clips; Own = new bool[clips.Length];
+                for (int i = 0; i < clips.Length; i++)
+                    Own[i] = true;
+            }
 
             public KmSet(params string[] moves)
             {
@@ -46,6 +55,7 @@ namespace Arena
         {
             public readonly KtBody K = new KtBody();
             public object By;
+            public float Steer;                          // degrees: how far it is turned from the aim (KmSet.Free)
             public float Own, OwnFrom;                   // how far the clip has the weapon to itself
             public readonly float[] Held = new float[6], HeldFrom = new float[6];  // the hands, the way it points, the tail behind them
             public bool Rare, Seen;
@@ -85,11 +95,12 @@ namespace Arena
             var k = b.K;
             var set = KmSetOf(p);
             float now = KtClock;
+            k.Now[KtYaw] -= b.Steer;
             if (k.Count < 0 || now - k.Clock > 0.3f || now < k.Clock)
             {
                 k.Path.Clear();
                 k.Count = 0; k.Step = 0; k.At = now - 9f; k.Stepped = false; k.Walks = true;
-                b.By = null; b.Own = b.OwnFrom = 0f; b.Seen = false;
+                b.By = null; b.Own = b.OwnFrom = b.Steer = 0f; b.Seen = false;
                 for (int i = 0; i < KtN; i++)
                     k.From[i] = k.Now[i] = set.Clips[0].At(i, 0f, 0f);
             }
@@ -111,6 +122,9 @@ namespace Arena
                 b.HeldFrom[KtBlade] = !rests && c.T[KtBlade] != null ? b.Held[KtBlade] - 360f * Mathf.Round((b.Held[KtBlade] - c.V[KtBlade][0]) / 360f) : b.Held[KtBlade];
             }
             KmShown(b, set, m.T, now);
+            if (set.Free)
+                b.Steer += LnTurnTo(b.Steer, LanceSteer(p)) * Mathf.Clamp01((now - k.Clock) * 30f);
+            k.Now[KtYaw] += b.Steer;
             k.Clock = now; k.Aim = p.Aim; k.Disp = p.Disp;
             while (k.Path.Count > 0 && now - k.Path[0].T > KmLife)
                 k.Path.RemoveAt(0);
@@ -138,7 +152,7 @@ namespace Arena
                 v[i] = k.From[i] + (v[i] - k.From[i]) * into;
             }
             v[KtCrouch] += 0.4f * Mathf.Sin(now * 2.6f) * back;
-            b.Own = b.OwnFrom + ((own ? 1f - back : 0f) - b.OwnFrom) * into;
+            b.Own = set.Free ? 1f : b.OwnFrom + ((own ? 1f - back : 0f) - b.OwnFrom) * into;
         }
 
         // --- The weapon ----------------------------------------------------------------------------------------------------------
@@ -201,7 +215,7 @@ namespace Arena
                 Vector3 hold = r < 0 ? wpItems[main].At : l < 0 || apart ? wpItems[r].At : (wpItems[r].At + wpItems[l].At) * 0.5f;
                 Vector3 to = KmGroup(p, b, set, main, hold, apart ? l : -1, dir, side, u, out Vector3 along);
                 if (apart)
-                    KmLeft(v, shield, l, Mathf.Clamp01(Mathf.Max(v[KtGrip], b.Held[KtGrip] * b.Own)), to - along * 6f, along);
+                    KmLeft(v, shield, l, Mathf.Clamp01(set.Free ? b.Held[KtGrip] : Mathf.Max(v[KtGrip], b.Held[KtGrip] * b.Own)), to - along * set.Grip, along, set.Free);
             }
             KcHand(p, shield, l);  // (KnightCasts.cs)
             for (int i = 0; i < wpItems.Count; i++)
@@ -248,6 +262,9 @@ namespace Arena
             if (set == ExkSet && ExkPlants(p))
             {
                 // (Excalibur driven in: through the floor it goes, ExcaliburMoves.cs)
+            }
+            else if (set.Free)
+            {
             }
             else if (moved && end < 90f && rise < low && tip + slide > 20f)
                 tilt = Mathf.Asin(Mathf.Clamp(low, -1f, 1f)) * Mathf.Rad2Deg - up;
@@ -296,7 +313,7 @@ namespace Arena
         }
 
         /// The left hand, and the shield on it: carried round, tipped and moved by B and l (ahead the way it faces, to its right, up); `on`: with the other on the weapon.
-        void KmLeft(float[] v, int shield, int l, float on, Vector3 grip, Vector3 along)
+        void KmLeft(float[] v, int shield, int l, float on, Vector3 grip, Vector3 along, bool free)
         {
             int lead = shield >= 0 ? shield : l;
             Vector3 hold = wpItems[lead].At, x = wpItems[lead].X;
@@ -310,7 +327,7 @@ namespace Arena
                 var w = wpItems[i];
                 w.At = to + KmTip(KmSpin(w.At - hold, spin), bearing, tilt);
                 w.X = KmTip(KmSpin(w.X, spin), bearing, tilt);
-                if (shield < 0 && on > 0f)
+                if (on > 0f && (shield < 0 || free && i == l))
                 {
                     w.At = Vector3.Lerp(w.At, grip, on);
                     w.X = Vector3.Lerp(w.X, along, on).normalized;

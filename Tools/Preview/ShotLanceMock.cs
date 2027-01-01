@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // LANCECLIP=<id>[+<id>...][,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; lancemock.sh runs it, 1 player): the Lance's stance rework acted out by the real figure, lance, shield and enemies in
-// the real arena: moves of LanceMocks below, one or several run together as one take (`loop`: both stances and both switches). `today`: the chain and Hook & Haul in the game, played by the
-// game. A mockup: nothing else is played by the game's rules; Docs/LanceRework.md says what each is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: hits, slams, shots).
+// the real arena: moves of LanceMocks below, one or several run together as one take (`loop`: both stances and both switches). `today`: the game's own Lance. Built since (Core/Lance.cs,
+// Game/Views/Models/LanceMoves.cs) but for low, brace, whirl, follow and drop; Docs/LanceRework.md says what each is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: hits, slams, shots).
 // lancemock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static bool LanceClip(string name, Action frame) {
@@ -28,7 +28,7 @@ static partial class Shot {
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); if (!today) { me.FireCd = 1f; g.Effects.Clear(); g.Zones.Clear(); }
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
       bool fire = today && (i >= 12 && i < 92 || i >= 150); HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = fire };
-      if (today && i == 122) typeof(Game).GetMethod("HostLanceHook", inst).Invoke(g, new object[] { me, me.Pos + new V2(240f, 0f) });
+      if (today && i == 122) typeof(Game).GetMethod("HostLanceAlt", inst).Invoke(g, new object[] { me, me.Pos + new V2(240f, 0f) });
       if (!today) {
         me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); foreach (var e in foes) e.Pos = e.Disp = away;  // (out of its way while the game plays its frame)
         if (i > 0) { foreach (var v in m.Hits) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); foreach (var v in m.Slams) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); was = real; }
@@ -406,10 +406,6 @@ namespace Arena
     public partial class ArenaApp
     {
         public static LanceTake LnmNow; static KmSet lnmSet; static LanceTake lnmOf; static readonly object lnmShield = new object(), lnmRush = new object();
-        /// How far behind the right hand the left one holds the lance (KnightMoves.cs has 6; less than 0: ahead of it).
-        static float LnmGrip => LnmNow == null ? 6f : -19f;
-        /// The lance may point where it likes (a take knows its floor).
-        static bool LnmFree => LnmNow != null;
 
         static KmSet LnmSets(Player p)
         {
@@ -417,7 +413,7 @@ namespace Arena
             if (lnmOf != LnmNow)
             {
                 lnmOf = LnmNow; var yaw = LkNow.Body.Split('|').First(x => x.StartsWith("y ")); string back = "|B " + string.Join(",", yaw.Substring(2).Split(',').Select(k => k.Trim().Split(' ')[0] + " 0 0").ToArray());
-                lnmSet = new KmSet("c 0 5|n 0 10|w 0 16|R 0 -10 8|L 0 9 -7", "!" + LkNow.Body + back) { Shield = "HeaterShield", OneHand = true, Slip = 2f, Wide = 58f, Light = new Rgba(0.72f, 0.92f, 1f), Deep = new Rgba(0.2f, 0.45f, 0.85f), Rare = new Rgba(1f, 0.74f, 0.36f) };
+                lnmSet = new KmSet("c 0 5|n 0 10|w 0 16|R 0 -10 8|L 0 9 -7", "!" + LkNow.Body + back) { Shield = "HeaterShield", OneHand = true, Grip = -19f, Free = true, Slip = 2f, Wide = 58f, Light = new Rgba(0.72f, 0.92f, 1f), Deep = new Rgba(0.2f, 0.45f, 0.85f), Rare = new Rgba(1f, 0.74f, 0.36f) };
             }
             return lnmSet;
         }
