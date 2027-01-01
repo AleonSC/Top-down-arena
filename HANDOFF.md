@@ -126,8 +126,8 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
 - **IMGUI gotcha:** with a modal open (F1 menu, Cell Editor) the screen underneath is drawn **only on
   Repaint**, otherwise its buttons steal clicks (see `modal` in `OnGUI`).
 - **Knight melee:** swings are queued (`pendingSwings`) and resolved in `Collide` via a pseudo-bullet
-  (`Defs.KnightSlash`) through `OnBulletHit`, so weapon mods apply. The Lance hits a box
-  (`Swing.HalfWidth`; `Lance.LanceJabHalfWidth`, `BreachExtraReach`/`BreachHalfWidth`/`BreachStun`, `HookStun`), drawn by `FxKind.Jab`.
+  (`Defs.KnightSlash`) through `OnBulletHit`, so weapon mods apply. The Lance's thrusts hit a box
+  (`Swing.HalfWidth`; `Lance.cs` `LanceBox`), drawn by the move's own `FxKind.LanceStep`.
 - **Arena bounds:** players wrap round the edges (`WrapArena`) except while Narrow Pass's walls are up. Use
   `ClampToArena` / `KeepInArena` / `RandomInArena` / `ArenaMin`-`ArenaMax` (instance members, in `Paths.cs`
   and `Game.cs`) rather than `0..Width`, so new code respects the walls. Boss-only code still uses the full
@@ -347,11 +347,14 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
 - **Excalibur's rework mockups:** `Tools/Preview/excaliburmock.sh <every>[,<from>,<to>] <id> ...` (`today today-end stone lake grow surf heavy table give seal`): each as a video and a sheet; `lake`, `heavy` and `table` are in the game, `today` and `today-end` (`Docs/ExcaliburRework.md`).
 - **The Lightbringer's rework mockups:** `Tools/Preview/lightmock.sh <every>[,<from>,<to>] <id> ...` (`today today-alt sparks daybreak bell arise guardian flash path`): each as a video and a sheet; `daybreak` and `flash` are now the game's, `today` and `today-alt` play them (`Docs/LightbringerRework.md`).
-- **The Lance's rework mockups:** `Tools/Preview/lancemock.sh <every>[,<from>,<to>] <move>[+<move>...] ...`: each as a video and a sheet; `loop` is both stances with both switches in one take, `today` the game's own chain (`Docs/LanceRework.md`).
+- **The Lance's rework mockups:** `Tools/Preview/lancemock.sh <every>[,<from>,<to>] <move>[+<move>...] ...`: each as a video and a sheet; `loop` is both stances with both switches in one take, `today` the game's own. Both stances are in the game; `low brace whirl follow drop` are only here (`Docs/LanceRework.md`).
 - **The Vowguard's moves:** `Tools/Preview/vowmock.sh <every>[,<from>,<to>] <id> ...`: `mv-<VgMove>` a move in the game played by the game and `today` the default Valor chain; `c-...` and the other ids are the rework's mockups (`Docs/VowguardRework.md`).
-- **The Halberd's stance mockups:** `Tools/Preview/halmock.sh <every>[,<from>,<to>] <clip> ...` (`show reaper pike sw-hook sw-vault a-hook a-vault c-<move>`, and `today-rend` played by the game): `Docs/HalberdRework.md`.
 - **The Fuma Shuriken's stance mockups:** `Tools/Preview/fumamock.sh <every>[,<from>,<to>] <clip> ...` (`show throw orbit sw-reel sw-ride a-pull c-<move>`): `Docs/FumaRework.md`.
-- **The Nodachi's rework mockups:** `Tools/Preview/nodmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header, nothing of it is in the game (`Docs/NodachiRework.md`).
+- **The Imp Caller's rework mockups:** `Tools/Preview/impmock.sh <every> [<look> ...]` (`now nowalt kick cling tower pit swap ring brute`): each as a video and a sheet; nothing of it is in the game (`Docs/ImpCallerRework.md`).
+- **The Halberd's stances:** `Tools/Preview/halmock.sh <every>[,<from>,<to>] <clip> ...` (`game`: both chains and switches played by the game itself; the mockup's `show reaper pike sw-hook sw-vault a-hook a-vault c-<move>`, its spare moves too): `Docs/HalberdRework.md`.
+- **The Storm Hammer's rework mockups:** `Tools/Preview/stormmock.sh <every>[,<from>,<to>] <clip> ...` (`a-<alt> show-<alt> chain c-<move>`, and `today` played by the game): `Docs/StormHammerRework.md`.
+- **The Nodachi's moves as clips:** `Tools/Preview/nodmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet, and the two stance changes that weren't picked; the move ids are in its header (`Docs/NodachiRework.md`).
+- **The Wolf Whistle's rework mockups:** `Tools/Preview/wolfmock.sh <every> [<look> ...]` (`today notes point run ride ring howl fetch`): each as a video and a sheet; `today` is the game itself, nothing else is in the game (`Docs/WolfWhistleRework.md`).
 - **Pick pages:** `python3 Tools/PickPage/build.py <spec.json>` turns rendered clips or stills into the owner's comment-and-pick page (a chain builder for combo weapons); `node Tools/PickPage/check.js` checks it in a browser. `Tools/PickPage/README.md`.
 - **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet. The mockups they were picked from: `thugmock.sh` (`today throw combo rush break`; needs `bpy`), `Docs/ThugRework.md`.

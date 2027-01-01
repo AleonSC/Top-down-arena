@@ -4,17 +4,19 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The Nodachi (Tank Ninja, the fourth weapon: Choice 3; Docs/Nodachi.md): a katana as tall as you, with two stances and a
-    /// five-step combo in each. The moves are NodachiMotion.cs, which the hits below are timed from and every screen draws from.
+    /// four-step combo in each. The moves are NodachiMotion.cs, which the hits below are timed from and every screen draws from.
     ///   - Arashi (Storm, stance 0): long sweeping hits round you. Every wind-up is armoured: NodArmorCut less damage taken.
-    ///   - Mamori (Guard, stance 1): quick jabs. While one plays, small enemy shots in a NodConeDeg cone in front of you are blocked
-    ///     (not red aimed shots), and you walk at NodGuardSlow the whole time you're in the stance.
-    ///   - Alt (the weapon-action key, Msg.WeaponDash WeaponAlt.NodStance) switches stance. Each stance keeps its own place in its combo
+    ///   - Mamori (Guard, stance 1): quick moves. While one plays, small enemy shots in a NodConeDeg cone in front of you are blocked
+    ///     (not red aimed shots; Suriage bats them back as yours), and you walk at NodGuardSlow the whole time you're in the stance.
+    ///   - Alt (the weapon-action key, Msg.WeaponDash WeaponAlt.NodStance) switches stance, and the switch is a move of its own, each
+    ///     way every NodChangeCd s: Ebb (into Mamori: a hop back behind a wide cut) and Surge (into Arashi: a dash through them and a
+    ///     rising cut). With that way's move still cooling, Alt only changes stance. Each stance keeps its own place in its combo
     ///     (Player.NodStorm, NodGuard): there is no timer, so a combo never goes back down by waiting or switching. The step
     ///     playing is cut short by the switch (what hasn't landed of it never does). Raising the parry sends both combos back to
     ///     their first step (ResetNodChain).
-    ///   - Nagi walks you forward and Hiki-zuki hops you back: your own game moves you when Player.NodCount changes (LocalNodachi).
+    ///   - Your own game moves you along with a step (its Walk or Hop) when Player.NodCount changes (LocalNodachi).
     /// Each step is one effect (FxKind.NodStep: Pos the Ninja, Pos2 along the aim, Radius = id * 100 + code, code = stance * 8 +
-    /// step), drawn from its age.
+    /// step, step 4 the change into that stance), drawn from its age.
     public partial class Game
     {
         /// WeaponDef.BotAlt: Mamori (guard) under a hail of small shots (a smaller one with little close by), Arashi (storm) for a crowd at
@@ -28,14 +30,31 @@ namespace Arena
         }
 
         public const float NodArmorCut = 0.4f, NodGuardSlow = 0.85f, NodConeDeg = 90f, NodConeIn = 30f, NodConeOut = 110f, NodSwitchCd = 0.3f;
-        /// Each extra projectile: another ring after Tenchi's slam, this much farther out, for this share of its damage.
+        public const float NodChangeCd = 5f;  // Ebb's cooldown, and Surge's own
+        /// Each extra projectile: another crack after Kabuto-wari's, this much farther down the line, for this share of its damage.
         public const float NodAftershockOut = 45f, NodAftershockMult = 0.6f, NodAftershockDelay = 0.18f;
-        public const float NodHopGrace = 0.06f;  // Hiki-zuki's hop is untouchable, and this long after
+        public const float NodHopGrace = 0.06f;  // a hop or dash is untouchable, and this long after
         public static readonly Rgba NodSteel = new Rgba(0.86f, 0.92f, 1f), NodJade = new Rgba(0.5f, 0.88f, 0.77f), NodVermilion = new Rgba(1f, 0.42f, 0.27f);
-        /// Each step's own sound, sent at the press and timed to its strikes (Game/NodachiSoundBank.cs): Arashi's five, then Mamori's.
-        static readonly Sfx[] NodStepSounds = { Sfx.NodNuki, Sfx.NodKesa, Sfx.NodMoon, Sfx.NodTenchi, Sfx.NodNagi, Sfx.NodKasumi, Sfx.NodNidan, Sfx.NodSenbon, Sfx.NodTsuka, Sfx.NodHiki };
+        /// Each step's own sound, sent at the press and timed to its strikes (Game/NodachiSoundBank.cs), by its code.
+        static Sfx NodStepSound(int code)
+        {
+            switch (code)
+            {
+                case 0: return Sfx.NodHikizuri;
+                case 1: return Sfx.NodKesagiri;
+                case 2: return Sfx.NodTatsumaki;
+                case 3: return Sfx.NodKabuto;
+                case 4: return Sfx.NodSurge;
+                case 8: return Sfx.NodKasumi;
+                case 9: return Sfx.NodSuriage;
+                case 10: return Sfx.NodTsuka;
+                case 11: return Sfx.NodIssen;
+                default: return Sfx.NodEbb;
+            }
+        }
 
         float nodSwitchLocalCd;  // your own game: until the key switches again (the host checks its own)
+        float nodEbbLocalCd, nodSurgeLocalCd;  // and until that way's move is ready again
         byte nodCountSeen;       // your own game: the last step you moved along
 
         /// The place a stance's combo is at: the index of the step the next press plays.
@@ -61,12 +80,20 @@ namespace Arena
         /// Host: one press of the primary with the Nodachi (from FireNinjaWeapon): the next step of the stance you're in.
         void FireNodachi(Player p, float aim, float dmg, int extra)
         {
-            int stance = p.NodStance, idx = NodAt(p, stance), code = NodachiMotion.Code(stance, idx);
-            var s = NodachiMotion.StepOf(code);
+            int stance = p.NodStance, idx = NodAt(p, stance);
             if (stance == 0)
                 p.NodStorm = (byte)((idx + 1) % NodachiMotion.Steps);
             else
                 p.NodGuard = (byte)((idx + 1) % NodachiMotion.Steps);
+            PlayNod(p, NodachiMotion.Code(stance, idx), aim, dmg, extra);
+        }
+
+        /// Host: a step begins: its strikes wait for their moment, and everyone sees and hears it.
+        void PlayNod(Player p, int code, float aim, float dmg, int extra)
+        {
+            int stance = NodachiMotion.StanceOf(code);
+            var s = NodachiMotion.StepOf(code);
+            extra = code == 3 ? Math.Max(0, extra) : 0;  // (Kabuto-wari's)
             p.NodCode = (byte)code;
             p.NodCount++;
             p.NodT = 0f;
@@ -89,43 +116,37 @@ namespace Arena
                             var h = NodSwing(p, aim + deg * MathX.Pi / 180f, g.Reach * p.Stats.NodReachMult, span / n + 12f, w * g.Mult, NodachiMotion.ArcTimeAt(g, deg));
                             h.Sweep = group;
                             h.Heavy = stance == 0;
+                            h.Launch = g.Air;
+                            h.Deflect = s.Bats;
                             if (g.Knock > 0f)
                                 h.Knock = g.Knock;
                         }
                         break;
                     }
                     case NodachiMotion.Kind.Jab:
-                    {
-                        var h = NodSwing(p, aim + g.A0 * MathX.Pi / 180f, g.Reach, 0f, w * g.Mult, NodachiMotion.HitAt(g));
-                        h.HalfWidth = g.Half;
-                        h.Thrust = true;
+                        for (int k = 0; k <= extra; k++)  // each extra projectile: another crack, farther down the line
+                        {
+                            float reach = s.Finisher ? (g.Reach + NodAftershockOut * k) * p.Stats.NodReachMult : g.Reach;
+                            var h = NodSwing(p, aim + g.A0 * MathX.Pi / 180f, reach, 0f, w * g.Mult * (k == 0 ? 1f : NodAftershockMult), NodachiMotion.HitAt(g) + NodAftershockDelay * k);
+                            h.HalfWidth = g.Half;
+                            h.Thrust = true;
+                            if (g.Stun <= 0f)
+                                continue;
+                            h.Stun = g.Stun;
+                            h.StarStun = true;  // stars, not ice (Daze.cs)
+                            h.Knock = g.Knock;
+                            h.Heavy = true;
+                        }
                         break;
-                    }
                     case NodachiMotion.Kind.Pommel:
                     {
                         var h = NodSwing(p, aim, g.Reach, 0f, w * g.Mult, NodachiMotion.HitAt(g));
                         h.HalfWidth = g.Half;
                         h.Thrust = true;
                         h.Stun = g.Stun;
-                        h.StarStun = true;  // stars, not ice (Daze.cs)
+                        h.StarStun = true;
                         h.Knock = g.Knock;
                         h.Heavy = true;
-                        break;
-                    }
-                    case NodachiMotion.Kind.Slam:
-                    {
-                        float reachMult = MeleeReach(p, g.Reach) / g.Reach * p.Stats.NodReachMult;  // Reach upgrades widen the ring too
-                        for (int k = 0; k <= extra; k++)  // each extra projectile: another ring, further out
-                        {
-                            var h = NodSwing(p, aim, 0f, 0f, w * g.Mult * (k == 0 ? 1f : NodAftershockMult), g.T0 + NodAftershockDelay * k);
-                            h.Circle = (g.Reach + NodAftershockOut * k) * reachMult;
-                            h.CircleAt = 0f;
-                            h.Stun = g.Stun;
-                            h.StarStun = true;
-                            h.Knock = g.Knock;
-                            h.Power = 1f;
-                            h.Heavy = true;
-                        }
                         break;
                     }
                     case NodachiMotion.Kind.Hop:
@@ -134,7 +155,7 @@ namespace Arena
                 }
             }
             BroadcastFx(FxKind.NodStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, p.Weapon.Reach), stance == 0 ? NodSteel : NodJade, p.Id * 100 + code,
-                s.Dur + (idx == 3 && stance == 0 ? 0.6f + NodAftershockDelay * extra : 0.25f), NodStepSounds[stance * NodachiMotion.Steps + idx]);
+                s.Dur + s.Tail + NodAftershockDelay * extra, NodStepSound(code));
         }
 
         /// One hit of a step, landing `delay` after the press.
@@ -160,7 +181,8 @@ namespace Arena
             pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Nod && s.Delay > 0f);
         }
 
-        /// Host: the weapon-action key with the Nodachi: Storm to Guard and back. Both combos keep their place; the step playing stops.
+        /// Host: the weapon-action key with the Nodachi: Storm to Guard and back, with Ebb or Surge when it's ready. Both combos keep their
+        /// place; the step playing stops.
         void HostNodSwitch(Player p)
         {
             if (p.Weapon.Id != WeaponId.Nodachi || p.Downed || p.StunT > 0f || p.SwallowT > 0f || p.NodSwitchCd > 0f || State == MatchState.GameOver)
@@ -171,12 +193,22 @@ namespace Arena
             p.TapQueued = false;
             p.NodT = 99f;
             pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Nod && s.Delay > 0f);
+            bool ebb = p.NodStance == 1;
+            if ((ebb ? p.NodEbbCd : p.NodSurgeCd) <= 0f)
+            {
+                if (ebb)
+                    p.NodEbbCd = NodChangeCd - 0.05f;
+                else
+                    p.NodSurgeCd = NodChangeCd - 0.05f;
+                PlayNod(p, NodachiMotion.Code(p.NodStance, NodachiMotion.Steps), p.Aim, p.Stats.DmgMult, 0);
+                return;
+            }
             BroadcastFx(FxKind.Ring, p.Pos, p.NodStance == 0 ? NodSteel : NodJade, 40f, 0.3f, p.NodStance == 0 ? Sfx.NodToStorm : Sfx.NodToGuard);
         }
 
         readonly List<int> nodBlocked = new List<int>();
 
-        /// Host, every tick for every player: the step's clock, the switch's cooldown, and the Guard's cone blocking shots.
+        /// Host, every tick for every player: the step's clock, the switch's cooldowns, and the Guard's cone blocking shots.
         void TickNodachi(Player p, float dt)
         {
             if (p.Weapon.Id != WeaponId.Nodachi)
@@ -186,11 +218,18 @@ namespace Arena
                 return;
             }
             p.NodSwitchCd = Math.Max(0f, p.NodSwitchCd - dt);
+            p.NodEbbCd = Math.Max(0f, p.NodEbbCd - dt);
+            p.NodSurgeCd = Math.Max(0f, p.NodSurgeCd - dt);
             p.NodT = Math.Min(p.NodT + dt, 99f);
             var s = NodPlaying(p, out float c);
             if (s == null || NodachiMotion.StanceOf(p.NodCode) != 1 || !NodachiMotion.Guarding(s, c) || p.Downed)
                 return;
             float half = (NodConeDeg + p.Stats.NodConeBonus) * MathX.Pi / 360f;
+            if (s.Bats)
+            {
+                DeflectBullets(p, p.Pos, p.Aim, NodConeOut, half);
+                return;
+            }
             nodBlocked.Clear();
             foreach (var b in Bullets.Values)
             {
@@ -213,11 +252,13 @@ namespace Arena
                 BroadcastSound(Sfx.NodBlock);
         }
 
-        /// Your own game, every tick: Nagi's walk and Hiki-zuki's hop (when NodCount changes), and the stance switch on the
-        /// weapon-action key. Returns true while the Nodachi is out (nothing else uses the key then).
+        /// Your own game, every tick: a step's walk, hop or dash (when NodCount changes), and the stance switch on the weapon-action
+        /// key with Ebb's and Surge's cooldowns (the ring round you). Returns true while the Nodachi is out (nothing else uses the key then).
         bool LocalNodachi(Player me, V2 aimAt, bool pressed, float dt)
         {
             nodSwitchLocalCd = Math.Max(0f, nodSwitchLocalCd - dt);
+            nodEbbLocalCd = Math.Max(0f, nodEbbLocalCd - dt);
+            nodSurgeLocalCd = Math.Max(0f, nodSurgeLocalCd - dt);
             bool nod = me.Weapon.Id == WeaponId.Nodachi;
             if (!nod || me.NodCount == nodCountSeen)
                 nodCountSeen = me.NodCount;
@@ -243,6 +284,12 @@ namespace Arena
             if (!pressed || nodSwitchLocalCd > 0f || me.Downed || me.StunT > 0f)
                 return true;
             nodSwitchLocalCd = NodSwitchCd;
+            if (me.NodStance == 0)
+            {
+                if (nodEbbLocalCd <= 0f) nodEbbLocalCd = NodChangeCd;
+            }
+            else if (nodSurgeLocalCd <= 0f)
+                nodSurgeLocalCd = NodChangeCd;
             if (IsHost)
                 HostWeaponDash(MyId, WeaponAlt.NodStance, aimAt);
             else
@@ -254,6 +301,9 @@ namespace Arena
             }
             return true;
         }
+
+        /// Your own game: until the next switch's move (Ebb or Surge) is ready, s.
+        public float NodChangeLocalCd(Player me) => me.NodStance == 0 ? nodEbbLocalCd : nodSurgeLocalCd;
 
         // --- Network: the player's Nodachi fields (SyncPlayer) ---
 
