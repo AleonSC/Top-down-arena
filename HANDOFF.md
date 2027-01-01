@@ -354,6 +354,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Living Bolt:** `Tools/Preview/boltclip.sh <every> [pack] [boss] [friend] [plain]`: the real game, each as a video and a sheet.
 - **The Sanguine Orb, for real:** `Tools/Preview/sangclip.sh <every> [fire] [alt]`: Blood Volley and the Crimson Maw through the real game, as a video and a sheet.
 - **The Spirit Fan, for real:** `Tools/Preview/fanclip.sh <every> [fire] [alt]`: Updraft and the Great Fan through the real game, as a video and a sheet.
+- **The Hive Censer:** `Tools/Preview/hiveclip.sh <every>`: through the real game.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.
 - **Chain Light in the game:** `Tools/Preview/chainclip.sh <every> [fire] [alt]`: Live Chain and the Chain Wheel played through the real game (`ShotChain.cs`), as a video and a sheet.
 - **The Imp Caller:** `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.

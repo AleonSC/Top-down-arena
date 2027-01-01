@@ -22,6 +22,7 @@ namespace Arena
             public float Head = 28f;      // from the hand to what shines on it
             public float Grip = 10f;      // from the hand to where the left one takes the shaft
             public bool Charged;          // its ready pose goes by its charge, not by time
+            public float Round;           // s: its ready pose goes round and round, one of these long (SmRounds)
             public Rgba Glow;             // its light
             public KtClip GuardC, ReadyC, ShotC, AltC, IdleC, SprayC, SnapC;
             public KtClip[] ComboC;
@@ -110,15 +111,19 @@ namespace Arena
                     + "|E 0 0,.75 0,.85 1,1.37 1,1.55 0,2.25 0",
                 Idle = "h 0 12 13 24,.3 17 6 33,.5 18 0 37,.7 17 -5 32,.9 18 0 27,1.1 17 6 33,1.5 12 13 24|b 0 10 46,.3 -10 30,1.1 -10 30,1.5 10 46|B .3 0 0,.5 -6 8,.9 -6 -4,1.4 0 0|e .2 0,.35 1,1.1 1,1.3 0",
             },
-            // Hive Censer: swung round and round as it pours, a hand leading the swarm.
+            // Hive Censer: swung in wide eights as it pours, a step under each, a hand leading the swarm.
             [WeaponId.HiveCenser] = new SmKit
             {
-                Glow = new Rgba(1f, 0.82f, 0.34f), Head = 16f, Grip = -7f,
+                Glow = new Rgba(1f, 0.76f, 0.24f), Head = 16f, Grip = -7f, Round = 0.95f,
                 Guard = "h 0 13 13 27|b 0 -4 26|l 0 9 -12 25|c 0 1|n 0 5|w 0 8|R 0 -3 6|L 0 4 -6",
-                Ready = "h 0 16 11 31,.14 19 9 31|b 0 -4 20,.14 -4 12|l 0 16 -10 30,.14 22 -9 31|c 0 1,.14 2|n 0 6,.14 11|w 0 0,.14 4|R 0 -5 7,.14 -7 7|L 0 6 -6,.14 10 -7|e 0 .3,.14 .8|E 0 .2,.2 .6",
-                // Hive Call: hoisted over the head, round it, and cast at them
-                Alt = "h 0 10 13 40,.08 0 14 52,.18 6 0 54,.26 24 5 38,.42 23 6 34|b 0 0 50,.08 130 30,.18 270 26,.26 360 6,.42 360 4|l 0 14 -11 34,.12 6 -14 44,.26 23 -10 34,.42 23 -10 33"
-                    + "|c 0 2,.1 -1,.27 6,.42 4|n 0 0,.1 -10,.27 28,.42 20|w 0 16,.1 26,.27 -18,.42 -12|u .04 0,.12 3,.24 0|R 0 -5 7,.27 11 6|L 0 6 -6,.27 -9 -7|e 0 .4,.1 1,.34 1,.5 0|E .2 0,.27 1,.48 0",
+                Ready = SmRounds(0.95f, "h 0 21 1 38,.12 22 11 45,.25 14 17 40,.38 17 13 29,.5 23 2 33,.62 21 -8 44,.75 15 -10 40,.88 20 -6 30|b 0 -8 14,.12 26 36,.25 58 14,.38 34 -16,.5 -2 8,.62 -42 34,.75 -62 12,.88 -34 -14"
+                    + "|l 0 6 -18 32,.25 -3 -17 42,.5 8 -18 30,.75 17 -15 46|n 0 12,.25 4,.5 13,.75 3|w 0 0,.25 28,.5 0,.75 -30|s 0 0,.25 4.5,.5 0,.75 -4.5|c 0 4,.25 1,.5 4,.75 1|u 0 0,.25 1.6,.5 0,.75 1.6"
+                    + "|R 0 -9 8 0,.25 -7 9 0,.5 -9 8 0,.75 -11 7 3|L 0 9 -8 0,.25 11 -7 3,.5 9 -8 0,.75 8 -9 0|e 0 .9,.5 .9|E 0 .5,.5 .5"),
+                // Hive Call: a spin, a leap with the staff hoisted, and the small sun thrown down (it lands at .82: HiveCenserLook.cs, HvLand)
+                Alt = "h 0 21 1 38,.14 10 18 34,.34 6 20 46,.55 2 18 61,.7 -2 15 64,.82 26 6 16,1.1 24 8 17,1.5 13 13 27|b 0 -8 14,.14 74 10,.34 80 30,.55 50 70,.7 60 84,.82 0 -34,1.1 0 -28,1.5 -4 26"
+                    + "|l 0 6 -18 32,.14 4 -20 32,.34 6 -21 46,.55 2 -18 61,.7 -2 -15 64,.82 25 -6 17,1.1 23 -8 18,1.5 9 -12 25|y 0 0,.1 0,.5 -360,1.5 -360|c 0 4,.14 11,.34 3,.7 -2,.82 14,1.1 11,1.5 1"
+                    + "|n 0 12,.14 18,.34 -4,.7 -22,.82 44,1.1 34,1.5 5|w 0 0,.14 24,.5 0,1.5 8|u 0 0,.16 0,.4 22,.6 32,.7 33,.82 0,1.5 0|R 0 -9 8 0,.16 -9 9 0,.4 -7 5 10,.7 -10 6 13,.82 -15 9 0,1.1 -15 9 0,1.5 -3 6 0"
+                    + "|L 0 9 -8 0,.16 10 -9 0,.4 4 -5 15,.7 2 -5 18,.82 14 -9 0,1.1 14 -9 0,1.5 4 -6 0|e 0 .9,.1 1,1.1 1,1.4 0|E 0 .5,.2 1,1.1 1,1.4 0",
                 Idle = "h 0 13 13 27,.3 14 9 34,1.1 14 9 34,1.4 13 13 27|b 0 -4 26,1.4 -4 26|l 0 9 -12 25,.35 19 -3 29,1.1 19 -3 30,1.4 9 -12 25|B .2 0 0,.4 0 -12,1.1 6 -12,1.3 0 0|n 0 5,.4 10,1.1 10,1.4 5|e .2 0,.5 .5,1 .5,1.3 0",
             },
             // Wolf Whistle: two fingers at the lips and the other hand leading it over them; let go, a breath and a blast, and the pack is sent.
@@ -721,6 +726,25 @@ namespace Arena
 
         // --- The pose ------------------------------------------------------------------------------------------------------------
 
+        /// A ready pose that goes round and round (SmKit.Round): one round of `period` s three times over, the middle one to play, so it meets itself without a stop.
+        static string SmRounds(float period, string one)
+        {
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            var o = new System.Text.StringBuilder();
+            foreach (var part in one.Split('|'))
+            {
+                o.Append(o.Length > 0 ? "|" : "").Append(part[0]);
+                for (int n = 0; n < 3; n++)
+                    foreach (var key in part.Substring(1).Split(','))
+                    {
+                        string q = key.Trim();
+                        int cut = q.IndexOf(' ');
+                        o.Append(o[o.Length - 1] == part[0] && n == 0 ? " " : ",").Append((float.Parse(q.Substring(0, cut), ci) + n * period).ToString("0.###", ci)).Append(q.Substring(cut));
+                    }
+            }
+            return o.ToString();
+        }
+
         /// What's under a move: the guard, breathing and walking, into the held pose by how far it's held.
         void SmUnder(Player p, SmBody b, SmKit kit, float t, float[] v)
         {
@@ -740,7 +764,7 @@ namespace Arena
             float on = KtSoft(b.Ready);
             if (on <= 0f)
                 return;
-            float at = kit.Charged ? b.Draw : b.ReadyT, live = on, spray = KtSoft(b.SprayK);
+            float at = kit.Charged ? b.Draw : kit.Round > 0f ? kit.Round + b.ReadyT % kit.Round : b.ReadyT, live = on, spray = KtSoft(b.SprayK);
             for (int k = 0; k < KtN; k++)
             {
                 float held = spray < 1f ? kit.ReadyC.At(k, at, v[k]) : 0f;
@@ -767,14 +791,6 @@ namespace Arena
                     v[KtHand + 2] += 0.6f * live * Mathf.Sin(t * 41f); v[KtBlade + 1] += 1.8f * live * Mathf.Sin(t * 33f);
                     v[KtLeft + 1] += 2.6f * live * Mathf.Sin(t * 3.1f); v[KtLeft + 2] += 1.6f * live * Mathf.Sin(t * 4.3f); v[KtTwist] += 4f * live * Mathf.Sin(t * 3.1f);
                     break;
-                case WeaponId.HiveCenser:  // round and round
-                {
-                    float a = t * 6.5f;
-                    v[KtHand] += live * 3.4f * Mathf.Cos(a); v[KtHand + 1] += live * 5f * Mathf.Sin(a); v[KtHand + 2] += live * 2.2f * Mathf.Sin(a * 2f);
-                    v[KtBlade] += live * 20f * Mathf.Sin(a + 0.6f); v[KtBlade + 1] += live * 8f * Mathf.Cos(a); v[KtTwist] += live * 7f * Mathf.Sin(a - 0.7f); v[KtSide] += live * 3f * Mathf.Sin(a);
-                    v[KtLeft + 2] += live * 2.5f * Mathf.Sin(a * 0.5f); v[KtLeft + 1] += live * 3f * Mathf.Cos(a * 0.5f);
-                    break;
-                }
                 case WeaponId.HoneybeeStaff:
                     if (b.Spray)  // it kicks, and it's swept
                     {

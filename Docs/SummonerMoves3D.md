@@ -18,7 +18,7 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 | Sprite Staff | a flick from the toes | once round on the toes, staff overhead |
 | Treant Rod | a whip crack, a sweep round, driven into the floor (`TreantRodMoves.cs`) | a thump that tears the Treant loose; swung over and pointed where it lands |
 | Spirit Chalk | a clip for each drawing: across and flung up, back the other way, hauled up with both hands | round once on the heel, the brush on the floor, then the whale raised with both arms |
-| Hive Censer | swung round as it pours | hoisted, round, cast at them |
+| Hive Censer | swung in wide eights as it pours, a step under each | a spin and a leap with it hoisted, a small sun thrown down |
 | Wolf Whistle | at the lips while it marks, a sharp blow as you let go | a breath in, then a long howl at the moon |
 | Wisp Lantern | a clip a step: waved off, arms thrown open, a hand pushed at them twice, the lantern held out and hauled back | swung round and thrown, a hand up over it, slammed down, caught again |
 | Imp Caller | an imp slung off the free hand; held, that hand goes up and snaps its fingers | both arms up, conducting the dance; flung open at the enemies |
