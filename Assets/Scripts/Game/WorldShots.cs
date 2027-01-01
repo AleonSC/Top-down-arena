@@ -329,7 +329,7 @@ namespace Arena
                 DrawOfudaShot(b, t);  // the Ofuda's charms (OfudaLook.cs)
                 return true;
             }
-            if (b.Kind == Defs.NeedleShot || b.Kind == Defs.BloodNeedle)
+            if (b.Kind == Defs.NeedleShot)
             {
                 DrawAcuNeedleShot(b);  // the Acupuncture Needles (AcupunctureLook.cs)
                 return true;

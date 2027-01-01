@@ -25,7 +25,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.WindClash ? game.TempestLocalCd / Game.TempestCd
                     : p.Weapon.Id == WeaponId.TwinTessen ? p.TtGustCd / Game.TtGustCd  // (the Twin Tessen's Kamikaze Gust: TwinTessen.cs)
                     : p.Weapon.Id == WeaponId.Ofuda ? game.OfudaLocalCd / Game.BlastCd  // (the Ofuda's Blast Ofuda: Ofuda.cs)
-                    : p.Weapon.Id == WeaponId.AcupunctureNeedles ? game.BloodletLocalCd / Game.BloodletCd  // (Bloodletting: AcupunctureNeedles.cs)
+                    : p.Weapon.Id == WeaponId.AcupunctureNeedles ? game.StrawDollLocalCd / Game.DollCd  // (the Straw Doll: StrawDoll.cs)
                     : p.Weapon.Id == WeaponId.HiveCenser ? game.HiveLocalCd / Game.HiveCallCd  // (the Hive Censer's Hive Call: HiveCenser.cs)
                     : p.Weapon.Id == WeaponId.StaticShock ? game.ArcLocalCd / Game.CannonCd  // (Static Shock's Arc Cannon: StaticShock.cs)
                     : p.Weapon.Id == WeaponId.WyvernStaff ? game.WyvernSlamLocalCd / Game.WyvernSlamCd

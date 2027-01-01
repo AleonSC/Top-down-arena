@@ -1,8 +1,18 @@
 # Acupuncture Needles rework
 
-**Status: mockup, waiting for the owner's picks** on the [pick page](https://claude.ai/artifact/3Qk3GgahVfWd8JhaNMQ2Sf). Nothing of it is in the game. Clips: `Tools/Preview/needlemock.sh` (`ShotNeedleMock.cs`).
+**Status: built.** The owner picked Pincushion (Fire) and the Straw Doll (Alt) on the [pick page](https://claude.ai/artifact/3Qk3GgahVfWd8JhaNMQ2Sf). Mockups: `Tools/Preview/needlemock.sh` (`ShotNeedleMock.cs`); the game itself: `Tools/Preview/needleclip.sh`.
 
-## Today
+## In the game
+
+- Rules: `Core/AcupunctureNeedles.cs` (the chain, needles in a body, the palm thrust) and `Core/StrawDoll.cs`. Look, body and feel: `Game/Views/Models/NeedleMoves.cs`. Sounds: `Game/NeedleSoundBank.cs`. Test suite: `needles`.
+- Numbers as in the tables below; a chain takes 1.7 s, 46 DPS measured on one. Needles fly 600 px and the palm reaches as far.
+- The leap shares its needles out between the enemies and hurt allies ahead, nearest the cursor first.
+- The Straw Doll binds up to 8 enemies within 120 px of the cursor, or the nearest one to it; with nobody there nothing is spent. Fire waits for it, walking doesn't. A parry drops it.
+- **Potent Dose** now: all its healing 30% more, and the palm 30% harder. Meridian, Bloodletting, its pressure point and Needles Return are gone.
+- **Bots** fire at enemies and aim at a hurt ally in reach; they use the doll on two enemies together, or a heavy one.
+- No network change: needles in bodies were already sent, the rest are effects.
+
+## Before
 
 - Fire: a needle every 0.18 s. It flies through enemies and does nothing to them; in a hurt teammate it heals 3 a second (up to 5 needles, 4 s), and the fifth opens the meridian for 15. Alone, or with nobody hurt, Fire does nothing. Two flicks of the wrist, nothing builds up on an enemy.
 - Alt, Bloodletting (0.9 s): three needles of 10 and a bleed of 3 a second; the fifth in one enemy bursts for 25 (15 on a boss). Needles Return: a dying enemy's needles heal 4 each.
@@ -28,8 +38,3 @@ Every Fire below hurts enemies and heals allies, so it works alone too. The numb
 | `shadow` Shadow Stitch | pin enemies to the floor by their shadows, then rip the needles out and the shadows bite | 12, held 1 s, then 30, heals 20, 7 s |
 
 Heavies and bosses take the damage but aren't moved or held.
-
-## Open until the picks
-
-- The Potent Dose card and Needles Return: both need a new meaning if Bloodletting goes.
-- Bots: when they use the Alt, and whom they aim Fire at.

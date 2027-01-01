@@ -2,14 +2,10 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Acupuncture Needles' look (Core/AcupunctureNeedles.cs; Docs/Mockups/acupuncture-needles.html). Drawing only.
-    ///   - a needle in flight: a thin steel shaft with a bead handle, a faint trail behind it; jade for a healing needle
-    ///     (Defs.NeedleShot), longer with a blood-red bead for Bloodletting (Defs.BloodNeedle);
-    ///   - needles in a teammate (Player.NeedleN): stuck at the body's edge pointing out the way they came, their beads
-    ///     pulsing, a jade halo and motes rising while they heal, and five pips under the body;
-    ///   - needles in an enemy (Enemy.NeedlesIn): red-beaded needles at its edge;
-    ///   - FxKind.NeedleBurst: Meridian Open (jade) or Pressure Point (blood): the needles fly out of the body, a ring.
-    /// With Visual effects off: no trails, halo or motes.
+    /// The Acupuncture Needles in the view from above (Core/AcupunctureNeedles.cs, Core/StrawDoll.cs). Drawing only. The 3D view's look is NeedleMoves.cs.
+    ///   - a needle in flight: a thin steel shaft with a jade bead handle, a faint trail behind it;
+    ///   - needles in a teammate (Player.NeedleN) or an enemy (Enemy.NeedlesIn): stuck at the body's edge pointing out the way they came;
+    ///   - DrawNeedlesFlat: rings for the palm thrust's bursts, and for everyone bound to a straw doll.
     public partial class ArenaApp
     {
         static readonly Rgba NeedleSteel = new Rgba(0.8f, 0.85f, 0.84f);
@@ -27,21 +23,15 @@ namespace Arena
         /// A needle in flight (WorldShots.DrawNinjaShot).
         void DrawAcuNeedleShot(Bullet b)
         {
-            bool blood = b.Kind == Defs.BloodNeedle;
+            if (Ef3D)
+                return;  // (NeedleMoves.cs)
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized();
-            Rgba bead = blood ? Game.NeedleBlood : Game.NeedleJade;
             if (fxOn)
             {
-                Line(b.Pos - dir * 30f, b.Pos - dir * 8f, 2.2f, bead.WithAlpha(0.12f));
-                Line(b.Pos - dir * 18f, b.Pos - dir * 6f, 1.6f, bead.WithAlpha(0.25f));
+                Line(b.Pos - dir * 30f, b.Pos - dir * 8f, 2.2f, Game.NeedleJade.WithAlpha(0.12f));
+                Line(b.Pos - dir * 18f, b.Pos - dir * 6f, 1.6f, Game.NeedleJade.WithAlpha(0.25f));
             }
-            string part = blood ? "BloodNeedle" : "AcuNeedle";
-            if (ShotFlies(part, b))  // (the 3D view: Views/Models/ShotModels.cs)
-            {
-                ShotPart(part, b, b.Pos + dir * (4f - (blood ? 18.4f : 12.4f) * 1.25f), dir.Angle, 1.25f);
-                return;
-            }
-            DrawAcuNeedle(b.Pos + dir * 4f, dir, blood ? 16f : 12f, bead);
+            DrawAcuNeedle(b.Pos + dir * 4f, dir, 12f, Game.NeedleJade);
         }
 
         /// Where the k-th needle sits round a body: spread round it, the same each time.
@@ -68,35 +58,29 @@ namespace Arena
                 V2 dir = V2.FromAngle(NeedleAngle(k, p.Id));
                 DrawAcuNeedle(c + dir * (r - 3f), dir * -1f, 13f, Game.NeedleJade.Mix(Rgba.White, 0.25f * pulse));
             }
-            for (int k = 0; k < Game.NeedleMax; k++)  // how many of five: the fifth opens the meridian
-                Circle(c + new V2((k - 2f) * 5f, r + 7f), 1.6f, k < p.NeedleN ? Game.NeedleJade : new Rgba(1f, 1f, 1f, 0.18f), 6);
         }
 
-        /// Bloodletting needles in an enemy (WorldEnemies, next to the stuck stars).
+        /// Needles in an enemy (WorldEnemies, next to the stuck stars).
         void DrawNeedlesInEnemy(Enemy e, V2 pos, float r)
         {
             for (int k = 0; k < e.NeedlesIn && k < Game.NeedleMax; k++)
             {
                 V2 dir = V2.FromAngle(NeedleAngle(k, e.Id));
-                DrawAcuNeedle(pos + dir * (r - 3f), dir * -1f, 14f, Game.NeedleBlood);
+                DrawAcuNeedle(pos + dir * (r - 3f), dir * -1f, 14f, Game.NeedleJade);
             }
         }
 
-        /// FxKind.NeedleBurst: the needles fly out of the body at once, a ring opening behind them.
-        void DrawNeedleBurstFx(Effect fx, float f)
+        void DrawNeedlesFlat()
         {
-            float k = 1f - f, ease = 1f - k * k;
-            int id = (int)fx.Pos2.Y;
-            if (fxOn)
-            {
-                Circle(fx.Pos, fx.Radius + 30f * ease, fx.Color.WithAlpha(0.14f * k), 24);
-                Arc(fx.Pos, fx.Radius + 6f + 40f * ease, 1f + 2.5f * k, fx.Color.WithAlpha(0.85f * k), 32);
-            }
-            for (int i = 0; i < Game.NeedleMax; i++)
-            {
-                V2 dir = V2.FromAngle(NeedleAngle(i, id));
-                DrawAcuNeedle(fx.Pos + dir * (fx.Radius + 4f + 36f * ease), dir, 11f, fx.Color, k);
-            }
+            foreach (var fx in FxOf(FxKind.NeedleBurst))
+                if (fx.Kind == FxKind.NeedleBurst && fx.T < 0.45f)
+                    Arc(fx.Pos, fx.Radius % 1000f + 40f * (fx.T / 0.45f), 3f * (1f - fx.T / 0.45f) + 0.5f, Game.NeedleJade.WithAlpha(1f - fx.T / 0.45f), 32);
+            foreach (var fx in FxOf(FxKind.DollBind))
+                if (fx.Kind == FxKind.DollBind && fx.T < Game.DollStabs[3] && ndSeen.TryGetValue((int)fx.Pos2.Y, out var at) && game.Players.TryGetValue((int)fx.Pos2.X, out var p) && NdDoll(p) != null)
+                {
+                    Arc(at.At, fx.Radius + 9f, 2f, Game.NeedleBlood.WithAlpha(0.9f), 28);
+                    Line(p.Disp, at.At, 1.4f, Game.NeedleBlood.WithAlpha(0.6f));
+                }
         }
     }
 }

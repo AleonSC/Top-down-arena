@@ -14,7 +14,7 @@ namespace Arena
             hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); ionTrails.Clear(); packBiters.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
-            stuckStars.Clear(); fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
+            stuckStars.Clear(); fangRuns.Clear(); katanaLater.Clear(); dolls.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
             coatings.Clear(); freezeWaves.Clear(); shockRuns.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
             Ink.Clear(); pens.Clear(); hands.Clear();
@@ -73,8 +73,8 @@ namespace Arena
         /// Your own game's cooldowns and steps that hadn't run out: a new run starts with everything ready.
         void ResetLocalCooldowns()
         {
-            arcLocalCd = ballLobCd = bearRushLocalCd = bloodletLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
-            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
+            arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
+            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = strawDollLocalCd = supernovaLocalCd = 0f;
             forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = blindLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;

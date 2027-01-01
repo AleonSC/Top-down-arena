@@ -68,7 +68,7 @@ namespace Arena
         public const byte ArmBash = 66;           // Iron Armadillo: bash
         public const byte BumbleBurst = 67;       // Bumble Remote: burst
         public const byte HiveCall = 68;          // Hive Censer: call
-        public const byte Bloodlet = 69;          // Acupuncture Needles: bloodletting
+        public const byte StrawDoll = 69;         // Acupuncture Needles: the Straw Doll (StrawDoll.cs)
         public const byte Clot = 70;              // Blood Golem: Hurl Clot (BloodGolem.cs)
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)

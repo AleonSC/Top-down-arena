@@ -521,17 +521,17 @@ static partial class Program
         Action reset = () => { foreach (var e in keep) e.Hp = 0f; keep.Clear(); pins.Clear(); g.Bullets.Clear(); g.Minions.Clear(); };
         play(0.3f, new PlayerInput());
 
-        // Acupuncture Needles: Fire sticks healing needles in a hurt ally (the full suite is "needles").
+        // Acupuncture Needles: Fire held at a hurt ally sticks healing needles in it (the full suite is "needles").
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.AcupunctureNeedles);
         ally.Hp = ally.MaxHp * 0.3f;
-        for (int k = 0; k < 3; k++) { volley.Invoke(g, new object[] { me, 0f, 0 }); play(0.2f, new PlayerInput()); }
+        play(0.7f, new PlayerInput { AimAt = allyAt, Fire = true });
         int stuckIn = ally.NeedleN;
         bool clientNeedles = client.Game.Players[2].NeedleN == stuckIn;
         float h0 = ally.Hp;
-        play(1f, new PlayerInput());
+        play(1f, new PlayerInput { AimAt = allyAt });
         float healed1s = ally.Hp - h0;
         Console.WriteLine("  acupuncture needles: {0} needles in the ally (client saw {1}), healed {2:0.0} in 1 s", stuckIn, clientNeedles, healed1s);
-        Check(stuckIn == 3 && clientNeedles && healed1s >= 3f * Game.NeedleHeal * me.Stats.DmgMult * 0.9f, "Acupuncture Needles stick in a hurt ally and heal it over time");
+        Check(stuckIn >= 2 && clientNeedles && healed1s >= 2f * Game.NeedleHeal * me.Stats.DmgMult * 0.9f, "Acupuncture Needles stick in a hurt ally and heal it over time");
         reset();
 
         // Greatsword.

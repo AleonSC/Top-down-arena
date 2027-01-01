@@ -548,6 +548,7 @@ static partial class Program
             me.Stats.ExtraShots = extra;
             me.RevCocked = true; me.RevCockT = 0f; me.RevStep = Game.RevIdle; me.RevCharge = 0; me.RevHoldT = 0f; me.RevFanReload = 0f; me.TapQueued = false;
             me.Cinder = Game.CinderMax;  // (the Wyvern Staff's meter starts full each trial)
+            me.Pin.Step = 0; me.Pin.Swing = -1;  // (the Acupuncture Needles' chain from its first throw)
             me.CompanionCd = 0f;
             me.PackStarted = false;  // (the Wolf Whistle's starting wolves come again: WolfPack.cs)
             me.SsMask = 0; me.SsWindT = 0f; me.SsCdT = 0f; me.SsQueue.Clear();  // (the Stonespear starts each trial with no spears up)
@@ -595,7 +596,7 @@ static partial class Program
                 case WeaponId.SpriteStaff: ok = b[2] == a[2] + 2; break;                 // +1 sprite each
                 case WeaponId.SpiritChalk: ok = b[3] > a[3]; break;                      // more ink: a longer line
                 case WeaponId.Ofuda: ok = b[1] >= a[1] * 2.5f; break;
-                case WeaponId.AcupunctureNeedles: ok = b[1] >= a[1] * 2.5f; break;       // the healing needles deal no damage (AcupunctureNeedles.cs): more needles                    // the Healing Talisman deals no damage (Ofuda.cs): more talismans
+                case WeaponId.AcupunctureNeedles: ok = b[1] > a[1] * 1.5f && ratio > 1.2f; break;  // +1 on each throw and on the leap; no more in a body than five                    // the Healing Talisman deals no damage (Ofuda.cs): more talismans
                 case WeaponId.MendersBow: ok = b[1] >= a[1] * 2.5f && ratio > 1.2f; break;  // full draws loose extra arrows
                 case WeaponId.Greatsword: ok = b[1] > a[1] && ratio > 1.05f; break;      // the Crater's sword waves: only one step in eight has them
                 case WeaponId.TwinBlades: ok = b[1] > a[1] && ratio > 1.1f; break;       // crescents off the Rising Spiral and the Moonfall: two steps in five have them

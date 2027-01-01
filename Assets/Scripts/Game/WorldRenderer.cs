@@ -279,6 +279,7 @@ namespace Arena
             DrawFrostGarden(t);  // the Frost Lance's planted crystals (FrostLanceLook.cs)
             DrawWinterfalls(t);  // the Frost Lance hurled: in the air, standing, on its way home (WinterfallLook.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
@@ -690,10 +691,10 @@ namespace Arena
                 DrawHealingCoat(p, t);  // a Sanguine Orb's healing blood (HemomancerLook.cs)
                 EfEnd();
             }
-            if (p.NeedleN > 0)
+            if (p.NeedleN > 0 && !Ef3D)
             {
                 EfZone(p.Disp);
-                DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs)
+                DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs; the 3D view's: NeedleMoves.cs)
                 EfEnd();
             }
             if (p.Weapon.Id == WeaponId.Katana)  // where you are in the combo (KatanaLook.cs)

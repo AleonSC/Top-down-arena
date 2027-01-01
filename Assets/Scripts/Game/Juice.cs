@@ -506,6 +506,7 @@ namespace Arena
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
+            NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
@@ -612,6 +613,7 @@ namespace Arena
             }
             ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
+            NeedleFeel(fx, me);  // the Acupuncture Needles' palm thrust and the Straw Doll's stabs (Views/Models/NeedleMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs

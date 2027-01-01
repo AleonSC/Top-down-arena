@@ -2,8 +2,8 @@ namespace Arena
 {
     /// The thrown weapons' and Summoner staffs' own sounds (Docs/WeaponSounds.md, steps 1 and 3): weapons that used the shared throw, summon and swing cues, or none.
     ///   Ninja        ShurikenThrow (a steel whirr and tick), ShurikenRecall (the stars ripping back in), ShurikenStance (fan to Great Star and back);
-    ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick), NeedleBloodlet
-    ///                (three wet flicks), NeedleMeridian (a jade chime chord); OfudaThrow (paper fluttering, a small bell), OfudaBlastThrow
+    ///                SpiritFanGust (a paper fan's flap, a breath of wind, a faint chime); NeedleFlick (a tiny bright tick; the rest of the
+    ///                Acupuncture Needles' are in NeedleSoundBank.cs); OfudaThrow (paper fluttering, a small bell), OfudaBlastThrow
     ///                (a paper snap and a fizzing fuse), OfudaBurst (a soft whoomp and a temple bell).
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
@@ -18,7 +18,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
-            Sfx.ShurikenThrow, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet, Sfx.OfudaThrow, Sfx.OfudaBlastThrow,
+            Sfx.ShurikenThrow, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleFan, Sfx.NeedlePalm, Sfx.NeedleHeal, Sfx.DollBind, Sfx.DollStab, Sfx.DollNail, Sfx.OfudaThrow, Sfx.OfudaBlastThrow,
             Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
@@ -72,24 +72,10 @@ namespace Arena
                 Delay(Bell(0.35f, 2960f, 0.03f), 0.05f),
                 Delay(Bell(0.3f, 3950f, 0.02f), 0.09f)), 0.38f), 0.1f);
 
-            // Acupuncture Needles: fast (0.18 s), so tiny: a bright tick and a thin whistle.
+            // Acupuncture Needles: one thrown, a bright tick and a thin whistle.
             Set(Sfx.NeedleFlick, Finish(Mix(
                 Tone(0.015f, S, 5200f, 3000f, 0.3f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3f),
                 Tone(0.07f, S, 3300f, 2600f, 0.07f, attack: 0.004f, decay: 2f)), 0.2f), 0.07f);
-
-            // Bloodletting: three quick wet flicks and a low splat.
-            var flicks = new float[3][];
-            for (int i = 0; i < 3; i++)
-                flicks[i] = Delay(Tone(0.045f, S, 2600f - i * 250f, 900f, 0.25f, noise: 0.8f, lowpass: 0.6f, attack: 0.001f, decay: 2.5f), i * 0.03f);
-            Set(Sfx.NeedleBloodlet, Finish(Mix(Mix(flicks),
-                Delay(Tremolo(Tone(0.1f, S, 300f, 150f, 0.2f, noise: 0.5f, lowpass: 0.2f, decay: 2f), 40f, 0.6f), 0.06f)), 0.4f), 0.08f);
-
-            // Meridian opened: a reversed shimmer into a soft jade chime chord.
-            Set(Sfx.NeedleMeridian, Finish(Room(Mix(
-                Reverse(Tone(0.2f, S, 1500f, 3500f, 0.06f, noise: 0.7f, lowpass: 0.5f, decay: 1.2f)),
-                Delay(Bell(0.8f, 1320f, 0.1f), 0.18f),
-                Delay(Bell(0.8f, 1980f, 0.07f), 0.2f),
-                Delay(Bell(0.7f, 2640f, 0.04f), 0.22f)), 0.2f), 0.45f), 0.15f);
 
             // Ofuda: a paper charm fluttering away, a small bell on its string.
             Set(Sfx.OfudaThrow, Finish(Mix(

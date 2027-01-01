@@ -1107,7 +1107,7 @@ namespace Arena
             if ((bits & EnStars) != 0)
                 s.Byte(ref stars);  // Shuriken stars stuck in it
             if ((bits & EnNeedles) != 0)
-                s.Byte(ref needlesIn);  // Bloodletting needles stuck in it (AcupunctureNeedles.cs)
+                s.Byte(ref needlesIn);  // Acupuncture Needles stuck in it (AcupunctureNeedles.cs)
             if ((bits & EnTraits) != 0)
                 s.Byte(ref traits);  // elite traits and a bubble (Variety.cs)
             if ((bits & EnBubble) != 0)
