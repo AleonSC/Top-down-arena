@@ -1066,7 +1066,7 @@ namespace Arena
 
         void DrawHeldFumaShuriken(Player p, float t, int hold)
         {
-            if (p.FumaStance == 0 && !FumaReturning(p))  // (circling you or on its way back, it's drawn in the world: FumaLook.cs)
+            if (p.FumaStance == 0 && p.FumaMove == 0)  // (on a move's path or circling you, it's drawn in the world: FumaLook.cs)
             {
                 MStar(12f, 0f, 11f, 3.5f, 4, t * 2f, MSteel); MCirc(12f, 0f, 2.4f, Hx(0x1b2026), 8);
             }

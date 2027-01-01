@@ -120,6 +120,7 @@ namespace Arena
             d[(int)FxKind.FrostBurst] = (fx, f, t) => DrawFrostBurstFx(fx);  // FrostLanceLook.cs
             d[(int)FxKind.FrostBreak] = (fx, f, t) => DrawFrostBreakFx(fx);  // FrostLanceLook.cs
             d[(int)FxKind.WinterfallBack] = (fx, f, t) => { };  // (over the arena: WinterfallLook.cs)
+            d[(int)FxKind.FumaBlow] = (fx, f, t) => DrawFumaBlowFx(fx);  // FumaLook.cs
             d[(int)FxKind.HalberdStep] = (fx, f, t) => DrawHalberdStepFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.HalberdRend] = (fx, f, t) => DrawHalberdRendFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.RapierStep] = (fx, f, t) => DrawRapierStepFx(fx);  // RapierLook.cs

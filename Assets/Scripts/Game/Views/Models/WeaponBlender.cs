@@ -253,7 +253,8 @@ namespace Arena
                     BoSee(p, w, at, x);  // (its wake: BoStaffFxLook.cs)
                     drawn = BoGrown(p, w);
                 }
-                WpDraw(drawn, at, x, drawn.Px / mU);
+                if (!FumaInHand(p, w, at))  // (drawn in the world: FumaLook.cs)
+                    WpDraw(drawn, at, x, drawn.Px / mU);
             }
             KtScabbard(p);  // (KatanaMoves.cs)
             if (arms == 3)

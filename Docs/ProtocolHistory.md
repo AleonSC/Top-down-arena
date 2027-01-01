@@ -5,7 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
-- 671: the Spirit Chalk's rework (Core/Chalk.cs): the ink's own part of a snapshot (`SyncInk`: every line, loop and its fire) is gone, and an enemy's penned flag with it (bit 3, free again). Its drawings are effects.
+- 672: the Spirit Chalk's rework (Core/Chalk.cs): the ink's own part of a snapshot (`SyncInk`: every line, loop and its fire) is gone, and an enemy's penned flag with it (bit 3, free again). Its drawings are effects.
+- 671: the Fuma Shuriken's rework (Core/FumaOrbit.cs, `SyncFumaOrbit`): the stance and the move always, and while either is on also `FumaOutAt`, `FumaRate`, `FumaFromA` and `FumaFromR` (floats), the clock in either stance; `FumaStep` is gone.
 - 670: the Bo Staff's stances (Core/BoStaff.cs, `SyncBoStaff`): `BoStance`, `BoRiver`, `BoMountain`, `BoCode` and `BoCount` (bytes) in place of `BoStep` (byte).
 - 669: the Nunchaku's stances (Core/Nunchaku.cs, `SyncNunchaku`): `NunStance` (byte) in place of `NunGuard` (bool); the last step's `NunCode` and `NunCount` (bytes).
 - 668: the Wolf Whistle's rework (Core/WolfWhistle.cs, `SyncPack`): a count (byte) and the marked (ints: an enemy's id, or minus it once called) in place of `PreyId` (int).

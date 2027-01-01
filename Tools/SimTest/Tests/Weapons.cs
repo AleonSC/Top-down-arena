@@ -714,6 +714,7 @@ static partial class Program
                 me.BowShotDraw = 0f;
                 me.Orbiters = w.Id == WeaponId.IceShards ? Game.OrbitCap(extra) : 0;  // a full orbit: the cast flies at your aim
                 me.SwingCount = 0;
+                me.Combo = 0; me.ComboT = 0f;  // (each chain from its first step)
                 me.KatanaNext = 0;  // (the Katana: a quick slash)
                 me.Pos = new V2(120f, 450f);
                 me.Aim = 0f;
@@ -929,6 +930,21 @@ static partial class Program
                     float reached = me.FtChain != null ? me.FtChain[Game.FtSegs].DistanceTo(stand) : 0f;
                     for (int f = 0; f < 10; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
                     if (Math.Abs(reached - range) <= 3f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.FumaShuriken)
+                {
+                    // No shots: the star itself goes out and back (FumaOrbit.cs); the second throw, the Floor Ripsaw, is the longest.
+                    V2 stand = new V2(120f, 450f);
+                    float reached = 0f;
+                    for (int f = 0; f < 90; f++)
+                    {
+                        me.Pos = stand; g.Enemies.Clear();
+                        host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = true });
+                        reached = Math.Max(reached, Game.FumaPose(me, me.FumaClock, 0, 1).Length);
+                    }
+                    for (int f = 0; f < 60; f++) { g.Enemies.Clear(); me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                    if (Math.Abs(reached - range) <= 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
                 if (w.Id == WeaponId.SpiritChalk)
