@@ -5,7 +5,7 @@ using Arena;
 
 // AIMPICK=<AbilityId>: the aim pick's ghost (Core/AimPick.cs, Game/AimPickLook.cs): you at (560, 470) with the ability in your
 // 1st slot and its ghost up, the cursor at (820, 420) (on a teammate there, beside a few grunts). Use with
-// `AIMPICK=BulletRain ZOOM=1.4 shot.sh x hud 1 6 2`; try Meteor, Aeroaegis, SigilOfRuin, LeapSlam.
+// `AIMPICK=BulletRain ZOOM=1.4 shot.sh x hud 1 6 2`; try Airstrike, Aeroaegis, SigilOfRuin, LeapSlam. AIMMASTERED=1: it's mastered.
 static partial class Shot {
   static void AimPickScene() {
     string id = Environment.GetEnvironmentVariable("AIMPICK");
@@ -31,6 +31,7 @@ static partial class Shot {
       e.SpawnT = 0f; e.Hp = e.MaxHp = 9999f; e.Pos = e.Disp = p; e.FireT = 99f;
     }
     me.Slots[0].Id = aid; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+    if (Environment.GetEnvironmentVariable("AIMMASTERED") == "1") me.MasteryXp[aid] = 1e6f;
     me.Pos = me.Disp = home; me.AimAt = cursor; me.Aim = (cursor - home).Angle;
     gm.AimPickSlot = 0;
   }

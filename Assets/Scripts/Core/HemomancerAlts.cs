@@ -1,21 +1,12 @@
 using System;
-using System.Collections.Generic;
 
 namespace Arena
 {
-    /// One beam tick Vein Tether landed (host), for Snap: when, on whom, for how much.
-    public struct VeinSnapHit
-    {
-        public float At, Dmg;
-        public int Enemy;
-    }
-
     /// The Hemomancer's late Alts' host state (LateAlts.cs).
     public partial class Player
     {
-        public float HmLeapAt, HmSwallowAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
+        public float HmLeapAt, HmSwallowAt, HmDrawAt, HmMawAt, HmLampreyAt;  // host: the host clock when each Alt is ready again
         public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (ThirstyDarts.cs)
-        public readonly List<VeinSnapHit> SnapLog = new List<VeinSnapHit>();  // host: Vein Tether's beam ticks of the last SnapWindow s
     }
 
     /// The Hemomancer's late Alts (the hub: LateAlts.cs), each on the weapon-action key over Msg.WeaponDash like the Rivet Fan
@@ -24,25 +15,13 @@ namespace Arena
     ///   - Leech Tendrils, Swallow Whole (WeaponAlt.SwallowWhole): its own file and effect, SwallowWhole.cs.
     ///   - Transfusion Darts, Full Draw (WeaponAlt.FullDraw): FullDraw.cs has its rules; only the press and the cooldown are here.
     ///   - Sanguine Orb, the Crimson Maw (WeaponAlt.CrimsonMaw): its own file and effect, CrimsonMaw.cs.
+    ///   - Vein Tether, Lamprey (WeaponAlt.Lamprey): its own file and effect, Lamprey.cs.
     ///   - Blood Lash, Thousand Lashes (WeaponAlt.ThousandLashes): its own file and effects, BloodLash.cs.
-    ///   - Vein Tether, Snap (WeaponAlt.VeinSnap): the beam breaks; what it dealt in the last SnapWindow s (SnapNote, from
-    ///     ResolveBeams) lands again at once on what it's on (else the last enemy it hit), healing as the beam does, and the beam
-    ///     can't fire for SnapLock s.
-    /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaSnap) + 16 x the
-    /// Hemomancer's id, Pos2.Y the other end (the enemy's id).
     public partial class Game
     {
-        public const float SnapCd = 6f, SnapWindow = 2f, SnapLock = 0.5f;
-        public const int HaSnap = 5;  // FxKind.HemoAlt's kinds
-
-        /// FxKind.HemoAlt's Pos2.X: which Alt, and whose.
-        public static float HaCode(int what, int owner) => what + 16 * owner;
-        public static int HaWhat(Effect fx) => (int)fx.Pos2.X & 15;
-        public static int HaOwner(Effect fx) => (int)fx.Pos2.X >> 4;
-
         static readonly WeaponId[] HaWeapons = { WeaponId.GoreMortar, WeaponId.LeechTendrils, WeaponId.TransfusionDarts, WeaponId.SanguineOrb, WeaponId.VeinTether, WeaponId.BloodLash };
-        static readonly byte[] HaKinds = { WeaponAlt.RedLeap, WeaponAlt.SwallowWhole, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap, WeaponAlt.ThousandLashes };
-        static readonly float[] HaCds = { RedLeapCd, SwallowCd, DrawCd, CrimsonMawCd, SnapCd, LashAltCd };
+        static readonly byte[] HaKinds = { WeaponAlt.RedLeap, WeaponAlt.SwallowWhole, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.Lamprey, WeaponAlt.ThousandLashes };
+        static readonly float[] HaCds = { RedLeapCd, SwallowCd, DrawCd, CrimsonMawCd, LampreyCd, LashAltCd };
         readonly float[] hemoAltCd = new float[6];  // your own game: until each is ready again
 
         static int HaSlot(WeaponId id) => Array.IndexOf(HaWeapons, id);
@@ -108,7 +87,7 @@ namespace Arena
                 case 1: HostSwallow(p); break;
                 case 2: HostFullDraw(p, target); break;
                 case 3: HostCrimsonMaw(p, target); break;
-                case 4: HostSnap(p, target); break;
+                case 4: HostLamprey(p); break;
                 case 5: HostThousandLashes(p); break;
             }
             return true;
@@ -144,63 +123,7 @@ namespace Arena
             TickCrimsonMaws(dt);  // CrimsonMaw.cs
             TickGulps(dt);       // the great leeches: SwallowWhole.cs
             TickRedLeaps(dt);     // RedLeap.cs
-        }
-
-        // --- Vein Tether: Snap ---------------------------------------------------------------------
-
-        /// From ResolveBeams: a beam tick landed `hit` on `e`; Snap keeps the last SnapWindow s of them.
-        void SnapNote(Player p, Enemy e, float hit)
-        {
-            var log = p.SnapLog;
-            while (log.Count > 0 && log[0].At < hostClock - SnapWindow)
-                log.RemoveAt(0);
-            log.Add(new VeinSnapHit { At = hostClock, Dmg = hit, Enemy = e.Id });
-        }
-
-        /// The lobby preview (ShowcaseAlt.cs): a beam tick of `dmg` on `e` just now, as if the beam had been on it (ALT FIRE never fires).
-        public void SnapStage(Player p, Enemy e, float dmg) => SnapNote(p, e, dmg);
-
-        readonly List<Enemy> snapHits = new List<Enemy>();
-
-        void HostSnap(Player p, V2 cursor)
-        {
-            if (hostClock < p.HmSnapAt)
-                return;
-            p.HmSnapAt = hostClock + SnapCd;
-            var w = p.Weapon;
-            float aim = (cursor - p.Pos).IsZero ? p.Aim : (cursor - p.Pos).Angle, total = 0f;
-            float range = w.Reach * (1f + w.Grow * ExtraShots(p)) * p.Stats.ShotSpeedMult;
-            V2 dir = V2.FromAngle(aim), from = p.Pos + dir * p.Def.BodyR;
-            V2 end = BeamEnd(from, aim, range, p.Stats.Pierce, snapHits, false, p.Id, VeinBeamHalfWidth * AreaMult(p));
-            Enemy target = snapHits.Count > 0 ? snapHits[0] : null;
-            int last = 0;
-            foreach (var h in p.SnapLog)
-                if (h.At >= hostClock - SnapWindow)
-                {
-                    total += h.Dmg;
-                    last = h.Enemy;
-                }
-            Enemy fallback;
-            if (target == null && last != 0 && TryFoe(last, out fallback) && Targetable(fallback))
-                target = fallback;  // (looking away: it lands on the last enemy it drank from)
-            p.SnapLog.Clear();
-            p.FireCd = Math.Max(p.FireCd, SnapLock);  // the beam is broken a moment
-            if (target != null && total > 0f)
-            {
-                bool was = firingWeapon;
-                firingWeapon = true;
-                HurtEnemy(target, total, p.Id);
-                BloodShotHit(new Bullet { Pos = target.Pos, Vel = dir, Owner = p.Id, Dmg = total, Kind = Defs.VeinShot }, target, total);  // the heal, as the beam's
-                firingWeapon = was;
-                end = target.Pos;
-            }
-            BroadcastFx(FxKind.HemoAlt, end, new V2(HaCode(HaSnap, p.Id), target != null && total > 0f ? target.Id : 0), Defs.BulletColor(Defs.VeinShot), total, SnapLock + 0.15f, Sfx.VeinTitheSnap);
-        }
-
-        /// WeaponDef.BotAlt: Snap while the beam has been on a target a while.
-        static bool VeinTetherBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return v.ShootAt != null && v.InReach && firing && g.Tap(g.HemomancerAltCd(WeaponId.VeinTether) <= 0f && v.Me.FiringSeen, 2.5f);
+            TickLampreys(dt);    // Lamprey.cs
         }
     }
 }

@@ -900,8 +900,8 @@ namespace Arena
             }
             if (LocalStoneVolley(me, pressed, aimAt))
                 return;  // the Stonespear's volley (Stonespear.cs)
-            if (LocalEmbolusBlast(me, pressed, aimAt))
-                return;  // the Embolus Spears burst (EmbolusSpears.cs)
+            if (LocalEmbolus(me, move, aimAt, pressed, dt))
+                return;  // the Embolus Spears' Great Embolus, and the Pinwheel's step in (EmbolusSpears.cs)
             if (LocalMaiden(me, pressed, aimAt))
                 return;  // the Needle Swarm's Iron Maiden (NeedleSwarm.cs)
             if (LocalPuppet(me, pressed, aimAt))
@@ -1174,7 +1174,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.Embolus)
             {
-                HostEmbolusBlast(p);  // the Embolus Spears' Alt (EmbolusSpears.cs)
+                HostGreatEmbolus(p);  // the Embolus Spears' Alt (EmbolusSpears.cs)
                 return;
             }
             if (kind == WeaponAlt.IronMaiden)

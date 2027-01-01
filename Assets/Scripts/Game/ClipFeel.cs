@@ -31,7 +31,7 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.AcupunctureNeedles: case WeaponId.BloodLash:
-                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.Censer: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GoreMortar: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Implosion: case WeaponId.Kusarigama: case WeaponId.LeechTendrils: case WeaponId.OutOfAmmo:
+                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.Censer: case WeaponId.DoubleBarrel: case WeaponId.EmbolusSpears: case WeaponId.FlakCannon: case WeaponId.GoreMortar: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Implosion: case WeaponId.Kusarigama: case WeaponId.LeechTendrils: case WeaponId.OutOfAmmo:
                 case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.SanguineOrb: case WeaponId.Scattergun: case WeaponId.Shuriken: case WeaponId.SpiritFan: case WeaponId.TransfusionDarts: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
@@ -213,6 +213,10 @@ namespace Arena
                     if ((int)fx.Pos2.X == game.MyId)
                         ClipBlow(0.06f + 0.06f * Mathf.Clamp01(fx.Pos2.Y), 8f + 6f * Mathf.Clamp01(fx.Pos2.Y));
                     return;
+                case FxKind.CoverToss:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        ClipBlow(0.014f, 3.4f);  // somebody thrown by your cover (Views/Models/RampartMoves.cs)
+                    return;
                 case FxKind.BullHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         DzBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (Views/Models/BulldozeMoves.cs)
@@ -272,6 +276,10 @@ namespace Arena
                 case FxKind.RapierHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         RpBlow(fx);  // (Views/Models/RapierMoves.cs)
+                    return;
+                case FxKind.EmbolusHit:
+                    if (Mathf.RoundToInt(fx.Pos2.Y) / 100 == game.MyId)
+                        EmFelt(Mathf.RoundToInt(fx.Pos2.Y) % 100);  // (EmbolusLook.cs)
                     return;
                 case FxKind.HammerHit:
                     if (Mathf.RoundToInt(fx.Pos2.Y) / 100 == game.MyId)

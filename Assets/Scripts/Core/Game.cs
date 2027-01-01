@@ -1345,9 +1345,6 @@ namespace Arena
             bool hospClick = LocalHospPick(me, aimAt, input.Fire && !Bot, ref firing);  // Field Hospital and Safe Room: Fire picks the door instead of shooting (FieldHospital.cs)
             bool octoClick = LocalOctoPick(me, aimAt, input.Fire && !Bot, ref firing);  // Octopus Familiar: Fire picks the player instead of shooting (OctopusFamiliar.cs)
             bool webClick = LocalWebPick(me, aimAt, input.Fire && !Bot, ref firing);  // Mending Web: Fire sets the anchors instead of shooting (MendingWeb.cs)
-            bool coverClick = LocalCoverPick(me, aimAt, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // Deployable Cover: Fire plants the ghost, Parry turns it (DeployableCover.cs)
-            if (CoverPickSlot >= 0)
-                me.Parrying = false;  // (the shield stays down while Parry turns the ghost)
             bool aimClick = LocalAimPick(me, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // a ghost up: Fire casts it, Parry cancels it (AimPick.cs)
             if (!parry)
                 me.Parrying = false;  // (the shield stays down while aiming, and under the right click that cancelled)
@@ -1365,7 +1362,7 @@ namespace Arena
             LocalTideRide(me, dt);  // the Crimson Tide carries you (BloodBlast.cs)
             LocalTessenCarry(me, dt);  // the Swallow Dance: past each of them and home (TwinTessen.cs)
             LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
-            LocalMagRide(me, ref move, dt);  // Mag Dump: hanging on a boss, and the flip off it (MagDump.cs)
+            LocalCling(me, ref move, dt);  // on somebody too heavy to move, or leaping off them (Cling.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             LocalFlameTap(me, firing && !Riding(me), aimAt, dt);  // a stream weapon's tap sends a wave (FlameStream.cs)
             if (me.Downed)
@@ -1455,7 +1452,7 @@ namespace Arena
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
             // Touching a boss shoves you back out (its body doesn't hurt: TickEnemies).
-            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar && !TessenDancing && !MagRiding && !MagFlipping)  // (the blood spirit passes through: SacrificialRitual.cs; so do the Great Star's rider and a Swallow Dance; a Mag Dump hangs on it)
+            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar && !TessenDancing && !Hanging && !LeapingOff)  // (the blood spirit passes through: SacrificialRitual.cs; so do the Great Star's rider and a Swallow Dance; who hangs on it: Cling.cs)
                 foreach (var e in Enemies.Values)
                     if (e.Def.IsBoss && !IsSpawning(e) && !QueenAirborne(e) && !DevourUnder(e) && !DevourSwallowing(e) && me.Pos.CloserThan(e.Pos, e.Radius + me.Def.HitR + 2f))
                     {
@@ -1495,6 +1492,7 @@ namespace Arena
             {
                 bool pressed = held[slot] && !abilityWasDown[slot];
                 abilityWasDown[slot] = held[slot];
+                LocalCoverKey(me, slot, ref pressed, dt);  // Deployable Cover: a press too soon waits (DeployableCover.cs)
                 LocalBullKey(me, slot, ref pressed);  // Bulldoze: a press too soon waits for the charge to end (Bulldoze.cs)
                 if (AimPickSlot == slot)
                 {
@@ -1549,21 +1547,6 @@ namespace Arena
                 {
                     if (CanOpenVein(me, slot))
                         OpenVein(me, slot);  // into the pool: draw the vein, press again to rush (nothing spent yet)
-                    continue;
-                }
-                else if (CoverPickSlot == slot)
-                {
-                    if (pressed)
-                    {
-                        CoverPickSlot = -1;  // the key again: never mind
-                        continue;
-                    }
-                    pressed = coverClick;  // the click on a free spot is the cast
-                }
-                else if (pressed && !Bot && !ShowcaseMode && me.Slots[slot].Id == AbilityId.DeployableCover && !me.Downed)
-                {
-                    if (me.Slots[slot].Charges > 0)
-                        StartCoverPick(me, slot);  // now the ghost: turn it, click to plant (DeployableCover.cs)
                     continue;
                 }
                 else if (WebPickSlot == slot)
@@ -1627,12 +1610,15 @@ namespace Arena
                 bool wallOut = WallRelease(me, slot);  // Blood Wall pressed again: the host stops it (BloodWall.cs)
                 bool galeOut = GalePress(me, slot);  // Gale Wall pressed again: the host unleashes it (GaleWall.cs)
                 bool bullOut = BullPress(me, slot);  // Bulldoze pressed again: its next charge (Bulldoze.cs)
+                bool coverOut = me.Slots[slot].Id == AbilityId.DeployableCover && CoverToMarch(me) != null;  // Deployable Cover pressed again: the row marches on (DeployableCover.cs)
+                if (me.Slots[slot].Id == AbilityId.DeployableCover && !coverOut && CoverRoom(me.Pos, me.Aim) == 0)
+                    continue;  // right up against a wall: no room for a plate, nothing spent
                 bool barrierOut = BarrierPress(me, slot);  // Barrier pressed again: the host sets it off (Barrier.cs)
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
-                if (!psOut && !bullOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                if (!psOut && !bullOut && !coverOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)
@@ -1668,13 +1654,7 @@ namespace Arena
                         WebFirst = null;
                         break;
                     case AbilityId.DeployableCover:
-                        if (CoverPickSlot >= 0)
-                        {
-                            var spot = CoverPickTarget(me, aimAt);
-                            target = spot.At;  // DeployableCover.cs: the ghost's middle, and its facing as a point just out from it
-                            castFrom = spot.At + V2.FromAngle(spot.Aim) * CoverFaceMark;
-                        }
-                        CoverPickSlot = -1;
+                        target = LocalCover(me, ref castFrom);  // a new row, or one of yours marching on (DeployableCover.cs)
                         break;
                     case AbilityId.FieldHospital:
                     case AbilityId.SafeRoom:  // (the Healer Engineer's: the same pick)
@@ -1899,6 +1879,7 @@ namespace Arena
             TickCenser(dt);      // Censer.cs: the chain forgetting its place, heals and incense coming due, Lifelines
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand, striking and coming back
+            TickEmbolusRuns(dt);    // EmbolusSpears.cs: spears leaving the hands, striking, bursting and coming back
             TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
             TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, Gathering Light draining
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
@@ -2114,7 +2095,7 @@ namespace Arena
                     ClearWyvernStaff(p);  // (WyvernStaff.cs)
                 if ((p.Weapon.Id != WeaponId.Stonespear || p.Downed) && (p.SsMask != 0 || p.SsWindT > 0f || p.SsQueue.Count > 0))
                     ClearStonespear(p);  // (Stonespear.cs)
-                if ((p.Weapon.Id != WeaponId.EmbolusSpears || p.Downed) && (p.EsSt[0] != EsInHand || p.EsSt[1] != EsInHand))
+                if ((p.Weapon.Id != WeaponId.EmbolusSpears || p.Downed) && esRuns.Count > 0)
                     ClearEmbolus(p);  // (EmbolusSpears.cs)
                 if ((p.Weapon.Id != WeaponId.NeedleSwarm || p.Downed) && NsAny(p))
                     ClearNeedleSwarm(p);  // (NeedleSwarm.cs)
@@ -2173,6 +2154,7 @@ namespace Arena
                 }
                 else if (p.Thresh.On)
                     DropThresh(p);
+                TickHeartline(p);  // whom its Vein Tether is in, and the burst when it lets go (Heartline.cs)
                 if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
                 {
                     string fanSrc = CreditTo("weapon");
@@ -2298,7 +2280,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the flock and the cage; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
-                    TickEmbolus(p, dt);  // the spears thrown, stuck, recalled and hardening; Fire throws or recalls (EmbolusSpears.cs)  // the four-step combo of air waves (WindClash.cs)
+                    TickEmbolus(p);  // the trigger: Crosscast, Clot Rain, Pinwheel (EmbolusSpears.cs)
                 else if (ChargeWeapon(p.Weapon.Id))
                     TickBow(p);  // the bow fires when you let go
                 else if (p.Weapon.Id == WeaponId.Katana || p.Weapon.Id == WeaponId.BoStaff || p.Weapon.Id == WeaponId.Nodachi || p.Weapon.Id == WeaponId.Warhammer)

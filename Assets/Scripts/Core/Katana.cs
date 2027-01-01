@@ -474,6 +474,11 @@ namespace Arena
                 ResetHammerThrows(p);  // StormHammer.cs
                 return;
             }
+            if (p.Weapon.Id == WeaponId.EmbolusSpears)
+            {
+                ResetEmbolus(p);  // EmbolusSpears.cs: what hasn't left the hands, and the wheel
+                return;
+            }
             if (p.Weapon.Id == WeaponId.FrostLance)
             {
                 ResetFrostChain(p);  // FrostLance.cs: the step breaks, the chain keeps its place

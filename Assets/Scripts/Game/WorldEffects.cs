@@ -89,8 +89,10 @@ namespace Arena
             d[(int)FxKind.HolyLanceSpear] = (fx, f, t) => DrawLanceRainGround(fx);
             d[(int)FxKind.Airstrike] = (fx, f, t) => DrawAirstrikeFx(fx);  // AirstrikeLook.cs
             d[(int)FxKind.BsBlow] = (fx, f, t) => DrawBsBlowFx(fx);  // BloodBrawlerLook.cs
-            d[(int)FxKind.EmbolusBlast] = (fx, f, t) => DrawEmbolusBlastFx(fx);  // EmbolusLook.cs
-            d[(int)FxKind.HemoAlt] = DrawHemoAltFx;  // HemomancerAltsLook.cs
+            d[(int)FxKind.EmbolusBlast] = (fx, f, t) => { };  // these four: EmDraw (EmbolusLook.cs)
+            d[(int)FxKind.EmbolusCast] = (fx, f, t) => { };
+            d[(int)FxKind.EmbolusHit] = (fx, f, t) => { };
+            d[(int)FxKind.EmbolusMove] = (fx, f, t) => { };
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => { };  // over the arena: DrawSwarms (Views/Models/SwarmMoves.cs)
             d[(int)FxKind.ToriiPass] = (fx, f, t) => { };  // drawn with the gate (Views/Models/SerpentMoves.cs)
             d[(int)FxKind.NeedleBurst] = d[(int)FxKind.NeedleHeal] = d[(int)FxKind.NeedlePalm] = d[(int)FxKind.PinSwing] = d[(int)FxKind.DollBind] = d[(int)FxKind.DollStab] = d[(int)FxKind.DollWisp] = d[(int)FxKind.StrawDoll] = (fx, f, t) => { };  // over the arena: DrawNeedles (Views/Models/NeedleMoves.cs)
@@ -155,8 +157,6 @@ namespace Arena
             d[(int)FxKind.GlassShatter] = (fx, f, t) => DrawGlassShatterFx(fx);  // SanctumGlassLook.cs
             d[(int)FxKind.WwSplash] = (fx, f, t) => DrawWwSplashFx(fx);  // WaterWardLook.cs
             d[(int)FxKind.WwBurst] = (fx, f, t) => DrawWwBurstFx(fx);  // WaterWardLook.cs
-            d[(int)FxKind.CoverHit] = DrawFxCoverHit;
-            d[(int)FxKind.CoverBreak] = DrawFxCoverBreak;
             d[(int)FxKind.CoverFold] = (fx, f, t) => DrawCoverFoldFx(fx);  // DeployableCoverLook.cs
             d[(int)FxKind.ClaymoreBlast] = (fx, f, t) => DrawClaymoreBlastFx(fx);  // ClaymoreLook.cs
             d[(int)FxKind.RocketBlast] = (fx, f, t) => DrawRocketBlastFx(fx);  // RocketDropLook.cs
@@ -262,6 +262,7 @@ namespace Arena
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
             d[(int)FxKind.BoneFuse] = (fx, f, t) => DrawBoneFuseFx(fx, f, t);
             d[(int)FxKind.BoneSlam] = (fx, f, t) => DrawBoneSlamFx(fx, f, t);
+            d[(int)FxKind.Heartline] = d[(int)FxKind.Lamprey] = (fx, f, t) => { };  // over the arena: DrawVeins (Views/Models/VeinMoves.cs)
             d[(int)FxKind.SwallowWhole] = d[(int)FxKind.Thresh] = (fx, f, t) => { };  // over the arena: DrawLeeches (Views/Models/LeechMoves.cs)
             d[(int)FxKind.MortarShell] = d[(int)FxKind.MortarWind] = d[(int)FxKind.RedLeap] = (fx, f, t) => { };  // over the arena: DrawGore (Views/Models/GoreMoves.cs)
             d[(int)FxKind.CrimsonMaw] = d[(int)FxKind.VolleyBurst] = d[(int)FxKind.VolleyGift] = d[(int)FxKind.VolleyHop] = d[(int)FxKind.VolleySwing] = (fx, f, t) => { };  // over the arena: DrawVolleys (Views/Models/SanguineMoves.cs)
@@ -380,18 +381,6 @@ namespace Arena
         void DrawFxKatanaHop(Effect fx, float f, float t)
         {
             return;  // all light (KatanaLook.cs DrawKatanaGlow); the Burst's rippling ground is DrawGroundRipples
-        }
-
-        void DrawFxCoverHit(Effect fx, float f, float t)
-        {
-            if (fxOn)
-                DrawCoverHitFx(fx);  // DeployableCoverLook.cs
-        }
-
-        void DrawFxCoverBreak(Effect fx, float f, float t)
-        {
-            if (fxOn)
-                DrawCoverBreakFx(fx);  // DeployableCoverLook.cs
         }
 
         void DrawFxBathHeal(Effect fx, float f, float t)

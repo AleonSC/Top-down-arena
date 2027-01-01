@@ -7,7 +7,7 @@ namespace Arena
     public partial class ArenaApp
     {
         static readonly Rgba LnEmber = new Rgba(1f, 0.66f, 0.28f), LnDust = new Rgba(0.62f, 0.58f, 0.52f), LnWhite = new Rgba(1f, 0.99f, 0.95f);
-        static Rgba LnLight(LanceMove m) => m >= LanceMove.RunningThrust && m != LanceMove.HookHaul ? LnEmber : LnGlow;
+        static Rgba LnLight(LanceMove m) => m >= LanceMove.RunningThrust && !LanceMotion.Hooks(m) ? LnEmber : LnGlow;
 
         /// Everything of the Lance's in the air, from KtTrails: `glow` the additive layers, else the covering ones.
         void LnDraw(bool glow)
@@ -79,10 +79,14 @@ namespace Arena
             V2 dir = (fx.Pos2 - fx.Pos).Normalized();
             const LanceMove m = LanceMove.HookHaul;
             float from = LanceMotion.At(m, LanceMotion.HookHit), to = LanceMotion.At(m, LanceMotion.HookHome);
-            LnBash(VgSpot(fx.Pos, dir, 54f, -4f, 30f), dir.Angle, fx.T - LanceMotion.At(m, LanceMotion.HookBash), 50f, 126f, glow);
+            bool fly = LanceFlies(fx);
+            V2 by = fly ? fx.Pos2 - dir * (Game.HookIn + Game.HookStand + 18f) : fx.Pos;  // (where the shield comes in)
+            LnBash(VgSpot(by, dir, 54f, -4f, 30f), dir.Angle, fx.T - LanceMotion.At(m, LanceMotion.HookBash), fly ? 74f : 50f, fly ? 150f : 126f, glow);
             if (!game.Players.TryGetValue(LanceOwnerOf(fx), out var p) || p.Downed || p.Parrying || LanceFxOf(p.Id) != fx)
                 return;
             VgRing(new Vector3(p.Disp.X, p.Disp.Y, 34f), fx.T - LanceMotion.At(m, 0.3f), 36f, LnGlow, glow);
+            if (fly)
+                LnHaulAir(fx, p, dir, fx.T - from, to - from, glow);
             if (fx.T < from || fx.T > to || !LanceHooked(fx))
                 return;
             // the haul: a taut line of light down the lance to the one that's hooked
@@ -93,6 +97,54 @@ namespace Arena
             if (glow)
                 EfPuff(new V2(q.x, q.y), q.z, 22f * k, LnGlow.WithAlpha(0.6f * k));
             EfEnd();
+        }
+
+        /// Hauled through the air by it: the point bites, rings where you go through, and your wake. `a`: s since it bit; you're there at `home`.
+        void LnHaulAir(Effect fx, Player p, V2 dir, float a, float home, bool glow)
+        {
+            V2 side = dir.Orthogonal();
+            VgRing(new Vector3(fx.Pos2.X, fx.Pos2.Y, 27f), a, 30f, LnGlow, glow);
+            VgRing(new Vector3(fx.Pos2.X, fx.Pos2.Y, 27f), a - 0.04f, 18f, LnWhite, glow);
+            if (a < 0f || a > home + 0.3f)
+                return;
+            float gone = (p.Disp - fx.Pos).Dot(dir), fade = 1f - Mathf.Clamp01((a - home) / 0.28f);
+            EfBegin(p.Disp, 30f);
+            for (int i = 0; i < 9; i++)  // the wake: streaks of air, longest down the middle
+            {
+                float q = i * MathX.Tau / 9f, r = 9f + 12f * Hash01(i * 3.7f), len = Mathf.Min(gone, (46f + 90f * Hash01(i * 7.1f)) * (0.4f + 0.6f * fade)), lag = 6f + 20f * Hash01(i * 1.9f);
+                Vector3 o = new Vector3(side.X, side.Y, 0f) * (Mathf.Cos(q) * r) + new Vector3(0f, 0f, 36f + Mathf.Sin(q) * r);
+                V2 head = p.Disp - dir * lag, tail = head - dir * len;
+                if (len > 4f)
+                    EfBar(new Vector3(tail.X, tail.Y, 0f) + o, new Vector3(head.X, head.Y, 0f) + o, 0.4f, (glow ? 9f : 3.2f) * fade, LnGlow.WithAlpha(0f), (glow ? LnGlow : LnWhite).WithAlpha((glow ? 0.35f : 0.85f) * fade));
+            }
+            EfEnd();
+            float all = (fx.Pos2 - fx.Pos).Length - Game.HookIn - Game.HookStand - 18f;
+            for (int i = 0; i < 3; i++)  // hoops, left standing where you went through them
+            {
+                float at = all * (0.2f + 0.27f * i), since = gone < at ? -1f : a - home * Mathf.Sqrt(0.25f + 0.27f * i), u = since / 0.3f;
+                if (since < 0f || u >= 1f)
+                    continue;
+                V2 c = fx.Pos + dir * at;
+                float r = 15f + 22f * KnUp(u), w = (glow ? 9f : 3.4f) * (1f - u) + 0.3f;
+                EfBegin(c, 36f);
+                Vector3 was = default(Vector3);
+                for (int k = 0; k <= 22; k++)
+                {
+                    float q = k * MathX.Tau / 22f;
+                    Vector3 to = new Vector3(c.X + side.X * Mathf.Cos(q) * r, c.Y + side.Y * Mathf.Cos(q) * r, Mathf.Max(1f, 36f + Mathf.Sin(q) * r));
+                    if (k > 0)
+                        EfBar(was, to, w, w, (glow ? LnGlow : LnWhite).WithAlpha((glow ? 0.35f : 0.9f) * (1f - u)), (glow ? LnGlow : LnWhite).WithAlpha((glow ? 0.35f : 0.9f) * (1f - u)));
+                    was = to;
+                }
+                EfEnd();
+            }
+        }
+
+        /// How far out of the hands the lance is while its point is in one too heavy to haul: to the point, less as you come in on it.
+        static float LnFlySlide(Player p, Effect fx)
+        {
+            float bit = LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHit), home = LanceMotion.At(LanceMove.HookHaul, LanceMotion.HookHome), far = (fx.Pos2 - fx.Pos).Length;
+            return fx.T < bit ? LanceMotion.HookSlide(fx.T, far) : LanceMotion.HookSlide(bit, fx.Pos2.DistanceTo(p.Disp)) * (1f - Mathf.Clamp01((fx.T - home) / 0.08f));
         }
 
         /// A jab's light, out and gone.

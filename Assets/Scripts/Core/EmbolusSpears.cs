@@ -3,80 +3,194 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The DPS Hemomancer's Embolus Spears (the DPS weapon on the lobby's 4th key; mockup Docs/Mockups/embolus-spears.html, look A
-    /// Clot Javelin). Arms out, a hardened blood spear in each hand (Player.EsSt, EsPos, EsDir: one slot a hand, 0 left, 1 right).
-    ///   Fire with a spear in hand: the left one, then the right, is thrown at the cursor. Each costs EsCost of your max health
-    ///     (PayHealth: never below the blood floor, what was paid is kept in EsPaid). It flies at EsSpeed through every enemy (each hit once a
-    ///     flight) and sticks in the first wall, pillar or arena edge its tip reaches (or drops in the floor after EsRange).
-    ///   Fire with both out: both are recalled. They tear back to your hands at EsBackSpeed, hitting every enemy again on the way,
-    ///     and each one caught heals back what it cost. Holding Fire throws both and recalls once both have stuck.
-    ///   Alt (Msg.WeaponDash, WeaponAlt.Embolus): every spear out bursts where it is, EsBlastR round it for EsBlastMax down to EsBlastMin
-    ///     x the damage, giving back only half its cost (EsBlastHeal); new spears harden in your hands after EsRegrow.
-    ///   Extra projectiles add EsExtraDmg damage each; Burst Vessels makes the blast bigger and harder. Going down or putting the
-    ///   weapon away crumbles the spears out (their health is lost).
+    /// The DPS Hemomancer's Embolus Spears (the DPS weapon on the lobby's 4th key; Docs/EmbolusSpearsRework.md): a hardened blood spear in each hand.
+    ///   Fire (TickEmbolus), a chain of three that starts over when you leave it EsChainWindow s:
+    ///     Crosscast   a spear from each hand, bowing out so the two cross at the cursor, through everyone and into the floor past it; both are torn back out on
+    ///                 cords of blood, through everyone again. Each strikes an enemy once on its way out and once on its way back
+    ///     Clot Rain   both hurled into the sky: EsRainSpears come down in a circle at the cursor, each enemy struck once, and then all of them burst
+    ///     Pinwheel    both swung round you on their cords, EsWheelAgain s between two hits on the same enemy; it steps you in
+    ///   Alt (Msg.WeaponDash, WeaponAlt.Embolus), Great Embolus, EsGreatCd: the two become one giant spear over your head; hurled at the cursor it takes who's in front along
+    ///     and blows up where it stops.
+    ///   Each costs EsCost of your max health as it's thrown (PayHealth: never below the blood floor): what you catch gives it back, and a burst gives EsBurstHeal for
+    ///   each enemy in it, up to what it cost. Going down or putting the weapon away crumbles what's on a cord, its health lost; what flies free still lands.
+    ///   Extra projectiles: EsExtraDmg more damage each, and EsExtraRain spears in the rain. Burst Vessels (Stats.EsBlastMult): wider, harder bursts.
+    /// Host only but for the key. Everything is seen by effects: EmbolusMove (a move begins: Radius = their id * 10 + EsMove, or EsDropped or EsCrumbled; Dur = its length + EsTail),
+    /// EmbolusCast (something leaves: EsCastOf), EmbolusHit (an enemy struck: Pos2 = (the enemy, id * 100 + EsPart, + EsMore past the first), Radius the way it went) and EmbolusBlast (a
+    /// burst: Pos2 = (id, EsPart)). Where they are in between is EmbolusMotion's. Game/EmbolusLook.cs, Game/EmbolusFxLook.cs.
     public partial class Game
     {
-        public const int EsInHand = 0, EsFlying = 1, EsStuck = 2, EsReturning = 3, EsHardening = 4;
-        public const float EsCost = 0.12f, EsSpeed = 1100f, EsBackSpeed = 1300f, EsRange = 1500f, EsLen = 56f, EsHalfWidth = 7f, EsSink = 10f;
-        public const float EsCatch = 22f, EsBlastR = 120f, EsBlastMax = 3f, EsBlastMin = 1.5f, EsBlastHeal = 0.5f, EsRegrow = 0.45f, EsExtraDmg = 0.2f;
-        public const float EsHandFwd = 14f, EsHandSide = 11f;  // the hands, held out in front (the model's two-handed hold, CharacterModels.cs)
+        public const float EsCost = 0.12f, EsBurstHeal = 0.04f, EsChainWindow = 0.9f, EsExtraDmg = 0.2f, EsTail = 0.6f;
+        public const int EsExtraRain = 4, EsRainSpears = 16;
+        public const float EsHandFwd = 14f, EsHandSide = 11f;  // the hands, held out in front
+        public const float EsNear = 90f, EsRange = 520f, EsSpeed = (EsRange - EsHandFwd) / EmbolusMotion.CrossFly;
+        public const float EsHalf = 9f, EsBackHalf = 13f, EsPush = 13f, EsTear = 26f;             // px either side; how far it takes them, out and back
+        public const float EsRainMult = 30f / 42f, EsRainFar = 420f, EsRainR = 100f, EsRainTouch = 22f;  // x the weapon's damage; how far off, how wide, what one strikes round it
+        public const float EsRainBurst = 90f / 42f, EsRainBurstR = 126f, EsRainStun = 0.9f, EsRainKnock = 46f, EsRainUp = 46f;
+        public const float EsWheelMult = 28f / 42f, EsWheelHalf = 15f, EsWheelAgain = 0.24f, EsWheelPush = 15f, EsWheelStun = 0.25f;
+        public const float EsGreatCd = 10f, EsGreatFar = 480f, EsGreatMult = 100f / 42f, EsGreatHalf = 22f, EsGreatPin = 16f, EsGreatAside = 36f;  // (who's within EsGreatPin of its middle it takes along)
+        public const float EsGreatBurst = 130f / 42f, EsGreatR = 166f, EsGreatStun = 1f, EsGreatKnock = 56f, EsGreatUp = 52f;
+        public const int EsDropped = 0, EsCrumbled = 9;  // EmbolusMove's codes that are no move: what hasn't left their hands is off, and their wheel; and everything on a cord
+        public const int EsMore = 20, EsBurstHit = 9;    // EmbolusHit's: not the first; a burst's
         public static readonly Rgba EsBlood = new Rgba(0.56f, 0.06f, 0.13f);
+
+        /// Something leaving their hands at a point of a move, until it's done.
+        class EsRun
+        {
+            public int Owner, Spears;
+            public EsPart Part;
+            public float T, Was, Rate, Dmg, Size, Paid, D;   // T: s of the move; D: how far off the cursor was
+            public bool Left, Back, Burst, Struck;
+            public V2 At, Dir, End, Last;
+            public float Cut = 1f;                           // a wall has it stop at this share of the way
+            public readonly Dictionary<int, float> Hits = new Dictionary<int, float>();
+            public readonly List<int> Pinned = new List<int>();
+        }
+
+        readonly List<EsRun> esRuns = new List<EsRun>();
+        readonly Dictionary<int, float> esGreatCd = new Dictionary<int, float>();
+        float esGreatLocalCd;
+
+        /// s until your own Great Embolus is ready again.
+        public float EsGreatLeft => esGreatLocalCd;
 
         /// Where hand i (0 left, 1 right) holds its spear, for someone at `pos` aiming along `aim`.
         public static V2 EsHand(V2 pos, float aim, int i) => pos + V2.FromAngle(aim) * EsHandFwd + V2.FromAngle(aim + MathX.Pi / 2f) * (i == 0 ? -EsHandSide : EsHandSide);
 
-        /// A spear that is out of your hands and can be recalled or burst.
-        public static bool EsOut(int st) => st == EsFlying || st == EsStuck || st == EsReturning;
+        /// How far the burst of `part` reaches for `p`.
+        public float EsBurstRadius(Player p, EsPart part) => (part == EsPart.Great ? EsGreatR : EsRainBurstR) * AreaMult(p) * p.Stats.EsBlastMult;
 
-        float EsDamage(Player p) => p.Weapon.Damage * p.Stats.DmgMult * (1f + EsExtraDmg * ExtraShots(p));
+        float EsReach(Player p) => EsRange * p.Stats.ShotSpeedMult;
 
-        public float EsBlastRadius(Player p) => EsBlastR * AreaMult(p) * p.Stats.EsBlastMult;
+        // --- The effects' numbers ---
 
-        /// Host, every tick the Embolus Spears are out and you're up: the spears fly, stick, return and harden; then the trigger.
-        void TickEmbolus(Player p, float dt)
+        /// EmbolusCast's Radius: whose, what, and how many spears come down. Its Dur: what's left of the move at their fire rate, + EsTail. Its colour's alpha: for the Crosscast the
+        /// share of its way at which a wall stops it, else its size / 4. Pos2: the cursor (the Crosscast's crossing), the rain's middle, the wheel's way, or where the Great one stops.
+        static float EsCastCode(int id, EsPart part, int spears) => id * 1000 + (int)part * 100 + spears;
+        public static void EsCastOf(Effect fx, out int id, out EsPart part, out int spears)
         {
-            for (int i = 0; i < 2; i++)
-                StepEmbolus(p, i, dt);
-            bool pressed = p.Firing && !p.EsWasFiring;
-            p.EsWasFiring = p.Firing;
-            if (!p.Firing || p.ParryActive || p.FireCd > 0f || p.StunT > 0f || State == MatchState.GameOver)
-                return;
-            int hand = p.EsSt[0] == EsInHand ? 0 : p.EsSt[1] == EsInHand ? 1 : -1;
-            if (hand >= 0)
-            {
-                ThrowEmbolus(p, hand);
-                p.FireCd = p.Weapon.FireInterval / FireRate(p);
-                return;
-            }
-            bool flying = p.EsSt[0] == EsFlying || p.EsSt[1] == EsFlying, stuck = p.EsSt[0] == EsStuck || p.EsSt[1] == EsStuck;
-            if (!flying && !stuck || !pressed && flying)
-                return;  // (held down, the recall waits until both have stuck)
-            for (int i = 0; i < 2; i++)
-                if (p.EsSt[i] == EsFlying || p.EsSt[i] == EsStuck)
-                {
-                    p.EsSt[i] = EsReturning;
-                    p.EsHits[i].Clear();  // they hit everything again on the way back
-                }
-            p.FireCd = p.Weapon.FireInterval / FireRate(p);
-            BroadcastFx(FxKind.Ring, EsHand(p.Pos, p.Aim, 0), EsBlood, 10f, 0.2f, Sfx.EmbolusRecall);
+            int code = (int)Math.Round(fx.Radius);
+            id = code / 1000; part = (EsPart)(code / 100 % 10); spears = code % 100;
+        }
+        /// s of its move an EmbolusCast is at now.
+        public static float EsCastAt(Effect fx, EsPart part)
+        {
+            float leave = EmbolusMotion.Leave(part), whole = EmbolusMotion.Len(EmbolusMotion.MoveOf(part)) - leave;
+            return leave + fx.T * whole / Math.Max(0.05f, fx.Dur - EsTail);
         }
 
-        /// Fire: spear i leaves its hand for the cursor, paid for in health.
-        void ThrowEmbolus(Player p, int i)
+        // --- Fire ---
+
+        /// Host, every tick the Embolus Spears are out and you're up: the trigger.
+        void TickEmbolus(Player p)
         {
-            V2 h = EsHand(p.Pos, p.Aim, i), to = p.AimAt - h;
-            V2 dir = to.Length > 4f ? to.Normalized() : V2.FromAngle(p.Aim);
-            float paid = PayHealth(p, p.MaxHp * EsCost, p.Weapon.Name);
-            p.EsPaid[i] = paid;
-            if (paid >= 1f)
-                BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), paid, 0.55f, Sfx.None);
-            p.EsSt[i] = EsFlying;
-            p.EsPos[i] = h + dir * (EsLen / 2f);  // (EsPos is the spear's middle)
-            p.EsDir[i] = dir;
-            p.EsT[i] = 0f;
-            p.EsHits[i].Clear();
+            if (!p.Firing || p.ParryActive || p.FireCd > 0f || p.StunT > 0f || State == MatchState.GameOver)
+                return;
+            int step = TwinBladesMotion.StepOf(p.Combo);
+            step = step >= 1 && step < 3 && p.ComboT > 0f ? step + 1 : 1;
+            p.Combo = ((((p.Combo >> 3) + 1) & 31) << 3) | step;
+            EsBegin(p, (EsMove)step, Math.Max(0.2f, FireRate(p)));
+            p.ComboT = p.FireCd + EsChainWindow;
+        }
+
+        void EsBegin(Player p, EsMove move, float rate)
+        {
+            p.FireCd = EmbolusMotion.Len(move) / rate;
+            BroadcastFx(FxKind.EmbolusMove, p.Pos, p.Pos + V2.FromAngle(p.Aim), EsBlood, p.Id * 10 + (int)move, p.FireCd + EsTail, move == EsMove.Great ? Sfx.EmbolusFuse : Sfx.None);
+            int extra = ExtraShots(p);
+            float dmg = p.Weapon.Damage * p.Stats.DmgMult * (1f + EsExtraDmg * extra);
+            for (var part = move == EsMove.Cross ? EsPart.CrossL : (EsPart)(move + 1); EmbolusMotion.MoveOf(part) == move; part++)
+                esRuns.Add(new EsRun { Owner = p.Id, Part = part, Rate = rate, Dmg = dmg, Size = move == EsMove.Wheel ? 1f : AreaMult(p), Spears = part == EsPart.Rain ? Math.Min(99, EsRainSpears + EsExtraRain * extra) : 0 });
+        }
+
+        /// Host, every tick: what's in the air goes on, strikes and comes home.
+        void TickEmbolusRuns(float dt)
+        {
+            foreach (var id in new List<int>(esGreatCd.Keys))
+                esGreatCd[id] = Math.Max(0f, esGreatCd[id] - dt);
+            for (int i = esRuns.Count - 1; i >= 0; i--)
+            {
+                var r = esRuns[i];
+                Player p;
+                if (!Players.TryGetValue(r.Owner, out p))
+                {
+                    esRuns.RemoveAt(i);
+                    continue;
+                }
+                r.Was = r.T;
+                r.T += dt * r.Rate;
+                if (!r.Left)
+                {
+                    if (p.StunT > 0f && r.Part != EsPart.Great)
+                    {
+                        esRuns.RemoveAt(i);
+                        continue;
+                    }
+                    if (r.T < EmbolusMotion.Leave(r.Part))
+                        continue;
+                    r.Left = true;
+                    EsLeaves(p, r);
+                }
+                switch (r.Part)
+                {
+                    case EsPart.Rain: EsRains(p, r); break;
+                    case EsPart.Wheel: EsWheels(p, r); break;
+                    case EsPart.Great: EsGreats(p, r); break;
+                    default: EsCrosses(p, r); break;
+                }
+                if (r.T >= EmbolusMotion.Done(r.Part))
+                    esRuns.RemoveAt(i);
+            }
+        }
+
+        /// It leaves their hands: it's paid for, and where it's going is settled.
+        void EsLeaves(Player p, EsRun r)
+        {
+            bool cross = r.Part <= EsPart.CrossR;
+            r.Paid = PayHealth(p, p.MaxHp * EsCost * (cross ? 0.5f : 1f), p.Weapon.Name);
+            if (r.Paid >= 1f)
+                BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), r.Paid, 0.55f, Sfx.None);
             p.Run.ShotsFired++;
-            BroadcastFx(FxKind.Ring, h, EsBlood, 8f, 0.15f, Sfx.EmbolusThrow);
+            V2 to = p.AimAt - p.Pos;
+            r.At = p.Pos;
+            r.Dir = to.Length > 4f ? to.Normalized() : V2.FromAngle(p.Aim);
+            float far = r.Part == EsPart.Rain ? EsRainFar * p.Stats.ShotSpeedMult : r.Part == EsPart.Great ? EsGreatFar * p.Stats.ShotSpeedMult : EsReach(p) - EmbolusMotion.CrossPast, alpha = r.Size / 4f;
+            r.D = Math.Max(EsNear, Math.Min(to.Length, far));
+            r.End = r.At + r.Dir * r.D;
+            var sound = Sfx.EmbolusThrow;
+            switch (r.Part)
+            {
+                case EsPart.Rain:
+                    r.End = ClampToArena(r.End, 20f);
+                    sound = Sfx.EmbolusSky;
+                    break;
+                case EsPart.Wheel:
+                    sound = Sfx.EmbolusWheel;
+                    break;
+                case EsPart.Great:
+                    for (float d = 0f; d < r.D; d += 6f)
+                        if (EsBlocked(r.At + r.Dir * d))
+                        {
+                            r.D = Math.Max(20f, d - 6f);
+                            break;
+                        }
+                    r.End = r.At + r.Dir * r.D;
+                    r.Last = r.At;
+                    sound = Sfx.EmbolusHurl;
+                    break;
+                default:
+                    int side = r.Part == EsPart.CrossL ? -1 : 1;
+                    for (float u = 0f; u < 1f; u += 0.01f)
+                        if (EsBlocked(EmbolusMotion.CrossAt(r.At, r.Dir, r.D, side, u)))
+                        {
+                            r.Cut = Math.Max(0.02f, u - 0.01f);
+                            break;
+                        }
+                    r.Cut = (float)Math.Round(r.Cut * 255f) / 255f;  // (as the effect carries it)
+                    r.Last = EmbolusMotion.CrossAt(r.At, r.Dir, r.D, side, 0f);
+                    alpha = r.Cut;
+                    break;
+            }
+            BroadcastFx(FxKind.EmbolusCast, r.At, r.End, EsBlood.WithAlpha(alpha), EsCastCode(p.Id, r.Part, r.Spears), (EmbolusMotion.Len(EmbolusMotion.MoveOf(r.Part)) - EmbolusMotion.Leave(r.Part)) / r.Rate + EsTail, sound);
         }
 
         /// Does a spear tip at `at` touch a wall, a pillar or the arena's edge?
@@ -93,174 +207,279 @@ namespace Arena
             return false;
         }
 
-        void StepEmbolus(Player p, int i, float dt)
+        // --- What each does in the air ---
+
+        void EsCrosses(Player p, EsRun r)
         {
-            int st = p.EsSt[i];
-            if (st == EsHardening)
+            int hand = r.Part == EsPart.CrossL ? 0 : 1, side = hand == 0 ? -1 : 1;
+            float leave = EmbolusMotion.CrossLeave[hand], size = p.Stats.ShotSizeMult;
+            if (r.Was < leave + EmbolusMotion.CrossFly)
             {
-                if ((p.EsT[i] += dt) >= EsRegrow)
-                    p.EsSt[i] = EsInHand;
-                return;
-            }
-            if (st == EsStuck)
-                p.EsT[i] += dt;
-            if (st != EsFlying && st != EsReturning)
-                return;
-            V2 from = p.EsPos[i];
-            if (st == EsFlying)
-            {
-                V2 dir = p.EsDir[i];
-                float left = EsSpeed * dt;
-                while (left > 0f)
+                float from = MathX.Clamp01((r.Was - leave) / EmbolusMotion.CrossFly), to = MathX.Clamp01((r.T - leave) / EmbolusMotion.CrossFly);
+                const int N = 4;
+                for (int k = 1; k <= N; k++)
                 {
-                    float step = Math.Min(6f, left);
-                    left -= step;
-                    p.EsPos[i] += dir * step;
-                    p.EsT[i] += step;  // (the distance flown)
-                    if (EsBlocked(p.EsPos[i] + dir * (EsLen / 2f)) || p.EsT[i] >= EsRange)
-                    {
-                        if (p.EsT[i] < EsRange)
-                            p.EsPos[i] += dir * EsSink;  // the tip sinks into the wall
-                        p.EsSt[i] = EsStuck;
-                        p.EsT[i] = 0f;
-                        break;
-                    }
+                    V2 at = EmbolusMotion.CrossAt(r.At, r.Dir, r.D, side, (from + (to - from) * k / N) * r.Cut);
+                    EsPierce(p, r, r.Last, at, EsHalf * size, r.Dmg, r.Dir * EsPush, 5f, 0.16f);
+                    r.Last = at;
                 }
-                EsPierce(p, i, from - dir * (EsLen / 2f), p.EsPos[i] + dir * (EsLen / 2f));
                 return;
             }
-            // Returning: butt first, toward the hand it left (wherever you are now).
-            V2 hand = EsHand(p.Pos, p.Aim, i), to = hand - p.EsPos[i];
-            float dist = to.Length, move = EsBackSpeed * dt;
-            if (dist > 0.5f)
-                p.EsDir[i] = -to / dist;
-            if (dist <= EsCatch + move)
+            if (r.T < EmbolusMotion.CrossPull)
+                return;
+            if (!r.Back)
             {
-                EsPierce(p, i, from, hand);
-                CatchEmbolus(p, i, p.EsPaid[i]);
-                return;
+                r.Back = true;
+                r.End = r.Last;
+                r.Struck = false;
+                r.Hits.Clear();  // (everyone again on the way back)
+                if (hand == 0)
+                    BroadcastSound(Sfx.EmbolusRecall);
             }
-            p.EsPos[i] += to / dist * move;
-            EsPierce(p, i, from + p.EsDir[i] * (EsLen / 2f), p.EsPos[i] - p.EsDir[i] * (EsLen / 2f));
+            V2 home = EsHand(p.Pos, p.Aim, hand), now = r.Last;
+            float w0 = EmbolusMotion.CrossBack(r.Was, hand), w1 = EmbolusMotion.CrossBack(r.T, hand);
+            for (int k = 1; k <= 4; k++)
+            {
+                now = EmbolusMotion.CrossHomeAt(r.At, r.Dir, r.D, side, r.Cut, w0 + (w1 - w0) * k / 4f, home);
+                EsPierce(p, r, r.Last, now, EsBackHalf * size, r.Dmg, (home - r.End).Normalized() * EsTear, 9f, 0.2f);
+                r.Last = now;
+            }
+            if (r.T >= EmbolusMotion.CrossHome[hand])
+                EsGiveBack(p, r.Paid);
         }
 
-        /// Every enemy the spear swept through from a to b (its tip's path and its body), each once a pass.
-        void EsPierce(Player p, int i, V2 a, V2 b)
+        void EsRains(Player p, EsRun r)
         {
-            var snap = SnapFoes(p.Id);
+            for (int i = 0; i < r.Spears; i++)
+            {
+                float at = EmbolusMotion.RainAt(i, r.Spears);
+                if (at <= r.Was || at > r.T)
+                    continue;
+                if (i == 0)
+                    BroadcastSound(Sfx.EmbolusRain);
+                V2 spot = EmbolusMotion.RainSpot(r.End, i, r.Spears, EsRainR * r.Size);
+                EsPierce(p, r, spot, spot, EsRainTouch * p.Stats.ShotSizeMult, r.Dmg * EsRainMult, V2.Zero, 0f, EmbolusMotion.RainBurst - at - 0.1f);
+            }
+            if (r.T >= EmbolusMotion.RainBurst)
+                EsBursts(p, r, r.End, EsRainBurst, EsRainStun, EsRainKnock, EsRainUp);
+        }
+
+        void EsWheels(Player p, EsRun r)
+        {
+            const int N = 5;
+            float a0 = r.Dir.Angle, half = EsWheelHalf * p.Stats.ShotSizeMult;
+            for (int s = 0; s < 2; s++)
+                for (int k = 0; k < N; k++)
+                {
+                    float t0 = Math.Max(EmbolusMotion.WheelLeave, r.Was + (r.T - r.Was) * k / N), t1 = Math.Max(EmbolusMotion.WheelLeave, r.Was + (r.T - r.Was) * (k + 1) / N);
+                    V2 a = p.Pos + V2.FromAngle(a0 + EmbolusMotion.WheelTurn(t0) + s * MathX.Pi) * EmbolusMotion.WheelRad(t0, 1f), b = p.Pos + V2.FromAngle(a0 + EmbolusMotion.WheelTurn(t1) + s * MathX.Pi) * EmbolusMotion.WheelRad(t1, 1f);
+                    EsPierce(p, r, a, b, half, r.Dmg * EsWheelMult, (b - a).Normalized() * EsWheelPush, 8f, EsWheelStun, EsWheelAgain);
+                }
+            if (r.T >= EmbolusMotion.WheelCatch)
+                EsGiveBack(p, r.Paid);
+        }
+
+        void EsGreats(Player p, EsRun r)
+        {
+            V2 now = V2.Lerp(r.At, r.End, EmbolusMotion.GreatAt(r.T, r.D));
+            if (r.Was < EmbolusMotion.GreatStop)
+            {
+                foreach (var e in EsStruckBy(p, r, r.Last, now + r.Dir * 20f, EsGreatHalf * p.Stats.ShotSizeMult, 9f))
+                {
+                    V2 off = e.Pos - r.At;
+                    float aside = Dot(off, r.Dir.Orthogonal());
+                    bool pin = Math.Abs(aside) < EsGreatPin && !Heavy(e);
+                    EsStrike(p, r, e, r.Dmg * EsGreatMult, r.Dir, pin ? V2.Zero : r.Dir * 20f + r.Dir.Orthogonal() * (aside < 0f ? -EsGreatAside : EsGreatAside), pin ? 0f : 24f, EmbolusMotion.GreatBurst - r.T + 0.05f);
+                    if (pin && e.Hp > 0f)
+                        r.Pinned.Add(e.Id);
+                }
+                foreach (int id in r.Pinned)  // carried on its point
+                {
+                    Enemy e;
+                    if (!TryFoe(id, out e) || e.Hp <= 0f)
+                        continue;
+                    float ahead = Dot(now - e.Pos - e.KnockLeft, r.Dir) + 6f;
+                    if (ahead > 0f)
+                        PushFoe(e, r.Dir * ahead);
+                }
+            }
+            r.Last = now;
+            if (r.T >= EmbolusMotion.GreatBurst)
+                EsBursts(p, r, r.End, EsGreatBurst, EsGreatStun, EsGreatKnock, EsGreatUp);
+        }
+
+        // --- Striking ---
+
+        /// Everyone within `half` px of the way from a to b whom it hasn't struck in the last `again` s of the move, nearest first.
+        List<Enemy> EsStruckBy(Player p, EsRun r, V2 a, V2 b, float half, float again)
+        {
+            var found = new List<Enemy>();
             V2 ab = b - a;
-            float len2 = Math.Max(1f, ab.LengthSq);
+            float len2 = Math.Max(0.01f, ab.LengthSq);
+            var snap = SnapFoes(p.Id);
             foreach (var e in snap)
             {
-                if (!Targetable(e) || p.EsHits[i].Contains(e.Id))
+                float was;
+                if (!Targetable(e) || r.Hits.TryGetValue(e.Id, out was) && r.T - was < again)
                     continue;
-                float u = Math.Max(0f, Math.Min(1f, (e.Pos - a).Dot(ab) / len2));
-                if (e.Pos.DistanceTo(a + ab * u) > e.Radius + EsHalfWidth)
+                if (e.Pos.DistanceTo(a + ab * MathX.Clamp01((e.Pos - a).Dot(ab) / len2)) > e.Radius + half)
                     continue;
-                p.EsHits[i].Add(e.Id);
-                WeaponHurt(e, EsDamage(p), p.Id);
-                p.Run.ShotsHit++;
+                r.Hits[e.Id] = r.T;
+                found.Add(e);
             }
             Free(snap);
+            found.Sort((x, y) => x.Pos.DistanceSq(a).CompareTo(y.Pos.DistanceSq(a)));
+            return found;
         }
 
-        void CatchEmbolus(Player p, int i, float heal)
+        void EsPierce(Player p, EsRun r, V2 a, V2 b, float half, float dmg, V2 push, float up, float stun, float again = 99f)
         {
-            p.EsSt[i] = EsInHand;
-            p.EsHits[i].Clear();
-            p.EsPaid[i] = 0f;
-            if (heal > 0f)
-                Heal(p, heal, p, p.Weapon.Name);
-            BroadcastFx(FxKind.Ring, EsHand(p.Pos, p.Aim, i), new Rgba(1f, 0.7f, 0.74f), 14f, 0.25f, Sfx.None);
+            foreach (var e in EsStruckBy(p, r, a, b, half, again))
+                EsStrike(p, r, e, dmg, push.IsZero ? V2.FromAngle(0f) : push.Normalized(), push, up, stun);
         }
 
-        /// Alt: every spear out bursts where it is, giving back half its health; new ones harden in your hands.
-        void HostEmbolusBlast(Player p)
+        void EsStrike(Player p, EsRun r, Enemy e, float dmg, V2 way, V2 push, float up, float stun, bool burst = false)
         {
-            if (p.Weapon.Id != WeaponId.EmbolusSpears || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
+            if (!r.Struck)
+                p.Run.ShotsHit++;
+            BroadcastFx(FxKind.EmbolusHit, e.Pos, new V2(e.Id, p.Id * 100 + (burst ? EsBurstHit : (int)r.Part) + (r.Struck ? EsMore : 0)), EsBlood, way.Angle, 0.55f, burst || r.Struck ? Sfx.None : Sfx.EmbolusPierce);
+            r.Struck = true;
+            WeaponHurt(e, dmg, p.Id);
+            if (e.Hp <= 0f)
                 return;
-            float r = EsBlastRadius(p), top = EsDamage(p) * EsBlastMax * p.Stats.EsBlastMult, low = EsDamage(p) * EsBlastMin * p.Stats.EsBlastMult;
-            for (int i = 0; i < 2; i++)
-            {
-                if (!EsOut(p.EsSt[i]))
-                    continue;
-                V2 at = p.EsPos[i];
-                var snap = SnapFoes(p.Id);
-                foreach (var e in snap)
-                {
-                    if (!Targetable(e))
-                        continue;
-                    float d = Math.Max(0f, e.Pos.DistanceTo(at) - e.Radius);
-                    if (d > r)
-                        continue;
-                    WeaponHurt(e, top + (low - top) * (d / r), p.Id);
-                    p.Run.ShotsHit++;
-                }
-                Free(snap);
-                BroadcastFx(FxKind.EmbolusBlast, at, new V2(p.Id, i), EsBlood, r, 0.7f, Sfx.Explode);
-                float back = p.EsPaid[i] * EsBlastHeal;
-                if (back > 0f)
-                    Heal(p, back, p, p.Weapon.Name);
-                p.EsPaid[i] = 0f;
-                p.EsHits[i].Clear();
-                p.EsSt[i] = EsHardening;
-                p.EsT[i] = 0f;
-            }
+            if (!push.IsZero)
+                PushFoe(e, push);
+            if (up > 20f)
+                Launch(e, HbAir(up), true);
+            if (stun > 0f && !e.Def.IsBoss)
+                Stun(e, stun);
+            Daze(e);
         }
 
-        /// Off when you go down or put it away: the spears out crumble (their health is lost) and both hands are full again.
+        /// What's left standing in the floor goes off, and gives blood back for everyone in it.
+        void EsBursts(Player p, EsRun r, V2 at, float mult, float stun, float knock, float up)
+        {
+            if (r.Burst)
+                return;
+            r.Burst = true;
+            r.Struck = false;
+            float reach = EsBurstRadius(p, r.Part);
+            BroadcastFx(FxKind.EmbolusBlast, at, new V2(p.Id, (int)r.Part), EsBlood, reach, 1.6f, r.Part == EsPart.Great ? Sfx.EmbolusBlast : Sfx.EmbolusBurst);
+            PropBlast(at, reach, p.Id);
+            int n = 0;
+            foreach (var e in FoesInCircle(at, reach, by: p.Id))
+            {
+                if (!Targetable(e))
+                    continue;
+                n++;
+                float near = 1f - 0.4f * MathX.Clamp01(e.Pos.DistanceTo(at) / reach);
+                V2 way = AwayFrom(e.Pos, at, r.Dir);
+                EsStrike(p, r, e, r.Dmg * mult * p.Stats.EsBlastMult, way, way * (knock * near), up * near, stun, true);
+            }
+            EsGiveBack(p, Math.Min(r.Paid, p.MaxHp * EsBurstHeal * n));
+        }
+
+        void EsGiveBack(Player p, float heal)
+        {
+            if (heal > 0f && !p.Downed)
+                Heal(p, heal, p, p.Weapon.Name);
+        }
+
+        // --- Dropped ---
+
+        /// Raising the parry takes back what hasn't left the hands, catches the wheel, and starts the chain over. (A Great Embolus on its way is hurled all the same.)
+        void ResetEmbolus(Player p)
+        {
+            EsDrop(p, false);
+            p.Combo &= ~7;
+            p.ComboT = 0f;
+            p.FireCd = 0f;
+            foreach (var r in esRuns)
+                if (r.Owner == p.Id && r.Part == EsPart.Great && !r.Left)
+                    p.FireCd = EmbolusMotion.Len(EsMove.Great) - r.T;
+        }
+
+        /// Off when you go down or put it away: what's in the hands or on a cord crumbles, and its health is lost.
         void ClearEmbolus(Player p)
         {
-            for (int i = 0; i < 2; i++)
-            {
-                p.EsSt[i] = EsInHand;
-                p.EsPaid[i] = 0f;
-                p.EsHits[i].Clear();
-            }
+            if (esRuns.Exists(r => r.Owner == p.Id && !(r.Left && (r.Part == EsPart.Rain || r.Part == EsPart.Great))))
+                EsDrop(p, true);
         }
 
-        /// Your own game: Alt was pressed with the Embolus Spears (the host checks the rest).
-        bool LocalEmbolusBlast(Player me, bool pressed, V2 aimAt)
+        void EsDrop(Player p, bool all)
         {
-            if (me.Weapon.Id != WeaponId.EmbolusSpears || !pressed)
-                return false;
-            if (EsOut(me.EsSt[0]) || EsOut(me.EsSt[1]))
+            bool any = false;
+            for (int i = esRuns.Count - 1; i >= 0; i--)
             {
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Embolus, aimAt);
-                else
-                {
-                    var w = Proto.Begin(Msg.WeaponDash);
-                    w.Write(WeaponAlt.Embolus);
-                    w.Write(aimAt);
-                    session.SendToHost(Proto.End(w));
-                }
+                var r = esRuns[i];
+                bool cord = r.Left && r.Part != EsPart.Rain && r.Part != EsPart.Great;
+                if (r.Owner != p.Id || !(all ? !r.Left || cord : !r.Left && r.Part != EsPart.Great || r.Left && r.Part == EsPart.Wheel))
+                    continue;
+                if (r.Left && !all)
+                    EsGiveBack(p, r.Paid);
+                esRuns.RemoveAt(i);
+                any = true;
+            }
+            if (any)
+                BroadcastFx(FxKind.EmbolusMove, p.Pos, p.Pos + V2.FromAngle(p.Aim), EsBlood, p.Id * 10 + (all ? EsCrumbled : EsDropped), 2f, Sfx.None);
+        }
+
+        // --- Alt: Great Embolus ---
+
+        /// Host: the key was pressed with the Embolus Spears.
+        void HostGreatEmbolus(Player p)
+        {
+            float cd;
+            if (p.Weapon.Id != WeaponId.EmbolusSpears || p.Downed || p.StunT > 0f || p.SwallowT > 0f || State == MatchState.GameOver || esGreatCd.TryGetValue(p.Id, out cd) && cd > 0f)
+                return;
+            esGreatCd[p.Id] = EsGreatCd - 0.05f;  // (slack for a guest's trip, which keeps the real cooldown)
+            ResetEmbolus(p);
+            EsBegin(p, EsMove.Great, 1f);
+        }
+
+        /// Your own game: the cooldown, the step in of a Pinwheel, and the key. True while the Embolus Spears are out (nothing else uses the key then).
+        bool LocalEmbolus(Player me, V2 move, V2 aimAt, bool pressed, float dt)
+        {
+            esGreatLocalCd = Math.Max(0f, esGreatLocalCd - dt);
+            if (me.Weapon.Id != WeaponId.EmbolusSpears)
+            {
+                esCountSeen = -1;
+                esStepWait = -1f;
+                return false;
+            }
+            float rate = Math.Max(0.2f, FireRate(me));
+            if (esStepWait >= 0f && (esStepWait -= dt) < 0f && Dot(move, V2.FromAngle(me.Aim)) > -0.1f)
+                StepAhead(me, EmbolusMotion.WheelStep, EmbolusMotion.WheelStepTime / rate);  // Halberd.cs (not while you're walking back)
+            int count = me.Combo >> 3;
+            if (esCountSeen >= 0 && count != esCountSeen && TwinBladesMotion.StepOf(me.Combo) == (int)EsMove.Wheel)
+                esStepWait = EmbolusMotion.WheelStepAt / rate;
+            esCountSeen = count;
+            if (!pressed || esGreatLocalCd > 0f || me.Downed || me.StunT > 0f || me.ParryActive)
+                return true;
+            esGreatLocalCd = EsGreatCd;
+            esStepWait = -1f;
+            if (IsHost)
+                HostWeaponDash(MyId, WeaponAlt.Embolus, aimAt);
+            else
+            {
+                var w = Proto.Begin(Msg.WeaponDash);
+                w.Write(WeaponAlt.Embolus);
+                w.Write(aimAt);
+                session.SendToHost(Proto.End(w));
             }
             return true;
         }
 
-        // --- Network: the player's Embolus Spears fields (SyncPlayer) ---
+        int esCountSeen = -1;
+        float esStepWait = -1f;
 
-        void SyncEmbolus(NetSync s, Player p)
-        {
-            for (int k = 0; k < 2; k++)  // the Embolus Spears
-            {
-                s.Byte(ref p.EsSt[k]);
-                s.Vec(ref p.EsPos[k]);
-                s.Vec(ref p.EsDir[k]);
-            }
-        }
-
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): burst the spears where they sit among enemies
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): on a pack, or a boss.
         static bool EmbolusSpearsBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
-            var me = v.Me;
-            if (late || !(EsOut(me.EsSt[0]) || EsOut(me.EsSt[1])))
+            var e = v.ShootAt;
+            if (late || g.esGreatLocalCd > 0f || e == null || v.ShootD > EsGreatFar)
                 return false;
-            foreach (var en in g.Enemies.Values)
-                if (!g.IsSpawning(en) && en.Hp > 0f && g.EnemiesNear(en.Pos, 90f + BotCrowdPad) >= 2 && EsNear(me, en.Pos, 90f))
-                    return g.Tap(true, 1f);
-            return false;
+            return g.Tap(e.Def.IsBoss || g.EnemiesNear(e.Pos, EsGreatR * 0.8f) >= 3, 1.5f);
         }
     }
 }

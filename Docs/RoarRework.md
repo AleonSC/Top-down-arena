@@ -8,7 +8,7 @@ The mockups' code is gone (git history has it).
 
 - Rules (`Core/Roar.cs`): every enemy goes for you from the press, for 5 s, and you take 40% less damage, as before; 14 s cooldown.
 - 0.42 s of breath drawn in, then the lion roars for 1.1 s where you aim as its jaws open. You walk and shoot on; it goes with you and keeps to that way.
-- Three waves run down a cone of 330 px (34 degrees either side) at 720 px/s: 20 damage, then 15 and 15. The first throws enemies back (150 px close up, 68 at the end) and up, and stuns them 1.5 s. Heavies and bosses are hurt and dazed, not moved.
+- Three waves run down a cone of 330 px (34 degrees either side) at 720 px/s: 20 damage, then 15 and 15. The first throws enemies back (150 px close up, 68 at the end) and up, and stuns them 1.5 s. Heavies and bosses are hurt and dazed, not moved: each wave rocks them back on their heels.
 - Every enemy shot in the cone burns up while it roars. Downed before it comes out, there's no roar.
 - Mastery capstone: as before, everyone within 250 px is knocked back and slowed for 2 s, as it roars. Card Bellow as before.
 - Bots also roar with three or more enemies close and a target in reach.

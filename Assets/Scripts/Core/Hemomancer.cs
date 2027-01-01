@@ -11,7 +11,6 @@ namespace Arena
         // (The Gore Mortar: GoreMortar.cs, RedLeap.cs.) Its pools slow enemies and congeal after PoolCongeal: a look only, it never stops them.
         public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
         const float BloodPriceMax = 0.4f, VeinSteal = 0.4f, VeinRange = 300f;
-        public const float VeinBeamHalfWidth = 6f;  // Vein Tether's beam (its length and damage per tick are the weapon's Reach and Damage)
         public const float TransfuseCost = 0.03f, TransfuseHeal = 20f, TransfuseSteal = 0.5f;  // a dart gives an ally a lot, costs you a little (a share of your max health); each enemy hit steals a sliver
         const float ShellTime = 5f;  // (Blood Gift's shield; Blood Shell itself is BloodShell.cs)
         const float DrainRadius = 220f, DrainAmount = 20f;  // Exsanguinate (Exsanguinate.cs)
@@ -43,14 +42,8 @@ namespace Arena
                 case WeaponId.LeechTendrils:
                     break;  // never a volley: ThreshTrigger and TickThresher play it (Thresher.cs)
                 case WeaponId.VeinTether:
-                {
-                    // A real beam: it hits whatever is on your aim line right now, so you have to keep it on them.
-                    float k = 1f + w.Grow * extra;
-                    float beamDmg = w.Damage * k * dmg * HomingCost(p) * (casting && !firingWeapon ? castPower : 1f);
-                    int pierce = p.Stats.Pierce;
-                    pendingBeams.Add(new VeinBeam { Owner = p.Id, Aim = aim, Range = w.Reach * k * p.Stats.ShotSpeedMult, Dmg = beamDmg, Pierce = pierce, HalfWidth = VeinBeamHalfWidth * AreaMult(p) });  // Velocity Rounds stretch it
+                    FireVein(p, aim, dmg, extra);  // a tick of the beam (Heartline.cs)
                     break;
-                }
                 case WeaponId.TransfusionDarts:
                 {
                     // (its chain goes from TickThirstyDarts: ThirstyDarts.cs; this is a volley something else fires)
@@ -73,47 +66,6 @@ namespace Arena
                     break;
             }
         }
-
-        // --- Vein Tether's beam ----------------------------------------------------------
-
-        class VeinBeam { public int Owner, Pierce; public float Aim, Range, Dmg, HalfWidth; }
-
-        readonly List<VeinBeam> pendingBeams = new List<VeinBeam>();
-        readonly List<Enemy> beamHits = new List<Enemy>();
-
-        /// Where a beam from `from` along `aim` stops: at the first enemy it can't pass (a shield, or the last it
-        /// pierces), else at its full range. Fills `hits` (if given) with the enemies it touches, nearest first.
-        /// The host uses real positions; screens pass `drawn` to use where enemies are drawn.
-        public V2 BeamEnd(V2 from, float aim, float range, int pierce, List<Enemy> hits, bool drawn = false, int by = 0, float halfWidth = VeinBeamHalfWidth)
-        {
-            V2.Axes(aim, out V2 dir, out V2 side);
-            beamOrder.Clear();
-            foreach (var e in AllFoes(by: by))
-            {
-                if (!Targetable(e))
-                    continue;
-                V2 rel = (drawn ? e.Disp : e.Pos) - from;
-                float along = rel.X * dir.X + rel.Y * dir.Y, across = Math.Abs(rel.X * side.X + rel.Y * side.Y), reach = e.Radius + halfWidth;
-                if (across > reach || along < -e.Radius || along - e.Radius > range)
-                    continue;
-                float enter = along - (float)Math.Sqrt(Math.Max(0f, reach * reach - across * across));
-                beamOrder.Add(new KeyValuePair<float, Enemy>(Math.Max(0f, enter), e));
-            }
-            beamOrder.Sort((a, b) => a.Key.CompareTo(b.Key));
-            hits?.Clear();
-            int left = pierce;
-            foreach (var kv in beamOrder)
-            {
-                if (BlocksShot(kv.Value, from))
-                    return from + dir * kv.Key;  // shields stop it cold
-                hits?.Add(kv.Value);
-                if (left-- <= 0)
-                    return from + dir * kv.Key;
-            }
-            return from + dir * range;
-        }
-
-        readonly List<KeyValuePair<float, Enemy>> beamOrder = new List<KeyValuePair<float, Enemy>>();
 
         // --- Leech Tendrils (the weapon itself: Thresher.cs, SwallowWhole.cs; the Arterial Spray uses the arc too) -----------
 
@@ -170,45 +122,6 @@ namespace Arena
             OnBulletHit(pseudo, e);
         }
 
-        /// Called from Collide with the swings: each beam tick hurts what's on the line, through the usual on-hit
-        /// effects (weapon mods, legendaries) and Vein Tether's drain.
-        void ResolveBeams()
-        {
-            foreach (var beam in pendingBeams)
-            {
-                Player p;
-                if (!Players.TryGetValue(beam.Owner, out p) || p.Downed)
-                    continue;
-                V2 dir = V2.FromAngle(beam.Aim), from = p.Pos + dir * p.Def.BodyR;  // from your edge, like shots (so it ends where the aim line does)
-                BeamEnd(from, beam.Aim, beam.Range, beam.Pierce, beamHits, false, p.Id, beam.HalfWidth);
-                GateLockStrike(q =>  // a Warden gate's lock on the beam's line takes a hit too (Warden.cs)
-                {
-                    V2 rel = q - from;
-                    float along = Dot(rel, dir), across = Math.Abs(Dot(rel, dir.Orthogonal()));
-                    return along > -LockW / 2f && along < beam.Range + LockW / 2f && across < beam.HalfWidth + LockW / 2f;
-                });
-                p.Run.ShotsFired++;
-                if (beamHits.Count > 0)
-                    p.Run.ShotsHit++;
-                HeldCue(p, beamHits.Count > 0 ? Sfx.VeinTetherDrain : Sfx.VeinTetherHum, VeinThrobEvery);  // the beam's throb, from the press and every 0.4 s while held (SpellWeaponSoundBank.cs)
-                foreach (var e in beamHits)
-                {
-                    float hit = beam.Dmg * NinjaHitMult(p.Id, Defs.VeinShot, e);
-                    HurtEnemy(e, hit, p.Id);
-                    SnapNote(p, e, hit);  // Snap lands the last 2 s again (HemomancerAlts.cs)
-                    var pseudo = new Bullet { Pos = e.Pos, Vel = dir, Owner = p.Id, Dmg = hit, Kind = Defs.VeinShot };
-                    BloodShotHit(pseudo, e, hit);
-                    OnBulletHit(pseudo, e);
-                }
-            }
-            pendingBeams.Clear();
-        }
-
-        /// Is this player's Vein Tether beam showing? (Each screen draws the beams itself.)
-        public bool BeamOn(Player p) =>
-            p.Weapon.Id == WeaponId.VeinTether && p.StunShots == 0 && !p.Downed && !p.ParryActive && (p.Id == MyId || !IsHost ? p.FiringSeen : p.Firing)
-            && State != MatchState.GameOver && State != MatchState.Victory;
-
         /// Shot i of n, fanned out `step` radians apart around the aim (a lone shot flies straight). Use this for any spread.
         public static float Fanned(float aim, int i, int n, float step) => aim + (n == 1 ? 0f : (i / (n - 1f) - 0.5f) * step * (n - 1));
 
@@ -228,10 +141,7 @@ namespace Arena
                 case Defs.VeinShot:
                 {
                     // Split between you and the nearest ally (all yours if no one is near).
-                    Player ally = null;
-                    foreach (var q in Players.Values)
-                        if (q != p && !q.Downed && q.Pos.CloserThan(p.Pos, VeinRange) && (ally == null || q.Pos.DistanceSq(p.Pos) < ally.Pos.DistanceSq(p.Pos)))
-                            ally = q;
+                    var ally = VeinAlly(p);
                     float heal = dmg * (VeinSteal + p.Stats.VeinStealBonus);  // (Lifeline: more)
                     if (ally == null)
                         Heal(p, heal, p);
@@ -397,7 +307,7 @@ namespace Arena
                 Desc = "Primary Fire: Three Shells, lobbed at your cursor for 3% health each: a glob that leaves a slowing pool, a bone that rains spikes and pins, a heart that pulls them in, then bursts and throws them.\n\nAlternative Fire: Red Leap, blast off the floor, shell your landing spot, then crash down on them: throws and taunts (9 s cooldown).",
                 AreaDesc = "every blast and pool 25% wider" },
             new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Range = (g, p, w, x) => g.ThreshReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 19f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril, +20 px reach and +15% damage", Name = "Leech Tendrils", FireInterval = ThreshBaseInterval,
-                Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). Heavies and bosses are bitten, not moved.",
+                Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). It latches on to a boss or a heavy, drinks, and rips itself off.",
                 Sound = Sfx.LeechLash, AreaDesc = "the slams, the bite and the cannonball 25% wider" },
             new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
                 Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
@@ -407,9 +317,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.SanguineOrb, Range = (g, p, w, x) => g.VolleyReach(p), BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Damage = 14f, Reach = 360f, BotRange = 260f, ExtraDesc = "+15% damage and healing", Name = "Sanguine Orb", FireInterval = 0.5f,
                 Desc = "Primary Fire: Blood Volley, a growing orb that bounces through 3 enemies, is smacked back through 3 more, then spiked at your cursor in a blast that throws them. Its blood heals hurt allies.\n\nAlternative Fire: Crimson Maw, jaws rise at your cursor, drag enemies in and bite three times, then spit your heal reserve at hurt allies (8 s cooldown).",
                 Sound = Sfx.VolleyServe, AreaDesc = "the Spike's burst and the Crimson Maw 25% wider" },
-            new WeaponDef { Id = WeaponId.VeinTether, BotAlt = VeinTetherBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * (1f + w.Grow * x) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2, Damage = 4f, Reach = 350f, Grow = 0.25f, ExtraDesc = "+25% beam length and +25% damage", Name = "Vein Tether", FireInterval = 0.08f,
-                Desc = "Primary Fire: A draining beam that hurts enemies and heals you and the nearest ally.\n\nAlternative Fire: Snap, the beam breaks and the damage it dealt in the last 2 s lands again at once on its target, healing as the beam does; it can't fire for 0.5 s (6 s cooldown).",
-                Sound = Sfx.VeinTetherHum, AreaDesc = "the beam 25% wider" },
+            new WeaponDef { Id = WeaponId.VeinTether, BotAlt = VeinTetherBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * (1f + w.Grow * x) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2, Damage = 3.2f, Reach = 350f, Grow = 0.25f, ExtraDesc = "+25% beam length and +25% damage", Name = "Vein Tether", FireInterval = 0.08f,
+                Desc = "Primary Fire: Heartline, a draining beam that swells with every heartbeat you keep it on the same enemy, then bursts when you move off or let go. Its damage heals you and the nearest ally.\n\nAlternative Fire: Lamprey, a giant lamprey swallows everyone on a line, drinks from them three times, then pours the blood over your most hurt ally, healing everyone there (9 s cooldown).",
+                Sound = Sfx.VeinTetherHum, AreaDesc = "the beam, its burst and the Lamprey 25% wider" },
             new WeaponDef { Id = WeaponId.HeartFlail, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), Range = (g, p, w, x) => g.HfSpinROf(p) + HfHeartR, BotAlt = HeartFlailBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 3, Damage = 26f, Reach = 105f, Melee = true, BotRange = 100f, ExtraDesc = "+1 blood drop a hit and 10% more reach", Name = "Heart Flail", FireInterval = 0.45f,
                 Desc = "Primary Fire: Click to swing a living heart that makes enemies bleed and sprays healing blood; every third click smashes down over shields. Its chain catches enemies too close for the heart: click to yank them in. Hold to spin it, healing allies near you with every heartbeat. Hits quicken the beat: at 180 the next beat is a Cardiac Burst.\n\nAlternative Fire: Open Heart: throw the heart to your cursor, harder out of a spin; it roots and heals every ally near it through its veins. Press again to Rupture it: it bursts, bleeding enemies round it, and comes home.",
                 Sound = Sfx.SwingHeavy, AreaDesc = "the heartbeat pulses, the Cardiac Burst, Rupture and Open Heart's veins reach 25% farther" },
@@ -423,9 +333,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
                 Desc = "Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.\n\nAlternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead.",
                 Sound = Sfx.BrawlerJab },
-            new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => EsRange, BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 42f, ExtraDesc = "+20% spear and blast damage", Name = "Embolus Spears", FireInterval = 0.25f, BotRange = 600f,
-                Desc = "Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.\n\nAlternative Fire: Burst the spears where they are.",
-                Sound = Sfx.Throw, AreaDesc = "the burst 25% wider" },
+            new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => g.EsReach(p), BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 42f, ExtraDesc = "+20% spear and burst damage, and 4 more spears in the Clot Rain", Name = "Embolus Spears", FireInterval = 1.33f, BotRange = 380f,
+                Desc = "Primary Fire: a chain of three. Crosscast: a spear from each hand, crossing at your cursor, then both torn back through everyone. Clot Rain: 16 spears fall at your cursor, then burst. Pinwheel: both swing round you on cords of blood. What you catch, and each enemy a burst hits, gives back the health you paid.\n\nAlternative Fire: Great Embolus: the two become one giant spear; hurled at your cursor, it drags the enemies in front along and blows up (10 s cooldown).",
+                Sound = Sfx.EmbolusThrow, AreaDesc = "the Clot Rain, the Great Embolus and their bursts 25% wider" },
         };
 
         /// The Hemomancer's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons
@@ -434,7 +344,7 @@ namespace Arena
         {
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBlast }, MaxStacks = 2, Name = "Blood Harvest", Desc = "The Blood Blast's stacks heal 1 more each, and an enemy holds 5 more",
                 Apply = s => { s.BlastHealBonus += 1f; s.BlastCapBonus += 5; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.EmbolusSpears }, MaxStacks = 2, Name = "Burst Vessels", Desc = "The Embolus Spears' burst is 30% wider and hits 30% harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.EmbolusSpears }, MaxStacks = 2, Name = "Burst Vessels", Desc = "The Embolus Spears' bursts (Clot Rain, Great Embolus) are 30% wider and hit 30% harder",
                 Apply = s => s.EsBlastMult += 0.3f },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodShell, MaxStacks = 2, Name = "Hardened Blood", Desc = "Blood Shell costs you 25% less health for each bullet it stops, and heals allies inside 50% more",
                 Apply = s => s.ShellBonus += 1f },

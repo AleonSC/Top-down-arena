@@ -11,7 +11,7 @@ namespace Arena
             pendingSwings.Clear(); skewerRuns.Clear(); slams.Clear();
             lanceRuns.Clear(); searRuns.Clear(); gauntlets.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
             holyCrosses.Clear(); bladedRuns.Clear(); lifelines.Clear(); cnEvents.Clear(); chainRuns.Clear(); airRuns.Clear();
-            hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
+            hammerThrows.Clear(); esRuns.Clear(); esGreatCd.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
             ammoKicks.Clear(); roarRuns.Clear(); ionTrails.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
             dolls.Clear();
@@ -44,7 +44,7 @@ namespace Arena
             // Ninja
             fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); tessenRuns.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
-            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); lashRips.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear(); gulps.Clear(); goreWinds.Clear(); goreShells.Clear(); redLeaps.Clear();
+            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); lashRips.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear(); gulps.Clear(); lampreys.Clear(); goreWinds.Clear(); goreShells.Clear(); redLeaps.Clear();
             pendingBeams.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
             arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();
@@ -75,11 +75,12 @@ namespace Arena
         /// Your own game's cooldowns and steps that hadn't run out: a new run starts with everything ready.
         void ResetLocalCooldowns()
         {
-            strawDollLocalCd = weightLocalCd = 0f;
+            strawDollLocalCd = weightLocalCd = esGreatLocalCd = 0f;
             leapT = -1f;
             drawT = -1f;
             System.Array.Clear(hemoAltCd, 0, hemoAltCd.Length);
             ResetBullLocal();  // Bulldoze.cs
+            ResetCoverLocal();  // DeployableCover.cs
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = danceLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;

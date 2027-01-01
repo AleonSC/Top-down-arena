@@ -7,7 +7,7 @@ namespace Arena
     /// clips, body and arms these use), one clip a Game.GreatMove, played at the player's own rate.
     ///   - The sword is GfSize times its model's size, and its point drags: it leaves a groove in the floor, hot where it was fast (GfFloor).
     ///   - Its wake (GfTrails) is steel, gold for the Crater and the throw.
-    ///   - Who's skewered rides on the blade that is drawn (GfCarry), then flies off it.
+    ///   - Who's skewered rides on the blade that is drawn (GfCarry), then flies off it. One too heavy for that has it stuck in them: GreatswordWrench.cs.
     /// From above (GfHas without In3D) the same poses are drawn flat: GreatswordLook.cs.
     public partial class ArenaApp
     {
@@ -49,6 +49,12 @@ namespace Arena
             "h 0 2 14 18,.12 -8 13 26,.19 27 2 25,.32 27 2 25,.42 20 3 22,.6 9 4 50,.8 6 5 52,.92 4 14 46,1.02 23 4 34,1.1 14 -13 24,1.3 8 -13 20,1.5 2 14 18|b 0 152 -7,.12 14 0,.19 0 0,.32 0 0,.42 0 4,.6 0 62,.8 4 70,.92 84 46,1.02 4 16,1.1 -88 -4,1.3 -110 -6,1.5 -208 -7|g 0 1"
               + "|y .72 0,.86 -130,1.02 -360|c 0 4,.12 7,.2 9,.32 8,.42 12,.6 2,.86 4,1.03 10,1.5 4|n 0 18,.12 4,.2 40,.42 42,.6 -14,.84 -16,1.03 40,1.3 30,1.5 18|w 0 26,.12 40,.2 -20,.6 0,.9 30,1.1 -40,1.5 26|s .8 0,.95 10,1.1 -14,1.5 5"
               + "|R 0 -8 9,.2 -12 9,.8 -10 9,1.02 14 9,1.5 -8 9|L 0 10 -7,.12 6 -7 5,.2 17 -7,.8 10 -8,1.02 -12 -9,1.5 10 -7|e .12 0,.13 1,.2 1,.26 0,.9 0,.93 1,1.09 1,1.16 0",
+            // 10 Wrench: stuck fast in one too big to lift: both feet up against it, three heaves, and over backward as it comes out
+            "h 0 27 2 25,.08 27 2 25,.14 24 3 27,.2 14 4 30,.28 20 3 28,.32 21 3 28,.38 11 4 32,.44 17 2 29,.55 5 3 36,.6 16 3 44,.68 15 2 52,.8 8 6 44,.9 8 14 22,.98 2 14 18"
+              + "|b 0 0 0,.1 0 0,.2 8 -12,.28 -2 -14,.38 -10 -20,.44 2 -20,.52 0 -30,.58 0 34,.66 0 88,.67 152 88,.78 152 50,.9 152 -4,.98 152 -7|g 0 1"
+              + "|p .1 0,.2 -16,.28 -14,.38 -25,.44 -22,.55 -38,.62 -90,.74 -250,.88 -360,.98 -360|u .1 0,.18 7,.5 11,.56 14,.68 46,.76 42,.89 0|c 0 9,.2 11,.28 13,.38 9,.44 12,.55 3,.66 10,.8 6,.9 15,.98 4"
+              + "|n 0 42,.1 34,.2 -2,.28 12,.38 -8,.44 6,.55 -26,.66 30,.8 24,.9 34,.98 18|w 0 -20,.2 12,.28 -8,.38 16,.44 -6,.55 10,.7 0,.9 30,.98 26|s 0 0,.2 8,.28 -4,.38 -9,.44 4,.55 0,.9 8,.98 5"
+              + "|R 0 -12 9,.1 -8 9 6,.18 23 8 8,.55 22 8 8,.64 12 7 14,.78 8 7 13,.89 -8 9 0|L 0 17 -7,.14 17 -7 0,.24 23 -7 3,.55 23 -7 3,.64 10 -7 10,.78 8 -7 8,.89 11 -8 0|e .52 0,.55 1,.76 1,.84 0",
         };
         static readonly KtClip[] gfClips = new KtClip[GfMoves.Length];
         static KtClip GfClipOf(int i) => gfClips[i] ?? (gfClips[i] = new KtClip(GfMoves[i]));
@@ -114,11 +120,13 @@ namespace Arena
                 GfShown(b, now, b.Now);
             }
             if (count != b.Count && p.GreatStep > 0 && p.GreatStep < GfMoves.Length)
-                GfGo(b, p.GreatStep, Mathf.Max(b.Clock, now - 0.02f), p.GreatStep == GfSkewer ? 1f : game.GreatRate(p));
+                GfGo(b, p.GreatStep, Mathf.Max(b.Clock, now - 0.02f), p.GreatStep >= GfSkewer ? 1f : game.GreatRate(p));
             else if (b.Stepped && b.Step != GfSkewer && p.ParryActive)
                 GfGo(b, 0, now, 1f);  // (the parry took it back)
             else if (b.Stepped && b.Step == GfSkewer && p.Skewered.Count == 0 && now - b.At > 0.36f && now - b.At < Game.SkewerHurl - 0.12f)
                 GfGo(b, 0, now, 1f);  // (no one on it, or they fell off)
+            else if (b.Stepped && b.Step == GfWrench && p.Skewered.Count == 0 && now - b.At > 0.1f && now - b.At < Game.WrenchRip - 0.1f)
+                GfGo(b, 0, now, 1f);  // (let go of, or they got away)
             b.Count = count;
 
             if (b.Stepped)  // (a hit-pause stops the picture, not the game: caught up, so the next hit lands with the blade)
@@ -139,7 +147,7 @@ namespace Arena
                 b.Path.Add(new KtPath
                 {
                     In = KtAt(b.Now, at, aim, u, h + way * 26f), Tip = tip, Far = KtAt(b.Now, at, aim, u, h + way * (GfLong + 6f)),
-                    T = t, E = Mathf.Max(0f, e), Rose = b.Step == (int)Game.GreatMove.Crater || b.Step == GfSkewer && t - b.At > 0.5f,
+                    T = t, E = Mathf.Max(0f, e), Rose = b.Step == (int)Game.GreatMove.Crater || b.Step == GfSkewer && t - b.At > 0.5f || b.Step == GfWrench,
                 });
             }
             b.Clock = now; b.Disp = p.Disp; b.Aim = p.Aim;
@@ -147,7 +155,7 @@ namespace Arena
                 b.Path.RemoveAt(0);
             return b;
         }
-        const int GfSkewer = (int)Game.GreatMove.Skewer;
+        const int GfSkewer = (int)Game.GreatMove.Skewer, GfWrench = (int)Game.GreatMove.Wrench;
 
         /// Its point on the floor cuts a groove, hot where it's fast.
         void GfScrape(KtBody b, Vector3 tip, float t)
@@ -189,7 +197,7 @@ namespace Arena
             float roll = Mathf.Atan2(Vector3.Dot(edge, z), Vector3.Dot(edge, y));
             KtPart("Greatsword", o, x, roll, 1f, u, dir, side, GfSize);
             wpHot = v[KtCut] > 0.4f ? Rgba.White.WithAlpha(0.75f) : default(Rgba);
-            KtPart("GreatswordBlade", o + x * (19f * GfSize), x, roll, 0.98f, u, dir, side, GfSize);
+            KtPart("GreatswordBlade", o + x * (19f * GfSize), x, roll, 0.98f * GfShown(p, KtAt(v, p.Disp, p.Aim, u, o + x * (19f * GfSize)), u), u, dir, side, GfSize);
             wpHot = default(Rgba);
             KtArm(1, hand, x, u, dir, side);
             KtArm(-1, Vector3.Lerp(KtV(v, KtLeft), hand - x * 12f, v[KtGrip]), x, u, dir, side);
@@ -217,6 +225,11 @@ namespace Arena
                 for (int i = 0; i < p.Skewered.Count; i++)
                     if (game.Enemies.TryGetValue(p.Skewered[i], out var e))
                     {
+                        if (GfStuckFast(p, e))
+                        {
+                            GfStuckIn(p, b, e);
+                            continue;
+                        }
                         float k = Game.SkewerAlong(i, p.Skewered.Count);
                         V2 at = p.Disp + (new V2(tip.x, tip.y) - p.Disp) * k;
                         float on = KtSoft((now - b.At - Game.SkewerHit) / 0.1f);  // (drawn onto it as it goes in)

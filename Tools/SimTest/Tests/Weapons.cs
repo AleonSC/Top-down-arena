@@ -483,7 +483,7 @@ static partial class Program
         heavy.MaxHp = heavy.Hp = 1e5f; heavy.Speed = 0f; heavy.FireT = 99f; heavy.SpawnT = 0f;
         Step(1, false, true);
         Step(20, false, false);
-        Check(heavy.Hp < heavy.MaxHp && me.Skewered.Count == 0 && !Game.Airborne(heavy), "a heavy one takes the stab and stays where it is");
+        Check(heavy.Hp < heavy.MaxHp && me.Skewered.SequenceEqual(new[] { heavy.Id }) && me.GreatStep == (byte)Game.GreatMove.Wrench && !Game.Airborne(heavy) && heavy.StunT <= 0f, "a heavy one takes the stab and stays where it is, the sword stuck in it (Cling.cs)");
 
         // Dropped: by the parry, a stun, going down, putting the sword away.
         foreach (string how in new[] { "the parry", "a stun", "going down", "another weapon" })
@@ -593,8 +593,8 @@ static partial class Program
                 dummies.Add(e);
             }
             ((System.Collections.IList)typeof(Game).GetField("pendingSwings", bf).GetValue(g)).Clear();  // the last weapon's swings still in flight don't land in this trial
-            foreach (var left in new[] { "goreWinds", "goreShells" })
-                ((System.Collections.IList)typeof(Game).GetField(left, bf).GetValue(g)).Clear();  // (nor the Gore Mortar's shells)
+            foreach (var left in new[] { "goreWinds", "goreShells", "esRuns" })
+                ((System.Collections.IList)typeof(Game).GetField(left, bf).GetValue(g)).Clear();  // (nor the Gore Mortar's shells, nor the Embolus Spears')
             me.FireCd = 0f; me.Combo = 0; me.ComboT = 0f;
             me.Weapon = w;
             me.Stats.ExtraShots = extra;
@@ -606,7 +606,7 @@ static partial class Program
             me.PackStarted = false;  // (the Wolf Whistle's starting wolves come again: WolfPack.cs)
             me.SsMask = 0; me.SsWindT = 0f; me.SsCdT = 0f; me.SsQueue.Clear();  // (the Stonespear starts each trial with no spears up)
             me.Serpent.Charms = 0; me.Serpent.Held = 0f; me.Serpent.Body.Clear();  // (the Ofuda's serpent pours out anew)
-            me.EsSt[0] = me.EsSt[1] = Game.EsInHand; me.Hp = me.MaxHp;  // (the Embolus Spears start each trial in hand)
+            me.Hp = me.MaxHp;
             int spawned = 0;
             var seen = new HashSet<int>();
             for (int f = 0; f < 6 * 60; f++)
@@ -918,7 +918,7 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.EmbolusSpears)
                 {
-                    // No bullets: a spear flies until a wall stops it, or EsRange (EmbolusSpears test); the aim line shows that.
+                    // No bullets: a Crosscast spear comes down EsRange off at most (EmbolusSpears test); the aim line shows that.
                     if (Math.Abs(range - Game.EsRange) < 0.5f) pass++; else off.Add(w.Name + " (" + range.ToString("0") + ")");
                     continue;
                 }

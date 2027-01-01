@@ -247,7 +247,6 @@ namespace Arena
             cwHeat.Clear(); cwHeatSeen.Clear();  // ConduitWebLook.cs
             decoyGhost.Clear();  // DecoyDummyLook.cs
             dtVis.Clear();  // DeployTurretLook.cs
-            coverGhost.Clear();  // DeployableCoverLook.cs
             fangTrails.Clear();  // DragonFangLook.cs
             kunaiThrown.Clear(); kunaiLastId.Clear();
             decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
@@ -298,6 +297,7 @@ namespace Arena
             ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
             ClearBulldozeLooks();  // BulldozeMoves.cs
+            ClearCoverLooks();  // RampartMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
@@ -379,7 +379,7 @@ namespace Arena
         /// sword's weight is in it.
         void GreatHitFeel(Game.GreatMove move, int hits)
         {
-            bool big = move == Game.GreatMove.Crater, turn = move == Game.GreatMove.Whirl || move == Game.GreatMove.Mill;
+            bool big = move == Game.GreatMove.Crater || move == Game.GreatMove.Wrench, turn = move == Game.GreatMove.Whirl || move == Game.GreatMove.Mill;
             float more = 0.01f * Mathf.Min(4, hits - 1);
             Hold(big ? 0.075f : move == Game.GreatMove.Skewer ? 0.07f : turn ? 0.022f : 0.036f, big ? 0.2f : 0.14f);
             Shake((big ? 0.32f : move == Game.GreatMove.Skewer ? 0.2f : turn ? 0.08f : 0.13f) + more);
@@ -518,6 +518,8 @@ namespace Arena
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             LtTick();  // where the Leech Tendrils have everybody, and their blows (Views/Models/LeechMoves.cs)
+            EmTick();  // your own Embolus Spears' blows, each once (EmbolusLook.cs)
+            VtTick();  // where each Vein Tether's beam ends, and whom a Lamprey has (Views/Models/VeinMoves.cs)
             GkTick();  // your own Gore Mortar's blows, each once (Views/Models/GoreMoves.cs)
             SvTick();  // where the Sanguine Orb's ball is (Views/Models/SanguineMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
@@ -538,7 +540,7 @@ namespace Arena
             UpdateSentryNovaLook(t);  // SentryNovaLook.cs: turret heads and recoil, and the Nova and Turret sounds
             UpdateBulletRainSound(t);  // BulletRainLook.cs: the rain's cast, patter and end sounds
             UpdateFloodSound();  // FloodLook.cs: Flood's stamp, lapping and drain
-            UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's build and break
+            UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
             UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's throw, squeaks, pop and deflate
             UpdateConduitWebLook(dt);  // ConduitWebLook.cs: each wired enemy's heat and sparks
             UpdateStaticShockLook(dt);  // StaticShockLook.cs: sparks off wired enemies and the Arc Cannon, Overcharge trails
@@ -663,15 +665,15 @@ namespace Arena
             if (fx.Kind == FxKind.HeatDump && me != null && fx.Pos.DistanceTo(me.Pos) < 30f)
                 Shake(0.08f + 0.25f * fx.Radius / Game.RailHeatMax);  // your own Heat Dump
             if (fx.Kind == FxKind.CoverBreak && me != null && me.Pos.DistanceTo(fx.Pos) < 450f)
-                Shake(0.22f);  // a Deployable Cover bursting near you (DeployableCoverLook.cs)
+                Shake(0.14f);  // a Deployable Cover's plate bursting near you (RampartMoves.cs)
             if (fx.Kind == FxKind.LowWallSmash && me != null && me.Pos.DistanceTo(fx.Pos) < 450f)
                 Shake(0.2f);  // a low wall smashed near you (LowWallLook.cs)
             if (fx.Kind == FxKind.StoneSlam && fx.Pos2.X >= 1f && me != null && fx.Pos.DistanceTo(me.Pos) < 500f)
                 Shake(0.3f);  // a Stonespear slam shakes the ground near you
             if (fx.Kind == FxKind.HoneyHarvest && me != null && (int)fx.Pos2.X == me.Id)
                 Shake(0.2f);  // your harvest bursting
-            if (fx.Kind == FxKind.EmbolusBlast && me != null && (int)fx.Pos2.X == me.Id)
-                Shake(0.25f);  // your Embolus Spears bursting (EmbolusLook.cs)
+            if (fx.Kind == FxKind.EmbolusBlast)
+                EmLanded(fx, me);  // the Embolus Spears' bursts (EmbolusLook.cs)
             if (fx.Kind == FxKind.FrostBurst && fx.Radius > 1.5f && fx.Radius < 4.5f && trauma < 0.35f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
                 Shake(fx.Radius < 2.5f ? 0.24f : fx.Radius < 3.5f ? 0.28f : 0.12f);  // Winterfall landing, bursting; the Shatterquake's stamp (WinterfallLook.cs)
             KnightDpsFeel(fx, me);  // the DPS Knight's cut, impact and executions (KnightDpsLook.cs)

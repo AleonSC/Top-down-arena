@@ -290,7 +290,7 @@ namespace Arena
                     DrawBloodRitual(z, t);  // BloodRitualLook.cs (no timer ring: its phases show its time)
                     return;
                 case ZoneKind.Cover:
-                    DrawCover(z, t);  // DeployableCoverLook.cs
+                    DrawCover(z);  // DeployableCoverLook.cs
                     return;
                 case ZoneKind.DecoyDummy:
                     DrawDecoy(z, t);  // DecoyDummyLook.cs

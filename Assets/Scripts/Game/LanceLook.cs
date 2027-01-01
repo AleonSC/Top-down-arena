@@ -21,9 +21,10 @@ namespace Arena
         const float LnTrailDt = 0.003f, LnTrailSpan = 0.1f, LnThrustAt = 0.46f;
 
         /// Which move an effect plays, and whose.
-        static LanceMove LanceMoveOf(Effect fx) => fx.Kind == FxKind.LanceHook ? LanceMove.HookHaul : (LanceMove)Mathf.Clamp(Mathf.RoundToInt(fx.Radius) % 16, 1, 10);
+        static LanceMove LanceMoveOf(Effect fx) => fx.Kind == FxKind.LanceHook ? (LanceFlies(fx) ? LanceMove.HookFly : LanceMove.HookHaul) : (LanceMove)Mathf.Clamp(Mathf.RoundToInt(fx.Radius) % 16, 1, 10);
         static int LanceOwnerOf(Effect fx) => Mathf.RoundToInt(fx.Radius) / 16;
-        static bool LanceHooked(Effect fx) => Mathf.RoundToInt(fx.Radius) % 16 == 1;  // (a hook that caught something)
+        static bool LanceHooked(Effect fx) => Mathf.RoundToInt(fx.Radius) % 16 >= 1;  // (a hook that caught something)
+        static bool LanceFlies(Effect fx) => fx.Kind == FxKind.LanceHook && Mathf.RoundToInt(fx.Radius) % 16 == 2;  // (... too heavy to haul, so it hauls its owner)
 
         /// The move of this player that is playing now (the newest), or null.
         Effect LanceFxOf(int id)
