@@ -1,11 +1,11 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // IMPMOCK=<look>[,<every>] (GPU=1 VIEW=3d; impmock.sh runs it): the Imp Caller's rework acted out by the real figure, imps and enemies in the real arena, with the game's 3D draw code
-// (Docs/ImpCallerRework.md says what each look is). A mockup: no rules are played. Today: now, nowalt. Fire: kick, cling, tower. Alt: pit, swap, ring, brute.
-// The game has none of it: impmock.sh compiles copies of WorldRenderer.cs and SummonerMoves.cs that call DrawImpMock and IcPlay. The small helpers (Ro..., Mm...) are ShotOrbMock.cs's and ShotMeteorMock.cs's.
+// (Docs/ImpCallerRework.md says what each look is). A mockup: no rules are played. As it was before: now, nowalt (without Sacrifice's ring of fire, which the game no longer has). Fire: kick, cling, tower. Alt: pit, swap, ring, brute.
+// cling and ring are in the game now (Game/ImpCallerLook.cs, whose colours these use). The rest isn't: impmock.sh compiles copies of WorldRenderer.cs and SummonerMoves.cs that call DrawImpMock and IcPlay. The small helpers (Ro..., Mm...) are ShotOrbMock.cs's and ShotMeteorMock.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string icLook; public static float icT; public static V2 icHome; static KtClip icClip;
-    static readonly Rgba IcHot = new Rgba(1f, 0.85f, 0.45f), IcRed = new Rgba(1f, 0.35f, 0.2f), IcDeep = new Rgba(0.45f, 0.04f, 0.05f), IcPink = new Rgba(0.95f, 0.3f, 0.5f), IcBlack = new Rgba(0.05f, 0.015f, 0.025f);
+    static readonly Rgba IcDeep = new Rgba(0.45f, 0.04f, 0.05f), IcBlack = new Rgba(0.05f, 0.015f, 0.025f);
 
     // ---- what the body does (SummonerMoves.cs's language: h the staff's hand, b the way it points, l the free hand)
     static readonly Dictionary<string, string> IcClips = new Dictionary<string, string> {
@@ -146,7 +146,7 @@ namespace Arena {
       var g = game; if (icOwn.Count == 0) for (int k = 0; k < 5; k++) { var m = new Minion { Id = 700 + k, Kind = MinionKind.Imp, Owner = me.Id, T = -1f, Companion = true, Scale = 1f, Power = 1f }; icOwn.Add(m); }
       g.Minions.Clear(); g.Effects.Clear(); V2 h = icHome; bool alt = icLook == "nowalt";
       Func<int, V2> seat = k => h + V2.FromAngle(MathX.Pi + (k - 2) * 0.5f) * 36f; Action<V2, float, float> boom = (at, r, t0) => { if (t >= t0 && t < t0 + 0.35f) g.Effects.Add(new Effect { Kind = FxKind.Boom, Pos = at, Radius = r, Color = Kits.Get(MinionKind.Imp).Color, T = t - t0, Dur = 0.35f }); };
-      if (alt) { if (t < 0.35f) for (int k = 0; k < 5; k++) { icOwn[k].Pos = icOwn[k].Disp = seat(k); g.Minions[icOwn[k].Id] = icOwn[k]; } else { for (int k = 0; k < 5; k++) boom(seat(k), 34f, 0.35f); if (t < 1.15f) g.Effects.Add(new Effect { Kind = FxKind.ImpSacrifice, Pos = h, Pos2 = new V2(5f, 0f), Radius = 120f, Color = Game.SacrificeColor, T = t - 0.35f, Dur = 0.8f }); } return; }
+      if (alt) { if (t < 0.35f) for (int k = 0; k < 5; k++) { icOwn[k].Pos = icOwn[k].Disp = seat(k); g.Minions[icOwn[k].Id] = icOwn[k]; } else { for (int k = 0; k < 5; k++) boom(seat(k), 34f, 0.35f); } return; }
       V2 a0 = seat(0), to0 = h + IcFoes["now"][0], a1 = seat(1), to1 = h + IcFoes["now"][1]; const float go = 0.35f, hold = 0.95f, let = 2f; me.DrawT = t >= go - 0.1f && t < go ? 0.1f : t >= hold && t < let ? t - hold : 0f; me.Firing = me.DrawT > 0f;
       for (int k = 0; k < 5; k++) { var m = icOwn[k]; m.Scale = 1f; m.Sent = false; V2 p = seat(k); m.Aim = 0f; if (k == 0 && t >= go) { float x = (t - go) * 300f, far = (to0 - a0).Length - 20f; if (x >= far) { continue; } p = a0 + (to0 - a0).Normalized() * x; m.Aim = (to0 - a0).Angle; m.Sent = true; } if (k >= 1 && t >= let) { if (k > 1) continue; float x = (t - let) * 300f, far = (to1 - a1).Length - 24f; if (x >= far) continue; p = a1 + (to1 - a1).Normalized() * x; m.Scale = 1.75f; m.Aim = (to1 - a1).Angle; m.Sent = true; } m.Pos = m.Disp = p; g.Minions[m.Id] = m; }
       boom(to0 - (to0 - a0).Normalized() * 20f, 70f, go + ((to0 - a0).Length - 20f) / 300f); boom(to1 - (to1 - a1).Normalized() * 24f, 122f, let + ((to1 - a1).Length - 24f) / 300f); if (t >= let && t < let + 0.3f) g.Effects.Add(new Effect { Kind = FxKind.Ring, Pos = a1, Radius = 52f, Color = Kits.Get(MinionKind.Imp).Color, T = t - let, Dur = 0.3f });

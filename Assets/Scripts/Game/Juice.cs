@@ -617,6 +617,8 @@ namespace Arena
             WispFeel(fx, me);  // the Wisp Lantern's Tear out and Lock-Up (Views/Models/WispMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
+            if (fx.Kind == FxKind.ImpBurst)
+                ImpBurstFeel(fx, me);  // ImpCallerLook.cs
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
             if (fx.Kind == FxKind.BothBarrels)

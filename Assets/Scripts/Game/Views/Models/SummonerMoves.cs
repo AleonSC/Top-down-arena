@@ -17,12 +17,13 @@ namespace Arena
         sealed class SmKit
         {
             public string Guard, Ready, Shot, Alt, Idle;
+            public string Spray, Snap;    // (the Imp Caller: its Alt while it's held, Alt the letting go; the finger snap)
             public string[] Combo;        // (the Bone Guard, the Wisp Lantern: a clip a step)
             public float Head = 28f;      // from the hand to what shines on it
             public float Grip = 10f;      // from the hand to where the left one takes the shaft
             public bool Charged;          // its ready pose goes by its charge, not by time
             public Rgba Glow;             // its light
-            public KtClip GuardC, ReadyC, ShotC, AltC, IdleC;
+            public KtClip GuardC, ReadyC, ShotC, AltC, IdleC, SprayC, SnapC;
             public KtClip[] ComboC;
         }
 
@@ -147,17 +148,21 @@ namespace Arena
                     + "|R 0 -3 6,.1 -8 8,.24 6 7,.58 -4 7,.68 -10 9,1.46 -10 9,2.3 -3 6|L 0 4 -6,.1 7 -7,.24 -6 -7,.58 5 -7,.68 12 -8,1.46 12 -8,2.3 4 -6|e 0 .2,.1 1,.3 0,2 .2|E 0 0,.58 1,1.6 1,1.8 0",
                 Idle = "h 0 14 12 30,.4 17 8 40,1.1 17 5 40,1.5 14 12 30|b 0 -6 12,1.5 -6 12|B .2 0 0,.45 -20 12,.8 20 12,1.1 14 10,1.4 0 0|w 0 8,.45 -4,.8 16,1.5 8|e .2 0,.5 .8,1.1 .8,1.4 0|n 0 4,.5 8,1.5 4",
             },
-            // Imp Caller: both hands gathering overhead; a tap jabs one off, a full one throws the lot.
+            // Imp Caller: one slung off the left hand with a tap; held, that hand goes up for the finger snap.
             [WeaponId.ImpCaller] = new SmKit
             {
                 Glow = new Rgba(1f, 0.36f, 0.3f), Head = 14f, Grip = -5f, Charged = true,
                 Guard = "h 0 13 12 25|b 0 -10 38|l 0 12 -11 27|c 0 2.5|n 0 10|w 0 4|R 0 -4 7|L 0 5 -7",
-                Ready = "h 0 13 13 31,.3 9 13 40,1 3 12 48|b 0 -14 60,1 -22 104|l 0 13 -11 31,.3 11 -11 40,1 7 -10 48|c 0 3,1 7|n 0 6,1 -12|w 0 8,1 0|R 0 -5 8,1 -7 9|L 0 6 -8,1 7 -9|B 0 0 0,1 0 16|e 0 .2,1 1|E 0 .2,1 1",
-                Shot = "h 0 8 13 40,.05 22 7 34,.09 25 4 27,.18 24 5 27,.3 14 11 27|b 0 -14 86,.05 -8 22,.09 -4 -8,.18 -4 -6,.3 -8 34|l 0 10 -11 40,.09 -1 -15 25,.2 0 -15 25,.3 12 -11 27"
-                    + "|c 0 3,.09 7,.18 6,.3 3|n 0 -6,.05 12,.09 32,.18 28,.3 11|w 0 18,.09 -26,.18 -24,.3 2|R 0 -6 8,.09 12 7,.2 11 7,.3 -4 7|L 0 6 -8,.09 -9 -8,.2 -8 -8,.3 5 -7|e 0 1,.09 1,.24 0|E 0 .6,.06 0",
-                // Sacrifice: arms crossed on the chest, then torn apart
-                Alt = "h 0 14 -4 31,.08 14 -7 32,.17 4 23 36,.36 2 23 34|b 0 -60 60,.08 -70 66,.17 72 22,.36 74 18|l 0 14 4 29,.08 14 7 28,.17 4 -23 36,.36 2 -23 34|c 0 5,.08 11,.17 2,.36 3|n 0 24,.08 34,.17 -18,.36 -12"
-                    + "|u .08 0,.16 5,.28 0|B 0 0 0,.08 0 -18,.17 0 20,.36 0 16|R 0 -4 7,.17 -3 10|L 0 4 -7,.17 3 -10|e 0 .3,.1 1,.3 1,.45 0|E 0 .3,.1 1,.3 1,.45 0",
+                Ready = "h 0 11 14 28,.4 10 15 24,1 9 15 22|b 0 10 50,1 20 30|l 0 -5 -16 34,.35 6 -14 44,1 12 -10 51|c 0 2.5,1 1|n 0 2,1 0|w 0 -26,.4 -12,1 -8|R 0 -4 7,1 -7 8|L 0 5 -7|B 0 0 0,1 0 8|e 0 .2,1 .4|E 0 .8,.4 .3,1 1",
+                Shot = "l 0 -5 -16 34,.06 23 -5 39,.15 14 -10 30,.3 12 -11 27|h 0 11 14 28,.3 13 12 25|b 0 10 50,.3 -10 38|n 0 2,.06 22,.15 9,.3 10|w 0 -26,.06 24,.15 4,.3 4|c 0 2.5,.06 5,.15 3,.3 2.5|R 0 -4 7,.3 -4 7|L 0 5 -7,.06 8 -7,.3 5 -7|e 0 .2,.3 0|E 0 1,.08 1,.22 0",
+                // the snap, a wiggle of the fingers after it
+                Snap = "l 0 12 -10 51,.04 13 -9 54,.1 11 -10 50,.35 11 -10 48,.55 12 -11 27|h 0 9 15 22,.35 9 15 22,.55 13 12 25|b 0 20 30,.35 20 30,.55 -10 38|n 0 0,.04 10,.12 -10,.35 -12,.55 10|w 0 -8,.04 6,.55 4|c 0 1,.04 4,.16 1,.55 2.5"
+                    + "|s .1 0,.18 4,.26 -4,.34 3,.42 0|R 0 -7 8,.35 -7 8,.55 -4 7|L 0 5 -7|B 0 0 8,.16 0 14,.35 0 14,.5 0 0|e 0 .3,.4 0|E 0 1,.14 1,.4 0",
+                // Ring Dance, held: both arms up, conducting
+                Spray = "h 0 13 12 25,.1 9 15 34,.24 4 10 54|b 0 -10 38,.24 0 88|l 0 12 -11 27,.1 12 -14 20,.24 4 -20 30|n 0 10,.24 -4|c 0 2.5,.1 6,.24 1|w 0 4,.24 0|R 0 -4 7|L 0 5 -7|B .1 0 0,.24 0 12|e 0 .2,.24 1|E 0 0",
+                // and let go: flung open at them
+                Alt = "h 0 4 10 55,.06 10 -6 38,.14 5 25 40,.4 4 25 38,.7 13 12 25|b 0 0 88,.06 -60 60,.14 76 30,.4 76 26,.7 -10 38|l 0 2 -20 30,.06 12 6 36,.14 5 -25 40,.4 4 -25 38,.7 12 -11 27|n 0 -6,.06 22,.14 -18,.4 -14,.7 10"
+                    + "|c 0 2,.06 9,.14 0,.7 2.5|u .06 0,.16 7,.32 0|B 0 0 12,.14 0 18,.6 0 0|R 0 -4 7,.14 -3 11,.4 -3 11,.7 -4 7|L 0 5 -7,.14 3 -11,.4 3 -11,.7 5 -7|e 0 1,.2 1,.5 0|E 0 0,.1 1,.4 0",
                 Idle = "h 0 13 12 25,1.4 13 12 25|b 0 -10 38,1.4 -10 38|l 0 12 -11 27,.3 14 -7 36,.45 14 -5 38,.6 14 -7 35,.75 14 -5 38,1 14 -7 36,1.4 12 -11 27|B .2 0 0,.4 -12 6,1 -12 6,1.3 0 0|n 0 10,.4 4,1.4 10|s 0 0,.4 -5,1 -5,1.4 0|E .2 0,.4 .8,1 .8,1.3 0",
             },
             // Honeybee Staff: a stir and a tap for each bee; the spray is a hose, held down with both hands.
@@ -293,6 +298,8 @@ namespace Arena
             k.ReadyC = new KtClip(k.Ready);
             k.AltC = new KtClip(k.Alt);
             k.IdleC = new KtClip(k.Idle);
+            k.SprayC = k.Spray != null ? new KtClip(k.Spray) : k.AltC;
+            k.SnapC = k.Snap != null ? new KtClip(k.Snap) : null;
             if (k.Shot != null)
                 k.ShotC = new KtClip(k.Shot);
             if (k.Combo != null)
@@ -322,7 +329,7 @@ namespace Arena
             public float At = -99f, Pace = 1f, Clock = -99f, ShotAt = -99f, Aim, FiredAt = -99f, ActedAt;
             public float Ready, ReadyT, Draw;       // how far it's in the held pose (0-1), for how long, its charge
             public bool Spray;                      // (the Honeybee Staff's Alt, held)
-            public float SprayK;                    // how far it's in that
+            public float SprayK, SprayT;            // how far it's in that; for how long
             public float DrawT, Lit, Spin, Walk;    // its raw draw; how bright the weapon's head is; its orbits' own time; 0-1 walking
             public V2 Disp, Sway;                   // (Sway: how fast its aim goes round, smoothed: the chalk leans into its line)
             public int Slot0 = -1;
@@ -427,12 +434,14 @@ namespace Arena
             bool fires = !PwLone && p.StunT <= 0f && (p.FiringSeen || p.Firing);
             float draw = PwLone ? 0f : p.DrawT, charge = 0f;
             bool held;
-            b.Spray = !PwLone && p.Weapon.Id == WeaponId.HoneybeeStaff && p.HoneyOn;
+            b.Spray = !PwLone && (p.Weapon.Id == WeaponId.HoneybeeStaff && p.HoneyOn || game.RingDancing(p));
+            b.SprayT = b.Spray ? b.SprayT + dt : b.SprayK <= 0f ? 0f : b.SprayT;
             switch (p.Weapon.Id)
             {
                 case WeaponId.GolemStaff: case WeaponId.ImpCaller:
                     held = draw > 0f;
                     charge = held ? game.BowCharge(p, draw) : b.Draw;
+                    held |= b.Spray;  // (the Imp Caller's Ring Dance)
                     break;
                 case WeaponId.HiveCenser: held = fires && p.HiveOn; break;
                 case WeaponId.WyvernStaff: case WeaponId.SpiritChalk: held = fires; break;
@@ -441,7 +450,10 @@ namespace Arena
             if (fires || held)
                 b.FiredAt = b.ActedAt = KtClock;
             if (!held && b.DrawT > 0f && draw <= 0f && p.Weapon.Charge)
-                SmBegin(b, SmKitOf(p.Weapon.Id).ShotC, SmMove.Shot);  // (let go)
+            {
+                var kit = SmKitOf(p.Weapon.Id);
+                SmBegin(b, kit.SnapC != null && b.Draw > 0.8f ? kit.SnapC : kit.ShotC, SmMove.Shot);  // (let go)
+            }
             b.DrawT = draw;
             b.Draw = held ? charge : b.Draw * Mathf.Exp(-dt * 12f);
             b.ReadyT = held ? b.ReadyT + dt : b.Ready < 0.02f ? 0f : b.ReadyT;
@@ -600,7 +612,7 @@ namespace Arena
                     break;
                 case FxKind.WispStep: SmLanternStep(fx); break;
                 case FxKind.LockUp: SmFrom(game.Players.TryGetValue((int)fx.Radius / 1000, out var thrower) ? thrower : null, SmMove.Alt); break;
-                case FxKind.ImpSacrifice: SmFrom(SmNear(fx.Pos, WeaponId.ImpCaller, 60f), SmMove.Alt); break;
+                case FxKind.RingDanceEnd: SmFrom(SmNear(fx.Pos, WeaponId.ImpCaller, 60f), SmMove.Alt); break;
                 case FxKind.HiveCall: SmFrom(game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var q) ? q : null, SmMove.Alt); break;
                 case FxKind.BoneFuse:
                     if (fx.Radius > 0f)
@@ -706,21 +718,22 @@ namespace Arena
             {
                 float held = spray < 1f ? kit.ReadyC.At(k, at, v[k]) : 0f;
                 if (spray > 0f)
-                    held += (kit.AltC.At(k, at, v[k]) - held) * spray;
+                    held += (kit.SprayC.At(k, kit.Charged ? b.SprayT : at, v[k]) - held) * spray;
                 v[k] = Mathf.Lerp(v[k], held, on);
             }
             switch (b.Weapon)
             {
-                case WeaponId.GolemStaff: case WeaponId.ImpCaller:  // straining, the harder the fuller
+                case WeaponId.GolemStaff: case WeaponId.ImpCaller:  // the Golem's: straining, the harder the fuller
                 {
+                    if (spray > 0f)  // (conducting the dance)
+                    {
+                        v[KtSide] += 3f * spray * live * Mathf.Sin(t * 10f); v[KtHand + 1] += 3f * spray * live * Mathf.Sin(t * 10f); v[KtHand] += 3f * spray * live * Mathf.Cos(t * 10f);
+                        v[KtLeft + 2] += 3f * spray * live * Mathf.Abs(Mathf.Sin(t * 10f));
+                    }
+                    if (b.Weapon == WeaponId.ImpCaller)
+                        break;
                     float q = b.Draw * b.Draw * live;
                     v[KtHand + 2] += 0.7f * q * Mathf.Sin(t * 47f); v[KtHand + 1] += 0.6f * q * Mathf.Sin(t * 39f); v[KtLeft + 2] += 0.8f * q * Mathf.Sin(t * 43f + 1f);
-                    if (b.Weapon == WeaponId.ImpCaller)  // (the hands circle what they gather)
-                    {
-                        float a = t * (5f + 7f * b.Draw);
-                        v[KtHand] += 2.2f * live * Mathf.Cos(a); v[KtHand + 2] += 2.2f * live * Mathf.Sin(a);
-                        v[KtLeft] -= 2.2f * live * Mathf.Cos(a); v[KtLeft + 2] -= 2.2f * live * Mathf.Sin(a);
-                    }
                     break;
                 }
                 case WeaponId.WyvernStaff:  // the staff bucks, the arm follows the fire about

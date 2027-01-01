@@ -228,13 +228,8 @@ namespace Arena
 
         void ExplodeMinionHits(Minion m, float dmg, float radius)
         {
-            bool shot = m.Sent && m.Kind == MinionKind.Imp;  // an Imp Caller imp is the weapon's shot: weapon mods ride its blast
             foreach (var e in FoesInCircle(m.Pos, radius, by: m.Owner))
-            {
                 HurtEnemy(e, dmg, m.Owner);
-                if (shot)
-                    ModHit(e, m.Owner, dmg, Defs.FireShot, default(V2));
-            }
             BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, radius, 0.35f, Sfx.Explode);
             Minions.Remove(m.Id);
         }
@@ -363,6 +358,11 @@ namespace Arena
                 {
                     MoveGrimoire(m, owner, dt);  // the Grimoire's book (Grimoire.cs; before the shared moves, which use Stacks)
                     m.Pos = ClampToArena(m.Pos, d.Radius);
+                    continue;
+                }
+                if (m.Kind == MinionKind.Imp && m.Companion && owner.Weapon.Id == WeaponId.ImpCaller)
+                {
+                    MoveImp(m, owner, dt);  // the Imp Caller's imps (ImpCaller.cs; before the shared moves, which use Stacks)
                     continue;
                 }
                 if (m.Kind == MinionKind.ClotCrystal)
@@ -512,10 +512,9 @@ namespace Arena
                     m.Pos = ClampToArena(m.Pos, d.Radius);
                     continue;
                 }
-                if ((m.Kind == MinionKind.Wisp && owner.Weapon.Id == WeaponId.WispLantern || m.Kind == MinionKind.Imp && owner.Weapon.Id == WeaponId.ImpCaller) && m.Companion)
+                if (m.Kind == MinionKind.Wisp && owner.Weapon.Id == WeaponId.WispLantern && m.Companion)
                 {
-                    if (MoveSent(m, owner, dt))  // sent at something by the Wisp Lantern or Imp Caller (they don't act on their own)
-                        exploding.Add(m);
+                    MoveSent(m, owner, dt);  // sent at something by the Wisp Lantern (they don't act on their own)
                     m.Pos = ClampToArena(m.Pos, d.Radius);
                     continue;
                 }
@@ -700,17 +699,10 @@ namespace Arena
             dmgSrc = minionSrc;
             foreach (var m in exploding)
                 if (Minions.ContainsKey(m.Id))
-                    ExplodeMinion(m, m.Def.Damage * OwnerDmg(m) * m.Power * SentCost(m), m.Def.Range * m.Scale);  // a merged imp blasts wider
+                    ExplodeMinion(m, m.Def.Damage * OwnerDmg(m) * m.Power, m.Def.Range * m.Scale);
             foreach (var m in expired)
                 Minions.Remove(m.Id);
             FlushBroodlings();  // broodlings hatched during the loop join now (BroodQueen.cs)
-        }
-
-        /// Homing Rounds' damage cost on an Imp Caller imp sent at something (the homing it pays for is in MoveSent).
-        float SentCost(Minion m)
-        {
-            Player p;
-            return m.Sent && m.Kind == MinionKind.Imp && Players.TryGetValue(m.Owner, out p) ? HomingCost(p) : 1f;
         }
 
         float OwnerDmg(Minion m)
