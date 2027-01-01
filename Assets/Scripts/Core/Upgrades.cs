@@ -368,7 +368,7 @@ namespace Arena
         public int LashLinkBonus;
         public float BlastHealBonus; public int BlastCapBonus;            // Blood Blast: Blood Harvest (BloodBlast.cs)
         public float PoolSizeMult = 1f, PoolBonusTime;                     // Gore Mortar: Deep Pool
-        public float LeechDrainMult = 1f, LeechBlastBonus;                 // Leech Tendrils: Hungry Tendrils (charge rate, blast damage)
+        public float LeechDrainMult = 1f, LeechBlastBonus;                 // Leech Tendrils: Hungry Tendrils (healing, damage)
         public float TransfuseMult = 1f;                                   // Transfusion Darts: Generous Blood
         public float ReserveGainMult = 1f, CoatHealMult = 1f;              // Sanguine Orb: Rich Blood
         public float VeinStealBonus;                                       // Vein Tether: Lifeline

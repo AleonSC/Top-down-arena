@@ -3,8 +3,6 @@ using UnityEngine;
 namespace Arena
 {
     /// The Hemomancer's late Alts (Core/HemomancerAlts.cs), drawn from FxKind.HemoAlt on every screen (DrawHemoAltFx, from WorldEffects.cs):
-    ///   - Reel: a taut tendril from you to each held enemy, a speed streak where it was dragged, the tendril snapping home;
-    ///     a heavy one strains it until it tears.
     ///   - Snap: the beam tears in two and whips back, the target bursts, and the stolen blood flies home; the beam stays off
     ///     meanwhile (VeinSnapped, read by DrawVeinBeams).
     public partial class ArenaApp
@@ -16,7 +14,6 @@ namespace Arena
         {
             switch (Game.HaWhat(fx))
             {
-                case Game.HaReel: DrawHaReel(fx, f, t); break;
                 case Game.HaSnap: DrawHaSnap(fx, f, t); break;
             }
         }
@@ -28,84 +25,6 @@ namespace Arena
                 if (fx.Kind == FxKind.HemoAlt && Game.HaWhat(fx) == Game.HaSnap && Game.HaOwner(fx) == p.Id && fx.T < Game.SnapLock)
                     return true;
             return false;
-        }
-
-        // --- Reel -------------------------------------------------------------------------------------
-
-        void DrawHaReel(Effect fx, float f, float t)
-        {
-            Player p;
-            if (!game.Players.TryGetValue(Game.HaOwner(fx), out p))
-                return;
-            Enemy e;
-            V2 at = game.Enemies.TryGetValue((int)fx.Pos2.Y, out e) ? e.Disp : fx.Pos;
-            bool heavy = fx.Color.A > 0.9f;
-            var col = fx.Color.WithAlpha(1f);
-            V2 to = at - p.Disp;
-            float len = to.Length;
-            if (len < 1f)
-                return;
-            V2 dir = to / len, side = dir.Orthogonal(), root = p.Disp + dir * p.Def.BodyR;
-            float fade = 1f - HaSmooth(0.7f, 1f, f);
-            if (!heavy)
-            {
-                // The drag: a streak from where it stood to where it is.
-                float streak = 1f - HaSmooth(0.15f, 0.7f, f);
-                if (streak > 0f && fx.Pos.DistanceTo(at) > 6f)
-                {
-                    float r = fx.Radius;
-                    V2 sd = (at - fx.Pos).Normalized().Orthogonal();
-                    Quad(fx.Pos, fx.Pos, at + sd * (r * 0.8f), at - sd * (r * 0.8f), col.WithAlpha(0.22f * streak));  // a wedge, widening toward where it is now
-                    Line(fx.Pos, at, 2f, new Rgba(1f, 0.7f, 0.72f, 0.5f * streak));
-                    Circle(fx.Pos, r * 0.7f, BloodDark.WithAlpha(0.3f * streak), 14);
-                }
-                // The tendril, taut, then snapping back into you.
-                float back = HaSmooth(0.35f, 0.8f, f);
-                V2 tip = V2.Lerp(at - dir * (e != null ? e.Radius * 0.6f : 6f), root, back);
-                if (back < 0.98f)
-                {
-                    V2 bend = V2.Lerp(root, tip, 0.5f) + side * (8f * Mathf.Sin(f * 30f) * back);
-                    DrawTendril(root, bend, tip, 8f, 3.5f, t * 14f, fade);
-                }
-                if (f < 0.3f && e != null)  // the yank hits
-                {
-                    float g = f / 0.3f;
-                    Arc(at, e.Radius + 6f + 16f * g, 4f * (1f - g) + 1f, BloodRed.WithAlpha(1f - g), 24);
-                    for (int k = 0; k < 6; k++)
-                    {
-                        V2 d = V2.FromAngle(k * 1.047f + fx.Pos2.Y);
-                        DrawDrop(at + d * (e.Radius + 4f + 18f * g), 3f, d, BloodRed.WithAlpha(1f - g));
-                    }
-                }
-            }
-            else
-            {
-                // Too heavy: the tendril strains, quivering, and tears in the middle.
-                float tear = 0.4f;
-                V2 end = at - dir * (e != null ? e.Radius * 0.6f : 6f);
-                if (f < tear)
-                {
-                    float q = f / tear;
-                    V2 bend = V2.Lerp(root, end, 0.5f) + side * (3f * Mathf.Sin(t * 70f) * q);
-                    DrawTendril(root, bend, end, 8f - 2f * q, 3f, t * 20f, 1f);
-                }
-                else
-                {
-                    float g = HaSmooth(tear, 0.9f, f);
-                    V2 mid = V2.Lerp(root, end, 0.5f);
-                    V2 a1 = V2.Lerp(mid, root, g), a2 = V2.Lerp(mid, end, g);
-                    if (g < 0.97f)
-                    {
-                        DrawTendril(root, V2.Lerp(root, a1, 0.5f) + side * (10f * (1f - g)), a1, 7f, 2f, t * 14f, fade);
-                        DrawTendril(end, V2.Lerp(end, a2, 0.5f) - side * (10f * (1f - g)), a2, 7f, 2f, t * 14f + 2f, fade);
-                    }
-                    for (int k = 0; k < 6; k++)  // the tear spits blood
-                    {
-                        V2 d = V2.FromAngle(k * 1.047f + 0.4f);
-                        DrawDrop(mid + d * (4f + 24f * g), 2.6f, d, BloodRed.WithAlpha(1f - g));
-                    }
-                }
-            }
         }
 
         // --- Snap ------------------------------------------------------------------------------------

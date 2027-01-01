@@ -1,8 +1,7 @@
 namespace Arena
 {
     /// The spell weapons' own sounds (Docs/WeaponSounds.md, steps 4 and 5): weapons that shared SpellArcane, SpellZap, SpellFire or SpellFrost, or borrowed an ability's cue.
-    ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), LeechGrab / LeechDrain (a lash that latches with a suck; a slurping gurgle
-    ///                while held), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
+    ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
     ///                while it drains), SwarmFly / SwarmCut (a flock taking wing; a quick wet shred), MaidenCage / MaidenShut / MaidenBack (needles gathering to a
     ///                creak; an iron slam and a crunch; the rip back out), MoonHook / MoonsFall /
     ///                DeadWeightRise / DeadWeightSlam (a wet rip set spinning; an in-rush, three thuds and a boom; a hum climbing; the floor giving in twice), BrawlerJab / BrawlerFinisher / BrawlerGrab / BrawlerCrash (meaty slaps on
@@ -22,7 +21,7 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
-            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
+            Sfx.GoreMortarLob, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.SwarmFly, Sfx.SwarmCut,
             Sfx.MaidenCage, Sfx.MaidenShut, Sfx.MaidenBack, Sfx.MoonHook, Sfx.MoonsFall, Sfx.DeadWeightRise, Sfx.DeadWeightSlam, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
             Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.NimbusBolt,
@@ -51,16 +50,6 @@ namespace Arena
                 Tremolo(Tone(0.38f, S, 170f, SwRand(380f, 460f), 0.45f, noise: 0.3f, lowpass: 0.1f, attack: 0.01f, decay: 1.8f), SwRand(26f, 34f), 0.7f),
                 Tone(0.15f, S, 900f, 300f, 0.25f, noise: 1f, lowpass: 0.25f, attack: 0.001f, decay: 3f),
                 Delay(Plips(0.3f, 4, 0.12f, 240f, 480f), 0.06f)), 0.5f)), 0.1f);
-
-            // Leech Tendrils: a lash that latches on with an upward suck; while held, a slow slurping gurgle.
-            Set(Sfx.LeechGrab, Takes(3, () => Finish(Mix(
-                Tone(0.08f, S, 2200f, 600f, 0.35f, noise: 1f, lowpass: 0.4f, attack: 0.001f, decay: 3f),
-                Delay(Tone(0.2f, S, SwRand(130f, 150f), 330f, 0.6f, noise: 0.25f, lowpass: 0.15f, attack: 0.003f, decay: 2.2f), 0.04f),
-                Delay(Tremolo(Tone(0.22f, S, 300f, 190f, 0.25f, noise: 0.6f, lowpass: 0.08f, decay: 2f), 40f, 0.6f), 0.05f)), 0.42f)), 0.12f);
-            Set(Sfx.LeechDrain, Takes(3, () => Finish(Mix(
-                Tremolo(Tone(0.5f, S, 95f, 70f, 0.5f, noise: 0.4f, lowpass: 0.07f, attack: 0.08f, decay: 1.2f), SwRand(8f, 11f), 0.8f),
-                Plips(0.45f, 5, 0.08f, 180f, 380f),
-                Reverse(Tone(0.3f, S, 400f, 150f, 0.2f, noise: 1f, lowpass: 0.1f, decay: 2f))), 0.3f)), 0.4f);
 
             // Vein Tether: a taut low drone with a slow throb; latched onto an enemy it turns wet, a pulsing suck.
             System.Func<float[]> VeinDrone = () => Tremolo(Mix(
@@ -257,10 +246,10 @@ namespace Arena
                 Tone(0.5f, S, 3000f, 800f, 0.45f, noise: 1f, lowpass: 0.35f, attack: 0.002f, decay: 2.4f),
                 Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
 
-            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.MoonHook, Sfx.BrawlerJab,
+            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.SwarmFly, Sfx.SwarmCut, Sfx.MoonHook, Sfx.BrawlerJab,
                 Sfx.ShardFling, Sfx.GlyphScribe, Sfx.RiftOrbLob, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
                 Sfx.EarthballHurl, Sfx.WaterballLob);
-            Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)
+            Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)
         }
     }
 }

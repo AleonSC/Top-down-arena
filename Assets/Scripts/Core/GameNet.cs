@@ -798,7 +798,6 @@ namespace Arena
             s.Float(ref p.WarpT);  // (BossBeam.cs)
             s.Float(ref p.PvpSlowT);  // a slow from another player (Pvp.cs)
             s.Float(ref p.PvpSlowMult);
-            SyncGrasp(s, p);  // Hemomancer.cs
             SyncJuggernaut(s, p);  // Juggernaut.cs
             SyncLiteralTank(s, p);  // LiteralTank.cs
             SyncRocketDrop(s, p);  // RocketDrop.cs
@@ -987,8 +986,8 @@ namespace Arena
 
         /// An enemy; returns its id. Reading, a new id brings a new enemy.
         // SyncEnemy's flag word: its yes/no states, then which of its mostly-zero fields follow.
-        const uint EnSpawning = 1u << 0, EnElite = 1u << 1, EnWinding = 1u << 2, EnDormant = 1u << 4, EnWet = 1u << 5,
-            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnDazed = 1u << 11,  // (3, 10 and 16 are free)
+        const uint EnSpawning = 1u << 0, EnElite = 1u << 1, EnWinding = 1u << 2, EnGulped = 1u << 3, EnDormant = 1u << 4, EnWet = 1u << 5,
+            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnDazed = 1u << 11,  // (10 and 16 are free)
             EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnNeedles = 1u << 17,
             EnTraits = 1u << 18, EnBubble = 1u << 19, EnBleedHits = 1u << 20, EnWetTenths = 1u << 21, EnChallenge = 1u << 22,
             EnVariant = 1u << 23, EnFrostChill = 1u << 24, EnBlast = 1u << 25, EnFpBrands = 1u << 26, EnElem = 1u << 27,
@@ -1058,6 +1057,7 @@ namespace Arena
             s.Vec(ref pos);
             int challengeBy = !s.Reading && e.ChallengeT > 0f ? e.ChallengeBy : 0;  // a Gauntlet's Challenge: who threw it (0: none) and how long it has left (Gauntlet.cs)
             float challengeT = !s.Reading && challengeBy > 0 ? e.ChallengeT : 0f;
+            bool gulped = !s.Reading && e.GulpBy != 0;  // in a Hemomancer's leech (SwallowWhole.cs)
             bool dazed = !s.Reading && e.Dazed;  // dazed by a close-in hit: the stars over its head (Daze.cs)
             int variant = !s.Reading ? (int)e.Variant : 0;  // a variant of its type (EnemyVariants.cs)
             int frostChill = !s.Reading ? e.FrostChill : 0;  // the Frost Lance's chill on it (FrostLance.cs)
@@ -1083,7 +1083,7 @@ namespace Arena
             if (!s.Reading)
                 bits = (spawning ? EnSpawning : 0) | (elite ? EnElite : 0) | (winding ? EnWinding : 0)
                     | (dormant ? EnDormant : 0) | (wet ? EnWet : 0) | (venom ? EnVenom : 0) | (charged ? EnCharged : 0) | (slowed ? EnSlowed : 0)
-                    | (hit ? EnHit : 0) | (dazed ? EnDazed : 0) | (hp == maxHp ? EnFullHp : 0)
+                    | (hit ? EnHit : 0) | (dazed ? EnDazed : 0) | (gulped ? EnGulped : 0) | (hp == maxHp ? EnFullHp : 0)
                     | (phase != 0 ? EnPhase : 0) | (status != 0 ? EnStatus : 0) | (bleedStacks != 0 ? EnBleedStacks : 0)
                     | (needlesIn != 0 ? EnNeedles : 0) | (traits != 0 ? EnTraits : 0) | (bubble > 0 ? EnBubble : 0)
                     | (bleedHits != 0 ? EnBleedHits : 0) | (wetTenths != 0 ? EnWetTenths : 0) | (challengeBy > 0 ? EnChallenge : 0)
@@ -1165,6 +1165,7 @@ namespace Arena
                 slowed = (bits & EnSlowed) != 0;    // slowed by anything (Chill.cs; Chilled, in the status bits, is ice only)
                 hit = (bits & EnHit) != 0;          // just hit: the white flash (not every drop in health, or a burning enemy would stay white)
                 dazed = (bits & EnDazed) != 0;
+                gulped = (bits & EnGulped) != 0;
             }
             var kind = (EnemyType)type;
             bool fresh = false;
@@ -1185,6 +1186,7 @@ namespace Arena
                 e.Hp = hp;
                 e.MaxHp = maxHp;
                 e.Dazed = dazed;
+                e.GulpBy = gulped ? 1 : 0;
                 e.Variant = (EnemyVariant)variant;
                 e.FrostChill = (byte)frostChill;
                 e.BlastStacks = (byte)blastStacks;

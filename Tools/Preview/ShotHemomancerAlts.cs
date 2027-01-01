@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// HEMOALT=reel|snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
+// HEMOALT=snap: the Hemomancer's late Alts (Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs) played through the
 // real game, the Alt pressed through the weapon-action key and the shot taken HEMOALTT s later (defaults below):
-//   reel    Leech Tendrils: Fire held 1.6 s on two grunts, then Reel (0.12)
 //   snap    Vein Tether: the beam held 2.2 s on a grunt, then Snap (0.14)
 // Use with `ZOOM=1.6 shot.sh x hud 1 6 3` (3 players: the teammates).
 static partial class Shot {
@@ -22,9 +21,8 @@ static partial class Shot {
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
-    bool tank = which == "reel";
-    WeaponId wid = which == "reel" ? WeaponId.LeechTendrils : WeaponId.VeinTether;
-    me.Kit = Kit.Hemomancer; me.Role = tank ? Role.Tank : Role.Healer; me.Def = Defs.Get(me.Role);
+    WeaponId wid = WeaponId.VeinTether;
+    me.Kit = Kit.Hemomancer; me.Role = Role.Healer; me.Def = Defs.Get(me.Role);
     me.Weapon = Array.Find(Defs.Weapons, w => w.Id == wid);
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     me.MaxHp = me.Hp = 400f;
@@ -43,12 +41,6 @@ static partial class Shot {
     bool fire = false;
     float fireFrom = 0f;
     switch (which) {
-      case "reel":
-        make(EnemyType.Grunt, home + V2.FromAngle(-0.45f) * 165f, true);
-        make(EnemyType.Grunt, home + V2.FromAngle(0.02f) * 150f, true);
-        make(EnemyType.Grunt, home + V2.FromAngle(0.42f) * 160f, true);
-        pressAt = 1.6f; fire = true; after = 0.12f;
-        break;
       default:  // snap
         make(EnemyType.Grunt, home + new V2(240f, -20f), true);
         aim = home + new V2(240f, -20f); pressAt = 2.2f; fire = true; after = 0.14f;
@@ -58,10 +50,10 @@ static partial class Shot {
     if (ts != null) after = float.Parse(ts, inv);
     int press = (int)Math.Round(pressAt * 60f), frames = (int)Math.Round((pressAt + after) * 60f);
     for (int f = 0; f <= frames; f++) {
-      foreach (var e in mobs) { e.FireT = 99f; if (pin.ContainsKey(e) && !(which == "reel" && f >= press)) e.Pos = pin[e]; }
+      foreach (var e in mobs) { e.FireT = 99f; if (pin.ContainsKey(e)) e.Pos = pin[e]; }
       me.Pos = home; me.Hp = me.MaxHp;
       for (int k = 0; k < mates.Count; k++) { mates[k].Pos = mateAt[k]; mates[k].Firing = false; mates[k].InvulnT = 1f; }
-      bool firing = fire && f >= fireFrom * 60f && !(which == "reel" && f > press);
+      bool firing = fire && f >= fireFrom * 60f;
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aim, Fire = firing, WeaponAction = f == press }); gm.Update(1f / 60f);
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;

@@ -1,2 +1,2 @@
-version 677
-format 3d3aa8000240b83a (3008 wire lines)
+version 678
+format 96fa3b693a6482c8 (3002 wire lines)

@@ -338,8 +338,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   `out/<out>-<WeaponId>.png` (`STAGEEVERY=1`: videos too; `STAGEFROM`, `STAGETO`, `STAGEZOOM`; `STAGENEAR=30 STAGETURN=180`: close on the player, from the front; `:ability2`, `:ult4`: another of its role's; needs what `gpu.py` needs). Look a reworked weapon over with it: a move that's off in menus shows its old one there.
 - **The Soldier in the 3D view:** `Tools/Preview/soldier.sh "<name>|<Role>/<WeaponId>|<scene>|<aim=,zoom=,...>" ...`: a clip for each, through the real game (scenes `ready run fire movefire runfire reload dodge still cast:<AbilityId> castfire:<AbilityId>`; `SHEET=9 ONLYSHEET=1`: sheets; needs what `gpu.py` needs).
 - **The Spirit Chalk:** `Tools/Preview/chalkclip.sh <every> [fire] [lone] [alt]`: through the real game.
-- **The Gore Mortar's rework mockups:** `Tools/Preview/goremock.sh <every> [<look> ...]` (`today today-alt shells jaws drum hand leap roll`; `GOREAT=<s>,... ONLYSHEET=1`: a sheet of those moments): `Docs/GoreMortarRework.md`.
-- **The Gore Mortar, for real:** `Tools/Preview/goreclip.sh <every> [fire] [alt]`: Three Shells and the Red Leap through the real game, as a video and a sheet; `shells` and `leap` of the mockups are these, `today` and `today-alt` are now them too.
+- **The Gore Mortar, for real:** `Tools/Preview/goreclip.sh <every> [fire] [alt]`: Three Shells and the Red Leap through the real game, as a video and a sheet.
 - **The Implosion, for real:** `Tools/Preview/implodeclip.sh <every> [fire] [alt]`: Blood Moons and Dead Weight through the real game, as a video and a sheet.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Greatsword in the 3D view:** `Tools/Preview/great.sh <out> [<every>]`: the chain, Skewer and Hurl and a parry mid-chain, through the real game, as videos (`SHEET=6`: sheets too; `GREATONLY="chain skewer"`: only those; needs what `gpu.py` needs).
@@ -357,7 +356,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.
 - **Chain Light in the game:** `Tools/Preview/chainclip.sh <every> [fire] [alt]`: Live Chain and the Chain Wheel played through the real game (`ShotChain.cs`), as a video and a sheet.
 - **The Imp Caller:** `NJKIT=Summoner NJFREE=1 NJKEYS="fire 60-64 75-79 90-94 150-182" ./ninja.sh 2,55,250 imps=fire:ImpCaller` and `NJKEYS="alt 60-200" ... imps=alt:ImpCaller`.
-- **The Leech Tendrils' rework mockups:** `Tools/Preview/leechmock.sh <every> [<look> ...]` (`today today-alt thresh frenzy under swallow stride kraken shield brood`): each as a video and a sheet (`Docs/LeechTendrilsRework.md`).
+- **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
 - **The Embolus Spears' rework mockups:** `Tools/Preview/embolusmock.sh <every>[,<from>,<to>] <clip> ...` (`a-<alt> chain c-<move>`, and `today`, the weapon played by the game): `Docs/EmbolusSpearsRework.md`.

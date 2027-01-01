@@ -22,7 +22,7 @@ namespace Arena
         readonly List<int> standInsGone = new List<int>();
 
         /// A stand-in for something drawn elsewhere: the front end draws no body, bar, shadow or marker for it.
-        public static bool IsHidden(Enemy e) => e.Type == EnemyType.RoomTurret || e.Type == EnemyType.IronBall;  // (an iron ball: WardenBallLook.cs)
+        public static bool IsHidden(Enemy e) => e.Type == EnemyType.RoomTurret || e.Type == EnemyType.IronBall || e.GulpBy != 0;  // (swallowed: SwallowWhole.cs; an iron ball: WardenBallLook.cs)
 
         /// Host, every tick: one stand-in per standing turret, pinned to it, at the turret's health.
         void SyncTurretStandIns()

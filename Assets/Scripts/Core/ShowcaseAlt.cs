@@ -140,7 +140,7 @@ namespace Arena
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.
             { WeaponId.GoreMortar, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Red Leap onto the dummies (9 s cooldown)
-            { WeaponId.LeechTendrils, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { foreach (var e in g.Enemies.Values) if (me.Grasp.Count < 3 && e.Hp > 0f) { me.Grasp.Add(e.Id); me.GraspCharge.Add(0.3f); } }) },  // Reel the dummies in
+            { WeaponId.LeechTendrils, (g, me, t, dt) => Tap(t, dt, 10f, 1.5f) },  // Swallow Whole (9 s cooldown)
             { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Full Draw (9 s cooldown)
             { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // the Crimson Maw (8 s cooldown), with a filled reserve to spit
             { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy

@@ -1,6 +1,6 @@
 # Blood Lash rework (design)
 
-Status: **built** (Jan 1, protocol 677). The owner picked the chain **Flay, Viper, Crossfang, Undertow, Spine Splitter** and **Thousand Lashes** for the Alt. Crack, Backhand, Snap, Reap and Martyr's Leash are deleted (owner OK, Jan 1).
+Status: **built** (Jan 1, protocol 678). The owner picked the chain **Flay, Viper, Crossfang, Undertow, Spine Splitter** and **Thousand Lashes** for the Alt. Crack, Backhand, Snap, Reap and Martyr's Leash are deleted (owner OK, Jan 1).
 
 ## As built
 Rules `Core/BloodLash.cs`, times, poses and numbers `Core/BloodLashMotion.cs`, moves `Game/Views/Models/LashMoves.cs`, effects `Game/BloodLashFxLook.cs`, sounds `Game/LashSoundBank.cs`. Tests: `Tools/SimTest/run.sh 1 30 bloodlash`.

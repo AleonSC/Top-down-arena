@@ -517,6 +517,7 @@ namespace Arena
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
+            LtTick();  // where the Leech Tendrils have everybody, and their blows (Views/Models/LeechMoves.cs)
             GkTick();  // your own Gore Mortar's blows, each once (Views/Models/GoreMoves.cs)
             SvTick();  // where the Sanguine Orb's ball is (Views/Models/SanguineMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)

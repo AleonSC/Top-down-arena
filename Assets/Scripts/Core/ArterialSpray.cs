@@ -28,7 +28,7 @@ namespace Arena
         {
             if (pos.FartherThan(from, reach + radius))
                 return false;
-            return InGraspArc(from, aim, pos, radius + 6f, SprayHalfArc * 2f);  // (the same cone test as Leech Tendrils)
+            return InGraspArc(from, aim, pos, radius + 6f, SprayHalfArc * 2f);  // (the same cone test as the Thresher)
         }
 
         /// Host: Arterial Spray was cast.

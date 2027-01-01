@@ -510,14 +510,7 @@ static partial class Program
         Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.SkipRadius, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
         Check(Math.Abs(ball.Splash - Game.SkipRadius * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
             "on area weapons Homing Rounds widen the blast (25% a stack) instead of bending shots, for the same damage cost");
-        // Cone weapons condense instead: Leech Tendrils and the Air Cannon are 15% narrower and 10%
-        // stronger a stack, so 3 stacks give 55% of the width and 130% of the damage. Tendrils: 70 -> 38.5 degrees, so
-        // an enemy 30 degrees off your aim is grabbed normally but not with Homing.
-        hp.Weapon = Defs.Weapon(Role.Tank, Kit.Hemomancer, 2);
-        V2 at = hp.Pos + V2.FromAngle(30f * MathX.Pi / 180f) * 100f;
-        Check(hp.Weapon.Name == "Leech Tendrils" && Math.Abs(Game.GraspArcFor(hp) - Game.GraspArc * 0.55f) < 0.001f
-            && !Game.InGraspArc(hp.Pos, 0f, at, 5f, Game.GraspArcFor(hp)) && Game.InGraspArc(hp.Pos, 0f, at, 5f),
-            "Leech Tendrils with Homing Rounds reach across a narrower arc (55% at 3 stacks)");
+        // Cone weapons condense instead: the Air Cannon is 15% narrower and 10% stronger a stack, so 3 stacks give 55% of the width and 130% of the damage.
         {
             float crit0 = hp.Stats.CritChance; hp.Stats.CritChance = 0f;
             float homing = hp.Stats.Homing;

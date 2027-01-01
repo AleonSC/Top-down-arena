@@ -14,7 +14,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | Tank | Blood Blast | (Reworked: `Docs/BloodBlastRework.md`) a scythe swung round, two rakes, two saws sent out, fists into the floor, a somersault with a crescent; the Alt ridden |
 | | Blood Lash | Its five moves and Alt, whip and all (`LashMoves.cs`) |
 | | Gore Mortar | Crams the first shell in, tears out a rib for the second and his heart for the third, his fist closing as it beats; blasts off, turns over and comes down feet first for the Red Leap |
-| | Leech Tendrils | Leans into the grasp, yanks as it lets go |
+| | Leech Tendrils | Thresher: lashes out, heaves one over its head and down left, one right, whirls them together and brings them down out of a jump. Swallow Whole: winds both hands together, thrusts out, hauls in, leans back, heaves forward |
 | Healer | Transfusion Darts | Its own chain and Alt (`DartMoves.cs`, `Docs/TransfusionDartsRework.md`) |
 | | Vein Tether | Holds the beam with both hands |
 | | Sanguine Orb | An overarm serve, a spinning smack, a leaping spike; the Crimson Maw: slams it down with both hands, then bites along with the jaws |

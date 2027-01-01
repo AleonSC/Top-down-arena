@@ -13,7 +13,7 @@ namespace Arena
     /// The Hemomancer's late Alts' host state (LateAlts.cs).
     public partial class Player
     {
-        public float HmLeapAt, HmReelAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
+        public float HmLeapAt, HmSwallowAt, HmDrawAt, HmMawAt, HmSnapAt;  // host: the host clock when each Alt is ready again
         public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (ThirstyDarts.cs)
         public readonly List<VeinSnapHit> SnapLog = new List<VeinSnapHit>();  // host: Vein Tether's beam ticks of the last SnapWindow s
     }
@@ -21,22 +21,19 @@ namespace Arena
     /// The Hemomancer's late Alts (the hub: LateAlts.cs), each on the weapon-action key over Msg.WeaponDash like the Rivet Fan
     /// (RivetGun.cs): your own game keeps the cooldown (hemoAltCd) and sends the press; the host checks it again on its clock.
     ///   - Gore Mortar, the Red Leap (WeaponAlt.RedLeap): its own file and effect, RedLeap.cs.
-    ///   - Leech Tendrils, Reel (WeaponAlt.Reel): every enemy the tendrils hold is yanked to ReelTo px from you (Heavy ones and
-    ///     bosses stay put) and hit for ReelBase + ReelPerSec a second it was held (up to ReelMax), then let go. Nothing held: nothing.
+    ///   - Leech Tendrils, Swallow Whole (WeaponAlt.SwallowWhole): its own file and effect, SwallowWhole.cs.
     ///   - Transfusion Darts, Full Draw (WeaponAlt.FullDraw): FullDraw.cs has its rules; only the press and the cooldown are here.
     ///   - Sanguine Orb, the Crimson Maw (WeaponAlt.CrimsonMaw): its own file and effect, CrimsonMaw.cs.
     ///   - Blood Lash, Thousand Lashes (WeaponAlt.ThousandLashes): its own file and effects, BloodLash.cs.
     ///   - Vein Tether, Snap (WeaponAlt.VeinSnap): the beam breaks; what it dealt in the last SnapWindow s (SnapNote, from
     ///     ResolveBeams) lands again at once on what it's on (else the last enemy it hit), healing as the beam does, and the beam
     ///     can't fire for SnapLock s.
-    /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaReel..HaSnap) + 16 x the
+    /// Every screen draws the others from FxKind.HemoAlt (Game/HemomancerAltsLook.cs): Pos2.X = what (HaSnap) + 16 x the
     /// Hemomancer's id, Pos2.Y the other end (the enemy's id).
     public partial class Game
     {
-        public const float ReelCd = 6f, ReelTo = 50f, ReelBase = 10f, ReelPerSec = 20f, ReelMax = 40f;
         public const float SnapCd = 6f, SnapWindow = 2f, SnapLock = 0.5f;
-        public const int HaReel = 2, HaSnap = 5;  // FxKind.HemoAlt's kinds
-        public const float HaReelFx = 0.55f;
+        public const int HaSnap = 5;  // FxKind.HemoAlt's kinds
 
         /// FxKind.HemoAlt's Pos2.X: which Alt, and whose.
         public static float HaCode(int what, int owner) => what + 16 * owner;
@@ -44,8 +41,8 @@ namespace Arena
         public static int HaOwner(Effect fx) => (int)fx.Pos2.X >> 4;
 
         static readonly WeaponId[] HaWeapons = { WeaponId.GoreMortar, WeaponId.LeechTendrils, WeaponId.TransfusionDarts, WeaponId.SanguineOrb, WeaponId.VeinTether, WeaponId.BloodLash };
-        static readonly byte[] HaKinds = { WeaponAlt.RedLeap, WeaponAlt.Reel, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap, WeaponAlt.ThousandLashes };
-        static readonly float[] HaCds = { RedLeapCd, ReelCd, DrawCd, CrimsonMawCd, SnapCd, LashAltCd };
+        static readonly byte[] HaKinds = { WeaponAlt.RedLeap, WeaponAlt.SwallowWhole, WeaponAlt.FullDraw, WeaponAlt.CrimsonMaw, WeaponAlt.VeinSnap, WeaponAlt.ThousandLashes };
+        static readonly float[] HaCds = { RedLeapCd, SwallowCd, DrawCd, CrimsonMawCd, SnapCd, LashAltCd };
         readonly float[] hemoAltCd = new float[6];  // your own game: until each is ready again
 
         static int HaSlot(WeaponId id) => Array.IndexOf(HaWeapons, id);
@@ -91,7 +88,6 @@ namespace Arena
             switch (k)
             {
                 case 0: return RedLeapReady(me);
-                case 1: return me.Grasp.Count > 0;
                 case 2: return CanFullDraw(me, aimAt);
                 case 5: return !me.Parrying && !me.Downed && me.StunT <= 0f;
                 default: return true;
@@ -109,7 +105,7 @@ namespace Arena
             switch (k)
             {
                 case 0: HostRedLeap(p, target); break;
-                case 1: HostReel(p); break;
+                case 1: HostSwallow(p); break;
                 case 2: HostFullDraw(p, target); break;
                 case 3: HostCrimsonMaw(p, target); break;
                 case 4: HostSnap(p, target); break;
@@ -146,57 +142,8 @@ namespace Arena
             TickDartsOut(dt);    // the Transfusion Darts in somebody, and those on their way down (ThirstyDarts.cs)
             TickFullDraws(dt);   // FullDraw.cs
             TickCrimsonMaws(dt);  // CrimsonMaw.cs
+            TickGulps(dt);       // the great leeches: SwallowWhole.cs
             TickRedLeaps(dt);     // RedLeap.cs
-        }
-
-        // --- Leech Tendrils: Reel ----------------------------------------------------------------
-
-        void HostReel(Player p)
-        {
-            if (p.Grasp.Count == 0 || hostClock < p.HmReelAt)
-                return;
-            p.HmReelAt = hostClock + ReelCd;
-            bool was = firingWeapon;
-            firingWeapon = true;
-            for (int i = 0; i < p.Grasp.Count; i++)
-            {
-                Enemy e;
-                if (!TryFoe(p.Grasp[i], out e) || e.Hp <= 0f)
-                    continue;
-                float charge = i < p.GraspCharge.Count ? p.GraspCharge[i] : 0f;
-                float held = charge * GraspFuse / Math.Max(0.01f, p.Stats.LeechDrainMult);  // (Hungry Tendrils fill the fuse faster: the seconds are the same)
-                float dmg = Math.Min(ReelMax, ReelBase + ReelPerSec * held) * p.Stats.DmgMult;
-                bool heavy = Heavy(e);
-                BroadcastFx(FxKind.HemoAlt, e.Pos, new V2(HaCode(HaReel, p.Id), e.Id), Defs.BulletColor(Defs.LeechShot).WithAlpha(heavy ? 1f : 0.5f), e.Radius, HaReelFx, Sfx.None);
-                V2 dir = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
-                if (heavy)
-                    RockBack(e, dir * -RockHaul);
-                else
-                {
-                    float stop = Math.Max(ReelTo, p.Def.BodyR + e.Radius + 4f);
-                    if (e.Pos.DistanceTo(p.Pos) > stop)
-                        KnockEnemy(e, ClampToArena(p.Pos + dir * stop, e.Radius) - e.Pos);  // a hard slide in (Knock.cs)
-                    e.GraspT = Math.Max(e.GraspT, 0.4f);  // dazed a moment where it lands
-                }
-                HurtEnemy(e, dmg, p.Id);
-            }
-            firingWeapon = was;
-            p.Grasp.Clear();
-            p.GraspCharge.Clear();
-            p.GraspCd = GraspCooldown;  // the tendrils need a moment, as after a burst
-            BroadcastSound(Sfx.ExsanguinateLash);
-        }
-
-        /// WeaponDef.BotAlt: Reel once what it holds has been held long enough for the full hit.
-        static bool LeechTendrilsBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            if (me.Grasp.Count == 0 || g.HemomancerAltCd(WeaponId.LeechTendrils) > 0f)
-                return false;
-            float most = 0f;
-            foreach (var c in me.GraspCharge)
-                most = Math.Max(most, c);
-            return g.Tap(most * GraspFuse >= (ReelMax - ReelBase) / ReelPerSec, 1f);
         }
 
         // --- Vein Tether: Snap ---------------------------------------------------------------------
