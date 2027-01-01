@@ -72,7 +72,7 @@ namespace Arena
                 Circle(c + new V2((k - 2f) * 5f, r + 7f), 1.6f, k < p.NeedleN ? Game.NeedleJade : new Rgba(1f, 1f, 1f, 0.18f), 6);
         }
 
-        /// Bloodletting needles in an enemy (WorldEnemies, next to the stuck stars).
+        /// Bloodletting needles in an enemy (WorldEnemies).
         void DrawNeedlesInEnemy(Enemy e, V2 pos, float r)
         {
             for (int k = 0; k < e.NeedlesIn && k < Game.NeedleMax; k++)

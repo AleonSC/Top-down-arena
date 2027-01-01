@@ -2197,7 +2197,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   **you** get its relic in your **relic slot** (one each, never shared; it stays for the run, saves included). If your slot was full, your **old relic is left in the node** in its place for anyone to take (press F again to swap back). Relics are
   separate from the bosses' weapon mods. The HUD shows yours as a **RELIC** chip above the wave panel. Each relic node rolls one of the relics below (its tip on the build map names it:
   - **Wall Bounce**: your shots bounce off walls and pillars once instead of stopping, keeping 70% of their damage (homing turns off after the bounce).
-    Enemy shots, grenades and other lobbed shots, and stuck shuriken don't bounce.
+    Enemy shots, grenades and other lobbed shots don't bounce.
   - **Backup**: the first time you would go down, you get straight back up with half your health and 2 s of grace. Then it's gone (your slot is empty).
   - **Hallway Runner**: you move 25% faster in hallways (boxes 3 tiles wide or less).
   - **Thorns**: an enemy that hurts you by touching you takes 14 damage back (times your damage stat), once per hit.

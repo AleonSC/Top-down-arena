@@ -1113,7 +1113,6 @@ namespace Arena
         ShotTurret,
         ShurikenCatch,
         ShurikenGrind,  // the ridden Great Star's edge on the floor, again and again while it goes (every game plays its own: GreatStar.cs)
-        ShurikenRecall,
         ShurikenSkip,
         ShurikenStance,
         ShurikenThrow,
@@ -2177,7 +2176,6 @@ namespace Arena
         public float VenomT, VenomDps, VenomReach, VenomFalloff;  // host: Poison Dart's venom, and how it spreads when this dies (PoisonDart.cs)
         public int VenomBy, VenomJumps;
         public bool Venomed;                 // replicated, for drawing
-        public int StarsStuck;               // Shuriken stars stuck in it (replicated, for drawing)
         public int SeededBy;                 // host: a Sprite Staff seed is stuck in it (killing it frees a sprite)
         public float SeededT;
     }
@@ -2219,7 +2217,6 @@ namespace Arena
         public bool Medicine;     // host only: an Acupuncture Needle: flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
         public int ReturnTo;      // host only: a needle flying back from a dead enemy to this player, healing HealAlly on arrival
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
-        public bool Sticks;       // host only: a Shuriken star, which sticks in what it hits (to be recalled)
         public bool Talisman;     // host only: an Ofuda Healing Talisman (Ofuda.cs)
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
