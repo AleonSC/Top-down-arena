@@ -1,6 +1,6 @@
 # Treant Rod rework (design)
 
-Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the game.
+Status: **picked** (Jan 1), not built: Fire is Root Lash, Bramble Sweep, Treant's Fist; the Alt is Uproot. Nothing is in the game.
 
 ## The idea
 - **You and the Treant fight as a pair.** Today Fire is one whip on repeat and the Treant only stands there.
@@ -22,7 +22,8 @@ Picks are in the page's db, collection `picks` (`chain-fire`, and an Alt's id). 
 | `reel` | Snare & Smash (in Bramble Sweep's place) | catches the farthest enemy, hauls it to the Treant, which flattens it | 10, then 30 in 62 px |
 | `fist` | Treant's Fist (finisher, in Rising Roots' place) | the Treant punches into the floor and its fist comes up under them | 40 in 74 px, launches |
 
-Default chain: `lash`, `sweep`, `rise`: about 34 damage a second (today 27), plus the Treant's seeds (7.5).
+Proposed chain: `lash`, `sweep`, `rise`: about 34 damage a second (today 27), plus the Treant's seeds (7.5).
+Picked chain: `lash`, `sweep`, `fist`: about 37, plus the seeds.
 
 | Id | Alt (in place of Replant) | What | Numbers |
 |---|---|---|---|
