@@ -29,7 +29,8 @@ namespace Arena
         bool MsHeroOff(V2 at, float r) => PvOffScreen(at.X - r * 5f, at.Y - r * 5f, 0f, at.X + r * 5f, at.Y + r * 5f, r * 4f);
 
         /// A key of its own for a player's kept triangles.
-        static int MsHeroKey(int id, int part) => MsHeroIds - id * 8 - part;
+        int MsHeroKey(int id, int part) => MsHeroIds - id * 8 - part - msGhost * 600000;
+        int msGhost;  // which of a player's fading copies is being drawn, 0 themselves (MoveFeel.cs): each is a figure of its own
         const int MsHeroIds = -100000;  // (theirs are this and under)
 
         /// MsAgain for a player's body: drawn as it was built a frame ago, it still tells its weapon where it stands now (WpFlush, WeaponBlender.cs).

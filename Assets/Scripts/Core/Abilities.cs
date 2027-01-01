@@ -176,13 +176,13 @@ namespace Arena
                     CastBull(p, target, pw, cap);  // the first of its three charges (Bulldoze.cs)
                     break;
                 case AbilityId.Adrenaline:
-                    Adrenaline(p, target, cap, pw);  // Adrenaline.cs
+                    Adrenaline(p, cap, pw);  // Adrenaline.cs
                     break;
                 case AbilityId.Medkit:
-                    ThrowMedkit(p, target, cap, pw);  // Medkit.cs
+                    CastMedkit(p, target, cap);  // Medkit.cs
                     break;
                 case AbilityId.DecoyDummy:
-                    CastDecoy(p, target, cap);  // DecoyDummy.cs
+                    CastDecoy(p, cap);  // DecoyDummy.cs
                     break;
                 case AbilityId.Airstrike:
                     CastAirstrike(p, target, cap, pw);  // Airstrike.cs
@@ -197,22 +197,8 @@ namespace Arena
                     CastPoisonDart(p, target, cap, pw);  // PoisonDart.cs
                     break;
                 case AbilityId.MendPulse:
-                {
-                    float range = PulseRange * s.PulseRangeMult;
-                    foreach (var q in Players.Values)
-                    {
-                        if (q.Pos.FartherOrAt(p.Pos, range))
-                            continue;
-                        if (q.Downed)
-                            RevivePlayer(q, 0.5f, p);
-                        else
-                            Heal(q, PulseHeal * s.PulseHealMult, p);
-                    }
-                    if (cap)
-                        EraseEnemyBullets(p.Pos, range);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.4f, 1f, 0.55f), range, 0.6f, Sfx.MendPulseWave);  // (SoldierAbilitySoundBank.cs)
+                    CastMendPulse(p, cap);  // MendPulse.cs
                     break;
-                }
                 case AbilityId.Shockwave:
                     CastShockwave(p, cap, ShockwaveDamage * s.DmgMult);  // Shockwave.cs: the wave runs out over ShockwaveSweep s
                     break;

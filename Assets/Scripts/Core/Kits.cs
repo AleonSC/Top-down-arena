@@ -137,8 +137,10 @@ namespace Arena
         LightningRod,  // Rod Cage: a lightning rod; fences to its owner's other rods within RodLink (HeraldLoot.cs)
         LumenWard,
         MammothFall,
+        Medkit,
         MedPylon,
         MendingWeb,
+        MendPulse,
         Meteor,
         MeteorCall,  // a Meteor Call meteor's shadow: lands as it ends (ColossusLoot.cs)
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs): a clock-face circle where time stops for enemies and their shots
@@ -318,7 +320,9 @@ namespace Arena
             [ZoneKind.SafeRoom] = new ZoneDef { Name = "Safe Room", Color = new Rgba(1f, 0.71f, 0.28f), HealRate = 20f },  // the Healer Engineer's ultimate (FieldHospital.cs, placed like the Field Hospital): Pos the cell's middle (or the tent's), Radius half the cell, Aim the way to its door (NaN: a tent); heals and cuts damage inside (Zone.DamageCut)  // the Engineer's 1st ability (Engineer.cs): slows enemies inside by its own tick; stays until the next one  // the Tank Soldier's Deployable Cover (DeployableCover.cs): Pos its middle, Aim the way it faces, GuardFrac its health left; blocks by CoverStops, not as a circle
             [ZoneKind.Stasis] = new ZoneDef { Name = "Stasis", Color = new Rgba(0.55f, 0.85f, 1f) },  // the Stasis Gun's field (EngineerBots.cs): at your cursor while you hold Fire; holds enemies in place and hurts them by its own tick
             [ZoneKind.Stampede] = new ZoneDef { Name = "Stampede", Color = new Rgba(0.5f, 0.88f, 0.67f) },  // the Tank Summoner's 4th choice (Stampede.cs): Pos the middle of the line (it moves), Aim the heading, Radius half its length
-            [ZoneKind.DecoyDummy] = new ZoneDef { Name = "Decoy Dummy", Color = new Rgba(0.95f, 0.85f, 0.71f) },  // the Healer Soldier's 4th choice (DecoyDummy.cs): Pos where it stands, Aim and Marched its throw, GuardFrac its health left
+            [ZoneKind.MendPulse] = new ZoneDef { Name = "Mend Pulse", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 1st choice (MendPulse.cs): Pos where his fist landed, Aim where the line starts round
+            [ZoneKind.Medkit] = new ZoneDef { Name = "Deployable Medkit", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 3rd choice (Medkit.cs): Pos the mortar, Aim the way it last fired
+            [ZoneKind.DecoyDummy] = new ZoneDef { Name = "Decoy Dummy", Color = new Rgba(0.95f, 0.85f, 0.71f) },  // the Healer Soldier's 4th choice (DecoyDummy.cs): Pos where it stands, Aim the way you faced, GuardFrac its health left
             [ZoneKind.DeployableTurret] = new ZoneDef { Name = "Deployable Turret", Color = new Rgba(1f, 0.78f, 0.29f) },  // the DPS Soldier's 4th choice (DeployableTurret.cs): Pos where it stands (you sit in it), Aim the way the guns point, Radius the seat
             [ZoneKind.GasGrenade] = new ZoneDef { Name = "Gas Grenade", Color = new Rgba(0.72f, 0.42f, 1f) },  // a Gas Grenade gadget's cloud (Gadgets.cs): lobbed in, Aim the way it flew; hurts and slows by its own tick
             [ZoneKind.MendingWeb] = new ZoneDef { Name = "Mending Web", Color = new Rgba(0.87f, 0.91f, 1f) },  // the Healer Summoner's 1st choice (MendingWeb.cs): a band between two walls that heals allies, slows and poisons enemies (its own tick)

@@ -5,7 +5,6 @@ using System.Threading;
 using Arena;
 
 // Soul Lantern (Summoner Healer): a lantern links to the player nearest your cursor, heals them and flames enemies.
-// Deployable Medkit (Soldier Healer): thrown at the cursor, it bursts into healing orbs anyone can pick up.
 static partial class Program
 {
     static void HealerKitTest(float dt)
@@ -77,45 +76,6 @@ static partial class Program
             damage.Invoke(hg, new object[] { ally, 500f, "Test" });
             Check(!ally.Downed && ally.Hp >= 1f, "a mastered lantern keeps its linked player standing");
             s[0].Leave(""); s[1].Leave("");
-        }
-
-        // ---- Deployable Medkit ----
-        {
-            int port = nextPort++;
-            var host = HostAs(new Session { AutoStart = 1 }, port, false, "Solo", Role.Healer, 0, 2, Kit.Soldier);
-            var g = host.Game;
-            g.Bot = false;
-            host.StartMatch();
-            var me = g.Players[1];
-            g.DevSetGod(1, true);
-            Check(me.Slots[0].Id == AbilityId.Medkit, "the Soldier Healer's 3rd choice is the Deployable Medkit");
-            for (int f = 0; f < 360 && g.State != MatchState.Fighting; f++) Step(host, dt);
-            Action<float> run = secs =>
-            {
-                for (int f = 0; f < secs * 60; f++)
-                {
-                    ((List<EnemyType>)queueField.GetValue(g)).Clear(); ClearSquads(g);
-                    foreach (var e in g.Enemies.Values) e.Hp = 0f;
-                    host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(700f, 450f) }); g.Update(dt);
-                }
-            };
-            me.Pos = new V2(300f, 450f);
-            run(0.1f);
-            me.Hp = me.MaxHp * 0.3f;
-            cast.Invoke(g, new object[] { 1, 0, new V2(600f, 450f), false });
-            Check(g.Bullets.Values.Any(b => b.Kind == Defs.MedkitShot), "the medkit flies out toward the cursor");
-            run(0.7f);
-            var orbs = g.Orbs.Values.Where(o => o.Med).ToList();
-            Check(orbs.Count == 6 && orbs.All(o => o.Heal == 15f), "it bursts into 6 healing orbs worth 15 each");
-            Check(orbs.All(o => o.Pos.DistanceTo(new V2(600f, 450f)) < 90f), "the orbs land round where it did");
-            float hp0 = me.Hp;
-            me.Pos = orbs[0].Pos;
-            run(0.3f);
-            Console.WriteLine("  medkit: walking over the orbs healed {0:0.0}", me.Hp - hp0);
-            Check(me.Hp >= hp0 + 14.9f && g.Orbs.Values.Count(o => o.Med) < 6, "walking over an orb picks it up and heals");
-            run(7f);
-            Check(!g.Orbs.Values.Any(o => o.Med), "unclaimed orbs vanish after 6 s");
-            host.Leave("");
         }
     }
 }

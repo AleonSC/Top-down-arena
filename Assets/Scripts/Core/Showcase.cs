@@ -42,7 +42,7 @@ namespace Arena
         static readonly Player probe = new Player { Hp = 100f, MaxHp = 100f };
 
         /// Does this ability act on teammates (heals, shields, buffs them)? Read from the bot's rule for it: it
-        /// fires when an ally is hurt or down, but not when nobody is. Adrenaline Shot picks a player by cursor.
+        /// fires when an ally is hurt or down, but not when nobody is. Adrenaline Shot goes to everyone near.
         public static bool TargetsAlly(AbilityId id)
         {
             if (id == AbilityId.None)
@@ -256,7 +256,7 @@ namespace Arena
                 rodShotT = 0.2f;
             if (allies && aimTicks > 0)
             {
-                input.AimAt = Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Adrenaline Shot, Medkit, Healing Rain...), alternating
+                input.AimAt = Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Medkit, Healing Rain...), alternating
                 aimTicks--;
             }
             if (Game.InGreatStar(me))

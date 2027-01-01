@@ -312,7 +312,7 @@ static partial class Program
             int n = sc.Game.Players.Count;
             sc.Stop();
             Console.WriteLine("  showcase allies: Adrenaline preview has {0} players, injected a teammate {1}, injected you {2}", n, shotOn, onMe);
-            Check(n == 3 && shotOn && !onMe, "Adrenaline Shot's preview has two teammates and injects one of them, not you");
+            Check(n == 3 && shotOn && onMe, "Adrenaline Shot's preview has two teammates, and boosts them and you");
 
             sc = new Showcase();
             sc.Show(Role.Healer, Kit.Soldier, 0, AbilityId.MendPulse, true);
