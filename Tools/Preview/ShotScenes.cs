@@ -142,7 +142,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("CHALK") != null) {
-      // Spirit Chalk: a loop drawn round some enemies (they're held where they stand), and a line trailing off it.
+      // Spirit Chalk: Fire held at some enemies (the drawings of Fire held).
       me.Weapon = Defs.Weapon(Role.Healer, Kit.Summoner, 2); me.Kit = Kit.Summoner; host.Game.Bot = false;
       V2 ctr = new V2(700f, 450f);
       host.Game.DevSetGod(1, true);
@@ -153,9 +153,8 @@ static partial class Shot {
       for (int i = 0; i < 200; i++)
       {
         me.Pos = me.Disp = new V2(450f, 450f); me.InvulnT = 1f; me.Hp = me.MaxHp;
-        foreach (var e in held) { e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; if (!host.Game.Ink.Exists(d => d.Pen != 0)) e.Pos = e.Disp = e.Pos; }
-        float a = Math.Min(i * 2.9f / 60f, MathX.Tau + 0.5f);
-        V2 aim = i < 160 ? ctr + V2.FromAngle(a) * 84f : ctr + new V2(84f + (i - 160) * 2.2f, 84f);
+        foreach (var e in held) { e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; }
+        V2 aim = ctr;  // (Fire held: the crane, the fox, the tiger)
         host.Poll(); host.Game.FixedStep(1f/60f, new PlayerInput { Fire = true, AimAt = aim }); host.Game.Update(1f/60f);
       }
     }
@@ -1574,7 +1573,6 @@ static partial class Shot {
     SpiritAvatarScene();  // SPIRIT=<s since the cast>: the Tank Ninja's Spirit Avatar, Fire held (ShotSpiritAvatar.cs)
     DragonsDogmaScene();  // DOGMA=<s since the cast>: MOCKUP of the Tank Ninja's Dragon's Dogma (ShotDragonsDogma.cs)
     RedShotScene();  // REDSHOT=1: the red boss shots, barbed spears (ShotRedShot.cs)
-    ChalkFireScene();  // CHALKFIRE=A|B|C (ShotChalkFire.cs)
     FlameWallScene();  // FLAMEWALL=<s since the cast> [FXOFF=1] (ShotFlameWall.cs)
     FlameStreamScene();  // FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap|sweep] (ShotFlameStream.cs)
     PropsScene();  // PROPSHEET=1 (ShotProps.cs)

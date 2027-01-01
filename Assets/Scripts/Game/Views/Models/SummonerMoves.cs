@@ -18,7 +18,7 @@ namespace Arena
         {
             public string Guard, Ready, Shot, Alt, Idle;
             public string Spray, Snap;    // (the Imp Caller: its Alt while it's held, Alt the letting go; the finger snap)
-            public string[] Combo;        // (the Bone Guard, the Wisp Lantern: a clip a step)
+            public string[] Combo;        // (the Bone Guard, the Wisp Lantern, the Spirit Chalk: a clip a step)
             public float Head = 28f;      // from the hand to what shines on it
             public float Grip = 10f;      // from the hand to where the left one takes the shaft
             public bool Charged;          // its ready pose goes by its charge, not by time
@@ -79,15 +79,35 @@ namespace Arena
                     + "|u 0 0,.07 5,.16 0|c 0 0,.08 -2,.17 13,.34 11,.54 -1|n 0 -6,.08 -10,.17 30,.34 24,.54 -10,.7 -4|w 0 6,.17 0,.54 -8|R 0 -4 7,.17 -8 8|L 0 5 -7,.17 9 -8|B .3 0 -6,.54 0 18|e .1 0,.17 1,.6 .4,.75 0|E .36 0,.54 1,.75 0",
                 Idle = "h 0 14 12 24,.3 14 12 24,.5 15 10 30,.68 15 10 22,.9 15 10 30,1.08 15 10 22,1.5 14 12 24|b 0 2 74,.5 0 84,1.1 0 84,1.5 2 74|c 0 1.5,.5 1,.7 4,.9 1,1.1 4,1.5 1.5|n 0 6,.7 12,.9 5,1.1 12,1.5 6|B .5 0 0,.7 0 -10,.9 0 0,1.1 0 -10,1.4 0 0|e .6 0,.7 .8,.86 0,1.1 .8,1.4 0",
             },
-            // Spirit Chalk: a brush as long as an arm. Drawing: stooped over the line, its tip on the floor.
+            // Spirit Chalk: a brush as long as an arm. A drawing flicked onto the floor and called up off it, a clip for each (Core/Chalk.cs).
             [WeaponId.SpiritChalk] = new SmKit
             {
                 Glow = new Rgba(0.72f, 0.92f, 1f), Head = 21f, Grip = -7f,
                 Guard = "h 0 12 13 24|b 0 10 46|l 0 7 -13 24|c 0 1|n 0 5|w 0 8|R 0 -3 6|L 0 4 -6",
-                Ready = "h 0 16 11 30,.12 19 9 21|b 0 0 0,.12 -4 -44|l 0 0 -15 28,.12 -5 -17 31|c 0 2,.12 7|n 0 12,.12 30|w 0 0,.12 -16|R 0 -5 7,.12 -8 8|L 0 6 -6,.12 11 -7|B 0 0 0,.12 0 -8|e 0 .3,.12 .9",
-                // Ignite: struck across the air like a match
-                Alt = "h 0 14 -7 18,.05 16 -8 17,.12 22 8 33,.18 13 19 44,.34 12 19 43|b 0 -60 -24,.05 -64 -30,.12 0 14,.18 50 62,.34 52 60|l 0 12 -10 26,.12 -2 -16 24,.22 17 -8 40,.27 20 -7 38,.36 20 -7 38"
-                    + "|c 0 6,.12 3,.18 0|n 0 24,.12 10,.18 -8,.34 -4|w 0 -34,.12 0,.18 28,.34 22|R 0 7 7,.18 8 7|L 0 -6 -7,.18 -7 -7|e 0 .4,.08 1,.3 .7,.45 0|E .2 0,.25 1,.42 0",
+                Ready = "h 0 15 12 27|b 0 4 20|l 0 2 -15 28|c 0 2.5|n 0 10|w 0 2|R 0 -5 7|L 0 6 -6|e 0 .4",
+                Combo = new[]
+                {
+                    // the crane: across, and flung up
+                    "h 0 12 13 24,.09 17 -9 20,.19 23 8 19,.26 19 15 40,.44 18 14 35,.62 15 17 24,.66 15 17 22|b 0 10 46,.09 -46 -40,.19 18 -38,.26 34 52,.44 30 44,.62 50 -20,.66 51 -30"
+                        + "|l 0 7 -13 24,.09 12 -13 30,.26 -6 -17 28,.5 0 -15 26,.66 12.5 -12.3 29.6|c 0 1,.09 7,.19 8,.26 0,.5 2,.66 7.4|n 0 5,.09 24,.19 26,.26 -6,.5 4,.66 23.7|w 0 8,.09 -32,.26 28,.5 24,.66 33|u 0 0,.2 0,.28 4,.38 0,.66 0"
+                        + "|R 0 -3 6,.09 -6 7,.26 6 7,.66 8 8|L 0 4 -6,.09 8 -7,.26 -6 -7,.66 -6 -7|e 0 .5,.09 1,.66 1",
+                    // the fox: back the other way
+                    "h 0 15 17 23.4,.06 15 17 20,.16 23 -2 19,.23 16 -13 40,.42 16 -9 34,.56 17 12.1 20.6|b 0 50.3 -23.1,.06 52 -40,.16 -4 -40,.23 -44 52,.42 -32 44,.56 35 -46"
+                        + "|l 0 11 -12.6 29.1,.06 14 -12 30,.23 -2 -17 30,.42 2 -16 28,.56 13.5 3.1 26.1|g 0 0,.48 0,.56 .9|c 0 6.7,.06 8,.16 8,.23 0,.42 2,.56 9.7|n 0 21.2,.06 26,.16 26,.23 -6,.42 4,.56 28.9"
+                        + "|w 0 31.8,.06 34,.23 -30,.42 -16,.56 28|u 0 0,.17 0,.25 4,.35 0,.56 0|R 0 7.9 7.9,.06 8 8,.23 -5 7,.56 -9 9|L 0 -6 -7,.06 -6 -7,.23 7 -7,.56 11 -8|e 0 1,.56 1",
+                    // the tiger: both hands, hauled up off the floor
+                    "h 0 16.8 9.6 22.2,.04 17 13 20,.27 23 -6 18,.34 15 3 26,.42 5 8 54,.78 5 8 52,.87 12 8 46,1.27 12 13 24|b 0 27.1 -35.3,.04 38 -50,.27 -34 -46,.34 0 10,.42 0 86,.78 0 82,1.27 10 46"
+                        + "|l 0 12.1 .9 26.3,.04 14 4 26,.42 3 -4 44,.78 3 -6 42,1.27 7 -13 24|g 0 .6,.04 1,.82 1,1.02 0,1.27 0|c 0 8.7,.04 10,.27 12,.42 -2,.78 1,1.27 1|n 0 25.9,.04 30,.27 34,.42 -16,.78 -8,.88 10,1.27 5"
+                        + "|w 0 22.8,.04 30,.27 -28,.42 0,1.27 8|u 0 0,.32 0,.44 8,.6 0,1.27 0|R 0 -8.9 8.9,.04 -9 9,.42 -6 8,.82 -6 8,1.27 -3 6|L 0 10.9 -8,.04 11 -8,.42 7 -8,.82 7 -8,1.27 4 -6|e 0 1,.52 1,1.12 .2,1.27 .2"
+                        + "|E 0 0,.32 0,.42 1,.62 0,1.27 0",
+                },
+                // Whale Breach: round once on the heel with the brush on the floor, struck down, and the whale raised with both arms
+                Alt = "h 0 14.5 14 22,.05 17 15 20,.41 17 15 20,.51 5 8 56,.59 21 4 19,.71 20 5 20,.85 4 9 55,1.29 4 9 57,1.37 21 6 26,1.7 18 9 24,2.25 12 13 24"
+                    + "|b 0 35 6,.05 60 -34,.41 60 -34,.51 0 88,.59 0 86,.71 0 84,.85 10 88,1.29 10 96,1.37 4 6,1.7 8 24,2.25 10 46"
+                    + "|l 0 1.5 -15.5 29,.05 -4 -18 34,.41 -4 -18 34,.51 4 -3 46,.59 18 -4 24,.71 16 -6 26,.85 4 -14 55,1.29 4 -14 58,1.37 22 -9 22,1.7 16 -11 24,2.25 7 -13 24|g 0 0,.43 0,.51 1,.67 1,.75 0,2.25 0"
+                    + "|y 0 0,.09 -50,.35 -320,.43 -360,2.25 -360|c 0 5,.05 9,.41 9,.51 -3,.59 13,.71 9,.85 -1,1.29 -2,1.37 10,1.7 6,2.25 1|n 0 11.5,.05 18,.41 18,.51 -14,.59 32,.71 18,.85 -16,1.29 -20,1.37 30,1.7 14,2.25 5"
+                    + "|w 0 16,.05 24,.41 24,.51 0,2.25 8|u 0 0,.43 0,.51 10,.59 0,.79 0,.9 5,1.25 5,1.37 0,2.25 0|R 0 -3.1 6.1,.59 -7 9,1.7 -7 9,2.25 -3 6|L 0 4.1 -6.1,.59 9 -9,1.7 9 -9,2.25 4 -6|e 0 .8,.05 1,1.45 1,1.95 .2,2.25 .2"
+                    + "|E 0 0,.75 0,.85 1,1.37 1,1.55 0,2.25 0",
                 Idle = "h 0 12 13 24,.3 17 6 33,.5 18 0 37,.7 17 -5 32,.9 18 0 27,1.1 17 6 33,1.5 12 13 24|b 0 10 46,.3 -10 30,1.1 -10 30,1.5 10 46|B .3 0 0,.5 -6 8,.9 -6 -4,1.4 0 0|e .2 0,.35 1,1.1 1,1.3 0",
             },
             // Hive Censer: swung round and round as it pours, a hand leading the swarm.
@@ -333,7 +353,7 @@ namespace Arena
             public bool Spray;                      // (the Honeybee Staff's Alt, held)
             public float SprayK, SprayT;            // how far it's in that; for how long
             public float DrawT, Lit, Spin, Walk;    // its raw draw; how bright the weapon's head is; its orbits' own time; 0-1 walking
-            public V2 Disp, Sway;                   // (Sway: how fast its aim goes round, smoothed: the chalk leans into its line)
+            public V2 Disp;
             public int Slot0 = -1;
             public readonly int[] Charges = new int[Upgrades.SlotCount];
             public readonly AbilityId[] Ids = new AbilityId[Upgrades.SlotCount];
@@ -430,7 +450,7 @@ namespace Arena
             right = new V2(c.At(KtFootR, 0f, 0f), c.At(KtFootR + 1, 0f, 0f)); left = new V2(c.At(KtFootL, 0f, 0f), c.At(KtFootL + 1, 0f, 0f));
         }
 
-        /// What a held button does to it: a boulder or an imp drawn, fire breathed, chalk, insects or honey poured.
+        /// What a held button does to it: a boulder or an imp drawn, fire breathed, insects or honey poured.
         void SmHold(Player p, SmBody b, float dt)
         {
             bool fires = !PwLone && p.StunT <= 0f && (p.FiringSeen || p.Firing);
@@ -447,7 +467,7 @@ namespace Arena
                     break;
                 case WeaponId.WolfWhistle: held = draw > 0f && !PwLone && HwWhistles(p); charge = held ? game.BowCharge(p, draw) : b.Draw; break;
                 case WeaponId.HiveCenser: held = fires && p.HiveOn; break;
-                case WeaponId.WyvernStaff: case WeaponId.SpiritChalk: held = fires; break;
+                case WeaponId.WyvernStaff: held = fires; break;
                 default: held = fires || b.Spray; break;
             }
             if (fires || held)
@@ -470,8 +490,6 @@ namespace Arena
             b.Walk = Mathf.MoveTowards(b.Walk, pace, dt * 8f);
             if (b.Walk > 0.3f)
                 b.ActedAt = KtClock;
-            float round = dt > 0f ? Mathf.Clamp(MathX.WrapPi(p.Aim - b.Aim) / dt, -6f, 6f) : 0f;
-            b.Sway += (new V2(round, 0f) - b.Sway) * Mathf.Clamp01(dt * 10f);
         }
 
         // --- What starts a move ------------------------------------------------------------------------------------------------
@@ -602,6 +620,7 @@ namespace Arena
             switch (fx.Kind)
             {
                 case FxKind.TreantStep: TnSee(fx); break;  // (TreantRodMoves.cs)
+                case FxKind.ChalkStep: CkSee(fx); break;  // (ChalkMoves.cs)
                 case FxKind.GolemRally:
                     if (fx.Radius > 0f)  // (the first golem's: one call for them all)
                         SmFrom(SmOwner(MinionKind.Golem, fx.Pos2, fx.Pos), SmMove.Alt);
@@ -620,10 +639,6 @@ namespace Arena
                         SmFrom(SmNear(fx.Pos, WeaponId.BoneGuard, Game.BoneFuseReach + 40f), SmMove.Alt);
                     break;
                 case FxKind.BoneSwing: SmClubStep(fx); break;
-                case FxKind.Ring:  // (a loop of chalk going up)
-                    if (fx.Color.R > 0.98f && Mathf.Abs(fx.Color.G - 0.55f) < 0.01f && Mathf.Abs(fx.Color.B - 0.15f) < 0.01f)
-                        SmFrom(SmNear(fx.Pos, WeaponId.SpiritChalk, 700f), SmMove.Alt);
-                    break;
             }
         }
 
@@ -741,13 +756,6 @@ namespace Arena
                     v[KtHand + 2] += 0.6f * live * Mathf.Sin(t * 41f); v[KtBlade + 1] += 1.8f * live * Mathf.Sin(t * 33f);
                     v[KtLeft + 1] += 2.6f * live * Mathf.Sin(t * 3.1f); v[KtLeft + 2] += 1.6f * live * Mathf.Sin(t * 4.3f); v[KtTwist] += 4f * live * Mathf.Sin(t * 3.1f);
                     break;
-                case WeaponId.SpiritChalk:  // led by the line it draws
-                {
-                    float way = Mathf.Clamp(b.Sway.X * 0.35f, -1f, 1f), s = Mathf.Sin(t * 9f);
-                    v[KtHand + 1] += live * (7f * way + 1.8f * s); v[KtBlade] += live * (16f * way + 5f * s); v[KtTwist] += live * (14f * way + 2f * s);
-                    v[KtSide] += live * 7f * way; v[KtLeft + 1] -= live * 5f * way; v[KtHand] += live * 1.2f * Mathf.Cos(t * 7f);
-                    break;
-                }
                 case WeaponId.HiveCenser:  // round and round
                 {
                     float a = t * 6.5f;

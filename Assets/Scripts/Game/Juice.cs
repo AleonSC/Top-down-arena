@@ -511,6 +511,7 @@ namespace Arena
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
+            CkTick(dt);  // where the Spirit Chalk's crane and fox are, its tiger's and whale's blows (Views/Models/ChalkMoves.cs)
             HwTick();  // where the Wolf Whistle's wolves leap (Views/Models/WolfWhistleMoves.cs)
             ChainTick();  // who is on each Live Chain (Views/Models/ChainMoves.cs)
             SerpentTick();  // where the Ofuda's Paper Serpents are (Views/Models/SerpentMoves.cs)

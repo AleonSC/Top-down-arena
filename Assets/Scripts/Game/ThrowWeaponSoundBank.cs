@@ -8,7 +8,7 @@ namespace Arena
     ///                (three wet flicks), NeedleMeridian (a jade chime chord).
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
-    ///   Summoner     ChalkTap, ChalkScratch (chalk on stone, every 40 px drawn); GolemHurl (a stone growl and a heavy scrape);
+    ///   Summoner     GolemHurl (a stone growl and a heavy scrape);
     ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
     ///                SkeletonSlash, BoneCrumble (a skeleton falls apart), BoneFuse (Ossuary Fusion), BoneColossusSlam;
     ///                SpriteShot (a fairy's three-note twinkle); WolfBark (a wolf joins; the rest of the Wolf Whistle: WolfSoundBank.cs);
@@ -20,7 +20,7 @@ namespace Arena
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
             Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet,
-            Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
+            Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 
@@ -152,17 +152,6 @@ namespace Arena
                 Delay(Tremolo(Tone(0.12f, S, 260f, 140f, 0.2f, noise: 0.4f, lowpass: 0.3f, decay: 2f), 30f, 0.6f), 0.34f)), 0.15f), 0.6f), 0.15f);
 
             // --- Summoner -----------------------------------------------------------------------
-
-            // Spirit Chalk: the chalk meets the floor, then scratches along as you draw (quiet: up to nine a second).
-            Set(Sfx.ChalkTap, Finish(Mix(
-                Tone(0.03f, S, 2600f, 1500f, 0.3f, noise: 1f, lowpass: 0.8f, attack: 0.001f, decay: 3f),
-                Tone(0.05f, S, 320f, 200f, 0.2f, lowpass: 0.4f, decay: 2.5f)), 0.3f), 0.1f);
-            var scratches = new float[4][];
-            for (int v = 0; v < 4; v++)
-                scratches[v] = Finish(Mix(
-                    Tremolo(Tone(0.13f, S, 3000f + v * 250f, 2400f, 0.3f, noise: 1f, lowpass: 0.55f + v * 0.08f, attack: 0.02f, decay: 0.9f), 55f + v * 9f, 0.75f),
-                    TwGain(Crackle(0.13f, 8 + v * 2), 0.12f)), 0.2f);
-            Set(Sfx.ChalkScratch, scratches, 0.08f);
 
             // Golem Staff: the boulder heaved: a stony growl, a heavy scrape and a deep whoosh.
             Set(Sfx.GolemHurl, Finish(Room(Mix(
@@ -302,7 +291,7 @@ namespace Arena
                 TwBuzz(0.6f, 200f, 420f, 0.15f, 37f, attack: 0.25f, decay: 0.8f),
                 Delay(Bell(0.7f, 1560f, 0.08f), 0.02f)), 0.2f), 0.55f), 0.2f);
 
-            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.BeeHatch, Sfx.ChalkScratch, Sfx.WolfBark);
+            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.BeeHatch, Sfx.WolfBark);
         }
     }
 }

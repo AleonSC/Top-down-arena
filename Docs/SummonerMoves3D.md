@@ -17,7 +17,7 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 | Bone Guard | sweep, backhand, a two-handed crush | the club raised, a fist hauling the bones up |
 | Sprite Staff | a flick from the toes | once round on the toes, staff overhead |
 | Treant Rod | a whip crack, a sweep round, driven into the floor (`TreantRodMoves.cs`) | a thump that tears the Treant loose; swung over and pointed where it lands |
-| Spirit Chalk | stooped over the line, leaning into its curves | struck across the air like a match |
+| Spirit Chalk | a clip for each drawing: across and flung up, back the other way, hauled up with both hands | round once on the heel, the brush on the floor, then the whale raised with both arms |
 | Hive Censer | swung round as it pours | hoisted, round, cast at them |
 | Wolf Whistle | at the lips while it marks, a sharp blow as you let go | a breath in, then a long howl at the moon |
 | Wisp Lantern | a clip a step: waved off, arms thrown open, a hand pushed at them twice, the lantern held out and hauled back | swung round and thrown, a hand up over it, slammed down, caught again |

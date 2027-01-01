@@ -52,7 +52,6 @@ static partial class Program
                 {
                     seen.Add("hp " + (int)(e.Hp / 40f));
                     if (e.Burning) seen.Add("burning");
-                    if (e.Penned) seen.Add("penned");
                     if (e.Hp < e.MaxHp - 0.5f) seen.Add("a hit");
                 }
                 seen.Add("pos " + (int)(g.Me.Pos.X / 30f) + "," + (int)(g.Me.Pos.Y / 30f));
@@ -65,7 +64,7 @@ static partial class Program
                 for (int w = 0; w < Defs.WeaponCount(role, kit); w++)
                 {
                     var id = Defs.Weapon(role, kit, w).Id;
-                    if (!ShowcaseAlt.Has(id) || id == WeaponId.SpiritChalk)
+                    if (!ShowcaseAlt.Has(id))
                         continue;
                     var on = new Showcase { AltFire = true };
                     on.Show(role, kit, w, Upgrades.FirstAbility(role, kit, 0), false);

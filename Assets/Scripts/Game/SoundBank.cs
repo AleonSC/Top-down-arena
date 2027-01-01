@@ -363,7 +363,7 @@ namespace Arena
                 Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch, Sfx.FtFireLoop, Sfx.FtWaterLoop, Sfx.FtGaleLoop, Sfx.FtFireWave, Sfx.FtWaterWave,
                 Sfx.FtGaleWave, Sfx.FtBallForm, Sfx.FtFireBurst, Sfx.FtWaterBurst, Sfx.FtGaleBurst })
                 c[(int)s] = Category.Weapons;
-            foreach (var list in new[] { MeleeWeaponsVolume(), ThrowWeaponsVolume(), SpellWeaponsVolume(), GunWeaponsVolume() })  // the weapon banks' own lists
+            foreach (var list in new[] { MeleeWeaponsVolume(), ThrowWeaponsVolume(), SpellWeaponsVolume(), GunWeaponsVolume(), ChalkVolume() })  // the weapon banks' own lists
                 foreach (var s in list)
                     c[(int)s] = Category.Weapons;
             foreach (var s in new[] {
@@ -441,6 +441,7 @@ namespace Arena
                 BuildLance,  // LanceSoundBank.cs
                 BuildParry,  // ParrySoundBank.cs
                 BuildTreant,  // TreantSoundBank.cs
+                BuildChalk,  // ChalkSoundBank.cs
                 BuildDodge,  // DodgeSoundBank.cs
                 BuildFootsteps,  // FootstepSoundBank.cs
                 BuildTankAlt,  // TankAltSoundBank.cs

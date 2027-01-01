@@ -272,6 +272,7 @@ namespace Arena {
       for (int k = 0; k < 4; k++) ScHit(Sc(ScFoes["dust"][k], 26f), 22f, g - (ScFoes["dust"][k].X - 20f) / 900f);
     }
 
+    static readonly Rgba InkSealed = new Rgba(1f, 0.9f, 0.6f);
     void DrawChalkMock(float t0) {
       if (scLook == null) return; float t = scT; switch (scLook) { case "draw": ScLiving(t); break; case "snap": ScSnap(t); break; case "rise": ScRise(t); break; case "whale": ScBreach(t); break; case "door": ScDoor(t); break; case "dust": ScDustClap(t); break; default: return; }
       int n = 0; foreach (float h in ScHeals) RoHealed(scHome + ScMate(t), t - h, 13 * n++);

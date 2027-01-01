@@ -274,14 +274,6 @@ namespace Arena
                 input.AimAt = Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Adrenaline Shot, Medkit, Healing Rain...), alternating
                 aimTicks--;
             }
-            if (me.Weapon.Id == WeaponId.SpiritChalk && firing)
-            {
-                bool draw;
-                V2 aim = ShowcaseAlt.ChalkAim(t, Home + new V2(0f, -Distance), Home, out draw);
-                input.Fire = draw;
-                if (draw || aimTicks == 0)  // (the cursor goes to a teammate for a cast only between strokes)
-                    input.AimAt = aim;
-            }
             if (Game.InGreatStar(me))
             {
                 bool draw;

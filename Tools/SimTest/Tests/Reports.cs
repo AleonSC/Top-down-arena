@@ -491,8 +491,7 @@ static partial class Program
                             if (weapon.Id == WeaponId.Revolver)
                                 fire = f % 15 < 3;  // clicked four times a second: two shots (Weapons.cs RevolverTrigger)
                             host.Poll();
-                            // Spirit Chalk draws as you move the cursor (ink fades after 4 s), so it scribbles in a small circle on the target.
-                            g.FixedStep(dt, new PlayerInput { Fire = fire, WeaponAction = recall, AimAt = weapon.Id == WeaponId.SpiritChalk ? target.Pos + V2.FromAngle(f * 0.1f) * 8f : target.Pos });
+                            g.FixedStep(dt, new PlayerInput { Fire = fire, WeaponAction = recall, AimAt = target.Pos });
                             if (f >= 60 * 2) measured += dt;
                         }
                         best = Math.Max(best, (startHp - target.Hp) / measured);

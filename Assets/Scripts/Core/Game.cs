@@ -1101,7 +1101,6 @@ namespace Arena
             TickKeepsakeView(dt);  // the keepsake vote's timer on a client, a bot's vote (MapReset.cs)
             TickGates(dt);         // the shutter gates' clocks (Gates.cs)
             UpdatePropView(dt);    // crates, barrels, chests and their items (Props.cs)
-            UpdateInkView(dt);     // Chalk.cs: the chalk's tip easing, a client's ink ageing
             UpdateHiveView(dt);    // HiveCenser.cs: the swarms and pour points easing on screen
             UpdateWardenView(dt);  // Warden.cs
             UpdateHoldingCellView(dt);  // HoldingCell.cs
@@ -1917,7 +1916,7 @@ namespace Arena
             TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
             TickHealerKit(dt);   // KitWeapons.cs: Torii Gates, seeded enemies
             TickNimbus(dt);      // Nimbus.cs: rain under each cloud heals allies in it
-            TickChalk(dt);       // Chalk.cs: drawing, and what the ink does
+            TickChalk(dt);       // Chalk.cs: the Spirit Chalk's drawings on their way
             TickLarderHost(dt);     // LarderFaction.cs: loose bile pools, morsels stepped on with no Devourer about
             TickWardenFaction(dt);  // WardenFaction.cs: tear gas with no Warden about, the Riot Shields' bash grace
             TickHoldingCells(dt);   // HoldingCell.cs: the Warden's net and cells
@@ -1983,7 +1982,6 @@ namespace Arena
             TickRods(dt);     // LightningRod.cs: the charge running down, and the bolts this tick's hits called
             TickHelis(dt);    // AttackHelicopter.cs: the gunship's targets and rounds
             TickDogmas(dt);   // DragonsDogma.cs: the dragon's flight and bites
-            EnforcePens();    // Chalk.cs: enemies penned in by an ink loop stay inside it
             CheckGameOver();
 
             if (!session.HasPeers)

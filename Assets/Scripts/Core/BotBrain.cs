@@ -162,7 +162,6 @@ namespace Arena
 
             bool aimSettled = BotAim(me, sk, dt, ref shootAt, pref, ref aimAt);
             firing = BotFire(me, sk, dt, shootAt, pref, aimSettled, ref aimAt);
-            BotChalkLoop(me, dt, target, ref aimAt, ref firing);  // a Spirit Chalk ring round a group (Chalk.cs)
             BotUpT += dt;
             if (firing)
             {

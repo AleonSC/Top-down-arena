@@ -50,7 +50,7 @@ What the numbers say:
    already had reads in `BotBrain.cs`; the Hive Queen needs none (won 4/4).
 2. ✅ **Alt rules for every weapon with an Alt**: Wolf Whistle, Blood Blast, Spirit Chalk, Nodachi and Vowguard (stance by
    incoming shots and crowd), Orbit Shards, Dancing Blades. The Glyph Stylus swaps by itself (`TickGlyphs`); the
-   Shuriken's Great Star needs a drawn route. Known gap: bots don't draw Spirit Chalk loops, so Ignite seldom fires.
+   Shuriken's Great Star needs a drawn route.
 3. ✅ **Combo and stance weapons**: they all have Alt rules (Katana, Nodachi, Nunchaku, Twin Blades, Censer, Blood Brawler,
    Arc Knuckles, Vowguard) and their chains play on while Fire is held; `botweapons` measures every weapon. Fixed from
    it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan stood at 330 px with a 126 px
@@ -91,8 +91,8 @@ What the numbers say:
   over 8 runs each, side by side, downs 4.4 -> 3.3, taken 1778 -> 1589, its health left 20% -> 12%.
 - ✅ **The Scattergun:** point blank (105 px) on small fry; a boss or a heavy is kept at its range (150 doubled the
   Tank's downs).
-- ✅ **Spirit Chalk loops** (`Chalk.cs` `BotChalkLoop`): with three or more bunched in reach (no boss), the bot draws a
-  ring round them, then holds the line while it seals; its Alt rule sets it alight. Test in `botroles`.
+- ✅ **Spirit Chalk** (`Chalk.cs` `SpiritChalkBotAlt`): the chain at its target, Whale Breach on two or more together or
+  something big. Test in `botroles`. (The loops it used to draw went with the weapon's rework.)
 - ✅ **One-way doors:** nothing to do: the routes already cross them only the way they open (`SteerDir`, OneWayDoors.cs).
 - ✅ **Shoving into pits** (`BotTerrain.cs` `ShovePlace`): a bot with a shoving weapon lines up on the far side of a
   regular enemy from a pit near it.

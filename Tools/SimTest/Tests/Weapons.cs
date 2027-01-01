@@ -553,7 +553,7 @@ static partial class Program
             me.SsMask = 0; me.SsWindT = 0f; me.SsCdT = 0f; me.SsQueue.Clear();  // (the Stonespear starts each trial with no spears up)
             me.Serpent.Charms = 0; me.Serpent.Held = 0f; me.Serpent.Body.Clear();  // (the Ofuda's serpent pours out anew)
             me.EsSt[0] = me.EsSt[1] = Game.EsInHand; me.Hp = me.MaxHp;  // (the Embolus Spears start each trial in hand)
-            int spawned = 0, totems = 0;  // totems: now the most ink dots down at once (Spirit Chalk's extra projectiles are more ink)
+            int spawned = 0;
             var seen = new HashSet<int>();
             for (int f = 0; f < 6 * 60; f++)
             {
@@ -568,11 +568,10 @@ static partial class Program
                 {
                     x.Poll();
                     // The bow fires when you let go: draw past full (1.25 s), release, repeat.
-                    x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = w.Id == WeaponId.SpiritChalk ? from + V2.FromAngle(f * 0.06f) * 280f : center, Fire = w.Id == WeaponId.Revolver ? f % 8 < 2 : !Game.ChargeWeapon(w.Id) || f % 90 < 75 } : new PlayerInput());
+                    x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = center, Fire = w.Id == WeaponId.Revolver ? f % 8 < 2 : !Game.ChargeWeapon(w.Id) || f % 90 < 75 } : new PlayerInput());
                 }
                 foreach (var b in g.Bullets.Values)
                     if (b.Owner == 1 && seen.Add(b.Id)) spawned++;
-                totems = Math.Max(totems, g.Ink.Count(d => d.Owner == 1 && d.T > Game.ChalkErase));
             }
             float dmg = 0f;
             foreach (var e in dummies) dmg += e.MaxHp - e.Hp;
@@ -580,7 +579,7 @@ static partial class Program
             float scale = 1f;
             foreach (var m in g.Minions.Values)
                 if (m.Owner == 1 && m.Companion) { companions++; scale = Math.Max(scale, m.Scale); }
-            return new[] { dmg, spawned, companions, totems, scale };
+            return new[] { dmg, spawned, companions, scale };
         };
         int pass = 0;
         var weak = new List<string>();
@@ -594,7 +593,7 @@ static partial class Program
             switch (w.Id)
             {
                 case WeaponId.SpriteStaff: ok = b[2] == a[2] + 2; break;                 // +1 sprite each
-                case WeaponId.SpiritChalk: ok = b[3] > a[3]; break;                      // more ink: a longer line
+                case WeaponId.SpiritChalk: ok = ratio > 1.2f; break;                     // two more bites, a harder crane and tiger (Chalk.cs)
                 case WeaponId.Ofuda: ok = ratio > 1.2f; break;  // a longer Paper Serpent that hits 15% harder each (Ofuda.cs)
                 case WeaponId.AcupunctureNeedles: ok = b[1] >= a[1] * 2.5f; break;       // the healing needles deal no damage (AcupunctureNeedles.cs): more needles
                 case WeaponId.MendersBow: ok = b[1] >= a[1] * 2.5f && ratio > 1.2f; break;  // full draws loose extra arrows
@@ -602,7 +601,7 @@ static partial class Program
                 case WeaponId.TwinBlades: ok = b[1] > a[1] && ratio > 1.1f; break;       // crescents off the Rising Spiral and the Moonfall: two steps in five have them
                 case WeaponId.WyvernStaff: ok = b[2] == a[2] && ratio > 1.1f; break;     // one Wyvern, breathing harder
                 case WeaponId.BearTotem: ok = ratio > 1.1f; break;                        // claws plus the Bear's cleave (it wanders)
-                case WeaponId.TreantRod: ok = Math.Abs(b[4] - 1.6f) < 0.01f; break;       // a bigger treant
+                case WeaponId.TreantRod: ok = Math.Abs(b[3] - 1.6f) < 0.01f; break;       // a bigger treant
                 case WeaponId.Quarterstaff: ok = Math.Abs(g.SlamRadiusOf(me) - Game.StaffSlamRadius * 1.2f) < 0.01f; break;  // each extra projectile: the Lantern Slam's ring 10% wider
                 case WeaponId.GolemStaff: ok = a[2] == 1 && b[2] == 3; break;
                 case WeaponId.RiftOrb:  // more orbs out at once, each stronger (RiftOrb.cs)
@@ -931,20 +930,23 @@ static partial class Program
                     if (Math.Abs(reached - range) <= 3f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
-                if (w.Id == WeaponId.Nimbus || w.Id == WeaponId.SpiritChalk)
+                if (w.Id == WeaponId.SpiritChalk)
                 {
-                    // No shots: the cloud drifts to your cursor (and no further than its leash); the chalk draws to it (and no further than its reach).
-                    g.Ink.Clear();
+                    // No shots: the drawings go that far from you (spiritchalk test); the aim line shows it.
+                    if (Math.Abs(range - Game.ChalkReach(me)) < 0.5f) pass++; else off.Add(w.Name + " (" + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.Nimbus)
+                {
+                    // No shots: the cloud drifts to your cursor (and no further than its leash).
                     V2 stand = new V2(120f, 450f);
-                    for (int f = 0; f < 5; f++) { me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }  // let go of the chalk first, so this is a new stroke
                     for (int f = 0; f < 240; f++)
                     {
                         me.Pos = stand;
-                        host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = w.Id == WeaponId.SpiritChalk });
+                        host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
                     }
                     float reached = 0f;
                     foreach (var m in g.Minions.Values) if (m.Owner == 1 && m.Kind == MinionKind.Nimbus) reached = Math.Max(reached, m.Pos.DistanceTo(stand));
-                    foreach (var d in g.Ink) reached = Math.Max(reached, d.Pos.DistanceTo(stand));
                     if (Math.Abs(reached - range) <= 12f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }

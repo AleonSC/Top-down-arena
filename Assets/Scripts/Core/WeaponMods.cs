@@ -28,7 +28,7 @@ namespace Arena
         /// do nothing for them, so they aren't offered (the upgradecov report, Nov 30 gameplay audit).
         public static readonly HashSet<WeaponId> IgnoresFireRate = new HashSet<WeaponId>
         {
-            WeaponId.AcupunctureNeedles, WeaponId.GlyphStylus, WeaponId.LeechTendrils, WeaponId.NeedleSwarm, WeaponId.SpiritChalk,
+            WeaponId.AcupunctureNeedles, WeaponId.GlyphStylus, WeaponId.LeechTendrils, WeaponId.NeedleSwarm,
         };
 
         /// Homing Rounds on a melee weapon: swings reach this much farther a stack (Knight.MeleeReach).

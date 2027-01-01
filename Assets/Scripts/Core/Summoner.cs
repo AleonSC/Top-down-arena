@@ -42,9 +42,9 @@ namespace Arena
                 Desc = "Primary Fire: A chain of three: a root lash, a wide sweep, then your Treant's fist comes up at your cursor. Your Treant blocks bullets and heals along its root.\n\nAlternative Fire: Uproot, your Treant tears loose and fights on foot. Again: it leaps to your cursor and plants itself, rooting enemies and healing allies.",
                 Sound = Sfx.SwingRoot, AreaDesc = "the lash and the fist are 25% wider",
                 Companion = MinionKind.Treant, CompanionCount = 1 },
-            new WeaponDef { Id = WeaponId.SpiritChalk, BotAlt = SpiritChalkBotAlt, Range = (g, p, w, x) => ChalkReach(p), Kit = Kit.Summoner, Role = Role.Healer, Choice = 2, Damage = 26f, Reach = 450f, BotRange = 300f, ExtraDesc = "+20% ink, so a longer line before the start rubs out", Name = "Spirit Chalk", FireInterval = 0.1f,
-                Desc = "Primary Fire: Hold and drag to draw ink that burns enemies and heals allies; circle enemies to trap them.\n\nAlternative Fire: Ignite your loops to burn what they hold.",
-                Sound = Sfx.None, AreaDesc = "the line is 25% wider" },
+            new WeaponDef { Id = WeaponId.SpiritChalk, BotAlt = SpiritChalkBotAlt, Range = (g, p, w, x) => ChalkReach(p), Kit = Kit.Summoner, Role = Role.Healer, Choice = 2, Damage = 14f, Reach = 450f, BotRange = 300f, ExtraDesc = "the fox bites once more, and the crane and the tiger hit 15% harder", Name = "Spirit Chalk", FireInterval = 0.56f,
+                Desc = "Primary Fire: Three drawings that get up off the floor. A crane flies through your enemies and round to heal whoever is most hurt, a fox bounds from enemy to enemy, then a tiger pounces on your cursor and throws them up.\n\nAlternative Fire: Whale Breach, the floor at your cursor turns to water and a whale leaps out under your enemies, then lands on them. Its spray falls as healing rain.",
+                Sound = Sfx.None, AreaDesc = "the tiger and the whale land 25% wider, the crane and the fox look 50% farther for their next enemy" },
             new WeaponDef { Id = WeaponId.HiveCenser, Range = (g, p, w, x) => HiveReach, BotAlt = HiveCenserBotAlt, Kit = Kit.Summoner, Role = Role.Healer, Choice = 3, Damage = 18f, Reach = Game.HiveReach, BotRange = 380f, ExtraDesc = "+1 swarm and 20% more insects", Name = "Hive Censer", FireInterval = 0.1f,
                 Desc = "Primary Fire: Hold to pour insects from your cursor. They gather into swarms that wrap enemies (damage and slow) and shell allies in chitin, a barrier that wears off and is topped up near a swarm.\n\nAlternative Fire: Hive Call: every swarm rushes to your cursor.",
                 Sound = Sfx.None },
@@ -71,7 +71,7 @@ namespace Arena
         /// (Weapons) or the whole class (Kit). Upgrades.All gathers every class's list (Docs/UpgradePools.md).
         internal static readonly UpgradeDef[] SummonerCards =
         {
-            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritChalk }, MaxStacks = 1, Name = "Warding Ink", Desc = "Spirit Chalk blocks enemy bullets, but every bullet it stops wears the ink away fast",
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritChalk }, MaxStacks = 1, Name = "Warding Ink", Desc = "Spirit Chalk's drawings swallow the enemy bullets they meet, and its whale every one over its water",
                 Apply = s => s.ChalkWard = true },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SoulLantern, MaxStacks = 2, Name = "Kindred Spirits", Desc = "Soul Lantern heals twice as fast", Apply = s => s.LinkHealMult += 1f },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.GolemWall, MaxStacks = 2, Name = "Basalt Hide", Desc = "Golem Wall's golems have 50% more health",
