@@ -10,13 +10,13 @@ protocol bump (`Session.IdsHash`).
 ## Audit (what each weapon plays now)
 
 Already unique (own sound bank): Arc Knuckles, Arc Lightning, Blood Blast, Bo Staff, Censer, Fireball, Frost Lance, Greatsword,
-Katana, Lance, Lightbringer, Nodachi, Nunchaku, Stonespear, Treant Rod, Twin Blades, Twin Rifle (Blowback), Double Barrel (snap, dragon's breath, Both Barrels), Riot Repeater,
+Katana, Lance, Lightbringer, Nodachi, Nunchaku, Stonespear, Treant Rod, Twin Blades, Twin Tessen, Twin Rifle (Blowback), Double Barrel (snap, dragon's breath, Both Barrels), Riot Repeater,
 Dragon Fang Kunai (Ninja DPS set).
 
 ## Steps
 
 1. **Silent**: Nano Sprayer (`Sound = Sfx.None`, nothing else raised). (Spirit Chalk was too; now `ChalkSoundBank.cs`.)
-2. **Generic melee**: Warhammer, Quarterstaff, Rapier, Kusarigama, Fuma Shuriken, Twin Tessen, Wind Clash,
+2. **Generic melee**: Warhammer, Quarterstaff, Rapier, Kusarigama, Fuma Shuriken, Wind Clash,
    Iron Fist, Vector Blade, Heart Flail, Out of Ammo (default `Throw` or `SwingLight`/`SwingHeavy`).
 3. **Generic throws and staffs**: Shuriken, Transfusion Darts, Embolus Spears, Blood Lash; the Summoner
    staffs Golem, Bone Guard, Bear Totem, Sprite, Wolf Whistle, Imp Caller, Honeybee (default `Throw`/`Summon`).

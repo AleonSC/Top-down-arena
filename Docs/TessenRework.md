@@ -1,19 +1,28 @@
 # Twin Tessen rework (design)
 
-Status: **mockup** (Jan 1): the owner picked **Crane Dive** for the Alt; round two is a whole new Fire chain, waiting for their pick. Nothing of it is in the game.
+Status: **built** (Jan 1, protocol 675): the **Paper Crane** is the Fire chain and **Swallow Dance** the Alt (the owner's picks). The other Alts and moves below are spares, in the preview only.
+
+## As built
+- Times and numbers: `Core/TwinTessenMotion.cs`; rules: `Core/TwinTessen.cs`; look: `Game/TwinTessenLook.cs`, `TwinTessenPose.cs`, `TwinTessenFxLook.cs`; sounds: `TwinTessenSoundBank.cs`.
+- The mockup's damage kept. Changed: the Lotus opens 90 px ahead (was 128), so what the Silk Whirl has drawn in is in it.
+- Healing: allies reached by the first three steps 10, 10, 12, by the Great Crane 10 with Tailwind; petals 3 (Lotus), 8 (Great Crane), 8 (Swallow Dance), 5 each, to the most hurt player near.
+- Kamikaze Gust is gone: the Great Crane's first beat turns enemy shots round now; Divine Wind gives the Swallow Dance two more enemies and petals +50%.
+- A full Breeze bar (2 a hit, 3 a heal): the dance passes two more and uses it up. Few enemies: the same ones again. Nobody within 250 px: no dance, no cooldown.
+- Bots dance at a boss, two or more enemies near, shots coming in, or a badly hurt ally near.
+- One target: 38 damage a second from the chain (54 before), and about 12 from the Alt: the chain's reach over a whole pack makes up for it.
 
 ## The owner's ask
-- Rework the Twin Tessen, with an **Alt attack**: today's Alt, Kamikaze Gust, is a held shove that hardly hurts (12).
+- Rework the Twin Tessen, with an **Alt attack**: the Alt then, Kamikaze Gust, was a held shove that hardly hurt (12).
 - So a normal Alt on a cooldown: one tap, no stances.
 - The first page's chain moves looked simple beside the recent reworks: **build a new combo chain**.
 
 ## Mockup: the pick page
-https://claude.ai/artifact/CbYLJgjunt8Fn34Tv7bkeD: the new chain in one take with Crane Dive after it, the chain builder, then the Alts.
+https://claude.ai/artifact/CbYLJgjunt8Fn34Tv7bkeD: the new chain in one take, the chain builder, then the Alts.
 Picks are in the page's db, collection `picks`: `flow` and `crane`, `dance`, `cyclone`, `swallows`, `gust` (`pick`, `note`), `chain-paper` (`chain`, `note`); `chain-dance` is the first page's chain.
-Clips: `Tools/Preview/tesmock.sh 1 <name>=<move>[+<move>...][,<tail>] ...`. Numbers are first guesses.
+Clips: `Tools/Preview/tesmock.sh 1 <name>=<move>[+<move>...][,<tail>] ...`. Numbers in the tables are the mockup's.
 
 ### The Paper Crane: the new Fire chain
-Each step leaves one big thing of folded paper, silk or petals in the arena, and the whole body goes with it. In the chain: the first five, in this order, then Crane Dive on Alt.
+Each step leaves one big thing of folded paper, silk or petals in the arena, and the whole body goes with it. In the chain: the first five, in this order.
 
 | Id | Step | What | Time |
 |---|---|---|---|
@@ -32,7 +41,7 @@ Each step leaves one big thing of folded paper, silk or petals in the arena, and
 | `cyclone` | Petal Cyclone | a whirlwind walks 240 px ahead, pulls foes in and up, 6 x 5, then 20 as it drops them | 9 s | goes on 1 s longer |
 | `swallows` | Twin Swallows | both fans thrown 320 px: they cross and come back through them, 12 each time | 5 s | two rounds |
 | `crane` | Crane Dive | a beat of the fans lifts it off (10, shoves), then a dive 134 px ahead: 34 in a 130 px ring, launches | 7 s | 45 in 180 px |
-| `gust` | Kamikaze Gust (today) | held: 12 in a 460 px cone, throws back up to 260 px | 9 s | Typhoon: 150 degrees wide, stuns 1 s |
+| `gust` | Kamikaze Gust (the old Alt) | held: 12 in a 460 px cone, throws back up to 260 px | 9 s | Typhoon: 150 degrees wide, stuns 1 s |
 
 Each new Alt ends by sending petals to the most hurt teammate, as the Petal Spin does (5 each).
 
@@ -43,8 +52,4 @@ Each new Alt ends by sending petals to the most hurt teammate, as the Petal Spin
 | `scoop` | Updraft | both fans up from the floor: 120 px, 14, launches 0.5 s |
 | `storm` | Petal Storm (in Crane Bloom's place) | seven quick cuts on the walk, 5 each, then a 170 px blast: 20, shoves 130 px |
 
-Today's moves are `t1` to `t5`, in their order in the game.
-
-## Open
-- If Kamikaze Gust goes: what becomes of its healing, its batting shots back and the Divine Wind card.
-- Bots: when they tap the new Alt.
+In `tesmock.sh` the game's own moves are `t1` to `t5` and `dance`; `wave`, `moon` and the tables' other ids are the spares.

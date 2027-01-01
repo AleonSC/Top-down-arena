@@ -1086,9 +1086,9 @@ static partial class Program
                     me.Combo = 0; me.ComboT = 0f;
                     continue;
                 }
-                if (w.Id == WeaponId.ArcKnuckles || w.Id == WeaponId.Greatsword)
+                if (w.Id == WeaponId.ArcKnuckles || w.Id == WeaponId.Greatsword || w.Id == WeaponId.TwinTessen)
                 {
-                    // No shots, and no effect for a swing that hits nothing: the jab or the Heave waiting to land (ArcKnuckles.cs, GreatswordChain.cs).
+                    // No shots, and no effect for a swing that hits nothing: the jab, the Heave or the fan waiting to land (ArcKnuckles.cs, GreatswordChain.cs, TwinTessen.cs).
                     float jab = 0f;
                     var waiting = (System.Collections.IList)typeof(Game).GetField("pendingSwings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g);
                     foreach (var sw in waiting) jab = Math.Max(jab, (float)sw.GetType().GetField("Reach").GetValue(sw));
@@ -1106,7 +1106,7 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.BoStep || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.TreantStep || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.RapierStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.BoStep || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.TreantStep || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.RapierStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                         else if (fx.Kind == FxKind.FlakBurst && w.Id == WeaponId.FlakCannon)
                             far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);  // (each skip is a shot of its own: to the far edge of the last burst)

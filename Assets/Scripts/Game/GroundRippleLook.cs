@@ -24,7 +24,7 @@ namespace Arena
         static readonly FxKind[] GrKinds =
         {
             FxKind.BlastCut, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.Excalibur, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
-            FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
+            FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TessenStep, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
         };
 
         /// On the floor, under everyone (DrawArenaContents).
@@ -114,6 +114,16 @@ namespace Arena
                     at = (owner != null ? owner.Disp : fx.Pos) + dir * (Game.StaffSlamAt * (owner != null ? Game.StaffFar(owner) : 1f));
                     reach = owner != null ? game.SlamRadiusOf(owner) : Game.StaffSlamRadius;
                     age -= StaffAgeAt(fx, QuarterstaffMotion.Of(QuarterstaffMotion.Slam), QuarterstaffMotion.Of(QuarterstaffMotion.Slam).Land);
+                    return true;
+                case FxKind.TessenStep:    // Twin Tessen: the Lotus
+                    if (code % 10 != TessenMotion.Lotus || !ttViews.TryGetValue(code / 10, out var tessen))
+                        return false;
+                    var lotus = tessen.Presses.Find(b => b.M.Step == TessenMotion.Lotus && Mathf.Abs(KtClock - b.At - fx.T) < 0.1f);
+                    if (lotus == null || lotus.Stop < TessenMotion.LoAt)
+                        return false;
+                    at = lotus.O + dir * (TessenMotion.LoX * lotus.Far);
+                    reach = TessenMotion.LoReach * lotus.Wide;
+                    age -= TessenMotion.LoAt;
                     return true;
                 case FxKind.NunStep:       // Nunchaku: Hammerfall and the Rotor's landing
                 {
