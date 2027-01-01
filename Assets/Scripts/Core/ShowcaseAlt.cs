@@ -112,7 +112,7 @@ namespace Arena
             // --- Knight ---
             { WeaponId.Warhammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Batter Up (6 s cooldown)
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
-            // The Lightbringer: Blinding Dawn (9 s cooldown) with hurt teammates standing near (stand-ins).
+            // The Lightbringer: Searing Dawn (9 s cooldown) with hurt teammates standing near (stand-ins).
             { WeaponId.Lightbringer, (g, me, t, dt) => Fill(Tap(t, dt, 9.5f, 1.5f), () => g.ShowcaseHurtAllies(false)) },
             { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Censer Cast with Embers lit
             { WeaponId.TwinBlades, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // Twin Fang (3.5 s cooldown)
@@ -251,7 +251,7 @@ namespace Arena
             return down;
         }
 
-        /// Alts that help teammates (the Lightbringer's Blinding Dawn): the preview brings stand-in teammates and aims the press at one.
+        /// Alts that help teammates (the Lightbringer's Searing Dawn): the preview brings stand-in teammates and aims the press at one.
         public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer || id == WeaponId.TransfusionDarts;  // (Blood Bond: HemomancerAlts.cs)
 
         public static bool Off;  // tests: the preview never presses Alt (to compare a run with and without it)

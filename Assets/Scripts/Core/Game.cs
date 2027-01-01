@@ -1875,7 +1875,7 @@ namespace Arena
             TickShardSpin(dt);  // IceShardSpin.cs: Ice Shards' Alt, the orbit spun into a contact ring
             TickOrbiters(dt);  // KitWeapons.cs: Ice Shards (WeaponId.IceShards) launching
             TickTwinBlades(dt);  // TwinBlades.cs: the chain forgetting its place, Twin Fang's sabres flying
-            TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Blinding Dawns bursting
+            TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Searing Dawns bursting
             TickVowguard(dt);  // Vowguard.cs: steps, timed heals, thrown shields, walls of light
             TickHalberd(dt);  // Halberd.cs: the switch's cooldowns, Ground Rend's blow, Hook's pull
             TickAmmoKicks(dt);  // OutOfAmmo.cs: who the Boot or a Beanbag sent flying bowls others over

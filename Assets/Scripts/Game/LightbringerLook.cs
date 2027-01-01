@@ -7,11 +7,11 @@ namespace Arena
     /// (white steel, gold guard, a sun-disc pommel; its fuller glows as the light gauge fills, and the whole blade burns when it is
     /// full) and its shadow:
     ///   - held at the ready, breathing (DrawLightIdle, from the player loop);
-    ///   - each chain step (FxKind.LightStep, Radius = the knight's id * 10 + the step, 4 a Radiant Noon), played from its age with
+    ///   - each chain step (FxKind.LightStep, Radius = the knight's id * 10 + the step, Game.LightRadiantNoon a Radiant Noon), played from its age with
     ///     a gold trail off the blade (DrawLightStepFx);
-    ///   - Blinding Dawn (FxKind.BlindingDawn): the sword held to the sky (DrawBlindingDawnFx).
+    ///   - Searing Dawn (FxKind.SearingDawn): the sword held to the sky (DrawSearingDawnFx).
     /// The shafts, the column of sun and the sunburst are in LightbringerFxLook.cs.
-    /// Three diamonds over the knight's head show the chain (DrawLightPips), a ring under your own feet fills as Blinding Dawn comes
+    /// Three diamonds over the knight's head show the chain (DrawLightPips), a ring under your own feet fills as Searing Dawn comes
     /// back, and a gold hexagon turns round anyone a Mercy ward is on (DrawMercyWard).
     public partial class ArenaApp
     {
@@ -21,7 +21,7 @@ namespace Arena
         const int LbTrailN = 40;
         const float LbTrailDt = 0.003f;
 
-        /// The step or Blinding Dawn effect of this player whose pose is playing now (the newest), or null.
+        /// The step or Searing Dawn effect of this player whose pose is playing now (the newest), or null.
         Effect LightFxOf(int id)
         {
             Effect best = null;
@@ -34,10 +34,10 @@ namespace Arena
                 if (fx.Kind == FxKind.LightStep)
                 {
                     int kind = code % 10;
-                    mine = code / 10 == id && kind >= 1 && kind <= 4 && fx.T < LightbringerMotion.Steps[(kind == 4 ? 3 : kind) - 1].Dur + LightbringerMotion.Recover;
+                    mine = code / 10 == id && kind >= 1 && kind <= Game.LightRadiantNoon && fx.T < LightbringerMotion.Steps[Mathf.Min(kind, Game.LightNoon) - 1].Dur + LightbringerMotion.Recover;
                 }
                 else
-                    mine = fx.Kind == FxKind.BlindingDawn && code == id && fx.T < LightbringerMotion.Blind.Dur + LightbringerMotion.Recover;
+                    mine = fx.Kind == FxKind.SearingDawn && code == id && fx.T < LightbringerMotion.Sear.Dur + LightbringerMotion.Recover;
                 if (mine && (best == null || fx.T < best.T))
                     best = fx;
             }
@@ -64,10 +64,10 @@ namespace Arena
         void DrawLightStepFx(Effect fx)
         {
             int code = Mathf.RoundToInt(fx.Radius), id = code / 10, kind = code % 10;
-            if (kind < 1 || kind > 4)
+            if (kind < 1 || kind > Game.LightRadiantNoon)
                 return;
-            int step = kind == 4 ? 3 : kind;
-            bool radiant = kind == 4;
+            int step = Mathf.Min(kind, Game.LightNoon);
+            bool radiant = kind == Game.LightRadiantNoon;
             Player owner;
             game.Players.TryGetValue(id, out owner);
             var s = LightbringerMotion.Steps[step - 1];
@@ -79,10 +79,13 @@ namespace Arena
             }
             bool current = owner == null || LightFxOf(id) == fx;
             if (!current)
-                return;  // a newer step (or Blinding Dawn) by the same player has taken over
+                return;  // a newer step (or Searing Dawn) by the same player has taken over
             V2 o = owner != null ? owner.Disp : fx.Pos;
+            float ring = c - LbHaloAt;
+            if (!Ef3D && step == Game.LightHalo && ring >= 0f && ring < 0.4f)  // without the 3D view: a flat ring running out
+                Arc(o, (fx.Pos2 - fx.Pos).Length * LbEo(ring / 0.4f), 5f, LbLight.WithAlpha(1f - ring / 0.4f), 56);
             float glow = radiant ? 1f : LightGlow(owner);
-            if (step == 3)  // the blade burns as it is raised
+            if (step == Game.LightNoon)  // the blade burns as it is raised
                 glow = Mathf.Max(glow, LbRamp(c, 0.17f, 0.52f) * (1f - LbRamp(c, 0.82f, 1.1f)));
             if (!KmWakes(owner))  // (its real path instead: Views/Models/KnightMoves.cs)
                 DrawLightTrail(o, aim, s, c, glow);
@@ -117,20 +120,20 @@ namespace Arena
             }
         }
 
-        /// Blinding Dawn's pose, from its effect's age (the sun over it is LbSunBurst, LightbringerFxLook.cs).
-        void DrawBlindingDawnFx(Effect fx)
+        /// Searing Dawn's pose, from its effect's age (the sun over it is LbSunBurst, LightbringerFxLook.cs).
+        void DrawSearingDawnFx(Effect fx)
         {
             int id = Mathf.RoundToInt(fx.Radius);
             Player owner;
             game.Players.TryGetValue(id, out owner);
             V2 o = owner != null ? owner.Disp : fx.Pos;
             float c = fx.T, t = Time.time;
-            if (!Ef3D && c >= Game.BlindAt && c < Game.BlindAt + 0.4f)  // without the 3D view: a flat ring rolling out
-                Arc(o, Game.BlindRadius * LbEo(Lb01((c - Game.BlindAt) / 0.4f)), 6f, LbLight.WithAlpha(1f - (c - Game.BlindAt) / 0.4f), 56);
+            if (!Ef3D && c >= Game.SearAt && c < Game.SearAt + 0.4f)  // without the 3D view: a flat ring rolling out
+                Arc(o, Game.SearRadius * LbEo(Lb01((c - Game.SearAt) / 0.4f)), 6f, LbLight.WithAlpha(1f - (c - Game.SearAt) / 0.4f), 56);
             if (owner != null && LightFxOf(id) != fx)
                 return;
-            float glow = Mathf.Max(LightGlow(owner), LbRamp(c, 0.45f, 0.6f) * (1f - LbRamp(c, 1.3f, 1.7f)));
-            DrawLightPose(o, (fx.Pos2 - fx.Pos).Angle, LightbringerMotion.At(LightbringerMotion.Blind, c), owner != null ? owner.Def.Color : new Rgba(0.85f, 0.76f, 0.48f), glow, t, 1f);
+            float glow = Mathf.Max(LightGlow(owner), LbRamp(c, 0.33f, 0.48f) * (1f - LbRamp(c, 0.95f, 1.35f)));
+            DrawLightPose(o, (fx.Pos2 - fx.Pos).Angle, LightbringerMotion.At(LightbringerMotion.Sear, c), owner != null ? owner.Def.Color : new Rgba(0.85f, 0.76f, 0.48f), glow, t, 1f);
             if (owner != null)
                 DrawLightPips(owner, t);
         }
@@ -238,23 +241,23 @@ namespace Arena
             Circle(pm, 3.2f, LbGold.WithAlpha(alpha), 12);
         }
 
-        /// Three diamonds over the knight's head: lit for each step thrown in this chain; the third glows when Noon is next.
+        /// Four diamonds over the knight's head: lit for each step thrown in this chain; the last glows when Noon is next.
         void DrawLightPips(Player p, float t)
         {
-            if (p.Id == game.MyId && game.BlindingDawnCd > 0f)  // Blinding Dawn coming back: a ring filling under your feet
+            if (p.Id == game.MyId && game.SearingDawnCd > 0f)  // Searing Dawn coming back: a ring filling under your feet
             {
-                float k = 1f - game.BlindingDawnCd / Game.BlindCooldown;
+                float k = 1f - game.SearingDawnCd / Game.SearCooldown;
                 IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, LbLight.WithAlpha(0.6f), k, 28);
             }
             int step = TwinBladesMotion.StepOf(p.Combo);
-            if (step == 0 || step > 3)
+            if (step == 0 || step > Game.LightNoon)
                 return;
             V2 c = p.Disp + new V2(0f, -p.Def.BodyR - 16f);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < Game.LightNoon; i++)
             {
-                V2 at = c + new V2((i - 1f) * 10f, 0f);
-                float r = i == 2 ? 3.8f : 3f;
-                bool lit = i < step, next = i == 2 && step == 2;
+                V2 at = c + new V2((i - 1.5f) * 10f, 0f);
+                bool last = i == Game.LightNoon - 1, lit = i < step, next = last && step == i;
+                float r = last ? 3.8f : 3f;
                 Rgba col = lit ? LbLight : next ? LbHot.WithAlpha(0.6f + 0.4f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.15f);
                 IndOver(p, at, r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, col);
             }
