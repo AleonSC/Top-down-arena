@@ -363,7 +363,7 @@ namespace Arena
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
-            DrawStormSlamFloor();    // the Storm Hammer's Thunder Slam crater (StormHammerLook.cs)
+            DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
             foreach (var z in game.Zones.Values)
@@ -412,6 +412,7 @@ namespace Arena
                 DrawMinion(minion, t);
                 PvFloor();
             }
+            DrawImpRings(t);  // the Ring Dance's ring of fire (ImpCallerLook.cs)
             SweepCloneWalls();  // CloneWallLook.cs
             SweepGolemWalls(t);  // GolemWallLook.cs
             DrawFrenzyMinions(t);  // Alpha Call's frenzied minions (AbilityLooks.cs)
@@ -1051,6 +1052,7 @@ namespace Arena
             if (held) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
             if (held) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
             if (held) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
+            if (held) DrawStormHammerIdle(p);  // the Storm Hammer held and thrown (Views/Models/StormMoves.cs)
             DrawBulwarkHeld(p, t);  // the Bulwark Barrier, and its Ram pips (BulwarkBarrierLook.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)

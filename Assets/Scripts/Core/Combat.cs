@@ -1517,8 +1517,6 @@ namespace Arena
             RodentHit(b, e);       // a Rodent Minigun rat shoves, and with Plague Rats bleeds (RodentMinigun.cs)
             if (b.Shock > 0)
                 Electrify(e, b.Dmg, b.Shock, b.Owner);  // the Storm Hammer (KitWeapons.cs)
-            if (b.Kind == Defs.HammerShot)
-                HammerStrikeFx(e.Pos);  // a bolt from the sky where it landed (StormHammer.cs)
             if (b.Ignite > 0f)  // the Flamethrower and the Fireball: burning, the strongest fire on it counts
             {
                 e.BurnT = Math.Max(e.BurnT, FlameBurnTime + b.IgniteBonus);

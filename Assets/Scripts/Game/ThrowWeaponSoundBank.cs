@@ -13,7 +13,7 @@ namespace Arena
     ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
     ///                SkeletonSlash, BoneCrumble (a skeleton falls apart), BoneFuse (Ossuary Fusion), BoneColossusSlam;
     ///                SpriteShot (a fairy's three-note twinkle); WolfWhistleShot (a short whistle), WolfBark (a wolf joins), WolfHowl (the alpha);
-    ///                ImpSend (an imp's cackle and a flame whoosh), ImpMerge (an infernal swell); BeeHatch (a buzz), BeeHarvest (a swarm
+    ///                ImpSend (an imp's cackle and a flame whoosh), ImpLatch (a squeal and a chomp), ImpSnap (fingers snapped), ImpBurst (a fire pop with a cackle in it), RingDance (a giggling jig), RingDanceBat (a bonk); BeeHatch (a buzz), BeeHarvest (a swarm
     ///                bursting out), HoneySpray (a sticky squirt); HiveCenserPour (censer clinks and a rising swarm), HiveCenserCall (a swarm surge).
     public partial class SoundBank
     {
@@ -22,7 +22,7 @@ namespace Arena
         {
             Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet, Sfx.OfudaThrow, Sfx.OfudaBlastThrow,
             Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
-            Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
+            Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 
         /// A layer made louder or quieter (in place).
@@ -281,13 +281,39 @@ namespace Arena
                 Delay(Tone(0.3f, S, 300f, 900f, 0.25f, noise: 1f, lowpass: 0.25f, attack: 0.05f, decay: 1.3f), 0.04f),
                 Delay(TwGain(Crackle(0.3f, 14), 0.15f), 0.06f)), 0.45f), 0.1f);
 
-            // Imps merge into a big one: a low infernal swell into a roar of flame.
-            Set(Sfx.ImpMerge, Finish(Room(Mix(
-                Reverse(Tone(0.4f, W, 95f, 60f, 0.3f, lowpass: 0.1f, decay: 1.5f)),
-                Reverse(Tone(0.35f, S, 900f, 300f, 0.15f, noise: 1f, lowpass: 0.3f, decay: 1.5f)),
-                Delay(Tone(0.45f, S, 400f, 150f, 0.35f, noise: 1f, lowpass: 0.2f, attack: 0.005f, decay: 1.5f), 0.38f),
-                Delay(Tone(0.25f, W, 110f, 70f, 0.25f, lowpass: 0.12f, decay: 2f), 0.38f),
-                Delay(TwGain(Crackle(0.4f, 24), 0.2f), 0.38f)), 0.2f), 0.6f), 0.2f);
+            // One lands on a back: a squeal and a chomp.
+            Set(Sfx.ImpLatch, Finish(Mix(
+                Tone(0.07f, Q, 620f, 980f, 0.14f, lowpass: 0.35f, attack: 0.004f, decay: 1.6f),
+                Delay(Tone(0.05f, S, 900f, 300f, 0.4f, noise: 1f, lowpass: 0.35f, attack: 0.001f, decay: 2.5f), 0.07f),
+                Delay(Tone(0.06f, S, 190f, 110f, 0.45f, lowpass: 0.3f, attack: 0.001f, decay: 2.5f), 0.07f)), 0.32f), 0.05f);
+
+            // The finger snap: a dry click with a little room, and a breath of hellfire after it.
+            Set(Sfx.ImpSnap, Finish(Room(Mix(
+                Tone(0.018f, S, 2300f, 1500f, 0.7f, noise: 0.7f, lowpass: 0.85f, attack: 0.0005f, decay: 3f),
+                Tone(0.05f, T, 1250f, 800f, 0.35f, lowpass: 0.6f, attack: 0.001f, decay: 3f),
+                Delay(Tone(0.22f, S, 300f, 1100f, 0.14f, noise: 1f, lowpass: 0.3f, attack: 0.08f, decay: 1.4f), 0.03f)), 0.18f), 0.5f), 0.1f);
+
+            // Imps go off: a thump, a gout of fire, and the cackle goes up with it.
+            var laugh = new float[3][];
+            for (int i = 0; i < 3; i++)
+                laugh[i] = Delay(Tone(0.055f, Q, 700f + i * 120f, 900f + i * 120f, 0.07f, lowpass: 0.3f, attack: 0.003f, decay: 1.6f), 0.1f + i * 0.07f);
+            Set(Sfx.ImpBurst, Takes(3, () => Finish(Room(Mix(
+                Tone(0.3f, S, 150f, 42f, 0.75f, lowpass: 0.25f, attack: 0.001f, decay: 2.2f),
+                Tone(0.34f, S, 700f, 160f, 0.45f, noise: 1f, lowpass: 0.22f, attack: 0.003f, decay: 1.8f),
+                Delay(TwGain(Crackle(0.35f, 20), 0.2f), 0.05f), Mix(laugh)), 0.12f), 0.55f)), 0.06f);
+
+            // Ring Dance: a giggling jig going up as they join hands, and the fire catching.
+            var jig = new float[6][];
+            for (int i = 0; i < 6; i++)
+                jig[i] = Delay(Tone(0.07f, Q, new[] { 523f, 659f, 784f, 659f, 880f, 1047f }[i], new[] { 540f, 690f, 800f, 640f, 900f, 1150f }[i], 0.13f, lowpass: 0.3f, attack: 0.004f, decay: 1.5f), i * 0.075f);
+            Set(Sfx.RingDance, Finish(Mix(Mix(jig),
+                Tone(0.6f, S, 220f, 900f, 0.2f, noise: 1f, lowpass: 0.2f, attack: 0.25f, decay: 1.2f),
+                Delay(TwGain(Crackle(0.4f, 18), 0.12f), 0.15f)), 0.42f), 0.2f);
+
+            // A shot batted off the ring: a bonk.
+            Set(Sfx.RingDanceBat, Finish(Mix(
+                Tone(0.07f, T, 480f, 250f, 0.5f, noise: 0.15f, lowpass: 0.4f, attack: 0.001f, decay: 2.5f),
+                Delay(Tone(0.05f, Q, 900f, 1250f, 0.08f, lowpass: 0.35f, attack: 0.003f, decay: 1.6f), 0.03f)), 0.32f), 0.05f);
 
             // Honeybee Staff: a bee hatched at your cursor: a little pop and a buzz taking off.
             Set(Sfx.BeeHatch, Finish(Mix(

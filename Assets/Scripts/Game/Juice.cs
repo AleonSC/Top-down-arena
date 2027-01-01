@@ -303,7 +303,7 @@ namespace Arena
             wallVis.Clear();  // ShieldWallLook.cs
             catDisp.Clear(); catStride.Clear();  // SleepyCatLook.cs
             ocTrail.Clear();  // StaticShockLook.cs
-            hammerGrips.Clear();  // StormHammerLook.cs
+            shSeen.Clear();  // StormFxLook.cs
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
@@ -616,6 +616,8 @@ namespace Arena
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
+            if (fx.Kind == FxKind.ImpBurst)
+                ImpBurstFeel(fx, me);  // ImpCallerLook.cs
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
             if (fx.Kind == FxKind.BothBarrels)
@@ -660,11 +662,8 @@ namespace Arena
                 LanceHitFeel((LanceMove)(int)fx.Pos2.Y, (int)fx.Radius);  // your own Lance hit something (below)
             if (fx.Kind == FxKind.LanceImpact)
                 ImpactNumber(fx);  // a Lance shove's Impact: its own orange number (below)
-            if (fx.Kind == FxKind.HammerSlam && me != null && me.Pos.DistanceTo(fx.Pos2) < 40f)
-            {
-                Hold(0.06f);  // your own Storm Hammer slam: the picture holds and the ground kicks
-                Shake(0.3f);
-            }
+            if (fx.Kind == FxKind.HammerSlam && me != null && me.Weapon != null && me.Weapon.Id == WeaponId.StormHammer && me.Pos.DistanceTo(fx.Pos2) < 40f)
+                ShLanded(fx);  // your own Storm Hammer landing (Views/Models/StormMoves.cs)
             if (fx.Kind == FxKind.KatanaCut && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(fx.Color.A > 0.75f ? 0.08f : 0f);  // a Katana kill nearby (KatanaLook.cs)
             if (fx.Kind == FxKind.Exsanguinate && fx.Pos2.X < 0f && me != null)  // Exsanguinate's Barbed Lash (ExsanguinateLook.cs)

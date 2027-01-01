@@ -132,7 +132,7 @@ namespace Arena
             var v = MnOf(m, t);
             size *= 1f + 0.22f * Mathf.Sin(v.Pop * MathX.Pi);
             float k = MnIn(v, m, t);
-            if (k >= 1f)
+            if (k >= 1f || icNow != null && icNow.Pose != IcPose.Own)  // (thrown already: ImpCallerLook.cs)
                 return;
             switch (m.Kind)
             {

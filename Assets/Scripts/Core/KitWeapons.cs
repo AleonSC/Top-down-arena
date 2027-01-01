@@ -59,8 +59,8 @@ namespace Arena
                     break;  // held streams, never fired: TickFlameStream (FlameStream.cs)
                 case WeaponId.FrostLance:
                     break;  // its chain goes from TickFrostLance, never from FireVolley (FrostLance.cs)
-                case WeaponId.StormHammer:  // most of its damage is the smash; the electrified enemy's arcs are a little extra
-                    QueueHammerThrow(p, extra, dmg);  // the hammer rises, snaps forward and leaves your hand (StormHammer.cs)
+                case WeaponId.StormHammer:
+                    QueueHammerThrow(p, aim, extra, dmg);  // the chain's next throw (StormHammer.cs)
                     break;
                 case WeaponId.HiveCenser:  // held, never fired (HiveCenser.cs)
                 case WeaponId.StaticShock:
@@ -125,7 +125,7 @@ namespace Arena
                     HatchBees(p, dmg, extra);  // a bee at your cursor (HoneybeeStaff.cs)
                     break;
                 case WeaponId.ImpCaller:
-                    SendImps(p, BowCharge(p, p.BowShotDraw));  // a tap sends them; held to full, they merge into one big imp
+                    FireImpCaller(p, BowCharge(p, p.BowShotDraw));  // a tap throws one; held, the finger snap (ImpCaller.cs)
                     break;
                 case WeaponId.SpriteStaff:
                     // A firefly: seeds the enemy it hits, then hops on to the nearest enemy that isn't seeded (FireflyHop).
@@ -401,9 +401,9 @@ namespace Arena
             SpawnBullet(Defs.TreantSeed, m.Pos + dir * (m.Def.Radius * m.Scale), dir * SeedSpeed, 0f, SeedRange * m.Scale / SeedSpeed, SeedDamage * owner.Stats.DmgMult, m.Owner);
         }
 
-        // --- Wisp Lantern and Imp Caller: companions you send ---------------------------------------
+        // --- Wisp Lantern: companions you send (the Imp Caller's: ImpCaller.cs) -------------------------
 
-        public const float WispReach = 420f, WispSpeed = 650f, SendPick = 120f, ImpReach = 600f, ImpSpeed = 300f, ImpMergeBonus = 1.25f, SentMax = 2.5f;
+        public const float WispReach = 420f, WispSpeed = 650f, SendPick = 120f, SentMax = 2.5f;
 
         /// Homing Rounds on a sent wisp or imp: it picks an enemy up to 50% farther from your cursor a stack, and one
         /// sent at empty ground (or whose target dies) turns onto the nearest enemy within HomingRange of it.
@@ -436,57 +436,15 @@ namespace Arena
             BroadcastSound(Sfx.WispSend);  // (SpellWeaponSoundBank.cs)
         }
 
-        /// The Imp Caller: a tap sends one imp waiting by you charging at what you're aiming at. Held to full charge
-        /// (with two or more waiting), they all merge first into one big imp whose blast is all of theirs and then some.
-        void SendImps(Player p, float charge)
-        {
-            var idle = new List<Minion>();
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Imp && !m.Sent)
-                    idle.Add(m);
-            if (idle.Count == 0)
-                return;
-            if (charge >= 1f && idle.Count >= 2)
-            {
-                var big = idle[0];
-                big.Power = idle.Count * ImpMergeBonus;
-                big.Scale = 1f + 0.25f * (idle.Count - 1);
-                for (int i = 1; i < idle.Count; i++)
-                    Minions.Remove(idle[i].Id);
-                BroadcastFx(FxKind.Ring, big.Pos, big.Def.Color, 30f * big.Scale, 0.3f, Sfx.ImpMerge);
-                idle.RemoveRange(1, idle.Count - 1);
-            }
-            else
-            {
-                var one = idle[0];  // a tap sends the oldest waiting imp
-                idle.Clear();
-                idle.Add(one);
-                BroadcastSound(Sfx.ImpSend);
-            }
-            foreach (var m in idle)
-                PickGoal(p, m, ImpReach * PierceReach(p));
-        }
-
-        /// Host, each tick for a Wisp Lantern wisp or Imp Caller imp (instead of its usual moves). Returns true if it
-        /// explodes this tick (imps).
-        bool MoveSent(Minion m, Player owner, float dt)
+        /// Host, each tick for a Wisp Lantern wisp (instead of its usual moves).
+        void MoveSent(Minion m, Player owner, float dt)
         {
             var d = m.Def;
-            bool imp = m.Kind == MinionKind.Imp;
-            if (!m.Sent)
+            if (!m.Sent)  // orbiting you
             {
-                if (imp)  // waiting by you, a little behind
-                {
-                    V2 home = owner.Pos + V2.FromAngle(owner.Aim + MathX.Pi + (m.Id % 5 - 2) * 0.5f) * 36f;
-                    m.Pos += (home - m.Pos).LimitLength(d.Speed * dt);
-                    m.Aim = owner.Aim;
-                }
-                else  // orbiting you
-                {
-                    m.Ang += d.Speed * dt;
-                    m.Pos = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
-                }
-                return false;
+                m.Ang += d.Speed * dt;
+                m.Pos = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
+                return;
             }
             m.SentT += dt;
             Enemy e = null;
@@ -499,7 +457,7 @@ namespace Arena
                     m.GoalEnemy = e.Id;
             }
             bool alive = e != null;
-            if (!imp && m.Returning)
+            if (m.Returning)
             {
                 V2 slot = owner.Pos + V2.FromAngle(m.Ang) * d.OrbitRadius;
                 V2 back = slot - m.Pos;
@@ -510,24 +468,20 @@ namespace Arena
                 }
                 else
                     m.Pos += back.Normalized() * WispSpeed * dt;
-                return false;
+                return;
             }
             V2 goal = alive ? e.Pos : m.Goal;
             V2 to = goal - m.Pos;
-            float speed = imp ? ImpSpeed : WispSpeed;
             m.Aim = to.Angle;
-            m.Pos += to.LimitLength(speed * dt);
-            // What it reached: its target, or (on the way, for an imp) any enemy it runs into.
+            m.Pos += to.LimitLength(WispSpeed * dt);
             Enemy hit = null;
             foreach (var o in AllFoes(by: owner.Id))
-                if (Targetable(o) && o.Pos.CloserThan(m.Pos, o.Radius + d.Radius * m.Scale + 4f) && (imp || o == e))
+                if (Targetable(o) && o.Pos.CloserThan(m.Pos, o.Radius + d.Radius * m.Scale + 4f) && o == e)
                 {
                     hit = o;
                     break;
                 }
-            bool arrived = to.Length <= speed * dt + 2f || m.SentT > SentMax;
-            if (imp)
-                return hit != null || arrived;  // it blows up on whatever it reached
+            bool arrived = to.Length <= WispSpeed * dt + 2f || m.SentT > SentMax;
             if (hit != null)
             {
                 float dmg = owner.Weapon.Damage * owner.Stats.DmgMult * m.Power * HomingCost(owner);  // Homing Rounds trade damage for forgiveness
@@ -539,7 +493,6 @@ namespace Arena
             }
             else if (arrived)
                 m.Returning = true;  // nothing there: back it comes
-            return false;
         }
 
         // --- Ice Shards: the stockpile -----------------------------------------------------------

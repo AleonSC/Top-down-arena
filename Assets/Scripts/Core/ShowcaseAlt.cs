@@ -35,8 +35,8 @@ namespace Arena
         public static bool FiresFirst(WeaponId id, float t) =>
             id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
-        /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, Sacrifice); 0: as for its Fire.
-        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
+        /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, the Ring Dance); 0: as for its Fire.
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.RingDanceR + 40f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
@@ -82,7 +82,7 @@ namespace Arena
             { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },        // Mag Dump (7 s cooldown)
             // --- Elementalist ---
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) || Tap(t, dt, 10.5f, 3.4f) },  // Winterfall (10 s cooldown), then back
-            { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
+            { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },     // the Charged Slam (9 s cooldown)
             { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // Supernova at the cursor (8 s cooldown)
             // Chain Light: the Storm Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.
             { WeaponId.ChainLight, (g, me, t, dt) => { if (me.ChainRodT > 0f) g.ShowcaseChainLight(me); return Tap(t, dt, 10.5f, 1.5f); } },
@@ -107,7 +107,7 @@ namespace Arena
             { WeaponId.SpriteStaff, (g, me, t, dt) => Primed(t, dt, 6.5f, 2.5f, () => SeedDummies(g, me)) },  // Bloom (6 s cooldown), the dummies seeded as fireflies would
             { WeaponId.TreantRod, (g, me, t, dt) => Tap(t, dt, 8.5f, 2f) },         // Replant (8 s cooldown)
             { WeaponId.WispLantern, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // Nova (6 s cooldown)
-            { WeaponId.ImpCaller, (g, me, t, dt) => Tap(t, dt, 5.5f, 2f) },         // Sacrifice (5 s cooldown), with the imps waiting
+            { WeaponId.ImpCaller, (g, me, t, dt) => Hold(t, 12f, 3f, 2.2f) },         // the Ring Dance, held (8 s cooldown), with the imps waiting
             // The Honeybee Staff: the honey spray, held while the meter lasts.
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
             { WeaponId.TwinTessen, (g, me, t, dt) => Hold(t, 10f, 1.5f, 1.2f) },  // the Kamikaze Gust: held back, let go (9 s cooldown)
