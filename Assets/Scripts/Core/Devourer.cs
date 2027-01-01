@@ -388,8 +388,11 @@ namespace Arena
             }
             V2 dir = V2.FromAngle(s.LungeAng);
             s.LungeDone = Math.Min(s.LungeLen, s.LungeDone + DevourLungeSpeed * dt);
-            e.Pos = ClampToArena(s.LungeFrom + dir * s.LungeDone, e.Radius);
-            if (s.LungeDone < s.LungeLen)
+            V2 next = ClampToArena(s.LungeFrom + dir * s.LungeDone, e.Radius);
+            bool stopped = CoverStopsCharge(e, next);  // at Deployable Cover's plates (DeployableCover.cs): it bites there
+            if (!stopped)
+                e.Pos = next;
+            if (s.LungeDone < s.LungeLen && !stopped)
                 return;
             s.Lunging = false;
             foreach (var p in Players.Values)
