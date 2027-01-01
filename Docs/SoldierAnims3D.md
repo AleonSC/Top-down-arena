@@ -26,7 +26,7 @@ Every other ability has a move of its own, for the whole body:
 |---|---|
 | Barrier | Drops to a knee and drives a fist into the floor |
 | Roar | Curls over a drawn breath, then roars it out, chest out and arms thrown back, as long as the lion does |
-| Bulldoze | Rams with the gun held crosswise in both hands |
+| Bulldoze | Three charges: shoulder first; the gun swung right round; a flying dropkick and a hard landing (`BulldozeMoves.cs`). Without a gun to swing (the bow, bare hands): rams |
 | Fortress | Halt: the gun planted on its butt, the other palm out |
 | Juggernaut Suit | Arms out, a jolt as each plate lands, then a heavy squat |
 | Mend Pulse | A hand to the heart on the first beat, swept out to the team on the second |

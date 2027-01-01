@@ -110,6 +110,8 @@ namespace Arena
             }
             if ((p.StandOn || Seated(p)) && MovesYou(p.Slots[slot].Id))
                 return;  // planted: nothing that would carry you off
+            if (BullAgain(p, slot, target))  // Bulldoze pressed again: its next charge (no cooldown spent; Bulldoze.cs)
+                return;
             if (!consumed && p.Slots[slot].Id == AbilityId.WaterWard && WwFull(p))
                 return;  // every drop already out (WaterWard.cs)
             if (!consumed && !Consume(p, slot, true))
@@ -163,30 +165,8 @@ namespace Arena
                     CastCover(p, target, cap);  // DeployableCover.cs
                     break;
                 case AbilityId.Bulldoze:
-                {
-                    // Everything near the charge's path takes damage and is shoved aside.
-                    p.InvulnT = Math.Max(p.InvulnT, BulldozeTime + BulldozeTail);  // a short tail past the charge's end, as you land among them
-                    V2 from = p.Pos, path = target - from;
-                    float len = Math.Max(1f, path.Length);
-                    V2 dir = path / len;
-                    foreach (var e in AllFoes(by: p.Id))
-                    {
-                        float along = Math.Max(0f, Math.Min(len, (e.Pos.X - from.X) * dir.X + (e.Pos.Y - from.Y) * dir.Y));
-                        V2 closest = from + dir * along;
-                        if (e.Pos.FartherThan(closest, e.Radius + 30f))
-                            continue;
-                        HurtEnemy(e, BulldozeDamage * s.DmgMult * s.BulldozeMult, p.Id);
-                        Daze(e);  // can't hit back for a split second (Daze.cs)
-                        if (!Heavy(e))
-                        {
-                            ShoveFrom(e, closest, 70f, dir.Orthogonal());  // slides (Knock.cs)
-                        }
-                    }
-                    if (cap)
-                        EraseAlong(from, target, 60f);
-                    BroadcastFx(FxKind.Ring, target, new Rgba(0.5f, 0.75f, 1f), 60f, 0.35f, Sfx.BulldozeCharge);  // (SoldierAbilitySoundBank.cs)
+                    CastBull(p, target, pw, cap);  // the first of its three charges (Bulldoze.cs)
                     break;
-                }
                 case AbilityId.Adrenaline:
                     Adrenaline(p, target, cap, pw);  // Adrenaline.cs
                     break;
