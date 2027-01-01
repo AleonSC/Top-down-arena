@@ -7,8 +7,8 @@ namespace Arena
     /// (DrawAirMark) while hits on it count for more, and dust as it leaves the floor and as it comes down (LaunchSeen).
     public partial class ArenaApp
     {
-        /// How high (px) an enemy is off the floor: thrown up, on a Greatsword's blade (GreatswordMoves.cs), on top of a low wall (LowWalls.cs), or hovering out of a squad's hatch (FloorShaftLook.cs).
-        float LiftOf(Enemy e) => hopOn == e ? hopUp : SgGrips(e) ? SgLift(e) : Mathf.Max(Game.AirHeight(e), Mathf.Max(Mathf.Max(Mathf.Max(OaLift(e), SgLift(e)), Mathf.Max(GfLift(e), BfLift(e))), game.LowWallLift(e)));
+        /// How high (px) an enemy is off the floor: thrown up, on a Greatsword's blade (GreatswordMoves.cs) or a Lance's point (LanceFxLook.cs), on top of a low wall (LowWalls.cs), or hovering out of a squad's hatch (FloorShaftLook.cs).
+        float LiftOf(Enemy e) => hopOn == e ? hopUp : SgGrips(e) ? SgLift(e) : Mathf.Max(Mathf.Max(Game.AirHeight(e), LnLift(e)), Mathf.Max(Mathf.Max(Mathf.Max(OaLift(e), SgLift(e)), Mathf.Max(GfLift(e), BfLift(e))), game.LowWallLift(e)));
 
         static readonly Rgba AirGold = CrtStyle.Gold.ToRgba(1f);
         const float AirLimp = 0.22f;  // how much of a body's stiffness (Bodies.cs Flinch) it keeps in the air

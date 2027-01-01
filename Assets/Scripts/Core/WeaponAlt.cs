@@ -58,8 +58,7 @@ namespace Arena
         public const byte HeatDump = 55;          // Rail Beam: heat dump
         public const byte ArcCannon = 56;         // Static Shock: Arc Cannon
         public const byte Scatter = 57;           // Bow: scatter (BowFocus.cs)
-        public const byte RendOn = 58;            // Halberd: Ground Rend, the blade down
-        public const byte RendOff = 59;           // Halberd: Ground Rend let go (the crack erupts)
+        public const byte HbStance = 58;          // Halberd: stance, by Hook or Whirl
         public const byte Bolt = 60;              // Living Bolt
         public const byte Ravager = 61;           // Blood Ravager
         public const byte Needles = 62;           // Needle Swarm
