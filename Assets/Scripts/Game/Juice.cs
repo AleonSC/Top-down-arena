@@ -615,6 +615,8 @@ namespace Arena
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             if (fx.Kind == FxKind.Meteor)
                 MeteorFeel(fx, me);  // MeteorLook.cs
+            if (fx.Kind == FxKind.ImpBurst)
+                ImpBurstFeel(fx, me);  // ImpCallerLook.cs
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
             if (fx.Kind == FxKind.BothBarrels)

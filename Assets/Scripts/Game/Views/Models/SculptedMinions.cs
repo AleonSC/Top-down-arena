@@ -87,6 +87,7 @@ namespace Arena
                 case MinionKind.Hydra: case MinionKind.Treant: case MinionKind.Fairy: case MinionKind.Grimoire: case MinionKind.Nimbus: case MinionKind.Sprite: case MinionKind.Wisp:
                     return MathX.Pi / 2f;
                 case MinionKind.Turret: return msGunAng;
+                case MinionKind.Imp: return icNow != null ? icNow.Face : m.Aim;  // (ImpCallerLook.cs)
                 case MinionKind.ThrownScythe: return t * 18f + m.Id;
                 case MinionKind.OrbitShard: return m.Wind > 0.4f && m.Wind < 0.6f ? m.Aim + t * 24f + m.Id : m.Aim;  // (flung: spinning)
             }

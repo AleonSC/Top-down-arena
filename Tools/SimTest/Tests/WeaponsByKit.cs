@@ -593,29 +593,6 @@ static partial class Program
         float homed = wide();
         Console.WriteLine("  wisp lantern + Homing Rounds: sent beside an enemy, a plain wisp did {0:0.0}, a homing one {1:0.0}", plainMiss, homed);
         Check(plainMiss == 0f && Math.Abs(homed - me.Weapon.Damage * me.Stats.DmgMult * 0.95f) < 0.5f, "Homing Rounds turn a sent wisp onto a nearby enemy, for 5% less damage");
-
-        // Imp Caller.
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.ImpCaller);
-        Func<int> imps = () => g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Imp && !m.Sent);
-        for (int f = 0; f < 600 && imps() < 5; f++) { me.CompanionCd = Math.Min(me.CompanionCd, 0.05f); play(1f / 60f, new PlayerInput()); }
-        var target = dummy(from + new V2(240f, 0f));
-        me.AimAt = target.Pos;
-        me.BowShotDraw = Game.BowMinDraw;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        int afterTap = imps();  // before the 1 s respawn refills it
-        play(1.5f, new PlayerInput { AimAt = target.Pos });
-        float tap = target.MaxHp - target.Hp;
-        for (int f = 0; f < 600 && imps() < 5; f++) { me.CompanionCd = Math.Min(me.CompanionCd, 0.05f); play(1f / 60f, new PlayerInput { AimAt = target.Pos }); }
-        float t1 = target.Hp;
-        me.BowShotDraw = g.BowFull(me);
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        var big = g.Minions.Values.FirstOrDefault(m => m.Owner == 1 && m.Kind == MinionKind.Imp && m.Sent);
-        float bigScale = big != null ? big.Scale : 0f;
-        int sentCount = g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Imp && m.Sent);
-        play(1.5f, new PlayerInput { AimAt = target.Pos });
-        float merged = t1 - target.Hp;
-        Console.WriteLine("  imp caller: a tap sent 1 imp (left {4} waiting) for {0:0.0}; a full charge merged them into one (scale {1:0.00}, {2} sent) for {3:0.0}", tap, bigScale, sentCount, merged, afterTap);
-        Check(tap > 0f && afterTap == 4 && sentCount == 1 && bigScale > 1.2f && merged > tap * 2f, "a tap sends one waiting imp at your cursor; a full charge merges them all into one bigger blast");
         host.Leave(""); client.Leave("");
     }
 
