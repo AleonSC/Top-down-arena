@@ -7,7 +7,7 @@ Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the gam
 - **No stances on this one: one chain and a strong Alt.**
 
 ## Mockup: the pick page
-PAGE_LINK. Picks are in its db (`picks`): `alt-god`, `alt-storm`, `alt-slam`, `alt-bolt` or `today` (the Alt), `chain-throws` (the chain built).
+<https://claude.ai/artifact/FiJWVQig3yjakiLn18ZFMU>. Picks are in its db (`picks`): `alt-god`, `alt-storm`, `alt-slam`, `alt-bolt` or `today` (the Alt), `chain-throws` (the chain built).
 Clips: `Tools/Preview/stormmock.sh 1 <clip> ...`; `today` is played by the game, the rest is acted out.
 **Damage and times are first guesses**; none of them is in the clips. Today: a throw 40 every 0.7 s; Alt, Thunder Slam, 40 in 280 px every 6 s.
 
