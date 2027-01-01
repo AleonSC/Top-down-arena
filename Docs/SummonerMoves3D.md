@@ -21,7 +21,7 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 | Hive Censer | swung round as it pours | hoisted, round, cast at them |
 | Wolf Whistle | at the lips, the chest behind each blast | a long howl at the sky |
 | Wisp Lantern | each wisp waved off with the free hand | hoisted, round once, arms thrown open |
-| Imp Caller | both hands gather overhead; a jab, or all of it thrown | arms crossed, torn apart |
+| Imp Caller | an imp slung off the free hand; held, that hand goes up and snaps its fingers | both arms up, conducting the dance; flung open at the enemies |
 | Honeybee Staff | a stir and a tap a bee | a hose, held down with both hands |
 
 - **Each of the 23 abilities and ultimates has its own gesture** (`SmCasts`), with any weapon. Iron Armadillo has none: its ball hides you.

@@ -413,6 +413,7 @@ namespace Arena
                 DrawMinion(minion, t);
                 PvFloor();
             }
+            DrawImpRings(t);  // the Ring Dance's ring of fire (ImpCallerLook.cs)
             SweepCloneWalls();  // CloneWallLook.cs
             SweepGolemWalls(t);  // GolemWallLook.cs
             DrawFrenzyMinions(t);  // Alpha Call's frenzied minions (AbilityLooks.cs)

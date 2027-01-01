@@ -1261,7 +1261,7 @@ namespace Arena
                     aimAt = nearest.Pos;
                     me.Aim = (aimAt - me.Pos).Angle;
                 }
-                firing = !me.Downed && (!ChargeWeapon(me.Weapon.Id) || MathX.Fmod(botT, 1.2f) < 1f);  // charge weapons: charge, then let go
+                firing = !me.Downed && (me.Weapon.Id == WeaponId.ImpCaller ? BotImpFire(me, nearest != null) : !ChargeWeapon(me.Weapon.Id) || MathX.Fmod(botT, 1.2f) < 1f);  // charge weapons: charge, then let go
                 for (int i = 0; i < held.Length; i++)
                     held[i] = MathX.Fmod(botT + i * 1.3f, 4f) < 0.1f;
             }

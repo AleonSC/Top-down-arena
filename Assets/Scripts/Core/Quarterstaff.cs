@@ -106,8 +106,8 @@ namespace Arena
 
         readonly List<Bullet> staffBatted = new List<Bullet>();
 
-        /// Enemy bullets in a ring (big orbs too, never red aimed shots) batted straight out from its centre as your holy shots.
-        int DeflectInCircle(Player p, V2 at, float radius)
+        /// Enemy bullets in a ring (big orbs too, never red aimed shots) batted straight out from its centre as your own shots of `kind`.
+        int DeflectInCircle(Player p, V2 at, float radius, byte kind = Defs.HolyShot)
         {
             var hit = staffBatted;
             hit.Clear();
@@ -119,7 +119,7 @@ namespace Arena
                 KillBullet(b.Id);
                 V2 away = b.Pos - at;
                 away = away.IsZero ? V2.FromAngle(p.Aim) : away.Normalized();
-                SpawnBullet(Defs.HolyShot, b.Pos, away * DeflectSpeed, 0f, 1f, DeflectDamage * p.Stats.DmgMult, p.Id);
+                SpawnBullet(kind, b.Pos, away * DeflectSpeed, 0f, 1f, DeflectDamage * p.Stats.DmgMult, p.Id);
             }
             return hit.Count;
         }
