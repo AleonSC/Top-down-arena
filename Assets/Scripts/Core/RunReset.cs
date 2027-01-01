@@ -77,7 +77,7 @@ namespace Arena
             strawDollLocalCd = 0f;
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
-            boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
+            boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;
             hamBatLocalCd = hiveLocalCd = hookLocalCd = vaultLocalCd = lanceSwitchT = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = searLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodEbbLocalCd = nodSurgeLocalCd = nodSwitchLocalCd = nunFallLocalCd = nunRotorLocalCd = nunSwitchLocalCd = toriiLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = rivetLocalCd = ringDanceCdLocal = scatLocalCd = 0f;

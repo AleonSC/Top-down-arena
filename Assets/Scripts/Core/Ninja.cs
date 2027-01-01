@@ -20,8 +20,6 @@ namespace Arena
         public const float KatanaIdleReset = 1f;    // the combo starts over after this long without a move
         public const float KatanaExtraMult = 0.6f;  // +1: Engetsu and the dash strike once more at this; also +2 caltrops and a 25% wider Burst
         public const float KatanaSlashHold = 0.012f, KatanaDashHold = 0.02f, KatanaMoonHold = 0.045f, KatanaHoldPer = 0.005f;  // your own hits' hit-pause: the picture holds this long; Engetsu's and the dash's this much more per extra enemy (up to 3 more)
-        public const float FumaReach = 380f, FumaWidth = 110f;  // a Fuma Shuriken's loop: this far out in front of you, this far either side (its Life is one lap)
-        public static float FumaSize(int i) => 1f + 0.15f * (i / 2);  // the i-th one thrown loops this much wider (every second pair, a little more)
         const float StepRange = 450f, StepDamage = 80f;
         public const float ShadowStepFxTime = 1f;
         V2? StepFrom;  // where the caster stood when they pressed Shadow Step (set around HostAbility; null: use their position)
@@ -52,23 +50,8 @@ namespace Arena
                     FireBoStaff(p, aim, dmg, extra);  // the stance's next step (BoStaff.cs)
                     break;
                 case WeaponId.FumaShuriken:
-                {
-                    if (p.FumaStance == 1)
-                    {
-                        FireFumaOrbit(p, aim, dmg);  // the Orbit stance: Lash, Lash, Cyclone (FumaOrbit.cs)
-                        break;
-                    }
-                    // A giant star thrown in an oval loop out in front of you and back, cutting through everything.
-                    // Each extra one loops the other way, and every second pair loops a little wider.
-                    V2 front = V2.FromAngle(aim);
-                    for (int i = 0; i <= extra; i++)
-                    {
-                        float s = i % 2 == 0 ? 1f : -1f, size = FumaSize(i);
-                        V2 vel = front.Orthogonal() * (-s * FumaWidth * size * PierceReach(p) * p.Stats.FumaLoopMult * MathX.Tau / w.Life);  // (Long Loop: a bigger oval)  // it sets off sideways (FumaTurn); Piercing Rounds widen the loop
-                        SpawnBullet(Defs.FumaStar, p.Pos, vel, s, w.Life, w.Damage * dmg, p.Id).Pierce += 99;
-                    }
+                    FireFuma(p, aim, dmg);  // the next step of its stance's chain (FumaOrbit.cs)
                     break;
-                }
                 case WeaponId.AcupunctureNeedles:
                     break;  // its chain goes from TickPincushion, never from FireVolley (AcupunctureNeedles.cs)
                 case WeaponId.SpiritFan:
@@ -208,8 +191,8 @@ namespace Arena
                 Desc = "Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.\n\nAlternative Fire: Dragnet: haul everyone in front of you to your feet." },
             new WeaponDef { Id = WeaponId.BoStaff, Range = (g, p, w, x) => MeleeReach(p, BoRangeOf(p) + w.Grow * x), BotAlt = BoStaffBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Damage = 16f, Reach = 122f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +15% damage on every move", Name = "Bo Staff", FireInterval = 0.47f,
                 Desc = "Primary Fire: A staff with two four-step combo stances: quick strikes all round you, or long heavy ones down a line.\n\nAlternative Fire: Switch stance with a strike: swing round the planted staff with both feet, or run them back behind it (5 s cooldown each way; in between, it only switches)." },
-            new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaSize(x) * p.Stats.ShotSpeedMult * PierceReach(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Life = 1.1f, Damage = 39f, BotRange = 300f, ExtraDesc = "+1 shuriken, looping the other way", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
-                Desc = "Primary Fire: A giant star thrown in a loop that cuts everything both ways.\n\nAlternative Fire: Switch to the Orbit stance: the star circles you, cutting small shots, and Fire lashes it out." },
+            new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaThrowFar(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Damage = 39f, BotRange = 280f, ExtraDesc = "+1 shuriken (up to 4): thrown out to the side, or on the same wire for +25% damage", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
+                Desc = "Primary Fire: A giant star thrown in a chain of four, cutting everything out and back.\n\nAlternative Fire: Change stance with a move: Reel In hauls them to your feet and puts the star on a wire round you; Fling Off throws them back out." },
             new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)", Name = "Nodachi", FireInterval = 0.3f,
                 Desc = "Primary Fire: A tall katana with two four-step combo stances: wide sweeps, or quick moves that block.\n\nAlternative Fire: Switch stance with a cut: hop back into guard, or dash through them into the storm (5 s cooldown each way; in between, it only switches)." },
             // Healer
@@ -283,7 +266,7 @@ namespace Arena
                 Apply = s => { s.BoKnockMult += 0.4f; s.BoFinishMult += 0.3f; } },
             new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 1, Name = "Star Thief", Desc = "A perfect parry in the Fuma Shuriken's Orbit stance keeps the shot as a small star circling you (up to 5); they fly back at whoever fired them",
                 Apply = s => s.StarThief = true },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 2, Name = "Long Loop", Desc = "The Fuma Shuriken's thrown loop reaches 20% farther, and its Orbit circle is 20% wider",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 2, Name = "Long Loop", Desc = "The Fuma Shuriken's throws reach 20% farther, and its Orbit circle is 20% wider",
                 Apply = s => { s.FumaLoopMult += 0.2f; s.FumaOrbitMult += 0.2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AcupunctureNeedles }, MaxStacks = 2, Name = "Potent Dose", Desc = "The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder",
                 Apply = s => { s.DoseMult += 0.3f; } },
@@ -864,18 +847,11 @@ namespace Arena
                 return;
             }
             fumaSwitchLocalCd -= dt;
-            if (me.Weapon.Id == WeaponId.FumaShuriken && pressed && fumaSwitchLocalCd <= 0f && !me.Downed && me.StunT <= 0f)
+            fumaReelLocalCd = Math.Max(0f, fumaReelLocalCd - dt);
+            fumaFlingLocalCd = Math.Max(0f, fumaFlingLocalCd - dt);
+            if (me.Weapon.Id == WeaponId.FumaShuriken && pressed && fumaSwitchLocalCd <= 0f && !me.Downed && me.StunT <= 0f && !me.Parrying)
             {
-                fumaSwitchLocalCd = FumaSwitchCd;  // the Fuma Shuriken's stance switch (FumaOrbit.cs)
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.FumaStance, aimAt);
-                else
-                {
-                    var fsw = Proto.Begin(Msg.WeaponDash);
-                    fsw.Write(WeaponAlt.FumaStance);
-                    fsw.Write(aimAt);
-                    session.SendToHost(Proto.End(fsw));
-                }
+                LocalFumaSwitch(me, aimAt);  // the Fuma Shuriken's stance switch (FumaOrbit.cs)
                 return;
             }
             if (me.Downed || DashT > 0f || me.StunT > 0f)
@@ -1063,7 +1039,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.FumaStance)
             {
-                HostFumaSwitch(p);  // Throw stance to Orbit and back (FumaOrbit.cs)
+                HostFumaSwitch(p);  // Reel In or Fling Off, into the other stance (FumaOrbit.cs)
                 return;
             }
             if (kind == WeaponAlt.PullOn || kind == WeaponAlt.PullOff)
@@ -1340,29 +1316,9 @@ namespace Arena
             foreach (var z in Zones.Values)
                 if (z.Kind == ZoneKind.SmokeBomb)
                     smokes.Add(z);
-            foreach (var b in Bullets.Values)
-                if (b.Kind == Defs.FumaStar)
-                    FumaTurn(b, dt);
             TickGreatStars(dt);  // the Great Star under its rider (GreatStar.cs)
             TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (SkipStars.cs)
             TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
-        }
-
-        /// A Fuma Shuriken's loop is an oval through where it was thrown: at a time t into the lap (angle a = Tau t / lap)
-        /// its velocity is M(a) V0, where V0 is the sideways velocity it set off with and M(a) = cos a + k sin a R turns it
-        /// toward the front (R: a quarter turn, the way its AngVel's sign says; k: how much longer the oval is than wide).
-        /// M is a scaled rotation, so V0 comes back from the velocity it has now: host and clients follow the same oval
-        /// from what they already know. (Its AngVel is only that sign: MoveBullets doesn't turn it.)
-        void FumaTurn(Bullet b, float dt)
-        {
-            float lap = Math.Max(0.01f, b.Life0), k = FumaReach * 0.5f / FumaWidth, s = b.AngVel >= 0f ? 1f : -1f;
-            float a0 = MathX.Tau * (lap - b.Life) / lap, a1 = MathX.Tau * (lap - b.Life + dt) / lap;
-            float c = (float)Math.Cos(a0), sn = k * (float)Math.Sin(a0);
-            V2 v0 = (b.Vel * c - b.Vel.Orthogonal() * (s * sn)) / (c * c + sn * sn);
-            float c1 = (float)Math.Cos(a1), sn1 = k * (float)Math.Sin(a1);
-            b.Vel = v0 * c1 + v0.Orthogonal() * (s * sn1);
-            if (a0 < MathX.Pi && a1 >= MathX.Pi)
-                b.LastHit = b.PrevHit = 0;  // at the far end: it can cut the same enemy again on the way back
         }
 
         // --- Timed effects ---------------------------------------------------------------
@@ -1444,7 +1400,7 @@ namespace Arena
             }
             TickStrawDolls(dt);  // StrawDoll.cs: the stabs
             TickKusari(dt);  // Kusarigama.cs: the string's place, the move playing, the Dragnet's haul
-            TickFuma(dt);    // FumaOrbit.cs: the Fuma Shuriken's Orbit stance
+            TickFuma(dt);    // FumaOrbit.cs: the Fuma Shuriken's moves and its circle
             clones.Clear();
             foreach (var m in Minions.Values)
                 if (m.Kind == MinionKind.ShadowClone || m.Kind == MinionKind.ShadowCloneWall)

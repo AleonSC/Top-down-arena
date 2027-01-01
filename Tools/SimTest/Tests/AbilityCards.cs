@@ -436,10 +436,10 @@ static partial class Program
         float bo0 = bospin(0), bo1 = bospin(1);
         Check(near(bo1 / bo0, 1.3f, 0.01f) && near(me.Stats.BoKnockMult, 1.4f, 0.001f), "Iron Bo: Heaven Pillar hits 30% harder and the stance changes push 40% farther");
 
-        Func<int, float> fuma = n => { arm(WeaponId.FumaShuriken, "Long Loop", n); me.FumaStance = 0; g.Bullets.Clear(); fireN(); var b = g.Bullets.Values.First(x => x.Kind == Defs.FumaStar); return b.Vel.Length; };
+        Func<int, float> fuma = n => { arm(WeaponId.FumaShuriken, "Long Loop", n); me.FumaStance = 0; fireN(); float d = Game.FumaPose(me, me.FumaMoveAt + 0.36f / me.FumaRate, 0, 1).Length; me.FumaMove = 0; return d; };
         float fu0 = fuma(0), fu1 = fuma(1);
         float or1 = Game.FumaR(me);
-        Check(near(fu1 / fu0, 1.2f, 0.001f) && near(or1 / Game.FumaOrbitR, 1.2f, 0.001f), "Long Loop: the thrown loop is 20% bigger and the Orbit circle 20% wider");
+        Check(near(fu1 / fu0, 1.2f, 0.001f) && near(or1 / Game.FumaOrbitR, 1.2f, 0.001f), "Long Loop: the throws go 20% farther and the Orbit circle is 20% wider (" + fu0 + " -> " + fu1 + ")");
         g.Bullets.Clear();
 
         var palmThrust = typeof(Game).GetMethod("PalmThrust", flags);

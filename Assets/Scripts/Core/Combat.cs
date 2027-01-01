@@ -423,7 +423,7 @@ namespace Arena
             bool wellsUp = wells.Count > 0;
             bool lensUp = PrepareLenses();  // the Singularity's Lenses (Infall.cs)
             V2 wind = HeraldWind(WindDrift);  // the Storm Herald's Gale bends every bullet (Herald.cs)
-            PrepareNinjaBullets(dt);  // Smoke Bombs and Fuma Shuriken loops (Ninja.cs)
+            PrepareNinjaBullets(dt);  // Smoke Bombs and the stars that fly a path (Ninja.cs)
             GatherDilators();  // Time Dilation (BossPerks.cs)
             PrepareWyvGales();  // the Wyvern Staff's gales slow enemy shots (WyvernStaff.cs)
             PrepareOracles();  // a Tortoise Oracle's circle slows enemy shots (TortoiseOracle.cs)
@@ -441,7 +441,7 @@ namespace Arena
                 b.HasPrev = true;
                 if (held && !InCellZone(b.Pos))
                     continue;  // shots in the arena hold still
-                if (b.AngVel != 0f && b.Kind != Defs.FumaStar)  // a Fuma Shuriken's AngVel only says which way it loops (Ninja.cs)
+                if (b.AngVel != 0f)
                     b.Vel = b.Vel.Rotated(b.AngVel * dt);
                 if (b.Homing > 0f)
                     Steer(b, dt);
