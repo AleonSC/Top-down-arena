@@ -7,7 +7,7 @@ Status: **mockup** (Jan 1): waiting for the owner's picks. Nothing is in the gam
 - Close a loop and it traps for 3.5 s. Alt, Ignite: sealed loops burn for 40 a second over 3 s.
 
 ## Mockup: the pick page
-PICKPAGE
+<https://claude.ai/artifact/7dFtypQw9Dk6Pe23W2dy9k>
 Picks are in the page's db, collection `picks`. Clips: `Tools/Preview/chalkmock.sh 1 <id> ...`; `today` and `today-alt` are played by the game,
 the rest is acted out. **Numbers are first guesses.**
 
