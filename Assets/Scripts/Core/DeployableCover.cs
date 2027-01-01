@@ -11,12 +11,13 @@ namespace Arena
     ///   The row is one `ZoneKind.Cover` zone: Pos its middle, Aim the way it faces, Bones each plate's health (255 whole, 0 gone), BoltsLeft the
     ///     marches it has left, Marched its own age when it last set off (all replicated); BoneHp and BoneMax the host's numbers.
     ///   Each plate by itself: `CoverStands` says whether plate i is up and where. Enemy bullets that touch one stop there and wear it (CoverStops, from
-    ///     the enemy-bullet loop in Combat.cs); enemies can't walk through it (KeepOffCovers); your team's shots and bodies pass.
+    ///     the enemy-bullet loop in Combat.cs); enemies can't walk through it (KeepOffCovers), and a boss or
+    ///     a Heavy that comes up against one rings it and rocks back, once a touch (CoverTouched); your team's shots and bodies pass.
     ///   A plate that would come up in a wall, a crate or a pit, or behind a wall, doesn't (`CoverFits`): the row is shorter, and a march drops the
     ///     plates it takes into one. With no room for any, the key does nothing and nothing is spent.
     ///   At most CoverMax rows a player: one more folds away the oldest; all of them fold when the fight ends.
     /// Mastered: CoverHpMastered a plate and CoverCdMastered of the cooldown. Its Rare card Reinforced Plating adds Stats.CoverHpMult and CoverExtra (one
-    /// more row). Effects: FxKind.CoverRise (a row setting off), CoverToss (somebody thrown), CoverHit (a shot ringing off a plate), CoverBreak (one bursting apart), CoverFold
+    /// more row). Effects: FxKind.CoverRise (a row setting off), CoverToss (somebody thrown), CoverHit (a shot, or somebody heavy, ringing off a plate), CoverBreak (one bursting apart), CoverFold
     /// (plates sinking away). The look: Game/Views/Models/RampartMoves.cs, Game/DeployableCoverLook.cs.
     public partial class Game
     {
@@ -32,6 +33,7 @@ namespace Arena
         public const float CoverReach = 200f;                        // you march a row whose nearest plate is this near
         public const float CoverDamage = 40f, CoverAir = 0.62f, CoverThrow = 78f;  // thrown to this far past the plate
         public const float CoverHitAhead = 46f;                      // it catches whoever is this far ahead of it, and CoverStep behind
+        public const float CoverBump = 40f;                          // the push a boss or a Heavy walking into a plate rocks back from (RockBack.cs)
         public const float CoverLife = 3600f, CoverRiseFx = 1.3f, CoverTossFx = 0.5f;  // (an hour: as good as for good, and still fine enough to time a march by)
         const float CoverSlack = 0.15f;                              // the host takes a press this much sooner (it may have bunched up on the way)
 
@@ -355,6 +357,7 @@ namespace Arena
                 HurtEnemy(e, CoverDamage * z.DmgMult, z.Owner);
                 BroadcastFx(FxKind.CoverToss, e.Pos, new V2(z.Owner, 0f), z.Def.Color, face, CoverTossFx, Sfx.None);
                 RockBack(e, dir * Math.Max(12f, CoverThrow - l.X));  // (only the ones too heavy to throw)
+                e.CoverTouchAt = e.T;  // (that was its touch)
                 if (e.Hp <= 0f || StaysDown(e))
                     continue;
                 Launch(e, CoverAir, again: true);
@@ -400,9 +403,36 @@ namespace Arena
                         continue;
                     foreach (var e in Enemies.Values)
                         if (!Airborne(e) && Targetable(e) && CoverTouches(at, face, e.Pos, e.Radius))
+                        {
+                            if (Heavy(e) && !OffTheFloor(e) && NewTouch(e, ref e.CoverTouchAt))
+                                CoverTouched(z, e);
                             PushOffPlate(e, at, face);
+                        }
                 }
             }
+        }
+
+        /// Somebody too heavy to throw has walked into the row: the plate nearest them rings, and they rock back off it.
+        void CoverTouched(Zone z, Enemy e)
+        {
+            int on = -1;
+            float near = float.MaxValue;
+            V2 hit = z.Pos;
+            for (int i = 0; i < CoverPlates; i++)
+            {
+                if (!CoverStands(z, i, out V2 at, out float face))
+                    continue;
+                V2 by = at + CoverAcross(V2.FromAngle(face)) * Math.Max(-CoverHalf, Math.Min(CoverHalf, CoverLocal(at, face, e.Pos).Y));  // (where on it is nearest)
+                float d = by.DistanceTo(e.Pos);
+                if (d < near)
+                {
+                    near = d; on = i; hit = by;
+                }
+            }
+            if (on < 0)
+                return;
+            BroadcastFx(FxKind.CoverHit, hit, new V2(z.Id, on), z.Def.Color, 14f, 0.3f, Sfx.Clang);
+            RockFrom(e, hit, CoverBump);
         }
 
         /// The nearest spot clear of the plate; a heavy or a boss it came up under is eased there.

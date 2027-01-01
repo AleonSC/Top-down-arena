@@ -16,7 +16,6 @@ namespace Arena
     {
         public const float BarrierShove = 60f;  // px past the edge an enemy caught inside at the cast is thrown
         public const float BarrierBump = 40f, BarrierBumpEvery = 0.35f;  // an enemy walking into it bounces back this far, at most this often
-        public const float BarrierTouchRest = 0.6f;  // s one too heavy to hold has to be clear of it before coming back into it shows again
         public const float BarrierPushFx = 0.45f;  // FxKind.BarrierPush's life
         public const float BarrierBlastBase = 40f, BarrierBlastShare = 0.5f, BarrierBlastMost = 160f, BarrierBlastPast = 95f, BarrierBlastShove = 110f;
         public const float BarrierPressAfter = 0.35f;  // it can't go off sooner than this after the cast (a double tap)
@@ -87,11 +86,7 @@ namespace Arena
         /// One too heavy to hold is in the bubble, or against it: the first tick of it ripples, clangs and rocks it back.
         void BarrierTouched(Player p, Enemy e, V2 dir, float r)
         {
-            if (OffTheFloor(e))
-                return;
-            bool again = e.T - e.BarrierBumpAt < BarrierTouchRest;
-            e.BarrierBumpAt = e.T;
-            if (again)
+            if (OffTheFloor(e) || !NewTouch(e, ref e.BarrierBumpAt))
                 return;
             BarrierPushAt(p, e, dir, r, true);
             RockBack(e, dir * BarrierBump);

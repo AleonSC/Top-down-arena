@@ -47,8 +47,11 @@ namespace Arena
                 float flash = 0f;
                 if (fxOn)
                     foreach (var fx in FxOf(FxKind.CoverHit))
-                        if (fx.T < 0.09f && Mathf.RoundToInt(fx.Pos2.X) == z.Id && Mathf.RoundToInt(fx.Pos2.Y) == i)
-                            flash = Mathf.Max(flash, 0.5f * (1f - fx.T / 0.09f));
+                    {
+                        float most = fx.Radius > 12f ? 0.9f : 0.5f, time = fx.Radius > 12f ? 0.2f : 0.09f;  // (a boss walking into it, against a shot)
+                        if (fx.T < time && Mathf.RoundToInt(fx.Pos2.X) == z.Id && Mathf.RoundToInt(fx.Pos2.Y) == i)
+                            flash = Mathf.Max(flash, most * (1f - fx.T / time));
+                    }
                 if (Game.CoverMoved(z) && t < CoverGone - Game.CoverSink)
                 {
                     V2 was = Game.CoverPlate(Game.CoverWas(z), z.Aim, i, out float old);
