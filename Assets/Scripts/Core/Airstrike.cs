@@ -59,25 +59,34 @@ namespace Arena
             return t1 > t0;
         }
 
+        /// The jet's lane for a flare at `target` thrown from `from` (facing `face`, used if the flare is at your feet): `a` where it comes in,
+        /// `b` where it leaves, `at` the flare's place on it. `second`: the mastered second wall's. The cast and its ghost (AimPickLook.cs) both use it.
+        public bool AirLane(V2 from, float face, V2 target, bool second, out V2 at, out V2 a, out V2 b)
+        {
+            at = ClampToArena(target, AirEdgeInset);
+            V2 aim = at - from;
+            aim = aim.Length < 1f ? V2.FromAngle(face) : aim.Normalized();
+            if (second)
+                at = ClampToArena(at + aim * AirSecondGap, AirEdgeInset);
+            return ClipToArena(at, aim.Orthogonal(), out a, out b);
+        }
+
         void CastAirstrike(Player p, V2 target, bool cap, float pw)
         {
-            V2 aim = target - p.Pos;
-            aim = aim.Length < 1f ? V2.FromAngle(p.Aim) : aim.Normalized();
             float dmg = AirBombDamage * p.Stats.DmgMult * pw, radius = AirBombRadius * p.Stats.GrenadeRadiusMult;
-            AddAirRun(p, target, aim, 0f, true, dmg, radius, pw);
+            AddAirRun(p, target, false, dmg, radius, pw);
             if (cap)
-                AddAirRun(p, ClampToArena(target + aim * AirSecondGap, AirEdgeInset), aim, -AirSecondDelay, false, dmg, radius, pw);
+                AddAirRun(p, target, true, dmg, radius, pw);
             BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.36f, 0.26f), 22f, 0.25f, Sfx.AirstrikeCall);  // the radio call and the flare (SoldierAbilitySoundBank.cs)
         }
 
-        void AddAirRun(Player p, V2 at, V2 aim, float t, bool flare, float dmg, float radius, float pw)
+        void AddAirRun(Player p, V2 target, bool second, float dmg, float radius, float pw)
         {
-            V2 across = aim.Orthogonal(), a, b;
-            if (!ClipToArena(at, across, out a, out b))
+            if (!AirLane(p.Pos, p.Aim, target, second, out V2 at, out V2 a, out V2 b))
                 return;
             airRuns.Add(new AirRun
             {
-                Owner = p.Id, From = a, To = b, Flare = at, T = t, WithFlare = flare, Dmg = dmg, Radius = radius,
+                Owner = p.Id, From = a, To = b, Flare = at, T = second ? -AirSecondDelay : 0f, WithFlare = !second, Dmg = dmg, Radius = radius,
                 FireDmg = AirFireDps * AirFireTick * p.Stats.DmgMult * pw
             });
         }
