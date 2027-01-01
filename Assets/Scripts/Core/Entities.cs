@@ -92,6 +92,9 @@ namespace Arena
         DiveHit,
         DiveReset,
         DiveRush,
+        DollBind,  // the Straw Doll: an enemy bound to it (Pos = it, Pos2 = (whose doll, its id), Radius = its size; Core/StrawDoll.cs, Game/Views/Models/NeedleMoves.cs)
+        DollStab,  // ...a stab (Pos = the player, for the last one the doll on the floor; Pos2 = (their id, which), Radius = their aim)
+        DollWisp,  // ...healing on its way (Pos = from, Pos2 = (to whose id, which wisp))
         DomainEnd,  // DomainEnd: My Domain ending, the clock snapping shut (Radius = its reach; Core/MyDomain.cs, Game/MyDomainLook.cs)
         DomainHit,  // DomainHit: an enemy's stored hits landing as My Domain ends (Radius = the damage, Pos = the enemy)
         DomainSand,  // DomainSand: a frozen enemy shot crumbling to sand as My Domain ends
@@ -197,7 +200,9 @@ namespace Arena
         MoonHowl,  // ...its Alt (Pos2.X = whose, Radius = how far it stuns, Dur: until the moon has gone)
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
         NadeBlast,  // a Grenade Launcher's blast (Pos2.X its owner, Pos2.Y which: Game.NadeSkip, NadeLast, NadeRain, NadeRainLast; Radius its reach; Game/Views/Models/NadeMoves.cs)
-        NeedleBurst,  // NeedleBurst: Acupuncture Needles coming out of a body at once (Pos = it, Pos2 = (0 Meridian Open on a player / 1 Pressure Point on an enemy, its id), Radius = its size, Color = jade or blood; Core/AcupunctureNeedles.cs, Game/AcupunctureLook.cs)
+        NeedleBurst,  // the Acupuncture Needles' palm thrust driving them out of an enemy (Pos = it, Pos2 = the thrust, Radius = how many * 1000 + its size; Core/AcupunctureNeedles.cs, Game/Views/Models/NeedleMoves.cs)
+        NeedleHeal,  // someone healed by that palm thrust, or by the Straw Doll (Pos = them, Pos2.X = their id)
+        NeedlePalm,  // the palm thrust itself (Pos = the player, Pos2 = (their id, its aim), Radius = its reach)
         NeedleSwarm,  // NeedleSwarm: a needle of the DPS Hemomancer's Needle Swarm leaving the ring (Pos = where, Pos2 = (the owner's id, 0 broken by a shot / 1 the Alt's burst), Radius = the shot's size / needles thrown, Color = the shot's colour; Core/NeedleSwarm.cs, Game/NeedleSwarmLook.cs)
         NimbusStorm,
         NimbusStrike,
@@ -225,6 +230,7 @@ namespace Arena
         PhalanxJab,
         PhalanxSpark,
         PhaseRune,
+        PinSwing,  // the Acupuncture Needles: a move of the chain starting (Pos = the player, Pos2 = (their id, the step, Game.PinBroken = dropped), Radius = s until it lands; Core/AcupunctureNeedles.cs, Game/Views/Models/NeedleMoves.cs)
         PistolWhip,
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = where it lands back, Radius = its size, Color = its colour with A 1 a player (drops back in from above), 0.9 a player through a trapdoor (rises where it lands), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
@@ -276,6 +282,7 @@ namespace Arena
         StarHit,  // a Shuriken star or the ridden Great Star cutting someone (Pos where, Pos2 (whose, Game.StarHitFirst.. which), Radius the way it went)
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
         StoneSlam,
+        StrawDoll,  // the Straw Doll out (DollBind; Pos = the player, Pos2 = (their id, 1 = dropped), Radius = how many are bound)
         Strike,
         Supernova,  // the Radiant Orb's Alt gathering (Pos = where, Pos2 = the caster, Radius = owner * 1000 + its reach; Core/Supernova.cs)
         SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
@@ -596,6 +603,9 @@ namespace Arena
         DogmaDevour,
         DogmaHome,
         DogmaRoar,  // Dragon's Dogma (DogmaSoundBank.cs): the cast's roar, a devour, a big one bitten, it coiling back in. Sent.
+        DollBind,  // The Straw Doll (StrawDoll.cs, NeedleSoundBank.cs): bound, a stab, and nailed down. The needles: NeedleFan and NeedleFlick thrown, NeedlePalm, NeedleHeal.
+        DollNail,
+        DollStab,
         DoubleBarrelShot,
         DoubleBarrelSnap,  // the Double Barrel's reload snapped shut on time (DoubleBarrelSoundBank.cs)
         Downed,
@@ -903,9 +913,10 @@ namespace Arena
         MyDomainHit,
         MyDomainRelease,
         NanoSpray,
-        NeedleBloodlet,
+        NeedleFan,
         NeedleFlick,
-        NeedleMeridian,
+        NeedleHeal,
+        NeedlePalm,
         NeedleReach,
         NeedleSpray,
         NimbusBolt,
@@ -1415,10 +1426,9 @@ namespace Arena
         public bool ShardSpin;                        // Ice Shards: Alt held, the orbit spinning as a contact ring (replicated; IceShardSpin.cs)
         public float LaunchCd;                        // host: until the next one launches
         public int NeedleN;                           // Acupuncture Needles in you, each healing over time (replicated: drawn in your body)
-        public float NeedleT;                         // until they fall out (replicated); each new one renews it
+        public float NeedleT;                         // until they fall out (replicated); each new one starts it again
         public float NeedleHps;                       // host: how much each needle heals a second
         public int NeedleBy;                          // host: who placed the last one
-        public float BloodletCd;                      // host: until Bloodletting can go again (AcupunctureNeedles.cs)
         public V2 KunaiMark;                          // Dragon Fang Kunai: where it bit last or stopped, to blink to (replicated)
         public float KunaiMarkT;                      //   for this much longer (replicated)
         public float FangBuffer;                      // host: a Dragon Fang click kept this much longer, to throw once one is ready (DragonFang.cs)
@@ -2175,7 +2185,7 @@ namespace Arena
         public float Suppress;               // host: the Riot Repeater's suppression, 0 to SuppressMax (slows its shooting)
         public bool Suppressed;              // replicated, for drawing
         public float PoisonT, PoisonDps;     // host: Senbon Seekers' poison (stacking)
-        public int NeedlesIn;                // Bloodletting needles stuck in it (replicated, drawn; AcupunctureNeedles.cs)
+        public int NeedlesIn;                // Acupuncture Needles stuck in it (replicated, drawn; AcupunctureNeedles.cs)
         public float NeedleT;                // host: until they fall out
         public int NeedleBy;                 // host: whose they are
         public int PoisonBy;
@@ -2222,8 +2232,7 @@ namespace Arena
         public float SkipStep, SkipShove;  // host only: ...how far apart, and how far each burst shoves (px)
         public bool SkipHit;      // host only: ...it has already counted as a hit
         public HashSet<int> Struck;  // host only: a Riot Repeater ball: whom it has hit, bounces and all (RiotRepeater.cs)
-        public bool Medicine;     // host only: an Acupuncture Needle: flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
-        public int ReturnTo;      // host only: a needle flying back from a dead enemy to this player, healing HealAlly on arrival
+        public bool Medicine;     // host only: an Acupuncture Needle: sticks in an enemy or a hurt teammate (AcupunctureNeedles.cs)
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
         public bool Gilt;         // one of ours that has been through a Torii Gate: harder, and drawn gold (each screen works it out: ToriiGate.cs)
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)

@@ -10,8 +10,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 | Dodge | swallow corkscrew | crane leap: a turning split | knee slide |
 
 - **Weapons:** the other 11 each have their own set, one move per step of the combo. The Fuma Shuriken has more for its Orbit stance.
-- **Acupuncture Needles** (the owner's note: "make the arms swing back and then snap forward and put needles in both hands"): needles in both
-  hands (from above too); both arms swing back and snap forward. They fly every 0.18 s, so the throws between two full swings are flicks.
+- **Acupuncture Needles:** reworked since (`Docs/NeedlesRework.md`, `NeedleMoves.cs`): a throw from each hand, a spinning leap, a palm thrust.
 - **Casts:** the 12 abilities, Death Lotus, Blossom Storm and Thousand Clones, most with hand signs; the weapon goes on the back meanwhile.
 - **With the Katana** the same casts are laid over the sword's pose: it waits in its scabbard, and a swing begun meanwhile takes it out again.
 - **The other nine ultimates**, as picked on [Ninja ultimate animations](https://claude.ai/artifact/13fYjHqhbumUzSKwqRwwd2):
@@ -35,7 +34,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
   | Bo Staff | sinks back, then a long low lunge behind the bar, both hands on it |
   | Fuma Shuriken | flings the star up off a turn, leads it round with a hand, snatches it back |
   | Nodachi | Ebb and Surge (`NjFire`); while they cool down: flicks the blade clean and raises it by the ear, side on; swings it overhead on the way out |
-  | Acupuncture Needles | arms crossed, then flung wide in a long low step |
+  | Acupuncture Needles | a straw doll held up and stabbed three times, slammed down and nailed (`NeedleMoves.cs`) |
   | Spirit Fan | sweeps the fan right across, leaps round after it, lands behind the open fan |
   | Ofuda | pours the Paper Serpent out and leads it about with both hands; slaps a charm to the floor and calls the Torii Gate up |
   | Twin Tessen | winds up low like a spring, lower the longer it's held; then leaps and spins |

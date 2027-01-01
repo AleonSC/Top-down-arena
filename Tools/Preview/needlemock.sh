@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Acupuncture Needles rework's mockups (ShotNeedleMock.cs, Docs/NeedlesRework.md) in the 3D view, through the game's shaders:
 #   Tools/Preview/needlemock.sh <every> [<look> ...]   -> out/nm-<look>.mp4 (60 a second) and .png (a sheet); no looks: all ten
-# Looks: today today-alt (the game itself) pin stitch moxa (Fire) gates doll cup vein shadow (Alt). Env: NMLABEL=1 (the time on the sheet), NMZOOM, NMBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
+# Looks: today today-alt (the game itself, as it is now: needleclip.sh shows it better) pin stitch moxa (Fire) gates doll cup vein shadow (Alt). Env: NMLABEL=1 (the time on the sheet), NMZOOM, NMBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # Needs what gpu.py needs, and ffmpeg. The game's code has nothing of it: copies of a few files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/nmsrc; mkdir -p $S; R=../../Assets/Scripts; every="${1:-1}"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- today today-alt pin stitch moxa gates doll cup vein shadow
