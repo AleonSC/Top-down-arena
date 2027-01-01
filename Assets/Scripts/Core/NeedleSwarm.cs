@@ -177,6 +177,8 @@ namespace Arena
                         Stun(e, MaidenBack - MaidenGrip + 0.1f);
                         Shove(e, (p.MaidenAt - e.Pos) * MaidenDraw);
                     }
+                    else
+                        RockBack(e, AwayFrom(p.MaidenAt, e.Pos, V2.Zero) * RockMin);
             if (was < MaidenShut && t >= MaidenShut)
                 MaidenThrough(p, false);
             if (was < MaidenBack && t >= MaidenBack)
@@ -205,7 +207,10 @@ namespace Arena
                 V2 out_ = AwayFrom(e.Pos, p.MaidenAt, V2.FromAngle(e.Id * 2.4f));
                 NsCut(p, e, dmg, back ? out_ : out_ * -1f, NsFxPierce);
                 if (StaysDown(e) || e.Hp <= 0f)
+                {
+                    RockBack(e, out_ * (back ? MaidenThrow : -RockMin));
                     continue;
+                }
                 Launch(e, back ? MaidenAir : MaidenBack - MaidenShut + 0.05f, again: true);
                 Stun(e, back ? MaidenStun : MaidenBack - MaidenShut + 0.1f);
                 Shove(e, back ? out_ * MaidenThrow : (p.MaidenAt - e.Pos) * MaidenClose);

@@ -359,8 +359,8 @@ namespace Arena
             WeaponHurt(e, dmg, p.Id);
             if (full)
                 ApplyBleed(e, HfBleed, p.Id);
-            if (!shove.IsZero && e.Hp > 0f && !Heavy(e))
-                KnockEnemy(e, shove);
+            if (!shove.IsZero && e.Hp > 0f)
+                PushFoe(e, shove);
             if (p.Run.ShotsHit < p.Run.ShotsFired)
                 p.Run.ShotsHit++;
             h.BpmF = Math.Min(HfBpmMax, h.BpmF + bpm * p.Stats.HfBpmMult);
@@ -423,10 +423,10 @@ namespace Arena
                         Heal(q, heal, p);
                 foreach (var e in FoesInCircle(p.Pos, r, by: p.Id))
                 {
-                    if (Heavy(e) || e.Hp <= 0f)
+                    if (e.Hp <= 0f)
                         continue;
                     V2 d = e.Pos - p.Pos;
-                    KnockEnemy(e, (d.IsZero ? V2.FromAngle(p.Aim) : d.Normalized()) * HfBurstKnock);
+                    PushFoe(e, (d.IsZero ? V2.FromAngle(p.Aim) : d.Normalized()) * HfBurstKnock);
                 }
                 h.BpmF = HfBpmMin;
                 p.HfBpm = (byte)HfBpmMin;

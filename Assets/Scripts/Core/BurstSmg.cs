@@ -112,6 +112,8 @@ namespace Arena
             V2 dir = b.Vel.Normalized();
             if (last)
                 BroadcastFx(FxKind.SmgPop, e.Pos, new V2(p.Id, SmgFxStitch), SmgGreen, dir.Angle, StitchFx, Sfx.SmgPop);
+            if (last && !dead)
+                RockBack(e, dir * StitchKnock);
             if (dead || StaysDown(e))
                 return;
             if (last)

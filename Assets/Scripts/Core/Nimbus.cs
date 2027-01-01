@@ -159,6 +159,8 @@ namespace Arena
                     float pull = d > NimbusEyeRadius ? NimbusStormPull : 0f;
                     e.Pos = ClampToArena(e.Pos + (inward * pull + round * NimbusStormSwirl) * dt, e.Radius);
                 }
+                else if (d > NimbusEyeRadius)
+                    RockBack(e, rel * (NimbusStormPull * dt / d));
                 HurtEnemy(e, dmg, p.Id);
             }
             // Enemy shots that enter it are torn apart.
@@ -201,11 +203,11 @@ namespace Arena
             BroadcastFx(FxKind.Ring, m.Pos, NimbusBoltColor, R + 40f, 0.45f, Sfx.None);
             foreach (var e in Enemies.Values)
             {
-                if (!Targetable(e) || Heavy(e) || e.Pos.FartherThan(m.Pos, R + 40f))
+                if (!Targetable(e) || e.Pos.FartherThan(m.Pos, R + 40f))
                     continue;
                 V2 rel = e.Pos - m.Pos;
                 WindHit(e, rel);  // Wind.cs
-                KnockEnemy(e, (rel.Length > 1f ? rel / rel.Length : RandDir()) * NimbusBurstShove);
+                PushFoe(e, (rel.Length > 1f ? rel / rel.Length : RandDir()) * NimbusBurstShove);
             }
         }
 

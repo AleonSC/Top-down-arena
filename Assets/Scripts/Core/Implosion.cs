@@ -143,8 +143,8 @@ namespace Arena
                 if (e == t || !Targetable(e) || !o.Cut[i].Add(e.Id))
                     continue;
                 HitImplode(p, e, p.Weapon.Damage * BloodMoonCut * o.Power);
-                if (e.Hp > 0f && !StaysDown(e))
-                    ShoveFrom(e, t.Pos, BloodMoonNudge, V2.FromAngle(p.Aim));
+                if (e.Hp > 0f && (Heavy(e) || !StaysDown(e)))
+                    PushFoeFrom(e, t.Pos, BloodMoonNudge, V2.FromAngle(p.Aim));
             }
         }
 
@@ -161,9 +161,14 @@ namespace Arena
             float pullR = ImplodePullR * p.Stats.ImplodeReachMult, speed = ImplodePull / ImplodeFall;
             foreach (var o in AllFoes(by: p.Id))  // the others drawn in, never inside it
             {
-                if (o.Id == f.Target || IsSpawning(o) || o.Hp <= 0f || StaysDown(o) || o.Pos.FartherOrAt(f.At, pullR + o.Radius))
+                if (o.Id == f.Target || IsSpawning(o) || o.Hp <= 0f || o.Pos.FartherOrAt(f.At, pullR + o.Radius))
                     continue;
                 V2 toward = f.At - o.Pos;
+                if (StaysDown(o))
+                {
+                    RockBack(o, toward.Normalized() * (speed * dt));
+                    continue;
+                }
                 float d = toward.Length, stop = (alive ? e.Radius : 10f) + o.Radius;
                 if (d > stop + 0.5f)
                     o.Pos = ClampToArena(o.Pos + toward / d * Math.Min(speed * dt, d - stop), o.Radius);
@@ -221,8 +226,13 @@ namespace Arena
 
         void ThrownOff(Enemy e, V2 way)
         {
-            if (e.Hp <= 0f || StaysDown(e))
+            if (e.Hp <= 0f)
                 return;
+            if (StaysDown(e))
+            {
+                RockBack(e, way * ImplodeThrow);
+                return;
+            }
             KnockEnemy(e, way * ImplodeThrow);
             Launch(e, ImplodeAir);  // Launch.cs
         }

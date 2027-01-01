@@ -190,7 +190,11 @@ namespace Arena
                 s.Done++;
                 BroadcastSound(Sfx.GoreHeartBeat);
                 foreach (var e in FoesInCircle(s.At, s.R, by: p.Id))
-                    if (Targetable(e) && e.Stand == null && !StaysDown(e))
+                    if (!Targetable(e) || e.Stand != null)
+                        continue;
+                    else if (Heavy(e))
+                        RockBack(e, (s.At - e.Pos) * GorePull);
+                    else if (!StaysDown(e))
                         KnockEnemy(e, (s.At - e.Pos) * GorePull);
             }
             float k = MathX.Clamp01((t - GoreMotion.Beats[0]) / (GoreMotion.DrinkEnd - GoreMotion.Beats[0]));
@@ -219,9 +223,11 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 GoreHurts(p, s, e);
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                ShoveFrom(e, s.At, shove);
+                PushFoeFrom(e, s.At, shove);
+                if (Heavy(e))
+                    continue;
                 if (air > 0f)
                     Launch(e, air, true);
             }

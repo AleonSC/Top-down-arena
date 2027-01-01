@@ -292,9 +292,9 @@ namespace Arena
                 Daze(e);
                 if (!e.Def.IsBoss)
                     Stun(e, 0.5f);
+                PushFoe(e, go * 42f + way * 10f);
                 if (!Heavy(e))
                 {
-                    KnockEnemy(e, go * 42f + way * 10f);
                     Launch(e, HbAir(14f), e.Stand == null);
                 }
                 CenserHitCue(p, e, go.Angle, (int)CnMove.Lifeline + (r.Struck.Count == 1 ? 0 : CnHitMore));

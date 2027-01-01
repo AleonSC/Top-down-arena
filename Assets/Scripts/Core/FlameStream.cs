@@ -238,8 +238,8 @@ namespace Arena
                     ApplyBleed(e, p.Weapon.Damage * p.Stats.DmgMult * ExtraMult(p) * GaleBleed, p.Id);
                     Slow(e, GaleSlowFor, 1f - GaleSlow);
                     WindHit(e, dir);  // Wind.cs
-                    if (push > 0f && !Heavy(e) && !IceFrozen(e))
-                        KnockEnemy(e, dir * FtGalePush * push);
+                    if (push > 0f && !IceFrozen(e))
+                        PushFoe(e, dir * FtGalePush * push);
                     break;
             }
         }
@@ -385,8 +385,8 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 float d = e.Pos.DistanceTo(p.FtBallPos);
-                if (gale && d < r * FtBallPullR && d > 1f && !Heavy(e) && !IceFrozen(e))
-                    KnockEnemy(e, (p.FtBallPos - e.Pos) / d * FtBallPull * dt);  // the whirlwind drags them in
+                if (gale && d < r * FtBallPullR && d > 1f && !IceFrozen(e))
+                    PushFoe(e, (p.FtBallPos - e.Pos) / d * FtBallPull * dt);  // the whirlwind drags them in
                 if (d >= r + e.Radius)
                     continue;
                 float left;
@@ -398,8 +398,8 @@ namespace Arena
                 WeaponHurt(e, dmg, p.Id);
                 ModHit(e, p.Id, dmg, Defs.FireShot, away);
                 FtElement(p, e, away, 0f);
-                if (p.Weapon.Id == WeaponId.WaterGun && !Heavy(e))
-                    KnockEnemy(e, away * 16f);  // the orb shoves what it rolls into
+                if (p.Weapon.Id == WeaponId.WaterGun)
+                    PushFoe(e, away * 16f);  // the orb shoves what it rolls into
                 p.FtBallDurF -= FtBallTouch;
                 p.Run.ShotsHit++;
             }
@@ -432,8 +432,8 @@ namespace Arena
                 FtElement(p, e, away, 0f);
                 if (p.Weapon.Id == WeaponId.WaterGun)
                     e.WetT = Math.Max(e.WetT, WaterGunWet);
-                if (!Heavy(e) && !IceFrozen(e) && p.Weapon.Id != WeaponId.Flamethrower)
-                    KnockEnemy(e, away * (p.Weapon.Id == WeaponId.GaleGun ? 80f : 40f));  // a gust throws them out, a splash shoves
+                if (!IceFrozen(e) && p.Weapon.Id != WeaponId.Flamethrower)
+                    PushFoe(e, away * (p.Weapon.Id == WeaponId.GaleGun ? 80f : 40f));  // a gust throws them out, a splash shoves
             }
             BroadcastFx(FxKind.FtBurst, at, new V2((float)p.Weapon.Id, p.Id), Defs.BulletColor(FtWaveKind(p.Weapon.Id)), r, 0.6f, Sfx.None);  // (its sound: each screen, FlameStreamLook.cs)
             if (p.Weapon.Id == WeaponId.WaterGun)

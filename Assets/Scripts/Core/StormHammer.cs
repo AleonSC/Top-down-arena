@@ -316,8 +316,7 @@ namespace Arena
             dmgSrc = was;
             if (e.Hp <= 0f)
                 return;
-            if (!Heavy(e))
-                KnockEnemy(e, way * knock);
+            PushFoe(e, way * knock);
             if (up > 0f)
                 Launch(e, HbAir(up), true);
             if (stun > 0f && !e.Def.IsBoss)

@@ -132,8 +132,7 @@ namespace Arena
                 else if (water)
                 {
                     e.WetT = Math.Max(e.WetT, WaterLobWet);
-                    if (!Heavy(e))
-                        ShoveFrom(e, z.Pos, WaterLobShove);
+                    PushFoeFrom(e, z.Pos, WaterLobShove);
                 }
                 else
                 {

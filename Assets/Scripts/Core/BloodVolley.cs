@@ -206,8 +206,8 @@ namespace Arena
             Enemy e;
             if (leg.Kind == BvToFoe && TryFoe(leg.Target, out e) && Targetable(e))
             {
-                if (BvHits(p, e, o.At, AwayFrom(e.Pos, leg.From, V2.FromAngle(p.Aim)), leg.From) && !Heavy(e) && e.Hp > 0f)
-                    KnockEnemy(e, AwayFrom(e.Pos, leg.From, V2.FromAngle(p.Aim)) * BvNudge);
+                if (BvHits(p, e, o.At, AwayFrom(e.Pos, leg.From, V2.FromAngle(p.Aim)), leg.From) && e.Hp > 0f)
+                    PushFoe(e, AwayFrom(e.Pos, leg.From, V2.FromAngle(p.Aim)) * BvNudge);
                 next = Sfx.VolleyBounce;
             }
             else if (leg.Kind == BvDown)
@@ -249,9 +249,9 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 BvHits(p, e, BvSpike, AwayFrom(e.Pos, at, ahead), at);
-                if (Heavy(e) || e.Hp <= 0f)
+                if (e.Hp <= 0f)
                     continue;
-                ShoveFrom(e, at, BvShove, ahead);
+                PushFoeFrom(e, at, BvShove, ahead);
                 Launch(e, BvAir, true);
             }
             PropBlast(at, r, p.Id);

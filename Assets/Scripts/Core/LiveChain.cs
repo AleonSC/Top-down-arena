@@ -309,9 +309,9 @@ namespace Arena
                 if (!Targetable(e))
                     continue;
                 hit |= LiveHits(p, e, run.Dmg, from);
-                if (e != on || Heavy(e) || e.Hp <= 0f)
+                if (e != on || e.Hp <= 0f)
                     continue;
-                KnockEnemy(e, AwayFrom(e.Pos, from, V2.FromAngle(p.Aim)) * LiveShove);
+                PushFoe(e, AwayFrom(e.Pos, from, V2.FromAngle(p.Aim)) * LiveShove);
                 Launch(e, LiveAir);
             }
             PropBlast(at, r, p.Id);

@@ -159,9 +159,11 @@ namespace Arena
                 float dmg = Math.Min(ReelMax, ReelBase + ReelPerSec * held) * p.Stats.DmgMult;
                 bool heavy = Heavy(e);
                 BroadcastFx(FxKind.HemoAlt, e.Pos, new V2(HaCode(HaReel, p.Id), e.Id), Defs.BulletColor(Defs.LeechShot).WithAlpha(heavy ? 1f : 0.5f), e.Radius, HaReelFx, Sfx.None);
-                if (!heavy)
+                V2 dir = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
+                if (heavy)
+                    RockBack(e, dir * -RockHaul);
+                else
                 {
-                    V2 dir = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
                     float stop = Math.Max(ReelTo, p.Def.BodyR + e.Radius + 4f);
                     if (e.Pos.DistanceTo(p.Pos) > stop)
                         KnockEnemy(e, ClampToArena(p.Pos + dir * stop, e.Radius) - e.Pos);  // a hard slide in (Knock.cs)

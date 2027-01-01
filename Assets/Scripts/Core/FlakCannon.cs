@@ -122,7 +122,10 @@ namespace Arena
                 HurtEnemy(e, b.Dmg, b.Owner);
                 OnBulletHit(b, e);
                 if (StaysDown(e) || e.Hp <= 0f)
+                {
+                    RockBack(e, AwayFrom(e.Pos, b.Pos, ahead) * (shove * near));
                     continue;
+                }
                 ShoveFrom(e, b.Pos, shove * near, ahead);
                 Launch(e, air, what == FlakEffectLast);
                 if (stun > 0f)

@@ -116,6 +116,8 @@ namespace Arena
                     continue;
                 if (him)
                     TauntEnemy(p, e, RedLeapTaunt);
+                if (Heavy(e))
+                    RockBack(e, him ? AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * RedLeapShove : (at - e.Pos) * RedLeapPull);
                 if (e.Stand != null && !him || StaysDown(e))
                     continue;
                 if (him)

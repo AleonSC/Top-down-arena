@@ -180,8 +180,8 @@ namespace Arena
             else
                 f.Left--;
             f.Hit.Add(e.Id);
-            if (!StaysDown(e))
-                KnockEnemy(e, way * SkipStarPush);
+            if (Heavy(e) || !StaysDown(e))
+                PushFoe(e, way * SkipStarPush);
             if (!f.Home)
             {
                 var next = f.Left > 0 ? SkipNext(e.Pos, f, e.Id) : null;

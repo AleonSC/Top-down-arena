@@ -94,6 +94,8 @@ namespace Arena
             public Rgba Col;
             public bool Boss, Big, Spawning;
             public V2 Tip, TipV;  // how far a blow has it tipped (its head's way, a unit of height), and the spring's speed (Bodies.cs)
+            public V2 Rock, RockV;  // how far a push has it rocked back (radians), and the spring's speed; RockTop: the most, this time (RockBackLook.cs)
+            public float RockTop;
             public float WallAt = -9f;  // when it was last shoved into a wall (Bodies.cs)
             public bool Up;       // it was in the air last frame (LaunchLook.cs)
             public float BlowHard, BlowAt;  // how hard the last shot that hit it was, and when (BodyBlows.cs)
@@ -582,6 +584,7 @@ namespace Arena
                 fx.Juiced = true;
                 SmSee(fx);  // (a Summoner's shot or Alt moves its body: Views/Models/SummonerMoves.cs)
                 EffectFeel(fx, me);
+                RockSee(fx, me);  // (a boss rocked back by a push: RockBackLook.cs)
                 HmSee(fx);  // (the Hemomancer's whole-body moves: Views/Models/HemoMoves.cs)
                 SeeBlast(fx);  // (it throws bodies out from its middle: BodyBlows.cs)
                 if (fx.Kind == FxKind.Boom)
@@ -800,6 +803,7 @@ namespace Arena
                 ChargeHitCheck(e);  // a full Railgun charge landing: hold a moment (ChargeCameraFx.cs)
             }
             Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a blow, a shot or a blast (Bodies.cs)
+            RockOn(e, s, dt);  // rocked back by a push it's too heavy for (RockBackLook.cs)
             LaunchSeen(e, s, fresh);  // thrown in the air, or landing (LaunchLook.cs)
             s.E = e;
             s.Pos = e.Disp; s.Hp = e.Hp; s.Max = e.MaxHp; s.Rot = EnemyRotation(e, t);

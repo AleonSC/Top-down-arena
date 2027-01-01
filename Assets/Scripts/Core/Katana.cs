@@ -171,8 +171,7 @@ namespace Arena
                 if (dist > r + e.Radius)
                     continue;
                 V2 away = dist > 1f ? d / dist : V2.FromAngle(p.Aim);
-                if (!Heavy(e))
-                    KnockEnemy(e, away * KatanaBurstPush * p.Stats.BurstPushMult);  // (Honed Edge: farther)
+                PushFoe(e, away * KatanaBurstPush * p.Stats.BurstPushMult);  // (Honed Edge: farther)
                 float dmg = w * KatanaBurstMult * NinjaHitMult(p.Id, Defs.KnightSlash, e);
                 HurtEnemy(e, dmg, p.Id);
                 Daze(e);  // Daze.cs

@@ -12,6 +12,7 @@
 
 - **Stitch**: as in the table. The third burst lifts light enemies with every hit, the last round shoves them 40 px and stuns 0.6 s. One orb a string, also when the third burst kills first. The steps in (12 and 18 px) only happen while you stand still. Hits on an airborne enemy do the usual 25% more.
 - **Mag Dump**: as in the table, with a 50 px lunge. A miss sends the magazine ahead as plain rounds and costs 3 s instead of 7. Whoever is held can't act, and dies at the boot at the earliest.
+  **On a boss or a heavy** (Jan 1): you ride it instead of lifting it, and flip backward off it with the boot, untouchable. The boot does 60: the 30 of the throw that can't happen is made up, no more.
 - **Redline** (Rare card): 2 more rounds a burst, the string 20% faster.
 
 ## The options
