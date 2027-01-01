@@ -924,6 +924,7 @@ namespace Arena
             SyncNeedleSwarm(s, p);  // NeedleSwarm.cs
             SyncArcTags(s, p);  // ArcLock.cs
             SyncLiveChain(s, p);  // LiveChain.cs
+            SyncSerpent(s, p);  // Ofuda.cs
             float drawT = p.DrawT;
             s.Float(ref drawT);
             s.Short(ref p.Level);
@@ -1429,7 +1430,7 @@ namespace Arena
                 s.Bool(ref z.Cap);
             if (z.Kind == ZoneKind.HoneyRaid)  // where the bee came in (HoneyRaid.cs)
                 s.Vec(ref z.Origin);
-            if (z.Kind == ZoneKind.FieldHospital || z.Kind == ZoneKind.BlastOfuda)  // who has used its shrine (FieldHospital.cs); the enemy a Blast Ofuda rides, 0 on the ground (Ofuda.cs)
+            if (z.Kind == ZoneKind.FieldHospital)  // who has used its shrine (FieldHospital.cs)
                 s.Int(ref z.Side);
             return id;
         }

@@ -37,7 +37,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
   | Nodachi | Ebb and Surge (`NjFire`); while they cool down: flicks the blade clean and raises it by the ear, side on; swings it overhead on the way out |
   | Acupuncture Needles | arms crossed, then flung wide in a long low step |
   | Spirit Fan | sweeps the fan right across, leaps round after it, lands behind the open fan |
-  | Ofuda | slaps it out low, holds up two fingers till it blows, and cuts them down with it |
+  | Ofuda | pours the Paper Serpent out and leads it about with both hands; slaps a charm to the floor and calls the Torii Gate up |
   | Twin Tessen | winds up low like a spring, lower the longer it's held; then leaps and spins |
   | Shuriken | draws the Great Star over its shoulder and rests it there; slings it back after |
   | Dragon Fang Kunai | falls out of the air onto the mark, kunai first |

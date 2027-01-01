@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Ofuda's rework acted out in the 3D view (ShotOfudaMock.cs, Docs/OfudaRework.md), several moves at once, as videos and sheets.
 #   Tools/Preview/ofudamock.sh <every>[,<from>,<to>] <move> ...   -> out/om-<move>.mp4 (60 a second) and .png (a sheet)
-# Moves: cling serpent rope (Fire) gate doll seal (Alt), today today-alt (the ones in the game, played by the game). Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build),
+# Moves: cling serpent rope (Fire) gate doll seal (Alt), today today-alt (what was built, played by the game on the same stages). Env: LKZOOM, LKLABEL=1 (the move's own time on the sheet), LKBUILD=0 (keep the last build),
 # CROP (1120x620), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4). The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/omsrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1
@@ -9,7 +9,7 @@ if [ "$LKBUILD" != 0 ]; then
   M=$R/Game/Views/Models
   sed 's/^\( *\)OaDraw(glow);/\1LkFx(glow); OaDraw(glow);/' $M/KatanaMoves.cs > $S/KatanaMoves.cs
   sed 's/^\( *\)int kind = 0;$/\1int kind = 0; var om = OmBody(p, b);/; s/^\( *\)var n = b\.K\.Now;$/\1if (om != null) { kind = 1; clip = om; at = now; b.Alt = false; }\n&/; s/float t = now - b\.At, back = /float t = OmClock(b, now - b.At), back = /' $M/NinjaMoves.cs > $S/NinjaMoves.cs
-  sed 's/^\( *\)case WeaponId.Ofuda:$/&\n\1    if (OmHeld(t)) break;/' $M/HeldWeaponsBlender.cs > $S/HeldWeaponsBlender.cs
+  sed 's/^\( *\)case WeaponId.Ofuda:.*$/&\n\1    if (OmHeld(t)) break;/' $M/HeldWeaponsBlender.cs > $S/HeldWeaponsBlender.cs
   sed '/void DrawHammerFloor()/{n;s/{/{ LkFloor();/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed '/void DrawHealerAura(Player p, float t)/{n;s/{/{ if (LightMockOn) return;/}' $R/Game/HealerAuraLook.cs > $S/HealerAuraLook.cs
   sed '/void DrawHealingAura(Player p, float t)/{n;s/{/{ if (LightMockOn) return;/}' $R/Game/HealingAuraLook.cs > $S/HealingAuraLook.cs

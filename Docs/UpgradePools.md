@@ -193,7 +193,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Fuma Shuriken | Long Loop | The thrown loop reaches 20% farther, and the Orbit circle is 20% wider |
 | Acupuncture Needles | Potent Dose | Each needle heals 30% more, and Bloodletting bleeds 30% harder |
 | Spirit Fan | Gale Fan | The gust reaches 25% farther and heals 30% more |
-| Ofuda | Blessed Paper | Charm bursts are 25% wider and heal 30% more |
+| Ofuda | Blessed Paper | The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more |
 | Shuriken | Barbed Stars | Stuck stars come back 1.5 s sooner, and their return hit is 40% harder |
 | Katana | Honed Edge | The Momentum Burst shoves 30% farther, and caltrops last 2 s longer |
 | Kunai | Shadow Mark | The blink's hit deals 40% more, and marks last 2 s longer |
