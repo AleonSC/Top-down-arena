@@ -155,7 +155,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # ROD=<s since the cast> (you take Lightning Rod, the tank Elementalist's second ultimate, and cast it that long before the shot; mode hud).
 # TANKALT=<s> (the Tank Soldier's Alt fires: Double Barrel that long after firing, shells pips, Proximity Shells; TankAltLook.cs).
 # HORSE=<s since the cast> [HORSEALL=1] [HORSEWEAR=<0-1>] [HORSEEND=broke|sally] (the Tank Knight's Trojan Horse rolling out, teammates inside shooting arrows; HORSEALL: you too, enemies go for it; mode hud, 3 players, ZOOM=2; ShotTrojanHorse.cs).
-# HONEYBEE=<s> (the Summoner DPS Honeybee Staff that long into a scripted loop: clicks that swarm a dummy at 0-0.8 s, the honey spray held 1.0-1.9 s, a harvest at ~2.5 s; mode hud; HoneybeeLook.cs).
+# HONEYBEE=<s> (the Summoner DPS Honeybee Staff that long into a scripted loop: clicks by a dummy at 0-0.8 s, the honey spray held 1.0-1.9 s, a harvest at ~2.5 s; mode hud; HoneybeeLook.cs; better: beeclip.sh).
 # BONESPEAR=<s> (the Hemomancer DPS Blood Brawler that long into its loop: the seven moves from 0 s, the Puppet Flail at 3.4, its slam at 5.0; BSAIM=<deg> tilts it; BSHAND=1 centres on the bleeding hand; BloodBrawlerLook.cs).
 # NODACHI=<s> (the Tank Ninja Nodachi that long after Fire is first held: NODGUARD=1 starts in Mamori with shots flying in, NODALT=<s> presses Alt then; NodachiLook.cs).
 # NUNCHAKU=<s> (the Ninja DPS Nunchaku that long into a loop: Fire held 0-2.3 s for the Storm's chain, Alt at 2.7 s (Rotor; its wheels send shots back), Fire 4.4-6.8 s for the Windmill's, Alt at 7.5 s (Hammerfall))
