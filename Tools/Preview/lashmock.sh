@@ -13,7 +13,7 @@ if [ "$LKBUILD" != 0 ]; then
   sed 's/^\( *\)b\.K\.Stepped = true;/\1LsPose(p, b, v);\n&/' $M/HemoMoves.cs > $S/HemoMoves.cs
   sed '/void DrawHammerFloor()/{n;s/{/{ LkFloor();/}; /void DrawMeleeHeldIdle(Player p)/{n;s/{/{ if (LsHold(p)) return;/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed 's/float LiftOf(Enemy e) => /&LkLift(e, out float lk) ? lk : /' $R/Game/LaunchLook.cs > $S/LaunchLook.cs
-  sed 's/bool taut = p.LeashOn;/bool taut = p.LeashOn; if (LsOn(p)) { for (int k = 0; k < p.Chains.Count; k++) if (game.Enemies.TryGetValue(p.Chains[k], out var le)) DrawLashChain(hand, le, p.ChainLinks[k], LashMocks.Taut(LkT), t, LkReal); return; }/' $R/Game/BloodLashLook.cs > $S/BloodLashLook.cs
+  sed 's/^\( *\)V2 hand = p.Disp + .*/&\n\1if (LsOn(p)) { for (int k = 0; k < p.Chains.Count; k++) if (game.Enemies.TryGetValue(p.Chains[k], out var le)) DrawLashChain(hand, le, p.ChainLinks[k], t); return; }/' $R/Game/BloodLashLook.cs > $S/BloodLashLook.cs
   sed '/void DrawAirTrails(/{n;s/{/{ if (LkNow != null) return;/}' $R/Game/AirTrailLooks.cs > $S/AirTrailLooks.cs
   sed 's/if (StageClip(name)/if (LashClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   for h in LkFx:KatanaMoves LsPose:HemoMoves LkFloor:MeleeLooks LsHold:MeleeLooks LkLift:LaunchLook LsOn:BloodLashLook LashClip:ShotGpu "if (LkNow:AirTrailLooks"; do

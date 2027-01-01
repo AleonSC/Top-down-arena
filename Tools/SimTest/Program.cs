@@ -447,7 +447,7 @@ static partial class Program
         Test("ninja", "the Ninja", () => NinjaTest(Dt)),
         Test("blood", "the Hemomancer", () => VeinBeamTest(Dt), () => LeechGraspTest(Dt), () => HemomancerTest(Dt)),
         Test("bloodblast", "the Blood Blast: the six-step chain, its health costs, blood stacks and the kill heal", () => BloodBlastTest(Dt)),
-        Test("bloodlash", "the Blood Lash chain combo: Crack, Backhand, Snap, Reap, the chains and Martyr's Leash", () => BloodLashTest(Dt)),
+        Test("bloodlash", "the Blood Lash: Flay, Viper, Crossfang, Undertow, Spine Splitter, the blood chains and Thousand Lashes", () => BloodLashTest(Dt)),
         Test("melee", "early melee rushers", () => MeleeTest(Dt)),
         Test("snapshot", "run snapshots (F6 / F7): a loaded snapshot puts the run back and plays on tick for tick", () => RunSnapshotTest(Dt)),
         Test("brute", "Brute enrage", () => BruteEnrageTest()),

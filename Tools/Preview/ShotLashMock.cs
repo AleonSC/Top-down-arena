@@ -19,7 +19,7 @@ static partial class Shot {
     foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", "2.75"), inv); V2 look = new V2(92f, -32f);
-    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(LashMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 220 : 130) : Mathf.RoundToInt(m.Real(LashMocks.To) * 60f), n = 0;
+    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(LashMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? (alt ? 150 : 276) : Mathf.RoundToInt(m.Real(LashMocks.To) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
     var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f;
     ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; if (today) ArenaApp.LkLifts.Clear(); else ArenaApp.LsStart();
@@ -28,7 +28,7 @@ static partial class Shot {
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
       if (today) {
-        int at = i; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = !alt ? at >= 8 && at < 118 : at >= 4 && at < 50, WeaponAction = alt && at >= 62 && at < 190 };
+        int at = i; HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f), Fire = !alt && at >= 8 && at < 262, WeaponAction = alt && at >= 14 && at < 18 };
         for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = e.MaxHp; }
         Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; foreach (var e in foes) e.Disp = e.Pos; me.Pos = me.Disp = home;
       } else {
@@ -38,7 +38,7 @@ static partial class Shot {
         foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
         if (i > 0) { foreach (var v in m.Hits) if (m.Real(v.T) > was && m.Real(v.T) <= real && v.Shake > 0f) rattle.Invoke(app, new object[] { v.Shake, 0.22f }); was = real; }
         Step(host); me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
-        me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); me.Chains.Clear(); me.ChainLinks.Clear(); me.ChainT.Clear(); me.LeashOn = false;
+        me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); me.Chains.Clear(); me.ChainLinks.Clear(); me.ChainT.Clear();
         for (int k = 0; k < foes.Count; k++) {
           var e = foes[k]; var f = m.Foes[k]; var at = f.At(t); e.Pos = e.Disp = home + LightMocks.XY(at); e.Hp = e.MaxHp; e.FireT = 99f; e.FrozenT = e.FrostChillT = e.IceT = e.SlowT = 0f; e.StunT = LashMocks.Stunned(k, t) ? 0.2f : 0f; e.Flash = 0f;
           ArenaApp.LkLifts[e.Id] = at.z; e.AirFrom = 0f; e.AirMax = 0.6f; e.AirT = at.z > 3f ? 0.3f : 0f;
@@ -48,7 +48,7 @@ static partial class Shot {
       }
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look + LightMocks.XY(eye) - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? (alt ? "IN THE GAME  Alt: Martyr's Leash" : "IN THE GAME  Fire, held") : LashMocks.Say(t)); }
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? (alt ? "IN THE GAME  Alt: Thousand Lashes" : "IN THE GAME  Fire, held") : LashMocks.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }

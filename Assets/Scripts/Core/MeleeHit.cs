@@ -56,7 +56,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BloodBlast: case WeaponId.BloodLash: case WeaponId.BoneGuard: case WeaponId.BulwarkBarrier:
+                case WeaponId.BloodBlast: case WeaponId.BoneGuard: case WeaponId.BulwarkBarrier:
                 case WeaponId.Nunchaku: case WeaponId.TwinTessen: case WeaponId.VectorBlade: case WeaponId.Vowguard:
                     return true;
             }

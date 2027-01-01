@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arena;
 
-// The tank Hemomancer's Blood Lash: the chain combo (Core/BloodLash.cs).
+// The tank Hemomancer's Blood Lash: its chain, the blood chains and Thousand Lashes (Core/BloodLash.cs).
 static partial class Program
 {
     static void BloodLashTest(float dt)
@@ -29,85 +30,95 @@ static partial class Program
         Func<V2, Enemy> dummy = at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e6f; keep.Add(e); return e; };
         Action<float> run = secs => Run(s, dt, secs, null, () => { clear(); foreach (var e in keep) if (e.StunT <= 0f) e.FrozenT = 5f; });
         Action lash = () => fire.Invoke(g, new object[] { hp, 0f, 0 });
+        Func<LashMove, float> len = m => BloodLashMotion.Of(m).Len + 0.05f;
+        Func<float, float, bool> near = (a, b) => Math.Abs(a - b) < 1f;
         hp.Pos = hp.Disp = new V2(300f, 450f);
         clear(); run(0.3f);
         hp.Hp = hp.MaxHp; hp.Clot = 0; hp.Combo = 0; hp.ComboT = 0f;
 
-        // Crack: the tip doubles and taunts, closer hits aren't flung any more, and every hit hooks a chain (+2 from the tip).
+        // Flay: everyone in the sweep, for the same; the tip taunts; every hit hooks a chain (one more link from the tip).
         var close = dummy(new V2(360f, 450f));
-        var far = dummy(new V2(415f, 450f));
-        close.TargetId = far.TargetId = 2;
-        close.RetargetT = far.RetargetT = 10f;
-        float n0 = close.Hp, f0 = far.Hp;
-        lash(); run(0.1f);
-        float nearDmg = n0 - close.Hp, tipDmg = f0 - far.Hp;
+        var far = dummy(new V2(450f, 450f));
+        var behind = dummy(new V2(230f, 450f));
+        close.TargetId = far.TargetId = behind.TargetId = 2;
+        close.RetargetT = far.RetargetT = behind.RetargetT = 10f;
+        Action home = () => { close.Pos = close.Disp = new V2(360f, 450f); far.Pos = far.Disp = new V2(450f, 450f); behind.Pos = behind.Disp = new V2(230f, 450f); hp.Pos = hp.Disp = new V2(300f, 450f); foreach (var e in keep) e.StunT = 0f; };
+        float n0 = close.Hp, f0 = far.Hp, b0 = behind.Hp;
+        lash(); run(len(LashMove.Flay));
+        float flay = n0 - close.Hp, tipDmg = f0 - far.Hp;
         var cp = client.Game.Players[1];
-        Console.WriteLine("  crack: close {0:0.0}, tip {1:0.0}; links {2}/{3}; client sees {4} chains; step {5}", nearDmg, tipDmg, Game.LinksOn(hp, close.Id), Game.LinksOn(hp, far.Id), cp.Chains.Count, Game.LashStepOf(hp.Combo));
-        Check(nearDmg > 0f && Math.Abs(tipDmg - nearDmg * Game.LashCrack) < 0.5f && far.TargetId == 1 && close.TargetId == 2 && close.Pos.DistanceTo(hp.Pos) + close.Radius < Game.MeleeReach(hp, hp.Weapon.Reach) * Game.LashTipFrom,
-            "Crack: the tip cracks for double and taunts; a closer hit isn't flung out to the tip any more");
+        Console.WriteLine("  flay: close {0:0.0}, tip {1:0.0}; links {2}/{3}; client sees {4} chains; step {5}", flay, tipDmg, Game.LinksOn(hp, close.Id), Game.LinksOn(hp, far.Id), cp.Chains.Count, Game.LashStepOf(hp.Combo));
+        Check(Game.LashStepOf(hp.Combo) == 1 && flay > 0f && Math.Abs(tipDmg - flay) < 0.5f && behind.Hp == b0, "1, Flay: the same to everyone in front, once each; nobody behind you");
+        Check(far.TargetId == 1 && close.TargetId == 2, "its tip taunts; a closer hit doesn't");
         Check(Game.LinksOn(hp, close.Id) == 1 && Game.LinksOn(hp, far.Id) == 2 && cp.Chains.Count == 2 && Game.LinksOn(cp, far.Id) == 2 && hp.Clot == 0,
-            "each lash hooks a chain: +1 link, +2 from the tip (clients see the chains); hits no longer build Clot");
+            "each lash hooks a chain: +1 link, +2 from the tip (clients see the chains); hits don't build Clot");
 
-        // Backhand, then Snap: the string moves on, links stack to the cap, the Snap taunts.
-        lash(); run(0.1f);
-        Check(Game.LashStepOf(hp.Combo) == 2 && Game.LinksOn(hp, close.Id) == 2 && Game.LinksOn(hp, far.Id) == Game.LashMaxLinks,
-            "Backhand is step two and adds links, up to 4 on one enemy");
-        close.RetargetT = 0f; close.TargetId = 2; close.RetargetT = 10f;
-        float c1 = close.Hp;
-        lash(); run(0.25f);
-        Console.WriteLine("  snap: close took {0:0.0} (crack lash {1:0.0}), links {2}, target {3}", c1 - close.Hp, nearDmg, Game.LinksOn(hp, close.Id), close.TargetId);
-        Check(Game.LashStepOf(hp.Combo) == 3 && Math.Abs((c1 - close.Hp) - nearDmg * Game.LashSnapMult) < 0.5f && Game.LinksOn(hp, close.Id) == 4 && close.TargetId == 1,
-            "Snap is step three: 1.5x, +2 links, and it taunts");
+        // Viper: six bites, from enemy to enemy; one bitten again takes less and no more links.
+        home(); n0 = close.Hp; f0 = far.Hp; b0 = behind.Hp;
+        lash(); run(len(LashMove.Viper));
+        float per = flay / BloodLashMotion.Of(LashMove.Flay).Dmg, both = (n0 - close.Hp) + (f0 - far.Hp);
+        Console.WriteLine("  viper: close {0:0.0}, far {1:0.0}; links {2}/{3}", n0 - close.Hp, f0 - far.Hp, Game.LinksOn(hp, close.Id), Game.LinksOn(hp, far.Id));
+        Check(Game.LashStepOf(hp.Combo) == 2 && near(both, (2f * BloodLashMotion.Of(LashMove.Viper).Dmg + 4f * Game.LashAgain) * per) && behind.Hp == b0, "2, Viper: six bites between the two ahead, the first on each the hardest");
+        Check(Game.LinksOn(hp, close.Id) == 2 && Game.LinksOn(hp, far.Id) == 3, "a link for each enemy bitten, not for each bite");
 
-        // Reap: everything chained is yanked in, hit for 20 + 12 a link, and the links become Clot.
-        float rc = close.Hp, rf = far.Hp;
-        lash(); run(Game.LashReapTime + 0.1f);
-        float touch = close.Radius + hp.Def.BodyR + 10f;
-        Console.WriteLine("  reap: close {0:0.0} at {1:0} px, far {2:0.0} at {3:0} px; clot {4}; chains {5}", rc - close.Hp, close.Pos.DistanceTo(hp.Pos), rf - far.Hp, far.Pos.DistanceTo(hp.Pos), hp.Clot, hp.Chains.Count);
-        Check(Game.LashStepOf(hp.Combo) == 4 && close.Pos.DistanceTo(hp.Pos) < touch && far.Pos.DistanceTo(hp.Pos) < touch && hp.Chains.Count == 0 && hp.Clot == 5,
-            "Reap is step four: every chained enemy is yanked in to touching you, the chains spent as Clot (capped at 5)");
-        Check(rc - close.Hp > Game.LashReapBase && rf - far.Hp > Game.LashReapBase, "Reap hits each enemy for 20 + 12 a link");
+        // Crossfang: two cracks; links stop at the cap.
+        home(); n0 = close.Hp; f0 = far.Hp;
+        lash(); run(len(LashMove.Crossfang));
+        Console.WriteLine("  crossfang: close {0:0.0}, far {1:0.0}; links {2}/{3}", n0 - close.Hp, f0 - far.Hp, Game.LinksOn(hp, close.Id), Game.LinksOn(hp, far.Id));
+        Check(Game.LashStepOf(hp.Combo) == 3 && near(n0 - close.Hp, 80f * per) && near(f0 - far.Hp, 80f * per), "3, Crossfang: two cracks, each on everyone ahead");
+        Check(Game.LinksOn(hp, close.Id) == Game.LashMaxLinks && Game.LinksOn(hp, far.Id) == Game.LashMaxLinks, "up to 4 links on one enemy");
 
-        // After Reap the string starts over; a pause longer than the window starts it over too.
-        lash(); run(0.1f);
-        Check(Game.LashStepOf(hp.Combo) == 1, "after Reap the next press is Crack again");
-        run(Game.LashCrackTime + Game.LashChainWindow + 0.1f);
-        lash(); run(0.1f);
-        Check(Game.LashStepOf(hp.Combo) == 1, "a pause longer than the window starts the string over");
+        // Undertow: all round you, and drags a light enemy in.
+        home();
+        var light = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(300f, 590f), 0f, 0, false });
+        light.Hp = light.MaxHp = 1e6f; keep.Add(light);
+        n0 = close.Hp; f0 = far.Hp; b0 = behind.Hp;
+        lash(); run(len(LashMove.Undertow));
+        Console.WriteLine("  undertow: {0:0.0} {1:0.0} {2:0.0}; the grunt at {3:0} px (from 140)", n0 - close.Hp, f0 - far.Hp, b0 - behind.Hp, light.Pos.DistanceTo(hp.Pos));
+        Check(Game.LashStepOf(hp.Combo) == 4 && near(n0 - close.Hp, 52f * per) && near(f0 - far.Hp, 52f * per) && near(b0 - behind.Hp, 52f * per), "4, Undertow: the full circle, once each");
+        Check(light.Pos.DistanceTo(hp.Pos) < 130f, "and drags them in");
+
+        // The Spine Splitter: the line, then every chain is ripped out: damage a link, and the links become Clot.
+        home(); light.Pos = light.Disp = new V2(300f, 590f);
+        float l0 = light.Hp; b0 = behind.Hp; f0 = far.Hp;
+        int onBehind = Game.LinksOn(hp, behind.Id), onLight = Game.LinksOn(hp, light.Id);
+        lash(); run(len(LashMove.SpineSplitter));
+        Console.WriteLine("  spine: far {0:0.0}, off the line {1:0.0} ({2} links) and {3:0.0} ({4}); clot {5}; chains {6}", f0 - far.Hp, b0 - behind.Hp, onBehind, l0 - light.Hp, onLight, hp.Clot, hp.Chains.Count);
+        Check(Game.LashStepOf(hp.Combo) == 5 && near(f0 - far.Hp, (90f + Game.LashRipPer * Game.LashMaxLinks * Game.LaunchMult) * per), "5, Spine Splitter: the line hits for 90 and throws them, and its chains rip out for 20 a link (a quarter more in the air)");
+        Check(onBehind == 1 && near(b0 - behind.Hp, Game.LashRipPer * per) && near(l0 - light.Hp, Game.LashRipPer * onLight * per), "chains on enemies off the line rip out too");
+        Check(hp.Chains.Count == 0 && hp.Clot == hp.ClotMax, "every link is spent as Clot (capped at 5)");
+
+        // After it the chain starts over; a pause longer than the window starts it over too.
+        home(); lash(); run(len(LashMove.Flay));
+        Check(Game.LashStepOf(hp.Combo) == 1, "after the Spine Splitter the next press is Flay again");
+        run(Game.LashChainWindow + 0.1f);
+        lash(); run(len(LashMove.Flay));
+        Check(Game.LashStepOf(hp.Combo) == 1, "a pause longer than the window starts the chain over");
 
         // Chains hold 3 s after the last hit, then drop a link every 0.5 s.
-        int before = Game.LinksOut(hp);
+        int before = hp.ChainLinks.Sum(x => (int)x);
         run(Game.LashLinkHold + Game.LashLinkFade + 0.1f);
-        int after = Game.LinksOut(hp);
+        int after = hp.ChainLinks.Sum(x => (int)x);
         Console.WriteLine("  fade: links {0} -> {1}", before, after);
         Check(before > 0 && after < before, "chains hold for 3 s, then drop a link every 0.5 s");
 
-        // Martyr's Leash: held, it sends 40% of a hit down the chains (3x over), taunts and holds them; it drains you.
-        hp.Combo = 0; hp.ComboT = 0f;
-        close.Pos = new V2(360f, 450f); far.Pos = new V2(415f, 450f);
-        lash(); run(0.1f);
-        weaponDash.Invoke(g, new object[] { 1, 19, far.Pos });  // WeaponAlt.PullOn
+        // Thousand Lashes: ten at everyone in front, then the one from overhead; a Clot for each enemy struck.
+        home(); hp.Clot = 0; hp.Aim = 0f; hp.Combo = 0; hp.ComboT = 0f;
+        n0 = close.Hp; b0 = behind.Hp;
+        weaponDash.Invoke(g, new object[] { 1, WeaponAlt.ThousandLashes, far.Pos });
         run(0.1f);
-        bool cSees = cp.LeashOn;
-        hp.Hp = hp.MaxHp;
-        float lc = close.Hp, lf = far.Hp, h0 = hp.Hp;
-        hp.DevGod = false; hp.InvulnT = 0f;
-        damage.Invoke(g, new object[] { hp, 100f / g.EnemyDamageScale(g.Wave), "test" });
-        hp.DevGod = true;
-        float taken = h0 - hp.Hp, back = (lc - close.Hp) + (lf - far.Hp);
-        Console.WriteLine("  leash: on {0} (client {1}); took {2:0.0} of 100 (clot {3}); chains took {4:0.0}", hp.LeashOn, cSees, taken, hp.Clot, back);
-        float expect = 100f * (1f - Game.ClotCut(hp));
-        Check(hp.LeashOn && cSees && Math.Abs(taken - expect * (1f - Game.LeashShare)) < 1f,
-            "Martyr's Leash: held, 40% of each hit you take is taken off (clients see it up)");
-        Check(back > expect * Game.LeashShare * Game.LeashReturn * 0.9f, "and it runs down the chains into the chained enemies, 3x over");
-        float hl = hp.Hp;
-        run(1f);
-        Check(hp.Hp < hl && close.TargetId == 1 && far.TargetId == 1, "the Leash drains 2% a second and taunts everything chained");
-        run(Game.LeashMax);
-        Check(!hp.LeashOn && hp.LeashCd > 0f, "the Leash lets go after 3 s and goes on a 3 s cooldown");
-        weaponDash.Invoke(g, new object[] { 1, 19, far.Pos });
-        Check(!hp.LeashOn, "it can't start again while cooling down");
-        weaponDash.Invoke(g, new object[] { 1, 20, far.Pos });
+        bool cSees = client.Game.Effects.Any(x => x.Kind == FxKind.LashStep && (int)x.Radius == 10 + (int)LashMove.ThousandLashes);
+        run(len(LashMove.ThousandLashes) - 0.1f);
+        float want = (10f * BloodLashMotion.Of(LashMove.ThousandLashes).Dmg + BloodLashMotion.FinaleDmg) * per;
+        Console.WriteLine("  thousand lashes: {0:0.0} (want {1:0.0}), behind {2:0.0}; clot {3}", n0 - close.Hp, want, b0 - behind.Hp, hp.Clot);
+        Check(cSees && near(n0 - close.Hp, want) && behind.Hp == b0, "Thousand Lashes: ten lashes and the last from overhead on whoever is in front (clients see it)");
+        Check(hp.Clot == 2, "a Clot for each enemy struck");
+        home(); n0 = close.Hp;
+        weaponDash.Invoke(g, new object[] { 1, WeaponAlt.ThousandLashes, far.Pos });
+        run(0.5f);
+        Check(close.Hp == n0, "it can't start again while cooling down");
+        lash(); run(len(LashMove.Flay));
+        Check(hp.Chains.Count > 0, "chains are back on with the next lash");
 
         // Putting the Blood Lash away drops the chains.
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Hemomancer, 1);

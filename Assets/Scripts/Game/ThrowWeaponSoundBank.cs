@@ -7,7 +7,7 @@ namespace Arena
     ///                NeedleFlick (a tiny bright tick; the rest of the
     ///                Acupuncture Needles' are in NeedleSoundBank.cs).
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
-    ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
+    ///                (the Blood Lash's: LashSoundBank.cs).
     ///   Summoner     GolemHurl (a stone growl and a heavy scrape);
     ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
     ///                SkeletonSlash, BoneCrumble (a skeleton falls apart), BoneFuse (Ossuary Fusion), BoneColossusSlam;
@@ -20,7 +20,7 @@ namespace Arena
         static Sfx[] ThrowWeaponsVolume() => new Sfx[]
         {
             Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.NeedleFan, Sfx.NeedlePalm, Sfx.NeedleHeal, Sfx.DollBind, Sfx.DollStab, Sfx.DollNail,
-            Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.GolemHurl,
+            Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.GolemHurl,
             Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 
@@ -100,35 +100,6 @@ namespace Arena
                 Reverse(Tone(0.3f, S, 650f, 150f, 0.3f, noise: 0.7f, lowpass: 0.25f, decay: 1.5f)),
                 Delay(Tremolo(Tone(0.16f, S, 180f, 330f, 0.25f, lowpass: 0.3f, attack: 0.01f, decay: 1.6f), 25f, 0.6f), 0.18f),
                 Delay(Tone(0.08f, S, 140f, 70f, 0.3f, lowpass: 0.25f, decay: 2.5f), 0.29f)), 0.45f), 0.1f);
-
-            // Blood Lash, steps 1-2 (and an empty Reap): a swish rising into a crack at the tip, a spatter of blood.
-            Set(Sfx.LashCrack, Finish(Mix(
-                Reverse(Tone(0.12f, S, 450f, 1600f, 0.16f, noise: 0.9f, lowpass: 0.5f, decay: 1.2f)),
-                Delay(Tone(0.025f, S, 3200f, 1000f, 0.6f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3f), 0.11f),
-                Delay(Tone(0.12f, S, 320f, 120f, 0.22f, noise: 0.6f, lowpass: 0.25f, decay: 2f), 0.115f)), 0.5f), 0.08f);
-
-            // The Snap (step 3): a longer, heavier lash, a double crack and the chain links clinking.
-            var clinks = new float[4][];
-            for (int i = 0; i < 4; i++)
-                clinks[i] = Delay(Bell(0.09f, 2900f + i * 410f, 0.05f), 0.2f + i * 0.028f);
-            Set(Sfx.LashSnap, Finish(Room(Mix(Mix(clinks),
-                Reverse(Tone(0.18f, S, 300f, 1300f, 0.2f, noise: 0.9f, lowpass: 0.4f, decay: 1.2f)),
-                Delay(Tone(0.03f, S, 2800f, 900f, 0.6f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3f), 0.17f),
-                Delay(Tone(0.025f, S, 3400f, 1100f, 0.45f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3f), 0.21f),
-                Delay(Tone(0.18f, S, 160f, 60f, 0.35f, noise: 0.4f, lowpass: 0.2f, decay: 2f), 0.17f)), 0.12f), 0.6f), 0.1f);
-
-            // Reap: the chains reeled in: a ratchet of clinks speeding up, a low pull and a wet thud as they arrive.
-            var ratchet = new float[7][];
-            float at = 0f;
-            for (int i = 0; i < 7; i++)
-            {
-                ratchet[i] = Delay(Tone(0.02f, T, 2400f + (i % 2) * 500f, 1600f, 0.22f, noise: 0.5f, lowpass: 0.8f, attack: 0.001f, decay: 3f), at);
-                at += 0.065f - i * 0.006f;
-            }
-            Set(Sfx.LashReap, Finish(Room(Mix(Mix(ratchet),
-                Reverse(Tone(0.35f, S, 90f, 55f, 0.4f, noise: 0.3f, lowpass: 0.1f, decay: 1.6f)),
-                Delay(Tone(0.18f, S, 140f, 55f, 0.45f, noise: 0.4f, lowpass: 0.2f, decay: 2.2f), 0.33f),
-                Delay(Tremolo(Tone(0.12f, S, 260f, 140f, 0.2f, noise: 0.4f, lowpass: 0.3f, decay: 2f), 30f, 0.6f), 0.34f)), 0.15f), 0.6f), 0.15f);
 
             // --- Summoner -----------------------------------------------------------------------
 
