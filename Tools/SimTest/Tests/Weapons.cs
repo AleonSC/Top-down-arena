@@ -1052,6 +1052,19 @@ static partial class Program
                     if (Math.Abs(reached - range) <= 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (landed " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
+                if (w.Id == WeaponId.NeedleSwarm)
+                {
+                    // No shots: Fire held sends the flock out, and the middle of its loop stops at its reach (NeedleSwarm.cs).
+                    float end = 0f;
+                    for (int f = 0; f < 120; f++)
+                    {
+                        g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = true });
+                        if (me.FlockT > 0f) end = Math.Max(end, me.FlockMid.DistanceTo(me.Pos));
+                    }
+                    for (int f = 0; f < 3; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }  // let go
+                    if (Math.Abs(end - range) <= 2f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + end.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
                 if (w.Id == WeaponId.AcupunctureNeedles)
                 {
                     // Its chain goes from the trigger (AcupunctureNeedles.cs): a click, and its first needle flies to its end.
