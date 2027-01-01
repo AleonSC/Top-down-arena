@@ -115,11 +115,13 @@ namespace Arena
             {
                 any = true;
                 WeaponHurt(e, dmg, p.Id);
-                if (e.Hp <= 0f || e.Def.IsBoss)
+                if (e.Hp <= 0f)
                     continue;
                 V2 away = e.Pos - m.Pos;
                 away = away.IsZero ? V2.FromAngle(m.Aim) : away.Normalized();
-                KnockEnemy(e, away * BumbleShove * (Heavy(e) ? 0.35f : 1f));
+                RockBack(e, away * BumbleShove);
+                if (!e.Def.IsBoss)
+                    KnockEnemy(e, away * BumbleShove * (Heavy(e) ? 0.35f : 1f));
             }
             int n = BumbleBees + ExtraShots(p);
             float power = BumbleBeeDmg / Defs.WeaponOf(WeaponId.HoneybeeStaff).Damage * p.Stats.DmgMult * p.Stats.MinionDmgMult;

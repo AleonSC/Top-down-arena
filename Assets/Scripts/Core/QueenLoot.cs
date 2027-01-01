@@ -257,11 +257,10 @@ namespace Arena
                 foreach (var e in FoesInCircle(dv.Pos, RoyalDiveRadius, by: p.Id))
                 {
                     HurtEnemy(e, RoyalDiveDamage * p.Stats.DmgMult * dv.Power, p.Id);
-                    if (!e.Def.IsBoss && !Heavy(e))
-                    {
-                        V2 away = (e.Pos - dv.Pos).IsZero ? RandDir() : (e.Pos - dv.Pos).Normalized();
+                    V2 away = (e.Pos - dv.Pos).IsZero ? RandDir() : (e.Pos - dv.Pos).Normalized();
+                    RockBack(e, away * RoyalDiveKnock);
+                    if (!Heavy(e))
                         e.Pos = ClampToArena(e.Pos + away * RoyalDiveKnock, e.Radius);
-                    }
                 }
                 EraseEnemyBullets(dv.Pos, RoyalDiveRadius);
                 AddZone(ZoneKind.HoneyPool, p, dv.Pos, dv.Mastered ? DivePoolMastered : DivePool, dv.Mastered ? DivePoolMasteredTime : DivePoolTime);

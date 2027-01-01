@@ -163,8 +163,7 @@ namespace Arena
             Players.TryGetValue(b.Owner, out p);
             if (RodentOf(b.Id, RatShareOf(p)) != Rodent.Rat)
                 return;
-            if (!e.Def.IsBoss && !e.Def.Heavy)
-                KnockEnemy(e, b.Vel.Normalized() * RmRatShove);
+            PushFoe(e, b.Vel.Normalized() * RmRatShove);
             if (p != null && p.Stats.RatBleed > 0f)
                 ApplyBleed(e, p.Stats.RatBleed, b.Owner);
         }

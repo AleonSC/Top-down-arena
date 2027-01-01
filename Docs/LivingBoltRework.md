@@ -1,9 +1,9 @@
-# Living Bolt rework (design)
+# Living Bolt rework
 
-Status: **mockup** (Jan 1): nothing is in the game. One of the five is still to pick on the pick page.
+Status: **built** (Jan 1): Ball Lightning, the owner's pick. Rules `Core/LivingBolt.cs`, look `Game/Views/Models/BallLightning.cs`, clips `Tools/Preview/boltclip.sh` (the real game). The
+mockups' code is gone (`git log -- Tools/Preview/ShotBoltMock.cs`).
 
-Pick page: <https://claude.ai/artifact/G9spY7eixSTAdVCFtzHwnz>. Picks are in its db (`picks`), by the look's id. Clips: `Tools/Preview/boltmock.sh 1 <look> ...` (`ShotBoltMock.cs`);
-`today` is played by the game, the rest is acted out. **Damage is a first guess**; the clips squeeze the 10 s into about 4 and don't show numbers.
+Pick page: <https://claude.ai/artifact/G9spY7eixSTAdVCFtzHwnz>.
 
 ## Before
 
@@ -28,8 +28,11 @@ Kept in every one: the 0.5 s channel, 10 s, a click sends you to the cursor, unt
 
 Heavies and bosses take the damage but aren't dragged, lifted or thrown.
 
-## Open
+## As built
 
-- What mastering adds, beyond the 3 s: a longer beast, a bigger cloud, a second loop. To settle with the pick.
-- Against one boss: Closed Circuit and Ball Lightning are made for groups, so they need a rule for a lone target (the loop bursts on it where it stands; the ball bounces off the floor and back).
-- Thunderhead takes you off the floor for the whole ult, so it needs a limit on how long you can wait up there between strikes.
+- **Fire held** ricochets; a click with nobody at the cursor zips to it, as the old dash did.
+- **One enemy alone:** off the floor beside it and back, a hit every 0.2 s: 150 damage a second before the slam.
+- **The end** is the last 0.6 s of the 10. The ultimate's key again brings it on early.
+- **Mastered:** 13 s, and twelve small balls instead of seven.
+- **Gone:** the static residue (`ZoneKind.StaticResidue`) and the 60-damage discharge.
+- The camera follows the ball at its own, slower pace, so ricocheting doesn't shake the screen.

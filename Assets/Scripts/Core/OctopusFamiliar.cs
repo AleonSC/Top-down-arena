@@ -196,11 +196,8 @@ namespace Arena
         void OctoSlapLands(Minion m, Player owner, Player linked, Enemy e, float dmg)
         {
             HurtEnemy(e, dmg, owner.Id);
-            if (!Heavy(e))
-            {
-                V2 away = e.Pos - m.Pos;
-                KnockEnemy(e, (away.IsZero ? V2.FromAngle(RandAngle()) : away.Normalized()) * OctoShove);
-            }
+            V2 away = e.Pos - m.Pos;
+            PushFoe(e, (away.IsZero ? V2.FromAngle(RandAngle()) : away.Normalized()) * OctoShove);
             if (!linked.Downed)
                 Heal(linked, OctoHeal * m.Power, owner);
             BroadcastFx(FxKind.Spark, e.Pos, e.Pos, new Rgba(0.95f, 0.85f, 1f), e.Radius + 6f, 0.25f, Sfx.OctopusSlap);  // the smack

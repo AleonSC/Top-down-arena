@@ -121,8 +121,7 @@ namespace Arena
                     continue;
                 float near = Math.Min(1f, Math.Max(0f, e.Pos.DistanceTo(z.Pos) - e.Radius) / ClaymoreBlastReach);
                 HurtEnemy(e, dmg * (1f - ClaymoreFalloff * near), z.Owner);
-                if (!Heavy(e))
-                    ShoveFrom(e, z.Pos, ClaymoreShove, face);
+                PushFoeFrom(e, z.Pos, ClaymoreShove, face);
             }
             BroadcastFx(FxKind.ClaymoreBlast, z.Pos, z.Pos + face, Kits.Get(ZoneKind.Claymore).Color, ClaymoreBlastReach, 0.7f, Sfx.Explode);
             if (z.Marched > 0f)  // mastered: the spare blast

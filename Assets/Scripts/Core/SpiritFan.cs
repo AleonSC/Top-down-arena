@@ -134,6 +134,7 @@ namespace Arena
                     c.Done = true;
                     o.Caught[i] = c;
                     FanHits(p, e, FanDraw, AwayFrom(o.Eye, e.Pos, V2.FromAngle(p.Aim)), i);
+                    RockBack(e, (o.Eye - e.Pos).Normalized() * RockHaul);  // (only the ones too heavy to draw in)
                 }
                 if (e.Hp <= 0f || e.Stand != null || StaysDown(e))
                     continue;

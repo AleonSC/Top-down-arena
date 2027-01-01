@@ -359,11 +359,7 @@ namespace Arena
 
         void StunFor(Enemy e, float t) => Stun(e, e.Def.IsBoss ? t * 0.35f : t);
 
-        void Shove(Enemy e, V2 by)
-        {
-            if (!e.Def.Heavy && !e.Def.IsBoss)
-                KnockEnemy(e, by);
-        }
+        void Shove(Enemy e, V2 by) => PushFoe(e, by);
 
         // --- The swap (second-slot Callings) ------------------------------------------------------------------------------
 

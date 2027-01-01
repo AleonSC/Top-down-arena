@@ -120,6 +120,7 @@ namespace Arena
                         HurtEnemy(e, dmg, p.Id);
                         if (e.Hp <= 0f)
                             e.HeartKill = true;
+                        RockFrom(e, p.Pos, HbShove);  // (bosses and Heavies, which it shoves too)
                         ShoveFrom(e, p.Pos, HbShove);
                         p.HbHits++;
                         if (sparks++ < 8)

@@ -26,7 +26,8 @@ namespace Arena
         BarrierBlast,  // a Tank Soldier's Barrier going off (Pos = its middle, Pos2 = (the owner's id, its heat 0-1), Radius = the blast's reach; Core/Barrier.cs, Game/BarrierLook.cs)
         BarrierPush,  // an enemy bounced off a Tank Soldier's Barrier (Pos = where it touched, Pos2 = the bubble's centre, Radius = its radius; Core/Barrier.cs, Game/BarrierLook.cs)
         BathHeal,
-        BeeSting,
+        BeeBounce,  // a bee of the Honeybee Staff's touching your honey: golden from here (Pos = where, Pos2 = (the bee, its owner), Radius = the way it goes; HoneybeeStaff.cs)
+        BeeSting,  // a bee stings (Pos = where it died, or the middle of who a golden one stung, Pos2 = (the enemy, a golden bee's owner or 0), Radius = the way it flew; HoneybeeStaff.cs)
         BlastCut,
         BlastDrink,
         BlastHit,
@@ -226,7 +227,8 @@ namespace Arena
         LiveBlast,
         LiveLink,
         LiveRun,
-        LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
+        LivingBolt,  // one Living Bolt hop (Pos = from, Pos2 = to, Radius = the player's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
+        LivingBoltSlam,  // its end (Pos = where, Pos2 = the player's id and how many small balls, Radius = the slam's reach, Dur = Game.BoltSlamFx)
         LockUp,  // the Wisp Lantern's Alt thrown (Pos = where it lands, Pos2 = the thrower, Radius = owner * 1000 + its reach; Core/LockUp.cs)
         LockUpBlast,  // ...blowing open (Pos2.X = whose, Radius = its reach)
         LockUpShut,  // ...landing (Pos2.X = whose)
@@ -439,8 +441,10 @@ namespace Arena
         BearClaw,
         BearMaul,
         BearRise,
+        BeeBounce,  // A bee bouncing off honey (the Honeybee Staff; ThrowWeaponSoundBank.cs).
         BeeHarvest,
         BeeHatch,
+        BeeSplash,  // ... a golden one's sting bursting.
         BigExplode,
         BladedDiveCut,  // Knight ability (KnightAbilitySoundBank.cs)
         BladedDiveReset,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -1825,7 +1829,8 @@ namespace Arena
         public readonly int[] ExcSwung = new int[Game.ExcSwings];  // host: how many of each swing this run (tests)
         public readonly HashSet<int> ExcStruck = new HashSet<int>();  // host: who this swing has hit
         public bool ExcUp, ExcMastered, ExcTabled, ExcPlanted;  // host (ExcUp: the sword is out; its end's two moments gone by)
-        public bool BoltUp, BoltMastered;  // host (BoltUp: electrified, so it ends with the discharge)
+        public int BoltHits;          // replicated: enemies hit since the cast (it grows with them)
+        public bool BoltUp, BoltMastered;  // host (BoltUp: on, so it ends with the slam)
         public float RvT, RvLen;  // Blood Ravager (BloodRavager.cs), replicated: seconds since the cast (0 = off), its length
         public float RvPw, RvLashCd;  // host: the ultimate's power at the cast, until the next lash is taken
         public RavagerGait RvGait;  // host: the legs' walk (where a foot lands, it stomps)
@@ -1857,7 +1862,7 @@ namespace Arena
         public int FpHits, FpKills, FpStages;  // host: combo hits, kills and stages this run (tests)
         public int RodentsFired;         // host: rodents fired this run (tests, stats)
         public int MammothTramples;      // host: enemies a Mammoth Fall trampled this run (tests)
-        public int BoltDashes, BoltShocks, BoltResidueHits, BoltDischarged;  // host: dashes, enemies shocked, residue ticks landed, enemies discharged into (tests)
+        public int BoltDashes, BoltShocks, BoltSlammed, BoltSmallHits;  // host: hops, enemies shocked, slammed, hit by a small ball (tests)
         public int VortexHits, VortexSwept, VortexFlung;  // host: damage ticks landed, shots swept away, enemies flung (tests)
         public float ColT, ColAge, ColWind;    // Stone Colossus (StoneColossus.cs), replicated: time left (0 = off), seconds since the cast, the slam (0..1)
         public float ColSlamT = -1f, ColSlamCd, ColSlamAng, ColWalk;  // host: the slam's clock (-1 = none), its cooldown and heading; px walked toward the next step
@@ -2310,7 +2315,6 @@ namespace Arena
         public int NeedleBy;                 // host: whose they are
         public int PoisonBy;
         public bool Poisoned;                // replicated, for drawing
-        public float BeeLastT; public int BeeChain;  // host: the Honeybee Staff's Swarm: the last bee sting's time (hostClock) and the stings in a row (HoneybeeStaff.cs)
         public float VenomT, VenomDps, VenomReach, VenomFalloff;  // host: Poison Dart's venom, and how it spreads when this dies (PoisonDart.cs)
         public int VenomBy, VenomJumps;
         public bool Venomed;                 // replicated, for drawing
@@ -2484,7 +2488,7 @@ namespace Arena
         public byte Pact = 255;          // replicated: the EnemyType a Thrall was; PactSlot (host) is its Force Pact slot
         public int PactSlot;
         public float Hold;               // host: Legion's pack circles its owner this many seconds before it is let loose
-        public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5)
+        public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5); a Honeybee Staff bee: 1 golden
         public bool NoFrenzy;            // host: Legion's pack, which doesn't frenzy (the frenzy is for your other minions)
         public MinionDef Def => Kits.Get(Kind);
         public bool Sent;                // host: an Imp Caller imp sent out at something
@@ -2499,7 +2503,7 @@ namespace Arena
         public int BiteN;                // host: a Bat Swarm bat's bites so far (every other one shows a slash)
         public int Head;                 // host: a Hydra's next head to spit (Hydra.cs)
         public V2 Vel;                   // host: a World Tree butterfly's velocity (WorldTree.cs)
-        public float Wind;               // replicated: a Titan's slam, 0 at rest and 0..1 over its wind-up and follow-through (Titan.cs)
+        public float Wind;               // replicated: a Titan's slam, 0 at rest and 0..1 over its wind-up and follow-through (Titan.cs); a bee: 0..1 hatching, 1 flying, 1..2 bouncing off honey (HoneybeeStaff.cs)
         public float SlamT = -1f;        // host: a Titan's time into its slam, -1 when not slamming
         public bool Stood, SlamHit;      // host: a Titan has finished rising; its slam has landed
         public System.Collections.Generic.HashSet<int> Burrowed;  // host: the enemies a Burrower has already bitten (Burrower.cs)

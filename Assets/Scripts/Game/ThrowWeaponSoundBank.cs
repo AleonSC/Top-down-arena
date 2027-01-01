@@ -11,7 +11,7 @@ namespace Arena
     ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
     ///                SkeletonSlash, BoneCrumble (a skeleton falls apart), BoneFuse (Ossuary Fusion), BoneColossusSlam;
     ///                SpriteShot (a fairy's three-note twinkle); WolfBark (a wolf joins; the rest of the Wolf Whistle: WolfSoundBank.cs);
-    ///                ImpSend (an imp's cackle and a flame whoosh), ImpLatch (a squeal and a chomp), ImpSnap (fingers snapped), ImpBurst (a fire pop with a cackle in it), RingDance (a giggling jig), RingDanceBat (a bonk); BeeHatch (a buzz), BeeHarvest (a swarm
+    ///                ImpSend (an imp's cackle and a flame whoosh), ImpLatch (a squeal and a chomp), ImpSnap (fingers snapped), ImpBurst (a fire pop with a cackle in it), RingDance (a giggling jig), RingDanceBat (a bonk); BeeHatch (a buzz), BeeBounce (a wet bounce, the buzz climbing), BeeSplash (a honey pop), BeeHarvest (a swarm
     ///                bursting out), HoneySpray (a sticky squirt); HiveCenserPour (censer clinks and a rising swarm), HiveCenserCall (a swarm surge).
     public partial class SoundBank
     {
@@ -21,7 +21,7 @@ namespace Arena
             Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.NeedleFan, Sfx.NeedlePalm, Sfx.NeedleHeal, Sfx.DollBind, Sfx.DollStab, Sfx.DollNail,
             Sfx.DartThrow, Sfx.DartVolley, Sfx.DartTear, Sfx.DartDive, Sfx.DartMend, Sfx.DrawGather, Sfx.DrawStab, Sfx.DrawDrink, Sfx.DrawKick, Sfx.DrawRam,
             Sfx.GolemHurl,
-            Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
+            Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.ImpLatch, Sfx.ImpSnap, Sfx.ImpBurst, Sfx.RingDance, Sfx.RingDanceBat, Sfx.BeeBounce, Sfx.BeeHatch, Sfx.BeeSplash, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 
         /// A layer made louder or quieter (in place).
@@ -200,10 +200,23 @@ namespace Arena
                 Tone(0.07f, T, 480f, 250f, 0.5f, noise: 0.15f, lowpass: 0.4f, attack: 0.001f, decay: 2.5f),
                 Delay(Tone(0.05f, Q, 900f, 1250f, 0.08f, lowpass: 0.35f, attack: 0.003f, decay: 1.6f), 0.03f)), 0.32f), 0.05f);
 
-            // Honeybee Staff: a bee hatched at your cursor: a little pop and a buzz taking off.
+            // Honeybee Staff: a click's bees out of their cells at your cursor: a little pop and a buzz taking off.
             Set(Sfx.BeeHatch, Finish(Mix(
                 Tone(0.03f, S, 900f, 400f, 0.3f, lowpass: 0.5f, decay: 2.5f),
                 Delay(TwBuzz(0.28f, 230f, 260f, 0.25f, 38f), 0.01f)), 0.32f), 0.06f);
+
+            // A bee bouncing off honey: a wet plop, sprung back up, and its buzz a third higher.
+            Set(Sfx.BeeBounce, Finish(Mix(
+                Tone(0.07f, S, 190f, 620f, 0.4f, noise: 0.25f, lowpass: 0.3f, attack: 0.002f, decay: 1.8f),
+                Delay(TwBuzz(0.2f, 290f, 380f, 0.16f, 44f), 0.04f),
+                Delay(Tone(0.12f, S, 1240f, 1560f, 0.05f, attack: 0.004f, decay: 2.4f), 0.05f)), 0.34f), 0.05f);
+
+            // A golden bee's sting bursting: a thump, honey slapped out, drops of it.
+            Set(Sfx.BeeSplash, Finish(Room(Mix(
+                Tone(0.16f, S, 210f, 62f, 0.6f, noise: 0.2f, lowpass: 0.3f, attack: 0.001f, decay: 1.8f),
+                Tone(0.13f, S, 420f, 160f, 0.3f, noise: 0.8f, lowpass: 0.22f, attack: 0.002f, decay: 1.6f),
+                Delay(Tone(0.05f, S, 520f, 880f, 0.12f, lowpass: 0.4f, decay: 2f), 0.07f),
+                Delay(Tone(0.04f, S, 640f, 1020f, 0.09f, lowpass: 0.4f, decay: 2f), 0.12f)), 0.1f), 0.46f), 0.06f);
 
             // Harvest: a burst enemy lets out a swarm: buzzes at three pitches and a wet honey pop.
             Set(Sfx.BeeHarvest, Finish(Room(Mix(
@@ -237,7 +250,7 @@ namespace Arena
                 Delay(Bell(0.8f, 1760f, 0.07f), 0.88f),
                 Delay(Bell(0.7f, 2350f, 0.05f), 0.95f)), 0.2f), 0.6f), 0.2f);
 
-            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.BeeHatch, Sfx.WolfBark);
+            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.ShurikenSkip, Sfx.ShurikenCatch, Sfx.ShurikenGrind, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.BeeBounce, Sfx.BeeHatch, Sfx.BeeSplash, Sfx.WolfBark);
         }
     }
 }

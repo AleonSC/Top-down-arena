@@ -75,11 +75,8 @@ namespace Arena
                 else if (side < BridgeHalfWidth + BridgeEdgeBand)
                 {
                     HurtEnemy(e, BridgeEdgeDamage * z.DmgMult, z.Owner);
-                    if (!e.Def.IsBoss && !e.Def.Heavy)
-                    {
-                        V2 outward = BridgeWorld(z, 0f, l.Y >= 0f ? 1f : -1f) - z.Pos;
-                        KnockEnemy(e, outward * (BridgeHalfWidth + e.Radius + BridgeEdgeShove - side));
-                    }
+                    V2 outward = BridgeWorld(z, 0f, l.Y >= 0f ? 1f : -1f) - z.Pos;
+                    PushFoe(e, outward * (BridgeHalfWidth + e.Radius + BridgeEdgeShove - side));
                 }
             }
         }

@@ -340,7 +340,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Spirit Chalk:** `Tools/Preview/chalkclip.sh <every> [fire] [lone] [alt]`: through the real game.
 - **The Gore Mortar, for real:** `Tools/Preview/goreclip.sh <every> [fire] [alt]`: Three Shells and the Red Leap through the real game, as a video and a sheet.
 - **The Implosion, for real:** `Tools/Preview/implodeclip.sh <every> [fire] [alt]`: Blood Moons and Dead Weight through the real game, as a video and a sheet.
-- **The Honeybee Staff's rework mockups:** `Tools/Preview/beemock.sh <every> [<look> ...]` (`today squad giant comb lift gild wax boil`; `BEEAT=<s>,... ONLYSHEET=1`: a sheet of those moments): `Docs/HoneybeeRework.md`.
+- **The Honeybee Staff, for real:** `Tools/Preview/beeclip.sh <every> [fire] [gold]`: clicks on a bare floor; the spray, clicks on the honey and a harvest, through the real game, as a video and a sheet.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Greatsword in the 3D view:** `Tools/Preview/great.sh <out> [<every>]`: the chain, Skewer and Hurl and a parry mid-chain, through the real game, as videos (`SHEET=6`: sheets too; `GREATONLY="chain skewer"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
@@ -351,7 +351,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   how far the picture is off. A mock clip for a new move must shake through `ClipFeel.cs` (`ClipBlow`, `Recoil`) and use the numbers the game will, not a camera shake of its own, or the game won't feel like the clip that was picked.
 - **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
 - **The Bo Staff's moves:** `Tools/Preview/bomock.sh <every> <name>=<move>[+<move>...] ...`: moves played one after another by the game, as a video and a sheet; the move ids and the `BO*` settings (aim, a turn mid-move, zoom) are in its header (`Docs/BoStaffRework.md`).
-- **Living Bolt's rework mockups:** `Tools/Preview/boltmock.sh <every> <look> ...` (`today raiju skyfall circuit doubles ball`): each as a video and a sheet (`Docs/LivingBoltRework.md`).
+- **Living Bolt:** `Tools/Preview/boltclip.sh <every> [pack] [boss] [friend] [plain]`: the real game, each as a video and a sheet.
 - **The Sanguine Orb, for real:** `Tools/Preview/sangclip.sh <every> [fire] [alt]`: Blood Volley and the Crimson Maw through the real game, as a video and a sheet.
 - **The Spirit Fan, for real:** `Tools/Preview/fanclip.sh <every> [fire] [alt]`: Updraft and the Great Fan through the real game, as a video and a sheet.
 - **The Wisp Lantern:** `Tools/Preview/wispclip.sh <every> [fire] [alt]`: through the real game.

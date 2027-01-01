@@ -84,11 +84,10 @@ namespace Arena
                     c.Hit.Add(e.Id);
                     bool heavy = Heavy(e);
                     Slow(e, CavSlowTime, 1f - (heavy ? CavSlowHeavy : CavSlow));
+                    V2 out_ = (side * (Math.Abs(v) < 1f ? (e.Id % 2 == 0 ? 1f : -1f) : Math.Sign(v)) * 0.8f + c.Dir * 0.55f).Normalized();
+                    RockBack(e, out_ * CavKnock);
                     if (!e.Def.IsBoss)
-                    {
-                        V2 out_ = (side * (Math.Abs(v) < 1f ? (e.Id % 2 == 0 ? 1f : -1f) : Math.Sign(v)) * 0.8f + c.Dir * 0.55f).Normalized();
                         KnockEnemy(e, out_ * (heavy ? CavKnockHeavy : CavKnock));  // slides (Knock.cs)
-                    }
                     HurtEnemy(e, c.Dmg, c.Owner);
                     castHits++;
                     BroadcastFx(FxKind.Ring, e.Pos, new Rgba(1f, 0.82f, 0.36f), e.Radius + 30f, 0.4f, Sfx.None);

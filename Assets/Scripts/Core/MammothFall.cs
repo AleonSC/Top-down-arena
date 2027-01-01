@@ -135,8 +135,8 @@ namespace Arena
                 bool crushed = d <= MfCrush + e.Radius * 0.5f;
                 HurtEnemy(e, (crushed ? MfCrushDmg : MfWaveDmg) * z.DmgMult, z.Owner);
                 Stun(e, e.Def.IsBoss ? MfBossStun : stun);
-                if (!Heavy(e) && d > 1f)
-                    KnockEnemy(e, (e.Pos - z.Pos).Normalized() * MfWaveShove);
+                if (d > 1f)
+                    PushFoe(e, (e.Pos - z.Pos).Normalized() * MfWaveShove);
             }
             BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.MammothFall).Color, z.Radius, 0.45f, Sfx.MammothSlam);
         }
@@ -180,13 +180,10 @@ namespace Arena
                 z.HitAt[e.Id] = age;
                 HurtEnemy(e, MfTrampleDmg * z.DmgMult, z.Owner);
                 Stun(e, MfTrampleStun);
-                if (!Heavy(e))  // aside, the way it was off the mammoth's line
-                {
-                    V2 fwd = V2.FromAngle(z.Aim), side = new V2(-fwd.Y, fwd.X);
-                    V2 rel = e.Pos - z.Pos;
-                    float s = rel.X * side.X + rel.Y * side.Y >= 0f ? 1f : -1f;
-                    KnockEnemy(e, (fwd * 0.6f + side * s).Normalized() * MfTrampleShove);
-                }
+                V2 fwd = V2.FromAngle(z.Aim), side = new V2(-fwd.Y, fwd.X);  // aside, the way it was off the mammoth's line
+                V2 rel = e.Pos - z.Pos;
+                float s = rel.X * side.X + rel.Y * side.Y >= 0f ? 1f : -1f;
+                PushFoe(e, (fwd * 0.6f + side * s).Normalized() * MfTrampleShove);
                 BroadcastFx(FxKind.Spark, e.Pos, e.Pos, new Rgba(0.95f, 0.9f, 0.8f), e.Radius + 4f, 0.25f, Sfx.Hit);
                 if (owner != null)
                     owner.MammothTramples++;

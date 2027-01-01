@@ -30,10 +30,14 @@ namespace Arena
             var z = AddZone(ZoneKind.GustGate, p, target, GgRadius * (cap ? GgMasteredSize : 1f), GgLife + p.Stats.GustLifeBonus);
             z.Cap = cap;
             foreach (var e in Enemies.Values)
-                if (!e.Def.IsBoss && e.SpawnT <= 0f && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
+                if (e.SpawnT <= 0f && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
                 {
+                    V2 by = PushDir(z, e) * GgCastPush * (cap ? 2f : 1f);
+                    RockBack(e, by);
+                    if (e.Def.IsBoss)
+                        continue;
                     WindHit(e, PushDir(z, e));  // Wind.cs
-                    KnockEnemy(e, PushDir(z, e) * GgCastPush * (e.Def.Heavy ? 0.5f : 1f) * (cap ? 2f : 1f));
+                    KnockEnemy(e, by * (e.Def.Heavy ? 0.5f : 1f));
                 }
             BroadcastFx(FxKind.Ring, target, GgColor, z.Radius, 0.45f, Sfx.GustGateCast);
         }
@@ -70,10 +74,14 @@ namespace Arena
             }
             float push = GgPush * (z.Cap ? 2f : 1f) * dt;
             foreach (var e in Enemies.Values)
-                if (!e.Def.IsBoss && e.SpawnT <= 0f && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
+                if (e.SpawnT <= 0f && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
                 {
+                    V2 by = PushDir(z, e) * push;
+                    RockBack(e, by);
+                    if (e.Def.IsBoss)
+                        continue;
                     WindHit(e, PushDir(z, e));  // Wind.cs
-                    KnockEnemy(e, PushDir(z, e) * push * (e.Def.Heavy ? 0.5f : 1f));
+                    KnockEnemy(e, by * (e.Def.Heavy ? 0.5f : 1f));
                 }
         }
 

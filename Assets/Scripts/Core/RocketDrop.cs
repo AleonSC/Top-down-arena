@@ -90,8 +90,7 @@ namespace Arena
             foreach (var e in FoesInCircle(z.Pos, RocketSlamR, by: z.Owner))
             {
                 HurtEnemy(e, RocketSlamDmg * z.DmgMult, z.Owner);
-                if (!Heavy(e))
-                    ShoveFrom(e, z.Pos, RocketSlamShove);
+                PushFoeFrom(e, z.Pos, RocketSlamShove);
             }
             BroadcastFx(FxKind.Ring, z.Pos, RocketOrange, RocketSlamR, 0.45f, Sfx.RocketPodLand);
             PropBlast(z.Pos, RocketSlamR, z.Owner);
@@ -162,8 +161,7 @@ namespace Arena
             {
                 float f = MathX.Clamp01(Math.Max(0f, e.Pos.DistanceTo(b.Pos) - e.Radius) / b.Splash);
                 HurtEnemy(e, (RocketMid + (RocketEdge - RocketMid) * f) * mult, b.Owner);
-                if (!Heavy(e))
-                    ShoveFrom(e, b.Pos, RocketShove * (1f - 0.5f * f));
+                PushFoeFrom(e, b.Pos, RocketShove * (1f - 0.5f * f));
             }
             BroadcastFx(FxKind.RocketBlast, b.Pos, RocketOrange, b.Splash, 0.9f, Sfx.BigExplode);
             PropBlast(b.Pos, b.Splash, b.Owner);

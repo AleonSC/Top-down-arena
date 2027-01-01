@@ -280,6 +280,7 @@ namespace Arena
             DrawVeins();       // the Vein Tether's Heartline and its Lamprey (Views/Models/VeinMoves.cs)
             DrawVolleys();     // the Sanguine Orb's ball, its Spike and Crimson Maw (Views/Models/SanguineMoves.cs)
             DrawGore();        // the Gore Mortar's shells and its Red Leap (Views/Models/GoreMoves.cs)
+            DrawHoneyBees();   // the Honeybee Staff's bees, their stings and bursts, its globs (Views/Models/HoneyBeeMoves.cs)
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
             DrawDarts(t);      // the Transfusion Darts in the air, in bodies and in their ring, Full Draw (Views/Models/DartMoves.cs)
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
@@ -373,6 +374,7 @@ namespace Arena
             DrawLanceFloor();        // the floor split where the Lance's Timber fell (LanceFxLook.cs)
             DrawFumaFloor();         // the grooves the Fuma Shuriken cuts in the floor (FumaLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
+            ZpFloor();               // Living Bolt's light, burns and the slam's ring (Views/Models/BallLightning.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             VbFloor();               // the Blood Blast's pools, grooves and Blood Moon's crack (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
@@ -671,7 +673,7 @@ namespace Arena
             DrawEyeOfCalm(p, t);   // Eye of Calm's hurricane (EyeOfCalmLook.cs)
             DrawVortex(p, t);      // the Vortex ultimate's storm (VortexLook.cs)
             EfZone(p.Disp);
-            DrawLivingBoltAura(p, t);  // Living Bolt's channel, halo and time ring (LivingBoltLook.cs)
+            DrawLivingBoltAura(p, t);  // Living Bolt with the effects off (LivingBoltLook.cs)
             EfEnd();
             DrawRockGlovesUnder(p, t);  // Rock Gloves' cracks, fist shadows, time ring and Haymaker pips (RockGlovesLook.cs)
             DrawExcaliburUnder(p, t);  // Excalibur's pool of light, time ring and swing pips (ExcaliburLook.cs)
@@ -1080,7 +1082,6 @@ namespace Arena
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawStunned(p, t);  // WardenLook.cs
             DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
-            DrawLivingBoltSparks(p, t);  // Living Bolt's arcs on the body (LivingBoltLook.cs)
             PvReliefWeapon(p);
             if (!form) DrawRockGlovesOver(p, t);  // Rock Gloves' gathering shards and floating fists (RockGlovesLook.cs)
             DrawExcaliburOver(p, t);  // Excalibur's swing and the giant sword (ExcaliburLook.cs)

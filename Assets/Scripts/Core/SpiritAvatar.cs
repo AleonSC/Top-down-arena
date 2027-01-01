@@ -102,8 +102,7 @@ namespace Arena
             {
                 if (e.Pos.FartherOrAt(p.Pos, radius + e.Radius))
                     continue;
-                if (!Heavy(e))
-                    KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * knock);
+                PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * knock);
                 HurtEnemy(e, dmg, p.Id);
             }
         }
@@ -203,9 +202,10 @@ namespace Arena
                 if (Math.Abs(rel) > SpHalfArc || rel > blade)
                     continue;
                 p.SpHit.Add(e.Id);
+                V2 away = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.SpAng));
+                RockBack(e, away * SpKnock);
                 if (!e.Def.IsBoss)
                 {
-                    V2 away = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.SpAng));
                     KnockEnemy(e, away * (e.Def.Heavy ? SpKnock * 0.5f : SpKnock));
                     if (!e.Def.Heavy)
                         Stun(e, SpStun);

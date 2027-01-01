@@ -61,8 +61,8 @@ namespace Arena
                 Desc = "Primary Fire: Clingers. Tap to throw an imp on an enemy's back: it bites and sends them staggering. Hold to snap your fingers: every clinging imp explodes, harder the more share an enemy.\n\nAlternative Fire: Ring Dance. Hold: your waiting imps dance around you and bat shots away. Let go: each flies at an enemy and explodes.",
                 Companion = MinionKind.Imp, CompanionCount = 5, CompanionRespawn = 1f,
                 Mods = WeaponMods.Say(ModId.Homing, "imps pick an enemy 50% farther from your cursor per stack, and one sent at empty ground turns onto an enemy near it. 5% less damage per stack") },
-            new WeaponDef { Id = WeaponId.HoneybeeStaff, Range = (g, p, w, x) => HatchReach, BotAlt = HoneybeeStaffBotAlt, BotAltHold = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 3, Damage = 22f, BotRange = 360f, ExtraDesc = "+1 bee a click, and 2 more can be out", Name = "Honeybee Staff", FireInterval = 0.4f,
-                Desc = "Primary Fire: Click to hatch a bee that stings the nearest enemy; three stings in a row swarm it.\n\nAlternative Fire: Spray slowing honey; enemies that die in it burst into bees.",
+            new WeaponDef { Id = WeaponId.HoneybeeStaff, Range = (g, p, w, x) => HatchReach, BotAlt = HoneybeeStaffBotAlt, BotAltHold = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 3, Damage = 15f, BotRange = 360f, ExtraDesc = "+1 bee a click, and 2 more can be out", Name = "Honeybee Staff", FireInterval = 0.4f,
+                Desc = "Primary Fire: Click to send out two bees from your cursor; each stings the nearest enemy. Click on your honey and they bounce off it golden: they sting harder, splash everyone near and leave more honey.\n\nAlternative Fire: Spray slowing honey; enemies that die in it burst into bees.",
                 Mods = WeaponMods.Say(ModId.Homing, "bees look for enemies 25% farther out per stack"),
                 BarrageDesc = "each click hatches one more bee (full damage)" },
         };

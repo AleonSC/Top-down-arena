@@ -104,6 +104,7 @@ namespace Arena
                     railHit.Add(e.Id);
                     if (seg > 0)
                         RailBounceHits++;
+                    RockBack(e, dir * (6f + 18f * c));
                     if (!e.Def.IsBoss)
                         KnockEnemy(e, dir * (6f + 18f * c));
                     WeaponHurt(e, hit, p.Id);
@@ -279,10 +280,12 @@ namespace Arena
                 e.BurnDps = Math.Max(e.BurnDps, burn);
                 e.BurnBy = p.Id;
                 Cauterize(e, p.Id);  // fire on a bleed (Cauterize.cs)
+                V2 by = (d > 1f ? rel / d : fwd) * shove;
+                RockBack(e, by);
                 if (!e.Def.IsBoss)
                 {
                     Slow(e, DumpBurnTime, DumpBurnSlow);
-                    KnockEnemy(e, (d > 1f ? rel / d : fwd) * shove * (e.Def.Heavy ? 0.35f : 1f));
+                    KnockEnemy(e, by * (e.Def.Heavy ? 0.35f : 1f));
                 }
                 WeaponHurt(e, hit, p.Id);
             }

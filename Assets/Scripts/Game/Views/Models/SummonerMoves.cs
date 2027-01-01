@@ -18,7 +18,7 @@ namespace Arena
         {
             public string Guard, Ready, Shot, Alt, Idle;
             public string Spray, Snap;    // (the Imp Caller: its Alt while it's held, Alt the letting go; the finger snap)
-            public string[] Combo;        // (the Bone Guard, the Wisp Lantern, the Spirit Chalk: a clip a step)
+            public string[] Combo;        // (the Bone Guard, the Honeybee Staff, the Wisp Lantern, the Spirit Chalk: a clip a step)
             public float Head = 28f;      // from the hand to what shines on it
             public float Grip = 10f;      // from the hand to where the left one takes the shaft
             public bool Charged;          // its ready pose goes by its charge, not by time
@@ -192,14 +192,21 @@ namespace Arena
                     + "|c 0 2,.06 9,.14 0,.7 2.5|u .06 0,.16 7,.32 0|B 0 0 12,.14 0 18,.6 0 0|R 0 -4 7,.14 -3 11,.4 -3 11,.7 -4 7|L 0 5 -7,.14 3 -11,.4 3 -11,.7 5 -7|e 0 1,.2 1,.5 0|E 0 0,.1 1,.4 0",
                 Idle = "h 0 13 12 25,1.4 13 12 25|b 0 -10 38,1.4 -10 38|l 0 12 -11 27,.3 14 -7 36,.45 14 -5 38,.6 14 -7 35,.75 14 -5 38,1 14 -7 36,1.4 12 -11 27|B .2 0 0,.4 -12 6,1 -12 6,1.3 0 0|n 0 10,.4 4,1.4 10|s 0 0,.4 -5,1 -5,1.4 0|E .2 0,.4 .8,1 .8,1.3 0",
             },
-            // Honeybee Staff: a stir and a tap for each bee; the spray is a hose, held down with both hands.
+            // Honeybee Staff: a quick flick of the hive for each click; the spray is a hose, held down with both hands.
             [WeaponId.HoneybeeStaff] = new SmKit
             {
                 Glow = new Rgba(1f, 0.78f, 0.24f), Head = 20f, Grip = 11f,
                 Guard = "h 0 12 13 23|b 0 -8 46|l 0 8 -13 25|c 0 1|n 0 5|w 0 8|R 0 -3 6|L 0 4 -6",
                 Ready = "h 0 13 12 30|b 0 -4 66|l 0 15 -9 31|c 0 1|n 0 3|w 0 12|R 0 -4 6|L 0 6 -6|e 0 .3",
-                Shot = "h 0 14 13 36,.04 15 15 39,.09 22 9 33,.14 23 6 28,.22 20 9 31,.34 13 12 30|b 0 10 84,.04 24 74,.09 -2 20,.14 -12 -4,.22 -8 24,.34 -4 62|l 0 14 -9 32,.09 13 -13 42,.13 14 -13 38,.24 13 -12 38,.34 14 -9 30"
-                    + "|c 0 0,.04 -1,.12 4,.24 1|n 0 0,.04 -4,.12 17,.22 10,.34 3|w 0 16,.12 -14,.24 -8,.34 10|B 0 0 4,.12 0 -4,.24 0 4|e 0 .6,.08 1,.24 0|E .06 0,.12 1,.26 0",
+                Combo = new[]  // (a flick a click: across, back, and down over the top)
+                {
+                    "h 0 3 18 36,.08 23 5 30,.18 19 -8 27,.34 13 -4 30|b 0 60 70,.08 -4 8,.18 -66 4,.34 -60 40|l 0 15 -9 34,.08 -3 -16 28,.24 8 -10 30,.34 14 -9 30|w 0 32,.08 -12,.18 -28,.34 -10"
+                        + "|n 0 -6,.08 20,.24 6,.34 3|c 0 3,.08 7,.24 4,.34 2|R 0 -8 8,.08 -11 8,.34 -6 7|L 0 11 -8,.08 12 -7,.34 6 -6|e 0 .6,.08 1,.3 0|E .04 0,.1 1,.26 0",
+                    "h 0 5 -13 38,.08 23 5 31,.18 18 15 28,.34 13 12 30|b 0 -100 54,.08 2 10,.18 66 8,.34 20 60|l 0 14 -4 32,.08 -4 -16 27,.24 8 -13 36,.34 14 -9 30|w 0 -34,.08 12,.18 28,.34 12"
+                        + "|n 0 0,.08 21,.24 5,.34 3|c 0 4,.08 7,.24 4,.34 2|R 0 -8 8,.08 -11 8,.34 -6 7|L 0 11 -8,.08 12 -7,.34 6 -6|e 0 .6,.08 1,.3 0|E .04 0,.1 1,.26 0",
+                    "h 0 4 16 44,.1 24 3 24,.24 22 4 24,.38 14 11 29|b 0 30 92,.1 0 -6,.24 0 -2,.38 -4 50|l 0 14 -12 42,.1 -5 -17 28,.24 -2 -16 28,.38 13 -10 30|w 0 30,.1 -14,.24 -8,.38 10"
+                        + "|n 0 -12,.1 30,.24 20,.38 4|c 0 1,.1 11,.24 7,.38 1|u 0 4,.1 0|R 0 -9 8,.1 -14 9,.38 -5 7|L 0 11 -8,.1 15 -7,.38 6 -6|e 0 .6,.1 1,.3 0|E .05 0,.12 1,.3 0",
+                },
                 Alt = "g 0 0,.08 1|h 0 11 8 24,.08 8 6 23|b 0 -6 20,.08 2 2|l 0 16 -6 26|c 0 3,.08 6|n 0 8,.08 -4,.14 8|w 0 0,.08 -8|R 0 -7 8,.08 -10 9|L 0 7 -8,.08 10 -9|e 0 .4,.08 1",
                 Idle = "l 0 8 -13 25,.3 17 -4 34,1.2 17 -3 35,1.5 8 -13 25|h 0 12 13 23,1.5 12 13 23|b 0 -8 46,1.5 -8 46|B .2 0 0,.4 -6 6,.8 2 10,1.2 -6 6,1.4 0 0|n 0 5,.4 9,1.2 9,1.5 5|E .3 0,.5 .5,1.2 .5,1.4 0",
             },
@@ -364,6 +371,7 @@ namespace Arena
             public readonly AbilityId[] Ids = new AbilityId[Upgrades.SlotCount];
             public readonly Vector2[] CastAt = new Vector2[Upgrades.SlotCount]; public Effect Called;  // (SmBegan); the newest callout seen
             public int Bee, Seen;                   // the newest bee; how many ticks it's been watched
+            public int Flick;                       // (the Honeybee Staff: which of its flicks)
             public float Wind;                      // its wyvern's state
             public Rgba Glow, CastGlow;
             public readonly List<SmLight> Head = new List<SmLight>(), Left = new List<SmLight>();
@@ -555,7 +563,10 @@ namespace Arena
                 if (called)
                     SmBegin(b, kit.AltC, SmMove.Alt);
                 else if (shot && b.Seen > 1)
-                    SmBegin(b, kit.ShotC, SmMove.Shot);
+                {
+                    b.Flick = now - b.ShotAt > 1f ? 0 : (b.Flick + 1) % 3;
+                    SmBegin(b, kit.ComboC[b.Flick], SmMove.Shot);
+                }
             }
         }
 

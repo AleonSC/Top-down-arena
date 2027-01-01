@@ -45,7 +45,7 @@ namespace Arena
             if (Juicy)
             {
                 foreach (var p in game.Players.Values)
-                    if (!p.Downed && !KtHas(p) && !GkLeaps(p))  // (they leave their own light: Views/Models/KatanaMoves.cs, GoreMoves.cs)
+                    if (!p.Downed && !KtHas(p) && !GkLeaps(p) && !BoltHides(p))  // (they leave their own light: Views/Models/KatanaMoves.cs, GoreMoves.cs, BallLightning.cs)
                         FeedAir(AirPlayerKey + p.Id, p.Disp, p.Def.BodyR, p.Def.Color, dt);
                 foreach (var e in game.Enemies.Values)
                     if (e.Hp > 0f && !game.IsSpawning(e) && !GfRides(e) && !WgRides(e) && e.GulpBy == 0 && !LtHolds(e, out _))  // (on a tendril: LeechMoves.cs)

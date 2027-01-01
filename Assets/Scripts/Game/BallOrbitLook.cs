@@ -261,7 +261,7 @@ namespace Arena
         {
             BallsSeen(t);
             foreach (var p in game.Players.Values)
-                if (Game.IsBall(p.Weapon.Id) && !p.Downed && !PvHidesMe(p))
+                if (Game.IsBall(p.Weapon.Id) && !p.Downed && !PvHidesMe(p) && !Game.BoltOn(p))  // (Living Bolt: put away)
                 {
                     var rig = BallRigOf(p.Id);
                     bool aiming = p.Id == game.MyId && game.BallLobAimT >= 0f;

@@ -322,11 +322,13 @@ namespace Arena
             {
                 WeaponHurt(e, dmg, p.Id);
                 ModHit(e, p.Id, dmg, Defs.FireShot, default(V2));
+                V2 from = e.Id == on ? p.Pos : at;
+                RockFrom(e, from, ImpThrowBack);  // (only the ones too heavy to throw)
                 if (!Staggers(e))
                     continue;
                 if (e.Id == on)
                     Launch(e, ImpThrowAir);
-                ShoveFrom(e, e.Id == on ? p.Pos : at, ImpThrowBack);
+                ShoveFrom(e, from, ImpThrowBack);
             }
             BroadcastFx(FxKind.ImpBurst, at, new V2(n, on), ImpColor, r, ImpBurstFxT, Sfx.ImpBurst);
         }
@@ -391,6 +393,7 @@ namespace Arena
             foreach (var e in FoesInCircle(p.Pos, RingDanceR + RingDanceTouch, by: p.Id))
             {
                 WeaponHurt(e, RingDanceDps * RingDanceEvery * ImpPower(p), p.Id);
+                RockFrom(e, p.Pos, RingDanceBounce);
                 if (Staggers(e))
                     ShoveFrom(e, p.Pos, RingDanceBounce);
             }

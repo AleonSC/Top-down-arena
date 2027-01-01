@@ -90,13 +90,11 @@ namespace Arena
             float reach = z.Blast > 0f ? z.Blast : DecoyBlast;
             foreach (var e in Enemies.Values)
             {
-                if (!Targetable(e) || e.Def.IsBoss || e.Pos.FartherThan(z.Pos, reach + e.Radius))
+                if (!Targetable(e) || e.Pos.FartherThan(z.Pos, reach + e.Radius))
                     continue;
-                Stun(e, DecoyStun);
-                if (!Heavy(e))
-                {
-                    ShoveFrom(e, z.Pos, DecoyShove, V2.FromAngle(z.Aim));  // slides (Knock.cs)
-                }
+                if (!e.Def.IsBoss)
+                    Stun(e, DecoyStun);
+                PushFoeFrom(e, z.Pos, DecoyShove, V2.FromAngle(z.Aim));  // slides (Knock.cs)
             }
             BroadcastFx(FxKind.DecoyPop, z.Pos, z.Pos + V2.FromAngle(z.Aim), Kits.Get(ZoneKind.DecoyDummy).Color, reach, 1.1f, Sfx.None);  // (its pop plays on each screen)
             z.T = 0f;  // gone at the end of this tick

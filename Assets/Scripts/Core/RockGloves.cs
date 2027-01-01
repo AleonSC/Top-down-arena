@@ -140,11 +140,9 @@ namespace Arena
                 {
                     if (e.Pos.FartherOrAt(at, reach + e.Radius))
                         continue;
+                    PushFoe(e, AwayFrom(e.Pos, at, dir) * GlvHayKnock);
                     if (!Heavy(e))
-                    {
-                        KnockEnemy(e, AwayFrom(e.Pos, at, dir) * GlvHayKnock);
                         Stun(e, GlvHayStun);
-                    }
                     HurtEnemy(e, dmg, p.Id);
                     Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
                     p.GlvHits++;
@@ -167,8 +165,7 @@ namespace Arena
                 float along = Math.Max(0f, Math.Min(len, d.Dot(dir)));
                 if (e.Pos.FartherThan(from + dir * along, GlvJabHalf + e.Radius))
                     continue;
-                if (!Heavy(e))
-                    KnockEnemy(e, dir * GlvJabKnock);
+                PushFoe(e, dir * GlvJabKnock);
                 HurtEnemy(e, dmgJ, p.Id);
                 Embrittle(e, p.Id);
                 p.GlvHits++;

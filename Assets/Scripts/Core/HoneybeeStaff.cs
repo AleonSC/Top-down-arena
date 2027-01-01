@@ -3,48 +3,47 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Summoner DPS's Honeybee Staff (the DPS weapon on the lobby's 4th key; mockup: the Honeybee Staff artifact, variant C "Honey Harvest").
-    ///   Fire: a bee hatches out of a wax cell at your cursor (no farther than HatchReach from you), buzzes BeeHatch + BeeHover where it
-    ///     hatched, then darts at the enemy nearest it (within BeeSeek) and stings it once for the weapon's damage, and dies (MinionKind.Bee,
-    ///     FxKind.BeeSting). With nothing to sting it hangs about and fizzles after BeeLife. At most BeeCap of your hatched bees are out.
-    ///   Swarm: a sting that lands within SwarmGap of the last sting on the same enemy builds its chain (Enemy.BeeChain); from the
-    ///     SwarmN-th on, stings hit SwarmMult harder.
+    /// The Summoner DPS's Honeybee Staff (the DPS weapon on the lobby's 4th key; Docs/HoneybeeRework.md, "Dipped in Gold").
+    ///   Fire: BeesPerClick bees hatch out of wax cells at your cursor (no farther than HatchReach from you), and after BeeWait each darts at the
+    ///     enemy nearest it (within BeeSeek), stings it once for the weapon's damage and dies (MinionKind.Bee, FxKind.BeeSting). With nothing to
+    ///     sting it hangs about and fizzles after BeeLife. At most BeeCap of your hatched bees are out.
+    ///   Gold: a bee that touches your own honey bounces off it, golden from then on (Minion.Stacks; FxKind.BeeBounce): one hatched on a puddle (a
+    ///     click on your honey) drops into it first; one flying over a puddle skips off it on its way. A golden bee stings GoldMult harder, and the
+    ///     sting bursts (GoldSplash): the one stung is thrown up, GoldSplashDmg to everyone else near, and a small puddle under the one stung, which the next click can use.
     ///   Alt, held (Msg.WeaponDash, WeaponAlt.HoneyOn / WeaponAlt.HoneyOff): the staff sprays honey globs (Defs.HoneyGlob) in a short cone at your
     ///     cursor while the honey meter (Player.HoneyFill) lasts; they land as honey puddles (ZoneKind.HoneyPuddle, slow 40%), a glob that
     ///     lands in one of your puddles grows it and keeps it fresh. The meter refills HoneyRegenWait after you stop.
-    ///   Harvest: an enemy that dies standing in your honey bursts open (FxKind.HoneyHarvest) and HarvestBees free bees fly out of it at the
+    ///   Harvest: an enemy that dies standing in your honey bursts open (FxKind.HoneyHarvest) and HarvestBees free golden bees fly out of it at the
     ///     enemies nearest (they don't count against BeeCap).
-    ///   Extra projectiles hatch one more bee a click, fanned round the cursor; Bigger Hive (the weapon's card) adds a harvest bee and
+    ///   Extra projectiles hatch one more bee a click, side by side at the cursor; Bigger Hive (the weapon's card) adds a harvest bee and
     ///   widens the puddles 20%.
     public partial class Game
     {
-        public const float BeeHatch = 0.15f, BeeHover = 0.3f, BeeLife = 4f, BeeSpeed = 360f, BeeTurn = 9f, BeeSeek = 320f, HatchReach = 380f;
-        public const float SwarmGap = 0.5f, SwarmMult = 1.4f, BeeFan = 22f;
-        public const int SwarmN = 3, BeeCap = 8, HarvestBees = 2, BeesMax = 24;
+        public const float BeeWait = 0.1f, BeeLife = 4f, BeeSpeed = 560f, BeeTurn = 14f, BeeSeek = 320f, HatchReach = 380f, BeeFan = 32f;
+        public const int BeesPerClick = 2, BeeCap = 10, HarvestBees = 2, BeesMax = 24;
+        public const float BeeBounce = 0.24f, BeeTouch = 1.45f, BeeSkim = 0.75f;  // off honey: how long it takes; when it's down in it (Minion.Wind, 1 to 2); how much of a puddle's radius catches one flying over
+        public const float GoldMult = 1.5f, GoldSplashR = 60f, GoldSplashDmg = 14f, GoldPuddleR = 30f, GoldPuddleTime = 1.5f, GoldAir = 0.4f;
         public const float HoneyMax = 100f, HoneyDrain = 38f, HoneyRegen = 22f, HoneyRegenWait = 0.6f, HoneyMin = 6f;
         public const float HoneyRate = 16f, HoneySpread = 0.42f, HoneySpeed = 300f, HoneyRangeMin = 110f, HoneyRangeMax = 160f;
         public const float PuddleR = 22f, PuddleGrow = 2.5f, PuddleMaxR = 58f, PuddleTime = 3f, PuddleMerge = 0.8f;
 
-        /// The whole wait before a fresh bee goes for an enemy (hatching, then buzzing on the spot).
-        public static float BeeWait => BeeHatch + BeeHover;
-
         /// How far a bee looks for an enemy: farther with Homing Rounds (its Homing Rounds text: WeaponDef.Mods).
         float BeeSeekRange(Player p) => BeeSeek * (1f + 0.125f * p.Stats.Homing);
 
-        /// Fire: hatch a bee at the cursor (one more per extra projectile, fanned round it).
+        /// Fire: hatch the bees at the cursor (one more per extra projectile), side by side across your aim.
         void HatchBees(Player p, float dmg, int extra)
         {
             V2 at = p.AimAt;
             V2 off = at - p.Pos;
             if (off.Length > HatchReach)
                 at = p.Pos + off.Normalized() * HatchReach;
-            int n = 1 + extra, mine = 0;
+            int n = BeesPerClick + extra, mine = 0;
             foreach (var m in Minions.Values)
                 if (m.Owner == p.Id && m.Kind == MinionKind.Bee && !m.Mastered)
                     mine++;
             for (int i = 0; i < n && mine < BeeCap + 2 * extra; i++, mine++)
             {
-                V2 spot = n == 1 ? at : at + V2.FromAngle(MathX.Tau * i / n + p.Aim) * BeeFan;
+                V2 spot = at + V2.FromAngle(p.Aim).Orthogonal() * (BeeFan * (i - (n - 1) / 2f));
                 var b = SpawnMinion(MinionKind.Bee, p, spot, BeeLife);
                 b.Power = dmg * p.Stats.MinionDmgMult;  // (the volley's damage, with Pack Bond's)
                 b.Hold = BeeWait;
@@ -69,25 +68,72 @@ namespace Arena
             b.Mastered = true;  // marks a free bee (host only)
             b.Hold = 0f;
             b.Wind = 1f;
+            b.Stacks = 1;  // (out of the honey: golden)
             b.Vel = vel;
             b.Aim = vel.Angle;
+        }
+
+        /// The honey of `p`'s that `at` is in, no farther from its middle than `part` of its radius (null: none).
+        Zone OwnHoney(Player p, V2 at, float part = 1f)
+        {
+            foreach (var z in Zones.Values)
+                if (z.Kind == ZoneKind.HoneyPuddle && z.Owner == p.Id && at.CloserThan(z.Pos, z.Radius * part))
+                    return z;
+            return null;
         }
 
         /// Host, each tick for a bee (instead of the usual moves). True when it is spent (it stung).
         bool MoveBee(Minion m, Player owner, float dt)
         {
+            bool bouncing = m.Wind > 1f;
             if (m.Hold > 0f)
             {
                 m.Hold -= dt;
                 m.Wind = MathX.Clamp01(1f - m.Hold / BeeWait);
-                return false;  // hatching, then buzzing where it hatched (the look loops it about)
+                if (m.Hold > 0f)
+                    return false;  // hatching
+                m.Wind = 1f;
+                bouncing = OwnHoney(owner, m.Pos) != null;  // a click on your honey: straight down into it
             }
-            m.Wind = 1f;
+            else if (!bouncing)
+            {
+                m.Wind = 1f;
+                bouncing = m.Stacks == 0 && OwnHoney(owner, m.Pos, BeeSkim) != null;
+            }
+            bool touched = false;
+            if (bouncing)
+            {
+                float was = m.Wind;
+                m.Wind += dt / BeeBounce;
+                if (m.Wind < BeeTouch)
+                {
+                    m.Pos += m.Vel * dt;
+                    return false;  // going down
+                }
+                touched = was < BeeTouch;
+                if (m.Wind >= 2f)
+                {
+                    m.Wind = 1f;
+                    bouncing = false;
+                }
+            }
             Enemy e;
             if (m.GoalEnemy == 0 || !TryFoe(m.GoalEnemy, out e) || !Targetable(e))
             {
                 e = NearestEnemy(m.Pos, BeeSeekRange(owner), by: owner.Id);
                 m.GoalEnemy = e != null ? e.Id : 0;
+            }
+            V2 to = e != null ? e.Pos - m.Pos : V2.Zero;
+            float speed = BeeSpeed;
+            if (bouncing)  // it comes down on them as the bounce ends, not past them
+                speed = Math.Min(speed, to.Length / Math.Max(dt, (2f - m.Wind) * BeeBounce));
+            if (touched)
+            {
+                m.Stacks = 1;
+                m.T = Math.Max(m.T, BeeLife * 0.5f);
+                m.Vel = e != null ? to.Normalized() * speed : V2.FromAngle(m.Aim) * 60f;
+                // Pos2: (the bee, its owner); Radius: the way it goes
+                BroadcastFx(FxKind.BeeBounce, m.Pos, new V2(m.Id, owner.Id), Kits.Get(ZoneKind.HoneyPuddle).Color, m.Vel.IsZero ? m.Aim : m.Vel.Angle, 1.4f, Sfx.BeeBounce);
             }
             if (e == null)
             {
@@ -95,32 +141,44 @@ namespace Arena
                 m.Pos += m.Vel * dt;
                 return false;
             }
-            V2 to = e.Pos - m.Pos;
-            V2 want = to.Normalized() * BeeSpeed;
+            V2 want = to.Normalized() * speed;
             m.Vel += (want - m.Vel) * Math.Min(1f, dt * BeeTurn);
             m.Pos += m.Vel * dt;
             if (!m.Vel.IsZero)
                 m.Aim = m.Vel.Angle;
-            if (e.Pos.FartherThan(m.Pos, e.Radius + m.Def.Radius + 3f))
+            if (bouncing || e.Pos.FartherThan(m.Pos, e.Radius + m.Def.Radius + 3f))
                 return false;
             Sting(m, owner, e, to);
             return true;
         }
 
-        /// A bee reaches its enemy: one sting, the Swarm chain, and it dies.
+        /// A bee reaches its enemy: one sting, and it dies. A golden one's bursts.
         void Sting(Minion m, Player owner, Enemy e, V2 dir)
         {
-            if (hostClock - e.BeeLastT > SwarmGap)
-                e.BeeChain = 0;
-            e.BeeChain++;
-            e.BeeLastT = hostClock;
-            bool swarm = e.BeeChain >= SwarmN;
-            float dmg = Defs.WeaponOf(WeaponId.HoneybeeStaff).Damage * m.Power * (swarm ? SwarmMult : 1f);
+            bool gold = m.Stacks > 0;
+            float dmg = Defs.WeaponOf(WeaponId.HoneybeeStaff).Damage * m.Power * (gold ? GoldMult : 1f);
             WeaponHurt(e, dmg, owner.Id);
             ModHit(e, owner.Id, dmg, Defs.SwarmShot, dir.Normalized());
             owner.Run.ShotsHit++;
-            // Pos: where the bee died; Pos2: (the enemy's id, 1 the first Swarm sting, 0.5 a later one, 0 none); Radius: the way it flew
-            BroadcastFx(FxKind.BeeSting, m.Pos, new V2(e.Id, swarm ? (e.BeeChain == SwarmN ? 1f : 0.5f) : 0f), Kits.Get(MinionKind.Bee).Color, dir.Angle, 0.9f, Sfx.None);
+            if (gold)
+                GoldSplash(m, owner, e);
+            // Pos: where the bee died (a golden one: the enemy's middle); Pos2: (the enemy's id, a golden bee's owner or 0); Radius: the way it flew
+            BroadcastFx(FxKind.BeeSting, gold ? e.Pos : m.Pos, new V2(e.Id, gold ? owner.Id : 0f), Kits.Get(MinionKind.Bee).Color, dir.Angle, gold ? 1.6f : 0.9f, gold ? Sfx.BeeSplash : Sfx.None);
+        }
+
+        /// A golden sting on `hit` bursts: everyone else near is hurt, and the honey stays as a small puddle (or keeps the one there fresh).
+        void GoldSplash(Minion m, Player owner, Enemy hit)
+        {
+            Launch(hit, GoldAir);  // Launch.cs
+            float size = owner.Stats.PuddleSizeMult;
+            foreach (var e in FoesInCircle(hit.Pos, GoldSplashR * size, by: owner.Id))
+                if (e != hit)
+                    WeaponHurt(e, GoldSplashDmg * m.Power, owner.Id);
+            var z = OwnHoney(owner, hit.Pos, PuddleMerge);
+            if (z != null)
+                z.T = Math.Max(z.T, GoldPuddleTime);
+            else
+                AddZone(ZoneKind.HoneyPuddle, owner, hit.Pos, GoldPuddleR * size, GoldPuddleTime);
         }
 
         /// From the kill loop: an enemy that died in someone's honey bursts into free bees for the puddle's owner.

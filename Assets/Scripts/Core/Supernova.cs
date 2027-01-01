@@ -70,7 +70,10 @@ namespace Arena
                     float k = SupernovaLeft(s.T) / SupernovaLeft(was);
                     foreach (var e in AllFoes(by: p.Id))
                     {
-                        if (!Targetable(e) || e.Stand != null || StaysDown(e) || !e.Pos.WithinReach(s.At, s.R + e.Radius))
+                        if (!Targetable(e) || e.Stand != null || !e.Pos.WithinReach(s.At, s.R + e.Radius))
+                            continue;
+                        RockBack(e, (s.At - e.Pos) * (1f - k));  // (only the ones too heavy to draw in)
+                        if (StaysDown(e))
                             continue;
                         e.Pos = ClampToArena(s.At + (e.Pos - s.At) * k, e.Radius);
                         if (LayoutOn)

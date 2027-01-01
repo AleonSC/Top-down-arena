@@ -1358,6 +1358,8 @@ namespace Arena
             }
             if (TickBullLocal(me, dt))  // in one of Bulldoze's charges: the gun is for hitting with (Bulldoze.cs)
                 firing = false;
+            if (BoltOn(me))
+                weaponAction = false;  // ball lightning has no hands for the weapon's Alt (LivingBolt.cs)
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
             LocalTideRide(me, dt);  // the Crimson Tide carries you (BloodBlast.cs)
             LocalTessenCarry(me, dt);  // the Swallow Dance: past each of them and home (TwinTessen.cs)
@@ -1602,6 +1604,7 @@ namespace Arena
                 bool harvestOut = HarvestPress(me, slot);  // Crimson Harvest pressed again: the host throws the ball (CrimsonHarvest.cs)
                 bool standOut = StandRelease(me, slot);  // Last Stand pressed again: the host brings it down (LastStand.cs)
                 bool shellOut = ShellRelease(me, slot);  // Blood Shell pressed again: the host brings it down (BloodShell.cs)
+                bool boltOut = BoltPress(me, slot);  // Living Bolt pressed again: the host brings it down (LivingBolt.cs)
                 bool rainOut = RainPress(me, slot);  // Sanguine Rain pressed again: the host cancels it (SanguineRain.cs)
                 bool boilOut = BoilPress(me, slot);  // Blood Boil pressed again: the host ends it (BloodBoil.cs)
                 bool bathOut = BathPress(me, slot);  // Bloodbath pressed again: the host ends the channel (Bloodbath.cs)
@@ -1618,7 +1621,7 @@ namespace Arena
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
-                if (!psOut && !bullOut && !coverOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                if (!psOut && !boltOut && !bullOut && !coverOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)
@@ -1746,7 +1749,7 @@ namespace Arena
             me.Sprint = (byte)Math.Round(SprintFade * 255f);  // for everyone else's wake (sent in Msg.Input, then the snapshot)
             LocalWeaponDash(me, move, aimAt, weaponAction && !me.ParryActive && !TankOn(me) && !ArmOn(me) && !Riding(me) && !RocketOn(me) && !FoamOn(me), dt);  // weapon secondaries on their own key (Ninja.cs)
             if (LocalLivingBolt(me, firing && !HoldControls, aimAt, dt))
-                firing = false;  // electrified: Fire is the dash (LivingBolt.cs)
+                firing = false;  // ball lightning: Fire is its ricochet (LivingBolt.cs)
             if (LocalRavager(me, firing && !HoldControls, dt))
                 firing = false;  // the blood legs are out: Fire lashes (BloodRavager.cs)
             LocalSnap(me, firing && !HoldControls, dt);  // the Double Barrel: Fire pressed as it snaps shut (DoubleBarrel.cs)
@@ -1932,7 +1935,7 @@ namespace Arena
             KeepOutOfBarriers();  // the Tank Soldier's Barrier (Barrier.cs)
             TickRockGloves(dt);  // Rock Gloves: its clock, the punches' swing and the crumble (RockGloves.cs)
             TickExcalibur(dt);  // Excalibur: its clock, the lake, the swings and the Round Table (Excalibur.cs)
-            TickLivingBolt(dt);  // Living Bolt: its clock, the discharge and the residue's damage (LivingBolt.cs)
+            TickLivingBolt(dt);  // Living Bolt: its clock, the slam and the small balls (LivingBolt.cs)
             TickRavager(dt);  // Blood Ravager: its clock, the legs' walk and stomps, the ram and the lashes (BloodRavager.cs)
             TickBoil(dt);  // Blood Boil: its clock and the drain (BloodBoil.cs)
             TickOniMask(dt);  // Oni Mask: its time running out (OniMask.cs)
@@ -2197,7 +2200,7 @@ namespace Arena
                 }  // in A Literal Tank: its main gun, not your weapon (LiteralTank.cs)
                 else if (BoltOn(p))
                 {
-                    // electrified: the weapon is put away, Fire is the dash (sent by the player's own game: LivingBolt.cs)
+                    // ball lightning: the weapon is put away, Fire is the ricochet (sent by the player's own game: LivingBolt.cs)
                 }
                 else if (RavagerOn(p))
                 {

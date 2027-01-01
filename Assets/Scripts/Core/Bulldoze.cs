@@ -204,12 +204,9 @@ namespace Arena
             run.Hit.Add(e.Id);
             BroadcastFx(FxKind.BullHit, e.Pos - shove.Normalized() * (e.Radius * 0.5f), new V2(p.Id, run.Step), new Rgba(1f, 0.85f, 0.5f), shove.Angle, BullHitFx, Sfx.None);
             Daze(e);  // can't hit back for a split second (Daze.cs)
-            if (!Heavy(e))
-            {
-                KnockEnemy(e, shove);  // slides (Knock.cs)
-                if (run.Step == BullDowns)
-                    Stun(e, BullKickStun);
-            }
+            PushFoe(e, shove);  // slides (Knock.cs)
+            if (!Heavy(e) && run.Step == BullDowns)
+                Stun(e, BullKickStun);
             HurtEnemy(e, dmg * run.Power * p.Stats.DmgMult * p.Stats.BulldozeMult, p.Id);
         }
 

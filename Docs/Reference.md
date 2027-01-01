@@ -88,7 +88,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Wolf Whistle | Dps | 0.55 s | 36 | - | - | 65 | Primary Fire: Hold and sweep your whistle over enemies to mark them (up to 5, or all on one), let go and your wolves leap at every mark. Kills grow the pack.  Alternative Fire: Moon Howl, everyone close is stunned and the pack hunts by itself for 5 s, biting 50% harder. |
 | Wisp Lantern | Dps | 0.6 s | 30 | - | - | 80 | Primary Fire: Five steps: a wisp through two enemies, two crossing, then one and two more that go into enemies and burn them, and all torn out at once, hauling them toward you.  Alternative Fire: Lock-Up, the lantern drops on a crowd as a cage, burns it with the wisps inside, then blows open. |
 | Imp Caller | Dps | 0.35 s | 0 | - | - | 99 | Primary Fire: Clingers. Tap to throw an imp on an enemy's back: it bites and sends them staggering. Hold to snap your fingers: every clinging imp explodes, harder the more share an enemy.  Alternative Fire: Ring Dance. Hold: your waiting imps dance around you and bat shots away. Let go: each flies at an enemy and explodes. |
-| Honeybee Staff | Dps | 0.4 s | 22 | - | - | 77 | Primary Fire: Click to hatch a bee that stings the nearest enemy; three stings in a row swarm it.  Alternative Fire: Spray slowing honey; enemies that die in it burst into bees. |
+| Honeybee Staff | Dps | 0.4 s | 15 | - | - | 75 | Primary Fire: Click to send out two bees from your cursor; each stings the nearest enemy. Click on your honey and they bounce off it golden: they sting harder, splash everyone near and leave more honey.  Alternative Fire: Spray slowing honey; enemies that die in it burst into bees. |
 
 ### Knight
 
@@ -239,7 +239,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Blizzard | Dps | 1st, choice 2 | 14 s | - | Lasts 10 s. | A storm at your cursor that slows and damages enemies. |
 | Tsunami | Dps | 1st, choice 3 | 16 s | - | Wet lasts 14 s, and the wave rolls back to you, wetting what it missed. | A wave that soaks enemies, so lightning arcs to every one. |
 | Bullet Rain | Dps | ultimate | 70 s | - | Lasts 9 s. | A downpour of needles that hurts and soaks everything in a big square. |
-| Living Bolt | Dps | ultimate | 80 s | - | Lasts 13 s and the trail stays 5 s. | Become lightning for 10 s: every click blinks you to the cursor, shocking all you pass and leaving a live trail. |
+| Living Bolt | Dps | ultimate | 80 s | - | Lasts 13 s and breaks into 12 small balls, not 7. | Become ball lightning for 10 s: hold Fire to ricochet between enemies at your cursor, click to zip there. You grow with every hit, then slam down and break apart. Press again to slam early. |
 | Flash Fire | Dps | ultimate | 80 s | - | The fire burns 11 s. | A ring of fire rolls out around you and the ground burns for 8 s, hurting and slowing enemies; when it goes out they're left burning. |
 | Rock Gloves | Dps | ultimate | 80 s | - | Lasts 13 s and the Haymaker hits 25% wider. | Earth builds two giant floating fists for 10 s: hold Fire for rapid punches, and every 8th is a both-fisted Haymaker. |
 | Gale Wall | Dps | 1st, choice 5 | 18 s | - | The wall is 40% wider and holds up to 60 charges. | A wind wall that traps enemy shots, then unleashes them as a blast. |
