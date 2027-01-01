@@ -9,9 +9,10 @@ using Arena;
 // Core that writes or reads the wire, in order:
 //   - straight to the stream: `w.Write(...)`, `r.ReadSingle()`, ...;
 //   - a NetSync field (`s.Byte(ref n)`, `q.Vec(ref at)`, ...): any public NetSync method with a ref argument;
-//   - a call to (or the signature of) a method that takes a NetSync (`SyncLiveChain(s, p)`), so their order counts too.
-// The last two lists are read from the built code, so a new NetSync method or Sync helper is covered by itself. Only those
-// lines are hashed: a changed condition or loop count on a line of its own around them isn't seen, so bump for it yourself.
+//   - a call to (or the signature of) a method that takes a NetSync, a BinaryWriter or a BinaryReader (`SyncLiveChain(s, p)`,
+//     `WriteFogCells(w)`), so their order counts too; not the handlers of a whole message (`OnDodge`) or `Proto.End(w)`.
+// The last two lists are read from the built code, so a new NetSync method or helper is covered by itself. Only those lines
+// are hashed: a changed condition or loop count on a line of its own around them isn't seen, so bump for it yourself.
 // The suite fails when:
 //   - the read/write lines changed but ProtocolVersion didn't: bump it (Docs/ProtocolHistory.md);
 //   - ProtocolVersion has no line in Docs/ProtocolHistory.md;
@@ -24,18 +25,22 @@ static partial class Program
     const string ProtocolFile = "Golden/protocol.txt";
     const string CoreDir = "../../Assets/Scripts/Core";
 
-    static readonly Regex WireLine = new Regex(@"\b\w+\.(Write\(|Read(Byte|SByte|Single|Double|Boolean|String|Bytes|Char|Int16|UInt16|Int32|UInt32|Int64|UInt64)\()");
+    static readonly Regex WireLine = new Regex(@"\b\w+\??\.(Write\(|Read(Byte|SByte|Single|Double|Boolean|String|Bytes|Char|Int16|UInt16|Int32|UInt32|Int64|UInt64)\()");
 
-    // The lines that sync through NetSync: a field (`s.Byte(ref n)`; the `ref` tells it from `rng.Int(4)`), or a method that
-    // takes a NetSync, called, passed on (`SyncList(s, list, SyncCage)`) or declared.
-    static Regex NetSyncLine()
+    // The lines that go through NetSync or a helper: a NetSync field (`s.Byte(ref n)`; the `ref` tells it from `rng.Int(4)`),
+    // or a method that takes a NetSync, a writer or a reader: called, passed on (`SyncList(s, list, SyncCage)`) or declared.
+    static Regex HelperLine()
     {
         const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
             | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly;
+        var wire = new[] { typeof(NetSync), typeof(BinaryWriter), typeof(BinaryReader) };
+        // Not a lambda's made-up name, nor what takes a whole message: its order among the others isn't on the wire.
+        var skip = new Regex(@"\W|^(On|Handle)[A-Z]|^(End|Finish)$");
         var fields = typeof(NetSync).GetMethods().Where(m => m.GetParameters().Any(a => a.ParameterType.IsByRef)).Select(m => m.Name);
-        var helpers = typeof(NetSync).Assembly.GetTypes().SelectMany(t => t.GetMethods(all))
-            .Where(m => m.GetParameters().Any(a => a.ParameterType == typeof(NetSync)))
-            .Select(m => m.Name).Where(n => Regex.IsMatch(n, @"^\w+$"));  // (not a lambda's made-up name)
+        var helpers = typeof(NetSync).Assembly.GetTypes().Where(t => t.Namespace == typeof(NetSync).Namespace).SelectMany(t => t.GetMethods(all))
+            .Where(m => m.GetParameters().Any(a => wire.Contains(a.ParameterType)) && !skip.IsMatch(m.Name))
+            // (a plain `Read` or `Write` is a common name: only with its class, `Difficulty.Read(r)`; WireLine has `x.Write(`)
+            .Select(m => m.Name == "Read" || m.Name == "Write" ? m.DeclaringType.Name + @"\." + m.Name : m.Name);
         return new Regex(@"\.(" + string.Join("|", fields.Distinct()) + @")\(\s*(ref\b|$)|\b(" + string.Join("|", helpers.Distinct()) + @")\b");
     }
 
@@ -44,14 +49,14 @@ static partial class Program
     {
         var sb = new System.Text.StringBuilder();
         lines = 0;
-        var netSync = NetSyncLine();
+        var helper = HelperLine();
         foreach (var f in Directory.GetFiles(CoreDir, "*.cs").OrderBy(p => Path.GetFileName(p), StringComparer.Ordinal))
             foreach (var raw in File.ReadAllLines(f))
             {
                 string line = raw;
                 int c = line.IndexOf("//", StringComparison.Ordinal);
                 if (c >= 0) line = line.Substring(0, c);
-                if (!WireLine.IsMatch(line) && !netSync.IsMatch(line)) continue;
+                if (!WireLine.IsMatch(line) && !helper.IsMatch(line)) continue;
                 sb.Append(Regex.Replace(line, @"\s+", "")).Append('\n');
                 lines++;
             }
