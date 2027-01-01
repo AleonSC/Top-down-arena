@@ -545,6 +545,7 @@ namespace Arena
             BoDraw(glow);  // (the Bo Staff's wake and what its moves throw up: BoStaffFxLook.cs)
             TnDraw(glow);  // (the Treant Rod's: TreantRodMoves.cs)
             FumaDraw(glow);  // (the Fuma Shuriken's wake, wire and what its moves throw up: FumaMoves.cs)
+            ZpDraw(glow);  // (Living Bolt's ball lightning: BallLightning.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             SrDraw(glow);  // (the Shuriken's: StarMoves.cs)
             TbDraw(glow);  // (the Thug's: ThugMoves.cs)

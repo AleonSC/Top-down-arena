@@ -91,9 +91,8 @@ namespace Arena
             // called up, then raked down out of the clouds, one hand after the other
             [AbilityId.BulletRain] = new CmSpell(CmEl.Water, "h 0 11 13 38,.11 4 16 55,.27 4 16 56,.38 22 9 25,.49 8 16 50,.6 22 6 25,.71 8 16 49,.82 21 9 23,1.05 19 10 24|l 0 9 -12 28,.11 9 -15 36,.27 5 -16 52,.38 6 -16 53,.49 22 -8 25,.6 8 -16 50,.71 22 -6 25,.82 12 -14 38,1.05 19 -10 25"
                 + "|F 0 0,.27 0,.37 2|g .11 26,.27 26,.4 4|n .11 -13,.27 -13,.4 18,1 14|c .11 -1.5,.38 5,.49 2,.6 5,.71 2,.82 5|w .27 6,.38 -14,.49 14,.6 -14,.71 14,.82 -8,1.05 0|Q 0 .4,.1 1,.88 1,1.12 0"),
-            // held in, shaking, for the 0.5 s of its channel, then burst out of
-            [AbilityId.LivingBolt] = new CmSpell(CmEl.Spark, "H 0 14 6 22,.12 17 3 19,.46 17 3 21,.55 0 34 44,.84 0 34 46|b 0 -8 40,.46 -8 70,.55 60 40|F 0 3,.46 3,.53 0|c 0 3,.14 9,.46 10,.56 -2|n .14 28,.46 34,.56 -20,.84 -15"
-                + "|g .14 -14,.46 -18,.56 28|u .46 0,.58 9,.84 9|Q 0 .5,.1 1,.84 1,1.05 0"),
+            // gathered in for the 0.5 s of its channel, and curled up into the ball
+            [AbilityId.LivingBolt] = new CmSpell(CmEl.Spark, "h 0 14 6 22,.1 18 3 17,.4 17 2 20,.5 9 5 24,.7 9 5 24|l 0 14 -6 22,.1 18 -3 17,.4 17 -2 20,.5 9 -5 26,.7 9 -5 26|c 0 3,.1 10,.5 14|n 0 4,.1 32,.5 60|g .1 -16,.5 -30|F 0 3,.5 -1|Q 0 .6,.1 1,.7 1"),
             // breathed on in cupped hands for 0.5 s, then thrown open
             [AbilityId.FlashFire] = new CmSpell(CmEl.Fire, "H 0 14 6 20,.14 16 3.5 18,.44 16 3.5 21,.54 5 33 32,.92 6 32 29|b 0 -8 40,.44 -8 60,.54 40 20|F 0 0,.44 0,.53 1|c 0 4,.14 10,.45 10,.56 1,.92 2|n .14 28,.45 30,.56 -13,.92 -5|g .14 -12,.45 -10,.56 14"
                 + "|R .44 4 6,.55 5 9|L .44 -4 -6,.55 -5 -9|Q 0 .5,.12 .8,.44 1,.8 1,1.04 0"),
@@ -107,7 +106,7 @@ namespace Arena
         enum CmMove : byte
         {
             None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LiveCast, LiveLash, ChainWheel, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
-            GaleBlast, GunKick, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
+            GaleBlast, GunKick, LanceSweep, LanceStab, LanceQuake, MeteorDrop, BoltLand,
         }
 
         static readonly Dictionary<CmMove, string> CmMoves = new Dictionary<CmMove, string>
@@ -115,6 +114,9 @@ namespace Arena
             // the Meteor held overhead (CmCasts), the whole of it dragged down
             [CmMove.MeteorDrop] = "H 0 2 20 58,.05 2 20 60,.2 23 9 26,.28 20 9 9,.75 18 10 11,1.15 13 9 26|F 0 0,.05 0,.18 2,.75 2,1.15 0|n 0 -18,.05 -22,.24 42,.75 34,1.15 3|c 0 7,.05 -1,.28 12,.75 10,1.15 2|g 0 34,.24 -8,1.15 0"
                 + "|R .05 -4 9,.28 9 9,.75 9 9|L .05 5 -8,.28 -9 -8,.75 -9 -8|u .04 0,.12 6,.26 0|Q 0 1,.28 1,.75 .2",
+            // dropped out of ball lightning (Living Bolt): skidding, one hand down, then up
+            [CmMove.BoltLand] = "h 0 12 19 5,.45 12 19 5,.72 11 14 23,1 11 14 23|l 0 -4 -27 40,.45 -4 -26 38,.72 8 -15 23,1 8 -15 23|c 0 12,.45 11,.78 2|n 0 30,.45 26,.78 2|g 0 10,.78 4|F 0 2,.5 2,.9 2|s 0 14,.45 12,.78 0"
+                + "|R 0 -6 15,.45 -6 15,.78 -5 7|L 0 8 -8,.45 8 -8,.78 5 -6|Q 0 1,.4 1,1 .3",
             // a ball, sidearm, the hips through it; the next with the other hand (Other)
             [CmMove.Throw] = "h 0 6 19 36,.03 16 13 36,.07 26 3 31,.14 22 -4 25,.26 17 1 23|l 0 13 -12 27,.07 -3 -18 22,.26 2 -15 21|b 0 40 50,.07 -6 10,.26 -20 -6|B 0 0 3,.05 1 2,.18 2 3|w 0 26,.07 -30,.14 -34,.26 -18"
                 + "|n 0 0,.07 20,.26 11|c 0 1,.08 5,.26 3|s 0 5,.08 -5,.26 0|R 0 -2 7,.07 10 6,.26 10 6|L 0 4 -6,.07 -7 -7,.26 -7 -7|e 0 1,.1 1,.3 0|E 0 0",

@@ -100,7 +100,7 @@ namespace Arena
                     : shown == AbilityId.BloodGolem ? Game.GolGather + Game.GolTime + Game.GolCollapseDur + 1f  // (it bursts before the next)
                     : shown == AbilityId.Excalibur ? Game.ExcDraw + Game.ExcTime + Game.ExcEnd + 2f  // (the lake has closed before the next)
                     : shown == AbilityId.RockGloves ? Game.GlvGather + Game.GlvTime + Game.ColRollTime + 1.5f  // (the shards land before the next)
-                    : shown == AbilityId.LivingBolt ? Game.BoltChannel + Game.BoltTime + 1.5f  // (the trails fade before the next)
+                    : shown == AbilityId.LivingBolt ? Game.BoltChannel + Game.BoltTime + 1.5f  // (the slam's small balls are spent before the next)
                     : shown == AbilityId.BloodRavager ? Game.RvTime + 1.5f  // (the legs fold away before the next)
                     : shown == AbilityId.BloodBoil ? Game.BoilTime + 2f  // (the steam clears before the next)
                     : shown == AbilityId.OniMask ? Game.OmTime + 1.5f  // (the mask comes off before the next)

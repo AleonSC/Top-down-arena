@@ -77,7 +77,7 @@ namespace Arena
                 bool jump = !s.Seen || d.Length > FeelJump || stepDt < 0f;  // a wrap round the edge, a blink or a respawn: not movement
                 s.Last = p.Disp;
                 s.Seen = true;
-                if (jump || p.Downed)
+                if (jump || p.Downed || BoltHides(p))  // (ball lightning has no feet: LivingBoltLook.cs)
                     s.Raw = 0f;
                 else if (stepDt > 0f)
                     s.Raw = d.Length / stepDt;  // (no step this frame: the last speed holds)

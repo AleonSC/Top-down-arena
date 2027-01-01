@@ -226,7 +226,8 @@ namespace Arena
         LiveBlast,
         LiveLink,
         LiveRun,
-        LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
+        LivingBolt,  // one Living Bolt hop (Pos = from, Pos2 = to, Radius = the player's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
+        LivingBoltSlam,  // its end (Pos = where, Pos2 = the player's id and how many small balls, Radius = the slam's reach, Dur = Game.BoltSlamFx)
         LockUp,  // the Wisp Lantern's Alt thrown (Pos = where it lands, Pos2 = the thrower, Radius = owner * 1000 + its reach; Core/LockUp.cs)
         LockUpBlast,  // ...blowing open (Pos2.X = whose, Radius = its reach)
         LockUpShut,  // ...landing (Pos2.X = whose)
@@ -1825,7 +1826,8 @@ namespace Arena
         public readonly int[] ExcSwung = new int[Game.ExcSwings];  // host: how many of each swing this run (tests)
         public readonly HashSet<int> ExcStruck = new HashSet<int>();  // host: who this swing has hit
         public bool ExcUp, ExcMastered, ExcTabled, ExcPlanted;  // host (ExcUp: the sword is out; its end's two moments gone by)
-        public bool BoltUp, BoltMastered;  // host (BoltUp: electrified, so it ends with the discharge)
+        public int BoltHits;          // replicated: enemies hit since the cast (it grows with them)
+        public bool BoltUp, BoltMastered;  // host (BoltUp: on, so it ends with the slam)
         public float RvT, RvLen;  // Blood Ravager (BloodRavager.cs), replicated: seconds since the cast (0 = off), its length
         public float RvPw, RvLashCd;  // host: the ultimate's power at the cast, until the next lash is taken
         public RavagerGait RvGait;  // host: the legs' walk (where a foot lands, it stomps)
@@ -1857,7 +1859,7 @@ namespace Arena
         public int FpHits, FpKills, FpStages;  // host: combo hits, kills and stages this run (tests)
         public int RodentsFired;         // host: rodents fired this run (tests, stats)
         public int MammothTramples;      // host: enemies a Mammoth Fall trampled this run (tests)
-        public int BoltDashes, BoltShocks, BoltResidueHits, BoltDischarged;  // host: dashes, enemies shocked, residue ticks landed, enemies discharged into (tests)
+        public int BoltDashes, BoltShocks, BoltSlammed, BoltSmallHits;  // host: hops, enemies shocked, slammed, hit by a small ball (tests)
         public int VortexHits, VortexSwept, VortexFlung;  // host: damage ticks landed, shots swept away, enemies flung (tests)
         public float ColT, ColAge, ColWind;    // Stone Colossus (StoneColossus.cs), replicated: time left (0 = off), seconds since the cast, the slam (0..1)
         public float ColSlamT = -1f, ColSlamCd, ColSlamAng, ColWalk;  // host: the slam's clock (-1 = none), its cooldown and heading; px walked toward the next step
