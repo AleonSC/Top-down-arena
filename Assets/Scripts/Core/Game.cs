@@ -2112,7 +2112,7 @@ namespace Arena
                 TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)
                 if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && p.SmgBurst != 0)
                     ResetBurstSmg(p);  // (BurstSmg.cs)
-                TickRapier(p, dt);  // the Rapier's Tempo and Flourish (Rapier.cs)
+                TickRapier(p, dt);  // the Rapier's Tempo, its switch's cooldowns and what its move has due (Rapier.cs)
                 TickNunchaku(p, dt);  // the Nunchaku's guard: its discs swat shots back (Nunchaku.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
                 TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
@@ -2143,6 +2143,14 @@ namespace Arena
                 }
                 else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
                     ClearRadiantOrb(p);
+                if (p.Weapon.Id == WeaponId.WispLantern)
+                {
+                    string wispSrc = CreditTo("weapon");
+                    TickWispLantern(p, dt);  // the wisps out; Fire sends them below (WispLantern.cs)
+                    dmgSrc = wispSrc;
+                }
+                else if (p.Wisps.Busy)
+                    ClearWisps(p);
                 KeepChainLight(p);  // (LiveChain.cs)
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
@@ -2228,6 +2236,8 @@ namespace Arena
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
+                else if (p.Weapon.Id == WeaponId.WispLantern)
+                    WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.ChainLight)
                     TickLiveChain(p, dt);  // the chain, held, and the Chain Wheel (LiveChain.cs, ChainWheel.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
@@ -2248,7 +2258,7 @@ namespace Arena
                     TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
                     TickKnuckleFire(p, dt);  // a click is a move, held runs on (ArcKnuckles.cs)
-                else if (p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
+                else if (p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
                 {
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);
                     FirePlayer(p);

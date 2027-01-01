@@ -933,6 +933,8 @@ namespace Arena
                 return;  // the Lance's stance change (Lance.cs)
             if (LocalHalberd(me, move, aimAt, pressed, dt))
                 return;  // the Halberd's stance, by Hook or Whirl (Halberd.cs)
+            if (LocalRapier(me, move, aimAt, pressed, dt))
+                return;  // the Rapier's stance, by Passata or Riposte (Rapier.cs)
             LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
             LocalStitchSteps(me, move, dt);  // the Burst SMG's steps in (BurstSmg.cs)
             if (LocalMagDump(me, aimAt, pressed, dt))
@@ -1039,21 +1041,6 @@ namespace Arena
                     fw.Write(WeaponAlt.Strike);
                     fw.Write(aimAt);
                     session.SendToHost(Proto.End(fw));
-                }
-                return;
-            }
-            if (me.Weapon.Id == WeaponId.Rapier && pressed)
-            {
-                // Riposte (Rapier.cs): one press switches the stance on, the next drops it; a click while it is up lunges; the host decides which (the Flourish is still there: WeaponAlt.Flourish)
-                byte rapierKind = WeaponAlt.RapierOn;
-                if (IsHost)
-                    HostWeaponDash(MyId, rapierKind, aimAt);
-                else
-                {
-                    var rw = Proto.Begin(Msg.WeaponDash);
-                    rw.Write(rapierKind);
-                    rw.Write(aimAt);
-                    session.SendToHost(Proto.End(rw));
                 }
                 return;
             }
@@ -1313,17 +1300,9 @@ namespace Arena
                 HostLanceAlt(p, target);  // (target: where they were aiming; Lance.cs)
                 return;
             }
-            if (kind == WeaponAlt.RapierOn || kind == WeaponAlt.RapierOff)
+            if (kind == WeaponAlt.RapierStance)
             {
-                if (p.RapierGuard)
-                    RapierDropStance(p);  // (a press toggles; the click lunges)
-                else
-                    HostRapierStance(p, true, target);  // (Rapier.cs)
-                return;
-            }
-            if (kind == WeaponAlt.Flourish)
-            {
-                HostRapierFlourish(p, target);  // (target: where they were aiming; Rapier.cs)
+                HostRapierSwitch(p);  // the Rapier's Point to Edge and back (Rapier.cs)
                 return;
             }
             if (kind == WeaponAlt.Cast)

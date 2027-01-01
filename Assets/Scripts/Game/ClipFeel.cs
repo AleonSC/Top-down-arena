@@ -31,7 +31,7 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Halberd: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
-                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
+                case WeaponId.RadiantOrb: case WeaponId.Rapier: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
             return false;
@@ -164,7 +164,7 @@ namespace Arena
                 }
                 return true;
             }
-            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd || me.Weapon.Id == WeaponId.WindClash)
+            if (me.Weapon.Id == WeaponId.Warhammer || me.Weapon.Id == WeaponId.Halberd || me.Weapon.Id == WeaponId.Rapier || me.Weapon.Id == WeaponId.WindClash)
                 return true;  // (with its own effects: ClipEffect)
             return false;
         }
@@ -234,6 +234,10 @@ namespace Arena
                 case FxKind.WindHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         WgBlow(Mathf.RoundToInt(fx.Pos2.Y));  // (WindClashLook.cs)
+                    return;
+                case FxKind.RapierHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        RpBlow(fx);  // (Views/Models/RapierMoves.cs)
                     return;
                 case FxKind.HammerHit:
                     if (Mathf.RoundToInt(fx.Pos2.Y) / 100 == game.MyId)

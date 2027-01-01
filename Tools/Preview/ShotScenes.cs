@@ -2641,12 +2641,16 @@ static partial class Shot {
           gm.Effects.Add(new Effect { Kind = FxKind.LanceStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * lr, Color = Game.LanceGlow.WithAlpha(lm == LanceMove.BreachingThrust ? Game.BreachHalfWidth / 100f : lm == LanceMove.Timber ? Game.TimberHalfWidth / 100f : 0f), Radius = me.Id * 16 + (int)lm, T = st, Dur = lm == LanceMove.Timber ? ld + 0.75f : ld });
           break;
         }
-        case WeaponId.Rapier:  // TEMPO=<0-20> its Tempo (GRACE=<0-1> of the grace period left; 0 = draining); FLOURISH=1 a Flourish sweep instead of a thrust
+        case WeaponId.Rapier:  // RAPIERSTEP=1..10: a Core/RapierMotion.cs RpMove (1-4 Point, 5-8 Edge, 9 Passata, 10 Riposte; SWING = seconds into it); TEMPO=<0-20> its Tempo (GRACE=<0-1> of the grace period left; 0 = draining)
+        {
           me.RapierTempo = int.Parse(Environment.GetEnvironmentVariable("TEMPO") ?? "0");
           me.RapierGraceLeft = (byte)(255f * float.Parse(Environment.GetEnvironmentVariable("GRACE") ?? "1", System.Globalization.CultureInfo.InvariantCulture));
-          if (Environment.GetEnvironmentVariable("FLOURISH") == "1") fx(FxKind.Slash, me.Pos + V2.FromAngle(me.Aim) * reach * 0.75f, 0.95f, 0f, 0.2f);
-          else fx(FxKind.Slash, to, -0.12f, 0f, 0.16f);
+          int rs = int.Parse(Environment.GetEnvironmentVariable("RAPIERSTEP") ?? "1");
+          var rm = RapierMotion.Of(rs);
+          me.RapierStance = (byte)rm.To;
+          fx(FxKind.RapierStep, to, me.Id * 100 + rs, 0f, rm.Len + Game.RapierFxTail);
           break;
+        }
         case WeaponId.BloodLash:  // the lash (110 degrees; SNAP=1 the Snap, 36 degrees out to 190 px); CHAINS=1 chains on every enemy within 340 px (1-4 links); LEASH=<s> Martyr's Leash held that long
         {
           if (Environment.GetEnvironmentVariable("SNAP") == "1") fx(FxKind.Slash, me.Pos + V2.FromAngle(me.Aim) * Game.LashSnapReach, Game.LashSnapArc * MathX.Pi / 360f, 0f, 0.16f);
