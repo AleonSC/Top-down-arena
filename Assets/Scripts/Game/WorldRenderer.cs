@@ -381,6 +381,7 @@ namespace Arena
             NunFloor();              // the Nunchaku's cracks and dents (NunchakuFxLook.cs)
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
+            DrawEmbolusFloor();      // the Embolus Spears' pools, the rain's marks, the Great one's trench (EmbolusLook.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
             BlFloor();               // the floor the Blood Lash splits, and its pools (BloodLashFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
@@ -1100,7 +1101,6 @@ namespace Arena
             DrawSoldierMount(p, t);  // a Soldier Calling's shoulder mount (SoldierCallingsLook.cs)
             if (!p.Downed)
                 DrawStonespears(p, t);  // the hovering spears (StonespearLook.cs)
-            DrawEmbolus(p, t);  // the Embolus Spears out of the hands (EmbolusLook.cs)
             DrawHoneySpray(p, t);  // the Honeybee Staff's spray (HoneybeeLook.cs)
             if (game.IsHunted(p) && !p.Downed)
                 DrawHuntedMark(p.Disp, p.Def.BodyR, t);  // ModifiersUi.cs

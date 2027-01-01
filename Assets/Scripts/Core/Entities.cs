@@ -123,7 +123,10 @@ namespace Arena
         Drain,
         DrawDrink,  // Full Draw: an enemy it drinks from (Pos = it, Pos2 = (whose, its id), Radius = its size)
         DrawRam,  // ...the barrel rammed out (Pos = the player, Pos2 = (their id, the way), Radius = how far)
-        EmbolusBlast,
+        EmbolusBlast,  // the Embolus Spears' Clot Rain or Great Embolus going off (Pos2 = (whose, the EsPart), Radius = its reach; EmbolusSpears.cs)
+        EmbolusCast,  // something leaves their hands: a Crosscast spear, the rain, the wheel, the Great one (Pos = the player, Radius, alpha and Pos2: Game.EsCastOf, EsCastCode)
+        EmbolusHit,  // an enemy struck by one (Pos = where, Pos2 = (the enemy, id * 100 + the EsPart or Game.EsBurstHit, + Game.EsMore past the first), Radius = the way it went)
+        EmbolusMove,  // a move begins (Pos = the player, Pos2 = along the aim, Radius = id * 10 + its EsMove, or Game.EsDropped, EsCrumbled)
         Excalibur,  // Excalibur: the DPS Knight's giant sword (Radius = Game.ExcFxWave/ExcFxJudge: a shockwave from Pos to Pos2 at its full reach; ExcFxBurst: the sword bursting at Pos; ExcFxDraw: the shaft of light, Pos2.X = the caster's id; Core/Excalibur.cs, Game/ExcaliburLook.cs)
         Exsanguinate,
         EyeGust,  // EyeGust: an Eye of Calm's final gust (Pos = the caster, Pos2 = (their id, 1 mastered / 0), Radius = the wall's reach; Core/EyeOfCalm.cs, Game/EyeOfCalmLook.cs)
@@ -696,8 +699,16 @@ namespace Arena
         DtShot,
         DtSpool,
         EarthballHurl,
-        EmbolusRecall,
-        EmbolusThrow,
+        EmbolusBlast,  // The Embolus Spears (EmbolusSpears.cs, EmbolusSoundBank.cs): the Great one going off.
+        EmbolusBurst,  // ... the Clot Rain's spears, all at once.
+        EmbolusFuse,  // ... the two becoming one over the head, and growing.
+        EmbolusHurl,  // ... the Great one thrown.
+        EmbolusPierce,  // ... one going through an enemy.
+        EmbolusRain,  // ... the rain coming down, all of it.
+        EmbolusRecall,  // ... torn back to the hands.
+        EmbolusSky,  // ... both hurled up.
+        EmbolusThrow,  // ... one thrown.
+        EmbolusWheel,  // ... both swung round on their cords.
         EnemyLaunch,
         EnemyShot,
         ExcaliburChop,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -1982,11 +1993,6 @@ namespace Arena
         public byte[] VgChain = VowguardMotion.DefaultPack;  // Vowguard: their chains (VowguardMotion.Pack), from the run's start on every machine
         public float VgT = 99f, VgDur, VgIdle, VgSwitchCd, VgBlockT;  // host only: the step's clock and length, since it ended, the key's and the block sound's cooldowns
         public float VgSlamCd, VgSnapCd;       // host only: until the switch's Slam, Snap, are ready again
-        public readonly int[] EsSt = new int[2];          // Embolus Spears: each hand's spear (Game.EsInHand, EsFlying, EsStuck, EsReturning, EsHardening; replicated; EmbolusSpears.cs)
-        public readonly V2[] EsPos = new V2[2], EsDir = new V2[2];  // Embolus Spears: each spear's middle and the way its point faces (replicated)
-        public readonly float[] EsPaid = new float[2], EsT = new float[2];  // host only: the health each spear cost; its distance flown, or time stuck or hardening
-        public readonly HashSet<int>[] EsHits = { new HashSet<int>(), new HashSet<int>() };  // host only: the enemies each spear has hit this pass
-        public bool EsWasFiring;               // host only: Fire was held last tick (a fresh click recalls a spear still flying)
         public readonly List<int> SsQueue = new List<int>();  // host only: the volley's slots still to go, in order
         public readonly List<int> ArcTags = new List<int>();  // Arc Lightning: the enemies tagged this draw, in order (replicated; ArcLock.cs)
         public float ArcTagT, ArcIdleT, ForkCdT;  // host only: until the next tag, how long tags have sat with no draw, Forked Volley's cooldown

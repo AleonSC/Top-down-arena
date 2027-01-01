@@ -35,6 +35,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.BearTotem ? game.BearRushLocalCd / Game.BearRushCd  // (the Bear Totem's Bear Rush: BearClaws.cs)
                     : Game.IsBall(p.Weapon.Id) ? game.BallLobLocalCd / Game.BallLobCd  // (the balls' Lob: BallLob.cs)
                     : p.Weapon.Id == WeaponId.FrostLance ? game.WinterfallLocalCd / Game.WfCd  // (the Frost Lance's Winterfall: Winterfall.cs)
+                    : p.Weapon.Id == WeaponId.EmbolusSpears ? game.EsGreatLeft / Game.EsGreatCd  // (Great Embolus: EmbolusSpears.cs)
                     : p.Weapon.Id == WeaponId.StormHammer ? game.HammerSlamLeft / Game.HammerSlamCd  // (the Charged Slam: StormHammer.cs)
                     : p.Weapon.Id == WeaponId.Warhammer ? game.HamBatLeft / Game.HamBatCd  // (Batter Up: Warhammer.cs)
                     : p.Weapon.Id == WeaponId.Vowguard ? game.VgAltLocalCd(p) / Game.VgAltCd  // (the switch's Slam and Snap: Vowguard.cs)
