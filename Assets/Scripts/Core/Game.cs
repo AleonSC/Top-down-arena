@@ -1353,7 +1353,10 @@ namespace Arena
                 me.Parrying = false;
                 DashT = 0f;
             }
+            if (TickBullLocal(me, dt))  // in one of Bulldoze's charges: the gun is for hitting with (Bulldoze.cs)
+                firing = false;
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
+            LocalTessenCarry(me, dt);  // the Swallow Dance: past each of them and home (TwinTessen.cs)
             LocalStarRide(me, weaponAction, dodgePress, dt);  // the Great Star: you ride it along the route you drew (GreatStar.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             LocalFlameTap(me, firing && !Riding(me), aimAt, dt);  // a stream weapon's tap sends a wave (FlameStream.cs)
@@ -1444,7 +1447,7 @@ namespace Arena
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
             // Touching a boss shoves you back out (its body doesn't hurt: TickEnemies).
-            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar)  // (the blood spirit passes through: SacrificialRitual.cs; so does the Great Star's rider)
+            if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar && !TessenDancing)  // (the blood spirit passes through: SacrificialRitual.cs; so do the Great Star's rider and a Swallow Dance)
                 foreach (var e in Enemies.Values)
                     if (e.Def.IsBoss && !IsSpawning(e) && !QueenAirborne(e) && !DevourUnder(e) && !DevourSwallowing(e) && me.Pos.CloserThan(e.Pos, e.Radius + me.Def.HitR + 2f))
                     {
@@ -1484,6 +1487,7 @@ namespace Arena
             {
                 bool pressed = held[slot] && !abilityWasDown[slot];
                 abilityWasDown[slot] = held[slot];
+                LocalBullKey(me, slot, ref pressed);  // Bulldoze: a press too soon waits for the charge to end (Bulldoze.cs)
                 if (AimPickSlot == slot)
                 {
                     if (pressed)
@@ -1614,12 +1618,13 @@ namespace Arena
                 bool sprayOut = SprayRelease(me, slot);  // Arterial Spray pressed again: the host closes the vein (ArterialSpray.cs)
                 bool wallOut = WallRelease(me, slot);  // Blood Wall pressed again: the host stops it (BloodWall.cs)
                 bool galeOut = GalePress(me, slot);  // Gale Wall pressed again: the host unleashes it (GaleWall.cs)
+                bool bullOut = BullPress(me, slot);  // Bulldoze pressed again: its next charge (Bulldoze.cs)
                 bool barrierOut = BarrierPress(me, slot);  // Barrier pressed again: the host sets it off (Barrier.cs)
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
-                if (!psOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                if (!psOut && !bullOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)
@@ -1702,10 +1707,7 @@ namespace Arena
                         break;
                     }
                     case AbilityId.Bulldoze:
-                        DashDir = V2.FromAngle(me.Aim);
-                        DashT = BulldozeTime;
-                        dashSpeed = BulldozeSpeed;
-                        target = ClampToArena(me.Pos + DashDir * BulldozeSpeed * BulldozeTime, me.Def.BodyR);  // where the charge ends
+                        target = LocalBull(me, slot);  // where the charge ends (Bulldoze.cs)
                         break;
                     case AbilityId.Airstrike:
                         target = ClampToArena(aimAt, AirEdgeInset);  // the flare lands anywhere in the arena (Airstrike.cs)
@@ -1872,6 +1874,7 @@ namespace Arena
             TickHarvest(dt);    // CrimsonHarvest.cs: blood torn out, the ball held and thrown
             TickBloodFreeze(dt);  // BloodFreeze.cs: the shockwave freezing what it reaches
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
+            TickRoars(dt);   // Roar.cs: the Tank Soldier's breath drawn, then the Iron Lion's waves
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
             TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths
             string tickSrc = CreditTo("weapon");  // (these are the weapons' own systems: the session recording credits them)
@@ -1906,7 +1909,7 @@ namespace Arena
             TickGrenades(dt);  // GrenadeLauncher.cs: skipping grenades, Danger Close, smoke clouds; the launcher refills when put away
             TickWindClashes(dt);  // WindClash.cs: Wind Clash's blows on their way, the switch's cooldowns
             TickArcBalls(dt);   // StaticShock.cs: Arc Cannon balls and bursts
-            TickTessenPetals(dt);  // TwinTessen.cs: the Petal Spin's petals landing
+            TickTessenRuns(dt);  // TwinTessen.cs: petals landing, the silks, the cranes and the great crane
             TickHeartDrops(dt);  // HeartFlail.cs: the Heart Flail's blood drops landing
             TickHive(dt);       // HiveCenser.cs: the Hive Censer's insects settling, swarms hunting and wrapping, chitin
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
@@ -2046,6 +2049,7 @@ namespace Arena
                 TickFlow(p, dt);  // Flow.cs
                 if (p.BarrierT > 0f && ((p.BarrierT -= dt) <= 0f || p.BarrierBroke))
                     BarrierGoesOff(p);  // out of time, or shattered (Barrier.cs)
+                TickBull(p, dt);  // Bulldoze's charges (Bulldoze.cs)
                 p.InvulnT = Math.Max(0f, p.InvulnT - dt);
                 p.HitGraceT = Math.Max(0f, p.HitGraceT - dt);
                 p.PhaseShiftT = Math.Max(0f, p.PhaseShiftT - dt);  // Phase Shift (MoveSwaps.cs)
@@ -2117,7 +2121,7 @@ namespace Arena
                 TickBoStaff(p, dt);  // the Bo Staff's step clock, the Whirlpool's pull, the Floodgate's front (BoStaff.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
                 TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
-                TickTessen(p, dt);  // the Twin Tessen's gust charge and cooldown, Tailwind (TwinTessen.cs)
+                TickTessen(p, dt);  // the Twin Tessen's Swallow Dance and its cooldown, Tailwind (TwinTessen.cs)
                 TickHeartFlail(p, dt);  // the Heart Flail's swing, spin, thrown heart and beat (HeartFlail.cs)
                 p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)
                 if (p.Weapon.Id != WeaponId.StaticShock && p.StaticOn)
@@ -2263,7 +2267,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.Ofuda)
                     TickSerpent(p, dt);  // the Paper Serpent, held (Ofuda.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
-                    TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
+                    TickNeedleSwarm(p, dt);  // the siphon, the flock and the cage; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
                     TickEmbolus(p, dt);  // the spears thrown, stuck, recalled and hardening; Fire throws or recalls (EmbolusSpears.cs)  // the four-step combo of air waves (WindClash.cs)
                 else if (ChargeWeapon(p.Weapon.Id))

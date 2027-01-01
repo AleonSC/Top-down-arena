@@ -34,6 +34,13 @@ namespace Arena
         float[] SolVelcro(float dur, float vol) =>
             Tremolo(Tone(dur, Osc.Sine, 2000f, 1500f, vol, noise: 1f, lowpass: 0.55f, attack: 0.004f, decay: 0.8f), 75f, 0.85f);
 
+        /// A beast's roar: a fluttering throat over a deep chest, from `hi` down.
+        float[] SolBellow(float len, float hi) => Mix(
+            Tremolo(Tone(len, Osc.Saw, hi, hi * 0.5f, 0.6f, noise: 0.22f, lowpass: 0.14f, attack: 0.05f, decay: 1.2f), 27f, 0.55f),
+            Tremolo(Tone(len, Osc.Square, hi * 1.5f, hi * 0.8f, 0.16f, lowpass: 0.24f, attack: 0.05f, decay: 1.4f), 41f, 0.4f),
+            Tone(len, Osc.Sine, 900f, 320f, 0.34f, noise: 1f, lowpass: 0.12f, attack: 0.06f, decay: 1.4f),
+            Tone(len, Osc.Sine, 62f, 36f, 0.55f, attack: 0.03f, decay: 1.2f));
+
         void BuildSoldierAbilities()
         {
             const Osc S = Osc.Sine, Q = Osc.Square, W = Osc.Saw, T = Osc.Triangle;
@@ -53,7 +60,22 @@ namespace Arena
             Set(Sfx.BarrierRaise, barrier, 0.05f);
             Set(Sfx.BarrierBlast, blast, 0.05f);
 
-            // Roar: a drill sergeant's bellow through a megaphone (growled saw, a nasal band), not a beast's.
+            // Roar, the Iron Lion: a breath dragged in over a rising growl; then a great beast's roar, a fluttering throat over a deep chest, iron ringing in it, the two
+            // waves behind it swelling up again, falling away.
+            var breath = Finish(Mix(
+                Reverse(Tone(0.42f, S, 2600f, 500f, 0.55f, noise: 1f, lowpass: 0.22f, decay: 2.2f)),
+                Delay(Tremolo(Tone(0.34f, W, 48f, 82f, 0.35f, noise: 0.15f, lowpass: 0.1f, attack: 0.12f, decay: 0.8f), 24f, 0.6f), 0.06f)), 0.5f);
+            var lion = Finish(Room(Mix(
+                SolThump(0.35f, 110f, 38f, 0.8f),
+                SolBellow(1.15f, 165f),
+                Delay(SolBellow(0.6f, 145f), 0.34f),
+                Delay(SolBellow(0.75f, 120f), 0.62f),
+                Delay(Partials(1.1f, 233f, 0.14f, new[] { 1f, 1.51f, 2.3f, 3.1f }, new[] { 1f, 0.7f, 0.5f, 0.3f }, new[] { 1f, 0.8f, 0.6f, 0.4f }, 0.02f), 0.03f),
+                Delay(Crackle(0.9f, 50), 0.1f)), 0.35f), 0.85f);
+            Set(Sfx.RoarBreath, breath, 0.05f);
+            Set(Sfx.RoarLion, lion, 0.1f);
+
+            // The Bulldozer bot's taunt: a drill sergeant's bellow through a megaphone (growled saw, a nasal band), not a beast's.
             var roar = Finish(Room(Mix(
                 Tremolo(Tone(0.75f, W, 150f, 120f, 0.6f, noise: 0.1f, lowpass: 0.14f, attack: 0.05f, decay: 1.3f), 28f, 0.35f),
                 Tremolo(Tone(0.75f, Q, 300f, 240f, 0.18f, lowpass: 0.3f, attack: 0.06f, decay: 1.3f), 6f, 0.3f),
@@ -68,6 +90,20 @@ namespace Arena
                 Delay(Crackle(0.25f, 25), 0.33f),
                 Delay(SolPlate(0.3f, 190f, 0.2f), 0.33f)), 0.8f);
             Set(Sfx.BulldozeCharge, bulldoze, 0.05f);
+
+            // ...its clothesline: the gun whistling right round, steel on whoever is there; its dropkick: a rush of air, then both boots and the floor.
+            var swing = Finish(Mix(
+                Tone(0.3f, S, 420f, 1500f, 0.4f, noise: 0.9f, lowpass: 0.35f, attack: 0.08f, decay: 1.6f),
+                Delay(SolPlate(0.4f, 260f, 0.35f), 0.1f),
+                Delay(SolThump(0.25f, 130f, 55f, 0.8f), 0.1f)), 0.8f);
+            var kick = Finish(Room(Mix(
+                Reverse(SolHiss(0.38f, 0.45f, 0.3f, decay: 1.6f)),
+                Delay(SolThump(0.2f, 150f, 70f, 0.7f), 0.12f),
+                Delay(SolThump(0.6f, 95f, 26f, 1.1f), 0.4f),
+                Delay(Crackle(0.5f, 70), 0.41f),
+                Delay(SolPlate(0.4f, 150f, 0.25f), 0.4f)), 0.2f), 0.85f);
+            Set(Sfx.BullSwing, swing, 0.05f);
+            Set(Sfx.BullKick, kick, 0.05f);
 
             // Adrenaline Shot: the auto-injector's click and hiss, two racing heartbeats, a rising whine.
             var adren = Finish(Mix(
@@ -353,7 +389,7 @@ namespace Arena
             Set(Sfx.FoamBreak, foamBreak, 0.08f);
             Set(Sfx.FoamSputter, sputter, 0.1f);
 
-            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.AdrenalineShot, Sfx.MedkitToss,
+            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarBreath, Sfx.RoarLion, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.BullSwing, Sfx.BullKick, Sfx.AdrenalineShot, Sfx.MedkitToss,
                 Sfx.MedkitBurst, Sfx.AirstrikeCall, Sfx.ClaymorePlant, Sfx.VestStrip, Sfx.PoisonDartPuff, Sfx.PoisonDartSpread,
                 Sfx.MendPulseWave, Sfx.HospitalRaise, Sfx.HospitalPack, Sfx.SafeRoomSeal, Sfx.SafeRoomUnseal, Sfx.SupplyLand,
                 Sfx.SupplyPack, Sfx.ArmorLand, Sfx.ArmorVestsOut, Sfx.ArmorDon, Sfx.ArmorCrack, Sfx.RocketPodLand, Sfx.RocketTubeDrop,

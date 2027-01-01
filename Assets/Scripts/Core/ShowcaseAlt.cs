@@ -109,7 +109,7 @@ namespace Arena
             { WeaponId.ImpCaller, (g, me, t, dt) => Hold(t, 12f, 3f, 2.2f) },         // the Ring Dance, held (8 s cooldown), with the imps waiting
             // The Honeybee Staff: the honey spray, held while the meter lasts.
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
-            { WeaponId.TwinTessen, (g, me, t, dt) => Hold(t, 10f, 1.5f, 1.2f) },  // the Kamikaze Gust: held back, let go (9 s cooldown)
+            { WeaponId.TwinTessen, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseHurtAllies(false)) },  // the Swallow Dance (6 s cooldown), a hurt teammate for its petals
             // --- Knight ---
             { WeaponId.Warhammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Batter Up (6 s cooldown)
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
@@ -135,7 +135,7 @@ namespace Arena
             { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Puppet Flail (10 s cooldown)
             { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 4f, 2f) },     // Hemorrhage on the dummy (a charge back every click)
-            { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 5f, 3f) },     // a fan of needles out of the swarm every 5 s
+            { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },     // the Iron Maiden round the dummy (10 s cooldown)
             { WeaponId.EmbolusSpears, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => StickSpears(g, me)) },     // burst the spears
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.

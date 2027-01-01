@@ -65,7 +65,7 @@ namespace Arena
                     FireNodachi(p, aim, dmg, extra);  // the next step of the stance you're in (Nodachi.cs)
                     break;
                 case WeaponId.TwinTessen:
-                    FireTessen(p, aim, dmg, extra);  // the next step of the Crane Dance (TwinTessen.cs)
+                    FireTessen(p, aim, dmg, extra);  // the next step of the Paper Crane (TwinTessen.cs)
                     break;
                 case WeaponId.Nunchaku:
                     FireNunchaku(p, aim, dmg, extra);  // the next step of the stance you're in (Nunchaku.cs)
@@ -204,9 +204,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => SerpentReachOf(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Damage = 11f, BotRange = 260f, ExtraDesc = "+8 charms and +15% damage", Name = "Ofuda", FireInterval = 0.25f, Sound = Sfx.SerpentPour,
                 Desc = "Primary Fire: Paper Serpent: hold to pour out a ribbon of charms that follows your cursor. It cuts every enemy along it, heals the allies it coils round, and stops small bullets at the cost of a charm each.\n\nAlternative Fire: Torii Gate: a gate rises ahead for 4 s. Enemy bullets burn on it, your side's shots (and the serpent) come through 40% stronger, and allies who walk through heal and speed up (9 s cooldown).",
                 AreaDesc = "the Paper Serpent cuts and heals 25% wider, and the Torii Gate is 25% wider", BarrageDesc = "+8 charms a stack" },
-            new WeaponDef { Id = WeaponId.TwinTessen, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), BotAlt = TwinTessenBotAlt, BotAltHold = true, Kit = Kit.Ninja, Role = Role.Healer, Choice = 3, Damage = 10f, Reach = 105f, Melee = true, BotRange = 110f, ExtraDesc = "+15% damage, +2 petals a Petal Spin and a 10% wider gust", Name = "Twin Tessen", FireInterval = 0.2f,
-                Desc = "Primary Fire: A five-step dance of two war fans that heals the allies it brushes and ends in a petal wave.\n\nAlternative Fire: Hold to pull the fans back, let go for a massive gust that throws enemies back and heals allies.",
-                AreaDesc = "a 25% longer gust" },
+            new WeaponDef { Id = WeaponId.TwinTessen, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), BotAlt = TwinTessenBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 3, Damage = 10f, Reach = 168f, Melee = true, BotRange = 130f, ExtraDesc = "+15% damage, +2 cranes and +2 petals", Name = "Twin Tessen", FireInterval = 0.8f,
+                Desc = "Primary Fire: The Paper Crane, a chain of five: a giant fan opens across everything ahead, silks draw it in close, a lotus throws it up, ten paper cranes come down on it, and a great crane goes through it all. It heals the allies it reaches, and petals fly to the most hurt.\n\nAlternative Fire: Swallow Dance: dash past up to four enemies, untouchable, and back. Your fans shut, and everyone near is cut at once; petals heal the most hurt player for 40 (6 s cooldown).",
+                AreaDesc = "the Lotus and Swallow Dance reach 25% wider" },
             // DPS
             new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 780f, Life = 0.7f, Damage = 24f, ExtraDesc = "every star skips twice more and hits 25% harder", Name = "Shuriken", FireInterval = 0.35f, Sound = Sfx.ShurikenThrow,
                 Desc = "Primary Fire: A heavy star that skips from enemy to enemy. Every third throw is two that fly back to you.\n\nAlternative Fire: Switch to a huge star: draw a route and ride it there and back, cutting and throwing enemies aside." },
@@ -286,8 +286,8 @@ namespace Arena
                 Apply = s => { s.NunDiscMult += 0.25f; s.NunSwatBonus += 3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nodachi }, MaxStacks = 2, Name = "Tamahagane", Desc = "The Nodachi's sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone",
                 Apply = s => { s.NodReachMult += 0.15f; s.NodConeBonus += 30f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinTessen }, MaxStacks = 2, Name = "Divine Wind", Desc = "The Twin Tessen's Kamikaze Gust reaches 25% farther, and it and the Petal Spin's petals heal 50% more",
-                Apply = s => { s.TtGustReachMult += 0.25f; s.TtHealMult += 0.5f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinTessen }, MaxStacks = 2, Name = "Divine Wind", Desc = "The Twin Tessen's Swallow Dance passes two more enemies, and its petals heal 50% more",
+                Apply = s => { s.TtDanceMore += 2; s.TtHealMult += 0.5f; } },
         };
 
         /// The Ninja's abilities and ultimates. (Upgrades.Abilities gathers every class's list.)
@@ -783,8 +783,8 @@ namespace Arena
                 return;  // the Arc Knuckles' Chain Fist, and its chain pulling you (ArcKnucklesChain.cs)
             if (LocalArcanistAlt(me, pressed, released, aimAt))
                 return;  // the Orbit Shards' Shard Guard, held, and the Dancing Blades' recall (Arcanist.cs)
-            if (LocalTessenGust(me, pressed, released, aimAt))
-                return;  // the Twin Tessen's Kamikaze Gust, held (TwinTessen.cs)
+            if (LocalTessen(me, move, aimAt, pressed, dt))
+                return;  // the Twin Tessen's Swallow Dance, and its steps in (TwinTessen.cs)
             if (LocalHeartThrow(me, pressed, aimAt))
                 return;  // the Heart Flail's Open Heart (HeartFlail.cs)
             if (LocalHoneySpray(me, pressed, released, aimAt))
@@ -899,8 +899,8 @@ namespace Arena
                 return;  // the Stonespear's volley (Stonespear.cs)
             if (LocalEmbolusBlast(me, pressed, aimAt))
                 return;  // the Embolus Spears burst (EmbolusSpears.cs)
-            if (LocalNeedleBurst(me, pressed, aimAt))
-                return;  // the Needle Swarm's burst (NeedleSwarm.cs)
+            if (LocalMaiden(me, pressed, aimAt))
+                return;  // the Needle Swarm's Iron Maiden (NeedleSwarm.cs)
             if (LocalPuppet(me, pressed, aimAt))
                 return;  // the Blood Brawler's Puppet Flail (BloodBrawlerPuppet.cs)
             if (LocalHemorrhage(me, pressed, aimAt))
@@ -1007,7 +1007,7 @@ namespace Arena
             if (HostArcanistDash(p, kind))
                 return;  // Shard Guard and the blades' recall (Arcanist.cs)
             if (HostTessenDash(p, kind))
-                return;  // the Twin Tessen's gust, held then let go (TwinTessen.cs)
+                return;  // the Twin Tessen's Swallow Dance (TwinTessen.cs)
             if (HostHeartDash(p, kind, target))
                 return;  // the Heart Flail's Open Heart (HeartFlail.cs)
             if (HostHoneyDash(p, kind))
@@ -1177,9 +1177,9 @@ namespace Arena
                 HostEmbolusBlast(p);  // the Embolus Spears' Alt (EmbolusSpears.cs)
                 return;
             }
-            if (kind == WeaponAlt.Needles)
+            if (kind == WeaponAlt.IronMaiden)
             {
-                HostNeedleBurst(p, target);  // the Needle Swarm's Alt (NeedleSwarm.cs)
+                HostMaiden(p, target);  // the Needle Swarm's Alt (NeedleSwarm.cs)
                 return;
             }
             if (kind == WeaponAlt.Volley)

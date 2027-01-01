@@ -81,7 +81,7 @@ static partial class Program
         foreach (var id in new[] { WeaponId.Vowguard, WeaponId.TwinTessen, WeaponId.Nunchaku, WeaponId.BloodLash, WeaponId.BloodBlast, WeaponId.BoneGuard, WeaponId.VectorBlade, WeaponId.BulwarkBarrier })
             Check(Game.LightMeleeFeel(id) && Game.PlainMeleeFeel(id), id + " hits with a light weight");
         // The shove goes by the weapon's size: one normal hit of each, on something light.
-        var big = new[] { WeaponId.Nodachi }; var medium = new[] { WeaponId.Lightbringer }; var small = new[] { WeaponId.TwinBlades, WeaponId.TwinTessen };
+        var big = new[] { WeaponId.Nodachi }; var medium = new[] { WeaponId.Lightbringer }; var small = new[] { WeaponId.TwinBlades };
         foreach (var id in big.Concat(medium).Concat(small))
         {
             float want = big.Contains(id) ? 26f : medium.Contains(id) ? 18f : 10f, far = MeleeShove(id, dt);
@@ -91,6 +91,7 @@ static partial class Program
         Check(Math.Abs(MeleeShove(WeaponId.Rapier, dt) - 6f) < 1.5f, "so do the Rapier's: its Thrust shoves 6 px");
         float first = BoMotion.River[0].Hits[0].Push;
         Check(Math.Abs(MeleeShove(WeaponId.BoStaff, dt) - first) < 1.5f && Game.MeleeKnockBy(WeaponId.BoStaff) == 18f, "and the Bo Staff's: Twin Tap's first shoves " + first + " px");
+        Check(MeleeShove(WeaponId.TwinTessen, dt) == 0f && TessenMotion.Of(TessenMotion.Unfurl).Hits.Last().Knock == 26f, "the Twin Tessen's first cut doesn't shove: the Great Unfurl's last does");
         // The bite: heard only when the swing lands, once for a sweep that lands in steps.
         foreach (var id in new[] { WeaponId.Halberd, WeaponId.Quarterstaff, WeaponId.Rapier, WeaponId.TwinTessen, WeaponId.BloodLash, WeaponId.BearTotem })
         {

@@ -194,15 +194,16 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Roar, Kit = Kit.Soldier, Role = Role.Tank, Choice = 1, Instant = true,
-                Name = "Roar", Cooldown = 14f, Desc = "Every enemy targets you, and you take less damage.",
+                Name = "Roar", Cooldown = 14f, Desc = "Every enemy targets you, and you take less damage. Then a lion of hot iron roars at your cursor: it burns up shots, blows enemies back and stuns them.",
                 Capstone = "Also knocks enemies within 250 px back and slows them for 2 s.",
-                Bot = b => b.HaveTarget && b.Players > 1 && (b.AllyThreatened || b.Me.Hp < b.Me.MaxHp * 0.5f),  // draw the enemies off a teammate in trouble
+                Bot = b => b.HaveTarget && (b.Players > 1 && (b.AllyThreatened || b.Me.Hp < b.Me.MaxHp * 0.5f)  // draw the enemies off a teammate in trouble,
+                    || b.TargetD < 260f && b.NearEnemies >= 3),  // or blow a crowd off itself
             },
             new AbilityDef
             {
-                Id = AbilityId.Bulldoze, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2, Instant = true,
-                Name = "Bulldoze", Cooldown = 9f, Desc = "Charge forward, damaging and knocking back everything in your path.",
-                Capstone = "Erases enemy bullets along the charge.",
+                Id = AbilityId.Bulldoze, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2,
+                Name = "Bulldoze", Cooldown = 10f, Desc = "Charge through them with your shoulder. Press again for a clothesline, and again for a dropkick that shakes the floor.",
+                Capstone = "Erases enemy bullets along each charge.",
             },
             new AbilityDef
             {

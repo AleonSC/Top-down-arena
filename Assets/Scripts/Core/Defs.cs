@@ -235,7 +235,7 @@ namespace Arena
         TwinPistols,  // the Soldier DPS's third (TwinPistols.cs): a pistol in each hand, one of them in the air
         TwinRifle,
         TwinRifleAuto,
-        TwinTessen,  // the Healer Ninja's fourth (TwinTessen.cs): an iron war fan in each hand, the Kamikaze Gust on Alt
+        TwinTessen,  // the Healer Ninja's fourth (TwinTessen.cs): an iron war fan in each hand, the Swallow Dance on Alt
         VectorBlade,
         VeinTether,
         Vowguard,  // the Healer Knight's fourth (Vowguard.cs): a sword and shield, two stances, chains you build

@@ -302,7 +302,7 @@ namespace Arena
             else if (p.Weapon.Id == WeaponId.TwinPistols)
                 TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy);  // held out in front (TwinPistolsLook.cs)
             else if (p.Weapon.Id == WeaponId.TwinTessen)
-                TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan swept, spun or pulled back (TwinTessenLook.cs)
+                TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan as its move has it (TwinTessenLook.cs)
             bool ownArms = LookDrawsArms(p);
             PvFigureArms(!ownArms, rhx, rhy, lhx, lhy);  // (a figure: at chest height; a sculpted one has its own arms)
             if (!ownArms && !figMs)
@@ -1184,7 +1184,7 @@ namespace Arena
             MArc(6f, 0f, 10f, -1.3f, -0.2f, 2.8f, MBone); MArc(6f, 0f, 10f, 0.2f, 1.3f, 2.8f, MBone); MCirc(8f, 0f, 3.8f, Hx(0xc4122e), 10); MCirc(7f, -1f, 1.2f, Hx(0xff9aa6), 6); MLine(-6f, 0f, 5f, 0f, 1.4f, Hx(0xe0203a));
         }
 
-        /// The Needle Swarm: an open hand with a bead of blood and three needles turning over it (the swarm itself: NeedleSwarmLook.cs).
+        /// The Needle Swarm: an open hand with a bead of blood and three needles turning over it (the swarm itself: Views/Models/SwarmMoves.cs).
         void DrawHeldNeedleSwarm(Player p, float t, int hold)
         {
             MCirc(9f, 0f, 3.2f, Hx(0x7a0c1d), 8); MCirc(9f, 0f, 2f, Hx(0xb3122a), 8);

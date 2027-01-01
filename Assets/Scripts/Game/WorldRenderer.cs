@@ -281,6 +281,7 @@ namespace Arena
             DrawFans(t);       // the Spirit Fan's wind, its Great Fan and the darts that makes (Views/Models/FanMoves.cs)
             DrawDarts(t);      // the Transfusion Darts in the air, in bodies and in their ring, Full Draw (Views/Models/DartMoves.cs)
             DrawNeedles(t);    // the Acupuncture Needles in the air and in bodies, the palm thrust, the Straw Doll (Views/Models/NeedleMoves.cs)
+            DrawSwarms(t);     // the Needle Swarm: its ring, Murmuration and the Iron Maiden (Views/Models/SwarmMoves.cs)
             DrawWisps(t);      // the Wisp Lantern's wisps sent out, and its Lock-Up (Views/Models/WispMoves.cs)
             DrawChalk();       // the Spirit Chalk's Living Drawings and its Whale Breach (Views/Models/ChalkMoves.cs)
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
@@ -316,6 +317,7 @@ namespace Arena
         /// (DrawEnemyShots); the lobby preview draws everything here.
         void DrawArenaContents(float t, bool enemyShotsLater = false)
         {
+            TtSlide(true);  // a Swallow Dance, from one to the next (TwinTessenLook.cs)
             BoSlide(true);  // a Bo Staff's lunge and its way round the pole (BoStaffLook.cs)
             DrawRankTrails(t);  // a rank reward drawn under everyone (RankTrails.cs)
             DrawRavagerStains(t);  // Blood Ravager's footprints (BloodRavagerLook.cs)
@@ -368,6 +370,7 @@ namespace Arena
             DrawFumaFloor();         // the grooves the Fuma Shuriken cuts in the floor (FumaLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
+            TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
             NodFloor();              // Kabuto-wari's crack and the Nodachi's skids (NodachiFxLook.cs)
             NunFloor();              // the Nunchaku's cracks and dents (NunchakuFxLook.cs)
@@ -558,6 +561,7 @@ namespace Arena
             }
             KmTrails(false);  // the Knight's weapons' wakes (Views/Models/KnightMoves.cs)
             BoSlide(false);
+            TtSlide(false);
         }
 
         // --- Per-frame buckets: the looks ask for their own kind instead of each filtering the whole list ---------------
@@ -688,7 +692,7 @@ namespace Arena
             EfEnd();
             DrawStonespearUnder(p, t);  // the hovering spears' shadows (StonespearLook.cs)
             EfZone(p.Disp);
-            DrawTessenUnder(p, t);  // the Twin Tessen's charging cone, Tailwind and Breeze arc (TwinTessenLook.cs)
+            DrawTessenUnder(p, t);  // the Twin Tessen's Tailwind and Breeze arc (TwinTessenLook.cs)
             EfEnd();
             EfZone(p.Disp);
             DrawChitin(p, t);  // Hive Censer chitin (HiveCenserLook.cs)
@@ -1086,7 +1090,6 @@ namespace Arena
         {
             if (LaunchHides(p))
                 return;  // still on its way down in a pillar of light (LaunchIntro.cs)
-            DrawNeedleSwarm(p, t);  // the Needle Swarm's ring and tendrils, under the player (NeedleSwarmLook.cs)
             DrawMoveGhosts(p, t);  // a dash's fading copies (MoveFeel.cs)
             float aim = p.Aim;
             p.Aim += BallTurn(p) + ExkTurn(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs; facing Excalibur while it's in the floor: ExcaliburMoves.cs)

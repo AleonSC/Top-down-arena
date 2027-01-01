@@ -294,6 +294,7 @@ namespace Arena
             ClearNadeMoves();  // NadeMoves.cs
             ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
+            ClearBulldozeLooks();  // BulldozeMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
@@ -308,7 +309,7 @@ namespace Arena
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
-            ttFlows.Clear();  // TwinTessenLook.cs
+            ttViews.Clear();  // TwinTessenLook.cs
             vgViews.Clear();  // VowguardLook.cs
             wallTouchLvl.Clear();  // WallTouchLook.cs
             ClearBodies();  // Bodies.cs
@@ -511,6 +512,7 @@ namespace Arena
             UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
             DartTick();    // the Transfusion Darts in bodies, and Full Draw's blows (Views/Models/DartMoves.cs)
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
+            SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             WispTick();  // where the Wisp Lantern's wisps are (Views/Models/WispMoves.cs)
             CkTick(dt);  // where the Spirit Chalk's crane and fox are, its tiger's and whale's blows (Views/Models/ChalkMoves.cs)
@@ -520,7 +522,7 @@ namespace Arena
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
-            UpdateTankLooks(t);  // Roar and Bulldoze kick the camera (TankLooks.cs)
+            UpdateTankLooks(t);  // Roar and Bulldoze kick the camera (TankLooks.cs, BulldozeMoves.cs)
             var me = game.Me;
 
             UpdateTombLook(t);  // GlacialTombLook.cs: remembers the enemy shots a Glacial Tomb is about to erase
@@ -622,6 +624,7 @@ namespace Arena
             GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
             DartFeel(fx, me);    // the Transfusion Darts sticking, torn out and coming down (Views/Models/DartMoves.cs)
             NeedleFeel(fx, me);  // the Acupuncture Needles' palm thrust and the Straw Doll's stabs (Views/Models/NeedleMoves.cs)
+            SwarmFeel(fx, me);  // the Needle Swarm's broken needles, passes and Iron Maiden (Views/Models/SwarmMoves.cs)
             ChainFeel(fx, me);  // Chain Light's links, blasts and crack (Views/Models/ChainMoves.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             FanFeel(fx, me);  // the Spirit Fan's swings and the Great Fan (Views/Models/FanMoves.cs)
@@ -1494,7 +1497,7 @@ namespace Arena
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
             DrawRadiantStardust();  // its Light Orbs' trails (RadiantOrbLooks.cs)
             DrawArcLightningGlow();  // Arc Lightning's lock-on chain (ArcLockLook.cs)
-            DrawTessenGlow();  // the Twin Tessen's gust and full Breeze (TwinTessenLook.cs)
+            DrawTessenGlow();  // the Twin Tessen's full Breeze (TwinTessenLook.cs)
             DrawHeartGlow();  // the Heart Flail's beating heart and Cardiac Burst (HeartFlailLook.cs)
             DrawHiveGlow();  // the Hive Censer's insects (HiveCenserLook.cs)
             DrawConduitWebGlow();  // Conduit Web's field, circuit and gold bolts (ConduitWebLook.cs)

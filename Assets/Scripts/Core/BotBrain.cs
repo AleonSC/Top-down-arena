@@ -504,6 +504,13 @@ namespace Arena
                     held[slot] = botHeldLast[slot] = true;
                 return true;
             }
+            if (BullPress(me, slot))
+            {
+                held[slot] = botHeldLast[slot] = false;
+                if (target != null && bullT >= BullMoves[bullStep - 1].Time && target.Pos.CloserThan(me.Pos, BullMoves[bullStep].Dist + target.Radius))  // Bulldoze's next charge, while it has somebody to reach
+                    held[slot] = botHeldLast[slot] = true;
+                return true;
+            }
             if (s.Id == AbilityId.Barrier && me.BarrierT > 0f)
             {
                 held[slot] = botHeldLast[slot] = false;

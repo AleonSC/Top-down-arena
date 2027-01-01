@@ -48,6 +48,8 @@ namespace Arena
                 return true;
             var id = p.Weapon.Id;
             bool ammo = id == WeaponId.OutOfAmmo;
+            if (DzOn(p))
+                return DzSoldier(p, r, t, col);  // (in one of Bulldoze's charges: BulldozeMoves.cs)
             if (ammo && OaOn(p))
                 return OaSoldier(p, r, t, col);  // (its whole body: AmmoMoves.cs)
             if (id == WeaponId.TwinRifle && TgOn(p))

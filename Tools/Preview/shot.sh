@@ -165,7 +165,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # BLOODBLAST=<s> (the Tank Hemomancer's Blood Blast chain that long in; BBSTEP=n start step, BBALT=1 Crimson Tide, BBSTACKS=n BBKILL=<s> the Blood Vortex; mode hud, ZOOM=1.8).
 # BUMBLE=<s> (the DPS Engineer's Bumble Remote that long into a fight: the Bumble Bot at the cursor by a pack, stinging it, Fire held from BUMFIRE s (0.6); BUMALT=<s>: the Swarm Burst pressed then; mode hud; BumbleRemoteLook.cs).
 # WYVERN=<s> (the Tank Summoner's Wyvern Staff that long into a loop: hovering with its gale until 1.0 s, then Fire held; WYALT=1: the Wyrm Slam at 1.0 s instead; mode hud).
-# TESSEN=<s> (the Healer Ninja's Twin Tessen that long into the Crane Dance, Fire held: the Crane Bloom about 1.25 s, its wave out by 1.45 s; TTALT=<s>: Alt held that long then let go, the Kamikaze Gust; TTBREEZE=100: a Typhoon; mode hud; TwinTessenLook.cs).
+# TESSEN=<s> (the Healer Ninja's Twin Tessen that long into the Paper Crane, Fire held: steps about 0, 0.8, 1.7, 2.8, 3.9 s; TTALT=1: the Swallow Dance; TTBREEZE=100; the 3D view as a clip: tesmock.sh);
 # HEARTFLAIL=<s> (the Healer Hemomancer's Heart Flail that long in; HFMODE=swing|smash|catch|spin|throw|rupture|burst: a click, three clicks, enemies too close, Fire held, Alt (Open Heart), Alt again at 1.3 s, the beat at 180 for a Cardiac Burst; mode hud; HeartFlailLook.cs).
 # WINDCLASH=<s> (the Tank Elementalist's Wind Clash that long into Gust's chain, Fire held; WCALT=1: Tailwind at 0; mode hud; WindClashLook.cs; windmock.sh's `game` plays both stances).
 # STONESPEAR=<s> (the Elementalist DPS Stonespear that long into the mockup's loop: slam at 0, throws at 1.3 and 1.85 s, Alt volley at 2.6 s; SSMOVE=1 walking down (the spears trail); SSTECT=1 with Tectonic; mode hud; StonespearLook.cs).
@@ -193,7 +193,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # GOLEM=<s since cast> GOLCOATS=<n> GOLPUNCH=<n.swing> GOLFX=shed|collapse|clot GOLFXT=<s> (the Tank Hemomancer's Blood Golem: gathering, standing, punching, shedding, bursting; mode hud; BloodGolemLook.cs).
 # COLOSSUS=<s since cast> COLWIND=<0-1> COLEND=<s> (the Tank Elementalist's Stone Colossus: rising, standing, slamming, crumbling; mode hud; StoneColossusLook.cs).
 # BLOODBATH=<s since the cast> (the Tank Hemomancer's Bloodbath pool, wading enemies and heal numbers; BATHMASTERED=1 for 220 px; mode hud, 2 players).
-# NEEDLESWARM=<s held> NSALT=<s> (the DPS Hemomancer's Needle Swarm: Fire held on a grunt, tendrils growing and wrapping, shots breaking needles; NSALT the Alt's fan; ShotNeedleSwarm.cs; mode hud).
+# NEEDLESWARM=<s held> NSALT=<s> (the DPS Hemomancer's Needle Swarm: Murmuration held on a grunt, shots breaking needles; NSALT the Iron Maiden; ShotNeedleSwarm.cs; mode hud; as a video: swarmclip.sh).
 # BLOODWALL=<s> BWCLOCK=<s> (the tank Hemomancer laying a Blood Wall, ShotBloodWall.cs; mode hud, 2 players).
 # CAST="Poison Dart" DARTKILL=<s> (its target dies that long after the cast, so the poison spreads; CASTT after it shows the globs).
 # CLOT=<draw s> (the Gore Mortar charging, clots in flight, a wet pool and a congealed one; mode hud).
