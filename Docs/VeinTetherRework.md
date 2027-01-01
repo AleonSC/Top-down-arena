@@ -1,7 +1,7 @@
 # Vein Tether rework (design)
 
 **Status: built (Jan 1). The owner picked `beat` (Heartline, Fire) and `lamprey` (Lamprey, Alt)** on the [pick page](https://claude.ai/artifact/RfqVAwepBbvgGraQugjn91). Rules: `Core/Heartline.cs`, `Core/Lamprey.cs`; look:
-`Game/Views/Models/VeinMoves.cs`; sounds: `Game/VeinSoundBank.cs`; clips of the real thing: `Tools/Preview/veinclip.sh`. The mockups (`Tools/Preview/veinmock.sh`) are still there. The built numbers are at the end.
+`Game/Views/Models/VeinMoves.cs`; sounds: `Game/VeinSoundBank.cs`; clips of the real thing: `Tools/Preview/veinclip.sh`. The mockups' code is gone (git history has it). The built numbers are at the end.
 
 ## Before
 

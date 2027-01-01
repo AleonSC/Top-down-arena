@@ -416,7 +416,6 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Game/Views/Models/EffectFlames.cs`: fire for the 3D view: `EfTongue`, `EfTrail`, `EfFire` (standing), `EfBillow` (fire rolling into smoke), `EfFireball`
 - `Tools/Preview/ShotLeech.cs`, `Tools/Preview/leechclip.sh`: the Leech Tendrils through the real game as clips (`fire`, `alt`, `lone`, `boss`)
 - `Tools/Preview/ShotVein.cs`, `Tools/Preview/veinclip.sh`: the Vein Tether through the real game as clips (`fire`, `alt`, `boss`)
-- `Tools/Preview/ShotVeinMock.cs`, `Tools/Preview/veinmock.sh`: MOCKUP (preview only): the Vein Tether's rework acted out (`Docs/VeinTetherRework.md`): three Fires and five Alts, and `today`/`today-alt` played by the game, drawn by copies of a few game files changed to ask it first
 - `Tools/Preview/ShotWolf.cs`, `Tools/Preview/wolfclip.sh`: the Wolf Whistle through the real game as clips (`sweep`, `one`, `alt`)
 - `Tools/Preview/ShotWisp.cs`, `Tools/Preview/wispclip.sh`: the Wisp Lantern through the real game as clips (`fire`, `alt`)
 - `Tools/Preview/ShotChain.cs`, `Tools/Preview/chainclip.sh`: Chain Light through the real game (`CHAINPLAY=fire|alt`) as videos or sheets of frames
