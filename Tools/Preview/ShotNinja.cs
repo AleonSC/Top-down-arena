@@ -41,6 +41,7 @@ static partial class Shot {
       g.State = MatchState.Fighting; me.InvulnT = Math.Min(me.InvulnT, 0.2f); me.Hp = show == "cast" ? me.MaxHp * 0.6f : me.MaxHp; me.Flash = 0f;
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
       foreach (var e in foes.Keys) { e.FrostChillT = e.FrozenT = e.IceT = e.IceSlowT = e.WetT = e.WetLeft = e.SlowT = e.SlowT2 = 0f; e.FireT = 99f; e.Hp = e.MaxHp; if (i < 0 || var_("NJFREE", "0") != "1") e.Pos += (foes[e] - e.Pos) * 0.06f; }  // (NJFREE=1: they stay where they're knocked)
+      if (var_("NJFOEWALK", "") != "") { var wq = var_("NJFOEWALK", "").Split('-', '/'); if (i >= int.Parse(wq[0]) && i < int.Parse(wq[1])) foreach (var e in foes.Keys) e.Pos += (me.Pos - e.Pos).Normalized() * F(wq[2]); }  // NJFOEWALK="60-110/2.5" (with NJFREE=1): they walk at you between those frames, that many px each
       if (show == "ride" && i == 0) { foreach (var e in foes.Keys) e.Pos = foes[e]; }
       if (cast != null) for (int k = 0; k < others2.Count; k++) { if (cast.Id != AbilityId.Substitution || i < 12) others2[k].Pos = others2[k].Disp = there[k]; others2[k].Hp = others2[k].MaxHp * 0.5f; }
       V2 move = V2.Zero; bool fire = false, alt = false, dodge = false, ab = false;

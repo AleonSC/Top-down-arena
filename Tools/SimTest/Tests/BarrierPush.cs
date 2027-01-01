@@ -45,6 +45,31 @@ static partial class Program
         V2 bigAt = big.Pos;
         Run(s, dt, 0.5f, null, () => { me.BarrierT = Math.Max(me.BarrierT, 3f); me.Pos = at; });
         Check(big.Pos.DistanceTo(bigAt) < 5f, "heavy enemies aren't pushed out (moved " + big.Pos.DistanceTo(bigAt) + " px)");
+
+        // ... but one coming into it is seen to: a ripple and a rock, once a touch
+        big.Speed = 0f; big.Hp = 0f;
+        var boss = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Warden, me.Pos + new V2(0f, 400f), 0f, 0, false });
+        boss.SpawnT = 0f; boss.MaxHp = boss.Hp = 1e5f;
+        float gone = 400f;  // how far it's held from you
+        int ripples = 0, rocks = 0;
+        var seen = new System.Collections.Generic.HashSet<Effect>();
+        Action<float> bossAt = secs => Run(s, dt, secs, null, () =>
+        {
+            foreach (var e in g.Enemies.Values) if (e != boss) { e.Hp = 0f; e.Pos = me.Pos + new V2(0f, -500f); }
+            me.BarrierT = Math.Max(me.BarrierT, 3f); me.BarrierHp = me.BarrierMax = 9999f; me.Pos = at; me.InvulnT = 1f;
+            boss.Pos = me.Pos + new V2(0f, gone); boss.FireT = 99f; boss.Hp = 1e5f;
+            foreach (var fx in s[1].Game.Effects)
+                if ((fx.Kind == FxKind.BarrierPush || fx.Kind == FxKind.RockBack && (int)fx.Pos2.Y == boss.Id) && seen.Add(fx))
+                    if (fx.Kind == FxKind.RockBack) rocks++; else ripples++;
+        });
+        bossAt(1f);
+        ripples = rocks = 0;
+        gone = me.BarrierRadius + boss.Radius - 6f;
+        bossAt(1.5f);
+        Check(ripples == 1 && rocks == 1 && boss.KnockLeft.IsZero, "a boss coming into it ripples it and rocks back, once, and isn't held off (" + ripples + ", " + rocks + ")");
+        gone = 400f; bossAt(1f);
+        gone = me.BarrierRadius; bossAt(0.5f);
+        Check(ripples == 2 && rocks == 2, "gone and back, it does so again (" + ripples + ", " + rocks + ")");
         me.BarrierT = 0f;
         barriersAllowed = false;
         s[0].Leave(""); s[1].Leave("");
