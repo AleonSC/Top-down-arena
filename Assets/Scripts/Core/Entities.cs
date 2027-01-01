@@ -2159,7 +2159,7 @@ namespace Arena
         public int GuardOf;     // host only: the placed room it guards, as its index in Expanded + 1 (0: none; BuffRooms.cs)
         public V2 KnockLeft;    // host only: a push still to travel, and how fast (Knock.cs)
         public float KnockSpeed, KnockFxAt = -10f;
-        public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier (Barrier.cs)
+        public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier, or was in one, too heavy to hold (Barrier.cs)
         public float BubFedAt = -10f;  // host: when it last fed a Static Bubble (its T; StaticBubble.cs)
         public int ImpactBy;    // host only: a Lance shove's owner id + 1 while it slides (0: none); fast enough, it hits what it meets (Lance.cs)
         public int ImpactLast = -1;  // host only: the enemy it last hit that way (each pair once)

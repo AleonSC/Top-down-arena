@@ -5,7 +5,8 @@ namespace Arena
     /// The Tank Soldier's Barrier (AbilityId.Barrier, cast in Abilities.cs, its shots stopped in Combat.cs): the bubble
     /// also shoves every enemy inside it out on the cast (BarrierShove px past its edge) and holds enemies outside it while
     /// it stands, bouncing each one that touches it back BarrierBump px with a ripple on the bubble (FxKind.BarrierPush),
-    /// so it moves with you and pushes them along; heavy enemies and bosses aren't moved (host).
+    /// so it moves with you and pushes them along (host). Heavy enemies and bosses aren't moved and get in, but each time one comes up
+    /// against it the bubble ripples and clangs the same and they rock back (BarrierTouched).
     ///
     /// Payback (Docs/BarrierRework.md): every shot it stops heats it (Player.BarrierHeat, 0-1; `BarrierHot`), any shot, though only a
     /// boss's wear it down. Pressed again (`BarrierPress`), out of time or shattered, it goes off (`BarrierGoesOff`, FxKind.BarrierBlast):
@@ -15,6 +16,7 @@ namespace Arena
     {
         public const float BarrierShove = 60f;  // px past the edge an enemy caught inside at the cast is thrown
         public const float BarrierBump = 40f, BarrierBumpEvery = 0.35f;  // an enemy walking into it bounces back this far, at most this often
+        public const float BarrierTouchRest = 0.6f;  // s one too heavy to hold has to be clear of it before coming back into it shows again
         public const float BarrierPushFx = 0.45f;  // FxKind.BarrierPush's life
         public const float BarrierBlastBase = 40f, BarrierBlastShare = 0.5f, BarrierBlastMost = 160f, BarrierBlastPast = 95f, BarrierBlastShove = 110f;
         public const float BarrierPressAfter = 0.35f;  // it can't go off sooner than this after the cast (a double tap)
@@ -74,9 +76,25 @@ namespace Arena
                 V2 dir = d > 0.01f ? off * (1f / d) : V2.FromAngle((e.Id % 7) * 0.9f);
                 PushFoe(e, dir * (lim - d + BarrierShove));
                 if (Heavy(e))
+                {
+                    e.BarrierBumpAt = e.T;  // (it's in: that was its touch)
                     continue;
+                }
                 BarrierPushAt(p, e, dir, r, false);  // (the cast has its own sound)
             }
+        }
+
+        /// One too heavy to hold is in the bubble, or against it: the first tick of it ripples, clangs and rocks it back.
+        void BarrierTouched(Player p, Enemy e, V2 dir, float r)
+        {
+            if (OffTheFloor(e))
+                return;
+            bool again = e.T - e.BarrierBumpAt < BarrierTouchRest;
+            e.BarrierBumpAt = e.T;
+            if (again)
+                return;
+            BarrierPushAt(p, e, dir, r, true);
+            RockBack(e, dir * BarrierBump);
         }
 
         /// While a Barrier stands, enemies touching it are put back at its edge.
@@ -89,7 +107,7 @@ namespace Arena
                 float r = p.BarrierRadius;
                 foreach (var e in Enemies.Values)
                 {
-                    if (e.SpawnT > 0f || e.Def.Heavy || e.Def.IsBoss)  // (heavies and bosses walk in: only its shot-stopping holds them)
+                    if (e.SpawnT > 0f)
                         continue;
                     float lim = r + e.Radius;
                     V2 off = e.Pos - p.Pos;
@@ -97,6 +115,11 @@ namespace Arena
                     if (d >= lim)
                         continue;
                     V2 dir = d > 0.01f ? off * (1f / d) : V2.FromAngle((e.Id % 7) * 0.9f);
+                    if (Heavy(e))  // (they walk in: only its shot-stopping holds them)
+                    {
+                        BarrierTouched(p, e, dir, r);
+                        continue;
+                    }
                     e.Pos = ClampToArena(p.Pos + dir * lim, e.Radius);
                     if (e.T - e.BarrierBumpAt >= BarrierBumpEvery)
                     {
