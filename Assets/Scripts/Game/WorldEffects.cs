@@ -104,6 +104,7 @@ namespace Arena
             d[(int)FxKind.PistolWhip] = (fx, f, t) => DrawPistolWhipFx(fx);  // PistolWhipLook.cs
             d[(int)FxKind.StoneSlam] = (fx, f, t) => DrawStoneSlamFx(fx);  // StonespearLook.cs
             d[(int)FxKind.DragonFangBite] = (fx, f, t) => DrawDragonFangFx(fx, f);  // DragonFangLook.cs
+            d[(int)FxKind.BeeBounce] = (fx, f, t) => { };  // DrawHoneyBees (Views/Models/HoneyBeeMoves.cs)
             d[(int)FxKind.BeeSting] = (fx, f, t) => DrawBeeStingFx(fx, t);  // HoneybeeLook.cs
             d[(int)FxKind.WyvernSlam] = (fx, f, t) => DrawWyvernSlamFx(fx);  // WyvernStaffLook.cs
             SummonerAltFxDraws(d);  // the Summoner's late Alts (SummonerAltsLook.cs)

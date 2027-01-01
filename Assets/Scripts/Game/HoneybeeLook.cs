@@ -2,11 +2,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// How the Honeybee Staff looks (Core/HoneybeeStaff.cs; the mockup's variant C, "Honey Harvest"): your gold bees hatching out of a wax
-    /// cell, buzzing a little loop, then streaking at an enemy; the sting (a burst, the stinger left in the enemy, the bee tumbling down
-    /// while its wings drift off); a Swarm's white ring; the honey spray off the staff and its globs; the puddles (lumpy, glossy, bubbling,
-    /// enemies stuck in them dripping); a harvest bursting gold with comb cells and honey flying; the honey meter behind you; and the
-    /// "SWARM" and "HARVEST" pops over the action (HUD).
+    /// How the Honeybee Staff looks (Core/HoneybeeStaff.cs): the puddles (lumpy, glossy, bubbling, enemies stuck in them dripping), the honey coming off
+    /// the staff's hive, the honey meter behind you and the "HARVEST" pop over the action (HUD). The bees, their stings and bursts and the globs are
+    /// Views/Models/HoneyBeeMoves.cs's in the 3D view; what's here of them is the view from above's.
     public partial class ArenaApp
     {
         static readonly Rgba BeeGold = new Rgba(1f, 0.77f, 0.24f), BeeDark = new Rgba(0.16f, 0.1f, 0.02f, 0.95f), BeeWing = new Rgba(0.86f, 0.94f, 1f, 0.55f);
@@ -42,41 +40,29 @@ namespace Arena
             HexOutline(at, r, w, line);
         }
 
-        /// A Honeybee Staff bee (MinionKind.Bee). Wind: 0..1 through its hatch and buzz, 1 once it flies (or for a harvest bee).
+        /// A Honeybee Staff bee (MinionKind.Bee), from above; in the 3D view it's DrawHoneyBees' (Views/Models/HoneyBeeMoves.cs). Wind: 0..1 through its hatch, 1 once it flies.
         void DrawBee(Minion m, float t)
         {
-            float hatch = Game.BeeHatch / Game.BeeWait;
-            if (m.Wind < 1f && m.Wind < hatch)  // hatching: the cell holds, the bee pushes up out of it
-            {
-                float k = m.Wind / hatch;
-                CombCell(m.Disp, 9f + 3f * k, 1.6f, HoneyLight.WithAlpha(0.9f), HoneyAmber.WithAlpha(0.55f * (1f - k)));
-                if (!MsMinion(m, t, 1f, 0.25f + 0.75f * k))  // (a figure in the 3D view: Models/SculptedMinions.cs)
-                    DrawBeeBody(m.Disp + new V2(0f, -4f * k), -MathX.Pi / 2f, 0.25f + 0.75f * k, t, m.Id, 1f);
+            if (Ef3D)
                 return;
-            }
-            if (m.Wind < 1f)  // buzzing a little loop where it hatched; the closing ring says it is about to go
+            if (m.Wind < 1f)  // hatching: the bee pushes up out of its cell
             {
-                float q = (m.Wind - hatch) / Mathf.Max(0.01f, 1f - hatch), a = t * 22f + m.Id;
-                V2 at = m.Disp + new V2(Mathf.Cos(a) * 5f, -5f + Mathf.Sin(a * 2f) * 2.5f);
-                if (!MsMinion(m, t, 1f, 1f, 0f, 0f, at - m.Disp))
-                    DrawBeeBody(at, a + MathX.Pi / 2f, 1f, t, m.Id, 1f);
-                Arc(m.Disp + new V2(0f, -5f), 13f * (1f - q) + 4f, 1.2f, BeeGold.WithAlpha(0.55f), 18);
-                if (Mathf.Sin(t * 40f + m.Id) > 0f)  // buzz lines
-                    for (int k = -1; k <= 1; k += 2)
-                        Line(at + new V2(k * 7f, -5f), at + new V2(k * 11f, -8f), 1f, HoneyShine.WithAlpha(0.6f));
+                CombCell(m.Disp, 9f + 3f * m.Wind, 1.6f, HoneyLight.WithAlpha(0.9f), HoneyAmber.WithAlpha(0.55f * (1f - m.Wind)));
+                DrawBeeBody(m.Disp + new V2(0f, -4f * m.Wind), -MathX.Pi / 2f, 0.25f + 0.75f * m.Wind, t, m.Id, 1f);
                 return;
             }
             V2 f = V2.FromAngle(m.Aim);
             float fade = m.T < 0.6f ? Mathf.Clamp01(m.T / 0.6f) : 1f;  // a lost bee fading as it fizzles
             for (int i = 1; i <= 4; i++)  // the streak behind it
                 Line(m.Disp - f * (4f + 4f * (i - 1)), m.Disp - f * (4f + 4f * i), 2.4f - 0.4f * i, BeeGold.WithAlpha(0.35f * (1f - i / 5f) * fade));
-            if (!MsMinion(m, t, fade))
-                DrawBeeBody(m.Disp, m.Aim, 1f, t, m.Id, fade);
+            DrawBeeBody(m.Disp, m.Aim, m.Stacks > 0 ? 1.3f : 1f, t, m.Id, fade);
         }
 
-        /// FxKind.BeeSting: the sting's burst, the stinger left in the enemy, the bee tumbling down as its wings drift off; a Swarm's ring.
+        /// FxKind.BeeSting: the sting's burst, the stinger left in the enemy, the bee tumbling down as its wings drift off; a golden one's splash.
         void DrawBeeStingFx(Effect fx, float t)
         {
+            if (Ef3D)
+                return;  // (HySting, HyBlast: Views/Models/HoneyBeeMoves.cs)
             float age = fx.T, dir = fx.Radius;
             V2.Axes(dir, out V2 f, out V2 s);
             Enemy e;
@@ -107,17 +93,15 @@ namespace Arena
                     Ellipse(wp, 4f, 2f, k * 8f * w, BeeWing.WithAlpha(0.6f * (1f - k)), 8);
                 }
             }
-            if (fx.Pos2.Y > 0f && age < 0.4f)  // Swarm: a white ring round the enemy (bigger on the first swarming sting)
-            {
-                V2 c = alive ? e.Disp : fx.Pos;
-                float r = (alive ? e.Radius : 12f) + (fx.Pos2.Y >= 1f ? 26f : 14f) * Mathf.Sqrt(age / 0.4f);
-                Arc(c, r, 2.2f * (1f - age / 0.4f) + 0.6f, Rgba.White.WithAlpha(0.9f * (1f - age / 0.4f)), 28);
-            }
+            if (fx.Pos2.Y > 0f && age < 0.4f)  // a golden one: its honey splashing out
+                Arc(fx.Pos, Game.GoldSplashR * Mathf.Sqrt(age / 0.4f), 5f * (1f - age / 0.4f) + 0.6f, HoneyAmber.WithAlpha(0.9f * (1f - age / 0.4f)), 28);
         }
 
         /// FxKind.HoneyHarvest: a gold flash, wax cells flung out, honey splashing, and two rings.
         void DrawHoneyHarvestFx(Effect fx)
         {
+            if (Ef3D)
+                return;  // (HyBlast: Views/Models/HoneyBeeMoves.cs)
             float age = fx.T, k = Mathf.Clamp01(age / 0.6f), R = Mathf.Max(8f, fx.Radius);
             if (k < 1f)
             {
@@ -189,11 +173,8 @@ namespace Arena
         void DrawHoneyGlob(Bullet b)
         {
             float a = b.Vel.IsZero ? 0f : b.Vel.Angle;
-            if (ShotFlies("HoneyDrop", b))  // (the 3D view: Views/Models/ShotModels.cs)
-            {
-                ShotPart("HoneyDrop", b, b.Pos, a, 3.6f);
-                return;
-            }
+            if (Ef3D)
+                return;  // (HyGlob: Views/Models/HoneyBeeMoves.cs)
             Ellipse(b.Pos, 6f, 3f, a, HoneyAmber, 10);
             Circle(b.Pos + V2.FromAngle(a) * 1.5f + new V2(0f, -1f), 1.2f, HoneyShine.WithAlpha(0.85f), 6);
         }
@@ -224,27 +205,17 @@ namespace Arena
                 HoneyLight.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), Game.HoneyMin / Game.HoneyMax, HoneyShine.WithAlpha(0.6f));
         }
 
-        /// HUD: "SWARM" over an enemy on its first swarming sting, "HARVEST +n" over a burst; they pop in, rise and fade.
+        /// HUD: "HARVEST +n" over a burst; it pops in, rises and fades.
         void DrawHoneyCallouts()
         {
             if (!fxOn || game == null)
                 return;
             foreach (var fx in game.Effects)
             {
-                string text;
-                Color c;
-                if (fx.Kind == FxKind.BeeSting && fx.Pos2.Y >= 1f)
-                {
-                    text = "SWARM";
-                    c = Color.white;
-                }
-                else if (fx.Kind == FxKind.HoneyHarvest)
-                {
-                    text = "HARVEST +" + (int)fx.Pos2.Y;
-                    c = CrtStyle.Gold;
-                }
-                else
+                if (fx.Kind != FxKind.HoneyHarvest)
                     continue;
+                string text = "HARVEST +" + (int)fx.Pos2.Y;
+                Color c = CrtStyle.Gold;
                 float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), pop = Mathf.Min(1f, fx.T * 9f);
                 V2 at = ToUi(fx.Pos);
                 at.Y -= 28f + 22f * f;

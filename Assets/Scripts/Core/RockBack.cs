@@ -7,6 +7,7 @@ namespace Arena
     ///   - Weapons push through PushFoe and PushFoeFrom (KnockEnemy's and ShoveFrom's twins: Knock.cs), which pick between the slide and this. Those that pull a little every
     ///     tick call RockBack with what they would have moved. So does everything else of yours that pushes: abilities, ultimates, summons, loot, a parry.
     ///   - What still slides a Heavy (or even a boss) some of the way calls both: it rocks as it slides.
+    ///   - Walking into what stands in the way (Barrier's bubble, Deployable Cover's plates) rocks them once a touch (NewTouch).
     ///   - Pushes add up till they come to RockMin px (small ones and steady pulls), at most one rock every RockEvery s. A single one of RockLoud px or more is heard.
     /// Host only. FxKind.RockBack: Pos their middle, Pos2 (the way, as an angle, and their id), Radius how hard (0-1). Drawn in Game/RockBackLook.cs, through the flinch (Bodies.cs).
     public partial class Game
@@ -15,6 +16,7 @@ namespace Arena
         public const float RockLeast = 0.35f;               // how hard RockMin rocks them, against RockFull
         public const float RockEvery = 0.27f, RockRest = 0.4f;  // s between two; s without a push before small ones stop adding up
         public const float RockLoud = 40f, RockFxTime = 0.5f;
+        public const float RockClear = 0.6f;  // s they have to be clear of something that stands there (a Barrier, a plate) before coming up against it rocks them again
         public const float RockHaul = 90f;  // what a hook, a net or a move that would have put them somewhere else counts as
 
         /// Knock `e` by `delta`, or rock it back if it's too heavy to move.
@@ -63,6 +65,14 @@ namespace Arena
             e.RockAt = e.T;
             e.RockLoad = V2.Zero;
             e.RockHeard = false;
+        }
+
+        /// Host, every tick `e` is up against something that stands there: is this the first of it? `last`: when (e.T) it last was.
+        static bool NewTouch(Enemy e, ref float last)
+        {
+            bool first = e.T - last >= RockClear;
+            last = e.T;
+            return first;
         }
 
         /// Up in the air or under the floor: nothing to push against, or to hold on to.

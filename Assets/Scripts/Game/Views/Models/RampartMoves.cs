@@ -270,7 +270,7 @@ namespace Arena
             if (game.Zones.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var z) && z.Kind == ZoneKind.Cover)
                 Game.CoverPlate(z.Pos, z.Aim, Mathf.RoundToInt(fx.Pos2.Y), out face);
             EfBegin(fx.Pos, 20f);
-            float u = Mathf.Clamp01(a / 0.12f), big = fx.Radius > 6f ? 1.4f : 1f;
+            float u = Mathf.Clamp01(a / 0.12f), big = fx.Radius > 12f ? 2.2f : fx.Radius > 6f ? 1.4f : 1f;  // (the biggest: a boss walking into it)
             if (glow)
                 EfPuff(fx.Pos, 20f, 13f * big, BpGold.WithAlpha(0.6f * (1f - u)));
             else

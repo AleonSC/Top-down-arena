@@ -113,8 +113,26 @@ static partial class Program
         step(0.05f);
         Check(!Enumerable.Range(0, N).Any(i => Game.CoverStands(c0, i, out V2 at, out float f) && Game.CoverTouches(at, f, walker.Pos, walker.Radius - 1f)), "an enemy is pushed out of the plates");
 
-        // --- The key again: it marches on, twice, for nothing; a broken plate stays gone, wear is kept.
+        // --- A boss walking into a plate: it rings and the boss rocks back, once a touch; it's kept off all the same.
         g.Enemies.Remove(walker.Id);
+        var boss = make(EnemyType.Warden, c0.Pos + new V2(300f, 0f), true);
+        step(0.8f);
+        g.Effects.Clear();
+        Func<FxKind, int> sent = kind => g.Effects.Count(e => e.Kind == kind && e.T < 0.25f && (kind == FxKind.CoverHit || (int)e.Pos2.Y == boss.Id));
+        float worn0 = c0.BoneHp.Sum(), bossHp = boss.Hp;
+        spots[boss] = c0.Pos + new V2(boss.Radius + Game.CoverThick - 3f, 0f);
+        step(0.05f);
+        int rang = sent(FxKind.CoverHit), rocked = sent(FxKind.RockBack);
+        bool mid = g.Effects.Any(e => e.Kind == FxKind.CoverHit && (int)e.Pos2.X == c0.Id && (int)e.Pos2.Y == Mid);
+        g.Effects.Clear(); step(0.8f);
+        Check(rang == 1 && rocked == 1 && mid, "a boss walking into a plate rings it and rocks back (" + rang + ", " + rocked + ")");
+        Check(sent(FxKind.CoverHit) == 0 && sent(FxKind.RockBack) == 0 && boss.Hp == bossHp && boss.KnockLeft.IsZero && c0.BoneHp.Sum() == worn0, "not again while it leans on it, and neither is hurt");
+        spots[boss] = c0.Pos + new V2(300f, 0f); step(0.8f);
+        g.Effects.Clear(); spots[boss] = c0.Pos + new V2(boss.Radius, 0f); step(0.05f);
+        Check(sent(FxKind.CoverHit) == 1 && sent(FxKind.RockBack) == 1, "gone and back, it does so again");
+        spots.Remove(boss); g.Enemies.Remove(boss.Id);
+
+        // --- The key again: it marches on, twice, for nothing; a broken plate stays gone, wear is kept.
         c0.BoneHp[0] = 1f;
         V2 end = Game.CoverPlate(c0.Pos, c0.Aim, 0, out float _f);
         g.Effects.Clear();
