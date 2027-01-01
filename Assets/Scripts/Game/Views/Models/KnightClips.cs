@@ -54,21 +54,7 @@ namespace Arena
                     + "|R 0 -6 8 0,.3 -9 10 0,.48 -4 9 4,.92 -6 8 0|L 0 7 -6 0,.3 9 -9 0,.48 5 -8 6,.92 7 -6 0|e .36 0,.38 .7,.5 .7,.58 0")
                 { OneHand = true, Slip = 2f, Wide = 46f, Light = new Rgba(1f, 0.93f, 0.68f), Deep = new Rgba(0.95f, 0.62f, 0.18f), Rare = new Rgba(1f, 0.8f, 0.38f) },
 
-            [WeaponId.Censer] = new KmSet(
-                "c 0 2|n 0 4|w 0 12|R 0 -5 8|L 0 7 -6",
-                // 1 Sweep: slung over its right shoulder and down across
-                "h 0 0,.1 -2 0 16,.17 3 0 9,.245 3 0 -2,.36 0|b 0 0,.1 0 36,.16 0 12,.245 0 -6,.32 0 -8,.5 0|y 0 0,.1 48,.16 6,.245 -46,.33 -54,.56 0|w 0 12,.1 40,.245 -32,.33 -34,.56 12|c 0 2,.1 -1,.17 5,.245 8,.56 2|n 0 4,.1 -8,.245 24,.56 4"
-                    + "|s .1 10,.245 -11,.56 0|R 0 -5 8,.1 -6 9 4,.19 13 8 0,.36 13 8,.56 -5 8|L 0 7 -6,.19 -8 -8,.36 -8 -8,.56 7 -6|e .12 0,.14 1,.25 1,.3 0",
-                // 2 Return Sweep: up from its low left, over and away to the right
-                "h 0 0,.1 0 0 -3,.17 3 0 6,.245 2 0 16,.36 0|b 0 0 -4,.1 0 -10,.16 0 8,.245 0 30,.32 0 32,.5 0|y 0 -44,.1 -54,.16 -6,.245 44,.33 52,.56 0|w 0 -30,.1 -40,.245 34,.33 36,.56 12|c 0 7,.1 9,.17 5,.245 -1,.56 2|n 0 18,.1 26,.245 -8,.56 4"
-                    + "|s .1 -10,.245 11,.56 0|R 0 13 8,.1 12 8,.22 -8 9,.36 -8 9,.56 -5 8|L 0 -8 -8,.1 -7 -8 4,.19 14 -7 0,.36 14 -7,.56 7 -6|e .12 0,.14 1,.25 1,.3 0",
-                // 3 Benediction: whirled round over the head, turning under it, and brought to a knee
-                "h 0 0,.1 0 0 10,.148 0 0 18,.28 3 0 31,.44 3 0 26,.58 2 0 6,.74 0|b 0 0,.148 0 22,.28 0 2,.44 0 -8,.6 0 0,.74 0|y 0 0,.148 46,.3 160,.46 290,.607 380,.8 360|w 0 12,.148 34,.46 20,.8 12|u .13 0,.27 9,.38 9,.5 0|c 0 2,.13 9,.27 -2,.42 0,.52 13,.68 11,.88 2"
-                    + "|n 0 4,.13 16,.27 -12,.42 -6,.52 24,.68 18,.88 4|r .15 0,.27 9,.4 -7,.5 0|R 0 -5 8,.13 -4 8 0,.27 2 5 6,.42 2 6 8,.52 12 9 0,.7 12 9,.9 -5 8|L 0 7 -6,.13 6 -7 0,.27 -2 -5 9,.42 -4 -6 7,.52 -13 -7 0,.7 -13 -7,.9 7 -6|e .15 0,.17 1,.6 1,.66 0",
-                // 4 Censer Cast: hurled overarm off the front foot; then reeled in, leaning on it
-                "h 0 0,.16 -4 0 22,.2 -3 0 24,.26 8 0 14,.324 8 0 2,.5 6 0 0,.66 -6 0 6,.9 0|b 0 0,.16 0 30,.2 0 26,.25 0,.9 0|y 0 0,.16 64,.2 56,.27 -32,.36 -40,.5 -32,.66 32,.94 0|w 0 12,.16 44,.27 -34,.5 -28,.66 28,.94 12|c 0 2,.16 4,.3 9,.5 8,.66 7,.94 2"
-                    + "|n 0 4,.16 -22,.28 42,.5 30,.66 -14,.94 4|s .16 10,.28 -10,.5 0|u .16 0,.22 5,.28 0|R 0 -5 8,.16 -10 9 0,.22 4 8 7,.28 19 7 0,.5 18 7,.66 14 8,.92 -5 8|L 0 7 -6,.13 10 -6 5,.2 10 -6 0,.28 -12 -8 0,.66 -12 -8,.92 7 -6|e .19 0,.2 1,.3 1,.36 0")
-                { OneHand = true, Slip = 2f, Wide = 22f, Light = new Rgba(1f, 0.9f, 0.66f), Deep = new Rgba(0.78f, 0.45f, 0.16f), Rare = new Rgba(1f, 0.85f, 0.5f) },
+            [WeaponId.Censer] = CnSet(),  // (CenserMoves.cs)
 
             [WeaponId.Vowguard] = new KmSet(
                 "c 0 2.5|n 0 10|w 0 10|b 0 0 22|R 0 -7 8|L 0 8 -6",            // Valor
@@ -173,7 +159,7 @@ namespace Arena
                 case WeaponId.Lance: KmLance(p, ref o); break;
                 case WeaponId.Lightbringer: KmPlay(ref o, LightFxOf(p.Id), p); break;
                 case WeaponId.Quarterstaff: KmPlay(ref o, StaffFxOf(p.Id, out _), p); break;
-                case WeaponId.Censer: KmPlay(ref o, CenserFxOf(p.Id, out _), p); break;
+                case WeaponId.Censer: KmCenser(p, ref o); break;
                 case WeaponId.Vowguard: KmVow(p, ref o); break;
                 case WeaponId.BulwarkBarrier: KmBulwark(p, ref o); break;
                 case WeaponId.Rapier: KmRapier(p, ref o); break;
@@ -192,10 +178,9 @@ namespace Arena
             switch (fx.Kind)
             {
                 case FxKind.StaffBeam: o.Clip = 4; break;
-                case FxKind.CenserCast: o.Clip = 4; break;
                 case FxKind.SearingDawn: o.Clip = Game.LightNoon + 1; break;
                 case FxKind.LightStep: o.Clip = Mathf.Min(code, Game.LightNoon); o.Rare = code == Game.LightRadiantNoon; break;
-                default: o.Clip = code; o.Rare = fx.Kind == FxKind.CenserStep && code == 3; break;
+                default: o.Clip = code; break;
             }
             o.T = fx.T; o.By = fx;
         }

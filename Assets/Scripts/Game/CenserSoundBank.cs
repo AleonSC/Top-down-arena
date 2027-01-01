@@ -1,9 +1,9 @@
 namespace Arena
 {
-    /// The Censer's sounds (cues raised in Core/Censer.cs), the Thurible Rite's voice: a bronze censer on a chain, so smoky
+    /// The Censer's sounds (cues raised in Core/Censer.cs), its chain's voice: a bronze censer on a chain, so smoky
     /// low whooshes with a bright chain rattle on every swing, a dull bronze clonk and an ember crackle when the head lands, a
-    /// soft rising chime when a heal goes out, a church bell for the Benediction, the chain paying out for Censer Cast and a
-    /// gong with a hiss of incense where it lands. Built like the Twin Blades' bank (TwinSoundBank.cs). The swings and hits use the
+    /// soft rising chime when a heal goes out, a church bell for the Benediction, the chain paying out for Lifeline and a
+    /// gong with a hiss of incense as the ally lands. Built like the Twin Blades' bank (TwinSoundBank.cs). The swings and hits use the
     /// Weapons volume (the Categories() table in SoundBank.cs).
     public partial class SoundBank
     {
@@ -49,6 +49,11 @@ namespace Arena
                 Tone(0.28f, S, 640f, 220f, 0.16f, noise: 0.9f, lowpass: 0.32f, attack: 0.06f, decay: 1.6f),
                 Tone(0.24f, S, 210f, 150f, 0.05f, lowpass: 0.2f, attack: 0.05f, decay: 1.8f),
                 ChainRattle(6, 0.03f, 0.22f, 0.05f)), 0.42f), 0.04f);
+            // The Rising Swing: low off the floor, then up past the ear, the chain running after it.
+            Set(Sfx.CenserRise, Finish(Mix(
+                Delay(Tone(0.3f, S, 180f, 1150f, 0.2f, noise: 0.85f, lowpass: 0.36f, attack: 0.08f, decay: 1.5f), 0.06f),
+                Delay(Tone(0.26f, S, 120f, 300f, 0.07f, lowpass: 0.2f, attack: 0.05f, decay: 1.6f), 0.06f),
+                ChainRattle(8, 0.06f, 0.3f, 0.05f, 0.4f)), 0.45f), 0.06f);
             // The Benediction: the chain let out and the censer whirled once round, a swelling whoosh with a pulse as it passes
             // behind you, the chain singing all the way.
             Set(Sfx.CenserWhirl, Finish(Room(Mix(
@@ -74,19 +79,19 @@ namespace Arena
                 Bell(1.4f, 392f, 0.14f),
                 Bell(1.1f, 784f, 0.05f),
                 Chime(0.8f, 1174.7f, 0.03f)), CenserRoom), 0.5f), 0.3f);
-            // Censer Cast thrown: a snap and a whoosh, the chain paying out faster and faster.
+            // Lifeline thrown: a snap and a whoosh, the chain paying out faster and faster.
             Set(Sfx.CenserThrow, Finish(Mix(
                 Tone(0.08f, S, 500f, 1500f, 0.18f, noise: 0.85f, lowpass: 0.6f, attack: 0.004f, decay: 2.5f),
                 Delay(Tone(0.25f, S, 700f, 300f, 0.1f, noise: 0.9f, lowpass: 0.35f, attack: 0.02f, decay: 1.8f), 0.15f),
                 ChainRattle(14, 0.12f, 0.3f, 0.05f, 0.6f)), 0.45f), 0.15f);
-            // Where it lands: a gong of bronze, a burst of air and a long hiss of incense spilling out.
+            // The ally set down, and the shockwave: a gong of bronze, a burst of air and a long hiss of incense spilling out.
             Set(Sfx.CenserLand, Finish(Room(Mix(
                 Bell(0.9f, CenserBronze * 0.5f, 0.16f),
                 Tone(0.2f, S, 140f, 50f, 0.3f, noise: 0.4f, lowpass: 0.2f, decay: 2.2f),
                 Tone(0.25f, S, 900f, 250f, 0.14f, noise: 0.9f, lowpass: 0.5f, decay: 2f),
                 Delay(Tone(0.7f, S, 5000f, 3000f, 0.04f, noise: 1f, lowpass: 0.5f, attack: 0.08f, decay: 1.4f), 0.05f),
                 Crackle(9, 0.03f, 0.4f, 0.06f)), CenserRoom), 0.58f), 0.12f);
-            // Reeled back and caught: the chain rattling in, the head settling with a clink.
+            // The head back on its chain: the chain rattling in, the head settling with a clink.
             Set(Sfx.CenserCatch, Finish(Mix(
                 ChainRattle(8, 0f, 0.16f, 0.04f),
                 Delay(Tone(0.04f, Osc.Square, 1600f, 1300f, 0.07f, lowpass: 0.45f, decay: 3f), 0.18f),

@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // CENCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; cenmock.sh runs it, 3 players): the Censer's rework (one chain, and an Alt that heals and hurts) acted out by the real figure, censer, allies and enemies in the
-// real arena (CenMocks below): a move (CenMocks.Moves) by itself, or a list of them in CenMocks.Shows played into each other. `today` is the game's own rite and Censer Cast, played by the game.
+// real arena (CenMocks below): a move (CenMocks.Moves) by itself, or a list of them in CenMocks.Shows played into each other. `game` is the Censer as it's built, played by the game itself: the chain, then Lifeline to an ally, then one with nobody there.
 // A mockup: nothing else is played by the game's rules; Docs/CenserRework.md says what each move is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock, the hits, the
 // allies' bars) and the Halberd's dust and cracks (ShotHalMock.cs). cenmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
@@ -11,7 +11,7 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    bool today = q[0] == "today"; var m = CenMocks.Of(today ? "sweep" : q[0]); V2 home = new V2(600f, 520f);
+    bool game_ = q[0] == "game";  var m = CenMocks.Of(game_ ? "sweep" : q[0]); V2 home = new V2(600f, 520f);
     foreach (var pl in g.Players.Values) pl.Stats = new Stats();
     me.Kit = Kit.Knight; me.Role = Role.Healer; me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.WeaponOf(WeaponId.Censer); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0; me.Embers = 0;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None;
@@ -21,20 +21,23 @@ static partial class Shot {
     foreach (var f in m.Foes) foes.Add(put(f.Type, home + LightMocks.XY(f.At(0f))));
     var far = put(EnemyType.Brute, new V2(1500f, 80f));
     float zoom = float.Parse(var_("LKZOOM", CenMocks.Zoom.ToString(inv)), inv);
-    int from = q.Length > 2 ? int.Parse(q[2]) : today ? 0 : Mathf.RoundToInt(m.Real(CenMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : today ? 190 : Mathf.RoundToInt(m.Real(CenMocks.To) * 60f), n = 0;
+    int from = q.Length > 2 ? int.Parse(q[2]) : game_ ? 0 : Mathf.RoundToInt(m.Real(CenMocks.From) * 60f), len = q.Length > 3 ? int.Parse(q[3]) : game_ ? 372 : Mathf.RoundToInt(m.Real(CenMocks.To) * 60f), n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
-    var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f; var cast = typeof(Game).GetMethod("HostCenserCast", inst);
-    ArenaApp.LkHome = home; ArenaApp.LkNow = today ? null : m; if (today) { ArenaApp.LkLifts.Clear(); ArenaApp.LkBarsOf.Add(new KeyValuePair<V2, float>(new V2(-9000f, -9000f), 1f)); }  // (the healer's own rings left out, as in the mockup's clips)
+    var rattle = typeof(ArenaApp).GetMethod("Rattle", f2); float was = -1f; var stood = new V2[2]; var lines = (System.Collections.IList)typeof(Game).GetField("lifelines", inst).GetValue(g); Func<object, string, object> of = (o, k) => o.GetType().GetField(k).GetValue(o);
+    ArenaApp.LkHome = home; ArenaApp.LkNow = game_ ? null : m; if (game_) { ArenaApp.LkLifts.Clear(); ArenaApp.LkBarsOf.Add(new KeyValuePair<V2, float>(new V2(-9000f, -9000f), 1f)); }  // (the healer's own rings left out, as in the mockup's clips)
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); ArenaApp.LkT = t; ArenaApp.LkReal = real; int at_ = i;
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear();
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      if (today) {
-        HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(205f, 0f), Fire = at_ >= 14 && at_ < 62 };
-        if (i == 112) { me.CenserCd = 0f; cast.Invoke(g, new object[] { me, me.Pos + new V2(96f, 0f) }); }
+      if (game_) {
+        // Fire held for the chain; Alt at an ally in the crowd; Alt again with nobody there. The crowd walks back in between.
+        bool fire = at_ >= 14 && at_ < 150, alt = at_ >= 184 && at_ < 187 || at_ >= 286 && at_ < 289; if (at_ == 183 || at_ == 285) { me.CenserCd = 0f; typeof(Game).GetField("censerLocalCd", inst).SetValue(g, 0f); me.Embers = 3; }
+        HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(190f, 0f), Fire = fire, WeaponAction = alt };
         foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; }
-        for (int k = 0; k < allies.Count; k++) { var a = allies[k]; a.Pos = a.Disp = home + LightMocks.XY(m.Allies[k].Stand); if (i == -30) a.Hp = a.MaxHp * m.Allies[k].Hp; a.FireCd = 9f; a.InvulnT = 0f; }
-        Step(host); me.Disp = me.Pos; foreach (var e in foes) e.Disp = e.Pos; foreach (var a in allies) { a.Aim = 0f; a.Flash = 0f; a.Disp = a.Pos; }
+        if (at_ >= 156 && at_ < 184 || at_ >= 262 && at_ < 285) { for (int k = 0; k < foes.Count; k++) foes[k].Pos += (home + LightMocks.XY(m.Foes[k].Stand) - foes[k].Pos) * 0.18f; me.Pos += (home - me.Pos) * 0.1f; }
+        for (int k = 0; k < allies.Count; k++) { var a = allies[k]; if (i == -30) { stood[k] = home + LightMocks.XY(m.Allies[k].Stand); a.Hp = a.MaxHp * m.Allies[k].Hp; } a.Pos = stood[k]; if (k == 0 && at_ >= 156 && at_ < 184) a.Pos += (home + new V2(170f, 2f) - a.Pos) * 0.18f; stood[k] = a.Pos; a.FireCd = 9f; a.Disp = a.Pos; }
+        foreach (var r in lines) if ((int)of(r, "Ally") == allies[0].Id && (int)of(r, "Stage") >= 2 && (float)of(r, "T") < 0.8f) stood[0] = allies[0].Pos = (V2)of(r, "At");  // (their own game would carry them; it isn't running here)
+        Step(host); me.Disp = me.Pos; foreach (var e in foes) e.Disp = e.Pos; foreach (var a in allies) { a.Aim = 0f; a.Flash = 0f; a.Pos = a.Disp = stood[allies.IndexOf(a)]; }
       } else {
         me.FireCd = 1f; g.Effects.Clear(); g.Zones.Clear(); HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(240f, 0f) };
         me.Pos = me.Disp = home + LightMocks.XY(m.Base(t)); foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 860f);  // (out of its way while the game plays its frame)
@@ -51,8 +54,8 @@ static partial class Shot {
       }
       me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      V2 look = CenMocks.Look + LightMocks.XY(today ? Vector3.zero : m.Base(t)) * CenMocks.Follow; var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
-      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : today ? (i < 108 ? "TODAY  The rite" : "TODAY  ALT: Censer Cast") : CenMocks.Say(t)); }
+      V2 look = CenMocks.Look + LightMocks.XY(game_ ? Vector3.zero : m.Base(t)) * CenMocks.Follow; var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + look - new V2(lean.X, -lean.Y)); set("trauma", 0f);
+      if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("LKLABEL", "0") == "1" ? t.ToString("0.00") : game_ ? (i < 170 ? "FIRE" : i < 272 ? "ALT  Lifeline" : "ALT  Lifeline, nobody there") : CenMocks.Say(t)); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -202,7 +205,7 @@ namespace Arena
             foreach (var k in keys.Values.Concat(ball.Values)) k.Add(Copy(k[k.Count - 1], m.Len + 9f));  // (past its last key the game would take it back to its own guard)
             head = new ArenaApp.KtClip(Text(ball));
             m.Base = t => { Vector3 p = Vector3.zero; foreach (var s in moved) p += s.Go * S(t, s.T, s.T + s.Dur); return p; };
-            fx.Add((app, glow) => app.CnHead(glow));
+            fx.Add((app, glow) => app.CqHead(glow));
             body = new ArenaApp.KtClip(Text(keys)); for (int i = 0; i < ids.Length; i++) Moves[ids[i]].Do(starts[i]);
             // what follows from the head: the way the haft points, and when its wake shows; the left hand turns with the body (B)
             var b = new List<float[]>(); var e = new List<float[]>(); float was = 0f;
@@ -251,16 +254,16 @@ namespace Arena
         static void Step(float t, float dur, float x) => moved.Add(new Move4 { T = t, Dur = dur, Go = V(x, 0f) });
         /// The coals alight for a step of the chain.
         static void Lit(float a, float b) { Heat(a + 0.04f, 1f); Heat(b - 0.06f, 0f); }
-        static void Burn(float t, float life) { foreach (var f in m.Foes) { var who = f; if ((Flat(who.At(t)) - Flat(m.Base(t + 0.4f))).magnitude < 190f) fx.Add((app, glow) => app.CnBurning(who, t, life, glow)); } }
+        static void Burn(float t, float life) { foreach (var f in m.Foes) { var who = f; if ((Flat(who.At(t)) - Flat(m.Base(t + 0.4f))).magnitude < 190f) fx.Add((app, glow) => app.CqBurning(who, t, life, glow)); } }
         /// Every enemy it struck pays for a heal: motes off each of them to the allies near you.
         static void Tithe(float t, float each)
         {
-            foreach (var a in m.Allies) { var who = a; a.Heals.Add(new LightMock.Heal { T = t + 0.3f, Amount = each * 6f, Big = true, Mark = false }); for (int k = 0; k < m.Foes.Count; k++) { int f = k; fx.Add((app, glow) => app.CnMotes(m.Foes[f].At(t) + V(0f, 0f, 24f), who, t + 0.02f * f, 2, f * 5, glow)); } }
+            foreach (var a in m.Allies) { var who = a; a.Heals.Add(new LightMock.Heal { T = t + 0.3f, Amount = each * 6f, Big = true, Mark = false }); for (int k = 0; k < m.Foes.Count; k++) { int f = k; fx.Add((app, glow) => app.CqMotes(m.Foes[f].At(t) + V(0f, 0f, 24f), who, t + 0.02f * f, 2, f * 5, glow)); } }
         }
         static void Around(float t, float r, float push, float up, float stunned) { foreach (int k in Ordered(t)) { Vector3 d = m.Foes[k].At(t) - m.Base(t); d.z = 0f; if (d.magnitude > r) continue; float at = t + 0.0005f * d.magnitude; Hit(k, at, Mathf.Atan2(d.y, d.x), 1.1f, 0.004f, 0f); Blow(k, at, d.normalized * push, up, 0.4f, stunned); } }
         static void Heat(float t, float to) => heats.Add(new Vector2(t, to));
         static float Bearing(float t) => head.At(3, t, 0f);
-        static void Hit(int k, float t, float dir, float size, float stop, float shake) { var p = m.Foes[k].At(t); m.Hits.Add(new LightMock.Hit { T = t, At = V(p.x - 5f, p.y, p.z + 24f), Size = size, Dir = dir, Stop = stop, Shake = shake }); if (Hot(t) > 0.5f) fx.Add((app, glow) => app.CnBurning(m.Foes[k], t, 0.9f, glow)); }
+        static void Hit(int k, float t, float dir, float size, float stop, float shake) { var p = m.Foes[k].At(t); m.Hits.Add(new LightMock.Hit { T = t, At = V(p.x - 5f, p.y, p.z + 24f), Size = size, Dir = dir, Stop = stop, Shake = shake }); if (Hot(t) > 0.5f) fx.Add((app, glow) => app.CqBurning(m.Foes[k], t, 0.9f, glow)); }
         static void Quake(float t, float stop, float shake) => m.Hits.Add(new LightMock.Hit { T = t, At = V(-9000f, 0f), Size = 0.01f, Stop = stop, Shake = shake });
 
         /// An enemy knocked `go`, `up` off its feet, stunned; then it walks back to where it stood (`stays`: this is where it stands now).
@@ -314,24 +317,24 @@ namespace Arena
         static void Mend(float t, float r, float amount, bool big = false) => MendAt(t, Flat(m.Base(t)), r, amount, big);
         static void MendAt(float t, Vector3 c, float r, float amount, bool big)
         {
-            foreach (var a in m.Allies) { if ((Flat(a.At(t)) - c).magnitude > r) continue; var who = a; int seed = m.Allies.IndexOf(a) * 7; a.Heals.Add(new LightMock.Heal { T = t + 0.3f, Amount = amount, Big = big, Mark = false }); fx.Add((app, glow) => app.CnMotes(Head(t), who, t, big ? 6 : 3, seed, glow)); }
-            fx.Add((app, glow) => app.CnMendRing(c, r, t, big, glow));
+            foreach (var a in m.Allies) { if ((Flat(a.At(t)) - c).magnitude > r) continue; var who = a; int seed = m.Allies.IndexOf(a) * 7; a.Heals.Add(new LightMock.Heal { T = t + 0.3f, Amount = amount, Big = big, Mark = false }); fx.Add((app, glow) => app.CqMotes(Head(t), who, t, big ? 6 : 3, seed, glow)); }
+            fx.Add((app, glow) => app.CqMendRing(c, r, t, big, glow));
         }
-        static void Smoke(float t, Func<Vector3> at, float r, float life) { Vector3 c = at(); fx.Add((app, glow) => app.CnCloud(c, r, t, life, 0.18f, glow)); }
-        static void SmokeLine(float t, float a, float b) { for (int i = 0; i < 4; i++) { Vector3 c = Flat(m.Base(t)) + V(a + (b - a) * i / 3f, i % 2 == 0 ? 6f : -6f); float at = t + 0.02f * i; fx.Add((app, glow) => app.CnCloud(c, 26f, at, 1.0f, 0.14f, glow)); } }
-        static void Roll(float t, float r, float life, Func<Vector3> at = null) { Vector3 c = at != null ? at() : Flat(m.Base(t)); fx.Add((app, glow) => app.CnCloud(c, r, t, life, 0.5f, glow)); fx.Add((app, glow) => app.CnRollOut(c, r, t, glow)); }
+        static void Smoke(float t, Func<Vector3> at, float r, float life) { Vector3 c = at(); fx.Add((app, glow) => app.CqCloud(c, r, t, life, 0.18f, glow)); }
+        static void SmokeLine(float t, float a, float b) { for (int i = 0; i < 4; i++) { Vector3 c = Flat(m.Base(t)) + V(a + (b - a) * i / 3f, i % 2 == 0 ? 6f : -6f); float at = t + 0.02f * i; fx.Add((app, glow) => app.CqCloud(c, 26f, at, 1.0f, 0.14f, glow)); } }
+        static void Roll(float t, float r, float life, Func<Vector3> at = null) { Vector3 c = at != null ? at() : Flat(m.Base(t)); fx.Add((app, glow) => app.CqCloud(c, r, t, life, 0.5f, glow)); fx.Add((app, glow) => app.CqRollOut(c, r, t, glow)); }
         static void Toll(float t, float r, int rings) { Vector3 c = Flat(m.Base(t)); fx.Add((app, glow) => app.LkToll(c, t, r, rings, glow)); }
-        static void Crown(float a, float b) => fx.Add((app, glow) => app.CnCrown(a, b, glow));
-        static void Flames(float t, float life, int n, Func<int, Vector3> at, float each) { for (int i = 0; i < n; i++) { Vector3 p = at(i); int s = i; fx.Add((app, glow) => app.CnFlame(p, t + each * s, life * (0.7f + 0.3f * ((s * 7) % 5) / 4f), 1f, s, glow)); } }
-        static void Scorch(float t, Func<Vector3> at, float r) { Vector3 c = Flat(at()); fx.Add((app, glow) => app.CnBlast(c, r, t, glow)); Quake(t, 0.05f, 8f); var f = m.Floor; m.Floor = app => { f(app); for (int i = 0; i < 7; i++) { float g = i * MathX.Tau / 7f + 0.4f; app.HqCrack(c, c + V(Mathf.Cos(g), Mathf.Sin(g)) * (r * 0.6f), t); } }; }
+        static void Crown(float a, float b) => fx.Add((app, glow) => app.CqCrown(a, b, glow));
+        static void Flames(float t, float life, int n, Func<int, Vector3> at, float each) { for (int i = 0; i < n; i++) { Vector3 p = at(i); int s = i; fx.Add((app, glow) => app.CqFlame(p, t + each * s, life * (0.7f + 0.3f * ((s * 7) % 5) / 4f), 1f, s, glow)); } }
+        static void Scorch(float t, Func<Vector3> at, float r) { Vector3 c = Flat(at()); fx.Add((app, glow) => app.CqBlast(c, r, t, glow)); Quake(t, 0.05f, 8f); var f = m.Floor; m.Floor = app => { f(app); for (int i = 0; i < 7; i++) { float g = i * MathX.Tau / 7f + 0.4f; app.HqCrack(c, c + V(Mathf.Cos(g), Mathf.Sin(g)) * (r * 0.6f), t); } }; }
         static void Blaze(float t, float x, float r, float push, float up, float stunned, float stop, float shake) => BlazeAt(t, Flat(m.Base(t)) + V(x, 0f), r, push, up, stunned, stop, shake);
         static void BlazeAt(float t, Vector3 c, float r, float push, float up, float stunned, float stop, float shake)
         {
             Scorch(t, () => c, r); Quake(t, stop, shake); foreach (int k in Ordered(t)) { Vector3 d = m.Foes[k].At(t) - c; d.z = 0f; if (d.magnitude > r + 8f) continue; float at = t + 0.0005f * d.magnitude; Hit(k, at, Mathf.Atan2(d.y, d.x), 1.2f, 0.005f, 0f); Vector3 o = (d + V(60f, 0f)).normalized; Blow(k, at, o * push, up, 0.55f, stunned); }
-            for (int i = 0; i < 7; i++) { float g = i * 2.4f; Vector3 p = c + V(Mathf.Cos(g), Mathf.Sin(g)) * (r * (0.25f + 0.09f * i)); int s = i; fx.Add((app, glow) => app.CnFlame(p, t + 0.05f, 1.0f, 1.25f, s + 40, glow)); }
+            for (int i = 0; i < 7; i++) { float g = i * 2.4f; Vector3 p = c + V(Mathf.Cos(g), Mathf.Sin(g)) * (r * (0.25f + 0.09f * i)); int s = i; fx.Add((app, glow) => app.CqFlame(p, t + 0.05f, 1.0f, 1.25f, s + 40, glow)); }
         }
         /// The air drawn in to the coals, sparks running to the head.
-        static void Draw(float a, float b) => fx.Add((app, glow) => app.CnDraw(a, b, glow));
+        static void Draw(float a, float b) => fx.Add((app, glow) => app.CqDraw(a, b, glow));
         /// The chain laid behind them and hauled in: everyone it's round comes with it, into one heap ahead.
         static void Gather(float a, float b, float pull)
         {
@@ -350,7 +353,7 @@ namespace Arena
             Quake(t, 0.03f, 4f); Vector3 from = Head(t); var hit = new HashSet<int>();
             foreach (var p in new[] { V(72f, -42f), V(78f, 44f), V(96f, 2f), V(128f, -34f), V(132f, 38f) })
             {
-                Vector3 to = Flat(m.Base(t)) + p; float land = t + 0.1f + p.x * 0.0011f; int s = (int)(p.x + 200f + p.y); fx.Add((app, glow) => app.CnCoal(from, to, t, land, glow)); fx.Add((app, glow) => app.CnFlame(to, land, 0.9f, 1.3f, s, glow)); fx.Add((app, glow) => app.HqBurst(to, 34f, land, glow));
+                Vector3 to = Flat(m.Base(t)) + p; float land = t + 0.1f + p.x * 0.0011f; int s = (int)(p.x + 200f + p.y); fx.Add((app, glow) => app.CqCoal(from, to, t, land, glow)); fx.Add((app, glow) => app.CqFlame(to, land, 0.9f, 1.3f, s, glow)); fx.Add((app, glow) => app.HqBurst(to, 34f, land, glow));
                 foreach (int k in Ordered(land)) { Vector3 d = m.Foes[k].At(land) - to; d.z = 0f; if (hit.Contains(k) || d.magnitude > 40f) continue; hit.Add(k); Hit(k, land, 1.57f, 0.9f, 0.008f, 2f); Blow(k, land, V(10f, 0f), 12f, 0.34f, 0.3f); }
             }
         }
@@ -359,10 +362,10 @@ namespace Arena
         {
             var a = m.Allies[0]; Vector3 from = a.Stand, to = V(26f, -46f); a.Moves = t => { float u = S(t, pull, home_); Vector3 p = Vector3.Lerp(from, to, u); return p; };
             Pins.Add(new Pin { From = land, To = home_ + 0.04f, In = 0.085f, Out = 0.2f, At = t => a.At(t) + V(-8f, 6f, 26f) }); MendAt(land, from, 30f, 0.15f, false); MendAt(home_, to, 90f, 0.4f, true); Smoke(home_, () => to, 60f, 1.3f); Ring(home_ + 0.03f, 0f, 116f, 22f, 10f, 0.6f, 0.06f, 8f); Toll(home_ + 0.03f, 116f, 1);
-            fx.Add((app, glow) => app.CnBubble(a, land, home_ + 0.5f, glow)); int n = 0;
+            fx.Add((app, glow) => app.CqBubble(a, land, home_ + 0.5f, glow)); int n = 0;
             foreach (int k in Ordered(pull).AsEnumerable().Reverse()) { var p = m.Foes[k].At(pull); for (float t = pull; t <= home_; t += 0.002f) { Vector3 q = a.At(t), d = p - q; d.z = 0f; if (d.magnitude > 34f) continue; float side = p.y >= q.y ? 1f : -1f; Hit(k, t, side * 1.57f, 1.1f, n == 0 ? 0.04f : 0.008f, n == 0 ? 5f : 2f); Blow(k, t, V(-10f, side * 42f), 14f, 0.42f, 0.5f); n++; break; } }
         }
-        static void Orbit(float a, float b, float r) => fx.Add((app, glow) => app.CnOrbit(a, b, r, glow));
+        static void Orbit(float a, float b, float r) => fx.Add((app, glow) => app.CqOrbit(a, b, r, glow));
         /// A censer as big as a door, on a chain from the roof: through them, and back.
         public const float GreatL = 384f; public static float GreatT = -1f;
         public static Vector3 GreatAt(float t) { float u = t - GreatT, g = -1.1f * Mathf.Cos(u * MathX.Pi / 0.72f) * (u < 1.44f ? 1f : 1f); return V(84f + GreatL * Mathf.Sin(g), 0f, 428f - GreatL * Mathf.Cos(g)); }
@@ -372,7 +375,7 @@ namespace Arena
             {
                 float a = t + 0.72f * pass, b = a + 0.72f; int n = 0; var done = new HashSet<int>();
                 for (float x = a; x < b; x += 0.002f) foreach (int k in Ordered(x)) { if (done.Contains(k)) continue; Vector3 p = m.Foes[k].At(x), q = GreatAt(x); if (Mathf.Abs(p.y) > 62f || Mathf.Abs(p.x - q.x) > 24f || q.z > 90f) continue; done.Add(k); float way = pass == 0 ? 1f : -1f; Hit(k, x, pass == 0 ? 0f : 3.14f, 1.3f, n == 0 ? 0.06f : 0.01f, n == 0 ? 9f : 3f); Blow(k, x, V(way * 46f, (p.y >= 0f ? 1f : -1f) * 22f), 34f, 0.6f, 0.5f); n++; }
-                for (int i = 0; i < 6; i++) { float at = a + 0.36f + 0.02f * (i - 2.5f); Vector3 c = V(-20f + i * 42f, pass == 0 ? 8f : -8f); fx.Add((app, glow) => app.CnCloud(c, 42f, at, 1.5f, 0.2f, glow)); }
+                for (int i = 0; i < 6; i++) { float at = a + 0.36f + 0.02f * (i - 2.5f); Vector3 c = V(-20f + i * 42f, pass == 0 ? 8f : -8f); fx.Add((app, glow) => app.CqCloud(c, 42f, at, 1.5f, 0.2f, glow)); }
                 MendAt(a + 0.36f, V(0f, 0f), 170f, 0.2f, true); Toll(a + 0.36f, 150f, 1);
             }
         }
@@ -380,69 +383,69 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        static KmSet cnSet; static LightMock cnOf; static Vector3 cnTip; static int cnTipAt = -1;
-        static readonly Rgba CnCream = new Rgba(0.95f, 0.91f, 0.82f), CnGreen = new Rgba(0.55f, 0.97f, 0.66f), CnFire = new Rgba(1f, 0.52f, 0.14f), CnWarm = new Rgba(1f, 0.84f, 0.46f);
-        static bool CnNow(Player p) => LkNow != null && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.Censer;
+        static KmSet cqSet; static LightMock cqOf; static Vector3 cqTip; static int cqTipAt = -1;
+        static readonly Rgba CqCream = new Rgba(0.95f, 0.91f, 0.82f), CqGreen = new Rgba(0.55f, 0.97f, 0.66f), CqFire = new Rgba(1f, 0.52f, 0.14f), CqWarm = new Rgba(1f, 0.84f, 0.46f);
+        static bool CqNow(Player p) => LkNow != null && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.Censer;
 
         /// The Censer's clips while the mockup plays: its guard and the whole list as one move.
-        static KmSet CnSets(Player p)
+        static KmSet CqSets(Player p)
         {
-            if (!CnNow(p)) return null;
-            if (cnOf != LkNow) { cnOf = LkNow; cnSet = new KmSet("c 0 2|n 0 4|w 0 12|R 0 -5 8|L 0 7 -6", "!" + LkNow.Body) { OneHand = true, Slip = 2f, Wide = 22f, Light = new Rgba(1f, 0.93f, 0.72f), Deep = new Rgba(0.62f, 0.5f, 0.3f), Rare = new Rgba(1f, 0.55f, 0.16f) }; }
-            return cnSet;
+            if (!CqNow(p)) return null;
+            if (cqOf != LkNow) { cqOf = LkNow; cqSet = new KmSet("c 0 2|n 0 4|w 0 12|R 0 -5 8|L 0 7 -6", "!" + LkNow.Body) { OneHand = true, Slip = 2f, Wide = 22f, Light = new Rgba(1f, 0.93f, 0.72f), Deep = new Rgba(0.62f, 0.5f, 0.3f), Rare = new Rgba(1f, 0.55f, 0.16f) }; }
+            return cqSet;
         }
-        static bool CnMove(ref KmMove o) { if (LkNow == null) return false; o.Clip = 1; o.T = LkT; o.By = LkNow; o.Into = 0.001f; return true; }
+        static bool CqMove(ref KmMove o) { if (LkNow == null) return false; o.Clip = 1; o.T = LkT; o.By = LkNow; o.Into = 0.001f; return true; }
 
-        /// Its haft in the right hand: the clip has the rest, CnChain what hangs from it.
-        bool CnHold(Player p)
+        /// Its haft in the right hand: the clip has the rest, CqChain what hangs from it.
+        bool CqHold(Player p)
         {
-            if (!CnNow(p)) return false; if (!WpPose(p.Disp, 1f, "CenserHaft", p)) return true;
+            if (!CqNow(p)) return false; if (!WpPose(p.Disp, 1f, "CenserHaft", p)) return true;
             V2 dir = V2.FromAngle(p.Aim), side = new V2(-dir.Y, dir.X), hR = p.Disp + dir * 14f + side * 9f; WpAdd("CenserHaft", hR, dir); WpArm(1, hR, dir); WpArm(-1, p.Disp, dir); WpDone(); return true;
         }
 
         /// KmSample: the haft's end is where the chain begins, and the wake is the head's.
-        void CnSample(Player p, KmBody b, ref Vector3 tip, ref Vector3 mid)
+        void CqSample(Player p, KmBody b, ref Vector3 tip, ref Vector3 mid)
         {
-            if (!CnNow(p)) return; cnTip = tip; cnTipAt = Time.frameCount; b.Rare = CenMocks.Hot(LkT) > 0.5f;
-            Vector3 h = LkAt(CenMocks.Head(LkT)), d = cnTip - h; tip = h; mid = h + d.normalized * Mathf.Min(d.magnitude * 0.8f, 30f);
+            if (!CqNow(p)) return; cqTip = tip; cqTipAt = Time.frameCount; b.Rare = CenMocks.Hot(LkT) > 0.5f;
+            Vector3 h = LkAt(CenMocks.Head(LkT)), d = cqTip - h; tip = h; mid = h + d.normalized * Mathf.Min(d.magnitude * 0.8f, 30f);
         }
 
         /// After its body: the chain from the haft's end, bowed back by its own speed and sagging when it's slack, and the head hanging from it.
-        void CnChain(Player p)
+        void CqChain(Player p)
         {
-            if (!CnNow(p) || cnTipAt < Time.frameCount - 2) return;
+            if (!CqNow(p) || cqTipAt < Time.frameCount - 2) return;
             Vector3 o = new Vector3(p.Disp.X, p.Disp.Y, 0f), h = LkAt(CenMocks.Head(LkT)), v = (CenMocks.Head(LkT) - CenMocks.Head(LkT - 0.016f)) / 0.016f; float hot = CenMocks.Hot(LkT), fast = Mathf.Clamp01(v.magnitude / 900f); bool loose = CenMocks.Loose(LkT);
-            Vector3 pull = (cnTip - h).normalized, up = Vector3.Lerp(new Vector3(0f, 0f, 1f), pull, loose ? 0f : 0.25f + 0.75f * fast).normalized, end = h + up * 14f;
+            Vector3 pull = (cqTip - h).normalized, up = Vector3.Lerp(new Vector3(0f, 0f, 1f), pull, loose ? 0f : 0.25f + 0.75f * fast).normalized, end = h + up * 14f;
             WpBegin(p.Disp, 0f, MsHeroU, LkGold, out var keep); mAlpha = 1f;
-            if (!loose) CnLinks(cnTip, end, v, fast, o, 1f);
-            CnCenser(h, up, o, 1f, hot, LkReal * (0.8f + 5f * fast));
+            if (!loose) CqLinks(cqTip, end, v, fast, o, 1f);
+            CqCenser(h, up, o, 1f, hot, LkReal * (0.8f + 5f * fast));
             MsEnd(MsHeroIds - 4700000, 0f, 0); WpEnd(keep); wpTint = Rgba.White; wpHot = default(Rgba);
             if (CenMocks.GreatT >= 0f && LkT > CenMocks.GreatT - 0.05f && LkT < CenMocks.GreatT + 1.5f)
             {
                 Vector3 q = LkAt(CenMocks.GreatAt(LkT)), top = LkAt(new Vector3(84f, 0f, 428f)), u = (top - q).normalized; WpBegin(new V2(q.x, q.y), 0f, MsHeroU, LkGold, out keep); o = new Vector3(q.x, q.y, 0f); mAlpha = 1f;
-                CnLinks(q + u * 560f, q + u * 42f, Vector3.zero, 1f, o, 2.6f); CnCenser(q, u, o, 3f, 0.35f, 0.4f); MsEnd(MsHeroIds - 4700001, 0f, 0); WpEnd(keep); wpTint = Rgba.White; wpHot = default(Rgba);
+                CqLinks(q + u * 560f, q + u * 42f, Vector3.zero, 1f, o, 2.6f); CqCenser(q, u, o, 3f, 0.35f, 0.4f); MsEnd(MsHeroIds - 4700001, 0f, 0); WpEnd(keep); wpTint = Rgba.White; wpHot = default(Rgba);
             }
         }
-        void CnLinks(Vector3 a, Vector3 b, Vector3 v, float fast, Vector3 o, float size)
+        void CqLinks(Vector3 a, Vector3 b, Vector3 v, float fast, Vector3 o, float size)
         {
             Vector3 d = b - a; float len = Mathf.Max(1f, d.magnitude); Vector3 w = d / len, across = v - w * Vector3.Dot(v, w), bow = across * (-len * 0.00011f); if (bow.magnitude > len * 0.24f) bow = bow.normalized * (len * 0.24f); bow.z -= (1f - fast) * (4f + len * 0.1f);
             Func<float, Vector3> at = x => { Vector3 q = a + d * x + bow * (4f * x * (1f - x)); if (q.z < 1.5f) q.z = 1.5f; return q; }; int n = Mathf.Clamp(Mathf.RoundToInt(len * 1.04f / (4.6f * size)), 2, 70); var g = WpFind("ChainLink", Kit.Knight);
-            for (int i = 0; i < n; i++) { Vector3 p = at((float)i / n), q = at((i + 1f) / n), x = q - p; WpDraw(new WpItem { G = g, Roll = i % 2 * 1.57f, Px = size * 1.15f, Sx = Mathf.Clamp(x.magnitude / (4f * size), 0.6f, 1.8f), Tint = Rgba.White, Hot = CnWarm.WithAlpha(0.15f) }, ((p + q) * 0.5f - o) / mU, x.normalized, size * 1.15f / mU); }
+            for (int i = 0; i < n; i++) { Vector3 p = at((float)i / n), q = at((i + 1f) / n), x = q - p; WpDraw(new WpItem { G = g, Roll = i % 2 * 1.57f, Px = size * 1.15f, Sx = Mathf.Clamp(x.magnitude / (4f * size), 0.6f, 1.8f), Tint = Rgba.White, Hot = CqWarm.WithAlpha(0.15f) }, ((p + q) * 0.5f - o) / mU, x.normalized, size * 1.15f / mU); }
         }
-        void CnCenser(Vector3 at, Vector3 up, Vector3 o, float size, float hot, float spin)
+        void CqCenser(Vector3 at, Vector3 up, Vector3 o, float size, float hot, float spin)
         {
-            Vector3 x = Vector3.Cross(up, new Vector3(Mathf.Cos(spin), Mathf.Sin(spin), 0.01f)).normalized, y = KmAcross(x), z = Vector3.Cross(x, y); var it = new WpItem { G = WpFind("Censer", Kit.Knight), Sx = 1f, Tint = Rgba.White, Hot = CnWarm.Mix(CnFire, hot).WithAlpha(0.22f + 0.5f * hot) };
+            Vector3 x = Vector3.Cross(up, new Vector3(Mathf.Cos(spin), Mathf.Sin(spin), 0.01f)).normalized, y = KmAcross(x), z = Vector3.Cross(x, y); var it = new WpItem { G = WpFind("Censer", Kit.Knight), Sx = 1f, Tint = Rgba.White, Hot = CqWarm.Mix(CqFire, hot).WithAlpha(0.22f + 0.5f * hot) };
             it.Roll = Mathf.Atan2(-Vector3.Dot(up, y), Vector3.Dot(up, z)); WpDraw(it, (at - o) / mU, x, size / mU);
         }
 
         /// What comes off the head: smoke in Incense, flames in Ember.
-        public void CnHead(bool glow)
+        public void CqHead(bool glow)
         {
             Vector3 h = CenMocks.Head(LkT), w = LkAt(h); V2 c = Lk2(w); float hot = CenMocks.Hot(LkT), fast = Mathf.Clamp01((h - CenMocks.Head(LkT - 0.016f)).magnitude / 14f);
-            if (glow) { EfBegin(c, w.z); EfPuff(c, w.z + 3f, 15f + 15f * hot + 4f * Mathf.Sin(LkReal * 17f) * hot, CnWarm.Mix(CnFire, hot).WithAlpha(0.3f + 0.35f * hot)); EfEnd(); return; }
+            if (glow) { EfBegin(c, w.z); EfPuff(c, w.z + 3f, 15f + 15f * hot + 4f * Mathf.Sin(LkReal * 17f) * hot, CqWarm.Mix(CqFire, hot).WithAlpha(0.3f + 0.35f * hot)); EfEnd(); return; }
             for (int i = 26; i >= 1; i--)  // (smoke: where it was, risen and spread)
             {
-                float a = 0.028f * i, t = LkT - a; if (t < 0f) continue; float k = 1f - Mathf.Clamp01(CenMocks.Hot(t)) * 0.8f, u = a / 0.73f; Vector3 q = LkAt(CenMocks.Head(t) + new Vector3(3f * EfNoise(i * 3 + 1), 3f * EfNoise(i * 5), 6f + 26f * u)); V2 v = Lk2(q); EfBegin(v, q.z); EfPuff(v, q.z, 4f + 11f * u, CnCream.WithAlpha(0.24f * k * (1f - u))); EfEnd();
+                float a = 0.028f * i, t = LkT - a; if (t < 0f) continue; float k = 1f - Mathf.Clamp01(CenMocks.Hot(t)) * 0.8f, u = a / 0.73f; Vector3 q = LkAt(CenMocks.Head(t) + new Vector3(3f * EfNoise(i * 3 + 1), 3f * EfNoise(i * 5), 6f + 26f * u)); V2 v = Lk2(q); EfBegin(v, q.z); EfPuff(v, q.z, 4f + 11f * u, CqCream.WithAlpha(0.24f * k * (1f - u))); EfEnd();
             }
             if (hot < 0.05f) return; EfBegin(c, w.z);
             if (fast > 0.2f) EfTrail(u => LkAt(CenMocks.Head(LkT - 0.1f * u)), 12, 20f, 0.85f, 0.9f * hot * fast, LkReal);
@@ -450,76 +453,76 @@ namespace Arena
         }
 
         /// A bank of incense: it swells to `r` in `grow` s, drifts up and thins.
-        public void CnCloud(Vector3 px, float r, float t, float life, float grow, bool glow)
+        public void CqCloud(Vector3 px, float r, float t, float life, float grow, bool glow)
         {
             float a = LkAge(t); if (a < 0f || a > life || glow) return; float u = KnUp(a / grow), fade = Mathf.Clamp01(a / 0.06f) * (1f - KtSoft((a - life * 0.45f) / (life * 0.55f))); V2 c = Lk2(LkAt(px)); int seed = (int)(t * 313f) + (int)px.x, n = r > 70f ? 26 : 9; EfBegin(c, 8f);
-            EfWave(c, r * u, 5f, CnGreen.WithAlpha(0.3f * fade));
-            for (int i = 0; i < n; i++) { float g = i * 2.4f + seed, d = Mathf.Sqrt((i + 0.5f) / n) * r * 0.86f * u; V2 q = c + V2.FromAngle(g + 0.25f * Mathf.Sin(LkReal * 0.9f + i)) * d; EfPuff(q, 7f + 9f * (0.5f + 0.5f * EfNoise(seed + i)) + 12f * a, (r > 70f ? 20f : r * 0.42f) * (0.75f + 0.25f * u) + 5f * a, CnCream.Mix(CnGreen, 0.16f).WithAlpha(0.2f * fade)); }
+            EfWave(c, r * u, 5f, CqGreen.WithAlpha(0.3f * fade));
+            for (int i = 0; i < n; i++) { float g = i * 2.4f + seed, d = Mathf.Sqrt((i + 0.5f) / n) * r * 0.86f * u; V2 q = c + V2.FromAngle(g + 0.25f * Mathf.Sin(LkReal * 0.9f + i)) * d; EfPuff(q, 7f + 9f * (0.5f + 0.5f * EfNoise(seed + i)) + 12f * a, (r > 70f ? 20f : r * 0.42f) * (0.75f + 0.25f * u) + 5f * a, CqCream.Mix(CqGreen, 0.16f).WithAlpha(0.2f * fade)); }
             EfEnd();
         }
         /// Its front edge, rolling out over the floor.
-        public void CnRollOut(Vector3 px, float r, float t, bool glow)
+        public void CqRollOut(Vector3 px, float r, float t, bool glow)
         {
-            float a = LkAge(t); if (a < 0f || a > 0.6f) return; float u = KnUp(a / 0.5f), fade = 1f - a / 0.6f; V2 c = Lk2(LkAt(px)); EfBegin(c, 8f); if (glow) { EfWave(c, r * u, 18f * fade, CnGreen.WithAlpha(0.35f * fade)); EfEnd(); return; }
-            EfWave(c, r * u, 22f * fade + 3f, CnCream.WithAlpha(0.6f * fade)); for (int i = 0; i < 20; i++) { V2 q = c + V2.FromAngle(i * MathX.Tau / 20f) * (r * u * 0.96f); EfPuff(q, 9f, 14f, CnCream.WithAlpha(0.42f * fade)); } EfEnd();
+            float a = LkAge(t); if (a < 0f || a > 0.6f) return; float u = KnUp(a / 0.5f), fade = 1f - a / 0.6f; V2 c = Lk2(LkAt(px)); EfBegin(c, 8f); if (glow) { EfWave(c, r * u, 18f * fade, CqGreen.WithAlpha(0.35f * fade)); EfEnd(); return; }
+            EfWave(c, r * u, 22f * fade + 3f, CqCream.WithAlpha(0.6f * fade)); for (int i = 0; i < 20; i++) { V2 q = c + V2.FromAngle(i * MathX.Tau / 20f) * (r * u * 0.96f); EfPuff(q, 9f, 14f, CqCream.WithAlpha(0.42f * fade)); } EfEnd();
         }
-        public void CnMendRing(Vector3 px, float r, float t, bool big, bool glow)
+        public void CqMendRing(Vector3 px, float r, float t, bool big, bool glow)
         {
-            float a = LkAge(t); if (a < 0f || a > 0.5f) return; float u = KnUp(a / 0.34f), fade = 1f - a / 0.5f; V2 c = Lk2(LkAt(px)); EfBegin(c, 4f); EfWave(c, r * u, (big ? 15f : 8f) * fade + 1f, CnGreen.WithAlpha((glow ? 0.25f : big ? 0.6f : 0.4f) * fade), 56); EfEnd();
+            float a = LkAge(t); if (a < 0f || a > 0.5f) return; float u = KnUp(a / 0.34f), fade = 1f - a / 0.5f; V2 c = Lk2(LkAt(px)); EfBegin(c, 4f); EfWave(c, r * u, (big ? 15f : 8f) * fade + 1f, CqGreen.WithAlpha((glow ? 0.25f : big ? 0.6f : 0.4f) * fade), 56); EfEnd();
         }
         /// Motes of green light off the head to an ally, who lights up as they arrive.
-        public void CnMotes(Vector3 from, LightMock.Ally ally, float t, int n, int seed, bool glow)
+        public void CqMotes(Vector3 from, LightMock.Ally ally, float t, int n, int seed, bool glow)
         {
             for (int i = 0; i < n; i++)
             {
                 float t0 = t + 0.025f * i, dur = 0.3f + 0.03f * i, u = (LkT - t0) / dur; if (u < 0f || u >= 1f) continue; Vector3 to = ally.At(LkT) + new Vector3(0f, 0f, 26f); float side = EfNoise(seed + i * 11);
                 Func<float, Vector3> at = v => { float e = v * v * (3f - 2f * v); Vector3 d = to - from, q = from + d * e + new Vector3(-d.y, d.x, 0f).normalized * (34f * side * Mathf.Sin(MathX.Pi * v)); q.z += 30f * Mathf.Sin(MathX.Pi * v); return LkAt(q); };
-                Vector3 h = at(u); V2 c = Lk2(h); EfBegin(c, h.z); if (glow) EfPuff(c, h.z, 9f, CnGreen.WithAlpha(0.5f)); else { Vector3 was = h; for (int j = 1; j <= 6; j++) { float v = u - 0.03f * j; if (v < 0f) break; Vector3 q = at(v); EfBar(was, q, 3f * (1f - j / 7f), 2.4f * (1f - j / 7f), CnGreen.WithAlpha(0.8f * (1f - j / 7f)), CnGreen.WithAlpha(0.6f * (1f - j / 7f))); was = q; } EfBall(c, h.z, 2.6f, Rgba.White.Mix(CnGreen, 0.3f), 8); } EfEnd();
+                Vector3 h = at(u); V2 c = Lk2(h); EfBegin(c, h.z); if (glow) EfPuff(c, h.z, 9f, CqGreen.WithAlpha(0.5f)); else { Vector3 was = h; for (int j = 1; j <= 6; j++) { float v = u - 0.03f * j; if (v < 0f) break; Vector3 q = at(v); EfBar(was, q, 3f * (1f - j / 7f), 2.4f * (1f - j / 7f), CqGreen.WithAlpha(0.8f * (1f - j / 7f)), CqGreen.WithAlpha(0.6f * (1f - j / 7f))); was = q; } EfBall(c, h.z, 2.6f, Rgba.White.Mix(CqGreen, 0.3f), 8); } EfEnd();
             }
-            float b = LkAge(t + 0.3f); if (b < 0f || b > 0.5f) return; Vector3 w = LkAt(ally.At(LkT)); V2 f = Lk2(w); float k = 1f - b / 0.5f; EfBegin(f, 12f); if (glow) EfPuff(f, 24f, 24f, CnGreen.WithAlpha(0.4f * k)); else { EfWave(f, 17f + 8f * (1f - k), 10f * k, CnGreen.WithAlpha(0.7f * k)); for (int i = 0; i < n + 2; i++) { V2 q = f + V2.FromAngle(i * 2.4f) * 12f; float z = 8f + 46f * (1f - k) + 5f * i; EfBar(new Vector3(q.X - 3.4f, q.Y, z), new Vector3(q.X + 3.4f, q.Y, z), 2.2f, 2.2f, CnGreen.WithAlpha(k), CnGreen.WithAlpha(k)); EfBar(new Vector3(q.X, q.Y, z - 3.4f), new Vector3(q.X, q.Y, z + 3.4f), 2.2f, 2.2f, CnGreen.WithAlpha(k), CnGreen.WithAlpha(k)); } } EfEnd();
+            float b = LkAge(t + 0.3f); if (b < 0f || b > 0.5f) return; Vector3 w = LkAt(ally.At(LkT)); V2 f = Lk2(w); float k = 1f - b / 0.5f; EfBegin(f, 12f); if (glow) EfPuff(f, 24f, 24f, CqGreen.WithAlpha(0.4f * k)); else { EfWave(f, 17f + 8f * (1f - k), 10f * k, CqGreen.WithAlpha(0.7f * k)); for (int i = 0; i < n + 2; i++) { V2 q = f + V2.FromAngle(i * 2.4f) * 12f; float z = 8f + 46f * (1f - k) + 5f * i; EfBar(new Vector3(q.X - 3.4f, q.Y, z), new Vector3(q.X + 3.4f, q.Y, z), 2.2f, 2.2f, CqGreen.WithAlpha(k), CqGreen.WithAlpha(k)); EfBar(new Vector3(q.X, q.Y, z - 3.4f), new Vector3(q.X, q.Y, z + 3.4f), 2.2f, 2.2f, CqGreen.WithAlpha(k), CqGreen.WithAlpha(k)); } } EfEnd();
         }
         /// The Wreath: a ring of smoke standing round your head's height while it turns.
-        public void CnCrown(float from, float to, bool glow)
+        public void CqCrown(float from, float to, bool glow)
         {
-            if (LkT < from || LkT > to + 0.3f || glow) return; float k = Mathf.Clamp01((LkT - from) / 0.15f) * (1f - Mathf.Clamp01((LkT - to) / 0.3f)); V2 c = Lk2(LkAt(LkNow.Base(LkT))); EfBegin(c, 50f); for (int i = 0; i < 22; i++) { V2 q = c + V2.FromAngle(i * MathX.Tau / 22f - LkReal * 5f) * (78f + 4f * EfNoise(i)); EfPuff(q, 52f + 5f * EfNoise(i * 3), 13f, CnCream.WithAlpha(0.3f * k)); } EfEnd();
+            if (LkT < from || LkT > to + 0.3f || glow) return; float k = Mathf.Clamp01((LkT - from) / 0.15f) * (1f - Mathf.Clamp01((LkT - to) / 0.3f)); V2 c = Lk2(LkAt(LkNow.Base(LkT))); EfBegin(c, 50f); for (int i = 0; i < 22; i++) { V2 q = c + V2.FromAngle(i * MathX.Tau / 22f - LkReal * 5f) * (78f + 4f * EfNoise(i)); EfPuff(q, 52f + 5f * EfNoise(i * 3), 13f, CqCream.WithAlpha(0.3f * k)); } EfEnd();
         }
-        public void CnFlame(Vector3 px, float t, float life, float size, int seed, bool glow)
+        public void CqFlame(Vector3 px, float t, float life, float size, int seed, bool glow)
         {
-            float a = LkAge(t); if (a < 0f || a > life) return; float k = Mathf.Clamp01(a / 0.07f) * (1f - KtSoft((a - life * 0.5f) / (life * 0.5f))); V2 c = Lk2(LkAt(px)); EfBegin(c, 6f); if (glow) EfPuff(c, 9f, 17f * size, CnFire.WithAlpha(0.3f * k)); else EfFire(c, 1f, 14f * size, (22f + 8f * EfNoise(seed)) * size * (0.4f + 0.6f * k), k, LkReal, seed); EfEnd();
+            float a = LkAge(t); if (a < 0f || a > life) return; float k = Mathf.Clamp01(a / 0.07f) * (1f - KtSoft((a - life * 0.5f) / (life * 0.5f))); V2 c = Lk2(LkAt(px)); EfBegin(c, 6f); if (glow) EfPuff(c, 9f, 17f * size, CqFire.WithAlpha(0.3f * k)); else EfFire(c, 1f, 14f * size, (22f + 8f * EfNoise(seed)) * size * (0.4f + 0.6f * k), k, LkReal, seed); EfEnd();
         }
-        public void CnBurning(LightMock.Foe f, float t, float life, bool glow)
+        public void CqBurning(LightMock.Foe f, float t, float life, bool glow)
         {
-            float a = LkAge(t); if (a < 0f || a > life) return; float k = Mathf.Clamp01(a / 0.05f) * (1f - KtSoft((a - life * 0.5f) / (life * 0.5f))); Vector3 w = LkAt(f.At(LkT)); V2 c = Lk2(w); EfBegin(c, w.z + 14f); if (glow) EfPuff(c, w.z + 20f, 22f, CnFire.WithAlpha(0.35f * k)); else EfFire(c, w.z + 12f, 20f, 36f * (0.5f + 0.5f * k), 0.85f * k, LkReal, t * 50f); EfEnd();
+            float a = LkAge(t); if (a < 0f || a > life) return; float k = Mathf.Clamp01(a / 0.05f) * (1f - KtSoft((a - life * 0.5f) / (life * 0.5f))); Vector3 w = LkAt(f.At(LkT)); V2 c = Lk2(w); EfBegin(c, w.z + 14f); if (glow) EfPuff(c, w.z + 20f, 22f, CqFire.WithAlpha(0.35f * k)); else EfFire(c, w.z + 12f, 20f, 36f * (0.5f + 0.5f * k), 0.85f * k, LkReal, t * 50f); EfEnd();
         }
         /// A ring of fire thrown out over the floor.
-        public void CnBlast(Vector3 px, float r, float t, bool glow)
+        public void CqBlast(Vector3 px, float r, float t, bool glow)
         {
             float a = LkAge(t); if (a < 0f || a > 0.9f) return; V2 c = Lk2(LkAt(px)); float u = KnUp(a / 0.3f), fade = 1f - Mathf.Clamp01(a / 0.42f); int seed = (int)(t * 97f); EfBegin(c, 8f);
-            if (glow) { EfPuff(c, 12f, r * (0.5f + 0.3f * u), CnFire.WithAlpha(0.75f * fade * fade)); EfWave(c, r * u, 24f * fade + 2f, CnFire.WithAlpha(0.5f * fade)); EfEnd(); return; }
-            EfWave(c, r * u, 26f * fade + 2f, CnFire.WithAlpha(0.8f * fade), 56); EfWave(c, r * 0.95f * u, 11f * fade + 1f, CnWarm.Mix(Rgba.White, 0.4f).WithAlpha(0.95f * fade), 56);
+            if (glow) { EfPuff(c, 12f, r * (0.5f + 0.3f * u), CqFire.WithAlpha(0.75f * fade * fade)); EfWave(c, r * u, 24f * fade + 2f, CqFire.WithAlpha(0.5f * fade)); EfEnd(); return; }
+            EfWave(c, r * u, 26f * fade + 2f, CqFire.WithAlpha(0.8f * fade), 56); EfWave(c, r * 0.95f * u, 11f * fade + 1f, CqWarm.Mix(Rgba.White, 0.4f).WithAlpha(0.95f * fade), 56);
             for (int i = 0; i < 9; i++) { float v = Mathf.Clamp01(a / (0.55f + 0.1f * EfNoise(seed + i))); if (v < 1f) { V2 q = c + V2.FromAngle(i * MathX.Tau / 9f + seed) * (r * (0.12f + 0.5f * KnUp(v))); EfBillow(EfV(q, 10f + 34f * v), r * 0.15f + 11f * v, 1f - 1.35f * v, 0.75f * (1f - v), LkReal, i); } }
             if (a < 0.45f) for (int i = 0; i < 18; i++) EfFire(c + V2.FromAngle(i * MathX.Tau / 18f) * (r * u * 0.97f), 1f, 15f, 30f * fade + 5f, fade, LkReal, i);
-            for (int i = 0; i < 18; i++) { float v = a / (0.6f + 0.2f * EfNoise(seed + i * 3)); if (v >= 1f) continue; V2 q = c + V2.FromAngle(i * 2.4f + seed) * (r * (0.2f + 0.95f * KnUp(v))); EfBall(q, 4f + 60f * v * (1.2f - v), 2f * (1f - v), CnWarm, 6); } EfEnd();
+            for (int i = 0; i < 18; i++) { float v = a / (0.6f + 0.2f * EfNoise(seed + i * 3)); if (v >= 1f) continue; V2 q = c + V2.FromAngle(i * 2.4f + seed) * (r * (0.2f + 0.95f * KnUp(v))); EfBall(q, 4f + 60f * v * (1.2f - v), 2f * (1f - v), CqWarm, 6); } EfEnd();
         }
-        public void CnDraw(float from, float to, bool glow)
+        public void CqDraw(float from, float to, bool glow)
         {
             if (LkT < from || LkT > to) return; Vector3 h = LkAt(CenMocks.Head(LkT)); float k = (LkT - from) / (to - from); for (int i = 0; i < 20; i++)
             {
-                float f = Mathf.Repeat(LkReal * 3.2f + i * 0.383f, 1f), r = 120f * (1f - f); Vector3 o = LkAt(LkNow.Base(LkT)), q = new Vector3(o.x + Mathf.Cos(i * 2.4f + f * 2.2f) * r, o.y + Mathf.Sin(i * 2.4f + f * 2.2f) * r, 4f), b = Vector3.Lerp(q, h, f * f); V2 c = Lk2(b); EfBegin(c, b.z); if (glow) EfPuff(c, b.z, 7f, CnFire.WithAlpha(0.4f * k)); else { Vector3 d = (h - b).normalized * (12f * k); EfBar(b, b - d, 2.6f * k, 0.3f, CnWarm.WithAlpha(k), CnFire.WithAlpha(0f)); } EfEnd();
+                float f = Mathf.Repeat(LkReal * 3.2f + i * 0.383f, 1f), r = 120f * (1f - f); Vector3 o = LkAt(LkNow.Base(LkT)), q = new Vector3(o.x + Mathf.Cos(i * 2.4f + f * 2.2f) * r, o.y + Mathf.Sin(i * 2.4f + f * 2.2f) * r, 4f), b = Vector3.Lerp(q, h, f * f); V2 c = Lk2(b); EfBegin(c, b.z); if (glow) EfPuff(c, b.z, 7f, CqFire.WithAlpha(0.4f * k)); else { Vector3 d = (h - b).normalized * (12f * k); EfBar(b, b - d, 2.6f * k, 0.3f, CqWarm.WithAlpha(k), CqFire.WithAlpha(0f)); } EfEnd();
             }
         }
-        public void CnCoal(Vector3 from, Vector3 to, float t, float land, bool glow)
+        public void CqCoal(Vector3 from, Vector3 to, float t, float land, bool glow)
         {
-            if (LkT < t || LkT >= land) return; Func<float, Vector3> at = u => LkAt(Vector3.Lerp(from, to, u) + new Vector3(0f, 0f, 34f * Mathf.Sin(MathX.Pi * u))); float v = (LkT - t) / (land - t); Vector3 p = at(v), w = at(Mathf.Max(0f, v - 0.2f)) - p; V2 c = Lk2(p); EfBegin(c, p.z); if (glow) EfPuff(c, p.z, 14f, CnFire.WithAlpha(0.5f)); else EfFireball(p, 6f, w, 0.6f, LkReal, to.x); EfEnd();
+            if (LkT < t || LkT >= land) return; Func<float, Vector3> at = u => LkAt(Vector3.Lerp(from, to, u) + new Vector3(0f, 0f, 34f * Mathf.Sin(MathX.Pi * u))); float v = (LkT - t) / (land - t); Vector3 p = at(v), w = at(Mathf.Max(0f, v - 0.2f)) - p; V2 c = Lk2(p); EfBegin(c, p.z); if (glow) EfPuff(c, p.z, 14f, CqFire.WithAlpha(0.5f)); else EfFireball(p, 6f, w, 0.6f, LkReal, to.x); EfEnd();
         }
         /// The ally in the chain: a shell of light about them while they're hauled.
-        public void CnBubble(LightMock.Ally a, float from, float to, bool glow)
+        public void CqBubble(LightMock.Ally a, float from, float to, bool glow)
         {
-            if (LkT < from || LkT > to) return; float k = Mathf.Clamp01((LkT - from) / 0.08f) * Mathf.Clamp01((to - LkT) / 0.2f); Vector3 w = LkAt(a.At(LkT)); V2 c = Lk2(w); EfBegin(c, 20f); if (glow) EfPuff(c, 22f, 30f, CnGreen.WithAlpha(0.35f * k)); else { EfDome(c, 27f, 50f, CnGreen.WithAlpha(0.42f * k)); EfWave(c, 27f, 6f, CnGreen.WithAlpha(0.8f * k)); } EfEnd();
+            if (LkT < from || LkT > to) return; float k = Mathf.Clamp01((LkT - from) / 0.08f) * Mathf.Clamp01((to - LkT) / 0.2f); Vector3 w = LkAt(a.At(LkT)); V2 c = Lk2(w); EfBegin(c, 20f); if (glow) EfPuff(c, 22f, 30f, CqGreen.WithAlpha(0.35f * k)); else { EfDome(c, 27f, 50f, CqGreen.WithAlpha(0.42f * k)); EfWave(c, 27f, 6f, CqGreen.WithAlpha(0.8f * k)); } EfEnd();
         }
-        public void CnOrbit(float from, float to, float r, bool glow)
+        public void CqOrbit(float from, float to, float r, bool glow)
         {
-            if (LkT < from || LkT > to) return; float k = Mathf.Clamp01((LkT - from) / 0.2f) * Mathf.Clamp01((to - LkT) / 0.2f); V2 c = Lk2(LkAt(LkNow.Base(LkT))); EfBegin(c, 26f); EfHoop(c, 30f, r, glow ? 9f : 2.4f, CnWarm.WithAlpha((glow ? 0.25f : 0.7f) * k), 48); EfEnd(); EfBegin(c, 3f); EfWave(c, r + 8f, 4f, CnGreen.WithAlpha((glow ? 0.15f : 0.4f) * k), 48); EfEnd();
+            if (LkT < from || LkT > to) return; float k = Mathf.Clamp01((LkT - from) / 0.2f) * Mathf.Clamp01((to - LkT) / 0.2f); V2 c = Lk2(LkAt(LkNow.Base(LkT))); EfBegin(c, 26f); EfHoop(c, 30f, r, glow ? 9f : 2.4f, CqWarm.WithAlpha((glow ? 0.25f : 0.7f) * k), 48); EfEnd(); EfBegin(c, 3f); EfWave(c, r + 8f, 4f, CqGreen.WithAlpha((glow ? 0.15f : 0.4f) * k), 48); EfEnd();
         }
     }
 }

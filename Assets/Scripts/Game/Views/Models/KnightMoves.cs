@@ -68,6 +68,7 @@ namespace Arena
             public V2 Disp;
             public float At = -9f;
             public KtClip Lay;                                 // (KmSet.Laid) what it's playing, from where it was
+            public CnBall Ball;                                // the Censer's head on its chain (CenserMoves.cs)
         }
         readonly Dictionary<int, KmBody> kmBodies = new Dictionary<int, KmBody>();
 
@@ -136,6 +137,8 @@ namespace Arena
                 KmLaid(b, set, rests ? now - k.At : m.T, now);
             else
                 KmShown(b, set, m.T, now);
+            if (k.Weapon == WeaponId.Censer)
+                CnPoint(p, b);  // (its haft points at the head)
             if (set.Free)
                 b.Steer += LnTurnTo(b.Steer, LanceSteer(p)) * Mathf.Clamp01((now - k.Clock) * 30f);
             k.Now[KtYaw] += b.Steer;
@@ -412,6 +415,8 @@ namespace Arena
         /// Where the weapon's end has got to: round the body in small steps from where it was.
         void KmSample(Player p, KmBody b, KmSet set, Vector3 tip, Vector3 mid)
         {
+            if (b.Ball != null)
+                CnSample(p, b, ref tip, ref mid);  // (the Censer's wake is its head's)
             float now = KtClock, e = Mathf.Clamp01(b.K.Now[KtCut]);
             var path = b.K.Path;
             if (now <= b.At && b.Seen)

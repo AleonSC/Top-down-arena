@@ -636,7 +636,7 @@ static partial class Program
 
     static void HealerFiveTest(float dt)
     {
-        // The Censer's incense heals and spoils enemy aim (its rite and Censer Cast too); the Spirit Fan alternates pushing and pulling; the Ofuda's
+        // The Censer's incense heals and spoils enemy aim (its chain and Lifeline too); the Spirit Fan alternates pushing and pulling; the Ofuda's
         // serpent heals who it winds round; Sprite Staff seeds free sprites from kills; Totem Staff totems
         // are thrown and charged by seed hits.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -658,7 +658,7 @@ static partial class Program
         var keep = new List<Enemy>();
         var pins = new Dictionary<Enemy, V2>();
         Func<V2, float, Enemy> dummy = (at, hp) => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = hp; e.SpawnT = 0f; e.FireT = 99f; keep.Add(e); pins[e] = at; return e; };
-        bool pinMe = true;
+        bool pinMe = true, pinAlly = true;
         Action<float, PlayerInput> play = (secs, input) =>
         {
             for (int f = 0; f < secs * 60; f++)
@@ -666,7 +666,7 @@ static partial class Program
                 foreach (var e in g.Enemies.Values) if (!keep.Contains(e)) e.Hp = 0f;
                 foreach (var e in keep) { if (pins.ContainsKey(e)) e.Pos = pins[e]; e.FireT = 99f; }
                 if (pinMe) me.Pos = from;
-                ally.Pos = client.Game.Me.Pos = allyAt;
+                if (pinAlly) ally.Pos = client.Game.Me.Pos = allyAt;
                 host.Poll(); g.FixedStep(dt, input); g.Update(dt);
                 client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
             }
@@ -716,10 +716,20 @@ static partial class Program
         from = new V2(300f, 450f); allyAt = new V2(300f, 150f);
         reset();
 
-        // Censer: the Thurible Rite (sweep, return sweep, Benediction), Embers and Censer Cast (Censer.cs).
+        // Censer: the chain (Sweep, Return Sweep, Rising Swing, Benediction), Embers and Lifeline (Censer.cs).
+        for (int k = 1; k <= CenserMotion.Chain; k++)
+        {
+            var m = CenserMotion.Of(k);
+            var cut = m.Half > 0f ? null : m.Slices(m.From, m.To);
+            Check(m.HealAt > 0f && m.SmokeAt < m.Len && (cut == null || cut.Count > 2 && Math.Abs(cut.Sum(x => 2f * x.Half) - Math.Abs(m.Bearing(m.To) - m.Bearing(m.From))) < 0.1f),
+                m.Name + " hurts all along the arc its head is drawn through, heals and leaves incense");
+        }
         me.Embers = 0; me.Combo = 0; g.Zones.Clear();
+        V2 ahead = from + new V2(400f, 0f);
+        Func<V2, Enemy> grunt = at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e5f; e.SpawnT = 0f; e.FireT = 99f; e.Speed = 0f; keep.Add(e); return e; };
         var front = dummy(from + new V2(55f, 0f), 1e5f);
         var behind = dummy(from + new V2(-62f, 0f), 1e5f);  // only the Benediction goes all the way round
+        var light = grunt(from + new V2(70f, 30f)); pins[light] = light.Pos;
         allyAt = from + new V2(0f, 150f);  // outside the sweeps' 140 px heal, inside the Benediction's 170
         play(0.2f, new PlayerInput());
         ally.Hp = ally.MaxHp * 0.3f;
@@ -727,70 +737,93 @@ static partial class Program
         var rite = new List<int>();
         int peakEmbers = 0, clientEmbers = 0;
         float bestJump = 0f;  // the biggest one-frame heal the ally got (the healer's aura trickles; a step's heal lands at once)
-        for (int f = 0; f < 180 && rite.Count < 4; f++)
+        var lift = new float[5];
+        for (int f = 0; f < 240 && rite.Count < 5; f++)
         {
             float hpWas = ally.Hp;
-            censerPlay(1f / 60f, new PlayerInput { Fire = true, AimAt = from + new V2(400f, 0f) });
+            censerPlay(1f / 60f, new PlayerInput { Fire = true, AimAt = ahead });
             bestJump = Math.Max(bestJump, ally.Hp - hpWas);
             int st = CenserMotion.StepOf(me.Combo);
             if (st != 0 && (rite.Count == 0 || rite[rite.Count - 1] != st))
                 rite.Add(st);
+            if (rite.Count < 5)
+                lift[st] = Math.Max(lift[st], light.AirT);
             peakEmbers = Math.Max(peakEmbers, me.Embers);
             clientEmbers = Math.Max(clientEmbers, client.Game.Players[1].Embers);
         }
-        censerPlay(0.6f, new PlayerInput { AimAt = from + new V2(400f, 0f) });
+        censerPlay(0.6f, new PlayerInput { AimAt = ahead });
         peakEmbers = Math.Max(peakEmbers, me.Embers);
         clientEmbers = Math.Max(clientEmbers, client.Game.Players[1].Embers);
         float frontDmg = frontHp - front.Hp, behindDmg = behindHp - behind.Hp, allyGain = ally.Hp - allyHp0;
         int incense = g.Zones.Values.Count(z => z.Kind == ZoneKind.Incense);
-        Console.WriteLine("  censer rite: steps {0}; front took {1:0}, behind {2:0}; Embers peaked at {3} (client saw {4}); the ally 150 px off healed {5:0.0} (at most {7:0.0} at once); {6} incense zones",
-            string.Join(",", rite), frontDmg, behindDmg, peakEmbers, clientEmbers, allyGain, incense, bestJump);
-        Check(string.Join(",", rite) == "1,2,3,1", "the Censer's rite goes sweep, return sweep, Benediction, then starts over");
-        Check(frontDmg >= 13f * 2f + 18f - 0.5f && behindDmg >= 17.5f && behindDmg <= 18.5f, "the sweeps hit in front only; the Benediction goes all the way round");
+        Console.WriteLine("  censer chain: steps {0}; front took {1:0}, behind {2:0}; the Rising Swing put the light one up for {8:0.00} s; Embers peaked at {3} (client saw {4}); the ally 150 px off healed {5:0.0} (at most {7:0.0} at once); {6} incense zones",
+            string.Join(",", rite), frontDmg, behindDmg, peakEmbers, clientEmbers, allyGain, incense, bestJump, lift[3]);
+        Check(string.Join(",", rite) == "1,2,3,4,1", "the Censer's chain goes Sweep, Return Sweep, Rising Swing, Benediction, then starts over");
+        Check(Math.Abs(frontDmg - (18f * 3f + 22f + 26f)) < 0.6f && Math.Abs(behindDmg - 26f) < 0.6f, "each step strikes once, the first three in front only; the Benediction goes all the way round");
+        Check(lift[3] > 0.3f && lift[1] == 0f && lift[2] == 0f, "the Rising Swing throws them in the air; the sweeps don't");
         Check(peakEmbers == g.EmberCap(me) && clientEmbers == peakEmbers, "every enemy a step hits lights an Ember, up to the cap, and other players see them");
-        Check(bestJump >= 8f - 0.01f && bestJump < 12f, "the Benediction heals further than the sweeps, and 1 more for each enemy it hit");
-        Check(incense >= 3, "the sweeps leave puffs of incense and the Benediction a cloud");
-        for (int k = 0; k < 60; k++) play(1f / 60f, new PlayerInput { AimAt = from + new V2(400f, 0f) });
-        Check(CenserMotion.StepOf(me.Combo) == 0, "the Censer's rite starts over after a pause");
+        Check(bestJump >= 11f - 0.01f && bestJump < 14f, "the Benediction heals further than the sweeps, and 1 more for each enemy it hit");
+        Check(incense >= 3, "every step leaves incense, the Benediction a cloud");
+        for (int k = 0; k < 60; k++) play(1f / 60f, new PlayerInput { AimAt = ahead });
+        Check(CenserMotion.StepOf(me.Combo) == 0, "the Censer's chain starts over after a pause");
 
-        // Censer Cast: the head thrown to the cursor spends every Ember on a burst and a healing cloud.
-        g.Zones.Clear();
-        V2 castAt = from + new V2(240f, 0f);
-        var target = dummy(castAt, 1e5f);
-        allyAt = castAt + new V2(0f, 30f);
-        play(0.1f, new PlayerInput());
+        // Lifeline: an ally hauled to your side through whoever is in the way, healed twice, and a shockwave as they land.
+        Action ready = () => { g.Zones.Clear(); me.CenserCd = me.FireCd = 0f; me.Embers = 5; typeof(Game).GetField("censerLocalCd", flags).SetValue(g, 0f); };
+        reset(); ready();
+        V2 far = from + new V2(200f, 0f), spot = from + new V2(Game.LifelineSpot.X, Game.LifelineSpot.Y);
+        var inWay = grunt(from + new V2(150f, -14f)); var beside = dummy(from + new V2(0f, 95f), 1e5f); var clear = dummy(from + new V2(150f, 120f), 1e5f);
+        allyAt = far;
+        play(0.1f, new PlayerInput { AimAt = far });
+        pinAlly = false;
         ally.Hp = ally.MaxHp * 0.3f;
-        int spent = me.Embers;
-        float targetHp = target.Hp, castAlly0 = ally.Hp;
-        for (int k = 0; k < 66; k++) censerPlay(1f / 60f, new PlayerInput { WeaponAction = k < 2, AimAt = castAt });
+        float lineAlly = ally.Hp, mult = 1f + Game.LifelinePerEmber * 4f, caught = 0f;
+        V2 wayAt = inWay.Pos;
+        for (int k = 0; k < 66; k++)
+        {
+            censerPlay(1f / 60f, new PlayerInput { WeaponAction = k < 2, AimAt = far });
+            if (k == 20) caught = ally.Hp - lineAlly;
+        }
         var cloud = g.Zones.Values.Where(z => z.Kind == ZoneKind.Incense).OrderByDescending(z => z.Radius).FirstOrDefault();
-        float castDmg = targetHp - target.Hp, castHeal = ally.Hp - castAlly0;
-        Console.WriteLine("  censer cast: spent {0} Embers; the enemy at the cursor took {1:0}; cloud {2:0} px at {3:0} px out; the ally in it healed {4:0.0}; Embers left {5}, cooldown {6:0.0} s",
-            spent, castDmg, cloud != null ? cloud.Radius : 0f, cloud != null ? cloud.Pos.DistanceTo(from) : 0f, castHeal, me.Embers, me.CenserCd);
-        Check(spent > 0 && castDmg >= Game.CastBurstPerEmber * spent * 0.99f && me.Embers == 0, "Censer Cast bursts for every Ember spent, where the cursor is, and spends them all");
-        Check(cloud != null && Math.Abs(cloud.Radius - (Game.CastCloudBase + Game.CastCloudPerEmber * spent)) < 0.5f && cloud.Pos.DistanceTo(castAt) < 2f && castHeal >= Game.CastHealBase + spent,
-            "the cast leaves an incense cloud that grows with each Ember and heals the allies in it");
-        Check(me.CenserCd > 0f && me.CenserCd < Game.CastCooldown, "Censer Cast then waits on its cooldown");
-        int before = (int)target.Hp;
-        for (int k = 0; k < 10; k++) play(1f / 60f, new PlayerInput { WeaponAction = k % 2 == 0, AimAt = castAt });
-        Check((int)target.Hp == before, "with no Embers, or on its cooldown, the key does nothing");
+        float wayDmg = inWay.MaxHp - inWay.Hp, waveDmg = beside.MaxHp - beside.Hp, lineHeal = ally.Hp - lineAlly;
+        Console.WriteLine("  lifeline: the ally was hauled from 200 to {0:0} px off ({1:0} from their spot, {2:0} on their own screen), healed {3:0.0} when caught and {4:0.0} in all; in the way {5:0} damage and moved {6:0} px, beside you {7:0}, out of it {8:0}; Embers left {9}, cooldown {10:0.0} s",
+            ally.Pos.DistanceTo(from), ally.Pos.DistanceTo(spot), client.Game.Me.Pos.DistanceTo(spot), caught, lineHeal, wayDmg, inWay.Pos.DistanceTo(wayAt), waveDmg, clear.MaxHp - clear.Hp, me.Embers, me.CenserCd);
+        Check(ally.Pos.DistanceTo(spot) < 12f && client.Game.Me.Pos.DistanceTo(spot) < 12f, "Lifeline hauls the ally you point at to your side, on their own screen too");
+        Check(caught >= Game.LifelineCatchHeal * mult - 0.01f && lineHeal >= (Game.LifelineCatchHeal + Game.LifelineHeal) * mult - 0.01f, "it heals them as it catches them and again as they land, more for each Ember");
+        Check(wayDmg >= Game.LifelineDmg * mult - 0.1f && inWay.Pos.DistanceTo(wayAt) > 15f && Math.Abs(waveDmg - Game.LifelineWaveDmg * mult) < 0.1f && clear.Hp == clear.MaxHp,
+            "whoever is in the way is struck and knocked aside, and the shockwave strikes those round you");
+        Check(cloud != null && Math.Abs(cloud.Radius - Game.LifelineCloudR) < 0.5f && cloud.Pos.DistanceTo(spot) < 2f, "a cloud of incense where they land");
+        Check(me.Embers == 0 && me.CenserCd > 0f && me.CenserCd < Game.LifelineCooldown, "it spends every Ember, and waits on its cooldown");
+        int before = (int)beside.Hp;
+        for (int k = 0; k < 60; k++) play(1f / 60f, new PlayerInput { WeaponAction = k % 2 == 0, AimAt = far });
+        Check((int)beside.Hp == before, "with no Embers, or on its cooldown, the key does nothing");
 
-        // Censer Cast on a downed ally: the landing brings them a share of the way back, and the cloud revives them twice as fast.
-        g.Zones.Clear();
-        me.CenserCd = 0f; me.Embers = 3;
-        typeof(Game).GetField("censerLocalCd", flags).SetValue(g, 0f);
+        // ... pointed at nobody: the head strikes at the cursor and is hauled back through the rest
+        pinAlly = true; allyAt = from + new V2(0f, -330f);
+        reset(); ready();
+        var atCursor = dummy(far, 1e5f); var between = dummy(from + new V2(160f, 0f), 1e5f);
+        play(0.1f, new PlayerInput { AimAt = far });
+        for (int k = 0; k < 66; k++) censerPlay(1f / 60f, new PlayerInput { WeaponAction = k < 2, AimAt = far });
+        Console.WriteLine("  lifeline with nobody there: {0:0} at the cursor, {1:0} on the way back", atCursor.MaxHp - atCursor.Hp, between.MaxHp - between.Hp);
+        Check(Math.Abs(atCursor.MaxHp - atCursor.Hp - Game.LifelineDmg * mult) < 0.1f && Math.Abs(between.MaxHp - between.Hp - Game.LifelineDmg * mult) < 0.1f, "pointed at nobody, the head strikes at the cursor and everyone on its way back, once each");
+
+        // ... on a downed ally: hauled out, a share of the way back as they land, and the cloud revives them as fast again as a teammate beside them
+        reset(); ready();
+        allyAt = far;
+        play(0.1f, new PlayerInput { AimAt = far });
+        pinAlly = false;
         ally.Downed = true; ally.Revive = 0f;
-        for (int k = 0; k < 24; k++) censerPlay(1f / 60f, new PlayerInput { WeaponAction = k < 2, AimAt = castAt });  // to the landing (0.38 s)
-        float kick = ally.Revive;
-        censerPlay(0.5f, new PlayerInput { AimAt = castAt });
+        for (int k = 0; k < 46; k++) censerPlay(1f / 60f, new PlayerInput { WeaponAction = k < 2, AimAt = far });
+        float kick = ally.Revive, downAt = ally.Pos.DistanceTo(spot);
+        censerPlay(0.5f, new PlayerInput { AimAt = far });
         float later = ally.Revive - kick, normal = 0.5f / g.D(DiffKnob.ReviveTime);
-        Console.WriteLine("  censer cast on a downed ally: revive {0:0.00} when it landed, +{1:0.000} in the next 0.5 s (a teammate beside them alone: {2:0.000})", kick, later, normal);
-        Check(kick >= Game.CastReviveKick - 0.01f && later >= normal * 0.9f, "Censer Cast landing on a downed ally brings them a fifth of the way back, and its cloud revives them as fast again as a teammate beside them");
+        Console.WriteLine("  lifeline on a downed ally: {3:0} px from their spot, revive {0:0.00} when they landed, +{1:0.000} in the next 0.5 s (a teammate beside them alone: {2:0.000})", kick, later, normal, downAt);
+        Check(downAt < 12f && kick >= Game.LifelineReviveKick - 0.01f && later >= normal * 1.8f, "a downed ally is hauled out too, a fifth of the way back at once, and revived twice as fast in the cloud");
+        pinAlly = true;
         ally.Downed = false; ally.Revive = 0f; ally.Hp = ally.MaxHp;
-        var censerWant = new[] { Sfx.CenserSweep1, Sfx.CenserSweep2, Sfx.CenserWhirl, Sfx.CenserHit, Sfx.CenserHitHeavy, Sfx.CenserBless, Sfx.CenserBell, Sfx.CenserThrow, Sfx.CenserLand, Sfx.CenserCatch };
+        var censerWant = new[] { Sfx.CenserSweep1, Sfx.CenserSweep2, Sfx.CenserRise, Sfx.CenserWhirl, Sfx.CenserHit, Sfx.CenserHitHeavy, Sfx.CenserBless, Sfx.CenserBell, Sfx.CenserThrow, Sfx.CenserLand, Sfx.CenserCatch };
         var censerMissing = censerWant.Where(x => !censerHeard.Contains(x)).ToList();
         Console.WriteLine("  censer sounds missing: {0}", censerMissing.Count == 0 ? "none" : string.Join(", ", censerMissing));
-        Check(censerMissing.Count == 0, "every Censer sound is raised: both sweeps, the whirl, a hit and a heavy hit, the blessing, the bell, the throw, the landing and the catch");
+        Check(censerMissing.Count == 0, "every Censer sound is raised: both sweeps, the rise, the whirl, a hit and a heavy hit, the blessing, the bell, the throw, the landing and the catch");
         Check(!censerHeard.Contains(Sfx.SwingLight) && !censerHeard.Contains(Sfx.SwingHeavy), "the Censer no longer uses the generic swing whooshes");
         allyAt = new V2(300f, 150f);
         reset();

@@ -1,15 +1,32 @@
-# Censer rework (design)
+# Censer rework
 
-Status: **mockup** (Jan 1): nothing is in the game. The Healer Knight's Censer, not the Hive Censer.
+Status: **built** (Jan 1): the proposed chain, and **Lifeline** as the Alt (the owner's pick), in place of the three-step rite and Censer Cast. The Healer Knight's Censer, not the Hive Censer.
 
 ## The owner's ask
 - Rework mockups, with Alts to choose from.
 - **No stance change** on this weapon: one chain, and **an Alt that both heals and hurts**.
 
+## As built
+Code: `Core/Censer.cs` (rules), `Core/CenserMotion.cs` (poses, the head's line, numbers), `Game/Views/Models/CenserMoves.cs` (look and feel).
+Damage and healing are higher than the mockup's guesses: the new chain takes longer, so these keep the old damage a second and healing a second.
+
+| Move | Takes | Damage | Healing | Reach |
+|---|---|---|---|---|
+| Sweep, Return Sweep | 0.42 s | 18 | 4 (140 px) | 104 px |
+| Rising Swing | 0.52 s | 22, launches, stuns 0.8 s | 5 (140 px) | 112 px, 62° to each side |
+| Benediction | 1 s | 26, stuns 0.5 s | 8, +1 per enemy up to 4 (170 px) | 136 px, all round |
+| Lifeline | 0.92 s, 6 s cooldown | 16 on the way, 20 by the wave (116 px) | 4 when caught, 8 where they land (90 px) | 280 px |
+
+- Lifeline needs an Ember and spends them all: +15% damage and healing for each after the first.
+- It goes to the ally nearest the cursor, within 120 px of it or 20° of your aim. Nothing can hurt them on the way.
+- A downed ally is hauled too: a fifth of their revive as they land, and twice as fast in the cloud.
+- Pointed at nobody, the head strikes at the cursor and is hauled back through whoever is in the way.
+- An extra projectile: +18 px reach, +1 HP on every heal, +1 Ember.
+
 ## Mockup
 Pick page: <https://claude.ai/artifact/2YD5EWni5ExvCfGq2h4HPz>. Picks are in its db (`picks`): `alt-...` (the Alts) and `chain-censer` (the chain built).
-Clips: `Tools/Preview/cenmock.sh 1 <clip> ...`; `today` is played by the game, the rest is acted out.
-**Damage and healing are first guesses**; none of them is in the clips.
+Clips: `Tools/Preview/cenmock.sh 1 <clip> ...`; `game` is the built weapon played by the game, the rest is acted out.
+The damage and healing below were first guesses.
 
 Embers stay as they are (1 per enemy hit, up to 5): an Alt needs one, and each one held makes it stronger. Cooldown 6 s, as today.
 
