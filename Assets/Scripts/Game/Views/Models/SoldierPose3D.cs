@@ -232,8 +232,9 @@ namespace Arena
             if (cast != null && cast != b.Cast && cast.T < 0.15f)
             {
                 var a = (AbilityId)(int)cast.Pos2.Y;
-                var move = a == AbilityId.Bulldoze && fxOn && DzGun(p.Weapon.Id) ? null : SdMoveOf(a, cast);  // (its charges are BulldozeMoves.cs's)
-                if (SdThrown(a) || SdCalled(a) || move != null)
+                bool own = (a == AbilityId.Bulldoze || a == AbilityId.DeployableCover) && fxOn && DzGun(p.Weapon.Id);  // (BulldozeMoves.cs, RampartMoves.cs)
+                var move = own ? null : SdMoveOf(a, cast);
+                if (SdThrown(a) && !own || SdCalled(a) || move != null)
                 {
                     b.ActAt = KtClock - cast.T; b.Call = SdCalled(a); b.Move = move;
                 }

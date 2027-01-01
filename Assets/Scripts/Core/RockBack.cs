@@ -5,14 +5,14 @@ namespace Arena
     /// A push or a pull meets somebody too heavy to move (a boss or a Heavy enemy: Heavy, LateGame.cs): they stay where they are and rock back on their heels the way it
     /// went. Only to see and hear: no damage, no stun, not a step.
     ///   - Weapons push through PushFoe and PushFoeFrom (KnockEnemy's and ShoveFrom's twins: Knock.cs), which pick between the slide and this. Those that pull a little every
-    ///     tick call RockBack with what they would have moved.
+    ///     tick call RockBack with what they would have moved. So do Roar and Shockwave.
     ///   - Pushes add up till they come to RockMin px (small ones and steady pulls), at most one rock every RockEvery s. A single one of RockLoud px or more is heard.
     /// Host only. FxKind.RockBack: Pos their middle, Pos2 (the way, as an angle, and their id), Radius how hard (0-1). Drawn in Game/RockBackLook.cs, through the flinch (Bodies.cs).
     public partial class Game
     {
         public const float RockMin = 24f, RockFull = 130f;  // px of push: the least that rocks them, and the most that counts
         public const float RockLeast = 0.35f;               // how hard RockMin rocks them, against RockFull
-        public const float RockEvery = 0.3f, RockRest = 0.4f;  // s between two; s without a push before small ones stop adding up
+        public const float RockEvery = 0.27f, RockRest = 0.4f;  // s between two; s without a push before small ones stop adding up
         public const float RockLoud = 40f, RockFxTime = 0.5f;
         public const float RockHaul = 90f;  // what a hook, a net or a move that would have put them somewhere else counts as
 

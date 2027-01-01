@@ -112,6 +112,8 @@ namespace Arena
                 return;  // planted: nothing that would carry you off
             if (BullAgain(p, slot, target))  // Bulldoze pressed again: its next charge (no cooldown spent; Bulldoze.cs)
                 return;
+            if (CoverPressed(p, slot, target))  // Deployable Cover pressed again: the row marches on (no charge spent; DeployableCover.cs)
+                return;
             if (!consumed && p.Slots[slot].Id == AbilityId.WaterWard && WwFull(p))
                 return;  // every drop already out (WaterWard.cs)
             if (!consumed && !Consume(p, slot, true))

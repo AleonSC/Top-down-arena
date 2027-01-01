@@ -1,76 +1,64 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Arena;
 
-// COVER=<seconds into the scene>: the Tank Soldier's Deployable Cover (Core/DeployableCover.cs, Game/DeployableCoverLook.cs) played
-// through the real game like the mockup (Docs/Mockups/deployable-cover.html, look A Stake Drop): you at (520, 540) facing the four
-// grunts on the right, which fire small shots at you from 0.4 s; covers are thrown at 0.5 s (from there), 1.5 s (from higher up)
-// and 2.5 s (from lower down), and you step back behind the first at 3 s. COVERWEAR=1 wears the second to 60% and the third to 20% once they're up. COVERBREAK=<s> breaks the first
-// at that time. COVERPICK=<deg>,<x>,<y>: then placing another, the ghost turned <deg> under a cursor at (x, y) (with COVER=3 the
-// three standing: the oldest flashes FOLDS). Use with mode hud; crop about (440, 330)-(900, 750).
+// COVER=<seconds into the scene>: the Tank Soldier's Deployable Cover (Core/DeployableCover.cs, Game/DeployableCoverLook.cs, Views/Models/RampartMoves.cs) played
+// through the real game: you at (520, 540) facing the grunts on the right, which fire small shots at you from 0.4 s; the key at 0.5 s (a row comes up),
+// 1.5 s and 2.5 s (it marches on). COVERWEAR=1 wears its plates from whole to nearly gone once they're up. COVERBREAK=<s> breaks the one left of the middle at
+// that time. COVERWALL=1 in a hall of walls, you up against one (COVERAT=<x>,<y>,<aim in degrees> for another spot). VIEW=3d GPU=1, mode hud, 1 player; CAMAT=640,540.
 static partial class Shot {
   static void CoverScene() {
     string ts = Environment.GetEnvironmentVariable("COVER");
     if (ts == null) return;
     var gm = host.Game; gm.Bot = false;
     var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-    var cast = typeof(Game).GetMethod("HostAbility", flags);
     var shoot = typeof(Game).GetMethod("SpawnBullet", flags);
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
-    gm.Props.Clear(); gm.Layout = LayoutId.Open;
+    bool wall = Environment.GetEnvironmentVariable("COVERWALL") != null;
+    gm.Props.Clear();
+    if (wall) { foreach (var raw in System.IO.File.ReadAllLines("../../../Retired/HubLayouts.txt")) HubLayoutEdits.AddRetired(raw); gm.DevSetLayout(Layouts.IdOf(Environment.GetEnvironmentVariable("COVERLAYOUT") ?? "Twin Lanes")); } else gm.Layout = LayoutId.Open;
+    gm.LayoutAge = 5f;
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     for (int i = 0; i < 3; i++) Step(host);
-    gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
+    gm.Props.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
     me.Kit = Kit.Soldier; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, 0);
     me.MaxHp = me.Def.Hp; me.Hp = me.MaxHp; me.ShieldHp = 0f;
-    V2 home = new V2(520f, 540f);
-    V2 foes = new V2(880f, 540f);
-    V2[] stands = { home, new V2(530f, 410f), new V2(515f, 675f) };  // where you stand for each throw (back home after the last)
+    var spot = (Environment.GetEnvironmentVariable("COVERAT") ?? "520,540,0").Split(',').Select(v => float.Parse(v, inv)).ToArray();
+    V2 home = new V2(spot[0], spot[1]), ahead = V2.FromAngle(spot[2] * MathX.Pi / 180f), side = new V2(-ahead.Y, ahead.X), cursor = home + ahead * 360f;
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(150f, 900f);
-    var spots = new[] { new V2(840f, 420f), new V2(880f, 520f), new V2(850f, 640f), new V2(780f, 560f) };
-    var mobs = new Enemy[spots.Length];
-    for (int i = 0; i < spots.Length; i++) {
-      var e = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Grunt, spots[i], 0f, 0, false });
-      e.SpawnT = 0f; e.Hp = e.MaxHp = 5000f; e.Pos = e.Disp = spots[i]; e.FireT = 99f; mobs[i] = e;
+    var mobs = new List<Enemy>();
+    foreach (var at in new[] { new V2(95f, 10f), new V2(80f, -75f), new V2(175f, 45f), new V2(290f, -40f), new V2(330f, 60f), new V2(360f, -110f), new V2(400f, 10f) }) {
+      V2 to = home + ahead * at.X + side * at.Y;
+      if (gm.NearSolid(to, 20f)) continue;
+      var e = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Grunt, to, 0f, 0, false });
+      e.SpawnT = 0f; e.Hp = e.MaxHp = 5000f; e.Pos = e.Disp = to; e.FireT = 99f; e.Speed = 0f; mobs.Add(e);
     }
     me.Slots[0].Id = AbilityId.DeployableCover; me.Slots[0].MaxCharges = 2; me.Slots[0].Charges = 2; me.Slots[0].Timer = 0f;
-    var inv = System.Globalization.CultureInfo.InvariantCulture;
     int frames = (int)Math.Round(float.Parse(ts, inv) * 60f);
     string bs = Environment.GetEnvironmentVariable("COVERBREAK");
     int breakAt = bs != null ? (int)Math.Round(float.Parse(bs, inv) * 60f) : -1;
     bool wear = Environment.GetEnvironmentVariable("COVERWEAR") != null;
     var rng = new Random(5);
-    V2 cursor = foes, at = home;
     for (int f = 0; f < frames; f++) {
-      for (int k = 0; k < 3; k++)
-      {
-        if (f == 6 + k * 60) at = stands[k];
-        if (f == 30 + k * 60) { me.Pos = at; me.Slots[0].Charges = 2; cast.Invoke(gm, new object[] { 1, 0, cursor, false }); }
-      }
-      if (f == 180) at = home;
-      var covers = gm.Zones.Values.Where(z => z.Kind == ZoneKind.Cover).OrderBy(z => z.Id).ToList();
-      if (wear && f == 200 && covers.Count == 3) { covers[1].BlockHp = covers[1].SoakMax * 0.6f; covers[2].BlockHp = covers[2].SoakMax * 0.2f; foreach (var z in covers) z.GuardFrac = z.BlockHp / z.SoakMax; }
-      if (f == breakAt && covers.Count > 0) { covers[0].BlockHp = 0.01f; shoot.Invoke(gm, new object[] { Defs.SmallShot, covers[0].Pos + V2.FromAngle(covers[0].Aim) * 30f, V2.FromAngle(covers[0].Aim) * -400f, 0f, 6f, 5f, 0, false, 0f }); }
-      if (f >= 24 && f % 6 == 0) {
-        var e = mobs[rng.Next(mobs.Length)];
-        V2 to = at + new V2(0f, (float)(rng.NextDouble() * 2 - 1) * 40f);
+      var row = gm.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.Cover);
+      if (wear && row != null && f == 60) for (int i = 0; i < Game.CoverPlates; i++) { row.BoneHp[i] = row.BoneMax * (1f - 0.15f * i); row.Bones[i] = (byte)(255f * (1f - 0.15f * i)); }
+      if (row != null && f == breakAt) { row.BoneHp[2] = 0.01f; V2 at = Game.CoverPlate(row.Pos, row.Aim, 2, out float face); shoot.Invoke(gm, new object[] { Defs.SmallShot, at + V2.FromAngle(face) * 20f, V2.FromAngle(face) * -400f, 0f, 6f, 5f, 0, false, 0f }); }
+      if (f >= 24 && f % 6 == 0 && mobs.Count > 0) {
+        var e = mobs[rng.Next(mobs.Count)]; V2 to = home + side * ((float)(rng.NextDouble() * 2 - 1) * 60f);
         shoot.Invoke(gm, new object[] { Defs.SmallShot, e.Pos, (to - e.Pos).Normalized() * 260f, 0f, 6f, 5f, 0, false, 0f });
       }
-      for (int i = 0; i < mobs.Length; i++) if (mobs[i].Hp > 0f) { mobs[i].Pos = spots[i]; mobs[i].FireT = 99f; }
-      me.Pos = at; me.InvulnT = 1f; me.Aim = (cursor - home).Angle;
-      host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor }); gm.Update(1f / 60f);
+      foreach (var e in mobs) e.FireT = 99f;
+      me.Pos = home; me.InvulnT = 1f; me.Aim = ahead.Angle;
+      HostInput = () => new PlayerInput { AimAt = cursor, Ability = f == 30 || f == 90 || f == 150 };
+      Step(host);
     }
-    string pick = Environment.GetEnvironmentVariable("COVERPICK");
-    if (pick != null) {
-      var pv = pick.Split(',').Select(v => float.Parse(v, inv)).ToArray();
-      gm.Bullets.Clear();
-      me.Slots[0].Charges = 2; me.AimAt = new V2(pv[1], pv[2]); me.Aim = (me.AimAt - me.Pos).Angle;
-      gm.CoverPickSlot = 0; gm.CoverPickRot = pv[0] * MathX.Pi / 180f;
-    }
+    HostInput = () => new PlayerInput { AimAt = cursor };
     foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     foreach (var q in gm.Players.Values) q.Disp = q.Pos;
-    Console.WriteLine("cover: " + string.Join(", ", gm.Zones.Values.Where(z => z.Kind == ZoneKind.Cover).Select(z => (z.BlockHp).ToString("0"))));
+    Console.WriteLine("cover: " + string.Join("; ", gm.Zones.Values.Where(z => z.Kind == ZoneKind.Cover).Select(z => string.Join(" ", z.Bones))));
   }
 }

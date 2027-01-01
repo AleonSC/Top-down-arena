@@ -120,14 +120,16 @@ namespace Arena
 
         // --- Capstone helpers ----------------------------------------------------------
 
-        /// Shoves enemies (not bosses or other heavies) out of a circle, and optionally slows them.
+        /// Shoves enemies out of a circle, and optionally slows them. Bosses and other heavies only rock back (RockBack.cs).
         void Knockback(V2 center, float range, float push, float slowTime)
         {
             foreach (var e in Enemies.Values)
             {
-                if (e.SpawnT > 0f || Heavy(e) || e.Pos.FartherThan(center, range + e.Radius))
+                if (e.SpawnT > 0f || e.Pos.FartherThan(center, range + e.Radius))
                     continue;
-                ShoveFrom(e, center, push);  // slides (Knock.cs)
+                PushFoeFrom(e, center, push);  // slides (Knock.cs)
+                if (Heavy(e))
+                    continue;
                 if (slowTime > 0f)
                 {
                     Slow(e, slowTime, 0.5f);
