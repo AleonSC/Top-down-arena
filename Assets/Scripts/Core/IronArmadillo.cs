@@ -97,8 +97,7 @@ namespace Arena
             foreach (var e in FoesInCircle(p.Pos, ArmSlamR, by: p.Id))
             {
                 HurtEnemy(e, dmg, p.Id);
-                if (!Heavy(e))
-                    ShoveFrom(e, p.Pos, ArmSlamShove);
+                PushFoeFrom(e, p.Pos, ArmSlamShove);
             }
             p.ArmSlams++;
             BroadcastFx(FxKind.Boom, p.Pos, ArmGold, ArmSlamR, 0.55f, Sfx.ArmadilloUncurl);
@@ -154,6 +153,7 @@ namespace Arena
                 HurtEnemy(e, ArmHit(p.ArmSpd) * p.Stats.DmgMult, p.Id);
                 p.ArmHits++;
                 V2 away = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
+                RockBack(e, away * (ArmFling + p.ArmSpd * ArmFlingPerSpeed));
                 if (!Heavy(e))
                 {
                     // Bowled over: flung away, faster the faster you roll, armed to hurt what it meets.

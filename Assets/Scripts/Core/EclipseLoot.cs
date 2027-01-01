@@ -85,8 +85,10 @@ namespace Arena
                     foreach (var e in FoesInCircle(m.Pos, EchoStompR, by: owner.Id))
                     {
                         LateHurt(e, EchoStomp * mult, owner.Id);
+                        V2 away = ((e.Pos - m.Pos).IsZero ? RandDir() : (e.Pos - m.Pos).Normalized()) * EchoShove;
+                        RockBack(e, away);
                         if (!Heavy(e))
-                            e.Pos = ClampToArena(e.Pos + ((e.Pos - m.Pos).IsZero ? RandDir() : (e.Pos - m.Pos).Normalized()) * EchoShove, e.Radius);
+                            e.Pos = ClampToArena(e.Pos + away, e.Radius);
                     }
                     EraseEnemyBullets(m.Pos, EchoStompR);
                     BroadcastFx(FxKind.Ring, m.Pos, new Rgba(0.85f, 0.63f, 0.4f), EchoStompR, 0.45f, Sfx.BossSlam);
@@ -116,10 +118,11 @@ namespace Arena
                     foreach (var e in FoesInCircle(m.Pos, EchoPullR, by: owner.Id))
                     {
                         LateHurt(e, EchoPullHit * mult, owner.Id);
-                        if (Heavy(e))
-                            continue;
                         V2 to = m.Pos - e.Pos;
-                        e.Pos = ClampToArena(e.Pos + to.LimitLength(Math.Max(0f, Math.Min(EchoPull, to.Length - e.Radius - 20f))), e.Radius);
+                        to = to.LimitLength(Math.Max(0f, Math.Min(EchoPull, to.Length - e.Radius - 20f)));
+                        RockBack(e, to);
+                        if (!Heavy(e))
+                            e.Pos = ClampToArena(e.Pos + to, e.Radius);
                     }
                     BroadcastFx(FxKind.Ring, m.Pos, new Rgba(0.61f, 0.48f, 1f), EchoPullR, 0.5f, Sfx.BossWarp);
                     break;

@@ -94,11 +94,8 @@ namespace Arena
                     c.HitEnemies.Add(e.Id);
                     bool heavy = Heavy(e);
                     Slow(e, HolySlowTime, 1f - (heavy ? HolySlowHeavy : HolySlow));
-                    if (!heavy)
-                    {
-                        V2 away = e.Pos - centre;
-                        KnockEnemy(e, (away.Length < 1f ? c.Dir : away.Normalized()) * HolyKnock);  // slides (Knock.cs)
-                    }
+                    V2 away = e.Pos - centre;
+                    PushFoe(e, (away.Length < 1f ? c.Dir : away.Normalized()) * HolyKnock);  // slides (Knock.cs)
                     HurtEnemy(e, c.Dmg, c.Owner);
                     BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.71f, 0.55f, 1f), e.Radius + 24f, 0.4f, Sfx.None);
                 }

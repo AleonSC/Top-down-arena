@@ -98,12 +98,11 @@ namespace Arena
             {
                 if (!InCone(p.Pos, face, GaleConeHalf, GaleReach, e.Pos, e.Radius))
                     continue;
+                V2 away = e.Pos - p.Pos;
+                away = (away.IsZero ? V2.FromAngle(face) : away.Normalized()) * GaleShove;
+                RockBack(e, away);
                 if (!e.Def.IsBoss)
-                {
-                    V2 away = e.Pos - p.Pos;
-                    away = away.IsZero ? V2.FromAngle(face) : away.Normalized();
-                    KnockEnemy(e, away * GaleShove * (Heavy(e) ? 0.5f : 1f));
-                }
+                    KnockEnemy(e, away * (Heavy(e) ? 0.5f : 1f));
                 HurtEnemy(e, D, p.Id);
                 WindHit(e, e.Pos - p.Pos);  // Wind.cs
             }

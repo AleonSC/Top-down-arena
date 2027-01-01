@@ -354,6 +354,7 @@ namespace Arena
                 z.Slammed.Add(e.Id);
                 HurtEnemy(e, CoverDamage * z.DmgMult, z.Owner);
                 BroadcastFx(FxKind.CoverToss, e.Pos, new V2(z.Owner, 0f), z.Def.Color, face, CoverTossFx, Sfx.None);
+                RockBack(e, dir * Math.Max(12f, CoverThrow - l.X));  // (only the ones too heavy to throw)
                 if (e.Hp <= 0f || StaysDown(e))
                     continue;
                 Launch(e, CoverAir, again: true);

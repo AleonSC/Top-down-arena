@@ -127,6 +127,8 @@ namespace Arena
                 ThrowEnemy(p, e, dir, BagFar, BagFlight, BagAir, BagStun, BagBowl * p.Stats.DmgMult, dead);
             else if (dead)
                 e.Hp = 0f;
+            else
+                RockBack(e, dir * BagFar);  // (only the ones too heavy to fly)
         }
 
         // --- Your own game: the shot shoves you back ---

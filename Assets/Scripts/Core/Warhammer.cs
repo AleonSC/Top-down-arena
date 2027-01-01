@@ -199,7 +199,10 @@ namespace Arena
             ModHit(e, p.Id, dmg, Defs.KnightSlash, dir);
             Daze(e);
             if (!flies)
+            {
+                RockBack(e, dir * HamBatFar);  // (only the ones too heavy to fly)
                 return;
+            }
             bool dead = e.Hp <= 0f && e.Stand == null;
             if (dead)
                 e.Hp = 1f;  // (it dies where it comes down)

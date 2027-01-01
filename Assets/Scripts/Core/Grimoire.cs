@@ -119,8 +119,7 @@ namespace Arena
                 if (Targetable(e) && e.Pos.CloserThan(at, r + e.Radius))
                 {
                     HurtEnemy(e, dmg, owner);
-                    if (!e.Def.IsBoss && !Heavy(e))
-                        ShoveFrom(e, at, GrNovaShove);
+                    PushFoeFrom(e, at, GrNovaShove);
                 }
             BroadcastFx(FxKind.GrimoireNova, at, ArcanistArc, r, 0.4f, first ? Sfx.GrimoireNova : Sfx.None);
         }

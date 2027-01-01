@@ -84,6 +84,7 @@ namespace Arena
                 if (e.SpawnT > 0f || e.Pos.FartherThan(z.Pos, ArmorBlast + e.Radius))
                     continue;
                 HurtEnemy(e, ArmorImpactDmg * z.DmgMult, z.Owner);
+                RockFrom(e, z.Pos, 40f);
                 if (!e.Def.IsBoss)
                 {
                     Stun(e, ArmorStagger);

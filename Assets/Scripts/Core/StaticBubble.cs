@@ -100,6 +100,7 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 if (!e.Def.IsBoss)
                     Stun(e, BubBlastStun * k);
+                RockFrom(e, p.Pos, BubBlastShove * k);  // (bosses and Heavies, which it shoves too)
                 ShoveFrom(e, p.Pos, BubBlastShove * k);
                 if (arcs++ < 10)
                     BroadcastFx(FxKind.RodArc, p.Pos, e.Pos, BubViolet, dmg, 0.3f, Sfx.None);
@@ -160,6 +161,7 @@ namespace Arena
                     if (e.T - e.BubFedAt < BubFeedGap)
                         continue;
                     e.BubFedAt = e.T;
+                    RockBack(e, dir * BubShove);
                     KnockEnemy(e, dir * BubShove);
                     HurtEnemy(e, BubTouchDamage * p.Stats.DmgMult, p.Id);
                     if (!e.Def.IsBoss)

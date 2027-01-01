@@ -135,6 +135,7 @@ namespace Arena
                     float stun = e.Def.IsBoss ? BellStunBoss : e.Def.Heavy ? BellStunHeavy : b.Stun;
                     Stun(e, stun);  // Daze.cs: held, with the daze stars over its head
                     e.Winding = false;
+                    RockFrom(e, b.Pos, BellShove);
                     if (!e.Def.IsBoss)
                         ShoveFrom(e, b.Pos, BellShove);
                     castHits++;

@@ -99,8 +99,7 @@ namespace Arena
             {
                 if (e.Pos.FartherOrAt(p.Pos, ColRiseRadius + e.Radius))
                     continue;
-                if (!Heavy(e))
-                    KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * ColRiseKnock);
+                PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * ColRiseKnock);
                 HurtEnemy(e, ColRiseDamage * dmg, p.Id);
                 Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
             }
@@ -199,11 +198,9 @@ namespace Arena
             {
                 if (e.Pos.FartherOrAt(at, ColStompRadius + e.Radius))
                     continue;
+                PushFoe(e, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * ColStompKnock);
                 if (!Heavy(e))
-                {
-                    KnockEnemy(e, AwayFrom(e.Pos, at, V2.FromAngle(p.Aim)) * ColStompKnock);
                     Stun(e, ColStompStun);
-                }
                 HurtEnemy(e, dmg, p.Id);
                 Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
             }
@@ -219,11 +216,9 @@ namespace Arena
             {
                 if (e.Pos.FartherOrAt(at, reach + e.Radius))
                     continue;
+                PushFoe(e, AwayFrom(e.Pos, at, V2.FromAngle(p.ColSlamAng)) * ColSlamKnock);
                 if (!Heavy(e))
-                {
-                    KnockEnemy(e, AwayFrom(e.Pos, at, V2.FromAngle(p.ColSlamAng)) * ColSlamKnock);
                     Stun(e, ColSlamStun);
-                }
                 HurtEnemy(e, dmg, p.Id);
                 Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
             }
@@ -242,8 +237,7 @@ namespace Arena
                     if (b.Hit.Contains(e.Id) || e.Pos.FartherOrAt(at, ColBoulderRadius + e.Radius))
                         continue;
                     b.Hit.Add(e.Id);
-                    if (!Heavy(e))
-                        KnockEnemy(e, V2.FromAngle(b.Ang) * ColBoulderKnock);
+                    PushFoe(e, V2.FromAngle(b.Ang) * ColBoulderKnock);
                     HurtEnemy(e, b.Dmg, b.Owner);
                     Embrittle(e, b.Owner);  // earth: cracked for the next hits (Brittle.cs)
                 }

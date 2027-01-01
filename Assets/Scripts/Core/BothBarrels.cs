@@ -71,10 +71,10 @@ namespace Arena
                 float d = Math.Max(0f, e.Pos.DistanceTo(p.Pos) - e.Radius);
                 WeaponHurt(e, DbBothAt(d, reach) * mult, p.Id);
                 Daze(e);
+                PushFoe(e, AwayFrom(e.Pos, p.Pos, dir) * (DbBothKnock * (1f - 0.4f * d / reach)));
                 if (Heavy(e))
                     continue;
                 Stun(e, DbBothStun);
-                KnockEnemy(e, AwayFrom(e.Pos, p.Pos, dir) * (DbBothKnock * (1f - 0.4f * d / reach)));
                 Launch(e, DbBothAir);
             }
             p.DbUsed = DbShells;  // (the reload starts when the slide ends: TickDoubleBarrel)

@@ -133,6 +133,7 @@ namespace Arena
                     continue;
                 if (z.Trampled.Add(e.Id))
                 {
+                    RockBack(e, dir * RockHaul);  // (too heavy to carry off)
                     HurtEnemy(e, dmg, z.Owner);
                     BroadcastFx(FxKind.Spark, e.Pos, e.Pos, new Rgba(0.5f, 0.88f, 0.67f), e.Radius, 0.25f, Sfx.Hit);
                 }

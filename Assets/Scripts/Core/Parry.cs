@@ -140,8 +140,7 @@ namespace Arena
             if (PerfectNow(p))
                 OpenUp(e);  // PerfectDodge.cs
             ParryHit(p, dmg, p.Pos + (e.Pos - p.Pos).Normalized() * (p.Def.BodyR + 10f));
-            if (!Heavy(e))
-                KnockEnemy(e, (e.Pos - p.Pos).Normalized() * shove);
+            PushFoe(e, (e.Pos - p.Pos).Normalized() * shove);
             return true;
         }
     }

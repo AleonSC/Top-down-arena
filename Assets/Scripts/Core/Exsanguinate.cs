@@ -91,6 +91,7 @@ namespace Arena
                 if (e.ReelT < ExsLand)
                     continue;
                 e.ReelBy = 0;
+                RockBack(e, AwayFrom(p.Pos, e.Pos, V2.Zero) * RockHaul);  // (too heavy to reel in: it tears loose)
                 HurtEnemy(e, e.ReelDmg, p.Id);
                 Heal(p, e.ReelHeal, p);
                 if (e.ReelCap && !e.Def.IsBoss)

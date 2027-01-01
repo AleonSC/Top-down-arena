@@ -247,6 +247,8 @@ namespace Arena
             }
             if (m + 1 == AmmoMotion.Boot)
             {
+                if (held != null && !p.AmmoLifts)
+                    RockBack(held, fwd * AmmoKickFar);  // (too heavy to kick away)
                 LetGoAmmo(p);
                 if (kicked != null && kicked.Hp > 0f)
                     KickAmmo(p, kicked, fwd, dmg);

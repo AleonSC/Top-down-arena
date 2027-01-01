@@ -46,8 +46,7 @@ namespace Arena
                 if (e.Pos.FartherOrAt(at, reach + e.Radius))
                     continue;
                 V2 away = e.Pos - at;
-                if (!Heavy(e))
-                    KnockEnemy(e, (away.Length < 1f ? V2.FromAngle(m.Aim) : away.Normalized()) * (kind == 0f ? TitanKnock : TitanKnock * 0.7f));  // slides (Knock.cs)
+                PushFoe(e, (away.Length < 1f ? V2.FromAngle(m.Aim) : away.Normalized()) * (kind == 0f ? TitanKnock : TitanKnock * 0.7f));  // slides (Knock.cs)
                 if (dmg > 0f)
                     HurtEnemy(e, dmg, m.Owner);
             }

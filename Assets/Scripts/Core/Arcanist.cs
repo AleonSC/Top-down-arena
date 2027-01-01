@@ -1049,10 +1049,13 @@ namespace Arena
                     e.StunT = 0f;
                 }
                 V2 out_ = e.Pos - r.At;
+                out_ = (out_.LengthSq > 1f ? out_.Normalized() : r.Dir) * GraspKnock;
+                if (!held)
+                    RockBack(e, out_);  // (only the ones too heavy to throw)
                 if (!e.Def.IsBoss)
                 {
                     if (!Heavy(e) || held)
-                        KnockEnemy(e, (out_.LengthSq > 1f ? out_.Normalized() : r.Dir) * GraspKnock);
+                        KnockEnemy(e, out_);
                     Stun(e, GraspStun);
                 }
             }
@@ -1324,11 +1327,8 @@ namespace Arena
                 foreach (var e in FoesInCircle(at, SanctumBurst, by: z.Owner))
                 {
                     HurtEnemy(e, SanctumBurstDmg * z.DmgMult, z.Owner);
-                    if (!Heavy(e))
-                    {
-                        V2 away = e.Pos - at;
-                        KnockEnemy(e, (away.Length > 1f ? away.Normalized() : (at - z.Pos).Normalized()) * 60f);
-                    }
+                    V2 away = e.Pos - at;
+                    PushFoe(e, (away.Length > 1f ? away.Normalized() : (at - z.Pos).Normalized()) * 60f);
                 }
                 BroadcastFx(FxKind.Boom, at, z.Def.Color, SanctumBurst, 0.35f, Sfx.SanctumSigilBurst);
             }

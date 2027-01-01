@@ -257,8 +257,7 @@ namespace Arena
         {
             if (seen)
                 ExcFx(p, ExcFxHit, e.Pos - way * (e.Radius * 0.6f), e.Pos + way * 20f, ExcHitFx, Sfx.None);
-            if (!Heavy(e))
-                KnockEnemy(e, way * push);
+            PushFoe(e, way * push);
             p.ExcHits++;
             HurtEnemy(e, dmg, p.Id);
             if (air > 0f)
