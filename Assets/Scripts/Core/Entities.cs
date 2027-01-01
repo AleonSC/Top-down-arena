@@ -286,8 +286,10 @@ namespace Arena
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
-        StaffBeam,  // StaffBeam: the Quarterstaff's Lighthouse, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
-        StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
+        StaffGather,  // StaffGather: the Quarterstaff's Gathering Light, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id; Core/Quarterstaff.cs, Game/Views/Models/StaffMoves.cs)
+        StaffHit,  // StaffHit: an enemy the Quarterstaff struck (Pos = where, Pos2 = (id, its QuarterstaffMotion move, + Game.StaffHitMore past the first), Radius = the way it went)
+        StaffMote,  // StaffMote: the Quarterstaff's light on its way to an ally it healed (Pos = where from, Pos2 = (the ally's id, 1 to 3: how big a heal), Radius = the Knight's id)
+        StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * the reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/Views/Models/StaffMoves.cs)
         StandHit,
         StarCatch,  // a Shuriken star back in the hand (Pos the Ninja, Pos2 (whose, Game.StarCatchSmall..), Radius the way it came; Core/SkipStars.cs, Game/Views/Models/StarMoves.cs)
         StarHit,  // a Shuriken star or the ridden Great Star cutting someone (Pos where, Pos2 (whose, Game.StarHitFirst.. which), Radius the way it went)
@@ -1054,7 +1056,8 @@ namespace Arena
         QuakeBurrow,
         QuakeSink,
         QuakeStomp,
-        QuarterstaffBeam,
+        QuarterstaffGather,
+        QuarterstaffHalo,
         QuarterstaffSlam,
         QuarterstaffSwipe,
         RailspikeShot,
@@ -1619,8 +1622,9 @@ namespace Arena
         public bool WallReflect;                         // host: mastered Shield Wall
         public int SwingCount;  // host: Knight weapon state
         public byte Radiance;        // Quarterstaff: the Radiance gauge, 0 to 100 (replicated, lights the lantern and the pips behind you; Quarterstaff.cs)
-        public bool StaffBeam;       // Quarterstaff: the Lighthouse is planted (replicated: your own game roots you)
-        public float StaffBeamT, StaffBeamAim;  // host: how long the Lighthouse has run, and where its beam points (it follows your aim at Game.LhTurn)
+        public bool StaffGather;     // Quarterstaff: Gathering Light is on (replicated: your own game roots you)
+        public float StaffGatherT, StaffCarry;  // host: how long it has run; Radiance toward the next point (Pilgrim's Staff fills it in fractions)
+        public int StaffHitSweep, StaffMended;  // host: the step that last struck somebody, and how many of its hits have healed
         public float TwinAimL, TwinAimR;  // Twin Rifle Auto: each gun's heading relative to your facing, radians, + toward your right (replicated; TwinAuto.cs)
         public int TwinLock;         // Twin Rifle Auto: the enemy id both guns are locked on, 0 none (replicated)
         public float BotCd;          // host: Engineer: seconds until a broken robot can be summoned again (EngineerBots.cs)
