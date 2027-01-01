@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Gore Mortar Burst Pool, Leech Tendrils Reel, Transfusion Darts Blood Bond, Vein Tether Snap (the Sanguine Orb's Crimson Maw: SanguineOrb.cs).
+// The late Alts of Hemomancer (Assets/Scripts/Core/HemomancerAlts.cs): Gore Mortar Burst Pool, Leech Tendrils Reel, Vein Tether Snap (Transfusion Darts Full Draw: ThirstyDarts.cs; the Sanguine Orb's Crimson Maw: SanguineOrb.cs).
 // Each: its effect in numbers, the cooldown blocking a second press, nothing with another weapon, nothing (and no cooldown) without what
 // it needs, and the other screen seeing it (FxKind.HemoAlt, the pool gone).
 static partial class Program
@@ -14,8 +14,6 @@ static partial class Program
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
         var dash = typeof(Game).GetMethod("HostWeaponDash", flags);
         var addZone = typeof(Game).GetMethod("AddZone", flags);
-        var damage = typeof(Game).GetMethod("Damage", flags);
-        var healAlly = typeof(Game).GetMethod("HealAllyHit", flags);
         var clockF = typeof(Game).GetField("hostClock", flags);
 
         int port = nextPort++;
@@ -60,8 +58,8 @@ static partial class Program
             make(EnemyType.Grunt, home + new V2(-500f, -380f), true);  // an enemy far off keeps the wave going
             me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;
             me.Hp = me.MaxHp; ally.Hp = ally.MaxHp; ally.ShieldHp = 0f; me.Downed = ally.Downed = false;
-            me.BondT = 0f; me.BondTo = 0; me.BloodReserve = 0f; me.SnapLog.Clear();
-            me.HmPoolAt = me.HmReelAt = me.HmBondAt = me.HmMawAt = me.HmSnapAt = 0f;
+            me.BloodReserve = 0f; me.SnapLog.Clear();
+            me.HmPoolAt = me.HmReelAt = me.HmDrawAt = me.HmMawAt = me.HmSnapAt = 0f;
             step(dt, false);
         };
         Action<byte, V2> alt = (kind, at) => dash.Invoke(g, new object[] { 1, (int)kind, at });
@@ -135,52 +133,6 @@ static partial class Program
         alt(WeaponAlt.Reel, aim);
         Check(light.Hp == hl && me.HmReelAt == 0f, "with another weapon it does nothing");
 
-        // --- Transfusion Darts: Blood Bond -------------------------------------------------------------------
-        reset();
-        me.Weapon = weapon(WeaponId.TransfusionDarts);
-        allyAt = home + new V2(450f, 0f);
-        step(dt, false);
-        alt(WeaponAlt.BloodBond, allyAt);
-        Check(me.BondT == 0f && me.HmBondAt == 0f, "Blood Bond with no ally within 400 px does nothing and spends no cooldown");
-        allyAt = home + new V2(250f, 60f);
-        step(dt, false);
-        alt(WeaponAlt.BloodBond, allyAt + new V2(30f, 0f));
-        Check(me.BondTo == 2 && Math.Abs(me.BondT - Game.BondTime) < 0.05f && Math.Abs(me.HmBondAt - clock() - Game.BondCd) < 0.05f, "it tethers you to the ally near the cursor for 5 s (12 s cooldown)");
-        step(0.1f, false);
-        Check(fxOf(client.Game, Game.HaBond) == 1, "the other screen sees the tether");
-        float ma = me.Hp, aa = ally.Hp;
-        damage.Invoke(g, new object[] { ally, 40f, "Test" });
-        float tookA = aa - ally.Hp, tookMe = ma - me.Hp;
-        Console.WriteLine("  blood bond: a hit on the ally: {0:0.0} to them, {1:0.0} to you", tookA, tookMe);
-        Check(tookMe > 5f && near(tookMe, tookA, 0.02f), "half the damage they take moves onto you");
-        me.Hp = Game.HealthFloor(me) + 1f;
-        ally.Hp = ally.MaxHp;
-        aa = ally.Hp;
-        damage.Invoke(g, new object[] { ally, 40f, "Test" });
-        Check(me.Hp >= Game.HealthFloor(me) - 0.01f && aa - ally.Hp > tookA * 1.5f, "never past your blood floor: what you can't pay stays on them");
-        me.Hp = me.MaxHp;
-        Func<float> dartHeal = () =>
-        {
-            ally.Hp = ally.MaxHp * 0.3f;
-            float a0 = ally.Hp;
-            var dart = new Bullet { Kind = Defs.TransfuseShot, Owner = 1, Pos = ally.Pos, Dmg = 9f, HealAlly = Game.TransfuseHeal };
-            healAlly.Invoke(g, new object[] { dart });
-            return ally.Hp - a0;
-        };
-        float bonded = dartHeal();
-        alt(WeaponAlt.BloodBond, allyAt);  // (the cooldown: nothing changes)
-        Check(me.BondT > Game.BondTime - 0.5f && Math.Abs(me.HmBondAt - clock() - Game.BondCd) < 0.5f, "the cooldown blocks a second press");
-        step(Game.BondTime + 0.1f, false);
-        float plain = dartHeal();
-        Console.WriteLine("  blood bond: a dart heals {0:0.0} bonded, {1:0.0} after", bonded, plain);
-        Check(me.BondT == 0f && near(bonded, plain * Game.BondHealMult, 0.02f), "your darts heal them double while bonded; it ends after 5 s");
-        ma = me.Hp; ally.Hp = ally.MaxHp;
-        damage.Invoke(g, new object[] { ally, 40f, "Test" });
-        Check(me.Hp == ma, "after it, their hits stay theirs");
-        me.HmBondAt = 0f;
-        me.Weapon = weapon(WeaponId.SanguineOrb);
-        alt(WeaponAlt.BloodBond, allyAt);
-        Check(me.BondT == 0f && me.HmBondAt == 0f, "with another weapon it does nothing");
 
         // --- Vein Tether: Snap --------------------------------------------------------------------------------
         reset();

@@ -366,7 +366,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Pick pages:** `python3 Tools/PickPage/build.py <spec.json>` turns rendered clips or stills into the owner's comment-and-pick page (a chain builder for combo weapons); `node Tools/PickPage/check.js` checks it in a browser. `Tools/PickPage/README.md`.
 - **The Acupuncture Needles:** `Tools/Preview/needleclip.sh <every> [fire] [mate] [alt]`: the real game, each as a video and a sheet.
 - **The Needle Swarm:** `Tools/Preview/swarmclip.sh <every> [fire] [alt]`: the real game, each as a video and a sheet.
-- **The Transfusion Darts' rework mockups:** `Tools/Preview/dartmock.sh <every> [<look> ...]` (`line thirst cross` Fire, `draw bag maiden stream` Alt, `today today-alt` played by the game): each as a video and a sheet; nothing is in the game (`Docs/TransfusionDartsRework.md`).
+- **The Transfusion Darts:** `Tools/Preview/dartclip.sh <every> [fire] [mate] [alt]`: the real game, each as a video and a sheet.
 - **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
 - **The Deployable Cover's rework mockups:** the same script, `CROP=1080x608 Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`covtoday kick rampart nest timber flail`; `Docs/CoverRework.md`).
 - **The Bulldoze:** `soldier.sh "bz|Tank/Scattergun|bull|total=160,side=190,up=10,zoom=2.3,tilt=40"` (`follow=1`: the camera goes with it).

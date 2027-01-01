@@ -144,22 +144,6 @@ namespace Arena {
     static readonly Rgba MmDark = new Rgba(0.12f, 0.07f, 0.055f), MmCrust = new Rgba(0.33f, 0.2f, 0.15f), MmLite = new Rgba(0.6f, 0.4f, 0.28f), MmShotC = new Rgba(1f, 0.3f, 0.4f);
     /// An enemy's shot, as the arena draws one: a red ball, a pale heart.
     void MmFoeShot(V2 at, V2 dir) { Vector3 p = Ro(at, 22f); EfPuff(at, 22f, 11f, MmShotC.WithAlpha(0.35f)); EfStick(p - new Vector3(dir.X, dir.Y, 0f) * 16f, p, 0.4f, 6f, MmShotC.WithAlpha(0f), MmShotC.WithAlpha(0.7f)); RoDisc(p, 5.4f, new Rgba(1f, 0.95f, 0.95f), MmShotC.Mix(MmWhite, 0.25f), MmShotC); }
-    // ---- pieces
-    void AnGlow(V2 c, float r, Rgba col) { if (col.A <= 0.01f) return; EfBegin(c); EfDown(); FanGradient(c, r, col, col.WithAlpha(0f), 32); EfUp(); EfEnd(); }
-    void AnMote(Vector3 p, float s, float a, Rgba col) { if (a <= 0f || s < 0.2f) return; p.z = Mathf.Max(1f, p.z); Rgba core = col.Mix(Rgba.White, 0.65f); for (int k = 0; k < 2; k++) { Vector3 d = RoFace(k * MathX.Pi / 2f + p.x) * (s * 1.7f); EfStick(p - d, p + d, s * 0.7f, s * 0.7f, core.WithAlpha(a), col.WithAlpha(a)); } }
-    /// Where needle `i` in a body stands, and which way it points.
-    static Vector3 AnIn(Vector3 body, int i, out Vector3 dir) { float an = MathX.Pi + (new[] { 0.1f, -0.75f, -1.25f, 0.5f, -0.35f, 0.9f })[i % 6], up = (new[] { 0.35f, 0.15f, 0.5f, 0.6f, 0.8f, 0.2f })[i % 6]; var o = new Vector3(Mathf.Cos(an), Mathf.Sin(an), up).normalized; dir = -o; return body + new Vector3(o.x * 6f, o.y * 6f, (new[] { 2f, 9f, -5f, 12f, 5f, -2f })[i % 6]); }
-    /// It goes off on the floor at `at`: `hot` its heart, `col` the rest.
-    void AnBurst(V2 at, float R, float age, int seed, Rgba hot, Rgba col, float pillar = 0f) {
-      if (age < 0f || age > 0.95f) return; float e = RoOut(age, 0f, 0.3f), k = RoL(age, 0f, 0.42f), f = 1f - RoL(age, 0.08f, 0.8f);
-      EfBegin(at); EfDown(); FanGradient(at, R, hot.WithAlpha(0.6f * f), col.WithAlpha(0.1f * f), 40); if (k < 1f) Arc(at, R * e, 6f * (1f - k) + 1.5f, hot.WithAlpha(1f - k), 56); EfUp(); if (k < 1f) { EfWave(at, R * e, 44f * (1f - k) + 4f, col.WithAlpha(0.85f * (1f - k)), 52); EfWave(at, R * 0.6f * e, 60f * (1f - k), hot.WithAlpha(0.6f * (1f - k)), 44); } EfEnd();
-      if (age < 0.2f) { float q = age / 0.2f; EfDome(at, R * (0.35f + 0.55f * RoOut(q, 0f, 1f)), R * (0.3f + 0.4f * RoOut(q, 0f, 1f)), col.WithAlpha(0.55f * (1f - q))); EfPuff(at, 20f, R * 0.42f * (0.6f + 0.6f * q), hot.WithAlpha(0.95f * (1f - q))); }
-      for (int i = 0; i < 14 && k < 1f; i++) { float an = (i + 0.7f * RoH(i + seed)) * MathX.Tau / 14f, up = 0.15f + 0.75f * RoH(i + seed + 40), far = R * (0.75f + 0.5f * RoH(i + seed + 80)); V2 d = V2.FromAngle(an); Func<float, Vector3> o = u => Ro(at + d * (far * u), 12f + far * 0.55f * up * u); EfStick(o(e * (0.2f + 0.75f * k)), o(e), 4.5f * (1f - k), 0.6f, Rgba.White.WithAlpha(1f - k), col.WithAlpha(0.8f * (1f - k))); }
-      for (int i = 0; i < 20; i++) { float an = RoH(i + seed + 9) * MathX.Tau, sp = R * (0.5f + 0.9f * RoH(i + seed + 31)), life = 0.45f + 0.5f * RoH(i + seed + 57); if (age > life) continue; float u = age / life; AnMote(Ro(at + V2.FromAngle(an) * (sp * (1f - (1f - u) * (1f - u))), 14f + (80f * RoH(i + seed + 77)) * u * (1.5f - u)), 2.6f * (1f - 0.6f * u), 1f - u, col); }
-      if (pillar > 0f && age < 0.55f) { float q = 1f - RoL(age, 0.06f, 0.55f); RoShaft(at, R * 0.9f * q + 6f, pillar, col.WithAlpha(0.6f * q)); RoShaft(at, R * 0.4f * q + 3f, pillar * 1.2f, hot.WithAlpha(0.9f * q)); }
-    }
-    /// A ring closing on a body: it's marked.
-    void AnMark(V2 c, float r, float a, float t, Rgba col) { if (a <= 0f) return; EfBegin(c); EfDown(); FanGradient(c, r, col.WithAlpha(0.3f * a), col.WithAlpha(0.06f * a), 28); Arc(c, r, 2.2f, col.WithAlpha(0.9f * a), 32); for (int i = 0; i < 5; i++) { V2 d = V2.FromAngle(t * 1.6f + i * MathX.Tau / 5f); Line(c + d * (r - 5f), c + d * (r + 5f), 2.4f, col.Mix(Rgba.White, 0.4f).WithAlpha(a)); } EfUp(); EfEnd(); }
     static readonly Rgba RoCore = new Rgba(1f, 1f, 0.9f), RoHot = new Rgba(1f, 0.87f, 0.42f), RoMid = new Rgba(1f, 0.68f, 0.18f), RoDeep = new Rgba(1f, 0.42f, 0.08f), RoHeal = new Rgba(0.45f, 1f, 0.55f);
     static float RoS(float t, float a, float b) { float u = Mathf.Clamp01((t - a) / (b - a)); return u * u * (3f - 2f * u); }
     static float RoL(float t, float a, float b) => Mathf.Clamp01((t - a) / (b - a));
@@ -169,7 +153,6 @@ namespace Arena {
     static Vector3 Ro(V2 p, float z) => new Vector3(p.X, p.Y, Mathf.Max(0.5f, z));
     /// A way in the plane that faces the camera.
     static Vector3 RoFace(float a) => new Vector3(Mathf.Cos(a), -0.6f * Mathf.Sin(a), 0.8f * Mathf.Sin(a));
-    static Vector3 RoFly(Vector3 at, V2 by, float t, float t0, float high, float over = 0.5f) => at + new Vector3(by.X, by.Y, 0f) * RoOut(t, t0, t0 + over) + new Vector3(0f, 0f, high * Mathf.Sin(MathX.Pi * RoL(t, t0, t0 + over * 0.9f)));
     /// A ball that shines by itself: no shadow side, brightest in its middle.
     void RoDisc(Vector3 p, float r, Rgba mid, Rgba body, Rgba rim) {
       EfSolidAt(RoXY(p)); Vector3 at = EfCam(p); Color a = EfInk(mid), b = EfInk(body), c = EfInk(rim); const int n = 20;

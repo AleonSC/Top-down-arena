@@ -78,7 +78,7 @@ namespace Arena
             { WeaponId.GoreMortar, 116f },
             { WeaponId.LeechTendrils, 59f },
             { WeaponId.BloodBlast, 60f },
-            { WeaponId.TransfusionDarts, 37f },
+            { WeaponId.TransfusionDarts, 51f },
             { WeaponId.SanguineOrb, 62f },
             { WeaponId.VeinTether, 55f },
             { WeaponId.HeartFlail, 18f },
