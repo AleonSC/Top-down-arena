@@ -10,9 +10,9 @@ static partial class Shot {
     NetPeer.PeerTimeout = 1e9;  // (drawing is slower than real time: the quiet allies would be dropped)
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    var m = BarMocks.Of(q[0]); V2 home = new V2(640f, 450f); bool today = q[0] == "today";
+    var m = BarMocks.Of(q[0]); V2 home = new V2(640f, 450f); ArenaApp.ZbTurn = m.Turn; bool today = q[0] == "today", real_ = today || m.Game;
     me.Kit = Kit.Soldier; foreach (var pl in g.Players.Values) { pl.Stats = new Stats(); pl.AegisT = 0f; foreach (var sl in pl.Slots) sl.Id = AbilityId.None; }
-    me.Weapon = Defs.WeaponOf(WeaponId.Scattergun); me.Role = Role.Tank; me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f;
+    me.Weapon = Defs.WeaponOf(WeaponId.Scattergun); me.Role = Role.Tank; me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = m.Turn;
     var allies = g.Players.Values.Where(p => p != me).ToList(); var role = new[] { Role.Dps, Role.Dps };
     for (int i = 0; i < allies.Count; i++) { var o = allies[i]; o.Kit = Kit.Soldier; o.Role = role[i % 2]; o.Def = Defs.Get(o.Role); o.Weapon = Defs.Weapon(o.Role, Kit.Soldier, i % 2 == 0 ? 0 : 1); o.MaxHp = o.Hp = o.Def.Hp; }
     var foes = new List<Enemy>(); Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
@@ -20,17 +20,17 @@ static partial class Shot {
     float zoom = float.Parse(var_("ZBZOOM", m.Zoom.ToString(inv)), inv); int len = q.Length > 3 ? int.Parse(q[3]) : Mathf.RoundToInt(m.RealLen * 60f), from = q.Length > 2 ? int.Parse(q[2]) : 0, n = 0;
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f);
     var note = typeof(ArenaApp).GetMethod("NoteBarrierBlock", inst); float was = 0f;
-    ArenaApp.ZbHome = home; ArenaApp.ZbNow = m; ArenaApp.ZbAct = !today;
+    ArenaApp.ZbHome = home; ArenaApp.ZbNow = m; ArenaApp.ZbAct = !real_;
     for (int i = -30; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); ArenaApp.ZbT = t; ArenaApp.ZbReal = real;
-      g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); g.Effects.Clear();
+      g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.FireCd = 1f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear(); foreach (var o in allies) o.DashT = 0f; ((System.Collections.IDictionary)typeof(ArenaApp).GetField("hurtBars", f2).GetValue(app)).Clear();
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(220f, 0f) }; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.BarrierT = 0f;
+      HostInput = () => new PlayerInput { AimAt = me.Pos + V2.FromAngle(m.Turn) * 220f }; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.BarrierT = 0f;
       foreach (var o in g.Players.Values) o.InvulnT = 9f; foreach (var e in foes) e.Pos = e.Disp = new V2(1500f, 820f);  // (out of its way while the game plays its frame)
-      Step(host); g.Bullets.Clear(); g.Effects.Clear(); me.InvulnT = 0f; me.Flash = 0f; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.Aim = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
-      for (int k = 0; k < allies.Count; k++) { var o = allies[k]; o.InvulnT = 0f; o.Flash = 0f; o.Hp = o.MaxHp; o.Pos = o.Disp = k < m.Allies.Count ? home + BarMocks.XY(m.Allies[k]) : new V2(150f, 820f); o.Aim = 0f; o.AimAt = o.Pos + new V2(200f, 0f); o.FireCd = 9f; o.Firing = false; }
+      Step(host); g.Bullets.Clear(); g.Effects.Clear(); me.InvulnT = 0f; me.Flash = 0f; me.Pos = me.Disp = home + BarMocks.XY(m.Base(t)); me.Aim = m.Turn; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
+      for (int k = 0; k < allies.Count; k++) { var o = allies[k]; o.InvulnT = 0f; o.Flash = 0f; o.Hp = o.MaxHp; o.Pos = o.Disp = k < m.Allies.Count ? home + BarMocks.XY(m.Allies[k] + (m.AllyGo != null ? m.AllyGo(t) : Vector3.zero)) : new V2(150f, 820f); o.Aim = m.Turn; o.AimAt = o.Pos + V2.FromAngle(m.Turn) * 200f; o.FireCd = 9f; o.Firing = false; }
       for (int k = 0; k < foes.Count; k++) {
-        var e = foes[k]; var f = m.Foes[k]; var at = f.At(t); e.Pos = e.Disp = home + BarMocks.XY(at); e.Hp = e.MaxHp; e.FireT = 99f; e.FrozenT = e.FrostChillT = e.IceT = e.SlowT = 0f; e.StunT = f.Stunned(t) ? 0.2f : 0f; e.Ang = MathX.Pi;
+        var e = foes[k]; var f = m.Foes[k]; var at = f.At(t); e.Pos = e.Disp = home + BarMocks.XY(at); e.Hp = e.MaxHp; e.FireT = 99f; e.FrozenT = e.FrostChillT = e.IceT = e.SlowT = 0f; e.StunT = f.Stunned(t) ? 0.2f : 0f; e.Ang = MathX.Pi + m.Turn; if (f.Gone != null && f.Gone(t)) e.Pos = e.Disp = new V2(1500f, 820f);
         e.AirFrom = 0f; e.AirMax = 0.96f; if (at.z < 8f) at.z = 0f; e.AirT = at.z <= 0.3f ? 0f : 0.96f * (1f - Mathf.Asin(Mathf.Clamp(at.z / 60.8f, 0f, 1f)) / MathX.Pi); e.Flash = 0f;
         foreach (var b in f.Blows) if (b.Hurts && t >= b.T && real - m.Real(b.T) < 0.09f) e.Flash = 0.1f;
       }
@@ -44,9 +44,11 @@ static partial class Shot {
         }
         was = t;
       }
+      if (m.Each != null) m.Each(g, me, t);
+      if (m.Things != null) g.Zones[76] = new Zone { Id = 76, Kind = ZoneKind.Cover, Owner = me.Id, Radius = 41f, Duration = Game.CoverLife, T = Game.CoverLife - 5f, SoakMax = 400f, BlockHp = 400f, GuardFrac = 1f, Pos = home + new V2(64f, 0f) };
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       V2 shake = V2.Zero; foreach (var v in m.Hits) { float a = real - m.Real(v.T); if (a >= 0f && a < 0.22f) shake += V2.FromAngle(a * 95f + v.T * 7f) * (v.Shake * (1f - a / 0.22f)); }
-      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + m.Look(t) - new V2(lean.X, -lean.Y) + shake); set("trauma", 0f);
+      var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", zoom); set("camFocus", home + BarMocks.XY(new Vector3(m.Look(t).X, m.Look(t).Y, 0f)) - new V2(lean.X, -lean.Y) + shake); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("ZBLABEL", "0") == "1" ? t.ToString("0.00") : ""); }
       else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
@@ -70,13 +72,18 @@ namespace Arena
         public List<Foe> Foes = new List<Foe>(); public List<Hit> Hits = new List<Hit>(); public List<Ball> Balls = new List<Ball>(); public List<Knock> Knocks = new List<Knock>();
         public Func<float, List<Plate>> Plates = t => new List<Plate>();
         public Action<ArenaApp, bool> Fx = (a, glow) => { };
+        public Action<ArenaApp> Things;  // what stands in the arena (ShotCoverMock.cs)
+        public Action<Game, Player, float> Each;  // the game's own state, set before each frame is drawn
+        public Func<float, Vector3> AllyGo;
+        public float Turn;
+        public bool Game;  // the game's own figure, not the mockup's
 
         /// One of the eight plates: its middle, the way it faces, its up; `Heat` 0 to 1 how much its light has soaked up; `Sag` how far its ends bend back.
         public struct Plate { public Vector3 C, N, U; public float W, H, A, Heat, Flash, Sag; }
         public struct Knock { public float T, Ang; public bool Out; public int On; }  // something hit the ring from outside (Out: an enemy bounced off it); On: whose ring
         public sealed class Foe
         {
-            public EnemyType Type = EnemyType.Grunt; public Vector3 Stand; public Func<float, Vector3> Walk; public List<Blow> Blows = new List<Blow>();
+            public EnemyType Type = EnemyType.Grunt; public Vector3 Stand; public Func<float, Vector3> Walk; public Func<float, bool> Gone; public List<Blow> Blows = new List<Blow>();
             public Vector3 At(float t) { Vector3 p = Walk != null ? Walk(t) : Stand; float up = p.z; foreach (var b in Blows) if (t > b.T) { float u = Mathf.Clamp01((t - b.T) / b.Dur), o = 1f - (1f - u) * (1f - u) * (1f - u); p += b.Go * o; up += b.Up * Mathf.Sin(MathX.Pi * Mathf.Clamp01(u * 1.1f)); } p.z = up; return p; }
             public bool Stunned(float t) => Blows.Any(b => b.Stun >= 0.4f && t >= b.T && t < b.T + b.Stun);
         }
@@ -102,10 +109,10 @@ namespace Arena
         }
     }
 
-    public static class BarMocks
+    public static partial class BarMocks
     {
         public const float TodayAt = 0.3f, R0 = Game.BarrierRadius;
-        public static V2 XY(Vector3 v) => new V2(v.x, v.y);  // (it looks along x: its right is down the screen)
+        public static V2 XY(Vector3 v) { float c = Mathf.Cos(ArenaApp.ZbTurn), s = Mathf.Sin(ArenaApp.ZbTurn); return new V2(v.x * c - v.y * s, v.x * s + v.y * c); }  // (it looks along x: its right is down the screen)
         static Vector3 V(float x, float y, float z = 0f) => new Vector3(x, y, z);
         static Vector3 Dir(float a, float r = 1f) => new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
         static float Ang(Vector3 v) => Mathf.Atan2(v.y, v.x);
@@ -322,7 +329,7 @@ namespace Arena
                 // ---- Spread Out: half the plates go to its allies; pressed again, they all come home, through whoever is in the way ----
                 default:
                     {
-                        if (id != "spread") throw new Exception("no such move: " + id);
+                        if (id != "spread") { var c = CovMake(id); if (c != null) return c; throw new Exception("no such move: " + id); }
                         const float send = 0.78f, there = 1.02f, call = 2.1f, home = 2.42f; const float AR = 44f; var al = new[] { V(-34f, -128f), V(-20f, 136f) };
                         m = new BarMock
                         {
@@ -369,6 +376,7 @@ namespace Arena
         public static float ZbT, ZbReal;
         public static bool ZbAct;
         public static V2 ZbHome;
+        public static float ZbTurn;  // the whole scene turned to its right, so a wall shows its face
         readonly KtBody zbBody = new KtBody();
         const float ZbFore = 12.5f * SdK;
         static readonly Rgba ZbInk = new Rgba(0.03f, 0.03f, 0.05f), ZbFoe = new Rgba(1f, 0.42f, 0.28f), ZbCyan = new Rgba(0.36f, 0.82f, 1f), ZbGold = new Rgba(1f, 0.74f, 0.22f), ZbSteel = new Rgba(0.3f, 0.52f, 0.82f), ZbDark = new Rgba(0.1f, 0.17f, 0.3f);
@@ -400,7 +408,7 @@ namespace Arena
             var d = KtTurn(v, fig - new Vector3(0f, 0f, KtHips));
             return new Vector3(d.x, d.y, d.z + KtHips + v[KtUp]) * u;
         }
-        static Vector3 ZbArena(Vector3 px) => new Vector3(ZbHome.X + px.x, ZbHome.Y + px.y, Mathf.Max(1f, px.z));
+        static Vector3 ZbArena(Vector3 px) { V2 q = ZbHome + BarMocks.XY(px); return new Vector3(q.X, q.Y, Mathf.Max(1f, px.z)); }
 
         /// The gun's up: it turns over with the barrels, right round if they do.
         static Vector3 ZbUp(float round, float up) { round *= Mathf.Deg2Rad; up *= Mathf.Deg2Rad; return new Vector3(-Mathf.Sin(up) * Mathf.Cos(round), -Mathf.Sin(up) * Mathf.Sin(round), Mathf.Cos(up)); }
@@ -642,7 +650,7 @@ namespace Arena
                 Vector3 at = ZbArena(h.At); int seed = (int)(h.T * 977f + h.At.y); V2 c = new V2(at.x, at.y);
                 oaCol = h.Gold ? OaGold : ZbCyan;
                 EfBegin(c, Mathf.Max(6f, at.z));
-                switch (h.Kind) { case 'h': OaHit(at, h.Dir, h.Size, a, seed, glow); break; case 'b': OaStop(at, h.Dir, a, seed, glow); break; case 's': ZbSlam(c, h.Size, a, seed, glow); break; default: OaWave(c, h.Size, a, glow); break; }
+                switch (h.Kind) { case 'h': OaHit(at, h.Dir + ZbTurn, h.Size, a, seed, glow); break; case 'b': OaStop(at, h.Dir + ZbTurn, a, seed, glow); break; case 's': ZbSlam(c, h.Size, a, seed, glow); break; default: OaWave(c, h.Size, a, glow); break; }
                 EfEnd();
             }
         }
