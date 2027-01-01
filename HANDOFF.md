@@ -370,7 +370,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Wolf Whistle's rework mockups:** `Tools/Preview/wolfmock.sh <every> [<look> ...]` (`today notes point run ride ring howl fetch`): each as a video and a sheet; the picks (`point`, `howl`) are in the game: `Tools/Preview/wolfclip.sh <every> [sweep] [one] [alt]`, through the real game (`Docs/WolfWhistleRework.md`).
 - **Pick pages:** `python3 Tools/PickPage/build.py <spec.json>` turns rendered clips or stills into the owner's comment-and-pick page (a chain builder for combo weapons); `node Tools/PickPage/check.js` checks it in a browser. `Tools/PickPage/README.md`.
 - **The Acupuncture Needles:** `Tools/Preview/needleclip.sh <every> [fire] [mate] [alt]`: the real game, each as a video and a sheet. The rework's mockups: `needlemock.sh <every> <look> ...` (`pin stitch moxa` Fire, `gates doll cup vein shadow` Alt; `Docs/NeedlesRework.md`).
-- **The Needle Swarm's rework mockups:** `Tools/Preview/swarmmock.sh <every> <look> ...` (`wings screw flock` Fire, `storm lance maiden maw lotus` Alt, `today today-alt` the real game; `Docs/NeedleSwarmRework.md`).
+- **The Needle Swarm:** `Tools/Preview/swarmclip.sh <every> [fire] [alt]`: the real game, each as a video and a sheet. The rework's mockups: `Tools/Preview/swarmmock.sh <every> <look> ...` (`wings screw flock` Fire, `storm lance maiden maw lotus` Alt, `today today-alt` the real game; `Docs/NeedleSwarmRework.md`).
 - **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
 - **The Ofuda's rework mockups:** `Tools/Preview/ofudamock.sh <every>[,<from>,<to>] <move> ...` (`cling serpent rope gate doll seal today today-alt`): each as a video and a sheet; the last two are played by the game (`Docs/OfudaRework.md`).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet. The mockups they were picked from: `thugmock.sh` (`today throw combo rush break`; needs `bpy`), `Docs/ThugRework.md`.
@@ -482,7 +482,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   Hammers in flight and an electrified enemy arcing), `BOULDER=<draw secs>` (the Golem Staff charging, with its
   landing marker, and boulders in flight), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
   Shuriken, Chain Light, Sanguine Orb coating, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4
-  bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's tendrils, wraps and Alt fan), `HOOK=<piece 1 to 6>,<s into it>` (a Kusarigama's string, 6: its Dragnet). Env flags: `KNIGHT=<weapon>`,
+  bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's Murmuration and Iron Maiden), `HOOK=<piece 1 to 6>,<s into it>` (a Kusarigama's string, 6: its Dragnet). Env flags: `KNIGHT=<weapon>`,
   `POSE=1`, `THRUST=<0..1>`, `BOW=<draw>`, `MASTERY=1`, `KIT=n` with mode `kitgrid` (every role and weapon of a class,
   drawn big), `NINJA=<weapon>` / `BLOOD=<weapon>` (like `KNIGHT=`), `MOUSE=x,y`, `AIMLINE=<px>` (mouse that far from
   you, with the aim line), `SOLO=1`, `INFO=1` (open the lobby's "!" connection popup), `BG=n` (also in `hud`: the

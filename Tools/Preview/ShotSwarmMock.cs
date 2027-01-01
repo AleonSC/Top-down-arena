@@ -111,7 +111,7 @@ namespace Arena {
     static NwAt NwTo(Vector3 p, Vector3 d, float k, float aim, float hold = 0f, float s = 1.25f, float hot = 0f, float a = 1f) => new NwAt { P = p, D = d, K = k, Aim = aim, Hold = hold, S = s, Hot = hot, A = a };
     static NwAt NwMix(NwAt a, NwAt b, float u) => u <= 0f ? a : u >= 1f ? b : new NwAt { P = Vector3.Lerp(a.P, b.P, u), D = Vector3.Lerp(a.D, b.D, u), K = Mathf.Lerp(a.K, b.K, u), Aim = Mathf.Lerp(a.Aim, b.Aim, u), Hold = Mathf.Lerp(a.Hold, b.Hold, u), S = Mathf.Lerp(a.S, b.S, u), Hot = Mathf.Lerp(a.Hot, b.Hot, u), A = Mathf.Lerp(a.A, b.A, u) };
     static Vector3 NwMe(float t, float z) { V2 b = NwWay(t); return Nw(b.X, b.Y, z); }
-    /// The ring, as the game flies it (NeedleSwarmLook.cs), a little deeper.
+    /// The ring, as the game flies it (SwarmMoves.cs), a little deeper.
     static NwAt NwRing(int i, float t, float k = 62f) {
       float r = 24f + 50f * (RoH(i) + RoH(i + 211) + RoH(i + 431)) / 3f, w = 2.4f * Mathf.Sqrt(48f / r) * (0.88f + 0.24f * RoH(i + 617)), a = RoH(i + 809) * MathX.Tau + t * w; V2 d = V2.FromAngle(a) * (r + 5f * Mathf.Sin(t * 1.7f + i)); Vector3 me = NwMe(t, 0f);
       return NwTo(new Vector3(me.x + d.X, me.y + d.Y, 20f + 12f * (RoH(i + 1013) - 0.5f) + 7f * Mathf.Sin(a + t * 0.8f + i * 0.01f)), new Vector3(-d.Y, d.X, 0f), k, 0.2f);

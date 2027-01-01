@@ -1,10 +1,10 @@
 # Needle Swarm rework
 
-**Status: mockups, waiting for the owner's pick** (one Fire, one Alt) on the [pick page](https://claude.ai/artifact/EEvthzCckbDnWuY6tTnXKf). Nothing is in the game yet. Mockups: `Tools/Preview/swarmmock.sh` (`ShotSwarmMock.cs`).
+**Status: built** (protocol 674): the owner picked `flock` Murmuration (Fire) and `maiden` Iron Maiden (Alt) on the [pick page](https://claude.ai/artifact/EEvthzCckbDnWuY6tTnXKf). How they work in the game: `Docs/NeedleSwarm.md`; clips: `Tools/Preview/swarmclip.sh`. The other looks stay as mockups: `Tools/Preview/swarmmock.sh` (`ShotSwarmMock.cs`).
 
 The owner asked (Jan 1): "can you mockup reworks of the weapon: needle storm, i want an alt attack". Read as the DPS Hemomancer's **Needle Swarm**. The Alt is the main wish; the Fires are offered beside it, and today's Fire can stay.
 
-## Today
+## Before the rework
 
 - The swarm: 160 blood needles circle you and block bullets. Spent ones are siphoned back, 32 a second at 0.14% of max health each (`Docs/NeedleSwarm.md`).
 - Fire (held): tendrils reach 260 px and wrap enemies, up to 30 needles in each at 4 damage a second, 50% slower, a bleed stack every half second.

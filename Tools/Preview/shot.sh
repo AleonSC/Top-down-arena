@@ -192,7 +192,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # GOLEM=<s since cast> GOLCOATS=<n> GOLPUNCH=<n.swing> GOLFX=shed|collapse|clot GOLFXT=<s> (the Tank Hemomancer's Blood Golem: gathering, standing, punching, shedding, bursting; mode hud; BloodGolemLook.cs).
 # COLOSSUS=<s since cast> COLWIND=<0-1> COLEND=<s> (the Tank Elementalist's Stone Colossus: rising, standing, slamming, crumbling; mode hud; StoneColossusLook.cs).
 # BLOODBATH=<s since the cast> (the Tank Hemomancer's Bloodbath pool, wading enemies and heal numbers; BATHMASTERED=1 for 220 px; mode hud, 2 players).
-# NEEDLESWARM=<s held> NSALT=<s> (the DPS Hemomancer's Needle Swarm: Fire held on a grunt, tendrils growing and wrapping, shots breaking needles; NSALT the Alt's fan; ShotNeedleSwarm.cs; mode hud).
+# NEEDLESWARM=<s held> NSALT=<s> (the DPS Hemomancer's Needle Swarm: Murmuration held on a grunt, shots breaking needles; NSALT the Iron Maiden; ShotNeedleSwarm.cs; mode hud; as a video: swarmclip.sh).
 # BLOODWALL=<s> BWCLOCK=<s> (the tank Hemomancer laying a Blood Wall, ShotBloodWall.cs; mode hud, 2 players).
 # CAST="Poison Dart" DARTKILL=<s> (its target dies that long after the cast, so the poison spreads; CASTT after it shows the globs).
 # CLOT=<draw s> (the Gore Mortar charging, clots in flight, a wet pool and a congealed one; mode hud).

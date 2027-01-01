@@ -1,44 +1,51 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The DPS Hemomancer's Needle Swarm (WeaponId.NeedleSwarm, the 1st weapon; replaced Blood Bolts; Docs/NeedleSwarm.md, mockup
-    /// Docs/Mockups/needle-swarm.html). A thick ring of blood needles circles you all the time (Player.NsCount, replicated); every
-    /// screen flies the needles themselves from that count and the tendrils (Game/NeedleSwarmLook.cs).
+    /// The DPS Hemomancer's Needle Swarm (WeaponId.NeedleSwarm, the 1st weapon; Docs/NeedleSwarm.md, its rework picked from Docs/NeedleSwarmRework.md).
+    /// A thick ring of blood needles circles you all the time (Player.NsCount, replicated); every screen flies the needles themselves
+    /// (Game/Views/Models/SwarmMoves.cs).
     ///   The swarm: full and free when the weapon comes out. A missing needle is siphoned out of you at NsRate a second for NsCost of
     ///     your max health each (PayHealth), never while you're under NsFloor. An enemy shot coming in through the ring stops on a
     ///     needle and breaks it (NsBlocks, in Combat.cs ShieldsStop; red aimed shots go through). Going down loses the swarm.
-    ///   Fire, held: a tendril grows (NsGrow px/s) from the ring to the enemy nearest your cursor within NsReach. Let go before it
-    ///     arrives and it pulls back. Once it arrives it wraps the enemy in a spinning ring (Player.NsBound needles, up to NsWrapMax) for
-    ///     good: each wrapped needle cuts for the weapon's Damage a second, slows it NsSlow, and every NsBleedEvery adds a bleed stack
-    ///     (the stack that fills its bleed bursts it, NeedleBleed). It lets go when the enemy dies or gets NsLetGo x the reach away.
-    ///     Holding on, once it has wrapped, the next enemy nearest the cursor gets the next tendril: NsTendrils at once.
-    ///   Alt (Msg.WeaponDash, WeaponAlt.Needles): NsBurst needles leave the ring as a fan of needles at your aim (Defs.BloodShot), NsBurstCd.
-    ///   Extra projectiles: +NsPerExtra needles in the swarm, +NsWrapPerExtra wrapped round each enemy, cutting NsCutPerExtra harder, +4 in the burst.
+    ///   Fire, held, is Murmuration: three needles in four fly out as one flock (Player.NsFlock, replicated) to your cursor, up to the weapon's Reach away,
+    ///     and loop back and forth over it, a lap every FlockLap. Everything within FlockRadius of its way takes the weapon's Damage and a bleed
+    ///     stack on each pass (the stack that fills its bleed bursts it, NeedleBleed). Let go and it comes home.
+    ///   Alt is the Iron Maiden (Msg.WeaponDash, WeaponAlt.IronMaiden, MaidenCd): the whole swarm shuts as a cage round your cursor, every point inward. Who is
+    ///     in it at MaidenGrip is held; at MaidenShut the needles go through them (MaidenDmg) and hold them up; at MaidenBack they go back
+    ///     through (MaidenDmg again) and throw them out. Heavies and bosses take the damage but aren't moved or held. You can walk meanwhile; Fire waits.
+    ///   Under NsThin of a full swarm both hit for less. Extra projectiles: +NsPerExtra needles in the swarm, hitting NsCutPerExtra harder.
     public partial class Game
     {
-        public const int NsBase = 160, NsPerExtra = 20, NsTendrils = 3, NsWrap = 30, NsWrapPerExtra = 5, NsBurst = 24;
-        public const float NsCutPerExtra = 0.1f;  // each extra projectile: wrapped needles cut 10% harder
+        public const int NsBase = 160, NsPerExtra = 20;
+        public const float NsCutPerExtra = 0.1f, NsThin = 0.5f;
         public const float NsCost = 0.0014f, NsRate = 32f, NsFloor = HemoFloor;      // health per needle (of max), needles a second, no siphon below
-        public const float NsInner = 22f, NsOuter = 72f, NsEdge = 46f;          // the ring's band round you; where tendrils leave it
-        public const float NsReach = 260f, NsLetGo = 1.5f, NsGrow = 140f, NsRetract = 3f, NsWrapRate = 26f, NsShare = 0.45f;
-        public const float NsSlow = 0.5f, NsTick = 0.2f, NsBleedEvery = 0.5f, NsBleedHit = 9f, NsBlockFull = 0.35f;
-        public const float NsBurstDmg = 14f, NsBurstSpeed = 900f, NsBurstLife = 0.45f, NsBurstFan = 0.02f, NsBurstCd = 2.5f;
-        public static readonly Rgba NsBlood = new Rgba(0.76f, 0.08f, 0.18f);
+        public const float NsOuter = 72f, NsBlockFull = 0.35f, NsBleedHit = 9f;      // the ring's edge; this much of a swarm round you blocks every shot; the bleed each cut adds
+        public const float FlockShare = 0.75f, FlockReach = 420f, FlockRadius = 36f, FlockSpeed = 820f;  // what flies out; the cut either side of its way; how fast it follows the cursor
+        public const float FlockLap = 0.7f, FlockLong = 84f, FlockWide = 38f, FlockTurn = 0.9f, FlockAgain = 0.3f, FlockWing = 0.28f, FlockBehind = 0.085f;  // s a lap; its loop's half length and width; rad the loop turns a lap; s before the same enemy is cut again; s it takes to get up to speed; s behind its head that it cuts, where the needles are thick
+        public const float MaidenCd = 10f, MaidenReach = 420f, MaidenRadius = 104f, MaidenDmg = 80f;
+        public const float MaidenGrip = 0.5f, MaidenShut = 1f, MaidenBack = 1.38f, MaidenTime = 2.5f, MaidenBusy = 1.75f;  // s after the press; the whole move; until Fire may go on
+        const float MaidenDraw = 0.16f, MaidenClose = 0.5f, MaidenThrow = 46f, MaidenAir = 0.6f, MaidenStun = 0.9f;
+        public const int NsFxBreak = 0, NsFxMaiden = 1, NsFxCut = 2, NsFxPierce = 3, NsFxShut = 4, NsFxBack = 5;  // FxKind.NeedleSwarm's Pos2.Y
+        public static readonly Rgba NsBlood = new Rgba(0.84f, 0.05f, 0.14f);
 
         /// How many needles a full swarm holds.
         public int NsMax(Player p) => NsBase + NsPerExtra * ExtraShots(p);
 
-        /// How far tendril k has to grow to reach its enemy: from the ring's edge to the enemy's middle.
-        public static float NsSpan(V2 from, V2 enemy) => Math.Max(1f, from.DistanceTo(enemy) - NsEdge);
+        /// How hard its moves hit, for one that says `dmg`.
+        float NsHit(Player p, float dmg) => dmg * p.Stats.DmgMult * (1f + NsCutPerExtra * ExtraShots(p)) * Math.Min(1f, p.NsCount / (NsMax(p) * NsThin));
 
-        /// How many needles tendril k may wrap round its enemy with this many tendrils out.
-        public static int NsWrapCap(int count, int tendrils, int wrap = NsWrap) => Math.Min(wrap, (int)(count * NsShare / Math.Max(1, tendrils)));
+        /// How many of its needles are round it now: most are away in the flock, all of them in the cage.
+        static float NsHome(Player p) => p.MaidenT > 0f ? 0f : p.FlockT > 0f ? p.NsCount * (1f - FlockShare) : p.NsCount;
 
-        /// How many needles one tendril wraps round its enemy at most: NsWrap, +NsWrapPerExtra per extra projectile.
-        public int NsWrapMax(Player p) => NsWrap + NsWrapPerExtra * ExtraShots(p);
+        public static float FlockRadiusOf(Player p) => FlockRadius * AreaMult(p);
+        public static float MaidenRadiusOf(Player p) => MaidenRadius * AreaMult(p);
 
-        /// Host, every tick the Needle Swarm is out and you're up: the siphon, the tendrils, the wrapped enemies.
+        /// Your cursor, as far out as the swarm goes.
+        public static V2 NsGoal(Player p, V2 aimAt, float reach) => p.Pos + (aimAt - p.Pos).LimitLength(reach * p.Stats.ShotSpeedMult);
+
+        /// Host, every tick the Needle Swarm is out and you're up: the siphon, the flock, the cage.
         void TickNeedleSwarm(Player p, float dt)
         {
             int max = NsMax(p);
@@ -48,21 +55,10 @@ namespace Arena
                 p.NsCount = max;  // a full swarm when the weapon comes out
             }
             NsSiphon(p, max, dt);
-            p.NsBurstCd = Math.Max(0f, p.NsBurstCd - dt);
-            bool firing = p.Firing && !p.ParryActive && p.StunT <= 0f && State != MatchState.GameOver;
-            int out_ = 0;
-            bool growing = false;
-            for (int k = 0; k < NsTendrils; k++)
-                if (p.NsTen[k] != 0)
-                {
-                    out_++;
-                    growing |= p.NsBound[k] == 0;
-                }
-            if (firing && out_ < NsTendrils && !growing)
-                NsReachOut(p);  // one tendril grows at a time: the next starts once this one has wrapped its enemy
-            for (int k = 0; k < NsTendrils; k++)
-                if (p.NsTen[k] != 0)
-                    NsStepTendril(p, k, firing, dt);
+            p.MaidenCool = Math.Max(0f, p.MaidenCool - dt);
+            if (p.MaidenT > 0f)
+                TickMaiden(p, dt);
+            TickFlock(p, p.Firing && p.NsCount > 0 && p.MaidenT <= 0f && !p.ParryActive && p.StunT <= 0f && State != MatchState.GameOver, dt);
         }
 
         void NsSiphon(Player p, int max, float dt)
@@ -87,111 +83,164 @@ namespace Arena
             }
         }
 
-        /// Fire held: a tendril starts for the enemy nearest the cursor, within reach, that no tendril holds yet.
-        void NsReachOut(Player p)
+        // --- Murmuration ------------------------------------------------------------------------------------------------
+
+        /// Where on its loop the flock is, `t` s into it, seen from the loop's middle: a figure of eight that slowly turns.
+        static V2 FlockLoop(float t, float way)
         {
-            Enemy best = null;
-            float bd = float.MaxValue;
-            var snap = SnapFoes(p.Id);
-            foreach (var e in snap)
+            float a = MathX.Tau * t / FlockLap;
+            V2 along = V2.FromAngle(way + FlockTurn * t / FlockLap);
+            return along * (FlockLong * (float)Math.Sin(a)) + along.Orthogonal() * (FlockWide * (float)Math.Sin(2f * a));
+        }
+
+        void TickFlock(Player p, bool flies, float dt)
+        {
+            if (!flies)
             {
-                if (!Targetable(e) || !e.Pos.WithinReach(p.Pos, NsReach + e.Radius) || NsHolds(p, e.Id))
+                p.FlockT = 0f;
+                p.FlockWas.Clear();
+                p.FlockCut.Clear();
+                return;
+            }
+            V2 goal = NsGoal(p, p.AimAt, p.Weapon.Reach);
+            if (p.FlockT <= 0f)
+            {
+                p.FlockMid = p.NsFlock = p.Pos;
+                p.FlockWay = (goal - p.Pos).Length > 4f ? (goal - p.Pos).Angle : p.Aim;
+                BroadcastSound(Sfx.SwarmFly);
+                p.Run.ShotsFired++;
+            }
+            p.FlockWas.Enqueue(p.NsFlock);
+            p.FlockT += dt;
+            float wing = Math.Min(1f, p.FlockT / FlockWing);
+            p.FlockMid += (goal - p.FlockMid).LimitLength(FlockSpeed * p.Stats.ShotSpeedMult * (0.25f + 0.75f * wing) * dt);
+            p.NsFlock = p.FlockMid + FlockLoop(p.FlockT, p.FlockWay) * wing;
+            V2 was = p.FlockWas.Peek();
+            while (p.FlockWas.Count > 1 && p.FlockWas.Count * dt > FlockBehind)
+                p.FlockWas.Dequeue();
+            V2 at = p.FlockWas.Peek(), way = (at - was).Normalized();
+            float dmg = NsHit(p, p.Weapon.Damage), r = FlockRadiusOf(p);
+            bool cut = false;
+            foreach (var e in AllFoes(by: p.Id))
+            {
+                float last;
+                if (!Targetable(e) || NsOffPath(e.Pos, was, at) > r + e.Radius || p.FlockCut.TryGetValue(e.Id, out last) && p.FlockT - last < FlockAgain)
                     continue;
-                float d = e.Pos.DistanceSq(p.AimAt);
-                if (d < bd)
-                {
-                    bd = d;
-                    best = e;
-                }
+                p.FlockCut[e.Id] = p.FlockT;
+                cut = true;
+                NsCut(p, e, dmg, way, NsFxCut);
             }
-            Free(snap);
-            if (best == null)
-                return;
-            for (int k = 0; k < NsTendrils; k++)
-                if (p.NsTen[k] == 0)
-                {
-                    p.NsTen[k] = best.Id;
-                    p.NsLen[k] = 0f;
-                    p.NsBound[k] = 0;
-                    p.NsWrapAcc[k] = p.NsHurtT[k] = p.NsBleedT[k] = 0f;
-                    BroadcastSound(Sfx.NeedleReach);  // a tendril starts out (SpellWeaponSoundBank.cs)
-                    return;
-                }
-        }
-
-        bool NsHolds(Player p, int enemyId)
-        {
-            for (int k = 0; k < NsTendrils; k++)
-                if (p.NsTen[k] == enemyId)
-                    return true;
-            return false;
-        }
-
-        void NsStepTendril(Player p, int k, bool firing, float dt)
-        {
-            Enemy e;
-            if (!Enemies.TryGetValue(p.NsTen[k], out e) || !Targetable(e) || !e.Pos.WithinReach(p.Pos, NsReach * NsLetGo + e.Radius))
+            if (cut)
             {
-                NsLetGoOf(p, k);
-                return;
-            }
-            float span = NsSpan(p.Pos, e.Pos);
-            if (p.NsBound[k] == 0 && p.NsLen[k] < span)
-            {
-                if (!firing)
-                {
-                    if ((p.NsLen[k] -= NsGrow * NsRetract * dt) <= 0f)
-                        NsLetGoOf(p, k);  // let go of Fire before it got there: it pulls back in
-                    return;
-                }
-                p.NsLen[k] = Math.Min(span, p.NsLen[k] + NsGrow * dt);
-                if (p.NsLen[k] < span)
-                    return;
-            }
-            p.NsLen[k] = span;  // there: it follows the enemy now
-            int tendrils = 0;
-            for (int j = 0; j < NsTendrils; j++)
-                if (p.NsTen[j] != 0)
-                    tendrils++;
-            int cap = NsWrapCap(p.NsCount, tendrils, NsWrapMax(p));
-            p.NsWrapAcc[k] += NsWrapRate * dt;
-            while (p.NsWrapAcc[k] >= 1f && p.NsBound[k] < cap)
-            {
-                p.NsWrapAcc[k] -= 1f;
-                p.NsBound[k]++;
-            }
-            p.NsWrapAcc[k] = Math.Min(p.NsWrapAcc[k], 1f);
-            if (p.NsBound[k] > cap)
-                p.NsBound[k] = cap;
-            if (p.NsBound[k] <= 0)
-                return;
-            Slow(e, NsTick + 0.05f, NsSlow);
-            if ((p.NsHurtT[k] += dt) >= NsTick)
-            {
-                p.NsHurtT[k] -= NsTick;
-                WeaponHurt(e, p.NsBound[k] * p.Weapon.Damage * NsTick * p.Stats.DmgMult * (1f + NsCutPerExtra * ExtraShots(p)), p.Id);
+                BroadcastSound(Sfx.SwarmCut);
                 p.Run.ShotsHit++;
             }
-            if ((p.NsBleedT[k] += dt) >= NsBleedEvery && Targetable(e))
-            {
-                p.NsBleedT[k] -= NsBleedEvery;
-                NeedleBleed(p, e, NsBleedHit * p.Stats.DmgMult);  // Hemomancer.cs
-            }
         }
 
-        void NsLetGoOf(Player p, int k)
+        static float NsOffPath(V2 q, V2 a, V2 b)
         {
-            p.NsTen[k] = 0;
-            p.NsLen[k] = 0f;
-            p.NsBound[k] = 0;
+            V2 d = b - a;
+            float l = d.LengthSq;
+            return q.DistanceTo(l < 1e-4f ? a : a + d * Math.Max(0f, Math.Min(1f, (q - a).Dot(d) / l)));
         }
 
-        /// Combat.cs ShieldsStop: does an enemy shot coming in through p's ring stop on a needle? A thin swarm lets some through.
+        /// Needles through `e`, going `way`.
+        void NsCut(Player p, Enemy e, float dmg, V2 way, int fx)
+        {
+            BroadcastFx(FxKind.NeedleSwarm, e.Pos, new V2(p.Id, fx), NsBlood, way.Angle, 0.36f, Sfx.None);
+            WeaponHurt(e, dmg, p.Id);
+            ModHit(e, p.Id, dmg, Defs.BloodShot, way);
+            if (Targetable(e))
+                NeedleBleed(p, e, NsBleedHit * p.Stats.DmgMult);  // Hemomancer.cs
+        }
+
+        // --- Iron Maiden --------------------------------------------------------------------------------------------------
+
+        void HostMaiden(Player p, V2 aimAt)
+        {
+            if (AltBlocked(p, WeaponId.NeedleSwarm, 0f) || p.MaidenCool > 0f || p.MaidenT > 0f || p.NsCount <= 0 || p.SwallowT > 0f || p.ParryActive)
+                return;
+            p.MaidenCool = MaidenCd;
+            p.MaidenT = 0.0001f;
+            p.MaidenAt = NsGoal(p, aimAt, MaidenReach);
+            p.Run.ShotsFired++;
+            BroadcastFx(FxKind.NeedleSwarm, p.MaidenAt, new V2(p.Id, NsFxMaiden), NsBlood, MaidenRadiusOf(p), MaidenTime, Sfx.MaidenCage);
+        }
+
+        void TickMaiden(Player p, float dt)
+        {
+            float was = p.MaidenT, t = p.MaidenT += dt;
+            if (was < MaidenGrip && t >= MaidenGrip)
+                foreach (var e in MaidenHolds(p))
+                    if (!StaysDown(e))  // shut in: they can't get out, and are drawn together
+                    {
+                        Stun(e, MaidenBack - MaidenGrip + 0.1f);
+                        Shove(e, (p.MaidenAt - e.Pos) * MaidenDraw);
+                    }
+            if (was < MaidenShut && t >= MaidenShut)
+                MaidenThrough(p, false);
+            if (was < MaidenBack && t >= MaidenBack)
+                MaidenThrough(p, true);
+            if (t >= MaidenBusy)
+                p.MaidenT = 0f;
+        }
+
+        List<Enemy> MaidenHolds(Player p)
+        {
+            var held = new List<Enemy>();
+            foreach (var e in FoesInCircle(p.MaidenAt, MaidenRadiusOf(p), by: p.Id))
+                if (Targetable(e))
+                    held.Add(e);
+            return held;
+        }
+
+        /// The needles go through the cage: in, and (`back`) out again.
+        void MaidenThrough(Player p, bool back)
+        {
+            BroadcastFx(FxKind.NeedleSwarm, p.MaidenAt, new V2(p.Id, back ? NsFxBack : NsFxShut), NsBlood, MaidenRadiusOf(p), 0.3f, back ? Sfx.MaidenBack : Sfx.MaidenShut);
+            float dmg = NsHit(p, MaidenDmg);
+            var held = MaidenHolds(p);
+            foreach (var e in held)
+            {
+                V2 out_ = AwayFrom(e.Pos, p.MaidenAt, V2.FromAngle(e.Id * 2.4f));
+                NsCut(p, e, dmg, back ? out_ : out_ * -1f, NsFxPierce);
+                if (StaysDown(e) || e.Hp <= 0f)
+                    continue;
+                Launch(e, back ? MaidenAir : MaidenBack - MaidenShut + 0.05f, again: true);
+                Stun(e, back ? MaidenStun : MaidenBack - MaidenShut + 0.1f);
+                Shove(e, back ? out_ * MaidenThrow : (p.MaidenAt - e.Pos) * MaidenClose);
+            }
+            if (held.Count > 0 && !back)
+                p.Run.ShotsHit++;
+        }
+
+        /// Your own game: Alt was pressed with the Needle Swarm (the host checks the rest).
+        bool LocalMaiden(Player me, bool pressed, V2 aimAt)
+        {
+            if (me.Weapon.Id != WeaponId.NeedleSwarm)
+                return false;
+            if (!pressed || me.MaidenCool > 0f || me.NsCount <= 0 || me.Downed || me.StunT > 0f || me.Parrying)
+                return true;
+            if (IsHost)
+                HostWeaponDash(MyId, WeaponAlt.IronMaiden, aimAt);
+            else
+            {
+                var w = Proto.Begin(Msg.WeaponDash);
+                w.Write(WeaponAlt.IronMaiden);
+                w.Write(aimAt);
+                session.SendToHost(Proto.End(w));
+            }
+            return true;
+        }
+
+        // --- The ring ---------------------------------------------------------------------------------------------------------
+
+        /// Combat.cs ShieldsStop: does an enemy shot coming in through p's ring stop on a needle? A thin ring lets some through.
         bool NsBlocks(Player p, Bullet b)
         {
-            if (p.Weapon.Id != WeaponId.NeedleSwarm || p.NsCount <= 0 || !Enters(b, p, NsOuter))
+            if (p.Weapon.Id != WeaponId.NeedleSwarm || NsHome(p) < 1f || !Enters(b, p, NsOuter))
                 return false;
-            float thick = p.NsCount / (NsMax(p) * NsBlockFull);
+            float thick = NsHome(p) / (NsMax(p) * NsBlockFull);
             return thick >= 1f || sideRng.NextDouble() < thick;
         }
 
@@ -199,85 +248,59 @@ namespace Arena
         void NsBlockHit(Player p, Bullet b)
         {
             p.NsCount--;
-            BroadcastFx(FxKind.NeedleSwarm, b.Pos, new V2(p.Id, 0f), Defs.BulletColor(b.Kind), b.Radius, 0.35f, Sfx.None);
-        }
-
-        /// Alt: NsBurst needles leave the ring as a fan at your aim.
-        void HostNeedleBurst(Player p, V2 aimAt)
-        {
-            if (p.Weapon.Id != WeaponId.NeedleSwarm || p.Downed || p.StunT > 0f || p.NsBurstCd > 0f || State == MatchState.GameOver)
-                return;
-            int n = Math.Min(p.NsCount, NsBurst + 4 * ExtraShots(p));
-            if (n <= 0)
-                return;
-            V2 to = aimAt - p.Pos;
-            float aim = to.Length > 4f ? to.Angle : p.Aim;
-            p.NsCount -= n;
-            p.NsBurstCd = NsBurstCd;
-            float dmg = NsBurstDmg * p.Stats.DmgMult;
-            for (int i = 0; i < n; i++)
-            {
-                float a = Fanned(aim, i, n, NsBurstFan), out_ = NsInner + (NsOuter - NsInner) * ((i * 7) % n) / n;
-                SpawnBullet(Defs.BloodShot, p.Pos + V2.FromAngle(a) * out_, V2.FromAngle(a) * NsBurstSpeed * (0.9f + 0.2f * ((i * 5) % n) / n), 0f, NsBurstLife, dmg, p.Id);
-            }
-            p.Run.ShotsFired += n;
-            BroadcastFx(FxKind.NeedleSwarm, p.Pos + V2.FromAngle(aim) * NsEdge, new V2(p.Id, 1f), NsBlood, n, 0.3f, Sfx.NeedleSpray);
+            BroadcastFx(FxKind.NeedleSwarm, b.Pos, new V2(p.Id, NsFxBreak), Defs.BulletColor(b.Kind), b.Radius, 0.35f, Sfx.None);
         }
 
         /// Is there anything of a swarm to clear (ClearNeedleSwarm)?
-        static bool NsAny(Player p) => p.NsCount != 0 || p.NsReady && p.Weapon.Id != WeaponId.NeedleSwarm || p.NsTen[0] != 0 || p.NsTen[1] != 0 || p.NsTen[2] != 0;
+        static bool NsAny(Player p) => p.NsCount != 0 || p.NsReady && p.Weapon.Id != WeaponId.NeedleSwarm || p.FlockT > 0f || p.MaidenT > 0f;
 
         /// Off when you go down or put it away: the swarm falls apart.
         void ClearNeedleSwarm(Player p)
         {
             p.NsCount = 0;
-            p.NsAcc = p.NsPaid = p.NsPaidT = 0f;
-            for (int k = 0; k < NsTendrils; k++)
-                NsLetGoOf(p, k);
+            p.NsAcc = p.NsPaid = p.NsPaidT = p.FlockT = p.MaidenT = 0f;
+            p.FlockWas.Clear();
+            p.FlockCut.Clear();
             if (p.Weapon.Id != WeaponId.NeedleSwarm)
                 p.NsReady = false;  // (taken out again later, it comes back full)
-        }
-
-        /// Your own game: Alt was pressed with the Needle Swarm (the host checks the rest).
-        bool LocalNeedleBurst(Player me, bool pressed, V2 aimAt)
-        {
-            if (me.Weapon.Id != WeaponId.NeedleSwarm || !pressed)
-                return false;
-            if (me.NsBurstCd <= 0f && me.NsCount > 0)
-            {
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Needles, aimAt);
-                else
-                {
-                    var w = Proto.Begin(Msg.WeaponDash);
-                    w.Write(WeaponAlt.Needles);
-                    w.Write(aimAt);
-                    session.SendToHost(Proto.End(w));
-                }
-            }
-            return true;
         }
 
         // --- Network: the player's Needle Swarm fields (SyncPlayer) ---
 
         void SyncNeedleSwarm(NetSync s, Player p)
         {
-            s.Short(ref p.NsCount);  // the Needle Swarm
-            s.Float(ref p.NsBurstCd);
-            for (int k = 0; k < Game.NsTendrils; k++)
-            {
-                s.Int(ref p.NsTen[k]);
-                s.Float(ref p.NsLen[k]);
-                s.Byte(ref p.NsBound[k]);
-            }
+            s.Short(ref p.NsCount);
+            s.Float(ref p.MaidenCool);
+            s.Float(ref p.FlockT);
+            if (p.FlockT > 0f)
+                s.Vec(ref p.NsFlock);
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): a fan of needles at a pack ahead, while the swarm is thick enough to spare them
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): the cage round two enemies together, or something big, while the swarm is thick enough.
         static bool NeedleSwarmBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
             var e = v.ShootAt;
-            return !late && e != null && v.ShootD < 320f && me.NsBurstCd <= 0f && me.NsCount > g.NsMax(me) * 0.6f && g.Tap(g.EnemiesNear(e.Pos, 120f) >= 2 || e.Def.IsBoss, 1f);
+            if (late || e == null || v.ShootD > MaidenReach || !g.Tap(me.MaidenCool <= 0f && me.NsCount > g.NsMax(me) * NsThin && (Heavy(e) || g.EnemiesNear(e.Pos, MaidenRadius) >= 2), 1f))
+                return false;
+            aimAt = e.Pos;
+            return true;
         }
+    }
+
+    public partial class Player
+    {
+        public int NsCount;                        // needles in the swarm (replicated)
+        public bool NsReady;                       // host only: the swarm was filled when the weapon came out
+        public float NsAcc, NsPaid, NsPaidT;       // host only: the siphon's part-needle, the health it cost lately and that spurt's clock
+        public float FlockT;                       // Murmuration: how long the flock has been out, 0 home (replicated)
+        public V2 NsFlock;                         // Murmuration: where its head is (replicated while it's out)
+        public V2 FlockMid;                        // host only: the middle of its loop
+        public readonly Queue<V2> FlockWas = new Queue<V2>();  // host only: where its head was lately
+        public float FlockWay;                     // host only: the way the loop lay at first
+        public readonly Dictionary<int, float> FlockCut = new Dictionary<int, float>();  // host only: when (FlockT) it last cut each enemy
+        public float MaidenCool;                   // Iron Maiden: its cooldown (replicated)
+        public float MaidenT;                      // host only: how far into it, 0 none
+        public V2 MaidenAt;                        // host only: the middle of the cage
     }
 }
