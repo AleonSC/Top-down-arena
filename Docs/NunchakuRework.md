@@ -14,7 +14,7 @@ Today's Alt already changes stance, but it does nothing on the way and the Twin 
 | **Windmill** | pale wind, both chucks spinning as wheels between blows | holding ground: swats shots, and each swat loads the finisher |
 
 ## Mockup: the pick page
-<PAGE>: the whole flow on top with today's beside it, the Storm chain (edit it), the switch (pick one), the Windmill
+<https://claude.ai/artifact/LZ9xj7c3QbAgmr7vUWUgpy>: the whole flow on top with today's beside it, the Storm chain (edit it), the switch (pick one), the Windmill
 chain (edit it). Picks are in the page's db, collection `picks`: `chain-storm`, `chain-windmill`, and `whirl`, `noose`, `rotor` or `normal`.
 Clips: `Tools/Preview/nunmock.sh 1 <name>=<move>[+<move>...] ...`; the whole flow is
 `flow=snap+coil+drum+clap+whirl-in+saw+gate+cross+link+burst-out`. Numbers are first guesses.
