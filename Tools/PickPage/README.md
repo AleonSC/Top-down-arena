@@ -19,6 +19,8 @@ node Tools/PickPage/check.js                  # browser check of the builder and
                            { "id": "rise", "name": "Rising Cut", "file": "axe-rise.mp4", "replaces": "bash" } ] } ] }
 ```
 
+- `order` (optional): the page from top to bottom, every section by its id and every chain as `chain-<id>`, e.g. `["watch", "chain-valor", "switch"]`.
+  Without it the sections come first, then the chains.
 - `pick`: `one`, `any`, or `none` (cards to compare with, no controls). `about` adds a line under a section or chain title.
 - `file`: under `clips` (from the spec's folder): `.mp4`, `.webm`, `.png` or `.jpg`. `trim: [from, to]` cuts a clip
   (seconds); `still` sets the poster's time (default: 45% in). `replaces` on a section's card is free text.

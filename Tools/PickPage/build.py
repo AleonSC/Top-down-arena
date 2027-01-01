@@ -68,6 +68,9 @@ def problems(spec, base):
         for step in today:
             if step not in moves:
                 out.append(f"chain {cid}: today has {step!r}, which is not one of its moves")
+    parts = [s.get("id") for s in spec.get("sections", [])] + ["chain-" + ch.get("id", "") for ch in spec.get("chains", [])]
+    if "order" in spec and sorted(spec["order"]) != sorted(parts):
+        out.append(f"order must name each part once: {' '.join(parts)}")
     return out
 
 

@@ -12,7 +12,7 @@ const clip = (name, color) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error'
 const card = (id, color, more) => { clip(id, color); return Object.assign({ id, name: id.toUpperCase(), what: 'What ' + id + ' does.', chips: ['12'], file: id + '.webm' }, more); };
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=teal:s=270x140', '-frames:v', '1', path.join(work, 'pose.png')]);
 const spec = {
-  title: 'Check <page>', intro: 'Intro.', note: 'Nothing is real.',
+  title: 'Check <page>', intro: 'Intro.', note: 'Nothing is real.', order: ['today', 'chain-valor', 'alt', 'extra'],
   sections: [
     { id: 'alt', title: 'Switch: pick one', short: 'Switch', pick: 'one', cards: [card('plant', 'red'), card('vault', 'blue')] },
     { id: 'extra', title: 'Extras: add any', pick: 'any', cards: [card('halo', 'yellow'), card('seal', 'green')] },
@@ -29,9 +29,9 @@ const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
 
 // A spec with mistakes is refused, and says which.
-fs.writeFileSync(path.join(work, 'bad.json'), JSON.stringify({ title: 'x', chains: [{ id: 'c', title: 'c', today: ['gone'], moves: [{ id: 'cut', name: 'Cut', file: 'none.webm', replaces: 'cut' }] }] }));
+fs.writeFileSync(path.join(work, 'bad.json'), JSON.stringify({ title: 'x', order: ['c'], chains: [{ id: 'c', title: 'c', today: ['gone'], moves: [{ id: 'cut', name: 'Cut', file: 'none.webm', replaces: 'cut' }] }] }));
 const refused = build(path.join(work, 'bad.json'));
-ok(refused.status !== 0 && /gone/.test(refused.stderr) && /none\.webm/.test(refused.stderr) && /replaces/.test(refused.stderr), 'a bad spec builds, or says too little: ' + refused.stderr);
+ok(refused.status !== 0 && /gone/.test(refused.stderr) && /none\.webm/.test(refused.stderr) && /replaces/.test(refused.stderr) && /order/.test(refused.stderr), 'a bad spec builds, or says too little: ' + refused.stderr);
 const made = build(path.join(work, 'spec.json'));
 if (made.status !== 0) { console.log('Pick page check FAILED\n' + made.stderr); process.exit(1); }
 
@@ -56,6 +56,8 @@ const server = http.createServer((q, r) => {
     });
     const url = 'http://localhost:' + server.address().port + '/';
     await page.goto(url);
+    const heads = (await page.$$eval('#body > h2', h => h.map(x => x.textContent))).join();
+    ok(heads === 'Today,Valor chain,Switch: pick one,Extras: add any', 'the parts are out of order: ' + heads);
     const settle = () => page.waitForTimeout(150);
     const press = async sel => { await page.click(sel); await settle(); };
     const steps = () => page.$$eval('#chain-valor .steps button', b => b.map(x => x.dataset.move));
