@@ -89,7 +89,7 @@ static partial class Program
         Run(s, dt, 3f, () => g.Reapers.Turn == ReaperTurn.Chase, Park);
         Check(g.Reapers.Holes.Count == 4 && g.Reapers.Turn == ReaperTurn.Chase && cg.Reapers.Holes.Count == 4, "every pillar killed leaves a hole; then it chases you");
         tf = friend.Run.DamageTaken;
-        Run(s, dt, 1.5f, null, () => { Park(); PutFriend(d.Pos + new V2(0f, 100f)); friend.Hp = friend.MaxHp; });
+        Run(s, dt, 1.5f, null, () => { Park(); d.TargetId = me.Id; PutFriend(d.Pos + new V2(0f, 100f)); friend.Hp = friend.MaxHp; });  // (it's after you: the friend is at its side, not ahead of it)
         Check(friend.Run.DamageTaken - tf >= 26f, "its scythes hit on both sides as it chases");
 
         // Into a hole: shield, then open (extra damage), then back to the middle and round again.

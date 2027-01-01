@@ -348,10 +348,10 @@ namespace Arena
                     {
                         if (w.TurnT - dt < ChargeWarn)
                             BroadcastSound(Sfx.BossWhoosh);  // off it goes
-                        // MoveEnemy moves it; count the distance, and stop at a wall.
+                        // MoveEnemy moves it; count the distance, and stop at a wall or Deployable Cover's plates (DeployableCover.cs).
                         w.ChargeLeft -= ChargeSpeed * dt;
                         V2 next = e.Pos + V2.FromAngle(w.Aux) * ChargeSpeed * dt;
-                        if (ClampToArena(next, e.Radius).DistanceTo(next) > 1f)
+                        if (ClampToArena(next, e.Radius).DistanceTo(next) > 1f || CoverStopsCharge(e, next))
                         {
                             CrashWarden(e, w);
                         }
