@@ -16,7 +16,7 @@ namespace Arena
             LashCrack, LashBack, LashSnap, LashReap, BlastHook, BlastTalons, BlastSaws, BlastBriar, BlastMoon, GoreGlob, GoreBone, GoreHeart, Thresher, DartRight, DartLeft, DartRun, DartRip, VolleyServe, VolleyReturn, VolleySpike,
             MoonHookR, MoonHookL, MoonWhirl, MoonFall, Jab, Cross, Uppercut, DoubleRise, Flurry, Reel, HeartRip, SpearR, SpearL, Recall, CatchR, CatchL,
             // their Alts
-            TideRide, RedLeap, SwallowWhole, FullDraw, CrimsonMaw, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
+            TideRide, RedLeap, SwallowWhole, SwallowRip, FullDraw, CrimsonMaw, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst, LeashCast,
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
@@ -89,6 +89,11 @@ namespace Arena
                 + "|l 0 6 -12 21,.12 -6 -9 26,.3 -12 -5 27,.4 24 -4 30,.52 29 -4 29,.62 27 -4 30,.78 12 -6 30,1.0 10 -6 32,1.18 -7 -6 40,1.28 28 -4 31,1.5 27 -4 31,1.75 18 -8 27,2.2 6 -12 21|g 0 0,.1 1,.34 1,.4 0"
                 + "|w 0 11,.12 20,.3 24,.42 0,1.18 0,1.5 0,2.2 11|n 0 6,.12 4,.3 -10,.42 34,.52 40,.62 32,.78 -10,1.0 -14,1.18 -26,1.28 44,1.5 38,1.75 16,2.2 6|c 0 2,.12 8,.3 9,.42 8,.52 10,.78 8,1.0 7,1.18 5,1.28 12,1.5 11,2.2 2|u 0 0,1.28 0,2.2 0"
                 + "|R 0 -5 6.5 0,.2 -12 7 0,.42 -16 8 0,.7 -16 8 0,.84 -11 8 0,1.18 -12 8 0,1.28 -18 9 0,1.6 -18 9 0,2.2 -5 6.5 0|L 0 5.5 -6 0,.2 6 -7 0,.34 9 -7 5,.42 16 -8 0,.8 14 -8 0,1.18 9 -8 4,1.28 17 -8 0,1.6 17 -8 0,2.2 5.5 -6 0", 1.5f),
+            // (from the bite: braced against it, a heave with each mouthful, then all its weight thrown back as it comes off)
+            [HmMove.SwallowRip] = Hm("h 0 29 4 29,.12 26 5 30,.22 17 6 32,.32 25 5 30,.39 15 6 33,.48 24 5 30,.55 13 6 34,.63 22 5 31,.76 7 7 36,.84 -4 9 48,.98 -6 11 44,1.2 10 10 31,1.65 14 9 24|b 0 0 0,.7 0 8,.84 0 75,1.0 0 60,1.65 0 0"
+                + "|l 0 29 -4 29,.12 26 -5 30,.22 17 -6 32,.32 25 -5 30,.39 15 -6 33,.48 24 -5 30,.55 13 -6 34,.63 22 -5 31,.76 7 -7 36,.84 -4 -9 48,.98 -6 -11 44,1.2 10 -10 31,1.65 6 -12 21|g 0 0,1.65 0"
+                + "|w 0 0,.22 12,.32 0,.39 -13,.48 0,.55 15,.63 0,.76 -6,.86 26,1.2 14,1.65 11|n 0 40,.12 30,.22 -6,.32 20,.39 -12,.48 16,.55 -18,.63 10,.76 -30,.86 -42,1.0 -18,1.2 20,1.65 6|c 0 10,.22 12,.32 9,.39 13,.55 14,.63 11,.76 14,.86 3,1.0 12,1.65 2|u 0 0,.76 0,.87 12,.98 0,1.65 0"
+                + "|R 0 -16 8 0,.76 -16 8 0,.88 -14 9 7,.98 -19 10 0,1.4 -19 10 0,1.65 -5 6.5 0|L 0 16 -8 0,.76 16 -8 0,.88 14 -7 9,.98 8 -9 0,1.4 8 -9 0,1.65 5.5 -6 0", 1f),
             // (ThirstWhole and DrawGo, and when each of its moves lands: DartMoves.cs)
             [HmMove.DartRight] = new HmClip(ThirstClip.Part(0.05f, 0.34f), 0f), [HmMove.DartLeft] = new HmClip(ThirstClip.Part(0.28f, 0.52f), 0f),
             [HmMove.DartRun] = new HmClip(ThirstClip.Part(0.46f, 0.9f), 0f), [HmMove.DartRip] = new HmClip(ThirstClip.Part(0.9f, 2.15f), 0f),

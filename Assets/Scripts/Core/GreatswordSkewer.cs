@@ -7,7 +7,10 @@ namespace Arena
     /// The Greatsword's Alt, Skewer and Hurl (the weapon-action key; HostSkewer).
     ///   - A lunge drives the blade straight through everything in line. Up to SkewerMax of them, the nearest first, stay on it: heaved up
     ///     overhead, swung round once and thrown to your cursor, where they crash in a ring that hits harder the more of them there are.
-    ///   - Heavies, bosses, what never moves and other players take the stab and stay where they are.
+    ///   - Heavies, bosses, what never moves and other players take the stab and stay where they are. With nobody on the blade but one of those (not a player), it
+    ///     sticks fast in the nearest: a move of its own (GreatMove.Wrench), its times from the stab. You're carried up to it and go where it goes (LocalGreatHold), its
+    ///     body doesn't hurt you, and at WrenchRip the blade comes out again: what one thrown would have crashed for, to it and whoever is by it, a rock towards you
+    ///     (RockBack.cs), and you leap WrenchFar px off it, untouchable till you land. A dodge lets go; so does one that gets away.
     ///   - On the blade they count as thrown in the air (Launch.cs): stunned, harmless to touch, and everyone's hits on them do +25%.
     ///   - You can walk and turn with them, but not swing. The parry, a stun, going down or putting the sword away drops them. A stab that
     ///     catches no one is over at once (SkewerMissDur).
@@ -22,11 +25,16 @@ namespace Arena
         public const float SkewerCrash = 95f, SkewerCrashMult = 1.5f, SkewerCrashPer = 0.35f, SkewerCrashKnock = 60f, SkewerCrashStun = 0.5f;
         public const float SkewerCooldown = 5f;  // from the press
 
+        public const float WrenchRip = 0.56f, WrenchDur = 0.98f, WrenchFar = 92f, WrenchLeap = 0.32f;
+        const float WrenchStand = 8f, WrenchSpeed = 900f, WrenchSlip = 55f;  // how far off its edge you brace, past your own; how fast you get there; how far off it pulls free
+
         class SkewerRun
         {
             public int Owner;
             public float T;          // seconds since the press
             public bool Hurled;
+            public int Stuck;        // who it's stuck fast in, 0 nobody
+            public float StuckT;     // s since
             public V2 Land;
             public float Dmg;        // the crash's
             public readonly List<int> Ids = new List<int>();   // thrown
@@ -95,6 +103,52 @@ namespace Arena
                 p.Skewered.Add(skewerLine[i].Id);
             if (p.Skewered.Count > 0)
                 p.FireCd = Math.Max(p.FireCd, SkewerDur - SkewerHit);
+            else
+                StickSkewer(p, origin, hits);
+        }
+
+        /// Nobody to lift: the blade sticks fast in the nearest of those too heavy for it.
+        void StickSkewer(Player p, V2 origin, List<Enemy> hits)
+        {
+            Enemy on = null;
+            foreach (var e in hits)
+                if (Anchors(e) && e.Hp > 0f && e.SpawnT <= 0f && !OffTheFloor(e) && Enemies.ContainsKey(e.Id) && (on == null || e.Pos.DistanceSq(origin) < on.Pos.DistanceSq(origin)))
+                    on = e;
+            var r = on == null ? null : skewerRuns.Find(q => q.Owner == p.Id && !q.Hurled);
+            if (r == null)
+                return;
+            r.Stuck = on.Id;
+            p.Skewered.Add(on.Id);
+            StartGreatMove(p, GreatMove.Wrench);
+            p.FireCd = Math.Max(p.FireCd, WrenchDur);
+        }
+
+        /// The sword stuck fast in somebody. False: it's out.
+        bool WrenchSkewer(Player p, SkewerRun r, float dt)
+        {
+            var e = Enemies[r.Stuck];
+            r.StuckT += dt;
+            V2 to = e.Pos - p.Pos, dir = to.Length > 1f ? to.Normalized() : V2.FromAngle(p.Aim);
+            if (OffTheFloor(e) || r.StuckT > 0.3f && to.Length > e.Radius + p.Def.BodyR + WrenchSlip)
+            {
+                p.Skewered.Clear();
+                p.FireCd = Math.Min(p.FireCd, 0.15f);
+                return false;
+            }
+            if (r.StuckT < WrenchRip)
+                return true;
+            p.Skewered.Clear();
+            p.InvulnT = Math.Max(p.InvulnT, WrenchLeap);
+            RockBack(e, dir * -RockHaul);
+            var s = GreatSwing(p, dir.Angle, 0f, 0f, p.Weapon.Damage * p.Stats.DmgMult * p.Stats.SkewerDmgMult * (SkewerCrashMult + SkewerCrashPer), 0f, GreatMove.Wrench);
+            s.FromWeapon = true;
+            s.FromSet = true;
+            s.From = e.Pos - dir * e.Radius;
+            s.Circle = SkewerCrash;
+            s.Knock = SkewerCrashKnock;
+            s.NoFx = true;  // (the look has its own)
+            s.Sound = Sfx.GreatWrench;
+            return false;
         }
 
         /// How far up the blade the `i`th of `n` sits (0 the hands, 1 the point).
@@ -134,14 +188,14 @@ namespace Arena
                 r.T += dt;
                 Player p;
                 Players.TryGetValue(r.Owner, out p);
-                if (r.Hurled ? FlySkewered(p, r) : CarrySkewered(p, r))
+                if (r.Hurled ? FlySkewered(p, r) : CarrySkewered(p, r, dt))
                     continue;
                 skewerRuns.Remove(r);  // (dropped, it's gone already)
             }
         }
 
         /// False: nothing left to carry.
-        bool CarrySkewered(Player p, SkewerRun r)
+        bool CarrySkewered(Player p, SkewerRun r, float dt)
         {
             if (p == null)
                 return false;
@@ -156,9 +210,11 @@ namespace Arena
             {
                 if (r.T < SkewerHit + 0.1f)
                     return true;  // (the stab hasn't landed yet)
-                p.FireCd = Math.Min(p.FireCd, Math.Max(0f, SkewerMissDur - r.T));  // empty: the sword is free again
+                p.FireCd = Math.Min(p.FireCd, Math.Max(r.Stuck != 0 ? 0.15f : 0f, SkewerMissDur - r.T));  // empty: the sword is free again
                 return false;
             }
+            if (r.Stuck != 0)
+                return WrenchSkewer(p, r, dt);
             bool hurl = r.T >= SkewerHurl;
             for (int k = 0; k < p.Skewered.Count; k++)
             {
@@ -232,7 +288,7 @@ namespace Arena
             foreach (int id in p.Skewered)
             {
                 Enemy e;
-                if (!Enemies.TryGetValue(id, out e))
+                if (!Enemies.TryGetValue(id, out e) || Anchors(e))
                     continue;
                 e.AirT = e.AirMax = 0.2f;
                 if (LayoutOn)
@@ -261,7 +317,57 @@ namespace Arena
             }
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): when a stab would catch two, or one with others to throw it at.
+        // --- Your own game: the sword stuck in somebody ---
+
+        int greatHold, greatHoldStep = -1;  // who it's in, 0 nobody; the swing count of the move it began with
+        bool greatHoldOff;                  // it's out again, or you let go
+        float greatHoldT;                   // s since it stuck
+        V2 greatSide;                       // which side of them you stand on
+        public bool GreatHanging => greatHold != 0 && !greatHoldOff;
+
+        /// Every tick (LocalCling): up to who the sword is stuck in and along with them, till it comes out.
+        void LocalGreatHold(Player me, ref V2 move, float dt)
+        {
+            int step = me.Weapon.Id == WeaponId.Greatsword && me.GreatStep == (byte)GreatMove.Wrench ? me.Combo >> 3 : -1;
+            if (step != greatHoldStep)
+            {
+                greatHoldStep = step;
+                greatHold = 0;
+                greatHoldOff = false;
+                greatHoldT = 0f;
+            }
+            if (step < 0 || greatHoldOff)
+                return;
+            greatHoldT += dt;
+            bool fit = !me.Downed && me.StunT <= 0f && !me.Parrying && (DashT <= 0f || greatHold == 0);  // (a dodge lets go)
+            if (greatHold != 0 && fit && (greatHoldT >= WrenchRip || me.Skewered.Count == 0 && greatHoldT > WrenchRip - 0.12f))
+            {
+                greatHoldOff = true;
+                LeapOff(me, greatSide, WrenchFar, WrenchLeap);  // (Cling.cs)
+                return;
+            }
+            Enemy e;
+            if (!fit || me.Skewered.Count == 0 || !Enemies.TryGetValue(me.Skewered[0], out e) || e.Hp <= 0f || OffTheFloor(e))
+            {
+                greatHoldOff = greatHold != 0 || greatHoldT > 0.3f;
+                return;
+            }
+            if (greatHold == 0)
+                greatSide = AwayFrom(me.Pos, e.Pos, V2.FromAngle(me.Aim + MathX.Pi));
+            greatHold = e.Id;
+            V2 go = e.Pos + greatSide * (e.Radius + me.Def.BodyR + WrenchStand) - me.Pos;
+            if (go.Length > SkewerReach + 40f)
+            {
+                greatHoldOff = true;  // (it has blinked away)
+                return;
+            }
+            DashT = 0f;
+            move = iceVel = V2.Zero;
+            me.Pos += go.LimitLength(WrenchSpeed * dt);
+            me.Aim = greatSide.Angle + MathX.Pi;
+        }
+
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): when a stab would catch two, or one with others to throw it at; or a boss to wrench it out of.
         static bool SkewerBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
@@ -287,6 +393,12 @@ namespace Arena
                     most = line;
                     best = e;
                 }
+            }
+            var big = v.ShootAt;
+            if (best == null && big != null && Anchors(big) && v.ShootD - big.Radius < SkewerReach - 30f && g.BotSees(me.Pos, big.Pos))
+            {
+                best = big;
+                most = 2;
             }
             if (best == null || !g.Tap(most >= 2 || g.EnemiesNear(me.Pos, 400f) >= 3, 1f))
                 return false;

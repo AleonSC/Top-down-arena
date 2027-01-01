@@ -483,7 +483,7 @@ static partial class Program
         heavy.MaxHp = heavy.Hp = 1e5f; heavy.Speed = 0f; heavy.FireT = 99f; heavy.SpawnT = 0f;
         Step(1, false, true);
         Step(20, false, false);
-        Check(heavy.Hp < heavy.MaxHp && me.Skewered.Count == 0 && !Game.Airborne(heavy), "a heavy one takes the stab and stays where it is");
+        Check(heavy.Hp < heavy.MaxHp && me.Skewered.SequenceEqual(new[] { heavy.Id }) && me.GreatStep == (byte)Game.GreatMove.Wrench && !Game.Airborne(heavy) && heavy.StunT <= 0f, "a heavy one takes the stab and stays where it is, the sword stuck in it (Cling.cs)");
 
         // Dropped: by the parry, a stun, going down, putting the sword away.
         foreach (string how in new[] { "the parry", "a stun", "going down", "another weapon" })

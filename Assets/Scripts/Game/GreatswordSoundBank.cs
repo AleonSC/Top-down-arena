@@ -40,6 +40,12 @@ namespace Arena
                 Tone(0.34f, S, 300f, 1500f, 0.28f, noise: 0.9f, lowpass: 0.5f, attack: 0.03f, decay: 1.5f),
                 Tone(0.3f, Osc.Saw, 160f, 60f, 0.16f, lowpass: 0.2f, decay: 1.6f),
                 Bell(0.4f, GreatRing * 1.1f, 0.05f)), 0.5f), 0.15f);
+            // Wrenched out of something big: steel grinding up out of it, then let go, ringing.
+            Set(Sfx.GreatWrench, Finish(Room(Mix(
+                Tone(0.1f, Osc.Saw, 90f, 260f, 0.22f, noise: 0.6f, lowpass: 0.4f, attack: 0.01f, decay: 1f),
+                Delay(Tone(0.06f, S, 2800f, 900f, 0.3f, noise: 1f, lowpass: 0.9f, decay: 2.6f), 0.05f),
+                Delay(Tone(0.4f, S, 120f, 34f, 0.5f, noise: 0.2f, lowpass: 0.18f, decay: 1.8f), 0.05f),
+                Delay(Bell(0.8f, GreatRing * 1.2f, 0.09f), 0.06f)), GreatRoom), 0.66f), 0.15f);
         }
     }
 }

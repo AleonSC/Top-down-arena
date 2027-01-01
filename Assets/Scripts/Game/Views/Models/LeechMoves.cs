@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Leech Tendrils in the 3D view: the Thresher and Swallow Whole (rules: Core/Thresher.cs, Core/SwallowWhole.cs; what was picked: Docs/LeechTendrilsRework.md).
-    ///   - The body's moves are HemoClips.cs's (Thresher, SwallowWhole), begun by LtSee as their effects come in (HmSee).
+    ///   - The body's moves are HemoClips.cs's (Thresher, SwallowWhole; SwallowRip, once it's latched on somebody too big), begun by LtSee as their effects come in (HmSee).
     ///   - LtTick, once a frame: what each move's effects have said so far (LtRun), whoever it has hold of put where the tendrils swing them (the host works
     ///     out the same way: Game.ThreshAt) and how high (LtHolds, for LiftOf), and how your own blows feel.
     ///   - DrawLeeches: tubes of wet flesh (LtTube) with mouths (LtMaw), wound round whoever they hold; the slams; the giant leech, the lumps in its throat,
@@ -32,8 +32,8 @@ namespace Arena
             public Player P;
             public bool Swallow, Live;
             public float T, Pace = 1f, Cut = -1f;  // how far in, in its own time; how fast that runs; when it was broken off
-            public int Beat, Lifted, Fed;
-            public V2 You;
+            public int Beat, Lifted, Fed, Latch, Sips;  // (Latch: who the great leech is latched on, too big to swallow; Sips: mouthfuls seen going down)
+            public V2 You, Wound;  // ... and where
             public readonly V2[] Spots = new V2[3];
             public readonly float[] R = new float[3];
             public readonly bool[] Known = new bool[3];
@@ -71,6 +71,8 @@ namespace Arena
                 float pace = gulp ? 1f : (Game.ThreshTime + Game.ThreshFxTail) / Mathf.Max(0.1f, fx.Dur);
                 HmPlay(p, gulp ? HmMove.SwallowWhole : HmMove.Thresher, fx.T * pace, pace);
             }
+            else if (gulp && code == Game.SwallowFxLatch)
+                HmPlay(p, HmMove.SwallowRip, fx.T);
         }
 
         /// Once a frame, before the bodies.
@@ -86,6 +88,8 @@ namespace Arena
             {
                 s.T = s.Fx.T * s.Pace;
                 s.You = s.P.Disp;
+                if (s.Latch != 0)
+                    LtLatched(s);
                 if (s.Swallow)
                     LtSpat(s);
                 else
@@ -139,12 +143,22 @@ namespace Arena
                 }
                 else if (spot >= 0 && spot < (gulp ? 2 : 3))
                 {
+                    if (gulp && spot == 1 && !run.Known[1] && run.Latch > 0 && fx.Pos.FartherThan(run.Wound, 60f))
+                        run.Latch = -1;  // (they got away: it spits at the cursor after all)
                     run.Spots[spot] = fx.Pos;
                     run.R[spot] = fx.Radius;
                     run.Known[spot] = true;
                 }
                 else if (gulp && code == Game.SwallowFxFed)
                     run.Fed = (int)fx.Radius;
+                else if (gulp && code == Game.SwallowFxLatch)
+                {
+                    if (run.Latch == 0)
+                    {
+                        run.Wound = fx.Pos;
+                        run.Latch = (int)fx.Radius;
+                    }
+                }
                 else
                 {
                     int id = (int)fx.Radius;
@@ -184,6 +198,31 @@ namespace Arena
             return new Vector3(at.X, at.Y, z);
         }
 
+        /// Latched on somebody: its mouth goes where they go, and each mouthful tugs at them. If they're gone before it rips, it's as if it never was.
+        void LtLatched(LtRun s)
+        {
+            if (s.T >= Game.SwallowSpit)
+                return;
+            if (!game.Enemies.TryGetValue(s.Latch, out var e) || e.Hp <= 0f)
+            {
+                if (s.T < Game.SwallowSpit - 0.1f)
+                    s.Latch = -1;
+                return;
+            }
+            V2 way = (e.Disp - s.You).Normalized();
+            s.Wound = e.Disp - way * (e.Radius * 0.6f);
+            if (s.Sips >= s.Fed || s.T < LtSipAt(s.Sips) - 0.12f)
+                return;
+            s.Sips++;
+            if (seenEnemies.TryGetValue(e.Id, out var foe))
+                foe.RockV += way * (-0.3f - 0.14f * s.Sips);  // (RockBackLook.cs)
+            if (s.P.Id == game.MyId)
+                Shake(0.03f + 0.02f * s.Sips);
+        }
+
+        /// When mouthful `i` out of somebody it's latched on is down.
+        static float LtSipAt(int i) => Game.SwallowGulp + Game.SwallowSip * i;
+
         /// Whoever is in the ball it spat flies with it.
         void LtSpat(LtRun s)
         {
@@ -213,11 +252,13 @@ namespace Arena
                 int b = s.Beat++;
                 if (s.Cut >= 0f || s.Since(at[b]) > 0.2f)
                     continue;
-                int spot = s.Swallow ? b == 0 ? 0 : b == 2 ? 1 : -1 : b == 1 ? 0 : b == 2 ? 1 : b == 4 ? 2 : -1;
+                if (s.Latch > 0 && b == 2)
+                    continue;  // (it all came at once, as it ripped)
+                int spot = s.Latch > 0 && b == 1 ? 1 : s.Swallow ? b == 0 ? 0 : b == 2 ? 1 : -1 : b == 1 ? 0 : b == 2 ? 1 : b == 4 ? 2 : -1;
                 if (spot >= 0 && In3D)
-                    blasts.Add(new BlastSeen { At = s.Spots[spot], R = s.R[spot], T = juiceClock });  // BodyBlows.cs
+                    blasts.Add(new BlastSeen { At = s.Latch > 0 && spot == 1 ? s.Wound : s.Spots[spot], R = s.R[spot], T = juiceClock });  // BodyBlows.cs
                 if (s.P.Id == game.MyId)
-                    OrbBlow((s.Swallow ? LtSwallowHold : LtThreshHold)[b], (s.Swallow ? LtSwallowPx : LtThreshPx)[b]);  // ClipFeel.cs
+                    OrbBlow((s.Swallow ? LtSwallowHold : LtThreshHold)[s.Latch > 0 && b == 1 ? 2 : b], (s.Swallow ? LtSwallowPx : LtThreshPx)[s.Latch > 0 && b == 1 ? 2 : b]);  // ClipFeel.cs
                 else if (spot >= 0 && b == at.Length - 1 && trauma < 0.3f && game.Me != null && game.Me.Pos.DistanceTo(s.Spots[spot]) < 500f)
                     Shake(0.08f);
             }
@@ -352,6 +393,8 @@ namespace Arena
         static float LtHeading(LtRun s, float t)
         {
             float aim = s.P.Aim, lunge = (s.Spots[0] - s.You).Angle, spit = (s.Spots[1] - s.You).Angle;
+            if (s.Latch > 0 && t >= Game.SwallowBite)
+                return aim + MathX.WrapPi((s.Wound - s.You).Angle - aim) * (1f - OrbSoft(t, 1.5f, 1.85f));
             if (t < 0.9f)
                 return !s.Known[0] ? aim : aim + MathX.WrapPi(lunge - aim) * OrbSoft(t, Game.SwallowLock, 0.42f) * (1f - OrbSoft(t, 0.62f, 0.9f));
             return !s.Known[1] ? aim : aim + MathX.WrapPi(spit - aim) * OrbSoft(t, Game.SwallowAim, 1.27f) * (1f - OrbSoft(t, 1.6f, 1.85f));
@@ -366,7 +409,7 @@ namespace Arena
         /// How far out its lips are as it spits.
         static float LtLip(LtRun s) => Mathf.Min(Game.SwallowLip, 0.8f * s.Spots[1].DistanceTo(s.You));
 
-        static readonly float[] ltNeck = new float[50];
+        static readonly float[] ltNeck = new float[70];
 
         /// The great leech's mouth: where, which way, how wide.
         static Vector3 LtGiant(LtRun s, float t, out Vector3 dir, out float open, out float r)
@@ -374,8 +417,18 @@ namespace Arena
             float far = s.Spots[0].DistanceTo(s.You), lip = LtLip(s), near = Mathf.Min(1f, far / 200f), h = LtHeading(s, t), big = 24f * Mathf.Min(1.5f, s.R[0] / Game.SwallowR);
             int n = 0;
             Action<float, float, float, float, float> K = (at, x, y, z, how) => { ltNeck[n++] = at; ltNeck[n++] = x; ltNeck[n++] = y; ltNeck[n++] = z; ltNeck[n++] = how; };
+            bool latched = s.Latch > 0 && t >= Game.SwallowBite;
+            if (latched)  // on them till it rips, pulling back with each mouthful; then off, up and over with its mouth full
+            {
+                far = s.Wound.DistanceTo(s.You);
+                K(Game.SwallowBite, far, 0f, 26f, 2f); K(0.62f, far + 5f, 0f, 36f, 0f); K(0.74f, far - 5f, 5f, 42f, 0f); K(0.84f, far + 4f, 0f, 35f, 0f); K(0.91f, far - 7f, -6f, 43f, 0f); K(1f, far + 4f, 0f, 35f, 0f);
+                K(1.07f, far - 9f, 6f, 45f, 0f); K(1.15f, far + 3f, 0f, 36f, 0f); K(Game.SwallowSpit, far - 16f, 0f, 48f, 0f); K(1.38f, far * 0.55f, -12f, 118f, 0f); K(1.52f, 46f, -6f, 104f, 0f); K(1.85f, 40f, 0f, 30f, 0f);
+            }
+            else
+            {
             K(0.1f, 34f, 0f, 34f, 0f); K(0.34f, 52f, -8f, 84f, 0f); K(Game.SwallowBite, far, 0f, 24f, 2f); K(0.6f, far - 4f, 0f, 26f, 0f); K(0.84f, 104f * near, 0f, 74f, 0f); K(1.02f, 100f * near, 4f, 78f, 0f);
             K(1.19f, 72f, 0f, 86f, 0f); K(Game.SwallowSpit, lip + 10f, 0f, 46f, 2f); K(1.5f, lip + 4f, 0f, 48f, 0f); K(1.85f, 40f, 0f, 30f, 0f);
+            }
             V2 p = Game.KeyedWay(ltNeck, n / 5, t, out float z0);
             r = big * OrbSoft(t, 0.1f, 0.3f) * (1f - OrbSoft(t, 1.62f, 1.85f));
             open = t < 0.34f ? 0.3f * OrbLin(t, 0.2f, 0.34f) : t < 0.5f ? 0.3f + 0.95f * OrbLin(t, 0.34f, 0.42f) : t < 0.54f ? 1.25f * (1f - OrbLin(t, 0.5f, 0.54f)) : t < 1.2f ? 0f
@@ -383,9 +436,15 @@ namespace Arena
             dir = Vector3.Lerp(new Vector3(1f, 0f, 0.5f), new Vector3(1f, 0f, -0.28f), OrbSoft(t, 0.3f, 0.42f));
             dir = Vector3.Lerp(dir, new Vector3(0.75f, 0.1f, 0.65f), OrbSoft(t, 0.6f, 0.84f));
             dir = Vector3.Lerp(dir, new Vector3(1f, 0f, -0.1f), OrbSoft(t, 1.16f, 1.27f)).normalized;
+            if (latched)
+            {
+                open = t < Game.SwallowSpit ? 0.42f - 0.2f * Mathf.Abs(Mathf.Sin((t - Game.SwallowBite) * MathX.Pi / Game.SwallowSip)) : 1.25f * (1f - OrbLin(t, 1.3f, 1.46f));
+                dir = Vector3.Lerp(new Vector3(1f, 0f, -0.05f), new Vector3(0.35f, -0.1f, 0.95f), OrbSoft(t, Game.SwallowSpit, 1.42f));
+                dir = Vector3.Lerp(dir, new Vector3(1f, 0f, 0.1f), OrbSoft(t, 1.55f, 1.8f)).normalized;
+            }
             V2 d = V2.FromAngle(h), w = d * dir.x - d.Orthogonal() * dir.y;
             dir = new Vector3(w.X, w.Y, dir.z);
-            return LtAhead(s, h, p.X, p.Y, z0 + (t > 0.9f && t < 1.2f ? 1.5f * Mathf.Sin(t * 60f) : 0f));
+            return LtAhead(s, h, p.X, p.Y, z0 + (!latched && t > 0.9f && t < 1.2f ? 1.5f * Mathf.Sin(t * 60f) : 0f));
         }
 
         /// The cannonball on its way.
@@ -406,8 +465,16 @@ namespace Arena
             if (s.Cut >= 0f)
                 return;
             for (int i = 0; i < s.Fed; i++)
-                if (t > Game.SwallowGulp + Game.SwallowGap * i)
-                    OrbMended(s.P.Disp, t - Game.SwallowGulp - Game.SwallowGap * i, 6 + i * 9);
+            {
+                float at = s.Latch > 0 ? LtSipAt(i) : Game.SwallowGulp + Game.SwallowGap * i;
+                if (t > at)
+                    OrbMended(s.P.Disp, t - at, 6 + i * 9);
+            }
+            if (s.Latch > 0)
+            {
+                LtRipped(s, spit);
+                return;
+            }
             if (t > Game.SwallowAim && t < Game.SwallowLand)
                 LtMark(s.Spots[1], s.R[1], OrbLin(t, Game.SwallowAim, Game.SwallowLand));
             if (spit > 0f && t < Game.SwallowLand)
@@ -430,6 +497,29 @@ namespace Arena
             }
             if (s.Done(Game.SwallowLand))
                 LtSlam(s.Spots[1], s.R[1], s.Since(Game.SwallowLand), 37, t, 1.35f);
+        }
+
+        /// Latched on somebody, and off them again: what runs out of them.
+        void LtRipped(LtRun s, float rip)
+        {
+            V2 way = (s.Wound - s.You).Normalized();
+            Vector3 w = Orb3(s.Wound, 38f), back = new Vector3(-way.X, -way.Y, 0.35f);
+            if (s.T > Game.SwallowBite && rip < 0f)
+            {
+                LtGlow(s.Wound, 40f, LtHot.WithAlpha(0.25f + 0.1f * s.Sips));
+                if (fxOn)
+                    for (int i = 0; i < s.Sips; i++)
+                        LtSpray(w, back, s.T - LtSipAt(i) + 0.12f, 9 + 4 * i, 190f, 300 + i * 31, 0.9f, 2.4f);
+            }
+            if (rip < 0f)
+                return;
+            LtSlam(s.Wound, s.R[1], rip, 37, s.T, 1.1f);
+            if (!fxOn)
+                return;
+            LtPop(w, 52f, rip, 5);
+            LtSpray(w, back, rip, 46, 430f, 401, 0.55f, 3.4f);
+            LtSpray(w, new Vector3(back.x * 0.4f, back.y * 0.4f, 1f), rip, 22, 300f, 463, 0.6f, 2.8f);
+            LtStreak(q => LtGiant(s, q, out _, out _, out _), s.T, Game.SwallowSpit, 1.46f, 52f, LtWet);
         }
 
         /// The tendrils winding into one, its lunge, and what goes down its throat and up again.
@@ -457,7 +547,16 @@ namespace Arena
             Func<float, float> meal = u =>
             {
                 float g = 0f;
-                if (t > 0.54f && t < 1.3f)
+                if (s.Latch > 0)
+                {
+                    for (int i = 0; i <= s.Fed; i++)  // (each mouthful down to you; the last is what it tore off)
+                    {
+                        float to = i < s.Fed ? LtSipAt(i) : 1.74f;
+                        if (t > to - 0.24f && t < to + 0.02f)
+                            g += LtGulp(u, Mathf.Lerp(0.97f, 0.12f, OrbSoft(t, to - 0.24f, to)), 0.2f) * (i < s.Fed ? 0.7f : 1f);
+                    }
+                }
+                else if (t > 0.54f && t < 1.3f)
                     for (int i = 0; i < 3; i++)
                     {
                         if (t < 0.94f && i >= lumps || i > 0 && i >= lumps)
@@ -467,7 +566,7 @@ namespace Arena
                     }
                 return 1f - Mathf.Exp(-1.3f * g);
             };
-            float fat = OrbSoft(t, 0.17f, 0.32f), cheek = OrbSoft(t, 1.08f, 1.2f) * (1f - OrbLin(t, 1.26f, 1.3f));
+            float fat = OrbSoft(t, 0.17f, 0.32f), cheek = s.Latch > 0 ? 0.6f * OrbSoft(t, 1.4f, 1.48f) * (1f - OrbSoft(t, 1.5f, 1.6f)) : OrbSoft(t, 1.08f, 1.2f) * (1f - OrbLin(t, 1.26f, 1.3f));
             LtTube(way, u => r * Mathf.Lerp(0.42f, 0.92f, OrbSoft(u, 0f, 0.55f)) * fat * (1f + 0.85f * meal(u)), 36, a, 0.25f * OrbLin(t, 1.05f, 1.2f) * (1f - OrbLin(t, 1.28f, 1.4f)), 0.6f, 16);
             LtMaw(m, dir, r * 1.06f * (1f + 0.35f * cheek) * fat, open, a, 0f, 15);
             Vector3 sd = Vector3.Cross(dir, new Vector3(0f, 0f, 1f)).normalized, top = Vector3.Cross(sd, dir);
