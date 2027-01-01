@@ -16,24 +16,22 @@ namespace Arena
     ///     they still shoot; heavy enemies and bosses shrug slows off).
     ///   - Wisp Lantern, Nova (WeaponAlt.WispNova): every wisp flies out at once in an even ring to the wisps' reach, hitting each enemy
     ///     it passes through once for a full wisp hit (wispNovaHits), then comes home (MoveSent flies it; Homing Rounds don't bend it).
-    ///   - Imp Caller, Sacrifice (WeaponAlt.Sacrifice): every imp waiting by you blows up: SacrificeDamage per imp to enemies within
-    ///     SacrificeReach of you, shoved SacrificeShove away; the imps come back at the usual rate.
-    /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, TreantReplant, RootSnare, WispNova, ImpSacrifice).
+    ///   - Imp Caller, Ring Dance (WeaponAlt.RingDance, RingDanceOff; held): ImpCaller.cs.
+    /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, TreantReplant, RootSnare, WispNova).
     public partial class Game
     {
         public const float RallyCd = 7f, RallyReach = 450f, RallySlam = 100f, RallyTaunt = 150f, RallyTauntT = 3f, RallyDamage = 40f, RallyLeapT = 0.5f, RallyLinger = 1.1f;
         public const float BloomCd = 6f, BloomDamage = 12f, BloomFxT = 0.8f;
         public const float ReplantCd = 8f, ReplantReach = 350f, ReplantRoot = 110f, ReplantRootT = 1.5f, ReplantFxT = 1.1f;
         public const float WispNovaCd = 6f, WispNovaFxT = 0.75f;
-        public const float SacrificeCd = 5f, SacrificeDamage = 35f, SacrificeReach = 120f, SacrificeShove = 80f, SacrificeFxT = 0.8f;
         public const float RallyGolemRing = 46f;  // extra Golems land round the first
 
         public static readonly Rgba RallyColor = new Rgba(0.44f, 0.89f, 1f), BloomColor = new Rgba(0.62f, 1f, 0.45f), ReplantColor = new Rgba(0.35f, 0.77f, 0.42f),
-            WispNovaColor = new Rgba(0.85f, 1f, 0.95f), SacrificeColor = new Rgba(1f, 0.35f, 0.2f);
+            WispNovaColor = new Rgba(0.85f, 1f, 0.95f);
 
         // --- your own game -------------------------------------------------------------------------------------------------------
 
-        float rallyLocalCd, bloomLocalCd, replantLocalCd, wispNovaLocalCd, sacrificeLocalCd;
+        float rallyLocalCd, bloomLocalCd, replantLocalCd, wispNovaLocalCd;
 
         bool LocalSummonerAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {
@@ -41,7 +39,8 @@ namespace Arena
             bloomLocalCd = Math.Max(0f, bloomLocalCd - dt);
             replantLocalCd = Math.Max(0f, replantLocalCd - dt);
             wispNovaLocalCd = Math.Max(0f, wispNovaLocalCd - dt);
-            sacrificeLocalCd = Math.Max(0f, sacrificeLocalCd - dt);
+            if (LocalRingDance(me, aimAt, held, pressed, dt))
+                return true;  // (the Imp Caller's, held: ImpCaller.cs)
             if (!pressed)
                 return false;
             switch (me.Weapon.Id)
@@ -66,11 +65,6 @@ namespace Arena
                         return false;
                     wispNovaLocalCd = WispNovaCd;
                     return SendSummonerAlt(WeaponAlt.WispNova, aimAt);
-                case WeaponId.ImpCaller:
-                    if (sacrificeLocalCd > 0f || WaitingImps(me) == 0)
-                        return false;  // (no imp waiting by you)
-                    sacrificeLocalCd = SacrificeCd;
-                    return SendSummonerAlt(WeaponAlt.Sacrifice, aimAt);
             }
             return false;
         }
@@ -89,16 +83,6 @@ namespace Arena
             return false;
         }
 
-        /// Imps waiting by you: the host knows which were sent; another screen counts those close to you (waiting imps hang 36 px behind).
-        int WaitingImps(Player p)
-        {
-            int n = 0;
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Imp && (IsHost ? m.Companion && !m.Sent : m.Pos.CloserThan(p.Pos, 90f)))
-                    n++;
-            return n;
-        }
-
         public float SummonerAltCd(WeaponId id)
         {
             switch (id)
@@ -107,7 +91,7 @@ namespace Arena
                 case WeaponId.SpriteStaff: return bloomLocalCd / BloomCd;
                 case WeaponId.TreantRod: return replantLocalCd / ReplantCd;
                 case WeaponId.WispLantern: return wispNovaLocalCd / WispNovaCd;
-                case WeaponId.ImpCaller: return sacrificeLocalCd / SacrificeCd;
+                case WeaponId.ImpCaller: return ringDanceCdLocal / RingDanceCd;
             }
             return 0f;
         }
@@ -120,7 +104,7 @@ namespace Arena
                 case WeaponId.SpriteStaff: return BloomColor;
                 case WeaponId.TreantRod: return ReplantColor;
                 case WeaponId.WispLantern: return WispNovaColor;
-                case WeaponId.ImpCaller: return SacrificeColor;
+                case WeaponId.ImpCaller: return RingDanceColor;
             }
             return null;
         }
@@ -136,7 +120,7 @@ namespace Arena
                 case WeaponAlt.Bloom: want = WeaponId.SpriteStaff; break;
                 case WeaponAlt.Replant: want = WeaponId.TreantRod; break;
                 case WeaponAlt.WispNova: want = WeaponId.WispLantern; break;
-                case WeaponAlt.Sacrifice: want = WeaponId.ImpCaller; break;
+                case WeaponAlt.RingDance: case WeaponAlt.RingDanceOff: want = WeaponId.ImpCaller; break;
                 default: return false;
             }
             if (p.Weapon.Id != want || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
@@ -147,7 +131,8 @@ namespace Arena
                 case WeaponAlt.Bloom: HostBloom(p); break;
                 case WeaponAlt.Replant: HostReplant(p, target); break;
                 case WeaponAlt.WispNova: HostWispNova(p); break;
-                case WeaponAlt.Sacrifice: HostSacrifice(p); break;
+                case WeaponAlt.RingDance: HostRingDance(p, true); break;
+                case WeaponAlt.RingDanceOff: HostRingDance(p, false); break;
             }
             return true;
         }
@@ -156,6 +141,7 @@ namespace Arena
         {
             TickRallyLeaps(dt);
             TickNovaWisps();
+            TickImps(dt);  // ImpCaller.cs
         }
 
         // Rally -----------------------------------------------------------------------------------------------------------------
@@ -361,38 +347,6 @@ namespace Arena
                     wispNovaHits.Remove(id);
         }
 
-        // Sacrifice ------------------------------------------------------------------------------------------------------------------
-
-        void HostSacrifice(Player p)
-        {
-            if (hostClock < p.SacrificeReadyAt)
-                return;
-            var imps = new List<Minion>();
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Imp && m.Companion && !m.Sent)
-                    imps.Add(m);
-            if (imps.Count == 0)
-                return;  // none waiting: nothing happens, and the cooldown isn't spent
-            p.SacrificeReadyAt = hostClock + SacrificeCd;
-            float dmg = SacrificeDamage * imps.Count * p.Stats.DmgMult;
-            foreach (var e in FoesInCircle(p.Pos, SacrificeReach, by: p.Id))
-            {
-                WeaponHurt(e, dmg, p.Id);
-                V2 away = e.Pos - p.Pos;
-                if (!Heavy(e))
-                    KnockEnemy(e, (away.Length < 1f ? V2.FromAngle(p.Aim) : away.Normalized()) * SacrificeShove);
-            }
-            for (int i = 0; i < imps.Count; i++)
-            {
-                var m = imps[i];
-                BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, 34f, 0.35f, i == 0 ? Sfx.Explode : Sfx.None);
-                Minions.Remove(m.Id);
-            }
-            BroadcastFx(FxKind.ImpSacrifice, p.Pos, new V2(imps.Count, p.Aim), SacrificeColor, SacrificeReach, SacrificeFxT, Sfx.ImpMerge);
-            var w = p.Weapon;
-            p.CompanionCd = w.CompanionRespawn / (1f + 0.5f * ExtraShots(p)) / p.Stats.ImpRateMult;  // they come back one at a time, at the usual rate
-        }
-
         // Bots (WeaponDef.BotAlt, BotWeaponAlt.cs) ----------------------------------------------------------------------------------
 
         /// Rally onto the enemy it's fighting when a few are bunched round it.
@@ -424,16 +378,10 @@ namespace Arena
         {
             return g.Tap(g.wispNovaLocalCd <= 0f && g.EnemiesNear(v.Me.Pos, WispReach) >= 4, 1f);
         }
-
-        /// Sacrifice the imps when enemies crowd in close.
-        static bool ImpCallerBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return g.Tap(g.sacrificeLocalCd <= 0f && g.EnemiesNear(v.Me.Pos, SacrificeReach) >= 2 && g.WaitingImps(v.Me) >= 2, 1f);
-        }
     }
 
     public partial class Player
     {
-        public float RallyReadyAt, BloomReadyAt, ReplantReadyAt, NovaReadyAt, SacrificeReadyAt;  // host clock: when each Summoner late Alt is ready (SummonerAlts.cs)
+        public float RallyReadyAt, BloomReadyAt, ReplantReadyAt, NovaReadyAt;  // host clock: when each Summoner late Alt is ready (SummonerAlts.cs)
     }
 }
