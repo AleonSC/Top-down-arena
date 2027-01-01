@@ -80,7 +80,7 @@ namespace Arena
             { WeaponId.BloodBlast, 72f },
             { WeaponId.TransfusionDarts, 51f },
             { WeaponId.SanguineOrb, 62f },
-            { WeaponId.VeinTether, 55f },
+            { WeaponId.VeinTether, 77f },
             { WeaponId.HeartFlail, 18f },
             { WeaponId.NeedleSwarm, 130f },
             { WeaponId.Implosion, 104f },

@@ -116,11 +116,13 @@ namespace Arena
         /// caster and the hit point throbs; on nothing, it thins out at the tip.
         void DrawVeinBeams(float t)
         {
+            if (Ef3D)
+                return;  // (the 3D view: VeinMoves.cs)
             var c = Defs.BulletColor(Defs.VeinShot);
             foreach (var p in game.Players.Values)
             {
-                if (!game.BeamOn(p) || VeinSnapped(p))
-                    continue;  // (Snap breaks it a moment: HemomancerAltsLook.cs)
+                if (!game.BeamOn(p))
+                    continue;
                 float range = p.Weapon.Reach * (1f + p.Weapon.Grow * game.ExtraShots(p)) * p.Stats.ShotSpeedMult;
                 for (int v = 0; v <= p.Stats.Fan; v++)  // Barrage: a beam per stack, fanned like the shots
                 {
@@ -130,9 +132,6 @@ namespace Arena
                     V2 end = game.BeamEnd(from, aim, range, p.Stats.Pierce, null, true, p.Id, Game.VeinBeamHalfWidth * wide);
                     float len = from.DistanceTo(end);
                     bool hit = len < range - 1f;
-                    from = HmFrom(p, 1, from, out float z, 9f);  // (the 3D view: out of the hand that holds it)
-                    len = from.DistanceTo(end); dir = (end - from).Normalized(); side = dir.Orthogonal();
-                    EfSlope(from, z, end, EfHand);
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * 18f + p.Id);
                     float tipFade = hit ? 1f : 0.55f;
                     Line(from, end, (15f + 3f * pulse) * wide, c.WithAlpha(0.1f * tipFade));
@@ -165,7 +164,6 @@ namespace Arena
                     }
                     else
                         Circle(end, 3f + pulse, c.WithAlpha(0.4f), 10);
-                    EfLevel(EfHand);
                 }
             }
         }

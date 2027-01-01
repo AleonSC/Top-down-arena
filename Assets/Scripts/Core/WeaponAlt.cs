@@ -94,7 +94,7 @@ namespace Arena
         public const byte SwallowWhole = 95;      // Leech Tendrils: Swallow Whole (SwallowWhole.cs)
         public const byte FullDraw = 96;          // Transfusion Darts: Full Draw (FullDraw.cs)
         public const byte CrimsonMaw = 97;        // Sanguine Orb: the Crimson Maw (CrimsonMaw.cs)
-        public const byte VeinSnap = 98;          // Vein Tether: Snap (HemomancerAlts.cs)
+        public const byte Lamprey = 98;           // Vein Tether: Lamprey (Lamprey.cs)
         public const byte Ram = 99;               // Iron Fist: Ram (NinjaEngineerAlts.cs)
         public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)
         public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)

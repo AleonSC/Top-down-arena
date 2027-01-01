@@ -148,15 +148,9 @@ namespace Arena
                 case FxKind.BlastCut: case FxKind.BlastTide: case FxKind.BlastHit: case FxKind.BlastDrink:
                     VbSee(fx);  // (and its move: BloodBlastFxLook.cs)
                     break;
-                case FxKind.HemoAlt:
-                {
-                    int what = Mathf.RoundToInt(fx.Pos2.X);
-                    var p = BlbOwner(what / 16);
-                    var move = HmMove.TetherSnap;
-                    if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.1f))  // (one for each it takes in)
-                        HmPlay(p, move, fx.T);
+                case FxKind.Heartline: case FxKind.Lamprey:
+                    VtSee(fx);  // VeinMoves.cs
                     break;
-                }
                 case FxKind.DartSwing: case FxKind.FullDraw:
                     DtSee(fx);  // (DartMoves.cs)
                     break;

@@ -143,7 +143,7 @@ namespace Arena
             { WeaponId.LeechTendrils, (g, me, t, dt) => Tap(t, dt, 10f, 1.5f) },  // Swallow Whole (9 s cooldown)
             { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Full Draw (9 s cooldown)
             { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // the Crimson Maw (8 s cooldown), with a filled reserve to spit
-            { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy
+            { WeaponId.VeinTether, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Lamprey through the dummies (9 s cooldown)
             // --- Fourth weapons ---
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)
             { WeaponId.Stonespear, (g, me, t, dt) => Primed(t, dt, 4f, 2f, () => { if (me.SsMask == 0) { int n = g.SsSideCount(me); me.SsSide = n; me.SsMask = (1 << (2 * n)) - 1; me.SsAge = 0f; } }) },          // the spear volley

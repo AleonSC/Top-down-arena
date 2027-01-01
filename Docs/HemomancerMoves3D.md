@@ -16,7 +16,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Gore Mortar | Crams the first shell in, tears out a rib for the second and his heart for the third, his fist closing as it beats; blasts off, turns over and comes down feet first for the Red Leap |
 | | Leech Tendrils | Thresher: lashes out, heaves one over its head and down left, one right, whirls them together and brings them down out of a jump. Swallow Whole: winds both hands together, thrusts out, hauls in, leans back, heaves forward |
 | Healer | Transfusion Darts | Its own chain and Alt (`DartMoves.cs`, `Docs/TransfusionDartsRework.md`) |
-| | Vein Tether | Holds the beam with both hands |
+| | Vein Tether | Heartline: throws the vein out, then one hand holds it while the other squeezes a heart in time with the beats; a jerk as it bursts, torn out with a spin as it is let go. Lamprey: blood winds up both arms, thrust out, bucking at each gulp, reared back and hurled down |
 | | Sanguine Orb | An overarm serve, a spinning smack, a leaping spike; the Crimson Maw: slams it down with both hands, then bites along with the jaws |
 | | Heart Flail | Turns and leans with the swing |
 | DPS | Needle Swarm | Leads the flock like a conductor; Alt: shuts the Iron Maiden by main force, wrings it and throws it open |
