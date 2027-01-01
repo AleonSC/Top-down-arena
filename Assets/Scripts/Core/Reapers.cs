@@ -761,8 +761,14 @@ namespace Arena
                 case 2:
                 {
                     float step = Math.Min(rp.Left, ReapDash * dt);
-                    e.Pos = ClampToArena(e.Pos + V2.FromAngle(rp.A) * step, e.Radius);
-                    rp.Left -= step;
+                    V2 next = ClampToArena(e.Pos + V2.FromAngle(rp.A) * step, e.Radius);
+                    if (CoverStopsCharge(e, next))  // at Deployable Cover's plates (DeployableCover.cs): it swings there
+                        rp.Left = 0f;
+                    else
+                    {
+                        e.Pos = next;
+                        rp.Left -= step;
+                    }
                     if (rp.Left <= 0f)
                     {
                         rp.Phase = 3;

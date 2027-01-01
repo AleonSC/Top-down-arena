@@ -397,7 +397,13 @@ namespace Arena
             if (s.Ring > 0f)
                 held = InDuelRing(held, e.Radius, s.Ring);
             bool stopped = held.FartherThan(next, 1f);
-            e.Pos = held;
+            if (CoverStopsCharge(e, held))  // Deployable Cover's plates (DeployableCover.cs)
+            {
+                stopped = true;
+                s.DashDone = Math.Max(before, Math.Min(s.DashDone, (e.Pos - s.DashFrom).Dot(dir)));  // (no blades left past them)
+            }
+            else
+                e.Pos = held;
             // Blades left along the way (not the salute's strike).
             if (s.Dash != DuelDash.Salute)
                 for (float at = (float)Math.Floor(before / every + 1f) * every; at <= s.DashDone; at += every)
