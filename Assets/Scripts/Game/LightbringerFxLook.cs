@@ -2,11 +2,12 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Lightbringer's light (Docs/LightbringerRework.md, "Daybreak" and "Blinding Dawn", picked from the Tools/Preview mockups):
+    /// The Lightbringer's light (Docs/LightbringerRework.md, picked from the Tools/Preview mockups):
     ///   - FxKind.LightShaft: a shaft of sunlight falling on a spot, or Noon's column of sun (the ring where it will fall shows
     ///     first), the wave, dust and motes where it lands, and the cracks of light left in the floor (LbFloor);
+    ///   - Halo Turn's ring of light running out at the height of the blade, from FxKind.LightStep (LbHalo);
     ///   - the glint on the raised blade as Noon gathers;
-    ///   - FxKind.BlindingDawn: a sun bursting over the raised blade, its rays and the flash rolling out over the floor;
+    ///   - FxKind.SearingDawn: a sun bursting over the raised blade, its rays and the flash rolling out over the floor;
     ///   - Mercy's ward, "Hex plates" (DrawMercyPlates): six gold plates with a light running round them; the plate a shot strikes
     ///     flashes white and cracks;
     ///   - FxKind.LightMark: the heal burst and the ward snapping shut on an ally (DrawLightMark), and the sparks of a struck ward.
@@ -38,10 +39,13 @@ namespace Arena
                     continue;
                 if (fx.Kind == FxKind.LightShaft)
                     LbStrike(fx, glow);
-                else if (fx.Kind == FxKind.BlindingDawn)
+                else if (fx.Kind == FxKind.SearingDawn)
                     LbSunBurst(fx, glow);
                 else if (fx.Kind == FxKind.LightStep)
+                {
+                    LbHalo(fx, glow);
                     LbRaiseGlint(fx, glow);
+                }
             }
         }
 
@@ -182,12 +186,48 @@ namespace Arena
             }
         }
 
+        static readonly float LbHaloAt = LightbringerMotion.Steps[Game.LightHalo - 1].Dur * LightbringerMotion.HaloHit;  // s: when Halo Turn lands
+
+        /// Halo Turn's ring: a level band of light running out at the height of the blade, sparks riding on it.
+        void LbHalo(Effect fx, bool glow)
+        {
+            int code = Mathf.RoundToInt(fx.Radius);
+            float a = fx.T - LbHaloAt;
+            Player p;
+            if (code % 10 != Game.LightHalo || a > 0.5f || !game.Players.TryGetValue(code / 10, out p))
+                return;
+            if (a < 0f)
+            {
+                if (p.Parrying || p.Downed)  // cancelled before it ran out
+                    fx.Dur = fx.T;
+                return;
+            }
+            const float Z = 30f;
+            float v = a / 0.5f, r = (fx.Pos2 - fx.Pos).Length * (0.3f + 0.7f * KnUp(v * 1.5f)), fade = 1f - v * v;
+            V2 c = p.Disp;
+            EfBegin(c, Z);
+            if (glow)
+                EfWave(c, r, 20f * fade + 2f, LbSun.WithAlpha(0.5f * fade), 56, 0f, MathX.Tau, 0.1f, Z - 6f);
+            else
+            {
+                EfWave(c, r, 11f * fade + 1f, LbSun.WithAlpha(0.9f * fade), 56, 0f, MathX.Tau, 0.1f, Z);
+                EfWave(c, r * 0.97f, 4f * fade + 1f, LbWhite.WithAlpha(0.95f * fade), 56, 0f, MathX.Tau, 0.1f, Z + 3f);
+                EfWave(c, r * 0.82f, 4f * fade, LbWarm.WithAlpha(0.5f * fade), 56, 0f, MathX.Tau, 0.1f, Z);
+                for (int i = 0; i < 20; i++)
+                {
+                    float g = i * MathX.Tau / 20f + a * 3f;
+                    EfBall(c + V2.FromAngle(g) * (r * (0.92f + 0.08f * EfNoise(i))), Z + 6f + 16f * v * Mathf.Abs(EfNoise(i * 3)), 2f * (1f - v), LbWarm.WithAlpha(fade), 6);
+                }
+            }
+            EfEnd();
+        }
+
         /// A glint at the raised point while Noon gathers.
         void LbRaiseGlint(Effect fx, bool glow)
         {
             int code = Mathf.RoundToInt(fx.Radius), id = code / 10, kind = code % 10;
             Player p;
-            if (kind < 3 || fx.T < 0.34f || fx.T >= 0.62f || !game.Players.TryGetValue(id, out p) || p.Parrying || p.Downed)
+            if (kind < Game.LightNoon || fx.T < 0.34f || fx.T >= 0.62f || !game.Players.TryGetValue(id, out p) || p.Parrying || p.Downed)
                 return;
             float u = (fx.T - 0.34f) / 0.28f, k = Mathf.Sin(MathX.Pi * Mathf.Min(1f, u * 1.1f));
             V2 c = p.Disp + V2.FromAngle((fx.Pos2 - fx.Pos).Angle) * -4f;
@@ -209,7 +249,7 @@ namespace Arena
         /// A sun bursting over the raised blade: a disc and its rays, and the flash rolling out over the floor.
         void LbSunBurst(Effect fx, bool glow)
         {
-            float a = fx.T - Game.BlindAt;
+            float a = fx.T - Game.SearAt;
             if (a < 0f || a > 1.1f)
                 return;
             int id = Mathf.RoundToInt(fx.Radius);
@@ -246,7 +286,7 @@ namespace Arena
             if (v >= 1f)
                 return;
             EfBegin(floor, 8f);
-            EfWave(floor, Game.BlindRadius * KnUp(v), (glow ? 34f : 26f) * (1f - v) + 4f, (glow ? LbSun : LbWhite).WithAlpha((glow ? 0.5f : 0.8f) * (1f - v)), 56);
+            EfWave(floor, Game.SearRadius * KnUp(v), (glow ? 34f : 26f) * (1f - v) + 4f, (glow ? LbSun : LbWhite).WithAlpha((glow ? 0.5f : 0.8f) * (1f - v)), 56);
             EfEnd();
         }
 
