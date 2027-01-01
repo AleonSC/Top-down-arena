@@ -380,6 +380,7 @@ namespace Arena
             LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
+            BlFloor();               // the floor the Blood Lash splits, and its pools (BloodLashFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
             foreach (var z in game.Zones.Values)
@@ -875,7 +876,7 @@ namespace Arena
                 DrawSprintWake(p, t, p.Id == game.MyId ? game.SprintFade : p.Sprint / 255f);
                 EfEnd();
             }
-            if (p.Chains.Count > 0 || p.LeashOn)  // the Blood Lash's chains and Martyr's Leash (BloodLashLook.cs)
+            if (p.Chains.Count > 0)  // the Blood Lash's chains (BloodLashLook.cs)
                 DrawLashChains(p, t);
             if (p.Weapon.Id == WeaponId.BloodBrawler)  // the Blood Brawler's fists, strings, mark and grip (BloodBrawlerLook.cs)
             {

@@ -69,7 +69,6 @@ namespace Arena
             amount *= 1f - ClotCut(p);      // Blood Lash's Clot
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearClaws.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
-            amount = LeashSoak(p, amount);  // Martyr's Leash sends a share down the chains (BloodLash.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (Ninja.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (Juggernaut.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
