@@ -519,6 +519,7 @@ namespace Arena
             LbDraw(glow);  // (the Lightbringer's shafts, column and sunburst: LightbringerFxLook.cs)
             VgDraw(glow);  // (the Vowguard's thrown shield, lance, halo and wall: VowguardFxLook.cs)
             LnDraw(glow);  // (the Lance's moves: LanceFxLook.cs)
+            RpDraw(glow);  // (the Rapier's: RapierMoves.cs)
             NodDraw(glow);  // (the Nodachi's wake and what its moves throw up: NodachiFxLook.cs)
             TnDraw(glow);  // (the Treant Rod's: TreantRodMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)

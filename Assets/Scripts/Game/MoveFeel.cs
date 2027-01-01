@@ -85,7 +85,7 @@ namespace Arena
                     s.RawDir = s.Raw > 1f ? d / d.Length : V2.Zero;
                 float raw = s.Raw;
                 V2 rawDir = s.RawDir;
-                bool dashing = raw > FeelDashSpeed;
+                bool dashing = raw > FeelDashSpeed && !RpMoving(p);
                 float before = s.Speed;
                 s.Speed += (raw - s.Speed) * (1f - Mathf.Exp(-dt * (dashing ? 40f : 18f)));  // (smooths the snapshots' uneven steps)
                 s.SkidCd -= dt;

@@ -237,6 +237,10 @@ namespace Arena
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
+        RapierHit,  // an enemy the Rapier struck (Pos = where, Pos2 = (id, the RpMove * 10 + which of its hits, + Game.RapierHitMore past the first), Radius = the way it went; Core/Rapier.cs)
+        RapierMark,  // one the Rapier's Passata went past (Pos = where, Pos2 = (the cut's way, s until it opens), Radius = the enemy's id)
+        RapierStep,  // a Rapier move, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 100 + its RpMove)
+        RapierWave,  // a crescent of its Flourish, flying from Pos to Pos2 (Radius = which of the move's hits it is)
         RavagerLash,
         RedWarn,  // a boss's red volley lane before it fires (Pos = the boss then, Pos2 = the far end, Radius = the boss's id; Core/RedVolley.cs, Game/RedVolleyLook.cs)
         Repulse,
@@ -1612,18 +1616,14 @@ namespace Arena
         public float BlinkBoost = 1f; // host: Shadow Mark's extra on the hit after a Kunai blink
         public float LightCarry;     // host: Lightbringer light toward the next pip (Daybreak fills it in fractions)
         public float GreatGap;       // host: seconds since the last cut
-        public int RapierTempo;      // Rapier: Tempo stacks, 0 to Game.RapierTempoMax: one per enemy a thrust hits; each makes the thrusts quicker (replicated, drawn as diamonds behind you; Rapier.cs)
+        public int RapierTempo;      // Rapier: Tempo stacks, 0 to Game.RapierTempoMax: one per blow that hits somebody; each makes the moves quicker (replicated, drawn as diamonds behind you; Rapier.cs)
         public float RapierTempoF;   // host: the exact Tempo (it drains a little at a time)
-        public float RapierHitAgo = 99f;  // host: seconds since a Rapier thrust last hit an enemy (Tempo holds for RapierGrace, then drains)
+        public float RapierHitAgo = 99f;  // host: seconds since a Rapier blow last hit an enemy (Tempo holds for RapierGrace, then drains)
         public byte RapierGraceLeft; // Rapier: how much of the grace period is left, 0 to 255 (replicated: the arc under the diamonds; 0 = draining)
-        public bool RapierFireWas;   // host: fire was held last tick (a click is the press)
-        public bool RapierGuard;     // Rapier: the weapon-action key is held, the Riposte stance is up (replicated; you move slowly and reflect bullets)
-        public byte RapierCharge;    // Rapier: the stance's charge, 0 to 255 (replicated: the lunge's reach; drawn on the blade and as an arc)
-        public float RapierChargeF, RapierLungeEl, RapierLungeDur, RapierLungeLen, RapierLungeDmg;  // host: exact charge; the lunge's clock, length, damage
-        public V2 RapierLungeFrom, RapierLungeDir;  // host: where the lunge started and which way
-        public readonly HashSet<int> RapierLungeHit = new HashSet<int>();  // host: enemies this lunge already hit
-        public int RapierFlourishLeft, RapierFlourishCharge;  // host: Flourish swings still to come, and the Tempo it spent
-        public float RapierFlourishT, RapierFlourishAim;      // host: until the next Flourish swing; where it is aimed
+        public byte RapierStance;    // Rapier: 0 Point, 1 Edge (replicated; Rapier.cs)
+        public float RapierSwitchCd, PassataCd, RiposteCd;  // host: until the key changes stance again, and its Passata, Riposte, are ready again
+        public byte RapierMove;      // host: the RpMove played last
+        public int RapierPlayed, RapierHitPlay;  // host: moves so far; the move that last struck somebody
         public float MeleeBiteAt = -9f;  // host: Game.AnimT when a melee hit last sounded (MeleeHit.cs)
         public float MeleeGraceT;   // host: a melee swing just landed: bodies you're touching can't hurt you for a moment (Balance.MeleeContactGrace)
         public float BossContactT;  // host: a boss's body can only hurt you once a second
@@ -1995,7 +1995,7 @@ namespace Arena
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
         public bool MetHeld;  // this machine only: your Meteor's key is down, at half speed (Meteor.cs)
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this) * (MetHeld ? Game.MeteorWalk : 1f);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }

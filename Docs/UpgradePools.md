@@ -171,7 +171,7 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 | Censer | Thick Incense | Incense clouds are 30% bigger and last 2 s longer |
 | Twin Blades | Whirling Sabres | The thrown sabres follow the cursor 25% longer and hit 30% harder |
 | Greatsword | Lunar Arc | Skewer and Hurl reaches and throws 25% farther and hits 30% harder |
-| Rapier | Duelist's Edge | Each thrust skewers 1 more bullet, and Tempo holds 0.5 s longer |
+| Rapier | Duelist's Edge | Each stab skewers 1 more bullet, and Tempo holds 0.5 s longer |
 | Arc Knuckles | Live Wire | Chain Fist reaches 25% farther, and the Meteor Hammer and Counter Hammer stun 0.3 s longer |
 
 Built (owner approved all ten): in `Game.KnightCards`, each with `Weapons = { its weapon }`. Hooks: `Game.HammerR`
