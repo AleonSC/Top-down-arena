@@ -2,6 +2,8 @@
 
 **Status: mockups, nothing is in the game.** The owner likes how the weapon works (2027-01-01), so every rule and number stays (`Core/HiveCenser.cs`); only the look and the body's moves change. Waiting for a pick of one of four looks.
 
+Pick page: <https://claude.ai/artifact/8MiV9rrBYpL4CRCYXbjEsq> (db collection `picks`).
+
 Clips: `Tools/Preview/hivemock.sh 1 today wax scarab silk plague` (looks: `ShotHiveLooks.cs`, scene: `ShotHiveMock.cs`). The real game runs under them: the insects follow the host's own swarms.
 
 ## Today
