@@ -816,6 +816,7 @@ namespace Arena
         GreatStarCatch,
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
         GreatSwing,  // The Greatsword (GreatswordSoundBank.cs): the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the Rend uses the Weapons volume.
+        GreatWrench,  // ... wrenched out of somebody too heavy to lift
         GrenadeSkip,  // Grenade Launcher: a skipping grenade going off as it touches the floor
         GrenadeThump,
         GrimoireArc,

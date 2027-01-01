@@ -379,7 +379,7 @@ namespace Arena
         /// sword's weight is in it.
         void GreatHitFeel(Game.GreatMove move, int hits)
         {
-            bool big = move == Game.GreatMove.Crater, turn = move == Game.GreatMove.Whirl || move == Game.GreatMove.Mill;
+            bool big = move == Game.GreatMove.Crater || move == Game.GreatMove.Wrench, turn = move == Game.GreatMove.Whirl || move == Game.GreatMove.Mill;
             float more = 0.01f * Mathf.Min(4, hits - 1);
             Hold(big ? 0.075f : move == Game.GreatMove.Skewer ? 0.07f : turn ? 0.022f : 0.036f, big ? 0.2f : 0.14f);
             Shake((big ? 0.32f : move == Game.GreatMove.Skewer ? 0.2f : turn ? 0.08f : 0.13f) + more);
