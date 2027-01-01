@@ -51,7 +51,7 @@ namespace Arena
             { WeaponId.ImpCaller, 77f },
             { WeaponId.HoneybeeStaff, 77f },
             { WeaponId.Warhammer, 60f },
-            { WeaponId.Lance, 60f },
+            { WeaponId.Lance, 57f },
             { WeaponId.Halberd, 47f },
             { WeaponId.BulwarkBarrier, 50f },
             { WeaponId.Quarterstaff, 41f },

@@ -9,7 +9,7 @@ Status: **built** (Dec 2026). Drawing only: hits, reach, timing and damage are w
 |---|---|---|
 | 9 of the 12 weapons | swung flat at waist height, the body hardly moving | a whole-body move for every step and Alt (about 60 clips) |
 | Halberd | the Overhead Chop never went over the head; the pole ran through the body; the Reaping Wheel turned round a still body | hauled up off both feet and brought down; the whole body turns with the Wheel; the Rend rips out of the floor (moves since replaced: `Docs/HalberdRework.md`) |
-| Lance | the jabs and the Breaching Thrust looked the same | shoulder, hip, sweep, then coiled right down and driven through |
+| Lance | the jabs and the Breaching Thrust looked the same | two stances with clips of their own, lance and shield too (`LanceMoves.cs`, `Docs/LanceRework.md`) |
 | Bulwark | the shield slid round a still body, hands not on it | both hands on it, driven off the back leg; the Bash runs head down (moves since replaced: `Docs/BulwarkRework.md`) |
 | Quarterstaff, Lightbringer | the third step had no real overhead | leapt, both hands, down |
 | Censer | the Benediction hardly turned the body | whirled over the head, down to a knee |

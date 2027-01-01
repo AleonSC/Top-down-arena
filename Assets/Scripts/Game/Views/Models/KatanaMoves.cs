@@ -497,6 +497,7 @@ namespace Arena
             DqDraw(glow);  // (the Double Barrel's: DoubleBarrelMoves.cs)
             LbDraw(glow);  // (the Lightbringer's shafts, column and sunburst: LightbringerFxLook.cs)
             VgDraw(glow);  // (the Vowguard's thrown shield, lance, halo and wall: VowguardFxLook.cs)
+            LnDraw(glow);  // (the Lance's moves: LanceFxLook.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             TbDraw(glow);  // (the Thug's: ThugMoves.cs)
             ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)

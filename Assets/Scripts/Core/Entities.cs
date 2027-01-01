@@ -168,6 +168,7 @@ namespace Arena
         KnuckleSlam,
         KusariHit,
         LanceHit,
+        LanceHoist,  // one on the Hoist's point (Lance.cs): Pos where it was caught, Pos2 its id and its knight's; its height is LanceMotion.HoistAt
         LanceHook,
         LanceImpact,
         LanceSpark,
@@ -1381,7 +1382,8 @@ namespace Arena
         public float FangCd;                          // Twin Blades: until Twin Fang can be thrown again, counted from the catch (host)
         public byte FangOut;                          // Twin Blades: Twin Fang's sabres (replicated; TwinBlades.cs): 0 in hand, 1 winding up, 2 following the cursor, 3 flying back
         public V2 FangAt;                             //   where the spinning pair is (replicated; Game/TwinBladesLook.cs draws them there)
-        public float LanceHookCd;                     // Lance: until Hook & Haul can be thrown again (host)
+        public bool LanceRush;                        // Lance: the Rush stance, not the Shield stance (replicated; Lance.cs)
+        public float LanceHookCd, LanceVaultCd;       // Lance: until Hook & Haul, the Pole Vault, are ready again (host)
         public bool LancePrimed;                      // Lance: a hook landed, so the next press is the Breaching Thrust (replicated: the fourth pip glows; Lance.cs)
         public float BlindCd;                         // Lightbringer: until Blinding Dawn is ready again (host)
         public float MercyT;                          // a Lightbringer's ward (Mercy's shaft, a Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
