@@ -1,9 +1,7 @@
 # Vein Tether rework (design)
 
-Status: **mockup** (Jan 1): nothing is in the game. The owner picked `lamprey` (Lamprey) for the Alt; the Fire is still to pick on the pick page.
-
-Pick page: <https://claude.ai/artifact/RfqVAwepBbvgGraQugjn91>. Picks are in its db (`picks`), by the look's id. Clips: `Tools/Preview/veinmock.sh 1 <look> ...` (`ShotVeinMock.cs`);
-`today` and `today-alt` are played by the game, the rest is acted out. **Damage, heals and cooldowns are first guesses**; the clips don't show them.
+**Status: built (Jan 1). The owner picked `beat` (Heartline, Fire) and `lamprey` (Lamprey, Alt)** on the [pick page](https://claude.ai/artifact/RfqVAwepBbvgGraQugjn91). Rules: `Core/Heartline.cs`, `Core/Lamprey.cs`; look:
+`Game/Views/Models/VeinMoves.cs`; sounds: `Game/VeinSoundBank.cs`; clips of the real thing: `Tools/Preview/veinclip.sh`. The mockups' code is gone (git history has it). The built numbers are at the end.
 
 ## Before
 
@@ -36,7 +34,16 @@ Dropped: the first Fires (a hook that branched on its own, two veins smashed tog
 
 Heavies and bosses take the damage but aren't moved, lifted or dragged.
 
-## Open
+## Built
 
-- With no ally near: Rebound anchors on the floor behind you, Lamprey pours over you, Bloodline plants its far end. To settle with the pick.
-- The Vein Tether's card (+25% beam length and damage), Pierce and Barrage need a meaning for the picked Fire (more enemies hooked, longer veins).
+| What | Numbers |
+|---|---|
+| Heartline | 350 px, 3.2 damage every 0.08 s (40 a second). Every 5th tick on the same enemy is a beat: +25% to them, three at most (70 a second). `weapondps`: 77 |
+| Its burst | 10 a beat to everyone in 62 px, shoved 34 px; after three beats they're thrown up. Set off by two missed ticks in a row, letting go, their death, or the Alt; going down or changing weapon just loses it |
+| Its heal | 40% of ticks and burst, split with the nearest ally in range (Red Thread adds 15% of the damage) |
+| Lamprey | 9 s; a 300 px line, 34 px to each side, out at 0.25 to 0.46 s; gulps of 12 at 0.66, 0.86 and 1.06 s; lets go at 1.24 s; 35 health in 90 px at 1.56 s; the beam is back at 1.95 s |
+
+- Only the main beam's first enemy has the heart; whoever Pierce or Barrage reaches takes the plain damage.
+- The Lamprey pours over the most hurt ally within 320 px; over you if none is hurt. It pours even if it caught nobody.
+- Heavies, bosses and what never moves take the gulps while they're on the line, but aren't dragged.
+- Everyone's screen draws the beam itself; the beats, the burst and the Lamprey are effects (`FxKind.Heartline`, `FxKind.Lamprey`), so the protocol is the same.

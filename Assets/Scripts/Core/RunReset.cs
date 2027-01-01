@@ -44,7 +44,7 @@ namespace Arena
             // Ninja
             fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); tessenRuns.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer
-            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); lashRips.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear(); gulps.Clear(); goreWinds.Clear(); goreShells.Clear(); redLeaps.Clear();
+            blastReturns.Clear(); bsHits.Clear(); deadWeights.Clear(); fallings.Clear(); hookings.Clear(); golClots.Clear(); golRips.Clear(); lashRips.Clear(); tbHits.Clear(); ravRam.Clear(); crimsonMaws.Clear(); gulps.Clear(); lampreys.Clear(); goreWinds.Clear(); goreShells.Clear(); redLeaps.Clear();
             pendingBeams.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
             arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); flashFires.Clear();

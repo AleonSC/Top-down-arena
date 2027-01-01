@@ -49,9 +49,10 @@ static partial class Program
         int bulletsBefore = g.Bullets.Count;
         float onTarget = Beam(target.Pos, 1f);
         bool clientSees = client.Game.Players[1].FiringSeen;
-        float offTarget = Beam(new V2(600f, 100f), 1f);  // aimed straight up, away from it
-        Console.WriteLine("  vein tether: {0:0} damage in 1 s on target, {1:0} aimed away; no bullets ({2}); the friend sees the beam: {3}", onTarget, offTarget, g.Bullets.Count - bulletsBefore, clientSees);
-        Check(onTarget > 30f && offTarget == 0f, "Vein Tether only hurts while you hold the beam on the enemy");
+        float letGo = Beam(new V2(600f, 100f), 0.3f);  // aimed straight up, away from it: what Heartline built up bursts (VeinTether.cs)
+        float offTarget = Beam(new V2(600f, 100f), 1f);
+        Console.WriteLine("  vein tether: {0:0} damage in 1 s on target, {4:0} as it swings off, {1:0} aimed away; no bullets ({2}); the friend sees the beam: {3}", onTarget, offTarget, g.Bullets.Count - bulletsBefore, clientSees, letGo);
+        Check(onTarget > 30f && letGo > Game.HlBurstDmg * 1.9f && letGo < Game.HlBurstDmg * 2.6f && offTarget == 0f, "Vein Tether only hurts while you hold the beam on the enemy, but for the one burst as it leaves them");
         Check(g.Bullets.Values.All(b => b.Kind != Defs.VeinShot) && clientSees, "it's a beam, not bullets, and other players see it firing");
         target.Pos = new V2(600f + Defs.WeaponOf(WeaponId.VeinTether).Reach + 60f, 450f);
         Check(Beam(target.Pos, 0.5f) == 0f, "the beam doesn't reach past its range");
