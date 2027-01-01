@@ -165,7 +165,7 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 |---|---|---|
 | Warhammer | Quake Hammer | The slam circle is 20% wider and stuns 0.3 s longer |
 | Lance | Breacher | Breaching Thrust shoves 30% farther, and Impact damage is 50% higher |
-| Halberd | Long Haft | The blade reaches 15% farther and sweeps 20° wider |
+| Halberd | Long Haft | The blade reaches 15% farther and sweeps 20° wider (both stances, Hook and Whirl) |
 | Quarterstaff | Pilgrim's Staff | Each hit heals 1 more, and Radiance fills 25% faster |
 | Lightbringer | Daybreak | The light gauge fills 30% faster and the Sunlance heals 30% more |
 | Censer | Thick Incense | Incense clouds are 30% bigger and last 2 s longer |

@@ -323,7 +323,7 @@ class JuiceCheck {
       Console.WriteLine("  melee: Halberd {0} effect(s), {1} frames missed", halberd[2], halberd[1]);
       Check(halberd[1] == 0 && halberd[2] >= 1,
         "a real melee swing (the Halberd) draws the weapon + energy look on every frame");
-      Check(halberd[2] == 1, "a Halberd step is one effect (its sweep's six hits share it)");
+      Check(halberd[2] == 1, "a Halberd step is one effect (all its cut's slices share it)");
     }
 
     // Chain Light in style A (ChainLightLooks.cs): a real cast's cone (and any bolts from it) is the radiance, drawn in
