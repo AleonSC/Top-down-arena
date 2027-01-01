@@ -1,20 +1,18 @@
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arena;
 
-// The Tank Elementalist's fourth weapon, Wind Clash (WindClash.cs).
+// The Tank Elementalist's Wind Clash: two stances, and the switch between them a move of its own (WindClash.cs, WindClashMotion.cs; Docs/WindClashRework.md).
 static partial class Program
 {
-    /// Holding Fire runs the combo: a crescent ahead (not behind), the back crescent, the gale lance (reaching far down the aim), the
-    /// clash ring (all round you); each wave hits an enemy once and shoves it away; stopping starts the combo over. Alt's Tempest:
-    /// hurts enemies in it, catches enemy shots, slows you 30%, stops your attacks, ends after 3 s, cools down 9 s; the other screen
-    /// sees the waves and the storm; Gale Force is its card.
+    /// Each stance plays its four steps in order, each blow hits whoever it reaches once and does to them what the move does; Tailwind sets a crowd down round where you
+    /// stop, Thunderclap claps it into a stunned knot ahead and bursts shots; the cooldowns, a plain change, the parry, a boss; the other screen sees the stance.
     static void WindClashTest(float dt)
     {
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var shoot = typeof(Game).GetMethod("SpawnBullet", flags);
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", bf);
+        var shoot = typeof(Game).GetMethod("SpawnBullet", bf);
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, false, "Gale", Role.Tank, 3, 0, Kit.Elementalist);
         var client = JoinAs(port, false, "Friend", Role.Dps, 0, 0, Kit.Soldier);
@@ -26,81 +24,159 @@ static partial class Program
         var me = g.Players[1];
         g.DevSetGod(1, true); g.DevSetGod(2, true);
         Check(me.Weapon.Id == WeaponId.WindClash && Defs.WeaponCount(Role.Tank, Kit.Elementalist) == 4, "the Tank Elementalist's fourth key is Wind Clash (" + me.Weapon.Id + ")");
-        var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
-        V2 from = new V2(500f, 450f), right = from + new V2(400f, 0f);
-        Func<EnemyType, V2, Enemy> Dummy = (type, at) =>
+        var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", bf).GetValue(g);
+        V2 from = new V2(500f, 450f), aimAt = new V2(900f, 450f);
+        bool held = true;  // you stand still (off for Tailwind, which carries you)
+        Func<EnemyType, V2, Enemy> put = (type, off) =>
         {
-            var d = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
-            d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
+            var d = (Enemy)spawn.Invoke(g, new object[] { type, from + off, 0f, 0, false });
+            d.MaxHp = d.Hp = 1e5f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
             return d;
         };
-        Action<float, bool, bool> Step = (secs, fire, alt) =>
+        Func<V2, Enemy> grunt = off => put(EnemyType.Grunt, off);
+        Action<float, bool, bool> play = (time, fire, alt) =>  // pressed on the first tick
         {
-            for (int f = 0; f < secs / dt; f++)
+            int n = (int)Math.Round(time / dt);
+            for (int f = 0; f < n; f++)
             {
-                me.Pos = from; queue.Clear();
+                if (held) me.Pos = from;
+                queue.Clear();
                 foreach (var e in g.Enemies.Values) e.FireT = 99f;
-                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = right, Fire = fire, WeaponAction = alt && f < 3 } : new PlayerInput()); }
+                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = aimAt, Fire = fire && f == 0, WeaponAction = alt && f == 0 } : new PlayerInput()); }
             }
         };
-        Func<Enemy, float> took = e => e.MaxHp - e.Hp;
-        float unit = me.Weapon.Damage * me.Stats.DmgMult;
-        queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
+        Action clear = () =>
+        {
+            play(1.2f, false, false);
+            g.Enemies.Clear(); g.Bullets.Clear();
+            me.Combo &= ~7; me.ComboT = me.FireCd = me.WcDashCd = me.WcClapCd = me.WcSwitchCd = 0f; me.WcStance = 0; me.Pos = from;
+            foreach (var n in new[] { "wcDashLocalCd", "wcClapLocalCd", "wcSwitchLocalCd" })
+                typeof(Game).GetField(n, bf).SetValue(g, 0f);
+        };
+        Func<Enemy, float> lost = e => { float d = e.MaxHp - e.Hp; e.Hp = e.MaxHp; return d; };
+        Func<float, float, bool> near = (a, b) => Math.Abs(a - b) < 0.6f;
+        float unit = me.Stats.DmgMult;
 
-        // the combo, Fire held
-        var ahead = Dummy(EnemyType.Brute, from + new V2(110f, 0f));
-        var behind = Dummy(EnemyType.Brute, from + new V2(-90f, 0f));
-        var far = Dummy(EnemyType.Brute, from + new V2(290f, 0f));
-        var side = Dummy(EnemyType.Brute, from + new V2(0f, 85f));
-        Step(0.3f, true, false);
-        Check(Math.Abs(took(ahead) - unit) < 0.6f, "the crescent hits the enemy ahead once, for 18 (" + took(ahead).ToString("0.#") + ")");
-        Check(took(behind) == 0f && took(far) == 0f && took(side) == 0f, "and not the ones behind, far off or to the side");
-        Check(client.Game.Effects.Any(e => e.Kind == FxKind.WindWave), "the other screen sees the wave (FxKind.WindWave)");
-        Step(0.34f, true, false);
-        Check(Math.Abs(took(ahead) - 2f * unit) < 0.6f, "the back crescent hits it again (" + took(ahead).ToString("0.#") + ")");
-        Step(0.44f, true, false);
-        Check(Math.Abs(took(far) - 1.6f * unit) < 0.6f, "the gale lance reaches the enemy 290 px down the aim, for 29 (" + took(far).ToString("0.#") + ")");
-        Check(took(side) == 0f, "but not the one beside you");
-        Step(0.4f, true, false);
-        Check(Math.Abs(took(side) - 1.2f * unit) < 0.6f && Math.Abs(took(behind) - 1.2f * unit) < 0.6f, "the clash ring hits all round you, for 22 (" + took(side).ToString("0.#") + ", " + took(behind).ToString("0.#") + ")");
-        Check(me.WcStep == 0, "and the combo comes round to the first step again");
+        // One step of the chain with these set down where they belong; what each lost, how far it was moved out, how high it went and its longest stun.
+        var spots = new[] { new V2(75f, 0f), new V2(60f, 62f), new V2(-80f, 0f), new V2(145f, 8f), new V2(0f, -140f) };
+        var foes = new Enemy[0];
+        var lostNow = new float[5]; var outBy = new float[5]; var upBy = new float[5]; var stunBy = new float[5];
+        Action<WcMove> step = id =>
+        {
+            for (int i = 0; i < foes.Length; i++)
+            {
+                foes[i].Pos = from + spots[i]; foes[i].KnockLeft = V2.Zero;
+                foes[i].AirT = foes[i].StunT = upBy[i] = stunBy[i] = 0f;
+            }
+            float len = WindClashMotion.Of(id).Len;
+            for (float t = 0f; t < len; t += dt)
+            {
+                play(dt, t == 0f, false);
+                for (int i = 0; i < foes.Length; i++)
+                {
+                    upBy[i] = Math.Max(upBy[i], foes[i].AirT > 0f ? foes[i].AirMax : 0f);
+                    stunBy[i] = Math.Max(stunBy[i], foes[i].StunT);
+                }
+            }
+            for (int i = 0; i < foes.Length; i++)
+            {
+                lostNow[i] = lost(foes[i]);
+                outBy[i] = foes[i].Pos.DistanceTo(from) - spots[i].Length;
+            }
+            Console.WriteLine("  {0}: took {1}; moved {2}; up {3}; stunned {4}", id, string.Join("/", lostNow.Select(v => v.ToString("0.#"))), string.Join("/", outBy.Select(v => v.ToString("0"))),
+                string.Join("/", upBy.Select(v => v.ToString("0.0"))), string.Join("/", stunBy.Select(v => v.ToString("0.0"))));
+            Check(me.WcMove == (byte)id, "the next step is " + WindClashMotion.Of(id).Name + " (" + (WcMove)me.WcMove + ")");
+        };
 
-        // the shove, and the combo starting over
-        g.Enemies.Clear();
-        var grunt = Dummy(EnemyType.Grunt, from + new V2(100f, 0f));
-        Step(1.2f, false, false);
-        me.FireCd = 0f;
-        Step(0.5f, true, false);
-        Check(grunt.Pos.X > from.X + 125f, "a crescent shoves a regular enemy away from you (" + (grunt.Pos.X - from.X).ToString("0") + " px out)");
-        Step(1.2f, false, false);
-        Check(me.WcStep == 0, "stop for a moment and the combo starts over");
+        // --- Gust: close ---
+        clear();
+        foes = spots.Select(at => grunt(at)).ToArray();
+        play(dt, true, false);
+        Check(g.Effects.Any(e => e.Kind == FxKind.WindStep), "a move is one effect (FxKind.WindStep)");
+        play(0.1f, false, false);
+        Check(client.Game.Effects.Any(e => e.Kind == FxKind.WindStep), "and the other screen sees it");
+        play(2f, false, false);
+        foreach (var e in foes) lost(e);
+        step(WcMove.TwinPalms);
+        Check(near(lostNow[0], 26f * unit) && lostNow[2] == 0f && lostNow[4] == 0f, "Twin Palms: both hit the one ahead, and nobody behind or beside you");
+        step(WcMove.ScytheKick);
+        Check(near(lostNow[0], 23f * unit) && near(lostNow[1], 23f * unit) && lostNow[2] == 0f, "Scythe Kick's blade sweeps the front once");
+        step(WcMove.Updraft);
+        Check(near(lostNow[0], 26f * unit) && upBy[0] > 0.5f && lostNow[2] == 0f, "Updraft throws who is ahead up into the air");
+        step(WcMove.PointBlank);
+        Check(near(lostNow[0], 50f * unit) && outBy[0] > 50f && stunBy[0] > 0.5f && lostNow[2] == 0f, "Point Blank carries them out ahead and stuns them (" + outBy[0].ToString("0") + " px)");
+        play(0.02f, true, false);
+        Check(me.WcMove == (byte)WcMove.TwinPalms, "after Point Blank the chain starts over at Twin Palms");
+        play(0.5f, false, false); play(0.02f, true, false);
+        Check(me.WcMove == (byte)WcMove.ScytheKick, "a next step in time goes on");
+        play(0.54f + Game.WcChainWindow + 0.1f, false, false); play(0.02f, true, false);
+        Check(me.WcMove == (byte)WcMove.TwinPalms, "a pause past the chain window starts it over");
+        play(0.6f, false, false); foes[0].Pos = from + spots[0]; lost(foes[0]);
+        play(0.04f, true, false); typeof(Game).GetMethod("ResetWindChain", bf).Invoke(g, new object[] { me }); play(0.6f, false, false);
+        Check(lost(foes[0]) == 0f, "the parry takes back a blow that hasn't begun");
 
-        // Alt: the Tempest
+        // --- Whirl: medium areas ---
+        clear();
+        me.WcStance = 1;
+        foes = spots.Select(at => grunt(at)).ToArray();
+        step(WcMove.DragWind);
+        Check(lostNow.All(v => near(v, 14f * unit)) && outBy[4] < -25f && outBy[3] < -25f, "Drag Wind hits all round you and pulls them in (" + outBy[4].ToString("0") + " px)");
+        Check(foes.All(e => e.Pos.DistanceTo(from) > Game.WcPullStop - 2f), "but not into you");
+        step(WcMove.WindWheel);
+        Check(near(lostNow[0], 18f * unit) && near(lostNow[2], 18f * unit) && near(lostNow[4], 18f * unit) && outBy[0] > 15f, "Wind Wheel goes round twice, hitting each once a turn, and bats them out");
+        step(WcMove.Twister);
+        Check(near(lostNow[0], 25f * unit) && near(lostNow[3], 25f * unit) && lostNow[2] == 0f, "the Twister hits who is in it four times (+25%: they're in the air, Launch.cs)");
+        Check(Math.Abs(outBy[0]) < 4f && Math.Abs(outBy[3]) < 4f && upBy[0] > 0.5f && stunBy[0] > 0f, "spins them off their feet and sets them down where they stood, stunned");
+        step(WcMove.Downburst);
+        Check(lostNow.All(v => near(v, 32f * unit)) && stunBy.All(v => v > 0.4f) && outBy[0] > 18f, "Downburst flattens everyone round you, stunned, and drives them out");
+
+        // --- Tailwind: through them, and they're left round where you stop ---
+        clear();
+        var crowd = new[] { new V2(60f, -30f), new V2(90f, 30f), new V2(130f, 0f), new V2(50f, 20f) }.Select(at => grunt(at)).ToList();
+        var boss = put(EnemyType.Gnomon, new V2(0f, -80f)); V2 bossAt = boss.Pos;
+        held = false;
+        play(0.84f, false, true);
+        float gone = me.Pos.X - from.X;
+        Console.WriteLine("  tailwind: {0:0} px; they're at {1}", gone, string.Join(" ", crowd.Select(e => "(" + (e.Pos.X - me.Pos.X).ToString("0") + "," + (e.Pos.Y - me.Pos.Y).ToString("0") + ")")));
+        Check(me.WcStance == 1 && me.WcMove == (byte)WcMove.Tailwind, "Alt goes from Gust to Whirl with Tailwind");
+        Check(gone > 80f && gone < 115f, "it carries you through them (" + gone.ToString("0") + " px)");
+        Check(crowd.All(e => near(lost(e), 14f * unit) && e.Pos.DistanceTo(me.Pos) < 140f && e.Pos.DistanceTo(me.Pos) > 45f), "and sets everyone you passed down round you, hit once");
+        Check(lost(boss) > 0f && boss.Pos.DistanceTo(bossAt) < 3f, "a boss is hurt but stays where it is");
+        play(0.1f, false, false);
+        Check(client.Game.Players[1].WcStance == 1, "the other screen sees the stance");
+
+        // --- Thunderclap: everyone round you into a knot ahead ---
+        held = true; from = me.Pos; aimAt = from + new V2(400f, 0f);
         g.Enemies.Clear(); g.Bullets.Clear();
-        var inStorm = Dummy(EnemyType.Brute, from + new V2(80f, 0f));
-        var outStorm = Dummy(EnemyType.Brute, from + new V2(0f, 260f));
-        float walk = me.Speed;
-        Step(dt * 4f, false, true);
-        Check(me.WcTempestT > 0f && me.WcTempestCd > 8f, "Alt starts the Tempest and its cooldown");
-        Check(Math.Abs(me.Speed / walk - Game.TempestSlow) < 0.01f, "you move 30% slower in it");
-        var shot = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(-200f, 0f), new V2(300f, 0f), 0f, 3f, 10f, 0, false, 0f });
-        Step(0.6f, false, false);
-        Check(!g.Bullets.ContainsKey(shot.Id), "an enemy shot coming into it is caught");
-        Check(g.Effects.Any(e => e.Kind == FxKind.WindCatch) || client.Game.Effects.Any(e => e.Kind == FxKind.WindCatch), "and spins away (FxKind.WindCatch)");
-        Check(took(inStorm) > 0f && took(outStorm) == 0f, "it hurts an enemy in it, not one outside (" + took(inStorm).ToString("0.#") + ")");
-        Check(client.Game.Players[1].WcTempestT > 0f, "the other screen sees the storm");
-        float before = took(inStorm);
-        int waves = g.Effects.Count(e => e.Kind == FxKind.WindWave);
-        me.FireCd = 0f;
-        Step(0.3f, true, false);
-        Check(g.Effects.Count(e => e.Kind == FxKind.WindWave) == waves, "you can't attack while it blows");
-        Step(2.3f, false, false);
-        Check(me.WcTempestT == 0f && Math.Abs(me.Speed / walk - 1f) < 0.01f, "it ends after 3 s and your speed comes back");
-        Check(took(inStorm) - before > 0f, "it kept hurting the enemy while it blew");
-        Step(dt * 4f, false, true);
-        Check(me.WcTempestT == 0f, "Alt does nothing again while it cools down");
+        crowd = new[] { new V2(-90f, 30f), new V2(20f, 110f), new V2(-40f, -100f), new V2(100f, -60f) }.Select(at => grunt(at)).ToList();
+        var shot = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(0f, -130f), new V2(0f, 60f), 0f, 3f, 10f, 0, false, 0f });
+        float stun = 0f;
+        for (float t = 0f; t < 0.86f; t += dt) { play(dt, false, t == 0f); stun = Math.Max(stun, crowd.Min(e => e.StunT)); }
+        Console.WriteLine("  thunderclap: they're at {0}", string.Join(" ", crowd.Select(e => "(" + (e.Pos.X - from.X).ToString("0") + "," + (e.Pos.Y - from.Y).ToString("0") + ")")));
+        Check(me.WcStance == 0 && me.WcMove == (byte)WcMove.Thunderclap, "Alt again goes back to Gust with Thunderclap");
+        Check(crowd.All(e => near(lost(e), 26f * unit) && e.Pos.X - from.X > 40f && Math.Abs(e.Pos.Y - from.Y) < 55f) && stun > 0.5f, "it claps everyone round you into a stunned knot ahead");
+        Check(!g.Bullets.ContainsKey(shot.Id) && g.Effects.Any(e => e.Kind == FxKind.WindCatch), "and bursts an enemy shot on its way in");
+
+        // --- The key, cooling down ---
+        int played = me.WcPlayed;
+        play(0.3f, false, true);
+        Check(me.WcStance == 1 && me.WcPlayed == played, "while its move cools down the stance changes without it");
+        play(Game.WcAltCd, false, false);
+        play(0.1f, false, true);
+        Check(me.WcStance == 0 && me.WcMove == (byte)WcMove.Thunderclap && me.WcPlayed == played + 1, Game.WcAltCd + " s later it's back");
 
         var card = Upgrades.All.FirstOrDefault(u => u.Name == "Gale Force");
         Check(card != null && card.Weapons != null && card.Weapons.Contains(WeaponId.WindClash), "Gale Force is a Wind Clash card");
+        clear();
+        var plain = grunt(new V2(165f, 0f));
+        me.WcStance = 1; play(0.56f, true, false);
+        bool before = lost(plain) > 0f;
+        clear(); plain = grunt(new V2(195f, 0f));
+        me.WcStance = 1; play(0.56f, true, false);
+        bool tooFar = lost(plain) > 0f;
+        card.Apply(me.Stats);
+        clear(); plain = grunt(new V2(195f, 0f));
+        me.WcStance = 1; play(0.56f, true, false);
+        Check(before && !tooFar && lost(plain) > 0f, "and makes its moves reach farther");
     }
 }

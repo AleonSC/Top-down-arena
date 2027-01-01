@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Wind reactions (enemies only): wind has no status of its own; it reacts with the others. Every wind source calls WindHit on
-    /// the enemies it pushes: Wind Clash's waves and Tempest, Gale Wall's blast, Gust Gate (the cast and its steady push), the Spirit
+    /// the enemies it pushes: Wind Clash's moves, Gale Wall's blast, Gust Gate (the cast and its steady push), the Spirit
     /// Fan's gust, the Wyvern's gale and the Nimbus's hurricane burst. An enemy reacts at most once every WindEvery s, so steady
     /// winds don't turn into a laser.
     ///   Wind Chill (wet): +1 chill and the Frost Lance's 30% slow for 3 s; at 3 chill it freezes (FrostLance.cs numbers). Bosses
