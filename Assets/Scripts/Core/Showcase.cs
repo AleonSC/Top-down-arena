@@ -197,6 +197,11 @@ namespace Arena
                 input.Fire = firing && MathX.Fmod(t, 0.25f) < 0.12f;
             if (me.Weapon.Id == WeaponId.ChainLight)  // held until the chain is long, then let go so it goes off (LiveChain.cs)
                 input.Fire = firing && MathX.Fmod(t, 3f) < 2.2f;
+            if (me.Weapon.Id == WeaponId.Ofuda)  // the Paper Serpent, through the dummies and back (Ofuda.cs)
+            {
+                input.Fire = firing && MathX.Fmod(t, 4f) < 3.3f;
+                input.AimAt = Home + new V2((float)Math.Sin(t * 1.9f) * Distance * 0.55f, -Distance * (0.95f + 0.25f * (float)Math.Cos(t * 1.3f)));
+            }
             if (me.Weapon.Id == WeaponId.ImpCaller)  // thrown one after the other, then held for the snap (ImpCaller.cs)
                 input.Fire = firing && (MathX.Fmod(t, 5f) < 3.2f ? MathX.Fmod(t, 0.6f) < 0.16f : MathX.Fmod(t, 5f) > 3.6f && MathX.Fmod(t, 5f) < 4.15f);
             if (me.Weapon.Id == WeaponId.GoreMortar)  // the Gore Mortar: held just long enough to lob the clot onto the dummies

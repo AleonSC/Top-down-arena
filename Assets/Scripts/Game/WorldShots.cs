@@ -298,7 +298,7 @@ namespace Arena
             Circle(b.Pos, b.Radius * 0.45f, new Rgba(1f, 1f, 1f, 0.9f), 8);
         }
 
-        /// The Ninja's thrown things: spinning stars, needles, knives, paper charms (OfudaLook.cs) and gusts of wind.
+        /// The Ninja's thrown things: spinning stars, needles, knives and gusts of wind.
         /// The Ninja's shots (KitLook.Shot): false for any other kind.
         bool DrawNinjaShot(Bullet b, Rgba c, float t)
         {
@@ -320,11 +320,6 @@ namespace Arena
             if (b.Kind == Defs.DragonFang)
             {
                 DrawDragonFangShot(b, t);  // the Dragon Fang Kunai and its fire dragon (DragonFangLook.cs)
-                return true;
-            }
-            if (b.Kind == Defs.OfudaShot || b.Kind == Defs.BlastOfudaShot)
-            {
-                DrawOfudaShot(b, t);  // the Ofuda's charms (OfudaLook.cs)
                 return true;
             }
             if (b.Kind == Defs.NeedleShot || b.Kind == Defs.BloodNeedle)

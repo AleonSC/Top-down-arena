@@ -1,6 +1,6 @@
 # Nunchaku rework (design)
 
-Status: **built** (Jan 1, protocol 667). How it plays: `Docs/Nunchaku.md`. This page: the mockup's options and what was picked.
+Status: **built** (Jan 1, protocol 668). How it plays: `Docs/Nunchaku.md`. This page: the mockup's options and what was picked.
 
 ## The owner's picks (Jan 1)
 - The switch: **Rotor & Hammerfall** (`rotor`). The counted shots: **the volley** (`volley`); Long Link doesn't spend them.

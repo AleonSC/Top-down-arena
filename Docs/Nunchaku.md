@@ -1,6 +1,6 @@
 # Nunchaku: the Ninja DPS's fourth weapon
 
-Status: **built** (Nov 2026); two stances since Jan 1 (protocol 667). The rework's picks and its page: `Docs/NunchakuRework.md`. The first design's mockup:
+Status: **built** (Nov 2026); two stances since Jan 1 (protocol 668). The rework's picks and its page: `Docs/NunchakuRework.md`. The first design's mockup:
 `Docs/Mockups/ninja-nunchaku.html`, variant Twin Storm.
 
 > A black lacquered nunchaku with crimson bands in each hand. **Storm** hits fast and hard up close; in the **Windmill** both spin as wheels that send shots back,

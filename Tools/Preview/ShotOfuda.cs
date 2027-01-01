@@ -2,10 +2,9 @@ using System;
 using System.Reflection;
 using Arena;
 
-// OFUDA=<s>: the Healer Ninja's Ofuda (Core/Ofuda.cs, Game/OfudaLook.cs) through the real game, that long in: you at (520, 470)
-// holding Fire toward a hurt teammate 300 px out and a little off your aim (the talismans bend onto it at the end of their
-// flight), grunts ahead firing small shots, and Alt pressed at 0.1 s at a grunt (the Blast Ofuda sticks) and at 1.35 s at empty
-// ground (it lands lit). Use with mode hud, 3 players and ZOOM=1.6.
+// OFUDA=<s>: the Healer Ninja's Ofuda (Core/Ofuda.cs, Core/ToriiGate.cs, Game/Views/Models/SerpentMoves.cs) through the real game, that long in: you at
+// (520, 470), Alt pressed at 0.1 s (a Torii Gate ahead), then Fire held from 0.5 s (the Paper Serpent, through the gate) at a grunt and from 1.8 s at a hurt teammate,
+// grunts ahead firing small shots. Use with mode hud, 3 players and ZOOM=1.6.
 static partial class Shot {
   static void OfudaScene() {
     string ts = Environment.GetEnvironmentVariable("OFUDA");
@@ -31,17 +30,16 @@ static partial class Shot {
       en.Hp = en.MaxHp = 1e6f; en.SpawnT = 0f; en.FireT = 0.3f + 0.2f * foes.Count; en.Speed = 0f; foes.Add(en);
     }
     int frames = Math.Max(2, (int)Math.Round(secs * 60f));
+    var tick = typeof(ArenaApp).GetMethod("SerpentTick", flags);
     for (int f = 0; f < frames; f++) {
       for (int k = 0; k < foes.Count; k++) foes[k].Pos = foes[k].Disp = home + spots[k];
       for (int i = 0; i < mates.Count && i < 2; i++) { mates[i].Pos = mates[i].Disp = home + mateAt[i]; mates[i].Firing = false; if (f == 0) mates[i].Hp = mates[i].MaxHp * 0.45f; }
       me.Pos = me.Disp = home; me.InvulnT = 1f;
-      bool alt = f >= 6 && f < 9 || f >= 80 && f < 83;
-      V2 aim = f >= 80 && f < 83 ? home + new V2(180f, -180f) : alt ? foes[0].Pos : home + new V2(300f, -40f);
-      host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aim, Fire = !alt, WeaponAction = alt }); gm.Update(1f / 60f);
+      V2 aim = f < 30 ? home + new V2(110f, 20f) : f < 108 ? foes[0].Pos : home + mateAt[0];
+      host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aim, Fire = f >= 30, WeaponAction = f >= 6 && f < 9 }); gm.Update(1f / 60f);
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
+      UnityEngine.Time.deltaTime = 1f / 60f; tick.Invoke(app, null);
     }
-    me.AimAt = home + new V2(300f, -40f);
-    Console.Error.WriteLine("ofuda: talismans {0}, blast charms flying {1}, lit {2}", System.Linq.Enumerable.Count(gm.Bullets.Values, b => b.Kind == Defs.OfudaShot),
-      System.Linq.Enumerable.Count(gm.Bullets.Values, b => b.Kind == Defs.BlastOfudaShot), System.Linq.Enumerable.Count(gm.Zones.Values, z => z.Kind == ZoneKind.BlastOfuda));
+    Console.Error.WriteLine("ofuda: {0} charms out, {1} gates", me.Serpent.Charms, System.Linq.Enumerable.Count(gm.Zones.Values, z => z.Kind == ZoneKind.ToriiGate));
   }
 }

@@ -143,8 +143,7 @@ namespace Arena
                     break;
                 }
                 case WeaponId.Ofuda:
-                    FireTalismans(p, aim, muzzle, dmg, extra);  // Healing Talismans (Ofuda.cs)
-                    break;
+                    break;  // held, never fired: TickSerpent (Ofuda.cs)
                 case WeaponId.Shuriken:
                     ThrowSkipStars(p, aim, muzzle, dmg, extra);  // Skipping Stars (SkipStars.cs); the Great Star stance never fires (GreatStar.cs)
                     break;
@@ -287,9 +286,9 @@ namespace Arena
                 Desc = "Primary Fire: Fast needles that fly through enemies and stick in hurt teammates, healing over time. Five open the meridian for a burst of healing.\n\nAlternative Fire: Bloodletting, three needles that cut and bleed enemies. Five in one enemy burst at the pressure point; a dying enemy's needles fly back to heal the most hurt teammate." },
             new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f, Sound = Sfx.SpiritFanGust, BotAlt = SpiritFanBotAlt,
                 Desc = "Primary Fire: A short gust that heals allies and pushes small bullets back.\n\nAlternative Fire: Spirit Gale, one big gust in front of you: enemy bullets in it turn into your own shots flying outward, enemies are shoved back and allies in it are healed 10 (6 s cooldown)." },
-            new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => p.Def.BodyR + TalismanRange * PierceReach(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Life = 1.1f, Damage = 45f, ExtraDesc = "+1 talisman and +1 Blast Ofuda, fanned out", Name = "Ofuda", FireInterval = 0.45f, Sound = Sfx.OfudaThrow,
-                Desc = "Primary Fire: Healing Talisman: a paper charm that bends toward a hurt teammate at the end of its flight, heals them and bursts, healing teammates near, shoving enemies back and erasing small bullets.\n\nAlternative Fire: Blast Ofuda: a charm that flies straight, sticks to the enemy it hits and blows up; one that misses lands and blows up a moment later.",
-                AreaDesc = "the talisman's burst and the Blast Ofuda's blast 25% wider" },
+            new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => SerpentReachOf(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Damage = 11f, BotRange = 260f, ExtraDesc = "+8 charms and +15% damage", Name = "Ofuda", FireInterval = 0.25f, Sound = Sfx.SerpentPour,
+                Desc = "Primary Fire: Paper Serpent: hold to pour out a ribbon of charms that follows your cursor. It cuts every enemy along it, heals the allies it coils round, and stops small bullets at the cost of a charm each.\n\nAlternative Fire: Torii Gate: a gate rises ahead for 4 s. Enemy bullets burn on it, your side's shots (and the serpent) come through 40% stronger, and allies who walk through heal and speed up (9 s cooldown).",
+                AreaDesc = "the Paper Serpent cuts and heals 25% wider, and the Torii Gate is 25% wider", BarrageDesc = "+8 charms a stack" },
             new WeaponDef { Id = WeaponId.TwinTessen, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), BotAlt = TwinTessenBotAlt, BotAltHold = true, Kit = Kit.Ninja, Role = Role.Healer, Choice = 3, Damage = 10f, Reach = 105f, Melee = true, BotRange = 110f, ExtraDesc = "+15% damage, +2 petals a Petal Spin and a 10% wider gust", Name = "Twin Tessen", FireInterval = 0.2f,
                 Desc = "Primary Fire: A five-step dance of two war fans that heals the allies it brushes and ends in a petal wave.\n\nAlternative Fire: Hold to pull the fans back, let go for a massive gust that throws enemies back and heals allies.",
                 AreaDesc = "a 25% longer gust" },
@@ -358,8 +357,8 @@ namespace Arena
                 Apply = s => { s.DoseMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritFan }, MaxStacks = 2, Name = "Gale Fan", Desc = "The Spirit Fan's gust reaches 25% farther and heals 30% more",
                 Apply = s => { s.FanReachMult += 0.25f; s.FanHealMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Ofuda }, MaxStacks = 2, Name = "Blessed Paper", Desc = "Ofuda talisman bursts and Blast Ofudas 25% wider, talismans heal 30% more",
-                Apply = s => { s.CharmBurstMult += 0.25f; s.CharmHealMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Ofuda }, MaxStacks = 2, Name = "Blessed Paper", Desc = "The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more",
+                Apply = s => { s.SerpentCharmBonus += 8; s.ToriiWidthMult += 0.25f; s.SerpentHealMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Shuriken }, MaxStacks = 2, Name = "Barbed Stars", Desc = "Every star skips once more, and its skips hit 40% harder",
                 Apply = s => { s.StarSkips++; s.StarSkipMult += 0.4f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Katana }, MaxStacks = 2, Name = "Honed Edge", Desc = "The Momentum Burst shoves 30% farther, and caltrops last 2 s longer",
@@ -1040,8 +1039,8 @@ namespace Arena
                 return;  // the Revolver's Pistol Whip (PistolWhip.cs)
             if (LocalScatter(me, pressed, aimAt, dt))
                 return;  // the Mender's Bow's Scatter (BowFocus.cs)
-            if (LocalOfudaBlast(me, pressed, aimAt, dt))
-                return;  // the Ofuda's Blast Ofuda (Ofuda.cs)
+            if (LocalToriiGate(me, pressed, aimAt, dt))
+                return;  // the Ofuda's Torii Gate (ToriiGate.cs)
             if (LocalBloodletting(me, pressed, aimAt, dt))
                 return;  // the Acupuncture Needles' Bloodletting (AcupunctureNeedles.cs)
             if (LocalFlameBall(me, pressed, aimAt))
@@ -1262,9 +1261,9 @@ namespace Arena
                 HostNunSwitch(p);  // the Nunchaku's Storm to Windmill and back (Nunchaku.cs)
                 return;
             }
-            if (kind == WeaponAlt.Ofuda)
+            if (kind == WeaponAlt.ToriiGate)
             {
-                HostOfudaBlast(p, target);  // the Ofuda's Alt (Ofuda.cs)
+                HostToriiGate(p, target);  // the Ofuda's Alt (ToriiGate.cs)
                 return;
             }
             if (kind == WeaponAlt.Bloodlet)

@@ -91,7 +91,6 @@ namespace Arena
         ArmorDrop,
         Ballista,
         BallLob,
-        BlastOfuda,
         Blizzard,
         Bloodbath,
         BloodPool,
@@ -164,6 +163,7 @@ namespace Arena
         Swallow,  // Swallow's inhale: on its player, Aim their aim (DevourerLoot.cs)
         TelekineticCrush,
         TidalTusker,
+        ToriiGate,
         TortoiseOracle,
         Totality,  // Totality: the dark round its player while it lasts (EclipseLoot.cs)
         TrojanHorse,
@@ -296,8 +296,8 @@ namespace Arena
             [ZoneKind.SpiritWard] = new ZoneDef { Name = "Spirit Ward", Color = new Rgba(1f, 0.85f, 0.6f) },  // takes the damage allies near it would take, then pays some back as healing (Ninja.cs)
             [ZoneKind.BloodPool] = new ZoneDef { Name = "Blood Pool", Color = new Rgba(0.6f, 0.05f, 0.12f), Slow = 0.4f },  // a Gore Mortar's
             [ZoneKind.Incense] = new ZoneDef { Name = "Incense", Color = new Rgba(0.85f, 0.8f, 0.6f), HealRate = 4f },  // the Censer's puffs and clouds (Censer.cs); enemy shots fired inside it stray
-            [ZoneKind.BlastOfuda] = new ZoneDef { Name = "Blast Ofuda", Color = new Rgba(1f, 0.35f, 0.3f) },  // a Blast Ofuda stuck to an enemy or lying lit on the ground (Ofuda.cs)
-            [ZoneKind.HoneyPool] = new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f },  // Royal Dive's landing (QueenLoot.cs)  // an Ofuda charm stuck to the ground: bursts when an enemy steps on it (Ninja.cs)  // a thrown Bone Spear stuck in the ground: walk over it for its health back (Hemomancer.cs)
+            [ZoneKind.ToriiGate] = new ZoneDef { Name = "Torii Gate", Color = new Rgba(1f, 0.36f, 0.28f) },  // the Ofuda's Alt (ToriiGate.cs): Pos its middle, Aim the way through it, Radius half its width
+            [ZoneKind.HoneyPool] = new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f },  // Royal Dive's landing (QueenLoot.cs)  // a thrown Bone Spear stuck in the ground: walk over it for its health back (Hemomancer.cs)
             [ZoneKind.HealingRain] = new ZoneDef { Name = "Healing Rain", Color = new Rgba(0.4f, 0.85f, 0.5f), HealRate = 8f, Slow = 0.3f },  // the Healer Elementalist's rain (Docs/HealingRain.md)
             [ZoneKind.BulletRain] = new ZoneDef { Name = "Bullet Rain", Color = new Rgba(0.47f, 0.69f, 0.94f), Dps = 45f },  // the Elementalist DPS ultimate (BulletRainLook.cs)
             [ZoneKind.LumenWard] = new ZoneDef { Name = "Lumen Ward", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 9f },  // a cone of light that follows the caster's aim (LumenWard.cs): heals and burns enemy bullets inside
