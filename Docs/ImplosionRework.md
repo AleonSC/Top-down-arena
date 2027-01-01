@@ -1,6 +1,6 @@
 # Implosion rework
 
-**Status: built. The owner picked `moons` (Blood Moons, Fire) and `weight` (Dead Weight, Alt)** on the [pick page](https://claude.ai/artifact/V4qsBh9krMneqZ943BFRCB). Rules: `Core/Implosion.cs`, `Core/DeadWeight.cs`; look: `Game/ImplosionLook.cs`, `Game/ImplosionBlood.cs`, `Game/DeadWeightLook.cs`; clips of the real thing: `Tools/Preview/implodeclip.sh`. The others stay mockups: `Tools/Preview/implodemock.sh` (`ShotImplodeMock.cs`).
+**Status: built. The owner picked `moons` (Blood Moons, Fire) and `weight` (Dead Weight, Alt)** on the [pick page](https://claude.ai/artifact/V4qsBh9krMneqZ943BFRCB). Rules: `Core/Implosion.cs`, `Core/DeadWeight.cs`; look: `Game/ImplosionLook.cs`, `Game/ImplosionBlood.cs`, `Game/DeadWeightLook.cs`; clips of the real thing: `Tools/Preview/implodeclip.sh`. The mockups' code is gone (git history has it).
 
 ## Before
 

@@ -1,6 +1,6 @@
 # Acupuncture Needles rework
 
-**Status: built.** The owner picked Pincushion (Fire) and the Straw Doll (Alt) on the [pick page](https://claude.ai/artifact/3Qk3GgahVfWd8JhaNMQ2Sf). Mockups: `Tools/Preview/needlemock.sh` (`ShotNeedleMock.cs`); the game itself: `Tools/Preview/needleclip.sh`.
+**Status: built.** The owner picked Pincushion (Fire) and the Straw Doll (Alt) on the [pick page](https://claude.ai/artifact/3Qk3GgahVfWd8JhaNMQ2Sf). Clips of the real thing: `Tools/Preview/needleclip.sh`. The mockups' code is gone (git history has it).
 
 ## In the game
 

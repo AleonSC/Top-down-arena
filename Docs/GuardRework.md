@@ -1,6 +1,6 @@
 # Guard nightstick rework
 
-**Status: built** (no protocol change): **One, two, down** (`drill`) and **Move along** (`bat`), the owner's picks from https://claude.ai/artifact/Hce3GH24pXs915g3gLsXvG, "make the indicator zone look nicer" with the first. The other options below are kept as offered, not built (clips: `Tools/Preview/guardmock.sh`).
+**Status: built** (no protocol change): **One, two, down** (`drill`) and **Move along** (`bat`), the owner's picks from https://claude.ai/artifact/Hce3GH24pXs915g3gLsXvG, "make the indicator zone look nicer" with the first. The other options below are kept as offered, not built. The mockups' code is gone (git history has it).
 
 ## Built
 

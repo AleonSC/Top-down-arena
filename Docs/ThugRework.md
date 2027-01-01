@@ -2,7 +2,7 @@
 
 **Status: built** (Dec 30): `throw` and `rush`, which the owner picked together, and a ramp they added. `combo` and `break` stay mockups. Pick page: https://claude.ai/artifact/NyHk9gAKcSvchaaRFiuNBt
 
-Rules: `Core/ThugPunch.cs`, `Core/ThugToss.cs`, `Core/BruteEnrage.cs`. Look: `Game/Views/Models/ThugMoves.cs`. Clips: `Tools/Preview/thugclip.sh 1 toss rush` (the game), `Tools/Preview/thugmock.sh 1 <id> ...` (the mockups).
+Rules: `Core/ThugPunch.cs`, `Core/ThugToss.cs`, `Core/BruteEnrage.cs`. Look: `Game/Views/Models/ThugMoves.cs`. Clips: `Tools/Preview/thugclip.sh 1 toss rush` (the game). The mockups' code is gone (git history has it).
 
 ## What it does now
 

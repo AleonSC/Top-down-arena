@@ -599,6 +599,7 @@ static partial class Program
             me.RevCocked = true; me.RevCockT = 0f; me.RevStep = Game.RevIdle; me.RevCharge = 0; me.RevHoldT = 0f; me.RevFanReload = 0f; me.TapQueued = false;
             me.Cinder = Game.CinderMax;  // (the Wyvern Staff's meter starts full each trial)
             me.Pin.Step = 0; me.Pin.Swing = -1;  // (the Acupuncture Needles' chain from its first throw)
+            me.Thirst.Step = 0; me.Thirst.Swing = -1; me.Thirst.In.Clear();  // (the Transfusion Darts' too)
             me.CompanionCd = 0f;
             me.PackStarted = false;  // (the Wolf Whistle's starting wolves come again: WolfPack.cs)
             me.SsMask = 0; me.SsWindT = 0f; me.SsCdT = 0f; me.SsQueue.Clear();  // (the Stonespear starts each trial with no spears up)
@@ -1069,6 +1070,18 @@ static partial class Program
                     {
                         g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = f == 1 });
                         foreach (var b in g.Bullets.Values) if (b.Owner == 1 && b.Kind == Defs.NeedleShot) end = Math.Max(end, b.Pos.DistanceTo(me.Pos));
+                    }
+                    if (Math.Abs(end - range) <= 1700f / 60f + 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + end.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.TransfusionDarts)
+                {
+                    // So does theirs (ThirstyDarts.cs).
+                    float end = 0f;
+                    for (int f = 0; f < 60; f++)
+                    {
+                        g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = f == 1 });
+                        foreach (var b in g.Bullets.Values) if (b.Owner == 1 && b.Kind == Defs.TransfuseShot) end = Math.Max(end, b.Pos.DistanceTo(me.Pos));
                     }
                     if (Math.Abs(end - range) <= 1700f / 60f + 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + end.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;

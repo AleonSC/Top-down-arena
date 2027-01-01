@@ -10,7 +10,6 @@ static partial class Program
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var damage = typeof(Game).GetMethod("Damage", flags);
         var fire = typeof(Game).GetMethod("FireVolley", flags);
         var weaponDash = typeof(Game).GetMethod("HostWeaponDash", flags);
 

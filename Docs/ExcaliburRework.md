@@ -2,7 +2,7 @@
 
 **Status: in the game** (`lake`, `heavy` and `table`; the owner's picks from the [pick page](https://claude.ai/artifact/PXV44f7jtTkhgMUuS39YTU)). Rules: `Core/Excalibur.cs`; the 3D look: `Game/Views/Models/ExcaliburMoves.cs`.
 
-Clips: `Tools/Preview/excaliburmock.sh 1 <id> ...` (`ShotExcaliburMock.cs`; preview only). The numbers below are the mockups' first guesses; `README.md` has the game's.
+The mockups' code is gone (git history has it). The numbers below are the mockups' first guesses; `README.md` has the game's.
 
 ## Before the rework
 

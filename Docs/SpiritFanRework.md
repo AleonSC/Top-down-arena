@@ -1,6 +1,6 @@
 # Spirit Fan rework
 
-**Status: built. The owner picked `updraft` (Updraft, Fire) and `great` (Great Fan, Alt)** on the [pick page](https://claude.ai/artifact/F69jmjJR2Ntoi8WTppzeRq). Rules: `Core/SpiritFan.cs`, `Core/GreatFan.cs`; look: `Game/Views/Models/FanMoves.cs`; clips of the real thing: `Tools/Preview/fanclip.sh`. The others stay mockups: `Tools/Preview/fanmock.sh` (`ShotFanMock.cs`).
+**Status: built. The owner picked `updraft` (Updraft, Fire) and `great` (Great Fan, Alt)** on the [pick page](https://claude.ai/artifact/F69jmjJR2Ntoi8WTppzeRq). Rules: `Core/SpiritFan.cs`, `Core/GreatFan.cs`; look: `Game/Views/Models/FanMoves.cs`; clips of the real thing: `Tools/Preview/fanclip.sh`. The mockups' code is gone (git history has it).
 
 ## Before
 

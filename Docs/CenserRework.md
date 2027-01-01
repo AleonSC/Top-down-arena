@@ -25,7 +25,7 @@ Damage and healing are higher than the mockup's guesses: the new chain takes lon
 
 ## Mockup
 Pick page: <https://claude.ai/artifact/2YD5EWni5ExvCfGq2h4HPz>. Picks are in its db (`picks`): `alt-...` (the Alts) and `chain-censer` (the chain built).
-Clips: `Tools/Preview/cenmock.sh 1 <clip> ...`; `game` is the built weapon played by the game, the rest is acted out.
+The mockups' code is gone (git history has it).
 The damage and healing below were first guesses.
 
 Embers stay as they are (1 per enemy hit, up to 5): an Alt needs one, and each one held makes it stronger. Cooldown 6 s, as today.

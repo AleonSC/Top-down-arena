@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // LASHCLIP=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; lashmock.sh runs it, 1 player): the Blood Lash's rework acted out by the real figure, whip and enemies in the real arena
 // (LashMocks below): a move by itself, or a list of them (`chain`, `a-<alt>`, `show-<alt>`); `today` and `today-alt` are the ones in the game, played by the game.
-// A mockup: nothing else is played by the game's rules; Docs/BloodLashRework.md says what each move is. It borrows the Lightbringer mockup's stage (ShotLightMock.cs: LightMock).
+// A mockup: nothing else is played by the game's rules; Docs/BloodLashRework.md says what each move is. It borrows the shared stage (ShotMockKit.cs: LightMock).
 // lashmock.sh compiles copies of a few of the game's files that ask this one first, so the game has nothing of it.
 static partial class Shot {
   static bool LashClip(string name, Action frame) {

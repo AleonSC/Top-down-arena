@@ -13,10 +13,10 @@ namespace Arena
         {
             None,
             // the weapons' strings and shots
-            LashFlay, LashViper, LashCross, LashUndertow, LashSpine, LashThousand, BlastSlash, BlastBack, BlastFlurry, BlastWhirl, BlastCleave, BlastCrescent, Lob, Yank, Dart, VolleyServe, VolleyReturn, VolleySpike,
+            LashFlay, LashViper, LashCross, LashUndertow, LashSpine, LashThousand, BlastSlash, BlastBack, BlastFlurry, BlastWhirl, BlastCleave, BlastCrescent, Lob, Yank, DartRight, DartLeft, DartRun, DartRip, VolleyServe, VolleyReturn, VolleySpike,
             MoonHookR, MoonHookL, MoonWhirl, MoonFall, Jab, Cross, Uppercut, DoubleRise, Flurry, Reel, HeartRip, SpearR, SpearL, Recall, CatchR, CatchL,
             // their Alts
-            TideGather, TideWave, PoolBurst, HaulIn, Bond, CrimsonMaw, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst,
+            TideGather, TideWave, PoolBurst, HaulIn, FullDraw, CrimsonMaw, TetherSnap, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, SpearBurst,
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
@@ -28,7 +28,8 @@ namespace Arena
         {
             public readonly KtClip C;
             public readonly float Firm;
-            public HmClip(string poses, float firm) { C = new KtClip(poses); Firm = firm; }
+            public HmClip(string poses, float firm) : this(new KtClip(poses), firm) { }
+            public HmClip(KtClip c, float firm) { C = c; Firm = firm; }
         }
 
         static HmClip Hm(string poses, float firm = 0f) => new HmClip(poses, firm);
@@ -80,9 +81,10 @@ namespace Arena
                 + "|L 0 8 -6,.09 15 -7,.44 15 -7|R 0 -7 8,.24 -13 10,.44 -13 10|e .06 0,.1 1,.25 1,.31 0|E .06 0,.1 1,.25 1,.31 0", 0.34f),
 
             // --- Transfusion Darts ---
-            [HmMove.Dart] = Hm("h 0 14 5 26,.03 8 7 29,.09 12 6 27,.18 15 5 26|b 0 0 0,.03 0 20,.1 0 6,.18 0 0|l 0 13 -2 23,.03 8 -3 26,.09 12 -2 24,.18 14 -2 23|n 0 9,.03 -1,.1 6|c 0 3,.035 4,.18 2.5|w 0 12,.03 24,.12 14|s 0 0,.03 3,.14 0|e 0 .7,.05 .4,.1 0"),
-            [HmMove.Bond] = Hm("l 0 9 -8 27,.1 9 1 29,.17 8 1 29,.26 25 -8 32,.42 24 -9 33,.56 18 -10 28|h 0 11 9 24,.12 4 15 22,.3 -1 17 24,.56 3 15 24|b 0 0 0,.2 30 -20,.56 14 -8|n 0 6,.13 22,.18 20,.27 14,.42 10|c 0 3,.14 6,.27 3,.56 3|w .1 -14,.17 -20,.27 32,.42 26,.56 14|L .12 6 -6,.26 14 -6,.56 14 -6"
-                + "|R .12 -6 7,.26 -10 8,.56 -10 8|g .02 0,.15 1,.22 0|E .16 0,.19 1,.3 1,.38 0", 0.32f),
+            // (ThirstWhole and DrawGo, and when each of its moves lands: DartMoves.cs)
+            [HmMove.DartRight] = new HmClip(ThirstClip.Part(0.05f, 0.34f), 0f), [HmMove.DartLeft] = new HmClip(ThirstClip.Part(0.28f, 0.52f), 0f),
+            [HmMove.DartRun] = new HmClip(ThirstClip.Part(0.46f, 0.9f), 0f), [HmMove.DartRip] = new HmClip(ThirstClip.Part(0.9f, 2.15f), 0f),
+            [HmMove.FullDraw] = Hm(DrawGo, 1.6f),
 
             // --- Sanguine Orb ---
             [HmMove.VolleyServe] = Hm("h 0 13 10 28,.08 -3 18 40,.16 26 4 32,.28 20 -6 26,.46 10 12 30|l 0 11 -10 24,.08 19 -10 36,.16 -3 -18 24,.46 8 -12 26"

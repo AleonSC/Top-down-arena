@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 // One show for all: raised, four shots blocked, lowered, raised again just in time (a perfect parry), then worn through until it breaks; then (whole again)
 // two bursts blocked, five shots at once from all round and four on nearly the same spot, and a perfect parry on five at once.
 // Those the game doesn't have: parrymock.sh compiles copies of WorldRenderer.cs, WorldEffects.cs, SharedCasts.cs and ParryShields.cs that ask PkShield and PkBody first.
-// A class's name (soldier, knight, ...): the game's own shield for it (Game/ParryShields.cs), in a shorter show; tatami, ink, blades, warfan: the ones the Ninja didn't get (ShotParryNinja.cs).
+// A class's name (soldier, knight, ...): the game's own shield for it (Game/ParryShields.cs), in a shorter show.
 namespace Arena {
   public partial class ArenaApp {
     public static string pkLook;  // null: the game's own

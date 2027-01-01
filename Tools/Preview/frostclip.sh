@@ -9,4 +9,4 @@ cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts
 cd out; names=()
 for x in "$@"; do names+=("fc-$x"); rm -f "fc-$x"-[0-9]*.gpu; done
 printf '%s\n' "$@" | xargs -P "${JOBS:-3}" -I@ sh -c 'FROSTCLIP=@ mono frostclip.exe fc-@ 3 0.5 1 hud > /dev/null 2> fc-@.log || tail -3 fc-@.log'
-python3 ../ballmock.py "${CROP:-1080x560}" "${names[@]}"
+python3 ../loopclip.py "${CROP:-1080x560}" "${names[@]}"

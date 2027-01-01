@@ -22,7 +22,7 @@ The other moves below are only in the mockup.
 
 ## Mockup: the pick page
 <https://claude.ai/artifact/CEzYUWtqSaAxkjgQzY2sjs>: the Fire chain builder, one Alt to pick, and the rod of today to compare.
-Picks are in the page's db, collection `picks` (`chain-fire`, and an Alt's id). Clips: `Tools/Preview/treantmock.sh 1 <id> ...`. Numbers are first guesses.
+Picks are in the page's db, collection `picks` (`chain-fire`, and an Alt's id). The mockups' code is gone (git history has it). Numbers are first guesses.
 
 | Id | Fire | What | Numbers |
 |---|---|---|---|

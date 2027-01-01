@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // GOREMOCK=<look>[,<every>] (GPU=1 VIEW=3d; goremock.sh runs it): the Gore Mortar's rework acted out by the real figure and enemies in the real arena, with the game's 3D
 // draw code (Docs/GoreMortarRework.md says what each look is). A mockup: no rules are played. Fire: shells, jaws, drum. Alt: hand, leap, roll. today and today-alt are the game's own, played by the game.
-// The game has none of it: goremock.sh compiles copies of five files that call DrawGoreMock, GbPlay and GbLift. The small helpers (RoS, RoL, RoOut, RoH, RoHoop...) are ShotOrbMock.cs's.
+// The game has none of it: goremock.sh compiles copies of five files that call DrawGoreMock, GbPlay and GbLift. The small helpers (RoS, RoL, RoOut, RoH, RoHoop...) are ShotMockKit.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string gbLook; public static float gbT; public static V2 gbHome; static HmClip gbMove; static readonly Dictionary<int, Vector3> gbMouths = new Dictionary<int, Vector3>();
