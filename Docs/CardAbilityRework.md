@@ -1,6 +1,6 @@
 # Card abilities rework
 
-**Status: two options each, waiting for picks.** Nothing here is in the game. Pick page: PAGELINK (picks in its `db`, collection `picks`)
+**Status: two options each, waiting for picks.** Nothing here is in the game. Pick page: https://claude.ai/artifact/RGnF4vAniJgzfnd1ndZZyN (picks in its `db`, collection `picks`)
 
 Clips: `Tools/Preview/healmock.sh 1 <id> ...` (`ShotCardMock.cs` and the three files beside it; preview only).
 
