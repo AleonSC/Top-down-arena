@@ -28,6 +28,10 @@ namespace Arena
             BarrageDesc = "each throw also flings a fanned copy of the spear (60% damage) that uses none up",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef StonespearCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Stonespear }, MaxStacks = 2, Name = "Tectonic", Desc = "The Stonespear raises one more spear a side, and its slam reaches 20% farther",
+            Apply = s => { s.SsSideBonus += 1; s.SsSlamMult += 0.2f; } };
+
         public const float SsWind = 0.3f, SsSlamRadius = 110f, SsSlamDmg = 0.75f, SsSlamKnock = 34f, SsCd = 0.6f;
         public const float SsRise = 0.42f, SsRiseGap = 0.035f;                 // a spear's rise out of the ground; each slot starts this much after the last
         public const float SsVolleyGap = 0.06f, SsVolleyMult = 1.25f, SsLockRange = 220f, SsVolleySpeed = 620f, SsVolleyTop = 1100f, SsVolleyLife = 2.2f, SsPeel = 1.1f;

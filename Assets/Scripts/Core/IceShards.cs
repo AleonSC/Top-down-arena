@@ -23,6 +23,10 @@ namespace Arena
             ExtraDesc = "+1 shard a cast, +2 in orbit, and faster launches",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef IceShardsCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.IceShards }, MaxStacks = 2, Name = "Frozen Halo", Desc = "Ice Shards' orbit holds 2 more shards, and they launch at enemies 25% farther out",
+            Apply = s => { s.OrbitExtra += 2; s.LaunchRangeMult += 0.25f; } };
+
         public const float OrbitRadius = 34f, LaunchRange = 300f, LaunchEvery = 0.08f, MissileTurn = 6f;  // launching outpaces casting, so more missiles a cast is more damage
 
         public const float SpinR = 52f, SpinShardR = 7f, SpinTick = 0.1f, SpinHitsPerShard = 2f, SpinTurn = 22f;  // px out, px a shard, s between hits, hits a shard a second, radians a second (the look)

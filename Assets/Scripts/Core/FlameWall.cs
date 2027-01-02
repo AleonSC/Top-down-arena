@@ -2,7 +2,7 @@ using System;
 
 namespace Arena
 {
-    /// Flame Wall (DPS Elementalist): a patch of fire at your cursor. It burns enemies in it (its damage a second is the zone's, Kits.cs) and stops
+    /// Flame Wall (DPS Elementalist): a patch of fire at your cursor. It burns enemies in it (its damage a second is the zone's, FlameWallZone below) and stops
     /// bullets. Mastered: it also slows them. Meteor's embers, the Incendiary gadget and Hellfire leave the same kind of zone.
     public partial class Game
     {
@@ -13,6 +13,13 @@ namespace Arena
             Name = "Flame Wall", Cooldown = 14f, Desc = "A wall of fire at your cursor that burns enemies and blocks bullets.",
             Capstone = "The fire also slows enemies by 40%.",
         };
+
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FlameWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.FlameWall, MaxStacks = 2, Name = "Inferno", Desc = "Flame Wall stands 2 s longer and burns 50% hotter",
+            Apply = s => { s.FlameWallBonusTime += 2f; s.FlameWallBurnMult += 0.5f; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef FlameWallZone() => new ZoneDef { Name = "Flame Wall", Color = new Rgba(1f, 0.45f, 0.15f), Dps = 30f, BlockCapacity = 300f };
 
         const float SpellRange = 420f;  // how far from you it can be aimed (Meteor too, Meteor.cs)
         const float FlameWallRadius = 90f, FlameWallTime = 5f, FlameWallSlowMastered = 0.4f;

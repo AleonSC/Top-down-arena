@@ -10,6 +10,10 @@ namespace Arena
     /// shorter cooldown). Plan and numbers: Docs/ReaperLoot.md.
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef TwinScytheMinion() => new MinionDef { Name = "Twin Scythe", Radius = 14f, Sides = 3, Color = new Rgba(1f, 0.35f, 0.6f), Move = MinionMove.Orbit, Speed = 2.4f, OrbitRadius = 60f,
+            Damage = 11f };  // (was 16: +49% a pick vs a boss, Nov 30 balance audit) moved and cuts by ReaperLoot.cs (Dusk's colour; the outer one is drawn in Dawn's)
+
         /// Scythe Throw, from the Twin Reapers' legendary card (2nd, 3rd or 4th only). (Upgrades.Abilities gathers it.)
         internal static readonly AbilityDef[] ReaperAbilities =
         {

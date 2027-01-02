@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef ShieldWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ShieldWall, MaxStacks = 2, Name = "Tower Shield", Desc = "Shield Wall covers 160° and its plates take 50% more before they break",
+            Apply = s => { s.WallArcMult += 0.33f; s.WallCapMult += 0.5f; } };
+
         const float WallCapacity = 400f, WallHalfArc = 1.05f;  // 120 degrees across; the capacity is shared out between the plates
 
         void CastShieldWall(Player p, bool cap, float pw)

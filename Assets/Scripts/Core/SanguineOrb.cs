@@ -28,6 +28,10 @@ namespace Arena
             AreaDesc = "the Spike's burst and the Crimson Maw 25% wider",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef SanguineOrbCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SanguineOrb }, MaxStacks = 2, Name = "Rich Blood", Desc = "The Sanguine Orb's heal reserve fills 30% faster, and its coats of healing blood heal 30% more",
+            Apply = s => { s.ReserveGainMult += 0.3f; s.CoatHealMult += 0.3f; } };
+
         public const int BvServe = 0, BvReturn = 1, BvSpike = 2, BvSteps = 3, BvBroken = 3;  // the chain; a VolleySwing's step: BvBroken takes the last one back (a parry)
         public const int BvToFoe = 0, BvToSpot = 1, BvToHand = 2, BvDown = 3, BvFromHand = 4;  // where a leg goes (and came from)
         public const int BvHops = 3, BvLastHop = 2 * (BvHops + 1);  // enemies a swing; the hop of the Spike (0-3 the Serve's three and the way home, 4-7 the Return's)

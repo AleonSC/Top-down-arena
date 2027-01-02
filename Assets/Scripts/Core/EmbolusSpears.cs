@@ -32,6 +32,10 @@ namespace Arena
             AreaDesc = "the Clot Rain, the Great Embolus and their bursts 25% wider",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef EmbolusSpearsCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.EmbolusSpears }, MaxStacks = 2, Name = "Burst Vessels", Desc = "The Embolus Spears' bursts (Clot Rain, Great Embolus) are 30% wider and hit 30% harder",
+            Apply = s => s.EsBlastMult += 0.3f };
+
         public const float EsCost = 0.12f, EsBurstHeal = 0.04f, EsChainWindow = 0.9f, EsExtraDmg = 0.2f, EsTail = 0.6f;
         public const int EsExtraRain = 4, EsRainSpears = 16;
         public const float EsHandFwd = 14f, EsHandSide = 11f;  // the hands, held out in front

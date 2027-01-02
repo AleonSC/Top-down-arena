@@ -17,6 +17,9 @@ namespace Arena
             Bot = b => b.BotDanger > 2f,
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BileBallMinion() => new MinionDef { Name = "Bile Ball", Radius = 12f, Sides = 8, Color = new Rgba(0.78f, 0.88f, 0.35f), Move = MinionMove.Static };  // flown by DevourerLoot.cs
+
         public const float InhaleCardTime = 0.8f, InhaleCardReach = 200f, InhaleCardHalf = 0.61f, InhaleCardPer = 12f, InhaleCardPerMastered = 18f;
         public const float InhaleCardMin = 30f, InhaleCardMax = 360f, BileSpeed = 520f, BileRange = 420f, BileBurstR = 90f;
 

@@ -29,6 +29,14 @@ namespace Arena
             BarrageDesc = "+1 wisp per stack, and it joins every step",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef WispLanternCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.WispLantern }, MaxStacks = 2, Name = "Will-o'-Wisp", Desc = "One more wisp orbits you and joins every step",
+            Apply = s => { s.WispExtra += 1; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef WispMinion() => new MinionDef { Name = "Wisp", Radius = 6f, Sides = 5, Color = new Rgba(0.85f, 1f, 0.95f), Move = MinionMove.Orbit, Speed = 2.5f, OrbitRadius = 40f,
+            Attack = MinionAttack.Shoot, Interval = 0.5f, Damage = 7f, Range = 380f };
+
         public const float WispReach = 420f;
 
         public const int WispFlick = 0, WispCross = 1, WispHauntOne = 2, WispHauntTwo = 3, WispTearOut = 4, WispSteps = 5, WispBroken = 5;  // (a WispStep's step: WispBroken takes the last one back, a parry)

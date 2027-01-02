@@ -21,6 +21,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 700f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef CavalryCallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.CavalryCall, MaxStacks = 2, Name = "Iron Will", Desc = "Cavalry Call blocks 10% more damage while the lancers ride and every lance hits for 10 more",
+            Apply = s => { s.UnbreakBonus += 0.1f; s.CavalryDmgBonus += 10f; } };
+
         public const float CavRange = 1100f, CavStart = 30f, CavTip = 70f, CavLane = 38f, CavLaneOuter = 114f, CavHitWidth = 34f, CavTrail = 240f;
         public const float CavSpawnT = 0.45f, CavGoT = 0.85f, CavEndT = 2.75f, CavFadeT = 0.35f;
         public const float CavDamage = 35f, CavKnock = 150f, CavKnockHeavy = 45f, CavSlow = 0.45f, CavSlowHeavy = 0.2f, CavSlowTime = 3f;

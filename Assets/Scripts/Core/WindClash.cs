@@ -32,6 +32,10 @@ namespace Arena
             AreaDesc = "every move is 25% bigger",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef WindClashCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.WindClash }, MaxStacks = 2, Name = "Gale Force", Desc = "Wind Clash's moves reach 20% farther, and shove 30% harder",
+            Apply = s => { s.WcReachMult += 0.2f; s.WcShoveMult += 0.3f; } };
+
         public const float WcChainWindow = 0.9f, WcFxTail = 1f, WcAltCd = 4f, WcSwitchGap = 0.25f, WcBaseInterval = 0.34f, WcUnit = 100f;
         public const float WcPullStop = 40f, WcSlide = 0.3f, WindCatchTime = 0.3f;  // Drag Wind leaves them this far out; how long a throw takes to travel
         public const byte WcHitMore = 20;  // WindHit's code: not the first that blow struck

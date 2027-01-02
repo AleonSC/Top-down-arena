@@ -27,6 +27,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 220f && b.Me.Hp > b.Me.MaxHp * 0.35f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef ExsanguinateCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Exsanguinate, MaxStacks = 2, Name = "Deep Veins", Desc = "Exsanguinate reaches 30% farther and drains 50% more",
+            Apply = s => { s.DrainRadiusMult += 0.3f; s.DrainMult += 0.5f; } };
+
         const float DrainRadius = 220f, DrainAmount = 20f;
         // The show, in seconds from the cast (before each enemy's stagger, up to ExsStagger for one at the edge of the reach).
         public const float ExsHook = 0.34f, ExsBraid = 0.46f, ExsYank = 0.62f, ExsLand = 0.88f, ExsFade = 1.25f, ExsShow = 1.6f;

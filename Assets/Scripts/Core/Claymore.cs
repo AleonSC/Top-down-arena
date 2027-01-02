@@ -27,6 +27,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 420f,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef ClaymoreCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Claymore, MaxStacks = 2, Name = "Shaped Charge", Desc = "Claymore's blast deals 40% more damage",
+            Apply = s => s.ClaymoreDmgMult += 0.4f };
+
         public const float ClaymoreCooldown = 5f, ClaymoreRange = 220f, ClaymoreR = 10f;
         public const float ClaymoreArm = 0.6f, ClaymoreFuse = 0.15f, ClaymoreLife = 30f, ClaymoreRearm = 1f;
         public const float ClaymoreTrigReach = 150f, ClaymoreBlastReach = 210f;

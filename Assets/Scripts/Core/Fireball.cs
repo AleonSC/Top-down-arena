@@ -15,6 +15,10 @@ namespace Arena
             ExtraDesc = "+1 fireball, fanned out",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FireballCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Fireball }, MaxStacks = 2, Name = "Wildfire", Desc = "The Fireball's burn is 50% hotter and lasts 1 s longer",
+            Apply = s => { s.FireballBurnMult += 0.5f; s.FireballBurnBonus += 1f; } };
+
         public const float FireballBurn = 8f;  // the Fireball sets what it passes through burning: 8 a second (for FlameBurnTime)
     }
 }

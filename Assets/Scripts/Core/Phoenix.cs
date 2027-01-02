@@ -17,6 +17,14 @@ namespace Arena
             Bot = b => b.AllyHurt && b.HaveTarget,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef PhoenixCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Phoenix, MaxStacks = 2, Name = "Rebirth Flame", Desc = "The phoenix stays 4 s longer, and whoever it revives gets 25% more health",
+            Apply = s => { s.PhoenixBonusTime += 4f; s.PhoenixReviveBonus += 0.25f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef PhoenixMinion() => new MinionDef { Name = "Phoenix", Radius = 12f, Sides = 5, Color = new Rgba(1f, 0.6f, 0.2f), Move = MinionMove.Orbit, Speed = 1.8f, OrbitRadius = 70f,
+            Attack = MinionAttack.Shoot, Interval = 0.35f, Damage = 12f, Range = 450f };
+
         const float PhoenixTime = 10f;
         public const float PhoenixPulse = 2f, PhoenixPulseRange = 220f, PhoenixPulseHeal = 0.08f;
         const float PhoenixSpeed = 320f, PhoenixCircle = 45f, PhoenixTurn = 2.4f;

@@ -21,6 +21,10 @@ namespace Arena
             Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.5f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodFreezeCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodFreeze, MaxStacks = 2, Name = "Hungry Earth", Desc = "Blood Freeze holds everything 1.5 s longer",
+            Apply = s => { s.FreezeBonusTime += 1.5f; } };
+
         public const float FreezeCharge = 0.55f, FreezeSweep = 0.4f, FreezeMaxR = 260f;
         public const float FreezeTime = 5f, FreezeBossTime = 3f, FreezeThaw = 0.6f, FreezeVuln = 1.25f;
 

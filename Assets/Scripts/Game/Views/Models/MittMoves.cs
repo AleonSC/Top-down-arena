@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Flak Mount's Catcher's Mitt in the 3D view (rules: Core/CatchersMitt.cs; the machine and the body under it: MountMoves.cs).
+    /// The Flak Mount's Catcher's Mitt in the 3D view (rules: Core/FlakMount.cs; the machine and the body under it: MountMoves.cs).
     ///   - Every bullet it catches is pulled out of its way, red going blue, into a ring of lights over the shoulder that turns faster the more there are.
     ///   - Full: the ring draws in, crackling, while the body winds up like a pitcher; then the lot goes out in a fan, each on its own way to somebody (CwPath, SlugMoves.cs).
     public partial class ArenaApp

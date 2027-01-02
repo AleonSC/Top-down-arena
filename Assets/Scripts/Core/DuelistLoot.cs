@@ -10,6 +10,10 @@ namespace Arena
     /// leaves where it dashed).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef MaskedDoubleMinion() => new MinionDef { Name = "Masked Double", Radius = 13f, Sides = 8, Color = new Rgba(0.71f, 0.61f, 1f), Move = MinionMove.Static,
+            Interval = 0.4f, Damage = 12f, Range = 360f, BlockRadius = 16f, BlockCapacity = 80f };  // throws blades by DuelistLoot.cs; breaks when worn out
+
         // --- Masquerade ----------------------------------------------------------------------
 
         public const float MaskTime = 3f, MaskPer = 1f, MaskPull = 400f, DoubleShotSpeed = 620f;

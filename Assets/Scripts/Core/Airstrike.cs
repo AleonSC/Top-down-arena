@@ -22,6 +22,10 @@ namespace Arena
             Capstone = "A second wall lands 160 px further out, half a second later.",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef AirstrikeCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Airstrike, MaxStacks = 2, Name = "Bigger Boom", Desc = "Airstrike's bombs blast 50% wider",
+            Apply = s => s.GrenadeRadiusMult += 0.5f };
+
         public const float AirFlareT = 0.4f, AirJetT = 1.2f, AirJetSpeed = 1700f, AirLead = 400f, AirSpacing = 140f, AirFirstBomb = 40f, AirFall = 0.28f;
         public const float AirBombDamage = 55f, AirBombRadius = 85f, AirFireTime = 3f, AirFireDps = 15f, AirFireTick = 0.25f, AirFireHalf = 80f;
         public const float AirSecondGap = 160f, AirSecondDelay = 0.5f, AirFxTail = 0.6f, AirEdgeInset = 12f;

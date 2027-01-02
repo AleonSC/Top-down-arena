@@ -21,6 +21,10 @@ namespace Arena
             Capstone = "Wet lasts 14 s, and the wave rolls back to you, wetting what it missed.",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef TsunamiCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Tsunami, MaxStacks = 2, Name = "Riptide", Desc = "Tsunami's wave is 40% wider and enemies stay wet 4 s longer",
+            Apply = s => { s.TsunamiWidthMult += 0.4f; s.WetBonusTime += 4f; } };
+
         public const float TsunamiHalfWidth = 170f, TsunamiThick = 70f, TsunamiSpeed = 520f, TsunamiRange = 1000f, TsunamiDamage = 12f;
         public const float WetTime = 8f, WetTimeMastered = 14f, WetSlow = 0.3f, WetSlowHeavy = 0.15f;
         public const float WetArcShare = 0.4f, WetArcEvery = 0.4f;

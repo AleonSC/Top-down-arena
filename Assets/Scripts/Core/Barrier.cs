@@ -23,6 +23,10 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef BarrierCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Barrier, MaxStacks = 2, Name = "Bastion", Desc = "Barrier is 40% bigger, lasts 1.5 s longer, soaks 50% more and can blow harder",
+            Apply = s => { s.BarrierRadiusMult += 0.4f; s.BarrierBonusTime += 1.5f; s.BarrierCapacityMult += 0.5f; } };
+
         const float BarrierTime = 4f, BarrierCapacity = 360f;  // how long it stands, and the damage that shatters it
         public const float BarrierRadius = 105f;
         public const float BarrierShove = 60f;  // px past the edge an enemy caught inside at the cast is thrown

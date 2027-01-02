@@ -27,6 +27,10 @@ namespace Arena
     /// FpFx*) marks the moments. Drawn by Game/ForbiddenPathLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef ForbiddenPathCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ForbiddenPath, MaxStacks = 2, Name = "Forbidden Hunger", Desc = "Forbidden Path's combo hits 20% harder, and each kill heals twice as much",
+            Apply = s => { s.FpDmgMult += Game.FpHungerDmg; s.FpKillHealMult += 1f; } };
+
         public const float FpShed = 0.6f, FpTime = 8f, FpTimeMastered = 11f, FpSpeedMult = 1.35f;
         public const float FpDrain = 0.03f, FpKillHeal = 0.05f, FpReset = 2.5f, FpHungerDmg = 0.2f;
         public const float FpLockRange = 420f, FpKeepRange = 520f;

@@ -26,6 +26,13 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 260f && b.Me.Hp > b.Me.MaxHp * 0.3f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef VeinRushCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.VeinRush, MaxStacks = 2, Name = "Crimson Tide", Desc = "Vein Rush goes 25% farther, and each enemy it cuts gives back 1% more health",
+            Apply = s => { s.RushReach += 0.25f; s.RushRefund += 0.01f; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef VeinTrailZone() => new ZoneDef { Name = "Vein Trail", Color = new Rgba(0.85f, 0.12f, 0.2f), Slow = 0.3f };  // the blood a Vein Rush leaves behind (VeinRush.cs): slows enemies on it
+
         public const float VeinRushReach = 280f;           // a bot's straight rush (Crimson Tide adds 25%)
         public const float VeinInkMax = 720f, VeinPoolTime = 2.5f, VeinRushSpeed = 1900f, VeinTipSpeed = 1700f;  // the most vein you can draw; how long you can draw it; the rush's speed; how fast the vein's tip follows the cursor
         public const float VeinMinInk = 30f, VeinPointGap = 16f;  // less vein than this closes it for free; the gap between the line's points

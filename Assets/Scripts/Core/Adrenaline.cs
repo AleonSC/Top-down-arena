@@ -13,6 +13,10 @@ namespace Arena
             Bot = b => b.HaveTarget,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef AdrenalineCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Adrenaline, MaxStacks = 2, Name = "Long Dose", Desc = "Adrenaline Shot lasts 3 s longer",
+            Apply = s => s.AdrenalineBonusTime += 3f };
+
         const float AdrenalineCooldown = 14f, AdrenalineTime = 8f, AdrenalineMasteredTime = 2f;  // (mastered: this much longer)
         const float AdrenalineCut = 0.3f, AdrenalineFire = 1.4f;  // less damage taken, faster fire
         public const float AdrenalineSpeed = 1.3f, AdrenalineReach = 250f, AdrenalineReachMastered = 400f;

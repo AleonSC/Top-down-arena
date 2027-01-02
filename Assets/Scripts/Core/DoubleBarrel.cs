@@ -27,6 +27,10 @@ namespace Arena
             ExtraDesc = "+4 pellets a barrel, and Both Barrels hits 25% harder",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef DoubleBarrelCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.DoubleBarrel }, MaxStacks = 2, Name = "Quick Loader", Desc = "The Double Barrel reloads 25% faster, and its pellets keep full damage 30% farther",
+            Apply = s => { s.DbReloadMult *= 0.75f; s.DbFullMult += 0.3f; } };
+
         public const int DbPellets = 9, DbExtraPellets = 4, DbPierce = 2, DbShells = 2;
         public const float DbFull = 140f, DbReach = 400f, DbMinMult = 0.35f, DbCone = 0.13f, DbInterval = 0.32f, DbReloadTime = 1f, DbBarrelGap = 5f;
         public const float DbSnapAt = 0.74f;                       // of the reload: the gun snaps shut

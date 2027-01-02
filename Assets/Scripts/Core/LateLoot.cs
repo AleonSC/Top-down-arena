@@ -9,6 +9,9 @@ namespace Arena
     /// themselves are in each boss's loot file: ColossusLoot.cs, ...
     public partial class Game
     {
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef CaveInPillarZone() => new ZoneDef { Name = "Cave-in Pillar", Color = new Rgba(0.78f, 0.62f, 0.45f), BlockCapacity = 600f };  // blocks enemy bullets (the shared zone block)
+
         /// The cards, in Campaign order, three a boss. (Upgrades.All appends them.)
         internal static readonly UpgradeDef[] LateBossCards =
         {

@@ -31,6 +31,10 @@ namespace Arena
             BarrageDesc = "+2 tags a stack (up to 16), and the chain grows with them",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef ArcLightningCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcLightning }, MaxStacks = 2, Name = "Static Field", Desc = "Arc Lightning tags enemies 25% faster, and its stun lasts 0.2 s longer",
+            Apply = s => { s.ArcChargeMult *= 0.75f; s.ArcStunBonus += 0.2f; } };
+
         /// Arc Lightning (the lock-on chain: ArcLightning.cs): its stun (not bosses) and the damage each extra projectile adds.
         public const float ArcStun = 0.4f, ArcGrow = 0.25f;
 

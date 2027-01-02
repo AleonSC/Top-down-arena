@@ -10,6 +10,9 @@ namespace Arena
     /// circles you, burning enemies in it and the small bullets that cross it).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef EchoMinion() => new MinionDef { Name = "Echo", Radius = 11f, Sides = 8, Color = Rgba.Gold, Move = MinionMove.Static };  // floats and casts by EclipseLoot.cs
+
         // --- Echo ----------------------------------------------------------------------------
 
         public const float EchoFollow = 56f, EchoWind = 0.6f, EchoLook = 320f;

@@ -10,6 +10,14 @@ namespace Arena
     /// Plan and numbers: Docs/QueenLoot.md.
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef HiveDroneMinion() => new MinionDef { Name = "Hive Drone", Radius = 7f, Sides = 3, Color = Rgba.Gold, Move = MinionMove.Orbit, Speed = 2.6f, OrbitRadius = 45f,
+            BlockRadius = 16f, BlockCapacity = 60f };  // moved and stings by QueenLoot.cs
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef HiveBomberMinion() => new MinionDef { Name = "Hive Bomber", Radius = 9f, Sides = 3, Color = new Rgba(1f, 0.5f, 0.18f), Move = MinionMove.Static,
+            Damage = 55f, Range = 70f };  // flown by QueenLoot.cs; bursts for Damage within Range
+
         /// Royal Dive, from the Hive Queen's legendary card (2nd, 3rd or 4th only). (Upgrades.Abilities gathers it.)
         internal static readonly AbilityDef[] QueenAbilities =
         {

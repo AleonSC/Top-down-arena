@@ -9,6 +9,9 @@ namespace Arena
     /// (your kills leave graves; the dead hands in them grab the next enemy to walk over one).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef WailingSpiritMinion() => new MinionDef { Name = "Wailing Spirit", Radius = 8f, Sides = 6, Color = new Rgba(0.37f, 0.85f, 1f), Move = MinionMove.Static };  // circles and dives by LichLoot.cs
+
         // --- Wailing Spirits -----------------------------------------------------------------
 
         public const float WailOrbit = 46f, WailSpin = 2.2f, WailSpeed = 560f, WailDamage = 35f, WailEvery = 0.4f, WailGiveUp = 2f;

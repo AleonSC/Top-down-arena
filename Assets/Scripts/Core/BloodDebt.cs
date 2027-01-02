@@ -18,6 +18,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 350f && b.Me.Hp > b.Me.MaxHp * 0.7f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodDebtCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodDebt, MaxStacks = 2, Name = "Usury", Desc = "Blood Debt's kills repay 25% more, and it gives you 1 s longer to pay",
+            Apply = s => { s.DebtRepay += 0.25f; s.DebtBonusTime += 1f; } };
+
         public const float DebtFloor = 0.25f;        // the cast leaves you at this share of your max health...
         public const float DebtMinCost = 0.05f;      // ...or costs this share, if you're already at or below the floor
         public const float DebtTime = 8f;            // seconds to pay it back

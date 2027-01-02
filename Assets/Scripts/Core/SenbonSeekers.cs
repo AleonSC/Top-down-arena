@@ -21,6 +21,10 @@ namespace Arena
             Bot = b => !SbFull(b.Me),
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef SenbonSeekersCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SenbonSeekers, MaxStacks = 2, Name = "Hidden Needles", Desc = "Senbon Seekers' needles hit 30% harder, and their poison stacks 2 higher",
+            Apply = s => { s.SbDmgMult += 0.3f; s.SbStackBonus += 2f; } };
+
         public const int SbPer = 3, SbMax = 9, SbMaxMastered = 12, SbPerFoe = 2;
         public const float SbCooldown = 6f, SbSeek = 200f, SbSpeed = 820f, SbBackSpeed = 650f, SbGap = 0.12f, SbLife = 1.5f;
         public const float SbHit = 20f, SbPoisonDps = 5f, SbPoisonTime = 4f, SbStacks = 5f, SbNewTime = 0.35f;

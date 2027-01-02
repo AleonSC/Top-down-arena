@@ -9,6 +9,9 @@ namespace Arena
     /// one bile ball) and Jaws (every few hits on one enemy, its jaws snap shut on it; small ones are eaten whole).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef TunnelWormMinion() => new MinionDef { Name = "Tunnel Worm", Radius = 12f, Sides = 8, Color = new Rgba(0.88f, 0.42f, 0.48f), Move = MinionMove.Static };  // tunnels and bursts by DevourerLoot.cs
+
         // --- Tunnel Worm ---------------------------------------------------------------------
 
         public const float WormSpeed = 380f, WormReach = 400f, WormBurstR = 50f, WormBurst = 45f, WormToss = 0.5f, WormUp = 0.5f, WormHome = 60f;

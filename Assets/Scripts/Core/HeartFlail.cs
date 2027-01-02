@@ -44,6 +44,10 @@ namespace Arena
             AreaDesc = "the heartbeat pulses, the Cardiac Burst, Rupture and Open Heart's veins reach 25% farther",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef HeartFlailCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.HeartFlail }, MaxStacks = 2, Name = "Pacemaker", Desc = "The Heart Flail's beat quickens 50% faster with each hit, and its pulses and Cardiac Burst heal 50% more",
+            Apply = s => { s.HfBpmMult += 0.5f; s.HfPulseMult += 0.5f; } };
+
         public const byte HfRest = 0, HfSwing = 1, HfSpin = 2, HfFly = 3, HfRoot = 4, HfReel = 5, HfSmash = 6, HfCaught = 7;
         public const float HfHeartR = 20f, HfSpinR = 115f, HfSpinMult = 0.5f, HfSpinShove = 30f;
         public const float HfSmashR = 58f, HfSmashStun = 0.9f, HfSmashShove = 40f, HfCatchMult = 0.5f, HfYankStun = 1.1f, HfYankTo = 42f;

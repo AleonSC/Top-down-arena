@@ -30,6 +30,14 @@ namespace Arena
             ExtraDesc = "+15 px reach, 25% more bleed, and your Bear's bites hit enemies around its target",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef BearTotemCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BearTotem }, MaxStacks = 2, Name = "Deep Claws", Desc = "The Bear Totem's claws reach 15% farther, and their bleed is 30% stronger",
+            Apply = s => { s.ClawReachMult += 0.15f; s.ClawBleedMult += 0.3f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BearMinion() => new MinionDef { Name = "Bear", Radius = 15f, Sides = 7, Color = new Rgba(0.6f, 0.4f, 0.25f), Move = MinionMove.Chase, Speed = 200f,
+            Attack = MinionAttack.Bite, Interval = 0.6f, Damage = 22f };
+
         public static readonly Rgba BearClawColor = new Rgba(1f, 0.86f, 0.78f);  // the claw effect's colour (the front end tells a Bear Totem's claws from other claws by it)
 
         public const float BearChainWindow = 0.8f;                 // after a step ends without the next press, the chain starts over

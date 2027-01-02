@@ -21,6 +21,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < RuinReach,
         };
 
+        /// Its upgrade card (ArcanistCards, Arcanist.cs).
+        static UpgradeDef SigilOfRuinCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SigilOfRuin, MaxStacks = 2, Name = "Deep Mark", Desc = "Sigil of Ruin's mark lasts 2 s longer and its burst reaches 30% wider",
+            Apply = s => { s.RuinBonusTime += 2f; s.RuinSplashMult += 0.3f; } };
+
         public const float RuinTime = 5f, RuinReach = 450f, RuinShare = 0.4f, RuinShareMastered = 0.55f, RuinSplash = 80f, RuinSplashShare = 0.5f;
 
         public static readonly Rgba RuinGold = new Rgba(1f, 0.8f, 0.36f);

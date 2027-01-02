@@ -186,99 +186,69 @@ namespace Arena
         public float BlastDamage;            // explodes when it expires (Hallowed Blade's sword)
     }
 
+    /// Every minion and every kind of ground (zone). One with numbers to tune has them in the file of what makes it (GolemStaff.cs:
+    /// GolemMinion; Blizzard.cs: BlizzardZone); the rest, only a name and a colour, are written here.
     public static class Kits
     {
         // Indexed by MinionKind.
         public static readonly MinionDef[] Minions = IdTable.Of(new Dictionary<MinionKind, MinionDef>
         {
-            [MinionKind.Turret] = new MinionDef { Name = "Turret", Radius = 13f, Sides = 6, Color = new Rgba(0.6f, 0.95f, 1f), Move = MinionMove.Static,
-                Attack = MinionAttack.Shoot, Interval = 0.25f, Damage = 9f, Range = 520f },
-            [MinionKind.Golem] = new MinionDef { Name = "Golem", Radius = 18f, Sides = 6, Color = new Rgba(0.44f, 0.89f, 1f), Move = MinionMove.Chase, Speed = 110f,
-                Attack = MinionAttack.Slam, Interval = 1.2f, Damage = 130f, Range = 190f, BlockRadius = 140f, BlockCapacity = 1250f },  // a small Titan (Game.GolemScale): Titan.cs walks, slams and soaks for it; the numbers are for Scale 1
-            [MinionKind.SkeletonGuard] = new MinionDef { Name = "Skeleton Guard", Radius = 10f, Sides = 4, Color = new Rgba(0.92f, 0.9f, 0.8f), Move = MinionMove.Chase, Speed = 170f,
-                Attack = MinionAttack.Bite, Interval = 0.6f, Damage = 10f },  // the Bone Guard's skeletons and Colossus: moved and fought by TickSkeleton (BoneGuard.cs), health in Hp (Stun.cs HasHealth)
-            [MinionKind.Bear] = new MinionDef { Name = "Bear", Radius = 15f, Sides = 7, Color = new Rgba(0.6f, 0.4f, 0.25f), Move = MinionMove.Chase, Speed = 200f,
-                Attack = MinionAttack.Bite, Interval = 0.6f, Damage = 22f },
-            [MinionKind.Sprite] = new MinionDef { Name = "Sprite", Radius = 6f, Sides = 4, Color = new Rgba(0.5f, 1f, 0.6f), Move = MinionMove.FollowHurt, Speed = 220f,
-                Attack = MinionAttack.Heal, HealRate = 5f, Range = 60f },
-            [MinionKind.Treant] = new MinionDef { Name = "Treant", Radius = 20f, Sides = 6, Color = new Rgba(0.35f, 0.7f, 0.3f), Move = MinionMove.FollowOwner, Speed = 160f,
-                Attack = MinionAttack.Slam, Interval = 1.2f, Damage = 15f, Range = 50f, BlockRadius = 28f, BlockCapacity = 260f },
-            [MinionKind.Wolf] = new MinionDef { Name = "Wolf", Radius = 10f, Sides = 3, Color = new Rgba(0.7f, 0.7f, 0.8f), Move = MinionMove.Chase, Speed = 260f,
-                Attack = MinionAttack.Bite, Interval = 0.5f, Damage = 12f },
-            [MinionKind.Wisp] = new MinionDef { Name = "Wisp", Radius = 6f, Sides = 5, Color = new Rgba(0.85f, 1f, 0.95f), Move = MinionMove.Orbit, Speed = 2.5f, OrbitRadius = 40f,
-                Attack = MinionAttack.Shoot, Interval = 0.5f, Damage = 7f, Range = 380f },
-            [MinionKind.Imp] = new MinionDef { Name = "Imp", Radius = 8f, Sides = 3, Color = new Rgba(0.86f, 0.22f, 0.56f), Move = MinionMove.Chase, Speed = 240f,
-                Attack = MinionAttack.Explode, Damage = 45f, Range = 55f },
-            [MinionKind.Bat] = new MinionDef { Name = "Bat", Radius = 6f, Sides = 3, Color = new Rgba(0.55f, 0.4f, 0.7f), Move = MinionMove.Chase, Speed = 320f,
-                Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 1.5f },  // (was 6: a DPS Summoner with Bat Swarm out-damaged the others x14 by wave 30, Nov 30 balance audit)
-            [MinionKind.Phoenix] = new MinionDef { Name = "Phoenix", Radius = 12f, Sides = 5, Color = new Rgba(1f, 0.6f, 0.2f), Move = MinionMove.Orbit, Speed = 1.8f, OrbitRadius = 70f,
-                Attack = MinionAttack.Shoot, Interval = 0.35f, Damage = 12f, Range = 450f },
-            [MinionKind.BasaltGolem] = new MinionDef { Name = "Basalt Golem", Radius = 38f, Sides = 8, Color = new Rgba(0.26f, 0.25f, 0.3f), Move = MinionMove.Static,
-                BlockRadius = 46f, BlockCapacity = 200f },  // Golem Wall: stays until its health is gone (BlockedBySummons); look in Game/GolemWallLook.cs
-            [MinionKind.Titan] = new MinionDef { Name = "Titan", Radius = 140f, Sides = 6, Color = new Rgba(0.44f, 0.89f, 1f), Move = MinionMove.Chase, Speed = 75f,
-                Attack = MinionAttack.Slam, Interval = 1.4f, Damage = 90f, Range = 190f, BlockRadius = 140f, BlockCapacity = 1000f },  // the Colossus: Titan.cs does its walking and slamming
-            [MinionKind.LightOrb] = new MinionDef { Name = "Light Orb", Radius = 8f, Sides = 6, Color = new Rgba(1f, 0.95f, 0.6f), Move = MinionMove.Orbit, Speed = 2.2f, OrbitRadius = 85f,
-                Attack = MinionAttack.Bite, Interval = 0.35f, Damage = 12f, HealRate = 6f, Range = 22f },
-            [MinionKind.CloneMedic] = new MinionDef { Name = "Clone Medic", Radius = 13f, Sides = 8, Color = Game.ScmInk, Move = MinionMove.Static },  // moved, healed and its shots by ShadowCloneMedics.cs; health in Minion.Hp
-            [MinionKind.ShadowClone] = new MinionDef { Name = "Shadow Clone", Radius = 14f, Sides = 8, Color = new Rgba(0.45f, 0.42f, 0.6f), Move = MinionMove.Static, BlockRadius = 16f, BlockCapacity = 100f },  // Thousand Clones: soaks enemy shots, bursts when it breaks
-            [MinionKind.Spider] = new MinionDef { Name = "Spider", Radius = 11f, Sides = 8, Color = new Rgba(0.55f, 0.35f, 0.75f), Move = MinionMove.Escort, Speed = 250f,
-                Attack = MinionAttack.Bite, Interval = 0.8f, Damage = 14f },  // moved by Callings.cs
-            [MinionKind.Fairy] = new MinionDef { Name = "Fairy", Radius = 6f, Sides = 5, Color = new Rgba(1f, 0.72f, 0.95f), Move = MinionMove.FollowHurt, Speed = 300f,
-                Attack = MinionAttack.Heal, HealRate = Game.FairyHeal, Range = Game.FairyReach },
-            [MinionKind.Demon] = new MinionDef { Name = "Demon", Radius = 12f, Sides = 5, Color = new Rgba(0.95f, 0.28f, 0.15f), Move = MinionMove.FollowOwner, Speed = 280f,
-                Attack = MinionAttack.Shoot, Interval = 1.2f, Damage = 20f, Range = Game.DemonRange },
+            [MinionKind.Turret] = Game.TurretMinion(),
+            [MinionKind.Golem] = Game.GolemMinion(),
+            [MinionKind.SkeletonGuard] = Game.SkeletonGuardMinion(),
+            [MinionKind.Bear] = Game.BearMinion(),
+            [MinionKind.Sprite] = Game.SpriteMinion(),
+            [MinionKind.Treant] = Game.TreantMinion(),
+            [MinionKind.Wolf] = Game.WolfMinion(),
+            [MinionKind.Wisp] = Game.WispMinion(),
+            [MinionKind.Imp] = Game.ImpMinion(),
+            [MinionKind.Bat] = Game.BatMinion(),
+            [MinionKind.Phoenix] = Game.PhoenixMinion(),
+            [MinionKind.BasaltGolem] = Game.BasaltGolemMinion(),
+            [MinionKind.Titan] = Game.TitanMinion(),
+            [MinionKind.LightOrb] = Game.LightOrbMinion(),
+            [MinionKind.CloneMedic] = Game.CloneMedicMinion(),
+            [MinionKind.ShadowClone] = Game.ShadowCloneMinion(),
+            [MinionKind.Spider] = Game.SpiderMinion(),
+            [MinionKind.Fairy] = Game.FairyMinion(),
+            [MinionKind.Demon] = Game.DemonMinion(),
             [MinionKind.WardenGuard] = new MinionDef { Name = "Warden's Guard", Radius = 13f, Sides = 8, Color = new Rgba(0.35f, 0.55f, 1f), Move = MinionMove.Escort, Speed = 240f,  // looks like the riot's guards
                 Attack = MinionAttack.Bite, Interval = 0.7f, Damage = 14f },
-            [MinionKind.HiveDrone] = new MinionDef { Name = "Hive Drone", Radius = 7f, Sides = 3, Color = Rgba.Gold, Move = MinionMove.Orbit, Speed = 2.6f, OrbitRadius = 45f,
-                BlockRadius = 16f, BlockCapacity = 60f },  // moved and stings by QueenLoot.cs
-            [MinionKind.HiveBomber] = new MinionDef { Name = "Hive Bomber", Radius = 9f, Sides = 3, Color = new Rgba(1f, 0.5f, 0.18f), Move = MinionMove.Static,
-                Damage = 55f, Range = 70f },  // flown by QueenLoot.cs; bursts for Damage within Range
-            [MinionKind.TwinScythe] = new MinionDef { Name = "Twin Scythe", Radius = 14f, Sides = 3, Color = new Rgba(1f, 0.35f, 0.6f), Move = MinionMove.Orbit, Speed = 2.4f, OrbitRadius = 60f,
-                Damage = 11f },  // (was 16: +49% a pick vs a boss, Nov 30 balance audit) moved and cuts by ReaperLoot.cs (Dusk's colour; the outer one is drawn in Dawn's)
-            [MinionKind.StoneSentinel] = new MinionDef { Name = "Stone Sentinel", Radius = 15f, Sides = 7, Color = new Rgba(0.82f, 0.66f, 0.46f), Move = MinionMove.Static, Speed = 190f,
-                Damage = 35f, BlockRadius = 20f, BlockCapacity = 300f },  // walks and stomps by ColossusLoot.cs
-            [MinionKind.MaskedDouble] = new MinionDef { Name = "Masked Double", Radius = 13f, Sides = 8, Color = new Rgba(0.71f, 0.61f, 1f), Move = MinionMove.Static,
-                Interval = 0.4f, Damage = 12f, Range = 360f, BlockRadius = 16f, BlockCapacity = 80f },  // throws blades by DuelistLoot.cs; breaks when worn out
-            [MinionKind.WailingSpirit] = new MinionDef { Name = "Wailing Spirit", Radius = 8f, Sides = 6, Color = new Rgba(0.37f, 0.85f, 1f), Move = MinionMove.Static },  // circles and dives by LichLoot.cs
-            [MinionKind.StormOrb] = new MinionDef { Name = "Storm Orb", Radius = 12f, Sides = 8, Color = new Rgba(0.63f, 0.82f, 1f), Move = MinionMove.Static, Speed = 160f },  // drifts, zaps and splits by HeraldLoot.cs
-            [MinionKind.TunnelWorm] = new MinionDef { Name = "Tunnel Worm", Radius = 12f, Sides = 8, Color = new Rgba(0.88f, 0.42f, 0.48f), Move = MinionMove.Static },  // tunnels and bursts by DevourerLoot.cs
-            [MinionKind.BileBall] = new MinionDef { Name = "Bile Ball", Radius = 12f, Sides = 8, Color = new Rgba(0.78f, 0.88f, 0.35f), Move = MinionMove.Static },  // flown by DevourerLoot.cs
-            [MinionKind.Echo] = new MinionDef { Name = "Echo", Radius = 11f, Sides = 8, Color = Rgba.Gold, Move = MinionMove.Static },  // floats and casts by EclipseLoot.cs
-            [MinionKind.ThrownScythe] = new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
-                Damage = 45f },  // thrown by ReaperLoot.cs
-            [MinionKind.Nimbus] = new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f },  // steered to your cursor and raining by Nimbus.cs
-            [MinionKind.SoulLantern] = new MinionDef { Name = "Soul Lantern", Radius = 14f, Sides = 6, Color = new Rgba(0.47f, 1f, 0.88f), Move = MinionMove.Static },  // moved, healing and flaming by SoulLantern.cs
-            [MinionKind.Hydra] = new MinionDef { Name = "Hydra", Radius = 26f, Sides = 8, Color = new Rgba(0.53f, 0.88f, 0.56f), Move = MinionMove.Static,
-                Interval = 0.6f, Damage = 10f, Range = 520f },  // shoots by Hydra.cs
-            [MinionKind.Butterfly] = new MinionDef { Name = "Butterfly", Radius = 6f, Sides = 4, Color = new Rgba(1f, 0.84f, 0.43f), Move = MinionMove.Static },  // flown by WorldTree.cs
-            [MinionKind.ShadowCloneWall] = new MinionDef { Name = "Shadow Clone Wall", Radius = 16f, Sides = 8, Color = new Rgba(0.22f, 0.8f, 0.9f), Move = MinionMove.Static, BlockRadius = 16f, BlockCapacity = 50f },  // shoved by ShadowClone.cs
-            [MinionKind.Thrall] = new MinionDef { Name = "Thrall", Radius = 14f, Sides = 6, Color = new Rgba(0.75f, 0.55f, 1f), Move = MinionMove.Escort, Speed = 180f },  // ForcePact.cs: its shape, speed and attack come from the enemy type it was
-            [MinionKind.Burrower] = new MinionDef { Name = "Burrower", Radius = 18f, Sides = 8, Color = new Rgba(0.64f, 0.54f, 0.38f), Move = MinionMove.Static,
-                Speed = 190f, Damage = 30f, Range = 38f },  // tunnels and bites by Earthquake.cs (Range: how close it has to pass to an enemy)
-            [MinionKind.BroodQueen] = new MinionDef { Name = "Brood Queen", Radius = 24f, Sides = 8, Color = new Rgba(0.72f, 0.49f, 1f), Move = MinionMove.Static, Speed = 120f,
-                BlockRadius = 26f, BlockCapacity = 900f },  // moved, biting and taunting by BroodQueen.cs (TickBroodQueen); BlockCapacity her health
-            [MinionKind.Broodling] = new MinionDef { Name = "Broodling", Radius = 8f, Sides = 8, Color = new Rgba(0.72f, 0.49f, 1f), Move = MinionMove.Static, Speed = 240f },  // run and latched by BroodQueen.cs (TickBroodling)
-            [MinionKind.Bee] = new MinionDef { Name = "Bee", Radius = 5f, Sides = 3, Color = new Rgba(1f, 0.77f, 0.24f), Move = MinionMove.Static },  // flown by HoneybeeStaff.cs (MoveBee)
-            [MinionKind.VectorBlock] = new MinionDef { Name = "Vector Block", Radius = 24f, Sides = 4, Color = new Rgba(0.36f, 0.88f, 1f), Move = MinionMove.Static,
-                BlockRadius = 24f, BlockCapacity = 400f },
+            [MinionKind.HiveDrone] = Game.HiveDroneMinion(),
+            [MinionKind.HiveBomber] = Game.HiveBomberMinion(),
+            [MinionKind.TwinScythe] = Game.TwinScytheMinion(),
+            [MinionKind.StoneSentinel] = Game.StoneSentinelMinion(),
+            [MinionKind.MaskedDouble] = Game.MaskedDoubleMinion(),
+            [MinionKind.WailingSpirit] = Game.WailingSpiritMinion(),
+            [MinionKind.StormOrb] = Game.StormOrbMinion(),
+            [MinionKind.TunnelWorm] = Game.TunnelWormMinion(),
+            [MinionKind.BileBall] = Game.BileBallMinion(),
+            [MinionKind.Echo] = Game.EchoMinion(),
+            [MinionKind.ThrownScythe] = Game.ThrownScytheMinion(),
+            [MinionKind.Nimbus] = Game.NimbusMinion(),
+            [MinionKind.SoulLantern] = Game.SoulLanternMinion(),
+            [MinionKind.Hydra] = Game.HydraMinion(),
+            [MinionKind.Butterfly] = Game.ButterflyMinion(),
+            [MinionKind.ShadowCloneWall] = Game.ShadowCloneWallMinion(),
+            [MinionKind.Thrall] = Game.ThrallMinion(),
+            [MinionKind.Burrower] = Game.BurrowerMinion(),
+            [MinionKind.BroodQueen] = Game.BroodQueenMinion(),
+            [MinionKind.Broodling] = Game.BroodlingMinion(),
+            [MinionKind.Bee] = Game.BeeMinion(),
+            [MinionKind.VectorBlock] = Game.VectorBlockMinion(),
             // the Engineer's robots (EngineerBots.cs TickBot): Range is how far they shoot, Interval their fire rate
-            [MinionKind.TankBot] = new MinionDef { Name = "Tank Bot", Radius = 24f, Sides = 6, Color = new Rgba(1f, 0.71f, 0.28f), Move = MinionMove.Static, Speed = 115f,
-                Interval = 0.75f, Damage = 6f, Range = 210f },
-            [MinionKind.MedicBot] = new MinionDef { Name = "Medic Bot", Radius = 19f, Sides = 6, Color = new Rgba(0.44f, 0.94f, 0.66f), Move = MinionMove.Static, Speed = 150f,
-                Interval = 0.4f, Damage = 9f, Range = 330f, HealRate = 9f },
-            [MinionKind.AssaultBot] = new MinionDef { Name = "Assault Bot", Radius = 19f, Sides = 6, Color = new Rgba(0.36f, 0.88f, 1f), Move = MinionMove.Static, Speed = 175f,
-                Interval = 0.22f, Damage = 11f, Range = 340f },
-            [MinionKind.Wyvern] = new MinionDef { Name = "Wyvern", Radius = 22f, Sides = 6, Color = new Rgba(0.44f, 0.88f, 0.81f), Move = MinionMove.FollowOwner, Speed = 240f },  // flown by WyvernStaff.cs (MoveWyvern)
-            [MinionKind.OrbitShard] = new MinionDef { Name = "Orbit Shard", Radius = 7f, Sides = 4, Color = new Rgba(0.72f, 0.55f, 1f), Move = MinionMove.Static },   // flown by Arcanist.cs (MoveArcane)
-            [MinionKind.Glyph] = new MinionDef { Name = "Glyph", Radius = 6f, Sides = 4, Color = new Rgba(1f, 0.85f, 0.45f), Move = MinionMove.Static },  // flown by GlyphStylus.cs (MoveGlyph)
-            [MinionKind.Grimoire] = new MinionDef { Name = "Grimoire", Radius = 9f, Sides = 4, Color = new Rgba(0.72f, 0.55f, 1f), Move = MinionMove.Static },  // the floating spellbook, Stacks its page (Grimoire.cs, MoveGrimoire)
-            [MinionKind.DancingBlade] = new MinionDef { Name = "Dancing Blade", Radius = 8f, Sides = 3, Color = new Rgba(1f, 0.83f, 0.42f), Move = MinionMove.Static },  // flown by Arcanist.cs (MoveArcane)
-            [MinionKind.BumbleBot] = new MinionDef { Name = "Bumble Bot", Radius = 22f, Sides = 6, Color = new Rgba(1f, 0.8f, 0.3f), Move = MinionMove.Static, Range = Game.BumbleRange },  // flown and fired by BumbleRemote.cs (MoveBumble)
-            [MinionKind.Octopus] = new MinionDef { Name = "Octopus", Radius = 16f, Sides = 8, Color = Game.OctoColor, Move = MinionMove.Static },  // floated and its arms by OctopusFamiliar.cs; health in Minion.Hp (HasHealth, Stun.cs)
-            [MinionKind.ClotCrystal] = new MinionDef { Name = "Clot Crystal", Radius = 9f, Sides = 6, Color = new Rgba(0.88f, 0.16f, 0.29f), Move = MinionMove.Static,
-                BlockRadius = Game.CryCatch, BlockCapacity = Game.CryHp },  // moved by ClotCrystals.cs (TickClotCrystal); it eats any enemy shot it touches (ClotCatches); BlockCapacity its health
-            [MinionKind.BloodImp] = new MinionDef { Name = "Blood Imp", Radius = 7f, Sides = 3, Color = new Rgba(0.86f, 0.1f, 0.2f), Move = MinionMove.Static, Speed = 260f,
-                Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 6f, BlockRadius = 10f, BlockCapacity = 30f },  // flown, clawing and taunting by BloodRitual.cs (TickBloodImp); BlockCapacity its health
+            [MinionKind.TankBot] = Game.TankBotMinion(),
+            [MinionKind.MedicBot] = Game.MedicBotMinion(),
+            [MinionKind.AssaultBot] = Game.AssaultBotMinion(),
+            [MinionKind.Wyvern] = Game.WyvernMinion(),
+            [MinionKind.OrbitShard] = Game.OrbitShardMinion(),
+            [MinionKind.Glyph] = Game.GlyphMinion(),
+            [MinionKind.Grimoire] = Game.GrimoireMinion(),
+            [MinionKind.DancingBlade] = Game.DancingBladeMinion(),
+            [MinionKind.BumbleBot] = Game.BumbleBotMinion(),
+            [MinionKind.Octopus] = Game.OctopusMinion(),
+            [MinionKind.ClotCrystal] = Game.ClotCrystalMinion(),
+            [MinionKind.BloodImp] = Game.BloodImpMinion(),
         });
 
         // Indexed by ZoneKind.
@@ -286,25 +256,25 @@ namespace Arena
         {
             [ZoneKind.FrostCrystal] = new ZoneDef { Name = "Frost Crystal", Color = Game.FlColor },
             [ZoneKind.Winterfall] = new ZoneDef { Name = "Winterfall", Color = Game.FlColor },
-            [ZoneKind.FlameWall] = new ZoneDef { Name = "Flame Wall", Color = new Rgba(1f, 0.45f, 0.15f), Dps = 30f, BlockCapacity = 300f },
-            [ZoneKind.Blizzard] = new ZoneDef { Name = "Blizzard", Color = new Rgba(0.6f, 0.85f, 1f), Dps = 25f, Slow = 0.6f },
+            [ZoneKind.FlameWall] = Game.FlameWallZone(),
+            [ZoneKind.Blizzard] = Game.BlizzardZone(),
             [ZoneKind.Meteor] = new ZoneDef { Name = "Meteor", Color = new Rgba(1f, 0.35f, 0.15f) },
-            [ZoneKind.Sanctum] = new ZoneDef { Name = "Sanctum", Color = new Rgba(1f, 0.92f, 0.55f), PreventDown = true, BlockCapacity = 1500f },  // heals in pulses (Sanctum.cs), not by HealRate
-            [ZoneKind.WorldTree] = new ZoneDef { Name = "World Tree", Color = new Rgba(0.4f, 0.9f, 0.4f), HealRate = 18f, Dps = 20f, Slow = 0.4f },
-            [ZoneKind.HallowedBladeFall] = new ZoneDef { Name = "Hallowed Blade Fall", Color = new Rgba(1f, 0.95f, 0.65f), BlastDamage = 200f },
+            [ZoneKind.Sanctum] = Game.SanctumZone(),
+            [ZoneKind.WorldTree] = Game.WorldTreeZone(),
+            [ZoneKind.HallowedBladeFall] = Game.HallowedBladeFallZone(),
             [ZoneKind.SmokeBomb] = new ZoneDef { Name = "Smoke Bomb", Color = new Rgba(0.62f, 0.62f, 0.7f) },  // slows enemy bullets inside (SmokeBomb.cs)
             [ZoneKind.HealingFootprint] = new ZoneDef { Name = "Healing Footprint", Color = new Rgba(0.55f, 1f, 0.8f) },  // a Healing Dash footprint: heals whoever stands in it (HealingDash.cs)
             [ZoneKind.SpiritWard] = new ZoneDef { Name = "Spirit Ward", Color = new Rgba(1f, 0.85f, 0.6f) },  // takes the damage allies near it would take, then pays some back as healing (Ninja.cs)
-            [ZoneKind.BloodPool] = new ZoneDef { Name = "Blood Pool", Color = new Rgba(0.6f, 0.05f, 0.12f), Slow = 0.4f },  // a Gore Mortar's
-            [ZoneKind.Incense] = new ZoneDef { Name = "Incense", Color = new Rgba(0.85f, 0.8f, 0.6f), HealRate = 4f },  // the Censer's puffs and clouds (Censer.cs); enemy shots fired inside it stray
+            [ZoneKind.BloodPool] = Game.BloodPoolZone(),
+            [ZoneKind.Incense] = Game.IncenseZone(),
             [ZoneKind.ToriiGate] = new ZoneDef { Name = "Torii Gate", Color = new Rgba(1f, 0.36f, 0.28f) },  // the Ofuda's Alt (ToriiGate.cs): Pos its middle, Aim the way through it, Radius half its width
-            [ZoneKind.HoneyPool] = new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f },  // Royal Dive's landing (RoyalDive.cs)  // a thrown Bone Spear stuck in the ground: walk over it for its health back (Hemomancer.cs)
-            [ZoneKind.HealingRain] = new ZoneDef { Name = "Healing Rain", Color = new Rgba(0.4f, 0.85f, 0.5f), HealRate = 8f, Slow = 0.3f },  // the Healer Elementalist's rain (Docs/HealingRain.md)
-            [ZoneKind.BulletRain] = new ZoneDef { Name = "Bullet Rain", Color = new Rgba(0.47f, 0.69f, 0.94f), Dps = 45f },  // the Elementalist DPS ultimate (BulletRainLook.cs)
-            [ZoneKind.LumenWard] = new ZoneDef { Name = "Lumen Ward", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 9f },  // a cone of light that follows the caster's aim (LumenWard.cs): heals and burns enemy bullets inside
-            [ZoneKind.HallowedBlade] = new ZoneDef { Name = "Hallowed Blade", Color = new Rgba(1f, 0.95f, 0.65f), HealRate = 15f, Dps = 20f },  // the planted sword (HallowedBlade.cs): ring heals allies and burns enemies, and the whole arena gets a weaker pulse
+            [ZoneKind.HoneyPool] = Game.HoneyPoolZone(),
+            [ZoneKind.HealingRain] = Game.HealingRainZone(),
+            [ZoneKind.BulletRain] = Game.BulletRainZone(),
+            [ZoneKind.LumenWard] = Game.LumenWardZone(),
+            [ZoneKind.HallowedBlade] = Game.HallowedBladeZone(),
             [ZoneKind.WardOfLight] = new ZoneDef { Name = "Ward of Light", Color = new Rgba(1f, 0.85f, 0.4f) },  // Guardian's Oath (GuardiansOath.cs): allies inside take less damage (Zone.DamageCut) and downed ones revive faster
-            [ZoneKind.VeinTrail] = new ZoneDef { Name = "Vein Trail", Color = new Rgba(0.85f, 0.12f, 0.2f), Slow = 0.3f },  // the blood a Vein Rush leaves behind (VeinRush.cs): slows enemies on it
+            [ZoneKind.VeinTrail] = Game.VeinTrailZone(),
             [ZoneKind.Drawbridge] = new ZoneDef { Name = "Drawbridge", Color = new Rgba(0.48f, 0.33f, 0.2f) },  // the Tank Knight's key-2 ultimate (Drawbridge.cs): Pos is the hinge, Aim the way it fell
             [ZoneKind.BroodWeb] = new ZoneDef { Name = "Brood Web", Color = new Rgba(0.93f, 0.9f, 1f) },  // a Brood Queen web (BroodQueen.cs): Pos and Radius the web, slows by TickBroodWeb
             [ZoneKind.Bloodbath] = new ZoneDef { Name = "Bloodbath", Color = new Rgba(0.55f, 0.03f, 0.08f) },  // the Tank Hemomancer's second ultimate (Bloodbath.cs): slows, bleeds and guards by its own tick
@@ -312,12 +282,12 @@ namespace Arena
             [ZoneKind.BonePhalanx] = new ZoneDef { Name = "Bone Phalanx", Color = new Rgba(0.93f, 0.9f, 0.8f) },  // the Tank Summoner's second ultimate (BonePhalanx.cs): Pos is the middle of the shield face, Aim the heading
             [ZoneKind.ProximityShell] = new ZoneDef { Name = "Proximity Shell", Color = new Rgba(1f, 0.72f, 0.3f) },  // the Flak Cannon's Alt (TankAlts.cs): Radius is the burst, Aim the way it flew in
             [ZoneKind.SmokeShell] = new ZoneDef { Name = "Smoke Shell", Color = new Rgba(0.37f, 0.83f, 0.74f) },  // the Smoke Bomb gadget's smoke (GrenadeLauncher.cs): Aim the way it flew in, GuardFrac its flight distance; slows and jams by its own tick
-            [ZoneKind.HoneyPuddle] = new ZoneDef { Name = "Honey Puddle", Color = new Rgba(1f, 0.71f, 0.18f), Slow = 0.4f },
+            [ZoneKind.HoneyPuddle] = Game.HoneyPuddleZone(),
             [ZoneKind.Flood] = new ZoneDef { Name = "Flood", Color = new Rgba(0.31f, 0.82f, 0.91f) },  // the Tank Elementalist's Flood (Flood.cs): slows and soaks by its own tick  // the Honeybee Staff's spray (HoneybeeStaff.cs): slows enemies; an enemy dying in it bursts into bees
             [ZoneKind.Cover] = new ZoneDef { Name = "Cover", Color = new Rgba(0.44f, 0.69f, 0.94f) },
             [ZoneKind.DragPylon] = new ZoneDef { Name = "Drag Pylon", Color = new Rgba(0.64f, 0.55f, 1f) },
             [ZoneKind.MedPylon] = new ZoneDef { Name = "Med Pylon", Color = new Rgba(0.44f, 0.94f, 0.66f) },  // the Healer Engineer's 1st ability: a heal laser on one teammate (MedPylon.cs TickMedBeam, Zone.Rider); stays until the next one
-            [ZoneKind.SafeRoom] = new ZoneDef { Name = "Safe Room", Color = new Rgba(1f, 0.71f, 0.28f), HealRate = 20f },  // the Healer Engineer's ultimate (FieldHospital.cs, placed like the Field Hospital): Pos the cell's middle (or the tent's), Radius half the cell, Aim the way to its door (NaN: a tent); heals and cuts damage inside (Zone.DamageCut)  // the Engineer's 1st ability (Engineer.cs): slows enemies inside by its own tick; stays until the next one  // the Tank Soldier's Deployable Cover (DeployableCover.cs): Pos its middle, Aim the way it faces, GuardFrac its health left; blocks by CoverStops, not as a circle
+            [ZoneKind.SafeRoom] = Game.SafeRoomZone(),
             [ZoneKind.Stasis] = new ZoneDef { Name = "Stasis", Color = new Rgba(0.55f, 0.85f, 1f) },  // the Stasis Gun's field (StasisGun.cs): at your cursor while you hold Fire; holds enemies in place and hurts them by its own tick
             [ZoneKind.Stampede] = new ZoneDef { Name = "Stampede", Color = new Rgba(0.5f, 0.88f, 0.67f) },  // the Tank Summoner's 4th choice (Stampede.cs): Pos the middle of the line (it moves), Aim the heading, Radius half its length
             [ZoneKind.MendPulse] = new ZoneDef { Name = "Mend Pulse", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 1st choice (MendPulse.cs): Pos where his fist landed, Aim where the line starts round
@@ -329,7 +299,7 @@ namespace Arena
             [ZoneKind.GustGate] = new ZoneDef { Name = "Gust Gate", Color = new Rgba(0.78f, 0.96f, 1f) },  // the Healer Elementalist's 2nd choice (GustGate.cs): boosts players crossing its edge and pushes enemies out by its own tick
             [ZoneKind.GrandSigil] = new ZoneDef { Name = "Grand Sigil", Color = new Rgba(0.72f, 0.55f, 1f) },     // the Tank Arcanist's ultimate (GrandSigil.cs): binds and taunts enemies inside, freezes enemy shots at its rim, sends them back as it ends
             [ZoneKind.MyDomain] = new ZoneDef { Name = "My Domain", Color = new Rgba(1f, 0.85f, 0.45f) },  // the Tank Arcanist's second ultimate (MyDomain.cs): time stops inside for enemies (bosses slowed) and their shots; hits are stored and land as it ends
-            [ZoneKind.SanctumSigil] = new ZoneDef { Name = "Sanctum Sigil", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 25f },  // the Healer Arcanist's ultimate (Arcanist.cs): follows its caster; Aim = the six runes left (a bit mask)
+            [ZoneKind.SanctumSigil] = Game.SanctumSigilZone(),
             [ZoneKind.RiftOrb] = new ZoneDef { Name = "Rift Orb", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's Rift Orb (RiftOrb.cs): a lobbed orb, then a well that pulls and grinds
             [ZoneKind.TelekineticCrush] = new ZoneDef { Name = "Telekinetic Crush", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's 1st ability (TelekineticCrush.cs): the grip that follows the cursor
             [ZoneKind.DangerClose] = new ZoneDef { Name = "Danger Close", Color = new Rgba(1f, 0.62f, 0.27f) },  // the Grenade Launcher's Alt (GrenadeLauncher.cs): the volley's middle; Aim the way it was called
@@ -340,7 +310,7 @@ namespace Arena
             [ZoneKind.SupplyDrop] = new ZoneDef { Name = "Supply Drop", Color = new Rgba(0.4f, 1f, 0.55f) },  // the Healer Soldier's third ultimate (SupplyDrop.cs): Pos the crate, Radius the open zone; its timer gives the phase (flare, landing, open, folding)
             [ZoneKind.LandShark] = new ZoneDef { Name = "Land Shark", Color = new Rgba(0.36f, 0.62f, 0.92f) },  // the DPS Summoner's 4th choice (LandShark.cs): the puddle, Pos its middle, Radius its size, Aim the leap's heading
             [ZoneKind.MeteorCall] = new ZoneDef { Name = "Meteor Call", Color = new Rgba(1f, 0.55f, 0.25f) },  // MeteorCall.cs: a shadow, then the meteor
-            [ZoneKind.CaveInPillar] = new ZoneDef { Name = "Cave-in Pillar", Color = new Rgba(0.78f, 0.62f, 0.45f), BlockCapacity = 600f },  // blocks enemy bullets (the shared zone block)
+            [ZoneKind.CaveInPillar] = Game.CaveInPillarZone(),
             [ZoneKind.FaultLine] = new ZoneDef { Name = "Fault Line", Color = new Rgba(1f, 0.48f, 0.23f) },
             [ZoneKind.HangingBlade] = new ZoneDef { Name = "Hanging Blade", Color = new Rgba(0.8f, 0.85f, 1f) },  // DuelistLoot.cs
             [ZoneKind.BonePrison] = new ZoneDef { Name = "Bone Prison", Color = new Rgba(0.91f, 0.89f, 0.8f) },  // BonePrison.cs
@@ -365,7 +335,7 @@ namespace Arena
             [ZoneKind.AegisStandard] = new ZoneDef { Name = "Aegis Standard", Color = new Rgba(0.62f, 0.78f, 1f) },  // the Tank Knight's banner ultimate (KnightBanners.cs): Pos the pole's foot, Radius the ring, Aim 1 folding, Cap mastered
             [ZoneKind.PilgrimsStandard] = new ZoneDef { Name = "Pilgrim's Standard", Color = new Rgba(1f, 0.89f, 0.6f) },  // the Healer Knight's banner ultimate (KnightBanners.cs); TickT (host) the time to the next heal
             [ZoneKind.WarStandard] = new ZoneDef { Name = "War Standard", Color = new Rgba(1f, 0.42f, 0.35f) },  // the DPS Knight's banner ultimate (KnightBanners.cs)
-            [ZoneKind.GongSmoke] = new ZoneDef { Name = "Gong Smoke", Color = new Rgba(0.72f, 0.61f, 1f), Slow = Game.FsgSmokeSlow },  // a Five Shadow Gong shadow's smoke grenade (FiveShadowGong.cs): Pos, Radius; slows enemies in it, moving and shooting (Enemy.FsgSmokeT)
+            [ZoneKind.GongSmoke] = Game.GongSmokeZone(),
             [ZoneKind.HazardFoam] = new ZoneDef { Name = "Hazard Foam", Color = Game.FoamCream },  // a lump of the Healer Soldier's Hazard Foam (HazardFoam.cs): Pos, Radius; solid to everyone and every shot; Soak/SoakMax its health (GuardFrac replicated), Aim its bubbles' turn
             [ZoneKind.BloodTotem] = new ZoneDef { Name = "Blood Totem", Color = new Rgba(0.88f, 0.29f, 0.37f) },  // the Tank Hemomancer's totem (BloodTotem.cs): its veins slow by their own tick; Radius is the reach
             [ZoneKind.BloodSapling] = new ZoneDef { Name = "Blood Sapling", Color = Game.BgRed },  // a Healer Hemomancer's Blood Garden sapling (BloodGarden.cs): Pos, Radius its aura; Aim (replicated) the age its seed lands at; Soaked (host) health siphoned, GuardFrac its share of the bulb

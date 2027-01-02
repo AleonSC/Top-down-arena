@@ -45,6 +45,10 @@ namespace Arena
             ExtraDesc = "+50% damage on every strike and spin tick",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef OutOfAmmoCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.OutOfAmmo }, MaxStacks = 2, Name = "Gun Kata", Desc = "Out of Ammo's rifle arms swat bullets 25% farther out and recover 30% faster",
+            Apply = s => { s.SwatReachMult += 0.25f; s.SwatCdMult *= 0.7f; } };
+
         public const float AmmoReach = 78f, AmmoChainGap = 0.5f, AmmoHoldOut = 30f, AmmoHoldEase = 0.12f;  // (AmmoHoldOut: from you to the near side of who's held)
         public const float AmmoKickFar = 170f, AmmoKickTime = 0.36f, AmmoKickAir = 0.45f, AmmoKickStun = 0.5f;
         public const float AmmoBowlMult = 0.5f, AmmoBowlKnock = 55f, AmmoBowlAir = 0.35f;  // whoever the kicked one runs into: x the Boot's damage

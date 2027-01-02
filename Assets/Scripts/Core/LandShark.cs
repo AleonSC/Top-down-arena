@@ -24,6 +24,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < LandSharkRange,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef LandSharkCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.LandShark, MaxStacks = 2, Name = "Great White", Desc = "Land Shark bites 40% harder",
+            Apply = s => s.LandSharkDmgMult += 0.4f };
+
         public const float LandSharkCooldown = 14f, LandSharkRange = 420f;
         public const float LandSharkRadius = 100f, LandSharkRadiusMastered = 130f;
         public const float LandSharkDamage = 120f, LandSharkDamageMastered = 160f, LandSharkStun = 0.5f, LandSharkSlow = 0.3f;

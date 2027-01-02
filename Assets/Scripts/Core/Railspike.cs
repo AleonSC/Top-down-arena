@@ -24,6 +24,15 @@ namespace Arena
             ExtraDesc = "+15% damage",
         };
 
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] RailspikeCards() => new[]
+        {
+            Call(Role.Dps, CallingId.Railspike, "Call the Railspike", "Calling: a Railspike replaces your weapon for the rest of the run: hold to charge a spike that stays in who it hits. Its Alternative Fire pulls them all back out, dragging enemies with them"),
+            CallCard(Role.Dps, CallingId.Railspike, "Capacitors", "The Railspike charges 25% faster", s => s.SpikeChargeMult *= 0.8f),
+            CallCard(Role.Dps, CallingId.Railspike, "Tungsten Core", "Railspikes hit 25% harder", s => s.SpikeDmgMult += 0.25f),
+            Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge goes on through everyone, leaves a spike in each and pins them for 1 s", s => s.Skewer = true),
+        };
+
         public const float SpikeMin = 50f, SpikeMax = 140f, SpikePin = 0.5f, SkewerPin = 1f;
 
         public const int NailMax = 8;

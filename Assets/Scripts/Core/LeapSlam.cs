@@ -16,6 +16,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD > 140f && b.TargetD < 340f || b.BotDanger > 2.5f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef LeapSlamCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.LeapSlam, MaxStacks = 2, Name = "Earthshaker", Desc = "Leap Slam hits 40% wider and stuns for 1 s longer",
+            Apply = s => { s.SlamRadiusMult += 0.4f; s.SlamStunBonus += 1f; } };
+
         const float LeapRange = 320f, SlamRadius = 130f, SlamDamage = 50f;
         const float LeapStun = 1f, LeapClear = 160f;  // s; px, mastered
         public const float LeapTime = 0.45f, LeapFxTail = 0.5f;  // the leap's length, and how long its look outlasts the stun (Game/LeapSlamLook.cs)

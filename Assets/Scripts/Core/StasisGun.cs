@@ -18,6 +18,10 @@ namespace Arena
             ExtraDesc = "the stasis field is 8 px wider",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef MedicBotMinion() => new MinionDef { Name = "Medic Bot", Radius = 19f, Sides = 6, Color = new Rgba(0.44f, 0.94f, 0.66f), Move = MinionMove.Static, Speed = 150f,
+            Interval = 0.4f, Damage = 9f, Range = 330f, HealRate = 9f };
+
         public const float TriageCd = 8f, TriageReach = 500f, TriageHeal = 40f, TriageSpeed = 1400f;
         public const float MedicBotHp = 420f;
         public const float MedicBotTaunt = 150f;

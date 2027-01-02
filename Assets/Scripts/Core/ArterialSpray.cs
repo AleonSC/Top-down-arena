@@ -19,6 +19,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 190f && b.Me.Hp > b.Me.MaxHp * 0.5f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef ArterialSprayCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ArterialSpray, MaxStacks = 2, Name = "High Pressure", Desc = "Arterial Spray reaches 25% farther and hits 25% harder",
+            Apply = s => { s.SprayReach += 0.25f; s.SprayMult += 0.25f; } };
+
         public const float SprayReach = 200f;                    // the jet's length...
         public const float SprayHalfArc = 30f * MathX.Pi / 180f; // ...and half its spread
         public const float SprayFloor = HemoFloor;               // it sputters out at the blood floor

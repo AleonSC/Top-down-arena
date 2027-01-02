@@ -26,6 +26,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 420f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef CannonCallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.CannonCall, MaxStacks = 2, Name = "Siege Powder", Desc = "Cannon Call hits 25% harder and its blast is 15% wider",
+            Apply = s => { s.CannonDamage += 0.25f; s.CannonWide += 0.15f; } };
+
         public const float CcReach = 420f, CcFlareT = 0.3f, CcFallT = 0.9f, CcLandT = 1.25f, CcCraterT = 3f;
         public const float CcRadius = 130f, CcCore = 70f, CcDamage = 70f, CcEdgeDamage = 35f, CcStun = 0.6f;
         public const float CcShoveMax = 140f, CcShoveMin = 40f, CcRefund = 0.5f;

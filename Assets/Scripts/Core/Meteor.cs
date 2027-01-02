@@ -22,6 +22,10 @@ namespace Arena
             Capstone = "A full-grown one leaves burning ground for 3 s.",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef MeteorCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Meteor, MaxStacks = 2, Name = "Cataclysm", Desc = "Meteor hits 50% harder and 30% wider",
+            Apply = s => { s.MeteorDmgMult += 0.5f; s.MeteorRadiusMult += 0.3f; } };
+
         public const float MeteorFull = 1.5f, MeteorHoldMax = 4f, MeteorFall = 0.3f, MeteorTap = 0.15f;  // s: to grow; held at the longest; falling; hung at the least
         public const float MeteorTapDmg = 90f, MeteorFullDmg = 300f, MeteorTapR = 80f, MeteorFullR = 170f;
         public const float MeteorWalk = 0.5f;

@@ -14,6 +14,10 @@ namespace Arena
             Capstone = "Also summons 3 wolves for 6 s.",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef AlphaCallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.AlphaCall, MaxStacks = 2, Name = "Pack Leader", Desc = "Alpha Call's Blood Scent lasts 3 s longer and your minions start it with 1 more stack",
+            Apply = s => { s.ScentBonusTime += 3f; s.ScentStartBonus += 1; } };
+
         const float AlphaTime = 6f, AlphaWolfTime = 6f;
         const int AlphaWolves = 3;  // mastered
         // Alpha Call's Blood Scent: stacks per minion, and what each one adds to its speed and attack rate (2 stacks is about the old flat frenzy)

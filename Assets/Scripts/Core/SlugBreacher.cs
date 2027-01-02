@@ -25,6 +25,15 @@ namespace Arena
             ExtraDesc = "The slug bounces to one more enemy and hits 25% harder",
         };
 
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] SlugBreacherCards() => new[]
+        {
+            Call(Role.Tank, CallingId.SlugBreacher, "Call the Slug Breacher", "Calling: a Slug Breacher joins your weapon: press Swap weapon to switch. One heavy slug that bounces from enemy to enemy and back to you: bat it with Fire"),
+            CallCard(Role.Tank, CallingId.SlugBreacher, "Door Kicker", "Slugs bounce to 1 more enemy and hit 20% harder", s => { s.SlugPierce += 1; s.SlugDmgMult += 0.2f; }),
+            CallCard(Role.Tank, CallingId.SlugBreacher, "Concussive", "Slugs stun 0.4 s longer", s => s.SlugStun += 0.4f),
+            Capstone(Role.Tank, CallingId.SlugBreacher, "Breach and Clear", "Swapping to the Slug Breacher loads 3 slugs that explode on their last enemy", s => s.BreachClear = true),
+        };
+
         public const float SlugStunBase = 0.35f, SlugShove = 40f;
         public const int SlugPierceBase = 2, BreachLoads = 3;
 

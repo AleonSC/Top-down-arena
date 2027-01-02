@@ -24,6 +24,10 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef ConsecrateCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Consecrate, MaxStacks = 2, Name = "Sacred Ground", Desc = "Consecrate flies 40% farther and its Swiftness lasts 2 s longer",
+            Apply = s => { s.HolyRangeMult += 0.4f; s.HolySwiftBonus += 2f; } };
+
         public const float HolyRange = 600f, HolyTime = 1.2f, HolyArmMin = 50f, HolyArmMax = 190f, HolyHalfMin = 10f, HolyHalfMax = 22f;
         public const float HolyHeal = 35f, HolyDamage = 25f, HolySwiftTime = 4f, HolySwiftMult = 1.3f;
         public const float HolySlowTime = 3f, HolySlow = 0.4f, HolySlowHeavy = 0.2f, HolyKnock = 110f, HolyFan = 0.38f;

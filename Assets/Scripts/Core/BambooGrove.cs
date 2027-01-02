@@ -25,6 +25,10 @@ namespace Arena
             Bot = b => b.NearEnemies >= 3 && b.TargetD < BgRadius,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef BambooGroveCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BambooGrove, MaxStacks = 2, Name = "Rhizome", Desc = "Bamboo Grove reaches 30% farther and its bleed lasts 50% longer",
+            Apply = s => { s.BgRadiusMult += 0.3f; s.BgBleedMult += 0.5f; } };
+
         public const float BgRadius = 140f, BgWindup = 0.35f;
         public const int BgRings = 6;
         public const float BgRingGap = 0.07f;                      // each ring bursts this long after the one inside it

@@ -21,6 +21,10 @@ namespace Arena
     /// The imp's look reads Minion.Stacks (0 climbing out, 1 flying, 2 clawing, 3 going home), Scale and Wind (a claw's flash).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BloodImpMinion() => new MinionDef { Name = "Blood Imp", Radius = 7f, Sides = 3, Color = new Rgba(0.86f, 0.1f, 0.2f), Move = MinionMove.Static, Speed = 260f,
+            Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 6f, BlockRadius = 10f, BlockCapacity = 30f };  // flown, clawing and taunting by BloodRitual.cs (TickBloodImp); BlockCapacity its health
+
         public const float RitCooldown = 80f, RitCost = 0.15f, RitReach = 320f, RitRadius = 90f;
         public const float RitInscribe = 1.2f, RitOpen = 0.4f, RitFlood = 8f, RitFloodMastered = 10f, RitClose = 0.8f;
         public const int RitBurst = 8, RitTotal = 40, RitTotalMastered = 50, RitAlive = 24;

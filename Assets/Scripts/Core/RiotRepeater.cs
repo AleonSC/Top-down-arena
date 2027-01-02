@@ -26,6 +26,10 @@ namespace Arena
             ExtraDesc = "+1 rubber ball right behind the first, then a longer pause",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef RiotRepeaterCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.RiotRepeater }, MaxStacks = 2, Name = "Crowd Control", Desc = "Riot Repeater suppression builds 50% faster, and its rubber balls bounce to 1 more enemy",
+            Apply = s => { s.SuppressMult += 0.5f; s.RubberBounceBonus += 1; } };
+
         /// Riot Repeater: each rubber ball that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
         /// that on bosses); it fades by SuppressFade a second. Shown from SuppressShown.
         public const float SuppressPerHit = 0.25f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;

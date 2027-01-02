@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.AllyDown || b.AllyHurt && b.Danger,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef SubstitutionCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Substitution, MaxStacks = 2, Name = "Body Double", Desc = "Substitution's shield is 60% stronger and lasts 2 s longer",
+            Apply = s => { s.SubShieldMult += 0.6f; s.SubBonusTime += 2f; } };
+
         const float SubShield = 60f, SubShieldTime = 6f;
 
         /// Substitution: swap places with the ally nearest the cursor and shield them (alone: slip toward the

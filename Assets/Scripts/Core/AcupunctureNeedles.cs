@@ -27,6 +27,10 @@ namespace Arena
             ExtraDesc = "+1 needle on every throw",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef AcupunctureNeedlesCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AcupunctureNeedles }, MaxStacks = 2, Name = "Potent Dose", Desc = "The Acupuncture Needles and the Straw Doll heal 30% more, and the palm thrust drives needles out 30% harder",
+            Apply = s => { s.DoseMult += 0.3f; } };
+
         public const int PinRight = 0, PinLeft = 1, PinFan = 2, PinPalm = 3, PinSteps = 4, PinBroken = 4;  // the chain; a PinSwing's step: PinBroken takes the last one back (a parry)
         public static readonly float[] PinWind = { 0.11f, 0.11f, 0.17f, 0.35f };  // s from a move starting to its needles leaving the hand, or the palm striking
         static readonly float[] PinRest = { 0.1f, 0.105f, 0.265f, 0.5f };         // ... and from there until the next one may start

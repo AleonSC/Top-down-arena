@@ -28,6 +28,10 @@ namespace Arena
             AreaDesc = "the slams, the bite and the cannonball 25% wider",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef LeechTendrilsCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.LeechTendrils }, MaxStacks = 2, Name = "Hungry Tendrils", Desc = "Leech Tendrils heal you 30% more and hit 15% harder",
+            Apply = s => { s.LeechDrainMult += 0.3f; s.LeechBlastBonus += 0.15f; } };
+
         public const float ThreshSeize = 0.26f, ThreshSlam1 = 0.6f, ThreshSlam2 = 0.87f, ThreshCrack = 1.24f, ThreshDrive = 1.46f, ThreshTime = 1.72f;  // s after the press; until the next one
         public const float ThreshPick = 0.14f, ThreshBaseInterval = 1.72f;  // when it picks whom to seize; the weapon's FireInterval these times are for
         public static readonly float[] ThreshLock = { 0.36f, 0.66f, 1.06f }, ThreshHit = { ThreshSlam1, ThreshSlam2, ThreshDrive };  // when each slam's spot is settled, and when it lands

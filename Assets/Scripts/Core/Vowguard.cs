@@ -35,6 +35,10 @@ namespace Arena
             ExtraDesc = "+15% damage and healing on every step",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef VowguardCard() => new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Vowguard }, MaxStacks = 1, Name = "Steadfast Faith", Desc = "A perfect parry fills the Vowguard's Faith",
+            Apply = s => s.SteadfastFaith = true };
+
         /// WeaponDef.BotAlt: Sanctuary (the shield up front) while small shots are coming in, Valor (the sword) once they
         /// stop. Not more than about once a second.
         static bool VowguardBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

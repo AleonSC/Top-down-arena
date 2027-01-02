@@ -19,6 +19,9 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef SanctumZone() => new ZoneDef { Name = "Sanctum", Color = new Rgba(1f, 0.92f, 0.55f), PreventDown = true, BlockCapacity = 1500f };  // heals in pulses (Sanctum.cs), not by HealRate
+
         const float SanctumDome = 200f, SanctumDomeMastered = 300f, SanctumDomeTime = 7f;  // (how far it reaches)
         public const int SanctumPulses = 7;
         public const float SanctumFirstPulse = 0.9f, SanctumPulseEvery = 0.9f, SanctumPulseRing = 0.55f;

@@ -38,6 +38,10 @@ namespace Arena
             ExtraDesc = "+20 px reach, +1 link per enemy and +1 max Clot",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodLashCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodLash }, MaxStacks = 2, Name = "Crimson Whip", Desc = "The Blood Lash reaches 20% farther, each enemy holds one more link, and each Clot stack cuts 1% more damage",
+            Apply = s => { s.LashReachMult += 0.2f; s.LashLinkBonus++; s.ClotCutBonus += 0.01f; } };
+
         public const int ClotMaxBase = 5;
         public const float ClotCutEach = 0.04f, ClotHold = 3f, ClotFade = 0.5f;  // each Clot stack; how long they hold, then one fades per ClotFade
         static readonly Rgba LashRed = new Rgba(0.85f, 0.1f, 0.18f);

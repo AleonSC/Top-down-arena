@@ -34,6 +34,14 @@ namespace Arena
             ExtraDesc = "+2 bites a throw (up to 12)",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef DragonFangKunaiCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.DragonFangKunai }, MaxStacks = 3, Name = "Dragon's Hunger", Desc = "The Dragon Fang Kunai bites 4 more enemies a throw (up to 12)",
+            Apply = s => s.FangBites += Game.DragonFangHungerBites };
+
+        /// Another (NinjaCards, Ninja.cs).
+        static UpgradeDef DragonFangKunaiCard2() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.DragonFangKunai }, MaxStacks = 2, Name = "Shadow Mark", Desc = "The hit after a Dragon Fang blink deals 40% more, and marks last 2 s longer",
+            Apply = s => { s.KunaiBlinkMult += 0.4f; s.KunaiMarkBonus += 2f; } };
+
         public const float DragonFangSpeed = 950f, DragonFangReach = 300f, DragonFangWallReach = 2000f, DragonFangGrow = 0.1f;
         public const int DragonFangHits = 12, DragonFangBaseHits = 1, DragonFangHungerBites = 4, DragonFangExtraHits = 2, DragonFangWalls = 2;
         public const float DragonFangLaunch = 1.5f, DragonFangEase = 8f, DragonFangCarry = 0.6f, DragonFangBuffer = 0.2f;

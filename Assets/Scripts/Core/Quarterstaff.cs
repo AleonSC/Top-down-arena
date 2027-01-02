@@ -35,6 +35,10 @@ namespace Arena
             ExtraDesc = "Halo and the Lantern Slam 10% wider",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef QuarterstaffCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Quarterstaff }, MaxStacks = 2, Name = "Pilgrim's Staff", Desc = "Each Quarterstaff hit heals 1 more, and Radiance fills 25% faster",
+            Apply = s => { s.StaffHealBonus += 1f; s.StaffGainMult += 0.25f; } };
+
         const float DeflectSpeed = 520f, DeflectDamage = 12f;
 
         public const float StaffChainWindow = 0.8f, StaffFxTail = 0.6f, StaffSlamLinger = 1.6f;  // ...; how long a step's effect outlasts it, and the Slam's mark its landing

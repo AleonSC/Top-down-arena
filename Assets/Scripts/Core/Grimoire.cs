@@ -28,6 +28,9 @@ namespace Arena
             ExtraDesc = "Bolt +1 bolt, Chain +1 jump, Nova +1 ring",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef GrimoireMinion() => new MinionDef { Name = "Grimoire", Radius = 9f, Sides = 4, Color = new Rgba(0.72f, 0.55f, 1f), Move = MinionMove.Static };  // the floating spellbook, Stacks its page (Grimoire.cs, MoveGrimoire)
+
         public const int GrBolt = 0, GrArc = 1, GrNova = 2, GrPages = 3, GrHeldBit = 4;
         public const float GrBoltSpeed = 820f, GrBoltLife = 0.55f, GrFan = 0.12f;
         public const int GrBoltPierce = 2, GrArcJumps = 2;

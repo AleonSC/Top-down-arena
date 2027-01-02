@@ -27,6 +27,9 @@ namespace Arena
             ExtraDesc = "+1 glyph in each set",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef GlyphMinion() => new MinionDef { Name = "Glyph", Radius = 6f, Sides = 4, Color = new Rgba(1f, 0.85f, 0.45f), Move = MinionMove.Static };  // flown by GlyphStylus.cs (MoveGlyph)
+
         public const int GlyphSet = 5, GlyphStack = 3;
         public const float GlyphOrbit = 46f, GlyphSpin = 1.96f, GlyphSpeed = 520f, GlyphReach = 420f, GlyphPick = 120f;
         public const float GlyphStick = 4f, GlyphTick = 1f, GlyphSealDmg = 10f, GlyphMendTick = 5f, GlyphMendSeal = 8f;

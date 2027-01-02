@@ -33,6 +33,14 @@ namespace Arena
             ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef ArcKnucklesCard() => new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 1, Name = "Counter Hammer", Desc = "A perfect parry arms the Arc Knuckles' Counter Hammer: your next click is a gold slam that knocks back and stuns",
+            Apply = s => s.CounterHammer = true };
+
+        /// Another (KnightCards, Knight.cs).
+        static UpgradeDef ArcKnucklesCard2() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 2, Name = "Live Wire", Desc = "Chain Fist reaches 25% farther, and the Meteor Hammer and Counter Hammer stun 0.3 s longer",
+            Apply = s => { s.KnuckleChainMult += 0.25f; s.KnuckleStunBonus += 0.3f; } };
+
         public static readonly Rgba ArcBlue = new Rgba(0.48f, 0.83f, 1f), ArcGold = new Rgba(1f, 0.82f, 0.29f);
         public const int KnuckleSteps = 6, FlurryPunches = 5;
         /// Each step of the combo: how long until the next, and when its blow lands (the Flurry: its first punch, then every FlurryGap).

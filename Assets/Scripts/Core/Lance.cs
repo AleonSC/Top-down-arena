@@ -33,6 +33,10 @@ namespace Arena
             ExtraDesc = "The Breaching Thrust and Timber: +30 px reach, 24 px wider and +60 px knockback (Timber +30 px)",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef LanceCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lance }, MaxStacks = 2, Name = "Breacher", Desc = "Breaching Thrust shoves 30% farther, and Impact damage is 50% higher",
+            Apply = s => { s.BreachKnockMult += 0.3f; s.ImpactMult += 0.5f; } };
+
         public const float LanceChainWindow = 0.7f;
         public const float LanceJabHalfWidth = 16f, LanceJabKnock = 30f, LanceSweepKnock = 85f;
         public const int LanceSweepSteps = 8, LanceRideSteps = 7;

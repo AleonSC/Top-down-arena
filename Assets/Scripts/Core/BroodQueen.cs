@@ -23,6 +23,17 @@ namespace Arena
     /// and its age (Duration - T); a broodling's reads Stacks (0 running, 1 latched) and Wind (a bite). Game/BroodQueenLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef BroodQueenCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BroodQueen, MaxStacks = 2, Name = "Hatchery", Desc = "A broodling's kill hatches 1 more broodling where the enemy fell (+1 a stack)",
+            Apply = s => s.BroodHatch++ };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BroodQueenMinion() => new MinionDef { Name = "Brood Queen", Radius = 24f, Sides = 8, Color = new Rgba(0.72f, 0.49f, 1f), Move = MinionMove.Static, Speed = 120f,
+            BlockRadius = 26f, BlockCapacity = 900f };  // moved, biting and taunting by BroodQueen.cs (TickBroodQueen); BlockCapacity her health
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BroodlingMinion() => new MinionDef { Name = "Broodling", Radius = 8f, Sides = 8, Color = new Rgba(0.72f, 0.49f, 1f), Move = MinionMove.Static, Speed = 240f };  // run and latched by BroodQueen.cs (TickBroodling)
+
         public const float BqDrop = 0.8f, BqTime = 10f, BqTimeMastered = 13f, BqClimb = 0.9f, BqRange = 360f;
         public const float BqLandDmg = 40f, BqLandRadius = 70f, BqLandWeb = 2f;
         public const float BqHunt = 280f, BqSpeed = 120f, BqReach = 30f, BqTurn = 5f, BqBite = 30f, BqBiteEvery = 0.6f, BqVenom = 3f, BqTaunt = 120f;

@@ -18,6 +18,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < GraspRange,
         };
 
+        /// Its upgrade card (ArcanistCards, Arcanist.cs).
+        static UpgradeDef KineticGraspCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.KineticGrasp, MaxStacks = 2, Name = "Heavy Knot", Desc = "Kinetic Grasp's thrown knot hits 30% harder and bursts 25% wider",
+            Apply = s => { s.GraspHitMult += 0.3f; s.GraspBurstMult += 0.25f; } };
+
         public const float GraspPick = 70f, GraspRange = 450f, GraspCarry = 700f, GraspSoak = 10f, GraspShell = 6f, GraspSpin = 1.3f, GraspSpinThrown = 6f;
         public const float GraspThrow = 700f, GraspThrowRange = 380f, GraspHit = 35f, GraspKnock = 140f, GraspStun = 0.6f;
         public const float GraspBurst = 60f, GraspBurstMastered = 90f, GraspBurstFx = 0.55f;

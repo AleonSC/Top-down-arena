@@ -25,6 +25,10 @@ namespace Arena
             Bot = b => b.NearEnemies >= 4 && b.TargetD < 220f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef SiegeBellCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SiegeBell, MaxStacks = 2, Name = "Great Bell", Desc = "Siege Bell's shockwave reaches 25% farther and stuns for 0.5 s longer",
+            Apply = s => { s.BellRadiusMult += 0.25f; s.BellStunBonus += 0.5f; } };
+
         public static readonly float[] BellTolls = { 0.30f, 0.80f, 1.30f };  // the tolls, from the cast
         public const float BellAhead = 50f;            // the bell comes down this far ahead of you
         public const float BellRing = 120f, BellRingT = 0.55f;  // tolls 1 and 2: the ring's reach and how long it runs out

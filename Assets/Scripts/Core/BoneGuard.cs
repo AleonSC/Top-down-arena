@@ -35,6 +35,14 @@ namespace Arena
             ExtraDesc = "+1 Skeleton Guard at most",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef BoneGuardCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BoneGuard }, MaxStacks = 2, Name = "Ossuary", Desc = "The Bone Guard keeps one more Skeleton Guard, and its skeletons and Colossus hit 20% harder",
+            Apply = s => { s.BoneSkelBonus += 1; s.BoneSkelDmgMult += 0.2f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef SkeletonGuardMinion() => new MinionDef { Name = "Skeleton Guard", Radius = 10f, Sides = 4, Color = new Rgba(0.92f, 0.9f, 0.8f), Move = MinionMove.Chase, Speed = 170f,
+            Attack = MinionAttack.Bite, Interval = 0.6f, Damage = 10f };  // the Bone Guard's skeletons and Colossus: moved and fought by TickSkeleton (BoneGuard.cs), health in Hp (Stun.cs HasHealth)
+
         public const int BoneSkelBase = 3, BoneHitsPerSkel = 6;
         public const float BoneChainWindow = 0.8f, BoneRecover = 0.2f, BoneCrushKnock = 60f;
         public static readonly float[] BoneStepDur = { 0.3f, 0.3f, 0.42f };   // each step's swing, s

@@ -30,6 +30,10 @@ namespace Arena
             AreaDesc = "bursts 25% wider",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef FlakCannonCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FlakCannon }, MaxStacks = 2, Name = "Wide Burst", Desc = "Flak bursts are 25% wider, and Fire for Effect recharges 1 s sooner",
+            Apply = s => { s.FlakBurstMult += 0.25f; s.FfeCdCut += 1f; } };
+
         public const int SkipBursts = 3;
         public const float SkipFirst = 98f, SkipGap = 66f, SkipSpeed = 508f, SkipQuick = 1.55f;  // (the first stretch is SkipQuick times as fast)
         public const float SkipRadius = 50f, SkipLastRadius = 60f, SkipAir = 0.4f, SkipShove = 13f, SkipBackShove = 26f, SkipSwap = 1.5f, SkipWider = 0.1f;  // (SkipSwap s without a shot: side-arm again)

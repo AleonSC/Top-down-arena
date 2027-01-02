@@ -33,6 +33,16 @@ namespace Arena
             BarrageDesc = "each click hatches one more bee (full damage)",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef HoneybeeStaffCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.HoneybeeStaff }, MaxStacks = 2, Name = "Bigger Hive", Desc = "An enemy dying in the Honeybee Staff's honey bursts into one more bee, and its puddles spread 20% wider",
+            Apply = s => { s.HarvestBonus += 1; s.PuddleSizeMult += 0.2f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BeeMinion() => new MinionDef { Name = "Bee", Radius = 5f, Sides = 3, Color = new Rgba(1f, 0.77f, 0.24f), Move = MinionMove.Static };  // flown by HoneybeeStaff.cs (MoveBee)
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef HoneyPuddleZone() => new ZoneDef { Name = "Honey Puddle", Color = new Rgba(1f, 0.71f, 0.18f), Slow = 0.4f };
+
         public const float BeeWait = 0.1f, BeeLife = 4f, BeeSpeed = 560f, BeeTurn = 14f, BeeSeek = 320f, HatchReach = 380f, BeeFan = 32f;
         public const int BeesPerClick = 2, BeeCap = 10, HarvestBees = 2, BeesMax = 24;
         public const float BeeBounce = 0.24f, BeeTouch = 1.45f, BeeSkim = 0.75f;  // off honey: how long it takes; when it's down in it (Minion.Wind, 1 to 2); how much of a puddle's radius catches one flying over

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Shoulder Minigun's Scorpion in the 3D view (rules: Core/Scorpion.cs; the machine and the body under it: MountMoves.cs): its long arm arches like a tail, reaches ahead, swings over
+    /// The Shoulder Minigun's Scorpion in the 3D view (rules: Core/ShoulderMinigun.cs; the machine and the body under it: MountMoves.cs): its long arm arches like a tail, reaches ahead, swings over
     /// and round for who is behind, and goes up and down into whoever is close, drilling, then flings them off.
     public partial class ArenaApp
     {

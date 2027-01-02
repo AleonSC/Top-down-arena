@@ -2,8 +2,8 @@ using System;
 
 namespace Arena
 {
-    /// Bat Swarm (DPS Summoner): bats circle you, then peel off one by one after the nearest enemies and bite (a bat's damage and speed are its
-    /// MinionDef's, Kits.cs; the chase and the bite are every chasing minion's, Minions.cs). Mastered: more bats. Look: Game/BatLook.cs.
+    /// Bat Swarm (DPS Summoner): bats circle you, then peel off one by one after the nearest enemies and bite (a bat's damage and speed:
+    /// BatMinion below; the chase and the bite are every chasing minion's, Minions.cs). Mastered: more bats. Look: Game/BatLook.cs.
     public partial class Game
     {
         /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
@@ -13,6 +13,14 @@ namespace Arena
             Name = "Bat Swarm", Cooldown = 12f, Desc = "Release bats that hunt enemies.",
             Capstone = "Releases 14 bats.",
         };
+
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef BatSwarmCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BatSwarm, MaxStacks = 2, Name = "Blood Bats", Desc = "Bat Swarm's bats bite 25% harder and hunt 1 s longer",
+            Apply = s => { s.BatDmgMult += 0.25f; s.BatBonusTime += 1f; } };  // (was 40% and 2 s: two stacks kept the bats out all the time)
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BatMinion() => new MinionDef { Name = "Bat", Radius = 6f, Sides = 3, Color = new Rgba(0.55f, 0.4f, 0.7f), Move = MinionMove.Chase, Speed = 320f,
+            Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 1.5f };  // (was 6: a DPS Summoner with Bat Swarm out-damaged the others x14 by wave 30, Nov 30 balance audit)
 
         const int BatCount = 8, BatCountMastered = 14;
         const float BatTime = 6f;

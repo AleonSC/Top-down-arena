@@ -9,6 +9,9 @@ namespace Arena
     /// arcing to each other) and Calm Eye (stand still and the storm's eye settles on you, striking enemies round it).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef StormOrbMinion() => new MinionDef { Name = "Storm Orb", Radius = 12f, Sides = 8, Color = new Rgba(0.63f, 0.82f, 1f), Move = MinionMove.Static, Speed = 160f };  // drifts, zaps and splits by HeraldLoot.cs
+
         // --- Storm Orb -----------------------------------------------------------------------
 
         public const float OrbLeash = 350f, OrbCrowd = 120f, OrbZapReach = 90f, OrbZapEvery = 0.5f, OrbZap = 14f, OrbZapPer = 7f;

@@ -31,6 +31,10 @@ namespace Arena
             ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage. The swings reach 20 px further and hit 10% harder",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef WarhammerCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Warhammer }, MaxStacks = 2, Name = "Quake Hammer", Desc = "The Warhammer's Slam is 20% wider and stuns 0.3 s longer",
+            Apply = s => { s.HammerAreaMult += 0.2f; s.HammerStunBonus += 0.3f; } };
+
         // The Warhammer's Slam: a circle in front of you.
         public const float HammerRadius = 80f;
         /// The Warhammer's blast colour: it also marks the blast as the hammer's, so the screen's melee look (MeleeLooks.cs),

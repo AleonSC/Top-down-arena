@@ -18,6 +18,10 @@ namespace Arena
             Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.55f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodShellCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodShell, MaxStacks = 2, Name = "Hardened Blood", Desc = "Blood Shell costs you 25% less health for each bullet it stops, and heals allies inside 50% more",
+            Apply = s => s.ShellBonus += 1f };
+
         public const float ShellRadius = 96f;
         public const float ShellPopFrac = 1f / 3f;   // it bursts when your health falls to this share of your max
         const float ShellCost = 0.04f, ShellHeal = 4f;  // share of your max health you pay / health each ally inside gets, per bullet it stops

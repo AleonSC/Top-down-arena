@@ -16,6 +16,10 @@ namespace Arena
             ExtraDesc = "+1 sword wave: the Crater launches a piercing crescent",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef GreatswordCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Greatsword }, MaxStacks = 2, Name = "Lunar Arc", Desc = "Skewer and Hurl reaches and throws 25% farther and hits 30% harder",
+            Apply = s => { s.SkewerRangeMult += 0.25f; s.SkewerDmgMult += 0.3f; } };
+
         /// Host, every tick: the chain forgets its place, everything goes when the sword is put away.
         void TickGreat(float dt)
         {

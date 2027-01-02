@@ -15,6 +15,10 @@ namespace Arena
             ExtraDesc = "the fist's arc reaches 15 px further",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef TankBotMinion() => new MinionDef { Name = "Tank Bot", Radius = 24f, Sides = 6, Color = new Rgba(1f, 0.71f, 0.28f), Move = MinionMove.Static, Speed = 115f,
+            Interval = 0.75f, Damage = 6f, Range = 210f };
+
         public const float BdzCd = 8f, BdzReach = 450f, BdzSpeed = 1100f, BdzDmg = 30f, BdzAside = 80f;
         public const float BdzTaunt = 200f, BdzTauntT = 3f;
         public const float TankBotHp = 850f;

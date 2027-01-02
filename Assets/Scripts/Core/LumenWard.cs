@@ -20,6 +20,13 @@ namespace Arena
             Bot = b => b.AllyHurt || b.Danger,
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef LumenWardCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.LumenWard, MaxStacks = 2, Name = "Dawnlight", Desc = "Lumen Ward shines 2 s longer and heals 30% more",
+            Apply = s => { s.LumenBonusTime += 2f; s.LumenHealMult += 0.3f; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef LumenWardZone() => new ZoneDef { Name = "Lumen Ward", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 9f };  // a cone of light that follows the caster's aim (LumenWard.cs): heals and burns enemy bullets inside
+
         public const float LumenLength = 740f, LumenHalf = 0.47f, LumenTime = 6f, LumenOpen = 0.5f, LumenClose = 0.7f;
         public const float LumenBurnFrom = 0.25f;  // bullets burn once the cone is this open
         public const float LumenDazzleHold = 1f;   // enemies in the light are dazzled, and stay so this long after (Dazzled.cs)

@@ -31,6 +31,10 @@ namespace Arena
             ExtraDesc = "25% more damage",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef RailgunCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Railgun }, MaxStacks = 2, Name = "Supercharge", Desc = "The Railgun's charged path lasts 0.5 s longer and burns 40% harder",
+            Apply = s => { s.RailTrailBonus += 0.5f; s.RailBurnMult += 0.4f; } };
+
         public const float BowPerfectWindow = 0.25f;  // the Railgun: let go this soon after full draw for a perfect shot (the bow has the Focus bar: MendersBow.cs)
         public const float IonTrailTime = 1f, IonTrailWidth = 10f;
 

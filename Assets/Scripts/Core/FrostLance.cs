@@ -40,6 +40,14 @@ namespace Arena
             AreaDesc = "every sweep, crystal burst and Winterfall is 25% bigger",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FrostLanceCard() => new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FrostLance }, MaxStacks = 1, Name = "Rime Counter", Desc = "A perfect parry primes the Frost Lance's Rime Counter: the next step skips its wind-up and adds one more chill",
+            Apply = s => s.RimeCounter = true };
+
+        /// Another (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FrostLanceCard2() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FrostLance }, MaxStacks = 2, Name = "Glacier", Desc = "The Frost Lance reaches 20% farther, and its freezes last 0.6 s longer",
+            Apply = s => { s.IceReachMult += 0.2f; s.IceFreezeBonus += 0.6f; } };
+
         public const float FlBaseInterval = 0.4f, FlComboReset = 1.0f, FlShatterMult = 2.5f;
         public const float FlArcR = 178f, FlArcHalf = 1.38f, FlBackR = 200f, FlBackHalf = 1.48f;
         public const float FlRowX0 = 30f, FlRowX1 = 285f, FlRowW = 34f;

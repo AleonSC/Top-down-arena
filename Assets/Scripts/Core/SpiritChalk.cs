@@ -41,6 +41,10 @@ namespace Arena
             AreaDesc = "the tiger and the whale land 25% wider, the crane and the fox look 50% farther for their next enemy",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef SpiritChalkCard() => new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritChalk }, MaxStacks = 1, Name = "Warding Ink", Desc = "Spirit Chalk's drawings swallow the enemy bullets they meet, and its whale every one over its water",
+            Apply = s => s.ChalkWard = true };
+
         public const float ChalkWindow = 0.7f, ChalkCraneMend = 12f, ChalkCraneSpeed = 640f, ChalkFoxSpeed = 720f, ChalkTigerRadius = 110f, ChalkTigerReach = 300f;
         public const int ChalkBites = 3, ChalkCraneLegs = 5;
         public const float ChalkSpot = 54f, ChalkTigerSpot = 84f;  // how far in front of you they're drawn

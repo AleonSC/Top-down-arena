@@ -29,6 +29,10 @@ namespace Arena
             BarrageDesc = "+2 links a stack (up to 9), and the chain burns harder with them",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef ChainLightCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ChainLight }, MaxStacks = 2, Name = "Prism", Desc = "Chain Light locks on from 20% farther, and its chain grows 1 link longer",
+            Apply = s => { s.LiveReachMult += 0.2f; s.LiveLinkBonus += 1; } };
+
         public const float LiveReach = 320f, LiveHop = 150f, LiveStretch = 1.35f;
         public const float LiveThrow = 0.15f, LiveGrow = 0.36f, LivePerLink = 0.1f, LiveHeal = 12f;
         public const float LiveWind = 0.2f, LiveRunHop = 0.06f, LiveRest = 0.3f;  // until the light leaves your hand; a link; until you can throw it again

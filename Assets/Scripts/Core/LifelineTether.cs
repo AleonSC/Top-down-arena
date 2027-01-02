@@ -11,6 +11,15 @@ namespace Arena
     /// Its look: Game/Views/Models/WireMoves.cs.
     public partial class Game
     {
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] LifelineTetherCards() => new[]
+        {
+            Call(Role.Healer, CallingId.LifelineTether, "Call the Lifeline Tether", "Calling: a live cable from your shoulder for the rest of the run: it heals the most hurt ally near you and shocks enemies it touches; with your ally at full health it swings like a jump rope and trips them"),
+            CallCard(Role.Healer, CallingId.LifelineTether, "Strong Link", "The Lifeline Tether heals and shocks 40% more", s => s.TetherHealMult += 0.4f),
+            CallCard(Role.Healer, CallingId.LifelineTether, "Long Line", "The Lifeline Tether reaches 120 px further", s => s.TetherReach += 120f),
+            Capstone(Role.Healer, CallingId.LifelineTether, "Second Chance", "The tether reaches for a downed ally first and stands them up after 3 s, at 30% health; once every 30 s", s => s.SecondChance = true),
+        };
+
         public const float LtHeal = 6f, LtReach = 320f, LtSelfShare = 0.5f, ChanceTime = 3f, ChanceEvery = 30f, ChanceHealth = 0.3f;
 
         public const float WireDmg = 10f, WireStun = 0.35f, WireAgain = 0.9f, WireThick = 8f;

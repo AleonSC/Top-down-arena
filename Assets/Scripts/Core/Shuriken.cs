@@ -23,6 +23,10 @@ namespace Arena
             ExtraDesc = "every star skips twice more and hits 25% harder",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef ShurikenCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Shuriken }, MaxStacks = 2, Name = "Barbed Stars", Desc = "Every star skips once more, and its skips hit 40% harder",
+            Apply = s => { s.StarSkips++; s.StarSkipMult += 0.4f; } };
+
         public const int SkipStarSkips = 3, SkipTwinSkips = 5, SkipExtraSkips = 2;
         public const float SkipStarReach = 220f, SkipStarShare = 0.5f, SkipExtra = 0.25f, SkipStarRest = 1.2f;
         public const float SkipTwinSpread = 0.16f, SkipTwinPast = 0.09f;  // rad between the two; s a star flies on past its last enemy before it turns home

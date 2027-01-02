@@ -24,6 +24,10 @@ namespace Arena
             Bot = b => b.NearEnemies >= 3 && b.TargetD < 240f && b.Me.Hp > b.Me.MaxHp * 0.4f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef ThornBloomCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ThornBloom, MaxStacks = 2, Name = "Thornwork", Desc = "Thorn Bloom's needles and tendrils hit 20% harder, and each tendril jumps once more",
+            Apply = s => { s.TbDmgMult += 0.2f; s.TbExtraJumps++; } };
+
         public const int TbNeedles = 12;
         public const float TbReach = 240f, TbSpeed = 1150f;           // needle reach (from your body) and flight speed
         public const float TbTendrilSpeed = 1500f, TbTendrilBase = 0.1f, TbTendrilGap = 0.05f;  // a jump takes base + length / speed, then the next waits a beat

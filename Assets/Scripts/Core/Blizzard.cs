@@ -20,6 +20,13 @@ namespace Arena
             Capstone = "Blows 2 s longer.",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef BlizzardCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Blizzard, MaxStacks = 2, Name = "Whiteout", Desc = "Blizzard is 40% bigger and lasts 2 s longer",
+            Apply = s => { s.BlizzardRadiusMult += 0.4f; s.BlizzardBonusTime += 2f; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef BlizzardZone() => new ZoneDef { Name = "Blizzard", Color = new Rgba(0.6f, 0.85f, 1f), Dps = 25f, Slow = 0.6f };
+
         public const float BlizzardGust = 0.42f, BlizzardRun = 0.62f, BlizzardBlow = 4f, BlizzardBlowMore = 2f, BlizzardMelt = 0.9f;  // s (More: mastered)
         public const float BlizzardReach = 500f, BlizzardHalf = 95f;       // px: how long it is, and half as wide
         public const float BlizzardMouth = 24f, BlizzardFlare = 170f;      // px: half as wide at your hands, and how far off it's as wide as it gets

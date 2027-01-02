@@ -27,6 +27,14 @@ namespace Arena
             BarrageDesc = "+1 light orb per stack that circles your orb, hurting enemies and healing allies it touches",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef RadiantOrbCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.RadiantOrb }, MaxStacks = 2, Name = "Sunstone", Desc = "The Radiant Orb, its spike and Supernova are 30% bigger, and it heals 30% more",
+            Apply = s => { s.OrbSizeMult += 0.3f; s.OrbHealMult2 += 0.3f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef LightOrbMinion() => new MinionDef { Name = "Light Orb", Radius = 8f, Sides = 6, Color = new Rgba(1f, 0.95f, 0.6f), Move = MinionMove.Orbit, Speed = 2.2f, OrbitRadius = 85f,
+            Attack = MinionAttack.Bite, Interval = 0.35f, Damage = 12f, HealRate = 6f, Range = 22f };
+
         /// Companions a player's weapon keeps around: the weapon's own, plus one per extra projectile
         /// (Golems top out at 3). The Radiant Orb gets Light Orbs; the Treant grows instead of multiplying.
         public const float LightOrbRing = 45f, LightOrbSpeed = 900f;  // Radiant Orb's light orbs: their ring round the orb; how fast they follow it

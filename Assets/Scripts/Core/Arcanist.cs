@@ -58,22 +58,15 @@ namespace Arena
             RunicArrayDef(),
         };
 
-        /// The Arcanist's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility). Upgrades.All gathers every
-        /// class's list (Docs/UpgradePools.md).
+        /// The Arcanist's own upgrade cards, each in its ability's file (`XCard`). Upgrades.All gathers every class's list (Docs/UpgradePools.md).
         internal static readonly UpgradeDef[] ArcanistCards =
         {
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.KineticGrasp, MaxStacks = 2, Name = "Heavy Knot", Desc = "Kinetic Grasp's thrown knot hits 30% harder and bursts 25% wider",
-                Apply = s => { s.GraspHitMult += 0.3f; s.GraspBurstMult += 0.25f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ArcaneTether, MaxStacks = 2, Name = "Soul Anchor", Desc = "Arcane Tether reaches 25% farther and heals 40% more",
-                Apply = s => { s.ArcTetherReach += 0.25f; s.ArcTetherHeal += 0.4f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Possess, MaxStacks = 2, Name = "Deep Possession", Desc = "Possess lasts 1.5 s longer and its siphon heals 30% more",
-                Apply = s => { s.PsBonusTime += 1.5f; s.PsSiphonMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.TelekineticCrush, MaxStacks = 2, Name = "Crushing Will", Desc = "Telekinetic Crush's grip is 20% wider and its slam hits 30% harder",
-                Apply = s => { s.CrushGripMult += 0.2f; s.CrushSlamMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SigilOfRuin, MaxStacks = 2, Name = "Deep Mark", Desc = "Sigil of Ruin's mark lasts 2 s longer and its burst reaches 30% wider",
-                Apply = s => { s.RuinBonusTime += 2f; s.RuinSplashMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.PhaseStep, MaxStacks = 2, Name = "Unstable Rune", Desc = "Phase Step's rune blows up 40% harder and 25% wider",
-                Apply = s => { s.PhaseRuneMult += 0.4f; s.PhaseRuneWide += 0.25f; } },
+            KineticGraspCard(),
+            ArcaneTetherCard(),
+            PossessCard(),
+            TelekineticCrushCard(),
+            SigilOfRuinCard(),
+            PhaseStepCard(),
         };
 
         // --- Firing ---------------------------------------------------------------------

@@ -31,6 +31,10 @@ namespace Arena
             AreaDesc = "the flock and the cage reach 25% wider",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef NeedleSwarmCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.NeedleSwarm }, MaxStacks = 2, Name = "Hemophilia", Desc = "The Needle Swarm bursts an enemy one bleed stack sooner, 30% wider",
+            Apply = s => { s.HemoHitCut += 1; s.HemoRadiusMult += 0.3f; } };
+
         public const int BleedBurstAt = 5;
         public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f, BleedBurstSplash = 1f / 3f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage, and this share of it to everyone else in it
 

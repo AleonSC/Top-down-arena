@@ -20,6 +20,10 @@ namespace Arena
     /// 1..2 the sweep) and SpAng (its heading). The floor marks are FxKind.SpiritInk (Game/SpiritAvatarLook.cs).
     public partial class Game
     {
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef SpiritAvatarCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SpiritAvatar, MaxStacks = 2, Name = "Kami Vessel", Desc = "Spirit Avatar lasts 2 s longer, and its Moon Cleave winds up 0.2 s faster",
+            Apply = s => { s.SpBonusTime += Game.SpVesselTime; s.SpWindCut += Game.SpVesselWind; } };
+
         public const float SpTime = 12f, SpTimeMastered = 15f, SpRise = 0.8f;
         public const float SpCut = 0.6f;                               // damage you take while it stands is cut by this much
         public const float SpMove = 0.85f, SpMoveRising = 0.4f, SpMoveCasting = 0.55f;  // your speed share

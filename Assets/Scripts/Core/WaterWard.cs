@@ -24,6 +24,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 300f || b.Danger,
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef WaterWardCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.WaterWard, MaxStacks = 2, Name = "Deep Current", Desc = "Water Ward's splashes hit 40% harder, and its drops keep enemies wet 2 s longer",
+            Apply = s => { s.WwDmgMult += 0.4f; s.WwWetBonus += 2f; } };
+
         public const float WwCooldown = 3f, WwOrbit = 54f, WwSpin = MathX.Tau / 2.4f, WwDropR = 8f, WwFall = 0.45f, WwFallGap = 0.12f;
         public const float WwSplashR = 52f, WwSplashDamage = 12f, WwBurstR = 72f, WwWet = 4f, WwMasteredReach = 1.4f, WwSpread = 3.2f;
         public const float WwSplashT = 1.4f, WwBurstT = 1.2f;  // (the splash's puddle outlives its rings)

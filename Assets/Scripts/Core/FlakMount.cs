@@ -12,7 +12,16 @@ namespace Arena
     /// Its look: Game/Views/Models/MittMoves.cs.
     public partial class Game
     {
-        public const float FlakMountEvery = 0.45f, FlakMountReach = 170f;  // (the rest: CatchersMitt.cs)
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] FlakMountCards() => new[]
+        {
+            Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a mitt on your shoulder for the rest of the run catches enemy bullets near you. At 10 it throws them all back, homing"),
+            CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount catches 30% faster", s => s.FlakMountRate += 0.3f),
+            CallCard(Role.Tank, CallingId.FlakMount, "Wide Arc", "The Flak Mount reaches 60 px further", s => s.FlakMountReach += 60f),
+            Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount throws back bursts on what it hits", s => s.ReturnFire = true),
+        };
+
+        public const float FlakMountEvery = 0.45f, FlakMountReach = 170f;
 
         public const int MittHolds = 10;
         public const float MittDmg = 14f, MittThrow = 900f, MittWind = 0.45f, MittFan = 1.7f, MittSpeed = 640f, MittTurn = 9f, MittLife = 1.5f, MittShove = 22f, MittBurst = 34f, MittBurstShare = 0.6f;

@@ -10,6 +10,18 @@ namespace Arena
 
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef SpiderMinion() => new MinionDef { Name = "Spider", Radius = 11f, Sides = 8, Color = new Rgba(0.55f, 0.35f, 0.75f), Move = MinionMove.Escort, Speed = 250f,
+            Attack = MinionAttack.Bite, Interval = 0.8f, Damage = 14f };  // moved by Callings.cs
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef FairyMinion() => new MinionDef { Name = "Fairy", Radius = 6f, Sides = 5, Color = new Rgba(1f, 0.72f, 0.95f), Move = MinionMove.FollowHurt, Speed = 300f,
+            Attack = MinionAttack.Heal, HealRate = FairyHeal, Range = FairyReach };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef DemonMinion() => new MinionDef { Name = "Demon", Radius = 12f, Sides = 5, Color = new Rgba(0.95f, 0.28f, 0.15f), Move = MinionMove.FollowOwner, Speed = 280f,
+            Attack = MinionAttack.Shoot, Interval = 1.2f, Damage = 20f, Range = DemonRange };
+
         // --- Numbers (first guesses, Docs/Callings.md) ---------------------------------------------------------------
 
         public const int CallingGuaranteeLevel = 5;  // a Summoner with no Calling gets one in this level's offer

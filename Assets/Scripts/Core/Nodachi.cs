@@ -30,6 +30,10 @@ namespace Arena
             ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef NodachiCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nodachi }, MaxStacks = 2, Name = "Tamahagane", Desc = "The Nodachi's sweeps, Kabuto-wari and Issen reach 15% farther, and Mamori's moves block shots in a 30° wider cone",
+            Apply = s => { s.NodReachMult += 0.15f; s.NodConeBonus += 30f; } };
+
         /// WeaponDef.BotAlt: Mamori (guard) under a hail of small shots (a smaller one with little close by), Arashi (storm) for a crowd at
         /// hand or once the shooting stops. Not more than about once a second, so it plays its steps rather than flickering.
         static bool NodachiBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

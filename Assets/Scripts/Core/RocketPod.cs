@@ -23,6 +23,15 @@ namespace Arena
             ExtraDesc = "+1 rocket a salvo",
         };
 
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] RocketPodCards() => new[]
+        {
+            Call(Role.Dps, CallingId.RocketPod, "Call the Rocket Pod", "Calling: a Rocket Pod joins your weapon: press Swap weapon to switch. Salvos of 6 rockets that fly as one, then split at the crowd. Its Alternative Fire marks enemies and drops a dozen on them"),
+            CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo, and in the Missile Circus", s => s.PodExtra += 2),
+            CallCard(Role.Dps, CallingId.RocketPod, "Warheads", "Rocket blasts are 30% wider and hit 15% harder", s => { s.PodBlastMult += 0.3f; s.PodDmgMult += 0.15f; }),
+            Capstone(Role.Dps, CallingId.RocketPod, "Cluster Payload", "Each rocket bursts into 2 bomblets", s => s.PodCluster = true),
+        };
+
         // DPS
         public const float PodSpread = 0.9f, PodTurn = 4.5f, PodBlast = 38f;
         public const int PodRockets = 6;

@@ -26,6 +26,10 @@ namespace Arena
             Bot = b => b.Danger || b.AllyHurt,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef SanctumGlassCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SanctumGlass, MaxStacks = 2, Name = "Rose Window", Desc = "Sanctum Glass can heal 40% more before it shatters",
+            Apply = s => s.GlassCapMult += 0.4f };
+
         public const float GlassTime = 6f, GlassFront = 110f, GlassHalfWidth = 110f, GlassHalfWidthMastered = 155f, GlassBand = 9f;
         public const float GlassCap = 120f, GlassSmallHeal = 4f, GlassBigHeal = 10f, GlassMasteredHeal = 1.5f, GlassReach = 400f, GlassMoteT = 0.45f;
         public const int GlassPanels = 7;

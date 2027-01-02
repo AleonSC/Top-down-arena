@@ -36,6 +36,10 @@ namespace Arena
             Bot = b => b.AllyHurt || b.HaveTarget,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef MendingWebCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.MendingWeb, MaxStacks = 2, Name = "Silk Choir", Desc = "Mending Web reaches 140 px farther between walls and lasts 3 s longer",
+            Apply = s => { s.WebLenBonus += Game.WebChoirLen; s.WebLifeBonus += Game.WebChoirLife; } };
+
         public const float WebCooldown = 8f, WebLife = 10f, WebBand = 25f, WebSnapR = 44f, WebReach = 560f;
         public const float WebMinLen = 60f, WebMaxLen = 420f, WebFreeLen = 200f;
         public const float WebLaySpeed = 320f, WebWeaveT = 0.9f;

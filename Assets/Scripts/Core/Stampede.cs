@@ -28,6 +28,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 380f,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef StampedeCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Stampede, MaxStacks = 2, Name = "Thundering Herd", Desc = "Stampede tramples and slams 50% harder",
+            Apply = s => s.StampedeDmgMult += 0.5f };
+
         public const float StampedeCooldown = 14f;
         public const int StampedeBeasts = 7, StampedeCapBeasts = 9;
         public const float StampedeSpacing = 34f;       // between beasts: 7 make a 204 px front

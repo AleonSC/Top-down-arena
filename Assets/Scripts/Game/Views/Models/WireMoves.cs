@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Lifeline Tether's Live Wire in the 3D view (rules: Core/LiveWire.cs; the reel on its shoulder and the body under it: MountMoves.cs): a real cable that sags and trails behind
+    /// The Lifeline Tether's Live Wire in the 3D view (rules: Core/LifelineTether.cs; the reel on its shoulder and the body under it: MountMoves.cs): a real cable that sags and trails behind
     /// whoever runs with it, beads of healing running down it; enemies it touches get a jolt off it; and it swings as a jump rope, the body turning it.
     public partial class ArenaApp
     {

@@ -33,6 +33,10 @@ namespace Arena
             AreaDesc = "every throw and the Charged Slam reach 25% farther, and so does the lightning",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef StormHammerCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.StormHammer }, MaxStacks = 2, Name = "Forked Thunder", Desc = "The Storm Hammer's lightning arcs to 1 more enemy, Ricochet bounces once more, and its arcs hit 40% harder",
+            Apply = s => { s.ShockJumpBonus += 1; s.ShockArcMult += 0.4f; } };
+
         public const float HammerArcMult = 0.125f, ShockEvery = 0.5f;  // each arc's share of the hammer's damage; time between arcs
         public const float HammerGrow = 0.15f;                         // more hammer damage per extra projectile
         public const int ShockPulses = 3;                              // arcs per electrified enemy (the first as the hammer lands)

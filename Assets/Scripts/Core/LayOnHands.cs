@@ -13,6 +13,9 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef LayOnHandsCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.LayOnHands, MaxStacks = 2, Name = "Miracle", Desc = "Lay on Hands heals 60% more and reaches 30% further", Apply = s => s.LayMult += 0.6f };
+
         const float LayRange = 300f, LayHeal = 70f, LayRevive = 0.5f;  // (the share of their health a downed ally gets up with)
         const float LaySplash = 35f, LaySplashRange = 200f;  // mastered
 

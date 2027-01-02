@@ -17,6 +17,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 380f,
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ThrownScytheMinion() => new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
+            Damage = 45f };  // thrown by ReaperLoot.cs
+
         public const float ThrowRange = 380f, ThrowWide = 46f, ThrowLife = 3f, ThrowCatch = 0.4f, ThrowCatchMastered = 0.6f;
         public const float ThrowReach = 36f;  // a spinning blade's reach
 

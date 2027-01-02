@@ -27,6 +27,10 @@ namespace Arena
             BarrageDesc = "+15% damage and healing per stack",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef SpiritFanCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpiritFan }, MaxStacks = 2, Name = "Gale Fan", Desc = "The Spirit Fan's Draw and Great Fan reach 25% farther, and it heals 30% more",
+            Apply = s => { s.FanReachMult += 0.25f; s.FanHealMult += 0.3f; } };
+
         public const int FanDraw = 0, FanLift = 1, FanBurst = 2, FanSteps = 3, FanBroken = 3;  // the chain; a FanStep's step: FanBroken takes the last one back (a parry)
         public static readonly float[] FanGap = { 0.52f, 0.6f, 0.63f };  // s from each swing to the next
         static readonly float[] FanBusy = { 0.4f, 0.2f, 0.32f };         // ...and the least it can be, however fast you swing

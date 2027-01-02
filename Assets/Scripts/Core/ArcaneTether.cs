@@ -17,6 +17,10 @@ namespace Arena
             Bot = b => b.AllyDown || b.AllyThreatened,
         };
 
+        /// Its upgrade card (ArcanistCards, Arcanist.cs).
+        static UpgradeDef ArcaneTetherCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ArcaneTether, MaxStacks = 2, Name = "Soul Anchor", Desc = "Arcane Tether reaches 25% farther and heals 40% more",
+            Apply = s => { s.ArcTetherReach += 0.25f; s.ArcTetherHeal += 0.4f; } };
+
         public const float TetherRange = 480f, TetherHeal = 30f;
 
         class TetherRun { public int Ally; public V2 Dest; public float T; }

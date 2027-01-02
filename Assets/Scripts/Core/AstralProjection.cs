@@ -19,6 +19,10 @@ namespace Arena
     /// (it is held up while a tether is on them: Player.Speed reads it on their own game). Drawn by Game/AstralProjectionLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef AstralProjectionCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.AstralProjection, MaxStacks = 2, Name = "Astral Bond", Desc = "Astral Projection lasts 2 s longer, and its astral bolts hit 25% harder",
+            Apply = s => { s.ApBonusTime += Game.ApBondTime; s.ApDmgMult += Game.ApBondDmg; } };
+
         public const float ApTime = 8f, ApTimeMastered = 10f, ApMasterHeal = 1.4f;
         public const float ApTether = 150f, ApLean = 110f, ApFollow = 12f;  // the tether's ring, how far the spirit leans, how fast it follows
         public const float ApHeal = 7f, ApSpeedMult = 1.35f, ApLinkHold = 0.25f;

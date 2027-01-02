@@ -24,6 +24,10 @@ namespace Arena
     /// stomp has landed. Every screen draws it from that (Game/TidalTuskerLook.cs).
     public partial class Game
     {
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef TidalTuskerCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.TidalTusker, MaxStacks = 2, Name = "Deep Trunk", Desc = "Tidal Tusker's stream reaches 25% farther and keeps enemies wet 1 s longer",
+            Apply = s => { s.TuskReachMult += Game.TkDeepReach; s.TuskWet += Game.TkDeepWet; } };
+
         public const float TkRise = 0.8f, TkLife = 12f, TkLifeMastered = 16f, TkStomp = 0.7f, TkStompLand = 0.4f;
         public const float TkBody = 34f, TkHead = 40f, TkFollow = 85f, TkSpeed = 220f, TkTurn = 5f;
         public const float TkHp = 600f, TkHpPerWave = 30f, TkPull = 300f, TkContactEvery = 0.5f;

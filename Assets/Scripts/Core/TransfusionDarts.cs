@@ -29,6 +29,10 @@ namespace Arena
             ExtraDesc = "+1 dart on every throw",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef TransfusionDartsCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TransfusionDarts }, MaxStacks = 2, Name = "Generous Blood", Desc = "The Transfusion Darts and Full Draw heal 30% more, for the same cost",
+            Apply = s => { s.TransfuseMult += 0.3f; } };
+
         public const float TransfuseCost = 0.03f, TransfuseHeal = 20f, TransfuseSteal = 0.5f;  // a dart gives an ally a lot, costs you a little (a share of your max health); each enemy hit steals a sliver
 
         public const int DartRight = 0, DartLeft = 1, DartRun = 2, DartRip = 3, DartSteps = 4, DartBroken = 4;  // the chain; a DartSwing's step: DartBroken takes the last one back (a parry)

@@ -27,6 +27,10 @@ namespace Arena
             ExtraDesc = "+2 pellets (the sixth blast +4) and a 15% tighter cone",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef ScattergunCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Scattergun }, MaxStacks = 2, Name = "Point Blank", Desc = "The Scattergun's close-range double damage reaches 30% farther, and its shove is 30% harder",
+            Apply = s => { s.PointBlankReachMult += 0.3f; s.ScatterShoveMult += 0.3f; } };
+
         /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
         public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 4f;
 
