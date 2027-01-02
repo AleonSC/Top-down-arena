@@ -151,7 +151,7 @@ static partial class Program
         AbilityId.ArmorDrop, AbilityId.ArterialSpray, AbilityId.Ballista, AbilityId.Barrier, AbilityId.BloodGolem, AbilityId.BloodRavager, AbilityId.BloodShell, AbilityId.Breach,
         AbilityId.Bulldoze, AbilityId.CannonCall, AbilityId.CavalryCall, AbilityId.CeremonialArmor, AbilityId.Claymore, AbilityId.CrimsonHarvest, AbilityId.DeployableCover,
         AbilityId.Drawbridge, AbilityId.Excalibur, AbilityId.Exsanguinate, AbilityId.EyeOfCalm, AbilityId.Flood, AbilityId.ForbiddenPath, AbilityId.GaleWall, AbilityId.Gauntlet, AbilityId.GustGate,
-        AbilityId.Heartbeat, AbilityId.HeartOfTheSwarm, AbilityId.HolyLanceRain, AbilityId.IronArmadillo, AbilityId.KineticGrasp, AbilityId.LiteralTank, AbilityId.MammothFall, AbilityId.Medkit, AbilityId.Meteor,
+        AbilityId.Heartbeat, AbilityId.HeartOfTheSwarm, AbilityId.HolyLanceRain, AbilityId.IronArmadillo, AbilityId.KineticGrasp, AbilityId.LiteralTank, AbilityId.MammothFall, AbilityId.PillMortar, AbilityId.Meteor,
         AbilityId.PhaseStep, AbilityId.SanctumSigil, AbilityId.SpiritAvatar, AbilityId.StoneColossus, AbilityId.TidalTusker, AbilityId.Titan, AbilityId.TrojanHorse, AbilityId.Vortex,
     };
 

@@ -76,7 +76,7 @@ namespace Arena
         CeremonialArmor,
         ChakraReserves,  // the Healer Ninja's 4th choice (ChakraReserves.cs), the lobby's 4th choice
         ChaliceOfLife,  // the Healer Knight's fourth ultimate (ChaliceOfLife.cs), key 3 of the lobby's Ultimate row
-        Claymore,  // Claymore (Claymore.cs) took Mark for Death's place (and number); Poison Dart (PoisonDart.cs) took Dash's place (and number); Medkit (Medkit.cs) took Soul Link's place (and number); Adrenaline (Adrenaline.cs) took Haven's; Airstrike (Airstrike.cs) the Cluster Grenade's
+        Claymore,  // Claymore (Claymore.cs) took Mark for Death's place (and number); Poison Dart (PoisonDart.cs) took Dash's place (and number); Pill Mortar (PillMortar.cs) took Soul Link's place (and number); Adrenaline (Adrenaline.cs) took Haven's; Airstrike (Airstrike.cs) the Cluster Grenade's
         ClotCrystals,  // the Healer Hemomancer's 4th choice (ClotCrystals.cs), the lobby's 4th choice
         ConduitWeb,  // the Healer Elementalist's fourth ultimate (ConduitWeb.cs), key 3 of the lobby's Ultimate row
         Consecrate,
@@ -133,7 +133,6 @@ namespace Arena
         LumenWard,
         MammothFall,  // the DPS Summoner's third ultimate (MammothFall.cs), key 2 of the lobby's Ultimate row
         Martyr,
-        Medkit,
         MedPylon,
         MendingWeb,
         MendPulse,
@@ -147,6 +146,7 @@ namespace Arena
         PhaseStep,
         Phoenix,
         PilgrimsStandard,  // the Healer Knight's second ultimate (KnightBanners.cs), key 1
+        PillMortar,
         PoisonDart,
         Possess,
         PressurePointPress,  // the Healer Ninja's third ultimate (PressurePointPress.cs), key 2 of the lobby's Ultimate row
@@ -316,7 +316,7 @@ namespace Arena
         public float BatDmgMult = 1f, BatBonusTime;                        // Bat Swarm: Blood Bats
         public float HydraSlow, HydraBonusTime;                            // Hydra: Venom Glands
         public float ScentBonusTime; public int ScentStartBonus;           // Alpha Call: Pack Leader
-        public int MedkitExtraPills; public float MedkitHealBonus;          // Medkit: Field Surgeon (Soldier)
+        public int PillMortarExtraPills; public float PillMortarHealBonus;          // Pill Mortar: Field Surgeon (Soldier)
         // Class cards (Kit; Docs/UpgradePools.md step 6)
         public float OrbHealMult = 1f, BonusCdMult = 1f;                   // Soldier: Quartermaster (orbs you pick up; 2nd, 3rd or 4th cooldowns)
         public float SurgeRate;                                            // Elementalist: Arcane Surge (fire rate for SurgeTime after a 1st ability cast)

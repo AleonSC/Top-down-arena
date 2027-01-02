@@ -137,7 +137,6 @@ namespace Arena
         LightningRod,  // Rod Cage: a lightning rod; fences to its owner's other rods within RodLink (RodCage.cs)
         LumenWard,
         MammothFall,
-        Medkit,
         MedPylon,
         MendingWeb,
         MendPulse,
@@ -145,6 +144,7 @@ namespace Arena
         MeteorCall,  // a Meteor Call meteor's shadow: lands as it ends (MeteorCall.cs)
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs): a clock-face circle where time stops for enemies and their shots
         PilgrimsStandard,
+        PillMortar,
         ProximityShell,
         RiftOrb,
         RocketDrop,
@@ -291,7 +291,7 @@ namespace Arena
             [ZoneKind.Stasis] = new ZoneDef { Name = "Stasis", Color = new Rgba(0.55f, 0.85f, 1f) },  // the Stasis Gun's field (StasisGun.cs): at your cursor while you hold Fire; holds enemies in place and hurts them by its own tick
             [ZoneKind.Stampede] = new ZoneDef { Name = "Stampede", Color = new Rgba(0.5f, 0.88f, 0.67f) },  // the Tank Summoner's 4th choice (Stampede.cs): Pos the middle of the line (it moves), Aim the heading, Radius half its length
             [ZoneKind.MendPulse] = new ZoneDef { Name = "Mend Pulse", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 1st choice (MendPulse.cs): Pos where his fist landed, Aim where the line starts round
-            [ZoneKind.Medkit] = new ZoneDef { Name = "Deployable Medkit", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 3rd choice (Medkit.cs): Pos the mortar, Aim the way it last fired
+            [ZoneKind.PillMortar] = new ZoneDef { Name = "Pill Mortar", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 3rd choice (PillMortar.cs): Pos the mortar, Aim the way it last fired
             [ZoneKind.DecoyDummy] = new ZoneDef { Name = "Decoy Dummy", Color = new Rgba(0.95f, 0.85f, 0.71f) },  // the Healer Soldier's 4th choice (DecoyDummy.cs): Pos where it stands, Aim the way you faced, GuardFrac its health left
             [ZoneKind.DeployableTurret] = new ZoneDef { Name = "Deployable Turret", Color = new Rgba(1f, 0.78f, 0.29f) },  // the DPS Soldier's 4th choice (DeployableTurret.cs): Pos where it stands (you sit in it), Aim the way the guns point, Radius the seat
             [ZoneKind.GasGrenade] = new ZoneDef { Name = "Gas Grenade", Color = new Rgba(0.72f, 0.42f, 1f) },  // a Gas Grenade gadget's cloud (Gadgets.cs): lobbed in, Aim the way it flew; hurts and slows by its own tick

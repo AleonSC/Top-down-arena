@@ -65,7 +65,7 @@ namespace Arena
             [AbilityId.Hydra] = Spot(40f),
             [AbilityId.LandShark] = Spot(LandSharkRadius, LandSharkRange),
             [AbilityId.MammothFall] = Spot(60f, MfRange),
-            [AbilityId.Medkit] = Spot(MedkitBigR, MedkitReach),
+            [AbilityId.PillMortar] = Spot(PillMortarBigR, PillMortarReach),
             [AbilityId.MedPylon] = Spot(30f, PylonReach),
             [AbilityId.MeteorCall] = Spot(MeteorCallR + MeteorSpread, MeteorCallRange),
             [AbilityId.OrbitalLaser] = Spot(OrbRadius),

@@ -27,7 +27,7 @@ namespace Arena
             steerMem.Clear();  // LayoutRules.cs: keyed by enemy id
             propRoutes.Clear();  // PropRoute.cs: keyed by enemy id
             ForgetRoutes();  // LayoutRules.cs: no steering on the last run's map while this one's graph builds
-            pulseRuns.Clear(); medRuns.Clear(); decoySwings.Clear();  // MendPulse.cs, Medkit.cs, DecoyDummy.cs
+            pulseRuns.Clear(); medRuns.Clear(); decoySwings.Clear();  // MendPulse.cs, PillMortar.cs, DecoyDummy.cs
             hostDodgeAt.Clear();  // Dodge.cs (keyed by player id)
             ResetAttacks();
             ResetLocalCooldowns();

@@ -6,7 +6,7 @@ using System.Reflection;
 using Arena;
 
 // The Rare ability cards of Docs/UpgradePools.md step 5: each Elementalist and Summoner 1st ability (and the Soldier's
-// Medkit) has one. Every card is checked by casting its ability with no copy, then with copies, and comparing.
+// Pill Mortar) has one. Every card is checked by casting its ability with no copy, then with copies, and comparing.
 static partial class Program
 {
     static void AbilityCardsTest(float dt)
@@ -189,14 +189,14 @@ static partial class Program
             "Pack Leader: Blood Scent lasts 3 s longer and starts 1 stack higher per card");
 
         // --- Soldier ---
-        Func<int, Zone> medkit = n =>
+        Func<int, Zone> mortar = n =>
         {
             g.Zones.Clear();
-            castWith(AbilityId.Medkit, "Field Surgeon", n, there);
-            return g.Zones.Values.First(z => z.Kind == ZoneKind.Medkit);
+            castWith(AbilityId.PillMortar, "Field Surgeon", n, there);
+            return g.Zones.Values.First(z => z.Kind == ZoneKind.PillMortar);
         };
-        int o0 = Game.MedkitPillsOf(medkit(0)), o2 = Game.MedkitPillsOf(medkit(2));
-        Check(o2 - o0 == 2, "Field Surgeon: the Medkit fires 1 more pill per card (" + o0 + " -> " + o2 + "; what they heal: suite medkit)");
+        int o0 = Game.PillMortarPillsOf(mortar(0)), o2 = Game.PillMortarPillsOf(mortar(2));
+        Check(o2 - o0 == 2, "Field Surgeon: the Pill Mortar fires 1 more pill per card (" + o0 + " -> " + o2 + "; what they heal: suite pillmortar)");
 
         // --- Class cards (Kit; Docs/UpgradePools.md step 6) ---
         var damage = typeof(Game).GetMethod("Damage", flags);

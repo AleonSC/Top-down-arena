@@ -346,7 +346,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Game/GunWeaponSoundBank.cs`: the guns' own shots (`BuildGunWeapons`, `GunWeaponsVolume`), replacing shared gunshots and borrowed cues (`Docs/WeaponSounds.md`)
 - `Game/CompanionSoundBank.cs`: each weapon companion's arrival sound (`BuildCompanions`; `Sfx.GolemRise` ... `LightOrbRise`), played by the host as it (re)appears (`Minions.cs` `CompanionRise`; render with `Tools/SoundCheck/render.sh` and the kind's name)
 - `Game/SoldierAbilitySoundBank.cs`: the Soldier's ability and ultimate sounds (`BuildSoldierAbilities`; `Docs/AbilitySounds.md`)
-- `Game/HealerSoldierSoundBank.cs`: the sounds of the Healer Soldier's Mend Pulse, Deployable Medkit and Adrenaline Shot
+- `Game/HealerSoldierSoundBank.cs`: the sounds of the Healer Soldier's Mend Pulse, Pill Mortar and Adrenaline Shot
 - `Game/KnightAbilitySoundBank.cs`: the Knight's ability and ultimate sounds (`BuildKnightAbilities`; `Docs/AbilitySounds.md`)
 - `Game/ElementalistAbilitySoundBank.cs`: the Elementalist's ability and ultimate sounds (`BuildElementalistAbilities`; `Docs/AbilitySounds.md`)
 - `Game/SummonerAbilitySoundBank.cs`: the Summoner's ability and ultimate sounds (`BuildSummonerAbilities`; `Docs/AbilitySounds.md`)
@@ -420,7 +420,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Game/Views/Models/DpsSoldierFx.cs`: the DPS Soldier's four abilities in the 3D view, what they share (`DsDraw`, `DsThings`, `DsFeel`), and Poison Dart (`VnDart`, `VnCrown`, `VnDeath`: the vial, the splash, the geyser and its skull) and the Tactical Vest (`VestTrack`, `VestPop`: the burst, the streaks, the light over each gadget); preview `Tools/Preview/strike.sh`
 - `Game/Views/Models/StrikeFx.cs`: the same for the Airstrike (`AirDraw`: flare, jet, `AirBlast`, the lane's `AirFlames`, its light) and the Claymore (`ClayBeams`, `ClayBlast`)
 - `Game/Views/Models/HeartMoves.cs`: Mend Pulse: the fist and the clap, the heartbeat line drawn in through whoever it passes (`EcgLine`), its beats and its close
-- `Game/Views/Models/MortarMoves.cs`: the Deployable Medkit: the move, as long as its pills last (`PilClip`), the case as a mortar (`PilMortar`), the pills in the air and their landings
+- `Game/Views/Models/MortarMoves.cs`: the Pill Mortar: the move, as long as its pills last (`PilClip`), the case as a mortar (`PilMortar`), the pills in the air and their landings
 - `Game/Views/Models/BoosterMoves.cs`: the Adrenaline Shot: injectors flicked and stuck (`JabDarts`), the boost going in (`JabPower`), the golden fire while it lasts (`JabFlames`)
 - `Game/Views/Models/WobblerMoves.cs`: the Decoy Dummy: putting it down, how each one sways (`WobToy`), its model (`WobModel`), the rings drawing enemies in, the bonks
 - `Game/Views/Models/RampartMoves.cs`: the Deployable Cover's moves and effects in the 3D view: the fist and the two palms (`CvBody`, `CvOf`; the figure and the hand-over are BulldozeMoves.cs's), and `CvDraw`: the ripple down the floor to each plate, hits, sparks, a plate breaking, the arrows for the marches left
@@ -630,7 +630,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Hydra.cs`, `Game/HydraLook.cs`: the Summoner DPS's Hydra ability (a stationary minion whose heads each spit at a different enemy) and its drawing
 - `SoulLantern.cs`: Healer Summoner's Soul Lantern (linked lantern minion)
 - `MendPulse.cs`: the Healer Soldier's Mend Pulse (Heart Monitor, `Docs/HealerSoldierRework.md`): the fist, the heartbeat line going round (`PulseHead`, `PulseRound`), its beats and its close; look in `Game/Views/Models/HeartMoves.cs`; test `run.sh 1 30 mendpulse`
-- `Medkit.cs`: the Healer Soldier's Deployable Medkit (Pill Mortar): when each pill is fired (`MedkitFireAt`), at whom (`PillTarget`), what it does where it lands (`LandPill`); look in `Game/Views/Models/MortarMoves.cs`; test `run.sh 1 30 medkit`
+- `PillMortar.cs`: the Healer Soldier's Pill Mortar (was the Deployable Medkit): when each pill is fired (`PillMortarFireAt`), at whom (`PillTarget`), what it does where it lands (`LandPill`); look in `Game/Views/Models/MortarMoves.cs`; test `run.sh 1 30 pillmortar`
 
 ## Enemies and bosses (Core)
 - `RedVolley.cs`: warned red volleys (every boss's red aimed shots wait `RedWarnTime` while red lanes show, `WarnedShot`, `FxKind.RedWarn`); look in `Game/RedVolleyLook.cs`
@@ -899,7 +899,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Game/ColossusShellLook.cs`: the Colossus's shell blasting off when a stagger breaks (`DrawColossusShell`): two layers of slabs from its old body fly out, land and lie as rubble under everything, all from `TransT`. Previews of the reworked fight: `COLFIGHT=stomp|hold|throw|cracks|stagger|break|crumble|last Tools/Preview/shot.sh x hud 3 1 1` (`ShotColossusLook.cs`)
 - `PixelArt.cs`, `ModIcons.cs`: 12 x 12 pixel icons as text grids (`ModIcons.cs`: the Modifiers tab's); suite `classes` fails on a key drawn twice
 - `Game/BatLook.cs`: a Bat Swarm bat, look B (Belfry burst) of `Docs/Mockups/bat-swarm-rework.html`: flapping wings, a dive streak, feathers as it fades
-- `Game/HealerKitLooks.cs`: the Healer's Soul Lantern (iron cage, teal flame, ribbon to its linked player) and Deployable Medkit (case, healing orbs) looks
+- `Game/HealerKitLooks.cs`: the Healer's Soul Lantern (iron cage, teal flame, ribbon to its linked player) and Pill Mortar (case, healing orbs) looks
 - `Game/PingLooks.cs`: pings on screen and their input (tap or hold-wheel on the Ping key, `TickPing`, `DrawMatchPings`); the logic is `Core/Pings.cs`
 
 ## Views (Game/Views)
@@ -1010,7 +1010,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP (preview only): the tank Hemomancer's Sacrificial Ritual with a new look two ways (`Docs/SacrificialRitualRework.md`): the Crimson Reaper and the Heartless (`SacPlay`), and `today`, the one in the game
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
 - `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
-- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
+- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Pill Mortar's `crab`, `pills`, `volley`
 - `Tools/Preview/ShotHealDecoy.cs`: MOCKUP: Decoy Dummy's `tubeman`, `swell`, `surprise`
 - `Tools/Preview/ShotHealSimple.cs`: MOCKUP: the second, simpler round: Adrenaline Shot's `boosters`, `heartbeat`, `mainline` and Decoy Dummy's `popup`, `siren`, `wobbler`
 - `Tools/Preview/ShotThugClip.cs`, `Tools/Preview/thugclip.sh`: the Thug fighting by the game's own rules in the 3D view: `toss` (a throw, then one it drops), `rush` (through a Rioter, a miss, again, into a wall)

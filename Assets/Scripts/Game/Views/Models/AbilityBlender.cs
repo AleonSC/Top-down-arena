@@ -48,7 +48,7 @@ namespace Arena
             [AbilityId.FiveShadowGong] = "ShadowGong", [AbilityId.ForbiddenPath] = "ForbiddenBeast", [AbilityId.Fortress] = "RampartPlate",
             [AbilityId.GolemWall] = "BasaltGolem", [AbilityId.HeartOfTheSwarm] = "BloodHeart", [AbilityId.HolyLanceRain] = "HolyLance",
             [AbilityId.HoneyRaid] = "HoneyBee", [AbilityId.HundredPaperCranes] = "WeaponsThrown", [AbilityId.JuggernautSuit] = "JuggPlate",
-            [AbilityId.LastStand] = "ShieldPlate", [AbilityId.Legion] = "Wolf", [AbilityId.LightningRod] = "ThunderRod", [AbilityId.MammothFall] = "Mammoth", [AbilityId.Medkit] = "Gadgets",
+            [AbilityId.LastStand] = "ShieldPlate", [AbilityId.Legion] = "Wolf", [AbilityId.LightningRod] = "ThunderRod", [AbilityId.MammothFall] = "Mammoth", [AbilityId.PillMortar] = "Gadgets",
             [AbilityId.MendingWeb] = "MendingSpider", [AbilityId.MeteorCall] = "Meteor", [AbilityId.OctopusFamiliar] = "Octopus",
             [AbilityId.RockGloves] = "RockGlove", [AbilityId.RocketDrop] = "RocketPod", [AbilityId.RodCage] = "StormRod",
             [AbilityId.RodentMinigun] = "Mouse Rat Hamster RodentPortal", [AbilityId.RunicArray] = "SpectralBlade",
