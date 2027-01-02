@@ -364,7 +364,7 @@ namespace Arena
             float from = Mathf.Max(t0, t - len);
             if (t - from < 0.01f || r < 1f || (way(t) - way(from)).sqrMagnitude < 16f)
                 return;
-            VbTube(u => way(Mathf.Lerp(from, t, u)), u => r * (0.06f + Mathf.Pow(Mathf.Sin(MathX.Pi * Mathf.Pow(u, 1.9f)), 1.3f)) * (1f + 0.16f * Mathf.Sin(u * 21f - t * 30f)), 20, 10, VbDeep, VbMid, u => 0.15f + 0.5f * (1f - u));
+            VbTube(u => way(Mathf.Lerp(from, t, u)), u => r * (0.06f + Mathf.Pow(Mathf.Max(0f, Mathf.Sin(MathX.Pi * Mathf.Pow(u, 1.9f))), 1.3f)) * (1f + 0.16f * Mathf.Sin(u * 21f - t * 30f)), 20, 10, VbDeep, VbMid, u => 0.15f + 0.5f * (1f - u));
             EfAir();
             for (int i = 0; i < 12; i++)
             {

@@ -240,7 +240,7 @@ namespace Arena
             bulwark.Clear();  // BarrierLook.cs
             bearViews.Clear();  // BearLooks.cs
             bfFists.Clear();  // BloodBrawlerLook.cs
-            rvSeen.Clear();  // BloodRavagerLook.cs
+            rvSeen.Clear(); rwBodies.Clear(); rwHops.Clear();  // BloodRavagerLook.cs, BloodWidowLook.cs
             burrowTrails.Clear();  // BurrowerLook.cs
             caltropHeading.Clear(); caltropLastAt.Clear();  // CaltropRunLook.cs
             cereViews.Clear();  // CeremonialArmorLook.cs

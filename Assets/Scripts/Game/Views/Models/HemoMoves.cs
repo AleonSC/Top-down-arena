@@ -314,6 +314,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.BloodLash)
                 BlTick(p, b, first, u);
+            RwPose(p, b, v);  // (riding the Blood Widow: BloodWidowLook.cs)
             b.K.Stepped = true;
             b.K.At = now - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
             HmBleed(p, b, dt, u);

@@ -39,7 +39,7 @@ namespace Arena
             [AbilityId.Airstrike] = "Jet", [AbilityId.AlphaCall] = "Wolf", [AbilityId.ArmorDrop] = "ArmorCrate",
             [AbilityId.AttackHelicopter] = "Helicopter", [AbilityId.Ballista] = "Ballista BallistaBolt", [AbilityId.BambooGrove] = "BambooStalk",
             [AbilityId.Bastion] = "VectorBlock", [AbilityId.BatSwarm] = "Bat", [AbilityId.BloodGarden] = "BloodSapling",
-            [AbilityId.BloodRavager] = "RavagerLeg", [AbilityId.BloodRitual] = "BloodImp", [AbilityId.BonePhalanx] = "BoneSoldier",
+            [AbilityId.BloodRavager] = "BloodWidow RavagerLeg", [AbilityId.BloodRitual] = "BloodImp", [AbilityId.BonePhalanx] = "BoneSoldier",
             [AbilityId.BonePrison] = "PrisonRib", [AbilityId.Breach] = "BreachHammer", [AbilityId.BroodQueen] = "BroodQueen Broodling",
             [AbilityId.CaltropRun] = "Caltrop", [AbilityId.CannonCall] = "Cannonball", [AbilityId.CavalryCall] = "Lancer",
             [AbilityId.CeremonialArmor] = "CerePlate", [AbilityId.ChaliceOfLife] = "Chalice", [AbilityId.ClotCrystals] = "ClotCrystal",

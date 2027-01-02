@@ -806,18 +806,19 @@ stacks) makes 14 points more of the rodents rats (30% with one) and every rat bi
 round the portal's rim like barrels, teal swirls turn faster as it heats, a rodent that hits tumbles back off and runs away,
 and cheese crumbs flick out of the portal's side like spent cases; a squeak per rodent and a whoosh as it opens.
 
-**Blood Ravager** (DPS Hemomancer, key 1 of the lobby's Ultimate row, picked instead of Crimson Harvest, 70 s): eight thin
-blood legs burst out of you like a spider's for **9 s**. You move **1.8x** as fast (432 for a DPS) and walk on them: the
-legs step in two diagonal halves, each foot planting ahead of you as you run. **Trample**: every foot that lands stomps for
-**7** in a 24 px circle with a small shove, and running into an enemy at speed rams it for **12** (once every 0.3 s each).
-**Lash**: your weapon is put away and every click sends the leg whose claw is nearest an enemy within **140 px** out at it:
-the claw follows the enemy, lands **20** (and 20 to anything within 16 px of it) with a shove and comes back, 0.2 s all told.
+**Blood Ravager** (DPS Hemomancer, key 1 of the lobby's Ultimate row, picked instead of Crimson Harvest, 70 s): a giant
+spider of blood and bone heaves up out of a pool under you and for **9 s** you ride in it to the waist. You move **1.8x** as
+fast (432 for a DPS). Its legs climb out one after another and all stand by 0.66 s; then it walks in long strides, four
+legs at a time. **Trample**: every foot that lands stomps for **12** in a 24 px circle with a shove (about 30 feet a second at a
+run), and running into an enemy at speed it bites for **12** (once every 0.3 s each).
+**Lash**: your weapon is put away and every click sends the leg whose foot is nearest an enemy within **140 px** at it: the leg
+rears up and runs it through, **20** (and 20 to anything within 16 px of it) with a shove, 0.08 s after the click.
 Click as fast as you like (0.07 s apart), **up to 3 legs lashing at once**, each new one going for an enemy no other leg is
-already lashing; a click with nothing in reach does nothing. All damage is times your damage. Going down or the run ending
-folds the legs at once. Mastered: lasts 12 s. The look: dark red legs with a wet sheen, barbed thighs and knee knobs, a
-shadow under each foot that shrinks as it lifts, blood stains where feet land, drops falling off the knees and a pulsing red
-glow under you; on your own screen a dashed ring shows the 140 px reach, each enemy inside it gets a ring, and three pips
-under you light for each leg lashing.
+already lashing; a click with nothing in reach does nothing. All damage is times your damage. When the time is up, or you go
+down, its legs curl under it like a dead spider's and it bursts, and you drop out of it. Mastered: lasts 12 s. The look: limbs
+of twisted blood plated and clawed with bone, a heart beating in the hourglass on its back, crowns of blood where it strikes,
+footprints of blood behind it; standing still it rears its front legs. On your own screen a web of blood shows the 140 px
+reach, with a mark on it for each of the three legs that can lash at once, lit while it does.
 
 **Blood Boil** (DPS Hemomancer, key 2 of the lobby's Ultimate row, picked instead of Crimson Harvest, 70 s): your blood
 boils for **10 s**. It drains **7%** of your max health a second, but never below the blood floor (**20%**), so it can't down you (Bloodthirst
