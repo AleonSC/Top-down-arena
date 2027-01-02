@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// A move that carries somebody off, on somebody too heavy to carry (Assets/Scripts/Core/Cling.cs): the Greatsword stuck fast in them and wrenched out
+// A move that carries somebody off, on somebody too heavy to carry (Assets/Scripts/Core/Combat/Cling.cs): the Greatsword stuck fast in them and wrenched out
 // (GreatswordSkewer.cs), the Lance's hook hauling you to them (Lance.cs). Mag Dump's ride: RockBack.cs.
 static partial class Program
 {

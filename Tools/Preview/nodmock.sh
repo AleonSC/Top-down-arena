@@ -12,7 +12,7 @@ if [ "$NODBUILD" != 0 ]; then
   sed '/void NodDraw(bool glow)/{n;s/{/{ NodMockFx(glow);/};/void NodFloor()/{n;s/{/{ NodMockFloor();/};s/if (fx.Kind != FxKind.NodStep ||/if (fx.Kind != FxKind.NodStep || NodMocks.Hides(fx) ||/;s/^\( *\)from = 9f; to = 0f;/\1from = 9f; to = 0f; if (NodMocks.Lit(code, ref from, ref to)) return;/' $R/Game/$N > $S/$N
   sed 's/if (StageClip(name)/if (NodMockClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   [ "$(grep -c NodMock $S/$N)" = 5 ] && grep -q NodMockClip $S/ShotGpu.cs || { echo "the game's code has moved: a hook found no place"; exit 1; }
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/nodmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v "/$N\$") $S/$N $S/ShotGpu.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/nodmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v "/$N\$") $S/$N $S/ShotGpu.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
 fi
 [ $# -gt 0 ] || exit 0; cd out; names=()
 for s in "$@"; do n="nd-${s%%=*}"; names+=("$n"); rm -f "$n"-[0-9]*.gpu; v="${s#*=}"; t="${v#*,}"; [ "$t" = "$v" ] && t=0; echo "$n ${v%%,*} $t"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'NODCLIP="$2,'"$how"',$3" mono "$0" "$1" 3 0.5 1 hud > /dev/null 2> "$1.log"' nodmock.exe

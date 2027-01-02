@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of Summoner (Assets/Scripts/Core/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom (the Wisp Lantern's: WispLantern.cs, the Imp Caller's: ImpCaller.cs; the Treant Rod's: TreantRod.cs).
+// The late Alts of Summoner (Assets/Scripts/Core/Weapons/Summoner/SummonerAlts.cs): Golem Staff Rally, Sprite Staff Bloom (the Wisp Lantern's: WispLantern.cs, the Imp Caller's: ImpCaller.cs; the Treant Rod's: TreantRod.cs).
 static partial class Program
 {
     /// One Summoner (the host, player 1) with a friend watching; enemies are still, unshooting dummies; me stands at `From`.

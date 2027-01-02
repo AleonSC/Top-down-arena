@@ -193,7 +193,7 @@ static partial class Program
         // What starts a message: a method that hands out a writer (`Proto.Begin(Msg.Pick)`).
         var begin = new Regex(@"\b(" + string.Join("|", core.SelectMany(t => t.GetMethods(AnyMember)).Where(m => m.ReturnType == typeof(BinaryWriter) && !m.Name.Contains("<"))
             .Select(m => m.Name).Distinct()) + @")\(|\bnew BinaryWriter\(");
-        foreach (var path in Directory.GetFiles(CoreDir, "*.cs").OrderBy(p => Path.GetFileName(p), StringComparer.Ordinal))
+        foreach (var path in Directory.GetFiles(CoreDir, "*.cs", SearchOption.AllDirectories).OrderBy(p => Path.GetFileName(p), StringComparer.Ordinal))
         {
             var f = new WireFile(File.ReadAllLines(path), begin);
             var take = WireLines(f, helper);

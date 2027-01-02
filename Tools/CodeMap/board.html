@@ -462,7 +462,7 @@ function groupMenu(btn, gid) {
       else if (g.added) st.groupsAdded.find(x => x.id === gid).name = n.trim(); else st.groupNames[gid] = n.trim();
       changed(); } },
     { t: "Add a new file here…", f: async () => {
-      const n = await ask("New file in " + g.name, { value: "Core/", hint: "Path under Assets/Scripts, e.g. Core/Lancer.cs" });
+      const n = await ask("New file in " + g.name, { value: "Core/", hint: "Path under Assets/Scripts, e.g. Core/Classes/Lancer.cs" });
       if (!n || !n.trim() || files().some(f => f.p === n.trim())) return; st.newFiles[n.trim()] = gid; changed(); } },
     { t: st.notes["group:" + gid] ? "Edit note…" : "Add note…", f: () => noteFor("group:" + gid, g.name) },
     { t: "Link to another group or file…", f: () => startLink("group:" + gid) },

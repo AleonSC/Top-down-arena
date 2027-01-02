@@ -18,7 +18,7 @@ if [ "$LKBUILD" != 0 ]; then
   for h in KatanaMoves:LkFx HemoMoves:BzPose "HemoMoves:LkNow != null" MeleeLooks:LkFloor LaunchLook:LkLift 'GuardLook:e != null) return' ShotGpu:BlastClip; do
     f="${h%%:*}"; grep -q "${h#*:}" "$S/$f.cs" || { echo "the game's code has moved: no place for the hook $h"; exit 1; }
   done
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/blastmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/HemoMoves.cs$\|/MeleeLooks.cs$\|/LaunchLook.cs$\|/GuardLook.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/blastmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/HemoMoves.cs$\|/MeleeLooks.cs$\|/LaunchLook.cs$\|/GuardLook.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
 fi
 cd out; names=()
 for s in "$@"; do rm -f "bx-$s"-[0-9]*.gpu; echo "$s"; done | xargs -P "${JOBS:-4}" -I{} sh -c 'BLASTCLIP="{},'"$how"'" mono blastmock.exe "bx-{}" 3 0.5 1 hud > /dev/null 2> "bx-{}.log"'

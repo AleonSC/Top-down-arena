@@ -83,7 +83,7 @@ static partial class Program
                 "the edits file holds only the edited arena, reads back as drawn, keeps margins in range; REVERT is the code's");
 
             // SAVE in the Unity editor folds a line into BossArenas.cs (its margins and pieces), and COPY CODE gives the same entry.
-            string code = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "BossArenas.cs")).Replace("\r\n", "\n");
+            string code = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "Bosses", "BossArenas.cs")).Replace("\r\n", "\n");
             var folded = new List<string>();
             string rest;
             string next = LayoutFold.Arenas(code, BossArenaEdits.Line("Lich", test) + "\nNobody\t0,0,0,0\t\n", out rest, folded);

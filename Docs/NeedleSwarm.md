@@ -1,6 +1,6 @@
 # Needle Swarm: the DPS Hemomancer's 1st weapon
 
-**Status: built** (protocol 512; its Fire and Alt reworked in protocol 674, picked from `Docs/NeedleSwarmRework.md`). Rules in `Assets/Scripts/Core/NeedleSwarm.cs`, look in
+**Status: built** (protocol 512; its Fire and Alt reworked in protocol 674, picked from `Docs/NeedleSwarmRework.md`). Rules in `Assets/Scripts/Core/Weapons/Hemomancer/NeedleSwarm.cs`, look in
 `Assets/Scripts/Game/Views/Models/SwarmMoves.cs`, body moves in `HemoClips.cs` (`HmHold.Swarm`, `HmMove.IronMaiden`), sounds in `SpellWeaponSoundBank.cs`. Test
 `Tools/SimTest/run.sh 1 30 needleswarm`; clips of the real game `Tools/Preview/swarmclip.sh <every> [fire] [alt]`.
 

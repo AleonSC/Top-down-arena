@@ -6,7 +6,7 @@
 here="$(dirname "$0")"; out="$1"; clip="$2"; shift 2; [ $# = 0 ] && set -- "=1,1,2"
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 MELEECLIP="$clip"
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="melee.$$.exe"; trap 'rm -f "out/$exe"' EXIT
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > /dev/null || exit 1
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs > /dev/null || exit 1
 cd out; i=0; rows=()
 for look in "$@"; do
   name="$out-r$i"; rm -f "$name"-[0-9]*.gpu

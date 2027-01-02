@@ -21,7 +21,7 @@ static partial class Program
     }
 
     static string AllSource(string folder) =>
-        string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, folder), "*.cs").Select(File.ReadAllText));
+        string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, folder), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
 
     static void ClassCompletenessTest()
     {

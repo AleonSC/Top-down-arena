@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// Somebody too heavy to move, pushed (Assets/Scripts/Core/RockBack.cs), and Mag Dump on a boss: the ride and the flip off it (Assets/Scripts/Core/MagDump.cs).
+// Somebody too heavy to move, pushed (Assets/Scripts/Core/Combat/RockBack.cs), and Mag Dump on a boss: the ride and the flip off it (Assets/Scripts/Core/Weapons/Soldier/MagDump.cs).
 static partial class Program
 {
     /// Real play for `secs`: you move by yourself, `carry` moves what it likes first. Counts the rocks your friend sees.

@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")"
 R=../../Assets/Scripts
 mkdir -p out/scopecheck
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/scopecheck/shot.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs >out/scopecheck/build.log 2>&1 \
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/scopecheck/shot.exe Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs >out/scopecheck/build.log 2>&1 \
   || { grep -v warning out/scopecheck/build.log; echo "compile failed"; exit 1; }
 cd out/scopecheck
 N=4  # (a few at once: each takes a while to pose its bosses)

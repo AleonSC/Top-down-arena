@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Arena;
 
-// The Treant Rod (Assets/Scripts/Core/TreantRod.cs): the chain's three steps and their timing, and the Treant's two stances.
+// The Treant Rod (Assets/Scripts/Core/Weapons/Summoner/TreantRod.cs): the chain's three steps and their timing, and the Treant's two stances.
 static partial class Program
 {
     static void TreantRodTest(float dt)

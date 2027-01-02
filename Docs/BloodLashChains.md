@@ -1,6 +1,6 @@
 # Blood Lash: chain combo
 
-**Status: replaced** (Jan 1) by `BloodLashRework.md`; the chains, links and Clot live on there. Was built at protocol 355. Code `Assets/Scripts/Core/BloodLash.cs`, look `Assets/Scripts/Game/BloodLashLook.cs`, tests
+**Status: replaced** (Jan 1) by `BloodLashRework.md`; the chains, links and Clot live on there. Was built at protocol 355. Code `Assets/Scripts/Core/Weapons/Hemomancer/BloodLash.cs`, look `Assets/Scripts/Game/BloodLashLook.cs`, tests
 `Tools/SimTest/run.sh 1 30 bloodlash`, mockup `Docs/Mockups/blood-lash-chains.html`.
 
 ## Owner's decisions

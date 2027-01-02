@@ -31,6 +31,6 @@ mcs -langversion:7.2 -nologo -optimize+ -target:winexe -define:WINDOW -nostdlib 
   -resource:"$P/runtimes/win-x64/native/WebView2Loader.dll",wv2/x64/WebView2Loader.dll \
   -resource:"$P/runtimes/win-x86/native/WebView2Loader.dll",wv2/x86/WebView2Loader.dll \
   -resource:"$P/runtimes/win-arm64/native/WebView2Loader.dll",wv2/arm64/WebView2Loader.dll \
-  -out:"$OUT/EnemyForge.exe" Server.cs Window.cs ../../Assets/Scripts/Core/*.cs 2>&1 | grep -v warning || true
+  -out:"$OUT/EnemyForge.exe" Server.cs Window.cs -recurse:'../../Assets/Scripts/Core/*.cs' 2>&1 | grep -v warning || true
 [ -f "$OUT/EnemyForge.exe" ] || exit 1
 echo "Built $OUT/EnemyForge.exe"

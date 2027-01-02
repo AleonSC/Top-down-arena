@@ -224,7 +224,7 @@ namespace Arena
         }
 
         /// FOLDER as a menu row (opens Core/ in the Unity editor, the save folder in a build).
-        CedItem FolderItem() => Item("OPEN FOLDER", OpenLayoutFolder, Application.isEditor ? "Core/" : "saves");
+        CedItem FolderItem() => Item("OPEN FOLDER", OpenLayoutFolder, Application.isEditor ? "Core/Map/" : "saves");
 
         /// A small key whose text never turns into "..." (a key keeps 8 px of padding a side, too much for a chip): the key drawn bare, its
         /// text as a label over it. For the editors' narrow chips (sets, tags, tiers, variants, < >).

@@ -2,7 +2,14 @@
 
 Quick index of the source. Paths are under `Assets/Scripts/` (`Core/` = plain C# logic, namespace `Arena`, no Unity;
 `Game/` = Unity front end). `Game` (Core) is one big `partial class` split by feature; `ArenaApp` (Game/) is the
-front-end `partial class`. Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Player-facing reference: `README.md`.
+front-end `partial class`.
+
+**Core's folders:** `Weapons/<Class>` and `Abilities/<Class>` (one file each, numbers on top; `Abilities/AnyClass`: chest, boss and room ones) ·
+`Classes` (class files, Callings, minions) · `Combat` (statuses, parry, hits) · `Enemies` · `Bosses` (and their loot) · `Bots` · `Waves` · `Map` (rooms,
+cells, traps, doors) · `Run` (modes, shops, gadgets, upgrades) · `Net` · `Saves` (and stats) · `Dev` · `Text` (wiki) · on top: `Balance.cs`, `Game.cs`,
+`Defs.cs`, `Entities.cs`. Names are unique, so here, in the docs and in comments `X.cs` or `Core/X.cs` means that file in whichever folder it is.
+
+Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Player-facing reference: `README.md`.
 
 ## Engine and match flow (Core)
 - `Game.cs`: match state, lifecycle, frame loop (`FixedStep`, `HostTick`), picks, local movement/dash

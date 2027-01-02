@@ -6,7 +6,7 @@
 # models cover, which, and between which surfaces (<draw>.<group>, group -1: built in code). A few dozen pixels where parts cross are nothing; a patch is.
 # Needs what gpu.py needs, and mono.
 shopt -s globstar; cd "$(dirname "$0")" || exit 1; R=../../Assets/Scripts; O=out/flicker; mkdir -p "$O"; exe="flicker$$.exe"; trap 'rm -f "out/$exe"' EXIT
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > /dev/null || exit 1
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs > /dev/null || exit 1
 rm -f out/flicker/*; only=$(printf ',%s' "$@"); [ $# = 0 ] && only=
 for i in 0 1 2 3; do
   ( cd out && GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 FLICKERROW=${ROW:-1} FLICKERZOOM=${ZOOM:-6} FLICKER=$i/4$only mono "$exe" flicker/w 3 0.5 1 hud > /dev/null 2> flicker/log$i ) &
