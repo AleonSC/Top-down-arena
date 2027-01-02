@@ -548,6 +548,7 @@ namespace Arena
             TnDraw(glow);  // (the Treant Rod's: TreantRodMoves.cs)
             FumaDraw(glow);  // (the Fuma Shuriken's wake, wire and what its moves throw up: FumaMoves.cs)
             ZpDraw(glow);  // (Living Bolt's ball lightning: BallLightning.cs)
+            CrpDraw(glow);  // (Sacrificial Ritual's: CrimsonReaper.cs)
             BglDraw(glow);  // (the Blood Golem's: BloodGolemMoves.cs)
             BshDraw3D(glow);  // (the Blood Shell's: BloodShellFxLook.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)

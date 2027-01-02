@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// Sacrificial Ritual's new look, acted out (Docs/SacrificialRitualRework.md, sacmock.sh): SACCLIP=<reaper|fiend|today>[,<every>[,<from>,<to>]]. The game plays the ultimate itself
-// (Core/Abilities/Hemomancer/SacrificialRitual.cs), its spirit's ten seconds cut to four; the two mockups draw what it does their own way, `today` is the game's look.
+// Sacrificial Ritual's new look, acted out (Docs/SacrificialRitualRework.md, sacmock.sh): SACCLIP=<fiend|today>[,<every>[,<from>,<to>]]. The game plays the ultimate itself
+// (Core/Abilities/Hemomancer/SacrificialRitual.cs), its spirit's ten seconds cut to four; the mockup that wasn't picked draws what it does its own way, `today` is the game's look (Views/Models/CrimsonReaper.cs).
 static partial class Shot {
   static bool SacClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("SACCLIP"); if (env == null) return false;
@@ -9,7 +9,7 @@ static partial class Shot {
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear(); g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f;
     V2 home = new V2(560f, 440f);
     foreach (var p in g.Players.Values) { p.Stats = new Stats(); p.AegisT = 0f; foreach (var sl in p.Slots) sl.Id = AbilityId.None; if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
-    me.Kit = Kit.Hemomancer; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.WeaponOf(WeaponId.BloodBlast); me.MaxHp = me.Def.Hp; me.Hp = me.MaxHp * 0.6f; me.Pos = me.Disp = home; me.Aim = 0f; me.Slots[Upgrades.UltSlot].Id = AbilityId.SacrificialRitual;
+    me.Kit = Kit.Hemomancer; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), Environment.GetEnvironmentVariable("SACWEAPON") ?? "BloodBlast")); me.MaxHp = me.Def.Hp; me.Hp = me.MaxHp * 0.6f; me.Pos = me.Disp = home; me.Aim = 0f; me.Slots[Upgrades.UltSlot].Id = AbilityId.SacrificialRitual;
     var spots = new[] { new V2(128f, -92f), new V2(160f, -64f), new V2(118f, -56f), new V2(222f, 52f), new V2(252f, 84f), new V2(214f, 96f), new V2(62f, 158f), new V2(98f, 176f), new V2(30f, 184f), new V2(-132f, 92f), new V2(-166f, 62f), new V2(-128f, 46f) };
     var foes = new List<Enemy>(); foreach (var s in spots) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, home + s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Pos = e.Disp = home + s; e.Hp = e.MaxHp = 60f; foes.Add(e); }
     var far = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, new V2(1500f, 80f), 0f, 0, false }); far.Hp = far.MaxHp = 1e6f;
@@ -36,7 +36,7 @@ static partial class Shot {
       }
       if (spirit) { vel = V2.Lerp(vel, (me.Pos - was) * 60f, 0.14f); S.Vel = vel; S.Pos = me.Pos; S.Aim += MathX.WrapPi(me.Aim - S.Aim) * (S.Swings.Count > 0 && t - S.Swings[S.Swings.Count - 1].At < 0.3f ? 0.35f : 0.16f); S.Left = me.SacT / 3.9f; }
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;
-      set("camZoom", F("SACZOOM", "3")); cam = V2.Lerp(cam, home + new V2(20f, 16f) + (spirit ? (me.Pos - home) * 0.62f : V2.Zero), 0.06f); set("camFocus", cam); set("tdLean", V2.Zero); set("aimLine", false);
+      set("camZoom", F("SACZOOM", "3")); cam = V2.Lerp(cam, home + new V2(20f, 16f) + (spirit ? (me.Pos - home) * F("SACFOLLOW", "0.62") : V2.Zero), 0.06f); set("camFocus", cam); set("tdLean", V2.Zero); set("aimLine", false); if (Environment.GetEnvironmentVariable("SACFX") == "0") set("fxOn", false);
       if (t >= from - 0.001f && i >= 0 && i % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(Environment.GetEnvironmentVariable("SACLABEL") == "1" ? t.ToString("0.00", inv) : ""); } else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
@@ -59,7 +59,6 @@ namespace Arena
     {
         internal static SacPlay Sac;
         static bool RqOn => Sac != null && Sac.Look != null;
-        static bool RqA => Sac.Look == "reaper";
         static float RqRite => Sac.Now - Sac.Cast;
         static float RqOut => Sac.Now - Sac.Dead;
         static float RqHome => Sac.Now - Sac.Back;
@@ -76,12 +75,7 @@ namespace Arena
 
         // --- His body: the rite, what's left behind, the coming back --------------------------------------------------------------------
 
-        static readonly KtClip rqRiteA = new KtClip("h 0 12 6 30,.2 11 -2 37,.34 12 4 38,.55 3 26 44,.68 -1 28 48,.78 1 25 50,.84 -3 27 43,1 1 21 23|l 0 11 -6 28,.2 11 2 35,.34 12 -4 37,.55 3 -26 44,.68 -1 -28 48,.78 1 -25 50,.84 -3 -27 43,1 1 -21 23"
-                + "|n 0 8,.2 30,.34 24,.55 -16,.72 -26,.78 20,.84 -18,1 24|c 0 3,.2 9,.36 9,.5 0|u 0 0,.38 0,.64 17,.77 20,.8 28,1 21|R .36 -3 6 0,.6 -2 4 0|L .36 3 -6 0,.6 0 -4 0|g 0 .6,.4 0|s .78 0,.84 9,1 0|B .5 0 0,.66 0 34,.8 0 30,1 0 -46"),
-            rqHangA = new KtClip("h 0 1 21 23|l 0 1 -21 23|n 0 24|c 0 0|u 0 21|R 0 -2 4 0|L 0 0 -4 0|g 0 0|B 0 0 -46"),
-            rqBackA = new KtClip("h 0 1 21 23,.18 1 21 23,.24 -5 27 44,.34 -4 26 42,.5 15 11 8,.72 15 10 9,1.05 12 6 30|l 0 1 -21 23,.18 1 -21 23,.24 -5 -27 44,.34 -4 -26 42,.5 -3 -24 26,.72 0 -20 24,1.05 11 -6 28|n 0 24,.18 24,.24 -28,.36 -20,.5 34,.72 28,1.05 8"
-                + "|u 0 21,.24 25,.34 23,.46 0|c .4 0,.5 12,.72 11,1.05 3|R .36 -2 4 0,.48 -11 8 0|L .36 0 -4 0,.48 8 -8 0|g 0 0,.2 1|B 0 0 -46,.24 0 34,.5 0 0|e .22 1,.5 1,.62 0|E .22 1,.5 1,.62 0"),
-            rqRiteB = new KtClip("h 0 12 6 30,.14 16 20 46,.26 20 22 54,.35 9 2 33,.44 8 3 32,.54 21 9 38,.7 13 8 62,1 11 7 63|l 0 11 -6 28,.14 12 -12 22,.3 9 -17 16,.44 9 -17 18,.54 0 -20 22,.7 -3 -21 16,1 2 -20 11|n 0 8,.14 -6,.26 -14,.35 30,.44 32,.54 -14,.7 -18,1 -8"
+        static readonly KtClip rqRiteB = new KtClip("h 0 12 6 30,.14 16 20 46,.26 20 22 54,.35 9 2 33,.44 8 3 32,.54 21 9 38,.7 13 8 62,1 11 7 63|l 0 11 -6 28,.14 12 -12 22,.3 9 -17 16,.44 9 -17 18,.54 0 -20 22,.7 -3 -21 16,1 2 -20 11|n 0 8,.14 -6,.26 -14,.35 30,.44 32,.54 -14,.7 -18,1 -8"
                 + "|c 0 3,.24 9,1 11|w 0 0,.26 24,.35 -18,.44 -22,.54 16,.7 4|R .14 -12 8 0|L .14 9 -8 0|g 0 0,.3 .5,.38 1|e .3 0,.34 1,.72 1,.85 0|B .2 0 0,.4 0 -30,.58 0 30,1 0 26"),
             rqHangB = new KtClip("h 0 11 7 63,.16 7 20 40,.42 9 12 9|l 0 2 -20 11,.42 9 -12 9|n 0 -8,.14 -16,.42 42|c 0 11,.42 13|R 0 -12 8 0|L 0 9 -8 0|g 0 .6,.3 0|B 0 0 26,.42 0 -34"),
             rqBackB = new KtClip("h 0 9 12 9,.17 9 12 9,.24 -6 28 30,.34 -7 30 40,.56 -2 28 44,.85 12 6 30|l 0 9 -12 9,.17 9 -12 9,.24 -6 -28 30,.34 -7 -30 40,.56 -2 -28 44,.85 11 -6 28|n 0 42,.17 42,.24 -24,.36 -30,.56 -14,.85 8|c 0 13,.17 13,.3 4,.5 0,.85 3|u .17 0,.32 13,.5 11,.68 0"
@@ -94,15 +88,15 @@ namespace Arena
             if (!RqOn || p.Id != game.MyId || RqRite < 0f || RqHome > 1.1f)
                 return;
             KtClip c; float t;
-            if (RqHome >= 0f) { c = RqA ? rqBackA : rqBackB; t = RqHome; }
-            else if (RqOut >= 0f) { c = RqA ? rqHangA : rqHangB; t = RqOut; }
-            else { c = RqA ? rqRiteA : rqRiteB; t = RqRite; }
+            if (RqHome >= 0f) { c = rqBackB; t = RqHome; }
+            else if (RqOut >= 0f) { c = rqHangB; t = RqOut; }
+            else { c = rqRiteB; t = RqRite; }
             float over = RqHome >= 0f ? VbS(t, 0.85f, 1.1f) : 0f, into = RqHome < 0f && RqOut < 0f ? VbS(t, 0f, 0.07f) : 1f;
             for (int k = 0; k < KtN; k++) { float at = c.At(k, t, k == KtHand + 3 ? 0f : k >= KtFootR && k < KtCut ? v[k] : 0f); v[k] = Mathf.Lerp(Mathf.Lerp(v[k], at, into), v[k], over); }
             if (RqOut >= 0f && RqHome < 0f)  // (it hangs there, hardly moving)
             {
-                float s = Mathf.Sin(Sac.Now * 1.7f); v[KtSide] += 2.2f * s; v[KtUp] += RqA ? 0.8f * Mathf.Sin(Sac.Now * 2.3f) : 0f; v[KtHand] += 1.2f * s; v[KtLeft] += 1.2f * s;
-                float j = Mathf.Exp(-RqFeed() * 7f); v[KtLean] -= 11f * j; v[KtUp] += (RqA ? 2.5f : 0f) * j;
+                float s = Mathf.Sin(Sac.Now * 1.7f); v[KtSide] += 2.2f * s; v[KtHand] += 1.2f * s; v[KtLeft] += 1.2f * s;
+                float j = Mathf.Exp(-RqFeed() * 7f); v[KtLean] -= 11f * j;
             }
             b.K.Heads = over <= 0f; b.K.At = Sac.Now > 0f ? KtClock - 0.45f : b.K.At;
         }
@@ -124,91 +118,19 @@ namespace Arena
             if (!RqOn || RqRite < 0f) return;
             var p = game.Me;
             if (RqOut >= 0f && RqHome < 0f) RqLeft(p, t);
-            if (RqA) RqThings(t); else RqHeart(t);
+            RqHeart(t);
             if (RqOut < 0f) return;
             V2 at = Sac.Pos; float aim = Sac.Aim, size = Mathf.Lerp(0.35f, 1f, VbSpring(RqOut / 0.34f)), low = 0f, a = 1f;
             if (RqHome >= 0f)
             {
                 float u = RqHome / RqDive; if (u >= 1f) return; u = u * u; at = V2.Lerp(Sac.Last, Sac.Body, u); aim = (Sac.Body - Sac.Last).Length > 8f ? (Sac.Body - Sac.Last).Angle : Sac.LastAim; size = 1f - 0.55f * u; low = 18f * u;
             }
-            if (RqA) RqReaper(at, aim, size, low, a, t); else RqFiend(at, aim, size, low, a, t);
+            RqFiend(at, aim, size, low, a, t);
         }
 
         void RqSwing(out int no, out float s, out int side) { no = Sac.Swings.Count - 1; s = no < 0 ? 9f : Sac.Now - Sac.Swings[no].At; side = (no & 1) == 0 ? 1 : -1; }
         /// How far round the aim a swing is, `s` s into it, to `side` first: all of the 150 degrees in a sixth of a second, a little more after it.
         static float RqRound(float s, int side) { float u = Mathf.Clamp01(s / 0.17f); u = 1f - (1f - u) * (1f - u) * (1f - 0.35f * u); return side * Mathf.Lerp(1.45f, -1.35f, u) - side * 0.28f * VbS(s, 0.14f, 0.34f); }
-
-        // --- A: the Crimson Reaper ------------------------------------------------------------------------------------------------------
-
-        const float RqU = 1.55f;  // px a unit of its model
-
-        void RqReaper(V2 at, float aim, float size, float low, float alpha, float t)
-        {
-            float u = RqU * size; int mode = pvMode; PvFloor(); RqSwing(out int no, out float s, out int side);
-            if (MsThingBegin(FormThings + 0x310000, at, aim, u, VbHot, 84f, (int)(t * 60f) & 0xfffff, alpha, 0.7f * Mathf.Clamp01(1f - RqOut / 0.16f), 2f + low))
-            {
-                if (BmAb("RiteReaper"))
-                {
-                    V2 f = V2.FromAngle(aim); var vel = V3(Sac.Vel.Dot(f), Sac.Vel.Dot(new V2(-f.Y, f.X)), 0f) / 260f; if (RqHome >= 0f) vel = V3(2.2f, 0f, 0f);
-                    float w = 1f - VbS(s, 0.32f, 0.62f), phi = RqRound(s, side), bob = Mathf.Sin(t * 2.6f), rise = 1f - VbS(RqOut, 0.05f, 0.5f), thrust = RqHome >= 0f ? 1f : 0f; w *= 1f - thrust;
-                    bmRoot = BmBone.Root.Turn(V3(0f, 0f, 0f), 0.10f * vel.x, 0f, -0.10f * vel.y, V3(0f, 0f, 4f + 1.6f * bob));
-                    var hips = bmRoot.Turn(V3(0f, 0f, 21f), 0.16f * vel.x + 0.10f * w + 0.5f * thrust, 0.35f * phi * w, 0f);
-                    var chest = hips.Turn(V3(0f, 0f, 24f), 0.16f * vel.x + 0.16f * w - 0.35f * rise + 0.35f * thrust, 0.55f * phi * w, 0f);
-                    var head = chest.Turn(V3(0.6f, 0f, 41f), -0.15f * vel.x - 0.10f * w - 0.25f * rise - 0.5f * thrust, -0.55f * phi * w + 0.08f * Mathf.Sin(t * 1.3f), 0f);
-                    // the scythe: over the shoulder, or out level along the swing, its blade leading; it's turned over for the way back
-                    Vector3 rod0 = V3(-0.42f + 0.06f * bob, 0.34f, 1f).normalized, o0 = V3(0.75f, 0.35f, 0.35f).normalized, grip0 = V3(12f, 12.5f, 27f + bob);
-                    var d = V3(Mathf.Cos(phi), Mathf.Sin(phi), 0.03f); Vector3 o1 = V3(Mathf.Sin(phi), -Mathf.Cos(phi), 0f) * side; float over = VbS(s, 0.2f, 0.33f) * MathX.Pi; o1 = o1 * Mathf.Cos(over) + Vector3.forward * (Mathf.Sin(over));
-                    Vector3 grip1 = V3(2f, 0f, 27f) + d * 15.5f, rod = Vector3.Lerp(rod0, d, w).normalized, blade = Vector3.Lerp(o0, o1, w), grip = Vector3.Lerp(grip0, grip1, w), free = Vector3.Lerp(V3(13f, -12f, 25f - bob), grip1 - d * 11f, w);
-                    float raise = rise * (1f - w); rod = Vector3.Lerp(rod, V3(0.1f, 0.25f, 1f), raise).normalized; grip = Vector3.Lerp(grip, V3(5f, 19f, 46f), raise); free = Vector3.Lerp(free, V3(6f, -20f, 44f), raise); blade = Vector3.Lerp(blade, V3(0.5f, -1f, 0f), raise);
-                    if (thrust > 0f) { rod = V3(-1f, 0.2f, 0.25f).normalized; blade = V3(0f, 1f, 0.3f); grip = V3(10f, 13f, 24f); free = V3(24f, -6f, 30f); }
-                    blade = (blade - rod * Vector3.Dot(blade, rod)).normalized;
-                    BmCloth("shroud", hips, V3(0f, 0f, 29f), V3(-15f * vel.x - 5f * w, -15f * vel.y + 9f * side * w * VbS(0.3f - s, 0f, 0.3f), 2f * Mathf.Abs(vel.x)), 1.5f + 1.1f * w, t, 1f + 0.16f * w + 0.3f * rise, 0.85f);
-                    BmHang("chest", chest); BmCloth("mantle", chest, V3(0f, 0f, 35f), V3(-5f * vel.x, -5f * vel.y, 1.5f), 0.8f + 0.6f * w, t, 1f + 0.1f * w, 0.35f, 0f, 1f);
-                    for (int k = -1; k <= 1; k += 2)
-                    {
-                        bool holds = k > 0; Vector3 sh = chest.At(V3(0f, k * 12f, 35.5f)), to = bmRoot.At(holds ? grip : free); to = BmSleeve("sleeve", sh, to, bmRoot.Way(V3(-0.6f, k * 0.8f, -0.9f)), out Vector3 end);
-                        var r = bmRoot.Way(rod); BmFist("grip", to, end, r, k, 0.4f); if (!holds) continue;
-                        Vector3 o = bmRoot.Way(blade); o = (o - r * Vector3.Dot(o, r)).normalized; bmHot = RqHot.WithAlpha(0.35f * w * Mathf.Clamp01(1f - s / 0.25f)); BmHang("scythe", new BmBone { O = to + end * 3.2f, X = Vector3.Cross(r, o), Y = -o, Z = r }, 0.3f); bmHot = default(Rgba);
-                    }
-                    BmHang("hood", head, 0.3f); BmHang("skull", head, 0.5f); BmHang("jaw", head.Turn(V3(1.5f, 0f, 40.8f), 0.14f + 0.34f * w + 0.5f * rise), 0.4f);
-                    for (int i = 0; i < 10; i++)  // its halo: a blade lit for each kill
-                    {
-                        float fed = RqFed(i), lit = VbS(fed, 0f, 0.15f), g = (i - 4.5f) * 0.3f, big = (0.72f + 0.38f * VbSpring(fed / 0.3f)) * VbSpring((RqOut - 0.12f - 0.03f * i) / 0.3f); if (big < 0.05f) continue;
-                        var way = V3(-0.28f, Mathf.Sin(g), Mathf.Cos(g)).normalized; var on = BmBone.Along(head.At(V3(-6.5f, 0f, 44f) + way * (11.5f + 0.5f * Mathf.Sin(t * 3f + i))), head.Way(way), head.Way(V3(0f, Mathf.Cos(g), -Mathf.Sin(g))));
-                        bmTint = Rgba.White.Mix(new Rgba(0.34f, 0.26f, 0.28f), 1f - lit); bmHot = RqGold.WithAlpha(lit * (0.55f + 0.45f * Mathf.Exp(-4f * Mathf.Max(0f, fed)))); BmHang("ray", on, 0.2f, big);
-                    }
-                    bmTint = Rgba.White; bmHot = default(Rgba);
-                }
-                MsThingEnd();
-            }
-            FormDone(at, mode);
-        }
-
-        /// What stands round the body: the ten candles, and the thorns that hold it up.
-        void RqThings(float t)
-        {
-            int mode = pvMode; PvFloor(); float gone = VbS(RqHome, 0.5f, 1.0f);
-            if (MsThingBegin(FormThings + 0x320000, Sac.Body, 0f, 1f, VbHot, 84f, (int)(t * 60f) & 0xfffff, 1f, 0f, 0f))
-            {
-                if (BmAb("RiteReaper"))
-                {
-                    for (int i = 0; i < 10; i++)
-                    {
-                        float up = VbSpring((RqRite - 0.14f - 0.035f * i) / 0.22f) * (1f - gone); if (up < 0.04f) continue;
-                        V2 o = RqSpot(i, RqRing) - Sac.Body; float fed = VbSpring(RqFed(i) / 0.3f); bmHot = RqHot.WithAlpha(0.35f * VbS(RqFed(i), 0f, 0.2f));
-                        var b = BmBone.Root.Turn(Vector3.zero, 0f, i * 2.3f); AbPut("candle", V3(o.X, o.Y, 0f), b.X * 1.25f, b.Y * 1.25f, b.Z * (up * (1.0f + 0.75f * fed)));
-                    }
-                    bmHot = default(Rgba);
-                    for (int i = 0; i < 13 && RqHome < RqDive; i++)
-                    {
-                        bool high = i < 5; float g = high ? i * MathX.Tau / 5f + 0.3f : (i - 5) * MathX.Tau / 8f + 0.1f, up = VbSpring((RqRite - 0.74f - 0.012f * i) / 0.13f), r = high ? 15f : 25f, tall = high ? 2.15f : 1.15f + 0.35f * Mathf.Sin(i * 5f); if (up < 0.04f) continue;
-                        Vector3 inw = V3(-Mathf.Cos(g), -Mathf.Sin(g), 0f), side = V3(-inw.y, inw.x, 0f); AbPut("thorn", V3(Mathf.Cos(g) * r, Mathf.Sin(g) * r, 0f), (high ? inw : inw * -0.9f) * 1.7f, (high ? side : side * -1f) * 1.7f, Vector3.forward * (tall * up));
-                    }
-                }
-                MsThingEnd();
-            }
-            FormDone(Sac.Body, mode);
-        }
 
         // --- B: the Heartless ------------------------------------------------------------------------------------------------------------
 
@@ -270,30 +192,14 @@ namespace Arena
             if (!RqOn || RqRite < 0f) return;
             float gone = VbS(RqHome, 0.45f, 1.1f), a = 1f - gone; V2 o = Sac.Body; VbPlain(); vbT = RqRite; if (a <= 0f) return;
             if (RqOut >= 0f && RqHome < 0f) RqCord(o, Sac.Pos, a);
-            if (RqA) RqSigilA(o, a); else RqSigilB(o, a);
-            if (!RqA) RqScratches();
+            RqSigilB(o, a);
+            RqScratches();
             VbPlain();
         }
 
         /// A line cut in the floor: dark, its edges wet, hot down its middle while it's fresh.
         void RqCut(V2 p, V2 q, float w, float hot, float a) { Line(p, q, w * 2.1f, RqDark.WithAlpha(0.85f * a)); Line(p, q, w, VbMid.Mix(VbDeep, 0.25f).Mix(RqHot, hot).WithAlpha(a)); if (hot > 0.25f) Line(p, q, w * 0.35f, VbPale.WithAlpha(hot * a)); }
         void RqCutRing(V2 o, float r, float w, float k, float hot, float a, float start = -MathX.Pi / 2f) { int n = 64; for (int i = 0; i < n * k; i++) { float g = start + MathX.Tau * i / n, h = start + MathX.Tau * Mathf.Min(i + 1, n * k) / n; RqCut(o + V2.FromAngle(g) * r, o + V2.FromAngle(h) * r, w, Mathf.Clamp01(hot + 0.9f * Mathf.Clamp01(1f - (n * k - i) / 9f) * (k < 1f ? 1f : 0f)), a); } }
-
-        /// The star in its two rings, cut from point to point, the blood pooled in it; the outer ring burns down with the time left.
-        void RqSigilA(V2 o, float a)
-        {
-            float t = RqRite, cool = 1f - VbS(t, 0.6f, 1.3f), pulse = 0.14f + 0.10f * Mathf.Sin(Sac.Now * 3f) + 0.5f * Mathf.Exp(-5f * RqFeed()) + 0.3f * RqFull(), hot = Mathf.Max(0.9f * cool, pulse); if (RqHome >= 0f) hot = Mathf.Lerp(1f, 0.2f, VbS(RqHome, 0.2f, 0.8f));
-            GlowDisc(o, 105f, VbGlowC, (0.20f + 0.22f * hot) * a * Mathf.Clamp01(t / 0.2f)); VbPool(Vector3.zero + Rq3(o, 0f), 30f, 0.72f, 99f);
-            RqCutRing(o, 46f, 2.2f, Mathf.Clamp01(t / 0.3f), hot, a); RqCutRing(o, 40f, 1.1f, Mathf.Clamp01((t - 0.08f) / 0.3f), hot, a);
-            for (int j = 0; j < 5; j++) { float k = Mathf.Clamp01((t - 0.18f) / 0.3f * 5f - j); if (k <= 0f) break; V2 p = o + V2.FromAngle(-MathX.Pi / 2f + (j * 2 % 5) * MathX.Tau / 5f) * 46f, q = o + V2.FromAngle(-MathX.Pi / 2f + ((j + 1) * 2 % 5) * MathX.Tau / 5f) * 46f; RqCut(p, V2.Lerp(p, q, k), 2f, hot, a); }
-            for (int i = 0; i < 20; i++)  // the letters between its rings
-            {
-                float k = Mathf.Clamp01((t - 0.25f - 0.012f * i) / 0.1f); if (k <= 0f) continue; float g = (i + 0.5f) * MathX.Tau / 20f; V2 c = o + V2.FromAngle(g) * 71f, x = V2.FromAngle(g + MathX.Pi / 2f), y = V2.FromAngle(g); int z = i * 7 % 4; Rgba ink = VbMid.Mix(RqHot, hot).WithAlpha(0.8f * a * k);
-                Line(c - y * 3.4f, c + y * 3.4f, 1.3f, ink); if (z != 1) Line(c + y * 3.4f, c + x * 2.8f + y * 0.6f, 1.2f, ink); if (z != 2) Line(c - y * 0.4f, c - x * 2.8f - y * 2.8f, 1.2f, ink); if (z == 3) Line(c - x * 2.4f + y * 1.4f, c + x * 2.4f + y * 1.4f, 1.1f, ink);
-            }
-            for (int i = 0; i < 10; i++) { float fed = VbS(RqFed(i), 0f, 0.25f); if (fed > 0f) { V2 p = RqSpot(i, RqRing); RqCut(RqSpot(i, 46f), p, 2f * fed, 0.7f * fed, a); GlowDisc(p, 26f, RqGold, 0.5f * fed * a); } }
-            RqTime(o, 80f, Mathf.Clamp01((t - 0.35f) / 0.4f), a);
-        }
 
         /// The time left: a ring of fire that burns back from its end.
         void RqTime(V2 o, float r, float k, float a)
@@ -347,7 +253,7 @@ namespace Arena
         {
             if (!RqOn || RqRite < 0f) return;
             VbPlain(); float t = RqRite; V2 o = Sac.Body; vbT = t;
-            if (RqA) RqAirA(o, t, glow); else RqAirB(o, t, glow);
+            RqAirB(o, t, glow);
             VbPlain();
             for (int i = 0; i < Sac.Swings.Count; i++) RqSlash(i, glow);
             for (int i = 0; i < Sac.Kills.Count; i++) RqKill(i, glow);
@@ -362,19 +268,13 @@ namespace Arena
             VbPlain();
         }
 
-        /// A swing: a torn sheet of blood behind the scythe's edge; or the claws' four, one over the other.
+        /// A swing: a torn sheet of blood behind the four claws, one over the other.
         void RqSlash(int k, bool glow)
         {
             var w = Sac.Swings[k]; float s = Sac.Now - w.At; if (s > 0.5f || RqHome >= 0f) return; int side = (k & 1) == 0 ? 1 : -1; bool last = k == Sac.Swings.Count - 1;
             vbT = s; V2 c = w.Pos + Sac.Vel * (last ? Mathf.Min(s, 0.17f) * 0.6f : 0f);
             Func<float, float, float, Vector3> at = (q, r, z) => { float g = w.Ang + RqRound(q, side); return Rq3(c + V2.FromAngle(g) * r, z); };
-            if (RqA)
-            {
-                VbSheet(q => at(q, 38f, 43f), q => at(q, 72f, 46f), 0.01f, 0.18f, 0.24f, glow); VbSheet(q => at(q - 0.012f, 52f, 38f), q => at(q - 0.012f, 70f, 52f), 0.02f, 0.18f, 0.16f, glow);
-                if (s < 0.3f) { float h = Mathf.Min(s, 0.17f), b = Mathf.Max(0f, s - 0.1f - 0.1f * Mathf.Clamp01((s - 0.17f) / 0.1f) * 0f); b = Mathf.Min(h, b); if (h - b > 0.01f) { EfAir(); if (glow) for (int i = 0; i < 6; i++) VbPuff(at(Mathf.Lerp(b, h, i / 5f), 68f, 46f), 15f, VbGlowC.WithAlpha(0.4f)); else VbTube(u => at(Mathf.Lerp(b, h, u), 71f, 46f), u => 3.6f * Mathf.Sin(MathX.Pi * Mathf.Pow(Mathf.Clamp01(u), 1.7f)) + 0.2f, 18, 7, VbHot, VbPale); EfEnd(); } }
-            }
-            else
-                for (int j = 0; j < 4; j++) { float r = 46f + 8f * j, z = 62f - 9f * j, lag = 0.007f * Mathf.Abs(j - 1.5f); VbSheet(q => at(q - lag, r - 5f, z - 26f * Mathf.Clamp01(q / 0.17f) + 5f), q => at(q - lag, r + 4f, z - 26f * Mathf.Clamp01(q / 0.17f)), 0.01f, 0.18f, 0.2f, glow); }
+            for (int j = 0; j < 4; j++) { float r = 46f + 8f * j, z = 62f - 9f * j, lag = 0.007f * Mathf.Abs(j - 1.5f); VbSheet(q => at(q - lag, r - 5f, z - 26f * Mathf.Clamp01(q / 0.17f) + 5f), q => at(q - lag, r + 4f, z - 26f * Mathf.Clamp01(q / 0.17f)), 0.01f, 0.18f, 0.2f, glow); }
             if (!glow && s > 0.05f) { EfAir(); float a1 = w.Ang + RqRound(0.15f, side); for (int i = 0; i < 12; i++) { float born = 0.03f + 0.012f * i, age = s - born; if (age < 0f || age > 0.34f) continue; float g = w.Ang + RqRound(born, side); V2 d = V2.FromAngle(g), x = new V2(-d.Y, d.X) * -side; V2 p = c + d * (62f + 70f * age * VbRand(i)) + x * (210f * age * (0.5f + 0.5f * VbRand(i + 9))); VbBall(Rq3(p, 46f + 40f * age * VbRand(i + 3) - 210f * age * age), 1.4f + 2f * VbRand(i + 30), VbMid); } EfEnd(); }
         }
 
@@ -383,46 +283,19 @@ namespace Arena
         {
             var k = Sac.Kills[i]; float s = Sac.Now - k.At; if (s > 1.1f || i >= 10 && s > 0.6f) return; vbT = s; Vector3 a = Rq3(k.Pos, 24f);
             VbFlash(a, 34f, 0f, glow); if (!glow) ImHit(a, 15f, s, i * 7 + 3); 
-            int n = Mathf.Min(i, 9); float lift = 46f + 22f * VbRand(i + 5); Vector3 b = RqA ? Rq3(RqSpot(n, RqRing), 17f) : RqHeartAt(out _), m = (a + b) * 0.5f + new Vector3(0f, 0f, lift); V2 x = (VbXY(b) - k.Pos); x = x.Length < 1f ? V2.Zero : new V2(-x.Y, x.X).Normalized(); m += Rq3(x * (40f * (VbRand(i + 2) - 0.5f)), 0f);
+            int n = Mathf.Min(i, 9); float lift = 46f + 22f * VbRand(i + 5); Vector3 b = RqHeartAt(out _), m = (a + b) * 0.5f + new Vector3(0f, 0f, lift); V2 x = (VbXY(b) - k.Pos); x = x.Length < 1f ? V2.Zero : new V2(-x.Y, x.X).Normalized(); m += Rq3(x * (40f * (VbRand(i + 2) - 0.5f)), 0f);
             Func<float, Vector3> way = u => Vector3.Lerp(Vector3.Lerp(a, m, u), Vector3.Lerp(m, b, u), u) + Rq3(x * (4f * Mathf.Sin(u * 14f - s * 16f) * Mathf.Sin(MathX.Pi * u)), 0f);
-            float h = VbS(s, 0.02f, RqFly), l = VbS(s, RqFly * (RqA ? 0.42f : 0.8f), RqFly + 0.22f); if (h - l > 0.01f)
+            float h = VbS(s, 0.02f, RqFly), l = VbS(s, RqFly * 0.8f, RqFly + 0.22f); if (h - l > 0.01f)
             {
                 EfAir(); if (glow) { for (int j = 0; j < 7; j++) VbPuff(way(Mathf.Lerp(l, h, j / 6f)), 10f + (j == 6 ? 12f : 0f), (j == 6 ? RqGold : VbGlowC).WithAlpha(0.30f)); }
                 else
                 {
-                    VbTube(u => way(Mathf.Lerp(l, h, u)), u => 0.5f + (RqA ? 4.6f * Mathf.Pow(u, 1.3f) : 2.4f + 2.6f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(u * 9.4f - s * 30f)), 3f)) * (1f - 0.3f * Mathf.Sin(u * 20f)), 22, 8, VbDeep, VbMid); VbBall(way(h), RqA ? 7f : 6f, VbHot); VbBall(way(h) + new Vector3(0f, 0f, 2f), 3f, VbPale);
+                    VbTube(u => way(Mathf.Lerp(l, h, u)), u => 0.5f + (2.4f + 2.6f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(u * 9.4f - s * 30f)), 3f)) * (1f - 0.3f * Mathf.Sin(u * 20f)), 22, 8, VbDeep, VbMid); VbBall(way(h), 6f, VbHot); VbBall(way(h) + new Vector3(0f, 0f, 2f), 3f, VbPale);
                     for (int j = 0; j < 9; j++) { float u = Mathf.Lerp(l, h, VbRand(j + i)); VbBall(way(u) + new Vector3(VbRand(j) - 0.5f, VbRand(j + 20) - 0.5f, VbRand(j + 40) - 0.5f) * 20f, 1.2f + 1.8f * VbRand(j + 60), VbMid); }
                 }
                 EfEnd();
             }
-            if (i < 10 && s > RqFly) { vbT = s; if (RqA) { VbFlash(b, 26f, RqFly, glow); } else VbFlash(b, 34f, RqFly, glow); }
-        }
-
-        void RqAirA(V2 o, float t, bool glow)
-        {
-            float home = RqHome, k; EfAir();
-            for (int i = 0; i < 10; i++)  // the candles' flames: lit in the rite, blown out as he dies, lit again a kill at a time
-            {
-                float lit = VbS(t, 0.24f + 0.035f * i, 0.34f + 0.035f * i) * (1f - VbS(RqOut, 0.02f, 0.14f)), fed = RqFed(i) >= 0f ? VbSpring(RqFed(i) / 0.25f) : 0f, burst = home >= 0f ? Mathf.Exp(-5f * Mathf.Max(0f, home - RqDive)) : 0f; k = Mathf.Max(lit * 0.75f, fed * 1.15f) * (1f - VbS(home, 0.35f, 0.8f)) * (1f + 1.1f * (home >= RqDive ? burst : 0f));
-                if (k < 0.04f) { if (!glow && RqOut > 0f && RqOut < 0.9f) { V2 sm = RqSpot(i, RqRing); for (int j = 0; j < 3; j++) EfPuff(sm + new V2(3f * Mathf.Sin(RqOut * 7f + j), 0f), 18f + 30f * RqOut + 7f * j, 2.6f + 4f * RqOut, new Rgba(0.35f, 0.25f, 0.27f, 0.3f * (1f - RqOut / 0.9f))); } continue; }
-                V2 c = RqSpot(i, RqRing); float z = 15f + 12f * Mathf.Min(1f, fed); if (glow) EfPuff(c, z + 8f, 24f * k, (fed > 0f ? RqGold : RqHot).WithAlpha(0.42f)); else { EfFlame(c, z, 5.5f * k, 20f * k, fed > 0f ? VbPale.Mix(RqGold, 0.5f) : RqGold, VbHot, Sac.Now * 1.3f, i * 1.7f); }
-            }
-            EfEnd();
-            if (t < 0.5f) { EfAir(); VbDraw(Rq3(o, 8f), 120f, Mathf.Clamp01(t / 0.5f), glow); EfEnd(); }
-            if (t > 0.3f && RqOut < 0f && !glow) { EfAir(); for (int j = 0; j < 4; j++) { int q = j; float h = RqUp((t - 0.3f) / 0.4f); VbTube(u => { float g = u * 5.2f + q * MathX.Tau / 4f - t * 7f, r = 27f - 13f * u; return Rq3(o + V2.FromAngle(g) * r, 3f + 74f * u * h); }, u => 3.4f * h * (1f - 0.9f * u), 22, 6, VbDeep, VbMid); } EfEnd(); }  // (blood winds up round him, lifts him)
-            vbT = t; VbFlash(Rq3(o, 48f), 46f, 0.78f, glow); VbCrown(Rq3(o, 0f), 34f, 42f, 0.76f, glow); VbPlain();
-            if (!glow && t > 0.78f && t < 1.6f) SvSpray(Rq3(o, 52f), 0f, 6.3f, 150f, t - 0.79f, 22, 5, 2.6f);
-            if (RqOut >= 0f) { vbT = RqOut; VbFlash(Rq3(o, 60f), 70f, 0f, glow); VbRipple(Rq3(o, 0f), 120f, 0f, glow); VbCrown(Rq3(o, 0f), 40f, 40f, 0f, glow); VbPlain(); for (int i = 0; i < 8; i++) BglJet(Rq3(o + V2.FromAngle(i * 0.785f) * 30f, 0f), Rq3(V2.FromAngle(i * 0.785f) * 30f, 0f), 40f + 30f * VbRand(i), 6f, 0.01f * i, 0.4f, glow); }
-            if (RqOut >= 0f && home < 0f) RqDrips(o, 0f, glow);
-            if (home >= RqDive - 0.02f) RqReturn(o, home - RqDive, glow);
-        }
-
-        /// What runs off him onto the sigil.
-        void RqDrips(V2 o, float z0, bool glow)
-        {
-            if (glow) return; EfAir();
-            for (int i = 0; i < 7; i++) { float u = Mathf.Repeat(Sac.Now * 1.1f + i * 0.37f, 1f), g = i * 2.4f; V2 p = o + V2.FromAngle(g) * (6f + 9f * VbRand(i)); float z = 44f * (1f - u * u); VbTube(v => Rq3(p, z + 7f * v), v => 1.5f * (1f - v) + 0.2f, 3, 5, VbDeep, VbMid); }
-            EfEnd();
+            if (i < 10 && s > RqFly) { vbT = s; VbFlash(b, 34f, RqFly, glow); }
         }
 
         /// Spirit and body, one again: the thorns burst, the blood goes up in a crown and comes down.
@@ -430,8 +303,7 @@ namespace Arena
         {
             if (s < 0f || s > 1f) return; vbT = s; float big = 0.75f + 0.45f * RqFull(); VbFlash(Rq3(o, 46f), 92f * big, 0f, glow); VbRipple(Rq3(o, 0f), 150f * big, 0.01f, glow); VbCrown(Rq3(o, 0f), 50f * big, 44f * big, 0f, glow); VbPlain(); 
             for (int i = 0; i < 10; i++) BglJet(Rq3(o + V2.FromAngle(i * MathX.Tau / 10f) * 42f, 0f), Rq3(V2.FromAngle(i * MathX.Tau / 10f) * 46f, 0f), (46f + 44f * VbRand(i)) * big, 6f, 0.008f * i, 0.45f, glow);
-            if (glow) return; SvSpray(Rq3(o, 40f), 0f, 6.3f, 230f, s, 30, 9, 3.2f); if (!RqA || s > 0.5f) return;
-            EfAir(); for (int i = 0; i < 16; i++) { float g = i * 2.4f; Vector3 d = Rq3(V2.FromAngle(g) * (150f + 130f * VbRand(i)), 90f + 130f * VbRand(i + 4)), p = Rq3(o, 30f) + d * s - new Vector3(0f, 0f, 420f * s * s), ax = new Vector3(Mathf.Sin(s * 21f + i), Mathf.Cos(s * 17f + i), Mathf.Sin(s * 13f + i * 2f)).normalized; if (p.z < 1f) continue; float l = 8f + 7f * VbRand(i + 8); VbTube(u => p + ax * (l * (u - 0.5f)), u => 2.8f * (1f - u) + 0.1f, 4, 5, VbDeep, VbMid.Mix(VbPale, 0.15f)); } EfEnd();
+            if (glow) return; SvSpray(Rq3(o, 40f), 0f, 6.3f, 230f, s, 30, 9, 3.2f);
         }
 
         void RqAirB(V2 o, float t, bool glow)

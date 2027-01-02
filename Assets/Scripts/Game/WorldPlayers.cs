@@ -140,7 +140,7 @@ namespace Arena
                     DrawHuskMark(p, ds);
                 FootEnd();
             }
-            else if (!(Ef3D && GolemStanding(p)))  // (it would sit on the Blood Golem's belly)
+            else if (!(Ef3D && (GolemStanding(p) || CrpMade && SacSpiritShown(p))))  // (it would sit on the Blood Golem's belly; nothing can hit the Crimson Reaper)
             {
                 Circle(p.Disp, p.Def.HitR * 0.3f, col, 10);  // (the white hitbox ring round it was removed: it hid the heads)
             }

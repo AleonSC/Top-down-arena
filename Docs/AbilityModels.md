@@ -131,7 +131,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Blood Wall (the hands that come out of it) | Tank | built in code | `BloodWall` |
 | Bloodbath (ult) | Tank | effect | - |
 | Exsanguinate | Tank | effect | - |
-| Sacrificial Ritual (ult) | Tank | built in code | `BloodHeart` |
+| Sacrificial Ritual (ult) | Tank | its own (`Docs/SacrificialRitualRework.md`) | `RiteReaper` |
 | Vein Tithe (ult) | Tank | effect | `BloodHeart` |
 | Blood Freeze | Healer | effect | - |
 | Blood Garden (ult) | Healer | built in code | `BloodSapling` |

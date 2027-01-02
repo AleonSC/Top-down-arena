@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Sacrificial Ritual's look (Core/SacrificialRitual.cs; Docs/Mockups/sacrificial-ritual.html, look Bloodmist, claws B Scythe),
+    /// Sacrificial Ritual's look from above, and in the 3D view without its model (there it is Views/Models/CrimsonReaper.cs); rules in Core/SacrificialRitual.cs,
     /// drawn from the replicated Player.SacT, SacAge, SacBody and SacKills, and FxKind.SacScythe:
     ///   - under the bodies (DrawSacrificeUnder): the pentagram bleeding onto the floor, the five spikes closing in and the death's
     ///     flash; then the sigil held faint under your body (grey, fallen in a pool), a thin cord to the spirit, a ring of the time
@@ -30,8 +30,8 @@ namespace Arena
         /// The sigil, the spikes and the flash in the rite; the body, the cord, the time ring and the pips while you're the spirit.
         void DrawSacrificeUnder(Player p, float t)
         {
-            if (!Game.SacOn(p))
-                return;
+            if (!Game.SacOn(p) || CrpMade)
+                return;  // (CrpFloor, CrpThings)
             float age = p.SacAge;
             bool rite = age < Game.SacRite;
             V2 at = rite ? p.Disp : p.SacBody;
@@ -106,6 +106,11 @@ namespace Arena
         /// The blood spirit, in place of the model: drops swirling round a beating heart, trailing as it moves.
         void DrawSacSpirit(Player p, float t, float alpha)
         {
+            if (CrpMade)
+            {
+                CrpSpirit(p, alpha);
+                return;
+            }
             if (t != sacClock)  // the spirits' velocities, once a frame (the trail)
             {
                 float dt = sacClock < 0f ? 0f : Mathf.Clamp(t - sacClock, 0f, 0.05f);
@@ -169,6 +174,8 @@ namespace Arena
         /// FxKind.SacScythe: Pos where the spirit swung, Pos2 (aim, owner), Radius the reach. One crescent sweeping across the aim.
         void DrawSacScytheFx(Effect fx)
         {
+            if (CrpMade && fxOn)
+                return;  // (CrpSlash)
             float age = fx.T, swing = 0.16f;
             float k = SacEase(age / swing), fade = 1f - Mathf.Clamp01((age - swing) / Mathf.Max(0.01f, fx.Dur - swing));
             if (fade <= 0f || k <= 0f)

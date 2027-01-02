@@ -306,7 +306,7 @@ namespace Arena
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
-            sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
+            sacLast.Clear(); sacVel.Clear(); crpRites.Clear();  // SacrificialRitualLook.cs, CrimsonReaper.cs
             rainRings.Clear();  // SanguineRainLook.cs
             sbTrails.Clear(); sbViews.Clear();  // SenbonSeekersLook.cs
             scmFracSeen.Clear(); scmHurtAt.Clear();  // ShadowCloneMedicsLook.cs

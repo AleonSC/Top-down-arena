@@ -43,6 +43,8 @@ namespace Arena
                 clear = Mathf.Max(clear, Game.ArmR + 8f);  // the Armadillo's ball (IronArmadilloLook.cs)
             if (Ef3D && GolemStanding(p))
                 clear = Mathf.Max(clear, 190f * VbS(p.GolAge, Game.GolGather, Game.GolGather + 0.3f));  // the Blood Golem's horns (Models/BloodGolemMoves.cs)
+            if (CrpMade && SacSpiritShown(p))
+                clear = Mathf.Max(clear, 128f * VbS(p.SacAge, Game.SacRite, Game.SacRite + 0.3f));  // the Crimson Reaper's halo (Models/CrimsonReaper.cs)
             return clear;
         }
 

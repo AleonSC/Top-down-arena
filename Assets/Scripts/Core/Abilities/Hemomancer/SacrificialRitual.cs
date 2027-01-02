@@ -16,7 +16,7 @@ namespace Arena
     ///     stored health (up to full), or with 1 HP if you got no kills. Ending during the rite does nothing (you never died).
     /// You can't go down while it's on (DownIfDead). Claw damage scales by your damage.
     /// Replicated: Player.SacT (time left, 0 = off) and, while on, SacAge (since the cast), SacBody and SacKills.
-    /// Drawn by Game/SacrificialRitualLook.cs.
+    /// Drawn by Game/Views/Models/CrimsonReaper.cs in the 3D view, Game/SacrificialRitualLook.cs from above.
     public partial class Game
     {
         public const float SacRite = 1f, SacTime = 10f, SacTimeMastered = 12f;

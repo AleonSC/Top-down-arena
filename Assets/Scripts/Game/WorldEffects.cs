@@ -202,7 +202,7 @@ namespace Arena
             d[(int)FxKind.BurrowSnap] = (fx, f, t) => DrawBurrowSnapFx(fx);  // BurrowerLook.cs
             d[(int)FxKind.ShellPop] = (fx, f, t) => DrawShellPopFx(fx, f);
             d[(int)FxKind.MartyrCast] = (fx, f, t) => DrawMartyrFx(fx, f);  // MartyrLook.cs
-            d[(int)FxKind.Drain] = (fx, f, t) => DrawDrainFx(fx, f);
+            d[(int)FxKind.Drain] = (fx, f, t) => { if (!CrpFx(fx)) DrawDrainFx(fx, f); };  // (Sacrificial Ritual's kills: Views/Models/CrimsonReaper.cs)
             d[(int)FxKind.BloodSeed] = (fx, f, t) => DrawBloodSeedFx(fx, f);  // BloodGardenLook.cs
             d[(int)FxKind.DebtCoin] = (fx, f, t) => DrawDebtCoinFx(fx, f);  // BloodDebtLook.cs
             d[(int)FxKind.DebtSettle] = (fx, f, t) => DrawDebtSettleFx(fx, f);  // BloodDebtLook.cs (its stamp is on the HUD)
@@ -353,6 +353,8 @@ namespace Arena
                 DrawGlacialTomb(fx);  // GlacialTombLook.cs
                 return;
             }
+            if (CrpFx(fx))
+                return;  // (Sacrificial Ritual's: Views/Models/CrimsonReaper.cs)
             if (HgRing(fx))
                 return;  // (a Blood Totem planted: HeartgripLook.cs)
             if (IsLifelinePlain(fx))
