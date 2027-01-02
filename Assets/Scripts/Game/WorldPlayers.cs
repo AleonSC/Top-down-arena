@@ -58,7 +58,7 @@ namespace Arena
             }
             else
             {
-                if (!SacSpiritShown(p))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs)
+                if (!SacSpiritShown(p) && !(Ef3D && GolemStanding(p)))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs; the Blood Golem stands in its pool)
                 {
                     FootBegin();
                     if (Pv3D && !preview && p.Id == game.MyId)
@@ -140,7 +140,7 @@ namespace Arena
                     DrawHuskMark(p, ds);
                 FootEnd();
             }
-            else
+            else if (!(Ef3D && GolemStanding(p)))  // (it would sit on the Blood Golem's belly)
             {
                 Circle(p.Disp, p.Def.HitR * 0.3f, col, 10);  // (the white hitbox ring round it was removed: it hid the heads)
             }

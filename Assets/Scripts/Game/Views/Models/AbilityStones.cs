@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The abilities' living stone and shaped blood, made in Blender (AbilityBlender.cs, whose switch they share; Tools/Blender/stones.py), with the poses,
-    /// sizes and tells of the figures they stand in for: the golems and the Stone Colossus, Rock Gloves, the rocks that fall; the Blood Golem, the
+    /// sizes and tells of the figures they stand in for: the golems and the Stone Colossus, Rock Gloves, the rocks that fall; the
     /// hearts, the ravager's legs, the garden's saplings, the Clot Crystals, the Blood Wall and Crimson Harvest's ball.
     public partial class ArenaApp
     {
@@ -178,45 +178,6 @@ namespace Arena
             bmHot = default(Rgba);
             if (drop >= 1f)
                 BmHang("rubble", BmBone.Root);
-        }
-
-        // --- The Blood Golem --------------------------------------------------------------------------------------------
-
-        /// The Hemomancer's Blood Golem (MsBloodGolemForm's own clocks): darker the more coats it wears, its heart bare in its chest.
-        void BmBloodGolem(Player p, float coats, float t)
-        {
-            float worn = Mathf.Clamp01(coats / Game.GolCoatsMax), b = Mathf.Sin(t * 2.6f) * 0.7f, beat = 1f + 0.22f * Mathf.Max(0f, Mathf.Sin(t * 9f)), tone = 1.16f - 0.42f * worn;
-            int no = Game.GolPunchNo(p);
-            float swing = p.GolPunch - no;
-            bool slam = Game.GolIsSlam(no) && swing > 0f;
-            float ext = swing <= 0f ? 0f : swing < 0.2f ? swing / 0.2f : 1f - (swing - 0.2f) / 0.8f, rear = slam ? (swing < 0.1f ? swing / 0.1f : swing < 0.2f ? 1f - (swing - 0.1f) / 0.1f : 0f) : 0f, down = slam ? (swing < 0.1f ? 0f : swing < 0.2f ? (swing - 0.1f) / 0.1f : 1f - GolEase((swing - 0.2f) / 0.8f)) : 0f;
-            int with = no % 2 == 1 ? -1 : 1;
-            bmTint = new Rgba(tone, tone, tone);
-            var body = BmBone.Root.Turn(V3(0f, 0f, 22f), slam ? 0.42f * down - 0.18f * rear : 0.14f * ext, slam ? 0f : -with * 0.30f * ext, 0.03f * Mathf.Sin(t * 1.7f), V3(slam ? 3f * down : 1.5f * ext, 0f, b - 2.6f * down));
-            BmHang("body", body, 0f, 1f + 0.05f * worn);
-            BmHang("head", body.Turn(V3(1f, 0f, 43f), -0.6f * (slam ? 0.42f * down - 0.18f * rear : 0.14f * ext), slam ? 0f : with * 0.24f * ext, 0.03f * Mathf.Sin(t * 1.3f + 1f)), 0.5f);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                BmBone leg = BmBone.Root.Turn(V3(0f, s * 9f, 0f), 0.02f * Mathf.Sin(t * 2.6f + s), 0f, 0.03f * Mathf.Sin(t * 1.7f));
-                BmHang("leg", s > 0 ? leg : leg.Mirror());
-                bool mine = slam || swing > 0f && with == s;
-                Vector3 rest = V3(9f, s * 21f, 14f + b + Mathf.Sin(t * 2.6f + s) * 0.8f), hand = rest, high = V3(5f, s * 10f, 58f), low = V3(28f, s * 8f, 6.6f);
-                if (mine && slam)
-                    hand = swing < 0.1f ? Vector3.Lerp(rest, high, swing / 0.1f) : swing < 0.2f ? Vector3.Lerp(high, low, (swing - 0.1f) / 0.1f) : Vector3.Lerp(low, rest, GolEase((swing - 0.2f) / 0.8f));
-                else if (mine)
-                    hand = Vector3.Lerp(rest, V3(37f, s * 8f, 30f), ext);
-                Vector3 from = body.At(V3(-0.5f, s * 17.6f, 38.6f));
-                AbReach("upper", "fore", 15f, 15f, from, hand - (hand - from).normalized * 2.6f, V3(-0.7f, s, 0.05f), s > 0, 1.5f, out BmBone end);
-                float big = mine ? 1.14f : 1f;
-                BmHang("fist", end, 0f, big);
-                float drip = Mathf.Repeat(t * 0.9f + s * 0.3f, 1f);
-                BmHang("drop", BmAt(V3(hand.x - 3f, hand.y, Mathf.Max(1f, hand.z - 9f - drip * 11f))), 0f, 1.2f - 0.9f * drip);
-            }
-            float glow = Mathf.Clamp01((beat - 1f) / 0.22f);
-            bmTint = Rgba.White;
-            bmHot = AbWhite.WithAlpha(0.6f * glow);
-            BmHang("heart", new BmBone { O = body.At(V3(12.6f, 0f, 35.4f)), X = body.X, Y = body.Y, Z = body.Z }, 1f, beat);
-            bmHot = default(Rgba);
         }
 
         // --- Hearts -----------------------------------------------------------------------------------------------------

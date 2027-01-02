@@ -340,7 +340,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Exsanguinate | Tank | 1st, choice 3 | 8 s | 10% of max health | Also slows the enemies it drains by 50% for 2 s. | String up every nearby enemy over your head, wring them out into you, then slam them down round you. |
 | Vein Tithe | Tank | ultimate | 75 s | - | Lasts 20 s and costs 25% less. | Your heart binds every enemy on screen at the cost of your health. Press again to crush it: they all burst. |
 | Bloodbath | Tank | ultimate | 75 s | - | The pool spreads to 220 px and gives back 35% of the bleed. | Flood the floor with blood that slows and bleeds enemies and heals you. |
-| Blood Golem | Tank | ultimate | 80 s | - | Lasts 13 s and each coat left bursts for 30. | Tear the blood off enemies and your own veins into coats, then fight as a golem made of them. |
+| Blood Golem | Tank | ultimate | 80 s | - | Lasts 13 s and each coat left bursts for 30. | Tear the blood off enemies and your own veins into coats, then fight as a giant made of them, risen out of your own pool. |
 | Sacrificial Ritual | Tank | ultimate | 90 s | - | The spirit lasts 12 s and each kill gives back 15%. | Kill yourself on a blood sigil and hunt for 10 s as a spirit enemies can't see. Each kill gives back 10% health when you return to your body; no kills, 1 HP. |
 | Blood Totem | Tank | 1st, choice 5 | 2 s | 6% of max health | The hands also drain 6 health a second. | Raise a giant hand of blood at your cursor; smaller hands grab and slow every enemy near it. Up to 3 at once. |
 | Blood Gift | Healer | 1st, choice 1 | 8 s | 25% of current health | Also heals everyone else within 200 px of them for half as much. | Pay health to heal the most hurt ally twice as much. |

@@ -116,7 +116,10 @@ namespace Arena
                 if (!buffFull.TryGetValue(key, out full) || left > full + 0.05f)
                     buffFull[key] = full = left;  // cast (or recast): this is its full length
                 float share = Mathf.Clamp01(left / Mathf.Max(0.01f, full)), span = 2.2f;
-                float rad = p.Def.BodyR + 17f + 5f * row++;
+                bool giant = Ef3D && GolemStanding(p);  // (round a Blood Golem's pool)
+                float rad = (giant ? BglRim : p.Def.BodyR) + 17f + 5f * row++;
+                if (giant)
+                    span = 0.9f;
                 var c = Buffs[i].Value;
                 bool ending = left < 1f && MathX.Fmod(t, 0.2f) < 0.1f;  // blinks in its last second
                 IndSpan(p.Disp, rad, 3f, new Rgba(0f, 0f, 0f, 0.35f), 2.2f, c.WithAlpha(ending ? 0.35f : 0.9f), share, 16, MathX.Pi / 2f, span);  // (Views/Models/Indicators.cs)

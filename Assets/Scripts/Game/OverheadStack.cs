@@ -7,7 +7,7 @@ namespace Arena
     /// the health bar (with the wound and Blood Debt on it), the Tank's Ironhide, then whichever extra bars are up (an Armor Drop vest, the
     /// Juggernaut Suit, A Literal Tank, Iron Armadillo), the Arc Knuckles' combo, then the name (Hud.cs). The stack starts above the outermost
     /// ring round the body (`OverheadClear`: Blood Debt, Cavalry Call, a Juggernaut's swell, a tank's hull,
-    /// a rolling Armadillo, a knight up in the air), so nothing in it covers the player. Each bar asks for its row with `OverheadRow`.
+    /// a rolling Armadillo, a Blood Golem, a knight up in the air), so nothing in it covers the player. Each bar asks for its row with `OverheadRow`.
     ///
     /// Settings > Gameplay > Health bars: which bodies show a health bar (you, teammates, enemies); all on by default.
     /// A player's health and armor bars only show for a moment after they lose either (`HurtBarShown`, HealthBars.cs).
@@ -41,6 +41,8 @@ namespace Arena
                 clear = Mathf.Max(clear, r + 40f);  // the tank's hull (LiteralTankLook.cs)
             if (Game.ArmRolling(p))
                 clear = Mathf.Max(clear, Game.ArmR + 8f);  // the Armadillo's ball (IronArmadilloLook.cs)
+            if (Ef3D && GolemStanding(p))
+                clear = Mathf.Max(clear, 190f * VbS(p.GolAge, Game.GolGather, Game.GolGather + 0.3f));  // the Blood Golem's horns (Models/BloodGolemMoves.cs)
             return clear;
         }
 
