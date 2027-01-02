@@ -667,7 +667,7 @@ namespace Arena
                 Walls = new[] { W(75, 75, 125, 25), W(75, 100, 25, 100), W(400, 75, 125, 25), W(500, 100, 25, 100), W(75, 500, 125, 25), W(75, 400, 25, 100), W(400, 500, 125, 25), W(500, 400, 25, 100), W(200, 200, 50, 50), W(350, 200, 50, 50), W(200, 350, 50, 50), W(350, 350, 50, 50) },
                 Made = true,
                 Node = new[] { 300, 300 } },
-            new CellLayout { Name = "Crossfire",
+            new CellLayout { Name = "Crossfire A",
                 Walls = new[] { W(125, 125, 75, 75), W(125, 400, 75, 75), W(400, 125, 75, 75), W(400, 400, 75, 75) },
                 SetTraps = new[] { Turret(212, 162), Turret(388, 162), Turret(212, 438), Turret(388, 438) },
                 Spawns = new[] { SRole(FactionRole.Gunner, 75, 75, 1), SRole(FactionRole.Gunner, 525, 525, 1), SRole(FactionRole.Shield, 525, 75, 1), SRole(FactionRole.Shield, 75, 525, 1), SBasic(90, 300, 4), SBasic(510, 300, 4) },

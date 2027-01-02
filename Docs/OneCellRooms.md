@@ -39,7 +39,7 @@ One size and one door is less to learn, less to draw, and a map's 12 cells read 
 
 ## Built (step 2): the eight rooms
 
-In the code as the Cell Editor's SAVE writes them (`CellLayouts.All`, `RoomDesigns.Generated.cs`), so edit them there. Each room's cell has its name (Barracks: `Barracks A`, as a retired layout the tests use is called Barracks). Enemies are the run's faction, by role.
+In the code as the Cell Editor's SAVE writes them (`CellLayouts.All`, `RoomDesigns.Generated.cs`), so edit them there. Each room's cell has its name (but `Barracks A` and `Crossfire A`: retired layouts the tests use have those names). Enemies are the run's faction, by role.
 
 | Room | Idea | Enemies | Chests |
 |---|---|---|---|
