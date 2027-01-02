@@ -1461,6 +1461,7 @@ static partial class Shot {
     CostAudit();  // COSTAUDIT=<shard>/<shards> (ShotAudit.cs)
     PerfBuild();  // PERFBUILD=<frames>: a build round, a piece placed (ShotPerfBuild.cs)
     PerfRun();
+    RelayCheck();  // RELAY=<boss,...|all>: the themed arena laid in part against laid whole (ShotRelay.cs)
     UiPerf();  // UIPERF=<frames>: the UI's cost a frame (ShotPerf.cs)
     ClipFrames();
     host.Leave(""); foreach (var c in others) c.Leave("");

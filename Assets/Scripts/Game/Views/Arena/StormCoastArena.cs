@@ -25,8 +25,8 @@ namespace Arena
 
             /// Where the waves break: the middle of the rim's top there, the way in, how big they are.
             struct Rim { public Vector3 At; public V2 In; public float Big, Share; }
-            readonly List<Rim> rims = new List<Rim>(), rimsNow = new List<Rim>();
-            readonly List<Vector3> tops = new List<Vector3>(), topsNow = new List<Vector3>();  // where lightning can strike
+            readonly List<Rim> rims = new List<Rim>();
+            readonly List<Vector3> tops = new List<Vector3>();  // where lightning can strike
             Vector3 beacon;  // the lighthouse's lamp
 
             public StormCoastTheme()
@@ -257,7 +257,6 @@ namespace Arena
                 Slabbed(a, top, Lids, Color.white, x0, y0, x1, y1, alongX, length > 0f);
                 CopeCorners(a, top, Copes[0], x0, y0, x1, y1, CopeIn, 0f, 1f);
                 float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f;
-                topsNow.Add(new Vector3(mx, my, TopZ));
                 if (length < RimRun || !Outer(a, mx, my, alongX))
                     return;
                 float first = alongX ? ArLatX : ArLatY;
@@ -268,8 +267,8 @@ namespace Arena
                 }
                 if (Post(x0, y0, x1, y1, alongX, first + ArHalf, WaveEvery, -0.1f, out c))
                 {
-                    V2 into = alongX ? new V2(0f, a.ArOnFloor(mx, my + 44f) ? 1f : -1f) : new V2(a.ArOnFloor(mx + 44f, my) ? 1f : -1f, 0f);
-                    rimsNow.Add(new Rim { At = new Vector3(c.x, c.y, PvWallH), In = into, Big = into.Y > 0f ? 1.5f : into.Y < 0f ? 1.05f : 1.1f, Share = into.Y > 0f ? 0.86f : into.Y < 0f ? 0.80f : 0.62f });
+                    top.SurfAt = new V2(c.x, c.y);
+                    top.SurfIn = alongX ? new V2(0f, a.ArOnFloor(mx, my + 44f) ? 1f : -1f) : new V2(a.ArOnFloor(mx + 44f, my) ? 1f : -1f, 0f);
                 }
             }
 
@@ -278,8 +277,16 @@ namespace Arena
             /// Nothing on the floor. All round, the sea, and off the far side the lighthouse.
             public override void DressFloor(ArenaApp a)
             {
-                rims.Clear(); rims.AddRange(rimsNow); rimsNow.Clear();
-                tops.Clear(); tops.AddRange(topsNow); topsNow.Clear();
+                rims.Clear(); tops.Clear();
+                foreach (var top in a.arPieces)  // (not as they're laid: some are kept, ArenaKeep.cs)
+                {
+                    if (!top.Top || top.Round > 0f)
+                        continue;
+                    tops.Add(new Vector3(top.Mid.x, top.Mid.y, TopZ));
+                    V2 into = top.SurfIn;
+                    if (into.X != 0f || into.Y != 0f)
+                        rims.Add(new Rim { At = new Vector3(top.SurfAt.X, top.SurfAt.Y, PvWallH), In = into, Big = into.Y > 0f ? 1.5f : into.Y < 0f ? 1.05f : 1.1f, Share = into.Y > 0f ? 0.86f : into.Y < 0f ? 0.80f : 0.62f });
+                }
                 float x0 = float.MaxValue, y0 = x0, x1 = -x0, y1 = -x0;
                 foreach (var of in new[] { a.arFloors, a.arBoxes })
                     foreach (var r in of)
