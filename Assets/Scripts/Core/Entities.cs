@@ -630,6 +630,9 @@ namespace Arena
         ChickMoonfall,
         ChickSpin,
         ChickThrow,
+        CircusLand,  // ... and one comes down
+        CircusMark,  // the Rocket Pod's laser marks one (MissileCircus.cs; GunWeaponSoundBank.cs)
+        CircusUp,  // ... its rockets climb
         Clang,  // Knight swings, and a shield taking a hit
         ClaymoreBeep,
         ClaymorePlant,

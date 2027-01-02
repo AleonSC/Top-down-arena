@@ -41,7 +41,7 @@ namespace Arena
             ResetPortals();  // SpawnPortals.cs, SpawnGates.cs
             // Knight and Soldier
             bullRuns.Clear(); excLakes.Clear(); excTables.Clear(); tideRuns.Clear(); blastRuns.Clear(); windBlows.Clear(); windCues.Clear(); vgWalls.Clear(); vgTosses.Clear(); vgEvents.Clear(); hbEvents.Clear(); rpEvents.Clear(); chalices.Clear(); lanceRains.Clear(); lanceSpears.Clear();
-            glassMotes.Clear(); grapples.Clear(); slugs.Clear(); caughtFor.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
+            glassMotes.Clear(); grapples.Clear(); slugs.Clear(); caughtFor.Clear(); podFlights.Clear(); circus.Clear(); orbStrikes.Clear(); tankCrushed.Clear(); safeKits.Clear(); heldCueAt.Clear(); rodCalls.Clear();
             // Ninja
             fangs.Clear(); starFlights.Clear(); starSkips.Clear(); starRide = null; tessenPetals.Clear(); tessenRuns.Clear(); greatFans.Clear(); neRushes.Clear(); neTaunts.Clear(); scmSoaked.Clear(); toriiWas.Clear();
             // Hemomancer

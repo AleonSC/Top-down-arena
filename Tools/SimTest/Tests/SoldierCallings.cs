@@ -255,6 +255,21 @@ static partial class Program
         foreach (var e in new[] { sn, past, inWay }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
         typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
 
+        // Missile Circus (MissileCircus.cs): a salvo splits, a rocket for each; the Alt's come down on every mark, wherever it has gone.
+        me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
+        g.GrantUpgrade(me.Id, U("Call the Rocket Pod"));
+        if (me.Weapon.Id != WeaponId.RocketPod) typeof(Game).GetMethod("DoSwap", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { me });
+        var pods = new[] { make(mePos + new V2(230f, -90f)), make(mePos + new V2(250f, 0f)), make(mePos + new V2(230f, 90f)) }; aim = pods[1].Pos;
+        step(1.2f); fire = true; step(0.1f); fire = false; step(1.2f);
+        int split = pods.Count(e => e.MaxHp - e.Hp >= 20f);
+        pinned[pods[1]] = mePos + new V2(300f, 60f); step(0.1f); var was = pods.Select(e => e.Hp).ToArray();
+        g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true });
+        step(0.5f); pinned[pods[1]] = mePos + new V2(330f, -40f); step(0.5f); bool upYet = pods[1].Hp == was[1]; step(1.3f);
+        Console.WriteLine("  missile circus: salvo hit {0} of 3; marks took {1}", split, string.Join(" ", pods.Select((e, i) => (was[i] - e.Hp).ToString("0")).ToArray()));
+        Check(me.Weapon.Id == WeaponId.RocketPod && split == 3 && upYet && pods.Select((e, i) => was[i] - e.Hp).All(x => x >= 40f), "the Rocket Pod's salvo splits among them; Missile Circus lands three on each mark, wherever it has gone");
+        foreach (var e in pods) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
+        typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
+
         // Heartbeat (DefibBeat.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Defib Cannon"));

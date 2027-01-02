@@ -6,7 +6,7 @@ namespace Arena
     /// The reworked Calling weapons with the whole body, in the 3D view (rules: Core/CallingAlts.cs and a file per weapon; what was picked: Docs/CallingWeaponsRework.md).
     ///   - What they share: the body's pose (CwState, KatanaMoves.cs's pose clips: 0 the guard, 1 Fire, 2 the Alt by Player.CallT, 3 and up the weapon's own), the figure with the gun in its hands (CwSoldier), its
     ///     shots out of the barrel (CwFired), and the pieces their effects are made of (Cw*: px in the arena, z up).
-    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher; BeatMoves.cs: the Defib Cannon; LocustMoves.cs: the Nano Sprayer; NailMoves.cs: the Railspike; the shoulder mounts: MountMoves.cs), called from CwDraw.
+    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher; BeatMoves.cs: the Defib Cannon; LocustMoves.cs: the Nano Sprayer; NailMoves.cs: the Railspike; CircusMoves.cs: the Rocket Pod; the shoulder mounts: MountMoves.cs), called from CwDraw.
     /// The view from above (retired) keeps SoldierCallingsLook.cs.
     public partial class ArenaApp
     {
@@ -28,7 +28,7 @@ namespace Arena
         }
         readonly Dictionary<int, CwState> cwStates = new Dictionary<int, CwState>();
 
-        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); btLines.Clear(); lcBugs.Clear(); lcOn.Clear(); nlNails.Clear(); }
+        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); btLines.Clear(); lcBugs.Clear(); lcOn.Clear(); nlNails.Clear(); pdRockets.Clear(); }
 
         static readonly Dictionary<WeaponId, KtClip[]> cwClips = new Dictionary<WeaponId, KtClip[]>();
 
@@ -37,7 +37,7 @@ namespace Arena
         {
             if (cwClips.TryGetValue(id, out var made))
                 return made;
-            string[] text = id == WeaponId.SiegeCannon ? SgBody : id == WeaponId.SlugBreacher ? SlBody : id == WeaponId.DefibCannon ? BtBody : id == WeaponId.NanoSprayer ? LcBody : id == WeaponId.Railspike ? NlBody : null;
+            string[] text = id == WeaponId.SiegeCannon ? SgBody : id == WeaponId.SlugBreacher ? SlBody : id == WeaponId.DefibCannon ? BtBody : id == WeaponId.NanoSprayer ? LcBody : id == WeaponId.Railspike ? NlBody : id == WeaponId.RocketPod ? PdBody : null;
             return cwClips[id] = text == null ? null : System.Array.ConvertAll(text, q => new KtClip(q));
         }
 
@@ -50,12 +50,13 @@ namespace Arena
                 case WeaponId.DefibCannon: reach = 31f; return "DefibCannon";
                 case WeaponId.NanoSprayer: reach = 30f; return "NanoSprayer";
                 case WeaponId.Railspike: reach = 38f; return "Railspike";
+                case WeaponId.RocketPod: reach = 20f; return "RocketPod";
                 default: reach = 38f; return "SiegeCannon";
             }
         }
 
         /// A shot that draws itself here: no streak, halo or ending of the plain shots'.
-        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound || kind == Defs.CaughtShot || kind == Defs.DefibBolt || kind == Defs.RailSpikeShot;
+        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound || kind == Defs.CaughtShot || kind == Defs.DefibBolt || kind == Defs.RailSpikeShot || kind == Defs.PodRocket;
 
         /// Its body is this file's: also asked while the effects catch up (CwFired), before the 3D pass begins and WpReady is true.
         bool CwHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && CwClipsOf(p.Weapon.Id) != null && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
@@ -117,7 +118,7 @@ namespace Arena
             s.Call = call;
             if (dt > 0f)
                 s.Pace = Mathf.Lerp(s.Pace, p.Disp.DistanceTo(b.Disp) / dt, Mathf.Clamp01(dt * 12f));
-            bool planted = s.Clip == 2 && (p.Weapon.Id != WeaponId.NanoSprayer || s.Pace < 50f) || s.Clip == 1 && p.Weapon.Id == WeaponId.SiegeCannon && s.Pace < 50f;  // (else they walk through it)
+            bool planted = s.Clip == 2 && (p.Weapon.Id != WeaponId.NanoSprayer && p.Weapon.Id != WeaponId.RocketPod || s.Pace < 50f) || s.Clip == 1 && p.Weapon.Id == WeaponId.SiegeCannon && s.Pace < 50f;  // (else they walk through it)
             b.LegsOn = Mathf.MoveTowards(b.LegsOn, planted ? 1f : 0f, dt / 0.1f);
             b.Loose = 1f - b.LegsOn;
             s.Shots.RemoveAll(q => now - q.T > 1.2f || q.T > now);
@@ -169,11 +170,13 @@ namespace Arena
             for (int k = 0; k < KtN; k++)
                 v[k] = clip.At(k, 0f, 0f);
             V2 way = b.Vel.Normalized();
-            s.Shots.Add(new CwShot { T = now, Kick = p.Weapon.Id == WeaponId.SiegeCannon ? 1.6f : p.Weapon.Id == WeaponId.DefibCannon || p.Weapon.Id == WeaponId.Railspike ? b.Full ? 1.3f : 0.6f : 1.3f, Muzzle = CwGunAt(p, v, reach), Way = new Vector3(way.X, way.Y, 0f), Seed = b.Id * 31 % 9973 });
+            if (s.Shots.Count > 0 && s.Shots[s.Shots.Count - 1].T == now)
+                return true;  // (a salvo: one blast)
+            s.Shots.Add(new CwShot { T = now, Kick = p.Weapon.Id == WeaponId.SiegeCannon ? 1.6f : p.Weapon.Id == WeaponId.DefibCannon || p.Weapon.Id == WeaponId.Railspike ? b.Full ? 1.3f : 0.6f : p.Weapon.Id == WeaponId.RocketPod ? 0.9f : 1.3f, Muzzle = CwGunAt(p, v, reach), Way = new Vector3(way.X, way.Y, 0f), Seed = b.Id * 31 % 9973 });
             CwShown(s, clip, now);
             if (p == game.Me)
             {
-                float heavy = p.Weapon.Id == WeaponId.SiegeCannon ? 1.5f : p.Weapon.Id == WeaponId.DefibCannon || p.Weapon.Id == WeaponId.Railspike ? b.Full ? 1.1f : 0.5f : 1.1f;
+                float heavy = p.Weapon.Id == WeaponId.SiegeCannon ? 1.5f : p.Weapon.Id == WeaponId.DefibCannon || p.Weapon.Id == WeaponId.Railspike ? b.Full ? 1.1f : 0.5f : p.Weapon.Id == WeaponId.RocketPod ? 0.8f : 1.1f;
                 Recoil(way, FlakPushPx * heavy, FlakPushTime, true);
                 ClipHold(0.02f * heavy);
             }
@@ -284,6 +287,7 @@ namespace Arena
             BtDraw(now, glow);
             LcDraw(now, glow);
             NlDraw(now, glow);
+            PdDraw(now, glow);
             foreach (var fx in FxOf(FxKind.Calling))
                 CwMoment(fx, glow);
         }
@@ -299,6 +303,7 @@ namespace Arena
                 case Game.CallStatue: case Game.CallShatter: LcMoment(fx, glow); break;
                 case Game.CallWire: case Game.CallRope: WrMoment(fx, glow); break;
                 case Game.CallNail: case Game.CallNailRip: case Game.CallNailFan: NlMoment(fx, glow); break;
+                case Game.CallMark: case Game.CallCircusHit: PdMoment(fx, glow); break;
                 default: SlMoment(fx, glow); break;
             }
         }
@@ -320,6 +325,8 @@ namespace Arena
                 LcFeel(fx, mine);
             else if (what >= Game.CallNail && what <= Game.CallNailFan)
                 NlFeel(fx, mine);
+            else if (what == Game.CallMark || what == Game.CallCircusHit)
+                PdFeel(fx, mine);
         }
 
         /// The arc the gun leaves through the air in the clip it's in, between `from` and `to` s of it: what's `root` to `tip` along the gun.

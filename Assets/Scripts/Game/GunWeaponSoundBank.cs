@@ -21,6 +21,7 @@ namespace Arena
     ///   GrenadeThump     Grenade Launcher: a hollow tube "thoomp", a puff, and the drum ratcheting round.
     ///   NanoSpray        Nano Sprayer: a soft aerosol hiss with a faint sparkle, raised every NanoHissEvery while it sprays.
     ///   WireShock        Live Wire (the Lifeline Tether): a short sharp zap; RopeSwing: its jump rope coming round.
+    ///   CircusMark/Up/Land  Missile Circus (the Rocket Pod): the laser marks one; the rockets climb; one comes down.
     ///   SpikeStick/Rip/Fan  Nailed Down (the Railspike): a spike goes in; the Magnet tears them all out; they go out again.
     ///   StatueSet/Snap   its swarm setting into crystal, and the crystal shattering.
     ///   DefibShot        Defib Cannon: a capacitor thump and a crackling zap.
@@ -34,7 +35,7 @@ namespace Arena
         static Sfx[] GunWeaponsVolume() => new Sfx[]
         {
             Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SlugPing, Sfx.SlugBat, Sfx.MittCatch, Sfx.MittWind, Sfx.MittThrow, Sfx.SiegeShot, Sfx.SiegeBat,
-            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.StatueSet, Sfx.StatueSnap, Sfx.WireShock, Sfx.RopeSwing, Sfx.SpikeStick, Sfx.SpikeRip, Sfx.SpikeFan, Sfx.DefibShot, Sfx.DefibFull, Sfx.PaddleRub, Sfx.PaddleSlam,
+            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.StatueSet, Sfx.StatueSnap, Sfx.WireShock, Sfx.RopeSwing, Sfx.CircusMark, Sfx.CircusUp, Sfx.CircusLand, Sfx.SpikeStick, Sfx.SpikeRip, Sfx.SpikeFan, Sfx.DefibShot, Sfx.DefibFull, Sfx.PaddleRub, Sfx.PaddleSlam,
             Sfx.StasisShot,
         };
 
@@ -266,6 +267,19 @@ namespace Arena
             Set(Sfx.RopeSwing, Finish(Mix(
                 Hiss(0.34f, 300f, 1700f, 0.9f, 0.14f, 1.2f),
                 Tremolo(Tone(0.34f, Osc.Saw, 90f, 150f, 0.35f, lowpass: 0.3f, attack: 0.12f, decay: 1.2f), 44f, 0.5f)), 0.45f), 0.08f);
+
+            // --- Missile Circus (the Rocket Pod): the laser's blip on a mark, a ladder of whooshes going up, and one coming down.
+            Set(Sfx.CircusMark, Finish(Mix(
+                Tone(0.05f, Osc.Square, 1700f, 2100f, 0.3f, lowpass: 0.5f, attack: 0.001f, decay: 1.5f),
+                Ping(0.1f, 2600f, 0.25f)), 0.28f), 0.02f);
+            var climb = new float[6][];
+            for (int i = 0; i < climb.Length; i++)
+                climb[i] = Delay(Mix(Tone(0.5f, S, 300f + 50f * i, 1100f + 130f * i, 0.4f, noise: 0.9f, lowpass: 0.35f, attack: 0.02f, decay: 1.6f), Hiss(0.4f, 2400f, 7000f, 0.22f, 0.01f, 1.8f)), 0.075f * i);
+            Set(Sfx.CircusUp, Finish(Mix(climb), 0.55f), 0.2f);
+            Set(Sfx.CircusLand, Takes(Variants, () => Finish(Mix(
+                MwThump(0.2f, 130f + (float)rng.NextDouble() * 40f, 42f, 1f),
+                Hiss(0.22f, 300f, 4200f, 0.7f, 0.001f, 2.2f),
+                Crackle(0.2f, 7)), 0.42f)), 0.03f);
 
             // --- Nailed Down (the Railspike): a spike driven in; the coils pulling, and every spike tearing out; the volley.
             Set(Sfx.SpikeStick, Takes(Variants, () => Finish(Mix(

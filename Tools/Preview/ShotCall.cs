@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // The reworked Calling weapons through the real game (Core/CallingAlts.cs and a file per weapon; looks Views/Models/CallingMoves.cs), a frame at a time for callclip.sh:
-//   CALLPLAY=<siege|slug|flak|defib|nano|tether|spike>-<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held at a pack (the slug clicked back as it comes home), you stepping about (flak: shot at from all sides). alt: the Alt into it. A Healer's has a hurt ally by them.
+//   CALLPLAY=<siege|slug|flak|defib|nano|tether|spike|pod>-<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held at a pack (the slug clicked back as it comes home), you stepping about (flak: shot at from all sides). alt: the Alt into it. A Healer's has a hurt ally by them.
 static partial class Shot {
   static bool CallPlayClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("CALLPLAY"); if (env == null) return false;
@@ -17,6 +17,7 @@ static partial class Shot {
     if (gun == "defib") spots = alt ? new[] { new V2(64f, -38f), new V2(10f, -66f), new V2(-52f, 24f), new V2(98f, 14f), new V2(-36f, -50f) } : new[] { new V2(176f, -5f), new V2(236f, 7f), new V2(300f, -4f) };
     if (gun == "nano") spots = new[] { new V2(138f, -42f), new V2(158f, 34f), new V2(186f, -14f), new V2(196f, 48f) };
     if (gun == "tether") spots = new[] { new V2(96f, -24f), new V2(128f, 14f), new V2(158f, -34f), new V2(170f, 30f), new V2(108f, 52f) };
+    if (gun == "pod") spots = new[] { new V2(178f, -62f), new V2(218f, -28f), new V2(190f, 20f), new V2(236f, 52f), new V2(262f, 2f), new V2(170f, 66f) };
     if (gun == "spike") spots = new[] { new V2(150f, -46f), new V2(212f, 20f), new V2(168f, 44f), new V2(236f, -44f), new V2(120f, 12f), new V2(262f, 46f) };
     bool healer = Game.CallingRole(call) == Role.Healer; Player mate = null; foreach (var p in g.Players.Values) if (healer && p != me && mate == null) mate = p; V2 by = gun == "defib" && alt ? new V2(52f, 44f) : gun == "nano" ? new V2(56f, -64f) : new V2(104f, 3f);
     var spawnShot = typeof(Game).GetMethod("SpawnBullet", inst); int shots = 0;

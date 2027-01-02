@@ -1164,7 +1164,7 @@ namespace Arena
                     if (e.Id != b.LastHit)
                         HurtEnemy(e, b.Dmg * 0.6f, b.Owner);
                 bool loud = b.Kind == Defs.FlakShell || b.Kind == Defs.TankShell;  // (A Literal Tank's shells: LiteralTank.cs)
-                if (loud || !SplashFxNearby(b))
+                if (b.Kind != Defs.PodRocket && (loud || !SplashFxNearby(b)))  // (a Rocket Pod's has its own: CallShotBurst)
                     BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(b.Kind), b.Splash, b.Kind == Defs.TankShell ? 0.7f : 0.3f, loud ? Sfx.Explode : Sfx.None);
                 PropBlast(b.Pos, b.Splash, b.Owner);
                 if (b.Hellfire > 0)

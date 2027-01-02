@@ -31,7 +31,8 @@ namespace Arena
             public readonly List<Vector4> Points = new List<Vector4>();  // (x, y, z, when)
             public float Heat, Start;
             public V2 Dir;
-            public bool Gold, Caught, Nail;  // (Caught: one of the Flak Mount's, MittMoves.cs; Nail: a Railspike's spike, NailMoves.cs)
+            public bool Gold, Caught, Nail, Pod;  // (Caught: one of the Flak Mount's, MittMoves.cs; Nail: a Railspike's spike, NailMoves.cs; Pod: a Rocket Pod's rocket, CircusMoves.cs)
+            public int K; public V2 Dir0; public float Apart = -1f;  // (a rocket: its place in the plait, the way that went, s till it parted)
             public int Owner;
 
             public Vector3 At(float since)
@@ -62,13 +63,13 @@ namespace Arena
             slTracked = now;
             foreach (var b in game.Bullets.Values)
             {
-                if (b.Kind != Defs.SlugRound && b.Kind != Defs.CaughtShot && b.Kind != Defs.RailSpikeShot)
+                if (b.Kind != Defs.SlugRound && b.Kind != Defs.CaughtShot && b.Kind != Defs.RailSpikeShot && b.Kind != Defs.PodRocket)
                     continue;
                 V2 dir = b.Vel.Normalized();
                 Vector3 at = Cw3(b.Pos, 24f);
                 if (!slPaths.TryGetValue(b.Id, out var q))
                 {
-                    slPaths[b.Id] = q = new CwPath { Start = now, Dir = dir, Gold = b.Full, Owner = b.Owner, Heat = b.Full ? 1f : 0f, Caught = b.Kind == Defs.CaughtShot, Nail = b.Kind == Defs.RailSpikeShot };
+                    slPaths[b.Id] = q = new CwPath { Start = now, Dir = dir, Gold = b.Full, Owner = b.Owner, Heat = b.Full ? 1f : 0f, Caught = b.Kind == Defs.CaughtShot, Nail = b.Kind == Defs.RailSpikeShot, Pod = b.Kind == Defs.PodRocket, K = b.Id % 6, Dir0 = dir };
                     if (q.Caught && cwMounts.TryGetValue(b.Owner, out var mt) && mt.Hub.sqrMagnitude > 0.01f)
                         q.Points.Add(new Vector4(mt.Hub.x, mt.Hub.y, mt.Hub.z, now));
                     else if ((!b.Full || q.Nail) && cwStates.TryGetValue(unchecked(b.Owner + pwSalt), out var s) && s.Shots.Count > 0 && now - s.Shots[s.Shots.Count - 1].T < 0.2f)
@@ -76,6 +77,8 @@ namespace Arena
                 }
                 if (!q.Caught && dir.Dot(q.Dir) < 0.94f)  // (it has bounced)
                     q.Heat = Mathf.Min(1f, q.Heat + 0.3f);
+                if (q.Pod && q.Apart < 0f && (dir.Dot(q.Dir0) < 0.9995f || now - q.Start > Game.PodTogether))
+                    q.Apart = now - q.Start;
                 q.Dir = dir;
                 if (q.Points.Count > 0 && now - q.Start < (q.Caught ? 0.2f : 0.05f))
                     at = Vector3.Lerp(q.Points[0], at, (now - q.Start) / (q.Caught ? 0.2f : 0.05f));  // (out of the barrel, not out of the body)
@@ -101,6 +104,11 @@ namespace Arena
                 if (q.Nail)
                 {
                     NlShot(q, since, end, glow);
+                    continue;
+                }
+                if (q.Pod)
+                {
+                    PdShot(q, since, end, glow);
                     continue;
                 }
                 Rgba hot = SlHot(q);
