@@ -56,7 +56,7 @@ namespace Arena
             var c0 = c.WithAlpha(0f);
             float o = at + outward * w, lo = Mathf.Min(at, o), hi = Mathf.Max(at, o);
             bool off = alongX ? PvOffHoles(a, lo, b, hi) : PvOffHoles(lo, a, hi, b);  // (none over a pit at its foot: Holes.cs)
-            int n = Mathf.Max(1, Mathf.CeilToInt((b - a) / PvSeg));
+            int n = pvGpu ? 1 : Mathf.Max(1, Mathf.CeilToInt((b - a) / PvSeg));  // (the card cuts a long one at the camera itself, and hazes each pixel)
             for (int k = 0; k < n; k++)
             {
                 float s0 = Mathf.Lerp(a, b, (float)k / n), s1 = Mathf.Lerp(a, b, (float)(k + 1) / n);

@@ -4,12 +4,14 @@ namespace Arena
 {
     /// The bends (bmWarp) Figures.shader works out by itself: what it needs to know of each, in the figure's pose (GpuModels.cs). Each is written twice, here as
     /// the numbers of the one in C# (BmClothAt, RobeAt, DvWormAt, DvMawAt, QnSacAt, BmHungAt and WbCoat,
-    /// EcFireAt, EcFaceAt, BmStreamAt, SgDiscAt, DlClothAt), and there as Cloth, Robe, Worm, Maw, Sac, Hung, Fire, Face, Stream, Disc and Sheet: a change goes in both.
+    /// EcFireAt, EcFaceAt, BmStreamAt, SgDiscAt, DlClothAt, WpWaveAt, WpFlapAt, BmMawInRobe, BmGutAt, CultRibbonAt, AbCurve, AbDragonCurve, SdHinge, GnBend), and there
+    /// as Cloth, Robe, Worm, Maw, Sac, Hung, Fire, Face, Stream, Disc, Sheet, Bent (the small ones) and Curve, Dragon: a change goes in both.
     /// A new one: a kind in GmWarpKind, its numbers and how far it reaches in GmWarpSet, its function in the shader.
     public partial class ArenaApp
     {
-        const int GmCloth = 1, GmRobe = 2, GmWorm = 3, GmMaw = 4, GmSac = 5, GmHung = 6, GmCoat = 7, GmFire = 8, GmFace = 9, GmStream = 10, GmDisc = 11, GmSheet = 12;  // (Figures.shader's Vert)
-        int gmRobeAt = -1, gmWormAt = -1;  // where this figure's robe's and worm's numbers are already (several groups share them); -1: nowhere yet
+        const int GmCloth = 1, GmRobe = 2, GmWorm = 3, GmMaw = 4, GmSac = 5, GmHung = 6, GmCoat = 7, GmFire = 8, GmFace = 9, GmStream = 10, GmDisc = 11, GmSheet = 12,
+            GmRipple = 13, GmFlap = 14, GmBow = 15, GmGut = 16, GmRibbon = 17, GmGape = 18, GmCurve = 19, GmDragon = 20, GmHinge = 21;  // (Figures.shader's Vert)
+        int gmRobeAt = -1, gmWormAt = -1, gmDragonAt = -1;  // where this figure's robe's, worm's and dragon's numbers are already (several groups share them); -1: nowhere yet
 
         /// Which of them the next group is bent by; 0: it isn't bent, -1: some way the shader doesn't know.
         int GmWarpKind()
@@ -18,8 +20,9 @@ namespace Arena
                 return 0;
             if (bmWarpWay == null)
                 return bmWarp == bmcWarp ? GmCloth : bmWarp == robeWarp ? robePushed ? GmRobe : GmCloth : bmWarp == wbCoat ? GmCoat : bmWarp == ecFire ? GmFire : bmWarp == ecFace ? GmFace
-                    : bmWarp == bmsWarp ? GmStream : bmWarp == sgDisc ? GmDisc : -1;
-            return bmWarp == dvBodyWarp ? GmWorm : bmWarp == dvMawWarp ? GmMaw : bmWarp == qnSac ? GmSac : bmWarp == bcCloth ? GmHung : bmWarp == dlCloth ? GmSheet : -1;
+                    : bmWarp == bmsWarp ? GmStream : bmWarp == sgDisc ? GmDisc : bmWarp == wpWaves ? GmRipple : bmWarp == wpFlaps ? GmFlap : bmWarp == gnBend ? GmBow
+                    : bmWarp == bmgWarp ? GmGut : bmWarp == cmRibbon ? GmRibbon : bmWarp == bmpWarp ? GmGape : -1;
+            return bmWarp == dvBodyWarp ? GmWorm : bmWarp == dvMawWarp ? GmMaw : bmWarp == qnSac ? GmSac : bmWarp == bcCloth ? GmHung : bmWarp == dlCloth ? GmSheet : bmWarp == abWarp ? GmCurve : bmWarp == abDgWarp ? GmDragon : bmWarp == sdHinge ? GmHinge : -1;
         }
 
         /// Its numbers into gmSets: where they start. `reach`: how far from its figure's origin it can come, at most.
@@ -37,11 +40,30 @@ namespace Arena
                 case GmStream: return GmStreamSet(s, out reach);
                 case GmDisc: return GmDiscSet(out reach);
                 case GmSheet: return GmSheetSet(s, out reach);
+                case GmRipple: reach = s.Reach + 9f * Mathf.Abs(wpWave); return GmNumbers(wpWave, wpWaveT * 9f % MathX.Tau, wpWaveT * 7f % MathX.Tau);
+                case GmFlap: reach = s.Reach * 1.5f; return GmNumbers(wpBeat);
+                case GmBow: reach = s.Reach + 4f * Mathf.Abs(wpWave); return GmNumbers(wpWave);
+                case GmHinge: reach = s.Reach + 13f; return GmNumbers(Mathf.Cos(sdOpen), Mathf.Sin(sdOpen));
+                case GmGut: reach = 2f * s.Reach + 40f; return GmNumbers((bmgT * 9f + bmgWave) % MathX.Tau);
+                case GmRibbon:
+                    reach = cmR + Mathf.Abs(cmZ) + 6f + s.Reach * (0.7f + Mathf.Abs(cmTall));
+                    int ribbon = GmNumbers(cmFrom % MathX.Tau, cmWide, cmR, cmT * 3f % MathX.Tau);
+                    GmNumbers(cmZ, cmTall, cmT * 2f % MathX.Tau);
+                    return ribbon;
+                case GmCurve: return GmCurveSet(s, out reach);
+                case GmDragon: return GmDragonSet(s, out reach);
             }
             Vector3 hung = bmRoot.O + bmcDrift;
             reach = Mathf.Sqrt(Mathf.Max(bmcOn.O.sqrMagnitude, hung.sqrMagnitude)) + s.Reach * Mathf.Max(1f, bmcWide) + bmcPull.magnitude + 1.1f * Mathf.Abs(bmcWave) + 1.4f * bmcRag;
             if (kind == GmCloth)
                 return GmClothSet(0);
+            if (kind == GmGape)
+            {
+                reach += Mathf.Abs(bmpGape);
+                int robe = GmClothSet(1);
+                gmSets[robe + 8] = new Vector4(bmpGape, 0f, 0f, 0f);
+                return robe;
+            }
             reach += robeFar;
             if (gmRobeAt < 0)
             {
@@ -53,6 +75,53 @@ namespace Arena
                 }
             }
             return gmRobeAt;
+        }
+
+        int GmNumbers(float x, float y = 0f, float z = 0f, float w = 0f)
+        {
+            int at = GmSetRoom(1);
+            gmSets[at] = new Vector4(x, y, z, w);
+            return at;
+        }
+
+        /// The curve a straight group is laid along (AbAlong): how long and thick the group is, then each step's place and frame.
+        int GmCurveSet(GmShape s, out float reach)
+        {
+            float far = 0f;
+            int at = GmSetRoom(1 + 4 * (AbSteps + 1));
+            gmSets[at] = new Vector4(abLen, abThick, AbSteps, 0f);
+            for (int i = 0, k = at + 1; i <= AbSteps; i++, k += 4)
+            {
+                Vector3 p = abAt[i], x = abAx[i], y = abAy[i], z = abAz[i];
+                far = Mathf.Max(far, p.sqrMagnitude);
+                gmSets[k] = new Vector4(p.x, p.y, p.z, 0f); gmSets[k + 1] = new Vector4(x.x, x.y, x.z, 0f); gmSets[k + 2] = new Vector4(y.x, y.y, y.z, 0f); gmSets[k + 3] = new Vector4(z.x, z.y, z.z, 0f);
+            }
+            reach = Mathf.Sqrt(far) + s.Wide * Mathf.Abs(abThick) + Mathf.Max(s.Behind, Mathf.Max(0f, s.Ahead - abLen));
+            return at;
+        }
+
+        /// A length of the dragon's body: where along it, how long, and its spine, which all its lengths share: each node's place and girth.
+        int GmDragonSet(GmShape s, out float reach)
+        {
+            float far = 0f, wide = 0f;
+            for (int i = 0; i < abDgN; i++)
+            {
+                far = Mathf.Max(far, abDgAt[i].sqrMagnitude);
+                wide = Mathf.Max(wide, abDgWide[i]);
+            }
+            reach = Mathf.Sqrt(far) + s.Wide * wide * 0.1f + 9f * abDgLong;
+            if (gmDragonAt < 0)
+            {
+                gmDragonAt = GmSetRoom(abDgN);
+                for (int i = 0; i < abDgN; i++)
+                {
+                    Vector3 p = abDgAt[i];
+                    gmSets[gmDragonAt + i] = new Vector4(p.x, p.y, p.z, abDgWide[i]);
+                }
+            }
+            int at = GmSetRoom(1);
+            gmSets[at] = new Vector4(abDgFrom, abDgLong, abDgN, at - gmDragonAt);
+            return at;
         }
 
         int GmSetRoom(int texels)

@@ -75,11 +75,14 @@ namespace Arena
         V2 pvTopShift;
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
-        // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; public ArPiece Still; public int FloorFrom, FloorTo; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at; Still: a piece of wall kept on the card, its triangles there (ArenaStill.cs); FloorTo over FloorFrom: some of its floor (arStFloor)
+        // The collected frame: corners (camera space) and their colours, which three of them each triangle has (pvT), and runs of triangles by group.
+        struct PvRun { public int Group, Seq, From, To, V0, V1; public float Depth, Clear; public bool Lit, Plain; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; public ArPiece Still; public int FloorFrom, FloorTo; }  // V0 to V1: its corners; Lit, Plain: some of its triangles add light, some don't; Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at; Still: a piece of wall kept on the card, its triangles there (ArenaStill.cs); FloorTo over FloorFrom: some of its floor (arStFloor)
         readonly PvList<Vector3> pvV = new PvList<Vector3>(1 << 16);
         readonly PvList<Color> pvC = new PvList<Color>(1 << 16);
-        readonly List<bool> pvGlowOf = new List<bool>(2048);
+        readonly PvList<int> pvT = new PvList<int>(1 << 17);
+        readonly PvList<bool> pvGlowOf = new PvList<bool>(1 << 15);
+        int pvWeld, pvWeldRun = -1, pvTriFrom;  // a triangle may share the corners from pvWeld on while that run goes on (PvVtx); the corners there were before the triangle being collected
+        bool pvWeldGlow;
         readonly PvList<PvRun> pvRuns = new PvList<PvRun>(2048);
         int pvGroup;
         float pvDepth;
@@ -556,38 +559,105 @@ namespace Arena
             return true;
         }
 
-        /// Vtx while pvProject: keep the corner; a finished triangle joins the current group's run.
+        /// Vtx while pvProject: keep the corner; a finished triangle joins the current group's run. A corner just like one of the last few of that
+        /// run (a quad's, a strip's, a fan's middle) is that one: kept, and sent to the graphics card, once.
         void PvVtx(Vector3 v)
         {
-            pvV.Add(v);
-            pvC.Add(glCur);
-            if (pvV.Count % 3 != 0)
+            int n = pvV.Count, at = n, t = pvT.Count, k = t % 3;
+            if (k == 0)
+            {
+                pvTriFrom = n;
+                int last = pvRuns.Count - 1;
+                if (last < 0 || pvWeldRun != last || pvWeldGlow != pvGlowNow || pvRuns.Items[last].Group != pvGroup || pvRuns.Items[last].To * 3 != t)
+                {
+                    pvWeld = n;  // (a run of its own, or the first to add light: none of its corners is another's)
+                    pvWeldGlow = pvGlowNow;
+                }
+            }
+            var had = pvV.Items;
+            for (int i = n - 1, to = Mathf.Max(pvWeld, n - 4); i >= to; i--)
+                if (had[i].x == v.x && had[i].y == v.y && had[i].z == v.z && PvSameColor(pvC.Items[i]))
+                {
+                    at = i;
+                    break;
+                }
+            if (at == n && k == 0 && n > pvWeld)  // (a fan's middle: the last triangle began there)
+            {
+                int i = pvT.Items[t - 3];
+                if (i >= pvWeld && had[i].x == v.x && had[i].y == v.y && had[i].z == v.z && PvSameColor(pvC.Items[i]))
+                    at = i;
+            }
+            pvT.Add(at);
+            if (at == n)
+            {
+                pvV.Add(v);
+                pvC.Add(glCur);
+            }
+            if (k != 2)
                 return;
             if (pvBad || pvMode == 2)  // (mode 2: your own body, whole. A quad's corners are worked out before its first triangle, so pvBad alone dropped only that one)
             {
-                pvV.Drop(3);
-                pvC.Drop(3);
+                PvDropLast();
                 pvBad = false;
                 return;
             }
-            if (pvCut != PvCut.None && !PvCutWhole(pvV[pvV.Count - 3], pvV[pvV.Count - 2], v))
+            if (pvCut != PvCut.None && !PvCutWhole(pvV[pvT[t - 2]], pvV[pvT[t - 1]], v))
             {
                 PvCutLast();  // (at a hole in the floor: Holes.cs)
                 return;
             }
             pvGlowOf.Add(pvGlowNow);
-            int tri = pvV.Count / 3 - 1;
+            PvRunOn(t / 3, 1, pvTriFrom);
+        }
+
+        static bool PvSameColor(in Color c) => c.r == glCur.r && c.g == glCur.g && c.b == glCur.b && c.a == glCur.a;
+
+        /// The triangle just finished goes, and the corners it brought.
+        void PvDropLast()
+        {
+            pvT.Drop(3);
+            pvV.Count = pvC.Count = pvTriFrom;
+        }
+
+        /// A square's two triangles, a b c and a c d, each corner once and none shared with another shape (there is more to them than place and colour: dsAt, arAt).
+        /// Not cut at a hole in the floor. False: left out.
+        bool PvFour(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ca, Color cb, Color cc, Color cd)
+        {
+            if (pvBad || pvMode == 2)
+            {
+                pvBad = false;
+                return false;
+            }
+            int at = pvV.Count, tri = pvT.Count / 3;
+            pvV.Add(a); pvV.Add(b); pvV.Add(c); pvV.Add(d);
+            pvC.Add(ca); pvC.Add(cb); pvC.Add(cc); pvC.Add(cd);
+            pvT.Add(at); pvT.Add(at + 1); pvT.Add(at + 2);
+            pvT.Add(at); pvT.Add(at + 2); pvT.Add(at + 3);
+            pvGlowOf.Add(pvGlowNow); pvGlowOf.Add(pvGlowNow);
+            PvRunOn(tri, 2, at);
+            pvWeld = pvV.Count;
+            return true;
+        }
+
+        /// The last `more` triangles, from `tri` on, join the current group's run; their own corners start at `from`.
+        void PvRunOn(int tri, int more, int from)
+        {
             int n = pvRuns.Count;
             if (n > 0)
             {
                 ref var last = ref pvRuns[n - 1];
                 if (last.Group == pvGroup && last.To == tri && last.Still == null)
                 {
-                    last.To = tri + 1;
+                    last.To = tri + more;
+                    last.V1 = pvV.Count;
+                    last.Lit |= pvGlowNow;
+                    last.Plain |= !pvGlowNow;
+                    pvWeldRun = n - 1;
                     return;
                 }
             }
-            pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
+            pvWeldRun = n;
+            pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + more, V0 = from, V1 = pvV.Count, Lit = pvGlowNow, Plain = !pvGlowNow, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------
@@ -1064,7 +1134,7 @@ namespace Arena
         {
             float rx = pvRight.x, ry = pvRight.y, ux = pvUp.x, uy = pvUp.y, uz = pvUp.z, wx = pvFwd.x, wy = pvFwd.y, wz = pvFwd.z;
             float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
-            int from = pvV.Count / 3;
+            int from = pvT.Count / 3, v0 = pvV.Count;
             for (int i = 0; i < n; i++)
             {
                 float px = p[i].x, py = p[i].y, pz = p[i].z;
@@ -1073,6 +1143,7 @@ namespace Arena
                 x0 = v.x < x0 ? v.x : x0; x1 = v.x > x1 ? v.x : x1;
                 y0 = v.y < y0 ? v.y : y0; y1 = v.y > y1 ? v.y : y1;
                 z0 = v.z < z0 ? v.z : z0; z1 = v.z > z1 ? v.z : z1;
+                pvT.Add(v0 + i);
                 pvV.Add(v);
                 pvC.Add(c[i]);
             }
@@ -1082,13 +1153,13 @@ namespace Arena
             bool whole = !pwCuts && !card && !pvWallNow && !pvPropNow && z0 >= PvNear && z1 <= pvFogFrom
                 && pvCx + x0 / (x0 < 0f ? z0 : z1) * pvFocal >= 0f && pvCx + x1 / (x1 > 0f ? z0 : z1) * pvFocal <= UnityEngine.Screen.width
                 && pvCy + y0 / (y0 < 0f ? z0 : z1) * pvFocal >= 0f && pvCy + y1 / (y1 > 0f ? z0 : z1) * pvFocal <= UnityEngine.Screen.height;
-            pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = from, To = from + n / 3, Depth = pvDepth, Clear = pvClear, Card = card, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow, Whole = whole });
+            pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = from, To = from + n / 3, V0 = v0, V1 = v0 + n, Lit = pvGlowNow, Plain = !pvGlowNow, Depth = pvDepth, Clear = pvClear, Card = card, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow, Whole = whole });
         }
 
         /// A Whole run straight onto the screen.
         void PvEmitWhole(PvRun run)
         {
-            int from = run.From * 3, n = run.To * 3 - from, at = Gl.Room(n);
+            int from = run.V0, n = run.V1 - from, at = Gl.Room(n);  // (PvFigure shares no corners)
             var to = Gl.Verts;
             float cx = pvCx, cy = pvCy, f = pvFocal, sx = pvShakeX, sy = pvShakeY;
             for (int i = 0; i < n; i++)
@@ -1146,6 +1217,9 @@ namespace Arena
             pvHeld = false;
             pvV.Clear();
             pvC.Clear();
+            pvT.Clear();
+            pvWeld = 0;
+            pvWeldRun = -1;
             pvGlowOf.Clear();
             arAt.Clear();
             arUv.Clear();
@@ -1197,11 +1271,11 @@ namespace Arena
                         Gl.Use(glow ? GlowMaterial() : glMaterial);
                         Gl.Begin();
                     }
-                    int k = i * 3;
+                    int a = pvT[i * 3], b = pvT[i * 3 + 1], c = pvT[i * 3 + 2];
                     if (split)
-                        PvSplit(pvV[k], pvV[k + 1], pvV[k + 2], pvC[k], pvC[k + 1], pvC[k + 2], glow, 2);
+                        PvSplit(pvV[a], pvV[b], pvV[c], pvC[a], pvC[b], pvC[c], glow, 2);
                     else
-                        PvEmit(pvV[k], pvV[k + 1], pvV[k + 2], pvC[k], pvC[k + 1], pvC[k + 2], glow);
+                        PvEmit(pvV[a], pvV[b], pvV[c], pvC[a], pvC[b], pvC[c], glow);
                 }
             }
             if (glow)
@@ -1377,7 +1451,7 @@ namespace Arena
                 return 0f;  // (behind every marked body, yours too: it hides none and opens no hole)
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             var fig = run.Fig > 0 ? pvFigs[run.Fig - 1] : default(PvFig);
-            int from = run.Fig > 0 ? 0 : run.Still != null ? run.Still.StillFrom : run.From * 3, to = run.Fig > 0 ? fig.Kept.N : run.Still != null ? run.Still.StillTo : run.To * 3;
+            int from = run.Fig > 0 ? 0 : run.Still != null ? run.Still.StillFrom : run.V0, to = run.Fig > 0 ? fig.Kept.N : run.Still != null ? run.Still.StillTo : run.V1;
             for (int k = from; k < to; k++)
             {
                 Vector3 v;
@@ -1480,13 +1554,13 @@ namespace Arena
                 if (pvGlowOf[i])
                     continue;
                 int k = i * 3;
-                Vector3 a = pvV[k], b = pvV[k + 1], c = pvV[k + 2];
+                Vector3 a = pvV[pvT[k]], b = pvV[pvT[k + 1]], c = pvV[pvT[k + 2]];
                 if (a.z < PvNear || b.z < PvNear || c.z < PvNear)
                     continue;
                 for (int j = 0; j < 3; j++)
                 {
-                    var v = pvV[k + j];
-                    var col = pvC[k + j];
+                    var v = pvV[pvT[k + j]];
+                    var col = pvC[pvT[k + j]];
                     Gl.Color(new Color(col.r + (tint.r - col.r) * PvGhostTint, col.g + (tint.g - col.g) * PvGhostTint,
                         col.b + (tint.b - col.b) * PvGhostTint, col.a * PvGhostA));
                     Gl.Vertex(new Vector3(pvCx + v.x / v.z * pvFocal + pvShakeX, pvCy + v.y / v.z * pvFocal + pvShakeY, 0f));

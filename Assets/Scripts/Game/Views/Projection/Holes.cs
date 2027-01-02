@@ -169,11 +169,10 @@ namespace Arena
         /// PvVtx: the triangle just finished, cut, and what's left of it into the frame instead.
         void PvCutLast()
         {
-            int n = pvV.Count - 3;
+            int n = pvT.Count - 3;
             for (int i = 0; i < 3; i++)
-                pvCutTri[i] = new PvHoleCorner { P = pvV[n + i], C = pvC[n + i] };
-            pvV.Drop(3);
-            pvC.Drop(3);
+                pvCutTri[i] = new PvHoleCorner { P = pvV[pvT[n + i]], C = pvC[pvT[n + i]] };
+            PvDropLast();
             pvCutArt = false;
             PvCutTri();
         }
@@ -315,6 +314,8 @@ namespace Arena
                 return;
             }
             glCur = q.C;
+            if (pvCutArt)
+                pvWeld = pvV.Count;  // (a corner of its own: there is a place on the sheet to it too)
             PvVtx(q.P);
             if (!pvCutArt)
                 return;

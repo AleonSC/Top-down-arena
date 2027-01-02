@@ -27,14 +27,17 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
 1. **The camera on the card** (built; looks the same). `ProjectionGpu.cs` and `Assets/Resources/Shaders/View.shader`:
    - The frame is still collected and sorted far to near (`pvRuns`), then goes up once as one mesh with one list of corners in that order.
    - A figure (`MsKept`) has a mesh of its own, sent only when it's built anew; drawing it is one call with its place as the matrix.
+   - Triangles share their corners (`pvT`, Jan 2; the same to the pixel): `PvVtx` uses a corner again if it's one of the last few, and a quad or a fan shares its own, so about half as many go up.
    - Solid and light parts share one blend (colour times opacity; light covers nothing), so only figures split the drawing.
    - Haze, the fade over the HUD and the hole round you are worked out per pixel: no walls cut into small triangles any more.
    - Nothing small is left out any more: thin edges the processor's version skipped to save time are drawn.
 2. **Posing on the card** (built). `Views/Models/GpuModels.cs` and `Figures.shader` (`View.cginc`: the camera, shared with `View.shader`):
    - A Blender model's corners go up once; each frame sends only its pose: where each group or bone is, its bend and its colours (`_GmPose`, one texture a frame).
-   - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` (all the solids built in
-     code) give the card their corners. A shape bent by code (`bmWarp`) goes as corners too, but not
-     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, heroes' ribbons and scarves, the Devourer's body and maw, the Hive Queen's sac, and Blender's simulated cloth: the Storm Herald's, the Reapers' and the Lich's robes and capes, the Warden's coat, the Eclipse's fire and face, the Singularity's disc, the Duelist's cape and tails. Each is a group like
+   - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` give the card their corners.
+   - **The kit's own solids are shapes there** (`GpuSolids.cs` and `Solid` in the shader, Jan 2): `MsBlob`, `MsLimb`, `MsSpike`, `MsBox`, `MsHoop2` and `MsBand` send six texels each, and one mesh that
+     stays on the card is drawn for all of a figure's. Small balls and rods are a little rounder than they were. Corners still: `MsLathe`, `MsSheet` and flat-faced ones (`msFlat`). A change to a shape goes in both.
+   - A shape bent by code (`bmWarp`) goes as corners too, but not
+     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, heroes' ribbons and scarves, the Devourer's body and maw, the Hive Queen's sac, and Blender's simulated cloth: the Storm Herald's, the Reapers' and the Lich's robes and capes, the Warden's coat, the Eclipse's fire and face, the Singularity's disc, the Duelist's cape and tails, the Mourner's ribbons, the Maw Priest's mouths, the Gutworm, the octopus's arms, paper cranes' wings, a drawn bow, the blue dragon and a gun broken open (kinds 13 to 21). Each is a group like
      any other, with a kind in its last number and a table of texels (the robe's net, the worm's spine and skin, the sac's rings); `Cloth`, `Robe`, `Worm`, `Maw`, `Sac`, `Hung`, `Fire`, `Face`, `Stream`, `Disc` and `Sheet` in the shader bend it as `BmClothAt`,
      `RobeAt`, `DvWormAt`, `DvMawAt`, `QnSacAt`, `BmHungAt`, `WbCoat`, `EcFireAt`, `EcFaceAt`, `BmStreamAt`, `SgDiscAt` and `DlClothAt` do, and a change goes in both. Faces turned away are left out by which way round each was before it was bent (`rest`, `was`).
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
@@ -124,6 +127,14 @@ A place left of 0 is paint (the picture is how much of it there is, in the corne
 Each sheet has a second one for its **relief** (`_PvArtBumps`, half as big, the same places): which way each pixel faces, and how bright a hard moon leaves it against the soft light the
 sheet was baked in. A corner's colour is then the arena's own light only; the lamps' light and the way it comes from travel beside its place on the sheet, three numbers to a float
 (`ArPack`, `PvThree`), and the shader lights every pixel with them. So a brick's edge catches the lamp next to it, at one more texture read a pixel. 0 for the way: no relief, all the light is in the corner's colour.
+
+   | A fight of 24 s, 3 players, about 19 enemies (Jan 2, shared corners, solids and bends) | Corners a frame | Preview ms, drawing |
+   |---|---|---|
+   | The Warden's arena | 21.9k, now 12.6k | 6.3, now 5.9 |
+   | The Hive Queen's | 18.7k, now 11.0k | 5.4, now 4.8 |
+   | The Reaper of Dusk's | 20.9k, now 11.6k | 6.2, now 6.0 |
+
+   What's still sent is many small effects, each with its own code: standing rings, streaks, smears, flames. No one of them is much of a frame.
 
 ## When it isn't used
 

@@ -20,7 +20,8 @@ Shader "Hidden/ArenaFigures"
         float3 way : NORMAL;       // out of its surface
         float4 color : COLOR;
         float4 on : TEXCOORD0;     // what it's part of. A group: its number, -1 (-2: a light of its own), how much it bends, its bias. A rig: two
-                                   // bones, how much it follows the first, its material. Built in code: -1, how far off it's ordered, 1: by its own place, its bias
+                                   // bones, how much it follows the first, its material. Built in code: -1, how far off it's ordered, 1: by its own place, its bias.
+                                   // A solid of the kit made here (Solid): its number, -3, 0, 0 its grid's or its box's 1: side, 2: bevel
         float4 edge : TEXCOORD1;   // out from the outline (0: none there), and how hard it shines (-1: a light of its own; 16: a copy for the edge)
     };
 
@@ -302,6 +303,78 @@ Shader "Hidden/ArenaFigures"
         return p;
     }
 
+    /// The bends of a few numbers (`kind`: GmWarpKind, GpuBends.cs), w how much of it a corner has: a ribbon rippling (WpWaveAt), wings beating (WpFlapAt), a bow's
+    /// limb drawn (GnBend), the Gutworm's body (BmGutAt), the Mourner's ribbons (CultRibbonAt), the maw in a robe (BmMawInRobe).
+    float3 Bent(int from, float3 p, float w, float kind)
+    {
+        float4 by = Texel(from);
+        if (kind < 13.5)
+            return p + float3(0, sin(by.y - w * 4.4) * 3.2, sin(by.z - w * 3.4) * 1.6 - 3.5 * w) * (by.x * w);
+        if (kind < 14.5)
+        {
+            float a = by.x * (0.7 + 0.3 * w);
+            return w <= 0 ? p : float3(p.x, p.y * cos(a), p.z + abs(p.y) * sin(a));
+        }
+        if (kind < 15.5)
+            return p - float3(3.4, 0, 1.8) * (by.x * w * w);
+        if (kind < 16.5)
+        {
+            float k = max(0, -p.x / 10.2), k1 = k + 0.1, wide = (2 + k) * min(1, k), s, c;
+            sincos(by.x - k * 0.75, s, c);
+            float high = k < 1 ? lerp(21, 16, k) : max(14.5 - 1.75 * k, 19 - 3 * k), next = k1 < 1 ? lerp(21, 16, k1) : max(14.5 - 1.75 * k1, 19 - 3 * k1);
+            float slope = (wide * -0.75 * c + (k < 1 ? 2 + 2 * k : 1) * s) / 10.2, rise = (next - high) * 10 / 10.2;
+            float s1 = 1 / sqrt(1 + slope * slope), c1 = 1 / sqrt(1 + rise * rise);
+            return float3(-4 + (p.x > 0 ? p.x : -k * 10.2), wide * s, high) + float3(slope * s1, s1, 0) * p.y + float3(rise * c1, 0, c1) * p.z;
+        }
+        if (kind < 17.5)
+        {
+            float4 more = Texel(from + 1);
+            float u = p.x * 0.1, a = by.x + u * by.y, r = by.z + 0.7 * p.z + 1.2 * sin(u * 7 - by.w);
+            return float3(cos(a) * r, sin(a) * r, more.x + 5 * (u - 0.5) + 1.6 * sin(a * 3 + more.z) + p.z * more.y);
+        }
+        p.y += (p.y < 0 ? -1 : 1) * w * Texel(from + 8).x;
+        return Cloth(from, p, saturate((27 - p.z) / 26));
+    }
+
+    /// The Double Barrel broken open (SdHinge): all of it ahead of the hinge tipped down about it.
+    float3 Hinge(int from, float3 p, inout float3 n, inout float3 out1)
+    {
+        float2 by = Texel(from).xy, o = float2(6.2, 0.4);
+        by = p.x < o.x - 1.3 ? float2(1, 0) : by;
+        float2x2 tip = float2x2(by.x, by.y, -by.y, by.x);
+        p.xz = o + mul(tip, p.xz - o);
+        n.xz = mul(tip, n.xz);
+        out1.xz = mul(tip, out1.xz);
+        return p;
+    }
+
+    /// A straight group laid along a curve (AbCurve, AbilityBlender.cs; its numbers: GmCurveSet).
+    float3 Curve(int from, float3 p, inout float3 n, inout float3 out1)
+    {
+        float4 how = Texel(from);  // how long it is, how thick, how many steps
+        float u = saturate(p.x / how.x) * how.z, past = p.x - clamp(p.x, 0, how.x);
+        int i = min((int)u, (int)how.z - 1), at = from + 1 + 4 * i;
+        u -= i;
+        float3x3 f = float3x3(lerp(Texel(at + 1).xyz, Texel(at + 5).xyz, u), lerp(Texel(at + 2).xyz, Texel(at + 6).xyz, u), lerp(Texel(at + 3).xyz, Texel(at + 7).xyz, u));
+        n = mul(n, f);
+        out1 = mul(out1, f);
+        return lerp(Texel(at).xyz, Texel(at + 4).xyz, u) + mul(float3(past, p.yz * how.y), f);
+    }
+
+    /// A length of the dragon's body (AbDragonCurve, AbilitySpirits.cs; its numbers: GmDragonSet).
+    float3 Dragon(int from, float3 p, inout float3 n, inout float3 out1)
+    {
+        float4 how = Texel(from);  // where it starts along the spine, how long it is, the spine's nodes, how far back they stand
+        float s = how.x + p.x / 36 * how.y, c = clamp(s, 0, how.z - 1.001), u = frac(c);
+        int i = (int)c, at = from - (int)how.w, last = (int)how.z - 1;
+        float4 a = Texel(at + i), b = Texel(at + i + 1);
+        float3 x = normalize(lerp(b.xyz, Texel(at + min(i + 2, last)).xyz, u) - lerp(Texel(at + max(0, i - 1)).xyz, a.xyz, u)), y = normalize(float3(-x.y, x.x, 0) + float3(0, 1e-6, 0));
+        float3x3 f = float3x3(x, y, cross(x, y));
+        n = mul(n, f);
+        out1 = mul(out1, f);
+        return lerp(a.xyz, b.xyz, u) + mul(float3((s - c) * 9, p.yz * (lerp(a.w, b.w, u) * 0.1)), f);
+    }
+
     /// Falling down a pit (GmDrawKept): how much of it, over 0 or not, is seen at a place `down` it (the camera's space): what's over the floor, and under
     /// it what the eye meets through the opening, whose boxes stand in _GmPose at `from`: how many, then each (x, y to x, y).
     float Pit(int from, float4 at)
@@ -355,6 +428,69 @@ Shader "Hidden/ArenaFigures"
         return sum * (c * 0.8 + 0.2) + edge * (turn * turn * 0.55);  // (dark armour catches a little too)
     }
 
+    /// A solid of the kit (GpuSolids.cs; its shapes as Sculpt.cs has them): v a corner of a plain grid (round it and its ring; how far along the ring, how
+    /// many rings) or of a plain box, `at` its six texels. False: none of it here.
+    bool Solid(int at, Corner v, float3 eye, out float3 p, out float3 n, out float3 out1, out float4 color, out float gloss, out float order)
+    {
+        float4 x = Texel(at), y = Texel(at + 1), z = Texel(at + 2), size = Texel(at + 4), how = Texel(at + 5);
+        float3x3 axes = float3x3(x.xyz, y.xyz, z.xyz);  // (rows: mul(a, axes) is a along them)
+        float3 o = float3(x.w, y.w, z.w), a = float3(v.place.xy, 0);
+        float ring = v.place.z, last = v.way.y - 1, t = ring / max(1, last);
+        color = Texel(at + 3); order = how.y; gloss = how.z;
+        p = o; n = float3(0, 0, 1); out1 = 0;
+        bool box = how.x > 3.5 && how.x < 4.5;
+        if (box != (v.on.w > 0.5))
+            return false;
+        if (box)
+        {
+            float3 long2 = max(1e-12, float3(dot(x.xyz, x.xyz), dot(y.xyz, y.xyz), dot(z.xyz, z.xyz)));
+            p = mul(sign(v.place.xyz) * (abs(v.place.xyz) < 0.75 ? 1 - size.xyz : 1), axes);
+            n = mul(v.way / sqrt(long2), axes);
+            out1 = v.on.w < 1.5 ? p : 0;  // (its six sides, not the bevels)
+        }
+        else if (how.x < 1.5)  // an egg
+        {
+            float s, c;
+            sincos((t - 0.5) * (TAU / 2), s, c);
+            float3 u = float3(a.xy * c, s), long2 = max(1e-12, float3(dot(x.xyz, x.xyz), dot(y.xyz, y.xyz), dot(z.xyz, z.xyz)));
+            p = mul(u, axes);
+            n = mul(u / long2, axes);
+        }
+        else if (how.x < 2.5)  // a limb: half its rings round one end, half round the other
+        {
+            float s, c, apart = floor(last * 0.5), end = ring < apart ? 0 : 1;
+            sincos((end < 0.5 ? ring / (apart - 1) - 1 : (ring - apart) / (last - apart)) * (TAU / 4), s, c);
+            float r = end < 0.5 ? size.x : size.y;
+            float cap = abs(s);
+            if (size.w < 0.5)  // (a small one: two rings and two points, as the kit has it)
+            {
+                bool tip = cap > 0.99;
+                c = tip ? 0 : 0.85; cap = tip ? 1 : 0.7; s = (end * 2 - 1) * (tip ? 1 : 0.4);
+            }
+            p = mul(float3(a.xy * (c * r), end * size.z + s * r), axes);
+            n = mul(float3(a.xy * (1 - cap), (end * 2 - 1) * cap), axes);
+        }
+        else if (how.x < 3.5)  // a spike
+        {
+            float cap = t < 0.5 ? lerp(0.1, 0.15, t * 2) : lerp(0.15, 0.4, t * 2 - 1);
+            p = mul(float3(a.xy * (size.x * (t < 0.5 ? lerp(1, 0.58, t * 2) : lerp(0.58, 0, t * 2 - 1))), t * size.z), axes);
+            n = mul(float3(a.xy * (1 - cap), cap), axes);
+        }
+        else
+        {
+            bool arc = how.x < 5.5;  // some of a hoop, or of a flat ring
+            float s, c;
+            sincos(size.x + size.y * (arc ? t : v.way.x), s, c);
+            float3 way = float3(c, s, 0);
+            p = mul(arc ? way * (size.z + size.w * a.x) + float3(0, 0, size.w * a.y) : way * (ring < 0.5 ? size.z : size.w), axes);
+            n = arc ? mul(way * a.x + float3(0, 0, a.y), axes) : z.xyz * (dot(z.xyz, eye) < 0 ? -1 : 1);
+        }
+        n = normalize(n + float3(0, 0, 1e-9));
+        out1 = how.w < 0.5 ? 0 : box ? out1 * rsqrt(max(1e-12, dot(out1, out1))) : n;
+        p += o;
+        return true;
+    }
+
     Lit Vert(Corner v)
     {
         float4 feet = unity_ObjectToWorld[0];   // in the camera's space; w: 0 itself, 1 its edge, 2 its shape alone; 3, 4, 5 its see-through parts, their shape alone, their edge
@@ -374,6 +510,11 @@ Shader "Hidden/ArenaFigures"
             order = v.on.y;
             own = v.on.z;
             across = own > 0.5;
+        }
+        else if (v.on.y < -2.5)
+        {
+            own = 0;
+            gone = !Solid((int)where.y + 6 * (int)v.on.x, v, look.xyz, p, n, out1, color, gloss, order);
         }
         else
         {
@@ -408,9 +549,18 @@ Shader "Hidden/ArenaFigures"
                         p = more.w < 8.5 ? Fire(how1, p) : Face(how1, p, v.on.z);
                     else if (more.w < 11.5)
                         p = more.w < 10.5 ? Stream(how1, p, v.on.z) : Disc(how1, p);
+                    else if (more.w > 12.5 && more.w < 18.5)
+                        p = Bent(how1, p, v.on.z, more.w);
                     else
                     {
-                        p = Sheet(how1, p, v.on.z, n, out1);
+                        if (more.w < 12.5)
+                            p = Sheet(how1, p, v.on.z, n, out1);
+                        else if (more.w < 19.5)
+                            p = Curve(how1, p, n, out1);
+                        else if (more.w < 20.5)  // (no ?: between these: it would run both)
+                            p = Dragon(how1, p, n, out1);
+                        else
+                            p = Hinge(how1, p, n, out1);
                         rest = 0;  // (its way out goes with it: as good as any other group's)
                     }
                 }

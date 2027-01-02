@@ -35,6 +35,7 @@ static partial class Shot {
     var all = new System.Collections.Generic.List<double>(); var gars = new System.Collections.Generic.List<long>(); double simMs = 0; long cornersAll = 0, drawsAll = 0; double enemiesAll = 0;
     var sw = new Stopwatch(); double ms = 0, worst = 0; long verts = 0, alloc = 0, simAlloc = 0; int maxV = 0, maxP = 0, frames = 0, kills0 = 0;
     var bin = new double[6];  // (PERFGPU: the last 2 s)
+    string wh = Environment.GetEnvironmentVariable("PERFWHERE"); int whereFrom = wh == null ? int.MaxValue : int.Parse(wh) * 60, whereN = 0; double whereMs = 0;  // (ShotWhere.cs)
     Console.WriteLine("PERFRUN quick {0} wave {1}", g.Quick, g.Wave);
     for (int i = 0; i < secs * 60; i++) {
       bool idle = i < idleFor * 60;  // PERFIDLE=<s>: the bots stand still that long, so a crowd builds
@@ -48,7 +49,7 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear(); Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
       typeof(ArenaApp).GetField("holdT", f2).SetValue(app, 0f);
       if (g.RoomsOn) { typeof(ArenaApp).GetField("camFollow", f2).SetValue(app, true); if (g.Me != null) typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, g.Me.Disp); }  // the rooms' following camera, as in the game (CameraZoom.cs: its culling)
-      long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); if (card) { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); } draw.Invoke(app, null); if (card) Gl.End(); sw.Stop(); GL.Trace = null; long da = GC.GetAllocatedBytesForCurrentThread() - a0;
+      long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); if (i >= whereFrom) Where.On(); if (card) { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); } draw.Invoke(app, null); if (card) Gl.End(); sw.Stop(); Where.Off(); if (i >= whereFrom) { whereMs += sw.Elapsed.TotalMilliseconds; whereN++; } GL.Trace = null; long da = GC.GetAllocatedBytesForCurrentThread() - a0;
       if (!trace) { alloc += da; ms += sw.Elapsed.TotalMilliseconds; worst = Math.Max(worst, sw.Elapsed.TotalMilliseconds); frames++; }
       if (card) {
         string fresh = ""; foreach (System.Collections.DictionaryEntry kv in (System.Collections.IDictionary)read) if (known.Add((string)kv.Key)) fresh += " " + kv.Key;
@@ -67,6 +68,7 @@ static partial class Shot {
       }
     }
     if (card) { double avg = all.Average(); all.Sort(); gars.Sort(); int nn = all.Count; Console.WriteLine("FIGHT draw {0:0.00} ms avg {1:0.0} p50 {2:0.0} p95 {3:0.0} p99 {4:0.0} worst | garbage {5} B the middle frame, {6} p95 | {7} corners, {8} draws, {9:0} enemies a frame | sim {10:0.00} ms", avg, all[nn / 2], all[nn * 95 / 100], all[nn * 99 / 100], all[nn - 1], gars[nn / 2], gars[nn * 95 / 100], cornersAll / nn, drawsAll / nn, enemiesAll / nn, simMs / (secs * 60)); }
+    if (whereN > 0) Where.Report(whereMs / whereN);
     Console.WriteLine("sim garbage (host) {0:0} B/frame", simAlloc / (double)Math.Max(1, secs * 60));
     Environment.Exit(0);
   }

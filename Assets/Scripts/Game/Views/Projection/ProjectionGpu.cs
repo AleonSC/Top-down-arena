@@ -177,8 +177,17 @@ namespace Arena
                     }
                     Vector4 solid = PvLookNow((slice + 0.99f) / slices), light = solid;
                     light.w += 2f;
-                    for (int i = run.From; i < run.To; i++)
-                        pvLooks[i * 3] = pvLooks[i * 3 + 1] = pvLooks[i * 3 + 2] = pvGlowOf[i] ? light : solid;
+                    if (run.Lit && run.Plain)
+                        for (int i = run.From * 3, to = run.To * 3; i < to; i++)
+                            pvLooks[pvT.Items[i]] = pvGlowOf.Items[i / 3] ? light : solid;
+                    else
+                    {
+                        if (run.Lit)
+                            solid = light;
+                        var looks = pvLooks;
+                        for (int i = run.V0; i < run.V1; i++)
+                            looks[i] = solid;
+                    }
                     PvPartOf(run, default(Color), true);
                     ArStillUnder(run);
                 }
@@ -221,12 +230,18 @@ namespace Arena
             int most = pvIxN + (run.To - run.From) * 3, start = pvIxN;
             if (pvIx.Length < most)
                 System.Array.Resize(ref pvIx, most * 2);
-            for (int i = run.From; i < run.To; i++)
-                if (light || !pvGlowOf[i])
-                {
-                    pvIx[pvIxN] = i * 3; pvIx[pvIxN + 1] = i * 3 + 1; pvIx[pvIxN + 2] = i * 3 + 2;
-                    pvIxN += 3;
-                }
+            if (light || !run.Lit)
+            {
+                System.Array.Copy(pvT.Items, run.From * 3, pvIx, pvIxN, most - pvIxN);
+                pvIxN = most;
+            }
+            else
+                for (int i = run.From; i < run.To; i++)
+                    if (!pvGlowOf[i])
+                    {
+                        pvIx[pvIxN] = pvT[i * 3]; pvIx[pvIxN + 1] = pvT[i * 3 + 1]; pvIx[pvIxN + 2] = pvT[i * 3 + 2];
+                        pvIxN += 3;
+                    }
             if (pvIxN == start)
                 return;
             int p = pvParts.Count - 1;

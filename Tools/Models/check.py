@@ -16,7 +16,7 @@ RULES = [
      "build the model between MsBegin and MsEnd (MsBlob, MsLimb, MsBox, BmDraw, FigureDraw, ...), not M3Begin and M3Flush"),
     (r"\b(m3W|m3Vc|m3Faces|m3Solids|msInk|bmTri|bmDeep)\s*(\.\s*Add\b|\[[^\]]*\]\s*=[^=])", KIT,
      "hand the shape to the kit (MsSkin, MsFlat, MsSheet, BmDraw, FigureDraw), not triangles of its own"),
-    (r"\bGraphics\.Draw\w*\(|\bnew Mesh\b|\bGl\.NewMesh\(", {"GpuModels.cs", "ProjectionGpu.cs"},
+    (r"\bGraphics\.Draw\w*\(|\bnew Mesh\b|\bGl\.NewMesh\(", {"GpuModels.cs", "GpuSolids.cs", "ProjectionGpu.cs"},
      "let the kit send meshes to the graphics card (GpuModels.cs)"),
 ]
 

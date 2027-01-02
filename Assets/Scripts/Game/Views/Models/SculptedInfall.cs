@@ -14,6 +14,12 @@ namespace Arena
         /// A flat ring round `c` in the plane of `u` and `v`, from `r0` to `r1` out.
         void MsBand(Vector3 c, Vector3 u, Vector3 v, float r0, float r1, Rgba col, float from = 0f, float span = MathX.Tau, bool edge = false)
         {
+            if (gmOn && !edge)
+            {
+                float am = from + span * 0.5f, off = span > 6.2f ? 0f : (r0 + r1) * 0.5f;  // (a whole ring by its middle)
+                GmSolid(GmSoBand, c + (u * Mathf.Cos(am) + v * Mathf.Sin(am)) * off, MsW(c), MsTurn(u) * mU, MsTurn(v) * mU, MsTurn(Vector3.Cross(u, v)), new Vector4(from, span, r0, r1), Mathf.Max(r0, r1) * mU, col, !msPlain, false);
+                return;
+            }
             for (int k = 0; k < 12; k++)
             {
                 float a = from + span * k / 11f;

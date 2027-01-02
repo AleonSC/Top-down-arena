@@ -256,13 +256,19 @@ namespace Arena
             bool cut = pvCut != PvCut.None && pic && pvGpu && !(PvCutWhole(a, b, c) && PvCutWhole(a, c, d));  // (down a pit: Projection/Holes.cs)
             if (!cut)
             {
-                glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
-                glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
+                bool put = true;
+                if (pvCut == PvCut.None || pic && pvGpu)
+                    put = PvFour(a, b, c, d, ca, cb, cc, cd);
+                else
+                {
+                    glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
+                    glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
+                }
                 pvGlowNow = was;
-                if (!pic || !pvGpu)
+                if (!pic || !pvGpu || !put)
                     return;
                 int n = pvV.Count;
-                for (int i = n - 6; i < n; i++)
+                for (int i = n - 4; i < n; i++)
                     arAt.Add(i);
             }
             float u = q.Loop > 0f && !arCalm ? Mathf.Repeat(q.U0 - q.Base + Time.time * q.Flow, q.Loop) - (q.U0 - q.Base) : 0f;
@@ -277,8 +283,7 @@ namespace Arena
                 pvGlowNow = was;
                 return;
             }
-            arUv.Add(ua); arUv.Add(ub); arUv.Add(uc);
-            arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
+            arUv.Add(ua); arUv.Add(ub); arUv.Add(uc); arUv.Add(ud);
         }
 
         static Color ArDim(Color c, float k) => k == 1f ? c : new Color(c.r * k, c.g * k, c.b * k, c.a);

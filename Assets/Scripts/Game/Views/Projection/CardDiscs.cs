@@ -153,16 +153,14 @@ namespace Arena
         {
             Vector3 a = o - x - y, b = o + x - y, c = o + x + y, d = o - x + y;
             int at = pvV.Count;
-            PvVtx(a); PvVtx(b); PvVtx(c);
-            PvVtx(a); PvVtx(c); PvVtx(d);
-            if (pvV.Count != at + 6)
+            if (!PvFour(a, b, c, d, glCur, glCur, glCur, glCur))
                 return true;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 4; i++)
                 dsAt.Add(at + i);
             var p = new Vector4(-k, -k, mid, midA);
             var q = new Vector4(k, k, mid, midA);
             dsUv.Add(p); dsUv.Add(new Vector4(k, -k, mid, midA)); dsUv.Add(q);
-            dsUv.Add(p); dsUv.Add(q); dsUv.Add(new Vector4(-k, k, mid, midA));
+            dsUv.Add(new Vector4(-k, k, mid, midA));
             return true;
         }
 
@@ -179,19 +177,19 @@ namespace Arena
                 return PvSquare(o, x * f.Reach, y * f.Reach, 1f, mid, midA);
             V2 d = V2.FromAngle(f.Ang[f.N - 1]) * f.Dist[f.N - 1];
             Vector3 was = o + x * d.X + y * d.Y;
-            var at = new Vector4(0f, 0f, mid, midA);
-            var wasAt = new Vector4(d.X * one, d.Y * one, mid, midA);
+            int at = pvV.Count, tri = pvT.Count / 3;
+            pvV.Add(o); pvC.Add(glCur); dsAt.Add(at); dsUv.Add(new Vector4(0f, 0f, mid, midA));
+            pvV.Add(was); pvC.Add(glCur); dsAt.Add(at + 1); dsUv.Add(new Vector4(d.X * one, d.Y * one, mid, midA));
             for (int i = 0; i < f.N; i++)
             {
                 d = V2.FromAngle(f.Ang[i]) * f.Dist[i];
-                Vector3 now = o + x * d.X + y * d.Y;
-                var nowAt = new Vector4(d.X * one, d.Y * one, mid, midA);
                 int k = pvV.Count;
-                PvVtx(o); PvVtx(was); PvVtx(now);
-                dsAt.Add(k); dsAt.Add(k + 1); dsAt.Add(k + 2);
-                dsUv.Add(at); dsUv.Add(wasAt); dsUv.Add(nowAt);
-                was = now; wasAt = nowAt;
+                pvV.Add(o + x * d.X + y * d.Y); pvC.Add(glCur); dsAt.Add(k); dsUv.Add(new Vector4(d.X * one, d.Y * one, mid, midA));
+                pvT.Add(at); pvT.Add(k - 1); pvT.Add(k);
+                pvGlowOf.Add(pvGlowNow);
             }
+            PvRunOn(tri, f.N, at);
+            pvWeld = pvV.Count;
             return true;
         }
 
