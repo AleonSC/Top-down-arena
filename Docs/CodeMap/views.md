@@ -196,6 +196,7 @@
 - `Game/Views/Models/AbilityStones.cs`: stone and blood from Blender: golems, the Titan, Stone Colossus, Rock Gloves, meteors, the Cave-in Pillar
 - `Game/Views/Models/AbilityRelics.cs`: the Knight's works from Blender: Trojan Horse, Ballista, Siege Bell, standards, Hallowed Blade, Excalibur, Chalice, Drawbridge
 - `Game/Views/Models/AbilityEngines.cs`: the Soldier's and the Engineer's machines from Blender: turrets, helicopter, jet, drop pod, crates, vest gadgets, cover
+- `Game/Views/Models/RocketDropFx.cs`: Rocket Drop's fire, smoke, rocket, blast and broken floor in the 3D view; frames or a video: `Tools/Preview/strike.sh <out> RocketDrop`
 - `Game/Views/Models/AbilitySpirits.cs`: the Ninja's, the spirits' and the dead's from Blender: Dragon's Dogma's dragon along its path, Spirit Avatar, Oni Mask
 - `Game/Views/Models/AbilityCreatures.cs`: the creatures that weapons, Callings and cards call in, from Blender: Demon, Fairy, Butterfly, Wyvern, Bee, Treant, Stone Sentinel
 - `Game/Views/Models/AbilityBots.cs`: the Engineer's robots, the Bone Guard's Bone Colossus, a grave's headstone and hands, from Blender
