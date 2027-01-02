@@ -1067,6 +1067,7 @@ static partial class Shot {
       cg.AnimT += 0.3f;
     }
     ReaperLookScene(me);  // MOCKUP: REAPERLOOK= (ShotReaperLook.cs)
+    Record();  // RECORD=<folder>: the bosses' clips, for their .blend files (ShotRecord.cs)
     ModelSheet(me);  // MODELSHEET=enemies|minions|zones|shots|cards (ShotModels.cs)
     ArenaMockScene(me);  // MOCKFIGHT=1 (ShotArenaMock.cs)
     WardenMoveScene(me);  // WARDENMOVE=<turn>,<s> (ShotWardenMoves.cs)

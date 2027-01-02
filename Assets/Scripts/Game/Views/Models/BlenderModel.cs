@@ -286,6 +286,9 @@ namespace Arena
         /// The next group stands as it was modelled, moved by `at`.
         void BmRest(Vector3 at) => BmPlace(at, Vector3.right, Vector3.forward);
 
+        /// (Tools/Preview/ShotRecord.cs: each group as it is drawn: whether it's bent, its origin and axes.)
+        internal static System.Action<BmPart, bool, Vector3, Vector3, Vector3, Vector3> BmPlaced;
+
         /// A group drawn where BmPlace put it, stretched `sx` along its x: its shown faces lit corner by corner, its outline's edge.
         void BmDraw(BmPart p, float sx = 1f, float bias = 0f)
         {
@@ -309,6 +312,8 @@ namespace Arena
             bmVn += n;
             Vector3 o = MsW(bmO), X = MsTurn(bmX), Y = MsTurn(bmY), Z = MsTurn(bmZ);
             float cb = Mathf.Cos(bmBend), sb = Mathf.Sin(bmBend), u = mU, big = mU * bmScale;
+            if (BmPlaced != null)
+                BmPlaced(p, bmBend != 0f || bmWarp != null, o, X * (sx * big), Y * big, Z * big);
             for (int i = 0; i < n; i++)
             {
                 Vector3 v = p.V[i], k = p.N[i];
