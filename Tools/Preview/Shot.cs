@@ -1458,6 +1458,7 @@ static partial class Shot {
     File.WriteAllLines(args[0] + ".ui", GUI.Log.ToArray());
     Console.WriteLine("state {0} wave {1}, tris {2}, ui items {3}", host.Game.State, host.Game.Wave, GL.Tris.Count / 18, GUI.Log.Count);
     CostAudit();  // COSTAUDIT=<shard>/<shards> (ShotAudit.cs)
+    PerfBuild();  // PERFBUILD=<frames>: a build round, a piece placed (ShotPerfBuild.cs)
     PerfRun();
     UiPerf();  // UIPERF=<frames>: the UI's cost a frame (ShotPerf.cs)
     ClipFrames();

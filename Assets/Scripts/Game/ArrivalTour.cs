@@ -17,6 +17,7 @@ namespace Arena
         readonly List<V2[]> arrTourBoxes = new List<V2[]>();  // (min, max)  // each toured room's bounds (world), for the brackets
         readonly List<float> arrTourHolds = new List<float>();  // each stop's hold (s): longer for a mystery room still drawing itself in
         readonly HashSet<long> arrToured = new HashSet<long>();  // rooms already shown (by their box's corner)
+        System.Predicate<long> arrGone;  // is the room with this key off the map? (made once)
         float arrTourAt = -1f;  // unscaled time the tour began (below 0: none)
         int arrTourLit = -1;    // the room whose seal last played
         float arrPendingAt = -1f;  // a fresh room of yours was seen (unscaled time): the tour waits for the map's own slam first
@@ -52,8 +53,8 @@ namespace Arena
         void TickArrivalTour()
         {
             float now = Time.unscaledTime;
-            if (game.Expanded.Count == 0)
-                arrToured.Clear();  // (a map reset: start afresh)
+            if (arrToured.Count > 0)  // (rooms gone, by a new run or a map reset: a room built on that spot later is new. The map is never empty in between: it gets its core at once)
+                arrToured.RemoveWhere(arrGone ?? (arrGone = ArrGone));
             if (game.State != MatchState.Intermission)
             {
                 arrPendingAt = -1f;
@@ -97,6 +98,14 @@ namespace Arena
                 Shake(0.12f);
                 Ring(arrTourSpots[at], 220f, 0.5f, ArrivalGold.WithAlpha(0.7f));
             }
+        }
+
+        bool ArrGone(long key)
+        {
+            foreach (var r in game.Expanded)
+                if (ArrKey(r) == key)
+                    return false;
+            return true;
         }
 
         static long ArrKey(ExpansionRoom r) => ((long)r.X << 32) ^ (uint)r.Y;

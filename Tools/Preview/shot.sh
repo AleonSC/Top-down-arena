@@ -61,6 +61,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # FORBIDDEN=<s since the cast> [FPNEXT=<1-5>] (Forbidden Path, ShotForbiddenPath.cs; ZOOM=2.2 CAMAT=630,460 shot.sh x hud 1 6 1).
 # CROWD=<n> (a Warden mob of n round you, for a crowd's draw cost; NINJA=0, e.g. shot.sh x hud 3 1 2). VTXTRACE=1 (any shot: print the world frame's top vertex sources; run mono shot.exe in out/ to see it). VTXDEPTH=<n>: that many stack frames a source (default 5).
 # PERFRUN=<secs>[,boss] PERFIDLE=<secs> [PERFMAP=<pieces>] (draw cost: a Quick Play breach wave drawn every frame, printing vertices and draw ms; PERFMAP: a grown map; ShotPerf.cs; e.g. shot.sh x hud 7 1 2; with SURVIVAL=840 SURVMARKS=55: Survival's room).
+# PERFBUILD=<frames> [PERFPLACE=0] [PERFEACH=1] (the cost of a build round: pieces placed, the break after, the next wave; ShotPerfBuild.cs: with EXPANDVOTE=0 GRID=1 GRIDCARDS=tett:combat,tetl,tril,domino,mono, e.g. shot.sh x hud 7 1 1).
 # SWORD=1 (the Acolyte's sickle cut in each phase: closing in, wind-up, cut, recovery).
 # LUNGE=0.5 (the Lunger, Shiv, Scythe Wraith and Riot Shield part-way through their wind-up: the shared lane).
 # TASER=0.3 (the Taser Guard charging, a Fork Bolt in flight over a field of bullets, and the hit on you 0.3 s ago; TASER=-1 for no hit; mode hud).
@@ -210,7 +211,7 @@ R=../../Assets/Scripts
 mkdir -p out
 mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/shot.exe Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs >/dev/null
 cd out
-if [ -n "$PERFRUN$VTXTRACE$UIPERF" ]; then  # (their reports are the point: printed)
+if [ -n "$PERFRUN$PERFBUILD$VTXTRACE$UIPERF" ]; then  # (their reports are the point: printed)
   mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2"
 else
   mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2" >/dev/null

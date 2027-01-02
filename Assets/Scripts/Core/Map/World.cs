@@ -322,6 +322,43 @@ namespace Arena
                     if (ok)
                         wps.Add(p);
                 }
+            PitGapSpots(wps, d);
+        }
+
+        /// A wall's end that stands close to a pit's edge leaves a gap too narrow for the usual spots (a cell layout's walls round its pit: a
+        /// 36 px way out of each alcove): a spot either side of the wall's end, half way to the pit, so steering has a line through the gap. Without
+        /// them a pack in the alcove saw no corner at all, and every one of it looked at every corner of the map each tick.
+        void PitGapSpots(List<V2> wps, LayoutDef d)
+        {
+            const float least = 2f * Layouts.TightClear;
+            foreach (var s in Pits)
+            {
+                if (s.Round)
+                    continue;
+                foreach (var w in d.Solids)
+                {
+                    if (w.Edge || w.Round)
+                        continue;
+                    float dx = Math.Abs(w.Pos.X - s.Pos.X) - w.HW - s.HW, dy = Math.Abs(w.Pos.Y - s.Pos.Y) - w.HH - s.HH;
+                    bool upDown = dy >= least && dy < Layouts.GapMost && dx < 0f, across = dx >= least && dx < Layouts.GapMost && dy < 0f;
+                    if (!upDown && !across)
+                        continue;
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        V2 p = upDown ? new V2(w.Pos.X + k * (w.HW + Layouts.WayPad), s.Pos.Y + Math.Sign(w.Pos.Y - s.Pos.Y) * (s.HH + dy / 2f))
+                            : new V2(s.Pos.X + Math.Sign(w.Pos.X - s.Pos.X) * (s.HW + dx / 2f), w.Pos.Y + k * (w.HH + Layouts.WayPad));
+                        bool ok = p.X > Min.X && p.Y > Min.Y && p.X < Max.X && p.Y < Max.Y;
+                        foreach (var q in d.Solids)
+                            ok &= !Layouts.Inside(q, p, Layouts.TightClear);
+                        foreach (var q in Pits)
+                            ok &= !Layouts.Inside(q, p, Layouts.TightClear);
+                        foreach (var q in wps)
+                            ok &= !q.CloserThan(p, 1f);  // (twin spots point at each other: Layouts.MakeWaypoints)
+                        if (ok)
+                            wps.Add(p);
+                    }
+                }
+            }
         }
 
         /// The boss cycle's floor plan with this world round it: the plan's own walls, pillars and crates stay in the hub

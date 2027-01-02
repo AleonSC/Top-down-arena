@@ -26,7 +26,10 @@ namespace Arena
             MsBegin(c, face, 1f, ArrivalGold.Mix(BlastPost, 0.45f), half);
             mWhite = 0.7f * flash;
             m3Rise = -(PvWallH + 6f) * sink * sink;
-            if (!MsAgain(id, face, phase))
+            msStands = true;
+            bool again = MsAgain(id, face, phase);
+            msStands = false;
+            if (!again)
             {
                 BlastDoorSolids(half, Rooms.WallT / 2f, open, pulse);
                 MsEnd(id, face, phase);

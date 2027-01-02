@@ -347,6 +347,8 @@ namespace Arena
             public float Until;
             public LayoutDef Def;  // the floor plan Wp indexes into: a new layout means a fresh start
             public V2 Goal;        // where it was heading when it chose Wp: a goal far from that means a fresh choice
+            public float NoneUntil = float.MinValue;  // it saw no corner at all from NoneAt: no new look before then, unless it has moved on
+            public V2 NoneAt;
         }
 
         readonly Dictionary<int, SteerMem> steerMem = new Dictionary<int, SteerMem>();
@@ -1070,6 +1072,7 @@ namespace Arena
 
         float[] steerKeys = new float[0];  // SteerDir's corners by walk length (reused)
         int[] steerOrder = new int[0];
+        const float SteerNoneWait = 0.25f, SteerNoneMoved = 24f;  // no corner in sight: the next look after so long (s), or once it has moved so far (px)
         const float SteerGoalSlack = 60f;  // a remembered corner holds while the goal stays this close to where it was
 
         /// The way a walking enemy heads for a spot of its own choosing (a formation place, a herding spot, another
@@ -1148,8 +1151,14 @@ namespace Arena
             {
                 m.Def = d;
                 m.Wp = -1;
+                m.NoneUntil = float.MinValue;
             }
             m.Goal = tpos;
+            if (m.Wp < 0 && now < m.NoneUntil && pos.CloserThan(m.NoneAt, SteerNoneMoved))
+            {
+                NoteSteer(key, now, d, tpos, r, DevPathMode.Blocked);  // (the look costs a line to every corner of the map: not each tick for a whole pack)
+                return dir;
+            }
             // A corner in a narrow gap counts as reached this near (its body's width from it, at least 14 px): two walkers pressing at
             // it from either side hold each other a body apart, so neither came within 14 px and neither moved on (owner Dec 5: Guards
             // at a narrow door). Other corners: 14 px.
@@ -1215,6 +1224,9 @@ namespace Arena
             if (best < 0)
             {
                 NoteSteer(key, now, d, tpos, r, DevPathMode.Blocked);  // no corner in sight: straight at the goal, into the wall
+                m.Wp = -1;
+                m.NoneUntil = now + SteerNoneWait;
+                m.NoneAt = pos;
                 return dir;
             }
             m.Wp = best;

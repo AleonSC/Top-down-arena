@@ -88,11 +88,13 @@ namespace Arena
             int rLo = Mathf.Max(0, Mathf.FloorToInt((wvY0 - a.Min.Y) / RoomFog.Cell)), rHi = Mathf.Min(rows, Mathf.CeilToInt((wvY1 - a.Min.Y) / RoomFog.Cell));
             if (cLo >= cHi || rLo >= rHi)
                 return;
+            var wd = game.CurrentWorld;
+            var explored = game.FogCellsOf(area - 1);
             for (int r = rLo; r <= rHi; r++)
             {
                 cur.Clear();
                 for (int c = cLo; r < rHi && c < cHi; c++)  // each cell's state once (the runs below compare neighbours)
-                    fogRow[c] = FogCellState(area, a, c, r, near);
+                    fogRow[c] = near && game.FogSees(wd, RoomFog.CellMid(a, c, r)) ? 2 : RoomFog.Explored(explored, r * cols + c) ? 1 : 0;  // 0: unexplored, 1: explored but nobody is looking, 2: in somebody's cone or circle
                 for (int c = cLo; r < rHi && c < cHi;)
                 {
                     int state = fogRow[c], c1 = c + 1;
@@ -124,14 +126,6 @@ namespace Arena
                 DrawFogBox(new RoomArea { Min = new V2(x0, y0), Max = new V2(x1, y1) }, 1f, t);
             else
                 FillRect(x0, y0, x1 - x0, y1 - y0, FogVeil.WithAlpha(0.3f));
-        }
-
-        /// 0: unexplored, 1: explored but nobody is looking, 2: in somebody's cone or circle.
-        int FogCellState(int area, RoomArea a, int c, int r, bool near)
-        {
-            if (near && game.FogSees(RoomFog.CellMid(a, c, r)))
-                return 2;
-            return game.FogExplored(area - 1, c, r) ? 1 : 0;
         }
 
         /// One box of veil: the dark fill and diagonal hatching drifting slowly (the lines are laid across the world, so boxes side by side join up).
