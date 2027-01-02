@@ -874,6 +874,11 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Blood Wall: everything stops there, red aimed shots too (BloodWall.cs)
                 return;
             }
+            if (FlameStops(b))
+            {
+                scratchIds.Add(b.Id);  // a Flame Wall: everything that comes into it burns up, red aimed shots too (FlameWall.cs)
+                return;
+            }
             if (GroveStops(b))
             {
                 scratchIds.Add(b.Id);  // a Bamboo Grove's fence: enemy shots stop on it (BambooGrove.cs)

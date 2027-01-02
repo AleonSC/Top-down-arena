@@ -1,7 +1,7 @@
 #!/bin/bash
-# Flame Wall's rework acted out in the 3D view (ShotFireMock.cs; Docs/FlameWallRework.md), several clips at once, as videos and sheets.
+# Flame Wall in the 3D view, cast at enemies who walk and shoot (ShotFireMock.cs; Docs/FlameWallRework.md), as videos and sheets.
 #   Tools/Preview/firemock.sh <every>[,<from>,<to>] <clip> ...   -> out/fw-<clip>.mp4 (at the real speed) and .png (a sheet)
-# Clips: curtain, serpent, today (the one in the game). The serpent's model first: `python Tools/Blender/flamewall_looks.py Tools/Preview/out/fire` (the Python of Tools/Blender/build.sh's .venv).
+# Clips: wall (the game's own), serpent (a mockup that wasn't picked). The serpent's model first: `python Tools/Blender/flamewall_looks.py Tools/Preview/out/fire` (the Python of Tools/Blender/build.sh's .venv).
 # Env: FWZOOM, FWAIM (rad), FWCAM (px along the aim), FWLABEL=1 (s since the cast on the sheet), FWBUILD=0 (keep the last build), CROP (1120x640), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of two of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/fwsrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift

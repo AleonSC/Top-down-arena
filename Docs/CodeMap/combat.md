@@ -33,7 +33,8 @@
 - `Lifeline.cs`: the Healer Soldier's Lifeline ultimate
 - `FrostNova.cs`: the Tank Elementalist's Frost Nova
 - `HealingRain.cs`: the Healer Elementalist's Healing Rain
-- `FlameWall.cs`: the DPS Elementalist's Flame Wall
+- `FlameWall.cs`, `Game/FlameWallLook.cs`: the Tank Elementalist's Flame Wall, Firebreak: a real wall of fire · Docs/FlameWallRework.md
+- `BurningGround.cs`, `Game/BurningGroundLook.cs`: burning ground: Meteor's embers, the Incendiary, Hellfire; a low ring of fire
 - `GlacialTomb.cs`: the Tank Elementalist's Glacial Tomb ultimate
 - `BulletRain.cs`: the DPS Elementalist's Bullet Rain ultimate
 - `GolemWall.cs`: the Tank Summoner's Golem Wall

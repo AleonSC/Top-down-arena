@@ -200,7 +200,7 @@
 - `Tools/Preview/ShotTotemMock.cs`, `Tools/Preview/totemmock.sh`: MOCKUP: the Blood Totem's rework acted out two ways on the Blood Blast mockup's stage, and `today`, played by the game · Docs/BloodTotemRework.md
 - `Tools/Preview/ShotHarvest.cs`, `Tools/Preview/harvestclip.sh`: Crimson Harvest through the real game as clips: cast at a pack, held, thrown
 - `Tools/Preview/ShotHarvestMock.cs`, `Tools/Preview/harvestmock.sh`: MOCKUP: Crimson Harvest's two new looks, played in the real ult · Docs/CrimsonHarvestLooks.md
-- `Tools/Preview/ShotFireMock.cs`, `Tools/Preview/firemock.sh`: MOCKUP: the Tank Elementalist's Flame Wall reworked two ways, with real enemies and shots · Docs/FlameWallRework.md
+- `Tools/Preview/ShotFireMock.cs`, `Tools/Preview/firemock.sh`: Flame Wall as clips, and the look that wasn't picked · Docs/FlameWallRework.md
 - `Tools/Blender/flamewall_looks.py`: MOCKUP: the Fire Serpent of Flame Wall's rework, `FireSerpent`
 - `Tools/Blender/totem_looks.py`: MOCKUP: the model of the one that wasn't picked, `TotemIdol`
 - `Tools/Blender/rite.py`: Sacrificial Ritual's spirit, the Crimson Reaper, with its scythe, halo blade, thorn and candle

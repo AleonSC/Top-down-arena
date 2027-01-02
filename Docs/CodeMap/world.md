@@ -68,7 +68,7 @@
 - `ShieldWallLook.cs`: the Knight's Shield Wall as seven steel plates that slam down, kick, crack and break one by one
 - `SmokeBombLook.cs`: the Ninja's Smoke Bomb cloud, crack and seal ring, with Visual effects
 - `GlacialTombLook.cs`: the Glacial Tomb in look C of `Docs/Mockups/glacial-tomb.html`: frost hex lattice, spire cages on frozen enemies, boss spears
-- `AeroaegisLook.cs`, `FrostNovaLook.cs`, `FlameWallLook.cs`: Aeroaegis's gust shell, Frost Nova's shatter and ice blocks, Flame Wall's ring of fire, with Visual effects
+- `AeroaegisLook.cs`, `FrostNovaLook.cs`: Aeroaegis's gust shell, Frost Nova's shatter and ice blocks
 - `JuggernautLook.cs`: the Juggernaut Suit: six plates bolting on with sparks, the 1.3x body, plates coming off a sixth of the armour at a time
 - `DomeLook.cs`: the Fortress dome, a ring of gold plates that flash as enemy shots reach it
 - `LegionLook.cs`: Legion: the blood moon and red tint, drawn from `Player.LegionT`
