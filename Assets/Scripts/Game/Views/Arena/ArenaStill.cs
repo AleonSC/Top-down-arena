@@ -445,7 +445,7 @@ namespace Arena
                 var v = pvV.Items;
                 float x0 = b.X0, y0 = b.Y0, x1 = b.X1, y1 = b.Y1, focal = pvFocal;
                 bool all = true;
-                for (int i = run.From * 3, to = run.To * 3; i < to; i++)
+                for (int i = run.V0, to = run.V1; i < to; i++)
                 {
                     float z = v[i].z;
                     if (z < PvNear)

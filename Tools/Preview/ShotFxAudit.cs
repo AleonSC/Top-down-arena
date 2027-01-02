@@ -127,17 +127,17 @@ static partial class Shot {
   /// Every effect's look measured as it draws: what it adds to the frame's triangles, on the floor or over it.
   static void FxFlatWrap() {
     var draws = typeof(ArenaApp).GetFields(f2 | BindingFlags.Static).First(k => k.Name == "fxDraws"); var d = (Array)draws.GetValue(app); if (d == null) { d = (Array)typeof(ArenaApp).GetMethod("BuildFxDraws", f2).Invoke(app, null); draws.SetValue(app, d); }
-    var V = (PvList<Vector3>)typeof(ArenaApp).GetField("pvV", f2).GetValue(app); var C = (PvList<Color>)typeof(ArenaApp).GetField("pvC", f2).GetValue(app);
+    var V = (PvList<Vector3>)typeof(ArenaApp).GetField("pvV", f2).GetValue(app); var C = (PvList<Color>)typeof(ArenaApp).GetField("pvC", f2).GetValue(app); var T = (PvList<int>)typeof(ArenaApp).GetField("pvT", f2).GetValue(app);
     Func<string, Vector3> vec = n => (Vector3)typeof(ArenaApp).GetField(n, f2).GetValue(app);
     for (int i = 0; i < d.Length; i++) {
       var was = (Delegate)d.GetValue(i); if (was == null) continue; string kind = ((FxKind)i).ToString();
       Action<Effect, float, float> now = (fx, k, t) => {
-        int from = V.Count; was.DynamicInvoke(fx, k, t); if (V.Count == from) return;
+        int from = T.Count; was.DynamicInvoke(fx, k, t); if (T.Count == from) return;
         FlatOf o; if (!fxFlat.TryGetValue(kind, out o)) fxFlat[kind] = o = new FlatOf(); o.Frames++;
         Vector3 cam = vec("pvCam"), r = vec("pvRight"), u = vec("pvUp"), w = vec("pvFwd");
-        for (int j = from; j + 2 < V.Count; j += 3) {
-          float hi = 0f; for (int c = 0; c < 3; c++) { var v = V[j + c]; hi = Math.Max(hi, cam.z + v.x * r.z + v.y * u.z + v.z * w.z); }
-          double area = Vector3.Cross(V[j + 1] - V[j], V[j + 2] - V[j]).magnitude * 0.5 * (C[j].a + C[j + 1].a + C[j + 2].a) / 3.0;
+        for (int j = from; j + 2 < T.Count; j += 3) {
+          float hi = 0f; for (int c = 0; c < 3; c++) { var v = V[T[j + c]]; hi = Math.Max(hi, cam.z + v.x * r.z + v.y * u.z + v.z * w.z); }
+          double area = Vector3.Cross(V[T[j + 1]] - V[T[j]], V[T[j + 2]] - V[T[j]]).magnitude * 0.5 * (C[T[j]].a + C[T[j + 1]].a + C[T[j + 2]].a) / 3.0;
           if (hi > 1.2f) o.Air += area; else o.Floor += area; o.Top = Math.Max(o.Top, hi);
         }
       };

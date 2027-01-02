@@ -288,9 +288,9 @@ namespace Arena
                     if (run.From >= 0 && run.Depth != float.MaxValue)  // (not what lies on the floor)
                         for (int i = run.From; i < run.To; i++)
                             for (int k = i * 3; k < i * 3 + 3 && !pvGlowOf[i]; k++)
-                                if (pvC[k].a > 0.4f)
+                                if (pvC[pvT[k]].a > 0.4f)
                                 {
-                                    Vector3 v = pvV[k], w = pvCam + pvRight * v.x + pvUp * v.y + pvFwd * v.z;
+                                    Vector3 v = pvV[pvT[k]], w = pvCam + pvRight * v.x + pvUp * v.y + pvFwd * v.z;
                                     pwPoints.Add(new Vector2(Mathf.Sqrt(w.x * w.x + w.y * w.y), w.z));
                                 }
             }

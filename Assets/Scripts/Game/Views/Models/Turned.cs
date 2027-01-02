@@ -50,15 +50,18 @@ namespace Arena
             Rgba ink = rlEdge.A > 0f ? rlEdge : new Rgba(rlHue.r, rlHue.g, rlHue.b, 1f).Mix(Rgba.White, 0.25f);
             var keep = glCur;
             glCur = new Color(ink.R, ink.G, ink.B, rlInkA);
-            int from = pvV.Count / 3, runs = pvRuns.Count;
+            int runs = pvRuns.Count;
             pvGroup++;  // (a run of its own)
             for (int i = 0; i < rlInk.Count; i++)
                 PvVtx(rlInk[i]);
             pvGroup++;
             glCur = keep;
-            var run = pvRuns[rlInkRun];
-            run.From = from; run.To = pvV.Count / 3;
-            pvRuns[rlInkRun] = run;
+            if (pvRuns.Count > runs)
+            {
+                ref var run = ref pvRuns[rlInkRun];
+                ref var ink1 = ref pvRuns[runs];
+                run.From = ink1.From; run.To = ink1.To; run.V0 = ink1.V0; run.V1 = ink1.V1; run.Lit = ink1.Lit; run.Plain = ink1.Plain;
+            }
             pvRuns.Drop(pvRuns.Count - runs);
         }
 
@@ -86,7 +89,7 @@ namespace Arena
             float k = (0.35f + strong - dull) * strong * Mathf.Sqrt(Mathf.Min(rlTArea, rlR * rlR));
             if (k > rlHueK) { rlHueK = k; rlHue = own; }
             rlInkA = Mathf.Max(rlInkA, own.a);
-            rlFrom = pvV.Count; rlInkFrom = rlInk.Count;
+            rlFrom = pvWeld = pvV.Count; rlInkFrom = rlInk.Count;
             bool done;
             if (n == 2 && !ball && rlTA > rlTB * 2f && rlTB < rlR * (rlHeld ? 0.34f : 0.2f))
                 done = RlRod(z0, h, own);
