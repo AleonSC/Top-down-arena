@@ -1,0 +1,35 @@
+# Saving, stats and text data (Core)
+
+- `OldNames.cs`: old code names mapped to the current ones, so older profiles, run saves and wave files load · Docs/Glossary.md
+- `Diag.cs`: `Diag.Warn`, where a file, save or sound failure the game recovers from is reported
+- `SaveData.cs`, `RunSaves.cs`, `Profile.cs`: saved runs, profile, records, unlocks
+- `Core/Pacman.cs`: the Pac-Man maze game's simulation · Docs/Pacman.md · suite `pacman`
+- `PacmanUi.cs`: the Pac-Man game screen for a Pac profile: maze, dots, chomper, role ghosts, HUD, keys · Docs/Pacman.md
+- `PacmanLook.cs`: the Pac-Man skin for Pac profiles and the Pac-Man disk · Docs/Pacman.md
+- `ProfileStore.cs`, `ProfilesUi.cs`, `DiskCarousel.cs`: up to 50 profiles and the "Who's playing?" screen before the menu: the monitor with its drive
+- `ProfileTransition.cs`, `DriveSlot.cs`: the disk boot sequence from Who's playing? to the menu, its cues
+- `WhoBoot.cs`: Who's playing? booting up as the game opens
+- `DiskEject.cs`: the eject key beside the monitor's drive and the 2.7 s way back to Who's playing?
+- `EnemyVariants.cs`: enemy variants that spawn in place of the regular one: `VariantTable`, `RollVariant` from `NewEnemy` · suite `variants`
+- `CoreDrops.cs`: the glowing Core Carrier enemy and `DropCores`
+- `Variants.cs`: weapon variants: `Tiers` and `Cost(owned)` in Cores, `RunCores`/`HuntCores` payouts · Docs/Variants.md
+- `Expertise.cs`: class expertise and weapon skins; on the wire as pairs on `Msg.Cosmetics` and each lobby entry, read in the run with `Game.SkinOf` · suite `rank`
+- `Rank.cs`: the cosmetic account rank: XP curve, tiers, XP for a run, the cosmetics table
+- `RunStats.cs`: per-player run stats for the end screen
+- `Scratch.cs`: `ListPool<T>` and `Game.SnapEnemies`/`SnapKeys`/`Free`: reusable lists for "copy the enemies · suite `scratch`
+- `PlayerMap.cs`: `Game.Players`, the players by id in id order with struct enumerators, so the thousand-odd `foreach` over it make no garbage
+- `WeaponDps.Generated.cs`: generated weapon DPS table, don't edit
+- `Docs/Reference.md`: generated weapon, ability, enemy, role and class tables from the definitions · suite `refdoc`
+- `Game/DodgeSoundBank.cs`: the Dodge's Cloth Swish
+- `WalkMotion.cs` (Core): how a figure's two feet walk, pure maths for the 3D view: a foot on the floor stays where it landed
+- `Game/FootstepSoundBank.cs`, `Game/Footsteps.cs`: players' footsteps, the Servo Tap; `TickWalks` moves each player's feet with their drawn position
+- `BossSounds.cs`: audio cues for boss attacks
+- `Game/NinjaSoundBank.cs`: the Ninja DPS's sounds, raised in `Ninja.cs`
+- `Tools/Preview/ShotSpriteStaff.cs`: the Sprite Staff's butterfly sprites; preview · suite `fireflyroot`
+- `Game/TreantSoundBank.cs`, `Game/SeedLook.cs`: the Treant Rod's sounds and the Treant's seed as a Thorn Dart
+- `Game/FireballSoundBank.cs`: the Fireball's sounds, the Deep Roar of `Docs/Mockups/fireball-sounds.html`
+- `Game/KatanaSoundBank.cs`: the Katana's sounds, the Steel set of `Docs/Mockups/katana-sounds.html`, raised in `Katana.cs` and `Knight.cs`
+- `Game/LightSoundBank.cs`: the Lightbringer's sounds, built like the Twin Blades' bank: `LightCut1/2`, `LightHalo`, `LightNoon`/`LightRadiant`, `LightHit`
+- `MeleeSounds.cs`, `Game/MeleeSoundBank.cs`: the melee rushers' cues, `QuietAt`, deaths that merge when a kind dies together
+- `Game/RioterSoundBank.cs`: the Rioter's sounds, the Mob voice: `Sfx.RiotYell`, `RiotAttack`, `RiotHup`, `RiotWhoosh`, `RiotShatter`, `RiotDie`, `RiotStep`
+- `RiotBrains.cs`: Step 4 of the enemy behaviour classes: the Rioters and Guards · Docs/EnemyBehaviours.md

@@ -1,7 +1,7 @@
 # Code notes (detailed, per file)
 
 The detailed per-file notes that used to be `HANDOFF.md` §2's tables, kept word for word as a reference. They are **not**
-kept up to date: `CODEMAP.md` is the map to maintain (add new files there), and the code's own comments are the final word.
+kept up to date: `Docs/CodeMap/` is the map to maintain (add new files there), and the code's own comments are the final word.
 Line counts and protocol numbers below are from when each row was written.
 
 #### Core (logic) — `Game` is one big `partial class` split by feature
