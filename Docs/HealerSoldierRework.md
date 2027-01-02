@@ -79,3 +79,4 @@ Rules in `Core/` (`MendPulse.cs`, `Adrenaline.cs`, `Medkit.cs`, `DecoyDummy.cs`)
 - The numbers are the tables' above. Added: Mend Pulse's close also heals 45, so that it still heals 60 in all; the giant pill reaches 360 px.
 - Nothing holds the Healer in place. Each move goes on only while they stand still; walking off or shooting ends it once its work is done (the fist, the case down, the injectors gone, the dummy up). The line, the mortar and the dummy carry on by themselves.
 - Mastered: Mend Pulse's close erases enemy bullets inside; the Adrenaline Shot reaches 400 px and lasts 2 s longer; the Medkit fires 5 pills; the Decoy Dummy has 50% more health and bonks for 30.
+- The Decoy Dummy has 80 health + 8 a wave, double the old one (owner, Jan 1).
