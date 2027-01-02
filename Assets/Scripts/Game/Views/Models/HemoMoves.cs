@@ -187,6 +187,7 @@ namespace Arena
                     break;
                 case FxKind.HarvestThrow:
                 {
+                    CbSee(fx);  // (the ball's flight and its blast: CrimsonHarvestBurst.cs)
                     Player best = null;
                     foreach (var p in game.Players.Values)
                         if (HmHas(p) && (best == null || p.Pos.DistanceTo(fx.Pos) < best.Pos.DistanceTo(fx.Pos)))
@@ -317,6 +318,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.BloodLash)
                 BlTick(p, b, first, u);
+            RwPose(p, b, v);  // (riding the Blood Widow: BloodWidowLook.cs)
             b.K.Stepped = true;
             b.K.At = now - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
             HmBleed(p, b, dt, u);

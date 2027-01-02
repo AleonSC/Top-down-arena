@@ -57,6 +57,7 @@ static partial class Shot {
       foreach (var e in mobs) { e.FireT = 99f; e.Hp = e.MaxHp; e.Pos = e.Disp = spots[e]; }
       me.Pos = me.Disp = pos;
       bool fire = clicks && f >= frames - 24 && (frames - f) % 6 >= 3;
+      Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, Fire = fire }); gm.Update(1f / 60f);
       me.Pos = me.Disp = pos;
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;

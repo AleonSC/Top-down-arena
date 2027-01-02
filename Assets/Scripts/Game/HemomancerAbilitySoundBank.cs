@@ -223,16 +223,17 @@ namespace Arena
             Set(Sfx.BloodGardenBloom, Finish(Mix(Tone(0.06f, Osc.Sine, 400f, 1100f, 0.4f, attack: 0.002f, decay: 2f), HmSplat(0.45f, 160f),
                 Delay(Bell(0.7f, 784f, 0.15f), 0.03f), Delay(Bell(0.7f, 1175f, 0.1f), 0.08f), Delay(HmDrops(0.06f, 5, 0.25f), 0.04f)), 0.5f), 0.1f);
 
-            // --- Blood Ravager: legs tearing out of you, their feet ticking down, a leg lashing, the legs falling apart.
-            Set(Sfx.BloodRavagerBurst, Finish(Room(Mix(HmScale(Crackle(0.3f, 30), 0.4f), Reverse(HmAir(0.25f, 300f, 1100f, 0.2f, 0.4f)),
-                Delay(Tremolo(Tone(0.4f, Osc.Sine, 900f, 300f, 0.35f, noise: 0.9f, lowpass: 0.4f, attack: 0.005f, decay: 1.5f), 60f, 0.6f), 0.2f),
-                Delay(Tone(0.3f, Osc.Sine, 85f, 40f, 0.6f, lowpass: 0.25f, attack: 0.002f, decay: 2f), 0.22f), Delay(HmDrops(0.08f, 8, 0.35f), 0.25f)), 0.2f), 0.7f), 0.1f);
-            Set(Sfx.BloodRavagerStep, Takes(4, () => Finish(Mix(Tone(0.05f, Osc.Sine, 520f + (float)rng.NextDouble() * 120f, 240f, 0.4f, noise: 0.4f, lowpass: 0.5f, attack: 0.0006f, decay: 3f),
-                Tone(0.012f, Osc.Sine, 2500f, 2000f, 0.15f, noise: 1f, lowpass: 0.8f, attack: 0.0003f, decay: 4f)), 0.2f)), 0.07f);
-            Set(Sfx.BloodRavagerLash, Takes(3, () => Finish(Mix(HmAir(0.12f, 600f, 2000f, 0.25f, 0.5f, 0.02f),
-                Delay(Mix(Tone(0.07f, Osc.Sine, 300f, 120f, 0.35f, noise: 0.4f, lowpass: 0.3f, attack: 0.001f, decay: 2.5f), HmDrops(0.04f, 3, 0.08f)), 0.11f)), 0.4f)), 0.04f);
-            Set(Sfx.BloodRavagerCollapse, Finish(Mix(HmSlurp(0.6f, 200f, 60f, 0.4f, 14f), HmStagger(4, 0.4f, i => HmSplat(0.3f, 180f - 20f * i)),
-                HmScale(Crackle(0.4f, 10), 0.15f)), 0.5f), 0.1f);
+            // --- Blood Ravager: the pool drawn in and the spider heaving up out of it, four of its feet coming down, a leg driven through somebody, it bursting.
+            Set(Sfx.BloodRavagerBurst, Finish(Room(Mix(Reverse(HmAir(0.18f, 250f, 1000f, 0.3f, 0.45f)), HmScale(Crackle(0.3f, 26), 0.4f),
+                Delay(Tone(0.55f, Osc.Sine, 92f, 32f, 0.8f, lowpass: 0.25f, attack: 0.002f, decay: 1.8f), 0.14f), Delay(HmSplat(0.5f, 120f), 0.15f),
+                Delay(Tremolo(Tone(0.45f, Osc.Sine, 620f, 210f, 0.3f, noise: 0.9f, lowpass: 0.4f, attack: 0.01f, decay: 1.5f), 44f, 0.6f), 0.2f),
+                HmStagger(8, 0.32f, i => Delay(Tone(0.09f, Osc.Sine, 190f - 8f * i, 70f, 0.3f, noise: 0.5f, lowpass: 0.35f, attack: 0.001f, decay: 2.5f), 0.34f)), Delay(HmDrops(0.08f, 9, 0.5f), 0.3f)), 0.22f), 0.8f), 0.1f);
+            Set(Sfx.BloodRavagerStep, Takes(4, () => Finish(Mix(Tone(0.09f, Osc.Sine, 150f + (float)rng.NextDouble() * 30f, 58f, 0.45f, noise: 0.35f, lowpass: 0.3f, attack: 0.001f, decay: 2.6f),
+                Tone(0.014f, Osc.Sine, 1900f, 1300f, 0.16f, noise: 1f, lowpass: 0.7f, attack: 0.0003f, decay: 4f), Delay(HmDrops(0.03f, 2, 0.05f), 0.02f)), 0.26f)), 0.07f);
+            Set(Sfx.BloodRavagerLash, Takes(3, () => Finish(Mix(HmAir(0.09f, 500f, 2300f, 0.25f, 0.5f, 0.02f),
+                Delay(Mix(Tone(0.12f, Osc.Sine, 210f, 62f, 0.5f, noise: 0.4f, lowpass: 0.3f, attack: 0.001f, decay: 2.4f), HmScale(HmSplat(0.22f, 210f), 0.7f), HmDrops(0.05f, 4, 0.14f)), 0.08f)), 0.45f)), 0.04f);
+            Set(Sfx.BloodRavagerCollapse, Finish(Mix(HmScale(Crackle(0.28f, 16), 0.35f), HmSlurp(0.3f, 220f, 90f, 0.35f, 18f),
+                Delay(Mix(Tone(0.4f, Osc.Sine, 110f, 36f, 0.7f, lowpass: 0.25f, attack: 0.002f, decay: 2f), HmSplat(0.55f, 130f), HmDrops(0.1f, 9, 0.5f)), 0.3f)), 0.6f), 0.1f);
 
             // --- Blood Ritual: the pentagram bled and scratched in under a drone; the portal flaring open; imps shrieking out;
             //     their claws; one popping.

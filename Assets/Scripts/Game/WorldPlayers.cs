@@ -58,7 +58,7 @@ namespace Arena
             }
             else
             {
-                if (!SacSpiritShown(p) && !(Ef3D && GolemStanding(p)))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs; the Blood Golem stands in its pool)
+                if (!SacSpiritShown(p) && !RwRides(p) && !(Ef3D && GolemStanding(p)))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs; the Blood Golem stands in its pool; the Blood Widow carries you: BloodWidowLook.cs)
                 {
                     FootBegin();
                     if (Pv3D && !preview && p.Id == game.MyId)
