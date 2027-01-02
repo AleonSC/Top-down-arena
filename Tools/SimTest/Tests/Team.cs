@@ -91,7 +91,7 @@ static partial class Program
     /// The team is set up as asked: three Soldiers with the chosen weapons, abilities and ultimates, on every game.
     static void TeamSetupTest(float dt)
     {
-        var s = StartTeam(dt, 3);
+        var s = StartTeam(dt, 6);  // (a wave whose shooters put the Tank in danger: a good DPS clears wave 3 before its Barrier is ever needed)
         var g = s[0].Game;
         Func<int, string> kit = id =>
         {
@@ -114,7 +114,7 @@ static partial class Program
                 "test team on " + (x.IsHost ? "the host" : "a client") + ": Tank (Scattergun, Barrier, Fortress), DPS (Twin Pistols, Poison Dart, Attack Helicopter), Healer (Mender's Bow, Adrenaline Shot, Lifeline)");
         }
         Check(g.Players.Values.All(p => p.Perks == null || p.Perks.Length == 0), "test team: no perks");
-        // They play: a minute of wave 3 and everyone has shot, cast their ability, and the Healer has healed.
+        // They play: a minute of wave 6 and everyone has shot, cast their ability, and the Healer has healed.
         Run(s, dt, 60f);
         // The Tank keeps its Barrier for danger, and a calm minute may bring none: they play on (at most a minute more) until everyone has cast.
         Run(s, dt, 60f, () => g.Players.Values.All(p => p.Run.AbilitiesUsed > 0));
