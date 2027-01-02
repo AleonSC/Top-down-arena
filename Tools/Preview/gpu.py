@@ -15,8 +15,8 @@ SHEET = [x for n in ('_PvArtBumps', '_PvArt') for x in (('sampler2D %s;' % n, 'T
 PLAIN = ('#version 330\nin vec4 a0; in vec4 a1; uniform vec2 size; out vec4 c; void main(){ gl_Position = vec4(a0.xy / size * 2. - 1., 0., 1.); c = a1; }',
          '#version 330\nin vec4 c; out vec4 o; void main(){ o = c; }')
 CORNER = 22  # numbers a corner: its place, colour, first four more, way out, second four more, where on the arena's sheet and the lamps' light on it
-LAYOUT = {'View': ('3f 4f 4f 44x', 3), 'Art': ('3f 4f 4f 28x 4f', 4), 'Figures': ('3f 4f 4f 3f 4f 16x', 5)}
-ORDER = {'View': (0, 1, 2), 'Art': (0, 1, 2, 3), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge)
+LAYOUT = {'View': ('3f 4f 4f 28x 4f', 4), 'Art': ('3f 4f 4f 28x 4f', 4), 'Figures': ('3f 4f 4f 3f 4f 16x', 5)}
+ORDER = {'View': (0, 1, 2, 3), 'Art': (0, 1, 2, 3), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge)
 
 def compile_stages(code, stages):
     """HLSL as OpenGL 4.2: (its code, what's in it) for each (stage, entry)."""

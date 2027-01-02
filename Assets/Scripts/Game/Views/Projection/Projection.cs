@@ -1097,6 +1097,8 @@ namespace Arena
             pvGlowOf.Clear();
             arAt.Clear();
             arUv.Clear();
+            dsAt.Clear();
+            dsUv.Clear();
             pvRuns.Clear();
             foreach (var f in pvFigs)
                 f.Kept.Queued = false;

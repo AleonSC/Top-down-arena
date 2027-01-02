@@ -32,10 +32,29 @@ Shader "Hidden/ArenaFigures"
         float3 at : TEXCOORD2;
         float4 way : TEXCOORD3;    // out of its surface; how hard it shines (-1: not lit any more)
         float4 eye : TEXCOORD4;    // toward the camera; 1: only its front shows (the solids built in code have no others)
+        float4 rest : TEXCOORD6;   // a cloth (w: 1): where it is before it's bent, along the camera's axes
         float4 mid : TEXCOORD5;    // halfway between the light and the eye; 1: cut off at the floor (a boss climbing out of it), 2 and up: falling down a pit (Pit)
     };
 
     float4 Texel(int i) { return _GmPose.Load(int3(i & 511, i >> 9, 0)); }
+
+    /// A cloth's corner p, w how loose it hangs there, as BmClothAt (BossBlender.cs) has it: its numbers stand at `from` (GmClothSet, GpuModels.cs).
+    float3 Cloth(int from, float3 p, float w)
+    {
+        float4 x = Texel(from), y = Texel(from + 1), z = Texel(from + 2), pull = Texel(from + 6), how = Texel(from + 7);  // how: how wide, how torn, how far it ripples, how much it hangs
+        w = max(0, w);
+        float root = sqrt(w);
+        p.y *= 1 + (how.x - 1) * w;
+        p.z += how.y * w * w * w * w * abs(sin(p.y * 0.7 + p.x * 0.4) + 0.4 * sin(p.y * 1.9));
+        float ripple = sin(pull.w - w * 4 + p.y * 0.28) * how.z * w;
+        p.xy += ripple * float2(1, 0.35);
+        float4 at = float4(p, 1);
+        float3 on = float3(dot(x, at), dot(y, at), dot(z, at)), hung = float3(dot(Texel(from + 3), at), dot(Texel(from + 4), at), dot(Texel(from + 5), at));
+        float3 o = lerp(on, hung, saturate(root * how.w)) + pull.xyz * (w * root);
+        if (w > 0)
+            o.z = max(0.5, o.z);  // (it lies on the floor, not under it)
+        return o;
+    }
 
     /// Falling down a pit (GmDrawKept): how much of it, over 0 or not, is seen at a place `down` it (the camera's space): what's over the floor, and under
     /// it what the eye meets through the opening, whose boxes stand in _GmPose at `from`: how many, then each (x, y to x, y).
@@ -102,6 +121,7 @@ Shader "Hidden/ArenaFigures"
         float4 color = v.color;
         float gloss = v.edge.w, order = 0, own = 1, bias = v.on.w;  // (own: ordered by its own place)
         bool gone = false, across = false;
+        float4 rest = 0;
         if (v.on.x < 0)
         {
             order = v.on.y;
@@ -122,6 +142,11 @@ Shader "Hidden/ArenaFigures"
                 n.xz = float2(n.x * c + n.z * s, n.z * c - n.x * s);
                 out1.xz = float2(out1.x * c + out1.z * s, out1.z * c - out1.x * s);
                 float3x3 turn = float3x3(x.xyz, y.xyz, z.xyz);
+                if (bend.w > 0)
+                {
+                    rest = float4(mul(turn, p), 1);
+                    p = Cloth(head + (int)bend.w, p, v.on.z);
+                }
                 p = mul(turn, p) + float3(x.w, y.w, z.w);
                 float3 size = 1 / max(1e-6, sqrt(x.xyz * x.xyz + y.xyz * y.xyz + z.xyz * z.xyz));  // (its axes' lengths: a stretch leaves the light alone)
                 n = mul(turn, n * size);
@@ -171,6 +196,7 @@ Shader "Hidden/ArenaFigures"
         Dot d = PvDot(c1, color, float4(0, shine.w, 0, 0));
         o.pos = d.pos; o.color = d.color; o.look = d.look; o.at = d.at;
         o.way = float4(n, gloss); o.eye = float4(eye, v.on.x < 0 ? 0 : 1); o.mid = float4(shine.xyz, deep.x);
+        o.rest = float4(dot(_GmRight.xyz, rest.xyz), dot(_GmUp.xyz, rest.xyz), dot(_GmAhead.xyz, rest.xyz), rest.w);
         float level = where.z + where.w * (0.05 + 0.94 * saturate((1 / max(1, far1) - deep.y) * deep.z));  // 0 the far end of the depth buffer, 1 the near one
         if (mode == 1 || mode == 5)
         {
@@ -212,8 +238,11 @@ Shader "Hidden/ArenaFigures"
             // the face's own way, turned to the camera: against the way out of the surface, it's seen from behind (told so and not by the
             // corners' order, which mirrored parts and flipped pictures turn round)
             float3 at = float3((i.at.xy - _PvLens.xy * i.at.z) / _PvLens.z, i.at.z), face = cross(ddx(at), ddy(at));
-            face *= dot(face, at) > 0 ? -1 : 1;
-            clip(dot(_GmRight.xyz * face.x + _GmUp.xyz * face.y + _GmAhead.xyz * face.z, i.way.xyz) < 0 ? -1 : 1);
+            float3 was = cross(ddx(i.rest.xyz), ddy(i.rest.xyz)), way = float3(dot(_GmRight.xyz, i.way.xyz), dot(_GmUp.xyz, i.way.xyz), dot(_GmAhead.xyz, i.way.xyz));
+            bool behind = dot(face, way) * dot(face, at) > 0;
+            if (i.rest.w > 0.5)  // (a cloth's way out is from before it was bent: its face was turned the same way round then)
+                behind = dot(was, way) * dot(face, at) > 0;
+            clip(behind ? -1 : 1);
         }
         float4 c = i.color;
         if (i.way.w >= 0)

@@ -48,6 +48,12 @@ namespace Arena
                 Vector3 m = k == 0 ? at : at + new Vector3(-R * 0.16f, R * 0.3f, 0f);
                 Rgba ink = k == 0 ? pvGlowNow ? col : EfShade(col, 0.82f).WithAlpha(Mathf.Min(1f, col.A * 1.25f)) : col.Mix(Rgba.White, 0.3f).WithAlpha(col.A * 0.6f);
                 Color a = EfInk(ink), b = EfInk(ink.WithAlpha(ink.A * 0.72f)), n = EfInk(ink.WithAlpha(0f));
+                if (PvRounds)  // (the graphics card rounds it: Views/Projection/CardDiscs.cs)
+                {
+                    glCur = a;
+                    if (PvDiscAt(m, new Vector3(w, 0f, 0f), new Vector3(0f, w, 0f), w, 0.6f, 0.72f))
+                        continue;
+                }
                 for (int i = 0; i < segs; i++)
                 {
                     Vector3 u = new Vector3(unit[i].X, unit[i].Y, 0f) * w, v = new Vector3(unit[i + 1].X, unit[i + 1].Y, 0f) * w;
