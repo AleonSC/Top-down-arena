@@ -29,6 +29,14 @@ namespace Arena
             ExtraDesc = "+1 Imp, and they arrive 50% faster",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef ImpCallerCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ImpCaller }, MaxStacks = 2, Name = "Imp Horde", Desc = "Hold 1 more imp, and they come 20% faster",
+            Apply = s => { s.ImpExtra += 1; s.ImpRateMult += 0.2f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ImpMinion() => new MinionDef { Name = "Imp", Radius = 8f, Sides = 3, Color = new Rgba(0.86f, 0.22f, 0.56f), Move = MinionMove.Chase, Speed = 240f,
+            Attack = MinionAttack.Explode, Damage = 45f, Range = 55f };
+
         public const int ImpWaiting = 0, ImpThrown = 1, ImpClinging = 2, ImpLit = 3, ImpDancing = 4, ImpFlung = 5, ImpBack = 6;
         public const float ImpReach = 600f, ImpSpeed = 640f, ImpOutMax = 2.5f, ImpThrowGap = 0.15f;  // (ImpThrowGap: s between throws)
         public const float ImpLandDamage = 10f, ImpBiteDps = 12f, ImpBiteEvery = 0.25f, ImpClingTime = 4f, ImpHopRange = 160f, ImpLostRange = 90f;

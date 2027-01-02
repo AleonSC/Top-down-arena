@@ -15,6 +15,10 @@ namespace Arena
             ExtraDesc = "the swipe reaches 12 px further",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef AssaultBotMinion() => new MinionDef { Name = "Assault Bot", Radius = 19f, Sides = 6, Color = new Rgba(0.36f, 0.88f, 1f), Move = MinionMove.Static, Speed = 175f,
+            Interval = 0.22f, Damage = 11f, Range = 340f };
+
         public const float OdCd = 10f, OdTime = 3f;
         public const float AssaultBotHp = 380f;
         public const float AssaultBotTaunt = 150f;

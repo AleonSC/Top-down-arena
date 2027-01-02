@@ -25,6 +25,16 @@ namespace Arena
             ExtraDesc = "+1 bomblet round each blast",
         };
 
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] SiegeCannonCards() => new[]
+        {
+            Call(Role.Tank, CallingId.SiegeCannon, "Call the Siege Cannon", "Calling: a Siege Cannon replaces your weapon for the rest of the run: huge shells that burst and knock enemies back. You move 12% slower",
+                s => s.SpeedMult -= SiegeSlow),
+            CallCard(Role.Tank, CallingId.SiegeCannon, "Bigger Bore", "Siege Cannon blasts are 25% wider and hit 15% harder", s => { s.SiegeBlastMult += 0.25f; s.SiegeDmgMult += 0.15f; }),
+            CallCard(Role.Tank, CallingId.SiegeCannon, "Aftershock", "Siege Cannon blasts stun enemies for 0.5 s", s => s.SiegeStun += 0.5f),
+            Capstone(Role.Tank, CallingId.SiegeCannon, "Bombardment", "Every 3rd Siege Cannon shell scatters 4 bomblets where it bursts", s => s.Bombardment = true),
+        };
+
         // Tank
         public const float SiegeBlast = 84f, SiegeKnock = 70f, SiegeSlow = 0.12f, SiegeCloseShare = 0.6f;  // you move 12% slower carrying it
         public const int SiegeBombardEvery = 3, SiegeBomblets = 4;

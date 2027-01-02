@@ -32,6 +32,10 @@ namespace Arena
             ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out; Halo Turn cuts 15% harder; +30 px on its ring and the Noon column",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef LightbringerCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lightbringer }, MaxStacks = 2, Name = "Daybreak", Desc = "The light gauge fills 30% faster and Searing Dawn heals 30% more",
+            Apply = s => { s.LightGainMult += 0.3f; s.SearHealMult += 0.3f; } };
+
         /// Lightbringer: each enemy its swings hit fills the light gauge; full, the next Noon Sunburst is Radiant (Lightbringer.cs).
         public const int LightMax = 12;
         public const float LightRadiant = 2f;

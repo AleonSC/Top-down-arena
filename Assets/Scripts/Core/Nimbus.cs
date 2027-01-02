@@ -29,6 +29,13 @@ namespace Arena
             AreaDesc = "the strike, the rain and the hurricane are 25% wider",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef NimbusCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nimbus }, MaxStacks = 2, Name = "Cloudburst", Desc = "The Nimbus's rain circle is 30% wider and heals 30% more",
+            Apply = s => { s.RainSizeMult += 0.3f; s.RainHealMult2 += 0.3f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef NimbusMinion() => new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f };  // steered to your cursor and raining by Nimbus.cs
+
         public const float NimbusLeash = 380f, NimbusRain = 70f, NimbusRainHeal = 8f, NimbusBlast = 40f, NimbusSpread = 45f, StrikeFxTime = 0.4f;
         public const float NimbusStrikeFxTime = 1.5f;  // the Nimbus's own strike effect: the bolt in its first StrikeFxTime, then the scorch fading
         public const float NimbusWetLinger = 1.5f;

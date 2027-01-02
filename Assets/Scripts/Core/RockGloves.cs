@@ -20,6 +20,10 @@ namespace Arena
     /// number plus its swing 0..1; even numbers are the left fist, every GlvHayEvery-th both). Drawn by Game/RockGlovesLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef RockGlovesCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.RockGloves, MaxStacks = 2, Name = "Granite Knuckles", Desc = "Rock Gloves' punches hit 20% harder and reach 15% farther",
+            Apply = s => { s.GlvDmgMult += Game.GlvKnucklesDmg; s.GlvReachMult += Game.GlvKnucklesReach; } };
+
         public const float GlvGather = 0.6f, GlvTime = 10f, GlvTimeMastered = 13f, GlvGatherMove = 0.5f;
         public const float GlvJabEvery = 0.09f, GlvJabSwing = 0.16f, GlvJabDamage = 26f, GlvJabFrom = 30f, GlvJabReach = 130f, GlvJabHalf = 23f, GlvJabKnock = 15f;
         public const int GlvHayEvery = 8;

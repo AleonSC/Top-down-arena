@@ -20,6 +20,10 @@ namespace Arena
             Bot = b => b.Me.PlateN < Game.CerePlateMax,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef CeremonialArmorCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.CeremonialArmor, MaxStacks = 2, Name = "Tempered Steel", Desc = "Ceremonial Armor's plates have 50% more health",
+            Apply = s => s.PlateHpMult += 0.5f };
+
         public const int CerePlateMax = 10, CereInnerMax = 4;
         public const float CerePlateHp = 45f, CereSummonTime = 0.55f, CereFullCut = 0.2f;
         public const float CereInnerR = 48f, CereOuterR = 95f, CereInnerSpin = 2.1f, CereOuterSpin = -1f, CereOuterPhase = 0.3f;

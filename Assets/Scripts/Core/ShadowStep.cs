@@ -13,6 +13,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 440f || b.BotDanger > 2.5f,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef ShadowStepCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ShadowStep, MaxStacks = 2, Name = "Assassinate", Desc = "Shadow Step strikes 60% harder and reaches enemies 30% farther",
+            Apply = s => { s.StepDmgMult += 0.6f; s.StepRangeMult += 0.3f; } };
+
         const float StepRange = 450f, StepDamage = 80f;
         public const float ShadowStepFxTime = 1f;
         V2? StepFrom;  // where the caster stood when they pressed Shadow Step (set around HostAbility; null: use their position)

@@ -23,6 +23,10 @@ namespace Arena
             ExtraDesc = "The shot goes through one more enemy, and Fan the Hammer fires 2 more rounds",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef RevolverCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Revolver }, MaxStacks = 2, Name = "Hot Lead", Desc = "The Revolver's hammer comes back 25% faster (Fan the Hammer reloads faster too), and its shot hits 25% harder",
+            Apply = s => { s.RevolverCockMult *= 0.75f; s.RevolverShotBonus += 0.25f; } };
+
         public const float RevCock = 0.15f;     // a click after a shot pulls the hammer back over this long...
         public const float RevShotRecover = 0.08f;  // ...and a shot holds the gun this long before the next click counts
         const float RevBotClick = 0.25f;        // a bot holding Fire clicks this often (four clicks a second: two shots)

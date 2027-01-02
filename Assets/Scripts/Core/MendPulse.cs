@@ -23,6 +23,10 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef MendPulseCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.MendPulse, MaxStacks = 2, Name = "Greater Mending", Desc = "Mend Pulse heals 60% more and reaches 25% farther",
+            Apply = s => { s.PulseHealMult += 0.6f; s.PulseRangeMult += 0.25f; } };
+
         public const float PulseRange = 220f;  // how far the line reaches round him
         public const float PulseFist = 0.46f, PulseSweep = 1.2f, PulseShut = 0.14f, PulseAfter = 0.1f;
         public const float PulseBeatHeal = 15f, PulseCloseHeal = 45f, PulseRevive = 0.5f;

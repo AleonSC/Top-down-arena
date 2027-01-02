@@ -29,6 +29,10 @@ namespace Arena
             ExtraDesc = "+1 arrow nocked: a full draw also looses an extra arrow (half damage) in a tight fan",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef MendersBowCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.MendersBow }, MaxStacks = 2, Name = "Steady Draw", Desc = "The Mender's Bow reaches a full draw 20% sooner, and its arrows pierce 1 more",
+            Apply = s => { s.BowDrawMult *= 0.8f; s.BowPierceBonus += 1; } };
+
         public const float BowFullDraw = 0.9f;   // a full draw (fire-rate upgrades shorten it)
         const float BowTapDmg = 8f, BowFullDmg = 40f, BowTapHeal = 5f, BowFullHeal = 20f;  // an arrow's damage and healing: a quick tap's, a full draw's
         const float BowTapSpeed = 450f, BowFullSpeed = 950f, BowTapReach = 500f, BowFullReach = 900f;  // ...and how fast and far it flies

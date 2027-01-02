@@ -15,6 +15,10 @@ namespace Arena
     /// Radius = the fire's radius).
     public partial class Game
     {
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FlashFireCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.FlashFire, MaxStacks = 2, Name = "Backdraft", Desc = "Flash Fire reaches 20% farther, and what it leaves burning burns 50% hotter",
+            Apply = s => { s.FfRadiusMult += 0.2f; s.FfBurnMult += 0.5f; } };
+
         public const float FfRadius = 260f, FfWindup = 0.5f, FfRoll = 0.3f;
         public const float FfLife = 8f, FfLifeMastered = 11f, FfFade = 0.6f;
         public const float FfCooldown = 80f;

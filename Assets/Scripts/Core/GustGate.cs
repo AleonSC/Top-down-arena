@@ -23,6 +23,10 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef GustGateCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.GustGate, MaxStacks = 2, Name = "Jet Stream", Desc = "Gust Gate's ring lasts 3 s longer, and its speed boost 1 s longer",
+            Apply = s => { s.GustLifeBonus += 3f; s.GustBoostBonus += 1f; } };
+
         public const float GgCooldown = 14f, GgReach = 340f, GgRadius = 70f, GgLife = 8f, GgBoost = 0.8f, GgBoostT = 3f, GgFade = 1f;
         public const float GgRetrigger = 1.2f, GgPush = 55f, GgCastPush = 30f, GgMasteredSize = 1.4f;
         public static readonly Rgba GgColor = new Rgba(0.78f, 0.96f, 1f);  // pale wind cyan

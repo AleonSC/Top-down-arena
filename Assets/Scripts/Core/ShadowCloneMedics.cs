@@ -19,6 +19,9 @@ namespace Arena
     /// (Radius 0: it steps out, 1: it goes, 2: a shot it stopped). Drawn by Game/ShadowCloneMedicsLook.cs.
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef CloneMedicMinion() => new MinionDef { Name = "Clone Medic", Radius = 13f, Sides = 8, Color = ScmInk, Move = MinionMove.Static };  // moved, healed and its shots by ShadowCloneMedics.cs; health in Minion.Hp
+
         public const float ScmCooldown = 80f, ScmTime = 10f, ScmTimeMastered = 12f;
         public const float ScmHp = 120f, ScmHpPerWave = 6f, ScmSoloHp = 1.5f, ScmMasteredHp = 1.4f;
         public const float ScmHeal = 4f, ScmHealEvery = 0.5f, ScmFadeHeal = 0.2f;

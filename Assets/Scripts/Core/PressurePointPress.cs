@@ -17,6 +17,10 @@ namespace Arena
     /// FxKind.PressurePoint, whose Radius says which moment (PppFx*); drawn by Game/PressurePointPressLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef PressurePointPressCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.PressurePointPress, MaxStacks = 2, Name = "Hundred Meridians", Desc = "Pressure Point Press marks 2 more enemies, and its presses hit 20% harder",
+            Apply = s => { s.PppMore += Game.PppMeridianMore; s.PppDmgMult += Game.PppMeridianDmg; } };
+
         public const int PppMax = 8, PppMaxMastered = 12, PppMeridianMore = 2;
         public const float PppRange = 360f, PppMark = 0.45f, PppHop = 0.15f, PppSealHold = 0.3f;
         public const float PppDmg = 30f, PppStun = 2f, PppSealStun = 1f, PppHeavySlow = 0.5f;

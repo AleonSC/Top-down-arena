@@ -28,6 +28,10 @@ namespace Arena
             ExtraDesc = "+20 px reach and +15% damage on every move",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef BoStaffCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BoStaff }, MaxStacks = 2, Name = "Iron Bo", Desc = "The Bo Staff's Pole Kick and Floodgate push 40% farther, and Whirlpool and Heaven Pillar hit 30% harder",
+            Apply = s => { s.BoKnockMult += 0.4f; s.BoFinishMult += 0.3f; } };
+
         public const float BoSwitchCd = 0.3f, BoChangeCd = 5f;  // until the key switches again; the Pole Kick's cooldown, and the Floodgate's own
         public const float BoExtraDmg = 0.15f;  // each extra projectile (upgrade): +15% damage on every move, on top of the weapon's Grow in reach
         const float BoPullReach = 190f, BoPullSpeed = 72f, BoPullEase = 8.3f, BoPullTurn = 0.055f;  // the Whirlpool: who it draws, px/s, and faster the farther out; the turn round you it gives them

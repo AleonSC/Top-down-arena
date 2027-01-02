@@ -24,6 +24,10 @@ namespace Arena
     /// the frame, the bow, the bolts, the pips, the prompt and the wreck from those alone.
     public partial class Game
     {
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef BallistaCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Ballista, MaxStacks = 2, Name = "Windlass", Desc = "The Ballista holds 2 more bolts and reloads 25% faster",
+            Apply = s => { s.BaWindlass++; } };
+
         public const float BaCooldown = 75f, BaAhead = 70f, BaFall = 0.6f, BaSlam = 80f, BaSlamR = 90f, BaLife = 25f, BaBreakT = 0.6f;
         public const float BaReach = 80f, BaSeatBack = 46f, BaTurn = 3.84f, BaCut = 0.3f, BaHp = 600f;
         public const float BaReload = 0.9f, BaDamage = 260f, BaRange = 1600f, BaSpeed = 1500f, BaKnock = 90f, BaHeavyKnock = 0.5f, BaShotBand = 40f;

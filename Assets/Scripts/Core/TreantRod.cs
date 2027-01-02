@@ -61,6 +61,14 @@ namespace Arena
             AreaDesc = "the lash and the fist are 25% wider",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef TreantRodCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TreantRod }, MaxStacks = 2, Name = "Deep Roots", Desc = "The Treant Rod's root reaches 20% farther, and its healing is 30% stronger",
+            Apply = s => { s.RootReachMult += 0.2f; s.RootHealMult += 0.3f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef TreantMinion() => new MinionDef { Name = "Treant", Radius = 20f, Sides = 6, Color = new Rgba(0.35f, 0.7f, 0.3f), Move = MinionMove.FollowOwner, Speed = 160f,
+            Attack = MinionAttack.Slam, Interval = 1.2f, Damage = 15f, Range = 50f, BlockRadius = 28f, BlockCapacity = 260f };
+
         public const float VineMax = 360f, VineRegroup = 160f, VineWidth = 14f, VineHeal = 8f, VineDps = 6f, VineSlow = 0.5f;
         public const float SeedDamage = 3f, SeedInterval = 0.4f, SeedRange = 320f, SeedSpeed = 520f;
         public const float RootHalfWidth = 22f, RootHeal = 10f;  // the Treant Rod's root (TreantRod.cs)

@@ -16,6 +16,9 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ShadowCloneMinion() => new MinionDef { Name = "Shadow Clone", Radius = 14f, Sides = 8, Color = new Rgba(0.45f, 0.42f, 0.6f), Move = MinionMove.Static, BlockRadius = 16f, BlockCapacity = 100f };  // Thousand Clones: soaks enemy shots, bursts when it breaks
+
         const int ThousandClonesCount = 12, ThousandClonesCapstone = 20;
         const float CloneBurst = 60f, CloneBurstRadius = 110f;
         const float CloneSpacing = 140f, CloneNinjaGap = 90f, CloneEdge = 60f;  // px between them at least, from you, and from the arena's edge

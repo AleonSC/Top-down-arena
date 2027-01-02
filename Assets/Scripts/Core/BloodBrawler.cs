@@ -32,6 +32,10 @@ namespace Arena
             ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodBrawlerCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBrawler }, MaxStacks = 2, Name = "Puppeteer", Desc = "The Blood Brawler's Puppet Flail swings one more round before the slam",
+            Apply = s => { s.PuppetRounds += 1; } };
+
         public const float BfWindow = 0.9f, BfThread = 1.4f, BfGrab = 60f;
         public const float BfShove = 24f, BfPull = 80f, BfEchoMult = 0.5f;
         public const float BfUpAir = 0.6f, BfRiseAir = 0.8f, BfBleed = 0.3f, BfRipHeal = 0.02f;

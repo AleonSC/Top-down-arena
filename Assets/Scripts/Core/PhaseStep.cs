@@ -22,6 +22,10 @@ namespace Arena
             Bot = b => b.BotDanger > 2.5f,
         };
 
+        /// Its upgrade card (ArcanistCards, Arcanist.cs).
+        static UpgradeDef PhaseStepCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.PhaseStep, MaxStacks = 2, Name = "Unstable Rune", Desc = "Phase Step's rune blows up 40% harder and 25% wider",
+            Apply = s => { s.PhaseRuneMult += 0.4f; s.PhaseRuneWide += 0.25f; } };
+
         public const float PhaseRange = 220f, PhaseInvuln = 0.3f, PhaseDelay = 0.6f, PhaseBlast = 70f, PhaseDmg = 35f, PhaseShove = 40f;
 
         public static readonly Rgba PhaseViolet = new Rgba(0.72f, 0.55f, 1f);

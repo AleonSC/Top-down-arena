@@ -31,8 +31,7 @@ namespace Arena
         /// Class cards (Upgrades.All gathers them): the Drag Pylon's.
         internal static readonly UpgradeDef[] EngineerCards =
         {
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DragPylon, MaxStacks = 2, Name = "Wide Field", Desc = "Drag Pylon's field is 25% wider and slows 10% more",
-                Apply = s => { s.PylonSizeMult += 0.25f; s.PylonSlowBonus += 0.1f; } },
+            DragPylonCard(),
         };
 
         /// Draftsman, the Engineer's passive: +25% vectors from every gain (part-vectors carried to the next one).

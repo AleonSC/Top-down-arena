@@ -1,7 +1,7 @@
 namespace Arena
 {
     /// Sanctum Sigil (Healer Arcanist's ultimate): a healing circle that follows you, six runes on its rim each bursting on the first enemy that
-    /// touches it (what it heals a second is the zone's, Kits.cs). Mastered: it lasts longer.
+    /// touches it (what it heals a second is the zone's, SanctumSigilZone below). Mastered: it lasts longer.
     public partial class Game
     {
         /// Its entry (ArcanistAbilities, Arcanist.cs): name, cooldown, text, and when a bot uses it.
@@ -12,6 +12,9 @@ namespace Arena
             Desc = "A healing circle follows you and its runes burst on enemies.",
             Capstone = "It lasts 12 s.",
         };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef SanctumSigilZone() => new ZoneDef { Name = "Sanctum Sigil", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 25f };  // the Healer Arcanist's ultimate (Arcanist.cs): follows its caster; Aim = the six runes left (a bit mask)
 
         const float SanctumTimeMastered = 12f;
         public const float SanctumRadius = 170f, SanctumTime = 8f, SanctumRuneR = 22f, SanctumBurst = 70f, SanctumBurstDmg = 50f, SanctumSpin = 0.9f;

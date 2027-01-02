@@ -26,6 +26,10 @@ namespace Arena
             ExtraDesc = "+1 round a burst, 6 more in the last",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef TwinRifleCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinRifle, WeaponId.TwinRifleAuto }, MaxStacks = 2, Name = "Kill Zone", Desc = "The Twin Rifle fires 2 more bursts before it reloads, and reloads 30% faster; the Twin Rifle Auto's crossfire hits for 0.25x more",
+            Apply = s => { s.TwinBurstBonus += 2; s.TwinReloadMult *= 0.7f; s.CrossZoneMult += 0.4f; s.CrossBonus += 0.25f; } };
+
         /// Twin Rifle (TwinRifle.cs; TwinRifleAuto.cs): TwinBarrelGap is the total width of the barrels (however many), TwinCopySpan the same for
         /// a Barrage copy. The Twin Rifle Auto's locked rounds are crossfire: a hit within TwinCrossZone of where they meet does TwinCrossMult.
         public const float TwinCopySpan = 20f;

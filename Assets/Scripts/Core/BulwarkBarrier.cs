@@ -38,6 +38,10 @@ namespace Arena
             ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef BulwarkBarrierCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BulwarkBarrier }, MaxStacks = 2, Name = "Iron Boss", Desc = "Bulwark Barrier: Ram fills 30% faster, and Repulse and the shots it sends back hit 30% harder",
+            Apply = s => { s.BbRamMult += 0.3f; s.BbBlastMult += 0.3f; } };
+
         public const float BbChainWindow = 0.9f;
         // The chain, a value a step: Stab, Stab, Spike, Vault, Shield Throw (s, px, degrees)
         public static readonly float[] BbDur = { 0.34f, 0.34f, 0.5f, 0.56f, 0.2f };  // each step's length (at the base fire rate; the throw's: its wind-up)

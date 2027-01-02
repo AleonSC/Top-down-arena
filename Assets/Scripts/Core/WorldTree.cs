@@ -20,6 +20,12 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ButterflyMinion() => new MinionDef { Name = "Butterfly", Radius = 6f, Sides = 4, Color = new Rgba(1f, 0.84f, 0.43f), Move = MinionMove.Static };  // flown by WorldTree.cs
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef WorldTreeZone() => new ZoneDef { Name = "World Tree", Color = new Rgba(0.4f, 0.9f, 0.4f), HealRate = 18f, Dps = 20f, Slow = 0.4f };
+
         public const float WorldTreeRadius = 100f, WorldTreeTime = 15f, WorldTreeTimeMastered = 20f;
         public const float WorldTreeGrow = 1.4f, WorldTreeFade = 1.2f;  // the tree grows in over this long, and fades over the last of its time
         public const float WorldTreeFirstWave = 0.9f, WorldTreeWaveEvery = 1.9f, WorldTreeWaveEveryMastered = 1.4f;

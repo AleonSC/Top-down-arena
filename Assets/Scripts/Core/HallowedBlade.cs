@@ -20,6 +20,12 @@ namespace Arena
             Capstone = "Three swords fall: one at your cursor and one either side.",
         };
 
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef HallowedBladeFallZone() => new ZoneDef { Name = "Hallowed Blade Fall", Color = new Rgba(1f, 0.95f, 0.65f), BlastDamage = 200f };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef HallowedBladeZone() => new ZoneDef { Name = "Hallowed Blade", Color = new Rgba(1f, 0.95f, 0.65f), HealRate = 15f, Dps = 20f };  // the planted sword (HallowedBlade.cs): ring heals allies and burns enemies, and the whole arena gets a weaker pulse
+
         const float HallowedRadius = 200f, HallowedFallTime = 0.6f, HallowedGap = 220f;  // (mastered: px from the first blade to one each side)
         public const int HallowedPulses = 4;
         public const float HallowedPulseEvery = 2f, HallowedPulseRing = 0.95f;

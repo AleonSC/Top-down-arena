@@ -25,6 +25,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < PsReach,
         };
 
+        /// Its upgrade card (ArcanistCards, Arcanist.cs).
+        static UpgradeDef PossessCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Possess, MaxStacks = 2, Name = "Deep Possession", Desc = "Possess lasts 1.5 s longer and its siphon heals 30% more",
+            Apply = s => { s.PsBonusTime += 1.5f; s.PsSiphonMult += 0.3f; } };
+
         public const float PsTime = 5f, PsTimeMastered = 7f, PsReach = 360f;
         public const float PsRateMult = 0.5f, PsSiphon = 0.5f, PsSiphonR = 300f, PsStatueTaken = 0.5f;
         public const float PsHollow = 0.3f, PsHollowStun = 1.5f, PsLinkEvery = 0.15f, PsShowcase = 3f;

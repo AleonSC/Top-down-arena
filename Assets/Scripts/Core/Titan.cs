@@ -17,6 +17,10 @@ namespace Arena
             Capstone = "The titan is 30% bigger and stays for 27 s.",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef TitanMinion() => new MinionDef { Name = "Titan", Radius = 140f, Sides = 6, Color = new Rgba(0.44f, 0.89f, 1f), Move = MinionMove.Chase, Speed = 75f,
+            Attack = MinionAttack.Slam, Interval = 1.4f, Damage = 90f, Range = 190f, BlockRadius = 140f, BlockCapacity = 1000f };  // the Colossus: Titan.cs does its walking and slamming
+
         public const float TitanTime = 17f, TitanCapTime = 27f, TitanRise = 1.4f, TitanCrumble = 1.2f;
         public const float TitanWindup = 0.4f, TitanFollow = 0.25f, TitanKnock = 60f, TitanAhead = 100f, TitanTurn = 2.2f, TitanSpawnAhead = 120f;
         public const float TitanCrackTime = 4.5f, TitanRubbleTime = 3.5f;

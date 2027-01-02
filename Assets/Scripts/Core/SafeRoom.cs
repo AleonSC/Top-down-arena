@@ -13,6 +13,9 @@ namespace Arena
             Capstone = "It cuts damage taken by 45%.",
         };
 
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef SafeRoomZone() => new ZoneDef { Name = "Safe Room", Color = new Rgba(1f, 0.71f, 0.28f), HealRate = 20f };  // the Healer Engineer's ultimate (FieldHospital.cs, placed like the Field Hospital): Pos the cell's middle (or the tent's), Radius half the cell, Aim the way to its door (NaN: a tent); heals and cuts damage inside (Zone.DamageCut)  // the Engineer's 1st ability (Engineer.cs): slows enemies inside by its own tick; stays until the next one  // the Tank Soldier's Deployable Cover (DeployableCover.cs): Pos its middle, Aim the way it faces, GuardFrac its health left; blocks by CoverStops, not as a circle
+
         public const float SafeRoomCut = 0.3f, SafeRoomCutMastered = 0.45f;  // (its life, cell and tent are the Field Hospital's: HospLife, HospTentRadius)
         public const int SafeRoomKits = 3;  // Medkit gadgets on its floor
 

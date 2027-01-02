@@ -23,6 +23,15 @@ namespace Arena
             ExtraDesc = "The beat hits 15% harder",
         };
 
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] DefibCannonCards() => new[]
+        {
+            Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: a heartbeat runs through everyone in line, hurting enemies and healing allies; every 5th stands up a downed ally"),
+            CallCard(Role.Healer, CallingId.DefibCannon, "Overvolt", "Defib shocks hit and heal 25% more", s => s.DefibMult += 0.25f),
+            CallCard(Role.Healer, CallingId.DefibCannon, "Quick Paddles", "Defib full charges come 1 shock sooner", s => s.DefibCut += 1),
+            Capstone(Role.Healer, CallingId.DefibCannon, "Crash Cart", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
+        };
+
         // Healer
         public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
         public const int DefibEvery = 5, DefibChain = 3;

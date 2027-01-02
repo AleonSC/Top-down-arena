@@ -21,6 +21,13 @@ namespace Arena
     /// FxKind.GongShow (the gong and the strike), GongCut (a shadow appearing or cutting) and GongSplit (an enemy cut at the sheathe).
     public partial class Game
     {
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef FiveShadowGongCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.FiveShadowGong, MaxStacks = 2, Name = "Temple Bronze", Desc = "Five Shadow Gong's cuts hit 20% harder, and its smoke spreads 25% wider",
+            Apply = s => { s.FsgDmgMult += Game.FsgBronzeDmg; s.FsgSmokeMult += Game.FsgBronzeSmoke; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef GongSmokeZone() => new ZoneDef { Name = "Gong Smoke", Color = new Rgba(0.72f, 0.61f, 1f), Slow = FsgSmokeSlow };  // a Five Shadow Gong shadow's smoke grenade (FiveShadowGong.cs): Pos, Radius; slows enemies in it, moving and shooting (Enemy.FsgSmokeT)
+
         public const int FsgShadows = 5, FsgPer = 3, FsgPerMastered = 4;
         public const float FsgLand = 0.55f, FsgStrike = 0.95f, FsgSpawn = 1.05f, FsgChain = 1.3f, FsgHop = 0.13f, FsgStag = 0.025f;
         public const float FsgSheatheGap = 0.4f, FsgDepartGap = 0.4f, FsgPop = 0.15f, FsgGongFade = 0.6f;

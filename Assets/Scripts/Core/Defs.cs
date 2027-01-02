@@ -950,7 +950,7 @@ namespace Arena
             SkipShell = 100,   // a Flak Cannon shell skimming the floor: one stretch between two bursts (FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
             SkipStar = 101,    // a Shuriken star skipping from enemy to enemy (Shuriken.cs, Game/Views/Models/StarMoves.cs)
             SkipStarTwin = 102,  // ... one of the third throw's two, which fly home
-            CaughtShot = 103,  // an enemy bullet the Flak Mount caught, thrown back homing (CatchersMitt.cs, Game/Views/Models/MittMoves.cs)
+            CaughtShot = 103,  // an enemy bullet the Flak Mount caught, thrown back homing (FlakMount.cs, Game/Views/Models/MittMoves.cs)
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)
 
         public static bool IsEnemyShot(byte kind) => kind >= 10 && kind < 20 || kind == CrescentShot || kind == TaserBolt || kind == TracerRound || kind == StingBolt || kind == MagmaBolt || kind == ThrownDagger || kind == EmberSpark || kind == BottleShot;

@@ -25,6 +25,10 @@ namespace Arena
             ExtraDesc = "+1 bullet per shot (half damage), with a wider spray",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef BurstSmgCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BurstSmg }, MaxStacks = 2, Name = "Redline", Desc = "The Burst SMG fires 2 more rounds a burst, and its bursts come 20% faster",
+            Apply = s => { s.SmgBurstBonus += 2; s.SmgPaceMult /= 1.2f; } };
+
         public const int StitchBursts = 3;
         public static readonly int[] StitchRounds = { 5, 5, 8 };
         public static readonly float[] StitchGap = { 0.045f, 0.045f, 0.04f };

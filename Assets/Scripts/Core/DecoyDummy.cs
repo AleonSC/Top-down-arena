@@ -28,6 +28,10 @@ namespace Arena
             Bot = b => b.Danger || b.NearEnemies >= 3,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef DecoyDummyCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DecoyDummy, MaxStacks = 2, Name = "Double-Ply", Desc = "Decoy Dummy has 50% more health",
+            Apply = s => s.DecoyHpMult += 0.5f };
+
         public const float DecoyCooldown = 8f, DecoyAhead = 36f, DecoyR = 16f;
         public const float DecoyHp = 80f, DecoyHpPerWave = 8f, DecoyHpMastered = 1.5f;
         public const float DecoyFly = 0.28f, DecoyInflate = 0.18f, DecoyLife = 12f;

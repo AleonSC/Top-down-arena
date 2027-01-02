@@ -16,6 +16,12 @@ namespace Arena
             Bot = b => b.AllyHurt && b.HaveTarget,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef SoulLanternCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SoulLantern, MaxStacks = 2, Name = "Kindred Spirits", Desc = "Soul Lantern heals twice as fast", Apply = s => s.LinkHealMult += 1f };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef SoulLanternMinion() => new MinionDef { Name = "Soul Lantern", Radius = 14f, Sides = 6, Color = new Rgba(0.47f, 1f, 0.88f), Move = MinionMove.Static };  // moved, healing and flaming by SoulLantern.cs
+
         const float LanternTime = 6f, LanternMasteredTime = 9f;
         const float LinkHeal = 8f;  // the health a second it gives who it is linked to
         const float LanternFlameRange = 260f, LanternFlameDamage = 7f, LanternFlameSpeed = 520f;

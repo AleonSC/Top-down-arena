@@ -33,6 +33,10 @@ namespace Arena
             AreaDesc = "blasts 25% wider",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef GrenadeLauncherCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GrenadeLauncher }, MaxStacks = 2, Name = "Heavy Drum", Desc = "The Grenade Launcher holds 2 more grenades a drum, and Danger Close is 20% wider",
+            Apply = s => { s.GlDrumBonus += 2; s.GlRainMult += 0.2f; } };
+
         public const int GlDrum = 6, RainShots = 6;
         public const float GrenadeRadius = 110f;  // drawing only: how wide a lobbed grenade's ring is where its real reach isn't known (SoldierLooks.cs)
         public const float GlGap = 0.5f, GlReloadTime = 1.5f, GlRadius = 58f, GlRange = 380f, GlEdge = 0.5f, GlShove = 22f;

@@ -27,6 +27,9 @@ namespace Arena
             ExtraDesc = "one more stinger a shot and one more bee in the Swarm Burst",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BumbleBotMinion() => new MinionDef { Name = "Bumble Bot", Radius = 22f, Sides = 6, Color = new Rgba(1f, 0.8f, 0.3f), Move = MinionMove.Static, Range = BumbleRange };  // flown and fired by BumbleRemote.cs (MoveBumble)
+
         public const float BumbleRange = 340f, BumbleAuto = 0.24f, BumbleHeld = 0.12f, BumbleShotSpeed = 900f, BumbleFan = 0.09f;
         public const float BumbleSpring = 14f, BumbleDamp = 0.86f, BumbleMaxSpeed = 1100f, BumbleLeash = 460f;
         public const float BumbleBurstCd = 6f, BumbleBurstR = 95f, BumbleBurstDmg = 30f, BumbleShove = 120f, BumbleDiveSpeed = 1500f;

@@ -213,7 +213,8 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
 5. **Icons** in `PixelArt.cs`: the class card (`class_<name>`, named by `KitDef.Icon`) and one per 1st ability
    with no upgrade card of its name (named by its `AbilityDef.Icon`). Ultimates have none.
    **Upgrade cards** for the class (its 1st abilities' Rare cards, weapon or class cards) go in `Game.<Class>Cards`
-   beside its abilities, added to `Upgrades.All`'s `Gather` (Docs/UpgradePools.md). Each needs its own picture, drawn in
+   beside its abilities, added to `Upgrades.All`'s `Gather` (Docs/UpgradePools.md); an ability's or weapon's card is a static method
+   `XCard()` in its own file, as are the minion (`XMinion()`) and the healing or burning ground (`XZone()`) it makes. Each needs its own picture, drawn in
    `Tools/CardArt/pics_<class>.py` (`Tools/CardArt/README.md`), which an ability with a card shows too.
 6. **Check:** `Tools/SimTest/run.sh 1 1 classes` lists every missing piece (weapon cases, ability casts, icons, blurb,
    look). Then a sim test file for the class (`Tests/<Class>.cs`, see `Tests/Ninja.cs`), `run.sh 1 1 extra` and `aim`

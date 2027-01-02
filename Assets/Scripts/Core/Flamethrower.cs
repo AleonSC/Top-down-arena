@@ -15,6 +15,10 @@ namespace Arena
             ExtraDesc = "+50% damage and 25% more reach",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FlamethrowerCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Flamethrower }, MaxStacks = 2, Name = "Napalm", Desc = "The Flamethrower's stream reaches 15% farther, and its burn is 40% hotter",
+            Apply = s => { s.FlameReachMult += 0.15f; s.FlameBurnMult += 0.4f; } };
+
         public const float FlameBurn = 5f, FlameBurnTime = 3f, FlamePierced = 1f / 3f;  // the Flamethrower sets what it hits burning: 5 a second for 3 s; past the first enemy its stream does a third
     }
 }

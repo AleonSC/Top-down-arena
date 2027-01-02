@@ -23,6 +23,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 260f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef BladedDiveCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BladedDive, MaxStacks = 2, Name = "Coup de Grace", Desc = "Bladed Dive's cuts deal 25% more damage and it rushes 40 px further",
+            Apply = s => { s.BladedDamage += 0.25f; s.BladedReach += 40f; } };
+
         public const float BladedRange = 240f, BladedTime = 0.32f, BladedSlashR = 64f, BladedDamage = 18f;
         public const int BladedSlashes = 4;
         public const float BladedHeal = 0.05f;

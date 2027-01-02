@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef SmokeBombCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SmokeBomb, MaxStacks = 2, Name = "Thick Smoke", Desc = "Smoke Bomb is 40% bigger and lasts 2 s longer",
+            Apply = s => { s.SmokeRadiusMult += 0.4f; s.SmokeBonusTime += 2f; } };
+
         const float SmokeRadius = 140f, SmokeTime = 5f, SmokeCut = 0.3f, SmokeBulletSpeed = 0.5f, SmokeSlowMastered = 0.4f;
         readonly List<Zone> smokes = new List<Zone>();
 

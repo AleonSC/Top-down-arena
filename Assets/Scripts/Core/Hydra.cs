@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Arena
@@ -15,6 +16,14 @@ namespace Arena
             Capstone = "A fourth head.",
             Bot = b => b.HaveTarget,
         };
+
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef HydraCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Hydra, MaxStacks = 2, Name = "Venom Glands", Desc = "The hydra's venom slows its target 30% for 1.5 s, and the hydra stays 2 s longer",
+            Apply = s => { s.HydraSlow = Math.Min(0.6f, s.HydraSlow + 0.3f); s.HydraBonusTime += 2f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef HydraMinion() => new MinionDef { Name = "Hydra", Radius = 26f, Sides = 8, Color = new Rgba(0.53f, 0.88f, 0.56f), Move = MinionMove.Static,
+            Interval = 0.6f, Damage = 10f, Range = 520f };  // shoots by Hydra.cs
 
         const float HydraTime = 8f, HydraBoltSpeed = 560f;
 

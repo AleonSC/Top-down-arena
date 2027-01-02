@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.Danger || b.HaveTarget && b.TargetD < 260f,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef BladeFanCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BladeFan, MaxStacks = 2, Name = "Storm of Steel", Desc = "Blade Fan throws 6 more kunai",
+            Apply = s => s.FanExtraKunai += 6 };
+
         const int FanKunai = 12;
         const float FanDamage = 18f;
         public const float OrbitTime = 4f, BladeOrbitR = 60f, OrbitTurns = 2.2f, OrbitSpin = 0.25f, OrbitCutGap = 0.5f, OrbitBladeR = 8f;  // how long the kunai circle you, how far out, turns a second, how long they take to spiral out, the gap between cuts on one enemy, a kunai's reach

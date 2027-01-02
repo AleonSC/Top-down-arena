@@ -19,6 +19,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 700f,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef PoisonDartCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.PoisonDart, MaxStacks = 2, Name = "Virulence", Desc = "Poison Dart's venom deals 30% more damage and spreads 60 px further",
+            Apply = s => { s.VenomMult *= 1.3f; s.VenomReachBonus += 60f; } };
+
         public const float VenomHit = 20f;         // the dart's own hit
         public const float VenomDps = 18f;         // the venom, a second
         public const float VenomTime = 5f;         // how long it lasts (a spread starts it over)

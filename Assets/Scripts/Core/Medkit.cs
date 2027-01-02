@@ -25,6 +25,10 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef MedkitCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Medkit, MaxStacks = 2, Name = "Field Surgeon", Desc = "Medkit fires 1 more pill, and each pill heals 10 more",
+            Apply = s => { s.MedkitExtraPills += 1; s.MedkitHealBonus += 10f; } };
+
         const float MedkitCooldown = 14f, MedkitReach = 360f;  // how far its pills go, and the giant one can be aimed
         public const int MedkitPills = 3, MedkitPillsMastered = 5;
         public const float MedkitAhead = 31f, MedkitSlam = 0.18f, MedkitFirst = 0.54f, MedkitEvery = 0.3f, MedkitBigWait = 0.74f, MedkitAfter = 0.5f;

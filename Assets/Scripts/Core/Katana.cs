@@ -28,6 +28,10 @@ namespace Arena
             ExtraDesc = "+1: the full-moon spin and the dash strike once more (60%), two more caltrops and a wider Momentum Burst",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef KatanaCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Katana }, MaxStacks = 2, Name = "Honed Edge", Desc = "The Momentum Burst shoves 30% farther, and caltrops last 2 s longer",
+            Apply = s => { s.BurstPushMult += 0.3f; s.CaltropBonusTime += 2f; } };
+
         // The Katana (Katana.cs; Docs/KatanaCombo.md): five quick slashes, Engetsu, the Momentum Burst; the Hayate dash on the weapon-action key.
         // Damage is x the weapon's.
         public static readonly float[] KatanaWaits = { 0.11f, 0.11f, 0.11f, 0.11f, 0.17f, 0.4f, 0.5f };  // each step holds the next one off this long

@@ -23,6 +23,15 @@ namespace Arena
             ExtraDesc = "+20% wider swarm, 15% stronger",
         };
 
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] NanoSprayerCards() => new[]
+        {
+            Call(Role.Healer, CallingId.NanoSprayer, "Call the Nano Sprayer", "Calling: a Nano Sprayer joins your weapon: press Swap weapon to switch. A swarm of tiny machines that heals allies and clings to enemies"),
+            CallCard(Role.Healer, CallingId.NanoSprayer, "Dense Mist", "The Nano Sprayer's swarm reaches 30% further", s => s.NanoReachMult += 0.3f),
+            CallCard(Role.Healer, CallingId.NanoSprayer, "Nanite Boost", "The Nano Sprayer heals and bites 30% more", s => s.NanoMult += 0.3f),
+            Capstone(Role.Healer, CallingId.NanoSprayer, "Gray Goo", "Enemies that die with your swarm on them burst, healing allies near them for 15", s => s.GrayGoo = true),
+        };
+
         public const float NanoReach = 200f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
         const float NanoHissEvery = 0.3f;  // (NanoSpray's takes are 0.5 s, so they overlap into one mist)
 

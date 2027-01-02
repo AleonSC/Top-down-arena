@@ -31,6 +31,10 @@ namespace Arena
             ExtraDesc = "+1 wave after Thunderclap and Long Link, 40 px farther out (60%)",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef NunchakuCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Nunchaku }, MaxStacks = 2, Name = "Iron Links", Desc = "The Windmill's wheels are 25% wider, and each shot thrown back out as you return to Storm deals 3 more",
+            Apply = s => { s.NunDiscMult += 0.25f; s.NunSwatBonus += 3f; } };
+
         public const float NunChainWindow = 1f, NunSwitchCd = 0.3f;
         public const float NunChangeCd = 5f;  // Rotor's cooldown, and Hammerfall's own
         /// Each extra projectile: one more wave after the Thunderclap or Long Link, this much farther out, for this share of its damage.

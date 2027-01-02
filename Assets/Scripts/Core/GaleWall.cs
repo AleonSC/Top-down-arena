@@ -22,6 +22,10 @@ namespace Arena
             Capstone = "The wall is 40% wider and holds up to 60 charges.",
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef GaleWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.GaleWall, MaxStacks = 2, Name = "Momentum Bank", Desc = "Each shot Gale Wall catches adds 40% more damage to its blast",
+            Apply = s => s.GaleChargeMult += 0.4f };
+
         public const float GaleTime = 5f, GaleFront = 70f, GaleRadius = 150f, GaleBand = 14f, GaleHalfWidth = 80f, GaleHalfWidthMastered = 110f;
         public const float GaleBase = 40f, GalePerShot = 6f, GaleReach = 420f, GaleConeHalf = 35f * MathX.Pi / 180f, GaleShove = 80f;
         public const float GaleCatchT = 0.3f, GaleBlastT = 0.9f, GaleRadialSpread = 12f;

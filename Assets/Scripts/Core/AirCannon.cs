@@ -27,6 +27,10 @@ namespace Arena
             ExtraDesc = "+20° wider blast, +2 damage and a harder push",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef AirCannonCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AirCannon }, MaxStacks = 2, Name = "Undertow Pump", Desc = "The Undertow meter fills 30% faster, and the health orbs the Air Cannon knocks loose heal 30% more",
+            Apply = s => { s.UndertowGainMult += 0.3f; s.ShedHealMult += 0.3f; } };
+
         readonly System.Collections.Generic.List<Enemy> repelTargets = new System.Collections.Generic.List<Enemy>();
 
         /// The foes an Air Cannon blast can reach, copied (the blast moves and kills them as it goes).

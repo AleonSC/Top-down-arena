@@ -30,6 +30,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD > 90f && b.TargetD < 380f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef GauntletCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Gauntlet, MaxStacks = 2, Name = "Iron Grip", Desc = "The Gauntlet flies 40% further and its charge hits 50% harder",
+            Apply = s => { s.GauntletRange += 0.4f; s.GauntletDamage += 0.5f; } };
+
         public const float GauntletRange = 380f, GauntletSpeed = 850f, GauntletBrace = 0.2f, GauntletChargeSpeed = 1000f;
         public const float GauntletHitDamage = 12f, GauntletBowlDamage = 18f, GauntletImpactDamage = 30f, GauntletBowlShove = 55f;
         public const float ChallengeTime = 5f, ChallengeTimeMastered = 8f;

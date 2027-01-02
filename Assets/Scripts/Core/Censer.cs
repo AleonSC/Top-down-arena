@@ -28,6 +28,13 @@ namespace Arena
             ExtraDesc = "+18 px reach, +1 HP on every heal and +1 Ember",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef CenserCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Censer }, MaxStacks = 2, Name = "Thick Incense", Desc = "The Censer's incense clouds are 30% bigger and last 2 s longer",
+            Apply = s => { s.IncenseSizeMult += 0.3f; s.IncenseBonusTime += 2f; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef IncenseZone() => new ZoneDef { Name = "Incense", Color = new Rgba(0.85f, 0.8f, 0.6f), HealRate = 4f };  // the Censer's puffs and clouds (Censer.cs); enemy shots fired inside it stray
+
         public const float IncenseStray = 0.35f;  // enemy shots fired inside the Censer's incense stray this far either side
 
         public const float CenserChainWindow = 0.6f, CnFxTail = 0.3f;  // after a step, until the chain forgets its place; an effect outlasts its move by this much

@@ -18,6 +18,10 @@ namespace Arena
     /// Wind). The floor marks are FxKind.TitanSlam with the earth kinds (TitanEarth + ...), drawn by Game/StoneColossusLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef StoneColossusCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.StoneColossus, MaxStacks = 2, Name = "Bedrock", Desc = "Stone Colossus lasts 3 s longer, and its slams reach 25% wider",
+            Apply = s => { s.ColBonusTime += Game.ColBedrockTime; s.ColSlamWide += Game.ColBedrockWide; } };
+
         public const float ColTime = 15f, ColTimeMastered = 18f, ColRise = 1f;
         public const float ColCut = 0.7f;                        // damage you take while it stands is cut by this much
         public const float ColMove = 0.8f, ColMoveRising = 0.4f, ColMoveSlamming = 0.3f;  // your speed share

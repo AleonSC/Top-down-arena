@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The Golem Staff (Tank Summoner). Fire: hold and let go, a boulder that lands farther and harder the longer you held. Alt, Rally: every Golem
     /// leaps to your cursor (RallyReach) over RallyLeapT with its fists up and slams: RallyDamage within RallySlam, and regular enemies within
-    /// RallyTaunt go for it for RallyTauntT. Its Golem's own numbers: Kits.cs; its moves: Minions.cs. Look: Game/SummonerAltsLook.cs.
+    /// RallyTaunt go for it for RallyTauntT. Its Golem's own numbers: GolemMinion below; its moves: Titan.cs. Look: Game/SummonerAltsLook.cs.
     public partial class Game
     {
         /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
@@ -20,6 +20,14 @@ namespace Arena
             ExtraDesc = "+1 Golem (up to 3)",
             AreaDesc = "the boulder crushes 25% wider",
         };
+
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef GolemStaffCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GolemStaff }, MaxStacks = 2, Name = "Granite Golem", Desc = "The Golem Staff's Golem takes 40% more before it breaks, and the boulder crushes 20% wider",
+            Apply = s => { s.StaffGolemTough += 0.4f; s.BoulderSplashMult += 0.2f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef GolemMinion() => new MinionDef { Name = "Golem", Radius = 18f, Sides = 6, Color = new Rgba(0.44f, 0.89f, 1f), Move = MinionMove.Chase, Speed = 110f,
+            Attack = MinionAttack.Slam, Interval = 1.2f, Damage = 130f, Range = 190f, BlockRadius = 140f, BlockCapacity = 1250f };  // a small Titan (Game.GolemScale): Titan.cs walks, slams and soaks for it; the numbers are for Scale 1
 
         /// The Golem Staff's boulder: how far it lands (from your centre, before Velocity Rounds) and how long it
         /// flies for a charge `c` (0 = a tap, 1 = held to full).

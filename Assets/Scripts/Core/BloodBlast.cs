@@ -36,6 +36,10 @@ namespace Arena
             ExtraDesc = "+15% damage and reach",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodBlastCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBlast }, MaxStacks = 2, Name = "Blood Harvest", Desc = "The Blood Blast's stacks heal 1 more each, and an enemy holds 5 more",
+            Apply = s => { s.BlastHealBonus += 1f; s.BlastCapBonus += 5; } };
+
         public const int BlastSteps = BlastMotion.Steps, BlastStackMax = 10, BlastTideBit = 128;
         public const float BlastHealPerStack = 2f, BlastReturnTime = 0.97f, BlastGrow = 0.15f;
         public const float BlastFxTail = 0.45f, BlastReturnFx = 1.15f;  // how long a step's effect outlasts it; the Blood Vortex's whole show (it lands at BlastReturnTime)

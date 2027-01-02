@@ -20,6 +20,10 @@ namespace Arena
     /// off after a hit are drawn by Game/RodentMinigunLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef RodentMinigunCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.RodentMinigun, MaxStacks = 2, Name = "Plague Rats", Desc = "Rodent Minigun fires nearly twice as many rats, and every rat makes what it bites bleed",
+            Apply = s => { s.RatShare += Game.RmPlagueShare; s.RatBleed += Game.RmPlagueBleed; } };
+
         public const float RmOpen = 0.4f, RmSpin = 1f, RmFull = 5f, RmFullMastered = 7f, RmWind = 0.6f, RmClose = 0.4f;
         public const float RmRateMin = 6f, RmRateMax = 36f, RmTurn = 240f * MathX.Pi / 180f, RmAhead = 46f;
         public const float RmSpreadMin = 4f * MathX.Pi / 180f, RmSpreadMax = 10f * MathX.Pi / 180f;

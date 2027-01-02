@@ -28,6 +28,10 @@ namespace Arena
             BarrageDesc = "+8 charms a stack",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef OfudaCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Ofuda }, MaxStacks = 2, Name = "Blessed Paper", Desc = "The Paper Serpent is 8 charms longer, the Torii Gate 25% wider, and both heal 30% more",
+            Apply = s => { s.SerpentCharmBonus += 8; s.ToriiWidthMult += 0.25f; s.SerpentHealMult += 0.3f; } };
+
         public const float SerpentReach = 340f, SerpentGap = 13.5f, SerpentWind = 0.18f, SerpentRest = 0.3f;  // px from you; px from charm to charm; s until it's out, and until you can send it again
         public const float SerpentWide = 16f, SerpentHealWide = 40f, SerpentHeal = 10f, SerpentSelf = 0.5f, SerpentMend = 8f;
         public const int SerpentCharms = 34, SerpentMore = 8, SerpentFan = 8, SerpentCap = 90;  // charms: its own, an extra projectile's, a Barrage's, the most

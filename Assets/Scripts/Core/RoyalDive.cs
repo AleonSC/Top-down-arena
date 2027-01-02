@@ -17,6 +17,9 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 380f || b.BotDanger > 2.5f,
         };
 
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef HoneyPoolZone() => new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f };  // Royal Dive's landing
+
         public const float RoyalDiveRange = 380f, RoyalDiveTime = 0.6f, RoyalDiveRadius = 110f, RoyalDiveDamage = 120f, RoyalDiveKnock = 100f;
         public const float DivePool = 100f, DivePoolTime = 4f, DivePoolMastered = 150f, DivePoolMasteredTime = 6f;
 

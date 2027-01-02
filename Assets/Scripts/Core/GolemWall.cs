@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Golem Wall (Tank Summoner): three basalt golems (five mastered) rise in a row across your aim and block bullets until they break. A new wall
-    /// replaces the old one. (A golem's health is its MinionDef's, Kits.cs.)
+    /// replaces the old one. (A golem's health is BasaltGolemMinion's, below.)
     public partial class Game
     {
         /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
@@ -14,6 +14,14 @@ namespace Arena
             Capstone = "Raises five golems.",
             Bot = b => b.Danger,
         };
+
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef GolemWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.GolemWall, MaxStacks = 2, Name = "Basalt Hide", Desc = "Golem Wall's golems have 50% more health",
+            Apply = s => { s.GolemHpMult += 0.5f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BasaltGolemMinion() => new MinionDef { Name = "Basalt Golem", Radius = 38f, Sides = 8, Color = new Rgba(0.26f, 0.25f, 0.3f), Move = MinionMove.Static,
+            BlockRadius = 46f, BlockCapacity = 200f };  // Golem Wall: stays until its health is gone (BlockedBySummons); look in Game/GolemWallLook.cs
 
         const int GolemWallSide = 1, GolemWallSideMastered = 2;  // golems each side of the middle one
         public const float GolemWallAhead = 112f, GolemWallGap = 76f;  // golems touch (radius 38), their backs clear the caster

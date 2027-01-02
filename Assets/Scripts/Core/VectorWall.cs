@@ -3,7 +3,7 @@ using System;
 namespace Arena
 {
     /// Vector Wall (Tank Engineer): a wall of tiles across your aim at the cursor that stops enemy shots. Mastered: two more tiles, and it lasts
-    /// longer. (A tile's health is its MinionDef's, Kits.cs; Bastion's are the same: PlaceBlock.)
+    /// longer. (A tile's health is VectorBlockMinion's, below; Bastion's are the same: PlaceBlock.)
     public partial class Game
     {
         /// Its entry (EngineerAbilities, Engineer.cs): name, cooldown, text, and when a bot uses it.
@@ -15,6 +15,10 @@ namespace Arena
             Capstone = "Seven tiles, and it lasts 12 s.",
             Bot = b => b.Danger,
         };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef VectorBlockMinion() => new MinionDef { Name = "Vector Block", Radius = 24f, Sides = 4, Color = new Rgba(0.36f, 0.88f, 1f), Move = MinionMove.Static,
+            BlockRadius = 24f, BlockCapacity = 400f };
 
         public const int VWallTiles = 5;
         public const float VWallReach = 220f, VWallSpacing = 36f, VWallLife = 8f;

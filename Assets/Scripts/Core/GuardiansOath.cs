@@ -21,6 +21,9 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef GuardiansOathCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.GuardiansOath, MaxStacks = 2, Name = "Bulwark", Desc = "Guardian's Oath ward cuts 15% more damage", Apply = s => s.OathCut += 0.15f };
+
         public const float OathRange = 600f, OathRangeMastered = 800f, OathSpeed = 1400f;
         public const float OathReach = 130f, OathPickR = 60f;  // how close to the ally the Knight must stop for the grab to take; how near the cursor an ally must be to be picked
         public const float OathWardRadius = 130f, OathWardRadiusMastered = 190f, OathWardTime = 5f;

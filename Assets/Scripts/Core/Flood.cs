@@ -22,6 +22,10 @@ namespace Arena
             Bot = b => b.NearEnemies >= 3 || b.Danger && b.HaveTarget && b.TargetD < 260f,
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FloodCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Flood, MaxStacks = 2, Name = "High Tide", Desc = "Flood spreads 25% wider and lasts 2 s longer",
+            Apply = s => { s.FloodRadiusMult += 0.25f; s.FloodBonusTime += 2f; } };
+
         public const float FloodCooldown = 16f;
         public const float FloodRadius = 190f, FloodRadiusMastered = 247f, FloodGrow = 0.5f, FloodTime = 6f, FloodTimeMastered = 9f, FloodDrain = 0.8f;
         public const float FloodSlow = 0.4f, FloodSlowHeavy = 0.2f, FloodWetAfter = 3f;

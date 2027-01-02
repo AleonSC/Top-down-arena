@@ -1048,7 +1048,7 @@ namespace Arena
         MeteorFull,
         MeteorGrow,
         MeteorImpact,
-        MittCatch,  // the Flak Mount catching a bullet (CatchersMitt.cs; GunWeaponSoundBank.cs)
+        MittCatch,  // the Flak Mount catching a bullet (FlakMount.cs; GunWeaponSoundBank.cs)
         MittThrow,  // ... throwing them all back
         MittWind,  // ... winding up
         MoonHook,
@@ -1355,7 +1355,7 @@ namespace Arena
         SwingLight,
         SwingRoot,  // The Treant Rod (TreantSoundBank.cs, from Docs/Mockups/treant-rod-sounds-seeds.html): the root lash's leaf rustle, the Treant's seed shot (Pod Pop) and a seed landing (Tick). Sent, so quieter for allies.
         TailFling,  // ... and flings them off
-        TailRise,  // the Scorpion's arm goes up (Scorpion.cs; GunWeaponSoundBank.cs)
+        TailRise,  // the Scorpion's arm goes up (ShoulderMinigun.cs; GunWeaponSoundBank.cs)
         TailStab,  // ... in, and drilling
         TankDouble,  // The Tank Soldier's Alt fires (TankAltSoundBank.cs): Double Barrel and a shell loading, the Proximity Shell fired, armed and going off, a gas canister fired and hissing. Sent; the three launches use the Weapons volume.
         TankGasHiss,
@@ -1475,7 +1475,7 @@ namespace Arena
         WinterfallBurst,
         WinterfallLand,
         WinterfallThrow,  // The Frost Lance hurled, landing, bursting, on its way home (FrostSoundBank.cs). Sent.
-        WireShock,  // the Live Wire's jolt (LiveWire.cs; GunWeaponSoundBank.cs)
+        WireShock,  // the Live Wire's jolt (LifelineTether.cs; GunWeaponSoundBank.cs)
         WispDraw,  // The Wisp Lantern (WispLantern.cs, WispSoundBank.cs): the line drawing them out; one going into an enemy; one striking; a wisp sent; torn out.
         WispEnter,
         WispHit,

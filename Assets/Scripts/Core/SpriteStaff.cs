@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The Sprite Staff (Healer Summoner). Fire: a firefly that seeds the enemy it hits and hops on to more (FireflyHops); a seeded enemy that dies
-    /// frees a healing sprite. Alt, Bloom: every enemy you seeded pops at once for BloomDamage and frees its sprite. The Sprites' own numbers: Kits.cs.
+    /// frees a healing sprite. Alt, Bloom: every enemy you seeded pops at once for BloomDamage and frees its sprite. The Sprites' own numbers: SpriteMinion below.
     public partial class Game
     {
         /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
@@ -18,6 +18,14 @@ namespace Arena
             Desc = "Primary Fire: A sprite flutters to an enemy like a butterfly, seeds it and hops on; sprites heal whoever is hurt.\n\nAlternative Fire: Bloom, every seeded enemy pops at once, each freeing a healing sprite.",
             ExtraDesc = "+1 Sprite",
         };
+
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef SpriteStaffCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.SpriteStaff }, MaxStacks = 2, Name = "Wildfire Seeds", Desc = "The Sprite Staff's firefly hops to 1 more enemy, and its sprites heal 20% more",
+            Apply = s => { s.FireflyHopBonus += 1; s.StaffSpriteHealMult += 0.2f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef SpriteMinion() => new MinionDef { Name = "Sprite", Radius = 6f, Sides = 4, Color = new Rgba(0.5f, 1f, 0.6f), Move = MinionMove.FollowHurt, Speed = 220f,
+            Attack = MinionAttack.Heal, HealRate = 5f, Range = 60f };
 
         public const int FireflyHops = 2;  // a firefly hops this many times: three enemies seeded from one shot
         public const float FireflyReach = 300f, FireflySpeed = 860f;

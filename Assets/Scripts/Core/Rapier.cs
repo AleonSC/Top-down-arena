@@ -34,6 +34,10 @@ namespace Arena
             ExtraDesc = "+1 enemy for every stab of Point, and +10% damage on every other move",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef RapierCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Rapier }, MaxStacks = 2, Name = "Duelist's Edge", Desc = "Each stab skewers 1 more bullet, and Tempo holds 0.5 s longer",
+            Apply = s => { s.SkewerBonus += 1; s.TempoHoldBonus += 0.5f; } };
+
         /// Swings slice small enemy bullets out of the air (the Rapier's skewer stops big orbs too).
         /// Bosses' red aimed shots always get through.
         public const float RapierSkewerWidth = 14f;

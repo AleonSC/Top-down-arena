@@ -29,6 +29,10 @@ namespace Arena
             AreaDesc = "the implosion's blast and Dead Weight's circle reach 25% farther",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef ImplosionCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Implosion }, MaxStacks = 2, Name = "Event Horizon", Desc = "Implosion pulls enemies in from 30% farther, and its falling moons and blast hit 40% harder",
+            Apply = s => { s.ImplodeReachMult += 0.3f; s.ImplodeDmgMult += 0.4f; } };
+
         public const float ImplodeGrab = 26f;  // how near an enemy the click must land (how far away you can click, and the damage, are the weapon's Reach and Damage)
 
         public const int BloodMoonCount = 3;

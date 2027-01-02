@@ -33,6 +33,13 @@ namespace Arena
             AreaDesc = "the gale and the slam are 15% wider",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef WyvernStaffCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.WyvernStaff }, MaxStacks = 2, Name = "Stormwing", Desc = "The Wyvern's gale shoves and slows 25% harder, and the Wyrm Slam is 25 px wider",
+            Apply = s => { s.WyvernPower += 0.25f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef WyvernMinion() => new MinionDef { Name = "Wyvern", Radius = 22f, Sides = 6, Color = new Rgba(0.44f, 0.88f, 0.81f), Move = MinionMove.FollowOwner, Speed = 240f };  // flown by WyvernStaff.cs (MoveWyvern)
+
         const float WyvernBreathEvery = 0.5f;  // the spell weapons' held cues
 
         public const float WyvGaleR = 95f, WyvGaleShove = 34f, WyvGaleSlow = 0.7f, WyvGaleBossSlow = 0.85f, WyvGaleShotSlow = 0.7f;

@@ -24,6 +24,10 @@ namespace Arena
             AreaDesc = "the beam, its burst and the Lamprey 25% wider",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef VeinTetherCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.VeinTether }, MaxStacks = 2, Name = "Red Thread", Desc = "15% more of the Vein Tether's damage heals",
+            Apply = s => { s.VeinStealBonus += 0.15f; } };
+
         const float VeinThrobEvery = 0.4f;  // its held cue
         const float VeinSteal = 0.4f, VeinRange = 300f;
 

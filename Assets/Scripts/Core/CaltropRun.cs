@@ -27,6 +27,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 300f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef CaltropRunCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.CaltropRun, MaxStacks = 2, Name = "Barbed Iron", Desc = "Caltrop Run drops 4 more caltrops, and each hits 4 harder",
+            Apply = s => { s.CaltropMore += 4; s.CaltropDamage += 4f; } };
+
         public const float CaltropCooldown = 12f, CaltropRunTime = 4f, CaltropSpeed = 1.2f;
         public const float CaltropStep = 34f;          // px moved per caltrop
         public const int CaltropMax = 16;

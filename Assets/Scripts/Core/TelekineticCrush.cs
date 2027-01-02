@@ -31,6 +31,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < CrushLeash,
         };
 
+        /// Its upgrade card (ArcanistCards, Arcanist.cs).
+        static UpgradeDef TelekineticCrushCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.TelekineticCrush, MaxStacks = 2, Name = "Crushing Will", Desc = "Telekinetic Crush's grip is 20% wider and its slam hits 30% harder",
+            Apply = s => { s.CrushGripMult += 0.2f; s.CrushSlamMult += 0.3f; } };
+
         public const float CrushGripR = 70f, CrushLeash = 420f, CrushMinOn = 0.25f, CrushZoneLife = 3600f;
         public const float CrushDrain = 0.22f, CrushDrainPer = 0.03f, CrushDelay = 0.8f, CrushLockTime = 1.5f;
         public const int CrushHoldMax = 6, CrushCatchMax = 10, CrushSlamPerMax = 4;

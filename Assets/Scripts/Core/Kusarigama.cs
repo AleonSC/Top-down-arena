@@ -25,6 +25,10 @@ namespace Arena
             ExtraDesc = "+20 px reach and +20% damage",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef KusarigamaCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Kusarigama }, MaxStacks = 2, Name = "Heavy Weight", Desc = "The Kusarigama's Slam is 25% wider and stuns 0.4 s longer",
+            Apply = s => { s.KusariSlamMult += 0.25f; s.KusariStunBonus += 0.4f; } };
+
         /// A piece's times, s at the weapon's own speed: until the next press counts, until its blow lands, until it's back at its stance; and the step it carries you.
         public struct KusariPiece
         {

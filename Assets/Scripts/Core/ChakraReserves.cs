@@ -24,6 +24,10 @@ namespace Arena
             Bot = b => b.AllyHurt || b.AllyDown,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef ChakraReservesCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ChakraReserves, MaxStacks = 2, Name = "Deep Reserves", Desc = "Chakra Reserves' Surge lasts 1.5 s longer and it heals 10 more",
+            Apply = s => { s.CrBonusTime += Game.CrCardTime; s.CrBonusHeal += Game.CrCardHeal; } };
+
         public const float CrCooldown = 28f, CrRange = 460f, CrHeal = 40f, CrMissing = 0.15f, CrSolo = 0.5f;
         public const float CrSurgeTime = 5f, CrMove = 1.25f, CrFire = 1.35f;
         public const float CrCardTime = 1.5f, CrCardHeal = 10f;

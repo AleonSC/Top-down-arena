@@ -29,6 +29,14 @@ namespace Arena
             BarrageDesc = "+1 wolf a stack, and room for it: one more in the pack and one more mark at once",
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef WolfWhistleCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.WolfWhistle }, MaxStacks = 2, Name = "Alpha Pack", Desc = "Wolf Whistle pounces hit 30% harder, and Moon Howl stuns 0.3 s longer",
+            Apply = s => { s.PounceMult += 0.3f; s.HowlStunBonus += 0.3f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef WolfMinion() => new MinionDef { Name = "Wolf", Radius = 10f, Sides = 3, Color = new Rgba(0.7f, 0.7f, 0.8f), Move = MinionMove.Chase, Speed = 260f,
+            Attack = MinionAttack.Bite, Interval = 0.5f, Damage = 12f };
+
         public const float WhistleHalf = 0.24f, WhistleMaxHalf = 0.7f, WhistleLong = 340f;  // rad, rad, px
         public const float WhistleFirst = 0.1f, WhistleGap = 0.2f, WhistleRest = 0.45f;     // s to the first mark, between marks, and from a call to the next whistle
         public const float PounceEvery = 0.55f, PounceSlide = 0.14f, PouncePast = 62f, HuntPast = 42f;  // s between a wolf's leaps; running on, and how far

@@ -28,6 +28,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 320f && b.Me.Hp > b.Me.MaxHp * 0.7f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodWall, MaxStacks = 2, Name = "Blood Oath", Desc = "Blood Wall stands 2 s longer and its drain doubles 1 s slower",
+            Apply = s => { s.WallLifeBonus += Game.WallLifeUp; s.WallRampBonus += Game.WallDoubleUp; } };
+
         public const float WallSpacing = 12f, WallHalf = 7f, WallLife = 6f, WallLifeUp = 2f;
         public const float WallDrain = 0.01f, WallDouble = 4f, WallDoubleUp = 1f;
         public const float WallContactDps = 12f, WallMasteredSlow = 0.4f;

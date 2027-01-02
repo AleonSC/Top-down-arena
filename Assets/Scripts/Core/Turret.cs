@@ -18,6 +18,10 @@ namespace Arena
             Capstone = "Two turrets, one each side.",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef TurretMinion() => new MinionDef { Name = "Turret", Radius = 13f, Sides = 6, Color = new Rgba(0.6f, 0.95f, 1f), Move = MinionMove.Static,
+            Attack = MinionAttack.Shoot, Interval = 0.25f, Damage = 9f, Range = 520f };
+
         const float TurretTime = 10f;  // how long the Turret ability's Sentry stays
         public const float SentryDeploy = 0.5f, SentryLand = 0.16f, SentryDropFx = 0.75f, SentryFoldFx = 0.7f;
         public static readonly Rgba SentryColor = new Rgba(0.6f, 0.95f, 1f);

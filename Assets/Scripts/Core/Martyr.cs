@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.AllyDown || b.Players == 1 && b.Danger && b.Me.WardT <= 0f && b.Me.Hp > b.Me.MaxHp * 0.5f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef MartyrCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Martyr, MaxStacks = 2, Name = "Saint's Blood", Desc = "Martyr revives with 25% more health and leaves them invulnerable 1 s longer",
+            Apply = s => { s.MartyrBonus += 0.25f; s.MartyrInvuln += 1f; } };
+
         const float MartyrRevive = 0.5f;  // the share of their health they get up with
         const float MartyrSafe = 1.5f, MartyrSelfSafe = 2f;  // s they can't be hurt; and you, mastered
         public const float MartyrWardTime = 12f;  // also the halo's twelve beads, one a second (Game/MartyrLook.cs)

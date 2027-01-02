@@ -28,6 +28,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.NearEnemies >= 3 && b.TargetD < 480f,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef DeployableTurretCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DeployableTurret, MaxStacks = 2, Name = "Overclocked Barrels", Desc = "Deployable Turret rounds hit 25% harder, and it fires 2 s longer",
+            Apply = s => { s.DtDmgMult += 0.25f; s.DtBonusTime += 2f; } };
+
         public const float DtCooldown = 60f, DtLand = 0.55f, DtDeploy = 1.1f, DtLife = 20f, DtLifeMastered = 26f, DtDying = 0.8f;
         public const float DtRange = 560f, DtDamage = 10f, DtRateLow = 7f, DtRateHigh = 30f, DtSpool = 1.2f, DtTurn = 8f;
         public const float DtBlast = 160f, DtBlastDamage = 80f, DtSeat = 44f, DtHp = 350f;

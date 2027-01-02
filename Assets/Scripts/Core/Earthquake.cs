@@ -20,6 +20,14 @@ namespace Arena
             Bot = b => b.Danger || b.HaveTarget && b.TargetD < 230f,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef EarthquakeCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Earthquake, MaxStacks = 2, Name = "Deep Tremor", Desc = "Earthquake's Burrower tunnels 1.5 s longer and hits 50% harder",
+            Apply = s => { s.QuakeBonusTime += 1.5f; s.QuakeDmgMult += 0.5f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef BurrowerMinion() => new MinionDef { Name = "Burrower", Radius = 18f, Sides = 8, Color = new Rgba(0.64f, 0.54f, 0.38f), Move = MinionMove.Static,
+            Speed = 190f, Damage = 30f, Range = 38f };  // tunnels and bites by Earthquake.cs (Range: how close it has to pass to an enemy)
+
         public const float BurrowerTelegraph = 0.5f, BurrowerSurface = 1.1f, BurrowerRun = 3f, BurrowerSink = 2.2f;
         public const float BurrowerTime = BurrowerSurface + BurrowerRun + BurrowerSink;
         public const float BurrowerTurn = 3.2f, BurrowerReach = 650f, BurrowerSeek = 700f;

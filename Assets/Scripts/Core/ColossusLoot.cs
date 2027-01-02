@@ -9,6 +9,10 @@ namespace Arena
     /// fissures).
     public partial class Game
     {
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef StoneSentinelMinion() => new MinionDef { Name = "Stone Sentinel", Radius = 15f, Sides = 7, Color = new Rgba(0.82f, 0.66f, 0.46f), Move = MinionMove.Static, Speed = 190f,
+            Damage = 35f, BlockRadius = 20f, BlockCapacity = 300f };  // walks and stomps by ColossusLoot.cs
+
         // --- Stone Sentinel ------------------------------------------------------------------
 
         public const float SentinelFollow = 64f, SentinelWind = 0.6f, SentinelRing = 130f, SentinelRingPer = 20f, SentinelShove = 70f;

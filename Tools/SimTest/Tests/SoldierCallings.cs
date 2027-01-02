@@ -213,7 +213,7 @@ static partial class Program
         Console.WriteLine("  tether: ally {0:0} -> {1:0}, on {2} (client sees {3})", before, ally.Hp, me.TetherTo, client.Game.Players[1].TetherTo);
         Check(ally.Hp > before + 5f && me.TetherTo == ally.Id && client.Game.Players[1].TetherTo == ally.Id, "the Lifeline Tether heals the hurt ally (its beam seen on the client)");
 
-        // Live Wire (LiveWire.cs): who the cable touches is shocked now and then; the ally at full health, it swings and trips who's near the line.
+        // Live Wire (LifelineTether.cs): who the cable touches is shocked now and then; the ally at full health, it swings and trips who's near the line.
         ally.Hp = 1f; var onWire = make(mePos + new V2(50f, 0f)); var byWire = make(mePos + new V2(50f, 50f));
         step(1.5f);
         float shocked = onWire.MaxHp - onWire.Hp, missed = byWire.MaxHp - byWire.Hp;
@@ -230,7 +230,7 @@ static partial class Program
         step(2f);
         Console.WriteLine("  minigun: spin {0}, prey hurt {1:0}", me.MountSpin, hp0 - prey.Hp);
         Check(me.MountSpin == 255 && prey.Hp < hp0 - 20f, "the Shoulder Minigun spins up and hurts the nearest enemy");
-        // Scorpion (Scorpion.cs): who comes close is stung, drilled and flung, onto who stands where they land; not again for 5 s.
+        // Scorpion (ShoulderMinigun.cs): who comes close is stung, drilled and flung, onto who stands where they land; not again for 5 s.
         var closeBy = make(me.Pos + new V2(-50f, 0f)); pinned.Remove(closeBy); closeBy.Speed = 0f;
         step(Game.TailRise + 0.1f); V2 heldAt = closeBy.Pos; step(Game.TailOut - Game.TailRise - 0.2f); bool kept = closeBy.Pos.DistanceTo(heldAt) < 1f && closeBy.Hp < closeBy.MaxHp - 30f;
         var under = make(me.Pos + new V2(-200f, 20f));

@@ -25,6 +25,14 @@ namespace Arena
             Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.45f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef ClotCrystalsCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ClotCrystals, MaxStacks = 2, Name = "Hard Clot", Desc = "Clot Crystals have 30% more health and last 3 s longer",
+            Apply = s => { s.CryHpMult += 0.3f; s.CryBonusTime += 3f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ClotCrystalMinion() => new MinionDef { Name = "Clot Crystal", Radius = 9f, Sides = 6, Color = new Rgba(0.88f, 0.16f, 0.29f), Move = MinionMove.Static,
+            BlockRadius = CryCatch, BlockCapacity = CryHp };  // moved by ClotCrystals.cs (TickClotCrystal); it eats any enemy shot it touches (ClotCatches); BlockCapacity its health
+
         public const float CryCost = 0.15f, CryCooldown = 18f;
         public const int CryCount = 3, CryCountMastered = 4;
         public const float CryHp = 150f;             // each crystal's health

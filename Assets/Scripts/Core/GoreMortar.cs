@@ -44,6 +44,13 @@ namespace Arena
             AreaDesc = "every blast and pool 25% wider",
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef GoreMortarCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GoreMortar }, MaxStacks = 2, Name = "Deep Pool", Desc = "The Gore Mortar's pools are 30% bigger and last 2 s longer",
+            Apply = s => { s.PoolSizeMult += 0.3f; s.PoolBonusTime += 2f; } };
+
+        /// What its ground does (Kits.Zones).
+        internal static ZoneDef BloodPoolZone() => new ZoneDef { Name = "Blood Pool", Color = new Rgba(0.6f, 0.05f, 0.12f), Slow = 0.4f };  // a Gore Mortar's
+
         public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
 
         public const float GoreNear = 90f, GoreFar = 520f, GoreWindow = 0.8f, GoreGlobR = 70f, GoreBoneR = 74f, GoreHeartR = 110f, GorePin = 1f;

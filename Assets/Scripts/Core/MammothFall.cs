@@ -22,6 +22,10 @@ namespace Arena
     /// charging (0 none); every screen draws the rift, ring, dive, crater and rampage from it (Game/MammothFallLook.cs).
     public partial class Game
     {
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef MammothFallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.MammothFall, MaxStacks = 2, Name = "Ice Age", Desc = "Mammoth Fall's shockwave reaches 25% farther and stuns 0.5 s longer",
+            Apply = s => { s.MammothWaveMult += Game.MfIceAgeWave; s.MammothStun += Game.MfIceAgeStun; } };
+
         public const float MfSummon = 1.6f, MfFly = 0.5f, MfSettle = 0.35f, MfRampage = 3f, MfRampageMastered = 4.5f, MfLeave = 0.8f;
         public const float MfRange = 520f, MfCrush = 70f, MfCrushDmg = 120f, MfWave = 200f, MfWaveDmg = 25f, MfWaveShove = 40f;
         public const float MfStun = 1.5f, MfBossStun = 0.5f;

@@ -19,6 +19,10 @@ namespace Arena
     /// Game/HundredPaperCranesLook.cs.
     public partial class Game
     {
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef HundredPaperCranesCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.HundredPaperCranes, MaxStacks = 2, Name = "Thousand Folds", Desc = "Hundred Paper Cranes folds 20 more cranes, and they hit 15% harder",
+            Apply = s => { s.HpcMore += Game.HpcFoldsMore; s.HpcDmgMult += Game.HpcFoldsDmg; } };
+
         public const int HpcCount = 100, HpcCountMastered = 130, HpcFoldsMore = 20;
         public const float HpcGather = 1f, HpcEnd = 4f, HpcRelease = HpcEnd - HpcGather, HpcRise = 0.8f, HpcGrow = 0.45f;
         public const float HpcDmg = 10f, HpcSeek = 700f, HpcSpeed = 540f, HpcLife = 3f, HpcFoldsDmg = 0.15f;

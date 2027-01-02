@@ -20,6 +20,13 @@ namespace Arena
             Bot = b => b.HaveTarget,  // it takes whatever is nearest the cursor, so any target will do
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef ForcePactCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ForcePact, MaxStacks = 2, Name = "Kindred Bond", Desc = "Force Pact's ally has 50% more health and comes back 5 s sooner",
+            Apply = s => { s.PactHpMult += 0.5f; s.PactReturnCut += 5f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ThrallMinion() => new MinionDef { Name = "Thrall", Radius = 14f, Sides = 6, Color = new Rgba(0.75f, 0.55f, 1f), Move = MinionMove.Escort, Speed = 180f };  // ForcePact.cs: its shape, speed and attack come from the enemy type it was
+
         public const float ForcePactBind = 0.9f;
         const float ThrallLeash = 240f, ThrallRangedLeash = 320f, ThrallHpPerHp = 2.5f, ThrallDmgMult = 0.75f;
 

@@ -26,6 +26,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 900f,
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef WarhornVolleyCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.WarhornVolley, MaxStacks = 2, Name = "Bodkin Points", Desc = "Warhorn Volley's arrows hit 25% harder and the volley is 20% wider",
+            Apply = s => { s.VolleyDamage += 0.25f; s.VolleyWide += 0.2f; } };
+
         public const float VolHornT = 0.9f, VolBlastT = 0.18f, VolLandT = 0.6f, VolFallT = 0.4f;
         public const float VolBehind = 150f, VolRange = 1400f, VolSpeed = 700f, VolHalf = 350f, VolMasterWide = 1.4f;
         public const float VolDamage = 120f, VolBurnDps = 20f, VolBurnTime = 5f, VolBurnTimeMastered = 8f, VolPin = 0.4f, VolPinTime = 3f;

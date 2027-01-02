@@ -13,6 +13,10 @@ namespace Arena
             Bot = b => b.Danger || b.HaveTarget && b.TargetD < 230f,
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef FrostNovaCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.FrostNova, MaxStacks = 2, Name = "Permafrost", Desc = "Frost Nova freezes 1 s longer and reaches 30% farther",
+            Apply = s => { s.NovaFreezeBonus += 1f; s.NovaRangeMult += 0.3f; } };
+
         const float FrostNovaReach = 220f, FrostNovaDamage = 40f;
         const float FrostNovaFreeze = 3f, FrostNovaSpeed = 0.1f;  // s they are held, and the share of their speed they keep
         public const float FrostNovaFxTime = 3.3f;

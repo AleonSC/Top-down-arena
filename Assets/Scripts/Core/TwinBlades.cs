@@ -27,6 +27,10 @@ namespace Arena
             ExtraDesc = "+1 crescent: the Rising Spiral and the Moonfall each launch a piercing wave, fanned out",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef TwinBladesCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinBlades }, MaxStacks = 2, Name = "Whirling Sabres", Desc = "The thrown sabres follow your cursor 25% longer and hit 30% harder",
+            Apply = s => { s.FangTimeMult += 0.25f; s.FangDmgMult += 0.3f; } };
+
         public const float TwinChainWindow = 0.7f;
         public const float TwinCutArc = 150f, TwinReach = 92f, TwinReaperReach = 96f, TwinMoonfallReach = 100f;
         public const float TwinTripTime = 0.4f, TwinSpiralTime = 0.85f, TwinMoonfallTime = 0.5f;  // s in the air: the Low Reaper's, the Rising Spiral's (still up when the Moonfall lands), the Moonfall's

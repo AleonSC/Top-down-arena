@@ -17,6 +17,10 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (ElementalistCards, Elementalist.cs).
+        static UpgradeDef AeroaegisCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Aeroaegis, MaxStacks = 2, Name = "Eye of the Storm", Desc = "Aeroaegis's vortex lasts 1.5 s longer and the bullets it reflects hit 50% harder",
+            Apply = s => { s.AegisBonusTime += 1.5f; s.AegisReflectBonus += 0.5f; } };
+
         const float AegisTime = 3f, AegisTimeMastered = 4.5f;
         const float AegisCapacity = 300f;  // the damage that breaks it
         public const float AegisRadius = 56f;

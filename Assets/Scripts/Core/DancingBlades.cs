@@ -18,6 +18,9 @@ namespace Arena
             ExtraDesc = "+1 blade",
         };
 
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef DancingBladeMinion() => new MinionDef { Name = "Dancing Blade", Radius = 8f, Sides = 3, Color = new Rgba(1f, 0.83f, 0.42f), Move = MinionMove.Static };  // flown by Arcanist.cs (MoveArcane)
+
         public const float BladeOut = 950f, BladeBack = 1000f, BladeReach = 380f, BladeHover = 30f, BladeSlashR = 42f;
         public const float BladeSlashTime = 1f, BladeSlashEvery = 0.25f, BladePassMult = 0.5f, BladePick = 70f;
         public const float BladeCutTurn = MathX.Pi - 0.55f;  // ~148°: four cuts draw a star

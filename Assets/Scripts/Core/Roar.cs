@@ -23,6 +23,10 @@ namespace Arena
                 || b.TargetD < 260f && b.NearEnemies >= 3),  // or blow a crowd off itself
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef RoarCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Roar, MaxStacks = 2, Name = "Bellow", Desc = "Roar lasts 2 s longer and blocks 15% more damage",
+            Apply = s => { s.RoarBonusTime += 2f; s.RoarExtraReduction += 0.15f; } };
+
         const float RoarTime = 5f, RoarReduction = 0.4f;          // s it holds the enemies on you (Player.TauntT), and the damage it cuts meanwhile
         public const float RoarYell = 0.42f, RoarLasts = 1.08f;   // the breath drawn in, then the roar
         public const float RoarReach = 330f, RoarHalf = 0.6f;     // its cone: how far, and radians either side

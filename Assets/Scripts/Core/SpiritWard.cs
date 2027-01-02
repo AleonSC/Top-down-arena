@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef SpiritWardCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SpiritWard, MaxStacks = 2, Name = "Sacred Seal", Desc = "Spirit Ward is 40% bigger and lasts 3 s longer",
+            Apply = s => { s.WardRadiusMult += 0.4f; s.WardBonusTime += 3f; } };
+
         const float WardRadius = 140f, WardTime = 8f;
         public const float WardSoakMax = 150f, WardRepay = 0.25f;  // the damage it takes for allies; the share it heals back when it ends
 

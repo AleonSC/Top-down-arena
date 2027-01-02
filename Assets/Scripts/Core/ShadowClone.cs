@@ -18,6 +18,13 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef ShadowCloneCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ShadowClone, MaxStacks = 2, Name = "Mirror Image", Desc = "Shadow Clone lasts 2 s longer and its clones have 50% more health",
+            Apply = s => { s.CloneBonusTime += 2f; s.CloneHpMult += 0.5f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef ShadowCloneWallMinion() => new MinionDef { Name = "Shadow Clone Wall", Radius = 16f, Sides = 8, Color = new Rgba(0.22f, 0.8f, 0.9f), Move = MinionMove.Static, BlockRadius = 16f, BlockCapacity = 50f };  // shoved by ShadowClone.cs
+
         const float CloneWallTime = 7f;
         public const int CloneWallCount = 9;              // 4 clones either side of the middle one
         public const float CloneWallGap = 32f, CloneWallAhead = 80f;

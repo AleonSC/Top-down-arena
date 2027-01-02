@@ -31,6 +31,10 @@ namespace Arena
             ExtraDesc = "+30 px reach and +10% damage on every move",
         };
 
+        /// Its upgrade card (KnightCards, Knight.cs).
+        static UpgradeDef HalberdCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Halberd }, MaxStacks = 2, Name = "Long Haft", Desc = "The Halberd's blade reaches 15% farther and sweeps 20° wider",
+            Apply = s => { s.HalberdReachMult += 0.15f; s.HalberdSweepBonus += 10f * MathX.Pi / 180f; } };
+
         public const float HbChainWindow = 0.9f, HbFxTail = 1f, HbAltCd = 6f, HbSwitchGap = 0.25f;
         public const float HbWhirlOut = 170f, HbFront = 50f * MathX.Pi / 180f;  // Whirl: how far out it leaves those it bats aside, and who counts as in front of you
         public const byte HbHitWheel = 11, HbHitRend = 12, HbHitMore = 20;  // HalberdHit's codes past the moves' own: the Wheel's second turn, the crack; + HbHitMore: not the first it struck

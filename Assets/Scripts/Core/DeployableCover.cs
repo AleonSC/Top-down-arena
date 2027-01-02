@@ -32,6 +32,10 @@ namespace Arena
             Bot = b => b.Danger || b.NearEnemies >= 3,
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef DeployableCoverCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.DeployableCover, MaxStacks = 2, Name = "Reinforced Plating", Desc = "Deployable Cover's plates take 40% more damage, and one more row can stand at once",
+            Apply = s => { s.CoverHpMult += 0.4f; s.CoverExtra += 1; } };
+
         public const float CoverCooldown = 12f, CoverCdMastered = 0.75f;
         public const float CoverHp = 120f, CoverHpMastered = 180f;   // a plate's
         public const int CoverPlates = 7, CoverMarches = 2, CoverMax = 2;

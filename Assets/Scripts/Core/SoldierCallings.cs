@@ -90,50 +90,29 @@ namespace Arena
         static UpgradeDef Capstone(Role r, CallingId c, string name, string desc, Action<Stats> apply) =>
             new UpgradeDef { Rarity = Rarity.VeryRare, Kit = Arena.Kit.Soldier, Role = r, Calling = c, CallingTier = 3, MaxStacks = 1, Name = name, Desc = desc, Apply = apply };
 
-        /// Tier 1 the Calling, tier 2 its cards (2 stacks), tier 3 the capstone. Each role sees only its own three.
-        internal static readonly UpgradeDef[] SoldierCallingCards =
+        /// Several lists as one, in order.
+        static UpgradeDef[] AllCards(params UpgradeDef[][] lists)
         {
+            var all = new List<UpgradeDef>();
+            foreach (var l in lists)
+                all.AddRange(l);
+            return all.ToArray();
+        }
+
+        /// Tier 1 the Calling, tier 2 its cards (2 stacks), tier 3 the capstone. Each role sees only its own three.
+        internal static readonly UpgradeDef[] SoldierCallingCards = AllCards(
             // Tank
-            Call(Role.Tank, CallingId.SiegeCannon, "Call the Siege Cannon", "Calling: a Siege Cannon replaces your weapon for the rest of the run: huge shells that burst and knock enemies back. You move 12% slower",
-                s => s.SpeedMult -= SiegeSlow),
-            CallCard(Role.Tank, CallingId.SiegeCannon, "Bigger Bore", "Siege Cannon blasts are 25% wider and hit 15% harder", s => { s.SiegeBlastMult += 0.25f; s.SiegeDmgMult += 0.15f; }),
-            CallCard(Role.Tank, CallingId.SiegeCannon, "Aftershock", "Siege Cannon blasts stun enemies for 0.5 s", s => s.SiegeStun += 0.5f),
-            Capstone(Role.Tank, CallingId.SiegeCannon, "Bombardment", "Every 3rd Siege Cannon shell scatters 4 bomblets where it bursts", s => s.Bombardment = true),
-            Call(Role.Tank, CallingId.SlugBreacher, "Call the Slug Breacher", "Calling: a Slug Breacher joins your weapon: press Swap weapon to switch. One heavy slug that bounces from enemy to enemy and back to you: bat it with Fire"),
-            CallCard(Role.Tank, CallingId.SlugBreacher, "Door Kicker", "Slugs bounce to 1 more enemy and hit 20% harder", s => { s.SlugPierce += 1; s.SlugDmgMult += 0.2f; }),
-            CallCard(Role.Tank, CallingId.SlugBreacher, "Concussive", "Slugs stun 0.4 s longer", s => s.SlugStun += 0.4f),
-            Capstone(Role.Tank, CallingId.SlugBreacher, "Breach and Clear", "Swapping to the Slug Breacher loads 3 slugs that explode on their last enemy", s => s.BreachClear = true),
-            Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a mitt on your shoulder for the rest of the run catches enemy bullets near you. At 10 it throws them all back, homing"),
-            CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount catches 30% faster", s => s.FlakMountRate += 0.3f),
-            CallCard(Role.Tank, CallingId.FlakMount, "Wide Arc", "The Flak Mount reaches 60 px further", s => s.FlakMountReach += 60f),
-            Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount throws back bursts on what it hits", s => s.ReturnFire = true),
+            SiegeCannonCards(),
+            SlugBreacherCards(),
+            FlakMountCards(),
             // Healer
-            Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: a heartbeat runs through everyone in line, hurting enemies and healing allies; every 5th stands up a downed ally"),
-            CallCard(Role.Healer, CallingId.DefibCannon, "Overvolt", "Defib shocks hit and heal 25% more", s => s.DefibMult += 0.25f),
-            CallCard(Role.Healer, CallingId.DefibCannon, "Quick Paddles", "Defib full charges come 1 shock sooner", s => s.DefibCut += 1),
-            Capstone(Role.Healer, CallingId.DefibCannon, "Crash Cart", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
-            Call(Role.Healer, CallingId.NanoSprayer, "Call the Nano Sprayer", "Calling: a Nano Sprayer joins your weapon: press Swap weapon to switch. A swarm of tiny machines that heals allies and clings to enemies"),
-            CallCard(Role.Healer, CallingId.NanoSprayer, "Dense Mist", "The Nano Sprayer's swarm reaches 30% further", s => s.NanoReachMult += 0.3f),
-            CallCard(Role.Healer, CallingId.NanoSprayer, "Nanite Boost", "The Nano Sprayer heals and bites 30% more", s => s.NanoMult += 0.3f),
-            Capstone(Role.Healer, CallingId.NanoSprayer, "Gray Goo", "Enemies that die with your swarm on them burst, healing allies near them for 15", s => s.GrayGoo = true),
-            Call(Role.Healer, CallingId.LifelineTether, "Call the Lifeline Tether", "Calling: a live cable from your shoulder for the rest of the run: it heals the most hurt ally near you and shocks enemies it touches; with your ally at full health it swings like a jump rope and trips them"),
-            CallCard(Role.Healer, CallingId.LifelineTether, "Strong Link", "The Lifeline Tether heals and shocks 40% more", s => s.TetherHealMult += 0.4f),
-            CallCard(Role.Healer, CallingId.LifelineTether, "Long Line", "The Lifeline Tether reaches 120 px further", s => s.TetherReach += 120f),
-            Capstone(Role.Healer, CallingId.LifelineTether, "Second Chance", "The tether reaches for a downed ally first and stands them up after 3 s, at 30% health; once every 30 s", s => s.SecondChance = true),
+            DefibCannonCards(),
+            NanoSprayerCards(),
+            LifelineTetherCards(),
             // DPS
-            Call(Role.Dps, CallingId.Railspike, "Call the Railspike", "Calling: a Railspike replaces your weapon for the rest of the run: hold to charge a spike that stays in who it hits. Its Alternative Fire pulls them all back out, dragging enemies with them"),
-            CallCard(Role.Dps, CallingId.Railspike, "Capacitors", "The Railspike charges 25% faster", s => s.SpikeChargeMult *= 0.8f),
-            CallCard(Role.Dps, CallingId.Railspike, "Tungsten Core", "Railspikes hit 25% harder", s => s.SpikeDmgMult += 0.25f),
-            Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge goes on through everyone, leaves a spike in each and pins them for 1 s", s => s.Skewer = true),
-            Call(Role.Dps, CallingId.RocketPod, "Call the Rocket Pod", "Calling: a Rocket Pod joins your weapon: press Swap weapon to switch. Salvos of 6 rockets that fly as one, then split at the crowd. Its Alternative Fire marks enemies and drops a dozen on them"),
-            CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo, and in the Missile Circus", s => s.PodExtra += 2),
-            CallCard(Role.Dps, CallingId.RocketPod, "Warheads", "Rocket blasts are 30% wider and hit 15% harder", s => { s.PodBlastMult += 0.3f; s.PodDmgMult += 0.15f; }),
-            Capstone(Role.Dps, CallingId.RocketPod, "Cluster Payload", "Each rocket bursts into 2 bomblets", s => s.PodCluster = true),
-            Call(Role.Dps, CallingId.ShoulderMinigun, "Call the Shoulder Minigun", "Calling: a minigun on a long arm over your shoulder for the rest of the run: it sprays the nearest enemy on its own, all round you, and stings who gets close, drilling in and flinging them away"),
-            CallCard(Role.Dps, CallingId.ShoulderMinigun, "Belt Feed", "The Shoulder Minigun fires 25% faster", s => s.MinigunRate += 0.25f),
-            CallCard(Role.Dps, CallingId.ShoulderMinigun, "Tracer Rounds", "The Shoulder Minigun hits 25% harder and reaches 80 px further", s => { s.MinigunDmgMult += 0.25f; s.MinigunReach += 80f; }),
-            Capstone(Role.Dps, CallingId.ShoulderMinigun, "Bullet Storm", "After 3 s of non-stop fire, the Shoulder Minigun fires two streams", s => s.BulletStorm = true),
-        };
+            RailspikeCards(),
+            RocketPodCards(),
+            ShoulderMinigunCards());
 
         // --- Fire ------------------------------------------------------------------------------------------------------------
 
@@ -176,7 +155,7 @@ namespace Arena
                     SlugHits(p, b, e);  // (SlugBreacher.cs)
                     break;
                 case CallingId.FlakMount:
-                    MittHits(p, b, e);  // (CatchersMitt.cs)
+                    MittHits(p, b, e);  // (FlakMount.cs)
                     break;
                 case CallingId.DefibCannon:
                     BeatHits(p, b, e);  // (DefibCannon.cs)
@@ -307,7 +286,7 @@ namespace Arena
                 if (p.Downed || !Battle)
                 {
                     p.MountSpin = 0;
-                    p.TailT = p.TailLands = 0f;  // (Scorpion.cs)
+                    p.TailT = p.TailLands = 0f;  // (ShoulderMinigun.cs)
                     p.TetherTo = 0;
                     continue;
                 }

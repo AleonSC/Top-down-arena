@@ -35,6 +35,10 @@ namespace Arena
             AreaDesc = "the Lotus and Swallow Dance reach 25% wider",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef TwinTessenCard() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinTessen }, MaxStacks = 2, Name = "Divine Wind", Desc = "The Twin Tessen's Swallow Dance passes two more enemies, and its petals heal 50% more",
+            Apply = s => { s.TtDanceMore += 2; s.TtHealMult += 0.5f; } };
+
         public const float TtWindow = 0.8f, TtFxTail = 1.4f;  // ...; how long a step's effect outlasts it
         public const float TtPetalHeal = 5f, TtPetalRange = 420f, TtPetalFlight = 0.5f, TtBloomTail = 2f, TtCraneHeal = 10f, TtCraneTail = 0.7f;  // TtCraneTail: how long a crane's effect outlasts it
         static readonly float[] TtBrush = { 0f, 10f, 10f, 12f, 0f, 0f };  // what a step heals the allies it reaches, once

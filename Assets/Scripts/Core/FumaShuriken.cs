@@ -35,6 +35,14 @@ namespace Arena
             ExtraDesc = "+1 shuriken (up to 4): thrown out to the side, or on the same wire for +25% damage",
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef FumaShurikenCard() => new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 1, Name = "Star Thief", Desc = "A perfect parry in the Fuma Shuriken's Orbit stance keeps the shot as a small star circling you (up to 5); they fly back at whoever fired them",
+            Apply = s => s.StarThief = true };
+
+        /// Another (NinjaCards, Ninja.cs).
+        static UpgradeDef FumaShurikenCard2() => new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 2, Name = "Long Loop", Desc = "The Fuma Shuriken's throws reach 20% farther, and its Orbit circle is 20% wider",
+            Apply = s => { s.FumaLoopMult += 0.2f; s.FumaOrbitMult += 0.2f; } };
+
         public const float FumaOrbitR = 80f, FumaOmega = MathX.Tau / 0.75f, FumaOutTime = 0.3f, FumaStarR = 22f;  // the circle, its turn rate, how long it takes to get out to it, a star's cutting reach
         public const float FumaOrbitMult = 8f / 30f, FumaOrbitGap = 0.3f;  // a pass's damage against the weapon's own (39: 10.4 a pass); the gap between passes on one enemy
         public const float FumaReach = 312f, FumaBaseDmg = 39f;  // how far out the throws go; the weapon damage the moves' numbers are for

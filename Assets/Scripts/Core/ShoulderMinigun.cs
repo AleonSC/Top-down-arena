@@ -10,6 +10,15 @@ namespace Arena
     /// Its look: Game/Views/Models/ScorpionMoves.cs.
     public partial class Game
     {
+        /// Its cards (SoldierCallingCards, SoldierCallings.cs): the Calling, its two cards, the capstone.
+        static UpgradeDef[] ShoulderMinigunCards() => new[]
+        {
+            Call(Role.Dps, CallingId.ShoulderMinigun, "Call the Shoulder Minigun", "Calling: a minigun on a long arm over your shoulder for the rest of the run: it sprays the nearest enemy on its own, all round you, and stings who gets close, drilling in and flinging them away"),
+            CallCard(Role.Dps, CallingId.ShoulderMinigun, "Belt Feed", "The Shoulder Minigun fires 25% faster", s => s.MinigunRate += 0.25f),
+            CallCard(Role.Dps, CallingId.ShoulderMinigun, "Tracer Rounds", "The Shoulder Minigun hits 25% harder and reaches 80 px further", s => { s.MinigunDmgMult += 0.25f; s.MinigunReach += 80f; }),
+            Capstone(Role.Dps, CallingId.ShoulderMinigun, "Bullet Storm", "After 3 s of non-stop fire, the Shoulder Minigun fires two streams", s => s.BulletStorm = true),
+        };
+
         public const float MinigunReach = 420f, MinigunEvery = 0.09f, MinigunSpinUp = 0.6f, MinigunDmg = 4f, StormAfter = 3f;
 
         public const float TailEvery = 5f, TailReach = 52f, TailRise = 0.3f, TailOut = 0.95f, TailGnaw = 0.1f;

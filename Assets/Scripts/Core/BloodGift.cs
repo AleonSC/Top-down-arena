@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.AllyHurt && b.Me.Hp > b.Me.MaxHp * 0.5f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodGiftCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodGift, MaxStacks = 2, Name = "Lifeblood", Desc = "Blood Gift gives 50% more",
+            Apply = s => s.GiftMult += 0.5f };
+
         const float GiftMult = 2f;  // healing per point of health paid
         const float GiftShieldTime = 5f;
         const float GiftSplash = 200f, GiftSplashShare = 0.5f;  // mastered

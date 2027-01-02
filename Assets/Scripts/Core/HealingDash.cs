@@ -15,6 +15,10 @@ namespace Arena
             Bot = b => b.AllyHurt,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef HealingDashCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.HealingDash, MaxStacks = 2, Name = "Morning Dew", Desc = "Healing Dash's footprints heal 50% more and are 25% bigger",
+            Apply = s => { s.MistHealMult += 0.5f; s.MistRadiusMult += 0.25f; } };
+
         public const float HealDashTime = 3f, HealDashTimeMastered = 4.5f, HealDashSpeed = 1.7f;  // the sprint: how long, and how much faster you are
         public const float FootprintLife = 6f, FootprintStep = 64f, FootprintRadius = 40f, FootprintHeal = 12f;  // how long a footprint lasts, the gap between them, their radius, healing a second
 

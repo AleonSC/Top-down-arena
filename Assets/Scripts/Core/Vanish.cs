@@ -12,6 +12,10 @@ namespace Arena
             Bot = b => b.Danger,
         };
 
+        /// Its upgrade card (NinjaCards, Ninja.cs).
+        static UpgradeDef VanishCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Vanish, MaxStacks = 2, Name = "Unseen Blade", Desc = "Vanish lasts 1.5 s longer and your ambush hit deals one more times its damage",
+            Apply = s => { s.VanishBonusTime += 1.5f; s.AmbushMult += 1f; } };
+
         const float VanishTime = 3f, AmbushGrace = 1f;  // the ambush still counts this long after you're seen again
         const float VanishClear = 160f;  // mastered
 

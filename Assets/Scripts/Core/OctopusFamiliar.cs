@@ -26,6 +26,13 @@ namespace Arena
             Bot = b => b.AllyThreatened || b.AllyHurt && b.HaveTarget,
         };
 
+        /// Its upgrade card (SummonerCards, Summoner.cs).
+        static UpgradeDef OctopusFamiliarCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.OctopusFamiliar, MaxStacks = 2, Name = "Three Hearts", Desc = "Octopus Familiar has 50% more health and slaps 25% harder",
+            Apply = s => { s.OctoHpMult += 0.5f; s.OctoDmgMult += 0.25f; } };
+
+        /// Its minion: speed, attack, damage, reach and health (Kits.Minions).
+        internal static MinionDef OctopusMinion() => new MinionDef { Name = "Octopus", Radius = 16f, Sides = 8, Color = OctoColor, Move = MinionMove.Static };  // floated and its arms by OctopusFamiliar.cs; health in Minion.Hp (HasHealth, Stun.cs)
+
         public const float OctoCooldown = 40f, OctoLife = 60f, OctoRange = 500f, OctoPickR = 50f;
         public const float OctoHp = 260f, OctoHpMastered = 380f;
         public const int OctoArms = 8;

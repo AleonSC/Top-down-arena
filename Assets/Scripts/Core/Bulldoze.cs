@@ -21,6 +21,9 @@ namespace Arena
             Capstone = "Erases enemy bullets along each charge.",
         };
 
+        /// Its upgrade card (SoldierCards, Soldier.cs).
+        static UpgradeDef BulldozeCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Bulldoze, MaxStacks = 2, Name = "Juggernaut", Desc = "Bulldoze deals double damage", Apply = s => s.BulldozeMult += 1f };
+
         /// One of the charges: how long, how far, how wide past an enemy's edge, what it does, and where it throws them (px on ahead and aside).
         public sealed class BullMove
         {

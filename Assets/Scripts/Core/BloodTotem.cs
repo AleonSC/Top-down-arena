@@ -24,6 +24,10 @@ namespace Arena
             Bot = b => b.HaveTarget && b.TargetD < 300f && b.NearEnemies >= 2 && b.Me.Hp > b.Me.MaxHp * 0.4f,
         };
 
+        /// Its upgrade card (HemomancerCards, Hemomancer.cs).
+        static UpgradeDef BloodTotemCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodTotem, MaxStacks = 2, Name = "Bloodroot", Desc = "Blood Totem's veins reach 20% farther, and each totem stands 3 s longer",
+            Apply = s => { s.BtReachMult += 0.2f; s.BtBonusTime += 3f; } };
+
         public const float BtCost = 0.06f, BtCooldown = 2f;
         public const float BtReach = 180f;          // how far its veins reach
         public const float BtLife = 14f;            // how long a totem stands
