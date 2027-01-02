@@ -518,7 +518,7 @@ namespace Arena
         }
 
         /// The most fields a layout's line holds (`Line`, up to its low walls): a longer one isn't a layout's. Goes up with `Line`.
-        const int MaxFields = 18;
+        internal const int MaxFields = 18;
 
         /// Read edits (lines of a name that matches a layout) and apply them, and add your cells the code doesn't have yet; returns how many landed.
         public static int Parse(string content)
