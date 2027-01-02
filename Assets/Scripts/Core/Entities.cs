@@ -1304,6 +1304,9 @@ namespace Arena
         SpellPullStart,  // The Air Cannon's Undertow (SoundBank.cs; AirCannon.cs): the inhale as the pull starts, a swirling hum repeated while it holds, and the; soft pop as it lets go. Sent by the host; named Spell so they use the Weapons volume.
         SpellPullStop,
         SpellZap,
+        SpikeFan,  // ... and go out again
+        SpikeRip,  // ... its Magnet: they all tear out
+        SpikeStick,  // a Railspike's spike goes in (NailedDown.cs; GunWeaponSoundBank.cs)
         SpiritAvatarCleave,
         SpiritAvatarRelease,
         SpiritAvatarRise,
@@ -2112,7 +2115,7 @@ namespace Arena
         public float MountAim;         // replicated: where a Calling's shoulder mount points (SoldierCallings.cs)
         public byte MountSpin;         // replicated: the Shoulder Minigun's spin, 0-255
         public byte TetherTo;          // replicated: the player the Lifeline Tether's beam is on (0 none)
-        public int CallingN;           // replicated (byte): shocks since the last full Defib charge; Siege shells towards Bombardment; Breach and Clear's loaded slugs
+        public int CallingN;           // replicated (byte): shocks since the last full Defib charge; Siege shells towards Bombardment; the Railspike's spikes out; Breach and Clear's loaded slugs
         public float ChanceT;          // host: Second Chance's beam time on a downed ally; the Shoulder Minigun's non-stop fire (Bullet Storm)
         public float CallingCd, CallingT;  // host: until a fallen Calling spider comes back; the Calling capstone's timer (Callings.cs)
         public readonly EnemyType[] PactType = new EnemyType[2];  // host: Force Pact: the enemy type each pact slot holds (slot 1 is the mastered second thrall; ForcePact.cs)
@@ -2374,6 +2377,7 @@ namespace Arena
         public int Beaten;        // host only: the players a Defib Cannon beat has reached, a bit each (DefibBeat.cs)
         public byte CallShot;     // host only: a Soldier Calling weapon's shot, its CallingId (stuns, shoves, bursts: SoldierCallings.cs)
         public bool Full;         // a full-charge Defib shock or Railspike (SoldierCallings.cs; sent in Msg.Spawn, protocol 599)
+        public bool Nails;        // host only: a Railspike's spike that stays in who it hits (NailedDown.cs)
         public int Hellfire;      // host only: a Calling demon's fireball with this many Hellfire cards: its burst leaves the ground burning (Callings.cs)
         public V2 FallOrigin;     // host only: a Double Barrel pellet: where it left the gun, for its damage falling off with distance (DoubleBarrel.cs)
         public bool PointBlank;   // host only: a Scattergun pellet (double damage and a shove up close)

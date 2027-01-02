@@ -461,6 +461,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `CatchersMitt.cs`: the Flak Mount's Catcher's Mitt: catches enemy bullets, throws them back
 - `DefibBeat.cs`: the Defib Cannon's Heartbeat (the beat through everyone in line) and its Alt, CLEAR!
 - `Locusts.cs`: the Nano Sprayer's Locusts (the swarm that clings) and its Alt, Statue
+- `NailedDown.cs`: the Railspike's Nailed Down: spikes that stay in who they hit, and the Magnet that calls them home
 - `LiveWire.cs`: the Lifeline Tether's Live Wire: whom the cable heals, its shocks, the jump rope
 - `ReturnToSender.cs`: the Slug Breacher's bouncing slug, batted back out, and its Alt, Both Boots
 - `FlakCannon.cs`, `Game/FlakSoundBank.cs`: the Tank Soldier's Flak Cannon (`Docs/FlakCannonRework.md`): Skip Shot on Fire (`FireSkipShot`, each stretch a `Defs.SkipShell`, `SkipBurst`; both moves' bursts are `FlakBlow`, `FxKind.FlakBurst`), Fire for Effect on Alt (`HostFireForEffect`, `TickFlakCannon`, `SendShell`, `ZoneKind.FlakRound`, replicated `Player.FfeT`), the bots' use of it; its moves in `Game/Views/Models/FlakMoves.cs`; test suites `scatterflak`, `tankalts` (sounds: `Sfx.FlakFall`, `FlakPlant`, `FlakSkip`)
@@ -951,6 +952,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Game/Views/Models/MountMoves.cs`: the reworked shoulder mounts: the machine on the shoulder and how the body goes with it
 - `Game/Views/Models/BeatMoves.cs`: the Defib Cannon's: the heart-monitor line, the paddles and CLEAR!'s dome of lightning
 - `Game/Views/Models/LocustMoves.cs`: the Nano Sprayer's: every machine of the swarm, the crystals they set into, the shards flying home
+- `Game/Views/Models/NailMoves.cs`: the Railspike's: the spikes stuck, called home, round the barrel and out again
 - `Game/Views/Models/WireMoves.cs`: the Lifeline Tether's: the cable, its jump rope and its jolts
 - `Game/Views/Models/MittMoves.cs`: the Flak Mount's: the ring of caught bullets, the throw
 - `Game/Views/Models/SlugMoves.cs`: the Slug Breacher's: its clips, the slug on its way, the bat, Both Boots

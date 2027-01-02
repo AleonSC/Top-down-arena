@@ -240,6 +240,20 @@ static partial class Program
         step(0.5f);
         Console.WriteLine("  railspike: prey hurt {0:0}", hp0 - prey.Hp);
         Check(me.Weapon.Id == WeaponId.Railspike && prey.Hp < hp0 - Game.SpikeMax * 0.8f, "a full Railspike charge hits hard");
+        // Nailed Down (NailedDown.cs): spikes stay in who they hit; the Magnet tears them out, drags them, and sends them out again.
+        me.Nails.Clear(); g.Enemies.Remove(prey.Id);
+        var sn = make(mePos + new V2(220f, 0f)); var past = make(mePos + new V2(300f, 0f)); sn.Speed = 0f; aim = sn.Pos;
+        step(1f); me.BowRelease = 3f; step(0.6f); me.BowRelease = 0.2f; step(0.6f);
+        bool stays = me.Nails.Count == 2 && me.Nails[0].In == sn.Id && past.Hp == past.MaxHp && client.Game.Players[1].CallingN == 2;
+        var inWay = make(mePos + new V2(130f, 14f));
+        pinned.Remove(sn); hp0 = sn.Hp; float way0 = inWay.Hp, dist0 = sn.Pos.DistanceTo(mePos);
+        typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
+        g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true });
+        step(Game.NailRip + 0.5f); float torn = hp0 - sn.Hp, hitWay = way0 - inWay.Hp, dragged = dist0 - sn.Pos.DistanceTo(mePos); hp0 = sn.Hp; step(0.5f);
+        Console.WriteLine("  nailed down: {0} out; torn out {1:0}, in the way {2:0}, dragged {3:0} px, fan {4:0} (past {5:0})", stays, torn, hitWay, dragged, hp0 - sn.Hp, past.MaxHp - past.Hp);
+        Check(stays && torn >= Game.NailDmg * 2f - 1f && hitWay >= Game.NailDmg - 1f && dragged > 30f && hp0 - sn.Hp >= Game.NailDmg - 1f && me.CallingN == 0, "Railspike spikes stay in the first enemy; the Magnet tears them out, drags them home and fans them out again");
+        foreach (var e in new[] { sn, past, inWay }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
+        typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
 
         // Heartbeat (DefibBeat.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);

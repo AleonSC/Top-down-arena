@@ -28,7 +28,7 @@ namespace Arena
         public const float NanoReach = 200f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
         public const float LtHeal = 6f, LtReach = 320f, LtSelfShare = 0.5f, ChanceTime = 3f, ChanceEvery = 30f, ChanceHealth = 0.3f;
         // DPS
-        public const float SpikeMin = 50f, SpikeMax = 180f, SpikePin = 0.5f, SkewerPin = 1f, SkewerBlast = 40f, SkewerShare = 0.4f;
+        public const float SpikeMin = 50f, SpikeMax = 140f, SpikePin = 0.5f, SkewerPin = 1f;  // (the rest: NailedDown.cs)
         public const float PodSpread = 0.9f, PodTurn = 4.5f, PodBlast = 38f;
         public const int PodRockets = 6;
         public const float MinigunReach = 420f, MinigunEvery = 0.09f, MinigunSpinUp = 0.6f, MinigunDmg = 4f, StormAfter = 3f;
@@ -102,8 +102,8 @@ namespace Arena
                 Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider swarm, 15% stronger",
                 Desc = "Primary Fire: Locusts. A swarm of tiny machines that heals allies and hunts enemies: it clings to them and keeps biting after you turn away.\n\nAlternative Fire: Statue. Raise a fist and the swarm sets into crystal round everyone it's on; close it and the crystal shatters, its shards flying to allies as healing and a shield.", Sound = Sfx.NanoSpray },
             new WeaponDef { Id = WeaponId.Railspike, Calling = CallingId.Railspike, Kit = Kit.Soldier, Role = Role.Dps, Charge = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSpike(p, dir, muzzle, dmg, extra),
-                Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, Name = "Railspike", ExtraDesc = "+15% damage",
-                Desc = "Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes.", Sound = Sfx.RailspikeShot },
+                Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, BotAlt = SpikeBotAlt, Name = "Railspike", ExtraDesc = "+15% damage",
+                Desc = "Primary Fire: Nailed Down. Hold to charge a steel spike that stays in the enemy it hits; a full charge pins them where they stand.\n\nAlternative Fire: Magnet. Every spike tears out and flies back to you, dragging enemies through each other, then they all go out again in a fan.", Sound = Sfx.RailspikeShot },
             new WeaponDef { Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
                 Speed = 520f, Life = 1.3f, Damage = 14f, BotRange = 380f, FireInterval = 1.8f, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
                 Desc = "Primary Fire: A salvo of homing rockets that burst on what they hit.", Sound = Sfx.RocketPodShot },
@@ -152,10 +152,10 @@ namespace Arena
             CallCard(Role.Healer, CallingId.LifelineTether, "Long Line", "The Lifeline Tether reaches 120 px further", s => s.TetherReach += 120f),
             Capstone(Role.Healer, CallingId.LifelineTether, "Second Chance", "The tether reaches for a downed ally first and stands them up after 3 s, at 30% health; once every 30 s", s => s.SecondChance = true),
             // DPS
-            Call(Role.Dps, CallingId.Railspike, "Call the Railspike", "Calling: a Railspike replaces your weapon for the rest of the run: hold to charge a spike that pierces everything across the arena"),
+            Call(Role.Dps, CallingId.Railspike, "Call the Railspike", "Calling: a Railspike replaces your weapon for the rest of the run: hold to charge a spike that stays in who it hits. Its Alternative Fire pulls them all back out, dragging enemies with them"),
             CallCard(Role.Dps, CallingId.Railspike, "Capacitors", "The Railspike charges 25% faster", s => s.SpikeChargeMult *= 0.8f),
             CallCard(Role.Dps, CallingId.Railspike, "Tungsten Core", "Railspikes hit 25% harder", s => s.SpikeDmgMult += 0.25f),
-            Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge pins what it passes for 1 s and blasts each, for 40% of the hit", s => s.Skewer = true),
+            Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge goes on through everyone, leaves a spike in each and pins them for 1 s", s => s.Skewer = true),
             Call(Role.Dps, CallingId.RocketPod, "Call the Rocket Pod", "Calling: a Rocket Pod joins your weapon: press Swap weapon to switch. A salvo of 6 homing rockets"),
             CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo", s => s.PodExtra += 2),
             CallCard(Role.Dps, CallingId.RocketPod, "Warheads", "Rocket blasts are 30% wider and hit 15% harder", s => { s.PodBlastMult += 0.3f; s.PodDmgMult += 0.15f; }),
@@ -213,20 +213,6 @@ namespace Arena
 
         static bool InArc(V2 from, float aim, float half, V2 at) => Math.Abs(MathX.WrapPi((at - from).Angle - aim)) <= half;
 
-        void FireSpike(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            float c = BowCharge(p, p.BowShotDraw);
-            bool full = c >= 0.999f;
-            var b = SpawnBullet(Defs.RailSpikeShot, muzzle, dir * w.Speed, 0f, w.Life, MathX.Lerp(SpikeMin, SpikeMax, c) * dmg * p.Stats.SpikeDmgMult * (1f + 0.15f * extra), p.Id);
-            b.Pierce = 999;
-            b.CallShot = (byte)CallingId.Railspike;
-            if (full)
-                MarkFull(b);
-            if (full)
-                BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.RailSpikeShot), 18f, 0.2f, Sfx.None);
-        }
-
         void FirePod(Player p, float aim, V2 muzzle, float dmg, int extra)
         {
             var w = p.Weapon;
@@ -263,14 +249,7 @@ namespace Arena
                     BeatHits(p, b, e);  // (DefibBeat.cs)
                     break;
                 case CallingId.Railspike:
-                    if (b.Full)
-                        StunFor(e, p.Stats.Skewer ? SkewerPin : SpikePin);
-                    if (b.Full && p.Stats.Skewer)
-                    {
-                        foreach (var o in FoesInCircle(e.Pos, SkewerBlast * AreaMult(p), by: p.Id))
-                            HurtEnemy(o, b.Dmg * SkewerShare, p.Id);
-                        BroadcastFx(FxKind.Boom, e.Pos, Defs.BulletColor(Defs.RailSpikeShot), SkewerBlast, 0.25f, Sfx.None);
-                    }
+                    SpikeHits(p, b, e);  // (NailedDown.cs)
                     break;
             }
         }
