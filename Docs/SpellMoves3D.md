@@ -43,7 +43,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Bullet Rain | 0 / 2 | 34 / 33 | 18°, 14° | 5 |  |  |
 | Conduit Web | 0 / 2 | 27 / 25 | 18°, 5° | 8 |  |  |
 | Eye of Calm | 0 / 2 | 31 / 27 | 16°, 5° | 8 | 6 | 720° |
-| Flame Wall | 0 / 0 | 0 / 35 | 24°, 40° | 8 |  |  |
+| Flame Wall | (reworked since, below) |  |  |  |  |  |
 | Flash Fire | 0 / 2 | 28 / 23 | 30°, 8° | 10 |  |  |
 | Flood | 0 / 0 | 0 / 39 | 34°, 4° | 10 |  |  |
 | Frost Nova | 0 / 0 | 0 / 34 | 40°, 4° | 9 |  |  |
@@ -87,7 +87,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Storm Hammer | reworked since: a clip for each throw and the slam (`StormHammerRework.md`) |
 | Aeroaegis, Water Ward, Eye of Calm | spins on the spot, once, once and twice |
 | Frost Nova, Flood, Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
-| Flame Wall, Gust Gate | drawn with the left hand: a line along the floor, a ring in the air |
+| Flame Wall | reworked since: wound up low, the palm dragged across the floor, then the whole wall heaved up with it (`FlameWallRework.md`) |
+| Gust Gate | a ring drawn in the air with the left hand |
 | Healing Rain, Lumen Ward, Sanctum, Static Bubble, Lightning Rod | arms to the sky |
 | Meteor, Bullet Rain | reached for and dragged down out of the sky (Meteor: held up over the head for as long as the key is) |
 | Blizzard, Vortex | a breath drawn back over the shoulder, then both palms thrown out and leant into for as long as it blows; wound between the hands and let go |

@@ -36,7 +36,7 @@ namespace Arena
     ///   The EMP: EmpUses pulses round you (EmpPulse: wipes enemy bullets, stuns and hurts enemies).
     ///   Throwables (ThrowUses each, ThrowGap apart, lobbed to the cursor): the Land Mine (a Flak Cannon mine lying armed), the Grenade (a blast, Grenade launcher HE), the Smoke Bomb (a
     ///     Grenade launcher smoke cloud: enemies in it are slowed and can't attack), the Gas Grenade (ZoneKind.GasGrenade: hurts and slows),
-    ///     the Incendiary (burning ground, a Flame Wall zone). Their damage grows with the wave (GadgetPower).
+    ///     the Incendiary (ZoneKind.BurningGround). Their damage grows with the wave (GadgetPower).
     public partial class Game
     {
         public readonly Dictionary<int, Gadget> Gadgets = new Dictionary<int, Gadget>();
@@ -490,12 +490,11 @@ namespace Arena
         void IncendiaryBurst(Bullet b)
         {
             Player p;
-            BroadcastFx(FxKind.Boom, b.Pos, Kits.Get(ZoneKind.FlameWall).Color, GadgetFireRadius, 0.45f, Sfx.SpellFire);
+            BroadcastFx(FxKind.Boom, b.Pos, Kits.Get(ZoneKind.BurningGround).Color, GadgetFireRadius, 0.45f, Sfx.SpellFire);
             if (!Players.TryGetValue(b.Owner, out p))
                 return;
-            var z = AddZone(ZoneKind.FlameWall, p, b.Pos, GadgetFireRadius, GadgetFireLife);
+            var z = AddZone(ZoneKind.BurningGround, p, b.Pos, GadgetFireRadius, GadgetFireLife);
             z.DmgMult = b.Dmg;
-            z.BlockHp = 0f;
             PropBlast(b.Pos, GadgetFireRadius * 0.6f, b.Owner);
         }
 

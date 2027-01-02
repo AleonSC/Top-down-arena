@@ -90,6 +90,8 @@ namespace Arena
             }
         }
 
+        const float SpellRange = 420f;  // how far from you it can be held
+
         /// Where it's pulled to: the cursor, kept within the spell's reach of you.
         V2 MeteorSpot(Player p, V2 at) => ClampToArena(p.Pos + (at - p.Pos).LimitLength(SpellRange), 10f);
 
@@ -129,9 +131,8 @@ namespace Arena
             Player p;
             if (z.Embers && g >= 1f && Players.TryGetValue(z.Owner, out p))
             {
-                var burn = AddZone(ZoneKind.FlameWall, p, z.Pos, MeteorBurnR, MeteorBurnTime);  // (it doesn't block bullets)
+                var burn = AddZone(ZoneKind.BurningGround, p, z.Pos, MeteorBurnR, MeteorBurnTime);  // BurningGround.cs
                 burn.DmgMult = z.DmgMult;
-                burn.BlockHp = 0f;
             }
         }
 
