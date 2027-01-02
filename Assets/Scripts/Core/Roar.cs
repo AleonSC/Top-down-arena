@@ -13,6 +13,7 @@ namespace Arena
     /// Screens see FxKind.IronLion twice: the breath (Radius 0), then the roar (Pos2 = (the player's id, its way), Radius = its reach).
     public partial class Game
     {
+        const float RoarTime = 5f, RoarReduction = 0.4f;          // s it holds the enemies on you (Player.TauntT), and the damage it cuts meanwhile
         public const float RoarYell = 0.42f, RoarLasts = 1.08f;   // the breath drawn in, then the roar
         public const float RoarReach = 330f, RoarHalf = 0.6f;     // its cone: how far, and radians either side
         public const float RoarSpeed = 720f;                      // how fast a wave runs down it, px/s
