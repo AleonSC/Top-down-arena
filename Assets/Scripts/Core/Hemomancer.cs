@@ -158,10 +158,10 @@ namespace Arena
         // --- Needle Swarm: hemorrhage (NeedleSwarm.cs) ---------------------------------------------------
 
         public const int BleedBurstAt = 5;
-        public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage
+        public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f, BleedBurstSplash = 1f / 3f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage, and this share of it to everyone else in it
 
         /// The Needle Swarm's needles went through `e`: another bleed stack, and the one that fills its bleed
-        /// (BleedBurstAt stacks, from any source) bursts it, hurting it and every enemy round it and clearing the bleed.
+        /// (BleedBurstAt stacks, from any source) bursts it, hurting it, every enemy round it a third as much (a pack bursts on each other) and clearing the bleed.
         void NeedleBleed(Player p, Enemy e, float boltDmg)
         {
             ApplyBleed(e, boltDmg * BoltBleed, p.Id);  // KitWeapons.cs
@@ -171,7 +171,7 @@ namespace Arena
             e.BleedT = e.BleedDps = 0f;
             float dmg = boltDmg * BleedBurstMult, r = BleedBurstRadius * AreaMult(p) * p.Stats.HemoRadiusMult;
             foreach (var o in FoesInCircle(e.Pos, r, by: p.Id))
-                HurtEnemy(o, dmg, p.Id);
+                HurtEnemy(o, o == e ? dmg : dmg * BleedBurstSplash, p.Id);
             BroadcastFx(FxKind.Implode, e.Pos, new Rgba(0.85f, 0.1f, 0.18f), r, 0.35f, Sfx.Explode);
         }
 
@@ -312,7 +312,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
                 Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
             // Healer
-            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 5f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
+            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 9f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
                 Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown)." },
             new WeaponDef { Id = WeaponId.SanguineOrb, Range = (g, p, w, x) => g.VolleyReach(p), BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Damage = 14f, Reach = 360f, BotRange = 260f, ExtraDesc = "+15% damage and healing", Name = "Sanguine Orb", FireInterval = 0.5f,
                 Desc = "Primary Fire: Blood Volley, a growing orb that bounces through 3 enemies, is smacked back through 3 more, then spiked at your cursor in a blast that throws them. Its blood heals hurt allies.\n\nAlternative Fire: Crimson Maw, jaws rise at your cursor, drag enemies in and bite three times, then spit your heal reserve at hurt allies (8 s cooldown).",
