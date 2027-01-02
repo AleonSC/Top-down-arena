@@ -3,9 +3,10 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Hemomancer: health is its resource. Every 1st ability costs health (never below 1), it hits harder
-    /// the more health it's missing (Blood Price, up to +40%), and all its hits heal it a little. Tanks turn
-    /// health into protection, healers give their own health away, and DPS are strongest near death.
+    /// The Hemomancer: health is its resource. Every 1st ability and some weapons cost health, never below the blood floor
+    /// (HemoFloor, 20%). It hits 15% harder (BloodMight), and up to 40% more the more health it's missing (Blood Price). It has
+    /// no lifesteal of its own: some kills drop a blood orb only it drinks (Combat.cs DropBloodOrb). Tanks turn health into
+    /// protection, healers give their own health away, and DPS are strongest near death.
     public partial class Game
     {
         // (The Gore Mortar: GoreMortar.cs, RedLeap.cs.) Its pools slow enemies and congeal after PoolCongeal: a look only, it never stops them.
