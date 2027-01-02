@@ -40,6 +40,7 @@ namespace Arena
             public float Round;      // a pillar's top: its radius
             public readonly List<ArQuad> Quads = new List<ArQuad>(8);
             public bool Lit;
+            public V2 SurfAt, SurfIn;  // the Storm Coast's: the sea breaks over this top here, that way (zero: it doesn't)
             public ArWire[] Wires;   // strips that turn to the camera
             public bool Glow;        // a lamp's halo round Mid
             public Color Halo;       // its own colour, and how far it goes (none: the theme's lamps')
@@ -51,7 +52,7 @@ namespace Arena
 
         /// Along the wall, turned to the camera round its length; or standing (B right over A, or Stands: it leans), turned round its middle. Facing: lit there as what
         /// faces that way (zero: Col as it is).
-        struct ArWire { public Vector3 A, B, Facing; public float Half; public string Pic; public Color Col; public float U0, U1; public bool Stands; }
+        struct ArWire { public Vector3 A, B, Facing; public float Half; public string Pic; public Color Col; public float U0, U1; public bool Stands, Lit; public Color Bare; }  // (Bare: its colour before it was Lit)
 
         ArTheme arLaid;  // what's laid is this theme's
         readonly List<PvRect> arBoxes = new List<PvRect>();   // the walls and rooms it was laid for
@@ -75,43 +76,49 @@ namespace Arena
             PvGatherWalls();
             ArFloorsNow();
             ArSides();
-            bool same = arLaid == arNow && arLaidGpu == pvGpu && ArSame(arBoxes, pvBoxes) && ArSame(arFloors, arFloorsNow) && ArRoundsSame();
+            bool rounds = ArRoundsSame();  // (always asked: it takes the new pillars, and skipped when a wall changed too, all of it was laid twice)
+            bool same = arLaid == arNow && arLaidGpu == pvGpu && ArSame(arBoxes, pvBoxes) && ArSame(arFloors, arFloorsNow) && rounds;
             if (same)
                 return;
             if (arLaid != arNow)
+            {
                 arLit.Clear();
+                arLitIn = null;
+            }
+            var middle = new V2((arFloorsNow[0].X0 + arFloorsNow[0].X1) * 0.5f, (arFloorsNow[0].Y0 + arFloorsNow[0].Y1) * 0.5f);
+            float wide = (arFloorsNow[0].X1 - arFloorsNow[0].X0) * 0.5f;
+            arLampsWere.Clear(); arLampsWere.AddRange(arLamps);
+            ArKeepFrom(arLaid == arNow && arLaidGpu == pvGpu && !ArPlain && arNow.Middle.X == middle.X && arNow.Middle.Y == middle.Y && arNow.Wide == wide);  // (ArenaKeep.cs: what's not near a change stays)
+            arNow.Middle = middle;
+            arNow.Wide = wide;
             arLaid = arNow;
             arLaidGpu = pvGpu;
             arLays++;
-            arLampsWere.Clear(); arLampsWere.AddRange(arLamps);
-            arStale.Clear();
-            ArStaleBoxes(arBoxes, pvBoxes);
-            ArStaleBoxes(pvBoxes, arBoxes);
             arBoxes.Clear(); arBoxes.AddRange(pvBoxes);
             arFloors.Clear(); arFloors.AddRange(arFloorsNow);
-            arPieces.Clear(); arPaint.Clear(); arOutside.Clear(); arLamps.Clear(); arSlabs.Clear(); arCrates.Clear();
+            arPieces.Clear(); arPaint.Clear(); arOutside.Clear(); arLamps.Clear(); arCrates.Clear();
             var solids = new List<Solid>(pvBoxes.Count);
             foreach (var r in pvBoxes)
                 solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
             arUnion = SolidUnion.Build(solids);
             ArWallsBySquare();
-            arNow.Middle = new V2((arFloors[0].X0 + arFloors[0].X1) * 0.5f, (arFloors[0].Y0 + arFloors[0].Y1) * 0.5f);
-            arNow.Wide = (arFloors[0].X1 - arFloors[0].X0) * 0.5f;
             if (ArPlain)
             {
                 ArLayPlain();  // (ArenaCrash.cs)
+                ArKeepLight();
                 return;
             }
             var g = arUnion.Edges;
             for (int i = 0; i < g.Length; i += 4)
-                ArLayRun(new V2(g[i], g[i + 1]), new V2(g[i + 2], g[i + 3]));
+                ArLayUnit(ArUnitKind.Run, g[i], g[i + 1], g[i + 2], g[i + 3]);
             var f = arUnion.Fills;
             for (int i = 0; i < f.Length; i += 4)
-                ArLayTop(f[i], f[i + 1], f[i] + f[i + 2], f[i + 1] + f[i + 3]);
+                ArLayUnit(ArUnitKind.Top, f[i], f[i + 1], f[i] + f[i + 2], f[i + 1] + f[i + 3]);
             foreach (var s in arRounds)
-                ArLayRound(s.Pos, s.R);
+                ArLayUnit(ArUnitKind.Round, s.Pos.X, s.Pos.Y, s.R, 0f);
             arNow.DressFloor(this);
             ArStaleLight();
+            ArKeepLight();
         }
 
         static bool ArSame(List<PvRect> a, List<PvRect> b)
@@ -390,29 +397,16 @@ namespace Arena
         // --- Light --------------------------------------------------------------------------------------------------------------------------
 
         // Each corner's light, kept from one laying to the next: only what a changed wall or lamp could touch is worked out again.
-        readonly Dictionary<long, ArLights> arLit = new Dictionary<long, ArLights>(8192);
+        readonly Dictionary<long, Dictionary<long, ArLights>> arLit = new Dictionary<long, Dictionary<long, ArLights>>();  // by square, ArLampCell wide
+        long arLitCell; Dictionary<long, ArLights> arLitIn;  // the square asked last
         readonly List<ArLamp> arLampsWere = new List<ArLamp>();
-        readonly List<PvRect> arStale = new List<PvRect>();
         readonly List<long> arStaleKeys = new List<long>();
         readonly HashSet<long> arLampKeys = new HashSet<long>();
         readonly Dictionary<long, List<ArLamp>> arLampsNear = new Dictionary<long, List<ArLamp>>();  // by square, ArLampCell wide
         const float ArLampCell = 256f;
 
-        static long ArCell(float x, float y) => ((long)Mathf.FloorToInt(x / ArLampCell) << 32) ^ (uint)Mathf.FloorToInt(y / ArLampCell);
-
-        /// Notes the boxes of `a` that aren't in `b`, as far out as their lamps' light goes.
-        void ArStaleBoxes(List<PvRect> a, List<PvRect> b)
-        {
-            float o = arNow.LampReach;
-            foreach (var r in a)
-            {
-                bool same = false;
-                foreach (var q in b)
-                    if (q.X0 == r.X0 && q.Y0 == r.Y0 && q.X1 == r.X1 && q.Y1 == r.Y1) { same = true; break; }
-                if (!same)
-                    arStale.Add(new PvRect(r.X0 - o, r.Y0 - o, r.X1 + o, r.Y1 + o));
-            }
-        }
+        static long ArCell(float x, float y) => ArCellOf(Mathf.FloorToInt(x / ArLampCell), Mathf.FloorToInt(y / ArLampCell));
+        static long ArCellOf(int x, int y) => ((long)x << 32) ^ (uint)y;
 
         void ArStaleLamps(List<ArLamp> a, List<ArLamp> b)
         {
@@ -434,17 +428,19 @@ namespace Arena
         {
             ArStaleLamps(arLampsWere, arLamps);
             ArStaleLamps(arLamps, arLampsWere);
-            if (arStale.Count > 0 && arLit.Count > 0)
+            foreach (var square in arStale.Squares)
             {
+                if (!arLit.TryGetValue(square.Key, out var lit))
+                    continue;
                 arStaleKeys.Clear();
-                foreach (var key in arLit.Keys)
+                foreach (var key in lit.Keys)
                 {
                     float x = ((key >> 40) - ArKeyMid) * 0.5f, y = ((key >> 16 & 0xffffff) - ArKeyMid) * 0.5f;
-                    foreach (var r in arStale)
+                    foreach (var r in square.Value)
                         if (x >= r.X0 && x <= r.X1 && y >= r.Y0 && y <= r.Y1) { arStaleKeys.Add(key); break; }
                 }
                 foreach (var key in arStaleKeys)
-                    arLit.Remove(key);
+                    lit.Remove(key);
             }
             arLampsNear.Clear();
             foreach (var l in arLamps)
@@ -483,9 +479,16 @@ namespace Arena
             int side = n.z > 0.5f ? 0 : n.x > 0.99f ? 1 : n.x < -0.99f ? 2 : n.y > 0.99f ? 3 : n.y < -0.99f ? 4 : -1;
             if (side < 0)
                 return ArLightNow(p, n);  // (round a pillar)
-            long key = ((Mathf.RoundToInt(p.x * 2f) + ArKeyMid) << 40) + ((Mathf.RoundToInt(p.y * 2f) + ArKeyMid) << 16) + Mathf.RoundToInt(p.z * 4f) * 8L + side;
-            if (!arLit.TryGetValue(key, out var c))
-                arLit[key] = c = ArLightNow(p, n);
+            int x = Mathf.RoundToInt(p.x * 2f), y = Mathf.RoundToInt(p.y * 2f);
+            long key = ((x + ArKeyMid) << 40) + ((y + ArKeyMid) << 16) + Mathf.RoundToInt(p.z * 4f) * 8L + side, cell = ArCell(x * 0.5f, y * 0.5f);
+            if (arLitIn == null || arLitCell != cell)
+            {
+                if (!arLit.TryGetValue(cell, out arLitIn))
+                    arLit[cell] = arLitIn = new Dictionary<long, ArLights>();
+                arLitCell = cell;
+            }
+            if (!arLitIn.TryGetValue(key, out var c))
+                arLitIn[key] = c = ArLightNow(p, n);
             return c;
         }
 
@@ -558,6 +561,10 @@ namespace Arena
                 ref var w = ref p.Wires[i];
                 if (w.Facing.x == 0f && w.Facing.y == 0f && w.Facing.z == 0f)
                     continue;
+                if (w.Lit)
+                    w.Col = w.Bare;
+                w.Lit = true;
+                w.Bare = w.Col;
                 var l = ArLight((w.A + w.B) * 0.5f, w.Facing).On(w.Facing);
                 w.Col = new Color(Mathf.Min(1f, w.Col.r * l.r * 0.5f), Mathf.Min(1f, w.Col.g * l.g * 0.5f), Mathf.Min(1f, w.Col.b * l.b * 0.5f), w.Col.a);  // (a picture: ArTone)
             }

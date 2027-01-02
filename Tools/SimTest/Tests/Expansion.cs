@@ -939,10 +939,9 @@ static partial class Program
         float hubW = cand.Where(c => c.Key.Area == 0).Max(c => c.Value), endW = cand.Where(c => c.Key.Area == 1).Max(c => c.Value);
         Check(endW > hubW, "a dead end's outer wall breaks more often than the hub's (" + endW.ToString("0.00") + " vs " + hubW.ToString("0.00") + ")");
         var b1 = Breaches.For(w, 6); var b2 = Breaches.For(Expansion.Build(list), 6);
-        Check(b1.Length == Breaches.CountFor(1) && b1.Select(b => b.Pos).SequenceEqual(b2.Select(b => b.Pos)), "a wave's breaches are the same on every build of the map (" + b1.Length + ")");
-        bool apart = true;
-        for (int i = 0; i < b1.Length; i++) for (int j = i + 1; j < b1.Length; j++) apart &= b1[i].Pos.DistanceTo(b1[j].Pos) >= Breaches.Apart;
-        Check(apart, "and kept apart");
+        Check(b1.Length == 1 && b1.Select(b => b.Pos).SequenceEqual(b2.Select(b => b.Pos)), "a wave's breaches are the same on every build of the map (" + b1.Length + ")");
+        var grown = Expansion.Build(GridMap(PieceShape.TriI, PieceShape.TetT, PieceShape.TetL, PieceShape.TriL, PieceShape.TetO, PieceShape.Domino, PieceShape.TetS));
+        Check(Breaches.Candidates(grown).Count > 6 && Enumerable.Range(1, 60).All(wv => Breaches.For(grown, wv).Length == 1), "only ever one breach a wave, however big the map");
         var withMini = new List<ExpansionRoom>(Expansion.GridCore());
         var mini = Expansion.GridMiniFor(3, 0, withMini, new List<MapNode>());
         if (mini.HasValue)

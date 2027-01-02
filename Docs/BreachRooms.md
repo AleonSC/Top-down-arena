@@ -1,6 +1,7 @@
 # Breach rooms: a small free room behind every breach
 
 Status: **steps 1-5 built** (protocols 300, 301): as a breach wave's breaches come up a Stash opens behind each breach left (`Game.RevealBreachRooms`, `BreachEvent.cs`). Decided with the owner on Nov 12, 2026.
+**Since Jan 2 2027 a wave has only one breach** (`Breaches.Count`, owner), however big the map: where this says several, read one; a gold breach is the wave's only one, so such a wave opens no Stash.
 Builds on [`SurpriseRooms.md`](SurpriseRooms.md) (placement, free rooms) and [`RoomBuilding2.md`](RoomBuilding2.md) (breaches). Expanding arena only.
 
 ## Decisions (owner)
