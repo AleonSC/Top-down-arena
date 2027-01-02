@@ -19,7 +19,7 @@ namespace Arena
         /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
         static WeaponDef AcupunctureNeedlesDef() => new WeaponDef
         {
-            Damage = 8f, FireInterval = 0.43f, Speed = 1300f, Life = 0.46f,
+            Damage = 13f, FireInterval = 0.43f, Speed = 1300f, Life = 0.46f,
             Id = WeaponId.AcupunctureNeedles, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Sound = Sfx.NeedleFlick,
             BotAlt = AcupunctureNeedlesBotAlt,
             Name = "Acupuncture Needles",

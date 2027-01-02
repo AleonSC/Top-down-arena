@@ -23,7 +23,7 @@ namespace Arena
         /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
         static WeaponDef WyvernStaffDef() => new WeaponDef
         {
-            Damage = 22f, FireInterval = 0.1f, CompanionCount = 1, BotRange = 300f,
+            Damage = 78f, FireInterval = 0.1f, CompanionCount = 1, BotRange = 300f,
             Id = WeaponId.WyvernStaff, Kit = Kit.Summoner, Role = Role.Tank, Choice = 3, Companion = MinionKind.Wyvern, Sound = Sfx.WyvernRoar,
             Range = (g, p, w, x) => BreathReach,
             BotAlt = WyvernStaffBotAlt,

@@ -115,7 +115,7 @@ static partial class Program
         foe = Foe(EnemyType.Grunt, from + new V2(200f, 0f));
         for (int f = 0; f < 60 * 8; f++) { foe.Pos = from + new V2(200f, 0f); Step(dt, foe.Pos, true, false); }
         float dps = Hurt(foe) / 8f;
-        Check(Swings(Game.DartRip) >= 3 && dps > 30f * power && dps < 65f * power, "held, it goes round by itself: " + Swings(Game.DartRip) + " tears in 8 s, " + dps.ToString("0") + " damage a second");
+        Check(Swings(Game.DartRip) >= 3 && dps > 50f * power && dps < 90f * power, "held, it goes round by itself: " + Swings(Game.DartRip) + " tears in 8 s, " + dps.ToString("0") + " damage a second");
 
         // the run-up shares its darts out; one whose enemy dies still comes
         Clear();

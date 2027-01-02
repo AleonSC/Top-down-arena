@@ -16,7 +16,7 @@ namespace Arena
         /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
         static WeaponDef BurstSmgDef() => new WeaponDef
         {
-            Damage = 6f, FireInterval = 0.105f, Speed = 760f, Life = 0.8f, BotRange = 280f,
+            Damage = 8f, FireInterval = 0.105f, Speed = 760f, Life = 0.8f, BotRange = 280f,
             Id = WeaponId.BurstSmg, Kit = Kit.Soldier, Role = Role.Healer, Choice = 3, Sound = Sfx.ShotSmg,
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBurstSmg(p, aim, muzzle, dmg, extra),
             BotAlt = BurstSmgBotAlt,

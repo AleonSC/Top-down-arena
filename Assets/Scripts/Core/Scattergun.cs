@@ -18,7 +18,7 @@ namespace Arena
         /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
         static WeaponDef ScattergunDef() => new WeaponDef
         {
-            Damage = 6f, FireInterval = 0.45f, Speed = 520f, Life = 0.5f, BotRange = 210f,
+            Damage = 4.5f, FireInterval = 0.45f, Speed = 520f, Life = 0.5f, BotRange = 210f,
             Id = WeaponId.Scattergun, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Sound = Sfx.ShotShotgun,
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra),
             BotAlt = ScattergunBotAlt,

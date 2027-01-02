@@ -21,7 +21,7 @@ namespace Arena
         /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
         static WeaponDef TransfusionDartsDef() => new WeaponDef
         {
-            Damage = 5f, FireInterval = DartBaseInterval, Speed = 1500f, Life = 0.45f,
+            Damage = 9f, FireInterval = DartBaseInterval, Speed = 1500f, Life = 0.45f,
             Id = WeaponId.TransfusionDarts, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Sound = Sfx.DartThrow,
             BotAlt = TransfusionDartsBotAlt,
             Name = "Transfusion Darts",

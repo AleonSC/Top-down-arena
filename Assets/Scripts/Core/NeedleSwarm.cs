@@ -32,7 +32,7 @@ namespace Arena
         };
 
         public const int BleedBurstAt = 5;
-        public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage
+        public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f, BleedBurstSplash = 1f / 3f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage, and this share of it to everyone else in it
 
         public const int NsBase = 160, NsPerExtra = 20;
         public const float NsCutPerExtra = 0.15f, NsThin = 0.5f;
@@ -309,7 +309,7 @@ namespace Arena
         }
 
         /// The Needle Swarm's needles went through `e`: another bleed stack, and the one that fills its bleed
-        /// (BleedBurstAt stacks, from any source) bursts it, hurting it and every enemy round it and clearing the bleed.
+        /// (BleedBurstAt stacks, from any source) bursts it, hurting it, every enemy round it a third as much (a pack bursts on each other) and clearing the bleed.
         void NeedleBleed(Player p, Enemy e, float boltDmg)
         {
             ApplyBleed(e, boltDmg * BoltBleed, p.Id);  // KitWeapons.cs
@@ -319,7 +319,7 @@ namespace Arena
             e.BleedT = e.BleedDps = 0f;
             float dmg = boltDmg * BleedBurstMult, r = BleedBurstRadius * AreaMult(p) * p.Stats.HemoRadiusMult;
             foreach (var o in FoesInCircle(e.Pos, r, by: p.Id))
-                HurtEnemy(o, dmg, p.Id);
+                HurtEnemy(o, o == e ? dmg : dmg * BleedBurstSplash, p.Id);
             BroadcastFx(FxKind.Implode, e.Pos, new Rgba(0.85f, 0.1f, 0.18f), r, 0.35f, Sfx.Explode);
         }
     }
