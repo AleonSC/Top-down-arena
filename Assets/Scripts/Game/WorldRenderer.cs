@@ -291,6 +291,7 @@ namespace Arena
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             GfWrenches();      // the Greatsword stuck in somebody, and out of them (Views/Models/GreatswordWrench.cs)
+            DsThings();         // the DPS Soldier's Poison Dart in the air (Views/Models/DpsSoldierFx.cs)
             MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
