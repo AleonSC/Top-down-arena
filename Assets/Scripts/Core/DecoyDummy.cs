@@ -20,7 +20,7 @@ namespace Arena
     public partial class Game
     {
         public const float DecoyCooldown = 8f, DecoyAhead = 36f, DecoyR = 16f;
-        public const float DecoyHp = 40f, DecoyHpPerWave = 4f, DecoyHpMastered = 1.5f;
+        public const float DecoyHp = 80f, DecoyHpPerWave = 8f, DecoyHpMastered = 1.5f;
         public const float DecoyFly = 0.28f, DecoyInflate = 0.18f, DecoyLife = 12f;
         public const float DecoyPull = 240f, DecoyRush = 1.35f, DecoyContactEvery = 0.5f;
         public const float DecoySwingBack = 0.42f, DecoyBonkDamage = 15f, DecoyBonkMastered = 30f, DecoyShove = 30f, DecoyStun = 0.4f;

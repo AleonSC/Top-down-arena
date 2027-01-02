@@ -371,6 +371,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Needle Swarm:** `Tools/Preview/swarmclip.sh <every> [fire] [alt]`: the real game, each as a video and a sheet.
 - **The Transfusion Darts:** `Tools/Preview/dartclip.sh <every> [fire] [mate] [alt]`: the real game, each as a video and a sheet.
 - **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
+- **The Calling weapons' rework mockups:** `Tools/Preview/callmock.sh <every> <weapon>-<today|a|b> ...` (`siege slug flak defib nano tether spike pod mini`): each as a video and a sheet; none is in the game (`Docs/CallingWeaponsRework.md`).
 - **The Deployable Cover:** `CROP=1080x608 Tools/Preview/soldier.sh "rampart|Tank/Scattergun|cover|total=200,side=130,zoom=2.5,aim=0"` (a row up, then marched on twice); among walls, `COVER=2.2 COVERWALL=1 COVERAT=560,420,-90` with the 3D view's shot above.
 - **The DPS Soldier's abilities:** `Tools/Preview/strike.sh x PoisonDart Airstrike Claymore TacticalVest` (a sheet each; `SCEVERY=2` a video; `REDUCED=1`, `SCPLAIN=1` the calmer looks).
 - **The Healer Soldier's abilities:** `Tools/Preview/medic.sh x MendPulse Medkit Adrenaline DecoyDummy` (a sheet each; `HCEVERY=2` a video; `HCZOOM=3.6 CROP=640x560` close up; `HCWALK=<s>` walking off, `HCSOLO=1` alone).
