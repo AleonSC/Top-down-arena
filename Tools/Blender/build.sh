@@ -36,6 +36,7 @@
 #        Tools/Blender/build.sh graveyard                  (the Lich's: Graveyard.bytes, 5 minutes)
 #        Tools/Blender/build.sh stormcoast                 (the Storm Herald's: StormCoast.bytes, 8 minutes)
 #        Tools/Blender/build.sh throat                     (the Devourer's: Throat.bytes, 18 minutes)
+# Each model's .blend is saved too, to Tools/Blender/Models (blend_file.py): commit it with the .bytes. Hand edits in one are replaced.
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
