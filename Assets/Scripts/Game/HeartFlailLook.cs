@@ -23,6 +23,7 @@ namespace Arena
         {
             public float BeatAge = 9f, Fast, Clock;  // Fast: the heart's speed (px/s); Clock: this view's own time
             public int Beats = -1;
+            public float Two;                        // 0-1: how far the left hand is on the haft too
             public V2 Pos, Hand, Rod = new V2(1f, 0f);
             public float HandZ, RodZ;
             public readonly V2[] At = new V2[HeartFlailRig.N + 1];
@@ -227,19 +228,17 @@ namespace Arena
                     wpZ = v.HandZ - hands; wpSlope = v.RodZ;
                     WpAdd("HeartGrip", v.Hand, v.Rod, 0.93f);
                     WpArm(1, v.Hand, v.Rod);
-                    bool both = rig.Mode != Game.HfRest || rig.Phase == HeartFlailRig.Coast;
-                    if (both)  // (two hands on it while it's swung; at rest the left one hangs)
-                    {
-                        float back = 5.5f / Mathf.Sqrt(1f + v.RodZ * v.RodZ);
-                        wpZ -= v.RodZ * back;
-                        WpArm(-1, v.Hand - v.Rod * back, v.Rod);
-                    }
-                    else
-                    {
-                        V2 fwd = V2.FromAngle(p.Aim), right = new V2(-fwd.Y, fwd.X);
-                        wpZ = 13f - hands; wpSlope = -2f;
-                        WpArm(-1, p.Disp - right * 13f + fwd * 3f, fwd);
-                    }
+                    // two hands on it while it's swung, but for the stretch where it goes round its far side, out of the left one's way; at rest that hangs
+                    bool swung = rig.Mode != Game.HfRest || rig.Phase == HeartFlailRig.Coast;
+                    float unit = p.Def.BodyR / 18f * MsHeroU, back = 5.5f / Mathf.Sqrt(1f + v.RodZ * v.RodZ);
+                    V2 fwd = V2.FromAngle(p.Aim + 0.8f * HeroSwing(WpBodyOf(p.Id))), right = new V2(-fwd.Y, fwd.X), at = (v.Hand - p.Disp) * (1f / unit);
+                    bool far = at.Dot(right) > 6f && at.Dot(fwd) < 11f || at.Dot(fwd) < 1f;
+                    v.Two = Mathf.MoveTowards(v.Two, swung && !far ? 1f : 0f, Mathf.Min(0.05f, Time.deltaTime) * 11f);
+                    float two = HaSoft(v.Two);
+                    V2 off = swung ? (fwd * 11f - right * 15f) * unit : fwd * 3f - right * 13f;
+                    wpZ = Mathf.Lerp((swung ? 27f : 13f) - hands, wpZ - v.RodZ * back, two); wpSlope = Mathf.Lerp(swung ? 0f : -2f, v.RodZ, two);
+                    V2 rod = V2.Lerp(fwd, v.Rod, two);
+                    WpArm(-1, V2.Lerp(p.Disp + off, v.Hand - v.Rod * back, two), rod.Length > 0.05f ? rod.Normalized() : fwd);
                 }
                 wpTint = Rgba.White.Mix(new Rgba(1.4f, 1.15f, 1.1f), beat);
                 HfLinks(v, hands);
