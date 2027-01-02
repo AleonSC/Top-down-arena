@@ -25,6 +25,19 @@ namespace Arena
         }
         readonly Dictionary<Effect, ShSeen> shSeen = new Dictionary<Effect, ShSeen>();
         readonly List<Effect> shGone = new List<Effect>();
+        const int ShFull = 7;  // blows at once drawn in full; a crowd's others have fewer pieces each (settled when one lands, so none changes as it fades)
+        readonly Dictionary<Effect, bool> shHits = new Dictionary<Effect, bool>();
+
+        bool ShLean(Effect fx)
+        {
+            if (shHits.TryGetValue(fx, out bool lean))
+                return lean;
+            int n = 0;
+            foreach (var o in shHits)
+                if (!o.Value && o.Key.T < 0.35f)
+                    n++;
+            return shHits[fx] = n >= ShFull;
+        }
 
         ShSeen ShSee(Effect fx, Player p)
         {
@@ -66,14 +79,20 @@ namespace Arena
                     if (fx.Kind == FxKind.HammerHit && fx.T < fx.Dur)
                         ShStruck(fx, glow);
             }
-            if (glow || shSeen.Count == 0)
+            if (glow || shSeen.Count + shHits.Count == 0)
                 return;
             shGone.Clear();
             foreach (var fx in shSeen.Keys)
                 if (fx.T >= fx.Dur)
                     shGone.Add(fx);
+            foreach (var fx in shHits.Keys)
+                if (fx.T >= fx.Dur)
+                    shGone.Add(fx);
             foreach (var fx in shGone)
+            {
                 shSeen.Remove(fx);
+                shHits.Remove(fx);
+            }
         }
 
         // --- The hammer in the air -------------------------------------------------------------------------------------------------
@@ -304,7 +323,7 @@ namespace Arena
         void ShStruck(Effect fx, bool glow)
         {
             int kind = Mathf.RoundToInt(fx.Pos2.Y) % 100 % Game.HammerHitMore, seed = ShSeed(fx);
-            bool bolt = kind == Game.HammerHitBolt, hurl = kind == (int)HammerMove.Hurl;
+            bool bolt = kind == Game.HammerHitBolt, hurl = kind == (int)HammerMove.Hurl, lean = ShLean(fx);
             float a = fx.T, lift = 0f;
             V2 on = fx.Pos;
             if (game.Enemies.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out var e))
@@ -315,26 +334,26 @@ namespace Arena
             {
                 oaCol = HammerBlue;
                 EfBegin(fx.Pos, ShOver);
-                OaHit(EfV(fx.Pos - V2.FromAngle(fx.Radius) * 5f, ShOver), fx.Radius, hurl ? 1.25f : kind == (int)HammerMove.Ricochet ? 0.85f : 1f, a, seed, glow);
+                OaHit(EfV(fx.Pos - V2.FromAngle(fx.Radius) * 5f, ShOver), fx.Radius, hurl ? 1.25f : kind == (int)HammerMove.Ricochet ? 0.85f : 1f, a, seed, glow, lean);
                 EfEnd();
             }
             if (bolt || kind == (int)HammerMove.Crescent || kind == (int)HammerMove.Ricochet)
-                ShFlash(EfV(fx.Pos, 24f), bolt ? 30f : 23f, a, seed, glow);
+                ShFlash(EfV(fx.Pos, 24f), bolt ? 30f : 23f, a, seed, glow, lean);
             if (bolt || hurl)
-                ShSky(EfV(fx.Pos, 0f), hurl ? 46f : 34f, a, seed, glow);
+                ShSky(EfV(fx.Pos, 0f), hurl ? 46f : 34f, a, seed, glow, lean);
             if (!glow && a < 0.55f)
-                ShThreads(EfV(on, lift), a, seed);
+                ShThreads(EfV(on, lift), a, seed, lean ? 1 : 2);
         }
 
         /// An enemy left charged: threads jumping over it.
-        void ShThreads(Vector3 w, float a, int seed)
+        void ShThreads(Vector3 w, float a, int seed, int many)
         {
             int f = (int)(a * 22f);
             if (f % 3 == 2)
                 return;
             float fade = 1f - a / 0.55f;
             EfBegin(EfFlat(w), w.z + 20f);
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < many; i++)
             {
                 float g = EfNoise(f * 17 + i * 5 + seed) * 3.1f, h = g + 1.3f;
                 EfBolt(w + new Vector3(Mathf.Cos(g) * 13f, Mathf.Sin(g) * 13f, 10f + 10f * i), w + new Vector3(Mathf.Cos(h) * 13f, Mathf.Sin(h) * 13f, 30f + 8f * i), 1.1f, 5f,
@@ -344,7 +363,7 @@ namespace Arena
         }
 
         /// A crack of light where it lands on one of them.
-        void ShFlash(Vector3 w, float r, float a, int seed, bool glow)
+        void ShFlash(Vector3 w, float r, float a, int seed, bool glow, bool lean)
         {
             if (a > 0.26f)
                 return;
@@ -354,9 +373,9 @@ namespace Arena
             if (glow)
                 EfPuff(EfFlat(w), w.z, r * (0.7f + 0.5f * u), HammerBlue.WithAlpha(0.5f * fade));
             else
-                for (int i = 0; i < 5; i++)
+                for (int i = 0, n = lean ? 3 : 5; i < n; i++)
                 {
-                    float g = i * MathX.Tau / 5f + seed * 0.7f;
+                    float g = i * MathX.Tau / n + seed * 0.7f;
                     Vector3 d = new Vector3(Mathf.Cos(g), Mathf.Sin(g), 0.5f * EfNoise(i * 3 + f));
                     EfBolt(w + d * (r * 0.2f), w + d * (r * (0.6f + 0.8f * u)), 1.9f * fade, 5f, HammerBlue.WithAlpha(0.4f * fade), ShCore.WithAlpha(fade), f * 29 + i + seed, 4);
                 }
@@ -364,27 +383,29 @@ namespace Arena
         }
 
         /// A bolt out of the sky.
-        void ShSky(Vector3 w, float r, float a, int seed, bool glow)
+        void ShSky(Vector3 w, float r, float a, int seed, bool glow, bool lean = false)
         {
             if (a < 0f || a > 0.34f)
                 return;
             float fade = 1f - a / 0.34f;
-            int f = (int)(a * 20f);
+            int f = (int)(a * 20f), joints = lean ? 11 : 14;
             V2 c = EfFlat(w);
             Vector3 top = w + new Vector3(26f, -18f, 430f);
             EfBegin(c, w.z + 30f);
             if (glow)
             {
-                EfBolt(top, w, 9f * fade, 16f, HammerBlue.WithAlpha(0.2f * fade), HammerBlue.WithAlpha(0.3f * fade), seed + f, 14);
+                EfBolt(top, w, 9f * fade, 16f, HammerBlue.WithAlpha(0.2f * fade), HammerBlue.WithAlpha(0.3f * fade), seed + f, joints);
                 EfPuff(c, w.z + 6f, r * 1.1f, HammerBlue.WithAlpha(0.45f * fade));
                 EfEnd();
                 return;
             }
             float u = KnUp(Mathf.Clamp01(a / 0.26f));
-            EfBolt(top, w, 4.2f * fade, 16f, HammerBlue.WithAlpha(0.45f * fade), ShCore.WithAlpha(fade), seed + f, 14);
-            EfBolt(top + new Vector3(30f, 20f, 0f), w, 1.8f * fade, 20f, HammerBlue.WithAlpha(0.3f * fade), ShCore.WithAlpha(0.8f * fade), seed * 3 + f, 14);
+            EfBolt(top, w, 4.2f * fade, 16f, HammerBlue.WithAlpha(0.45f * fade), ShCore.WithAlpha(fade), seed + f, joints);
+            if (!lean)
+                EfBolt(top + new Vector3(30f, 20f, 0f), w, 1.8f * fade, 20f, HammerBlue.WithAlpha(0.3f * fade), ShCore.WithAlpha(0.8f * fade), seed * 3 + f, 14);
             EfWave(c, r * u, 10f * fade + 1f, HammerBlue.WithAlpha(0.9f * fade));
-            EfWave(c, r * 0.9f * u, 4f * fade + 1f, ShCore.WithAlpha(0.9f * fade));
+            if (!lean)
+                EfWave(c, r * 0.9f * u, 4f * fade + 1f, ShCore.WithAlpha(0.9f * fade));
             EfEnd();
         }
 

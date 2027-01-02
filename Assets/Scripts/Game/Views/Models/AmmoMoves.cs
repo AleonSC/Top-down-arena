@@ -462,13 +462,14 @@ namespace Arena
         }
 
         /// A blow: a white core, spikes the way it went, sparks off steel.
-        void OaHit(Vector3 at, float dir, float k, float a, int seed, bool glow)
+        /// `lean`: one of a crowd struck at once, half the pieces.
+        void OaHit(Vector3 at, float dir, float k, float a, int seed, bool glow, bool lean = false)
         {
             float life = 0.2f + 0.08f * k, u = a / life;
             V2 c = new V2(at.x, at.y);
             Vector3 way = new Vector3(Mathf.Cos(dir), Mathf.Sin(dir), 0f), across = new Vector3(-way.y, way.x, 0f), up = Vector3.forward;
             if (a < 0.5f && !glow)
-                for (int i = 0; i < 12; i++)
+                for (int i = 0, n = lean ? 6 : 12; i < n; i++)
                 {
                     float sp = 90f + 170f * Mathf.Abs(EfNoise(seed + i * 3)), vz = 60f + 90f * EfNoise(seed + i * 5), z = at.z + vz * a - 430f * a * a;
                     if (z < 1f)
@@ -486,9 +487,9 @@ namespace Arena
                 return;
             }
             EfPuff(c, at.z, (12f - 6f * u) * k, OaPale.WithAlpha(0.95f * fade));
-            for (int i = 0; i < 8; i++)
+            for (int i = 0, n = lean ? 5 : 8; i < n; i++)
             {
-                float g = i * MathX.Tau / 8f + EfNoise(seed + i), w = 0.5f + 0.5f * EfNoise(seed + i * 3);
+                float g = i * MathX.Tau / n + EfNoise(seed + i), w = 0.5f + 0.5f * EfNoise(seed + i * 3);
                 Vector3 d = (way * (1.1f + 0.4f * EfNoise(seed + i * 7)) + (across * Mathf.Cos(g) + up * Mathf.Sin(g)) * w * 1.2f).normalized;
                 float l0 = (5f + 28f * grow) * k, l1 = l0 + (18f + 8f * EfNoise(seed + i * 13)) * k * (1f - u);
                 Vector3 p = at + d * l0, q = at + d * l1;

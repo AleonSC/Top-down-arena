@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // SLAMCLIP=<WeaponId>,<every>,<frames> (GPU=1 VIEW=3d; slams.sh runs it): you with a weapon that slams, played in the real game on a few grunts until its slam sends the
 // ground rippling (Game/GroundRippleLook.cs), then <frames> frames from there, one in <every>, as they go to the graphics card (x-000.gpu, ...), and x.steps.
-// Exits 1 if no slam ripples within 30 s. SLAMZOOM (1.7). SLAMSKIP=<n>: not the first n waves. REDUCED=1: Reduced effects.
+// Exits 1 if no slam ripples within 30 s. SLAMZOOM (1.7). SLAMSKIP=<n>: not the first n waves. SLAMFOES=<n> (3): a crowd. REDUCED=1: Reduced effects.
 static partial class Shot {
   static bool SlamClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("SLAMCLIP"); if (env == null) return false;
@@ -15,6 +15,7 @@ static partial class Shot {
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", inst); var foes = new Dictionary<Enemy, V2>();
     Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = at; };
     put(home + new V2(55f, -30f), EnemyType.Grunt); put(home + new V2(60f, 28f), EnemyType.Grunt); put(home + new V2(105f, 0f), EnemyType.Grunt); put(new V2(1500f, 80f), EnemyType.Brute);
+    for (int k = 3, most = int.Parse(Environment.GetEnvironmentVariable("SLAMFOES") ?? "3"); k < most; k++) put(home + new V2(80f, 0f) + V2.FromAngle(k * 2.4f) * (70f + 7f * k), EnemyType.Grunt);
     bool clicks = id == WeaponId.HeartFlail, alt = id == WeaponId.StormHammer || id == WeaponId.BoneGuard || id == WeaponId.WyvernStaff || id == WeaponId.BumbleRemote || id == WeaponId.GolemStaff;
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(760f, 360f, 0f);
     var waves = (System.Collections.IList)typeof(ArenaApp).GetField("grWaves", f2).GetValue(app); var steps = new List<string>(); int n = 0, from = -1, before = 0;
