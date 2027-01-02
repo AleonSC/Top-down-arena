@@ -15,6 +15,7 @@ SHINE = dict(Peak=(0.15, 0), Gold=(0.25, 1), Chevron=(0.35, 1), Boot=(0.35, 0), 
 
 LEAN, LONG = 0.6, 36.0  # the stick: how far it leans from square in the fist toward the knuckles, how long ahead of it
 BODY = Folk(18.0, reach=23.4, hand=1.08, grip=1.2, lean=(LEAN, 0)); HIP = BODY.hip
+TIE = V(5.2, 0, HIP + 14.6), V(8.7, 0, HIP + 8.8), V(8.0, 0, HIP + 2.3)  # his tie, two bones: from the knot, its bend, its tip
 
 
 def sculpted():
@@ -28,6 +29,7 @@ def sculpted():
     body = shirt.body; band = lambda P: np.minimum(t.f['CapBand'](P), t.f['CapCrown'](P)); mid = HIP - 0.6
     F_, out = V(-1, 0, 0), lambda k: V(0, -k, 0); A = BODY.arm; lin = lambda a, b, n: np.linspace(a, b, n)
     tie = Laid(body, F_, lambda l: [bar([(30, 0, HIP + z) for z in ((14.8, 12, 9, 6, 4, 2.4) if l == 0 else (14.8, 9, 4, 2.4))], (0.9, 1.1, 1.4, 1.7, 1.75, 0.1) if l == 0 else (0.9, 1.4, 1.75, 0.1), (0, 1, 0))])
+    def tied(q): a, b = smooth(TIE[0][2] + 0.3, TIE[0][2] - 1.2, q[2]), smooth(TIE[1][2] + 1.2, TIE[1][2] - 1.2, q[2]); return dict(chest=1 - a, tieA=a) if b <= 0 else dict(tieA=1 - b, tieB=b)
     pocket = Laid(body, F_, lambda l: [bar([(30, k * 5.1, HIP + z) for z in lin(6.7, 11, 3)], 2.2, (0, 1, 0)) for k in (-1, 1)], 0.15)
     flap = Laid(body, F_, lambda l: [[[(30, k * 5.1 + y, HIP + z) for z in (9.9 - (0.7 if y == 0 else 0), 11.5)] for y in (-2.5, 0, 2.5)] for k in (-1, 1)], 0.4)
     board = Laid(shirt, V(0, 0, -1), lambda l: [bar([(-0.6, k * y, HIP + 40) for y in lin(5.2, 11.4, 4 if l == 0 else 2)], (2, 2, 1.9, 1.5) if l == 0 else 1.9, (1, 0, 0)) for k in (-1, 1)], 0.35)
@@ -50,7 +52,7 @@ def sculpted():
         ('Cuffs', 'Trim', cuffs, (220, 70, 0), R.cuffs, dict(h=0.2)),
         ('Collar', 'Trim', t.f['Collar'], (260, 80, 0), 'chest', dict(h=0.16, cuts=[(shirt.body, 0.2)])),
         ('Knot', 'Tie', t.f['TieKnot'], (50, 0, 0), 'chest', dict(h=0.2, cuts=[(shirt.body, 0.2)])),
-        ('Tie', 'Tie', tie, (9, 9, 9), T, {}), ('Pockets', 'Trim', pocket, (9, 0, 0), 'chest', {}), ('Flaps', 'Trim', flap, (9, 9, 0), 'chest', {}), ('Boards', 'Strap', board, (9, 9, 9), 'chest', {}), ('Star', 'Gold', star, (9, 9, 9), 'chest', {}),
+        ('Tie', 'Tie', tie, (9, 9, 9), tied, {}), ('Pockets', 'Trim', pocket, (9, 0, 0), 'chest', {}), ('Flaps', 'Trim', flap, (9, 9, 0), 'chest', {}), ('Boards', 'Strap', board, (9, 9, 9), 'chest', {}), ('Star', 'Gold', star, (9, 9, 9), 'chest', {}),
         ('StripeR', 'Stripe', stripes[0], (9, 9, 0), R.legs, {}), ('StripeL', 'Stripe', stripes[1], (9, 9, 0), R.legs, {}), ('ChevronsR', 'Chevron', chevron(-1), (9, 9, 9), R.top, {}), ('ChevronsL', 'Chevron', chevron(1), (9, 9, 9), R.top, {}),
         ('Belt', 'Belt', belt, (260, 90, 30), 'pelvis', dict(h=0.24, cuts=[(shirt.torso, 0.6)])),
         ('Buckle', 'Gold', t.f['BeltBuckle'], (90, 20, 8), 'pelvis', dict(h=0.14, cuts=[(belt, 0.05)])),
@@ -78,11 +80,17 @@ def build(level):
     return drawn(ROWS, {m: material(m, c, *SHINE.get(m, (0.8, 0)), glow=2.0 if m == 'Lamp' else 0) for m, c in MATS.items()}, level)
 
 
-BONES = BODY.skeleton()
+BONES = BODY.skeleton(tieA=('chest', TIE[0], TIE[1]), tieB=('tieA', TIE[1], TIE[2]))
 
 
 # --- the poses ---
-def pose(**k): return stand(BODY, BONES, **k)
+def pose(fly=0.0, flap=(0.0, 0.0), **k):
+    """fly: his tie off his chest and streaming back over his right shoulder (0: lying on his shirt); flap: how far each half of it is thrown up."""
+    P = stand(BODY, BONES, **k)
+    def worn(q): return sum(w * P.spot(b, q) for b, w in BODY.torso(q).items())
+    for b, lies, ends, way, face, up in (('tieA', TIE[0], TIE[1], V(-0.5, -1.0, 0.58), V(0.4, 0.1, 0.9), flap[0]), ('tieB', TIE[1], TIE[2], V(-0.95, -0.25, -0.12), V(0.1, -0.1, 1), flap[1])):
+        C = P.rot['chest']; flat_ = frame(worn(ends) - worn(lies), C @ X); out = frame(C @ (way + V(0, 0, up)), C @ face); d = lerp(flat_[:, 0], out[:, 0], fly); n = lerp(flat_[:, 1], out[:, 1], fly); P.set(b, frame(d, n) @ frame(ends - lies, X).T, unit(d) * (2.4 * fly if b == 'tieB' else 0))
+    return P
 
 
 STAND = dict(root=(0, 0, -0.5), hands=[(12, 15, 21), (6.4, -12.6, 17.6)], bars=[(0.62, 0.1, 0.78), (0.3, 0.3, 0.9)], elbows=[(-0.7, 0.9, -0.3), (-0.5, -1, 0)], feet=[(2.2, 0.4, 0, 0), (-2, -0.4, 0, 0)], lean=0.04, yaw=0.06, head=(0.02, -0.04, 0))
@@ -94,12 +102,25 @@ def idle(u):
     p['hands'] = [(12, 15 + 0.2 * b, 21 + 0.8 * c), (6.4, -12.6, 17.6 + 0.2 * c)]; p['bars'] = [(0.62 - 0.1 * c, 0.1, 0.78 + 0.1 * c), (0.3, 0.3, 0.9)]; return p
 
 
-HALF, STANCE = 11.5, 0.36  # his run: a cycle covers 2 * HALF / STANCE = 64
-def run(u):
+HALF, STANCE = 11.5, 0.36  # his walk, drawing back for a blow: a cycle covers 2 * HALF / STANCE = 64 (GuardModel.cs GuardWalk)
+def walk(u):
     p = dict(STAND); a = math.tau * (u + 0.07); s = math.cos(a)  # (s 1: the left foot ahead)
     p['feet'] = [step(u + STANCE / 2, HALF, 6.5, 0.75, STANCE), step(u + 0.5 + STANCE / 2, HALF, 6.5, 0.75, STANCE)]; p['root'] = (0, 0.6 * math.sin(a), -1.2 - 1.0 * math.cos(2 * a)); p['hips'] = (0.12, -0.2 * s, -0.04 * math.sin(a))
     p['lean'] = 0.24 + 0.03 * math.cos(2 * a); p['yaw'] = 0.2 * s; p['roll'] = 0.04 * math.sin(a); p['head'] = (0.05, 0, 0)
     p['hands'] = [(12.5 - 4 * s, 15.5, 22.5 - 1.4 * s + 0.6 * math.cos(2 * a)), (6 + 9 * s, -13.6 + 2 * s, 21 + 3.4 * s)]; p['bars'] = [(0.75, 0.14, 0.62), (0.75, 0.15, 0.6)]; p['elbows'] = [(-0.8, 0.8, -0.2), (-0.9, -0.7, -0.1)]; return p
+
+
+STRIDE, DOWN = 102.0, 0.24  # his run: the ground a cycle covers (GuardModel.cs GuardStride), and how much of it each foot is down for
+FOOT = [(0.0, (10.4, 0, -0.26)), (0.05, (10.4 - 0.05 * STRIDE, 0, 0)), (0.14, (10.4 - 0.14 * STRIDE, 0, 0.1)), (DOWN, (10.4 - DOWN * STRIDE, 0.4, 0.95)), (0.36, (-15.5, 7.8, 1.5)), (0.52, (-7.5, 12.6, 1.4)), (0.68, (5.5, 11.6, 0.6)), (0.82, (14.5, 7.4, -0.1)), (0.93, (14.2, 2.4, -0.34))]  # one foot's round: ahead, up, how far its toes point down
+PUMP = [(0.0, (15.0, 9.6, 29.5)), (0.16, (18.5, 6.8, 34.0)), (0.34, (10.5, 12.6, 26.0)), (0.5, (-1.0, 16.0, 18.5)), (0.64, (-4.0, 15.6, 18.5)), (0.82, (5.0, 14.6, 19.5))]  # his free fist's: up to his chin, down and out behind his hip
+def footed(u, wide): x, z, q = eased(u, FOOT); return (float(x), wide, max(0.0, float(z)), float(q))
+def run(u):
+    """Charging you down: bent into it, long heavy strides, his free fist pumping, the stick drawn back low at his side, jolting as he lands, his tie over his shoulder."""
+    p = dict(STAND); s = wave(u, 0.43); down = wave(u, 0.12); land = wave(2 * u, 0.1)  # (s 1: his left arm ahead; down 1: his weight on the left foot, -1 on the right; land 1: a boot coming down)
+    p['feet'] = [footed(u, -1.2), footed(u + 0.5, 1.2)]; p['root'] = (0.7 * wave(2 * u, 0.6), 1.0 * down, -1.3 - 1.9 * wave(2 * u, 0.22)); p['hips'] = (0.22, 0.26 * s, -0.08 * down); p['lean'] = 0.46 + 0.05 * wave(2 * u, 0.3); p['yaw'] = 0.06 - 0.32 * s; p['roll'] = 0.09 * down; p['head'] = (0.03 + 0.05 * wave(2 * u, 0.35), -0.05 * s, 0.05 * down)
+    f = eased(u + 0.23, PUMP); g = smooth(-6, 15, f[0]); p['hands'] = [(1.5 + 5.0 * s, 16.6 - 0.6 * s, 22.0 + 1.6 * s - 0.9 * wave(2 * u, 0.2)), tuple(f * V(1, -1, 1))]; p['bars'] = [(-0.62 + 0.16 * s, 0.34, 0.62 - 0.12 * land), tuple(lerp(V(0.75, 0.2, 0.55), V(-0.15, 0.35, 0.92), g))]
+    p['elbows'] = [(-1, 0.55, -0.15), tuple(lerp(V(-1, -0.3, -0.6), V(-0.35, -0.6, -1), g))]; p['shrug'] = ((-0.6 + 0.9 * s, 0, 0.3), tuple(lerp(V(-1.0, 0, -0.3), V(1.8, 0.4, 0.4), g)))
+    p['fly'] = 1.0; p['flap'] = (0.14 * wave(2 * u, 0.3), 0.08 + 0.3 * wave(2 * u, 0.48)); return p
 
 
 def swung(side, a, up, reach, high, turned, drive=0.0):
@@ -154,7 +175,7 @@ BATM = two((21, 0, 25), (0.95, 0.15, 0.02), gap=6, lean=0.3, yaw=0.1, root=(4, 0
 BATE = two((3, 13, 36), (-0.75, 0.45, 0.45), gap=6, lean=0.06, yaw=0.85, root=(3, 0, -2.6), feet=((9, 1, 0, 0), (-7, -1, 0, 0.7)), hips=(0.02, 0.4, 0))
 
 
-CLIPS = [('Idle', idle, 16, True), ('Run', run, 16, True), ('ReadyA', ready(-1), 2, False), ('ReadyB', ready(1), 2, False), ('WindA', wind(-1), 8, False), ('SwingA', swing(-1), 9, False), ('WindB', wind(1), 8, False), ('SwingB', swing(1), 9, False),
+CLIPS = [('Idle', idle, 16, True), ('Walk', walk, 16, True), ('Run', run, 24, True), ('ReadyA', ready(-1), 2, False), ('ReadyB', ready(1), 2, False), ('WindA', wind(-1), 8, False), ('SwingA', swing(-1), 9, False), ('WindB', wind(1), 8, False), ('SwingB', swing(1), 9, False),
     ('Raise', keys((0, rest), (0.6, RAISED), (1, COCKED)), 14, False), ('Smash', keys((0, COCKED), (1, DOWN, 'i')), 6, False),
     ('Stuck', keys((0, DOWN), (0.12, with_(DOWN, root=(3, 0, -4.4))), (0.3, TUG), (0.4, DOWN), (0.58, TUG), (0.68, DOWN), (0.88, TUG, 'o'), (1, OUT, 'o')), 30, False),
     ('BatWind', keys((0, rest), (0.45, BAT0), (0.8, BAT0), (1, BAT1)), 18, False), ('Bat', keys((0, BAT1), (0.4, BATM, 'i'), (1, BATE, 'o')), 10, False)]  # name, pose(0-1), frames, loops

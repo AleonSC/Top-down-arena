@@ -66,7 +66,7 @@ namespace Arena
         bool TgOn(Player p) => WpReady && TgHas(p);
 
         /// Its body is this file's: also asked while the effects catch up (TgShot), before the 3D pass begins and WpReady is true.
-        bool TgHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.TwinRifle && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool TgHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.TwinRifle && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         static float TgTime(TgState s, float now) => s.Start + (now - s.At) * s.Rate;
 

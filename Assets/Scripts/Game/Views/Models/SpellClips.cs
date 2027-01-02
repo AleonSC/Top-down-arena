@@ -31,9 +31,9 @@ namespace Arena
             // one arm stirring the sky round, then both hauled down and thrown open: the storm comes down with them (AeroaegisFxLook.cs)
             [AbilityId.Aeroaegis] = new CmSpell(CmEl.Wind, "h 0 8 12 40,.06 12 8 60,.12 2 20 61,.18 -6 10 61,.24 12 8 60,.32 16 12 26,.4 4 31 27,.8 4 30 28|l 0 10 -14 24,.12 8 -18 22,.24 8 -12 58,.32 16 -12 26,.4 4 -31 27,.8 4 -30 28|F 0 0,.24 0,.34 2,.8 2"
                 + "|w 0 0,.12 22,.24 -14,.34 0|c 0 1,.12 -1,.24 -2,.34 10,.8 7|n 0 -4,.24 -14,.34 26,.8 12|g .1 26,.24 22,.36 -6,.8 6|u .12 0,.22 6,.31 0|R .3 -7 9|L .3 7 -9|Q 0 .4,.06 1,.62 1,.85 0"),
-            // up on its toes, then both palms down on the floor
-            [AbilityId.FrostNova] = new CmSpell(CmEl.Ice, "H 0 10 14 38,.04 8 15 50,.11 20 10 6,.45 20 10 6|F 0 0,.05 1,.11 2|c 0 0,.04 -1.5,.11 9.5,.45 8.5|n 0 -2,.04 -12,.11 40,.45 34|g .04 14,.13 -8"
-                + "|R .05 5 7,.11 9 9|L .05 -4 -6,.11 -8 -8|Q 0 .3,.035 1,.36 1,.58 0"),
+            // drawn in tight, then thrown open as the ice breaks out of it (IceArmorLook.cs)
+            [AbilityId.IceArmor] = new CmSpell(CmEl.Ice, "H 0 12 6 28,.1 14 4 25,.28 14 4 24,.38 4 31 40,.62 5 30 34,.9 10 18 25|F 0 3,.28 3,.38 -1|c 0 3,.1 10,.28 11.5,.38 -1,.62 2,.9 2|n 0 10,.1 34,.28 42,.38 -16,.62 -8,.9 3|g .1 -18,.28 -24,.38 26,.9 4"
+                + "|R .34 -6 9|L .34 6 -9|Q 0 .5,.1 1,.7 1,1 0"),
             // wound up low on its left, the palm dragged right across the floor, then the whole wall heaved up with it (Core: FlameWall.cs, FlameTear and FlameUp)
             [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -14 20,.1 -2 -27 13,.16 4 -25 6,.34 25 -4 5,.42 22 2 8,.58 13 -9 56,.68 9 -12 62,1.05 9 -12 60,1.4 14 -14 24|h 0 8 14 22,.16 8 13 24,.34 -5 21 21,.58 -6 23 27,1.05 -5 22 26,1.4 8 14 22"
                 + "|B 0 0 2,.1 0 2,.34 0 2,.46 0 0,1.05 0 0,1.4 0 2|w 0 -10,.12 -46,.18 -44,.34 32,.44 30,.58 -6,1.05 -8,1.4 -4|n 0 8,.12 26,.34 42,.44 38,.58 -14,1.05 -11,1.4 5|c 0 3,.12 10,.34 12.5,.44 11,.58 -1,1.05 0,1.4 2"

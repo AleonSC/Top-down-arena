@@ -143,7 +143,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # MAPSTYLE=<0-2> (the map's dress: 1 Holo, the default; 0 old, 2 Blueprint; MapStyleLook.cs). MAPVIEW=<from>,<to>,<t> (the Map key's switch: 0 minimap, 1 full map, 2 off, t of the way; MapView.cs), MAPCYCLE=<s> (a scripted M, M, M for clip.sh); with EXPANDMAP=6 ZOOM=1.5.
 # TWINBLASTS=<loaded>,<hits toward the next> (the Twin Rifle with Blowbacks loaded; it firing or going off: ninja.sh fire:TwinRifle, alt:TwinRifle).
 # BALLISTA=<s since the cast> [BALLISTACAP=1 mastered] [BALLISTARIDE=<s>, -1 nobody] (the DPS Knight's Ballista played through the game, shot.sh x hud 1 6 1: falls 0-0.6, you climb on at 0.8 and fire a bolt every 0.9 s; use 0.3, 1, 3.2, 8.2; ShotBallista.cs).
-# DEPLOYTURRET=<s since the cast> [DEPLOYCAP=1 mastered] (the DPS Soldier's Deployable Turret played through the game, shot.sh x hud 1 6 1: drop 0-0.55, unfolds to 1.1, fires to 11.1 (spool full by ~2.3), overheats, blows at 11.9; use 0.3, 0.8, 3, 6, 10, 11.5, 12; FXOFF=1 plain; ShotDeployTurret.cs).
+# DEPLOYTURRET=<s since the cast> [DEPLOYCAP=1 mastered] (the DPS Soldier's Deployable Turret played through the game, shot.sh x hud 1 6 1: drop 0-0.55, unfolds to 1.1, fires to 21.1 (spool full by ~2.3), overheats, blows at 21.9; use 0.3, 0.8, 3, 9, 21.6, 22, 22.6; FXOFF=1 plain; ShotDeployTurret.cs).
 # CANNON=<s since the cast> [CANNONCAP=1 mastered] (the DPS Knight's Cannon Call played through the game, shot.sh x hud 1 6 1: flare 0.08-0.3, ball drops 0.35-1.25, slam at 1.25, crater to 4.25; use 0.2, 0.9, 1.15, 1.3, 1.5, 2.5; ShotCannonCall.cs).
 # THORNBLOOM=<s since the cast> [THORNCAP=1 mastered] (the DPS Hemomancer's Thorn Bloom played through the game, shot.sh x hud 1 6 1: needles fly 0-0.2, tendrils whip on to ~0.9; use 0.05, 0.15, 0.3, 0.5, 0.8; ShotThornBloom.cs).
 # BAMBOO=<s since the cast> [BAMBOOCAP=1 mastered] (the Tank Ninja's Bamboo Grove played through the game, ZOOM=2 shot.sh x hud 1 6 1: wind-up 0-0.35, rings burst 0.35-0.7, fence to 3.9; use 0.2, 0.42, 0.6, 1.0, 2.5; ShotBambooGrove.cs).
@@ -181,10 +181,10 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # JUGG=<s since cast> JUGGARMOR=<0-1> (the Tank Soldier's Juggernaut Suit: plates, armour bar, flak tracers; mode hud).
 # ARMORDROP=<s since the cast> [ARMORCAP=1] [ARMORHIT=<armor left>] (the Tank Soldier's Armor Drop: crate, vests, armor shell and bar; mode hud).
 # ROCKETDROP=<s since the cast> [ROCKETCAP=1] (the DPS Soldier's Rocket Drop: pod, launcher, rockets, blasts, fire; ShotRocketDrop.cs; ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1).
+# RHOUNDS=<s since the cast> [RHCAP=1] (the Healer Soldier's Rescue Hounds: the whistle, the pack on grunts and a brute, a hurt teammate, a downed one; ShotRescueHounds.cs; GPU=1 VIEW=3d ZOOM=2 shot.sh x hud 3 6 1).
 # NINJAGUN=<role>:<weapon>[,<role>:<weapon>] (the lobby's players as Ninjas, e.g. 0:0,1:0; VIEW=3d, mode lobby).
 # NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>] (gale: the Spirit Fan's Great Fan; and the robot weapons' Ram, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
 # FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>: stopped that long after the throw instead, the arm whip and empty hand] (the DPS Ninja's Dragon Fang Kunai: thrown through 13 grunts, stopped just after that many bites; ShotDragonFang.cs; ZOOM=1.25 CAMAT=760,450 shot.sh x hud 1 6 1).
-# FOAM=<s since the cast> [FOAMCAP=1] [FOAMFIZZ=1] (the Healer Soldier's Hazard Foam: sprayer, globs, a wall of foam soaking grunts' shots; ShotHazardFoam.cs; ZOOM=1.3 CAMAT=700,520 shot.sh x hud 1 6 3).
 # RITUAL=<s since the cast> [RITUALCAP=1] (the Tank Hemomancer's Blood Ritual: sigil, portal, imps; ShotBloodRitual.cs; ZOOM=1.4 CAMAT=700,440 shot.sh x hud 1 6 3).
 # BANNER=aegis|pilgrim|war [BANNERT=<s since the cast>] [BANNERCAP=1] (the Knight banner ultimates; ShotKnightBanners.cs; ZOOM=1.3 CAMAT=700,430 shot.sh x hud 1 6 3).
 # VORTEX=<s since cast> VXMASTERED=1 (the Tank Elementalist's Vortex: wind-up, storm, grunts swept round, shots swept away; mode hud; VortexLook.cs).

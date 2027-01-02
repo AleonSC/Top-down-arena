@@ -21,8 +21,8 @@ namespace Arena
                 case AbilityId.Aeroaegis:
                     CastAeroaegis(p, target, cap, pw);  // Aeroaegis.cs
                     break;
-                case AbilityId.FrostNova:
-                    CastFrostNova(p, cap);  // FrostNova.cs
+                case AbilityId.IceArmor:
+                    CastIceArmor(p, cap, pw);  // IceArmor.cs
                     break;
                 case AbilityId.FlameWall:
                     CastFlameWall(p, cap);  // FlameWall.cs
@@ -181,6 +181,7 @@ namespace Arena
 
         void TickMinions(float dt)
         {
+            TickHounds(dt);  // which Rescue Hound helps whom (RescueHounds.cs)
             TickLateLoot(dt);  // the last six bosses' legendaries (LateLoot.cs)
             // Summoner weapons keep their companions topped up; the totem staff plants totems.
             foreach (var p in Players.Values)
@@ -303,6 +304,11 @@ namespace Arena
                 {
                     if (m.Kind == MinionKind.BroodQueen ? TickBroodQueen(m, owner, dt) : TickBroodling(m, owner, dt))  // BroodQueen.cs
                         expired.Add(m);
+                    continue;
+                }
+                if (m.Kind == MinionKind.RescueHound)
+                {
+                    TickHound(m, owner, dt);  // RescueHounds.cs
                     continue;
                 }
                 if (m.Kind == MinionKind.BloodImp)

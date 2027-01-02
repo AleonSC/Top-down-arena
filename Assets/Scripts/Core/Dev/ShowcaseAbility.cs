@@ -121,8 +121,7 @@ namespace Arena
             { AbilityId.LiteralTank, new Demo { Near = 260f, On = Game.TankOn, Aim = Face(1.8f), Walk = (g, me, since) => since > 8f && since < 12f ? Ahead(260f) : (V2?)null } },  // it shells them, then drives over them
             { AbilityId.RocketDrop, new Demo { Near = 290f, On = Game.RocketOn, Seeks = true, Cast = At(70f), Aim = Face(1.2f),
                 Walk = (g, me, since) => Game.RocketOn(me) || since > Game.RocketWait ? (V2?)null : Ahead(70f) } },  // (step up to the pod for the launcher)
-            { AbilityId.HazardFoam, new Demo { Near = 220f, On = Game.FoamOn,
-                Aim = (g, me, since) => Ahead(130f) + new V2((float)Math.Sin(since * 1.1f) * 120f, 0f) } },  // a wall of it, side to side
+            { AbilityId.RescueHounds, new Demo { Near = 200f, See = 260f, Allies = true } },
             { AbilityId.TrojanHorse, new Demo { Near = 300f, On = Game.Riding, Seeks = true, Aim = Face(1.4f), Walk = Fetch((g, me) => ZonesOf(g, ZoneKind.TrojanHorse)),
                 Do = (Game g, Player me, float since, float dt, ref PlayerInput i) => { if (!Game.Riding(me) && since > 1.5f) g.HorseInteract(); } } },
             { AbilityId.Ballista, new Demo { Near = 260f } },
@@ -167,6 +166,7 @@ namespace Arena
             { AbilityId.ShadowClone, new Demo { Near = 220f } },
             { AbilityId.BloodShell, new Demo { Near = 220f } },
             { AbilityId.CeremonialArmor, new Demo { Near = 95f, See = 170f } },
+            { AbilityId.IceArmor, new Demo { Near = 150f, See = 190f, Every = 8f } },
             { AbilityId.SmokeBomb, new Demo { Near = 220f, Allies = true } },
             { AbilityId.AegisStandard, new Demo { Near = 220f, Allies = true } },
             { AbilityId.DragPylon, new Demo { Near = 180f } },

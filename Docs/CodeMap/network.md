@@ -1,0 +1,32 @@
+# Networking (Core)
+
+- `Pings.cs`: pings; a partial of `Session`
+- `HangoutGame.cs`, `Game/HangoutUi.cs`: **Practice, the Hangout mode**: `GameMode.Hangout`, the real match pinned between waves behind the lobby, `TickHangout` · Docs/Hangout.md · suite `hangoutmode`
+- `HangoutSpawners.cs`, `Game/HangoutSpawnerLook.cs`: the Hangout's twelve enemy spawners round the edges
+- `Defs.cs`, `Profile.WildcardUnlocked`, `Game/WildcardGearUi.cs`, `Upgrades.WildUlt`/`UltKitOf`: the Wildcard role · Docs/Wildcard.md
+- `Game/WildcardGearUi.cs`: the Wildcard's lobby gear: four slot cards and the pick window over the right column
+- `Maelstrom.cs`: the Maelstrom card: `BendToMaelstroms`, `MaelstromCatches`, `TickMaelstrom` · Docs/MoveSwaps.md · suite `maelstrom`
+- `Grapple.cs`, `Game/GrappleLook.cs`: the Grapple card: `LocalGrapple` from `LocalDodge` sends `WeaponAlt.Grapple`, `HostGrapple` marches the hook along the aim · Docs/MoveSwaps.md · suite `grapple`
+- `MoveSwaps.cs`, `Game/MoveSwapsLook.cs`, `Tools/Preview/ShotMoveSwaps.cs`, `Tools/SimTest/Tests/MoveSwaps.cs`: move swap cards: Very Rare cards that replace the Dodge or the Parry · Docs/MoveSwaps.md · suite `moveswaps`
+- `Dodge.cs`: the Dodge, everyone's tiny dash with invulnerability and its hold-to-sprint
+- `PerfectDodge.cs`: the perfect dodge: `OpenDodgeWindow` from `Dodge.cs`, `DodgedShot`/`DodgedStrike`/`DodgedCone` where a hit would have landed · Docs/SkillRewards.md
+- `CounterHits.cs`: counter hits: `WindingUp`, `CounterHit` from `HurtEnemy`, `CancelAttack`
+- `Flow.cs`: Flow, the 0-100 bar behind the score multiplier and the run's timing counts
+- `BossGrades.cs`: each player's grade for a boss fight, kept in `RunStats.Grades`, the wave report and the profile's best
+- `Game/SkillLook.cs`, `Game/SkillSoundBank.cs`: how they look and sound: the perfect dodge's split afterimage, the counter's burst, the open mark, PERFECT / COUNTER
+- `Graze.cs`, `Game/GrazeLook.cs`, `Game/GrazeSoundBank.cs`: Graze, an enemy shot skimming past a player charges their ultimate by `GrazeUltCut`
+- `Session.cs`: host/join, lobby, **`Msg` enum**, **`ProtocolVersion`** and **`IdsHash`** · Docs/ProtocolHistory.md
+- `Net.cs`: `NetPeer`, length-prefixed TCP; sends queue per peer and go out on a worker
+- `Rejoin.cs`: rejoining a run in progress: `Game.Away` / `Session.AwayEntries`, `TryRejoin`, `Msg.Rejoin` · suite `mpready`
+- `NetWire.cs`: a connection that isn't a socket: `NetPeer.Join(wire)` / `Accept(wire)` run the usual framing, queue and timeouts over it · suite `steamwire`
+- `Game/SteamLine.cs`, `Game/SteamUi.cs`: playing with Steam friends: the library, friends, `Invite`, `Asked`, `OpenRoom`, `Call`, the wires, the status
+- `Presence.cs`: the status Steam friends read: the mode and wave
+- `Game/GameTitle.cs`, `../Editor/GameIcon.cs`, `Tools/Icon/icon.py`: the game's name on the window and its icon
+- `PortMap.cs`: hosting over the internet: asks the router to forward the port and for the public address
+- `LagStats.cs`, `LagNet.cs`, `Game/LagChartUi.cs`: the lag chart: `LagStats`, `Game.TickLag`, the overlay · Docs/LagChart.md
+- `PerfRecorder.cs`, `PerfCompare.cs`, `Game/PerfReportUi.cs`, `Game/PerfPickUi.cs`: the performance report: `PerfRecorder`, the timers in `ArenaApp.Update/FixedUpdate/OnGUI`, the REC pill · Docs/PerfReport.md
+- `GameNet.cs`, `NetSync.cs`: all snapshot and input serialisation; `ZeroRuns` packs the snapshot, an enemy is a flag word and its non-zero fields
+- `NetSmooth.cs`: a guest's enemies between snapshots: each enemy's last `NetKeep` positions with the host clock · suite `netsmooth`
+- `NetWriter.cs`: `NetWriter`, the BinaryWriter of every message, snapshot and save, and `ZeroRuns`
+- `RunTimeline.cs`: Records > Recent runs data: `RunTimeline`, `RunTimelineStore`, and the `Game` sampler
+- `RunBreakdown.cs`: the Tier 2 run breakdowns: `RunBreakdown`, on `RunStats.Br` · Docs/RecentRuns.md

@@ -46,7 +46,6 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Flame Wall | (reworked since, below) |  |  |  |  |  |
 | Flash Fire | 0 / 2 | 28 / 23 | 30°, 8° | 10 |  |  |
 | Flood (before its rework) | 0 / 0 | 0 / 39 | 34°, 4° | 10 |  |  |
-| Frost Nova | 0 / 0 | 0 / 34 | 40°, 4° | 9 |  |  |
 | Gale Wall | 0 / 2 | 23 / 23 | 20°, 8° | 8 |  |  |
 | Glacial Tomb | 0 / 0 | 0 / 48 | 34°, 4° | 9 | 7 |  |
 | Gust Gate | 0 / 2 | 21 / 22 | 18°, 20° | 5 |  |  |
@@ -87,8 +86,9 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Storm Hammer | reworked since: a clip for each throw and the slam (`StormHammerRework.md`) |
 | Aeroaegis | (reworked, `AeroaegisRework.md`) one arm stirs the sky round, then both haul the storm down and throw it open |
 | Water Ward, Eye of Calm | spins on the spot, once and twice |
+| Ice Armor | curled in tight, then thrown open as the ice breaks out (`IceArmor.md`) |
 | Flood | reworked since: a leap, both fists driven into the floor, then the water hauled up out of it (`FloodRework.md`) |
-| Frost Nova, Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
+| Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
 | Flame Wall | reworked since: wound up low, the palm dragged across the floor, then the whole wall heaved up with it (`FlameWallRework.md`) |
 | Gust Gate | a ring drawn in the air with the left hand |
 | Healing Rain, Lumen Ward, Sanctum, Static Bubble | arms to the sky |

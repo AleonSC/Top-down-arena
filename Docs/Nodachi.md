@@ -18,7 +18,7 @@ Status: built; reworked Jan 1 (four-step chains, a move on the stance change: `D
 | Mamori | Kasumi-zuki | Suriage | Tsuka-ate | Issen ◆ | Ebb |
 
 Ebb and Surge each have a 5 s cooldown (`Game.NodChangeCd`); in between, Alt only changes stance.
-Numbers are in README.md (Ninja weapons table) and `Core/NodachiMotion.cs`.
+Numbers are in `Docs/Reference.md` and `Core/NodachiMotion.cs`.
 
 ## How it flows
 
@@ -26,7 +26,8 @@ Each step's first wind-up eases from wherever the blade was, its strikes play fr
 stance's ready pose (Arashi low and trailing behind, Mamori's point at their eyes). The Storm chain is ordered so each step starts
 near where the last ended: Hikizuri rips up to the left where Kesagiri starts, Kesagiri ends right where Tatsumaki winds back, and
 Kabuto-wari lifts off out of its last turn. Ebb ends with the point up in Mamori, Surge with the blade where Arashi's next step takes it.
-In the 3D view the blade leaves its own wake (`Game/NodachiFxLook.cs`), and each step has its own body pose (`NjFire`, NinjaMoves.cs).
+In the 3D view the blade leaves its own wake (`Game/NodachiFxLook.cs`), and each step has its own body pose (`NjFire`, NinjaMoves.cs). The blade's line is moved off the
+player's middle there (`NodFrom`, NodachiLook.cs), so the hilt and the hands go round the body and not through it; the hits stay where they are.
 
 ## Sounds
 

@@ -55,9 +55,11 @@ static partial class Program
             foreach (var p in g.Players.Values) { p.Hp = p.MaxHp; p.Downed = false; p.Pos = at + new V2(off, 0f); }
             foreach (var e in asleep) if (e.Dormant) e.Pos = at;
         };
-        room.Unseen = false; g.Expanded[CoreBoxes] = room;  // (a struct: put it back)
-        Run(s, dt, 1.5f, null, holdAt(reach + 120f));
-        Check(plain.All(e => !e.Dormant) && asleep.All(e => e.Dormant), "with the room seen the plain sleepers wake but the asleep ones sleep on outside their radius (" + plain.Count(e => !e.Dormant) + " woke, " + asleep.Count(e => e.Dormant) + " asleep, room unseen " + room.Unseen + ")");
+        // (a look at a plain sleeper from close, as far from the asleep ones as it goes: that wakes the plain ones only)
+        var look = Enumerable.Range(0, 16).Select(k => plain[0].Pos + V2.FromAngle(k * MathX.Tau / 16f) * 150f)
+            .Where(q => !RoomFog.Blocked(g.CurrentWorld, q, plain[0].Pos)).OrderByDescending(q => q.DistanceTo(at)).First();
+        Run(s, dt, 1.5f, null, () => { holdAt(0f)(); foreach (var p in g.Players.Values) p.Pos = look; });
+        Check(look.DistanceTo(at) > reach && plain.All(e => !e.Dormant) && asleep.All(e => e.Dormant), "looked at from close the plain sleepers wake but the asleep ones sleep on outside their radius (" + plain.Count(e => !e.Dormant) + " woke, " + asleep.Count(e => e.Dormant) + " asleep)");
         var hurt = typeof(Game).GetMethod("HurtEnemy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         hurt.Invoke(g, new object[] { asleep[1], 1f, g.Players.Keys.First() });
         Check(asleep.All(e => !e.Dormant), "a hit on one wakes its whole asleep group, outside the radius too");

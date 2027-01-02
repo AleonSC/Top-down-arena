@@ -23,7 +23,7 @@ static partial class Shot {
       typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
       me.Role = (Role)Enum.Parse(typeof(Role), who[0]); me.Def = Defs.Get(me.Role); me.Weapon = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), who[1])); me.Kit = me.Weapon.Kit;
       V2 home = new V2(620f, 420f); float near = zoom * Defs.Get(Role.Tank).BodyR / me.Def.BodyR; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = face; me.FireCd = 0f; me.DrawT = 0f; me.DbReload = 0f; me.DbUsed = 0; me.GlReload = 0f; me.TwinReload = 0f; me.TwinShots = 0; me.RevFanReload = 0f; me.InvulnT = 0f;
-      me.TauntT = me.BarrierT = me.BarrierHp = me.UltT = me.TankT = me.DomeT = me.JuggT = me.JuggArmor = me.FoamT = me.AdrenalineT = me.OverdriveT = me.DashT = 0f;
+      me.TauntT = me.BarrierT = me.BarrierHp = me.UltT = me.TankT = me.DomeT = me.JuggT = me.JuggArmor = me.AdrenalineT = me.OverdriveT = me.DashT = 0f;
       var far = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, new V2(1500f, 80f), 0f, 0, false });
       int total = scene == "still" ? 1 : scene == "ready" ? 240 : scene == "run" ? 100 : scene == "fire" ? 150 : scene == "movefire" ? 120 : scene == "runfire" ? 200 : scene == "reload" ? 200 : scene == "dodge" ? 90 : 110, n = 0, lead = scene == "run" || scene == "movefire" ? 60 : 40;
       total = (int)own("total", num("SDTOTAL", total)); int only = (int)own("at", -1f); if (only >= 0) total = only + 1;

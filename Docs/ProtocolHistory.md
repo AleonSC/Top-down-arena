@@ -5,6 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 686: Rescue Hounds in Hazard Foam's place: `FoamT` and `FoamTank` are gone from the player's snapshot (a dog is a minion, with what it does in `Stacks`, `Wind` and `LinkTo`).
+- 685: Ice Armor (Core/IceArmor.cs, `SyncIceArmor`): `IceT`, `IceHp` and `IceMax` (floats) before the Juggernaut Suit's fields.
 - 684: a room's own roll of what it holds (`ExpansionRoom.Roll`, byte) after `Guards` in the room list, so a spot of the map holds another room in another run.
 - 683: the Blood Wall's rework (Core/Abilities/Hemomancer/BloodWall.cs): `BloodWallOn` and `BloodWallClock` are gone from the player's snapshot; a wall is one zone.
 - 682: the Calling weapons' Alts (Core/CallingAlts.cs, `SyncCallingAlt`): `CallT` (float, s into the move) and `CallTo` (position) after `FfeT`.

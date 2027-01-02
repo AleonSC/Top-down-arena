@@ -50,7 +50,7 @@ namespace Arena
             [AbilityId.HoneyRaid] = "HoneyBee", [AbilityId.HundredPaperCranes] = "WeaponsThrown", [AbilityId.JuggernautSuit] = "JuggPlate",
             [AbilityId.LastStand] = "ShieldPlate", [AbilityId.Legion] = "Wolf", [AbilityId.LightningRod] = "ThunderRod", [AbilityId.MammothFall] = "Mammoth", [AbilityId.PillMortar] = "Gadgets",
             [AbilityId.MendingWeb] = "MendingSpider", [AbilityId.MeteorCall] = "Meteor", [AbilityId.OctopusFamiliar] = "Octopus",
-            [AbilityId.RockGloves] = "RockGlove", [AbilityId.RocketDrop] = "RocketPod", [AbilityId.RodCage] = "StormRod",
+            [AbilityId.RescueHounds] = "RescueHound", [AbilityId.RockGloves] = "RockGlove", [AbilityId.RocketDrop] = "RocketPod", [AbilityId.RodCage] = "StormRod",
             [AbilityId.RodentMinigun] = "Mouse Rat Hamster RodentPortal", [AbilityId.RunicArray] = "SpectralBlade",
             [AbilityId.SacrificialRitual] = "RiteReaper", [AbilityId.SafeRoom] = "Gadgets", [AbilityId.ScytheThrow] = "Scythes",
             [AbilityId.SenbonSeekers] = "WeaponsThrown", [AbilityId.ShieldWall] = "ShieldPlate", [AbilityId.SleepyCat] = "SleepyCat SleepyCatNap",

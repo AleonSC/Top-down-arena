@@ -60,7 +60,9 @@ namespace Arena
             if (age >= Game.DtDeploy)
             {
                 float frac = Mathf.Clamp01((end - age) / (end - Game.DtDeploy));
-                IndRing(c, 58f, 4f, new Rgba(1f, 1f, 1f, 0.08f), 4f, ink, frac, 40, -MathX.Pi * 0.5f);
+                IndLow(c, 62f, 1.2f, 0f, MathX.Tau, 0.3f, 0.5f, ink.WithAlpha(0.25f), ink.WithAlpha(0.25f));  // (its time left: a thin line of light on the floor)
+                if (frac > 0f)
+                    IndLow(c, 62f, 2.6f, -MathX.Pi * 0.5f, MathX.Tau * frac, 0.6f, 1.2f, ink, ink);
             }
             if (MsThingBegin(v.Z.Id, c, 0f, 1f, DtGold, 60f, FormPose(t), 1f, 0.45f * v.HitT / 0.12f))
             {
@@ -68,7 +70,7 @@ namespace Arena
                     BmDeployTurret(v, u, ink);
                 MsThingEnd();
             }
-            if (v.Flash > 0f || Juicy && v.Heat > 0.35f)
+            if (!DtSolid && (v.Flash > 0f || Juicy && v.Heat > 0.35f))  // (else DtDraw, DeployTurret3D.cs)
             {
                 float hk = Mathf.Max(0f, (v.Heat - 0.35f) * 0.5f), fl = v.Flash / 0.07f;
                 V2 tip = HeliPt(c, f, s, 1f, 54f - v.Rec[v.Side] * 6f, v.Side == 0 ? -8f : 8f);
@@ -102,10 +104,16 @@ namespace Arena
             bmHot = ink;
             BmHang("ring", BmBone.Root);
             float up = Mathf.Clamp01(u * 1.4f - 0.4f), k = Mathf.Lerp(0.6f, 1f, up);
+            float kick = v.Rec[0] + v.Rec[1], dying = v.Age >= v.FireEnd ? 0.6f + 0.4f * Mathf.Sin(v.Age * 45f) : 0f;
             var gun = BmBone.Root.Turn(Vector3.zero, 0f, -v.Aim, 0f, V3(0f, 0f, -9f * (1f - up)));
+            gun.O += gun.X * (-0.9f * kick);
             bmHot = default(Rgba);
+            bmTint = Rgba.White.Mix(new Rgba(2.3f, 0.72f, 0.42f), dying);  // (overheating, all of it glows)
             BmHang("gun", gun, 0f, k);
             Rgba hot = DtDark.Mix(DtHeat(v.Heat), Mathf.Clamp01(v.Heat * 3f));
+            bmHot = hot;
+            BmHang("fins", gun, 0f, k);
+            bmHot = default(Rgba);
             for (int g = 0; g < 2; g++)
             {
                 var b = gun;
@@ -114,11 +122,6 @@ namespace Arena
                 bmHot = hot;
                 BmHang("heat", b, 0f, k);
                 bmHot = default(Rgba);
-                if (g == v.Side && v.Flash > 0f)
-                {
-                    b.O = b.At(V3(44f, 0f, 0f));
-                    BmHang("flash", b.Turn(Vector3.zero, 0f, 0f, v.Flash * 90f), 2f, 0.6f + 1.1f * v.Flash / 0.07f);
-                }
             }
         }
 
@@ -286,21 +289,12 @@ namespace Arena
                 {
                     var pod = BmBone.Root.Turn(Vector3.zero, 0.36f * (1f - q * q));
                     AbRocketPod(pod, 0f);
-                    var fire = pod;
-                    fire.O = pod.At(V3(0f, 0f, 22f));
-                    BmHang("burn", fire.Turn(Vector3.zero, 0f, t * 9f), 0f, 1.5f + 0.12f * Mathf.Sin(t * 60f));
                 }
                 MsThingEnd();
             }
             if (!fxOn)
                 return;
-            EfBegin(at, up);
-            for (int i = 1; i <= 6; i++)  // the re-entry trail
-            {
-                V2 p = at + new V2(-i * 8f, 0f);
-                EfPuff(p, up + 58f + i * 17f, 15f - i * 1.2f, RdOrange.Mix(RdSmoke, 0.25f + i / 8f).WithAlpha(0.42f * (1f - i / 7f)));
-            }
-            EfEnd();
+            RdFallFire(z, at, up, q, t);  // (RocketDropFx.cs)
             PvFloor();
         }
 
@@ -351,6 +345,7 @@ namespace Arena
                 }
                 MsThingEnd();
             }
+            RdLaunch(p, at, unit);  // (RocketDropFx.cs)
             FormDone(at, mode);
         }
 

@@ -88,8 +88,8 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Aeroaegis | Tank | effect | - |
 | Flame Wall | Tank | effect | - |
 | Flood | Tank | effect | - |
-| Frost Nova | Tank | effect | - |
 | Glacial Tomb (ult) | Tank | effect | - |
+| Ice Armor | Tank | new | `IceArmor` |
 | Lightning Rod (ult) | Tank | its own (`Docs/LightningRodRework.md`) | `ThunderRod` |
 | Stone Colossus (ult) | Tank | built in code | `StoneColossus` |
 | Vortex (ult) | Tank | effect | - |
@@ -224,7 +224,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Decoy Dummy | Healer | built in code | `DecoyDummy` |
 | Pill Mortar | Healer | flat drawing | `Gadgets` |
 | Field Hospital (ult) | Healer | flat drawing | `Shrine` (its shrine; the cell is light) |
-| Hazard Foam (ult) | Healer | effect | - |
+| Rescue Hounds (ult) | Healer | new | `RescueHound` |
 | Lifeline (ult) | Healer | effect | - |
 | Mend Pulse | Healer | effect | - |
 | Supply Drop (ult) | Healer | flat drawing | `SupplyCrate` |
@@ -234,7 +234,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Deployable Turret (ult) | DPS | flat drawing | `DeployTurret` |
 | Orbital Laser (ult) | DPS | effect | - |
 | Poison Dart | DPS | effect | - |
-| Rocket Drop (ult) | DPS | flat drawing | `RocketPod` |
+| Rocket Drop (ult) | DPS | flat drawing | `RocketPod` (with the rocket in flight; its fire is `RocketDropFx.cs`) |
 | Tactical Vest | DPS | flat drawing | `Gadgets` (three) |
 
 ### Summoner (24)

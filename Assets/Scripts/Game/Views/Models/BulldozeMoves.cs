@@ -60,7 +60,7 @@ namespace Arena
 
         /// In one of the charges, its whole body this file's.
         bool DzOn(Player p) => WpReady && fxOn && !PwLone && game != null && p != null && p.Kit == Kit.Soldier && p.Weapon != null && DzGun(p.Weapon.Id) && !p.Downed && !IsChicken(p)
-            && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p) && !DzOf(p).Over;
+            && !Game.RocketOn(p) && !Game.TankOn(p) && !DzOf(p).Over;
 
         DzState DzOf(Player p)
         {
@@ -172,8 +172,8 @@ namespace Arena
         // --- The figure ----------------------------------------------------------------------------------------------------------
 
         /// The whole Soldier in a charge, or raising its cover (RampartMoves.cs): the figure in the pose `v`, its gun in the right hand (PvSoldier3D), or on its
-        /// back and what `hs` has in its hands.
-        bool DzSoldier(Player p, float r, float t, Rgba col, float[] v, MdcState hs = null)
+        /// back and what `hs` has in its hands (`slung`: nothing of his own, the Deployable Turret's grips).
+        bool DzSoldier(Player p, float r, float t, Rgba col, float[] v, MdcState hs = null, bool slung = false)
         {
             EngFrame(p.Disp, p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             if (!PvModelBegin(mO))
@@ -192,20 +192,21 @@ namespace Arena
                 lh = body.L + Vector3.ClampMagnitude(lh - body.L, 27f);
             }
             mU = unit * MsHeroU;
-            heroRodR = hs != null ? new Vector3(0.3f, 0f, 0.95f) : way; heroRodL = id == WeaponId.TwinPistols ? way : new Vector3(0.3f, 0f, 0.95f); heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero;
+            heroRodR = hs != null || slung ? new Vector3(0.3f, 0f, 0.95f) : way; heroRodL = id == WeaponId.TwinPistols && !slung ? way : new Vector3(0.3f, 0f, 0.95f); heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero;
             sdOn = false; sdMoveNow = null;
             HaGun(body, 0f, ref rh, ref lh);  // (nor in its own body: HeroArms.cs)
             MsHero(p, role, rh, lh, true, true, t);
             heroRodL = heroRodR = Vector3.right;
             msGloss = 0.7f; m3Bias = 0f;
             if (hs != null)
-            {
                 MdcHeld(p, hs, rh, lh);
+            if (hs != null || slung)
+            {
                 rh = MdcSling; lh = MdcSlingL;
             }
             mU = unit * M3Scale;
             sdPose = new SdPose { R = rh, L = lh, Yaw = v[KtBlade] * Mathf.Deg2Rad, Pitch = v[KtBlade + 1] * Mathf.Deg2Rad, YawL = v[KtBlade] * Mathf.Deg2Rad, PitchL = v[KtBlade + 1] * Mathf.Deg2Rad };
-            if (hs != null)
+            if (hs != null || slung)
             {
                 sdPose.Yaw = MdcSlingYaw; sdPose.Pitch = MdcSlingPitch; sdPose.YawL = -MdcSlingYaw; sdPose.PitchL = MdcSlingPitch;
             }

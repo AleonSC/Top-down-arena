@@ -57,7 +57,7 @@ static partial class Program
         // a weapon that shoves, for real
         float hp = boss.Hp;
         me.Pos = new V2(440f, 450f);
-        int blown = RockPlay(r, 1.5f, f => new PlayerInput { AimAt = at, Fire = true }, f => { boss.Pos = at; boss.FireT = 99f; });
+        int blown = RockPlay(r, 1.5f, f => new PlayerInput { AimAt = at, Fire = f % 50 < 3 }, f => { boss.Pos = at; boss.FireT = 99f; });  // taps: it fires when let go
         Check(blown > 0 && boss.Hp < hp, "the Air Cannon's blasts rock it (" + blown + ")");
 
         // the abilities that push: Roar's three waves, Shockwave's one

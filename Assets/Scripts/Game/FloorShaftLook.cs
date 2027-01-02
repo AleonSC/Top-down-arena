@@ -7,7 +7,7 @@ namespace Arena
     ///                      then they fold out, the front one a ramp the squad comes out over; empty, they fold shut and sink. Shot closed, they blow off.
     ///   the Data Well      a Data Gate (ChallengeLook.cs): a glass floor over a deep shaft with rows of data running round its wall, in a collar of steel blocks
     ///                      whose lamps are the countdown. Locked: grey blades shut over it, a padlock on top. Reduced effects: nothing runs or flies.
-    /// Top-down keeps its flat drawings of both. Preview: Tools/Preview/portalclip.py (HANDOFF §3).
+    /// Top-down keeps its flat drawings of both. Preview: Tools/Preview/portalclip.py (Docs/PreviewTools.md).
     public partial class ArenaApp
     {
         const int HatchSlots = 200, SealSlots = 2700, WellSlot = 3000;  // (the kit's ids for their things: BsBegin's slots, past the boss gate's)

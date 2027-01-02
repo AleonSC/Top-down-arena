@@ -32,7 +32,7 @@ namespace Arena
         /// Has this file's mount on its shoulder (not the view from above's: SoldierCallingsLook.cs).
         bool MtHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Kit == Kit.Soldier && !p.Downed && !PwLone && (Game.CallingNow(p) == CallingId.FlakMount || Game.CallingNow(p) == CallingId.LifelineTether || Game.CallingNow(p) == CallingId.ShoulderMinigun);
 
-        bool MtFigure(Player p) => MtHas(p) && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool MtFigure(Player p) => MtHas(p) && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         CwMount MtOf(Player p)
         {

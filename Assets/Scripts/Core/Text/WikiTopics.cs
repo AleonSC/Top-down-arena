@@ -42,13 +42,13 @@ namespace Arena
             new Topic("Downed", "At 0 health you go down; a teammate can revive you."),
         };
 
-        /// Status effects on enemies (Enemy's timers in Entities.cs; the replicated flags are what the eyedropper's tag lists).
+        /// Status effects on enemies (Enemy's timers in Enemy.cs; the replicated flags are what the eyedropper's tag lists).
         public static readonly Topic[] Statuses =
         {
             new Topic("Slowed", "Moves slower for a while, from anything that slows (wind, honey, gas, ink, ice...). Only the strongest slow counts; the next-strongest takes over when it ends. It never builds to a freeze. Heavy enemies and bosses are too heavy to slow down. On you: honey puddles and some attacks slow you too."),
             new Topic("Burning", "On fire (the Flamethrower, the Fireball, Flash Fire, Flame Wall, Incendiary Rounds, burning ground): takes damage every second until it burns out."),
             new Topic("Bleeding", "The shared bleed (claws, Sanguine Orb, the Needle Swarm, Vein Rush, Arterial Spray): damage over time. Bleed stacks go up to five from any source; a Needle Swarm cut that fills them bursts it. On you: a Rioter's bottle cut bleeds you for a while."),
-            new Topic("Chilled", "Ice only. Every ice attack (Frost Lance, Frost Nova, Blizzard, Cryo Rounds, Ice Shards, Wind Chill) slows it and adds a chill; steady ice adds one a second at most. The third chill freezes it, and the freeze lifts the slow. Bosses are only slowed."),
+            new Topic("Chilled", "Ice only. Every ice attack (Frost Lance, Ice Armor, Blizzard, Cryo Rounds, Ice Shards, Wind Chill) slows it and adds a chill; steady ice adds one a second at most. The third chill freezes it, and the freeze lifts the slow. Bosses are only slowed."),
             new Topic("Frozen", "Encased in ice (Glacial Tomb, Blood Freeze, a third chill): can't move or shoot. It melts into 6 s of wet."),
             new Topic("Wet", "Soaked by water (Tsunami, the Water Gun, Waterball, Flood, Water Ward, the Nimbus, Healing Rain, Bullet Rain): slowed, and lightning arcs to it."),
             new Topic("Charged", "Hit by lightning (Arc Lightning, Storm Hammer, Static Shock, the Nimbus, Arc Knuckles, EMP, Shock Grenades...): charged for 4 s. Alone it does nothing; wet and charged, it shorts out: constant damage, and every 2.5 s an arc to the three enemies nearest it."),
@@ -64,7 +64,7 @@ namespace Arena
             new Topic("Suppressed", "The Riot Repeater's suppression: it shoots slower while it lasts."),
         };
 
-        /// Status effects only players get (shown on a player under the eyedropper; Player's timers in Entities.cs).
+        /// Status effects only players get (shown on a player under the eyedropper; Player's timers in Player.cs).
         public static readonly Topic[] PlayerStatuses =
         {
             new Topic("Swallowed", "Inside the Devourer (its Inhale): hidden for 3 s, taking 10 damage a second; allies' hits on it do double, and 300 of them spit you out early.", "The Devourer"),

@@ -5,6 +5,8 @@ namespace Arena
 {
     /// The Air Cannon (the Soldier Healer's first weapon, WeaponId.AirCannon): a cone blast that shoves enemies
     /// away, does a little damage, and knocks tiny health orbs loose from what it hits.
+    /// Fire is a charge weapon's (WeaponDef.Charge; Weapons.cs): a tap is that blast; held, it charges (AirFullDraw), and let go it hits harder, shoves harder and
+    /// reaches further (AirPower), up to AirDmgFull, AirPushFull and AirReachFull. Its orbs and meter go up by AirYieldFull, so charging earns as much of them a second as tapping.
     /// Alt (the weapon-action key), the Undertow (Docs/Mockups/repulsion-pull.html, option B): every blast fills the Undertow
     /// meter by RepelGain(enemies hit), more per enemy the more it hits at once. Hold Alt (at least RepelPullMin in the meter)
     /// and a current fills a narrower, longer cone, dragging enemies toward you at RepelPullSpeed (stopping RepelPullStop in
@@ -17,13 +19,13 @@ namespace Arena
         static WeaponDef AirCannonDef() => new WeaponDef
         {
             Damage = 9f, FireInterval = 0.7f, Reach = 240f,
-            Id = WeaponId.AirCannon, Cone = true, BotAltHold = true, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0, Sound = Sfx.ShotRepulse,
+            Id = WeaponId.AirCannon, Cone = true, Charge = true, BotAltHold = true, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0, Sound = Sfx.ShotRepulse,
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireAirCannon(p, aim, dmg, extra),
-            Range = (g, p, w, x) => p.Def.BodyR + w.Reach * AreaMult(p) * PierceReach(p),
+            Range = (g, p, w, x) => p.Def.BodyR + w.Reach * AreaMult(p) * PierceReach(p) * AirReach(g.LiveDraw(p)),
             BotAlt = AirCannonBotAlt,
             Mods = WeaponMods.Say(ModId.Homing, "the blast 15% narrower, and 10% stronger (damage and push) per stack, instead of bending shots"),
             Name = "Air Cannon",
-            Desc = "Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.\n\nAlternative Fire: Hold to pull enemies in.",
+            Desc = "Primary Fire: Tap to blast enemies away in a cone and knock health orbs loose. Hold to charge a harder blast, let go to fire.\n\nAlternative Fire: Hold to pull enemies in.",
             ExtraDesc = "+20° wider blast, +2 damage and a harder push",
         };
 
@@ -55,6 +57,14 @@ namespace Arena
         public const float RepelPullSelfSlow = 0.75f;
         public const float RepelHumEvery = 0.7f;                                              // the hum (Sfx.SpellPullHum) repeats this often while pulling                                         // your speed while pulling
 
+        public const float AirBoomFrom = 0.6f;     // from this charge the blast has a boom under it
+        public const float AirFullDraw = 1.1f;     // s held to a full charge (fire-rate upgrades shorten it)
+        public const float AirDmgFull = 2.5f, AirPushFull = 1.75f, AirReachFull = 1.25f, AirYieldFull = 1.6f;  // a full charge's damage, push, reach, and orbs and meter, times a tap's
+
+        /// How much of a full charge's extra a blast charged `c` (0 a tap, 1 full) has: most of it comes late, so a half charge isn't the better deal.
+        public static float AirPower(float c) => MathX.Clamp01(c) * MathX.Clamp01(c);
+        public static float AirReach(float c) => 1f + (AirReachFull - 1f) * AirPower(c);
+
         /// How much a blast that hits `n` enemies adds to the Undertow meter: 5, 13, 24, 38, 55, 75...
         public static float RepelGain(int n)
         {
@@ -68,10 +78,13 @@ namespace Arena
         {
             var w = p.Weapon;
             // Homing Rounds condense the blast: narrower, and harder hitting and pushing (Combat.cs, ConeNarrow / ConeFocus).
-            float reach = w.Reach * AreaMult(p) * PierceReach(p), half = (RepelHalfArc + RepelArcPerExtra * extra) * ConeNarrow(p);
-            float hit = (w.Damage + RepelDmgPerExtra * extra) * dmg * ConeFocus(p), push = (RepelPush + RepelPushPerExtra * extra) * ConeFocus(p);
+            float c = BowCharge(p, p.BowShotDraw), more = AirPower(c), yield = 1f + (AirYieldFull - 1f) * more;
+            float reach = w.Reach * AreaMult(p) * PierceReach(p) * AirReach(c), half = (RepelHalfArc + RepelArcPerExtra * extra) * ConeNarrow(p);
+            float hit = (w.Damage + RepelDmgPerExtra * extra) * dmg * ConeFocus(p) * (1f + (AirDmgFull - 1f) * more), push = (RepelPush + RepelPushPerExtra * extra) * ConeFocus(p) * (1f + (AirPushFull - 1f) * more);
             V2 origin = p.Pos;
-            BroadcastFx(FxKind.Repulse, origin, origin + V2.FromAngle(aim) * (reach + p.Def.BodyR), new Rgba(0.55f, 0.95f, 1f), half, RepulseFxTime, Sfx.ShotRepulse);
+            BroadcastFx(FxKind.Repulse, origin, origin + V2.FromAngle(aim) * (reach + p.Def.BodyR), new Rgba(0.55f, 0.95f, 1f, 0.5f + 0.5f * c), half, RepulseFxTime, Sfx.ShotRepulse);  // (the looks read the charge from its alpha)
+            if (c >= AirBoomFrom)
+                BroadcastSound(Sfx.Explode);  // (a boom under it)
             int hits = 0;
             foreach (var e in RepelTargets(p.Id))
             {
@@ -95,7 +108,7 @@ namespace Arena
                 ModHit(e, p.Id, hit, Defs.HolyShot, V2.FromAngle(aim));  // weapon mods ride the blast
                 PushFoe(e, (d > 1f ? rel / d : V2.FromAngle(aim)) * push);  // slides (Knock.cs)
                 // Knock a tiny health orb loose now and then.
-                if (e.T >= e.ShedT && rng.NextDouble() < ShedChance)
+                if (e.T >= e.ShedT && rng.NextDouble() < ShedChance * yield)
                 {
                     e.ShedT = e.T + ShedEvery;
                     SpawnOrb(e.Pos, false, true, p.Stats.ShedHealMult);  // (Undertow Pump: they heal more)
@@ -104,7 +117,7 @@ namespace Arena
             if (hits > 0)
             {
                 p.Run.ShotsHit++;
-                SetRepelMeter(p, p.RepelMeterF + RepelGain(hits) * p.Stats.UndertowGainMult);  // (Undertow Pump: faster)
+                SetRepelMeter(p, p.RepelMeterF + RepelGain(hits) * yield * p.Stats.UndertowGainMult);  // (Undertow Pump: faster)
             }
         }
 

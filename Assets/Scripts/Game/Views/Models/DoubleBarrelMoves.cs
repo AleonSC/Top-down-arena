@@ -49,7 +49,7 @@ namespace Arena
         bool DqOn(Player p) => WpReady && DqHas(p);
 
         /// Its body is this file's: also asked while the effects catch up (DqShoot), before the 3D pass begins and WpReady is true.
-        bool DqHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.DoubleBarrel && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool DqHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.DoubleBarrel && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         /// How far into Both Barrels `p` is, s; under 0: not in it. (Your own starts as you press, before the host has heard.)
         float DqBoth(Player p) => PwLone ? -1f : p.Id == game.MyId ? game.DbBothNow : p.DbAlt > 0f ? Game.DbBothTime - p.DbAlt : -1f;

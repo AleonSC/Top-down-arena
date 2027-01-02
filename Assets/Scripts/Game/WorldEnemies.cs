@@ -320,8 +320,6 @@ namespace Arena
                 case ZoneKind.SupplyDrop:
                     DrawSupplyDrop(z, t);  // SupplyDropLook.cs (its own time arc)
                     return;
-                case ZoneKind.HazardFoam:
-                    return;  // drawn all together after the zones (DrawHazardFoam, HazardFoamLook.cs)
                 case ZoneKind.RocketDrop:
                     DrawRocketDrop(z, t);  // RocketDropLook.cs (no timer ring: the pod waits, then folds)
                     return;
@@ -613,6 +611,11 @@ namespace Arena
                 DrawBloodImp(m, t);  // BloodRitualLook.cs
                 return;
             }
+            if (m.Kind == MinionKind.RescueHound)
+            {
+                DrawRescueHound(m, t);  // Views/Models/RescueHoundsLook.cs
+                return;
+            }
             if (m.Kind == MinionKind.BroodQueen)
             {
                 DrawBroodQueen(m, t);  // BroodQueenLook.cs
@@ -874,7 +877,7 @@ namespace Arena
                 if (fxOn)
                 {
                     if (!DrawBloodIce(e, pos, r, t) && !DrawTombSpires(e, pos, r, t))  // a Blood Freeze's crystal (BloodFreezeLook.cs), a Glacial Tomb's spires (GlacialTombLook.cs)
-                        DrawIceBlockFacets(e, pos, r, t);  // FrostNovaLook.cs
+                        DrawIceBlockFacets(e, pos, r, t);  // IceBlockLook.cs
                 }
                 else
                     DrawIceBlock(e, pos, r, t);

@@ -561,11 +561,14 @@ above (grip at 0, x along it, the same units), so its point and its muzzle are w
 - **Arms and the body** (`HeroArms.cs`; owner, Jan 2 2027: "arms seem to glitch through the player model"). Each arm is drawn from its shoulder to wherever the pose puts its hand, so a hand inside
   the chest, or on its far side, used to run the arm through it. Now the body is a shape of its own there (`HaZ`.., the torso of `hero_kit.py`, and the head): a hand inside it is moved out round
   the chest with what it holds (`HaHand`, `HaMove`: `HaClear` for `WpFlush`'s parts, `KmGroup`, `HaFree` for a figure's own arms, `HaGun` for the Soldier's guns), and the elbow goes to the nearest
-  place round its circle that is clear, never over in one frame (`HaElbow`, `HaTurn`). Hands go out in a few frames and back slowly (`HaEase`), slide along a weapon they share to stay in reach
+  place round its circle that is clear, never over in one frame (`HaElbow`, `HaTurn`). Hands go out in a few frames and back slowly (`HaEase`; a gun's stay out while its pose would only bring them in again, `HaSettle`, or it twitches), slide along a weapon they share to stay in reach
   (`haSlip`), and leave to the side when it trails behind, so its blade goes past the body (`HaWay`). That is a safety net: it can only move a hand so far. So in every rework:
   - pose the hands ahead of the chest or beside it (the torso is about 7 deep and 10 wide either side, wider for a Tank), never in it; a pole crosses in front;
   - a hand may cross to the other side only well ahead of the chest (an arm is 24 long to the wrist, its shoulder 10 to 12 out): past that, turn the chest (`w`) or slide the hand along the grip;
   - a hand that goes past its own shoulder, or behind the back, goes round the outside, not through;
+  - both hands on a pole that swings across: its middle 18 to 24 ahead, so the back hand stays in front of the chest; drawn back or thrust ahead: out by the hip;
+  - a second hand lets go for the stretch the weapon is round its far side (the Heart Flail, `HfView.Two`), or is driven out past its reach (the Nodachi's butt strike, `NodView.Free`);
+  - a look whose poses start at the player's middle moves that line off it in the 3D view only: ahead of the chest when it points to a side, by the hip when drawn back (`FlFrom`, `NodFrom`);
   - a new figure that draws its own gun calls `HaGun` before `MsHero`;
   - check it: `Tools/Preview/arms.sh <WeaponId>` (how deep, how many frames, elbow jumps, frames the weapon cuts through; `ARMSHOW` for the frames).
 - `ShotModels.cs`: a thrown one in flight is a shot, which the 3D view draws as a relief of its flat look (a star becomes a block): `if (ShotFlies("Shuriken", b)) { ...glows...; ShotPart("Shuriken", b, ...); return; }`

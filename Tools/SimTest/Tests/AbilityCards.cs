@@ -69,14 +69,10 @@ static partial class Program
         castWith(AbilityId.Aeroaegis, "Eye of the Storm", 2, new V2(500f, 450f));
         Check(near(me.AegisT - aT, 3f, 0.01f) && near(me.AegisReflectMult / aR, 2f, 0.01f), "Eye of the Storm: the vortex lasts 1.5 s longer per card and reflects 50% harder (" + aT + " -> " + me.AegisT + ")");
 
-        prep(AbilityId.FrostNova, "Permafrost", 0);
-        var far = enemyAt(new V2(500f + 250f, 450f));  // past the 220 px reach, inside 286
-        cast.Invoke(g, new object[] { me, 0, me.Pos });
-        bool missed = far.Hp >= far.MaxHp;
-        prep(AbilityId.FrostNova, "Permafrost", 1);
-        var far2 = enemyAt(new V2(500f + 250f, 450f));
-        cast.Invoke(g, new object[] { me, 0, me.Pos });
-        Check(missed && far2.Hp < far2.MaxHp, "Permafrost: Frost Nova reaches 30% farther (an enemy 250 px out is missed without it, hit with it)");
+        castWith(AbilityId.IceArmor, "Permafrost", 0, there);
+        float iS = me.IceMax, iT = me.IceT;
+        castWith(AbilityId.IceArmor, "Permafrost", 2, there);
+        Check(near(iS, 80f, 0.01f) && near(me.IceMax - iS, 80f, 0.01f) && near(me.IceT - iT, 4f, 0.01f), "Permafrost: Ice Armor soaks 40 more damage and lasts 2 s longer per card (" + iS + " -> " + me.IceMax + ")");
 
         castWith(AbilityId.FlameWall, "Inferno", 0, there);
         float fD = zone(ZoneKind.FlameWall).Duration, fM = zone(ZoneKind.FlameWall).DmgMult;
