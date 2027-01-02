@@ -16,6 +16,7 @@ namespace Arena
     /// Its looks: Game/Views/Models/MortarMoves.cs.
     public partial class Game
     {
+        const float MedkitCooldown = 14f, MedkitReach = 360f;  // how far its pills go, and the giant one can be aimed
         public const int MedkitPills = 3, MedkitPillsMastered = 5;
         public const float MedkitAhead = 31f, MedkitSlam = 0.18f, MedkitFirst = 0.54f, MedkitEvery = 0.3f, MedkitBigWait = 0.74f, MedkitAfter = 0.5f;
         public const float MedkitPillFly = 0.46f, MedkitBigFly = 0.56f, MedkitPillR = 90f, MedkitBigR = 160f;

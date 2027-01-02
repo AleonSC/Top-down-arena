@@ -10,6 +10,8 @@ namespace Arena
     /// bosses not at all: they and the Heavies rock back on their heels, RockBack.cs). Every screen draws the wave from the effect's age (Game/ShockwaveLook.cs).
     public partial class Game
     {
+        public const float ShockwaveRange = 230f;  // (public: the preview places its scene by it)
+        const float ShockwaveDamage = 60f;
         public const float ShockwaveLeap = 0.3f, ShockwaveSweep = 0.42f, ShockwaveKnock = 120f, ShockwaveHeavyKnock = 50f, ShockwaveCapRange = 300f;
         public const float ShockwaveFxTime = 1.6f;  // the wave, then the scorch and dust settling
         public static readonly Rgba ShockwaveColor = new Rgba(1f, 0.64f, 0.36f);

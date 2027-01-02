@@ -6,6 +6,9 @@ namespace Arena
     /// Casting abilities (host): the Soldier abilities here; kits, Knight and ultimates elsewhere.
     public partial class Game
     {
+        const float OverdriveTime = 5f;
+        const float BlinkRange = 300f;  // (Substitution and a Shadow Step with nobody in reach go this far too, Ninja.cs)
+
         void HostAbility(int id, int slot, V2 target, bool consumed)
         {
             Player p;

@@ -14,6 +14,7 @@ namespace Arena
     /// The line itself is drawn by each screen from the zone (Game/Views/Models/HeartMoves.cs).
     public partial class Game
     {
+        public const float PulseRange = 220f;  // how far the line reaches round him
         public const float PulseFist = 0.46f, PulseSweep = 1.2f, PulseShut = 0.14f, PulseAfter = 0.1f;
         public const float PulseBeatHeal = 15f, PulseCloseHeal = 45f, PulseRevive = 0.5f;
         public const float PulseBeatDamage = 25f, PulseCloseDamage = 40f;

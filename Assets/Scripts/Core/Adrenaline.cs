@@ -4,6 +4,10 @@ namespace Arena
 {
     public partial class Game
     {
+        const float AdrenalineCooldown = 14f, AdrenalineTime = 8f, AdrenalineMasteredTime = 2f;  // (mastered: this much longer)
+        const float AdrenalineCut = 0.3f, AdrenalineFire = 1.4f;  // less damage taken, faster fire
+        public const float AdrenalineSpeed = 1.3f, AdrenalineReach = 250f, AdrenalineReachMastered = 400f;
+
         /// The Healer Soldier's Adrenaline Shot ("Booster Shots", Docs/HealerSoldierRework.md): one into your own chest and a dart to every ally within
         /// AdrenalineReach px. Each gets AdrenalineTime seconds of faster movement (Player.Speed), faster fire (FireRate) and less damage taken
         /// (Combat.cs), all at once. Mastered, it reaches AdrenalineReachMastered px and lasts AdrenalineMasteredTime s longer. Nothing to enemies.
