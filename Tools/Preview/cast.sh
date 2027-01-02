@@ -1,7 +1,7 @@
 #!/bin/bash
 # A caster close up in the 3D view, through the real game: its body, hands and what it holds as it casts (ShotCast.cs). A sheet of frames each, and a video.
 #   Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...   -> out/<out>-<WeaponId>[-alt].png (and .mp4 with CASTEVERY=1 or 2)
-# Env: CASTTO, CASTAT, CASTHOLD (s), CASTEVERY (frames), CASTZOOM, CASTCAM (px along the aim), CASTAIM (rad), CASTWALK=1, REDUCED=1 (ShotCast.cs); CROP=<w>x<h> (520x520), SHEET=<columns> (8), SHEETK (0.5), JOBS (4), EXE=<built cast.exe in out/> (not built again).
+# Env: CASTTO, CASTAT, CASTHOLD (s), CASTEVERY (frames), CASTZOOM, CASTCAM (px along the aim), CASTAIM (rad), CASTWALK=1, CASTFREE=1 (the enemies walk), REDUCED=1 (ShotCast.cs); CROP=<w>x<h> (520x520), SHEET=<columns> (8), SHEETK (0.5), JOBS (4), EXE=<built cast.exe in out/> (not built again).
 # Needs what gpu.py needs, and ffmpeg.
 here="$(dirname "$0")"; out="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1 SHEET="${SHEET:-8}" CASTEVERY="${CASTEVERY:-6}"; if [ "$CASTEVERY" -gt 2 ]; then export ONLYSHEET=1; else export CLIPFPS=$((60 / CASTEVERY)); fi

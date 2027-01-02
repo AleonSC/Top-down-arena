@@ -88,10 +88,13 @@ namespace Arena
                 Tone(0.5f, S, 70f, 120f, 0.35f, noise: 0.8f, lowpass: 0.04f, attack: 0.05f, decay: 2f),       // its body
                 Delay(Tone(0.45f, S, 880f, 1175f, 0.07f, noise: 0.2f, attack: 0.08f, decay: 1.6f), 0.15f),     // whistles
                 Delay(Tone(0.45f, S, 1320f, 1760f, 0.05f, noise: 0.2f, attack: 0.08f, decay: 1.6f), 0.3f)), 0.5f), 0.1f);
-            Set(Sfx.BlizzardCast, Finish(Mix(
-                Tremolo(Rush(1.4f, 1300f, 500f, 0.6f, 0.2f), 3.5f, 0.5f),                                     // the howl
-                Tremolo(Tone(1.2f, S, 1750f, 1380f, 0.06f, noise: 0.3f, attack: 0.25f, decay: 1.5f), 5f, 0.6f), // cold whistle
-                Delay(Glass(1.1f, 14, 0.07f, 3500f, 8000f), 0.15f)), 0.48f), 0.1f);                           // ice in the wind
+            Set(Sfx.BlizzardCast, Finish(Mix(  // (Core/Blizzard.cs: the gust is BlizzardGust s in, and it blows for 4 s)
+                Tone(0.44f, S, 300f, 1500f, 1.1f, noise: 1f, lowpass: 0.1f, attack: 0.38f, decay: 0.3f),       // the breath drawn in
+                Delay(Tone(0.5f, S, 120f, 38f, 0.5f, attack: 0.004f, decay: 2.6f), 0.42f),                     // the gust's thump
+                Delay(Rush(0.9f, 2600f, 500f, 0.8f, 0.02f), 0.42f),                                           // the wall let go
+                Delay(Tremolo(Tone(4.1f, S, 900f, 420f, 2.2f, noise: 1f, lowpass: 0.09f, attack: 0.3f, decay: 0.9f), 1.7f, 0.5f), 0.45f),  // the howl
+                Delay(Tremolo(Tone(3.6f, S, 760f, 540f, 0.07f, noise: 0.3f, attack: 0.5f, decay: 1f), 0.9f, 0.7f), 0.6f),  // the whistle in it
+                Delay(Glass(3f, 24, 0.06f, 3500f, 8000f), 0.5f)), 0.5f), 0.1f);                               // ice on the wind
             Set(Sfx.FlameWallCast, Finish(Mix(
                 Tone(0.35f, S, 55f, 150f, 0.6f, noise: 0.5f, lowpass: 0.06f, attack: 0.01f, decay: 2.5f),      // whoomp
                 Delay(Tremolo(Tone(0.85f, S, 1f, 1f, 0.45f, noise: 1f, lowpass: 0.09f, attack: 0.06f, decay: 1.3f), 17f, 0.35f), 0.06f),  // the roar

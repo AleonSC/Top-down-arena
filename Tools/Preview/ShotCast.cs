@@ -3,6 +3,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 // game: Fire held (or tapped, or the Alt) or an ability cast at CASTAT (0.3 s) at three grunts out of the picture. A frame after another (x-000.gpu, ...), and x.steps.
 // CASTTO=<s> (1.8), CASTEVERY=<frames> (6), CASTHOLD=<s> how long Fire is held (1.2), CASTZOOM (5), CASTAIM=<rad> (0.6: to the right and toward you), CASTWALK=1 (strafing), REDUCED=1.
 // CASTCAM=<px>: the picture's middle that far along the aim (230: on the grunts). An ability that is held (Meteor) is let go of after CASTHOLD.
+// CASTFREE=1: five grunts, and they walk at it (and are pushed, pulled, thrown) as in the game.
 // CASTSTAT=1: no pictures; how far its hands go from where they were when it was cast, and how much its chest leans, turns and sinks (the figure's units, degrees).
 static partial class Shot {
   /// Its lean, turn, sink, turn of the whole body and lift now (SpellMoves.cs); null: it has none.
@@ -25,7 +26,8 @@ static partial class Shot {
     float aim = num("CASTAIM", 0.6f), castAt = num("CASTAT", 0.3f), hold = num("CASTHOLD", 1.2f), to = num("CASTTO", 1.8f), zoom = num("CASTZOOM", 5f); int every = (int)num("CASTEVERY", 6f), n = 0; bool gun = !spell && Game.IsFlameStream(w.Id), spears = !spell && w.Id == WeaponId.Stonespear && how.StartsWith("alt");  // (what their Alts need first: a stream that is out, spears to send)
     bool walk = Environment.GetEnvironmentVariable("CASTWALK") != null;
     V2 dir = V2.FromAngle(aim), target = home + dir * 230f; var foes = new List<Enemy>(); var spots = new List<V2>();
-    foreach (var s in new[] { -40f, 0f, 40f }) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, target + dir.Orthogonal() * s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(target + dir.Orthogonal() * s); }
+    bool free = Environment.GetEnvironmentVariable("CASTFREE") != null;
+    foreach (var s in free ? new[] { -40f, 0f, 40f, -75f, 62f } : new[] { -40f, 0f, 40f }) { var at = target + dir.Orthogonal() * s + (free ? dir * (MathX.Fmod(spots.Count * 67f, 190f) - 50f) : V2.Zero); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; if (!free) e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); var steps = new List<string>();
     var cast = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
     bool stat = Environment.GetEnvironmentVariable("CASTSTAT") != null; Vector3 r0 = Vector3.zero, l0 = Vector3.zero; float farR = 0f, farL = 0f; var most = new float[5]; Func<string, object> get = k => { var fi = typeof(ArenaApp).GetField(k, f2); return fi == null ? null : fi.GetValue(app); };
@@ -33,7 +35,7 @@ static partial class Shot {
     for (int i = spears ? -120 : -40; i < to * 60f; i++) {
       float t = i / 60f; bool on = t >= castAt && t < castAt + hold, tap = MathX.Fmod(t - castAt, 0.3f) < 0.06f, fire = !spell && on && (how == "" || how == "tap" && tap || gun && how == "alt") || spears && t > -1.2f && t < -1.1f, alt = !spell && on && (how == "althold" || how == "alt" && (gun ? t >= castAt + 0.6f && t < castAt + 0.65f : t < castAt + 0.05f));
       foreach (int k in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[k])) g.Enemies.Remove(k);
-      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Pos = spots[k]; }
+      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; if (!free || i < 0) e.Pos = spots[k]; }
       g.State = MatchState.Fighting; me.InvulnT = 0f; if (!walk) me.Pos = home; if (spell && i == Mathf.RoundToInt(castAt * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && t > castAt && t >= castAt + hold) g.OnAbilityUp(me.Id);  // (a Meteor is held)
       host.Poll(); g.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + dir * 230f, Fire = fire, WeaponAction = alt, Move = walk ? dir.Orthogonal() * (t < 0.9f ? 1f : -1f) : V2.Zero }); g.Update(1f / 60f); if (!walk) me.Pos = home; me.Disp = me.Pos; me.Flash = 0f;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;

@@ -95,9 +95,9 @@ namespace Arena
                 case ZoneKind.LumenWard:  // a cone of light, god rays and drifting dust (LumenWardLook.cs)
                     DrawLumenWard(z, t);
                     return;
-                case ZoneKind.Blizzard:  // a whiteout of wind-driven snow (ElementalistLooks.cs)
+                case ZoneKind.Blizzard:  // a wall of snow and the wind behind it (Views/Models/BlizzardLook.cs)
                     DrawBlizzard(z, t);
-                    break;
+                    return;  // no timer ring: it's a lane
                 case ZoneKind.HealingRain:  // Verdant Bloom: grass and flowers sprout as it rains; motes rise, drops splash (Docs/HealingRain.md)
                 {
                     float age = z.Duration - z.T;

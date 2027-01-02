@@ -3,7 +3,8 @@ using UnityEngine;
 namespace Arena
 {
     /// Two of the Elementalist DPS's abilities, drawn (look A of each in Docs/Mockups/elementalist-dps-abilities.html; Meteor: MeteorLook.cs):
-    ///   Blizzard: a long lane of fog fading out at every edge, full of fast wind-driven snow streaks (DrawBlizzard, from DrawZone).
+    ///   Blizzard: Top-down's only: a long lane of fog fading out at every edge, full of fast wind-driven snow streaks (DrawBlizzardFlat;
+    ///             the 3D view's: Views/Models/BlizzardLook.cs).
     ///   Tsunami:  a curling crest with foam, ripple lines and spray (FxKind.Tsunami, DrawTsunamiFx), and wet enemies
     ///             dripping (DrawWet, from DrawEnemyStatus). Game logic: Core/Tsunami.cs.
     public partial class ArenaApp
@@ -14,17 +15,19 @@ namespace Arena
 
         static float BlizzSmooth(float a, float b, float x) { float k = Mathf.Clamp01((x - a) / (b - a)); return k * k * (3f - 2f * k); }
 
-        /// The storm: a long lane of fog that melts away at every edge (Zone.Aim is its long axis), with snow streaking
+        /// The storm in Top-down: a long lane of fog that melts away at every edge (Zone.Aim is its long axis), with snow streaking
         /// down it on the wind. Every streak is cut in pieces so it fades with the same mask as the fog.
-        void DrawBlizzard(Zone z, float t)
+        void DrawBlizzardFlat(Zone z, float t)
         {
-            float R = z.Radius, age = z.Duration - z.T;
-            float fade = Mathf.Clamp01(z.T / 0.6f) * Mathf.Clamp01(age / 0.4f);  // in over 0.4 s, out over the last 0.6 s
-            float L = R * Game.BlizzardLen, W = R * Game.BlizzardWid;
+            float age = Game.BlizzardAge(z), fade = Mathf.Clamp01(z.T / Game.BlizzardMelt) * Mathf.Clamp01((age - Game.BlizzardGust) / 0.3f);
+            if (fade <= 0f)
+                return;
+            float L = z.Radius * 0.5f * Mathf.Max(0.05f, Game.BlizzardFrontAt(age)), W = Game.BlizzardHalf * 1.15f * z.Radius / Game.BlizzardReach;
             const float fu = 0.35f, fv = 0.15f;  // where the fade starts, as a share of the half-extent
             V2.Axes(z.Aim, out V2 ex, out V2 ey);
             System.Func<float, float, float> mask = (u, v) => (1f - BlizzSmooth(fu, 1f, Mathf.Abs(u) / L)) * (1f - BlizzSmooth(fv, 1f, Mathf.Abs(v) / W));
-            System.Func<float, float, V2> at = (u, v) => z.Pos + ex * u + ey * v;
+            V2 mid = z.Pos + ex * L;
+            System.Func<float, float, V2> at = (u, v) => mid + ex * u + ey * v;
             const int nu = 30, nv = 10;
             for (int i = 0; i < nu; i++)
                 for (int j = 0; j < nv; j++)
@@ -34,10 +37,8 @@ namespace Arena
                     VTri(at(u0, v0), col(u0, v0), at(u1, v0), col(u1, v0), at(u0, v1), col(u0, v1));
                     VTri(at(u1, v0), col(u1, v0), at(u1, v1), col(u1, v1), at(u0, v1), col(u0, v1));
                 }
-            EfBegin(z.Pos);
             for (int k = 0; k < 52; k++)
             {
-                EfUp(3f + 62f * Hash01(k + 6f));  // (3D: snow blowing at every height)
                 float v = (Hash01(k + 2f) - 0.5f) * 2f * W * 0.98f;
                 float len = 30f + 44f * Hash01(k + 3f), speed = 420f + 460f * Hash01(k);
                 float u = -L + MathX.Fmod(Hash01(k + 1f) * 2f * L + t * speed, 2f * L);
@@ -53,13 +54,6 @@ namespace Arena
                         Line(at(ua, v + (ua - u) * 0.12f), at(ub, v + (ub - u) * 0.12f), w, Rgba.White.WithAlpha(a * m * fade));
                 }
             }
-            if (Ef3D)
-                for (int k = 0; k < 26; k++)  // the drifts of it, rolling along the ground
-                {
-                    float v = (Hash01(k + 12f) - 0.5f) * 1.7f * W, u = -L + MathX.Fmod(Hash01(k + 11f) * 2f * L + t * (150f + 130f * Hash01(k + 14f)), 2f * L), s = 24f + 22f * Hash01(k + 13f);
-                    EfPuff(at(u, v), s * (0.4f + 0.7f * Hash01(k + 15f)), s, new Rgba(0.86f, 0.93f, 1f, 0.12f * mask(u, v) * fade));
-                }
-            EfEnd();
         }
 
         // --- Tsunami ---------------------------------------------------------------------------------------------------

@@ -55,10 +55,9 @@ namespace Arena
             // both arms up under the weight of it, sinking and shaking for as long as it's held (its feet still walk); let go: CmMove.MeteorDrop
             [AbilityId.Meteor] = new CmSpell(CmEl.Fire, "H 0 9 12 32,.16 5 16 52,.6 4 18 56,1 5 17 53,1.4 4 19 56,1.7 2 20 58,2.2 3 19 55,2.7 2 20 58,3.2 3 19 55,4.2 2 20 57|F 0 0|n 0 6,.16 -12,1 -8,1.7 -16|c 0 3,.16 0,.6 3,1.2 6,1.6 7"
                 + "|g .16 26,1.7 34|s .5 -2,.8 2,1.1 -3,1.4 3,1.7 -3,2 3,2.3 -3,2.6 3,2.9 -3,3.2 3,3.5 -3,3.8 3,4.2 0|Q 0 .4,.2 1"),
-            // stirred round overhead, twice, then sent out over them
-            [AbilityId.Blizzard] = new CmSpell(CmEl.Ice, "h 0 12 12 36,.08 15 17 50,.16 8 23 50,.24 1 18 52,.32 8 14 54,.4 15 17 50,.48 8 23 50,.56 5 15 52,.68 24 6 31,.9 23 7 30|l 0 10 -12 24,.1 18 -12 26,.56 14 -14 32,.68 24 -6 31,.9 23 -7 30"
-                + "|b 0 -8 60,.1 -8 80,.56 -8 80,.68 -4 6|B 0 0 1,.5 0 1,.66 1 1|w 0 -6,.16 12,.32 -10,.48 12,.68 0|s .08 5,.24 -5,.4 5,.56 -3,.7 0|g .1 14,.5 14,.68 0|n .1 -6,.5 -8,.68 18|c 0 2,.1 0,.5 0,.68 5"
-                + "|L .5 3 -6,.68 9 -6|R .5 -3 7,.68 -8 7|Q 0 .3,.1 1,.72 1,.96 0"),
+            // a deep breath drawn back over its shoulder, then both palms thrown out and leant into (and it stays so while it blows: CmGale, BlizzardLook.cs)
+            [AbilityId.Blizzard] = new CmSpell(CmEl.Ice, "H 0 10 12 30,.14 -4 20 42,.34 -12 19 46,.43 22 7 33,.5 27 6 32,.9 25 7 34,1.2 12 12 24|F 0 0,.3 3,.43 1,.9 1,1.2 0|n 0 6,.14 -12,.34 -24,.46 32,.9 27,1.2 3"
+                + "|c 0 3,.34 -1,.46 8,.9 7,1.2 2|g .3 22,.46 -4,1.1 -4,1.2 0|R .3 -5 7,.45 -12 8,.9 -12 8,1.15 -4 7|L .3 3 -6,.45 11 -7,.9 11 -7,1.15 3 -6|Q 0 .2,.3 1,.9 1,1.15 0"),
             // heaved up from behind and shouldered over them
             [AbilityId.Tsunami] = new CmSpell(CmEl.Water, "H 0 4 15 18,.12 -8 19 14,.22 -9 19 14,.33 12 17 12,.44 24 8 34,.52 25 7 38,.84 24 8 33|F 0 0,.3 0,.42 1|c 0 4,.12 9,.24 10,.46 0,.84 3|n 0 14,.12 36,.26 38,.46 6,.84 10"
                 + "|g .12 -14,.46 8|R .2 -6 7,.42 -9 8|L .2 3 -7,.42 12 -7|u .34 0,.42 2.5,.5 0|Q 0 .3,.08 1,.6 1,.88 0"),
