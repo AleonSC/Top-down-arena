@@ -7,7 +7,7 @@ namespace Arena
     ///
     /// The host sends one FxKind.DeathLotus for the cast (Pos2.X = -1: Pos = the Ninja, Pos2.Y = their id, Radius = targets) and
     /// one per enemy struck (Pos = the enemy, Pos2.X = seconds until its cuts land, Radius = its size, lasting that delay plus
-    /// the stain time in Ninja.cs (LotusStain)). The effect's age is the clock:
+    /// the stain time in DeathLotus.cs (LotusStain)). The effect's age is the clock:
     ///   the cast darkens the arena, holds a crimson glow on the Ninja for their 1 s of invulnerability, and kicks the camera;
     ///   each enemy takes three white-hot cuts with a crimson glow (0.03 s apart, gone in 0.3 s) and leaves a crimson lotus
     ///   stain on the floor that stays for about 1.7 s and fades.

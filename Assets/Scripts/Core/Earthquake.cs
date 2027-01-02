@@ -11,6 +11,15 @@ namespace Arena
     /// Clients draw it from the minion's age (telegraph, breach, tunnel, sink), Aim (heading) and Disp; see Game/BurrowerLook.cs.
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef EarthquakeDef() => new AbilityDef
+        {
+            Id = AbilityId.Earthquake, Kit = Kit.Summoner, Role = Role.Tank, Choice = 1, Instant = true,
+            Name = "Earthquake", Cooldown = 10f, Desc = "Slam the ground, then a Burrower tunnels through enemies.",
+            Capstone = "Also freezes everything it hurts for 1 s (not bosses).",
+            Bot = b => b.Danger || b.HaveTarget && b.TargetD < 230f,
+        };
+
         public const float BurrowerTelegraph = 0.5f, BurrowerSurface = 1.1f, BurrowerRun = 3f, BurrowerSink = 2.2f;
         public const float BurrowerTime = BurrowerSurface + BurrowerRun + BurrowerSink;
         public const float BurrowerTurn = 3.2f, BurrowerReach = 650f, BurrowerSeek = 700f;

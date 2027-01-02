@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// Consecrate's Holy Cross (HolyCross.cs): the flight, heal and Swiftness for allies, damage, slow and knockback for enemies,
+// Consecrate's Holy Cross (Consecrate.cs): the flight, heal and Swiftness for allies, damage, slow and knockback for enemies,
 // once each, what it misses, and the mastered three-way fan.
 static partial class Program
 {

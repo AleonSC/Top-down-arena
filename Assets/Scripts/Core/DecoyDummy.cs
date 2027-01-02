@@ -19,6 +19,15 @@ namespace Arena
     /// DecoyFold the deflate (Game/DecoyDummyLook.cs draws them and the dummy; Game/Views/Models/WobblerMoves.cs your own move).
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef DecoyDummyDef() => new AbilityDef
+        {
+            Id = AbilityId.DecoyDummy, Kit = Kit.Soldier, Role = Role.Healer, Choice = AbilityDef.Fourth, ExtraCharges = DecoyCharges - 1,  // the lobby's 4th choice (DecoyDummy.cs)
+            Name = "Decoy Dummy", Cooldown = DecoyCooldown, Desc = "Put down an inflatable soldier. Enemies near it run over and beat it up, and it swings back at them.",
+            Capstone = "Dummies have 50% more health and hit back twice as hard.",
+            Bot = b => b.Danger || b.NearEnemies >= 3,
+        };
+
         public const float DecoyCooldown = 8f, DecoyAhead = 36f, DecoyR = 16f;
         public const float DecoyHp = 80f, DecoyHpPerWave = 8f, DecoyHpMastered = 1.5f;
         public const float DecoyFly = 0.28f, DecoyInflate = 0.18f, DecoyLife = 12f;

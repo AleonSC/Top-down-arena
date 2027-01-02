@@ -26,16 +26,7 @@ namespace Arena
         };
 
         // --- Numbers ---
-        public const float PylonRadius = 130f, PylonSlow = 0.55f, PylonBossSlow = 0.8f, PylonReach = 320f, PylonLinger = 0.6f;
-        public const float BreachRange = 220f, BreachRadius = 140f, BreachHitDmg = 80f, BreachShove = 90f, BreachFxTime = 1.3f;
-        public const int BreachPickups = 16, BreachVectors = 10;  // (both vectors now: Docs/OneCurrency.md)
         public const float DraftsmanMult = 1.25f;
-        public const int VWallTiles = 5;
-        public const float VWallReach = 220f, VWallSpacing = 36f, VWallLife = 8f, BastionRadius = 130f, BastionLife = 10f;
-        public const int BastionTiles = 16, BastionGaps = 4;
-        public const float SafeRoomCut = 0.3f, SafeRoomCutMastered = 0.45f;  // (its life, cell and tent are the Field Hospital's: HospLife, HospTentRadius)
-        public const int SafeRoomKits = 3;  // Medkit gadgets on its floor
-        public const float MedBeamHeal = 6f, MedBeamCapMult = 1.5f;  // the Med Pylon's laser: HP/s, and its mastered boost
 
         /// Class cards (Upgrades.All gathers them): the Drag Pylon's.
         internal static readonly UpgradeDef[] EngineerCards =
@@ -79,53 +70,15 @@ namespace Arena
                 Desc = "Primary Fire: Drive a steady stream of rivets.\n\nAlternative Fire: Rivet Fan: fire " + RivetFanCount + " rivets in a wide fan at once (" + (int)RivetFanCd + " s cooldown)." },
         };
 
+        /// Its abilities. Each entry is in its ability's own file, with its numbers and code.
         internal static readonly AbilityDef[] EngineerAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.DragPylon, Kit = Kit.Engineer, Role = Role.Dps, Choice = 0, FillsGaps = true,
-                Name = "Drag Pylon", Cooldown = 6f,
-                Desc = "Plant a pylon whose field slows enemies.",
-                Capstone = "Its field is 40% wider.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.VectorWall, Kit = Kit.Engineer, Role = Role.Tank, Choice = 0, FillsGaps = true,
-                Name = "Vector Wall", Cooldown = 10f,
-                Desc = "Draw a wall that stops enemy shots.",
-                Capstone = "Seven tiles, and it lasts 12 s.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Bastion, Kit = Kit.Engineer, Role = Role.Tank, Choice = AbilityDef.Ult, FillsGaps = true,
-                Name = "Bastion", Cooldown = 75f,
-                Desc = "Raise a ring of walls around you with gaps to shoot through.",
-                Capstone = "No gaps for the first 3 s, and it lasts 14 s.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.MedPylon, Kit = Kit.Engineer, Role = Role.Healer, Choice = 0, FillsGaps = true,
-                Name = "Med Pylon", Cooldown = 6f,
-                Desc = "Plant a pylon that holds a heal laser on a hurt teammate it can see.",
-                Capstone = "Its laser heals 50% more.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SafeRoom, Kit = Kit.Engineer, Role = Role.Healer, Choice = AbilityDef.Ult, FillsGaps = true,
-                Name = "Safe Room", Cooldown = 80f,
-                Desc = "Open a safe room behind a door for a minute: it heals and protects everyone inside, with 3 Medkits on the floor.",
-                Capstone = "It cuts damage taken by 45%.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Breach, Kit = Kit.Engineer, Role = Role.Dps, Choice = AbilityDef.Ult, FillsGaps = true,
-                Name = "Breach", Cooldown = 70f,
-                Desc = "Smash a wall to open a random room with loot or an ambush.",
-                Capstone = "The blast is twice as wide.",
-            },
+            DragPylonDef(),
+            VectorWallDef(),
+            BastionDef(),
+            MedPylonDef(),
+            SafeRoomDef(),
+            BreachDef(),
         };
 
         bool EngineerAbility(Player p, AbilityId id, V2 target)
@@ -133,22 +86,22 @@ namespace Arena
             switch (id)
             {
                 case AbilityId.DragPylon:
-                    CastDragPylon(p, target, castMastered);
+                    CastDragPylon(p, target, castMastered);  // DragPylon.cs
                     return true;
                 case AbilityId.Breach:
-                    CastBreach(p, target, castMastered);
+                    CastBreach(p, target, castMastered);  // Breach.cs
                     return true;
                 case AbilityId.MedPylon:
-                    CastPylon(p, target, castMastered, ZoneKind.MedPylon);
+                    CastPylon(p, target, castMastered, ZoneKind.MedPylon);  // MedPylon.cs
                     return true;
                 case AbilityId.VectorWall:
-                    CastVectorWall(p, target, castMastered);
+                    CastVectorWall(p, target, castMastered);  // VectorWall.cs
                     return true;
                 case AbilityId.Bastion:
-                    CastBastion(p, castMastered);
+                    CastBastion(p, castMastered);  // Bastion.cs
                     return true;
                 case AbilityId.SafeRoom:
-                    CastHospital(p, target, castMastered, ZoneKind.SafeRoom);  // the Field Hospital's pick and cell (FieldHospital.cs)
+                    CastSafeRoom(p, target, castMastered);  // SafeRoom.cs
                     return true;
             }
             return false;
@@ -164,18 +117,13 @@ namespace Arena
                 if (p.Weapon.Id != WeaponId.StasisGun || p.Downed || !p.Firing)
                     EndStasis(p);
             }
-            TickBreachLoot();
+            TickBreachLoot();  // Breach.cs
             foreach (var z in Zones.Values)
             {
                 if (z.Kind == ZoneKind.MedPylon)
-                    TickMedBeam(z, dt);
-                if (z.Kind != ZoneKind.DragPylon)
-                    continue;
-                Player owner;
-                float bonus = Players.TryGetValue(z.Owner, out owner) ? owner.Stats.PylonSlowBonus : 0f;
-                foreach (var e in Enemies.Values)
-                    if (e.SpawnT <= 0f && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius * 0.5f))
-                        Slow(e, PylonLinger, e.Def.IsBoss ? PylonBossSlow - bonus * 0.5f : PylonSlow - bonus);
+                    TickMedBeam(z, dt);  // MedPylon.cs
+                else if (z.Kind == ZoneKind.DragPylon)
+                    TickDragPylon(z);  // DragPylon.cs
             }
         }
 
@@ -200,72 +148,6 @@ namespace Arena
             return best != null ? best.Pos : tpos;
         }
 
-        // --- Drag Pylon ------------------------------------------------------------------
-
-        void CastDragPylon(Player p, V2 target, bool cap) => CastPylon(p, target, cap, ZoneKind.DragPylon);
-
-        /// A Drag Pylon or a Med Pylon: one of each kind per player (the next folds the old one up).
-        void CastPylon(Player p, V2 target, bool cap, ZoneKind kind)
-        {
-            foreach (var z in Zones.Values)
-                if (z.Owner == p.Id && z.Kind == kind)
-                    z.T = 0.01f;  // the old one folds up
-            V2 to = target - p.Pos;
-            if (to.Length > PylonReach)
-                target = p.Pos + to.Normalized() * PylonReach;
-            bool med = kind == ZoneKind.MedPylon;
-            var made = AddZone(kind, p, ClampToArena(target, 10f), med ? 0f : PylonRadius * (cap ? 1.4f : 1f) * p.Stats.PylonSizeMult, 100000f);  // (a Med Pylon has no field)
-            if (med && cap)
-                made.HealMult *= MedBeamCapMult;
-            BroadcastFx(FxKind.Ring, target, Kits.Get(kind).Color, 40f, 0.35f, med ? Sfx.MedPylonDeploy : Sfx.DragPylonDeploy);
-        }
-
-        /// A Med Pylon's laser (host, every tick): it keeps its teammate (Zone.Rider, replicated) until they're full, downed or out of
-        /// its line of sight, then locks onto the most hurt teammate it can see, at any distance. Never its own Engineer.
-        void TickMedBeam(Zone z, float dt)
-        {
-            Player cur = z.T > 0.3f && z.Rider != 0 ? PlayerOrNull(z.Rider) : null;
-            if (cur != null && !MedBeamCanHeal(z, cur))
-                cur = null;
-            if (cur == null && z.T > 0.3f)
-            {
-                float best = 1f;
-                foreach (var q in Players.Values)
-                {
-                    float frac = q.Hp / Math.Max(1f, q.MaxHp);
-                    if (frac < best && MedBeamCanHeal(z, q))
-                    {
-                        best = frac;
-                        cur = q;
-                    }
-                }
-            }
-            if (cur != null && cur.Id != z.Rider)
-                BroadcastSound(Sfx.MedPylonLock);  // the beam locks onto a new teammate
-            z.Rider = cur != null ? cur.Id : 0;
-            if (cur != null)
-                Heal(cur, MedBeamHeal * z.HealMult * dt, PlayerOrNull(z.Owner));
-        }
-
-        bool MedBeamCanHeal(Zone z, Player q) => q.Id != z.Owner && !q.Downed && q.Hp < q.MaxHp && MedBeamSees(z.Pos, q.Pos);
-
-        /// A clear line from a to b: no pillar on it and no wall (the line never leaves the floor). Enemies don't block it.
-        bool MedBeamSees(V2 a, V2 b)
-        {
-            float d = a.DistanceTo(b);
-            for (float t = 12f; t < d; t += 12f)
-            {
-                V2 at = a + (b - a) * (t / d);
-                if (NearSolid(at, 2f) || !OnFloor(at))
-                    return false;
-            }
-            return true;
-        }
-
-        // --- Breach ----------------------------------------------------------------------
-
-        static readonly SurpriseShape[] BreachShapes = { SurpriseShape.Stash, SurpriseShape.Cross, SurpriseShape.LHall, SurpriseShape.THall, SurpriseShape.Ring, SurpriseShape.Chamfer };
-
         /// True when `at` is on the floor of the world (inside one of its areas).
         bool OnFloor(V2 at)
         {
@@ -274,194 +156,6 @@ namespace Arena
                 if (a.Contains(at))
                     return true;
             return false;
-        }
-
-        void CastBreach(Player p, V2 target, bool cap)
-        {
-            V2 hit, dir;
-            var made = SmashWall(p, target, cap, 1f, out hit, out dir);
-            if (made == null)
-            {
-                ApplyBreachLoot(p, hit - dir * 30f, RollBreachLoot(false));  // no room: the loot lands at once
-                return;
-            }
-            if (made[0].Surprise == (byte)(1 + (int)SurpriseShape.Stash))
-                return;  // a Stash holds its own vector cache (BreachEvent.cs): that is its loot
-            V2 lootAt = BiggestMiddle(made);  // the loot waits in the middle of the room's biggest piece, to walk up to (step 3)
-            Nodes.Add(new MapNode { X = (short)Math.Round(lootAt.X), Y = (short)Math.Round(lootAt.Y), Kind = NodeKind.BreachLoot, Rule = (byte)RollBreachLoot(true) });
-            BroadcastExpansion();
-        }
-
-        /// The middle of a new room's biggest piece, and how far it reaches from there.
-        static V2 BiggestMiddle(List<ExpansionRoom> made) { float r; return BiggestMiddle(made, out r); }
-
-        static V2 BiggestMiddle(List<ExpansionRoom> made, out float reach)
-        {
-            var big = made[0];
-            foreach (var r in made)
-                if (r.W * r.H > big.W * big.H)
-                    big = r;
-            reach = Math.Max(big.W, big.H) / 2f;
-            return new V2((big.X + big.X1) / 2f, (big.Y + big.Y1) / 2f);
-        }
-
-        /// The Breach hammer (Breach): the blast where it lands (the wall you aim at, or your cursor with no wall in
-        /// reach), and in the Expanding arena a new room behind a wall it hit; null when no room opened.
-        List<ExpansionRoom> SmashWall(Player p, V2 target, bool cap, float dmgMult, out V2 hit, out V2 dir)
-        {
-            dir = (target - p.Pos).Length > 1f ? (target - p.Pos).Normalized() : V2.FromAngle(p.Aim);
-            V2? wall = null;
-            for (float d = p.Def.BodyR; d <= BreachRange + p.Def.BodyR; d += 8f)
-            {
-                V2 at = p.Pos + dir * d;
-                if (!OnFloor(at))
-                {
-                    wall = at;
-                    break;
-                }
-            }
-            hit = wall ?? p.Pos + dir * Math.Min(BreachRange, (target - p.Pos).Length);
-            float blast = BreachRadius * (cap ? 2f : 1f);
-            foreach (var e in FoesInCircle(hit, blast, by: p.Id))
-            {
-                HurtEnemy(e, BreachHitDmg * dmgMult * p.Stats.DmgMult * castPower, p.Id);
-                V2 away = e.Pos - hit;
-                PushFoe(e, (away.Length < 1f ? -dir : away.Normalized()) * BreachShove);
-            }
-            BroadcastFx(FxKind.BreachSmash, hit, hit + dir, new Rgba(1f, 0.71f, 0.28f), blast, BreachFxTime, Sfx.BreachCharge);
-            List<ExpansionRoom> made = null;
-            if (wall.HasValue && IsHost && ExpandingOn && Expansion.BoughtCount(Expanded) < Expansion.MaxRooms)
-            {
-                V2 through = wall.Value + dir * (BreachEvent.Behind + 10f);
-                int start = rng.Next(BreachShapes.Length);
-                for (int k = 0; k < BreachShapes.Length && made == null; k++)
-                {
-                    var opts = Expansion.GridSurpriseOptions(Expanded, BreachShapes[(start + k) % BreachShapes.Length], through);
-                    if (opts.Count > 0)
-                        made = opts[0].Rooms;
-                }
-                if (made != null)
-                {
-                    Expanded.AddRange(made);
-                    expWorld = null;
-                    LayoutAge = 0f;
-                    NoteSurprise(made[0].Surprise);
-                    BroadcastExpansion();
-                }
-            }
-            return made;
-        }
-
-        // --- Vector Wall, Bastion and Safe Room (step 4) -------------------------------------
-
-        Minion PlaceBlock(Player p, V2 at, float life)
-        {
-            var b = SpawnMinion(MinionKind.VectorBlock, p, at, life);
-            b.MaxHp = b.BlockHp;
-            return b;
-        }
-
-        /// A wall of tiles across your aim, centred on the cursor (at most VWallReach away).
-        void CastVectorWall(Player p, V2 target, bool cap)
-        {
-            V2 to = target - p.Pos;
-            V2 dir = to.Length > 1f ? to.Normalized() : V2.FromAngle(p.Aim), side = new V2(-dir.Y, dir.X);
-            V2 mid = p.Pos + dir * Math.Max(60f, Math.Min(VWallReach, to.Length));
-            int n = cap ? VWallTiles + 2 : VWallTiles;
-            for (int i = 0; i < n; i++)
-            {
-                var b = PlaceBlock(p, mid + side * ((i - (n - 1) / 2f) * VWallSpacing), cap ? 12f : VWallLife);
-                b.Aim = dir.Angle;
-            }
-            BroadcastFx(FxKind.Ring, mid, Kits.Get(MinionKind.VectorBlock).Color, VWallSpacing * n / 2f, 0.35f, Sfx.VectorWallRaise);
-        }
-
-        /// A ring of tiles round you with four gaps (mastered: the gaps fill in for the first 3 s).
-        void CastBastion(Player p, bool cap)
-        {
-            float life = cap ? 14f : BastionLife;
-            for (int i = 0; i < BastionTiles; i++)
-            {
-                bool gap = i % (BastionTiles / BastionGaps) == 0;
-                if (gap && !cap)
-                    continue;
-                float a = MathX.Tau * i / BastionTiles;
-                var b = PlaceBlock(p, p.Pos + V2.FromAngle(a) * BastionRadius, gap ? 3f : life);
-                b.Aim = a;
-            }
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.VectorBlock).Color, BastionRadius, 0.5f, Sfx.BastionRaise);
-        }
-
-        /// The one thing behind the wall: 0 vectors, 1 gold, 4 an ambush (only in a real room; vectors only in the Expanding arena).
-        /// (2 and 3 were the Strider's repair and workbench, retired with it.)
-        int RollBreachLoot(bool room)
-        {
-            int roll = rng.Next(100);
-            int kind = roll < 40 ? 0 : roll < 80 ? 1 : 4;
-            if (kind == 4 && !room)
-                kind = 1;
-            if (kind == 0 && !ExpandingOn)
-                kind = 1;
-            return kind;
-        }
-
-        public const float BreachLootReach = 46f;  // walk this close (plus your body) to a Breach room's loot to take it
-
-        /// Host, every tick (the Expanding arena): a Breach room's loot (NodeKind.BreachLoot, its kind in Rule) is taken by the first
-        /// player to walk up to it; an ambush springs then. The node is spent.
-        void TickBreachLoot()
-        {
-            if (!IsHost || !ExpandingOn)
-                return;
-            for (int i = 0; i < Nodes.Count; i++)
-            {
-                var nd = Nodes[i];
-                if (nd.Kind != NodeKind.BreachLoot || nd.Spent)
-                    continue;
-                Player taker = null;
-                foreach (var p in Players.Values)
-                    if (!p.Downed && p.Pos.CloserThan(nd.Pos, BreachLootReach + p.Def.BodyR))
-                        taker = p;
-                if (taker == null)
-                    continue;
-                nd.Spent = true;
-                Nodes[i] = nd;
-                ApplyBreachLoot(taker, nd.Pos, nd.Rule);
-                BroadcastExpansion();
-            }
-        }
-
-        /// The loot itself, for `p` (who took it), at `at`.
-        void ApplyBreachLoot(Player p, V2 at, int kind)
-        {
-            switch (kind)
-            {
-                case 0:
-                    DropVectorAt(at, BreachVectors);
-                    break;
-                case 1:
-                    if (ExpandingOn)
-                        foreach (int owner in LootOwners())  // (a full copy each: Coins.cs)
-                            for (int left = BreachPickups; left > 0; left -= 5)
-                                AddCoin(owner, Math.Min(5, left), at, 8f, 18f);
-                    else
-                        foreach (var q in Players.Values)
-                        {
-                            q.Vectors += BreachPickups;
-                            q.Run.VectorsGot += BreachPickups;
-                        }
-                    break;
-                default:
-                    var ambush = AmbushPool();  // (the wave's own types: MysteryDoors.cs)
-                    for (int i = 0; i < 2; i++)
-                    {
-                        var e = SpawnEnemyAt(ambush[rng.Next(ambush.Count)], at + new V2(i == 0 ? -20f : 20f, 0f), 0.6f, 0, true);
-                        if (e != null)
-                            e.Pos = e.Disp = ClampToArena(e.Pos, e.Radius);
-                    }
-                    break;
-            }
-            BroadcastFx(FxKind.Spark, at, new Rgba(1f, 0.71f, 0.28f), 30f, 0.5f, Sfx.Pick);
         }
     }
 }

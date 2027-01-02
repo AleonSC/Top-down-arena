@@ -343,7 +343,7 @@ namespace Arena
             bool trapOk = expTrapMode && over && game.Me != null && game.Me.Stash[expTrapKind] > 0 && Expansion.PlaceSpot(wd, game.Placed, trapSpot, out trapWhy);
             if (expTrapMode && over && trapWhy == null && (game.Me == null || game.Me.Stash[expTrapKind] == 0))
                 trapWhy = "None in your stash: buy one at the Arms Dealer";
-            if (trapOk && expTrapKind == (int)BuildKind.Turret && game.TurretsOf(game.MyId) >= Market.TurretsEach)
+            if (trapOk && expTrapKind == (int)BuildKind.Turret && game.MapTurretsOf(game.MyId) >= Market.TurretsEach)
             {
                 trapOk = false;
                 trapWhy = "You have " + Market.TurretsEach + " turrets up already";

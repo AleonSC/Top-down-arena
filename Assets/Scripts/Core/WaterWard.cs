@@ -14,6 +14,16 @@ namespace Arena
     /// screen draws the drops where the host has them. FxKind.WwSplash / WwBurst are the two bursts (Game/WaterWardLook.cs).
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef WaterWardDef() => new AbilityDef
+        {
+            Id = AbilityId.WaterWard, Kit = Kit.Elementalist, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (WaterWard.cs)
+            Name = "Water Ward", Cooldown = WwCooldown,
+            Desc = "Water drops orbit you and splash enemies and eat shots.",
+            Capstone = "Splashes and bursts reach 40% farther.",
+            Bot = b => b.HaveTarget && b.TargetD < 300f || b.Danger,
+        };
+
         public const float WwCooldown = 3f, WwOrbit = 54f, WwSpin = MathX.Tau / 2.4f, WwDropR = 8f, WwFall = 0.45f, WwFallGap = 0.12f;
         public const float WwSplashR = 52f, WwSplashDamage = 12f, WwBurstR = 72f, WwWet = 4f, WwMasteredReach = 1.4f, WwSpread = 3.2f;
         public const float WwSplashT = 1.4f, WwBurstT = 1.2f;  // (the splash's puddle outlives its rings)

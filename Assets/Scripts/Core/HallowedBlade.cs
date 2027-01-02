@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arena
 {
@@ -11,6 +12,15 @@ namespace Arena
     /// Game/HallowedBladeLook.cs. Mockup: Docs/Mockups/hallowed-blade-rework.html (look B, Pillar of Light).
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef HallowedBladeDef() => new AbilityDef
+        {
+            Id = AbilityId.HallowedBlade, Kit = Kit.Knight, Role = Role.Healer, Choice = AbilityDef.Ult,
+            Name = "Hallowed Blade", Cooldown = 80f, Desc = "A giant holy sword lands, healing allies and burning enemies for a while.",
+            Capstone = "Three swords fall: one at your cursor and one either side.",
+        };
+
+        const float HallowedRadius = 200f, HallowedFallTime = 0.6f, HallowedGap = 220f;  // (mastered: px from the first blade to one each side)
         public const int HallowedPulses = 4;
         public const float HallowedPulseEvery = 2f, HallowedPulseRing = 0.95f;
         public const float HallowedRingTime = 8f, HallowedLife = 9f;
@@ -53,6 +63,22 @@ namespace Arena
                         HurtEnemy(e, HallowedPulseDamage * z.DmgMult, z.Owner);
                 }
             }
+        }
+
+        void CastHallowedBlade(Player p, V2 target, bool cap)
+        {
+            var spots = new List<V2> { target };
+            if (cap)
+            {
+                V2 side = (target - p.Pos).Normalized().Orthogonal();
+                if (side.IsZero)
+                    side = new V2(1f, 0f);
+                spots.Add(ClampToArena(target + side * HallowedGap, 10f));
+                spots.Add(ClampToArena(target - side * HallowedGap, 10f));
+            }
+            foreach (var at in spots)
+                AddZone(ZoneKind.HallowedBladeFall, p, at, HallowedRadius, HallowedFallTime).Consecrates = true;
+            Sounds.Add(Sfx.HallowedBladeCall);
         }
     }
 }

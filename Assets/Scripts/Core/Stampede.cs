@@ -19,6 +19,15 @@ namespace Arena
     /// replicated, so every screen draws the same herd from Pos, Aim, Marched and its age (Game/StampedeLook.cs).
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef StampedeDef() => new AbilityDef
+        {
+            Id = AbilityId.Stampede, Kit = Kit.Summoner, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (Stampede.cs)
+            Name = "Stampede", Cooldown = StampedeCooldown, Desc = "A line of spirit beasts tramples everything ahead.",
+            Capstone = "9 beasts, and the herd turns and charges back.",
+            Bot = b => b.HaveTarget && b.TargetD < 380f,
+        };
+
         public const float StampedeCooldown = 14f;
         public const int StampedeBeasts = 7, StampedeCapBeasts = 9;
         public const float StampedeSpacing = 34f;       // between beasts: 7 make a 204 px front

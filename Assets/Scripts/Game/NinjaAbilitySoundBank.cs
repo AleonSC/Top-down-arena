@@ -244,7 +244,7 @@ namespace Arena
                 Delay(Bell(1.2f, 1175f, 0.1f), 0.7f),
                 Delay(Flutter(1.0f, 10, 0.08f), 0.3f)), 0.35f), 0.75f), 0.3f);
 
-            // Blossom Storm held (HeldCue every BlossomWindEvery s, Core/Ninja.cs): petals swirling on a soft wind, a faint chime now and then.
+            // Blossom Storm held (HeldCue every BlossomWindEvery s, Core/BlossomStorm.cs): petals swirling on a soft wind, a faint chime now and then.
             Set(Sfx.BlossomStormWind, Takes(2, () => Finish(Mix(
                 Tremolo(Tone(1.4f, S, 600f, 900f, 0.3f, noise: 1f, lowpass: 0.12f, attack: 0.35f, decay: 1f), R(2.5f, 3.5f), 0.5f),
                 Flutter(1.1f, 5, 0.06f),

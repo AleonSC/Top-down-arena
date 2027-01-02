@@ -16,6 +16,15 @@ namespace Arena
     /// taken (Zone.DamageCut) and holds SafeRoomKits Medkit gadgets on its floor; no shrine, orbs or gate (`TickSafeRoom`).
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef FieldHospitalDef() => new AbilityDef
+        {
+            Id = AbilityId.FieldHospital, Kit = Kit.Soldier, Role = Role.Healer, Choice = AbilityDef.Ult, UltKey = 1,
+            Name = "Field Hospital", Cooldown = 150f, Desc = "Open a hospital cell behind a door: a shrine, healing orbs and a laser gate for a minute.",
+            Capstone = "8 orbs, one back every 3 s.",
+            Bot = b => b.Danger || b.AllyHurt && b.Me.Hp < b.Me.MaxHp * 0.6f,
+        };
+
         public const float HospLife = 60f, HospEject = 3f, HospReach = 900f, HospPickR = 200f;
         public const int HospOrbs = 6, HospOrbsMastered = 8;
         public const float HospOrbHeal = 20f, HospOrbEvery = 4f, HospOrbEveryMastered = 3f;

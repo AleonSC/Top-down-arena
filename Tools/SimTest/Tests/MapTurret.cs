@@ -4,9 +4,9 @@ using Arena;
 
 static partial class Program
 {
-    // The Black Market's Turret (Turret.cs): placed from the stash in the break, it shoots the nearest enemy in a wave with its owner's
+    // The Black Market's Turret (MapTurret.cs): placed from the stash in the break, it shoots the nearest enemy in a wave with its owner's
     // shots, fights Market.TurretWaves waves and goes; each player has Market.TurretsEach up at most; a client places through the host.
-    static void TurretTest(float dt)
+    static void MapTurretTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         Check(Market.Names[(int)BuildKind.Turret] == "Turret" && Market.Prices[(int)BuildKind.Turret] == 48, "the Black Market sells the Turret for 48 vectors in the Spike trap's old slot");
@@ -46,17 +46,17 @@ static partial class Program
         g.Placed.Add(new PlacedBuild { Kind = BuildKind.Turret, X = (short)spots[2].X, Y = (short)spots[2].Y, Owner = 2, Waves = 5 });
         var placeAt = typeof(Game).GetMethod("HostPlaceBuild", flags);
         placeAt.Invoke(g, new object[] { 2, BuildKind.Turret, (int)spots[3].X, (int)spots[3].Y });
-        Check(g.TurretsOf(2) == Market.TurretsEach && friend.Stash[(int)BuildKind.Turret] == 1, "a fourth turret of the same player is refused");
+        Check(g.MapTurretsOf(2) == Market.TurretsEach && friend.Stash[(int)BuildKind.Turret] == 1, "a fourth turret of the same player is refused");
         g.Players[1].Stash[(int)BuildKind.Turret] = 1;
         placeAt.Invoke(g, new object[] { 1, BuildKind.Turret, (int)spots[3].X, (int)spots[3].Y });
-        Check(g.TurretsOf(1) == 1, "another player can still place theirs");
+        Check(g.MapTurretsOf(1) == 1, "another player can still place theirs");
         g.Placed.RemoveRange(1, g.Placed.Count - 1);
 
         // In a wave it shoots an enemy in range, as its owner's shots; out of range it holds fire.
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var far = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, spot + new V2(Game.TurretRange + 400f, 0f), 0f, 0, false });
-        far.Pos = spot + new V2(Game.TurretRange + 400f, 0f);
-        Run(s, dt, 0.4f, null, () => { far.Pos = spot + new V2(Game.TurretRange + 400f, 0f); far.Hp = far.MaxHp; noPicks(); });
+        var far = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, spot + new V2(Game.MapTurretRange + 400f, 0f), 0f, 0, false });
+        far.Pos = spot + new V2(Game.MapTurretRange + 400f, 0f);
+        Run(s, dt, 0.4f, null, () => { far.Pos = spot + new V2(Game.MapTurretRange + 400f, 0f); far.Hp = far.MaxHp; noPicks(); });
         Check(!g.Bullets.Values.Any(b => b.Kind == Defs.TurretShot && b.Owner == 2), "with no enemy in range it holds fire");
         // (the core has walls inside it since its floor plans, CoreLayouts.cs: put the target where the line from the turret is open)
         Func<V2, bool> open = q => g.ActiveLayout == null || Enumerable.Range(0, 26).All(k => g.ActiveLayout.Solids.All(so => so.Edge || !Layouts.Inside(so, spot + (q - spot) * (k / 25f), 14f)));
@@ -68,11 +68,11 @@ static partial class Program
         bool shot = false;
         Run(s, dt, 1.5f, null, () => { near.Pos = nearAt; far.Hp = far.MaxHp; shot |= g.Bullets.Values.Any(b => b.Kind == Defs.TurretShot && b.Owner == 2); noPicks(); });
         Check(shot && near.Hp < hp0, "in a wave it shoots the enemy in range, as the friend's shots (" + hp0.ToString("0") + " -> " + near.Hp.ToString("0") + " hp)");
-        Check(Game.TurretDamage(20) > Game.TurretDamage(6), "its shots hit harder in later waves");
+        Check(Game.MapTurretDamage(20) > Game.MapTurretDamage(6), "its shots hit harder in later waves");
         near.Hp = 0f; far.Hp = 0f;
 
         // It fights 5 waves, a pip less each, and goes after the last.
-        var age = typeof(Game).GetMethod("AgeTurrets", flags);
+        var age = typeof(Game).GetMethod("AgeMapTurrets", flags);
         for (int k = 0; k < Market.TurretWaves - 1; k++) age.Invoke(g, null);
         Run(s, dt, 0.4f, null, noPicks);
         Check(g.Placed.Count == 1 && g.Placed[0].Waves == 1 && cg.Placed[0].Waves == 1, "each cleared wave takes one off (1 left, on both screens)");

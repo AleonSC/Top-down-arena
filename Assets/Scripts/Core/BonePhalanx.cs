@@ -32,6 +32,15 @@ namespace Arena
     ///                        damage, 1 + delay for the crumble at the end); its bone pile lingers for Dur.
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BonePhalanxDef() => new AbilityDef
+        {
+            Id = AbilityId.BonePhalanx, Kit = Kit.Summoner, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 1,
+            Name = "Bone Phalanx", Cooldown = 75f, Desc = "Skeletons with tower shields march ahead, blocking shots and spearing enemies.",
+            Capstone = "10 skeletons with 180 health each.",
+            Bot = b => b.HaveTarget && b.TargetD < 460f || b.Danger,
+        };
+
         public const int PhalanxCount = 8, PhalanxCapCount = 10;
         public const float PhalanxHp = 120f, PhalanxCapHp = 180f;
         public const float PhalanxAhead = 60f;        // the gate opens this far ahead of you

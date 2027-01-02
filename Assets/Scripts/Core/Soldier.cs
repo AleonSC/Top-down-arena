@@ -134,132 +134,27 @@ namespace Arena
                 Apply = s => { s.SwatReachMult += 0.25f; s.SwatCdMult *= 0.7f; } },
         };
 
-        /// The Soldier's abilities, and the ones only very rare cards give (Shockwave, Overdrive, Blink, Starburst, Turret). (Upgrades.Abilities gathers every class's list.)
+        /// The Soldier's abilities, and the ones only very rare cards give (Shockwave, Overdrive, Blink, Starburst, Turret). Each one's entry is in its ability's own file, with its numbers and code. (Upgrades.Abilities gathers every class's list.)
         internal static readonly AbilityDef[] SoldierAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.Barrier, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0,
-                Name = "Barrier", Cooldown = 12f, Desc = "A ring of plates that stops bullets and keeps enemies out. Press again to blow it outward: the more it stopped, the harder it hits.",
-                Capstone = "Bullets that hit the barrier are reflected back as your own.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.MendPulse, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0,
-                Name = "Mend Pulse", Cooldown = 10f, Desc = "A heartbeat line runs round you: each beat heals an ally or hits an enemy. When it closes, it heals everyone inside and revives the downed.",
-                Capstone = "As it closes, it also erases enemy bullets inside.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.PoisonDart, Kit = Kit.Soldier, Role = Role.Dps, Choice = 0,
-                Name = "Poison Dart", Cooldown = 8f, Desc = "Poison the nearest enemy; the poison spreads when it dies.",
-                Capstone = "Spreads to 5 enemies at a time, at full strength.",
-                Bot = b => b.HaveTarget && b.TargetD < 700f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Shockwave, Instant = true,
-                Name = "Shockwave", Cooldown = 14f, Desc = "Leap and punch the floor: the shockwave erases bullets and shoves enemies back.",
-                Capstone = "The wave runs out 300 px.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Overdrive,
-                Name = "Overdrive", Cooldown = 18f, Desc = "Your weapon goes red hot: double fire rate for a few seconds.",
-                Capstone = "+1 extra projectile while it lasts.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Blink,
-                Name = "Blink", Cooldown = 7f, Desc = "Strike down at your cursor as lightning.",
-                Capstone = "Erases enemy bullets where you leave and where you land.",
-                Bot = b => b.BotDanger > 2.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Starburst, Instant = true,
-                Name = "Starburst", Cooldown = 9f, Desc = "Spin, throwing heavy stars all round you.",
-                Capstone = "Fires 48 shots instead of 24.",
-                Bot = b => b.Danger || b.HaveTarget && b.TargetD < 230f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Turret,
-                Name = "Turret", Cooldown = 20f, Desc = "A turret on four legs keeps at your side and shoots for a while.",
-                Capstone = "Two turrets, one each side.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Roar, Kit = Kit.Soldier, Role = Role.Tank, Choice = 1, Instant = true,
-                Name = "Roar", Cooldown = 14f, Desc = "Every enemy targets you, and you take less damage. Then a lion of hot iron roars at your cursor: it burns up shots, blows enemies back and stuns them.",
-                Capstone = "Also knocks enemies within 250 px back and slows them for 2 s.",
-                Bot = b => b.HaveTarget && (b.Players > 1 && (b.AllyThreatened || b.Me.Hp < b.Me.MaxHp * 0.5f)  // draw the enemies off a teammate in trouble,
-                    || b.TargetD < 260f && b.NearEnemies >= 3),  // or blow a crowd off itself
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Bulldoze, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2,
-                Name = "Bulldoze", Cooldown = 10f, Desc = "Charge through them with your shoulder. Press again for a clothesline, and again for a dropkick that shakes the floor.",
-                Capstone = "Erases enemy bullets along each charge.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.DeployableCover, Kit = Kit.Soldier, Role = Role.Tank, Choice = AbilityDef.Fourth, ExtraCharges = 1,  // the lobby's 4th choice (DeployableCover.cs)
-                Name = "Deployable Cover", Cooldown = CoverCooldown, Desc = "Punch the floor: a row of steel plates bursts up, throws enemies and stops their bullets. Press again to march it on, twice.",
-                Capstone = "Each plate takes 180 damage, and each charge comes back 25% sooner.",
-                Bot = b => b.Danger || b.NearEnemies >= 3,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Adrenaline, Kit = Kit.Soldier, Role = Role.Healer, Choice = 1,
-                Name = "Adrenaline Shot", Cooldown = AdrenalineCooldown, Desc = "A shot for you and a dart for every ally near: you all run faster, shoot faster and take less damage.",
-                Capstone = "Reaches allies within 400 px, and lasts 2 s longer.",
-                Bot = b => b.HaveTarget,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Medkit, Kit = Kit.Soldier, Role = Role.Healer, Choice = 2,
-                Name = "Deployable Medkit", Cooldown = MedkitCooldown, Desc = "The case opens into a mortar. It fires pills that heal allies, pick up the downed or hit enemies, then a giant one at your cursor.",
-                Capstone = "Fires 5 pills before the giant one.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.DecoyDummy, Kit = Kit.Soldier, Role = Role.Healer, Choice = AbilityDef.Fourth, ExtraCharges = DecoyCharges - 1,  // the lobby's 4th choice (DecoyDummy.cs)
-                Name = "Decoy Dummy", Cooldown = DecoyCooldown, Desc = "Put down an inflatable soldier. Enemies near it run over and beat it up, and it swings back at them.",
-                Capstone = "Dummies have 50% more health and hit back twice as hard.",
-                Bot = b => b.Danger || b.NearEnemies >= 3,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Airstrike, Kit = Kit.Soldier, Role = Role.Dps, Choice = 1,
-                Name = "Airstrike", Cooldown = 16f, Desc = "Call a jet to carpet a line with bombs.",
-                Capstone = "A second wall lands 160 px further out, half a second later.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Claymore, Kit = Kit.Soldier, Role = Role.Dps, Choice = 2, ExtraCharges = ClaymoreCharges - 1,  // (Claymore.cs)
-                Name = "Claymore", Cooldown = ClaymoreCooldown, Desc = "Plant a mine at your cursor; the first enemy to step into the cone in front of it sets off a wide blast.",
-                Capstone = "Each claymore re-arms once after its first blast: it goes off twice.",
-                Bot = b => b.HaveTarget && b.TargetD < 420f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.TacticalVest, Kit = Kit.Soldier, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (TacticalVest.cs)
-                Name = "Tactical Vest", Cooldown = VestCooldown, Desc = "Pop 3 random gadgets off your vest onto the floor to grab and use.",
-                Capstone = "Pops 4 gadgets, and they stay on the floor until you grab them.",
-                Bot = b => b.HaveTarget && b.TargetD < 600f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.DeployableTurret, Kit = Kit.Soldier, Role = Role.Dps, Choice = AbilityDef.Ult,  // the default ultimate, key 0 of the lobby's Ultimate row (DeployableTurret.cs)
-                Name = "Deployable Turret", Cooldown = DtCooldown, Desc = "Climb into a heavy turret that spools up to a fast piercing fire.",
-                Capstone = "Fires 26 s, rounds pierce 4, and the blast does double.",
-                Bot = b => b.HaveTarget && b.NearEnemies >= 3 && b.TargetD < 480f,
-            },
+            BarrierDef(),
+            MendPulseDef(),
+            PoisonDartDef(),
+            ShockwaveDef(),
+            OverdriveDef(),
+            BlinkDef(),
+            StarburstDef(),
+            TurretDef(),
+            RoarDef(),
+            BulldozeDef(),
+            DeployableCoverDef(),
+            AdrenalineDef(),
+            MedkitDef(),
+            DecoyDummyDef(),
+            AirstrikeDef(),
+            ClaymoreDef(),
+            TacticalVestDef(),
+            DeployableTurretDef(),
         };
     }
 }

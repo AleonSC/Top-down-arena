@@ -14,6 +14,15 @@ namespace Arena
     /// its edge, and throws them back. You walk and shoot on: no cast, no cooldown. Downed, it's simply gone.
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BarrierDef() => new AbilityDef
+        {
+            Id = AbilityId.Barrier, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0,
+            Name = "Barrier", Cooldown = 12f, Desc = "A ring of plates that stops bullets and keeps enemies out. Press again to blow it outward: the more it stopped, the harder it hits.",
+            Capstone = "Bullets that hit the barrier are reflected back as your own.",
+            Bot = b => b.Danger,
+        };
+
         const float BarrierTime = 4f, BarrierCapacity = 360f;  // how long it stands, and the damage that shatters it
         public const float BarrierRadius = 105f;
         public const float BarrierShove = 60f;  // px past the edge an enemy caught inside at the cast is thrown
@@ -125,6 +134,19 @@ namespace Arena
                     }
                 }
             }
+        }
+
+        /// The cast (inside BeginCast/EndCast).
+        void CastBarrier(Player p, bool cap, float pw)
+        {
+            p.BarrierT = p.BarrierFull = BarrierTime + p.Stats.BarrierBonusTime;
+            p.BarrierHeat = 0f;
+            p.BarrierBroke = false;
+            p.BarrierPower = pw;
+            p.BarrierMax = p.BarrierHp = BarrierCapacity * p.Stats.BarrierCapacityMult * pw;
+            p.BarrierReflect = cap;
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierRaise);  // (SoldierAbilitySoundBank.cs)
+            BarrierThrow(p);  // enemies inside are thrown out
         }
     }
 }

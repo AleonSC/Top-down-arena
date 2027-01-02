@@ -167,7 +167,7 @@ namespace Arena
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
         GongSplit,
         GrappleHook,  // the Grapple card's rope and hook (Grapple.cs; GrappleLook.cs): Pos where it left, Pos2 where it catches, Radius owner id x 10 + what it caught
-        GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
+        GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/KineticGrasp.cs, Game/ArcanistLook.cs)
         Graze,
         GreatFan,  // the Spirit Fan's Alt from its press (Pos = the Ninja, Pos2.X = whose, Radius = its reach; Core/GreatFan.cs, Game/Views/Models/FanMoves.cs)
         GreatFanSweep,  // ...and swept (Pos2 = (whose, the aim))
@@ -1562,14 +1562,14 @@ namespace Arena
         public float Revive, FireCd, BarrierT, InvulnT, OverdriveT, AdrenalineT, SwiftT, Flash, LevelFlash;  // AdrenalineT: the Healer's Adrenaline Shot (Adrenaline.cs)
         public float HitGraceT;   // host: how much of InvulnT is only the grace after a hit (a dodge ends it): the Warden's cage still catches you through that (WardenCage.cs)
         public float TauntT;  // Roar: enemies target this player
-        public float DashT;   // replicated: the Ninja's Healing Dash, seconds of sprint left (Ninja.cs)
+        public float DashT;   // replicated: the Ninja's Healing Dash, seconds of sprint left (HealingDash.cs)
         public byte Sprint;   // replicated: the Dodge's held sprint, how much is left (255 fresh, 0 none; Dodge.cs); its owner's game sends it in Msg.Input
         public float SurgeT;  // replicated: Arcane Surge's faster firing, seconds left (the Elementalist's class card)
         public float GhostT;  // host: Ghost Step's damage cut after a dodge, seconds left (the Ninja's class card)
         public float DashHeal = 1f, DashRadius;  // host: the footprints it leaves heal this much more, and are this wide
         public V2 DashLast;   // host: where the last footprint went down
         public float AegisT, FrenzyT;  // Aeroaegis, Alpha Call
-        public float LegionT;          // replicated: seconds of Legion's Blood Moon left (Ultimates.cs, Game/LegionLook.cs)
+        public float LegionT;          // replicated: seconds of Legion's Blood Moon left (Legion.cs, Game/LegionLook.cs)
         public float ScentT;           // host: Alpha Call's Blood Scent, which makes the frenzy build with each bite (Legion's frenzy stays flat)
         public float UnbreakT;  // Knight: Unbreakable (replicated)
         public float CaltropT;  // Caltrop Run (CaltropRun.cs), replicated: seconds of the run left (the speed and the look)
@@ -1728,7 +1728,7 @@ namespace Arena
         public bool WwWide;         // host: mastered, splashes and bursts reach farther
         public float RainClock;  // Sanguine Rain (SanguineRain.cs), replicated: seconds since the cast (0 = not raining)
         public float RainAcc;    // host: until the next heal tick
-        public float JuggT, JuggArmor, JuggMax;  // the Juggernaut Suit (Juggernaut.cs), replicated: time left (0 = off), armour left, armour it went on with
+        public float JuggT, JuggArmor, JuggMax;  // the Juggernaut Suit (JuggernautSuit.cs), replicated: time left (0 = off), armour left, armour it went on with
         public bool JuggMastered;                // host: worn with the capstone (bigger shards)
         public int JuggShards;                   // host: flak shards thrown this run (tests, stats)
         public float TankT, TankArmor, TankMax;  // A Literal Tank (LiteralTank.cs), replicated: time left (0 = off), armour left, armour it came with
@@ -1738,7 +1738,7 @@ namespace Arena
         public float FoamGlobT;                  // host: until the next glob
         public bool FoamMastered;                // host: strapped on with the capstone (the foam lasts longer)
         public int FoamGlobs;                    // host: globs sprayed this run (tests)
-        public float StdShieldHp, StdShieldMax;  // the Aegis Standard's shield and its most (KnightBanners.cs), replicated (0 = none)
+        public float StdShieldHp, StdShieldMax;  // the Aegis Standard's shield and its most (AegisStandard.cs), replicated (0 = none)
         public float StdShieldHitT; public bool StdShieldIn;  // host: seconds since a hit (its regen waits), inside an Aegis Standard last tick
         public float RocketCd;                   // host: until the launcher fires again
         public bool RocketMastered;              // host: taken with the capstone (longer, bomblets)
@@ -1967,7 +1967,7 @@ namespace Arena
         public readonly System.Collections.Generic.List<V2> DogmaTrail = new System.Collections.Generic.List<V2>();  // every game: the points the head has passed (UpdateDogmaView)
         public V2 DogmaDisp;                   // every game: the head on screen
         public float DogmaSince, DogmaSink;    // every game: seconds since it came out; how far the body has drained back in
-        public float DomeT;                    // Fortress: the dome's time left (replicated; Dome.cs)
+        public float DomeT;                    // Fortress: the dome's time left (replicated; Fortress.cs)
         public V2 DomePos;                     // Fortress: where the dome stands (replicated)
         public int EchoLeft;                   // Riot Repeater: balls still to fire on this trigger pull
         public float EchoT, EchoGap;
@@ -2115,7 +2115,7 @@ namespace Arena
         public bool OfferMilestone => Offering == OfferKind.Milestone;  // the current offer is from the milestone pool
         public int PrizePicks;       // challenge room prizes still to pick: rare or better (Challenges.cs)
         public bool OfferPrize => Offering == OfferKind.Prize;  // the current offer is a challenge room's prize
-        public int StunShots;        // Stun Gun: bolts left while it's out (replicated; Stun.cs)
+        public int StunShots;        // Stun Gun: bolts left while it's out (replicated; StunGun.cs)
         public float GuardCd;        // host: until the next Warden's Guard arrives
         public WeaponDef LobbyWeapon;  // the weapon picked in the lobby, kept while a Soldier Calling's weapon is in your hands (SoldierCallings.cs; every game)
         public bool SecondOut;         // replicated: a second-slot Calling's weapon is out (Swap weapon; SoldierCallings.cs)
@@ -2308,7 +2308,7 @@ namespace Arena
         public int CatMark;                 // host: the Sleepy Cat (zone id) whose meow marked it, 0 none (SleepyCat.cs)
         public float CatNapT;               // host: seconds left asleep after a Sleepy Cat's nap began (a Stun as long)
         public byte CatNap;                 // replicated: 0, 1 marked by a prowling cat, 2 + tenths left asleep (SleepyCat.cs)
-        public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (Arcanist.cs)
+        public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (GrandSigil.cs)
         public float SigilImmuneT;          // host: until a Grand Sigil can bind it again
         public float DomainStored;          // replicated (whole points): hits taken while My Domain held it in stopped time, landing as it lets go (MyDomain.cs)
         public float RuinT;                 // Sigil of Ruin's mark (SigilOfRuin.cs), replicated in tenths: time left (0 = none)
@@ -2442,7 +2442,7 @@ namespace Arena
         public float SbAge;       // host only: how long the needle (or paper crane) has steered (it turns harder)
         public bool Crane;        // host only: a Hundred Paper Cranes crane homing on HomeOn (SteerCrane; HundredPaperCranes.cs)
         public int HomeOn;        // host only: a Stonespear volley spear's or Runic Array blade's enemy it curves in on (SteerSpear; Pulled sends its course)
-        public bool ArrayBlade;   // host only: a Runic Array blade curving in on HomeOn (SteerArrayBlade, Arcanist.cs)
+        public bool ArrayBlade;   // host only: a Runic Array blade curving in on HomeOn (SteerArrayBlade, RunicArray.cs)
     }
 
     /// A health pickup dropped by a dead enemy.
@@ -2490,7 +2490,7 @@ namespace Arena
         public float GuardFrac;     // replicated BlockHp fraction, for drawing (a Spirit Ward's soak)
         public bool Congealed;      // host: a Blood Pool that has set (Hemomancer.cs)
         public bool Bursts;         // host: a mastered Vein Rush trail that hasn't burst yet (VeinRush.cs)
-        public float Soak, SoakMax, Soaked;  // host: a Spirit Ward's damage left to take for allies, its most, and what it has taken (Ninja.cs)
+        public float Soak, SoakMax, Soaked;  // host: a Spirit Ward's damage left to take for allies, its most, and what it has taken (SpiritWard.cs)
         public float TickT, HealBack;        // host: a Bloodbath's (a mastered Blood Totem's) time toward its next bleed (drain) tick, and the share of it that heals its owner (Bloodbath.cs)
         public byte[] Bones;        // replicated, a Bone Phalanx: each skeleton's health as a fraction of 255 (0 = broken); its length is how many (BonePhalanx.cs)
         public float Marched;       // replicated, a Bone Phalanx or a Stampede: px the line has walked from the gate; a Meteor: how far it has grown (0 to 1)
@@ -2506,7 +2506,7 @@ namespace Arena
         public float Spool, GunCd; public int Side; public bool Quiet, Cap;  // host, a Deployable Turret (Cap also a mastered Blood Totem): Quiet folded away with no blast, Cap mastered; how far the barrels have spun up (0-1), time to its next round, which barrel fires next (DeployableTurret.cs)
         public V2 Origin2;          // replicated, a Tidal Tusker: where its second (mastered) stream ends; Origin the first's (TidalTusker.cs)
         public V2 OwnerAt;          // host, a Tidal Tusker: where its owner was last tick (the way they walk)
-        public int Rider, BoltsLeft;  // replicated, a Ballista: who rides it (0 = nobody), bolts left (Ballista.cs); a Med Pylon: the teammate its laser heals (0 none; Engineer.cs)
+        public int Rider, BoltsLeft;  // replicated, a Ballista: who rides it (0 = nobody), bolts left (Ballista.cs); a Med Pylon: the teammate its laser heals (0 none; MedPylon.cs)
         public float BaReloadT;      // host, a Ballista: seconds between bolts (Windlass shortens it)
         public ZoneDef Def => Kits.Get(Kind);
     }
@@ -2542,14 +2542,14 @@ namespace Arena
         public int Stings;               // host: a Hive Drone's stings left on this sortie (QueenLoot.cs)
         public int LinkTo;               // replicated: the player a Soul Lantern is linked to (SoulLantern.cs)
         public int Seat;                 // host: an Imp Caller imp's place behind you, from 1 (0: none yet) (ImpCaller.cs)
-        public float Launch;             // host: a Bat Swarm bat circles its owner this long before it dives (BatSwarm in Minions.cs)
+        public float Launch;             // host: a Bat Swarm bat circles its owner this long before it dives (BatSwarm in BatSwarm.cs)
         public int BiteN;                // host: a Bat Swarm bat's bites so far (every other one shows a slash)
         public int Head;                 // host: a Hydra's next head to spit (Hydra.cs)
         public V2 Vel;                   // host: a World Tree butterfly's velocity (WorldTree.cs)
         public float Wind;               // replicated: a Titan's slam, 0 at rest and 0..1 over its wind-up and follow-through (Titan.cs); a bee: 0..1 hatching, 1 flying, 1..2 bouncing off honey (HoneybeeStaff.cs)
         public float SlamT = -1f;        // host: a Titan's time into its slam, -1 when not slamming
         public bool Stood, SlamHit;      // host: a Titan has finished rising; its slam has landed
-        public System.Collections.Generic.HashSet<int> Burrowed;  // host: the enemies a Burrower has already bitten (Burrower.cs)
+        public System.Collections.Generic.HashSet<int> Burrowed;  // host: the enemies a Burrower has already bitten (Earthquake.cs)
         public bool Capstone;            // host: a Burrower from a mastered Earthquake (freezes what it bites)
         public float SeedCd;             // host: a Treant Rod Treant's time to its next seed (KitWeapons.cs)
         public int Alpha;                // host: a Bone Colossus's Skeleton Guards fused into it, 0 a normal minion (BoneGuard.cs)

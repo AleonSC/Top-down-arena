@@ -66,7 +66,7 @@ namespace Arena
         BlossomStorm,
         BonePhalanx,  // the Tank Summoner's second ultimate (BonePhalanx.cs), picked on the lobby's Ultimate row
         BonePrison,  // the Lich's legendary: a 2nd, 3rd or 4th ability (LichLoot.cs)
-        Breach,  // the Engineer's ultimate (Engineer.cs)
+        Breach,  // the Engineer's ultimate (Breach.cs)
         BroodQueen,  // the DPS Summoner's fourth ultimate (BroodQueen.cs), key 3 of the lobby's Ultimate row
         Bulldoze,
         BulletRain,
@@ -119,7 +119,7 @@ namespace Arena
         HundredPaperCranes,  // the DPS Ninja's third ultimate (HundredPaperCranes.cs), key 2 of the lobby's Ultimate row
         Hydra,
         IronArmadillo,  // the Tank Summoner's third ultimate (IronArmadillo.cs), key 2 of the lobby's Ultimate row
-        JuggernautSuit,  // the Tank Soldier's second ultimate (Juggernaut.cs), picked on the lobby's Ultimate row
+        JuggernautSuit,  // the Tank Soldier's second ultimate (JuggernautSuit.cs), picked on the lobby's Ultimate row
         KineticGrasp,
         LandShark,  // the DPS Summoner's 4th choice (LandShark.cs), the lobby's 4th choice
         LastStand,
@@ -159,7 +159,7 @@ namespace Arena
         RunicArray,  // the Arcanist's 1st abilities and ultimates (Arcanist.cs)
         SacrificialRitual,  // the Tank Hemomancer's fourth ultimate (SacrificialRitual.cs), key 3 of the lobby's Ultimate row
         SafeRoom,  // the Tank and Healer Engineer's 1st abilities and ultimates (Engineer.cs, step 4)
-        Salute,  // the Duelist's legendary: a 2nd, 3rd or 4th ability (DuelistLoot.cs)
+        Salute,  // the Duelist's legendary: a 2nd, 3rd or 4th ability (Salute.cs)
         Sanctum,
         SanctumGlass,  // the Healer Knight's 4th choice (SanctumGlass.cs), the lobby's 4th choice
         SanctumSigil,
@@ -185,7 +185,7 @@ namespace Arena
         StunGun,  // the Warden's legendary: a 2nd, 3rd or 4th ability (Stun.cs)
         Substitution,
         SupplyDrop,  // the Healer Soldier's third ultimate (SupplyDrop.cs), key 2 of the lobby's Ultimate row
-        Swallow,  // the Devourer's legendary: a 2nd, 3rd or 4th ability (DevourerLoot.cs)
+        Swallow,  // the Devourer's legendary: a 2nd, 3rd or 4th ability (Swallow.cs)
         TacticalVest,  // the DPS Soldier's 4th choice (TacticalVest.cs), the lobby's 4th choice
         TelekineticCrush,
         ThornBloom,  // the DPS Hemomancer's 4th choice (ThornBloom.cs), the lobby's 4th choice
@@ -193,7 +193,7 @@ namespace Arena
         TidalTusker,  // the Tank Summoner's fourth ultimate (TidalTusker.cs), key 3 of the lobby's Ultimate row
         Titan,
         TortoiseOracle,  // the Healer Summoner's third ultimate (TortoiseOracle.cs), key 2 of the lobby's Ultimate row
-        Totality,  // the Eclipse's legendary: a 2nd, 3rd or 4th ability (EclipseLoot.cs)
+        Totality,  // the Eclipse's legendary: a 2nd, 3rd or 4th ability (Totality.cs)
         TrojanHorse,  // the Tank Knight's second ultimate (TrojanHorse.cs), key 1 of the lobby's Ultimate row
         Tsunami,  // Tsunami (Tsunami.cs) took Arcane Surge's place (and number); Gust Gate (GustGate.cs) took Energy Ward's
         Turret,
@@ -548,9 +548,8 @@ namespace Arena
         public const int CardAbilitySlots = 3; // the 2nd, 3rd and 4th abilities, filled by very rare upgrade cards
         public const int UltSlot = 4;
 
-        /// Every ability, indexed by AbilityId. Each class keeps its entries beside its cast code: Abilities.cs (Soldier and
-        /// the card-only abilities), Minions.cs (Elementalist, Summoner), Ultimates.cs (their ultimates), Knight.cs, Ninja.cs,
-        /// Hemomancer.cs, Stun.cs (the Warden's Stun Gun). An entry's Kit, Role and Choice place it in the lobby; the tables below are built from them.
+        /// Every ability, indexed by AbilityId. Every ability has a file named after it (Roar.cs, FrostNova.cs, ...) with
+        /// its entry (name, cooldown, text), its numbers and its code; each class's file lists its own in order. An entry's Kit, Role and Choice place it in the lobby; the tables below are built from them.
         public static readonly AbilityDef[] Abilities = Registry(Concat(Classes.AbilityLists(),
             Game.ScmUltimates,  // (on its own line, as below)
             Game.OniUltimates,  // (on its own line, as below)

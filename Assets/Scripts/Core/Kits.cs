@@ -12,12 +12,12 @@ namespace Arena
         Bat,
         Bear,
         Bee,  // the Honeybee Staff's bee: hatches at the cursor, stings the nearest enemy once and dies (HoneybeeStaff.cs)
-        BileBall,  // Swallow's spat bile ball: Scale its size (DevourerLoot.cs)
+        BileBall,  // Swallow's spat bile ball: Scale its size (Swallow.cs)
         BloodImp,  // Blood Ritual (the DPS Hemomancer's fourth ultimate): pours out of the portal, circles an enemy clawing and taunting it, flies home at the close (BloodRitual.cs)
         Broodling,  // Brood Queen's broodling: runs at an enemy she isn't biting, latches on and bites (BroodQueen.cs)
         BroodQueen,  // Brood Queen (the DPS Summoner's fourth ultimate): drops on a thread, hunts and bites, taunts, spits webs, sends broodlings (BroodQueen.cs)
         BumbleBot,  // the Bumble Remote's robot bee: follows your cursor, shoots stingers, dives into a Swarm Burst; enemies ignore it (BumbleRemote.cs)
-        Burrower,  // Earthquake's Burrower (the Tank Summoner's ability): breaks out at the cursor, tunnels through the pack hurting what it passes under (Burrower.cs)
+        Burrower,  // Earthquake's Burrower (the Tank Summoner's ability): breaks out at the cursor, tunnels through the pack hurting what it passes under (Earthquake.cs)
         Butterfly,  // World Tree's healing butterfly: flutters to an ally (LinkTo) and heals them on arrival (WorldTree.cs)
         CloneMedic,  // Shadow Clone Medics (the Healer Ninja's fourth ultimate): trails a player, heals them and stops the shots aimed at them (ShadowCloneMedics.cs)
         ClotCrystal,  // Clot Crystals (the Healer Hemomancer's 4th choice): circles its owner and jerks at enemy bullets in reach to eat them (ClotCrystals.cs)
@@ -40,7 +40,7 @@ namespace Arena
         OrbitShard,
         Phoenix,
         ShadowClone,  // the Ninja's Shadow Clone: enemies target it; it bursts when it ends
-        ShadowCloneWall,  // Shadow Clone: one of nine afterimages in a wall that soaks bullets and gets shoved by players; it does nothing else (CloneWall.cs)
+        ShadowCloneWall,  // Shadow Clone: one of nine afterimages in a wall that soaks bullets and gets shoved by players; it does nothing else (ShadowClone.cs)
         SkeletonGuard,
         SoulLantern,  // Soul Lantern: hovers by the player it is linked to, heals them and flames enemies near it (SoulLantern.cs)
         Spider,  // the Spider Calling's spider (and Spider Queen's spiderlings): leaps on enemies near its owner, its bites web them (Callings.cs)
@@ -55,7 +55,7 @@ namespace Arena
         TunnelWorm,  // Tunnel Worm (the Devourer's legendary): burrows to enemies and bursts up; Wind 0 under, up to 1 surfacing (DevourerLoot.cs)
         Turret,
         TwinScythe,  // Twin Scythes (the Twin Reapers' legendary): circles you, cutting enemies and small bullets (ReaperLoot.cs)
-        VectorBlock,  // one tile of a Vector Wall or Bastion: stops enemy shots until its soak is gone or it times out (Engineer.cs)
+        VectorBlock,  // one tile of a Vector Wall or Bastion: stops enemy shots until its soak is gone or it times out (VectorWall.cs)
         WailingSpirit,  // Wailing Spirits (the Lich's legendary): circles you, dives at what you hit; Wind 1 while diving (LichLoot.cs)
         WardenGuard,  // Warden's Guard (legendary): walks with you and fights; it has health, and comes back after it falls (Stun.cs)
         Wisp,
@@ -99,12 +99,12 @@ namespace Arena
         BloodTotem,
         BloodWall,
         BonePhalanx,
-        BonePrison,  // Bone Prison: Pos its middle, Radius the Lich's PrisonR, Aim the gap (LichLoot.cs)
+        BonePrison,  // Bone Prison: Pos its middle, Radius the Lich's PrisonR, Aim the gap (BonePrison.cs)
         BroodWeb,  // a Brood Queen web (BroodQueen.cs): slows enemies on it
         BulletRain,
         CalmEye,  // Calm Eye: on its player while they stand still (HeraldLoot.cs)
         Caltrop,
-        CaveInPillar,  // Meteor Call's pillar: blocks enemy bullets (ColossusLoot.cs)
+        CaveInPillar,  // Meteor Call's pillar: blocks enemy bullets (MeteorCall.cs)
         Claymore,
         Cover,
         DangerClose,
@@ -134,7 +134,7 @@ namespace Arena
         HoneyRaid,
         Incense,
         LandShark,
-        LightningRod,  // Rod Cage: a lightning rod; fences to its owner's other rods within RodLink (HeraldLoot.cs)
+        LightningRod,  // Rod Cage: a lightning rod; fences to its owner's other rods within RodLink (RodCage.cs)
         LumenWard,
         MammothFall,
         Medkit,
@@ -142,7 +142,7 @@ namespace Arena
         MendingWeb,
         MendPulse,
         Meteor,
-        MeteorCall,  // a Meteor Call meteor's shadow: lands as it ends (ColossusLoot.cs)
+        MeteorCall,  // a Meteor Call meteor's shadow: lands as it ends (MeteorCall.cs)
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs): a clock-face circle where time stops for enemies and their shots
         PilgrimsStandard,
         ProximityShell,
@@ -161,12 +161,12 @@ namespace Arena
         Stasis,
         Steam,
         SupplyDrop,
-        Swallow,  // Swallow's inhale: on its player, Aim their aim (DevourerLoot.cs)
+        Swallow,  // Swallow's inhale: on its player, Aim their aim (Swallow.cs)
         TelekineticCrush,
         TidalTusker,
         ToriiGate,
         TortoiseOracle,
-        Totality,  // Totality: the dark round its player while it lasts (EclipseLoot.cs)
+        Totality,  // Totality: the dark round its player while it lasts (Totality.cs)
         TrojanHorse,
         VeinTrail,
         WardOfLight,
@@ -251,10 +251,10 @@ namespace Arena
             [MinionKind.Hydra] = new MinionDef { Name = "Hydra", Radius = 26f, Sides = 8, Color = new Rgba(0.53f, 0.88f, 0.56f), Move = MinionMove.Static,
                 Interval = 0.6f, Damage = 10f, Range = 520f },  // shoots by Hydra.cs
             [MinionKind.Butterfly] = new MinionDef { Name = "Butterfly", Radius = 6f, Sides = 4, Color = new Rgba(1f, 0.84f, 0.43f), Move = MinionMove.Static },  // flown by WorldTree.cs
-            [MinionKind.ShadowCloneWall] = new MinionDef { Name = "Shadow Clone Wall", Radius = 16f, Sides = 8, Color = new Rgba(0.22f, 0.8f, 0.9f), Move = MinionMove.Static, BlockRadius = 16f, BlockCapacity = 50f },  // shoved by CloneWall.cs
+            [MinionKind.ShadowCloneWall] = new MinionDef { Name = "Shadow Clone Wall", Radius = 16f, Sides = 8, Color = new Rgba(0.22f, 0.8f, 0.9f), Move = MinionMove.Static, BlockRadius = 16f, BlockCapacity = 50f },  // shoved by ShadowClone.cs
             [MinionKind.Thrall] = new MinionDef { Name = "Thrall", Radius = 14f, Sides = 6, Color = new Rgba(0.75f, 0.55f, 1f), Move = MinionMove.Escort, Speed = 180f },  // ForcePact.cs: its shape, speed and attack come from the enemy type it was
             [MinionKind.Burrower] = new MinionDef { Name = "Burrower", Radius = 18f, Sides = 8, Color = new Rgba(0.64f, 0.54f, 0.38f), Move = MinionMove.Static,
-                Speed = 190f, Damage = 30f, Range = 38f },  // tunnels and bites by Burrower.cs (Range: how close it has to pass to an enemy)
+                Speed = 190f, Damage = 30f, Range = 38f },  // tunnels and bites by Earthquake.cs (Range: how close it has to pass to an enemy)
             [MinionKind.BroodQueen] = new MinionDef { Name = "Brood Queen", Radius = 24f, Sides = 8, Color = new Rgba(0.72f, 0.49f, 1f), Move = MinionMove.Static, Speed = 120f,
                 BlockRadius = 26f, BlockCapacity = 900f },  // moved, biting and taunting by BroodQueen.cs (TickBroodQueen); BlockCapacity her health
             [MinionKind.Broodling] = new MinionDef { Name = "Broodling", Radius = 8f, Sides = 8, Color = new Rgba(0.72f, 0.49f, 1f), Move = MinionMove.Static, Speed = 240f },  // run and latched by BroodQueen.cs (TickBroodling)
@@ -292,13 +292,13 @@ namespace Arena
             [ZoneKind.Sanctum] = new ZoneDef { Name = "Sanctum", Color = new Rgba(1f, 0.92f, 0.55f), PreventDown = true, BlockCapacity = 1500f },  // heals in pulses (Sanctum.cs), not by HealRate
             [ZoneKind.WorldTree] = new ZoneDef { Name = "World Tree", Color = new Rgba(0.4f, 0.9f, 0.4f), HealRate = 18f, Dps = 20f, Slow = 0.4f },
             [ZoneKind.HallowedBladeFall] = new ZoneDef { Name = "Hallowed Blade Fall", Color = new Rgba(1f, 0.95f, 0.65f), BlastDamage = 200f },
-            [ZoneKind.SmokeBomb] = new ZoneDef { Name = "Smoke Bomb", Color = new Rgba(0.62f, 0.62f, 0.7f) },  // slows enemy bullets inside (Ninja.cs)
-            [ZoneKind.HealingFootprint] = new ZoneDef { Name = "Healing Footprint", Color = new Rgba(0.55f, 1f, 0.8f) },  // a Healing Dash footprint: heals whoever stands in it (Ninja.cs)
+            [ZoneKind.SmokeBomb] = new ZoneDef { Name = "Smoke Bomb", Color = new Rgba(0.62f, 0.62f, 0.7f) },  // slows enemy bullets inside (SmokeBomb.cs)
+            [ZoneKind.HealingFootprint] = new ZoneDef { Name = "Healing Footprint", Color = new Rgba(0.55f, 1f, 0.8f) },  // a Healing Dash footprint: heals whoever stands in it (HealingDash.cs)
             [ZoneKind.SpiritWard] = new ZoneDef { Name = "Spirit Ward", Color = new Rgba(1f, 0.85f, 0.6f) },  // takes the damage allies near it would take, then pays some back as healing (Ninja.cs)
             [ZoneKind.BloodPool] = new ZoneDef { Name = "Blood Pool", Color = new Rgba(0.6f, 0.05f, 0.12f), Slow = 0.4f },  // a Gore Mortar's
             [ZoneKind.Incense] = new ZoneDef { Name = "Incense", Color = new Rgba(0.85f, 0.8f, 0.6f), HealRate = 4f },  // the Censer's puffs and clouds (Censer.cs); enemy shots fired inside it stray
             [ZoneKind.ToriiGate] = new ZoneDef { Name = "Torii Gate", Color = new Rgba(1f, 0.36f, 0.28f) },  // the Ofuda's Alt (ToriiGate.cs): Pos its middle, Aim the way through it, Radius half its width
-            [ZoneKind.HoneyPool] = new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f },  // Royal Dive's landing (QueenLoot.cs)  // a thrown Bone Spear stuck in the ground: walk over it for its health back (Hemomancer.cs)
+            [ZoneKind.HoneyPool] = new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f },  // Royal Dive's landing (RoyalDive.cs)  // a thrown Bone Spear stuck in the ground: walk over it for its health back (Hemomancer.cs)
             [ZoneKind.HealingRain] = new ZoneDef { Name = "Healing Rain", Color = new Rgba(0.4f, 0.85f, 0.5f), HealRate = 8f, Slow = 0.3f },  // the Healer Elementalist's rain (Docs/HealingRain.md)
             [ZoneKind.BulletRain] = new ZoneDef { Name = "Bullet Rain", Color = new Rgba(0.47f, 0.69f, 0.94f), Dps = 45f },  // the Elementalist DPS ultimate (BulletRainLook.cs)
             [ZoneKind.LumenWard] = new ZoneDef { Name = "Lumen Ward", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 9f },  // a cone of light that follows the caster's aim (LumenWard.cs): heals and burns enemy bullets inside
@@ -316,7 +316,7 @@ namespace Arena
             [ZoneKind.Flood] = new ZoneDef { Name = "Flood", Color = new Rgba(0.31f, 0.82f, 0.91f) },  // the Tank Elementalist's Flood (Flood.cs): slows and soaks by its own tick  // the Honeybee Staff's spray (HoneybeeStaff.cs): slows enemies; an enemy dying in it bursts into bees
             [ZoneKind.Cover] = new ZoneDef { Name = "Cover", Color = new Rgba(0.44f, 0.69f, 0.94f) },
             [ZoneKind.DragPylon] = new ZoneDef { Name = "Drag Pylon", Color = new Rgba(0.64f, 0.55f, 1f) },
-            [ZoneKind.MedPylon] = new ZoneDef { Name = "Med Pylon", Color = new Rgba(0.44f, 0.94f, 0.66f) },  // the Healer Engineer's 1st ability: a heal laser on one teammate (Engineer.cs TickMedBeam, Zone.Rider); stays until the next one
+            [ZoneKind.MedPylon] = new ZoneDef { Name = "Med Pylon", Color = new Rgba(0.44f, 0.94f, 0.66f) },  // the Healer Engineer's 1st ability: a heal laser on one teammate (MedPylon.cs TickMedBeam, Zone.Rider); stays until the next one
             [ZoneKind.SafeRoom] = new ZoneDef { Name = "Safe Room", Color = new Rgba(1f, 0.71f, 0.28f), HealRate = 20f },  // the Healer Engineer's ultimate (FieldHospital.cs, placed like the Field Hospital): Pos the cell's middle (or the tent's), Radius half the cell, Aim the way to its door (NaN: a tent); heals and cuts damage inside (Zone.DamageCut)  // the Engineer's 1st ability (Engineer.cs): slows enemies inside by its own tick; stays until the next one  // the Tank Soldier's Deployable Cover (DeployableCover.cs): Pos its middle, Aim the way it faces, GuardFrac its health left; blocks by CoverStops, not as a circle
             [ZoneKind.Stasis] = new ZoneDef { Name = "Stasis", Color = new Rgba(0.55f, 0.85f, 1f) },  // the Stasis Gun's field (EngineerBots.cs): at your cursor while you hold Fire; holds enemies in place and hurts them by its own tick
             [ZoneKind.Stampede] = new ZoneDef { Name = "Stampede", Color = new Rgba(0.5f, 0.88f, 0.67f) },  // the Tank Summoner's 4th choice (Stampede.cs): Pos the middle of the line (it moves), Aim the heading, Radius half its length
@@ -327,7 +327,7 @@ namespace Arena
             [ZoneKind.GasGrenade] = new ZoneDef { Name = "Gas Grenade", Color = new Rgba(0.72f, 0.42f, 1f) },  // a Gas Grenade gadget's cloud (Gadgets.cs): lobbed in, Aim the way it flew; hurts and slows by its own tick
             [ZoneKind.MendingWeb] = new ZoneDef { Name = "Mending Web", Color = new Rgba(0.87f, 0.91f, 1f) },  // the Healer Summoner's 1st choice (MendingWeb.cs): a band between two walls that heals allies, slows and poisons enemies (its own tick)
             [ZoneKind.GustGate] = new ZoneDef { Name = "Gust Gate", Color = new Rgba(0.78f, 0.96f, 1f) },  // the Healer Elementalist's 2nd choice (GustGate.cs): boosts players crossing its edge and pushes enemies out by its own tick
-            [ZoneKind.GrandSigil] = new ZoneDef { Name = "Grand Sigil", Color = new Rgba(0.72f, 0.55f, 1f) },     // the Tank Arcanist's ultimate (Arcanist.cs): binds and taunts enemies inside, freezes enemy shots at its rim, sends them back as it ends
+            [ZoneKind.GrandSigil] = new ZoneDef { Name = "Grand Sigil", Color = new Rgba(0.72f, 0.55f, 1f) },     // the Tank Arcanist's ultimate (GrandSigil.cs): binds and taunts enemies inside, freezes enemy shots at its rim, sends them back as it ends
             [ZoneKind.MyDomain] = new ZoneDef { Name = "My Domain", Color = new Rgba(1f, 0.85f, 0.45f) },  // the Tank Arcanist's second ultimate (MyDomain.cs): time stops inside for enemies (bosses slowed) and their shots; hits are stored and land as it ends
             [ZoneKind.SanctumSigil] = new ZoneDef { Name = "Sanctum Sigil", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 25f },  // the Healer Arcanist's ultimate (Arcanist.cs): follows its caster; Aim = the six runes left (a bit mask)
             [ZoneKind.RiftOrb] = new ZoneDef { Name = "Rift Orb", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's Rift Orb (RiftOrb.cs): a lobbed orb, then a well that pulls and grinds
@@ -339,16 +339,16 @@ namespace Arena
             [ZoneKind.Steam] = new ZoneDef { Name = "Steam", Color = new Rgba(0.9f, 0.93f, 0.95f) },  // fire + water (Steam.cs): scalds and jams by its own tick
             [ZoneKind.SupplyDrop] = new ZoneDef { Name = "Supply Drop", Color = new Rgba(0.4f, 1f, 0.55f) },  // the Healer Soldier's third ultimate (SupplyDrop.cs): Pos the crate, Radius the open zone; its timer gives the phase (flare, landing, open, folding)
             [ZoneKind.LandShark] = new ZoneDef { Name = "Land Shark", Color = new Rgba(0.36f, 0.62f, 0.92f) },  // the DPS Summoner's 4th choice (LandShark.cs): the puddle, Pos its middle, Radius its size, Aim the leap's heading
-            [ZoneKind.MeteorCall] = new ZoneDef { Name = "Meteor Call", Color = new Rgba(1f, 0.55f, 0.25f) },  // ColossusLoot.cs: a shadow, then the meteor
+            [ZoneKind.MeteorCall] = new ZoneDef { Name = "Meteor Call", Color = new Rgba(1f, 0.55f, 0.25f) },  // MeteorCall.cs: a shadow, then the meteor
             [ZoneKind.CaveInPillar] = new ZoneDef { Name = "Cave-in Pillar", Color = new Rgba(0.78f, 0.62f, 0.45f), BlockCapacity = 600f },  // blocks enemy bullets (the shared zone block)
             [ZoneKind.FaultLine] = new ZoneDef { Name = "Fault Line", Color = new Rgba(1f, 0.48f, 0.23f) },
             [ZoneKind.HangingBlade] = new ZoneDef { Name = "Hanging Blade", Color = new Rgba(0.8f, 0.85f, 1f) },  // DuelistLoot.cs
-            [ZoneKind.BonePrison] = new ZoneDef { Name = "Bone Prison", Color = new Rgba(0.91f, 0.89f, 0.8f) },  // LichLoot.cs
+            [ZoneKind.BonePrison] = new ZoneDef { Name = "Bone Prison", Color = new Rgba(0.91f, 0.89f, 0.8f) },  // BonePrison.cs
             [ZoneKind.Grave] = new ZoneDef { Name = "Grave", Color = new Rgba(0.43f, 1f, 0.69f) },
             [ZoneKind.LightningRod] = new ZoneDef { Name = "Lightning Rod", Color = new Rgba(0.63f, 0.82f, 1f) },  // HeraldLoot.cs
             [ZoneKind.CalmEye] = new ZoneDef { Name = "Calm Eye", Color = new Rgba(0.63f, 0.82f, 1f) },
-            [ZoneKind.Swallow] = new ZoneDef { Name = "Swallow", Color = new Rgba(0.78f, 0.88f, 0.35f) },  // DevourerLoot.cs
-            [ZoneKind.Totality] = new ZoneDef { Name = "Totality", Color = new Rgba(1f, 0.3f, 0.26f) },  // EclipseLoot.cs
+            [ZoneKind.Swallow] = new ZoneDef { Name = "Swallow", Color = new Rgba(0.78f, 0.88f, 0.35f) },  // Swallow.cs
+            [ZoneKind.Totality] = new ZoneDef { Name = "Totality", Color = new Rgba(1f, 0.3f, 0.26f) },  // Totality.cs
             [ZoneKind.Claymore] = new ZoneDef { Name = "Claymore", Color = new Rgba(1f, 0.48f, 0.3f) },  // the DPS Soldier's 3rd choice (Claymore.cs): Pos the mine, Aim its facing, Radius the trigger's reach, GuardFrac its state, Marched a mastered spare blast
             [ZoneKind.MammothFall] = new ZoneDef { Name = "Mammoth Fall", Color = new Rgba(0.65f, 0.49f, 1f) },  // the DPS Summoner's third ultimate (MammothFall.cs): Pos the mammoth, Origin where it lands, Radius the shockwave, Aim its heading, Side its prey
             [ZoneKind.ArmorDrop] = new ZoneDef { Name = "Armor Drop", Color = new Rgba(0.62f, 0.85f, 1f) },  // the Tank Soldier's fourth ultimate (ArmorDrop.cs): Pos the crate, Radius the landing's blast; its timer gives the phase (flare, landing, open, fold)

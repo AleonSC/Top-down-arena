@@ -16,6 +16,15 @@ namespace Arena
     /// off. `Player.JuggT` (time left, 0 = off), `JuggArmor` and `JuggMax` are replicated; Game/JuggernautLook.cs draws it.
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef JuggernautSuitDef() => new AbilityDef
+        {
+            Id = AbilityId.JuggernautSuit, Kit = Kit.Soldier, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 1,
+            Name = "Juggernaut Suit", Cooldown = 75f, Desc = "Heavy armour draws every enemy and throws flak back at shooters.",
+            Capstone = "450 armour, and each shard does 18.",
+            Bot = b => b.Crowd >= Game.JuggBotCrowd,
+        };
+
         public const float JuggTime = 10f;             // how long the suit stays on
         public const float JuggClamp = 0.6f;           // the plates bolting on (drawing; the armour is up from the press)
         public const float JuggArmor = 300f, JuggArmorMastered = 450f;

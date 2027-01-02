@@ -14,6 +14,14 @@ namespace Arena
     /// Each bomb also sends a Boom in the grenade colour, so it gets the Frag Burst blast and its sound (Game/SoldierLooks.cs).
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef AirstrikeDef() => new AbilityDef
+        {
+            Id = AbilityId.Airstrike, Kit = Kit.Soldier, Role = Role.Dps, Choice = 1,
+            Name = "Airstrike", Cooldown = 16f, Desc = "Call a jet to carpet a line with bombs.",
+            Capstone = "A second wall lands 160 px further out, half a second later.",
+        };
+
         public const float AirFlareT = 0.4f, AirJetT = 1.2f, AirJetSpeed = 1700f, AirLead = 400f, AirSpacing = 140f, AirFirstBomb = 40f, AirFall = 0.28f;
         public const float AirBombDamage = 55f, AirBombRadius = 85f, AirFireTime = 3f, AirFireDps = 15f, AirFireTick = 0.25f, AirFireHalf = 80f;
         public const float AirSecondGap = 160f, AirSecondDelay = 0.5f, AirFxTail = 0.6f, AirEdgeInset = 12f;

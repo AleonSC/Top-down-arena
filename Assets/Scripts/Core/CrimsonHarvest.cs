@@ -16,6 +16,15 @@ namespace Arena
     /// Docs/Mockups/hemomancer-ultimate-rework.html (tendrils of look B, ball of look A).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef CrimsonHarvestDef() => new AbilityDef
+        {
+            Id = AbilityId.CrimsonHarvest, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = AbilityDef.Ult,
+            Name = "Crimson Harvest", Cooldown = 65f, Desc = "Rip blood from every enemy into a ball, then throw it as a huge blast.",
+            Capstone = "Hold 8 s, and 25% more blood.",
+            Bot = b => b.HaveTarget && b.TargetD < 500f,
+        };
+
         public const float HarvestRip = 2.2f, HarvestHoldTime = 5f, HarvestHoldMastered = 8f, HarvestThrowT = 0.65f, HarvestTail = 4.6f;
         public const float HarvestRipDmg = 20f, HarvestSlow = 0.6f, HarvestRange = 900f, HarvestLift = 110f, HarvestMasteredBlood = 1.25f;
         public const float HarvestKnock = 180f, HarvestSlowMult = 0.65f, HarvestSlowTime = 4.5f;

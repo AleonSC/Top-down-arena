@@ -127,7 +127,7 @@ static partial class Program
         Run(s, dt, 2.5f, () => g.Placed.Count > placed0, noPicks);
         bool down = g.Placed.Count > placed0 && g.Placed[g.Placed.Count - 1].Kind == BuildKind.Turret && me.Stash[(int)BuildKind.Turret] == 0;
         g.Bot = false;
-        Console.WriteLine("  turret bot: wants market {0}, satisfied {1}, placed {2} (stash {3}, open {4}, state {5}, turrets {6})", wantsMarket, satisfied, g.Placed.Count - placed0, me.Stash[(int)BuildKind.Turret], g.ExpandOpen, g.State, g.TurretsOf(me.Id));
+        Console.WriteLine("  turret bot: wants market {0}, satisfied {1}, placed {2} (stash {3}, open {4}, state {5}, turrets {6})", wantsMarket, satisfied, g.Placed.Count - placed0, me.Stash[(int)BuildKind.Turret], g.ExpandOpen, g.State, g.MapTurretsOf(me.Id));
         Check(wantsMarket && satisfied && down, "a bot buys a Turret at the Arms Dealer and places it in the build break");
 
         // A bot plays a vendor card by the hub (Docs/ArmsDealer.md step 4): the free spot nearest the hub's middle.

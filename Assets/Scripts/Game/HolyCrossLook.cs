@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Consecrate's Holy Cross (Core/HolyCross.cs): glowing gold bars with a white-hot core and a halo ring (look B of the mockup),
+    /// Consecrate's Holy Cross (Core/Consecrate.cs): glowing gold bars with a white-hot core and a halo ring (look B of the mockup),
     /// flying straight and growing, leaving fading echoes of itself along its path (look C's animation). Drawn from the effect's
     /// age alone, so it needs nothing but FxKind.HolyCross (Pos = start, Pos2 = end). Allies it blessed run with a cyan ring
     /// and speed streaks (DrawSwiftness). Mockup: Docs/Mockups/consecrate-cross-v3.html.

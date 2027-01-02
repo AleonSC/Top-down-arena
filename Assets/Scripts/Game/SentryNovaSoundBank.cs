@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Nova and Turret abilities' sounds (Core/SentryNova.cs). Never sent: each game plays them when the effect arrives (SentryNovaLook.cs `UpdateSentryNovaLook`), quieter for an ally's cast like a sent cue.
+    /// The Nova and Turret abilities' sounds (Core/Turret.cs). Never sent: each game plays them when the effect arrives (SentryNovaLook.cs `UpdateSentryNovaLook`), quieter for an ally's cast like a sent cue.
     ///   NovaBurst     a deep whump under a bright crack, an outward rush and a scatter of high chimes (the 24 shots' own
     ///                 ShotNova pops ride on top)
     ///   TurretDeploy  a short whistle as the pod drops, the landing thud, the servo whir of the legs and head unfolding,

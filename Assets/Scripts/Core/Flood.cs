@@ -13,6 +13,15 @@ namespace Arena
     /// Replicated as an ordinary zone (Pos, Radius, T, Duration), so every screen spreads, churns and drains it the same (Game/FloodLook.cs).
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef FloodDef() => new AbilityDef
+        {
+            Id = AbilityId.Flood, Kit = Kit.Elementalist, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (Flood.cs)
+            Name = "Flood", Cooldown = FloodCooldown, Desc = "Flood the ground around you: it throws enemies back, slows them and soaks them.",
+            Capstone = "Deluge: the flood is 30% wider and lasts 9 s.",
+            Bot = b => b.NearEnemies >= 3 || b.Danger && b.HaveTarget && b.TargetD < 260f,
+        };
+
         public const float FloodCooldown = 16f;
         public const float FloodRadius = 190f, FloodRadiusMastered = 247f, FloodGrow = 0.5f, FloodTime = 6f, FloodTimeMastered = 9f, FloodDrain = 0.8f;
         public const float FloodSlow = 0.4f, FloodSlowHeavy = 0.2f, FloodWetAfter = 3f;

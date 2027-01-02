@@ -450,7 +450,7 @@ namespace Arena
                 if (id != 0 && Enemies.TryGetValue(id, out e))
                     e.ShootT = ShooterTurn;  // no resting between turns (Readability.cs): the three of them keep it up
             }
-            JuggShowcaseShots(dummyIds, dt);  // the Juggernaut Suit's flak needs shots to throw back (Juggernaut.cs)
+            JuggShowcaseShots(dummyIds, dt);  // the Juggernaut Suit's flak needs shots to throw back (JuggernautSuit.cs)
             Orbs.Clear();
             Remaining = Enemies.Count;
         }

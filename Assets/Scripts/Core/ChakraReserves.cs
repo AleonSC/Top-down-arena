@@ -15,6 +15,15 @@ namespace Arena
     /// (Game/ChakraReservesLook.cs).
     public partial class Game
     {
+        /// Its entry (NinjaAbilities, Ninja.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ChakraReservesDef() => new AbilityDef
+        {
+            Id = AbilityId.ChakraReserves, Kit = Kit.Ninja, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ChakraReserves.cs)
+            Name = "Chakra Reserves", Cooldown = CrCooldown, Desc = "Pour chakra into an ally: it heals them, speeds up their moving and attacks, and refreshes their cooldowns.",
+            Capstone = "A second thread reaches the next ally: half the heal and the full Surge.",
+            Bot = b => b.AllyHurt || b.AllyDown,
+        };
+
         public const float CrCooldown = 28f, CrRange = 460f, CrHeal = 40f, CrMissing = 0.15f, CrSolo = 0.5f;
         public const float CrSurgeTime = 5f, CrMove = 1.25f, CrFire = 1.35f;
         public const float CrCardTime = 1.5f, CrCardHeal = 10f;

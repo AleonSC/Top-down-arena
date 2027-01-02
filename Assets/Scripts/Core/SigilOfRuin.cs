@@ -11,6 +11,16 @@ namespace Arena
     /// Mastered: stores RuinShareMastered. Replicated: Enemy.RuinT (tenths) and RuinStored (SyncEnemy). Look: Game/SigilOfRuinLook.cs.
     public partial class Game
     {
+        /// Its entry (ArcanistAbilities, Arcanist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SigilOfRuinDef() => new AbilityDef
+        {
+            Id = AbilityId.SigilOfRuin, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1,
+            Name = "Sigil of Ruin", Cooldown = 14f,
+            Desc = "Mark the enemy nearest your cursor for 5 s. It stores 40% of the damage it takes, then bursts for that much, and half to the enemies around it.",
+            Capstone = "It stores 55%.",
+            Bot = b => b.HaveTarget && b.TargetD < RuinReach,
+        };
+
         public const float RuinTime = 5f, RuinReach = 450f, RuinShare = 0.4f, RuinShareMastered = 0.55f, RuinSplash = 80f, RuinSplashShare = 0.5f;
 
         public static readonly Rgba RuinGold = new Rgba(1f, 0.8f, 0.36f);

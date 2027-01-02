@@ -364,7 +364,7 @@ namespace Arena
             }
         }
 
-        /// The Stun Gun drawn (Stun.cs): a stubby gun out in front with crackling prongs, and a pip per shot left.
+        /// The Stun Gun drawn (StunGun.cs): a stubby gun out in front with crackling prongs, and a pip per shot left.
         void DrawHeldStunGun(Player p, float t)
         {
             if (p.StunShots <= 0 || p.Downed)

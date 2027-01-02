@@ -8,6 +8,16 @@ namespace Arena
     /// which times its rings from the same clock (Duration - T), so no extra state goes over the network.
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef PhoenixDef() => new AbilityDef
+        {
+            Id = AbilityId.Phoenix, Kit = Kit.Summoner, Role = Role.Healer, Choice = 1,
+            Name = "Phoenix", Cooldown = 22f, Desc = "A phoenix follows your cursor, shooting and healing, and revives anyone who goes down.",
+            Capstone = "Revives at full health, and the phoenix keeps fighting.",
+            Bot = b => b.AllyHurt && b.HaveTarget,
+        };
+
+        const float PhoenixTime = 10f;
         public const float PhoenixPulse = 2f, PhoenixPulseRange = 220f, PhoenixPulseHeal = 0.08f;
         const float PhoenixSpeed = 320f, PhoenixCircle = 45f, PhoenixTurn = 2.4f;
 
@@ -30,6 +40,12 @@ namespace Arena
                 if (before >= dt * 0.5f)
                     BroadcastSound(Sfx.PhoenixPulse);  // (not on the cast: PhoenixCry)
             }
+        }
+
+        void CastPhoenix(Player p)
+        {
+            SpawnMinion(MinionKind.Phoenix, p, p.Pos, PhoenixTime + p.Stats.PhoenixBonusTime);  // Rebirth Flame
+            Sounds.Add(Sfx.PhoenixCry);
         }
     }
 }

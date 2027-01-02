@@ -13,6 +13,14 @@ namespace Arena
     /// Mockup: Docs/Mockups/elementalist-dps-abilities.html (look A, Crest).
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef TsunamiDef() => new AbilityDef
+        {
+            Id = AbilityId.Tsunami, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 2,
+            Name = "Tsunami", Cooldown = 16f, Desc = "A wave that soaks enemies, so lightning arcs to every one.",
+            Capstone = "Wet lasts 14 s, and the wave rolls back to you, wetting what it missed.",
+        };
+
         public const float TsunamiHalfWidth = 170f, TsunamiThick = 70f, TsunamiSpeed = 520f, TsunamiRange = 1000f, TsunamiDamage = 12f;
         public const float WetTime = 8f, WetTimeMastered = 14f, WetSlow = 0.3f, WetSlowHeavy = 0.15f;
         public const float WetArcShare = 0.4f, WetArcEvery = 0.4f;

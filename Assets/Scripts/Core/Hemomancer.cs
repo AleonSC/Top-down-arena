@@ -13,11 +13,6 @@ namespace Arena
         public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
         const float BloodPriceMax = 0.4f, VeinSteal = 0.4f, VeinRange = 300f;
         public const float TransfuseCost = 0.03f, TransfuseHeal = 20f, TransfuseSteal = 0.5f;  // a dart gives an ally a lot, costs you a little (a share of your max health); each enemy hit steals a sliver
-        const float ShellTime = 5f;  // (Blood Gift's shield; Blood Shell itself is BloodShell.cs)
-        const float DrainRadius = 220f, DrainAmount = 20f;  // Exsanguinate (Exsanguinate.cs)
-        const float GiftMult = 2f, GiftSplash = 200f, MartyrRevive = 0.5f;
-        public const float MartyrWardTime = 12f;  // also the halo's twelve beads, one a second (Game/MartyrLook.cs)
-        public const float MartyrFxTime = 1.4f;  // how long a MartyrCast effect plays (beads, burst, spent ward)
         public const float ImplodeGrab = 26f;  // how near an enemy the click must land (how far away you can click, and the damage, are the weapon's Reach and Damage)
         public const int ClotMaxBase = 5;
         public const float ClotCutEach = 0.04f, ClotHold = 3f, ClotFade = 0.5f;  // each Clot stack; how long they hold, then one fades per ClotFade
@@ -395,121 +390,25 @@ namespace Arena
                 Apply = s => { s.PuppetRounds += 1; } },
         };
 
-        /// The Hemomancer's abilities and ultimates: every 1st ability costs health. (Upgrades.Abilities gathers every class's list.)
+        /// The Hemomancer's abilities and ultimates: every 1st ability costs health. Each one's entry is in its ability's own file, with its numbers and code. (Upgrades.Abilities gathers every class's list.)
         internal static readonly AbilityDef[] HemomancerAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.BloodShell, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0,
-                Name = "Blood Shell", Cooldown = 9f, Desc = "Hold to wrap yourself and allies in a bubble that blocks bullets.",
-                Capstone = "The burst also erases enemy bullets within 160 px.",
-                Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.55f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BloodWall, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1,
-                Name = "Blood Wall", Cooldown = 8f, Desc = "Toggle a wall of blood behind you that blocks bullets and hurts enemies.",
-                Capstone = "Enemies against the wall take double and are slowed 40%.",
-                Bot = b => b.HaveTarget && b.TargetD < 320f && b.Me.Hp > b.Me.MaxHp * 0.7f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Exsanguinate, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2,
-                Name = "Exsanguinate", Cooldown = 8f, HealthCost = 0.1f, Desc = "Yank every nearby enemy in, stunned, and drain them.",
-                Capstone = "Also slows the enemies it drains by 50% for 2 s.",
-                Bot = b => b.HaveTarget && b.TargetD < 220f && b.Me.Hp > b.Me.MaxHp * 0.35f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BloodGift, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0,
-                Name = "Blood Gift", Cooldown = 8f, HealthCost = 0.25f, CostsCurrent = true, Desc = "Pay health to heal the most hurt ally twice as much.",
-                Capstone = "Also heals everyone else within 200 px of them for half as much.",
-                Bot = b => b.AllyHurt && b.Me.Hp > b.Me.MaxHp * 0.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BloodFreeze, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1,
-                Name = "Blood Freeze", Cooldown = 14f, HealthCost = 0.25f, Desc = "Freeze every enemy near you at a cost of health; enemies that die frozen heal you.",
-                Capstone = "Frozen enemies take 25% more damage.",
-                Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Martyr, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2,
-                Name = "Martyr", Cooldown = 16f, HealthCost = 0.4f, Desc = "Pay health to revive a downed ally, or ward the most hurt one.",
-                Capstone = "You're invulnerable for 2 s after the sacrifice.",
-                Bot = b => b.AllyDown || b.Players == 1 && b.Danger && b.Me.WardT <= 0f && b.Me.Hp > b.Me.MaxHp * 0.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ClotCrystals, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ClotCrystals.cs)
-                Name = "Clot Crystals", Cooldown = CryCooldown, HealthCost = CryCost, Desc = "Grow three blood crystals round you that jerk at enemy bullets and eat them.",
-                Capstone = "A 4th crystal.",
-                Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.45f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ArterialSpray, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0,
-                Name = "Arterial Spray", Cooldown = 8f, Desc = "Open a vein: a jet of blood hurts and bleeds everything in front of you.",
-                Capstone = "The spray also washes away enemy bullets it touches.",
-                Bot = b => b.HaveTarget && b.TargetD < 190f && b.Me.Hp > b.Me.MaxHp * 0.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BloodDebt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1,
-                Name = "Blood Debt", Cooldown = 16f, Desc = "Borrow health to heal on hit, and pay it back with kills.",
-                Capstone = "Kills repay 50% more.",
-                Bot = b => b.HaveTarget && b.TargetD < 350f && b.Me.Hp > b.Me.MaxHp * 0.7f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.VeinRush, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Instant = true,
-                Name = "Vein Rush", Cooldown = 6f, HealthCost = 0.1f, Desc = "Press to draw a line of blood, press again to rush along it untouchable, bleeding enemies on the way.",
-                Capstone = "The trail bursts after 1 s for 20 to everything on it.",
-                Bot = b => b.HaveTarget && b.TargetD < 260f && b.Me.Hp > b.Me.MaxHp * 0.3f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ThornBloom, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ThornBloom.cs)
-                Name = "Thorn Bloom", Cooldown = TbCooldown, HealthCost = TbCost, Desc = "Burst blood needles all round that chain between enemies; each needle that hits heals you.",
-                Capstone = "Tendrils jump 5 times.",
-                Bot = b => b.NearEnemies >= 3 && b.TargetD < 240f && b.Me.Hp > b.Me.MaxHp * 0.4f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BloodTotem, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (BloodTotem.cs)
-                Name = "Blood Totem", Cooldown = BtCooldown, HealthCost = BtCost, Desc = "Plant a totem at your cursor whose veins grip and slow nearby enemies; up to 3 at once.",
-                Capstone = "The veins also drain 6 health a second.",
-                Bot = b => b.HaveTarget && b.TargetD < 300f && b.NearEnemies >= 2 && b.Me.Hp > b.Me.MaxHp * 0.4f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.VeinTithe, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Ult,
-                Name = "Vein Tithe", Cooldown = 75f, Desc = "Bind every enemy on screen at the cost of your health.",
-                Capstone = "Lasts 40 s and costs 25% less.",
-                Bot = b => b.Danger && b.HaveTarget && b.Me.Hp > b.Me.MaxHp * 0.6f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Bloodbath, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 1,
-                Name = "Bloodbath", Cooldown = BathCooldown, Desc = "Flood the floor with blood that slows and bleeds enemies and heals you.",
-                Capstone = "The pool spreads to 220 px and gives back 35% of the bleed.",
-                Bot = b => b.NearEnemies >= 3 && b.Me.Hp > b.Me.MaxHp * 0.4f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SanguineRain, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = AbilityDef.Ult,
-                Name = "Sanguine Rain", Cooldown = 80f, Desc = "Rain healing circles that follow your allies.",
-                Capstone = "Lasts 14 s and heals 4% a tick.",
-                Bot = b => b.AllyHurt && b.HaveTarget,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.CrimsonHarvest, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = AbilityDef.Ult,
-                Name = "Crimson Harvest", Cooldown = 65f, Desc = "Rip blood from every enemy into a ball, then throw it as a huge blast.",
-                Capstone = "Hold 8 s, and 25% more blood.",
-                Bot = b => b.HaveTarget && b.TargetD < 500f,
-            },
+            BloodShellDef(),
+            BloodWallDef(),
+            ExsanguinateDef(),
+            BloodGiftDef(),
+            BloodFreezeDef(),
+            MartyrDef(),
+            ClotCrystalsDef(),
+            ArterialSprayDef(),
+            BloodDebtDef(),
+            VeinRushDef(),
+            ThornBloomDef(),
+            BloodTotemDef(),
+            VeinTitheDef(),
+            BloodbathDef(),
+            SanguineRainDef(),
+            CrimsonHarvestDef(),
         };
 
         /// Hemomancer abilities and ultimates. Returns false if `id` isn't one. castPaid is what this cast cost.
@@ -522,8 +421,7 @@ namespace Arena
             switch (id)
             {
                 case AbilityId.BloodShell:
-                    RaiseShell(p, pw, cap);  // BloodShell.cs: held, not timed
-                    BroadcastFx(FxKind.ShellPop, p.Pos, new V2(p.Id, 2f), blood, ShellRadius, 0.5f, Sfx.BloodShellForm);  // forming
+                    CastBloodShell(p, pw, cap, blood);  // BloodShell.cs: held, not timed
                     return true;
                 case AbilityId.BloodWall:
                     OpenBloodWall(p, pw, cap);  // BloodWall.cs: a toggle, laid as you walk
@@ -532,67 +430,16 @@ namespace Arena
                     CastExsanguinate(p, cap, blood);  // Exsanguinate.cs: the whips hook, the yank lands later
                     return true;
                 case AbilityId.BloodGift:
-                {
-                    Player ally = null;
-                    foreach (var q in Players.Values)
-                        if (q != p && !q.Downed && MoreHurt(q, ally))
-                            ally = q;
-                    float gift = castPaid * GiftMult * s.GiftMult;
-                    if (ally == null)
-                    {
-                        // Alone: it becomes a shield for you.
-                        p.ShieldHp = Math.Max(p.ShieldHp, gift * pw);
-                        p.ShieldT = Math.Max(p.ShieldT, ShellTime);
-                        BroadcastFx(FxKind.BloodShell, p.Pos, new V2(p.Id, 0f), blood, p.Def.BodyR, 0.45f, Sfx.BloodGiftShield);
-                        return true;
-                    }
-                    Heal(ally, gift, p);
-                    if (cap)
-                        foreach (var q in Players.Values)
-                            if (q != ally && !q.Downed && q.Pos.CloserThan(ally.Pos, GiftSplash))
-                                Heal(q, gift * 0.5f, p);
-                    BroadcastFx(FxKind.Drain, p.Pos, ally.Pos, blood, 10f, 0.5f, Sfx.BloodGiftTransfuse);  // your blood flowing into them
-                    BroadcastFx(FxKind.Ring, ally.Pos, blood, 50f, 0.4f, Sfx.None);
+                    CastBloodGift(p, cap, pw, blood);  // BloodGift.cs
                     return true;
-                }
                 case AbilityId.BloodFreeze:
                 {
                     CastBloodFreeze(p, cap, s.FreezeBonusTime);  // BloodFreeze.cs
                     return true;
                 }
                 case AbilityId.Martyr:
-                {
-                    Player down = null, hurt = null;
-                    foreach (var q in Players.Values)
-                    {
-                        if (q == p)
-                            continue;
-                        if (q.Downed && (down == null || q.Pos.DistanceSq(target) < down.Pos.DistanceSq(target)))
-                            down = q;
-                        if (!q.Downed && MoreHurt(q, hurt))
-                            hurt = q;
-                    }
-                    if (down != null)
-                    {
-                        RevivePlayer(down, Math.Min(1f, (MartyrRevive + s.MartyrBonus) * pw), p);
-                        down.InvulnT = Math.Max(down.InvulnT, 1.5f + s.MartyrInvuln);
-                        castHits += 3;
-                        BroadcastFx(FxKind.MartyrCast, p.Pos, down.Pos, blood, 1f + 10f * down.Id, Math.Max(MartyrFxTime, 1.5f + s.MartyrInvuln), Sfx.MartyrRevive);  // Game/MartyrLook.cs (the shimmer lasts the invulnerability)
-                    }
-                    else
-                    {
-                        // Nobody down: ward the most hurt ally (or yourself, alone) against going down.
-                        var ward = hurt ?? p;
-                        ward.WardT = MartyrWardTime;
-                        ward.WardFrac = Math.Min(1f, (MartyrRevive + s.MartyrBonus) * pw);
-                        ward.WardInvuln = 1.5f + s.MartyrInvuln;
-                        castHits += 2;
-                        BroadcastFx(FxKind.MartyrCast, p.Pos, ward.Pos, blood, 0f + 10f * ward.Id, MartyrFxTime, Sfx.MartyrWard);
-                    }
-                    if (cap)
-                        p.InvulnT = Math.Max(p.InvulnT, 2f);
+                    CastMartyr(p, target, cap, pw, blood);  // Martyr.cs
                     return true;
-                }
                 case AbilityId.ArterialSpray:
                     OpenSpray(p, pw, cap);  // ArterialSpray.cs: a toggle, not timed
                     return true;

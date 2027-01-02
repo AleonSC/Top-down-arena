@@ -11,6 +11,15 @@ namespace Arena
     /// Replicated: PlateN, PlateClock, PlateNewT, PlateMax and each plate's health (a byte); drawn by Game/CeremonialArmorLook.cs.
     public partial class Game
     {
+        /// Its entry (NinjaAbilities, Ninja.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef CeremonialArmorDef() => new AbilityDef
+        {
+            Id = AbilityId.CeremonialArmor, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2,
+            Name = "Ceremonial Armor", Cooldown = 2.5f, Desc = "Armour plates circle you, blocking bullets and shoving enemies.",
+            Capstone = "A plate that breaks bursts for 30 damage to enemies within 60 px.",
+            Bot = b => b.Me.PlateN < Game.CerePlateMax,
+        };
+
         public const int CerePlateMax = 10, CereInnerMax = 4;
         public const float CerePlateHp = 45f, CereSummonTime = 0.55f, CereFullCut = 0.2f;
         public const float CereInnerR = 48f, CereOuterR = 95f, CereInnerSpin = 2.1f, CereOuterSpin = -1f, CereOuterPhase = 0.3f;

@@ -18,6 +18,15 @@ namespace Arena
     /// timer. FxKind.ClaymoreBlast is the blast (Game/ClaymoreLook.cs draws it and the mine).
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ClaymoreDef() => new AbilityDef
+        {
+            Id = AbilityId.Claymore, Kit = Kit.Soldier, Role = Role.Dps, Choice = 2, ExtraCharges = ClaymoreCharges - 1,  // (Claymore.cs)
+            Name = "Claymore", Cooldown = ClaymoreCooldown, Desc = "Plant a mine at your cursor; the first enemy to step into the cone in front of it sets off a wide blast.",
+            Capstone = "Each claymore re-arms once after its first blast: it goes off twice.",
+            Bot = b => b.HaveTarget && b.TargetD < 420f,
+        };
+
         public const float ClaymoreCooldown = 5f, ClaymoreRange = 220f, ClaymoreR = 10f;
         public const float ClaymoreArm = 0.6f, ClaymoreFuse = 0.15f, ClaymoreLife = 30f, ClaymoreRearm = 1f;
         public const float ClaymoreTrigReach = 150f, ClaymoreBlastReach = 210f;

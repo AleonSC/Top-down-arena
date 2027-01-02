@@ -86,7 +86,7 @@ namespace Arena
         }
 
         /// A Turret is worth buying: none in the stash, fewer than the most it may have up, gold for it and some to spare.
-        bool BotWantsTurret(Player me) => me.Stash[(int)BuildKind.Turret] == 0 && TurretsOf(me.Id) < Market.TurretsEach
+        bool BotWantsTurret(Player me) => me.Stash[(int)BuildKind.Turret] == 0 && MapTurretsOf(me.Id) < Market.TurretsEach
             && me.Vectors >= Market.Prices[(int)BuildKind.Turret] + 16;
 
         float botPlaceT;  // the bot's clock at its last try to place a trap
@@ -95,7 +95,7 @@ namespace Arena
         /// hub's middle, where the fighting is (from the bot block in Game.cs).
         void BotPlaceTurret(Player me)
         {
-            if (!ExpandingOn || !ExpandOpen || me.Downed || me.Stash[(int)BuildKind.Turret] == 0 || TurretsOf(me.Id) >= Market.TurretsEach || botT - botPlaceT < 1f)
+            if (!ExpandingOn || !ExpandOpen || me.Downed || me.Stash[(int)BuildKind.Turret] == 0 || MapTurretsOf(me.Id) >= Market.TurretsEach || botT - botPlaceT < 1f)
                 return;
             botPlaceT = botT;
             V2 mid = ExpansionWorld.Areas.Length > 0 ? ExpansionWorld.Areas[0].Mid : ArenaMid;

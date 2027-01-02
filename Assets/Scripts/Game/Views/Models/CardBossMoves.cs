@@ -838,10 +838,10 @@ namespace Arena
             }
         }
 
-        /// Salute's gold line (DuelistLoot.cs): CfEncore draws its own.
+        /// Salute's gold line (Salute.cs): CfEncore draws its own.
         bool CfSaluteStreak(Effect fx) => CfLook && fx.Radius == 9f && SameRgb(fx.Color, new Rgba(1f, 0.84f, 0.42f));
 
-        /// The Rod Cage's bolt out of the sky (HeraldLoot.cs PlantRod): it's thrown by hand now, so it isn't drawn.
+        /// The Rod Cage's bolt out of the sky (RodCage.cs PlantRod): it's thrown by hand now, so it isn't drawn.
         bool CfRodBolt(Effect fx) => CfLook && fx.Radius == 5f && fx.Pos2.X == fx.Pos.X && Mathf.Abs(fx.Pos2.Y - fx.Pos.Y - 300f) < 1f;
 
         // --- Swallow ---------------------------------------------------------------------------------------------------------------------------

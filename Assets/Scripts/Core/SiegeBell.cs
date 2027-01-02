@@ -16,6 +16,15 @@ namespace Arena
     /// The caster's own game roots them from that effect (`BellRooted`), so no snapshot field is needed.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SiegeBellDef() => new AbilityDef
+        {
+            Id = AbilityId.SiegeBell, Kit = Kit.Knight, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SiegeBell.cs)
+            Name = "Siege Bell", Cooldown = BellCooldown, Desc = "Ring a ghostly bell three times; the last toll's shockwave stuns enemies around it.",
+            Capstone = "The stun lasts 3.5 s and the shockwave erases enemy bullets.",
+            Bot = b => b.NearEnemies >= 4 && b.TargetD < 220f,
+        };
+
         public static readonly float[] BellTolls = { 0.30f, 0.80f, 1.30f };  // the tolls, from the cast
         public const float BellAhead = 50f;            // the bell comes down this far ahead of you
         public const float BellRing = 120f, BellRingT = 0.55f;  // tolls 1 and 2: the ring's reach and how long it runs out

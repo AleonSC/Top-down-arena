@@ -7,6 +7,15 @@ namespace Arena
     /// nearest enemy within reach. Mastered: 9 s, and the linked player can't go down (InLantern, Minions.cs).
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SoulLanternDef() => new AbilityDef
+        {
+            Id = AbilityId.SoulLantern, Kit = Kit.Summoner, Role = Role.Healer, Choice = 2,
+            Name = "Soul Lantern", Cooldown = 18f, Desc = "A lantern links to an ally, healing them and burning nearby enemies.",
+            Capstone = "Lasts 9 s, and the linked player can't go down.",
+            Bot = b => b.AllyHurt && b.HaveTarget,
+        };
+
         const float LanternTime = 6f, LanternMasteredTime = 9f;
         const float LinkHeal = 8f;  // the health a second it gives who it is linked to
         const float LanternFlameRange = 260f, LanternFlameDamage = 7f, LanternFlameSpeed = 520f;

@@ -12,6 +12,15 @@ namespace Arena
     /// knocked); the ward is planted by the host when the haul ends.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef GuardiansOathDef() => new AbilityDef
+        {
+            Id = AbilityId.GuardiansOath, Kit = Kit.Knight, Role = Role.Healer, Choice = 1,
+            Name = "Guardian's Oath", Cooldown = 15f, Desc = "Haul an ally to safety and protect everyone in a ward of light.",
+            Capstone = "Charges up to 800 px. The ward is wider, follows you, and stands a downed ally back up at 25% health.",
+            Bot = b => b.AllyHurt,
+        };
+
         public const float OathRange = 600f, OathRangeMastered = 800f, OathSpeed = 1400f;
         public const float OathReach = 130f, OathPickR = 60f;  // how close to the ally the Knight must stop for the grab to take; how near the cursor an ally must be to be picked
         public const float OathWardRadius = 130f, OathWardRadiusMastered = 190f, OathWardTime = 5f;

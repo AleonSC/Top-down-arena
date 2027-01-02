@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Juggernaut Suit (Core/Juggernaut.cs), from the second Tank > Soldier card of Docs/Mockups/ultimate-ideas.html: six grey steel
+    /// The Juggernaut Suit (Core/JuggernautSuit.cs), from the second Tank > Soldier card of Docs/Mockups/ultimate-ideas.html: six grey steel
     /// plates swing in and bolt onto the body one after another over Game.JuggClamp s (a spark as each one lands), the body swells to
     /// 1.3x, a segmented steel armour bar sits over the health bar and drains, and every flak shard is a short amber tracer flying back
     /// at its shooter (FxKind.JuggShard). As the armour runs down the plates come off one by one (a plate per sixth of the armour);

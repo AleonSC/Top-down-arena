@@ -15,7 +15,7 @@ namespace Arena
         const float LifePulseSpeed = 330f, LifePulseReach = 360f;
         static readonly Rgba LifeGreen = new Rgba(0.35f, 1f, 0.55f), LifePale = new Rgba(0.79f, 1f, 0.84f);
 
-        /// Lifeline's plain ring and beam (Ultimates.cs marks them by their durations), which the look replaces.
+        /// Lifeline's plain ring and beam (Lifeline.cs marks them by their durations), which the look replaces.
         bool IsLifelinePlain(Effect fx)
         {
             if (!fxOn)

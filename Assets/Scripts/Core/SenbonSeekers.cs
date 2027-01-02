@@ -12,6 +12,15 @@ namespace Arena
     /// Replicated: Player.SbN, SbClock, SbNewT, SbCap; the needles in flight are ordinary bullets. Drawn by Game/SenbonSeekersLook.cs.
     public partial class Game
     {
+        /// Its entry (NinjaAbilities, Ninja.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SenbonSeekersDef() => new AbilityDef
+        {
+            Id = AbilityId.SenbonSeekers, Kit = Kit.Ninja, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SenbonSeekers.cs)
+            Name = "Senbon Seekers", Cooldown = SbCooldown, Desc = "Three poisoned needles circle you and fly at enemies that come close. Stacks to 9.",
+            Capstone = "Holds up to 12 needles.",
+            Bot = b => !SbFull(b.Me),
+        };
+
         public const int SbPer = 3, SbMax = 9, SbMaxMastered = 12, SbPerFoe = 2;
         public const float SbCooldown = 6f, SbSeek = 200f, SbSpeed = 820f, SbBackSpeed = 650f, SbGap = 0.12f, SbLife = 1.5f;
         public const float SbHit = 20f, SbPoisonDps = 5f, SbPoisonTime = 4f, SbStacks = 5f, SbNewTime = 0.35f;

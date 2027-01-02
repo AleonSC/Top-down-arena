@@ -2,23 +2,23 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Black Market's turrets on the arena floor (Turret.cs), in the Black Market's teal: a heavy plate on four feet, its owner's colour
+    /// The Black Market's turrets on the arena floor (MapTurret.cs), in the Black Market's teal: a heavy plate on four feet, its owner's colour
     /// ringing the mount, a twin-barrelled head that tracks the nearest enemy in range (slowly sweeping with none), and a pip for each
     /// wave it has left. Preview: EXPANDMAP=0 GRIDCORE=1 TURRETS=1.
     public partial class ArenaApp
     {
-        void DrawTurrets()
+        void DrawMapTurrets()
         {
             foreach (var b in game.Placed)
                 if (b.Kind == BuildKind.Turret)
                 {
                     PvThing(b.Pos, 27f, 0f, 0.8f);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
-                    DrawTurret(b);
+                    DrawMapTurret(b);
                     PvFloor();
                 }
         }
 
-        void DrawTurret(PlacedBuild b)
+        void DrawMapTurret(PlacedBuild b)
         {
             var ink = BlackMarketInk;
             V2 c = b.Pos;
@@ -28,7 +28,7 @@ namespace Arena
 
             // Where it looks: the nearest enemy in range, else a slow sweep.
             float aim = t * 0.6f + b.X * 0.01f;
-            float best = Game.TurretRange * Game.TurretRange;
+            float best = Game.MapTurretRange * Game.MapTurretRange;
             bool locked = false;
             foreach (var e in game.Enemies.Values)
             {

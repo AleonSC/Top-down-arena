@@ -134,7 +134,7 @@ ten lessons (waves 41-50, the Warden's order; the Driller is starred in the reca
 Mockup: `Docs/Mockups/devourer-faction.html` (https://claude.ai/artifact/UDdBdEF8Pfp4rsrVQAbPTw). Eight enemies, each
 mirroring a Warden enemy's job like the Quarry. **Brood** (the Devourer's spawn: mouths, no eyes; squads with the
 brood) and **Larder** (hooded butchers who keep it fed; squads with the butchers). Each teaches a Devourer turn.
-Numbers are first guesses at wave 41. **Gutworm**, not Burrower: that name is the Earthquake minion (`Burrower.cs`).
+Numbers are first guesses at wave 41. **Gutworm**, not Burrower: that name is the Earthquake minion (`Earthquake.cs`).
 In the 3D view their models are made in Blender (Docs/BlenderModels.md).
 
 | Enemy | Side | From | Mirrors | What it does | Teaches |

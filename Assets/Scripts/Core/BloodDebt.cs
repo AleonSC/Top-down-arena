@@ -9,6 +9,15 @@ namespace Arena
     /// "Ledger" of Docs/Mockups/blood-debt.html).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BloodDebtDef() => new AbilityDef
+        {
+            Id = AbilityId.BloodDebt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1,
+            Name = "Blood Debt", Cooldown = 16f, Desc = "Borrow health to heal on hit, and pay it back with kills.",
+            Capstone = "Kills repay 50% more.",
+            Bot = b => b.HaveTarget && b.TargetD < 350f && b.Me.Hp > b.Me.MaxHp * 0.7f,
+        };
+
         public const float DebtFloor = 0.25f;        // the cast leaves you at this share of your max health...
         public const float DebtMinCost = 0.05f;      // ...or costs this share, if you're already at or below the floor
         public const float DebtTime = 8f;            // seconds to pay it back
