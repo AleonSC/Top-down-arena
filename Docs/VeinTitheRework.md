@@ -7,7 +7,7 @@ Pick page: <https://claude.ai/artifact/AarZuESHDx1Z4geN2xyFBE>.
 ## As built
 
 Rules and numbers `Core/Abilities/Hemomancer/VeinTithe.cs`, 3D look `Game/Views/Models/OpenHeartMoves.cs`, body `HemoClips.cs` (`HmMove.Tithe`, `HmHold.Tithe`/`TitheBare`, `HmMove.TitheCrush`), sounds
-`HemomancerAbilitySoundBank.cs` (`VeinTithe*`). Tests: `Tools/SimTest/run.sh 1 1 tithe`. Preview: HANDOFF §3, "The Vein Tithe's rework mockups".
+`HemomancerAbilitySoundBank.cs` (`VeinTithe*`). Tests: `Tools/SimTest/run.sh 1 1 tithe`. Preview: HANDOFF §3, "The Vein Tithe (the Open Heart)".
 
 - **Cast:** he tears his chest open (0.44 s) and his heart rises over him, huge (0.72 s).
 - **Held:** a barbed artery out of the heart into every enemy within 380 px, the nearest first (0.74 to 1.1 s after the cast; they are held from then on, not from the cast as before), for 15 s (mastered 20 s). The heart
@@ -24,4 +24,4 @@ Rules and numbers `Core/Abilities/Hemomancer/VeinTithe.cs`, 3D look `Game/Views/
 | `bloodroot` | Bloodroot | he leaps and drives both fists into the floor; veins race through it, and roots of blood break up under each enemy, wind round it and hoist it off its feet. At the end he hauls them all higher and smashes them down |
 | `openheart` | Open Heart (**picked**) | he tears his chest open and his own heart rises over him, huge; barbed arteries shoot out of it through each enemy and jerk it in on every beat. At the end he pulls the heart down and crushes it, and they burst |
 
-Clips of both mockups: `Tools/Preview/tithemock.sh 2 bloodroot openheart` (`ShotTitheMock.cs`, preview only).
+The mockups' preview code is deleted (Jan 2); their clips are on the pick page.
