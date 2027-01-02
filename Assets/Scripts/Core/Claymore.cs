@@ -123,7 +123,7 @@ namespace Arena
                 HurtEnemy(e, dmg * (1f - ClaymoreFalloff * near), z.Owner);
                 PushFoeFrom(e, z.Pos, ClaymoreShove, face);
             }
-            BroadcastFx(FxKind.ClaymoreBlast, z.Pos, z.Pos + face, Kits.Get(ZoneKind.Claymore).Color, ClaymoreBlastReach, 0.7f, Sfx.Explode);
+            BroadcastFx(FxKind.ClaymoreBlast, z.Pos, z.Pos + face, Kits.Get(ZoneKind.Claymore).Color, ClaymoreBlastReach, 1.2f, Sfx.Explode);
             if (z.Marched > 0f)  // mastered: the spare blast
             {
                 z.Marched = 0f;

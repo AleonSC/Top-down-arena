@@ -97,7 +97,7 @@ namespace Arena
         /// The blast (FxKind.ClaymoreBlast): Pos the mine, Pos2 one px along its facing, Radius its reach.
         void DrawClaymoreBlastFx(Effect fx)
         {
-            float v = fx.T, k = Mathf.Clamp01(v / Mathf.Max(0.1f, fx.Dur));
+            float v = fx.T, k = Mathf.Clamp01(v / 0.7f);
             float aim = (fx.Pos2 - fx.Pos).Angle, half = Game.ClaymoreBlastHalf, reach = fx.Radius;
             float grow = Mathf.Clamp01(v / 0.12f), r = reach * (1f - (1f - grow) * (1f - grow));
             if (!fxOn)
@@ -105,14 +105,12 @@ namespace Arena
                 ClayCone(fx.Pos, aim, half, r, ClayWash.WithAlpha(0.5f * (1f - k)));
                 return;
             }
+            if (Ef3D)
+                return;  // (the 3D view: ClayBlast, Views/Models/StrikeFx.cs)
             if (v < 0.1f)
                 GlowDisc(fx.Pos, 50f * (1f - v / 0.1f) + 14f, ClayHot, 0.85f);
-            EfDown();
             ClayCone(fx.Pos, aim, half, r, ClayWash.WithAlpha(0.45f * (1f - k) * (1f - k)));
             ClayCone(fx.Pos, aim, half * 0.75f, r * 0.6f, ClayHot.WithAlpha(0.55f * (1f - k) * (1f - k)));
-            EfUp();
-            EfWave(fx.Pos, r * 0.9f, 34f, ClayGold.WithAlpha(0.7f * (1f - k)), 16, aim - half, half * 2f, 0.5f);  // (3D: the blast's front, standing)
-            EfWave(fx.Pos, r * 0.55f, 42f, ClayHot.WithAlpha(0.6f * (1f - k) * (1f - k)), 12, aim - half * 0.75f, half * 1.5f, 0.5f);
             Arc(fx.Pos, r, 3f, ClayGold.WithAlpha(0.8f * (1f - k)), 16, aim - half, half * 2f);
             int seed = Mathf.RoundToInt(fx.Pos.X * 3.1f + fx.Pos.Y * 1.7f);
             for (int i = 0; i < 26; i++)  // the steel balls
@@ -120,7 +118,6 @@ namespace Arena
                 float h1 = Mathf.Repeat(Mathf.Sin((seed + i) * 12.9898f) * 43758.55f, 1f), h2 = Mathf.Repeat(Mathf.Sin((seed + i) * 78.233f) * 12543.7f, 1f);
                 float a = aim + (h1 * 2f - 1f) * half, d = r * (0.55f + 0.45f * h2);
                 V2 at = fx.Pos + V2.FromAngle(a) * d;
-                EfUp(9f + 26f * TtHash(seed + i * 5.1f));  // (3D: at all heights)
                 Line(at - V2.FromAngle(a) * 6f, at, 1.5f, ClayBall.WithAlpha(0.9f * (1f - k)));
             }
             Circle(fx.Pos, 9f, new Rgba(0.08f, 0.07f, 0.06f, 0.6f * (1f - k)), 10);  // the scorch where it stood

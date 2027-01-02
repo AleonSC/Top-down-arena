@@ -554,6 +554,7 @@ namespace Arena
             DzDraw(glow);  // (the Tank Soldier's Bulldoze: BulldozeMoves.cs)
             CvDraw(glow);  // (the Tank Soldier's Deployable Cover: RampartMoves.cs)
             MdcDraw(glow);  // (the Healer Soldier's four: HealerSoldierMoves.cs)
+            DsDraw(glow);  // (the DPS Soldier's four: DpsSoldierFx.cs, StrikeFx.cs)
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)
             IlDraw(glow);  // (the Tank Soldier's Roar: IronLion.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)

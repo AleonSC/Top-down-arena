@@ -294,6 +294,18 @@ namespace Arena
                     if (k > 0f)
                         AddLight(fx.Pos, fx.Radius * BoomReachK + 60f, BoomLightA * k * k, FragOrange);
                     break;
+                case FxKind.Airstrike:  // its flare, then the burning lane (Views/Models/StrikeFx.cs)
+                    AirstrikeLight(fx);
+                    break;
+                case FxKind.ClaymoreBlast:
+                    k = Mathf.Clamp01(1f - fx.T / 0.45f);
+                    AddLight(fx.Pos + (fx.Pos2 - fx.Pos) * (fx.Radius * 0.45f), fx.Radius * 1.5f, BoomLightA * k * k, FragOrange);
+                    break;
+                case FxKind.VenomSpread:  // a poisoned death (its first glob's effect)
+                    k = Mathf.Clamp01(1f - fx.T / 0.9f);
+                    if (fx.Radius < 0.5f)
+                        AddLight(fx.Pos, 190f, 0.5f * k * k, VenomGlow);
+                    break;
                 case FxKind.Strike:
                 case FxKind.RodBolt:
                 case FxKind.NimbusStrike:

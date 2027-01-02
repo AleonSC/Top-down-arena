@@ -304,6 +304,11 @@ namespace Arena
 
         void DrawFxBoom(Effect fx, float f, float t)
         {
+            if (IsAirBoom(fx))
+            {
+                Arc(fx.Pos, fx.Radius * EaseOut3(f), 3f, FragGold.WithAlpha(0.9f * (1f - f)), 40);  // how far it reaches; the rest: AirBlast (Views/Models/StrikeFx.cs)
+                return;
+            }
             if (IsGrenadeBoom(fx))
             {
                 DrawFragBlast(fx, f);  // SoldierLooks.cs

@@ -11,7 +11,7 @@ namespace Arena
     /// the floor until picked up.
     public partial class Game
     {
-        public const float VestCooldown = 20f, VestFizzle = 12f, VestBlink = 3f, VestDropMin = 50f, VestDropMax = 90f;
+        public const float VestCooldown = 20f, VestFizzle = 12f, VestBlink = 3f, VestDropMin = 50f, VestDropMax = 90f, VestRing = 46f;
         public const int VestDrops = 3, VestDropsMastered = 4;
         public static readonly Rgba VestInk = new Rgba(1f, 0.8f, 0.35f);  // the pop's ring (CrtStyle.Gold)
 
@@ -48,7 +48,7 @@ namespace Arena
                 g.FlyT = 0f;
                 g.Fizzle = cap ? 0f : VestFizzle;
             }
-            BroadcastFx(FxKind.Ring, p.Pos, VestInk, 46f, 0.3f, Sfx.VestStrip);  // (SoldierAbilitySoundBank.cs)
+            BroadcastFx(FxKind.Ring, p.Pos, VestInk, VestRing, 0.3f, Sfx.VestStrip);  // (SoldierAbilitySoundBank.cs)
         }
 
         readonly System.Collections.Generic.List<int> fizzled = new System.Collections.Generic.List<int>();
