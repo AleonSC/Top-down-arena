@@ -30,7 +30,8 @@ static partial class Shot {
           float u = k / 10f, r = u < 1f ? 2.6f * (u - 0.2f) / 0.8f : 2.4f; Vector3 way; float d = ArenaApp.HaInside(b, u < 1f ? Vector3.Lerp(sh, elbow, u) : Vector3.Lerp(elbow, wrist, u - 1f), r, out way) - (u < 1f ? 1.5f * (1f - u) : 0f);
           if (d > most) { most = d; bit = (s > 0 ? "right " : "left ") + (u < 0.9f ? "upper arm" : u < 1.2f ? "elbow" : u < 1.8f ? "forearm" : "wrist"); }
         }
-        if (w.Melee) for (int k = -12; k <= 24; k += 2) { Vector3 way; held = Math.Max(held, ArenaApp.HaInside(b, at + rod * k, 0.6f, out way)); }
+        if (w.Melee) { float cut1 = 0f; int kAt = 0; for (int k = -12; k <= 24; k += 2) { Vector3 way; float d = ArenaApp.HaInside(b, at + rod * k, 0.6f, out way); if (d > cut1) { cut1 = d; kAt = k; } } held = Math.Max(held, cut1);
+          if (log && cut1 > 1.5f) Console.WriteLine("  {0} {1} weapon {2:0.0} {3} along from the {4} hand {5} way {6}", part, i, cut1, kAt, s > 0 ? "right" : "left", ArmV(b, at + rod * kAt), ArmV(b, b.Hips.O + rod * 10f)); }
         if (most > 1.5f) bad = true;
         if (most > worst) { worst = most; worstAt = i; where = bit; }
         if (log) Console.WriteLine("  {0} {1} {2} {3:0.0} {4} sh {5} el {6} wr {7}", part, i, a, most, bit, ArmV(b, sh), ArmV(b, elbow), ArmV(b, wrist));
