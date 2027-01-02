@@ -283,33 +283,53 @@ static partial class Program
             run(0.3f);
         }
 
-        // Exsanguinate: pulls enemies in and drains them into you.
+        // Exsanguinate: strings up everyone near over your head, wrings them out into you, slams them down round you.
         place(1, 700f); run(0.2f);
         hp.Hp = hp.MaxHp * 0.5f;
-        float dist0 = d1.Pos.DistanceTo(hp.Pos);
-        float dHp0 = d1.Hp;
+        var ex2 = dummy(hp.Pos + new V2(0f, 150f));
+        run(0.1f);
+        float dist0 = d1.Pos.DistanceTo(hp.Pos), dHp0 = d1.Hp, ex2Hp0 = ex2.Hp;
         use(AbilityId.Exsanguinate, hp.Pos);
         float hpCast = hp.Hp;
-        run(0.4f);  // hooked: held where it stood, nothing drained yet
-        float distHook = d1.Pos.DistanceTo(hp.Pos);
-        float hookHeal = hp.Hp - hpCast, hookDrain = dHp0 - d1.Hp;
-        bool stunned = d1.GraspT > 0f, notYet = hookHeal < 5f && hookDrain < 5f;  // (nothing but a trickle of regen)
+        run(0.4f);  // seized: held where it stood, nothing drained yet
+        float distHook = d1.Pos.DistanceTo(hp.Pos), hookHeal = hp.Hp - hpCast, hookDrain = dHp0 - d1.Hp;
+        bool stunned = d1.GraspT > 0f && d1.AirT <= 0f, notYet = hookHeal < 5f && hookDrain < 5f;  // (nothing but a trickle of regen)
         bool clientFx = client.Game.Effects.Exists(f => f.Kind == FxKind.Exsanguinate && (int)f.Pos2.X == d1.Id);
-        run(0.7f);  // yanked in and landed
-        float hpAfter = hp.Hp - hpCast, touch = d1.Radius + hp.Def.BodyR + 5f;
-        Console.WriteLine("  exsanguinate: dummy {0:0} -> {1:0} (hooked) -> {2:0} px (touching at {3:0}); healed {4:0.0} on landing; drained {5:0}",
-            dist0, distHook, d1.Pos.DistanceTo(hp.Pos), touch, hpAfter, dHp0 - d1.Hp);
-        Console.WriteLine("  hooked: stunned {0}, healed {1:0.0} and drained {2:0.0} so far, client fx {3}", stunned, hookHeal, hookDrain, clientFx);
-        Check(Math.Abs(distHook - dist0) < 2f && stunned && notYet && clientFx, "Exsanguinate hooks enemies in range and holds them, stunned, before the yank (the client sees the tendril)");
-        Check(d1.Pos.DistanceTo(hp.Pos) < touch + 3f && hpAfter >= 19.9f && dHp0 - d1.Hp >= 19.9f, "Exsanguinate yanks enemies in to touching you and drains 20 from each as it lands");
-        Check(d1.ReelBy == 0, "the reel lets go once it lands");
+        run(0.43f);  // strung up
+        float hung = d1.Pos.DistanceTo(hp.Pos);
+        bool aloft = Game.Airborne(d1) && Game.Airborne(ex2) && client.Game.Enemies.TryGetValue(d1.Id, out var far1) && Game.Airborne(far1);
+        float upHeal = hp.Hp - hpCast;
+        place(1, 760f);  // they go where you go
+        run(0.2f);
+        bool goes = Math.Abs(d1.Pos.DistanceTo(hp.Pos) - hung) < 2f;
+        float hpAfter = hp.Hp - hpCast, touch = d1.Radius + hp.Def.BodyR + 6f;
+        float drainedUp = dHp0 - d1.Hp, drainedToo = ex2Hp0 - ex2.Hp;
+        run(0.35f);  // slammed down
+        Console.WriteLine("  exsanguinate: dummy {0:0} -> {1:0} (seized) -> {2:0} (hung) -> {3:0} px (touching at {4:0}); healed {5:0.0}, drained {6:0.0} and {7:0.0}",
+            dist0, distHook, hung, d1.Pos.DistanceTo(hp.Pos), touch, hpAfter, dHp0 - d1.Hp, ex2Hp0 - ex2.Hp);
+        Check(Math.Abs(distHook - dist0) < 2f && stunned && notYet && clientFx, "Exsanguinate seizes enemies in range and holds them, stunned, before it heaves them up (the client sees the limb)");
+        Check(aloft && upHeal < 5f && goes, "then hangs them over your head, in the air on every screen, and they go where you go");
+        Check(hpAfter >= 39.9f && drainedUp >= 19.9f && drainedToo >= 19.9f, "wrung out, each gives you 20");
+        Check(d1.Pos.DistanceTo(hp.Pos) < touch + 3f && ex2.Pos.DistanceTo(hp.Pos) < touch + 3f && d1.Pos.DistanceTo(ex2.Pos) > touch * 1.8f && !Game.Airborne(d1), "slammed down, they touch you, spread evenly round");
+        Check(d1.ReelBy == 0 && d1.GraspT > 0f, "the limbs let go, and they lie stunned a moment");
+        run(0.5f);
+        use(AbilityId.Exsanguinate, hp.Pos);
+        run(0.85f);
+        float heldHp = d1.Hp;
+        hp.Hp = 0f; hp.Downed = true;
+        run(0.4f);
+        Check(d1.ReelBy == 0 && !Game.Airborne(d1) && d1.Hp == heldHp, "if you go down, they're dropped, undrained");
+        hp.Downed = false; hp.Hp = hp.MaxHp;
+        keep.Remove(ex2); ex2.Hp = 0f; run(0.1f);
         var jug = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Thunderhead, hp.Pos + new V2(0f, 150f), 0f, 0, false });
         jug.Hp = jug.MaxHp = 1e6f; keep.Add(jug); run(0.2f);
+        hp.Hp = hp.MaxHp * 0.5f;  // (as above: a Hemomancer hits harder the more it has lost)
         V2 jug0 = jug.Pos; float jugHp = jug.Hp;
         use(AbilityId.Exsanguinate, hp.Pos);
-        run(1.1f);
+        run(1.4f);
         Console.WriteLine("  exsanguinate on a Thunderhead: moved {0:0.0} px, drained {1:0}", jug.Pos.DistanceTo(jug0), jugHp - jug.Hp);
-        Check(jug.Pos.DistanceTo(jug0) < 3f && jugHp - jug.Hp >= 19.9f, "a heavy enemy isn't yanked in, but is still drained");
+        Check(jug.Pos.DistanceTo(jug0) < 3f && jugHp - jug.Hp >= 19.9f, "a heavy enemy isn't strung up, but is still drained");
+        Check(Math.Max(drainedUp, drainedToo) < 1.1f * (jugHp - jug.Hp), "and the drain has no +25% on those in the air");
         keep.Remove(jug); jug.Hp = 0f; run(0.1f);
 
         // Blood Gift: the most hurt ally heals twice what you paid.

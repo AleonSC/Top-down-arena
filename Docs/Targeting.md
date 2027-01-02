@@ -25,7 +25,7 @@ struct enumerables: no allocation, they nest, and `HurtEnemy` inside one is safe
 
 1. **Helpers** and the shared hits (`Combat.cs` splashes and grenades, `Minions.cs` summons and zones). Done.
 2. **Every other attack loop** (weapons, abilities, ultimates, gadgets, loot; ~70 loops in ~55 files). Done. Left on the raw enemy
-   list on purpose: Exsanguinate's reel (a hooked enemy, not a pick), the zone tick in `Minions.cs` (squares and lanes) and the
+   list on purpose: Exsanguinate's hold (an enemy it has seized, not a pick), the zone tick in `Minions.cs` (squares and lanes) and the
    path hazards in `Paths.cs` (the floor, not a player).
 3. **PvP damage** (done, `Core/Pvp.cs`): every query takes the attacker (`by`); with `PvpOn` (the Hangout) it also yields each
    other player as a stand-in `Enemy` (never in `Game.Enemies`, `Enemy.Stand` set). `HurtEnemy` sends a stand-in's hit to its

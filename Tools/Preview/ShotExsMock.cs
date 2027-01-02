@@ -14,6 +14,7 @@ static partial class Shot {
     me.Kit = Kit.Hemomancer; me.Role = Role.Tank; me.Stats = new Stats(); me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.WeaponOf(WeaponId.BloodBlast); me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None; if (today) { me.Slots[0].Id = AbilityId.Exsanguinate; me.Slots[0].MaxCharges = me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f; me.MasteryXp.Clear(); }
     Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; return e; };
+    if (today && Environment.GetEnvironmentVariable("XSFOES") is string few) m.Foes.RemoveAll(f => m.Foes.IndexOf(f) < m.Foes.Count - int.Parse(few));  // (the last of them only: 1 is the heavy one, 0 nobody)
     var foes = m.Foes.Select(f => put(f.Type, home + f.Stand)).ToList(); var far = put(EnemyType.Brute, new V2(1500f, 80f));
     int from = q.Length > 2 ? int.Parse(q[2]) : 0, len = q.Length > 3 ? int.Parse(q[3]) : Mathf.RoundToInt((Lead + m.Real(m.Len)) * 60f), n = 0; float zoom = float.Parse(var_("XSZOOM", "2.05"), inv);
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false);
