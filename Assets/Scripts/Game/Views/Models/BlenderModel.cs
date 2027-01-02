@@ -30,6 +30,16 @@ namespace Arena
             return p;
         }
 
+        /// The same shape, each corner moved by `to`.
+        public BmPart Moved(System.Converter<Vector3, Vector3> to)
+        {
+            var p = (BmPart)MemberwiseClone();
+            p.Id = System.Threading.Interlocked.Increment(ref made);
+            p.Shape = null;
+            p.V = System.Array.ConvertAll(V, to);
+            return p;
+        }
+
         /// For each triangle: whether the connected piece it's of is taken, by that piece's lowest corner.
         internal bool[] Pieces(System.Predicate<Vector3> take)
         {

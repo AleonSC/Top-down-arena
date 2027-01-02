@@ -56,11 +56,13 @@ static partial class Shot {
         var v = CastPose(app, me); if (v != null && t >= castAt) for (int k = 0; k < 5; k++) most[k] = Mathf.Max(most[k], Mathf.Abs(v[k]));
         continue;
       }
+      if (gripTo != null) { if (i >= 0 && i % every == 0) GripFrame(frame, t); else frame(); GL.Tris.Clear(); GUI.Log.Clear(); continue; }  // (ShotGrip.cs)
       if (i == 0) Graphics.Card = null;
       if (i >= 0 && i % every == 0) { GpuRecord(name + "-" + n++.ToString("000"), true, frame); steps.Add(env + " " + t.ToString("0.00", ci)); }
       else { if (i > 0) Graphics.Card = (m, x, y, z) => { }; frame(); if (i > 0) Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
+    if (gripTo != null) { gripW.Close(); Environment.Exit(0); }
     if (stat) { File.WriteAllText(name + ".stat", string.Format(ci, "{0}\t{1:0}\t{2:0}\t{3:0}\t{4:0}\t{5:0}\t{6:0}\t{7:0}\n", env, farR, farL, most[0], most[1], most[2], most[3], most[4])); Environment.Exit(0); }
     File.WriteAllLines(name + ".steps", steps); Console.Error.WriteLine("{0} frames", n); Environment.Exit(0); return true;
   }

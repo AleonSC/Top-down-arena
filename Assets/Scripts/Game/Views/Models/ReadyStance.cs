@@ -35,6 +35,25 @@ namespace Arena
             [WeaponId.SpiritChalk] = StaffAtSide, [WeaponId.HiveCenser] = StaffAtSide, [WeaponId.Nimbus] = StaffAtSide,
         };
 
+        /// A grip thicker than a fist closes round (about 2 of its units): how much wider the right hand and the left are on it, or the knuckles sink into the
+        /// weapon and show through. Tools/Preview/grips.sh measures it for every weapon: a new one with a thick grip goes here.
+        static readonly Dictionary<WeaponId, V2> WpWide = new Dictionary<WeaponId, V2>
+        {
+            [WeaponId.Greatsword] = new V2(0.8f, 0.8f), [WeaponId.Quarterstaff] = new V2(0.8f, 0.7f), [WeaponId.BoneGuard] = new V2(0.9f, 0.7f),
+            [WeaponId.StormHammer] = new V2(0.6f, 0.6f), [WeaponId.Nunchaku] = new V2(1.3f, 1.3f), [WeaponId.Kusarigama] = new V2(1.2f, 0f),
+            [WeaponId.EmbolusSpears] = new V2(0.8f, 0.8f), [WeaponId.SpiritChalk] = new V2(1f, 0f), [WeaponId.TreantRod] = new V2(1f, 0f),
+            [WeaponId.ImpCaller] = new V2(0.3f, 0f),
+        };
+
+        /// Before a player's arms are drawn: how wide its fists close.
+        void WpFists(Player p)
+        {
+            V2 wide = V2.Zero;
+            if (p != null && p.Weapon != null && !ExkOn(p))
+                WpWide.TryGetValue(p.Weapon.Id, out wide);
+            heroWideR = wide.X; heroWideL = wide.Y;
+        }
+
         int wpRest = -1;   // the pose being given is its weapon's rest: which of its stances (-1: it isn't)
         bool wpRested;     // the pose waiting was one (MeleeFlow.cs)
 

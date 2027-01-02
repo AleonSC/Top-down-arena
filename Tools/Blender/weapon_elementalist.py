@@ -45,7 +45,7 @@ def frost_lance():
 
 
 def storm_hammer():
-    q = shaft(-20, 10, 2.0, WOOD, (-6.5, 1.5), BRASS, 10); q.add(grip(-18.4, -7.4, 2.15, hx(0x2c2118, 0.2), hx(0x5a4030, 0.2), 5, over=2.0), turned([(-24.5, 0.05, STEEL), (-23.6, 1.8), (-22, 2.6, BRASS), (-20.4, 2.6), (-19.6, 2.0)], 12), hoop((-25.6, 0, 0), (0, 1, 0), 1.5, 0.4, BRASS, 12, 4))
+    q = shaft(-20, 10, 1.35, WOOD, (-6.5, 1.5), BRASS, 10); q.add(grip(-18.4, -7.4, 1.4, hx(0x2c2118, 0.2), hx(0x5a4030, 0.2), 5, over=1.3), turned([(-24.5, 0.05, STEEL), (-23.6, 1.5), (-22, 2.1, BRASS), (-20.4, 2.1), (-19.6, 1.4)], 12), hoop((-25.6, 0, 0), (0, 1, 0), 1.4, 0.36, BRASS, 12, 4))  # (the handle as thick as a fist closes round: drawn 1.7 times this size)
     M = hx(0x66728a, 0.95); DK = hx(0x2f3848, 0.8); LTM = hx(0x9caac0, 1.0); q.add(box((16, 0, 0), (6.2, 10.4, 6.0), M, 1.0))
     for s in (-1, 1):
         q.add(box((16, s * 11.6, 0), (7.6, 1.6, 7.2), DK, 1.1), box((16, s * 13.4, 0), (6.4, 0.8, 6.0), LTM, 0.9), box((16, s * 8.2, 0), (6.9, 0.8, 6.7), BRASS, 0.4))

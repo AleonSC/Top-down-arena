@@ -397,6 +397,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
+- **Hands showing through a weapon:** `Tools/Preview/grips.sh [<WeaponId>[:tap|:alt|:althold] ...]` (none: every weapon, tap and Alt, about 6 minutes): % of each fist buried in
+  the grip and of the weapon in the body (`grips.py` explains the numbers). Over about 15% the knuckles poke through: open the fist in `WpWide` (`ReadyStance.cs`), or make the grip thinner.
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
 - **The Twin Tessen's moves as clips:** `Tools/Preview/tesmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained, as a video and a sheet in the 3D view: the game's own (`t1`-`t5`, `dance`) and the rework's spares, which aren't in the game (`Docs/TessenRework.md`).

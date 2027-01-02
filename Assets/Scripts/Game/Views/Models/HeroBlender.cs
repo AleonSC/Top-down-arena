@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -213,6 +214,7 @@ namespace Arena
             body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = DrawnFrame;
             pvJoin = p.Id + 1 + msGhost * 100000;
             CmPalms(p);  // (its hands open: SpellMoves.cs)
+            WpFists(p);
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 sh = chest.At(V3(0f, s * 10.4f * wd, 31.5f)), h = s > 0 ? rh : lh;
@@ -288,6 +290,7 @@ namespace Arena
             bmTint = Rgba.White; bmHot = default(Rgba);
             var b = WpBodyOf(p.Id);
             CmPalms(p);
+            WpFists(p);
             BmHeroArm(1, b.R, rh, heroRodR, b.Thick, true);
             BmHeroArm(-1, b.L, lh, heroRodL, b.Thick, true);
             return true;
@@ -358,7 +361,25 @@ namespace Arena
             if (palm)
                 BmHang("palm", HeroSide(BmBone.Along(at, across, Vector3.Cross(across, back) * s), s), 0.4f, thick);
             else
-                BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
+                BmHang(BmFist(bmM.Part("fist", bmLv), s > 0 ? heroWideR : heroWideL), HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
+        }
+
+        float heroWideR, heroWideL;  // how much wider than made the next arms' fists close (its units): round a thick grip (WpFists, ReadyStance.cs)
+        readonly Dictionary<BmPart, BmPart[]> bmFists = new Dictionary<BmPart, BmPart[]>();
+
+        /// The fist closed round something `wide` thicker than it was made for, in tenths: each corner that much further from the middle of the grip.
+        BmPart BmFist(BmPart fist, float wide)
+        {
+            int k = Mathf.Clamp(Mathf.RoundToInt(wide * 10f), 0, 15);
+            if (k == 0)
+                return fist;
+            if (!bmFists.TryGetValue(fist, out var made))
+                bmFists[fist] = made = new BmPart[16];
+            return made[k] ?? (made[k] = fist.Moved(v =>
+            {
+                float r = Mathf.Sqrt(v.x * v.x + v.y * v.y), to = r < 0.01f ? 1f : (r + k * 0.1f) / r;
+                return new Vector3(v.x * to, v.y * to, v.z);
+            }));
         }
 
         // A streamer hung on a bone: what BmStreamAt needs of it
