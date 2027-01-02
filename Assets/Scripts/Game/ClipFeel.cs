@@ -14,6 +14,7 @@ namespace Arena
     {
         const float RattleTime = 0.22f, RattleSpin = 95f, JoltFull = 1.6f, JoltMost = 20f;  // (JoltMost: world px, all of them together)
         const float ClipHoldGap = 0.05f;  // between two hit-stops, so a crowd's hits don't run into one long freeze
+        const float FreezeGap = 1f, FreezeBig = 0.06f;  // s between two small hit-stops, whatever they're from; one this long is a big hit's and always holds
 
         struct Jolt
         {
@@ -23,7 +24,8 @@ namespace Arena
         }
 
         readonly List<Jolt> jolts = new List<Jolt>();
-        float clipGap;
+        float clipGap, freezeGap;
+        int freezeFrame = -1;
         V2 joltBase;  // this frame's shake in screen px, without the jolts
 
         static bool Clipped(WeaponId w)
@@ -52,10 +54,21 @@ namespace Arena
         /// The picture holds for `seconds`; one that comes while it holds only makes up the longer of the two.
         void ClipHold(float seconds)
         {
-            if (fxReduced || seconds <= 0f || clipGap > 0f && holdT <= 0f)
-                return;
+            if (seconds > 0f && (clipGap <= 0f || holdT > 0f) && Freeze(seconds))
+                clipGap = ClipHoldGap;
+        }
+
+        /// Every hit-stop goes through here (ClipHold; Hold, Juice.cs; ChargeCameraFx.cs): the game runs on under a held picture, so enemy shots jump ahead when it ends,
+        /// and a run of them looks like lag. A small one holds only FreezeGap s after the last; a big hit's (FreezeBig, or `always`) whenever it comes. Of one frame's, the longest.
+        /// False: not this one (its shake and sound play all the same).
+        bool Freeze(float seconds, bool always = false)
+        {
+            if (fxReduced || !always && seconds < FreezeBig - 1e-4f && freezeGap > 0f && Time.frameCount != freezeFrame)
+                return false;
             holdT = Mathf.Max(holdT, seconds);
-            clipGap = ClipHoldGap;
+            freezeGap = FreezeGap;
+            freezeFrame = Time.frameCount;
+            return true;
         }
 
         void Rattle(float px, float life = RattleTime) => AddJolt(new Jolt { Life = life, Px = px, Seed = Rnd(0f, MathX.Tau) });
@@ -74,14 +87,17 @@ namespace Arena
         void ClearJolts()
         {
             jolts.Clear();
-            clipGap = 0f;
+            clipGap = freezeGap = 0f;
         }
 
         /// UpdateJuice, held picture or not: `realDt` s went by.
         void JoltStep(float realDt)
         {
             if (holdT <= 0f)
+            {
                 clipGap = Mathf.Max(0f, clipGap - realDt);
+                freezeGap = Mathf.Max(0f, freezeGap - realDt);
+            }
             for (int i = jolts.Count - 1; i >= 0; i--)
             {
                 var j = jolts[i];

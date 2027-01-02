@@ -3,6 +3,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 // 3D view as it goes to the graphics card: the host's sim, DrawWorld and OnGUI (ms and garbage), corners sent and draws, against the same 24 enemies (one killed is back within 3 s) with nothing used.
 // e:<EnemyType>: 24 of that enemy standing round you instead.
 // One line each: id, then for sim / draw / ui: average ms, worst ms, garbage B a frame (the middle frame's; last two columns: draw's 95th percentile and most); corners and draws a frame (average, most). COSTSECS=<s> (8).
+// COSTHOLD=1: lets the hit-stops happen and prints a HOLD line each: frames frozen, freezes a second, the longest (Freeze, ClipFeel.cs: keep a weapon under about 8%).
 // COSTALT=<s>: a weapon's Alt alone, pressed that often (longer than its cooldown), and a line for every 4 frames since the press too (ALT: ms of each part, corners, draws, garbage,
 // the average of every press and the worst frame): which moment of it is the heavy one.
 static partial class Shot {
@@ -31,6 +32,7 @@ static partial class Shot {
     host.Screen = AppScreen.Game; set("sounds", null); GUI.Quiet = true;
     V2 home = new V2(640f, 420f); var cast = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null);
     var letGo = typeof(Game).GetMethod("OnAbilityUp", inst); var spawn = typeof(Game).GetMethod("SpawnEnemyAt", inst); var sw = new Stopwatch();
+    bool holds = Environment.GetEnvironmentVariable("COSTHOLD") != null; var held = typeof(ArenaApp).GetField("heldFrames", f2); int heldAt = 0, heldWas = 0, stops = 0, run = 0, most = 0;
     foreach (var job in jobs) {
       string err = null;
       try {
@@ -61,9 +63,10 @@ static partial class Shot {
           long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); host.Poll(); g.FixedStep(1f / 60f, inp); g.Update(1f / 60f); sw.Stop(); double m0 = sw.Elapsed.TotalMilliseconds; long g0 = GC.GetAllocatedBytesForCurrentThread() - a0;
           foreach (var c in others) c.Poll();
           Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-          set("holdT", 0f); set("camZoom", float.Parse(Environment.GetEnvironmentVariable("COSTZOOM") ?? "1.5", ci)); set("camFocus", me.Pos);
+          if (!holds) set("holdT", 0f); else if (i == 0) { heldAt = heldWas = (int)held.GetValue(app); stops = run = most = 0; } set("camZoom", float.Parse(Environment.GetEnvironmentVariable("COSTZOOM") ?? "1.5", ci)); set("camFocus", me.Pos);
           draws = 0; corners = 0;
           a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); sw.Stop(); double m1 = sw.Elapsed.TotalMilliseconds; long g1 = GC.GetAllocatedBytesForCurrentThread() - a0;
+          int hn = (int)held.GetValue(app); if (hn == heldWas) run = 0; else { if (run++ == 0) stops++; most = Math.Max(most, run); } heldWas = hn;
           int fd = draws; long fc = corners;
           GL.Tris.Clear(); GUI.Log.Clear(); Event.current = new Event { type = EventType.Repaint, mousePosition = new Vector2 { x = -100, y = -100 } };
           a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); gui.Invoke(app, null); sw.Stop(); double m2 = sw.Elapsed.TotalMilliseconds; long g2 = GC.GetAllocatedBytesForCurrentThread() - a0;
@@ -76,6 +79,7 @@ static partial class Shot {
         if (altEvery > 0 && !idle) for (int b = 0; b < altEvery / 4; b++) { double n = Math.Max(1, line[b, 0]); Console.WriteLine(string.Format(ci, "ALT\t{0}\t{1:0.00}s\tsim {2:0.00}\tdraw {3:0.00}\tui {4:0.00}\tcorners {5:0}\tdraws {6:0}\tgarbage {7:0}\tworst {8:0.0} ms, {9:0} corners", job, b * 4 / 60f, line[b, 1] / n, line[b, 2] / n, line[b, 3] / n, line[b, 4] / n, line[b, 5] / n, line[b, 6] / n, line[b, 7], line[b, 8])); }
         if (rec != null && job != "warmup") { var keep = Graphics.Card; GpuRecord(rec + "-" + System.Text.RegularExpressions.Regex.Replace(job, "[^A-Za-z0-9]+", "_"), true, () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); }); Graphics.Card = keep; }
         foreach (var l in gs) l.Sort(); tops.Sort(); double p95 = tops[(int)(tops.Count * 0.95)];
+        if (holds && job != "warmup") Console.WriteLine(string.Format(ci, "HOLD\t{0}\t{1:0.0}% of frames frozen\t{2:0.0} a second\tlongest {3} frames", job, 100.0 * (heldWas - heldAt) / frames, stops * 60.0 / frames, most));
         if (job != "warmup") Console.WriteLine(string.Format(ci, "COST\t{0}\t{1:0.00}\t{2:0.0}\t{3:0}\t{4:0.00}\t{5:0.0}\t{6:0.0}\t{7:0}\t{8:0.00}\t{9:0}\t{10:0}\t{11}\t{12:0}\t{13}\t{14}\t{15}\t{16}\t{17}", job, ms[0] / frames, worst[0], gs[0][frames / 2], ms[1] / frames, p95, worst[1], gs[1][frames / 2], ms[2] / frames, gs[2][frames / 2], cs / frames, cm, ds / (double)frames, dm, maxFx, maxB, gs[1][(int)(frames * 0.95)], gs[1][frames - 1]));
       } catch (Exception e) { err = (e.InnerException ?? e).ToString(); }
       if (err != null) Console.WriteLine("FAIL\t" + job + "\t" + string.Join(" | ", err.Split('\n').Take(4)));
