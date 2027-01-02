@@ -92,6 +92,8 @@ namespace Arena
             WallView();
             if (!WallSeen(lo.X - 900f, lo.Y - 900f, hi.X + 900f, hi.Y + 900f))
                 return;
+            if (pvView && (new V2(pvCam.x, pvCam.y) - Trapdoors.RoomMid).Length > 4000f)  // (a camera view: WallView has no edges there, and the room was drawn every frame, far past the haze)
+                return;
             FillRect(lo.X - 2400f, lo.Y - 2400f, hi.X - lo.X + 4800f, hi.Y - lo.Y + 4800f, new Rgba(0.015f, 0.018f, 0.03f));  // (past the edge of any view)
             FillRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y, new Rgba(0.05f, 0.06f, 0.09f));
             floorApart = true;

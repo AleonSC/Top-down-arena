@@ -54,6 +54,16 @@ namespace Arena
         {
             if (r < 1f || a <= 0.01f || cullW > 0f && ZnOff(c, r))
                 return;
+            bool up = pvMode == PvAir && !efFace;  // (in an effect, which the 3D view holds over the floor: the warning lies on it, whole, so its rings are a square each)
+            if (up)
+                PvFloor();
+            ZnDisc(c, r, w, locked, t, a, way, tint);
+            if (up)
+                EfUp();
+        }
+
+        void ZnDisc(V2 c, float r, float w, bool locked, float t, float a, int way, Rgba? tint)
+        {
             Rgba col = ZnHue(locked, tint), none = col.WithAlpha(0f), pale = col.Mix(Rgba.White, 0.28f);
             float beat = Mathf.Sin(t * 40f), k = (locked ? 1.3f + 0.2f * beat : 1f) * a, glow = Mathf.Clamp(r * 0.14f, 3f, 16f);
             w = Mathf.Clamp01(w);
@@ -187,6 +197,8 @@ namespace Arena
         /// A hoop from `r0` to `r1` px round `c`, one colour at each edge; flat on the floor (Arc stands thin ones up).
         void ZnHoop(V2 c, float r0, float r1, Rgba c0, Rgba c1, float start = 0f, float sweep = MathX.Tau)
         {
+            if (Mathf.Abs(sweep) >= MathX.Tau - 0.001f && PvBand(c, r0, r1, c0, c1))
+                return;  // (a whole ring: one square, Views/Projection/CardDiscs.cs)
             int n = SegsFor(c, r1, sweep, Mathf.Max(3, Mathf.CeilToInt(64f * Mathf.Abs(sweep) / MathX.Tau)));
             V2 was = V2.FromAngle(start);
             for (int i = 1; i <= n; i++)

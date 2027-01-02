@@ -4,7 +4,7 @@
 - `Game/Views/ViewMode.cs`: the seam: `ViewMode`, `Flat2D`, `viewWant`, `viewNow`, `pvView`, `RequestView(mode, s)`, `UpdateViews`
 - `Game/Views/Projection/Projection.cs`: the projection shared by the camera views: `PvBegin` / `PvEnd`, `PvPx` behind `Px`, `PvVtx` behind `Vtx`, `PvWalls`
 - `Game/Views/Projection/ProjectionGpu.cs`, `Assets/Resources/Shaders/View.shader`: **the 3D view on the graphics card**: `PvDrawGpu` sends the collected frame up as one mesh and an order · Docs/ViewGpu.md
-- `Game/Views/Projection/CardDiscs.cs`: **round things and lights rounded by the graphics card**: `PvDisc`, `RlShotDisc`, `PvLightFan`, `PvShotCard` / `PvBossShot` · Docs/ViewGpu.md
+- `Game/Views/Projection/CardDiscs.cs`: **round things and lights rounded by the graphics card**: `PvDisc`, `PvBand` (rings), `RlShotDisc`, `PvLightFan`, `PvShotCard` / `PvBossShot` · Docs/ViewGpu.md
 - `Game/Views/Models/GpuModels.cs`, `Assets/Resources/Shaders/Figures.shader`: **the 3D view's models posed and lit on the graphics card**: between `MsBegin` and `MsEnd` the kit's calls end here: `GmPart` · Docs/ViewGpu.md
 - `Game/Views/Models/GpuBends.cs`: the **bends the shader works out**: `GmWarpKind`, `GmWarpSet` and each one's numbers · Docs/ViewGpu.md
 - `Game/Views/Models/FigureLight.cs`: **shots, muzzle flashes, blasts, fire and beams light the figures near them** in the 3D view: the best `FlMost` lights a figure
@@ -12,6 +12,7 @@
 - `Tools/Preview/ShotGpu.cs`, `Tools/Preview/gpu.py`: that checked without Unity: `GPU=1 VIEW=3d shot.sh x hud` records what goes to the card and the same frame the old way
 - `Tools/Preview/ShotFlicker.cs`, `Tools/Preview/flicker.sh`, `Tools/Preview/zfight.py`: finds surfaces that flicker on every held weapon and its player in the 3D view: records each pose
 - `Game/Views/Projection/GroundedWalls.cs`: the 3D view's Grounded walls: faces darken toward the foot
+- `Game/Views/Projection/PvList.cs`: `PvList<T>`: a list changed in place, with no copies: a camera view's corners and runs (`pvV`, `pvC`, `pvRuns`)
 - `Game/Views/Projection/Holes.cs`: holes in the 3D view's floor: what's drawn is cut along the opening's sides, planes through the camera: all of it down there
 - `Game/Views/Projection/CastShadows.cs`: the 3D view's cast shadows, away from the figures' light: walls and pillars on the bare floor, a body's soft oval
 - `Game/Views/Arena/ArenaKit.cs`: a boss's own arena look in the 3D view: which boss has one, its sheet and its relief, putting its pieces in the frame · Docs/Views.md

@@ -504,6 +504,7 @@ namespace Arena
                     HopEnd(e, stands);
                 }
             segTol = SegTol;
+            arcLow = 1f;
             DrawThrown(t);  // (the 3D view: the ones a melee kill knocked flying, Bodies.cs)
             DrawFallen(t);  // (and those falling down a pit: Views/ThreeD/ThreeDFalls.cs)
             DrawStatuses3D(t);  // (the 3D view: the elements on enemies with a status, Views/Models/EffectsStatus.cs)
@@ -1284,7 +1285,7 @@ namespace Arena
         {
             if (rlOn)
                 rlApp.RlFlush();  // (a camera view: the shape before this one is finished, Views/Models/Relief.cs)
-            glCur = c.ToColor().WithAlpha(c.A);  // remembered for a held frame's replay (Juice.cs)
+            glCur = new Color(c.R, c.G, c.B, c.A);  // remembered for a held frame's replay (Juice.cs)
             if (glShadow)  // a Mirror Match's shadow: its player's look in dark violet (ChallengeLook.cs)
                 glCur = ShadowTint(glCur);
             if (glStone > 0f)  // Possess's statue: grey stone (PossessLook.cs)
@@ -1484,6 +1485,7 @@ namespace Arena
         const float SegTol = 0.35f;  // px: how far a segment's middle may sit inside the true curve
         const float CrowdTolMax = 0.8f;  // px: the same while a big crowd is drawn (CrowdTol)
         const int CrowdFrom = 30, CrowdFull = 90;  // enemies on screen: the tolerance starts to grow, and is at its widest
+        const int CrowdFlat = 55;  // this many on screen: the rings round enemies lie flat (ArcStands, Views/Models/Indicators.cs)
         float segTol = SegTol;  // the tolerance in use (CrowdTol raises it while the enemies are drawn)
 
         /// The curve tolerance for drawing the enemies this frame: SegTol with up to CrowdFrom on screen, growing to
@@ -1497,9 +1499,12 @@ namespace Arena
                 if (Game.IsHidden(e))
                     continue;
                 Vector3 p = Px(e.Disp);
-                if (cullW <= 0f || p.x > -40f && p.y > -40f && p.x < cullW + 40f && p.y < cullH + 40f)
+                if (pvProject)  // (a camera view's Px is in front of the camera, not on the screen)
+                    n += p.z > PvNear && Mathf.Abs(p.x) * pvFocal < (pvCx + 40f) * p.z && Mathf.Abs(p.y) * pvFocal < (pvCy + 40f) * p.z ? 1 : 0;
+                else if (cullW <= 0f || p.x > -40f && p.y > -40f && p.x < cullW + 40f && p.y < cullH + 40f)
                     n++;
             }
+            arcLow = 1f - Mathf.Clamp01((n - CrowdFrom) / (float)(CrowdFlat - CrowdFrom));
             float k = Mathf.Clamp01((n - CrowdFrom) / (float)(CrowdFull - CrowdFrom));
             return SegTol + (CrowdTolMax - SegTol) * k;
         }
@@ -1519,6 +1524,9 @@ namespace Arena
             int need = Mathf.CeilToInt(Mathf.Abs(sweep) / Mathf.Max(step, 1e-3f));
             return Mathf.Clamp(need, least, segs);
         }
+
+        /// Each corner can be put on the screen once and shared by the triangles round it: nothing raises, clips or slices what's drawn now by the triangle, or drops one (a card's far corners).
+        bool PlainShapes => !rlOn && !glClipOn && (!pvProject || pvMode == 0 || pvMode == 3 || pvMode == PvAir && efFace);
 
         void Circle(V2 center, float r, Rgba c, int segs)
         {
@@ -1540,8 +1548,24 @@ namespace Arena
             }
             segs = SegsFor(center, r, MathX.Tau, segs);
             SetColor(c);
+            if (pvMode == 1 && PvCardDisc(center, r))
+                return;
             V2 prev = center + new V2(r, 0);
             var unit = UnitCircle(segs);
+            if (PlainShapes)
+            {
+                Vector3 mid = Px(center), was = Px(prev);
+                for (int i = 1; i <= segs; i++)
+                {
+                    Vector3 now = Px(center + (unit != null ? unit[i] : V2.FromAngle(MathX.Tau * i / segs)) * r);
+                    if (!OffScreen(mid, was, now))
+                    {
+                        Vtx(mid); Vtx(was); Vtx(now);
+                    }
+                    was = now;
+                }
+                return;
+            }
             for (int i = 1; i <= segs; i++)
             {
                 V2 next = center + (unit != null ? unit[i] : V2.FromAngle(MathX.Tau * i / segs)) * r;
@@ -1570,9 +1594,31 @@ namespace Arena
         {
             if (pvMode == PvAir && EfArc(center, r, width, c, segs, start, sweep) || Ef3D && ArcStands(center, r, width, c, start, sweep))
                 return;  // (3D: an effect's ring in the air; a thin one on the floor stands as a low rim: Views/Models/Indicators.cs)
-            SetColor(c);
             float r0 = Mathf.Max(0f, r - width / 2f), r1 = r + width / 2f;
+            if (segs > 8 && Mathf.Abs(sweep) >= MathX.Tau - 0.001f && PvBand(center, r0, r1, c, c))
+                return;  // (a whole ring: one square, Views/Projection/CardDiscs.cs; 8 sides or fewer are meant to show)
+            SetColor(c);
             segs = SegsFor(center, r1, sweep, segs);
+            if (PlainShapes)
+            {
+                V2 d = V2.FromAngle(start);
+                Vector3 in0 = Px(center + d * r0), out0 = Px(center + d * r1);
+                for (int i = 1; i <= segs; i++)
+                {
+                    d = V2.FromAngle(start + sweep * i / segs);
+                    Vector3 in1 = Px(center + d * r0), out1 = Px(center + d * r1);
+                    if (!OffScreen(in0, out0, out1))
+                    {
+                        Vtx(in0); Vtx(out0); Vtx(out1);
+                    }
+                    if (!OffScreen(in0, out1, in1))
+                    {
+                        Vtx(in0); Vtx(out1); Vtx(in1);
+                    }
+                    in0 = in1; out0 = out1;
+                }
+                return;
+            }
             for (int i = 0; i < segs; i++)
             {
                 V2 d0 = V2.FromAngle(start + sweep * i / segs), d1 = V2.FromAngle(start + sweep * (i + 1) / segs);

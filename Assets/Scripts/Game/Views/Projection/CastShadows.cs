@@ -76,6 +76,8 @@ namespace Arena
             float len = r * PvBodyCastLen, wide = r * PvBodyCastWide;
             V2 mid = at + dir * (len * 0.42f), feet = mid - dir * (len * 0.3f), along = dir * ((len + wide) * 0.5f), across = side * wide;
             Rgba dark = new Rgba(0f, 0f, 0.01f, PvCastDark), edge = dark.WithAlpha(0.42f), gone = dark.WithAlpha(0f);
+            if (PvBodyOval(mid, along * 1.12f, across * 1.12f, dark))  // (one square, its shading worked out by the card: View.shader, BodyShadow)
+                return;
             V2 was = along;  // (the oval's point at angle 0)
             for (int i = 1; i <= PvBodyCastSides; i++)
             {

@@ -4,6 +4,9 @@ using System; using System.Collections; using System.Linq; using System.Reflecti
 static class HeldCheck {
   const BindingFlags F = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static;
 
+  /// What a PvList holds (Views/Projection/PvList.cs).
+  static IEnumerable Live(object list) { var items = (Array)list.GetType().GetField("Items").GetValue(list); int n = (int)list.GetType().GetField("Count").GetValue(list); for (int i = 0; i < n; i++) yield return items.GetValue(i); }
+
   /// Every class and role walking each way: how many bodies were seen with what they hold, how many of those were sorted further back than their player, and whose the first was.
   public static void Run(out int seen, out int behind, out string who) {
     seen = behind = 0; who = "";
@@ -22,7 +25,7 @@ static class HeldCheck {
         if (!look) continue;
         var figs = (IList)get("pvFigs"); var cam = (Vector3)get("pvCam"); var fwd = (Vector3)get("pvFwd"); int joined = 0;
         float feet = (p.Disp.X - cam.x) * fwd.x + (p.Disp.Y - cam.y) * fwd.y, back = float.MinValue;
-        foreach (var run in (IEnumerable)get("pvRuns")) {
+        foreach (var run in Live(get("pvRuns"))) {
           int fig = (int)of(run, "Fig");
           if (fig > 0 && (int)of(figs[fig - 1], "Join") != 0) { joined++; back = Math.Max(back, (float)of(run, "Depth")); }
         }

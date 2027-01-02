@@ -440,9 +440,27 @@ namespace Arena
                 }
             }
             else
+            {
+                // (ArBoxTake for each corner, written out: this sees most of the frame's)
+                var v = pvV.Items;
+                float x0 = b.X0, y0 = b.Y0, x1 = b.X1, y1 = b.Y1, focal = pvFocal;
+                bool all = true;
                 for (int i = run.From * 3, to = run.To * 3; i < to; i++)
-                    if (!ArBoxTake(ref b, pvV[i]))
+                {
+                    float z = v[i].z;
+                    if (z < PvNear)
+                    {
+                        all = false;
                         break;
+                    }
+                    float f = focal / z, x = v[i].x * f, y = v[i].y * f;
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    if (y > y1) y1 = y;
+                }
+                b = all ? new ArBox { X0 = x0, Y0 = y0, X1 = x1, Y1 = y1 } : ArEverywhere;
+            }
             arStOver.Add(b);
             arStAll.X0 = Mathf.Min(arStAll.X0, b.X0); arStAll.Y0 = Mathf.Min(arStAll.Y0, b.Y0); arStAll.X1 = Mathf.Max(arStAll.X1, b.X1); arStAll.Y1 = Mathf.Max(arStAll.Y1, b.Y1);
         }

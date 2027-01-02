@@ -209,13 +209,14 @@ namespace Arena
                     float grow = Mathf.Clamp01((R - d) / 140f), edge = Mathf.Clamp01(1f - (R - d) / 70f), rec = inner > 0f ? Mathf.Clamp01((d - inner) / 60f) : 1f;
                     float fillA = Mathf.Clamp01(((0.05f + 0.1f * rnd) * grow + 0.28f * edge) * rec);
                     Rgba fill = edge > 0.2f ? new Rgba(0.86f, 0.98f, 1f, fillA) : new Rgba(0.47f, 0.82f, 1f, fillA);
+                    float hr = TombHex - 2f, la = (0.18f + 0.45f * edge) * grow * rec;
+                    if (PvHex(q, hr, fill, la > 0.03f ? la : 0f))
+                        continue;  // (one square: a lattice was up to 40,000 corners a frame)
                     SetColor(fill);
-                    float hr = TombHex - 2f;
                     for (int k = 0; k < 6; k++)
                         tombHexPts[k] = q + TombHexDirs[k] * hr;
                     Quad(tombHexPts[0], tombHexPts[1], tombHexPts[2], tombHexPts[3]);  // the hexagon in 4 triangles, not 6 (a lattice is hundreds of cells)
                     Quad(tombHexPts[0], tombHexPts[3], tombHexPts[4], tombHexPts[5]);
-                    float la = (0.18f + 0.45f * edge) * grow * rec;
                     if (la > 0.03f)
                         for (int k = 0; k < 6; k++)
                             Line(tombHexPts[k], tombHexPts[(k + 1) % 6], 1f, new Rgba(0.75f, 0.94f, 1f, la));
