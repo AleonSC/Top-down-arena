@@ -170,9 +170,9 @@ p.add(line(11.4,17,17.8,12,2.2,1.2),'coal',flat=0,sep=False); p.add(circ(11.4,17
 p=Pic(); p.add(both(poly((.8,8),(5.4,6.4),(5.4,17.6),(.8,16))),'teal',mid=2.2); p.add(both(rect(4.8,3,3.8,18,1.4)),'steel',mid=2.4); p.px('red',3,(2,11),(2,12),(21,11),(21,12))
 p.add(path([(8.6,8),(11.4,6.4),(12.6,9.6),(15.4,8)],1.7)|path([(8.6,15.6),(11.4,14),(12.6,17.4),(15.4,15.6)],1.7),'gold',flat=3); p.add(line(8.6,12,15.4,12,1),'gold',flat=4); P['Quick Paddles']=p
 
-# Clear!: a green heart with a pulse across it, the jolt leaping off it three ways
+# Crash Cart: a green heart with a pulse across it, the jolt leaping off it three ways
 p=Pic(); p.add(zig((12,8),(10.4,4.6),(13.8,3.6),(12,0))|zig((7,15),(5.6,18.6),(3.4,17.4),(1,22.4))|zig((17,15),(18.4,18.6),(20.6,17.4),(23,22.4)),'ice',flat=3)
-p.put(HEART,12,12.4,k=1.06,mat='green'); p.add(path([(2.6,12.4),(8.4,12.4),(10.4,8),(13,17.4),(15,12.4),(21.4,12.4)],1.5),'bone',flat=4); P['Clear!']=p
+p.put(HEART,12,12.4,k=1.06,mat='green'); p.add(path([(2.6,12.4),(8.4,12.4),(10.4,8),(13,17.4),(15,12.4),(21.4,12.4)],1.5),'bone',flat=4); P['Crash Cart']=p
 
 # ---- Nano Sprayer: a paint-gun with a big green tank on top; its mist is pale teal ----
 def mist(p,*c,lo=1):

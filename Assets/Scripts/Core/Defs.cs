@@ -950,6 +950,7 @@ namespace Arena
             SkipShell = 100,   // a Flak Cannon shell skimming the floor: one stretch between two bursts (FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
             SkipStar = 101,    // a Shuriken star skipping from enemy to enemy (SkipStars.cs, Game/Views/Models/StarMoves.cs)
             SkipStarTwin = 102,  // ... one of the third throw's two, which fly home
+            CaughtShot = 103,  // an enemy bullet the Flak Mount caught, thrown back homing (CatchersMitt.cs, Game/Views/Models/MittMoves.cs)
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)
 
         public static bool IsEnemyShot(byte kind) => kind >= 10 && kind < 20 || kind == CrescentShot || kind == TaserBolt || kind == TracerRound || kind == StingBolt || kind == MagmaBolt || kind == ThrownDagger || kind == EmberSpark || kind == BottleShot;
@@ -991,6 +992,7 @@ namespace Arena
             Row(table, DefibBolt, radius: 6f, color: new Rgba(0.45f, 1f, 0.95f));
             Row(table, RailSpikeShot, radius: 5f, color: new Rgba(0.85f, 0.92f, 1f));
             Row(table, PodRocket, radius: 5f, color: new Rgba(1f, 0.55f, 0.2f));
+            Row(table, CaughtShot, radius: 7f, color: new Rgba(0.45f, 0.68f, 1f));
             Row(table, MinigunRound, radius: 3f, color: new Rgba(1f, 0.82f, 0.4f));
             Row(table, BallistaBolt, radius: 12f, color: Rgba.Gold);  // the Ballista's giant bolt (Ballista.cs)
             Row(table, AstralBolt, radius: 5f, color: new Rgba(0.73f, 0.96f, 1f));  // the spirit's pale cyan (AstralProjection.cs)

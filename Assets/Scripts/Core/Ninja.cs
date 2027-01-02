@@ -1314,6 +1314,7 @@ namespace Arena
             TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (SkipStars.cs)
             TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
             TickSlugs(dt);  // the Slug Breacher's slugs (ReturnToSender.cs)
+            TickCaught(dt);  // (CatchersMitt.cs)
         }
 
         // --- Timed effects ---------------------------------------------------------------

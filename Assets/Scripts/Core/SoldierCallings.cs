@@ -21,7 +21,7 @@ namespace Arena
         public const int SiegeBombardEvery = 3, SiegeBomblets = 4;
         public const float SlugStunBase = 0.35f, SlugShove = 40f;
         public const int SlugPierceBase = 2, BreachLoads = 3;
-        public const float FlakMountEvery = 0.6f, FlakMountReach = 170f, ReturnFireDmg = 18f;
+        public const float FlakMountEvery = 0.45f, FlakMountReach = 170f;  // (the rest: CatchersMitt.cs)
         // Healer
         public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
         public const int DefibEvery = 5, DefibChain = 3;
@@ -96,8 +96,8 @@ namespace Arena
                 Speed = SlugSpeed, Life = 0.55f, Damage = 30f, BotRange = 260f, FireInterval = 0.85f, BotAlt = SlugBotAlt, Name = "Slug Breacher", ExtraDesc = "The slug bounces to one more enemy and hits 25% harder",
                 Desc = "Primary Fire: Return to Sender. One heavy slug bounces from enemy to enemy, stunning them, and comes back to you. Press Fire as it reaches you to bat it out again, golden: it bursts on what it hits.\n\nAlternative Fire: Both Boots. Jump at the cursor and fire both barrels point blank; the kick throws you back.", Sound = Sfx.SlugShot },
             new WeaponDef { Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
-                Speed = 700f, Life = 0.8f, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, Name = "Defib Cannon", ExtraDesc = "The shock goes through one more enemy",
-                Desc = "Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches.", Sound = Sfx.DefibShot },
+                Speed = BeatSpeed, Life = BeatReach / BeatSpeed, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, BotAlt = DefibBotAlt, Name = "Defib Cannon", ExtraDesc = "The beat hits 15% harder",
+                Desc = "Primary Fire: Heartbeat. A beat runs through everyone in line: it hurts and stuns enemies and heals allies. Every 5th is a full charge: twice as hard, and it stands up a downed ally it reaches.\n\nAlternative Fire: CLEAR! Both paddles into the floor: a dome of lightning throws enemies out, heals everyone in it and stands up the downed.", Sound = Sfx.DefibShot },
             new WeaponDef { Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
                 Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider mist, 15% stronger",
                 Desc = "Primary Fire: A mist of nanites that heals allies in it and corrodes enemies.", Sound = Sfx.NanoSpray },
@@ -134,15 +134,15 @@ namespace Arena
             CallCard(Role.Tank, CallingId.SlugBreacher, "Door Kicker", "Slugs bounce to 1 more enemy and hit 20% harder", s => { s.SlugPierce += 1; s.SlugDmgMult += 0.2f; }),
             CallCard(Role.Tank, CallingId.SlugBreacher, "Concussive", "Slugs stun 0.4 s longer", s => s.SlugStun += 0.4f),
             Capstone(Role.Tank, CallingId.SlugBreacher, "Breach and Clear", "Swapping to the Slug Breacher loads 3 slugs that explode on their last enemy", s => s.BreachClear = true),
-            Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a flak gun on your shoulder for the rest of the run, shooting down enemy bullets near you on its own"),
-            CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount fires 30% faster", s => s.FlakMountRate += 0.3f),
+            Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a mitt on your shoulder for the rest of the run catches enemy bullets near you. At 10 it throws them all back, homing"),
+            CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount catches 30% faster", s => s.FlakMountRate += 0.3f),
             CallCard(Role.Tank, CallingId.FlakMount, "Wide Arc", "The Flak Mount reaches 60 px further", s => s.FlakMountReach += 60f),
-            Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount shoots down sends a flak round back at the nearest enemy", s => s.ReturnFire = true),
+            Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount throws back bursts on what it hits", s => s.ReturnFire = true),
             // Healer
-            Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: shocks that stun enemies and heal allies; every 5th stands up a downed ally"),
+            Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: a heartbeat runs through everyone in line, hurting enemies and healing allies; every 5th stands up a downed ally"),
             CallCard(Role.Healer, CallingId.DefibCannon, "Overvolt", "Defib shocks hit and heal 25% more", s => s.DefibMult += 0.25f),
             CallCard(Role.Healer, CallingId.DefibCannon, "Quick Paddles", "Defib full charges come 1 shock sooner", s => s.DefibCut += 1),
-            Capstone(Role.Healer, CallingId.DefibCannon, "Clear!", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
+            Capstone(Role.Healer, CallingId.DefibCannon, "Crash Cart", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
             Call(Role.Healer, CallingId.NanoSprayer, "Call the Nano Sprayer", "Calling: a Nano Sprayer joins your weapon: press Swap weapon to switch. A mist that heals allies in it and corrodes enemies"),
             CallCard(Role.Healer, CallingId.NanoSprayer, "Dense Mist", "The Nano Sprayer's mist reaches 30% further", s => s.NanoReachMult += 0.3f),
             CallCard(Role.Healer, CallingId.NanoSprayer, "Nanite Boost", "The Nano Sprayer heals and corrodes 30% more", s => s.NanoMult += 0.3f),
@@ -179,27 +179,6 @@ namespace Arena
             b.Frags = p.Stats.Bombardment && p.CallingN == 0 ? SiegeBomblets : 0;
             b.Frags += extra;
             StartKick(p, dir);  // (Kickback.cs)
-        }
-
-        void FireDefib(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            p.CallingN++;
-            bool full = p.CallingN >= DefibEveryOf(p);
-            if (full)
-                p.CallingN = 0;
-            var b = SpawnBullet(Defs.DefibBolt, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg * p.Stats.DefibMult * (full ? 2f : 1f), p.Id);
-            b.Pierce += 1 + extra;
-            b.HealAlly = DefibHeal * p.Stats.DefibMult * (full ? 2f : 1f);
-            b.CallShot = (byte)CallingId.DefibCannon;
-            if (full)
-            {
-                b.Radius *= DefibFullSize;  // (guests redo it from Msg.Spawn's Full bit, Game.cs)
-                MarkFull(b);
-                if (p.Stats.DefibClear)
-                    b.Chain = DefibChain;
-                BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.DefibBolt), 22f, 0.25f, Sfx.DefibFull);  // (on top of the shot's DefibShot)
-            }
         }
 
         /// A full charge (or a batted slug): every screen knows by Msg.Spawn's Full bit.
@@ -294,12 +273,11 @@ namespace Arena
                 case CallingId.SlugBreacher:
                     SlugHits(p, b, e);  // (ReturnToSender.cs)
                     break;
+                case CallingId.FlakMount:
+                    MittHits(p, b, e);  // (CatchersMitt.cs)
+                    break;
                 case CallingId.DefibCannon:
-                    StunFor(e, b.Full ? DefibFullStun : DefibStun);
-                    if (b.Full && p.Stats.DefibClear)
-                        foreach (var q in Players.Values)
-                            if (!q.Downed && q.Pos.CloserThan(e.Pos, DefibClearReach))
-                                Heal(q, DefibClearHeal * p.Stats.DefibMult, p, "Clear!");
+                    BeatHits(p, b, e);  // (DefibBeat.cs)
                     break;
                 case CallingId.Railspike:
                     if (b.Full)
@@ -437,48 +415,11 @@ namespace Arena
                 if (c == CallingId.FlakMount) TickFlakMount(p, dt);
                 else if (c == CallingId.LifelineTether) TickTether(p, dt);
                 else if (c == CallingId.ShoulderMinigun) TickMinigun(p, dt);
-                else if (c == CallingId.DefibCannon) DefibRevives(p);
+                else if (c == CallingId.DefibCannon) TickBeats(p);  // (DefibBeat.cs)
             }
         }
 
         public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
-
-        void TickFlakMount(Player p, float dt)
-        {
-            if ((p.CallingCd -= dt) > 0f)
-                return;
-            Bullet best = null;
-            float bestD = FlakMountReachOf(p);
-            foreach (var o in Bullets.Values)
-            {
-                if (!Defs.IsEnemyShot(o.Kind) || Defs.Unblockable(o.Kind))
-                    continue;
-                float d = o.Pos.DistanceTo(p.Pos);
-                if (d < bestD)
-                {
-                    bestD = d;
-                    best = o;
-                }
-            }
-            if (best == null)
-                return;
-            p.CallingCd = FlakMountEvery / p.Stats.FlakMountRate;
-            V2 at = best.Pos;
-            p.MountAim = (at - p.Pos).Angle;
-            BroadcastFx(FxKind.MountTracer, MountPos(p), at, Rgba.Gold, 2f, 0.12f, Sfx.ShotTurret);
-            BroadcastFx(FxKind.Boom, at, new Rgba(0.7f, 0.85f, 1f), 14f, 0.18f, Sfx.None);
-            KillBullet(best.Id);
-            if (p.Stats.ReturnFire)
-            {
-                var e = NearestEnemy(at, 600f, by: p.Id);
-                if (e != null)
-                {
-                    V2 d = (e.Pos - at).Normalized();
-                    var rb = SpawnBullet(Defs.FlakShell, at, d * 620f, 0f, 0.8f, ReturnFireDmg * p.Stats.DmgMult, p.Id);
-                    rb.Splash = 34f;
-                }
-            }
-        }
 
         public static float TetherReachOf(Player p) => LtReach + p.Stats.TetherReach;
 
@@ -553,24 +494,8 @@ namespace Arena
             }
         }
 
-        /// A full Defib charge touching a downed ally stands them up (host, every tick).
-        void DefibRevives(Player p)
-        {
-            foreach (var b in Bullets.Values)
-            {
-                if (b.Owner != p.Id || !b.Full || b.CallShot != (byte)CallingId.DefibCannon)
-                    continue;
-                foreach (var q in Players.Values)
-                    if (q != p && q.Downed && q.Pos.CloserThan(b.Pos, q.Def.HitR + b.Radius + 6f))
-                    {
-                        RevivePlayer(q, DefibRevive, p);
-                        BroadcastFx(FxKind.Ring, q.Pos, Defs.BulletColor(Defs.DefibBolt), 54f, 0.45f, Sfx.Revive);
-                    }
-            }
-        }
-
-        /// Where a mount sits: over the shoulder away from the aim's left.
-        public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim - MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
+        /// Where a mount sits: over the right shoulder.
+        public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
 
         /// Gray Goo (the Soldier's OnKill): an enemy that died in a Nano Sprayer's mist bursts, healing allies near it.
         internal void SoldierCallingKill(Enemy e)

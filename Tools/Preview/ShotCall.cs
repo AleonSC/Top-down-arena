@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // The reworked Calling weapons through the real game (Core/CallingAlts.cs and a file per weapon; looks Views/Models/CallingMoves.cs), a frame at a time for callclip.sh:
-//   CALLPLAY=<siege|slug>-<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held at a pack (the slug clicked back as it comes home), you stepping about. alt: the Alt into it.
+//   CALLPLAY=<siege|slug|flak|defib>-<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held at a pack (the slug clicked back as it comes home), you stepping about (flak: shot at from all sides). alt: the Alt into it. A Healer's has a hurt ally by them.
 static partial class Shot {
   static bool CallPlayClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("CALLPLAY"); if (env == null) return false;
@@ -13,16 +13,21 @@ static partial class Shot {
     if (Game.WayOf(call) == Game.CallingWay.SecondSlot) typeof(Game).GetMethod("DoSwap", inst).Invoke(g, new object[] { me }); me.MaxHp = me.Hp = me.Def.Hp; me.Pos = me.Disp = home; me.Aim = 0f;
     var foes = new List<Enemy>(); V2 mid = aim - home; var spots = new[] { mid + new V2(-52f, -26f), mid + new V2(6f, 10f), mid + new V2(-26f, 44f), mid + new V2(44f, -36f), mid + new V2(52f, 30f), new V2(34f, 44f), new V2(8f, -50f) };
     if (gun == "slug") spots = alt ? new[] { new V2(112f, 2f), new V2(126f, -40f), new V2(128f, 44f), new V2(172f, -12f), new V2(176f, 34f) } : new[] { new V2(150f, 4f), new V2(226f, -60f), new V2(140f, 84f), new V2(262f, 24f), new V2(296f, -18f), new V2(300f, 44f) };
+    bool mount = Game.WayOf(call) == Game.CallingWay.AutoFire; if (gun == "flak") { for (int i = 0; i < 2; i++) foreach (var n2 in new[] { "Quick Traverse" }) g.GrantUpgrade(me.Id, Array.FindIndex(Upgrades.All, u => u.Name == n2)); spots = new[] { new V2(196f, -60f), new V2(226f, -8f), new V2(200f, 52f), new V2(264f, -42f), new V2(266f, 30f), new V2(236f, 84f) }; }
+    if (gun == "defib") spots = alt ? new[] { new V2(64f, -38f), new V2(10f, -66f), new V2(-52f, 24f), new V2(98f, 14f), new V2(-36f, -50f) } : new[] { new V2(176f, -5f), new V2(236f, 7f), new V2(300f, -4f) };
+    bool healer = Game.CallingRole(call) == Role.Healer; Player mate = null; foreach (var p in g.Players.Values) if (healer && p != me && mate == null) mate = p; V2 by = gun == "defib" && alt ? new V2(52f, 44f) : new V2(104f, 3f);
+    var spawnShot = typeof(Game).GetMethod("SpawnBullet", inst); int shots = 0;
     foreach (var s in spots) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, home + s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Pos = e.Disp = home + s; e.Hp = e.MaxHp = 1e6f; foes.Add(e); }
-    var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); float zoom = float.Parse(Environment.GetEnvironmentVariable("CALLZOOM") ?? "2.5", inv), end = alt ? 3f : 3.2f; var steps = new List<string>();
+    var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); float zoom = float.Parse(Environment.GetEnvironmentVariable("CALLZOOM") ?? "2.5", inv), end = gun == "flak" || gun == "defib" && !alt ? 5f : alt ? 3f : 3.2f; var steps = new List<string>();
     for (int i = -60; i < end * 60f; i++) {
-      float t = i / 60f; const float dt = 1f / 60f; bool fire = !alt && t >= 0.1f && t < 2.2f, press = alt && t >= 0.1f && t < 0.11f; if (fire && g.SlugAway(me)) fire = g.SlugComing(me, 120f);  // (batted)
+      float t = i / 60f; const float dt = 1f / 60f; bool fire = !alt && t >= 0.1f && t < end - 1f, press = alt && t >= 0.1f && t < 0.11f; if (fire && g.SlugAway(me)) fire = g.SlugComing(me, 120f);  // (batted)
       foreach (int id in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id);
-      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Ang = MathX.Pi; if (t < 0f) e.Pos = home + spots[k]; } g.State = MatchState.Fighting; me.Hp = me.MaxHp; if (t < 0f) me.Pos = home; V2 walk = alt || t < 0f || t > 2.6f ? V2.Zero : new V2(0f, 0.55f * (float)Math.Sin(t * 4.8f));
+      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Ang = MathX.Pi; if (t < 0f) e.Pos = home + spots[k]; } g.State = MatchState.Fighting; me.Hp = me.MaxHp; if (t < 0f) me.Pos = home; if (mate != null) { mate.Pos = mate.Disp = home + by; mate.Hp = Math.Max(mate.Hp, 1f); if (t < 0f) mate.Hp = mate.MaxHp * 0.2f; } if (gun == "flak" && t > 0f && t * 3.8f > shots) { var e = foes[shots * 5 % foes.Count]; spawnShot.Invoke(g, new object[] { Defs.SmallShot, e.Pos, (me.Pos - e.Pos).Normalized() * 210f, 0f, 5f, 5f, 0, false, 0f }); shots++; }
+      if (mount) fire = t > 0.3f && t < end - 0.4f; V2 walk = alt || t < 0f || t > (mount ? end : 2.6f) ? V2.Zero : new V2(0f, (gun == "defib" ? 0f : 0.55f) * (float)Math.Sin(t * 4.8f));
       foreach (var c in others) c.Poll();  // (drawing is slow: a guest that stays silent is dropped)
       host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = aim, Move = walk, Fire = fire, WeaponAction = press }); g.Update(dt); me.Disp = me.Pos;
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;
-      set("camZoom", zoom); set("camFocus", home + new V2(150f, -40f)); set("tdLean", V2.Zero); set("aimLine", false);
+      set("camZoom", zoom); set("camFocus", home + new V2(float.Parse(Environment.GetEnvironmentVariable("CALLX") ?? "150", inv), -40f)); set("tdLean", V2.Zero); set("aimLine", false);
       if (i >= 0 && i % every == 0) { GpuRecord(name + "-" + n++.ToString("000"), true, frame); steps.Add(Environment.GetEnvironmentVariable("CALLLABEL") == "1" ? t.ToString("0.00", inv) : ""); } else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }

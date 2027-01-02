@@ -113,6 +113,8 @@ namespace Arena
                     return true;
                 case Defs.DefibBolt:
                 {
+                    if (In3D && Ef3D)
+                        return true;  // (Views/Models/BeatMoves.cs)
                     float r = b.Radius;
                     if (fxOn) { TaperTrail(b, 6, r * 1.4f, DefibCyan, 0.55f); GlowDisc(b.Pos, r * 3f, DefibCyan, 0.5f); }
                     for (int i = 0; i < 3; i++)  // crackling arcs round the core
@@ -199,13 +201,13 @@ namespace Arena
 
         // --- The shoulder mounts (over the player) -----------------------------------------------------------------------
 
-        static V2 MountAt(Player p) => p.Disp + V2.FromAngle(p.Aim - MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
+        static V2 MountAt(Player p) => p.Disp + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
 
         void DrawSoldierMount(Player p, float t)
         {
             var c = Game.CallingNow(p);
-            if (Game.WayOf(c) != Game.CallingWay.AutoFire || p.Downed)
-                return;
+            if (Game.WayOf(c) != Game.CallingWay.AutoFire || p.Downed || MtHas(p))
+                return;  // (the 3D view's own: Views/Models/MountMoves.cs)
             V2 at = MountAt(p);
             float aim = c == CallingId.LifelineTether && p.TetherTo == 0 ? p.Aim : p.MountAim;
             V2 fw = V2.FromAngle(aim), sd = new V2(-fw.Y, fw.X);

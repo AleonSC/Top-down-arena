@@ -176,7 +176,7 @@ static partial class Program
         prey = make(mePos + new V2(0f, -180f)); aim = mePos + new V2(0f, -200f); step(0.2f);
         typeof(Game).GetMethod("DoSwap", flags).Invoke(g, new object[] { me });
 
-        // Auto-fire: the Flak Mount shoots down a bullet near you (the dev tool's way: the Calling swapped).
+        // Auto-fire: the Flak Mount catches bullets near you and throws them all back (the dev tool's way: the Calling swapped).
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Flak Mount"));
         step(0.2f);
@@ -184,8 +184,24 @@ static partial class Program
         keepBullets = true;
         var shot = (Bullet)spawnBullet.Invoke(g, new object[] { Defs.SmallShot, mePos + new V2(120f, 0f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
         step(1f);
+        Check(!g.Bullets.ContainsKey(shot.Id) && me.CallingN == 1 && client.Game.Players[1].CallingN == 1, "the Flak Mount catches an enemy bullet near you (held on the client too)");
+        for (int i = 1; i < Game.MittHolds; i++)
+            spawnBullet.Invoke(g, new object[] { Defs.SmallShot, mePos + V2.FromAngle(i) * 120f, new V2(0f, 0f), 0f, 60f, 5f, 0, false, 0f });
+        float preyHp = prey.Hp;
+        step(Game.FlakMountEvery * (Game.MittHolds - 2));
+        bool winding = false;
+        int thrown = 0, seenThrown = 0;
+        for (float t = 0f; t < Game.FlakMountEvery * 2f + Game.MittWind + 0.6f; t += 0.05f)
+        {
+            step(0.05f);
+            winding |= me.CallingN == Game.MittHolds;
+            int n = g.Bullets.Values.Count(b => b.Kind == Defs.CaughtShot);
+            thrown = Math.Max(thrown, n); seenThrown = Math.Max(seenThrown, client.Game.Bullets.Values.Count(b => b.Kind == Defs.CaughtShot));
+        }
+        step(1.5f);
         keepBullets = false;
-        Check(!g.Bullets.ContainsKey(shot.Id), "the Flak Mount shoots down an enemy bullet near you");
+        Console.WriteLine("  mitt: full {0}, thrown {1} (client {2}), prey hurt {3:0}", winding, thrown, seenThrown, preyHp - prey.Hp);
+        Check(winding && me.CallingN == 0 && thrown == Game.MittHolds && seenThrown == Game.MittHolds && preyHp - prey.Hp >= Game.MittHolds * Game.MittDmg - 0.5f, "full, it throws all 10 back and they all hit");
 
         // Auto-fire: the Lifeline Tether heals the hurt ally.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
@@ -214,6 +230,23 @@ static partial class Program
         step(0.5f);
         Console.WriteLine("  railspike: prey hurt {0:0}", hp0 - prey.Hp);
         Check(me.Weapon.Id == WeaponId.Railspike && prey.Hp < hp0 - Game.SpikeMax * 0.8f, "a full Railspike charge hits hard");
+
+        // Heartbeat (DefibBeat.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.
+        me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
+        g.GrantUpgrade(me.Id, U("Call the Defib Cannon"));
+        sa = make(mePos + new V2(200f, 0f)); sb = make(mePos + new V2(212f, 0f)); sc3 = make(mePos + new V2(224f, 0f)); aim = mePos + new V2(300f, 0f);
+        step(1f);
+        ally.Hp = ally.MaxHp * 0.2f; before = ally.Hp; me.CallingN = 0;
+        fire = true; step(0.1f); fire = false; step(0.7f);
+        la = sa.MaxHp - sa.Hp; lb = sb.MaxHp - sb.Hp; lc = sc3.MaxHp - sc3.Hp;
+        Console.WriteLine("  heartbeat: {0:0} {1:0} {2:0}, ally +{3:0}", la, lb, lc, ally.Hp - before);
+        Check(la > 20f && Math.Abs(la - lb) < 0.1f && Math.Abs(la - lc) < 0.1f && ally.Hp > before + 5f, "a heartbeat hurts three packed enemies once each and heals the ally in the line");
+        step(1f); ally.Hp = ally.MaxHp * 0.2f; before = ally.Hp;
+        close = make(mePos + new V2(-90f, 0f)); pinned.Remove(close); hp0 = close.Hp;
+        g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true });
+        step(Game.ClearSlam - 0.1f); bool early = close.Hp < hp0; step(0.5f);
+        Console.WriteLine("  clear: hurt {0:0}, thrown to {1:0} px, ally +{2:0}, client's clock {3:0.00}", hp0 - close.Hp, close.Pos.DistanceTo(mePos), ally.Hp - before, client.Game.Players[1].CallT);
+        Check(!early && hp0 - close.Hp > 45f && close.Pos.DistanceTo(mePos) > 130f && ally.Hp > before + 15f && client.Game.Players[1].CallT > Game.ClearSlam, "CLEAR!: on the slam it hurts and throws out who is close, and heals the ally (the move seen on the client)");
 
         // Second slot: the client's Nano Sprayer, swapped with the key from the client's game.
         g.GrantUpgrade(ally.Id, U("Call the Nano Sprayer"));
