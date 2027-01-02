@@ -67,6 +67,7 @@ static partial class Program
                 ((List<EnemyType>)queue.GetValue(g)).Clear();
                 ClearSquads(g);
                 g.DevSetGod(me.Id, true);
+                me.Stats.DmgMult = 6f / me.Weapon.Damage;  // always 6 a pellet: a balance change to the host's gun isn't a change in how enemies behave
                 me.Pos = home;
                 me.PendingPicks = me.PendingLegendary = me.PendingMods = me.PendingCards = 0;
                 me.LegendaryQueue.Clear();

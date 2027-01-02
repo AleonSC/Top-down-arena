@@ -35,7 +35,7 @@ namespace Arena
         internal static readonly WeaponDef[] SoldierWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Scattergun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra), BotAlt = ScattergunBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Speed = 520f, Life = 0.5f, Damage = 6f, BotRange = 210f, ExtraDesc = "+2 pellets (the sixth blast +4) and a 15% tighter cone", Name = "Scattergun", FireInterval = 0.45f,
+            new WeaponDef { Id = WeaponId.Scattergun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra), BotAlt = ScattergunBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Speed = 520f, Life = 0.5f, Damage = 4.5f, BotRange = 210f, ExtraDesc = "+2 pellets (the sixth blast +4) and a 15% tighter cone", Name = "Scattergun", FireInterval = 0.45f,
                 Desc = "Primary Fire: Slamfire. Hold it: each blast comes sooner than the last, and the sixth throws them back. Brutal up close.\n\nAlternative Fire: Skeet. Toss up a shock grenade and shoot it over their heads: lightning stuns everyone under it.",
                 Sound = Sfx.ShotShotgun },
             new WeaponDef { Id = WeaponId.FlakCannon, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSkipShot(p, dir, muzzle, dmg, extra), BotAlt = FlakCannonBotAlt, Range = (g, p, w, x) => SkipReach(p, x), Kit = Kit.Soldier, Role = Role.Tank, Choice = 1, Speed = SkipSpeed, Life = SkipGap / SkipSpeed, Damage = 26f, BotRange = 210f, ExtraDesc = "Shells skip once more and burst 10% wider", Name = "Flak Cannon", FireInterval = 0.8f,
@@ -55,7 +55,7 @@ namespace Arena
                 Sound = Sfx.RevolverShot },
             new WeaponDef { Id = WeaponId.MendersBow, Charge = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireMendersBow(p, aim, muzzle, dmg, extra), Range = (g, p, w, x) => p.Def.BodyR + MathX.Lerp(500f, 900f, g.LiveDraw(p)) * p.Stats.ShotSpeedMult, BotAlt = MendersBowBotAlt, Kit = Kit.Soldier, Role = Role.Healer, Choice = 2, BotRange = 390f, ExtraDesc = "+1 arrow nocked: a full draw also looses an extra arrow (half damage) in a tight fan", Name = "Mender's Bow", FireInterval = 0.9f, Desc = "Primary Fire: Hold to draw, release to fire a piercing arrow that heals allies it passes.\n\nAlternative Fire: Loose five small arrows in a fan that heal allies they pass.",
                 Sound = Sfx.ShotBow },
-            new WeaponDef { Id = WeaponId.BurstSmg, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBurstSmg(p, aim, muzzle, dmg, extra), BotAlt = BurstSmgBotAlt, Kit = Kit.Soldier, Role = Role.Healer, Choice = 3, Speed = 760f, Life = 0.8f, Damage = 6f, BotRange = 280f, ExtraDesc = "+1 bullet per shot (half damage), with a wider spray", Name = "Burst SMG", FireInterval = 0.105f,
+            new WeaponDef { Id = WeaponId.BurstSmg, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBurstSmg(p, aim, muzzle, dmg, extra), BotAlt = BurstSmgBotAlt, Kit = Kit.Soldier, Role = Role.Healer, Choice = 3, Speed = 760f, Life = 0.8f, Damage = 8f, BotRange = 280f, ExtraDesc = "+1 bullet per shot (half damage), with a wider spray", Name = "Burst SMG", FireInterval = 0.105f,
                 Desc = "Primary Fire: Hold for three bursts. The third sews one enemy up into the air and pops a health orb out.\n\nAlternative Fire: Grab an enemy, empty the magazine into it and boot it into the rest, for three orbs.",
                 Sound = Sfx.ShotSmg },
             // DPS

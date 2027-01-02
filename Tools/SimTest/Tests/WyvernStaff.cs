@@ -74,7 +74,7 @@ static partial class Program
         Step(1f, true, false);
         Check(wyv.Wind == 1f, "Fire held starts the breath (Wind " + wyv.Wind + ")");
         Check(me.Cinder < 90f && me.Cinder > 60f, "which spends Cinder, about 24 a second net of the gale's refill (" + me.Cinder.ToString("0") + ")");
-        Check(took(target) > 14f && took(target) < 40f, "and hurts the enemy it points at for about 22 a second (" + took(target).ToString("0.#") + ")");
+        Check(took(target) > 60f && took(target) < 100f, "and hurts the enemy it points at for about 78 a second (" + took(target).ToString("0.#") + ")");
         Check(target.BurnT > 0f, "and sets it burning");
         Check(wyv.Pos.CloserThan(aim - new V2(Game.BreathStand, 0f), 40f), "the Wyvern stands " + Game.BreathStand + " px short of the cursor (" + (aim.X - wyv.Pos.X).ToString("0") + ")");
         Check(client.Game.Players[1].Cinder < 95f && client.Game.Minions.Values.Any(m => m.Kind == MinionKind.Wyvern && m.Wind == 1f), "the other screen sees the meter and the breath");

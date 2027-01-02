@@ -30,7 +30,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BearTotem, BotAlt = BearTotemBotAlt, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBearClaws(p, aim, dmg, extra), Kit = Kit.Summoner, Role = Role.Tank, Choice = 2, Damage = 11f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, 25% more bleed, and your Bear's bites hit enemies around its target", Name = "Bear Totem", FireInterval = 0.45f,
                 Desc = "Primary Fire: two heavy swats, then a Maul: you and your Bear slam down together and pop enemies into the air. Every hit bleeds. The Bear mauls nearby enemies.\n\nAlternative Fire: Bear Rush, a charge on all fours beside your Bear that drives enemies along, then throws them up.",
                 Companion = MinionKind.Bear, CompanionCount = 1 },
-            new WeaponDef { Id = WeaponId.WyvernStaff, Range = (g, p, w, x) => BreathReach, BotAlt = WyvernStaffBotAlt, Kit = Kit.Summoner, Role = Role.Tank, Choice = 3, Damage = 22f, BotRange = 300f, ExtraDesc = "+25% breath damage, and a 10% bigger gale and slam", Name = "Wyvern Staff", FireInterval = 0.1f,
+            new WeaponDef { Id = WeaponId.WyvernStaff, Range = (g, p, w, x) => BreathReach, BotAlt = WyvernStaffBotAlt, Kit = Kit.Summoner, Role = Role.Tank, Choice = 3, Damage = 78f, BotRange = 300f, ExtraDesc = "+25% breath damage, and a 10% bigger gale and slam", Name = "Wyvern Staff", FireInterval = 0.1f,
                 Desc = "Primary Fire: A Wyvern slows and shoves enemies under it; hold to make it breathe fire.\n\nAlternative Fire: Wyrm Slam: a stunning dive.",
                 Companion = MinionKind.Wyvern, CompanionCount = 1,
                 Sound = Sfx.WyvernRoar, AreaDesc = "the gale and the slam are 15% wider" },
