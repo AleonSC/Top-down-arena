@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Lightning Rod's look (Docs/Mockups/lightning-rod.html; Core/LightningRod.cs). Drawing only.
+    /// Lightning Rod's look from above, and in the 3D view without its model or with Visual effects off (there it is Views/Models/Thunderhead.cs);
+    /// rules in Core/Abilities/Elementalist/LightningRod.cs, mockup Docs/Mockups/lightning-rod.html. Drawing only. RodArc is Static Bubble's too, always from here.
     ///   - the charge: while Player.RodT is up, a blue glow round the tank, a crackling halo and small arcs jumping on its
     ///     body (re-struck 20 times a second), flickering over the last second;
     ///   - FxKind.RodBolt: a jagged bolt from the sky onto where the shooter stands, a white flash on it and a scorch ring
@@ -32,7 +33,7 @@ namespace Arena
         void DrawRodAura(Player p, float t)
         {
             float k = RodStrength(p, t);
-            if (k <= 0f)
+            if (k <= 0f || ThdMade && fxOn)
                 return;
             float r = p.Def.BodyR;
             V2 c = p.Disp;
@@ -59,7 +60,7 @@ namespace Arena
         void DrawRodSparks(Player p, float t)
         {
             float k = RodStrength(p, t);
-            if (k <= 0f || !fxOn || LaunchHides(p))
+            if (k <= 0f || !fxOn || LaunchHides(p) || ThdMade)
                 return;
             float r = p.Def.BodyR;
             V2 c = p.Disp;
@@ -81,7 +82,7 @@ namespace Arena
             foreach (var p in game.Players.Values)
             {
                 float k = RodStrength(p, t);
-                if (k > 0f && !LaunchHides(p))
+                if (k > 0f && !LaunchHides(p) && !ThdMade)
                 {
                     GlowDisc(p.Disp, p.Def.BodyR * 3.4f, Game.RodBlue, (0.42f + 0.08f * Mathf.Sin(t * 9f)) * k);
                     GlowDisc(p.Disp, p.Def.BodyR * 1.6f, RodPale, 0.25f * k);
@@ -89,6 +90,8 @@ namespace Arena
             }
             foreach (var fx in game.Effects)
             {
+                if ((fx.Kind == FxKind.RodBolt || fx.Kind == FxKind.RodArc) && ThdFx(fx))
+                    continue;  // (Views/Models/Thunderhead.cs)
                 if (fx.Kind == FxKind.RodBolt && fx.T < 0.4f)
                 {
                     float f = fx.T / 0.4f;
@@ -102,6 +105,8 @@ namespace Arena
         /// WorldEffects.cs: FxKind.RodBolt.
         void DrawRodBoltFx(Effect fx)
         {
+            if (ThdFx(fx))
+                return;  // (Views/Models/Thunderhead.cs)
             float a = fx.T, er = fx.Radius;
             V2 at = fx.Pos;
             int seed = Mathf.RoundToInt(at.X * 7f + at.Y * 13f);
@@ -137,6 +142,8 @@ namespace Arena
         /// WorldEffects.cs: FxKind.RodArc.
         void DrawRodArcFx(Effect fx)
         {
+            if (ThdFx(fx))
+                return;  // (Views/Models/Thunderhead.cs)
             float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), fade = 1f - f;
             if (!fxOn)
             {

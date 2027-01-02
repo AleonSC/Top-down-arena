@@ -25,6 +25,7 @@
 #        Tools/Blender/build.sh beasts|herd|wilds [Wolf ...]  (what the abilities call in, those or all of them: the Summoner's beasts; the great ones; the Hydra, the Phoenix, the small)
 #        Tools/Blender/build.sh stones|relics|engines|spirits [<Model> ...]  (the same: stone and blood; the Knight's works; the Soldier's and Engineer's kit; the Ninja's and the dead)
 #        Tools/Blender/build.sh rite                       (Sacrificial Ritual's spirit, the Crimson Reaper: RiteReaper.bytes, its candles and thorns)
+#        Tools/Blender/build.sh thunderrod                 (Lightning Rod's copper rod: ThunderRod.bytes)
 #        Tools/Blender/build.sh creatures|bots|familiars [<Model> ...]  (what weapons, Callings and cards call in: the Demon, the Wyvern, the Treant; the robots and the Bone Colossus; the orbs, blades and spirits)
 #        Tools/Blender/build.sh traps [SpikePlate ...]     (the room traps: the spike plate, the slow field, the set laser)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 5 minutes)
@@ -73,7 +74,7 @@ case "$1" in
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;
-  beasts|herd|wilds|stones|rite|relics|engines|spirits|creatures|bots|familiars|traps|mystery_door) "$V/bin/python" "$1.py" "$out" "${@:2}" ;;  # (ability_kit.py)
+  beasts|herd|wilds|stones|rite|relics|engines|spirits|creatures|bots|familiars|traps|thunderrod|mystery_door) "$V/bin/python" "$1.py" "$out" "${@:2}" ;;  # (ability_kit.py)
   zombies) "$V/bin/pip" install -q scikit-image scipy; "$V/bin/python" zombies.py "$out" "${@:2}" ;;
   cellblock|comb|cathedral|opera|sunmoon|basalt|graveyard|horizon|stormcoast|throat) "$V/bin/pip" install -q pillow scikit-image scipy OpenEXR; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
