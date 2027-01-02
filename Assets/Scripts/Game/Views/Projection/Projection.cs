@@ -76,7 +76,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; public ArPiece Still; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at; Still: a piece of wall kept on the card, its triangles there (ArenaStill.cs)
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; public ArPiece Still; public int FloorFrom, FloorTo; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at; Still: a piece of wall kept on the card, its triangles there (ArenaStill.cs); FloorTo over FloorFrom: some of its floor (arStFloor)
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -1121,6 +1121,7 @@ namespace Arena
             arUv.Clear();
             dsAt.Clear();
             dsUv.Clear();
+            arStFloor.Clear();
             pvRuns.Clear();
             foreach (var f in pvFigs)
                 f.Kept.Queued = false;

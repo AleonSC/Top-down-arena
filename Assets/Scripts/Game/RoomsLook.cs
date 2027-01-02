@@ -32,7 +32,7 @@ namespace Arena
             foreach (var o in origins)
             {
                 V2 lo = o, hi = new V2(o.X + Expansion.GridCell, o.Y + Expansion.GridCell);
-                if (WallSeen(lo.X, lo.Y, hi.X, hi.Y))
+                if (arAheadOn || WallSeen(lo.X, lo.Y, hi.X, hi.Y))
                     DrawFloorGrid(lo, hi, new V2(o.X + CellLayouts.Inset, o.Y + CellLayouts.Inset), grid);
             }
             FloorStep = FloorStepY = RoomTraps.Tile;

@@ -613,14 +613,16 @@ namespace Arena
                     DrawRoomFloor(a, i > 0 && i <= game.Expanded.Count ? game.Expanded[i - 1] : (ExpansionRoom?)null, grid);
             }
             ArFloorPaint();
+            ArLightAhead(wd, grid);  // (ArenaStill.cs)
             arFloorDone = true;
         }
 
         /// The slabs of an area lo..hi, on the grid's squares (its lines start at `first`).
         void ArFloor(V2 lo, V2 hi, V2 first)
         {
-            if (PvOffScreen(lo.X, lo.Y, 0f, hi.X, hi.Y, 0f))
+            if (!arAheadOn && PvOffScreen(lo.X, lo.Y, 0f, hi.X, hi.Y, 0f))
                 return;
+            bool still = ArFloorStill(), fx = ArFloorFx;  // (ArenaStill.cs)
             bool small = FloorStep < 60f;  // (a finer grid: a slab every second square)
             float sx = small ? FloorStep * 2f : FloorStep, sy = small ? FloorStepY * 2f : FloorStepY;
             if (small)
@@ -633,16 +635,29 @@ namespace Arena
                 for (float x = first.X - sx; x < hi.X; x += sx)
                 {
                     float ax = Mathf.Max(lo.X, x), ay = Mathf.Max(lo.Y, y), bx = Mathf.Min(hi.X, x + sx), by = Mathf.Min(hi.Y, y + sy);
-                    if (bx - ax < 0.5f || by - ay < 0.5f || !ArSeen(PvToCam((ax + bx) * 0.5f, (ay + by) * 0.5f, 0f), r))
+                    if (bx - ax < 0.5f || by - ay < 0.5f || !arAheadOn && !ArSeen(PvToCam((ax + bx) * 0.5f, (ay + by) * 0.5f, 0f), r))
                         continue;
                     long key = ((long)Mathf.RoundToInt(ax * 2f) << 32) ^ (uint)Mathf.RoundToInt(ay * 2f);
                     if (!arSlabs.TryGetValue(key, out var p))
                         arSlabs[key] = p = ArSlab(x, y, sx, sy, ax, ay, bx, by);
                     if (p == null)
                         continue;  // (under a wall)
+                    if (arAheadOn)
+                    {
+                        if (p.Still == 0)
+                            ArAheadPiece(p, true);
+                        if (arAhead <= 0)
+                            return;
+                        continue;
+                    }
                     if (!p.Lit && !ArPlain)
                         ArLightPiece(p);
-                    if (ArFxOn)
+                    if (still && !fx && ArStillHas(p, true))
+                    {
+                        ArFloorRun(p);
+                        continue;
+                    }
+                    if (fx)
                     {
                         ArPutSlab(p);  // (rendering in, or crashed: ArenaGlitch.cs)
                         continue;
@@ -690,13 +705,17 @@ namespace Arena
         /// Which half slab of the world a slab at v (s across) begins on; the same for two rooms' halves of one, and in step where the grid jumps half a slab.
         static float ArQuarter(float v, float s) => Mathf.Floor(v / (s * 0.5f) + 0.07f);
 
+        /// Is the floor anything but whole now? Between waves it is (ArStageAt): only the walls slip.
+        bool ArFloorFx => ArFxOn && (ArCrashAge >= 0f || ArLoadAge >= 0f || GcOn || ArPlain);
+
         void ArFloorPaint()
         {
+            bool still = ArFloorStill(), fx = ArFloorFx;
             foreach (var p in arPaint)
             {
                 if (!ArSeen(PvToCam(p.Mid.x, p.Mid.y, 0f), p.R) || (p.Out.X != 0f || p.Out.Y != 0f) && (pvCam.x - p.Mid.x) * p.Out.X + (pvCam.y - p.Mid.y) * p.Out.Y <= 0f)
                     continue;  // (or it goes with a wall's face, and that's its back)
-                if (ArFxOn)
+                if (fx)
                 {
                     var s = ArStageAt(p.Mid.x, p.Mid.y, true, true);
                     if (s.Kind != ArKind.Made)
@@ -705,6 +724,11 @@ namespace Arena
                 }
                 if (!p.Lit)
                     ArLightPiece(p);
+                if (still && !fx && ArStillHas(p, true))
+                {
+                    ArFloorRun(p);
+                    continue;
+                }
                 foreach (var q in p.Quads)
                     ArPut(q);
                 arDim = 1f;
