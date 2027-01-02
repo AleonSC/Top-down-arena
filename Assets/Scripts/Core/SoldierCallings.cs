@@ -96,8 +96,8 @@ namespace Arena
                 Speed = SlugSpeed, Life = 0.55f, Damage = 30f, BotRange = 260f, FireInterval = 0.85f, BotAlt = SlugBotAlt, Name = "Slug Breacher", ExtraDesc = "The slug bounces to one more enemy and hits 25% harder",
                 Desc = "Primary Fire: Return to Sender. One heavy slug bounces from enemy to enemy, stunning them, and comes back to you. Press Fire as it reaches you to bat it out again, golden: it bursts on what it hits.\n\nAlternative Fire: Both Boots. Jump at the cursor and fire both barrels point blank; the kick throws you back.", Sound = Sfx.SlugShot },
             new WeaponDef { Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
-                Speed = 700f, Life = 0.8f, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, Name = "Defib Cannon", ExtraDesc = "The shock goes through one more enemy",
-                Desc = "Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches.", Sound = Sfx.DefibShot },
+                Speed = BeatSpeed, Life = BeatReach / BeatSpeed, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, BotAlt = DefibBotAlt, Name = "Defib Cannon", ExtraDesc = "The beat hits 15% harder",
+                Desc = "Primary Fire: Heartbeat. A beat runs through everyone in line: it hurts and stuns enemies and heals allies. Every 5th is a full charge: twice as hard, and it stands up a downed ally it reaches.\n\nAlternative Fire: CLEAR! Both paddles into the floor: a dome of lightning throws enemies out, heals everyone in it and stands up the downed.", Sound = Sfx.DefibShot },
             new WeaponDef { Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
                 Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider mist, 15% stronger",
                 Desc = "Primary Fire: A mist of nanites that heals allies in it and corrodes enemies.", Sound = Sfx.NanoSpray },
@@ -139,10 +139,10 @@ namespace Arena
             CallCard(Role.Tank, CallingId.FlakMount, "Wide Arc", "The Flak Mount reaches 60 px further", s => s.FlakMountReach += 60f),
             Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount throws back bursts on what it hits", s => s.ReturnFire = true),
             // Healer
-            Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: shocks that stun enemies and heal allies; every 5th stands up a downed ally"),
+            Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: a heartbeat runs through everyone in line, hurting enemies and healing allies; every 5th stands up a downed ally"),
             CallCard(Role.Healer, CallingId.DefibCannon, "Overvolt", "Defib shocks hit and heal 25% more", s => s.DefibMult += 0.25f),
             CallCard(Role.Healer, CallingId.DefibCannon, "Quick Paddles", "Defib full charges come 1 shock sooner", s => s.DefibCut += 1),
-            Capstone(Role.Healer, CallingId.DefibCannon, "Clear!", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
+            Capstone(Role.Healer, CallingId.DefibCannon, "Crash Cart", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
             Call(Role.Healer, CallingId.NanoSprayer, "Call the Nano Sprayer", "Calling: a Nano Sprayer joins your weapon: press Swap weapon to switch. A mist that heals allies in it and corrodes enemies"),
             CallCard(Role.Healer, CallingId.NanoSprayer, "Dense Mist", "The Nano Sprayer's mist reaches 30% further", s => s.NanoReachMult += 0.3f),
             CallCard(Role.Healer, CallingId.NanoSprayer, "Nanite Boost", "The Nano Sprayer heals and corrodes 30% more", s => s.NanoMult += 0.3f),
@@ -179,27 +179,6 @@ namespace Arena
             b.Frags = p.Stats.Bombardment && p.CallingN == 0 ? SiegeBomblets : 0;
             b.Frags += extra;
             StartKick(p, dir);  // (Kickback.cs)
-        }
-
-        void FireDefib(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            p.CallingN++;
-            bool full = p.CallingN >= DefibEveryOf(p);
-            if (full)
-                p.CallingN = 0;
-            var b = SpawnBullet(Defs.DefibBolt, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg * p.Stats.DefibMult * (full ? 2f : 1f), p.Id);
-            b.Pierce += 1 + extra;
-            b.HealAlly = DefibHeal * p.Stats.DefibMult * (full ? 2f : 1f);
-            b.CallShot = (byte)CallingId.DefibCannon;
-            if (full)
-            {
-                b.Radius *= DefibFullSize;  // (guests redo it from Msg.Spawn's Full bit, Game.cs)
-                MarkFull(b);
-                if (p.Stats.DefibClear)
-                    b.Chain = DefibChain;
-                BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.DefibBolt), 22f, 0.25f, Sfx.DefibFull);  // (on top of the shot's DefibShot)
-            }
         }
 
         /// A full charge (or a batted slug): every screen knows by Msg.Spawn's Full bit.
@@ -298,11 +277,7 @@ namespace Arena
                     MittHits(p, b, e);  // (CatchersMitt.cs)
                     break;
                 case CallingId.DefibCannon:
-                    StunFor(e, b.Full ? DefibFullStun : DefibStun);
-                    if (b.Full && p.Stats.DefibClear)
-                        foreach (var q in Players.Values)
-                            if (!q.Downed && q.Pos.CloserThan(e.Pos, DefibClearReach))
-                                Heal(q, DefibClearHeal * p.Stats.DefibMult, p, "Clear!");
+                    BeatHits(p, b, e);  // (DefibBeat.cs)
                     break;
                 case CallingId.Railspike:
                     if (b.Full)
@@ -440,7 +415,7 @@ namespace Arena
                 if (c == CallingId.FlakMount) TickFlakMount(p, dt);
                 else if (c == CallingId.LifelineTether) TickTether(p, dt);
                 else if (c == CallingId.ShoulderMinigun) TickMinigun(p, dt);
-                else if (c == CallingId.DefibCannon) DefibRevives(p);
+                else if (c == CallingId.DefibCannon) TickBeats(p);  // (DefibBeat.cs)
             }
         }
 
@@ -516,22 +491,6 @@ namespace Arena
             {
                 float a = p.MountAim + Rand(-0.05f, 0.05f) + (streams == 2 ? (i - 0.5f) * 0.16f : 0f);
                 SpawnBullet(Defs.MinigunRound, from, V2.FromAngle(a) * 900f, 0f, MinigunReachOf(p) / 900f, MinigunDmg * p.Stats.DmgMult * p.Stats.MinigunDmgMult, p.Id);
-            }
-        }
-
-        /// A full Defib charge touching a downed ally stands them up (host, every tick).
-        void DefibRevives(Player p)
-        {
-            foreach (var b in Bullets.Values)
-            {
-                if (b.Owner != p.Id || !b.Full || b.CallShot != (byte)CallingId.DefibCannon)
-                    continue;
-                foreach (var q in Players.Values)
-                    if (q != p && q.Downed && q.Pos.CloserThan(b.Pos, q.Def.HitR + b.Radius + 6f))
-                    {
-                        RevivePlayer(q, DefibRevive, p);
-                        BroadcastFx(FxKind.Ring, q.Pos, Defs.BulletColor(Defs.DefibBolt), 54f, 0.45f, Sfx.Revive);
-                    }
             }
         }
 

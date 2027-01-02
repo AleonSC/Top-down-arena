@@ -113,6 +113,8 @@ namespace Arena
                     return true;
                 case Defs.DefibBolt:
                 {
+                    if (In3D && Ef3D)
+                        return true;  // (Views/Models/BeatMoves.cs)
                     float r = b.Radius;
                     if (fxOn) { TaperTrail(b, 6, r * 1.4f, DefibCyan, 0.55f); GlowDisc(b.Pos, r * 3f, DefibCyan, 0.5f); }
                     for (int i = 0; i < 3; i++)  // crackling arcs round the core

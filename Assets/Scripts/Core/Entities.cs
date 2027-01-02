@@ -1118,6 +1118,8 @@ namespace Arena
         PactBreak,
         PactChains,
         PactReturn,
+        PaddleRub,  // the Defib Cannon's paddles rubbed together (DefibBeat.cs; GunWeaponSoundBank.cs)
+        PaddleSlam,  // ... and into the floor
         PauseClose,
         PauseSettle,  // The pause menu's sounds (WindowAnim.cs): your own screen only, never sent.
         PerfectDodge,  // A perfect dodge (PerfectDodge.cs; SkillSoundBank.cs): a rushing swoop and a bright chime. Sent; the Effects volume.
@@ -2365,6 +2367,7 @@ namespace Arena
         public bool Siphon;       // host only: a possessed enemy's shot: half its damage heals an ally (Possess.cs)
         public bool WeaponDmg;    // host only: its hits are the weapon's in the session recording (FromWeapon, or launched later by it: Ice Shards, hammer throws)
         public float Splash;      // host only: explosion radius on impact
+        public int Beaten;        // host only: the players a Defib Cannon beat has reached, a bit each (DefibBeat.cs)
         public byte CallShot;     // host only: a Soldier Calling weapon's shot, its CallingId (stuns, shoves, bursts: SoldierCallings.cs)
         public bool Full;         // a full-charge Defib shock or Railspike (SoldierCallings.cs; sent in Msg.Spawn, protocol 599)
         public int Hellfire;      // host only: a Calling demon's fireball with this many Hellfire cards: its burst leaves the ground burning (Callings.cs)
@@ -2379,7 +2382,7 @@ namespace Arena
         public int Skips;         // host only: a Flak Cannon shell: how often it still skips after this burst (FlakCannon.cs)
         public float SkipStep, SkipShove;  // host only: ...how far apart, and how far each burst shoves (px)
         public bool SkipHit;      // host only: ...it has already counted as a hit
-        public HashSet<int> Struck;  // host only: a Riot Repeater ball: whom it has hit, bounces and all (RiotRepeater.cs)
+        public HashSet<int> Struck;  // host only: a Riot Repeater ball: whom it has hit, bounces and all (RiotRepeater.cs); a Defib Cannon beat's too (DefibBeat.cs)
         public bool Medicine;     // host only: an Acupuncture Needle: sticks in an enemy or a hurt teammate (AcupunctureNeedles.cs)
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
         public bool Gilt;         // one of ours that has been through a Torii Gate: harder, and drawn gold (each screen works it out: ToriiGate.cs)

@@ -22,6 +22,7 @@ namespace Arena
     ///   NanoSpray        Nano Sprayer: a soft aerosol hiss with a faint sparkle, raised every NanoHissEvery while it sprays.
     ///   DefibShot        Defib Cannon: a capacitor thump and a crackling zap.
     ///   DefibFull        its 5th, full-charge shot (on top of DefibShot): a charged whine, a deeper discharge and a ring.
+    ///   PaddleRub/Slam   its paddles rubbed together, and into the floor.
     ///   StasisShot       Stasis Gun: an icy, glassy humming pulse, raised every StasisPulseEvery while the field is held.
     /// Render: Tools/SoundCheck/render.sh <name prefix>
     public partial class SoundBank
@@ -30,7 +31,7 @@ namespace Arena
         static Sfx[] GunWeaponsVolume() => new Sfx[]
         {
             Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SlugPing, Sfx.SlugBat, Sfx.MittCatch, Sfx.MittWind, Sfx.MittThrow, Sfx.SiegeShot, Sfx.SiegeBat,
-            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull,
+            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull, Sfx.PaddleRub, Sfx.PaddleSlam,
             Sfx.StasisShot,
         };
 
@@ -266,6 +267,17 @@ namespace Arena
                 Delay(Tremolo(Tone(0.4f, Osc.Saw, 900f, 250f, 0.3f, noise: 0.3f, lowpass: 0.45f, decay: 1.6f), 60f, 0.7f), 0.06f),
                 Delay(Crackle(0.35f, 14), 0.06f),
                 Delay(Bell(0.5f, 2200f, 0.06f), 0.07f)), 0.2f), 0.62f), 0.2f);
+
+            // --- ... its paddles rubbed together, and into the floor.
+            Set(Sfx.PaddleRub, Finish(Mix(
+                Tremolo(Hiss(0.46f, 1800f, 7000f, 0.5f, 0.05f, 0.5f), 9f, 0.8f),
+                Tone(0.48f, S, 260f, 1500f, 0.24f, attack: 0.1f, decay: 0.3f),
+                Crackle(0.45f, 22)), 0.5f), 0.1f);
+            Set(Sfx.PaddleSlam, Finish(Room(Mix(
+                Tone(0.6f, S, 120f, 30f, 1f, lowpass: 0.25f, attack: 0.001f, decay: 2.6f),
+                Hiss(0.05f, 1500f, 9000f, 0.8f, 0.0005f, 3f),
+                Tremolo(Tone(0.7f, Osc.Saw, 1100f, 160f, 0.3f, noise: 0.35f, lowpass: 0.5f, attack: 0.002f, decay: 1.6f), 52f, 0.7f),
+                Delay(Crackle(0.7f, 30), 0.04f)), 0.3f), 0.95f), 0.1f);
 
             // --- Stasis Gun: an icy, glassy humming pulse. Raised every StasisPulseEvery (0.45 s) while the field is held.
             Set(Sfx.StasisShot, Takes(2, () => Finish(Room(Mix(
