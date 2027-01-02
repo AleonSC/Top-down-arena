@@ -135,7 +135,8 @@ namespace Arena
             bool own = p == game.Me;
             if (!s.Flip)
             {
-                bool on = p.MagGrab != 0 && game.Enemies.TryGetValue(p.MagGrab, out var e) && e.Hp > 0f && Game.Anchors(e) && (!own || game.MagRiding);
+                Enemy e = null;  // (set here: Unity's compiler doesn't follow an `out` through `on`)
+                bool on = p.MagGrab != 0 && game.Enemies.TryGetValue(p.MagGrab, out e) && e.Hp > 0f && Game.Anchors(e) && (!own || game.MagRiding);
                 if (on)
                 {
                     s.Ride = true;
