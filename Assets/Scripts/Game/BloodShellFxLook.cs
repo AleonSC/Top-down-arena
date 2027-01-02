@@ -44,7 +44,7 @@ namespace Arena
         static float BshTurn(float g) => Mathf.Repeat(g + MathX.Pi, MathX.Tau) - MathX.Pi;
 
         /// This shell is drawn here, not by BloodShellLook.cs.
-        bool BshShown(Player p) => In3D && fxOn && HmHas(p);
+        bool BshShown(Player p) => In3D && fxOn && p != null && !p.Downed;
 
         // --- What it goes by ------------------------------------------------------------------------------------------------------
 
@@ -69,7 +69,7 @@ namespace Arena
             if (fx.Kind == FxKind.ShellPop)
             {
                 var p = BlbOwner((int)fx.Pos2.X);
-                if (!HmHas(p) && fx.Pos2.Y == 2f)
+                if (p == null && fx.Pos2.Y == 2f)
                     return;
                 var s = BshOf((int)fx.Pos2.X);
                 if (fx.Pos2.Y == 2f)
@@ -114,7 +114,7 @@ namespace Arena
         {
             float now = KtClock;
             foreach (var p in game.Players.Values)
-                if (p.ShellOn && HmHas(p) && BshOf(p.Id) == null && !bshShows.Exists(q => q.Owner == p.Id && q.Salt == pwSalt && now - q.End < 0.2f))  // (the burst's effect can come before the state does)
+                if (p.ShellOn && !p.Downed && BshOf(p.Id) == null && !bshShows.Exists(q => q.Owner == p.Id && q.Salt == pwSalt && now - q.End < 0.2f))  // (the burst's effect can come before the state does)
                     BshOpen(p, now);
             for (int i = bshShows.Count - 1; i >= 0; i--)
             {
