@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace Arena
 {
-    /// The bots' level-up picks (both bots; Game.cs LocalControl): each offered card is scored and the best one taken,
+    /// The bots' level-up picks (both bots; LocalControl.cs): each offered card is scored and the best one taken,
     /// the way a person reads the cards. What a card does to the core numbers (damage, fire rate, extra shots, health,
     /// damage taken, cooldowns, speed) is measured by applying it to a blank Stats, weighted by the bot's role; a card that
     /// only changes something else (an ability's or a weapon's own numbers) scores as a niche card, more when it was made

@@ -42,7 +42,7 @@ namespace Arena
             new Topic("Downed", "At 0 health you go down; a teammate can revive you."),
         };
 
-        /// Status effects on enemies (Enemy's timers in Entities.cs; the replicated flags are what the eyedropper's tag lists).
+        /// Status effects on enemies (Enemy's timers in Enemy.cs; the replicated flags are what the eyedropper's tag lists).
         public static readonly Topic[] Statuses =
         {
             new Topic("Slowed", "Moves slower for a while, from anything that slows (wind, honey, gas, ink, ice...). Only the strongest slow counts; the next-strongest takes over when it ends. It never builds to a freeze. Heavy enemies and bosses are too heavy to slow down. On you: honey puddles and some attacks slow you too."),
@@ -64,7 +64,7 @@ namespace Arena
             new Topic("Suppressed", "The Riot Repeater's suppression: it shoots slower while it lasts."),
         };
 
-        /// Status effects only players get (shown on a player under the eyedropper; Player's timers in Entities.cs).
+        /// Status effects only players get (shown on a player under the eyedropper; Player's timers in Player.cs).
         public static readonly Topic[] PlayerStatuses =
         {
             new Topic("Swallowed", "Inside the Devourer (its Inhale): hidden for 3 s, taking 10 damage a second; allies' hits on it do double, and 300 of them spit you out early.", "The Devourer"),
