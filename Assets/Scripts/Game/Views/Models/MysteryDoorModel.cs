@@ -177,7 +177,7 @@ namespace Arena
             if (i >= arrivals.Length)
                 return false;
             var a = arrivals[i];
-            shows = MsFigures && SealShut(a) > 0f;
+            shows = MsFigures && (expOpen || SealShut(a) > 0f);  // (behind the build map the wall is cut at once: cut as the door slams, the arena was laid twice for each room placed)
             at = a.Pos; half = a.W / 2f;
             vertical = a.Vertical;
             return true;
