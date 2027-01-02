@@ -4,23 +4,24 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Blood Golem: the Tank Hemomancer's third ultimate (key 2 of the lobby's Ultimate row; Vein Tithe stays the default, Bloodbath
-    /// is key 1). Docs/Mockups/blood-golem.html. You pile blood onto yourself in coats and stand up as a golem made of them.
+    /// is key 1). Docs/BloodGolemRework.md. You pile blood onto yourself in coats and rise waist-high out of your own pool as a giant made of them.
     ///   - Gather (GolGather s, you walk at GolMoveGather): every blood stack (Blood Blast's) and bleed stack on an enemy within
     ///     GolGatherRadius is torn off one at a time and becomes a coat (GolRipDamage to it). From GolPayFrom s the coats the stacks
     ///     didn't cover are paid from your health, GolCoatCost of max health each, up to GolCoatsMax (a cost you can't pay, at 1 HP,
     ///     adds nothing). Every enemy goes for you from the cast, as Stone Colossus does.
     ///   - Form: a shove round you; each coat is GolCoatArmor of your max health in blood armour that takes every hit before your
     ///     health (GolSoak, from Damage). GolTime s (mastered GolTimeMastered), at GolMove speed.
-    ///   - Fire, Golem Fist (the weapon is put away): left, right, then a Slam. A fist hits GolFistDamage in a GolFistHalf cone out to
-    ///     GolFistReach; the Slam GolSlamDamage to everything within GolSlamRadius, stunning GolSlamStun. Every hit adds a blood stack.
-    ///   - Alt, Hurl Clot (GolClotCd): tear off a coat and throw it up to GolClotRange: GolClotDamage within GolClotRadius where it
+    ///   - Fire, Golem Fist (the weapon is put away): a hook, a backhand, then a Slam, each landing GolFistLand or GolSlamLand s after it starts
+    ///     (`GolemStrike`), the way you aim by then. A fist hits GolFistDamage in a GolFistHalf cone out to GolFistReach; the Slam GolSlamDamage to everything within GolSlamRadius, stunning GolSlamStun. Every hit adds a blood stack.
+    ///   - Alt, Hurl Clot (GolClotCd): the giant throws its own fist (a coat) up to GolClotRange: GolClotDamage within GolClotRadius where it
     ///     lands and a Gore Mortar pool (ZoneKind.BloodPool) for GolClotPool s.
     ///   - An enemy the golem kills grows a coat back (up to GolCoatsMax).
     ///   - Collapse (time, armour gone, down, the wave over, or the slot changed): each coat left bursts for GolBurstDamage (mastered
     ///     GolBurstMastered) within GolBurstRadius, gives you back GolBurstHeal of your max health and allies in it GolBurstAllyHeal of theirs.
     /// All damage scales by your damage. Replicated: Player.GolT (time left, 0 = off), GolAge (since the cast), GolCoats (armour in coats,
-    /// fractional; the gather's count before it forms) and GolPunch (the punch number plus its swing 0..1). FxKind.GolemFx carries the
-    /// shed chunks, the collapse and the thrown clot (Game/BloodGolemLook.cs); the torn stacks are FxKind.Drain streams.
+    /// fractional; the gather's count before it forms) and GolPunch (the punch number plus how far it is, 0..1, over GolSwing s).
+    /// FxKind.GolemFx is everything it puts in the arena: its kind and whose it is in Radius (`GolFx`, `GolFxKind`, `GolFxIs`).
+    /// The look: Game/Views/Models/BloodGolemMoves.cs; from above and with Visual effects off: Game/BloodGolemLook.cs.
     public partial class Game
     {
         public const float GolGather = 2f, GolTime = 10f, GolTimeMastered = 13f;
@@ -31,11 +32,16 @@ namespace Arena
         public const float GolFormRadius = 150f, GolFormKnock = 120f;
         public const float GolFistDamage = 45f, GolFistReach = 120f, GolFistHalf = 50f * MathX.Pi / 180f, GolFistKnock = 40f;
         public const float GolSlamDamage = 70f, GolSlamRadius = 120f, GolSlamAhead = 30f, GolSlamStun = 0.5f, GolSlamKnock = 70f;
-        public const float GolPunchEvery = 0.42f, GolSlamEvery = 0.6f, GolSwing = 0.3f;
-        public const float GolClotCd = 2f, GolClotRange = 400f, GolClotFlight = 0.5f, GolClotDamage = 60f, GolClotRadius = 80f, GolClotPool = 4f;
+        public const float GolPunchEvery = 0.42f, GolSlamEvery = 0.6f, GolFistLand = 0.16f, GolSlamLand = 0.28f;
+        public const float GolClotCd = 2f, GolClotRange = 400f, GolClotFlight = 0.5f, GolClotLeaves = 0.12f, GolClotDamage = 60f, GolClotRadius = 80f, GolClotPool = 4f;
         public const float GolBurstDamage = 20f, GolBurstMastered = 30f, GolBurstRadius = 180f, GolBurstHeal = 0.02f, GolBurstAllyHeal = 0.01f;
-        public const float GolFxShed = 0f, GolFxCollapse = 1f, GolFxClot = 2f;  // FxKind.GolemFx's kinds (Radius)
-        public const float GolShedDur = 0.9f, GolCollapseDur = 1.1f, GolClotTail = 0.35f;
+        public const float GolFxShed = 0f, GolFxCollapse = 1f, GolFxClot = 2f, GolFxHook = 3f, GolFxBack = 4f, GolFxSlam = 5f, GolFxForm = 6f, GolFxLand = 7f, GolFxGather = 8f, GolFxRip = 9f;  // FxKind.GolemFx's kinds (Radius)
+        public const float GolShedDur = 0.9f, GolCollapseDur = 1.7f, GolClotTail = 0.35f, GolFistDur = 0.7f, GolSlamDur = 1.9f, GolFormDur = 0.9f, GolLandDur = 1.2f, GolRipDur = 0.75f;
+
+        /// An effect's Radius: its kind, and whose it is (GolFxIs).
+        static float GolFx(float kind, Player p) => kind + 0.01f * (p.Id % 32);
+        public static int GolFxKind(Effect fx) => (int)Math.Round(fx.Radius);
+        public static bool GolFxIs(Effect fx, Player p) => (int)Math.Round((fx.Radius - GolFxKind(fx)) * 100f) == p.Id % 32;
 
         public static readonly Rgba GolRed = new Rgba(0.62f, 0.06f, 0.12f);
 
@@ -46,7 +52,7 @@ namespace Arena
             {
                 Id = AbilityId.BloodGolem, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 2,
                 Name = "Blood Golem", Cooldown = 80f,
-                Desc = "Tear the blood off enemies and your own veins into coats, then fight as a golem made of them.",
+                Desc = "Tear the blood off enemies and your own veins into coats, then fight as a giant made of them, risen out of your own pool.",
                 Capstone = "Lasts 13 s and each coat left bursts for 30.",
                 Bot = b => b.Crowd >= JuggBotCrowd && b.Me.Hp > b.Me.MaxHp * 0.4f,
             },
@@ -63,6 +69,8 @@ namespace Arena
         /// The punch number (from 1) and its swing 0..1 from the replicated GolPunch; a Slam is every third.
         public static int GolPunchNo(Player p) => (int)Math.Floor(p.GolPunch);
         public static bool GolIsSlam(int no) => no > 0 && no % 3 == 0;
+        /// How long a punch runs, back to rest (the next starts over it).
+        public static float GolSwing(int no) => GolIsSlam(no) ? 0.8f : 0.6f;
 
         struct GolRip { public int Owner, Enemy; public float At; }
         struct GolClot { public int Owner; public V2 At; public float T, Dmg; }
@@ -80,7 +88,7 @@ namespace Arena
             p.GolPer = Math.Max(1f, p.MaxHp * GolCoatArmor);
             p.GolStep = 0;
             p.GolPunchCd = 0f;
-            p.GolSwingT = -1f;
+            p.GolSwingT = p.GolLandT = -1f;
             p.GolClotCd = 0f;
             p.GolNeed = -1;
             p.GolPaid = 0f;
@@ -107,7 +115,7 @@ namespace Arena
             float gap = take > 0 ? Math.Min(GolRipGap, GolRipSpan / take) : 0f;
             for (int i = 0; i < take; i++)
                 golRips.Add(new GolRip { Owner = p.Id, Enemy = ids[i], At = GolRipFrom + gap * i });
-            BroadcastFx(FxKind.Ring, p.Pos, GolRed, 46f, 0.5f, Sfx.BloodGolemGather);
+            BroadcastFx(FxKind.GolemFx, p.Pos, GolRed, GolFx(GolFxGather, p), 0.5f, Sfx.BloodGolemGather);
         }
 
         /// From Damage: the blood armour takes what it can; returns what is left for shields and health.
@@ -152,7 +160,7 @@ namespace Arena
                     if (a != p && !a.Downed && a.Pos.CloserThan(p.Pos, GolBurstRadius))
                         Heal(a, a.MaxHp * GolBurstAllyHeal * left, p, "Blood Golem");
             }
-            BroadcastFx(FxKind.GolemFx, p.Pos, new V2(left, p.Id), GolRed, GolFxCollapse, GolCollapseDur, Sfx.BloodGolemCollapse);
+            BroadcastFx(FxKind.GolemFx, p.Pos, new V2(left, p.Id), GolRed, GolFx(GolFxCollapse, p), GolCollapseDur, Sfx.BloodGolemCollapse);
         }
 
         /// Host, every tick: the gather, the form, the swings, shedding, the clots, the end.
@@ -190,14 +198,20 @@ namespace Arena
                 if (p.GolSwingT >= 0f)
                 {
                     p.GolSwingT += dt;
-                    if (p.GolSwingT >= GolSwing)
+                    if (p.GolSwingT >= GolSwing(p.GolStep))
                         p.GolSwingT = -1f;
                 }
-                p.GolPunch = p.GolStep + (p.GolSwingT >= 0f ? Math.Min(0.999f, p.GolSwingT / GolSwing) : 0f);
+                p.GolPunch = p.GolStep + (p.GolSwingT >= 0f ? Math.Min(0.999f, p.GolSwingT / GolSwing(p.GolStep)) : 0f);
+                if (p.GolLandT >= 0f)
+                {
+                    p.GolLandT -= dt;
+                    if (p.GolLandT < 0f)
+                        GolemStrike(p);
+                }
                 // shedding: a chunk falls for every coat lost
                 int shown = (int)Math.Ceiling(p.GolArmor / p.GolPer - 1e-3f);
                 for (int i = shown; i < p.GolShown; i++)
-                    BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(RandAngle()), GolRed, GolFxShed, GolShedDur, Sfx.BloodGolemSplat);
+                    BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(RandAngle()), GolRed, GolFx(GolFxShed, p), GolShedDur, Sfx.BloodGolemSplat);
                 p.GolShown = shown;
             }
             TickClots(dt);
@@ -221,7 +235,7 @@ namespace Arena
                     continue;
                 p.GolCoats++;
                 p.GolRipped++;
-                BroadcastFx(FxKind.Drain, e.Pos, p.Pos, GolRed, 3f, 0.45f, Sfx.None);
+                BroadcastFx(FxKind.GolemFx, e.Pos, p.Pos, GolRed, GolFx(GolFxRip, p), GolRipDur, Sfx.None);
                 HurtEnemy(e, GolRipDamage * p.Stats.DmgMult, p.Id);
             }
             if (p.GolAge < GolPayFrom)
@@ -248,7 +262,7 @@ namespace Arena
             foreach (var e in AllFoes(by: p.Id))
                 if (e.Pos.CloserThan(p.Pos, GolFormRadius + e.Radius))
                     PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFormKnock);
-            BroadcastFx(FxKind.Ring, p.Pos, GolRed, GolFormRadius, 0.55f, Sfx.BloodGolemForm);
+            BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(p.Aim), GolRed, GolFx(GolFxForm, p), GolFormDur, Sfx.BloodGolemForm);
         }
 
         /// TickPlayers' fire branch while it's on: Fire punches (the weapon is put away; nothing during the gather).
@@ -258,10 +272,15 @@ namespace Arena
                 return;
             p.GolStep++;
             p.GolSwingT = 0f;
-            bool slam = GolIsSlam(p.GolStep);
-            p.GolPunchCd = slam ? GolSlamEvery : GolPunchEvery;
+            p.GolPunchCd = GolIsSlam(p.GolStep) ? GolSlamEvery : GolPunchEvery;
+            p.GolLandT = GolIsSlam(p.GolStep) ? GolSlamLand : GolFistLand;
+        }
+
+        /// The punch lands.
+        void GolemStrike(Player p)
+        {
             float dmg = p.Stats.DmgMult;
-            if (slam)
+            if (GolIsSlam(p.GolStep))
             {
                 p.GolSlams++;
                 V2 at = p.Pos + V2.FromAngle(p.Aim) * GolSlamAhead;
@@ -274,7 +293,7 @@ namespace Arena
                         Stun(e, GolSlamStun);
                     GolHit(p, e, GolSlamDamage * dmg);
                 }
-                BroadcastFx(FxKind.Ring, at, GolRed, GolSlamRadius, 0.4f, Sfx.BloodGolemSlam);
+                BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(p.Aim), GolRed, GolFx(GolFxSlam, p), GolSlamDur, Sfx.BloodGolemSlam);
                 return;
             }
             p.GolPunches++;
@@ -286,7 +305,7 @@ namespace Arena
                 PushFoe(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFistKnock);
                 GolHit(p, e, GolFistDamage * dmg);
             }
-            BroadcastFx(FxKind.Slash, p.Pos, p.Pos + V2.FromAngle(p.Aim) * GolFistReach, GolRed, GolFistHalf, 0.22f, Sfx.BloodGolemFist);
+            BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(p.Aim), GolRed, GolFx(p.GolStep % 3 == 1 ? GolFxHook : GolFxBack, p), GolFistDur, Sfx.BloodGolemFist);
         }
 
         /// A golem hit: the damage and a blood stack (Blood Blast's, owned by you).
@@ -359,7 +378,7 @@ namespace Arena
                 target = p.Pos + d.Normalized() * GolClotRange;
             V2 from = p.Pos + V2.FromAngle(p.Aim) * 30f;
             golClots.Add(new GolClot { Owner = p.Id, At = target, T = GolClotFlight, Dmg = GolClotDamage * p.Stats.DmgMult });
-            BroadcastFx(FxKind.GolemFx, from, target, GolRed, GolFxClot, GolClotFlight + GolClotTail, Sfx.BloodGolemHurl);
+            BroadcastFx(FxKind.GolemFx, from, target, GolRed, GolFx(GolFxClot, p), GolClotFlight + GolClotTail, Sfx.BloodGolemHurl);
         }
 
         void TickClots(float dt)
@@ -385,7 +404,7 @@ namespace Arena
                     }
                 if (p != null)
                     AddZone(ZoneKind.BloodPool, p, c.At, GolClotRadius, GolClotPool);
-                BroadcastFx(FxKind.Ring, c.At, GolRed, GolClotRadius, 0.4f, Sfx.BloodGolemSplat);
+                BroadcastFx(FxKind.GolemFx, c.At, GolRed, p != null ? GolFx(GolFxLand, p) : GolFxLand, GolLandDur, Sfx.BloodGolemSplat);
             }
         }
 

@@ -161,7 +161,7 @@ namespace Arena
         GauntletThrow,
         GlassMote,
         GlassShatter,
-        GolemFx,  // GolemFx: Blood Golem (Radius = the kind: Game.GolFxShed a coat falling off (Pos = the golem, Pos2 = Pos + the way it falls), GolFxCollapse its burst (Pos2 = (coats left, the Hemomancer's id)), GolFxClot a Hurl Clot in flight then its splash (Pos = from, Pos2 = where it lands, Dur = Game.GolClotFlight + GolClotTail); Core/BloodGolem.cs, Game/BloodGolemLook.cs); GolemFx: Blood Golem (Radius = the kind: Game.GolFxShed a coat falling off (Pos = the golem, Pos2 = Pos + the way it falls), GolFxCollapse its burst (Pos2 = (coats left, the Hemomancer's id)), GolFxClot a Hurl Clot in flight then its splash (Pos = from, Pos2 = where it lands, Dur = Game.GolClotFlight + GolClotTail); Core/BloodGolem.cs, Game/BloodGolemLook.cs)
+        GolemFx,  // Blood Golem (Radius = the kind, Game.GolFxShed to GolFxRip, and whose: Game.GolFxKind, GolFxIs): shed, hook, backhand, Slam, form (Pos = the golem, Pos2 = Pos + the way), the gather's start, the collapse (Pos2 = (coats left, the Hemomancer's id)), Hurl Clot in flight (Pos = from, Pos2 = where it lands) and landing (Pos), a stack torn off (Pos = the enemy, Pos2 = the golem); Core/BloodGolem.cs, Game/Views/Models/BloodGolemMoves.cs, Game/BloodGolemLook.cs
         GolemRally,
         GongCut,
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
@@ -1912,7 +1912,7 @@ namespace Arena
         public int ColSide, ColStomps, ColSlams;  // host: the foot that came down last; stomps and slams this run (tests)
         public bool ColSlamHit, ColMastered, ColUp;  // host (ColUp: it stands, so it crumbles when ColT runs out)
         public float GolT, GolAge, GolCoats, GolPunch;  // Blood Golem (BloodGolem.cs), replicated: time left (0 = off), since the cast, armour in coats (the gather's count before it forms), the punch number + its swing 0..1
-        public float GolArmor, GolPer, GolPunchCd, GolSwingT = -1f, GolClotCd, GolPaid;  // host: the armour, a coat's worth, the swing's cooldown and clock, Hurl Clot's cooldown, coats paid for
+        public float GolArmor, GolPer, GolPunchCd, GolSwingT = -1f, GolLandT = -1f, GolClotCd, GolPaid;  // host: the armour, a coat's worth, the swing's cooldown, clock and time left till it lands, Hurl Clot's cooldown, coats paid for
         public int GolStep, GolNeed = -1, GolShown, GolBurst, GolRipped, GolPunches, GolSlams, GolKills;  // host: punches thrown, coats to pay, coats shown (the shedding), the last collapse's coats; counts for tests
         public bool GolUp, GolMastered;  // host (GolUp: on, so it collapses when it ends)
         public float SacT, SacAge;              // Sacrificial Ritual (SacrificialRitual.cs), replicated: time left (0 = off), seconds since the cast

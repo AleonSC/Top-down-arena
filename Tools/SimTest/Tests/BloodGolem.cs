@@ -5,7 +5,7 @@ using Arena;
 
 // Blood Golem (BloodGolem.cs): key 2 of the Tank Hemomancer's Ultimate row; the gather (stacks torn off enemies in reach, the rest paid
 // from health, the taunt, the slow walk); the golem (12 coats of armour that soak hits and shed, 75% speed, other screens seeing it);
-// Golem Fist (cone, a Slam every third, stacks, the weapon put away); Hurl Clot (a coat thrown, the splash and the pool); kills growing a
+// Golem Fist (the wind-up, cone, a Slam every third, stacks, the weapon put away); Hurl Clot (a coat thrown, the splash and the pool); kills growing a
 // coat back; the collapse's burst and heals; ending when the armour is gone or on going down; mastered; the bot's rule.
 static partial class Program
 {
@@ -94,7 +94,7 @@ static partial class Program
         step(1.05f);
         Check(near.BlastStacks == 0 && near.BleedStacks == 0 && me.GolRipped == 4 && Math.Abs(me.GolCoats - 4f) < 1e-3f, "the 4 stacks within 300 px are torn off: 4 coats");
         Check(far.BlastStacks == 4, "an enemy beyond 300 px keeps its stacks");
-        Check(near.MaxHp - near.Hp > 0f && g.Effects.Any(e => e.Kind == FxKind.Drain), "each torn stack hurts it, and its blood flows to you");
+        Check(near.MaxHp - near.Hp > 0f && g.Effects.Any(e => e.Kind == FxKind.GolemFx && Game.GolFxKind(e) == (int)Game.GolFxRip && Game.GolFxIs(e, me)), "each torn stack hurts it, and its blood flows to you");
         step(1.05f);
         float paid = (hp0 - me.Hp) / me.MaxHp;
         Console.WriteLine("  golem: {0} coats from stacks, {1:0.0}% of max health paid for the rest", me.GolRipped, paid * 100f);
@@ -128,13 +128,15 @@ static partial class Program
         fire = true;
         step(dt);
         fire = false;
+        Check(me.GolPunch >= 1f && front.Hp == front.MaxHp, "a punch winds up first");
+        step(Game.GolFistLand + dt);
         float firstHit = front.MaxHp - front.Hp;
         Console.WriteLine("  golem: a fist hit for {0:0.0}", firstHit);
         Check(me.GolPunches == 1 && firstHit > Game.GolFistDamage * dmg * 0.9f && behind.Hp == behind.MaxHp, "a fist hits in front (45), not behind");
         Check(front.BlastStacks == 1 && front.BlastOwner == 1, "the hit adds a blood stack");
         fire = true;
         step(Game.GolPunchEvery + 0.05f);
-        step(Game.GolPunchEvery + 0.05f);
+        step(Game.GolSlamLand + 0.25f);
         fire = false;
         Check(me.GolSlams == 1 && me.GolPunches == 2, "the third swing is a Slam");
         Console.WriteLine("  golem: the Slam hit the side for {0:0.0}, stun {1:0.00}", side.MaxHp - side.Hp, side.StunT);
@@ -166,8 +168,16 @@ static partial class Program
         me.GolArmor = 6f * me.GolPer; me.GolCoats = 6f; me.GolShown = 6;
         step(0.5f);
         fire = true; step(dt); fire = false;
-        step(dt);
+        step(Game.GolFistLand + dt);
         Check(!g.Enemies.ContainsKey(weak.Id) && me.GolKills == 1 && Math.Abs(me.GolCoats - 7f) < 0.01f, "a kill grows a coat back");
+
+        // --- The pace: 45, 45, 70 every 1.44 s, whatever the wind-ups ------------------------------------------------
+        clearFoes();
+        step(0.7f);
+        int thrown = me.GolPunches + me.GolSlams;
+        fire = true; step(2f * Game.GolPunchEvery * 2f + 2f * Game.GolSlamEvery - 0.05f); fire = false;
+        step(0.3f);
+        Check(me.GolPunches + me.GolSlams - thrown == 6, "six blows in 2.88 s of holding Fire");
 
         // --- The collapse -----------------------------------------------------------------------------------------------
         clearFoes();

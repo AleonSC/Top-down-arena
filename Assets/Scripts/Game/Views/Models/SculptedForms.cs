@@ -51,19 +51,12 @@ namespace Arena
             FormDone(at, mode);
         }
 
-        /// The Blood Golem: a dripping hulk of clots round its beating heart, darker the more coats it wears; it punches in turn and slams on every third.
+        /// The Blood Golem without its model (BloodGolemMoves.cs has it): a dripping hulk of clots round its beating heart, darker the more coats it wears; it punches in turn and slams on every third.
         void MsBloodGolemForm(Player p, V2 at, float R, float coats, float white, float t, float alpha)
         {
             int mode = pvMode;
             if (!MsThingBegin(FormThings + p.Id * 16 + 1, at, p.Aim, R / 21f, GolLit, 56f, FormPose(t), alpha, white))
             {
-                FormDone(at, mode);
-                return;
-            }
-            if (BmAb("BloodGolem"))  // (AbilityStones.cs)
-            {
-                BmBloodGolem(p, coats, t);
-                MsThingEnd();
                 FormDone(at, mode);
                 return;
             }
