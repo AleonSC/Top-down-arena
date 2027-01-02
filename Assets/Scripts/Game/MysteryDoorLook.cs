@@ -17,6 +17,15 @@ namespace Arena
         static string MysteryTierName(MysteryTier t) => t == MysteryTier.I ? "I" : t == MysteryTier.II ? "II" : "III";
         static int MysteryPips(MysteryTier t) => (int)t + 1;
 
+        /// A red door's "?" and marks (Docs/OneCellRooms.md): the HUD's danger red, lit enough to read on the dark plate.
+        static readonly Rgba MysteryRed = new Rgba(1f, 0.24f, 0.2f);
+
+        /// The colour of a door's "?": white, or red on a red door.
+        static Rgba MysteryMarkInk(MysteryDoor d, float a = 1f) => d.Red ? MysteryRed.WithAlpha(a) : new Rgba(1f, 0.97f, 1f, a);
+
+        /// The middle of a door's mark on the maps: a red door's red, a tier's colour when the tiers are on, else dark.
+        static Rgba MysteryCoreInk(MysteryDoor d) => d.Red ? MysteryRed : Mystery.Tiers ? MysteryTierInk(d.Tier) : MysteryDark;
+
         /// A tier's pips: n small diamonds in a row along `al`, centred on c (a dark rim under each so they read on any floor).
         void DrawTierPips(V2 c, V2 al, MysteryTier t, float s, float gap, float a)
         {
@@ -48,7 +57,7 @@ namespace Arena
 
         /// One door: the Hologram look the owner picked (Nov 17), made to stand out from the cyan walls: a dark plate that hides the wall
         /// behind it, a bright magenta-violet field with drifting scan lines, corner brackets that reach past the wall, a soft halo and a
-        /// white "?" (lime instead of violet once someone saved it), its tier's pips either side of the "?" (tier III: red brackets). age: seconds into its reveal, or below 0 while sealed. The opening
+        /// white "?" (lime instead of violet once someone saved it), a red door: a red "?" and red brackets. age: seconds into its reveal, or below 0 while sealed. The opening
         /// (the Slats, owner's pick Dec 2 2026, claude.ai artifact "Mystery Room Reveal", door 2): the brackets clamp in and fade, the
         /// "?" and the halo fade, and the plate splits into six slats that fold flat into the wall line, the middle ones first.
         void DrawMysteryDoor(MysteryDoor d, float t, float seed, float age)
@@ -128,14 +137,17 @@ namespace Arena
             Line(c - along * half + across * wt, c + along * half + across * wt, 2.5f, ink.WithAlpha(0.95f));
         }
 
-        /// The door's marks: its tier's pips either side of a white "?" (a coloured glow under it), faded by `mark`.
+        /// The door's marks: a white "?" (red on a red door; a coloured glow under it), with the tiers on its pips either side, faded by `mark`.
         void DrawMysteryMarks(MysteryDoor d, V2 c, V2 along, float half, Rgba ink, float pulse, float mark)
         {
             float pipAt = half * 0.58f;
-            DrawTierPips(c - along * pipAt, along, d.Tier, 5f, 14f, mark);
-            DrawTierPips(c + along * pipAt, along, d.Tier, 5f, 14f, mark);
-            DrawQuestionMark(c, 15f, ink.WithAlpha(0.6f * mark), 6f);
-            DrawQuestionMark(c, 15f, new Rgba(1f, 0.97f, 1f, 0.95f * (0.85f + 0.15f * pulse) * mark), 3f);
+            if (Mystery.Tiers)
+            {
+                DrawTierPips(c - along * pipAt, along, d.Tier, 5f, 14f, mark);
+                DrawTierPips(c + along * pipAt, along, d.Tier, 5f, 14f, mark);
+            }
+            DrawQuestionMark(c, 15f, (d.Red ? MysteryDark : ink).WithAlpha(0.6f * mark), 6f);
+            DrawQuestionMark(c, 15f, MysteryMarkInk(d, 0.95f * (0.85f + 0.15f * pulse) * mark), 3f);
         }
 
         // (clamped: PickIntro's EaseOut and LobbyEnter's EaseInOut take 0-1 only; PathsUi's Smooth clamps)
@@ -671,9 +683,13 @@ namespace Arena
                     var r = new Rect(over.X - 130f, over.Y - 78f, 260f, 22f);
                     if (tall && !d.Vertical && at.Y < over.Y - 40f)  // (a door above you on the screen: over it)
                         r = new Rect(at.X - 130f, Mathf.Max(24f, at.Y - (afford ? 44f : 58f)), 260f, 22f);
-                    var tr = new Rect(r.x, r.y - 18f, r.width, 15f);  // its tier over the keys
-                    Ui.Pill(new Rect(r.x + 24f, tr.y - 1f, r.width - 48f, tr.height + 1f), new Color(0f, 0f, 0f, 0.6f));
-                    Ui.Label(tr, "TIER " + MysteryTierName(d.Tier) + "  ·  " + MysteryTierBlurb(d.Tier), 10, MysteryTierColor(d.Tier), TextAnchor.MiddleCenter, true);
+                    if (Mystery.Tiers || d.Red)
+                    {
+                        var tr = new Rect(r.x, r.y - 18f, r.width, 15f);  // over the keys: a red door's warning, or its tier
+                        Ui.Pill(new Rect(r.x + 24f, tr.y - 1f, r.width - 48f, tr.height + 1f), new Color(0f, 0f, 0f, 0.6f));
+                        Ui.Label(tr, d.Red ? "RED DOOR  ·  ELITES GUARD A RELIC" : "TIER " + MysteryTierName(d.Tier) + "  ·  " + MysteryTierBlurb(d.Tier), 10,
+                            d.Red ? MysteryRed.ToColor() : MysteryTierColor(d.Tier), TextAnchor.MiddleCenter, true);
+                    }
                     Ui.Pill(r, afford ? new Color(0.95f, 0.35f, 1f, 0.92f) : new Color(0f, 0f, 0f, 0.65f));
                     Ui.Label(r, text, 11, afford ? new Color(0.1f, 0.03f, 0.12f) : new Color(1f, 0.45f, 0.42f), TextAnchor.MiddleCenter, true);
                     if (!afford)
@@ -682,12 +698,17 @@ namespace Arena
                 else
                 {
                     string text = d.Price + (saved ? "  · SAVED" : "");
-                    float w = saved ? 104f : 74f;
+                    bool cell = Mystery.Tiers || d.Red;  // (a small cell at the tag's left: a red door's "?", or the tier)
+                    float w = (saved ? 104f : 74f) - (cell ? 0f : 26f);
                     var r = new Rect(at.X - w / 2f, at.Y - 40f, w, 18f);
                     Ui.Pill(r, new Color(0f, 0f, 0f, 0.6f));
-                    var tierCell = new Rect(r.x + 4f, r.y + 2f, 26f, r.height - 4f);  // the tier, in its colour, at the tag's left
-                    Ui.Fill(tierCell, MysteryTierColor(d.Tier).WithAlpha(0.22f));
-                    Ui.Label(tierCell, MysteryTierName(d.Tier), 10, MysteryTierColor(d.Tier), TextAnchor.MiddleCenter, true);
+                    var tierCell = new Rect(r.x + 4f, r.y + 2f, cell ? 26f : 0f, r.height - 4f);
+                    if (cell)
+                    {
+                        var ci = d.Red ? MysteryRed.ToColor() : MysteryTierColor(d.Tier);
+                        Ui.Fill(tierCell, ci.WithAlpha(0.22f));
+                        Ui.Label(tierCell, d.Red ? "?" : MysteryTierName(d.Tier), 10, ci, TextAnchor.MiddleCenter, true);
+                    }
                     Ui.Label(new Rect(tierCell.xMax, r.y, r.xMax - tierCell.xMax, r.height), text, 10, saved ? new Color(0.6f, 1f, 0.35f) : afford ? new Color(0.98f, 0.55f, 1f) : new Color(1f, 0.55f, 0.45f, 0.85f), TextAnchor.MiddleCenter, true);
                 }
             }
@@ -696,7 +717,7 @@ namespace Arena
         /// What a tier promises, in a few words (the door's tag and the build map's tip).
         internal static string MysteryTierBlurb(MysteryTier t) => t == MysteryTier.I ? "LOW RISK, SMALL LOOT" : t == MysteryTier.II ? "SOME RISK, SOME LOOT" : "HIGH RISK, SURE CHEST";
 
-        /// The minimap (RoomsLook.cs): a violet mark on each sealed door (lime once saved), its middle in the tier's colour.
+        /// The minimap (RoomsLook.cs): a violet mark on each sealed door (lime once saved), its middle dark (red on a red door).
         void DrawMysteryOnMap(System.Func<V2, V2> M)
         {
             float pulse = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
@@ -708,13 +729,14 @@ namespace Arena
                 var ink = d.Saver != 0 ? MysterySaved : MysteryHolo;
                 MapRect(c.X - 4.5f, c.Y - 4.5f, 9f, 9f, new Rgba(0.02f, 0.03f, 0.06f, 0.9f));
                 MapRect(c.X - 3.5f, c.Y - 3.5f, 7f, 7f, ink.WithAlpha(pulse));
-                MapRect(c.X - 1.5f, c.Y - 1.5f, 3f, 3f, MysteryTierInk(d.Tier));
+                float core = d.Red ? 2.5f : 1.5f;
+                MapRect(c.X - core, c.Y - core, 2f * core, 2f * core, MysteryCoreInk(d));
             }
         }
 
         /// The build map (BuildMapLook.cs): a sealed door is an amber bar across its doorway with a diamond, and its price.
-        /// `hover`: the door under the mouse (a click buys it, ExpansionUi.cs): bigger, lit, with a ring. The tier's pips carry on along the
-        /// wall line past the bar's end.
+        /// `hover`: the door under the mouse (a click buys it, ExpansionUi.cs): bigger, lit, with a ring. With the tiers on, its pips carry on
+        /// along the wall line past the bar's end.
         void DrawHoloMystery(System.Func<V2, V2> M, float k, int hover = -1)
         {
             for (int i = 0; i < game.MysteryDoors.Count; i++)
@@ -727,12 +749,14 @@ namespace Arena
                 float s = i == hover ? 9f : 6f;
                 if (i == hover)
                     Arc(c, 13f + 1.5f * Mathf.Sin(Time.unscaledTime * 6f), 1.5f, MysteryHolo.WithAlpha(0.8f), 24);
-                SetColor(ink);
+                SetColor(d.Red && i != hover ? MysteryRed : ink);  // (a red door's whole diamond is red)
                 Quad(c - al * s, c - ac * s, c + al * s, c + ac * s);
                 SetColor(MysteryDark);
                 Quad(c - al * (s - 2.5f), c - ac * (s - 2.5f), c + al * (s - 2.5f), c + ac * (s - 2.5f));
-                SetColor(MysteryTierInk(d.Tier));  // (the diamond's middle in the tier's colour)
+                SetColor(MysteryCoreInk(d));  // (the diamond's middle: dark, red on a red door)
                 Quad(c - al * (s - 4.5f), c - ac * (s - 4.5f), c + al * (s - 4.5f), c + ac * (s - 4.5f));
+                if (!Mystery.Tiers)
+                    continue;
                 int np = MysteryPips(d.Tier);
                 float ps = i == hover ? 4.5f : 3.5f, pg = ps * 2.6f;
                 DrawTierPips(c + al * (half + 6f + ps + (np - 1) * pg / 2f), al, d.Tier, ps, pg, 1f);  // (on the wall line, past the bar's end)

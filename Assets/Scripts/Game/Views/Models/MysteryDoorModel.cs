@@ -46,11 +46,14 @@ namespace Arena
                 if (mark > 0.02f)
                 {
                     float pipAt = half * 0.58f;
-                    M3Pips(fx, -pipAt * right, H * 0.5f, d.Tier, mark);
-                    M3Pips(fx, pipAt * right, H * 0.5f, d.Tier, mark);
-                    M3QuestionMark(fx, H * 0.5f, 30f, right, ink.WithAlpha(0.6f * mark), 2f);  // (a coloured glow round the white mark)
+                    if (Mystery.Tiers)
+                    {
+                        M3Pips(fx, -pipAt * right, H * 0.5f, d.Tier, mark);
+                        M3Pips(fx, pipAt * right, H * 0.5f, d.Tier, mark);
+                    }
+                    M3QuestionMark(fx, H * 0.5f, 30f, right, (d.Red ? MysteryDark : ink).WithAlpha(0.6f * mark), 2f);  // (a coloured glow round the white mark)
                     m3Bias = 0.4f;
-                    M3QuestionMark(fx + face * 0.6f, H * 0.5f, 30f, right, new Rgba(1f, 0.97f, 1f, 0.95f * (0.85f + 0.15f * pulse) * mark), 1f);
+                    M3QuestionMark(fx + face * 0.6f, H * 0.5f, 30f, right, MysteryMarkInk(d, 0.95f * (0.85f + 0.15f * pulse) * mark), 1f);
                 }
                 m3Bias = 0f;
             }

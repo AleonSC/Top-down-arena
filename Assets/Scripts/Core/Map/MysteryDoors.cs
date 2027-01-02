@@ -21,7 +21,9 @@ namespace Arena
         public bool Vertical;  // the wall runs up and down
         public short Price;    // vectors to open it
         public int Saver;      // the player who saved it from expiring (0: nobody)
-        public MysteryTier Tier;  // its risk band, shown on the door (Docs/MysteryDoors.md "Tiers"; owner Dec 3)
+        public MysteryTier Tier;  // with one kind of door (Mystery.Tiers off): III is a red door, I any other; else its risk band, shown on the door
+        /// A red door (Docs/OneCellRooms.md): elites and a relic behind it, and its "?" is red to say so.
+        public bool Red => !Mystery.Tiers && Tier == MysteryTier.III;
         public V2 Pos => new V2(X, Y);
     }
 
@@ -40,6 +42,13 @@ namespace Arena
     /// The rules of mystery doors.
     public static class Mystery
     {
+        /// Retired (owner Jan 2 2027, Docs/OneCellRooms.md): doors in three tiers, each with its own price, room sizes and contents. Off: one kind
+        /// of door, one price, always one cell; now and then a red one. The tiers' code stays until the owner says to delete it (its tests turn this on).
+        public static bool Tiers = false;
+        public const int Price = 20;           // what a door costs, red or not (before the wave's rise: Shop.cs Priced)
+        public const int RedOdds = 12;         // % of doors that are red: RedElites of its enemies are elites, and its best chest is a Relic chest
+        public const int RedElites = 2;
+
         public const int AmbushBase = 4, AmbushMax = 10;  // a medium room's enemies: this many, +1 every 5 waves, at most AmbushMax
         /// A vendor behind the door (shop, Arms Dealer, Medic): open as soon as it's bought, even in the break (ArrivingRooms.cs).
         public static bool IsVendor(MysteryKind k) => k == MysteryKind.Shop || k == MysteryKind.Arms || k == MysteryKind.Medic || k == MysteryKind.BlackMarket;
@@ -73,14 +82,22 @@ namespace Arena
         }
 
         /// A new door's tier, seeded (the same on every machine).
-        public static MysteryTier TierFor(int seed, int wave, int n) => (MysteryTier)Pick(new DetRandom(seed * 6271 + wave * 433 + n * 61 + 11), TierWeights);
+        public static MysteryTier TierFor(int seed, int wave, int n)
+        {
+            var rg = new DetRandom(seed * 6271 + wave * 433 + n * 61 + 11);
+            return Tiers ? (MysteryTier)Pick(rg, TierWeights) : rg.Int(100) < RedOdds ? MysteryTier.III : MysteryTier.I;
+        }
 
-        /// What a door of this tier costs, before the wave's rise.
-        public static int PriceForTier(MysteryTier t) => TierPrices[(int)t];
+        /// What a door of this tier costs, before the wave's rise (all the same with the tiers off).
+        public static int PriceForTier(MysteryTier t) => Tiers ? TierPrices[(int)t] : Price;
+
+        /// Which of its contents the room behind takes (`ExpansionRoom.Tier`: 1-3): the door's tier; with the tiers off a red door the ones drawn for
+        /// tier III, any other the ones for I or II, so every version the owner drew still turns up. A room with none takes its own contents.
+        public static byte ContentsOf(MysteryTier t, int seed) => (byte)(Tiers ? (int)t + 1 : t == MysteryTier.III ? 3 : 1 + new DetRandom(seed).Int(2));
 
         /// The room behind a door of this tier, seeded: I small; II medium or a hallway; III medium or a hallway.
         public static MysteryRoom RoomFor(int seed, int wave, int n, MysteryTier tier) =>
-            tier == MysteryTier.I ? MysteryRoom.Small : (MysteryRoom)Pick(new DetRandom(seed * 7121 + wave * 389 + n * 53 + 3), tier == MysteryTier.II ? TierTwoRooms : TierThreeRooms);
+            !Tiers || tier == MysteryTier.I ? MysteryRoom.Small : (MysteryRoom)Pick(new DetRandom(seed * 7121 + wave * 389 + n * 53 + 3), tier == MysteryTier.II ? TierTwoRooms : TierThreeRooms);
 
         /// What is in it, seeded. I: a pack, or a vendor now and then (never empty, owner Nov 19). II: a medium room's enemies and chests, or its chests alone,
         /// a hallway's guards and chests. III: a medium room's or a hallway's enemies (the Relic Gauntlet hallway: removed Dec 9). Without enemies (round a boss) a medium room that
@@ -88,14 +105,16 @@ namespace Arena
         public static MysteryKind KindFor(int seed, int wave, int n, MysteryRoom room, bool enemies, MysteryTier tier)
         {
             var rg = new DetRandom(seed * 5167 + wave * 211 + n * 89 + 7);
+            if (!Tiers && tier == MysteryTier.III)
+                return MysteryKind.Enemies;  // (a red door is never a vendor)
             MysteryKind k = room == MysteryRoom.Small ? SmallKinds[Pick(rg, SmallWeights)]
                 : tier == MysteryTier.III ? MysteryKind.Enemies
                 : room == MysteryRoom.Hallway ? MysteryKind.Chest : (MysteryKind)Pick(rg, MediumWeights);
             return k == MysteryKind.Enemies && !enemies && room != MysteryRoom.Small ? MysteryKind.Empty : k;
         }
 
-        /// A tier III room's sure chest: Upgrade or rarer.
-        public static ChestKind TierThreeChest(DetRandom rg) => TierThreeChestKinds[Pick(rg, TierThreeChests)];
+        /// A tier III room's sure chest: Upgrade or rarer (a red door's: always a Relic chest).
+        public static ChestKind TierThreeChest(DetRandom rg) => Tiers ? TierThreeChestKinds[Pick(rg, TierThreeChests)] : ChestKind.Relic;
 
         /// The grid pieces a room comes as: small one cell (a shop, Arms Dealer or Medic always one cell), medium a domino, a corner or a
         /// square, T, S or L tetromino, the hallway a line of 3 or 4. Every piece shape can come from a door (owner Nov 18).
@@ -321,7 +340,7 @@ namespace Arena
                         mysteryBehind.Add(behind);
                         mysteryKinds.Add(kind);
                         placed = true;
-                        DoLog("mystery door at " + d.X + "," + d.Y + ": " + "tier " + tier + ", " + Expansion.SurpriseName(o.Shape) + ", " + kind + ", for " + d.Price + " vectors");
+                        DoLog((d.Red ? "red " : "") + "mystery door at " + d.X + "," + d.Y + ": " + (Mystery.Tiers ? "tier " + tier + ", " : "") + Expansion.SurpriseName(o.Shape) + ", " + kind + ", for " + d.Price + " vectors");
                     }
                 }
             }
@@ -534,6 +553,8 @@ namespace Arena
             MysteryOpenedByTier[(int)MysteryDoors[i].Tier]++;
             var kind = i < mysteryKinds.Count ? mysteryKinds[i] : MysteryKind.Empty;
             var tier = MysteryDoors[i].Tier;
+            var at0 = plan.Value.Rooms[0];
+            byte contents = Mystery.ContentsOf(tier, expandSeed * 1187 + at0.X * 5 + at0.Y * 11);
             var rooms = new List<ExpansionRoom>(plan.Value.Rooms.Count);
             for (int k = 0; k < plan.Value.Rooms.Count; k++)
             {
@@ -541,7 +562,7 @@ namespace Arena
                 q.Surprise = 0;  // (a bought room, not a gift)
                 q.Price = k == 0 ? price : 0;
                 q.Owner = p.Id;
-                q.Tier = Mystery.IsVendor(kind) ? (byte)0 : (byte)(tier + 1);  // (its cells take the tier's contents; a vendor keeps its own)
+                q.Tier = Mystery.IsVendor(kind) ? (byte)0 : contents;  // (which of its contents its cells take; a vendor keeps its own)
                 q.Arriving = State == MatchState.Intermission && !Mystery.IsVendor(kind);  // (bought in the break: sealed till the wave starts, a vendor open at once; ArrivingRooms.cs)
                 if (kind == MysteryKind.Shop) q.Kind = Arena.RoomKind.Shop;
                 else if (kind == MysteryKind.Arms) q.Kind = Arena.RoomKind.Arms;
@@ -564,10 +585,10 @@ namespace Arena
                 if (tier == MysteryTier.III)
                 {
                     var crg = new DetRandom(expandSeed * 853 + Expanded.Count * 29 + head.X * 3 + head.Y * 7 + Wave);
-                    PlaceRoomChest(rooms, "tier III mystery room", Mystery.TierThreeChest(crg));  // (a sure chest, Upgrade or rarer, in place of the best chest its cells place)
+                    PlaceRoomChest(rooms, Mystery.Tiers ? "tier III mystery room" : "red door's room", Mystery.TierThreeChest(crg));  // (a sure chest, Upgrade or rarer, in place of the best chest its cells place)
                 }
-                else
-                    PlaceSetChests(rooms, "mystery room");  // (the chests its cells place, Docs/CleanSlate.md; never a vendor's)
+                else if (!PlaceSetChests(rooms, "mystery room") && !Mystery.Tiers)  // (the chests its cells place, Docs/CleanSlate.md; never a vendor's)
+                    PlaceRoomChest(rooms, "mystery room", ChestKind.Generic);  // (none drawn: every door pays, so one stands on a clear spot by the middle)
             }
             if (State == MatchState.Fighting)
                 PinBreaches(rooms);  // (the wave's other breaches stay put)
@@ -577,13 +598,13 @@ namespace Arena
             mysteryMapCount = -1;  // (the other doors are checked against the new map)
             NoteOpenedDoors(doorsBefore, roomsFrom);  // the reveal (MysteryDoorLook.cs)
             Sounds.Add(Sfx.Pick);
-            DoLog(p.Name + " opens a tier " + tier + " mystery door: " + kind + " (" + Expansion.SurpriseName(plan.Value.Shape) + ") for " + price + " vectors");
+            DoLog(p.Name + (Mystery.Tiers ? " opens a tier " + tier + " mystery door: " : tier == MysteryTier.III ? " opens a red mystery door: " : " opens a mystery door: ") + kind + " (" + Expansion.SurpriseName(plan.Value.Shape) + ") for " + price + " vectors");
             PlantSetCameras(rooms);  // (the cameras its cells place: SecurityCamera.cs)
             if (kind == MysteryKind.Enemies || kind == MysteryKind.Chest && !BossNow && !BossNext)  // (they sleep in the fog at the spots its cells place, and wake when seen; no burst on opening. Docs/CleanSlate.md)
             {
                 var planted = PlantedIn(rooms, () => PlantSetSpawns(rooms));  // (only the enemies its cells place: a tier's set's ENEMY spots)
                 if (tier == MysteryTier.III)
-                    MakeElites(planted, Mystery.TierThreeElites);  // (two of them elites)
+                    MakeElites(planted, Mystery.Tiers ? Mystery.TierThreeElites : Mystery.RedElites);  // (two of them elites)
             }
             BroadcastExpansion();
             return true;
@@ -721,7 +742,7 @@ namespace Arena
 
         /// Host: doors opened this run (the balance numbers, Docs/MysteryDoors.md step 4; not synced).
         public int MysteryDoorsOpened, MysteryVectorsSpent;
-        /// ...and how many of each tier (I, II, III).
+        /// ...and how many of each tier (I, II, III; with the tiers off: plain, none, red).
         public readonly int[] MysteryOpenedByTier = new int[3];
 
         /// Bots, between waves (each game runs its own bot): walk to the nearest door it dares (Mystery.BotDares: its tier against the

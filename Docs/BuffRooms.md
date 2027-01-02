@@ -23,7 +23,7 @@ Building cost more than it gave:
 | Mini-boss, relic and shrine rooms | **Cards, like the rest.** Nothing sealed waits on the map to build toward. |
 | Finding them | **Each map offers each once for sure**: the first pick of a map has a Mini-boss Room, the start pick and every boss pick have a Relic Room. More by luck. |
 | Designs | **Each placed room has its own** (the Cell Editor's JOB), used nowhere else. |
-| Random shapes | **Only behind mystery doors.** |
+| Random shapes | ~~Only behind mystery doors.~~ **None since Jan 2 (owner): every room but the Mini-boss Room is one cell ([`OneCellRooms.md`](OneCellRooms.md)).** |
 | Who gets the buff | **The whole team, everywhere** (boss fight included), until the map resets. |
 | What makes it a choice | **Every buff has a downside** for the team. No limit on buff rooms besides the map's cells. |
 | Stacking | **Copies of the same room stack**, and the base numbers are set so that stacking is a real plan (owner, Dec 26). |

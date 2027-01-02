@@ -1,5 +1,7 @@
 # Surprise rooms: free, well-shaped rooms the map gets after a boss or a breach event
 
+**Jan 2, 2027 (owner): the shapes are switched off; a surprise room is one cell ([`OneCellRooms.md`](OneCellRooms.md)).**
+
 Status: **all three steps built** (shapes and placement; the boss trigger, `Surprise` flag on the wire (protocol 283), gold look and chip; the breach event, protocol 287; it rides on the breach waves). Decided with the owner on Nov 11, 2026. Builds on [`VectorBuilding.md`](VectorBuilding.md)
 and [`RoomBuilding2.md`](RoomBuilding2.md) (breaches). Expanding arena only.
 

@@ -1,5 +1,7 @@
 # Hand-made rooms everywhere, with tiers
 
+**Jan 2, 2027 (owner): mystery doors have no tiers now. A room's tier I and II versions turn up behind any door, its tier III ones behind a red door ([`OneCellRooms.md`](OneCellRooms.md)).**
+
 Status: **built, all four steps** (owner Dec 4, 2026; no protocol bump: a room's tier was already on the wire, the rest is seeded).
 Suite `roomtiers` (`Tools/SimTest/Tests/RoomTiers.cs`); preview `CEDTAB=1 CEDSHAPE=0 CEDROOM=1 CEDTIER=1 CEDTIERDEMO=1 [CEDWHOLETIER=1] shot.sh x celled`. Builds on hand-made rooms (Docs/CellDesigner.md), whole rooms
 (`RoomWhole.cs`), content sets (Docs/CellContentSets.md) and mystery door tiers (Docs/MysteryDoors.md "Tiers").
