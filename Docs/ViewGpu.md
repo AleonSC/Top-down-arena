@@ -33,9 +33,10 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
 2. **Posing on the card** (built). `Views/Models/GpuModels.cs` and `Figures.shader` (`View.cginc`: the camera, shared with `View.shader`):
    - A Blender model's corners go up once; each frame sends only its pose: where each group or bone is, its bend and its colours (`_GmPose`, one texture a frame).
    - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` (all the solids built in
-     code) give the card their corners. A shape bent by code (`bmWarp`) goes as corners too, but not cloth
-     hung with `BmCloth` (capes, robes, tails): that is a group like any other, with eight more texels for how it hangs (`GmClothSet`), and `Cloth` in the shader bends it as `BmClothAt` does (Jan 2).
-     Its faces turned away are left out by which way round each was before it was bent (`rest`). A change to how cloth hangs goes in both.
+     code) give the card their corners. A shape bent by code (`bmWarp`) goes as corners too, but not
+     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, the Devourer's body and maw, the Hive Queen's sac. Each is a group like
+     any other, with a kind in its last number and a table of texels (the robe's net, the worm's spine and skin, the sac's rings); `Cloth`, `Robe`, `Worm`, `Maw` and `Sac` in the shader bend it as `BmClothAt`,
+     `RobeAt`, `DvWormAt`, `DvMawAt` and `QnSacAt` do, and a change goes in both. Faces turned away are left out by which way round each was before it was bent (`rest`, `was`).
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
      Each model has a slice of it, so models still cover one another in the order they stood in. Solid ones are drawn first, near to far.
    - A player's body and weapon (with the arms) are two models that share one slice (`pvJoin`), or one of them would cover all of the other. The weapon is never sorted
@@ -62,6 +63,19 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    | 24 Grave Callers (the same) | 19 | 9 |
    | 24 Blade Dancers (the same) | 17 | 7 |
    | 8 enemies, Twin Rifle / Grenade Launcher / Storm Hammer | 4.4 / 5.1 / 9.9 | 2.9 / 2.9 / 5.1 |
+5. **The arena's walls kept on the card** (built, Jan 2; looks the same). `Views/Arena/ArenaStill.cs` and `VertStill` (the second pass of `View.shader`), for the bosses' own arenas (Docs/Views.md "Arena looks"):
+   - A piece of wall goes up once, where it stands in the arena, after its lamps are worked out; a frame sends the order of the pieces it draws and twelve numbers for each (`ArStNumbers`, after the poses in `_GmPose`):
+     how it fades, its level in the depth buffer, and this frame's light on it. They were sent corner by corner: about a third of the frame's.
+   - The shader leaves out the quads that turn their backs, turns strips and halos to the camera, runs moving pictures along and brings the lights up, as `ArPutPiece`, `ArPutWire`, `ArPut` and `ArHalo` do. A change goes in both.
+   - Walls and what's sorted between them are two meshes, so each change from one to the other costs a draw. A piece that touches nothing drawn since the last stretch of walls on the screen goes with that one
+     (`ArStillUnder`, `ArStillClear`): 3 stretches in most arenas where there were 17 to 25 (the storm coast: 15 for 46).
+   - The old way draws them while the arena glitches, loads in or falls apart (`ArFxOn`), for a new piece's first frames, and without the card. Crates, pits and the floor still go up each frame.
+
+   | Preview ms, drawing (Jan 2, steps 2 and 5) | Before | After |
+   |---|---|---|
+   | The Devourer and a hero | 13.8 | 2.0 |
+   | The Hive Queen and a hero | 6.0 | 1.8 |
+   | 3 players, 14 enemies, the Warden's arena | 13.1 | 10.7 |
 
 ## Light from shots, blasts and beams (Dec 27)
 

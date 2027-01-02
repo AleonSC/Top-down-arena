@@ -26,6 +26,7 @@ namespace Arena
         readonly float[] robeWide = new float[RobeCols];
         Vector3[] robeNet;                                // (the skirt's net at rest)
         bool robePushed;
+        float robeFar;                                    // (the furthest any of it is pushed)
         System.Func<Vector3, float, Vector3> robeWarp;
 
         static readonly Vector2[] robeWays = RobeWays();
@@ -134,6 +135,8 @@ namespace Arena
         {
             robeNet = net;
             robePushed = false;
+            robeFar = 0f;
+            gmRobeAt = -1;
             Vector3 feet = Vector3.zero;
             for (int i = 0; i < robeBallN; i++)
                 feet += robeBall[i];
@@ -178,6 +181,7 @@ namespace Arena
                         by.z += RobeOverToes(robeRow[b] + by);
                     robePushed |= by.z > 0.01f;
                     robePush[a * RobeCols + b] = by;
+                    robeFar = Mathf.Max(robeFar, (1f + 1.5f * RobeOver) * by.magnitude);
                 }
             }
         }

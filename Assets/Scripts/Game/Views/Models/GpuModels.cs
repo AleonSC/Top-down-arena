@@ -10,7 +10,8 @@ namespace Arena
     ///   BmDraw (a group made in Blender)      where it is, its bend and its colours now; the shape itself is on the card already
     ///   FigureDraw (a rig made in Blender)    its bones and its materials' colours now; the same
     ///   MsBlob, MsLimb, MsLathe, MsBox, ...   its corners as built, sent with the figure: neither lit nor sorted here
-    ///   a group bent by code (bmWarp)         the same: the bend is worked out here
+    ///   a group bent by code (bmWarp)         the same: the bend is worked out here, but for those the shader knows (GpuBends.cs: cloth, robes, the
+    ///                                         Devourer, the Hive Queen's sac), which are groups like any other with a few numbers more
     /// The card lights them and hides what's behind (its depth buffer), in the order the kit draws them in: a solid of the kit by its middle
     /// and its bias, Blender's faces each by its own place and bias. When this can't be used the kit draws as before (GmReady).
     public partial class ArenaApp
@@ -42,7 +43,6 @@ namespace Arena
         internal static bool gmPixelLight;  // lit at each pixel; false: at each corner, as the kit does
 
         const int GmTexels = 5;    // a group's (three rows of its place, its bend, its colours and bias) and a colour's
-        const int GmClothTexels = 8;  // how a cloth hangs (GmClothSet)
         const int GmHeavy = 400;   // corners built here for a figure (no Blender model; cloth is the card's): over this it is built again only every few frames (MsAgain), as without the card
 
         bool gmPose;  // this frame's models are posed on the card (PvBegin)
@@ -105,6 +105,7 @@ namespace Arena
             public int[] Solid, See;
             public bool SeeEdge;
             public float Reach;  // how far its corners are from its origin, at most
+            public float Wide, Ahead, Behind;  // and from its x axis; along that, each way
         }
 
         readonly Dictionary<ulong, List<GmMesh>> gmMade = new Dictionary<ulong, List<GmMesh>>();
@@ -139,6 +140,7 @@ namespace Arena
             gmLast = default(GmTint);
             gmAlpha = -1f;
             gmFaded = gmSeeEdge = false;
+            gmRobeAt = gmWormAt = -1;
             gmReach = 0f;
             gmSees.Clear(); gmParts.Clear(); gmDraws.Clear();
         }
@@ -276,8 +278,8 @@ namespace Arena
         /// BmDraw's.
         void GmPart(BmPart p, float sx, float bias)
         {
-            bool cloth = bmWarp != null && bmWarp == bmcWarp && bmWarpWay == null;
-            if (bmWarp != null && !cloth)
+            int kind = GmWarpKind();
+            if (kind < 0)
             {
                 GmWarped(p, sx, bias);
                 return;
@@ -295,37 +297,15 @@ namespace Arena
             gmGroups[g + 3] = new Vector4(bmBend, bmBendX, bmBendZ, 0f);
             gmGroups[g + 4] = new Vector4(set, bias + m3Bias, mU, 0f);
             gmGroupN += GmTexels;
-            if (cloth)
+            if (kind > 0)
             {
-                gmGroups[g + 3] = new Vector4(0f, 0f, 0f, GmClothSet());
-                gmReach = Mathf.Max(gmReach, new Vector3(o.x - mO.X, o.y - mO.Y, o.z).magnitude + GmClothReach(GmShapeOf(p)) * Mathf.Max(1f, Mathf.Abs(sx)) * mU * bmScale);
+                gmGroups[g + 3] = new Vector4(0f, 0f, 0f, GmWarpSet(kind, GmShapeOf(p), out float reach) + 1);  // (0: not bent)
+                gmGroups[g + 4].w = kind;
+                gmReach = Mathf.Max(gmReach, new Vector3(o.x - mO.X, o.y - mO.Y, o.z).magnitude + reach * Mathf.Max(1f, Mathf.Abs(sx)) * mU * bmScale);
                 return;
             }
             float from = new Vector3(o.x - mO.X, o.y - mO.Y, o.z).magnitude, bent = bmBend != 0f ? 2f * Mathf.Sqrt(bmBendX * bmBendX + bmBendZ * bmBendZ) : 0f;
             gmReach = Mathf.Max(gmReach, from + (GmShapeOf(p).Reach + bent) * Mathf.Max(1f, Mathf.Abs(sx)) * mU * bmScale);
-        }
-
-        /// How the cloth hangs now (BmClothAt's numbers, for Figures.shader's Cloth): where in gmSets they start, plus 1, so 0 is no cloth.
-        int GmClothSet()
-        {
-            while (gmSets.Length < gmSetN + GmClothTexels)
-                System.Array.Resize(ref gmSets, gmSets.Length * 2);
-            int at = gmSetN;
-            BmBone on = bmcOn, root = bmRoot;
-            Vector3 hung = root.O + bmcDrift;
-            gmSets[at] = new Vector4(on.X.x, on.Y.x, on.Z.x, on.O.x); gmSets[at + 1] = new Vector4(on.X.y, on.Y.y, on.Z.y, on.O.y); gmSets[at + 2] = new Vector4(on.X.z, on.Y.z, on.Z.z, on.O.z);
-            gmSets[at + 3] = new Vector4(root.X.x, root.Y.x, root.Z.x, hung.x); gmSets[at + 4] = new Vector4(root.X.y, root.Y.y, root.Z.y, hung.y); gmSets[at + 5] = new Vector4(root.X.z, root.Y.z, root.Z.z, hung.z);
-            gmSets[at + 6] = new Vector4(bmcPull.x, bmcPull.y, bmcPull.z, bmcT * 4.5f % (2f * Mathf.PI));
-            gmSets[at + 7] = new Vector4(bmcWide, bmcRag, bmcWave, bmcHang);
-            gmSetN += GmClothTexels;
-            return at + 1;
-        }
-
-        /// How far from its figure's origin the cloth can come, at most.
-        float GmClothReach(GmShape s)
-        {
-            Vector3 hung = bmRoot.O + bmcDrift;
-            return Mathf.Sqrt(Mathf.Max(bmcOn.O.sqrMagnitude, hung.sqrMagnitude)) + s.Reach * Mathf.Max(1f, bmcWide) + bmcPull.magnitude + 1.1f * Mathf.Abs(bmcWave) + 1.4f * bmcRag;
         }
 
         void GmGroupRoom(int more)
@@ -482,6 +462,7 @@ namespace Arena
                 s.On[i] = new Vector4(0f, p.Glow[c] ? -2f : -1f, p.W[c], bias[i]);
                 s.Edge[i] = new Vector4(edge.x, edge.y, edge.z, p.Glow[c] ? -1f : p.Gloss[c]);
                 s.Reach = Mathf.Max(s.Reach, p.V[c].magnitude);
+                s.Wide = Mathf.Max(s.Wide, Mathf.Sqrt(p.V[c].y * p.V[c].y + p.V[c].z * p.V[c].z)); s.Ahead = Mathf.Max(s.Ahead, p.V[c].x); s.Behind = Mathf.Max(s.Behind, -p.V[c].x);
             }
             return p.Shape = s;
         }
@@ -688,16 +669,23 @@ namespace Arena
             gmOn = false;
         }
 
+        /// Room for `need` more in gmFrame, and where.
+        int GmFrameRoom(int need)
+        {
+            if (gmFrame.Length < gmFrameN + need)
+                System.Array.Resize(ref gmFrame, Mathf.NextPowerOfTwo((gmFrameN + need) / 512 + 1) * 512);
+            return gmFrameN;
+        }
+
         /// The figure into the frame, its feet at `at` (camera space), its pose with the frame's others.
         void GmDrawKept(MsKept k, Vector3 at)
         {
             if (k.Draws.Count == 0 && k.Solid + k.See == 0)
                 return;
-            int head = gmFrameN, now = Time.frameCount;
+            int now = Time.frameCount;
             var hole = k.Hole == null ? null : PitBoxes(k.Hole);
             int need = GmHead + k.PoseN + (hole == null ? 0 : 1 + hole.Length);
-            if (gmFrame.Length < head + need)
-                System.Array.Resize(ref gmFrame, Mathf.NextPowerOfTwo((head + need) / 512 + 1) * 512);
+            int head = GmFrameRoom(need);
             bool prop = pvPropNow || (pvMode == 3 && !pvEnemyLid);
             gmFrame[head] = new Vector4(msEye.x, msEye.y, msEye.z, msEdgeW);
             gmFrame[head + 1] = k.Ink;

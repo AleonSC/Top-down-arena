@@ -9,14 +9,14 @@ import numpy as np, moderngl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHADERS = os.path.join(HERE, '../../Assets/Resources/Shaders')
-NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost', '_GmRight', '_GmUp', '_GmAhead', '_GmLight', '_GmRim', '_PvArtCut', '_PvWorldX', '_PvWorldY', '_PvWorldZ']
+NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost', '_GmRight', '_GmUp', '_GmAhead', '_GmLight', '_GmRim', '_PvArtCut', '_PvWorldX', '_PvWorldY', '_PvWorldZ', '_PvStill', '_PvStillX', '_PvStillY', '_PvStillRight']
 UNITY = 'float4x4 UNITY_MATRIX_VP, unity_ObjectToWorld;\n'  # what the shaders use of UnityCG.cginc
 SHEET = [x for n in ('_PvArtBumps', '_PvArt') for x in (('sampler2D %s;' % n, 'Texture2D %s; SamplerState %sHow;' % (n, n)), ('tex2D(%s, ' % n, '%s.Sample(%sHow, ' % (n, n)))]  # (glslang knows only the newer way to say it)
 PLAIN = ('#version 330\nin vec4 a0; in vec4 a1; uniform vec2 size; out vec4 c; void main(){ gl_Position = vec4(a0.xy / size * 2. - 1., 0., 1.); c = a1; }',
          '#version 330\nin vec4 c; out vec4 o; void main(){ o = c; }')
 CORNER = 22  # numbers a corner: its place, colour, first four more, way out, second four more, where on the arena's sheet and the lamps' light on it
-LAYOUT = {'View': ('3f 4f 4f 28x 4f', 4), 'Art': ('3f 4f 4f 28x 4f', 4), 'Figures': ('3f 4f 4f 3f 4f 16x', 5)}
-ORDER = {'View': (0, 1, 2, 3), 'Art': (0, 1, 2, 3), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge)
+LAYOUT = {'View': ('3f 4f 4f 28x 4f', 4), 'Art': ('3f 4f 4f 28x 4f', 4), 'Still': ('3f 4f 4f 3f 4f 4f', 6), 'Figures': ('3f 4f 4f 3f 4f 16x', 5)}
+ORDER = {'View': (0, 1, 2, 3), 'Art': (0, 1, 2, 3), 'Still': (0, 2, 3, 1, 4, 5), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge; StillCorner: place, flow, color, look, turn, art)
 
 def compile_stages(code, stages):
     """HLSL as OpenGL 4.2: (its code, what's in it) for each (stage, entry)."""
@@ -33,13 +33,13 @@ def compile_stages(code, stages):
             out.append((open(d + '/' + stage + '.glsl').read(), json.load(open(d + '/' + stage + '.json'))))
     return out
 
-def shader(name, art=False):
+def shader(name, art=False, entry='Vert'):
     """The shader's two stages as OpenGL 4.2 (art: View.shader with the arena's own pictures, its PV_ART), and where each setting stands in their settings block."""
     src = open(os.path.join(SHADERS, name + '.shader')).read()
     code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "View.cginc"', open(os.path.join(SHADERS, 'View.cginc')).read()).replace('#include "UnityCG.cginc"', UNITY)
     for a, b in SHEET: code = code.replace(a, b)
     if art: code = '#define PV_ART\n' + code
-    return compile_stages(code, (('vert', 'Vert'), ('frag', 'Frag')))
+    return compile_stages(code, (('vert', entry), ('frag', 'Frag')))
 
 def read(path):
     b, at, meshes, draws = open(path, 'rb').read(), 0, [], []
@@ -62,8 +62,8 @@ def read(path):
     return meshes, draws
 
 class Program:
-    def __init__(self, gl, name, art=False):
-        (v, vj), (f, fj) = shader(name, art); name = 'Art' if art else name
+    def __init__(self, gl, name, art=False, entry='Vert'):
+        (v, vj), (f, fj) = shader(name, art, entry); name = entry[4:] or ('Art' if art else name)
         self.prog = gl.program(vertex_shader=v, fragment_shader=f)
         self.blocks = []  # each stage's settings: a buffer and the offsets in it
         for i, (code, j) in enumerate(((v, vj), (f, fj))):
@@ -91,7 +91,7 @@ class Card:
         self.w, self.h, self.ss, self.big = w, h, ss, 2 if os.environ.get('BIG') and ss % 2 == 0 else 1
         self.gl = moderngl.create_standalone_context(backend='egl', require=420)
         self.gl.gc_mode = 'auto'  # (moderngl frees nothing by itself: without this, a run of many frames grows until it's killed)
-        self.own ={'View': Program(self.gl, 'View'), 'Art': Program(self.gl, 'View', True), 'Figures': Program(self.gl, 'Figures')}
+        self.own ={'View': Program(self.gl, 'View'), 'Art': Program(self.gl, 'View', True), 'Still': Program(self.gl, 'View', True, 'VertStill'), 'Figures': Program(self.gl, 'Figures')}
         self.plain = self.gl.program(vertex_shader=PLAIN[0], fragment_shader=PLAIN[1]); self.plain['size'] = (w, h)
         deep = self.gl.depth_texture((w * ss, h * ss))
         self.fbo = self.gl.framebuffer(self.gl.texture((w * ss, h * ss), 4), deep)
@@ -122,11 +122,11 @@ class Card:
             _, mesh, start, n, add, own, art, sets = d
             if n == 0: continue
             gl.blend_func = (moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA) if own else (moderngl.SRC_ALPHA, moderngl.ONE if add else moderngl.ONE_MINUS_SRC_ALPHA)
-            if own > 1:  # hidden by the depth buffer; Figures.shader's first pass (2) writes it, its second (3) and View.shader (9) don't
-                gl.enable(moderngl.DEPTH_TEST); gl.depth_func = '<=' if own == 9 else '<'; self.fbo.depth_mask = own == 2
+            if own > 1:  # hidden by the depth buffer; Figures.shader's first pass (2) writes it, its second (3) and View.shader (9, its kept walls 10) don't
+                gl.enable(moderngl.DEPTH_TEST); gl.depth_func = '<=' if own >= 9 else '<'; self.fbo.depth_mask = own == 2
             else:
                 gl.disable(moderngl.DEPTH_TEST); self.fbo.depth_mask = False
-            kind = 'Figures' if 1 < own < 9 else 'Art' if art else 'View' if own else ''
+            kind = 'Figures' if 1 < own < 9 else 'Still' if own == 10 else 'Art' if art else 'View' if own else ''
             key = (mesh, kind)
             if key not in made:
                 vb, ib = gl.buffer(meshes[mesh][0]), gl.buffer(meshes[mesh][1])

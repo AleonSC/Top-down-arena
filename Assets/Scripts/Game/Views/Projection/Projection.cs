@@ -76,7 +76,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; public ArPiece Still; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at; Still: a piece of wall kept on the card, its triangles there (ArenaStill.cs)
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -578,7 +578,7 @@ namespace Arena
             int tri = pvV.Count / 3 - 1;
             pvGlowOf.Add(pvGlowNow);
             int n = pvRuns.Count;
-            if (n > 0 && pvRuns[n - 1].Group == pvGroup && pvRuns[n - 1].To == tri)
+            if (n > 0 && pvRuns[n - 1].Group == pvGroup && pvRuns[n - 1].To == tri && pvRuns[n - 1].Still == null)
             {
                 var run = pvRuns[n - 1];
                 run.To = tri + 1;
@@ -888,8 +888,34 @@ namespace Arena
         /// both ends of the piece; a light another wall stands in front of doesn't reach it.
         void PvWallLight(V2 p, V2 q, V2 outward, float z0 = 0f, float z1 = PvWallH)
         {
-            if (pvEye || lightTake == 0)
+            if (!PvWallLightOf(p, q, outward, out var col, out float ap, out float aq))
                 return;
+            bool was = pvGlowNow;
+            pvGlowNow = true;
+            Color p0 = col.WithAlpha(ap), q0 = col.WithAlpha(aq), p1 = col.WithAlpha(ap * PvWallLightMid), q1 = col.WithAlpha(aq * PvWallLightMid);
+            Color p2 = col.WithAlpha(0f), q2 = col.WithAlpha(0f);
+            float zm = z1 < z0 ? z0 + (z1 - z0) * 0.4f : Mathf.Min(z1, z0 + PvWallH * 0.4f);
+            Vector3 a0 = PvToCam(p.X, p.Y, z0), b0 = PvToCam(q.X, q.Y, z0), a1 = PvToCam(p.X, p.Y, zm), b1 = PvToCam(q.X, q.Y, zm);
+            glCur = p0; PvVtx(a0); glCur = q0; PvVtx(b0); glCur = q1; PvVtx(b1);
+            glCur = p0; PvVtx(a0); glCur = q1; PvVtx(b1); glCur = p1; PvVtx(a1);
+            if (z1 > zm + 0.5f || z1 < z0)
+            {
+                Vector3 a2 = PvToCam(p.X, p.Y, z1), b2 = PvToCam(q.X, q.Y, z1);
+                glCur = p1; PvVtx(a1); glCur = q1; PvVtx(b1); glCur = q2; PvVtx(b2);
+                glCur = p1; PvVtx(a1); glCur = q2; PvVtx(b2); glCur = p2; PvVtx(a2);
+            }
+            pvGlowNow = was;
+        }
+
+        const float PvWallLightMid = 0.55f;  // how much of it is left 0.4 of the way up
+
+        /// Its colour, and how strong it is at the foot of each end; false: none to speak of.
+        bool PvWallLightOf(V2 p, V2 q, V2 outward, out Color col, out float ap, out float aq)
+        {
+            col = default(Color);
+            ap = aq = 0f;
+            if (pvEye || lightTake == 0)
+                return false;
             V2 m = (p + q) * 0.5f, along = (q - p).Normalized();
             V2 ps = p + along * 2f + outward * 3f, qs = q - along * 2f + outward * 3f;  // (just off the face: its own wall isn't in the way)
             float hp = 0f, hq = 0f, r = 0f, g = 0f, b = 0f;
@@ -914,32 +940,34 @@ namespace Arena
             }
             float sum = hp + hq;
             if (sum < 0.02f)
-                return;
-            var col = new Color(r / sum, g / sum, b / sum, 1f);
-            float ap = Mathf.Min(PvWallLightMax, hp * PvWallLightK), aq = Mathf.Min(PvWallLightMax, hq * PvWallLightK);
-            bool was = pvGlowNow;
-            pvGlowNow = true;
-            Color p0 = col.WithAlpha(ap), q0 = col.WithAlpha(aq), p1 = col.WithAlpha(ap * 0.55f), q1 = col.WithAlpha(aq * 0.55f);
-            Color p2 = col.WithAlpha(0f), q2 = col.WithAlpha(0f);
-            float zm = z1 < z0 ? z0 + (z1 - z0) * 0.4f : Mathf.Min(z1, z0 + PvWallH * 0.4f);
-            Vector3 a0 = PvToCam(p.X, p.Y, z0), b0 = PvToCam(q.X, q.Y, z0), a1 = PvToCam(p.X, p.Y, zm), b1 = PvToCam(q.X, q.Y, zm);
-            glCur = p0; PvVtx(a0); glCur = q0; PvVtx(b0); glCur = q1; PvVtx(b1);
-            glCur = p0; PvVtx(a0); glCur = q1; PvVtx(b1); glCur = p1; PvVtx(a1);
-            if (z1 > zm + 0.5f || z1 < z0)
-            {
-                Vector3 a2 = PvToCam(p.X, p.Y, z1), b2 = PvToCam(q.X, q.Y, z1);
-                glCur = p1; PvVtx(a1); glCur = q1; PvVtx(b1); glCur = q2; PvVtx(b2);
-                glCur = p1; PvVtx(a1); glCur = q2; PvVtx(b2); glCur = p2; PvVtx(a2);
-            }
-            pvGlowNow = was;
+                return false;
+            col = new Color(r / sum, g / sum, b / sum, 1f);
+            ap = Mathf.Min(PvWallLightMax, hp * PvWallLightK); aq = Mathf.Min(PvWallLightMax, hq * PvWallLightK);
+            return true;
         }
 
         /// The 3D view: this frame's lights on a flat top (a wall's lid, a prop's top) `z` up, by how near each corner is to
         /// them (`k`: how much reaches that high), an added glow.
         void PvLidLight(float x0, float y0, float x1, float y1, float z, float k)
         {
-            if (pvEye || lightTake == 0)
+            if (!PvLidLightOf(x0, y0, x1, y1, k, out var col, out var a))
                 return;
+            bool was = pvGlowNow;
+            pvGlowNow = true;
+            Color c00 = col.WithAlpha(a.x), c10 = col.WithAlpha(a.y), c11 = col.WithAlpha(a.z), c01 = col.WithAlpha(a.w);
+            Vector3 v00 = PvToCam(x0, y0, z), v10 = PvToCam(x1, y0, z), v11 = PvToCam(x1, y1, z), v01 = PvToCam(x0, y1, z);
+            glCur = c00; PvVtx(v00); glCur = c10; PvVtx(v10); glCur = c11; PvVtx(v11);
+            glCur = c00; PvVtx(v00); glCur = c11; PvVtx(v11); glCur = c01; PvVtx(v01);
+            pvGlowNow = was;
+        }
+
+        /// Its colour, and how strong it is at x0 y0, x1 y0, x1 y1 and x0 y1; false: none to speak of.
+        bool PvLidLightOf(float x0, float y0, float x1, float y1, float k, out Color col, out Vector4 strong)
+        {
+            col = default(Color);
+            strong = default(Vector4);
+            if (pvEye || lightTake == 0)
+                return false;
             float h00 = 0f, h10 = 0f, h11 = 0f, h01 = 0f, r = 0f, g = 0f, b = 0f;
             float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f, half = Mathf.Max(x1 - x0, y1 - y0) * 0.5f;
             for (int i = 0; i < lightTake; i++)
@@ -957,17 +985,11 @@ namespace Arena
             }
             float sum = h00 + h10 + h11 + h01;
             if (sum < 0.02f)
-                return;
-            var col = new Color(r / sum, g / sum, b / sum, 1f);
+                return false;
+            col = new Color(r / sum, g / sum, b / sum, 1f);
             float kk = PvWallLightK * k;
-            bool was = pvGlowNow;
-            pvGlowNow = true;
-            Color c00 = col.WithAlpha(Mathf.Min(PvWallLightMax, h00 * kk)), c10 = col.WithAlpha(Mathf.Min(PvWallLightMax, h10 * kk));
-            Color c11 = col.WithAlpha(Mathf.Min(PvWallLightMax, h11 * kk)), c01 = col.WithAlpha(Mathf.Min(PvWallLightMax, h01 * kk));
-            Vector3 v00 = PvToCam(x0, y0, z), v10 = PvToCam(x1, y0, z), v11 = PvToCam(x1, y1, z), v01 = PvToCam(x0, y1, z);
-            glCur = c00; PvVtx(v00); glCur = c10; PvVtx(v10); glCur = c11; PvVtx(v11);
-            glCur = c00; PvVtx(v00); glCur = c11; PvVtx(v11); glCur = c01; PvVtx(v01);
-            pvGlowNow = was;
+            strong = new Vector4(Mathf.Min(PvWallLightMax, h00 * kk), Mathf.Min(PvWallLightMax, h10 * kk), Mathf.Min(PvWallLightMax, h11 * kk), Mathf.Min(PvWallLightMax, h01 * kk));
+            return true;
         }
 
         static float PvLidAt(V2 light, float x, float y, float reach)
@@ -1324,7 +1346,7 @@ namespace Arena
                 return 0f;  // (behind every marked body, yours too: it hides none and opens no hole)
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             var fig = run.Fig > 0 ? pvFigs[run.Fig - 1] : default(PvFig);
-            int from = run.Fig > 0 ? 0 : run.From * 3, to = run.Fig > 0 ? fig.Kept.N : run.To * 3;
+            int from = run.Fig > 0 ? 0 : run.Still != null ? run.Still.StillFrom : run.From * 3, to = run.Fig > 0 ? fig.Kept.N : run.Still != null ? run.Still.StillTo : run.To * 3;
             for (int k = from; k < to; k++)
             {
                 Vector3 v;
@@ -1334,7 +1356,7 @@ namespace Arena
                     v = fig.At + new Vector3(Vector3.Dot(p, pvRight), Vector3.Dot(p, pvUp), Vector3.Dot(p, pvFwd));
                 }
                 else
-                    v = pvV[k];
+                    v = run.Still != null ? ArStillAt(k) : pvV[k];
                 if (v.z < PvNear)
                     return 0f;  // (cut by the near plane: right in front of the camera, below the screen)
                 float sx = pvCx + v.x / v.z * pvFocal, sy = pvCy + v.y / v.z * pvFocal;

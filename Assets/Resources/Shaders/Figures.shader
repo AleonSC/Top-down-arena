@@ -32,7 +32,8 @@ Shader "Hidden/ArenaFigures"
         float3 at : TEXCOORD2;
         float4 way : TEXCOORD3;    // out of its surface; how hard it shines (-1: not lit any more)
         float4 eye : TEXCOORD4;    // toward the camera; 1: only its front shows (the solids built in code have no others)
-        float4 rest : TEXCOORD6;   // a cloth (w: 1): where it is before it's bent, along the camera's axes
+        float4 rest : TEXCOORD6;   // bent some way of its own (w: 1): where it was before that, along the camera's axes
+        float3 was : TEXCOORD7;    // and which way out of its surface was then
         float4 mid : TEXCOORD5;    // halfway between the light and the eye; 1: cut off at the floor (a boss climbing out of it), 2 and up: falling down a pit (Pit)
     };
 
@@ -54,6 +55,129 @@ Shader "Hidden/ArenaFigures"
         if (w > 0)
             o.z = max(0.5, o.z);  // (it lies on the floor, not under it)
         return o;
+    }
+
+    #define TAU 6.2831853
+
+    /// A robe's skirt (RobeAt, RobeLegs.cs): that cloth, pushed out past the legs under it. After its 8 numbers, the net round it: how far each knot is
+    /// pushed, and how far out it was modelled.
+    float3 Robe(int from, float3 p, float w)
+    {
+        float3 o = Cloth(from, p, w);
+        if (w <= 0)
+            return o;
+        const int rows = 9, cols = 24;
+        float row = w * (rows - 1), col = atan2(p.y, p.x) * (cols / TAU);
+        col += col < 0 ? cols : 0;
+        int a = min(rows - 2, (int)row), b = (int)min(col, cols - 1), b1 = b + 1 == cols ? 0 : b + 1, net = from + 8 + a * cols;
+        float i = row - a, j = saturate(col - b);
+        float4 p0 = Texel(net + b), p1 = Texel(net + b1), q0 = Texel(net + cols + b), q1 = Texel(net + cols + b1);
+        float inmost = i < 0.5 ? (j < 0.5 ? p0.w : p1.w) : (j < 0.5 ? q0.w : q1.w);
+        return o + lerp(lerp(p0.xyz, p1.xyz, j), lerp(q0.xyz, q1.xyz, j), i) * (1 + 0.2 * clamp(length(p.xy) - inmost, 0, 1.5));
+    }
+
+    /// Where a corner under the floor shows (DvFloor, DevourMoves.cs).
+    float3 OnFloor(float3 q, float3 c, float3 x, float r)
+    {
+        if (q.z >= 0.4)
+            return q;
+        float level = sqrt(max(0, 1 - x.z * x.z)), sunk = saturate((0.6 - c.z / max(0.1, r)) / 0.4);
+        float3 top = level < 0.05 ? c : c + float3(-x.x * x.z, -x.y * x.z, 1 - x.z * x.z) * (r / level), to = top.z <= 0.4 ? c : lerp(q, top, saturate((0.4 - q.z) / (top.z - q.z)));
+        return float3(lerp(q, to, sunk).xy, 0.4);
+    }
+
+    /// The Devourer's body (DvWormAt, DevourMoves.cs; its numbers: GmWormSet): laid along its spine, its skin between the rings of the simulated one.
+    float3 Worm(int from, float3 p, inout float3 n, inout float3 out1)
+    {
+        float4 fat1 = Texel(from), fat2 = Texel(from + 1);  // how fat, where its breath is, a lump's place and size; another's, what's held in it, where it comes out of the floor
+        float to1 = Texel(from + 2).x, far1 = -p.x;         // and where it goes in
+        int k = 0;
+        [loop]
+        for (int i = 1; i < 9; i++)
+            k += far1 > Texel(from + 3 + i).x ? 1 : 0;
+        float4 ring = Texel(from + 3 + k), next = Texel(from + 4 + k);  // how far down it is, how thick, how drawn out
+        float u = k + (far1 - ring.x) / (next.x - ring.x), v = saturate(u / 9), f = saturate(u - k);
+        bool hid = u < fat2.w || u > to1;
+        float at = clamp(hid ? (to1 < 0 ? 0 : clamp(u, fat2.w, to1)) : u, 0, 9) * 5;
+        int s = min(44, (int)at);
+        int line1 = from + 13 + 3 * s;
+        float between = at - s;
+        float4 x = lerp(Texel(line1), Texel(line1 + 3), between), y = lerp(Texel(line1 + 1), Texel(line1 + 4), between), z = lerp(Texel(line1 + 2), Texel(line1 + 5), between);
+        float3 o = float3(x.w, y.w, z.w);
+        if (hid)
+        {
+            n = 0; out1 = dot(out1, out1) > 0 ? float3(0, 0, 0.01) : 0;  // (its edge goes there too)
+            return float3(o.xy, 0.4);
+        }
+        float3 lump = float3((v - fat1.z) / 0.075, (v - fat2.x) / 0.075, (v - 0.42) / 0.085);
+        float fat = 1 + (fat1.x + 0.03 * sin(fat1.y - v * 7)) * sin(TAU * 0.5 * min(1, v * 1.15)) + dot(exp(-lump * lump), float3(fat1.w, fat2.yz));
+        fat *= lerp(ring.z, next.z, f);
+        float thick = lerp(ring.y, next.y, f), share = min(1.2, length(p.yz) / max(0.5, thick)), a = atan2(p.y, p.z) * (8 / TAU);
+        a += a < 0 ? 8 : 0;
+        int col = min(7, (int)a), col1 = col == 7 ? 0 : col + 1, skin = from + 151 + 8 * k;
+        float3 loose = lerp(lerp(Texel(skin + col).xyz, Texel(skin + col1).xyz, a - col), lerp(Texel(skin + 8 + col).xyz, Texel(skin + 8 + col1).xyz, a - col), f) * share;
+        float over = max(0, u - 9) + min(0, u);
+        float3 q = float3(loose.x - over * (u > 9 ? 6.5 : 9.5), p.yz * fat + loose.yz);
+        n = float3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n));
+        out1 = float3(dot(x.xyz, out1), dot(y.xyz, out1), dot(z.xyz, out1));
+        return OnFloor(o + float3(dot(x.xyz, q), dot(y.xyz, q), dot(z.xyz, q)), o, float3(x.x, y.x, z.x), thick * fat);
+    }
+
+    /// And its maw (DvMawAt; its numbers: GmMawSet), w how far its lips go with how wide it is.
+    float3 Maw(int from, float3 p, float w, inout float3 n, inout float3 out1)
+    {
+        float4 mx = Texel(from), my = Texel(from + 1), mz = Texel(from + 2), how = Texel(from + 3);  // how: how far round, how wide, how much wider still, its quiver
+        float x = p.x - 2.7, a = atan2(p.y, p.z) + how.x, k = saturate((x + 9) / 9), r = length(p.yz);
+        r *= lerp(1, lerp(0.66, 1.1, how.y) + how.z + 0.035 * sin(a * 3 + how.w), k * k * (3 - 2 * k));
+        r = max(0.2, r + w * lerp(-5.2, 4.2, how.y));
+        x += w * lerp(-2.4, 1.5, how.y) + k * lerp(1.8, -0.8, how.y);
+        float s, c;
+        sincos(how.x, s, c);
+        n = float3(n.x, n.y * c + n.z * s, n.z * c - n.y * s);
+        n = float3(dot(mx.xyz, n), dot(my.xyz, n), dot(mz.xyz, n));
+        out1 = float3(out1.x, out1.y * c + out1.z * s, out1.z * c - out1.y * s);
+        out1 = float3(dot(mx.xyz, out1), dot(my.xyz, out1), dot(mz.xyz, out1));
+        float4 q = float4(x, sin(a) * r, cos(a) * r, 1), mid = float4(x, 0, 0, 1);
+        return OnFloor(float3(dot(mx, q), dot(my, q), dot(mz, q)), float3(dot(mx, mid), dot(my, mid), dot(mz, mid)), float3(mx.x, my.x, mz.x), r);
+    }
+
+    /// The Hive Queen's egg sac (QnSacAt, QueenBlender.cs; its numbers: GmSacSet): between the rings of the simulated one.
+    float3 Sac(int from, float3 p, inout float3 n, inout float3 out1)
+    {
+        if (p.x >= 6)  // her waist
+        {
+            float4 x = Texel(from), y = Texel(from + 1), z = Texel(from + 2), at = float4(p, 1);
+            n = float3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n));
+            out1 = float3(dot(x.xyz, out1), dot(y.xyz, out1), dot(z.xyz, out1));
+            return float3(dot(x, at), dot(y, at), dot(z, at));
+        }
+        float4 how = Texel(from + 3);  // how wide, how high, its first ring's x, how many rings a unit
+        float along = (how.z - p.x) * how.w;
+        int r = clamp((int)along, 0, 8), a = from + 4 + 12 * r, b = a + 12;  // (a ring: its middle's x and z, how wide and high it is; its axes, and how far it has come; its eight corners)
+        float4 ra = Texel(a), rb = Texel(b);
+        float f = along - r, g = min(f, 1), g1 = saturate(g), k = saturate(along * 0.55), mid = lerp(ra.y, rb.y, g);
+        p.y *= lerp(1, how.x, k);
+        p.z = mid + (p.z - mid) * lerp(1, how.y, k);
+        float2 rim = float2(p.y / lerp(ra.z, rb.z, g1), (p.z - mid) / lerp(ra.w, rb.w, g1));
+        float out2 = length(rim), turn = out2 > 1e-4 ? atan2(rim.x, rim.y) * (8 / TAU) : 0;
+        turn += turn < 0 ? 8 : 0;
+        int c = min(7, (int)turn), c1 = c == 7 ? 0 : c + 1;
+        float h = turn - c;
+        float4 ax = Texel(a + 1), ay = Texel(a + 2), az = Texel(a + 3), bx = Texel(b + 1), by = Texel(b + 2), bz = Texel(b + 3);
+        float3 wx = lerp(ax.xyz, bx.xyz, g), wy = lerp(ay.xyz, by.xyz, g), wz = lerp(az.xyz, bz.xyz, g);
+        float3 offA = lerp(float3(ax.w, ay.w, az.w), lerp(Texel(a + 4 + c).xyz, Texel(a + 4 + c1).xyz, h), out2), offB = lerp(float3(bx.w, by.w, bz.w), lerp(Texel(b + 4 + c).xyz, Texel(b + 4 + c1).xyz, h), out2);
+        float3 off = lerp(offA, offB, g);
+        if (f > 1)  // (her stinger, past the last ring)
+        {
+            float past = p.x - rb.x;
+            off += wx * past;
+            off.x -= past;
+        }
+        n = wx * n.x + wy * n.y + wz * n.z;
+        out1 = wx * out1.x + wy * out1.y + wz * out1.z;
+        p += off;
+        p.z = max(0.4, p.z);
+        return p;
     }
 
     /// Falling down a pit (GmDrawKept): how much of it, over 0 or not, is seen at a place `down` it (the camera's space): what's over the floor, and under
@@ -122,6 +246,7 @@ Shader "Hidden/ArenaFigures"
         float gloss = v.edge.w, order = 0, own = 1, bias = v.on.w;  // (own: ordered by its own place)
         bool gone = false, across = false;
         float4 rest = 0;
+        float3 was = 0;
         if (v.on.x < 0)
         {
             order = v.on.y;
@@ -142,10 +267,19 @@ Shader "Hidden/ArenaFigures"
                 n.xz = float2(n.x * c + n.z * s, n.z * c - n.x * s);
                 out1.xz = float2(out1.x * c + out1.z * s, out1.z * c - out1.x * s);
                 float3x3 turn = float3x3(x.xyz, y.xyz, z.xyz);
-                if (bend.w > 0)
+                if (bend.w > 0)  // (bent some way of its own: GmWarpKind, GpuModels.cs)
                 {
+                    int how1 = head + (int)bend.w;
                     rest = float4(mul(turn, p), 1);
-                    p = Cloth(head + (int)bend.w, p, v.on.z);
+                    was = mul(turn, n);
+                    if (more.w < 2.5)
+                        p = more.w < 1.5 ? Cloth(how1, p, v.on.z) : Robe(how1, p, v.on.z);
+                    else if (more.w < 3.5)
+                        p = Worm(how1, p, n, out1);
+                    else if (more.w < 4.5)
+                        p = Maw(how1, p, v.on.z, n, out1);
+                    else
+                        p = Sac(how1, p, n, out1);
                 }
                 p = mul(turn, p) + float3(x.w, y.w, z.w);
                 float3 size = 1 / max(1e-6, sqrt(x.xyz * x.xyz + y.xyz * y.xyz + z.xyz * z.xyz));  // (its axes' lengths: a stretch leaves the light alone)
@@ -197,6 +331,7 @@ Shader "Hidden/ArenaFigures"
         o.pos = d.pos; o.color = d.color; o.look = d.look; o.at = d.at;
         o.way = float4(n, gloss); o.eye = float4(eye, v.on.x < 0 ? 0 : 1); o.mid = float4(shine.xyz, deep.x);
         o.rest = float4(dot(_GmRight.xyz, rest.xyz), dot(_GmUp.xyz, rest.xyz), dot(_GmAhead.xyz, rest.xyz), rest.w);
+        o.was = float3(dot(_GmRight.xyz, was), dot(_GmUp.xyz, was), dot(_GmAhead.xyz, was));
         float level = where.z + where.w * (0.05 + 0.94 * saturate((1 / max(1, far1) - deep.y) * deep.z));  // 0 the far end of the depth buffer, 1 the near one
         if (mode == 1 || mode == 5)
         {
@@ -238,10 +373,10 @@ Shader "Hidden/ArenaFigures"
             // the face's own way, turned to the camera: against the way out of the surface, it's seen from behind (told so and not by the
             // corners' order, which mirrored parts and flipped pictures turn round)
             float3 at = float3((i.at.xy - _PvLens.xy * i.at.z) / _PvLens.z, i.at.z), face = cross(ddx(at), ddy(at));
-            float3 was = cross(ddx(i.rest.xyz), ddy(i.rest.xyz)), way = float3(dot(_GmRight.xyz, i.way.xyz), dot(_GmUp.xyz, i.way.xyz), dot(_GmAhead.xyz, i.way.xyz));
+            float3 before = cross(ddx(i.rest.xyz), ddy(i.rest.xyz)), way = float3(dot(_GmRight.xyz, i.way.xyz), dot(_GmUp.xyz, i.way.xyz), dot(_GmAhead.xyz, i.way.xyz));
             bool behind = dot(face, way) * dot(face, at) > 0;
-            if (i.rest.w > 0.5)  // (a cloth's way out is from before it was bent: its face was turned the same way round then)
-                behind = dot(was, way) * dot(face, at) > 0;
+            if (i.rest.w > 0.5)  // (bent: its way out now may be from before, or no longer square to it, but its face was turned the same way round then)
+                behind = dot(before, i.was) * dot(face, at) > 0;
             clip(behind ? -1 : 1);
         }
         float4 c = i.color;
