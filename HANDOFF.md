@@ -367,6 +367,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
+- **The Blood Totem's rework mockups:** `cd Tools/Blender; QUICK=1 .venv/bin/python totem_looks.py ../Preview/out/totem TotemIdol TotemHand`, then `Tools/Preview/totemmock.sh <every>[,<from>,<to>] totem-idol totem-hands today`: `Docs/BloodTotemRework.md`.
 - **The Embolus Spears, for real:** `Tools/Preview/emclip.sh <every> [fire] [alt]`: the chain and the Great Embolus through the real game, as a video and a sheet.
 - **The Blood Lash (built) and its mockups:** `Tools/Preview/lashmock.sh <every>[,<from>,<to>] <clip> ...` (`chain a-thousand c-<move>`, and `today`, `today-alt`, the built ones played by the game): `Docs/BloodLashRework.md`.
 - **The Nodachi's moves as clips:** `Tools/Preview/nodmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet, and the two stance changes that weren't picked; the move ids are in its header (`Docs/NodachiRework.md`).
@@ -383,7 +384,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Healer Soldier's rework mockups:** `Tools/Preview/healmock.sh <every>[,<from>,<to>] <id> ...` (`paddles vitals wraps needle highfive redline crab pills volley tubeman swell surprise`; the second round: `boosters heartbeat mainline popup siren wobbler`): each as a video and a sheet; none is in the game (`Docs/HealerSoldierRework.md`).
 - **The card abilities' rework mockups:** the same `healmock.sh` with `livewire doors redhot sidearms quake thunderclap pinwheel pocketstar suitcase gundog taser cuffs sting swarm moon pair fists haul encore curtain ribcage grip javelins strikes maw belly blacksun nightcloak` (`Docs/CardAbilityRework.md`). The built ones, on any class's weapon: `soldier.sh` with `press:<AbilityId>` (the real key press), `foes=<px>` for a crowd and `shots=1` for enemy fire.
 - **The Vein Tithe (the Open Heart), through the real game:** `CASTAROUND=1 CASTPRESS=3.4 CASTAIM=0 CASTZOOM=2.4 CASTTO=5.6 CASTEVERY=8 CROP=1120x620 SHEET=6 cast.sh x a:VeinTithe` (`CASTAROUND=<n>`: that many enemies, 8 at the least; `CASTPRESS=<s>`: the key again).
-- **The Blood Shell's rework mockups:** `Tools/Preview/shellmock.sh <every>[,<from>,<to>] <id> ...` (`carapace maelstrom today`); none is in the game (`Docs/BloodShellRework.md`).
+- **The Blood Shell, for real:** `Tools/Preview/shellclip.sh <every> [burst] [drop] [walk]`: shot at till it bursts, let go, walked about in, through the real game, as a video and a sheet (`SHELLGUN=<WeaponId>`, `SHELLFROM`/`SHELLTO`).
 - **The Bulldoze:** `soldier.sh "bz|Tank/Scattergun|bull|total=160,side=190,up=10,zoom=2.3,tilt=40"` (`follow=1`: the camera goes with it).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
@@ -412,7 +413,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The 3D desk:** `Tools/Preview/desk3d.sh <name> [open|hue|load,<s>|eject,<s>]` draws Who's playing?'s real 3D scene: `ShotDesk.cs` has the game
   build and tick it (the stubs keep objects, meshes and materials while `GameObject.Real` is on), `desk3d.js` draws it in Chromium with the
   game's own `Desk.shader` and `DeskLights.shader` (compiled from the files, so a mistake in them shows), the menu goes over it.
-  `DESKHUE=.9 DESKMOUSE=.8,.4 DESKCLICK=1 DESKKEY=ENTER`; `DESKPLAIN=1` the desk built in code (Unity's own shaders only roughly).
+  `DESKHUE=.9 DESKMOUSE=.8,.4 DESKCLICK=1 DESKKEY=ENTER DESKDISKS=1`; `DESKPLAIN=1` the desk built in code (Unity's own shaders only roughly).
 - **Every UI screen at once:** `Tools/Preview/uishots.sh` builds the preview once and renders each screen listed in
   `Tools/Preview/ui-screens.txt` (main menu, Play picker, Who's playing, profile, Look, Records, settings sections,
   lobby tabs, lobby Esc menu, HUD, Tab, pause, wave cleared, picker, paths, shop, game over, victory; about 30) in

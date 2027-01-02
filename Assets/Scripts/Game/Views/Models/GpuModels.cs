@@ -412,8 +412,8 @@ namespace Arena
             return (uy * vz - uz * vy) * (cam.x - p.x) + (uz * vx - ux * vz) * (cam.y - p.y) + (ux * vy - uy * vx) * (cam.z - p.z) > 0f;
         }
 
-        /// The group's corners as the card takes them; made once.
-        static GmShape GmShapeOf(BmPart p)
+        /// The group's corners as the card takes them; made once (ahead of time on another thread, for a model read there: BmModel.Ready).
+        internal static GmShape GmShapeOf(BmPart p)
         {
             if (p.Shape != null)
                 return p.Shape;
@@ -499,6 +499,12 @@ namespace Arena
             return true;
         }
 
+        // what a mesh is put together in, for each one again (a boss's is some MB, and it has a new one whenever it shows other groups)
+        Vector3[] gmJoinP = new Vector3[0], gmJoinN;
+        Color32[] gmJoinC;
+        Vector4[] gmJoinOn, gmJoinE;
+        int[] gmJoinIx = new int[0];
+
         GmMesh GmJoined()
         {
             int n = 0, solid = 0, see = 0;
@@ -509,7 +515,17 @@ namespace Arena
                 n += s.V.Length; solid += s.Solid.Length; see += s.See.Length;
                 seeEdge |= s.SeeEdge;
             }
-            var v = new Vector3[n]; var way = new Vector3[n]; var c = new Color32[n]; var on = new Vector4[n]; var edge = new Vector4[n]; var ix = new int[solid + see];
+            if (gmJoinP.Length < n)
+            {
+                int room = Mathf.NextPowerOfTwo(n);
+                gmJoinP = new Vector3[room]; gmJoinN = new Vector3[room]; gmJoinC = new Color32[room]; gmJoinOn = new Vector4[room]; gmJoinE = new Vector4[room];
+            }
+            if (gmJoinIx.Length < solid + see)
+                gmJoinIx = new int[Mathf.NextPowerOfTwo(solid + see)];
+            Vector3[] v = gmJoinP, way = gmJoinN;
+            var c = gmJoinC;
+            Vector4[] on = gmJoinOn, edge = gmJoinE;
+            var ix = gmJoinIx;
             int at = 0, a = 0, b = solid;
             for (int g = 0; g < gmParts.Count; g++)
             {

@@ -171,7 +171,11 @@ namespace Arena
                 case FxKind.EmbolusMove:
                     EmSee(fx);  // EmbolusLook.cs
                     break;
+                case FxKind.ShellHit:
+                    BshSee(fx);  // BloodShellFxLook.cs
+                    break;
                 case FxKind.ShellPop:
+                    BshSee(fx);
                     if (fx.Pos2.Y != 2f)
                         HmPlay(BlbOwner((int)fx.Pos2.X), fx.Pos2.Y == 1f ? HmMove.ShellBurst : HmMove.ShellDrop, fx.T, 1f, false);
                     break;

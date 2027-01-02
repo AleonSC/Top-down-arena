@@ -380,6 +380,7 @@ namespace Arena
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             ZpFloor();               // Living Bolt's light, burns and the slam's ring (Views/Models/BallLightning.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
+            BshFloor();              // the Blood Shell's wet ring and arteries (BloodShellFxLook.cs)
             VbFloor();               // the Blood Blast's pools, grooves and the ripples it sends out (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
@@ -819,7 +820,7 @@ namespace Arena
             EfZone(p.Disp);
             DrawGustBoost(p, t);  // a Gust Gate boost: speed lines and a swirl (GustGateLook.cs)
             EfEnd();
-            if (p.ShellOn)  // Blood Shell: the bubble (BloodShellLook.cs)
+            if (p.ShellOn && !BshShown(p))  // Blood Shell: the bubble (BloodShellLook.cs; in the 3D view: BloodShellFxLook.cs)
                 DrawBloodShell(p, t);
             if (p.ShieldHp > 0f && p.Kit == Kit.Hemomancer)  // Blood Gift alone: plates of blood (HemomancerLook.cs)
             {

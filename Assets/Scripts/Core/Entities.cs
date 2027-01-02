@@ -510,6 +510,7 @@ namespace Arena
         BloodShellDrop,
         BloodShellForm,
         BloodShellHit,
+        BloodShellWhirl,
         BloodTotemBurst,
         BloodTotemPlant,
         BloodWallClose,

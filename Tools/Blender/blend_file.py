@@ -1,14 +1,19 @@
 """Each model's own .blend, to open and look at in Blender: Tools/Blender/Models/<Name>.blend (Docs/BlenderModels.md "The .blend files").
 `Model.save` (warden_kit.py) calls `keep` whenever a script writes a model into Assets/Resources/Models, so the two are always made together.
+The bosses' moves (Models/<Boss>Moves.blend, blend_moves.py) and their arenas (Arenas/<Name>.blend, `shelf` in ArenaKit/bake.py) have theirs too.
 
-  python3 Tools/Blender/blend_file.py      checks that every model has its .blend, made with the very file the game has (CI; needs the `zstd` command)
+  python3 Tools/Blender/blend_file.py      checks that each has its .blend, made with the very files the game has (CI; needs the `zstd` command)
 
 The script stays the original: building the model again replaces the .blend, and what was changed in it by hand."""
 import hashlib, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)); FOLDER = os.path.join(HERE, 'Models')
-GAME = os.path.normpath(os.path.join(HERE, '../../Assets/Resources/Models')); STAMP = 'made with the game file '
+GAME = os.path.normpath(os.path.join(HERE, '../../Assets/Resources/Models'))
+ARENAS = os.path.join(HERE, 'Arenas'); KITS = os.path.normpath(os.path.join(HERE, '../../Assets/Resources/Arena')); STAMP = 'made with the game file '
+
+BOSSES = {'Warden': ['Warden'], 'Queen': ['HiveQueen'], 'Reaper': ['ReaperOfDusk', 'ReaperOfDawn', 'DualReaper'], 'Singularity': ['Singularity'], 'Colossus': ['Colossus'], 'Duelist': ['Duelist'],
+          'Lich': ['Lich'], 'Herald': ['StormHerald'], 'Devourer': ['Devourer', 'Colossus'], 'Eclipse': ['Eclipse']}  # whose parts are in <boss>Moves.blend
 
 NOTE = """%s, from Vector Sector: Arena.
 
@@ -23,10 +28,20 @@ Only the finest level is here; the script makes the simpler ones drawn far off.
 """
 
 
+ARENA = """%s, the pieces of a boss's arena in Vector Sector: Arena.
+
+Made by a script (Tools/Blender/%s). The game has no meshes of these: it lays pictures of them, baked from here with their relief, along
+whatever walls a map has. So this is every piece once, set out in rows, each in its own collection; an arena is many of each side by side.
+Building the kit again replaces this .blend: a change made here by hand has to be brought into the script to last.
+
+%s%s
+"""
+
+
 def target(path):
     """Where the .blend of the model written to `path` goes: none for a try-out in another folder or a QUICK one. BLENDS=<folder> puts them there, whatever `path` is."""
     if os.environ.get('QUICK'): return None
-    folder = os.environ.get('BLENDS') or (FOLDER if os.path.dirname(os.path.abspath(path)) == GAME else None)
+    folder = os.environ.get('BLENDS') or {GAME: FOLDER, KITS: ARENAS}.get(os.path.dirname(os.path.abspath(path)))
     return folder and os.path.join(os.path.abspath(folder), os.path.splitext(os.path.basename(path))[0] + '.blend')
 
 
@@ -40,6 +55,15 @@ def spots(boxes, stands):
         if x > 0 and x + b[0] - a[0] > wide: x = 0.0; y -= deep + 4.0; deep = 0.0
         at[n] = (x - a[0] - wide / 2, y - b[1]); x += b[0] - a[0] + 4.0; deep = max(deep, b[1] - a[1])
     return at
+
+
+def close(out, path, script, note):
+    """Writes the .blend `out` of the game file `path` as the scene now is, with its note and stamp."""
+    import bpy
+    text = bpy.data.texts.new('Read me'); text.write(note % (os.path.splitext(os.path.basename(path))[0], script, STAMP, sha(path)))
+    bpy.ops.outliner.orphans_purge(do_recursive=True); bpy.ops.file.pack_all(); os.makedirs(os.path.dirname(out), exist_ok=True)
+    bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=out, compress=True, copy=True)
+    print('  %s: %d KB' % (os.path.relpath(out), os.path.getsize(out) // 1024))
 
 
 def keep(path, groups, near):
@@ -92,8 +116,6 @@ def keep(path, groups, near):
         if weight is not None or p.t is not None and p.t[:, 3].any():  # how far each corner follows its group's bend
             bend = ob.vertex_groups.new(name='bend')
             for i, v in enumerate(p.v): bend.add([i], min(1.0, max(0.0, float(weight(*v) if weight is not None else p.t[i, 3]))), 'REPLACE')
-    script = os.path.basename(sys.argv[0]); text = bpy.data.texts.new('Read me')
-    text.write(NOTE % (name, script, STAMP, hashlib.sha256(open(path, 'rb').read()).hexdigest()))
     for screen in bpy.data.screens:
         for area in screen.areas:
             for space in area.spaces:
@@ -101,30 +123,45 @@ def keep(path, groups, near):
                     space.shading.type = 'SOLID'; space.shading.color_type = 'VERTEX'; space.clip_end = 5000
                     lo = np.min([p.v.min(0) + [*at[g], 0] for g, (p, _) in parts.items()], 0); hi = np.max([p.v.max(0) + [*at[g], 0] for g, (p, _) in parts.items()], 0)
                     space.region_3d.view_location = (lo + hi) / 2; space.region_3d.view_distance = float(np.linalg.norm(hi - lo)) * 1.3
-    bpy.ops.outliner.orphans_purge(do_recursive=True); os.makedirs(os.path.dirname(out), exist_ok=True)
-    bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=out, compress=True, copy=True)
-    print('  %s: %d KB' % (os.path.relpath(out), os.path.getsize(out) // 1024))
+    close(out, path, os.path.basename(sys.argv[0]), NOTE)
+
+
+def sha(path): return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+
+
+def stamps(boss):
+    """What a boss's moves' .blend (blend_moves.py) says it's from: the moves, and each model in it."""
+    return [STAMP + n + ' ' + sha(os.path.join(GAME, n + '.bytes')) for n in [boss + 'Moves'] + BOSSES[boss]]
 
 
 def check():
-    """What's wrong, a line each."""
-    def one(name):
-        blend = os.path.join(FOLDER, name + '.blend')
-        if not os.path.exists(blend): return '%s has no .blend' % name
+    """How many of each kind there are, and what's wrong, a line each."""
+    def one(job):
+        blend, want, build = job; name = os.path.relpath(blend, HERE)
+        if not os.path.exists(blend): return '%s is missing: %s' % (name, build)
         out = subprocess.run(['zstd', '-dcq', blend], capture_output=True)
-        want = hashlib.sha256(open(os.path.join(GAME, name + '.bytes'), 'rb').read()).hexdigest()
-        if out.returncode != 0: return '%s.blend can\'t be read: %s' % (name, out.stderr.decode().strip()[:120])
-        return None if (STAMP + want).encode() in out.stdout else '%s.blend isn\'t from the model the game has' % name
-    def is_model(f):
-        with open(os.path.join(GAME, f), 'rb') as q: return q.read(4) == b'ABM1'  # (a boss's moves, WMV1 and 2, have none)
-    models = sorted(f[:-6] for f in os.listdir(GAME) if f.endswith('.bytes') and is_model(f)); have = {f[:-6] for f in os.listdir(FOLDER) if f.endswith('.blend')} if os.path.isdir(FOLDER) else set()
-    with ThreadPoolExecutor(4) as pool: bad = [b for b in pool.map(one, models) if b]
-    return models, bad + ['%s.blend has no model in the game' % n for n in sorted(have - set(models))]
+        if out.returncode != 0: return '%s can\'t be read: %s' % (name, out.stderr.decode().strip()[:120])
+        return None if all(w.encode() in out.stdout for w in want) else '%s isn\'t from the files the game has: %s' % (name, build)
+    def starts(f):
+        with open(f, 'rb') as q: return q.read(4)
+    model = 'build that model again (Tools/Blender/build.sh)'; jobs = []; n = [0, 0, 0]
+    for folder in (GAME, KITS):
+        for f in sorted(os.listdir(folder)):
+            path = os.path.join(folder, f); name = f[:-6]
+            if not f.endswith('.bytes'): continue
+            if starts(path) == b'ABM1': jobs.append((os.path.join(FOLDER, name + '.blend'), [STAMP + sha(path)], model)); n[0] += 1
+            elif starts(path)[:3] == b'WMV':
+                boss = name[:-5]; n[1] += 1
+                jobs.append((os.path.join(FOLDER, name + '.blend'), stamps(boss), 'Tools/Blender/build.sh bossblends ' + boss))
+            elif starts(path) == b'KIT1': jobs.append((os.path.join(ARENAS, name + '.blend'), [STAMP + sha(path)], 'BLENDONLY=1 Tools/Blender/build.sh ' + name.lower())); n[2] += 1
+    with ThreadPoolExecutor(4) as pool: bad = [b for b in pool.map(one, jobs) if b]
+    have = {os.path.join(d, f) for d in (FOLDER, ARENAS) if os.path.isdir(d) for f in os.listdir(d) if f.endswith('.blend')}
+    return n, bad + ['%s has nothing in the game' % os.path.relpath(b, HERE) for b in sorted(have - {j[0] for j in jobs})]
 
 
 if __name__ == '__main__':
     if not shutil.which('zstd'): print("FAILED: the zstd command isn't installed, so nothing was checked: apt-get install -y zstd"); sys.exit(2)
-    models, bad = check()
+    n, bad = check()
     for b in bad: print(b)
-    print('.blend files: %d models, %s' % (len(models), 'OK' if not bad else '%d problems: build those models again (Tools/Blender/build.sh) and commit both files' % len(bad)))
+    print('.blend files: %d models, %d bosses\' moves, %d arenas, %s' % (*n, 'OK' if not bad else '%d problems: commit each .blend with its .bytes' % len(bad)))
     sys.exit(1 if bad else 0)
