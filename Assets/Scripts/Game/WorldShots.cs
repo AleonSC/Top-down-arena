@@ -276,7 +276,12 @@ namespace Arena
             if (b.FromBoss)  // other boss shots: violet glow, spinning spikes, dark core (they wear blockers down)
             {
                 Circle(b.Pos, b.Radius + 5f, BossShotGlow.WithAlpha(0.3f), 12);
-                Polygon(b.Pos, b.Radius + 4f, 4, t * 5f + b.Id, BossShotGlow);
+                float turn = t * 5f + b.Id;
+                if (!PvStamp(0, b.Radius + 4f, BossShotGlow, 4, ref turn))  // (Views/Projection/CardDiscs.cs)
+                {
+                    Polygon(b.Pos, b.Radius + 4f, 4, turn, BossShotGlow);
+                    PvStampEnd();
+                }
                 Circle(b.Pos, b.Radius, c, 12);
                 Circle(b.Pos, b.Radius * 0.5f, new Rgba(0.08f, 0f, 0.12f, 1f), 8);
                 return;

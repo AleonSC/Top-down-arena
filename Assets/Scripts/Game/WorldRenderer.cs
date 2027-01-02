@@ -1515,6 +1515,20 @@ namespace Arena
         {
             if (pvMode == PvAir && EfCircle(center, r, c, segs))
                 return;
+            if (PvRounds)  // (the graphics card rounds it: Views/Projection/CardDiscs.cs)
+            {
+                if (rlOn)
+                {
+                    if (rlShot && RlShotDisc(center, r, c))
+                        return;
+                }
+                else
+                {
+                    SetColor(c);
+                    if (PvDisc(center, r))
+                        return;
+                }
+            }
             segs = SegsFor(center, r, MathX.Tau, segs);
             SetColor(c);
             V2 prev = center + new V2(r, 0);

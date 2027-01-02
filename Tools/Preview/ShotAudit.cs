@@ -4,8 +4,10 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 // e:<EnemyType>: 24 of that enemy standing round you instead.
 // One line each: id, then for sim / draw / ui: average ms, worst ms, garbage B a frame (the middle frame's; last two columns: draw's 95th percentile and most); corners and draws a frame (average, most). COSTSECS=<s> (8).
 static partial class Shot {
+  // COSTN=<enemies> (24); COSTZOOM=<camera zoom> (1.5); COSTREC=<name>: each job's last frame recorded as out/<name>-<job>.gpu (e_Shade), for gpu.py.
   static bool CostAudit() {
     var env = Environment.GetEnvironmentVariable("COSTAUDIT"); if (env == null) return false;
+    int crowd = int.Parse(Environment.GetEnvironmentVariable("COSTN") ?? "24"); string rec = Environment.GetEnvironmentVariable("COSTREC");
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var ci = System.Globalization.CultureInfo.InvariantCulture;
     var q = env.Split(','); int shard = int.Parse(q[0].Split('/')[0]), shards = int.Parse(q[0].Split('/')[1]); float secs = float.Parse(Environment.GetEnvironmentVariable("COSTSECS") ?? "8", ci);
     int castEvery = (int)(60f * float.Parse(Environment.GetEnvironmentVariable("COSTEVERY") ?? "1000", ci));  // COSTEVERY=<s>: an ability again that often (default: once)
@@ -38,7 +40,7 @@ static partial class Shot {
         me.Kit = kit; me.Role = role; me.Def = Defs.Get(role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
         if (spell) me.Slots[slot].Id = id;
         var foes = new List<Enemy>(); var spots = new List<V2>();
-        for (int k = 0; k < 24; k++) { var at = home + V2.FromAngle(k * 0.2618f * 2f + k / 12 * 0.26f) * (k < 12 ? 120f : 240f); var e = (Enemy)spawn.Invoke(g, new object[] { kind, at, 0f, 0, false }); if (e == null) continue; e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
+        for (int k = 0; k < crowd; k++) { var at = home + V2.FromAngle(k * 0.2618f * 2f + k / 12 * 0.26f) * (k < 12 ? 120f : 240f); var e = (Enemy)spawn.Invoke(g, new object[] { kind, at, 0f, 0, false }); if (e == null) continue; e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
         double[] ms = new double[3], worst = new double[3]; long[] gar = new long[3]; long cs = 0, cm = 0, ds = 0, dm = 0; int frames = 0, pre = idle ? 120 : 90, total = (int)(secs * 60f); int maxFx = 0, maxB = 0;
         var tops = new List<double>(); var gs = new[] { new List<long>(), new List<long>(), new List<long>() };
         for (int i = -pre - total; i < total; i++) {  // (a whole pass first, not counted: what's compiled and loaded at first use)
@@ -54,7 +56,7 @@ static partial class Shot {
           long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); host.Poll(); g.FixedStep(1f / 60f, inp); g.Update(1f / 60f); sw.Stop(); double m0 = sw.Elapsed.TotalMilliseconds; long g0 = GC.GetAllocatedBytesForCurrentThread() - a0;
           foreach (var c in others) c.Poll();
           Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-          set("holdT", 0f); set("camZoom", 1.5f); set("camFocus", me.Pos);
+          set("holdT", 0f); set("camZoom", float.Parse(Environment.GetEnvironmentVariable("COSTZOOM") ?? "1.5", ci)); set("camFocus", me.Pos);
           draws = 0; corners = 0;
           a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); sw.Stop(); double m1 = sw.Elapsed.TotalMilliseconds; long g1 = GC.GetAllocatedBytesForCurrentThread() - a0;
           int fd = draws; long fc = corners;
@@ -65,6 +67,7 @@ static partial class Shot {
           frames++; ms[0] += m0; ms[1] += m1; ms[2] += m2; worst[0] = Math.Max(worst[0], m0); worst[1] = Math.Max(worst[1], m1); worst[2] = Math.Max(worst[2], m2); gar[0] += g0; gar[1] += g1; gar[2] += g2;
           cs += fc; cm = Math.Max(cm, fc); ds += fd; dm = Math.Max(dm, fd); maxFx = Math.Max(maxFx, g.Effects.Count); maxB = Math.Max(maxB, g.Bullets.Count); tops.Add(m1); gs[0].Add(g0); gs[1].Add(g1); gs[2].Add(g2);
         }
+        if (rec != null && job != "warmup") { var keep = Graphics.Card; GpuRecord(rec + "-" + System.Text.RegularExpressions.Regex.Replace(job, "[^A-Za-z0-9]+", "_"), true, () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); }); Graphics.Card = keep; }
         foreach (var l in gs) l.Sort(); tops.Sort(); double p95 = tops[(int)(tops.Count * 0.95)];
         if (job != "warmup") Console.WriteLine(string.Format(ci, "COST\t{0}\t{1:0.00}\t{2:0.0}\t{3:0}\t{4:0.00}\t{5:0.0}\t{6:0.0}\t{7:0}\t{8:0.00}\t{9:0}\t{10:0}\t{11}\t{12:0}\t{13}\t{14}\t{15}\t{16}\t{17}", job, ms[0] / frames, worst[0], gs[0][frames / 2], ms[1] / frames, p95, worst[1], gs[1][frames / 2], ms[2] / frames, gs[2][frames / 2], cs / frames, cm, ds / (double)frames, dm, maxFx, maxB, gs[1][(int)(frames * 0.95)], gs[1][frames - 1]));
       } catch (Exception e) { err = (e.InnerException ?? e).ToString(); }

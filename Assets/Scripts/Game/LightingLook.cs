@@ -141,7 +141,7 @@ namespace Arena
                 return;
             if (recording && !pvProject) recGlowFrom.Add(recVerts.Count);  // (a held frame replays it with the glow material: Juice.cs)
             SwitchToGlow(true);
-            var rings = lightRays > rayBudget || crowd > 0.5f ? HazeRings : FloorRings;  // (a busy frame: fewer bands)
+            var rings = !PvRounds && (lightRays > rayBudget || crowd > 0.5f) ? HazeRings : FloorRings;  // (a busy frame: fewer bands; the graphics card has them all for nothing: Views/Projection/CardDiscs.cs)
             float floorK = Pv3D ? TdFloorLightK : 1f;  // (Views/ThreeD/ThreeDLight.cs)
             for (int i = 0; i < lightFanN; i++)
                 DrawLightFan(lightFans[i], lightFanCol[i], lightFanA[i] * floorK, rings);
@@ -486,6 +486,8 @@ namespace Arena
         {
             int n = f.N;
             float reach = f.Reach;
+            if (PvLightFan(f, col, a, rings == FloorRings))
+                return;
             for (int i = 0; i < n; i++)
             {
                 int j = i + 1 == n ? 0 : i + 1;
