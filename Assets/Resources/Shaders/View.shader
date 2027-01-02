@@ -209,6 +209,36 @@ Shader "Hidden/ArenaView"
         return on;
     }
 
+    /// A flat ring (PvBand, CardDiscs.cs), d from its middle with its outer rim at 1, its inner at `inner`; how: how strong it is at the inner rim (2 and up: at the outer, less 2), the other being 1.
+    float4 Band(float4 c, float d, float inner, float how, float wide)
+    {
+        float2 rims = how > 1.5 ? float2(1, how - 2) : float2(how, 1);
+        c.a *= lerp(rims.x, rims.y, saturate((d - inner) / max(1e-4, 1 - inner))) * max(0, Within(d, 1, wide) - (inner > 0 ? Within(d, inner, wide) : 0));
+        return c;
+    }
+
+    /// A body's shadow (PvBodyShadow, CastShadows.cs), p from the oval's middle with its rim at 1: dark under the feet, 0.42 of 0.62 as dark at 0.643 (0.72 / 1.12) of the way out, then to nothing.
+    float4 BodyShadow(float4 c, float2 p)
+    {
+        const float ring = 0.642857, part = 0.677419;
+        const float2 feet = float2(-0.391156, 0);  // (0.3 of its length behind the middle: 0.69 / 1.764 of a radius)
+        float2 to = p - feet;
+        float a = max(1e-6, dot(to, to)), b = dot(feet, to), far1 = (sqrt(max(0, b * b - a * (dot(feet, feet) - ring * ring))) - b) / a, d = length(p);
+        c.a *= d < ring ? lerp(1, part, saturate(1 / max(1e-3, far1))) : part * saturate((1 - d) / (1 - ring));
+        return c;
+    }
+
+    /// A hexagon (PvHex, CardDiscs.cs), its corners at 1, the first to the right: filled, a thin line along its edge, halfway to white, `much` strong.
+    float4 Hex(float4 c, float2 p, float much, float wide)
+    {
+        const float flat0 = 0.8660254, line0 = 0.5 / 28;
+        p = abs(p);
+        float d = max(p.y, p.x * flat0 + p.y * 0.5);
+        c.a *= Within(d, flat0, wide);
+        Lay(c, lerp(c.rgb, 1, 0.5), much * (Within(d, flat0 + line0, wide) - Within(d, flat0 - line0, wide)));
+        return c;
+    }
+
     float4 Frag(Dot i) : SV_Target
     {
         float2 spot = i.at.xy / i.at.z;
@@ -219,6 +249,12 @@ Shader "Hidden/ArenaView"
             i.color = Shot(i.color.rgb, i.disc.xy, i.disc.z - 4, i.disc.w, i.at, px, wide);
         else if (i.disc.z > 0)
             i.color = Round(i.color, i.disc.xy, i.disc.zw, wide);
+        else if (i.disc.z < -3.5)
+            i.color = Hex(i.color, i.disc.xy, -4 - i.disc.z, wide);
+        else if (i.disc.z < -2.5)
+            i.color = BodyShadow(i.color, i.disc.xy);
+        else if (i.disc.z < -0.5)
+            i.color = Band(i.color, length(i.disc.xy), -1 - i.disc.z, i.disc.w, wide);
         #ifdef PV_ART
         float2 at = abs(i.art.xy);
         float4 art = tex2D(_PvArt, at), much = tex2D(_PvArt, at - float2(0, _PvArtCut.x));

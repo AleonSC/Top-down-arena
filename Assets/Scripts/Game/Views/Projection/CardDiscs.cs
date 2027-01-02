@@ -16,7 +16,21 @@ namespace Arena
         readonly List<Vector4> dsUv = new List<Vector4>(4096);  // ...where in it (1: its rim), how far out it turns, and how strong it is there (its middle: 1)
 
         /// Can the card round what's drawn next?
-        bool PvRounds => pvProject && pvGpu && pvCut == PvCut.None && !levelOn && !glClipOn;
+        bool PvRounds => PvRoundsTurned && !levelOn;
+        bool PvRoundsTurned => pvProject && pvGpu && pvCut == PvCut.None && !glClipOn;  // (or kept level over a turned body: a card's discs, PvCardDisc)
+
+        /// PvDisc on a body's card (an icon over a head): all of it has to be on the card's upright part, or on one side of it where it lies flat (PvPx).
+        bool PvCardDisc(V2 c, float r)
+        {
+            if (!PvRoundsTurned || pvMode != 1 || rlOn || r <= 0f)
+                return false;
+            V2 at = (levelOn ? levelAt + UnrotateView(c - levelAt) : c) - pvAnchor;
+            float far = at.Length + r * 1.5f, hl = Mathf.Sqrt(pvFwd.x * pvFwd.x + pvFwd.y * pvFwd.y), along = hl > 1e-4f ? (at.X * pvFwd.x + at.Y * pvFwd.y) / hl : 0f;
+            if (hl <= 1e-4f || far * far > pvReach2 || Mathf.Abs(Mathf.Abs(along) - pvBend) < r * 1.1f || Mathf.Abs(along) < pvBend && r > pvBend)
+                return false;
+            Vector3 o = Px(c);
+            return PvDiscAt(o, Px(new V2(c.X + r, c.Y)) - o, Px(new V2(c.X, c.Y + r)) - o, r, 1f, 1f);
+        }
 
         /// A disc of radius r round `c` in the colour set now, drawn where it would be: as strong as that in the middle, `midA` of it `mid` of the
         /// way out, then fading to nothing at the rim (mid 1: cut off there). False: not here, draw it as triangles.
@@ -30,7 +44,7 @@ namespace Arena
                 if (far * far > pvReach2)
                     return false;
             }
-            else if (pvMode != 0 && !(pvMode == PvAir && efFace) && !(pvMode == 5 && rlDiscOn))
+            else if (pvMode != 0 && pvMode != 3 && !(pvMode == PvAir && efFace) && !(pvMode == 5 && rlDiscOn))
                 return false;
             Vector3 o = Px(c);
             return PvDiscAt(o, Px(new V2(c.X + r, c.Y)) - o, Px(new V2(c.X, c.Y + r)) - o, r, mid, midA);
@@ -43,6 +57,49 @@ namespace Arena
                 return false;  // (right at the camera)
             float k = 1f + 1f / Mathf.Max(0.5f, r * pvFocal / o.z);  // (a pixel wider, for its soft edge)
             return PvSquare(o, x * k, y * k, k, mid, midA);
+        }
+
+        const float PvBandLook = -1f, PvBodyLook = -3f, PvHexLook = -4f;  // in a square's third number: a ring (its inner rim under that), a body's shadow, a hexagon (how strong its edge is under that)
+
+        /// A flat ring on the floor from r0 to r1 round `c`, `c0` at its inner rim running to `c1` at its outer: one colour, only its strength changes. False: not here, draw it as triangles.
+        bool PvBand(V2 c, float r0, float r1, Rgba c0, Rgba c1)
+        {
+            if (!PvRounds || pvMode != 0 && pvMode != 3 || rlOn || r1 <= 0f || c0.R != c1.R || c0.G != c1.G || c0.B != c1.B)
+                return false;
+            float most = Mathf.Max(c0.A, c1.A);
+            if (most <= 0f)
+                return true;
+            Vector3 o = Px(c);
+            if (o.z < 2f * r1 + 20f)
+                return false;  // (right at the camera)
+            SetColor(c1.WithAlpha(most));
+            float k = 1f + 1f / Mathf.Max(0.5f, r1 * pvFocal / o.z);
+            return PvSquare(o, (Px(new V2(c.X + r1, c.Y)) - o) * k, (Px(new V2(c.X, c.Y + r1)) - o) * k, k, PvBandLook - Mathf.Clamp01(r0 / r1), c1.A >= c0.A ? c0.A / most : 2f + c1.A / most);
+        }
+
+        /// A body's shadow (PvBodyShadow): an oval round `mid`, `along` and `across` out to where it's gone. False: as triangles.
+        bool PvBodyOval(V2 mid, V2 along, V2 across, Rgba dark)
+        {
+            if (!PvRounds || pvMode != 0 || rlOn)
+                return false;
+            Vector3 o = Px(mid);
+            if (o.z < 2f * along.Length + 20f)
+                return false;
+            SetColor(dark);
+            return PvSquare(o, Px(mid + along) - o, Px(mid + across) - o, 1f, PvBodyLook, 0f);
+        }
+
+        /// A hexagon on the floor, its corners r from `c` (the first to the right): filled, and a thin line along its edge (1 wide at r 28, halfway from the fill to white), `edge` strong. False: as triangles.
+        bool PvHex(V2 c, float r, Rgba fill, float edge)
+        {
+            if (!PvRounds || pvMode != 0 || rlOn)
+                return false;
+            Vector3 o = Px(c);
+            if (o.z < 2f * r + 20f)
+                return false;
+            SetColor(fill);
+            float k = 1.02f + 1f / Mathf.Max(0.5f, r * pvFocal / o.z);
+            return PvSquare(o, (Px(new V2(c.X + r, c.Y)) - o) * k, (Px(new V2(c.X, c.Y + r)) - o) * k, k, PvHexLook - Mathf.Clamp01(edge), 0f);
         }
 
         /// A square for the card to draw on, `x` and `y` its half sides: k there, and what it is (View.shader, Frag).

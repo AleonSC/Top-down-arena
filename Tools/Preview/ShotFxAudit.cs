@@ -127,7 +127,7 @@ static partial class Shot {
   /// Every effect's look measured as it draws: what it adds to the frame's triangles, on the floor or over it.
   static void FxFlatWrap() {
     var draws = typeof(ArenaApp).GetFields(f2 | BindingFlags.Static).First(k => k.Name == "fxDraws"); var d = (Array)draws.GetValue(app); if (d == null) { d = (Array)typeof(ArenaApp).GetMethod("BuildFxDraws", f2).Invoke(app, null); draws.SetValue(app, d); }
-    var V = (List<Vector3>)typeof(ArenaApp).GetField("pvV", f2).GetValue(app); var C = (List<Color>)typeof(ArenaApp).GetField("pvC", f2).GetValue(app);
+    var V = (PvList<Vector3>)typeof(ArenaApp).GetField("pvV", f2).GetValue(app); var C = (PvList<Color>)typeof(ArenaApp).GetField("pvC", f2).GetValue(app);
     Func<string, Vector3> vec = n => (Vector3)typeof(ArenaApp).GetField(n, f2).GetValue(app);
     for (int i = 0; i < d.Length; i++) {
       var was = (Delegate)d.GetValue(i); if (was == null) continue; string kind = ((FxKind)i).ToString();

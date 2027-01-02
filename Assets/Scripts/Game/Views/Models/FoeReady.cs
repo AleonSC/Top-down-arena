@@ -13,9 +13,10 @@ namespace Arena
         readonly Queue<string> foeWait = new Queue<string>();
         float foeLookAt = -99f;
 
-        /// The files a boss's fight also needs, beside the model of its own name: other models, and its moves (BossMoves.cs).
+        /// The files an enemy also needs, beside the model of its own name: what it throws, a boss's other models, and its moves (BossMoves.cs).
         static readonly Dictionary<EnemyType, string> FoeWith = new Dictionary<EnemyType, string>
         {
+            [EnemyType.Rioter] = ThrownFile,  // (its bottle: ShotModels.cs)
             [EnemyType.HiveQueen] = "QueenMoves HiveDrone HiveBomber HiveEgg",
             [EnemyType.ReaperOfDusk] = "ReaperMoves ReaperOfDawn DualReaper",
             [EnemyType.ReaperOfDawn] = "ReaperMoves ReaperOfDusk DualReaper",

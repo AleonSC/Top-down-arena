@@ -250,8 +250,8 @@ namespace Arena
                 const MeshUpdateFlags plain = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
                 mesh = pvMeshes.Next();
                 mesh.Clear();
-                mesh.SetVertices(pvV, 0, n);
-                mesh.SetColors(pvC, 0, n);
+                mesh.SetVertices(pvV.Items, 0, n);
+                mesh.SetColors(pvC.Items, 0, n);
                 mesh.SetUVs(0, pvLooks, 0, n);
                 PvSendArt(mesh, n);
                 mesh.SetIndexBufferParams(pvIxN, IndexFormat.UInt32);

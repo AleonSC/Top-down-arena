@@ -30,10 +30,26 @@ namespace Arena
             bool disc = ry > rx * 0.6f && RlDiscBegin(c), ball = ry > rx * 0.6f && EfDiscBegin(c, Mathf.Max(rx, ry), inner);  // (a shot or an effect in the 3D view: it faces the camera, Views/Models/ReliefShots.cs, EffectsAir.cs)
             V2 ax = V2.FromAngle(rot), ay = ax.Orthogonal();
             V2 prev = c + ax * rx;
+            bool plain = PlainShapes && pvProject;  // (a flame is hundreds of these: each corner and colour once, WorldRenderer.cs)
+            Vector3 mid = default(Vector3), was = default(Vector3);
+            Color hot = default(Color), cool = default(Color);
+            if (plain)
+            {
+                mid = Px(at); was = Px(prev);
+                SetColor(inner); hot = glCur;
+                SetColor(outer); cool = glCur;
+            }
             for (int i = 1; i <= segs; i++)
             {
                 float a = MathX.Tau * i / segs;
                 V2 next = c + ax * (Mathf.Cos(a) * rx) + ay * (Mathf.Sin(a) * ry);
+                if (plain)
+                {
+                    Vector3 now = Px(next);
+                    EfTriCam(mid, was, now, hot, cool, cool);
+                    was = now;
+                    continue;
+                }
                 VTri(at, inner, prev, outer, next, outer);
                 prev = next;
             }

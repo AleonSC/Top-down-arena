@@ -376,6 +376,7 @@ namespace Arena
                 foreach (var s in plan.Solids)
                     if (!s.Edge)
                         solids.Add(s);
+            int from = solids.Count, to = from + Walls().Length;  // (the world's own walls among them)
             solids.AddRange(Walls());
             solids.AddRange(Cover);
             d = new LayoutDef
@@ -397,13 +398,8 @@ namespace Arena
             // plan keeps its own, so its narrow doors still have corners to route through.
             var wps = new List<V2>();
             foreach (var p in Layouts.MakeWaypoints(d, Min, Max, DoorSpots(), 18f, true))
-            {
-                bool tight = false;
-                foreach (var w in Walls())
-                    tight |= Layouts.Inside(w, p, 24f);
-                if (!tight)
+                if (!Layouts.InWall(d, p, 24f, from, to))
                     wps.Add(p);
-            }
             PitSpots(wps, d);  // (round the pits too: steering walks round them, Pits.cs)
             foreach (var p in Bridges.Spots(Pits, Floors))  // (and either end of each bridge over one, Bridges.cs)
                 if (Array.TrueForAll(d.Solids, s => !Layouts.Inside(s, p, Layouts.TightClear)))

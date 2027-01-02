@@ -101,6 +101,7 @@ namespace Arena
                 Arc(c, r, width, col, segs, start, sweep);
         }
 
+        float arcLow = 1f;  // how much of their height rings keep: less round a crowd's enemies, down to none (CrowdTol, WorldRenderer.cs): a rim is some 250 corners, a flat ring 6
         bool arcFlat;  // what's drawn now keeps its rings flat on the floor (a sign painted on it)
 
         /// The 3D view: a thin ring (or a dash of one) that's drawn on the floor or flat on top of something stands there as a low rim. False: it stays flat, as a wide or
@@ -109,7 +110,7 @@ namespace Arena
         {
             if (arcFlat || pvMode != 0 && pvMode != 3)
                 return false;
-            float h = (2.5f + 1.6f * width) * Mathf.Clamp01((r - 10f) / 14f) * Mathf.Clamp01((8f - width) / 3f) * Mathf.Clamp01((col.A - 0.12f) / 0.38f);
+            float h = (2.5f + 1.6f * width) * Mathf.Clamp01((r - 10f) / 14f) * Mathf.Clamp01((8f - width) / 3f) * Mathf.Clamp01((col.A - 0.12f) / 0.38f) * arcLow;
             if (h < 0.5f)
                 return false;
             if (sweep < 0f) { start += sweep; sweep = -sweep; }

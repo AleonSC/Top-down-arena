@@ -34,6 +34,7 @@ static partial class Shot {
     if (card) { Gl.Batched = Resources.Shaders = true; ArenaApp.ViewGpu = ArenaApp.ViewPose = true; Graphics.Card = (m, from, n, at) => { draws++; int had; if (!sent.TryGetValue(m, out had) || had != m.Version) { sent[m] = m.Version; corners += m.V; } }; }
     var all = new System.Collections.Generic.List<double>(); var gars = new System.Collections.Generic.List<long>(); double simMs = 0; long cornersAll = 0, drawsAll = 0; double enemiesAll = 0;
     var sw = new Stopwatch(); double ms = 0, worst = 0; long verts = 0, alloc = 0, simAlloc = 0; int maxV = 0, maxP = 0, frames = 0, kills0 = 0;
+    var bin = new double[6];  // (PERFGPU: the last 2 s)
     Console.WriteLine("PERFRUN quick {0} wave {1}", g.Quick, g.Wave);
     for (int i = 0; i < secs * 60; i++) {
       bool idle = i < idleFor * 60;  // PERFIDLE=<s>: the bots stand still that long, so a crowd builds
@@ -52,7 +53,9 @@ static partial class Shot {
       if (card) {
         string fresh = ""; foreach (System.Collections.DictionaryEntry kv in (System.Collections.IDictionary)read) if (known.Add((string)kv.Key)) fresh += " " + kv.Key;
         if (fresh != "") Console.WriteLine("t {0:0.0}s {1:0.0} ms, first drawn:{2}", i / 60f, sw.Elapsed.TotalMilliseconds, fresh);
-        if (i >= 120) { all.Add(sw.Elapsed.TotalMilliseconds); gars.Add(da); cornersAll += corners; drawsAll += draws; enemiesAll += g.Enemies.Count; } corners = draws = 0;
+        if (i >= 120) { all.Add(sw.Elapsed.TotalMilliseconds); gars.Add(da); cornersAll += corners; drawsAll += draws; enemiesAll += g.Enemies.Count; } bin[0]++; bin[1] += sw.Elapsed.TotalMilliseconds; bin[2] = Math.Max(bin[2], sw.Elapsed.TotalMilliseconds); bin[3] += corners; bin[4] += draws; bin[5] += da;
+        if (i % 120 == 119) { Console.WriteLine("t {0,3:0}s wave {1} {2,-12} enemies {3,3} bullets {4,3} effects {5,3} zones {6,3} particles {7,4} | draw {8,5:0.0} ms avg {9,5:0.0} worst | {10,7:0} corners {11,4:0} draws | {12,7:0} B/frame", i / 60f, g.Wave, g.State, g.Enemies.Count, g.Bullets.Count, g.Effects.Count, g.Zones.Count, partN.GetValue(app), bin[1] / bin[0], bin[2], bin[3] / bin[0], bin[4] / bin[0], bin[5] / bin[0]); Array.Clear(bin, 0, bin.Length); }
+        corners = draws = 0;
       }
       int v = GL.Tris.Count / 6; verts += v; maxV = Math.Max(maxV, v); maxP = Math.Max(maxP, (int)partN.GetValue(app));
       if (trace) {

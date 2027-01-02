@@ -144,6 +144,17 @@ namespace Arena
             EfTriCam(EfCam(a), EfCam(b), EfCam(c), EfInk(EfLit(ca, n, shine)), EfInk(EfLit(cb, n, shine)), EfInk(EfLit(cc, n, shine)));
         }
 
+        /// Does the side with `cross` across it, through `a`, of a solid round `mid` face the camera? `n`: which way it faces.
+        bool EfFacing(Vector3 cross, Vector3 a, Vector3 mid, out Vector3 n)
+        {
+            n = cross;
+            float l = cross.magnitude;
+            if (l < 1e-4f)
+                return false;
+            n = Vector3.Dot(cross, a - mid) < 0f ? cross / -l : cross / l;
+            return Vector3.Dot(n, a - pvCam) <= 0f;
+        }
+
         void EfFacet(Vector3 a, Vector3 b, Vector3 c, Vector3 mid, Rgba col, float shine) => EfFacet(a, b, c, mid, col, col, col, shine);
 
         Rgba EfLit(Rgba col, Vector3 n, float shine)
@@ -170,14 +181,18 @@ namespace Arena
             Vector3 x = Vector3.Cross(ax, Mathf.Abs(ax.z) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 0f, 1f)).normalized, y = Vector3.Cross(ax, x), sh = foot + ax * (len * shoulder), mid = foot + ax * (len * 0.5f);
             Vector3 g = (foot + tip) * 0.5f;
             EfSolidAt(new V2(g.x, g.y));
-            for (int i = 0; i < sides; i++)
+            // (a frozen crowd is hundreds of these: each corner is put through the camera once, and each side's two halves lit as the one face they are)
+            Rgba top = col.Mix(Rgba.White, 0.4f);
+            Vector3 u = x * Mathf.Cos(0.4f) + y * Mathf.Sin(0.4f), p0 = foot + u * (half * root), q0 = sh + u * half, pc0 = EfCam(p0), qc0 = EfCam(q0), tipC = EfCam(tip);
+            for (int i = 1; i <= sides; i++)
             {
-                float a0 = MathX.Tau * i / sides + 0.4f, a1 = MathX.Tau * (i + 1) / sides + 0.4f;
-                Vector3 u = x * Mathf.Cos(a0) + y * Mathf.Sin(a0), v = x * Mathf.Cos(a1) + y * Mathf.Sin(a1);
-                Vector3 p0 = foot + u * (half * root), p1 = foot + v * (half * root), q0 = sh + u * half, q1 = sh + v * half;
-                EfFacet(p0, p1, q1, mid, low, low, col, shine);
-                EfFacet(p0, q1, q0, mid, low, col, col, shine);
-                EfFacet(q0, q1, tip, mid, col, col, col.Mix(Rgba.White, 0.4f), shine);
+                float a = MathX.Tau * i / sides + 0.4f;
+                Vector3 v = x * Mathf.Cos(a) + y * Mathf.Sin(a), p1 = foot + v * (half * root), q1 = sh + v * half, pc1 = EfCam(p1), qc1 = EfCam(q1);
+                if (EfFacing(Vector3.Cross(q1 - p0, q0 - p1), q0, mid, out Vector3 n))
+                    EfQuadCam(pc0, pc1, qc1, qc0, EfInk(EfLit(low, n, shine)), glCur, EfInk(EfLit(col, n, shine)), glCur);
+                if (EfFacing(Vector3.Cross(q1 - q0, tip - q0), q0, mid, out n))
+                    EfTriCam(qc0, qc1, tipC, EfInk(EfLit(col, n, shine)), glCur, EfInk(EfLit(top, n, shine)));
+                p0 = p1; q0 = q1; pc0 = pc1; qc0 = qc1;
             }
             EfSolidDone();
             return true;
@@ -392,7 +407,8 @@ namespace Arena
             Rgba low = EfShade(col, 0.72f);
             Color ink = EfInk(rim);
             V2 u = V2.FromAngle(a0), eye = new V2(pvCam.x, pvCam.y);
-            Vector3 t0 = EfCam(EfV(c + u * (r + thick * 0.5f), z1));
+            Vector3 t0 = EfCam(EfV(c + u * (r + thick * 0.5f), z1)), foot0 = default(Vector3), top0 = default(Vector3);
+            float had = -1f;  // (which side the last piece's corners were on: this one starts at them)
             for (int i = 0; i < segs; i++)
             {
                 V2 v = V2.FromAngle(a0 + sweep * (i + 1) / segs), n = (u + v).Normalized(), m = c + n * (r + thick * 0.5f);
@@ -402,7 +418,14 @@ namespace Arena
                 var face = new Vector3(outer ? n.X : -n.X, outer ? n.Y : -n.Y, 0f);
                 Color dark = EfInk(EfLit(low, face, 0.15f)), lit = EfInk(EfLit(col, face, 0.15f));
                 V2 p = c + u * w, q = c + v * w;
-                EfQuadCam(EfCam(EfV(p, z0)), EfCam(EfV(q, z0)), EfCam(EfV(q, z1)), EfCam(EfV(p, z1)), dark, dark, lit, lit);
+                if (had != w)
+                {
+                    foot0 = EfCam(EfV(p, z0));
+                    top0 = EfCam(EfV(p, z1));
+                }
+                Vector3 foot1 = EfCam(EfV(q, z0)), top1 = EfCam(EfV(q, z1));
+                EfQuadCam(foot0, foot1, top1, top0, dark, dark, lit, lit);
+                foot0 = foot1; top0 = top1; had = w;
                 V2 at = c + v * (r + thick * 0.5f);
                 Vector3 t1 = EfCam(EfV(at, z1)), up = EfAcross(EfV(at, z1) - EfV(c + u * (r + thick * 0.5f), z1)) * half;
                 EfQuadCam(t0 + up, t1 + up, t1 - up, t0 - up, ink, ink, ink, ink);

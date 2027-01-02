@@ -172,8 +172,8 @@ namespace Arena
             int n = pvV.Count - 3;
             for (int i = 0; i < 3; i++)
                 pvCutTri[i] = new PvHoleCorner { P = pvV[n + i], C = pvC[n + i] };
-            pvV.RemoveRange(n, 3);
-            pvC.RemoveRange(n, 3);
+            pvV.Drop(3);
+            pvC.Drop(3);
             pvCutArt = false;
             PvCutTri();
         }

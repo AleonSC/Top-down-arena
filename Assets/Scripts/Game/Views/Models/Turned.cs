@@ -59,7 +59,7 @@ namespace Arena
             var run = pvRuns[rlInkRun];
             run.From = from; run.To = pvV.Count / 3;
             pvRuns[rlInkRun] = run;
-            pvRuns.RemoveRange(runs, pvRuns.Count - runs);
+            pvRuns.Drop(pvRuns.Count - runs);
         }
 
         /// The last solid was a dark outline and this shape is its fill: the outline goes.

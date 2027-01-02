@@ -58,6 +58,8 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - A light with nothing in its way is one square too (`LightFan.Shadowed`).
    - A puff of dust is one square (`DustDisc`, Juice.cs; it was 126 corners, and a shove off a crowd throws up over a hundred). Thin strokes and the light round a bolt are one piece
      shaded across, not two halves (`EfStroke`, `EfThin`).
+   - So are a whole flat ring (`PvBand`), a body's shadow (`PvBodyOval`), a frost cell of the Glacial Tomb (`PvHex`) and a disc on a standing card (`PvCardDisc`).
+   - In a crowd the standing rings round enemies sink flat, from 30 to 55 enemies on screen (`arcLow`, `CrowdTol`): a flat one is 6 corners, a standing one hundreds.
    - Where a hole in the floor cuts them, or without the card, they are triangles as ever (`PvRounds`). A new kind of round shape: `PvDisc` where it would draw its fan.
 
    | Preview ms, drawing (Jan 2) | Before | After |

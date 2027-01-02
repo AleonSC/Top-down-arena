@@ -77,10 +77,10 @@ namespace Arena
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
         struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; public ArPiece Still; public int FloorFrom, FloorTo; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at; Still: a piece of wall kept on the card, its triangles there (ArenaStill.cs); FloorTo over FloorFrom: some of its floor (arStFloor)
-        readonly List<Vector3> pvV = new List<Vector3>(4096);
-        readonly List<Color> pvC = new List<Color>(4096);
+        readonly PvList<Vector3> pvV = new PvList<Vector3>(1 << 16);
+        readonly PvList<Color> pvC = new PvList<Color>(1 << 16);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
-        readonly List<PvRun> pvRuns = new List<PvRun>(512);
+        readonly PvList<PvRun> pvRuns = new PvList<PvRun>(2048);
         int pvGroup;
         float pvDepth;
         bool pvGlowNow;
@@ -565,8 +565,8 @@ namespace Arena
                 return;
             if (pvBad || pvMode == 2)  // (mode 2: your own body, whole. A quad's corners are worked out before its first triangle, so pvBad alone dropped only that one)
             {
-                pvV.RemoveRange(pvV.Count - 3, 3);
-                pvC.RemoveRange(pvC.Count - 3, 3);
+                pvV.Drop(3);
+                pvC.Drop(3);
                 pvBad = false;
                 return;
             }
@@ -578,14 +578,16 @@ namespace Arena
             pvGlowOf.Add(pvGlowNow);
             int tri = pvV.Count / 3 - 1;
             int n = pvRuns.Count;
-            if (n > 0 && pvRuns[n - 1].Group == pvGroup && pvRuns[n - 1].To == tri && pvRuns[n - 1].Still == null)
+            if (n > 0)
             {
-                var run = pvRuns[n - 1];
-                run.To = tri + 1;
-                pvRuns[n - 1] = run;
+                ref var last = ref pvRuns[n - 1];
+                if (last.Group == pvGroup && last.To == tri && last.Still == null)
+                {
+                    last.To = tri + 1;
+                    return;
+                }
             }
-            else
-                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
+            pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------
@@ -1073,15 +1075,21 @@ namespace Arena
                 s.x = cx + v.x / v.z * f + sx; s.y = cy + v.y / v.z * f + sy; s.z = 0f;
                 to[at + i] = s;
             }
-            pvC.CopyTo(from, Gl.Cols, at, n);
+            System.Array.Copy(pvC.Items, from, Gl.Cols, at, n);
             Gl.Take(n);
         }
 
         // --- Drawing the collected frame ---------------------------------------------------------------------------------
 
+        sealed class PvFarFirst : IComparer<PvRun>
+        {
+            public int Compare(PvRun x, PvRun y) => x.Depth != y.Depth ? y.Depth.CompareTo(x.Depth) : x.Seq.CompareTo(y.Seq);
+        }
+        static readonly PvFarFirst pvFarFirst = new PvFarFirst();
+
         void PvFlush()
         {
-            pvRuns.Sort((x, y) => x.Depth != y.Depth ? y.Depth.CompareTo(x.Depth) : x.Seq.CompareTo(y.Seq));
+            pvRuns.Sort(pvFarFirst);
             PvShow();
             if (recording)
                 pvHeld = true;  // (a hit-pause: the frames after it show this one again)

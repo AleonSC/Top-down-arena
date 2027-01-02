@@ -52,6 +52,18 @@ static partial class Program
             spots++;
             if (got.X == want.X && got.Y == want.Y) match++;
         }
+        int asked = 0, agree = 0, walled = 0;
+        for (int i = 0; i < 20000; i++)
+        {
+            V2 p = i % 2 == 0 ? anywhere() : d.Waypoints[rng.Next(d.Waypoints.Length)] + V2.FromAngle((float)rng.NextDouble() * 6.3f) * (float)rng.NextDouble() * 60f;
+            float pad = radii[i % radii.Length];
+            int from = i % 3 == 0 ? rng.Next(d.Solids.Length) : 0, to = i % 3 == 0 ? from + rng.Next(40) : int.MaxValue;
+            bool brute = d.Solids.Where((s, k) => k >= from && k < to).Any(s => Layouts.Inside(s, p, pad));
+            asked++;
+            if (Layouts.InWall(d, p, pad, from, to) == brute) agree++;
+            if (brute) walled++;
+        }
+        Check(agree == asked, "a spot is in a wall exactly when testing every wall says so (" + agree + "/" + asked + ", " + walled + " in one)");
         Check(match == spots, "clearing a spot of the walls lands where testing every wall does (" + match + "/" + spots + ")");
     }
 }
