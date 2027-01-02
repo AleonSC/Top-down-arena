@@ -32,7 +32,7 @@ Every other ability has a move of its own, for the whole body:
 | Juggernaut Suit | Arms out, a jolt as each plate lands, then a heavy squat |
 | Mend Pulse | Two thumps on the chest, a fist in the floor; if they stay, both arms thrown down as the loop closes (`HeartMoves.cs`) |
 | Adrenaline Shot | An injector flicked from each hand, the last into their own chest, arms thrown wide (`BoosterMoves.cs`) |
-| Deployable Medkit | The case slammed down, a pill dropped in and a duck for each, the giant one stuffed in with a boot; blown onto their back (`MortarMoves.cs`) |
+| Pill Mortar | The case slammed down, a pill dropped in and a duck for each, the giant one stuffed in with a boot; blown onto their back (`MortarMoves.cs`) |
 | Decoy Dummy | Crouched, its canister pressed to the floor, then a hop back (`WobblerMoves.cs`) |
 | Lifeline | Rally: an arm straight up, the hand circling |
 | Field Hospital | Points at it, then waves the team in |

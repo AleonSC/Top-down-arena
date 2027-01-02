@@ -223,7 +223,7 @@ namespace Arena
         static readonly Vector3[] SdThrowPlaces = { new Vector3(-8f, -11f, 41f), new Vector3(-8f, -11f, 41f), new Vector3(16f, -7f, 42f), new Vector3(21f, -1f, 30f), new Vector3(15f, 3f, 20f), new Vector3(14f, -1f, 22f) };
 
         /// Its abilities thrown by hand, and the ones called in.
-        static bool SdThrown(AbilityId a) => a == AbilityId.Airstrike || a == AbilityId.SupplyDrop || a == AbilityId.ArmorDrop || a == AbilityId.Medkit || a == AbilityId.DecoyDummy || a == AbilityId.DeployableCover;
+        static bool SdThrown(AbilityId a) => a == AbilityId.Airstrike || a == AbilityId.SupplyDrop || a == AbilityId.ArmorDrop || a == AbilityId.PillMortar || a == AbilityId.DecoyDummy || a == AbilityId.DeployableCover;
         static bool SdCalled(AbilityId a) => a == AbilityId.AttackHelicopter || a == AbilityId.OrbitalLaser || a == AbilityId.RocketDrop;
 
         /// The body of `p`, its newest ability seen (by its callout, as everyone's screen gets it).
@@ -236,7 +236,7 @@ namespace Arena
             if (cast != null && cast != b.Cast && cast.T < 0.15f)
             {
                 var a = (AbilityId)(int)cast.Pos2.Y;
-                bool own = (a == AbilityId.Bulldoze || a == AbilityId.DeployableCover || a == AbilityId.MendPulse || a == AbilityId.Adrenaline || a == AbilityId.Medkit || a == AbilityId.DecoyDummy)
+                bool own = (a == AbilityId.Bulldoze || a == AbilityId.DeployableCover || a == AbilityId.MendPulse || a == AbilityId.Adrenaline || a == AbilityId.PillMortar || a == AbilityId.DecoyDummy)
                     && fxOn && DzGun(p.Weapon.Id);  // (BulldozeMoves.cs, RampartMoves.cs, HealerSoldierMoves.cs)
                 var move = own ? null : SdMoveOf(a, cast);
                 if (SdThrown(a) && !own || SdCalled(a) || move != null)

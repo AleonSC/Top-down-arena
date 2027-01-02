@@ -5,7 +5,7 @@ using System.Reflection;
 using Arena;
 using UnityEngine;
 
-// HEALERCLIP=MendPulse|Medkit|Adrenaline|DecoyDummy: the Healer Soldier's ability played through the real game with its 3D look (Game/Views/Models/HealerSoldierMoves.cs),
+// HEALERCLIP=MendPulse|PillMortar|Adrenaline|DecoyDummy: the Healer Soldier's ability played through the real game with its 3D look (Game/Views/Models/HealerSoldierMoves.cs),
 // a .gpu file a frame for gpu.py: you at the middle, two hurt teammates, five grunts coming for you. medic.sh runs it and makes the sheet or the video.
 // HCAT the cast (0.3 s), HCFROM and HCTO (0.2, 2.6 s) the part kept, HCEVERY (frames), HCZOOM, HCX and HCY (px the camera is off you), HCMORE=<grunts more>, HCSOLO=1 no teammates,
 // HCWALK=<s> you walk off then, HCFIRE=<s> you shoot from then.

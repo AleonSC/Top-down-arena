@@ -46,7 +46,7 @@ static partial class Program
                 "saves that call the classes Mage and BloodMage (before the rename) load as the Elementalist and Hemomancer");
             // Code ids renamed to match the game's names (OldNames.cs, Docs/Glossary.md): old names still load.
             Check(OldNames.Enemy("Boss") == "Warden" && OldNames.Enemy("TwinA:20") == "ReaperOfDusk:20" && OldNames.Enemy("Grunt") == "Grunt"
-                && OldNames.Ability("BloodBoil") == "BloodBoil" && OldNames.Ability("Nova") == "Starburst" && OldNames.Ability("Grenade") == "Airstrike" && OldNames.Ability("Meteor") == "Meteor",
+                && OldNames.Ability("BloodBoil") == "BloodBoil" && OldNames.Ability("Nova") == "Starburst" && OldNames.Ability("Medkit") == "PillMortar" && OldNames.Ability("Grenade") == "Airstrike" && OldNames.Ability("Meteor") == "Meteor",
                 "old code names (Boss, TwinA, Nova, ...) map to the renamed ids, and a current id (BloodBoil) stays itself");
             Check(RunSave.WeaponSlotOf(Role.Healer, Kit.Soldier, "RepulsionCannon", 3) == 0 && OldNames.Weapon("Repulsion Cannon") == "Air Cannon" && OldNames.Weapon("Revolver") == "Revolver",
                 "a loadout saved with the Repulsion Cannon loads with the Air Cannon");

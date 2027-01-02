@@ -1,7 +1,7 @@
 namespace Arena
 {
-    /// The Healer Soldier's Mend Pulse, Deployable Medkit and Adrenaline Shot (Docs/HealerSoldierRework.md; the Decoy Dummy's: DecoyDummySoundBank.cs).
-    /// MendPulseThump, MedkitToss, AdrenalineThrow and AdrenalineShot are played by each game itself, timed to the look (UpdateHealerSoldierSounds); the
+    /// The Healer Soldier's Mend Pulse, Pill Mortar and Adrenaline Shot (Docs/HealerSoldierRework.md; the Decoy Dummy's: DecoyDummySoundBank.cs).
+    /// MendPulseThump, PillMortarToss, AdrenalineThrow and AdrenalineShot are played by each game itself, timed to the look (UpdateHealerSoldierSounds); the
     /// rest come with their effects.
     public partial class SoundBank
     {
@@ -34,7 +34,7 @@ namespace Arena
             Set(Sfx.MendPulseBeat, beat, 0.06f);
             Set(Sfx.MendPulseClose, close, 0.05f);
 
-            // Medkit: the case swung down and slammed, latches popping, the tube running out; each pill out of it with a hollow cork's pop; bursting, a crack of
+            // Pill Mortar: the case swung down and slammed, latches popping, the tube running out; each pill out of it with a hollow cork's pop; bursting, a crack of
             // plaster and a chime; the giant one's deep boom, and its burst.
             var toss = Finish(Mix(
                 Tone(0.17f, S, 400f, 900f, 0.3f, noise: 1f, lowpass: 0.2f, attack: 0.03f, decay: 1f),
@@ -63,11 +63,11 @@ namespace Arena
                 Crackle(0.45f, 60),
                 Delay(Partials(1f, 659f, 0.28f, new[] { 1f, 1.26f, 1.5f, 2f }, new[] { 1f, 0.8f, 0.7f, 0.4f }, new[] { 1f, 0.9f, 0.8f, 0.6f }, 0.01f), 0.03f),
                 Delay(Plips(0.5f, 9, 0.2f, 900f, 2000f), 0.06f)), 0.3f), 0.85f);
-            Set(Sfx.MedkitToss, toss, 0.05f);
-            Set(Sfx.MedkitFire, fire, 0.05f);
-            Set(Sfx.MedkitPop, popped, 0.05f);
-            Set(Sfx.MedkitFireBig, fireBig, 0.05f);
-            Set(Sfx.MedkitBurst, burst, 0.05f);
+            Set(Sfx.PillMortarToss, toss, 0.05f);
+            Set(Sfx.PillMortarFire, fire, 0.05f);
+            Set(Sfx.PillMortarPop, popped, 0.05f);
+            Set(Sfx.PillMortarFireBig, fireBig, 0.05f);
+            Set(Sfx.PillMortarBurst, burst, 0.05f);
 
             // Adrenaline Shot: injectors flicked through the air; one going in: its click and hiss, two racing heartbeats, a rising whine.
             var flick = Finish(Mix(
@@ -83,8 +83,8 @@ namespace Arena
             Set(Sfx.AdrenalineThrow, flick, 0.05f);
             Set(Sfx.AdrenalineShot, adren, 0.1f);
 
-            Jitter(0.06f, Sfx.MendPulseThump, Sfx.MendPulseWave, Sfx.MedkitToss, Sfx.MedkitFire, Sfx.MedkitPop, Sfx.MedkitBurst, Sfx.AdrenalineThrow, Sfx.AdrenalineShot);
-            Jitter(0.02f, Sfx.MendPulseBeat, Sfx.MendPulseClose, Sfx.MedkitFireBig);
+            Jitter(0.06f, Sfx.MendPulseThump, Sfx.MendPulseWave, Sfx.PillMortarToss, Sfx.PillMortarFire, Sfx.PillMortarPop, Sfx.PillMortarBurst, Sfx.AdrenalineThrow, Sfx.AdrenalineShot);
+            Jitter(0.02f, Sfx.MendPulseBeat, Sfx.MendPulseClose, Sfx.PillMortarFireBig);
         }
     }
 }

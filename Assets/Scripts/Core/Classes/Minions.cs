@@ -835,9 +835,9 @@ namespace Arena
                     TickMendPulse(z);  // MendPulse.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.Medkit)
+                if (z.Kind == ZoneKind.PillMortar)
                 {
-                    TickMedkit(z, dt);  // Medkit.cs
+                    TickPillMortar(z, dt);  // PillMortar.cs
                     continue;  // (not a circle: nothing below applies)
                 }
                 if (z.Kind == ZoneKind.DecoyDummy)

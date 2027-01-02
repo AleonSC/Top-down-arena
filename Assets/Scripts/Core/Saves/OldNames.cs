@@ -18,7 +18,7 @@ namespace Arena
             { "BattleFury", "CaltropRun" }, { "CaughtSteel", "CaltropRun" }, { "BladeTempest", "Drawbridge" }, { "Lunge", "Gauntlet" }, { "Whirlwind", "BladedDive" },
             { "IronBody", "CeremonialArmor" }, { "ArcaneAegis", "Aeroaegis" }, { "Sanctify", "LumenWard" }, { "GuardianSpirit", "ForcePact" },
             { "BulletStorm", "DeployableTurret" }, { "ArtilleryAssault", "DeployableTurret" }, { "BloodRite", "VeinTithe" }, { "CrimsonPact", "BloodWall" },
-            { "KineticWall", "GaleWall" }, { "FrenzyPact", "BloodDebt" }, { "HemoNova", "VeinRush" }, { "SiphonField", "BloodFreeze" }, { "CrimsonApotheosis", "CrimsonHarvest" },
+            { "KineticWall", "GaleWall" }, { "FrenzyPact", "BloodDebt" }, { "HemoNova", "VeinRush" }, { "SiphonField", "BloodFreeze" }, { "CrimsonApotheosis", "CrimsonHarvest" }, { "Medkit", "PillMortar" },
         };
 
         static readonly Dictionary<string, string> Upgrades = new Dictionary<string, string>

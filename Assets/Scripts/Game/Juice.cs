@@ -557,7 +557,7 @@ namespace Arena
             UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
             UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's canister, squeaks, pop and deflate
             UpdateCardSounds();  // CardPlainMoves.cs: Red Hot's strikes, Encore's doubles, the ribs shutting, ...
-            UpdateHealerSoldierSounds();  // HealerSoldierMoves.cs: Mend Pulse's thumps, the Medkit's slam, the Adrenaline Shot's injectors
+            UpdateHealerSoldierSounds();  // HealerSoldierMoves.cs: Mend Pulse's thumps, the Pill Mortar's slam, the Adrenaline Shot's injectors
             UpdateConduitWebLook(dt);  // ConduitWebLook.cs: each wired enemy's heat and sparks
             UpdateStaticShockLook(dt);  // StaticShockLook.cs: sparks off wired enemies and the Arc Cannon, Overcharge trails
 

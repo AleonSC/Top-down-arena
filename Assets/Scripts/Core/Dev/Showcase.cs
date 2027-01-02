@@ -284,7 +284,7 @@ namespace Arena
                 rodShotT = 0.2f;
             if (aimTicks > 0 && demoAbility && (how.Cast != null || aimsAlly))
             {
-                input.AimAt = (how.Cast != null ? how.Cast(Game, me, since) : null) ?? Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Medkit, Healing Rain...), alternating
+                input.AimAt = (how.Cast != null ? how.Cast(Game, me, since) : null) ?? Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Pill Mortar, Healing Rain...), alternating
                 aimTicks--;
             }
             if (Game.InGreatStar(me))

@@ -648,11 +648,6 @@ namespace Arena
         MartyrRevive,
         MartyrWard,
         MartyrWardBreak,
-        MedkitBurst,
-        MedkitFire,
-        MedkitFireBig,
-        MedkitPop,
-        MedkitToss,
         MedPylonDeploy,  // Med Pylon (ArcanistAbilitySoundBank.cs): the pylon planted, and its beam locking onto a teammate.
         MedPylonLock,
         MendingWebSpin,
@@ -770,6 +765,11 @@ namespace Arena
         Pickup,
         PickupBig,
         PilgrimsStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
+        PillMortarBurst,
+        PillMortarFire,
+        PillMortarFireBig,
+        PillMortarPop,
+        PillMortarToss,
         PistolWhipSwing,
         PitFall,  // Pits (PitSoundBank.cs): a body falling into a pit (a whoosh down and a far-off thud), sent with FxKind.PitFall
         PitLand,  // ...your own landing back on safe ground (local)

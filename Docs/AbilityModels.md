@@ -222,7 +222,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Roar | Tank | effect | - |
 | Adrenaline Shot | Healer | effect | - |
 | Decoy Dummy | Healer | built in code | `DecoyDummy` |
-| Deployable Medkit | Healer | flat drawing | `Gadgets` |
+| Pill Mortar | Healer | flat drawing | `Gadgets` |
 | Field Hospital (ult) | Healer | flat drawing | `Shrine` (its shrine; the cell is light) |
 | Rescue Hounds (ult) | Healer | new | `RescueHound` |
 | Lifeline (ult) | Healer | effect | - |

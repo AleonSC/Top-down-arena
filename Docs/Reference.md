@@ -200,7 +200,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Turret | Tank | card | 20 s | - | Two turrets, one each side. | A turret on four legs keeps at your side and shoots for a while. |
 | Mend Pulse | Healer | 1st, choice 1 | 10 s | - | As it closes, it also erases enemy bullets inside. | A heartbeat line runs round you: each beat heals an ally or hits an enemy. When it closes, it heals everyone inside and revives the downed. |
 | Adrenaline Shot | Healer | 1st, choice 2 | 14 s | - | Reaches allies within 400 px, and lasts 2 s longer. | A shot for you and a dart for every ally near: you all run faster, shoot faster and take less damage. |
-| Deployable Medkit | Healer | 1st, choice 3 | 14 s | - | Fires 5 pills before the giant one. | The case opens into a mortar. It fires pills that heal allies, pick up the downed or hit enemies, then a giant one at your cursor. |
+| Pill Mortar | Healer | 1st, choice 3 | 14 s | - | Fires 5 pills before the giant one. | The case opens into a mortar. It fires pills that heal allies, pick up the downed or hit enemies, then a giant one at your cursor. |
 | Lifeline | Healer | ultimate | 90 s | - | Everyone also gets 4 s of Overdrive. | Revive and fully heal the whole party, with brief invulnerability. |
 | Field Hospital | Healer | ultimate | 150 s | - | 8 orbs, one back every 3 s. | Open a hospital cell behind a door: a shrine, healing orbs and a laser gate for a minute. |
 | Supply Drop | Healer | ultimate | 110 s | - | The zone lasts 18 s and packs heal 40. | Call in a crate that hits enemies where it lands, then opens: faster cooldowns, shooting and movement inside, and health packs. |

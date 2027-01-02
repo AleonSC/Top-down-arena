@@ -11,7 +11,7 @@ static partial class Program
     {
         AbilityId.ArcaneTether, AbilityId.BloodGift, AbilityId.BlossomStorm, AbilityId.ChakraReserves, AbilityId.ChaliceOfLife, AbilityId.Consecrate,
         AbilityId.FieldHospital, AbilityId.GuardiansOath, AbilityId.HealingDash, AbilityId.HealingRain, AbilityId.HeartOfTheSwarm,
-        AbilityId.LayOnHands, AbilityId.Lifeline, AbilityId.LumenWard, AbilityId.Martyr, AbilityId.MedPylon, AbilityId.Medkit,
+        AbilityId.LayOnHands, AbilityId.Lifeline, AbilityId.LumenWard, AbilityId.Martyr, AbilityId.MedPylon, AbilityId.PillMortar,
         AbilityId.PilgrimsStandard, AbilityId.SafeRoom, AbilityId.Sanctum, AbilityId.SanctumGlass, AbilityId.SanguineRain,
         AbilityId.ShadowCloneMedics, AbilityId.SleepyCat, AbilityId.SpiritWard, AbilityId.Substitution, AbilityId.WorldTree,
     };

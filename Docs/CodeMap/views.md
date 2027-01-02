@@ -105,7 +105,7 @@
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP: the tank Hemomancer's Sacrificial Ritual with a new look two ways: the Crimson Reaper and the Heartless, and `today` · Docs/SacrificialRitualRework.md
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
 - `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
-- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
+- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Pill Mortar's `crab`, `pills`, `volley`
 - `Tools/Preview/ShotHealDecoy.cs`: MOCKUP: Decoy Dummy's `tubeman`, `swell`, `surprise`
 - `Tools/Preview/ShotHealSimple.cs`: MOCKUP: the second, simpler round: Adrenaline Shot's `boosters`, `heartbeat`, `mainline` and Decoy Dummy's `popup`, `siren`
 - `Tools/Preview/ShotThugClip.cs`, `Tools/Preview/thugclip.sh`: the Thug fighting by the game's own rules in the 3D view: `toss`, `rush`

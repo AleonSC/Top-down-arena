@@ -123,7 +123,7 @@
 - `Game/GunWeaponSoundBank.cs`: the guns' own shots, replacing shared gunshots and borrowed cues · Docs/WeaponSounds.md
 - `Game/CompanionSoundBank.cs`: each weapon companion's arrival sound, played by the host as it appears
 - `Game/SoldierAbilitySoundBank.cs`: the Soldier's ability and ultimate sounds · Docs/AbilitySounds.md
-- `Game/HealerSoldierSoundBank.cs`: the sounds of the Healer Soldier's Mend Pulse, Deployable Medkit and Adrenaline Shot
+- `Game/HealerSoldierSoundBank.cs`: the sounds of the Healer Soldier's Mend Pulse, Pill Mortar and Adrenaline Shot
 - `Game/KnightAbilitySoundBank.cs`: the Knight's ability and ultimate sounds · Docs/AbilitySounds.md
 - `Game/ElementalistAbilitySoundBank.cs`: the Elementalist's ability and ultimate sounds · Docs/AbilitySounds.md
 - `Game/SummonerAbilitySoundBank.cs`: the Summoner's ability and ultimate sounds · Docs/AbilitySounds.md
