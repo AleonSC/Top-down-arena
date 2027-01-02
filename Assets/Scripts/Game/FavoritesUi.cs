@@ -88,7 +88,7 @@ namespace Arena
         {
             var col = (Defs.Get(f.Role).Color).ToColor();
             bool on = f.Matches(me);
-            bool locked = f.Role == Role.Wildcard && !WildcardOpen;
+            bool locked = f.Role == Role.Wildcard && !WildcardOpen || Favorites.UsesHidden(f);
             DkKey(c, "", on, calm, accent: col, enabled: false);
             Ui.Fill(new Rect(c.x, c.y, 3f, c.height), col.WithAlpha(0.85f));
             float isz = Mathf.Min(40f, c.height - 20f);
@@ -194,12 +194,12 @@ namespace Arena
         }
 
         /// A new lobby (Host or Join) starts with the default saved loadout: its picks seed the lobby's own choices and its
-        /// perks are equipped. Skipped while it's a Wildcard and Wildcard is still locked.
+        /// perks are equipped. Skipped while it's a Wildcard and Wildcard is still locked, or uses a hidden class.
         void ApplyDefaultFavorite()
         {
             var prof = session.Game.Profile;
             var f = Favorites.Default(prof);
-            if (f == null || (f.Role == Role.Wildcard && !WildcardOpen))
+            if (f == null || (f.Role == Role.Wildcard && !WildcardOpen) || Favorites.UsesHidden(f))
                 return;
             hostRole = f.Role;
             joinRole = f.Role;

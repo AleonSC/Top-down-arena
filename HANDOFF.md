@@ -12,7 +12,7 @@ code, the code wins: fix it here. CI keeps this page under 30 KB: a new feature 
 - **What:** a 1-3 player **co-op top-down bullet hell** made in **Unity 6** (`6000.6.7f1`, Unity 6.6; built-in render
   pipeline). The owner plays it with a friend over **Tailscale** (one hosts, the other joins by IP).
 - **Players** pick a **role** (Tank, Healer, DPS) × **class/kit** (Soldier, Elementalist, Summoner, Knight, Ninja, Engineer,
-  Hemomancer, Arcanist; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
+  Hemomancer, Arcanist; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`) (the Engineer and Arcanist are hidden for now: `KitDef.Hidden`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
   cards add 2nd, 3rd or 4th abilities. Abilities level up with use (**mastery** 1-5, capstone at 5). **Perks** (unlocked by
   winning a Boss Hunt; one per boss at least, e.g. Riot Gear, Death's Door: `Perks.cs`, `BossPerks.cs`) are equipped in the lobby.
 - **The ten bosses, in Campaign order:** Warden, Hive Queen, Twin Reapers, Singularity, Colossus, Duelist, Lich,
