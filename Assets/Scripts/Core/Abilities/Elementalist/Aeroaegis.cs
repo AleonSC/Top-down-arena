@@ -5,7 +5,7 @@ namespace Arena
     /// The Elementalist tank's Aeroaegis (once Arcane Aegis): a small wind vortex around the player the caster's cursor is
     /// nearest to (the caster too). Enemies can't walk into it, they are pressed out to its rim and swept round it; bullets
     /// that touch it are still reflected (Combat.cs). Player.AegisT is replicated, so every screen draws it on the right
-    /// player (Game/AeroaegisLook.cs, Docs/Mockups/aeroaegis.html, look B "Gust shell").
+    /// player (Docs/AeroaegisRework.md: Game/AeroaegisFxLook.cs in the 3D view, else Game/AeroaegisLook.cs).
     public partial class Game
     {
         /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
@@ -24,6 +24,7 @@ namespace Arena
         const float AegisTime = 3f, AegisTimeMastered = 4.5f;
         const float AegisCapacity = 300f;  // the damage that breaks it
         public const float AegisRadius = 56f;
+        const float AegisWhirlEvery = 0.5f;  // the storm's sound, spaced so its 0.75 s takes run together
         const float AegisSweep = 2.4f;  // radians a second an enemy slides round the rim
 
         /// Who the vortex goes to: the standing player nearest `cursor`, the caster if no one else is closer.
@@ -77,7 +78,36 @@ namespace Arena
             ward.AegisHp = AegisCapacity * pw;
             ward.AegisReflectMult = pw * (cap ? 2f : 1f) * (1f + s.AegisReflectBonus);
             KeepOutOfAegis(0f);  // enemies already inside are put out at the rim
-            BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.AeroaegisCast);
+            BroadcastFx(FxKind.AeroaegisCast, ward.Pos, new V2(ward.Id + (cap ? 0.5f : 0f), ward.AegisT), AegisInk, AegisRadius + 70f, 0.5f, Sfx.AeroaegisCast);
+            HeldCue(ward, Sfx.AeroaegisWhirl, AegisWhirlEvery, silent: true);
+        }
+
+        static readonly Rgba AegisInk = new Rgba(0.84f, 1f, 0.97f);
+
+        /// Host, each step: its time runs, with its roar, and it lifts off.
+        void TickAegis(Player p, float dt)
+        {
+            if (p.AegisT <= 0f)
+                return;
+            p.AegisT = Math.Max(0f, p.AegisT - dt);
+            if (p.Downed)
+                return;
+            if (p.AegisT > 0f)
+                HeldCue(p, Sfx.AeroaegisWhirl, AegisWhirlEvery);
+            else
+                BroadcastSound(Sfx.AeroaegisLift);
+        }
+
+        /// A shot met p's storm (Combat.cs): it goes straight back, and wears the storm down.
+        void AegisTurns(Player p, Bullet b)
+        {
+            reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id, Dmg = p.AegisReflectMult, Kind = Defs.ArcaneShot });
+            BroadcastFx(FxKind.AeroaegisTurn, b.Pos, new V2(p.Id, (-b.Vel).Angle), AegisInk, p.AegisReflectMult, 0.3f, Sfx.AeroaegisTurn);
+            p.AegisHp -= BlockerWear(b);
+            if (p.AegisHp > 0f)
+                return;
+            p.AegisT = 0f;
+            BroadcastSound(Sfx.AeroaegisLift);
         }
     }
 }

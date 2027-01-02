@@ -388,6 +388,7 @@ namespace Arena
             ThdFloor();              // Lightning Rod's light and burns (Views/Models/Thunderhead.cs)
             CrpFloor();              // Sacrificial Ritual's star and its ring of time (Views/Models/CrimsonReaper.cs)
             BshFloor();              // the Blood Shell's wet ring and arteries (BloodShellFxLook.cs)
+            HcFloor();               // Aeroaegis's edge, the air sweeping round in it and its time left (AeroaegisFxLook.cs)
             VbFloor();               // the Blood Blast's pools, grooves and the ripples it sends out (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
@@ -816,7 +817,7 @@ namespace Arena
                 DrawAdrenaline(p, t);  // a gold ring (AdrenalineLook.cs; its fire: BoosterMoves.cs)
                 EfEnd();
             }
-            if (p.AegisT > 0f)  // Aeroaegis: the gust shell (AeroaegisLook.cs)
+            if (p.AegisT > 0f && !HcOn)  // Aeroaegis: the gust shell (AeroaegisLook.cs; in the 3D view: AeroaegisFxLook.cs)
                 DrawAeroaegis(p, t);
             if (p.WardT > 0f && !p.Downed)  // Martyr's ward: a halo of twelve beads, one a second (MartyrLook.cs)
             {

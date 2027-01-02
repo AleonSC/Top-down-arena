@@ -23,7 +23,7 @@ Bullet Rain, Starburst, Turret, Shadow Step, Vanish, Blade Fan, Death Lotus.
   Chalice of Life [U], Consecrate, Drawbridge [U], Gauntlet, Guardian's Oath, Hallowed Blade [U], Last Stand [U], Lay on
   Hands, Shield Wall. B Ballista [U] (ShotCannon, CoverBreak), Excalibur [U] (Light*, SiegeBell), Holy Lance Rain [U]
   (LanceImpactSfx), Sanctum Glass (FrostShatter), Trojan Horse [U] (Cover*, ShotBow).
-- **Elementalist**: G Aeroaegis, Blizzard, Flame Wall, Frost Nova, Healing Rain, Lumen Ward, Meteor, Tsunami, Flash
+- **Elementalist**: G Aeroaegis (now its storm's four: Cast, Whirl, Turn, Lift), Blizzard, Flame Wall, Frost Nova, Healing Rain, Lumen Ward, Meteor, Tsunami, Flash
   Fire [U], Glacial Tomb [U], Lightning Rod [U], Living Bolt [U], Static Bubble [U], Conduit Web [U], Sanctum [U], Eye of
   Calm [U], Vortex [U], Stone Colossus [U]. B Gust Gate (DodgeSwish, GaleCast), Rock Gloves [U] (KnuckleImpact, Stone*).
 - **Summoner**: G Alpha Call, Bat Swarm, Earthquake, Force Pact, Golem Wall, Hydra, Land Shark, Mending Web, Phoenix,
