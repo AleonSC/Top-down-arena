@@ -214,6 +214,7 @@ namespace Arena
             Vector3 hr = Vector3.zero, hl = Vector3.zero;
             int arms = 0;
             CmPalms(p);  // (SpellMoves.cs)
+            WpFists(p);
             var cg = CgOf(p);  // (SharedCasts.cs)
             var cgRoot = cg != null ? CgRoot(cg) : BmBone.Root;
             bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
@@ -370,6 +371,22 @@ namespace Arena
             mO = k.O; mDir = k.Dir; mSide = k.Side; mU = k.U; mAlpha = k.Alpha; mWhite = k.White; mTintA = k.TintA;
         }
 
+        /// What was just drawn by itself, `far` long, is beside a player (it leaves the hand, or comes back to it): they share a slice of the depth, so each
+        /// hides only what of the other is behind it. By the floor under them alone, one would cover all of the other.
+        void WpBeside(V2 at, float z, float far)
+        {
+            if (!gmPose || z > 140f)
+                return;
+            float near = Mathf.Min(far, 60f) + 30f;
+            foreach (var p in game.Players.Values)
+                if (p.Disp.DistanceTo(at) < near && wpBodies.TryGetValue(p.Id, out var b) && DrawnFrame - b.Frame <= 1)
+                {
+                    near = p.Disp.DistanceTo(at);
+                    pvJoin = p.Id + 1;
+                    pvDepth = (p.Disp.X - pvCam.x) * pvFwd.x + (p.Disp.Y - pvCam.y) * pvFwd.y;
+                }
+        }
+
         int wpLoose, wpLooseFrame = -1;
 
         /// A weapon by itself at `at`, `z` px off the floor, pointing along `ang`: thrown, or lying there. False: draw it as before.
@@ -396,7 +413,9 @@ namespace Arena
                 w.Hot = moreHot ?? w.Hot;
                 WpDraw(w, up, x, px / mU);
             }
+            WpBeside(at, z, WpReachOf(g) * px);
             MsEnd(MsHeroIds - 4000000 - wpLoose++, ang, 0);
+            pvJoin = 0;
             WpEnd(keep);
             wpTint = Rgba.White; wpHot = default(Rgba); wpFlap = 0f;
             return true;

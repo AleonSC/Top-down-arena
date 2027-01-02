@@ -113,9 +113,9 @@ def sabre():
 
 def quarterstaff():
     # the shaft from its butt at 0 to 149 (the lantern's neck), the lantern round 0
-    s = shaft(0, 149, 1.95, IRON, (), BLADE, 10); s.add(turned([(-12, 0.08, BLADE), (-5, 1.7), (-0.6, 2.7, IRONDK), (2, 2.8), (2.8, 2.0)], 10))
-    for x in (38, 58, 78, 98, 118, 138): s.add(turned([(x - 1.6, 2.0, GILT if x in (98, 138) else BLADEDK), (x - 1.2, 2.75), (x + 1.2, 2.75), (x + 1.6, 2.0)], 10))
-    s.add(grip(3.5, 36, 2.1, turns=10, over=1.95), grip(60, 76, 2.1, turns=5, over=1.95))
+    s = shaft(0, 149, 1.6, IRON, (), BLADE, 10); s.add(turned([(-12, 0.08, BLADE), (-5, 1.7), (-0.6, 2.7, IRONDK), (2, 2.8), (2.8, 2.0)], 10))
+    for x in (38, 58, 78, 98, 118, 138): s.add(turned([(x - 1.6, 1.65, GILT if x in (98, 138) else BLADEDK), (x - 1.2, 2.4), (x + 1.2, 2.4), (x + 1.6, 1.65)], 10))
+    s.add(grip(3.5, 36, 1.7, turns=10, over=1.6), grip(60, 76, 1.7, turns=5, over=1.6))
     q = turned([(-11.5, 1.9, GILTDK), (-10.4, 3.0), (-9.4, 6.6, GILT), (-8.2, 7.2), (-7.4, 6.8), (-7.2, 2.0)], 12); q.add(turned([(7.2, 2.0, GILT), (7.4, 6.8), (8.2, 7.2), (9.6, 5.6), (12.0, 2.4), (14.2, 1.2), (17.0, 0.08)], 12))
     for a in ang(6): d = np.array([0, math.cos(a), math.sin(a)]); q.add(tube([d * 6.5 - (7.6, 0, 0), d * 8.6 - (3, 0, 0), d * 8.6 + (3, 0, 0), d * 6.5 + (7.6, 0, 0)], 0.62, STEEL, 5), ball(d * 8.9, 0.95, GILT, 7, 5))
     q.add(hoop((0, 0, 0), AX, 8.5, 0.4, STEEL, 18, 5)); o = [(-6.4, 0.3), (-2.6, 3.6), (2.2, 3.9), (6.4, 0.3)]

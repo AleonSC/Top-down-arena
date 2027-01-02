@@ -54,7 +54,7 @@ namespace Arena
             new Move { Id = CnMove.ReturnSweep, Name = "Return Sweep", Len = 0.42f, Dmg = 18f, Heal = 4f, HealAt = 0.2f, HealR = 140f, SmokeAt = 0.3f, StepAt = 0.1f, StepTime = 0.14f, StepIn = 5f, Sound = Sfx.CenserSweep2,
                 From = 0.11f, To = 0.3f, Reach = 104f, Push = 9f,
                 Head = ".1 -128 54 20,.16 -66 84 22,.2 -4 90 26,.25 72 88 34,.33 114 62 44,.42 122 50 34",
-                Body = "h .1 4 -13 27,.16 16 -4 28,.2 20 5 31,.25 15 13 35,.42 5 17 36|l .1 2 -13 2,.2 10 -13 4,.42 15 -9 8|y .1 -52,.17 -6,.25 40,.42 46|w .1 -34,.25 30,.42 28"
+                Body = "h .1 4 -13 27,.16 16 -4 28,.2 20 5 31,.25 15 13 35,.42 5 17 36|l .1 -2 -17 0,.2 2 -18 2,.42 15 -9 8|y .1 -52,.17 -6,.25 40,.42 46|w .1 -34,.25 30,.42 28"
                     + "|c .1 9,.17 6,.25 1,.42 3|n .1 20,.25 2,.42 2|s .1 -8,.25 9,.42 5|R .1 12 8 0,.22 -8 9 0|L .1 -7 -8 4,.19 14 -7 0" },
             new Move { Id = CnMove.RisingSwing, Name = "Rising Swing", Len = 0.52f, Dmg = 22f, Heal = 5f, HealAt = 0.22f, HealR = 140f, SmokeAt = 0.24f, StepAt = 0.13f, StepTime = 0.1f, StepIn = 8f, Sound = Sfx.CenserRise,
                 From = 0.2f, To = 0.2f, Half = 62f, Reach = 112f, Push = 12f, Up = 48f, Stun = 0.8f,
