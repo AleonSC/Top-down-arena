@@ -58,7 +58,7 @@ static partial class Shot {
 
 namespace Arena
 {
-    public static partial class BlastMocks
+    public static partial class BlastMocks  // (ShotTotemMock.cs adds the Blood Totem's, ShotWallMock.cs the Blood Wall's)
     {
         /// A move: its body's keys from its own start (KatanaMoves.cs's letters; no keys at 0: it begins from wherever the last one left it), s until the next may take over,
         /// whether it's an Alt, and what it does.
@@ -213,16 +213,16 @@ namespace Arena
         public static bool Stunned(int k, float t) { foreach (var s in stun) if ((int)s.x == k && t >= s.y && t < s.z) return true; return false; }
         public static string Say(float t) { string s = ""; foreach (var k in said) if (t >= k.Key) s = k.Value; return s; }
         /// How many drops circle an enemy: one a move that has hit it.
-        public static int Stacks(int k, float t) { if (wall) return 0; if (spent.TryGetValue(k, out float gone) && t >= gone) return 0; int n = held; float last = -9f; foreach (var l in landed.Where(l => (int)l.x == k).OrderBy(l => l.y)) if (l.y <= t && l.y - last > 0.3f) { n++; last = l.y; } return Mathf.Min(10, n); }
+        public static int Stacks(int k, float t) { if (wall || totem) return 0; if (spent.TryGetValue(k, out float gone) && t >= gone) return 0; int n = held; float last = -9f; foreach (var l in landed.Where(l => (int)l.x == k).OrderBy(l => l.y)) if (l.y <= t && l.y - last > 0.3f) { n++; last = l.y; } return Mathf.Min(10, n); }
         /// The camera keeps up with him, a little late.
         public static float Eye(float t) { if (wall) return 0f; float e = 0f; for (int i = 0; i < 14; i++) e += m.Base(t - 0.025f * i).x; return 0.62f * e / 14f; }
 
         public static LightMock Of(string id)
         {
-            WallMoves(); wall = id.StartsWith("w-"); int only = -1; if (Cuts.TryGetValue(id, out var cut)) { id = cut.Split(':')[0]; only = int.Parse(cut.Split(':')[1]); }
+            WallMoves(); TotemMoves(); wall = id.StartsWith("w-"); int only = -1; if (Cuts.TryGetValue(id, out var cut)) { id = cut.Split(':')[0]; only = int.Parse(cut.Split(':')[1]); }
             bool listed = Shows.TryGetValue(id, out var line), show = listed && only < 0; var ids = (listed ? line : id).Split(' '); bool alt = Moves[ids[ids.Length - 1]].Alt; Zoom = alt ? 2.6f : 2.95f; Look = alt ? new V2(74f, -66f) : new V2(76f, -38f); held = alt && ids.Length == 1 ? 4 : 1; LightMocks.Turn = wall ? WallTurn : 0f; if (wall) { Zoom = WallZoom; Look = WallLook; }
             m = new LightMock { Glow = t => 0f }; walks.Clear(); fx.Clear(); floor.Clear(); moved.Clear(); said.Clear(); stun.Clear(); landed.Clear(); spent.Clear(); drops.Clear(); health.Clear(); rises.Clear();
-            foreach (var p in wall ? WallFoes : Near) m.Foes.Add(new LightMock.Foe { Type = EnemyType.Guard, Stand = V(p.x, p.y) });
+            totem = TotemAt(id); foreach (var p in totem ? new Vector2[0] : wall ? WallFoes : Near) m.Foes.Add(new LightMock.Foe { Type = EnemyType.Guard, Stand = V(p.x, p.y) });
             home = m.Foes.Select(f => f.Stand).ToList(); ends = home.ToList();
             // the body: each move's keys laid after the last one's, from where that one had got to
             float lead = show ? 0.3f : 0f, at = lead; var starts = new List<float>(); var keys = new Dictionary<char, List<float[]>>();
