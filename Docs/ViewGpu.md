@@ -1,6 +1,6 @@
 # The 3D view on the graphics card (design)
 
-Status: **steps 1 and 2 built** (Dec 24). Step 1: the camera, the fades and the haze are a shader, and models stay on the card as triangles. Step 2: the card
+Status: **steps 1, 2 and 4 built** (Dec 24, Jan 2). Step 1: the camera, the fades and the haze are a shader, and models stay on the card as triangles. Step 2: the card
 poses and lights the models itself, every one that goes through the kit, now and later. Light at each corner, as before (the owner's pick, Dec 24, over light at each pixel).
 
 The 3D view was drawn on the processor: every triangle of every frame through the camera, cut, hazed and sent to the graphics card again.
@@ -33,7 +33,9 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
 2. **Posing on the card** (built). `Views/Models/GpuModels.cs` and `Figures.shader` (`View.cginc`: the camera, shared with `View.shader`):
    - A Blender model's corners go up once; each frame sends only its pose: where each group or bone is, its bend and its colours (`_GmPose`, one texture a frame).
    - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` (all the solids built in
-     code) give the card their corners. A shape bent by code (`bmWarp`: cloth) goes as corners too.
+     code) give the card their corners. A shape bent by code (`bmWarp`) goes as corners too, but not cloth
+     hung with `BmCloth` (capes, robes, tails): that is a group like any other, with eight more texels for how it hangs (`GmClothSet`), and `Cloth` in the shader bends it as `BmClothAt` does (Jan 2).
+     Its faces turned away are left out by which way round each was before it was bent (`rest`). A change to how cloth hangs goes in both.
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
      Each model has a slice of it, so models still cover one another in the order they stood in. Solid ones are drawn first, near to far.
    - A player's body and weapon (with the arms) are two models that share one slice (`pvJoin`), or one of them would cover all of the other. The weapon is never sorted
@@ -44,9 +46,22 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - The lit edge is the model once more, a little bigger, behind it. Faces without an edge (`ink=False` in `warden_kit.py`) keep none.
    - See-through parts come last; a faint model (a ghost, an echo) shows only its nearest faces, so its inside doesn't show through.
    - A model with more than 400 corners built in code (`GmHeavy`) is built every few frames, as before; the rest, and every player's body (or its
-     arms and weapon would move without it), are posed every frame. Cloth hung with `BmCloth` (capes, robes, tails) doesn't count: `GmCloth` works it out in
-     one go, about 3 times as fast as corner by corner, so a crowd in capes is posed every frame for what a quarter of that cost (Dec 29).
+     arms and weapon would move without it), are posed every frame.
 3. **More of the solids built in code** kept on the card, where it pays: the Infall and the players.
+4. **Round things and lights on the card** (built, Jan 2; looks the same, with rounder rims). `Views/Projection/CardDiscs.cs` and `Round` in `View.shader`:
+   - A disc on the floor or facing the camera (`Circle`, `GlowDisc`, `EfPuff`, a shot's shadow, halo, ball and core) goes up as one square; its rim and its shading are worked out
+     for each pixel. It was 24 to 72 corners. A light's fan is one triangle a ray, all its bands worked out by the pixel, so a busy frame keeps them all.
+   - Each corner's place in its disc and how that fades share the stream the arena's pictures use, marked by 8 more in `look.w` (`PvDiscLook`).
+   - A boss shot's spinning spikes are kept as they were drawn for that size, colour and turn (`PvStamp`, to 3 degrees) and put back where the next one is.
+   - Where a hole in the floor cuts them, or without the card, they are triangles as ever (`PvRounds`). A new kind of round shape: `PvDisc` where it would draw its fan.
+
+   | Preview ms, drawing (Jan 2) | Before | After |
+   |---|---|---|
+   | One Eclipse, 200 shots up | 15 | 8 |
+   | 24 Shades (with step 2's cloth) | 20 | 8 |
+   | 24 Grave Callers (the same) | 19 | 9 |
+   | 24 Blade Dancers (the same) | 17 | 7 |
+   | 8 enemies, Twin Rifle / Grenade Launcher / Storm Hammer | 4.4 / 5.1 / 9.9 | 2.9 / 2.9 / 5.1 |
 
 ## Light from shots, blasts and beams (Dec 27)
 

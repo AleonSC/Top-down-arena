@@ -7,6 +7,7 @@ Shader "Hidden/ArenaView"
 {
     Properties { _PvTest ("Hidden by the models in front (4), or never (8)", Float) = 8 }
     CGINCLUDE
+    #define PV_DISC
     #include "View.cginc"
 
     #ifdef PV_ART
@@ -26,15 +27,14 @@ Shader "Hidden/ArenaView"
     {
         float4 place : POSITION;   // unity_ObjectToWorld takes it to the camera's space: right, up, distance
         float4 color : COLOR;
-        float4 look : TEXCOORD0;   // (Dot's; w: its level in the depth buffer, 2 more if it's light, 4 more if there's a picture on it)
-        #ifdef PV_ART
-        float4 art : TEXCOORD2;    // where in the sheet; left of 0: paint, how much of it there is; under 0: a cut-out. The lamps' light on it; where it comes from (0: no relief)
-        #endif
+        float4 look : TEXCOORD0;   // (Dot's; w: its level in the depth buffer, 2 more if it's light, 4 more if there's a picture on it, 8 if it's a disc)
+        float4 art : TEXCOORD2;    // a disc's (Round), or where in the sheet; left of 0: paint, how much of it there is; under 0: a cut-out. The lamps' light on it; where it comes from (0: no relief)
     };
 
     Dot Vert(Corner v)
     {
-        float w = v.look.w;
+        float w = v.look.w, disc = step(7.5, w);
+        w -= 8 * disc;
         #ifdef PV_ART
         float on = step(3.5, w);
         w -= 4 * on;
@@ -42,6 +42,7 @@ Shader "Hidden/ArenaView"
         float light = step(1.5, w), level = w - 2 * light;
         Dot o = PvDot(mul(unity_ObjectToWorld, float4(v.place.xyz, 1)).xyz, v.color, float4(v.look.xyz, light));
         o.pos.z = PvDeep(level) * o.pos.w;
+        o.disc = v.art * disc;
         #ifdef PV_ART
         o.art = float3(v.art.xy * on, on);
         float bumps = on * step(0.5, v.art.w);
@@ -52,8 +53,34 @@ Shader "Hidden/ArenaView"
         return o;
     }
 
+    /// A disc (CardDiscs.cs), p from its middle with its rim at 1. how.x under 1: it fades to how.y of itself that far out, then to nothing at its
+    /// rim; 1: to how.y at its rim; 2: a shot's ball, light at its upper left and dark at its far rim (RlOrbShade, ReliefShots.cs);
+    /// 3: a light on the floor, as strong as LightFall has it at FloorRings (LightingLook.cs).
+    float4 Round(float4 c, float2 p, float2 how)
+    {
+        float d = length(p), edge = saturate((1 - d) / max(1e-5, fwidth(d)) + 0.5);
+        if (how.x > 2.5)
+            c.a *= d < 0.16 ? lerp(1, 0.7056, d / 0.16) : d < 0.42 ? lerp(0.7056, 0.3364, (d - 0.16) / 0.26) : 0.3364 * saturate((1 - d) / 0.58);
+        else if (how.x > 1.5)
+        {
+            const float2 lit = float2(-0.32, -0.38);
+            float2 to = p - lit;
+            float a = max(1e-6, dot(to, to)), b = dot(lit, to), far1 = (sqrt(max(0, b * b - a * (dot(lit, lit) - 1))) - b) / a;  // (how many times as far the rim is)
+            float2 rim = lit + to * far1;
+            c.rgb = lerp(lerp(c.rgb, 1, 0.35), min(1, c.rgb * (0.86 - 0.26 * dot(rim, float2(0.64, 0.77)))), saturate(1 / max(1e-3, far1)));
+            c.a *= edge;
+        }
+        else if (how.x > 0.99)
+            c.a *= lerp(1, how.y, min(1, d)) * edge;
+        else
+            c.a *= d < how.x ? lerp(1, how.y, d / how.x) : how.y * saturate((1 - d) / (1 - how.x));
+        return c;
+    }
+
     float4 Frag(Dot i) : SV_Target
     {
+        if (i.disc.z > 0)
+            i.color = Round(i.color, i.disc.xy, i.disc.zw);
         #ifdef PV_ART
         float2 at = abs(i.art.xy);
         float4 art = tex2D(_PvArt, at), much = tex2D(_PvArt, at - float2(0, _PvArtCut.x));

@@ -177,6 +177,9 @@ namespace Arena
                 foreach (int i in arAt)
                     if (pvLooks[i].w < PvArtLook)
                         pvLooks[i].w += PvArtLook;  // (on top of its level)
+                foreach (int i in dsAt)
+                    if (pvLooks[i].w < PvDiscLook)
+                        pvLooks[i].w += PvDiscLook;  // (CardDiscs.cs)
                 PvSend(pvV.Count, slices);
             }
             catch (System.Exception e)
@@ -289,9 +292,9 @@ namespace Arena
                 pvArtOn = on;
                 if (on) pvMat.EnableKeyword("PV_ART"); else pvMat.DisableKeyword("PV_ART");
             }
-            if (!on)
+            if (!on && dsAt.Count == 0)
                 return;
-            if (pvArtSheet != arSheet)
+            if (on && pvArtSheet != arSheet)
             {
                 pvArtSheet = arSheet;
                 pvMat.SetTexture(PvId.Art, arSheet);
@@ -303,6 +306,8 @@ namespace Arena
                 arCorner = new Vector4[n * 2];  // (only the marked corners' are looked at)
             for (int i = 0; i < arAt.Count; i++)
                 arCorner[arAt[i]] = arUv[i];
+            for (int i = 0; i < dsAt.Count; i++)
+                arCorner[dsAt[i]] = dsUv[i];  // (a disc's own numbers go the same way: CardDiscs.cs)
             mesh.SetUVs(2, arCorner, 0, n);
         }
 

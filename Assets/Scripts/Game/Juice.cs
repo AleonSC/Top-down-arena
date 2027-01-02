@@ -1593,6 +1593,9 @@ namespace Arena
             var rim = col.WithAlpha(0f);
             var core = col.WithAlpha(a);
             bool disc = RlDiscBegin(c), ball = EfDiscBegin(c, r, Rgba.White);  // (a shot or an effect in the 3D view: it faces the camera, Views/Models/ReliefShots.cs, EffectsAir.cs)
+            SetColor(core);
+            if (PvDisc(c, r, 0.3f, 0.38f))  // (the graphics card rounds it: Views/Projection/CardDiscs.cs)
+                segs = 0;
             for (int i = 0; i < segs; i++)
             {
                 V2 d0 = V2.FromAngle(MathX.Tau * i / segs), d1 = V2.FromAngle(MathX.Tau * (i + 1) / segs);
