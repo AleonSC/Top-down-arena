@@ -176,7 +176,7 @@ static partial class Program
         prey = make(mePos + new V2(0f, -180f)); aim = mePos + new V2(0f, -200f); step(0.2f);
         typeof(Game).GetMethod("DoSwap", flags).Invoke(g, new object[] { me });
 
-        // Auto-fire: the Flak Mount shoots down a bullet near you (the dev tool's way: the Calling swapped).
+        // Auto-fire: the Flak Mount catches bullets near you and throws them all back (the dev tool's way: the Calling swapped).
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Flak Mount"));
         step(0.2f);
@@ -184,8 +184,24 @@ static partial class Program
         keepBullets = true;
         var shot = (Bullet)spawnBullet.Invoke(g, new object[] { Defs.SmallShot, mePos + new V2(120f, 0f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
         step(1f);
+        Check(!g.Bullets.ContainsKey(shot.Id) && me.CallingN == 1 && client.Game.Players[1].CallingN == 1, "the Flak Mount catches an enemy bullet near you (held on the client too)");
+        for (int i = 1; i < Game.MittHolds; i++)
+            spawnBullet.Invoke(g, new object[] { Defs.SmallShot, mePos + V2.FromAngle(i) * 120f, new V2(0f, 0f), 0f, 60f, 5f, 0, false, 0f });
+        float preyHp = prey.Hp;
+        step(Game.FlakMountEvery * (Game.MittHolds - 2));
+        bool winding = false;
+        int thrown = 0, seenThrown = 0;
+        for (float t = 0f; t < Game.FlakMountEvery * 2f + Game.MittWind + 0.6f; t += 0.05f)
+        {
+            step(0.05f);
+            winding |= me.CallingN == Game.MittHolds;
+            int n = g.Bullets.Values.Count(b => b.Kind == Defs.CaughtShot);
+            thrown = Math.Max(thrown, n); seenThrown = Math.Max(seenThrown, client.Game.Bullets.Values.Count(b => b.Kind == Defs.CaughtShot));
+        }
+        step(1.5f);
         keepBullets = false;
-        Check(!g.Bullets.ContainsKey(shot.Id), "the Flak Mount shoots down an enemy bullet near you");
+        Console.WriteLine("  mitt: full {0}, thrown {1} (client {2}), prey hurt {3:0}", winding, thrown, seenThrown, preyHp - prey.Hp);
+        Check(winding && me.CallingN == 0 && thrown == Game.MittHolds && seenThrown == Game.MittHolds && preyHp - prey.Hp >= Game.MittHolds * Game.MittDmg - 0.5f, "full, it throws all 10 back and they all hit");
 
         // Auto-fire: the Lifeline Tether heals the hurt ally.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);

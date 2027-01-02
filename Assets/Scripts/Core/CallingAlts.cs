@@ -10,7 +10,8 @@ namespace Arena
     public partial class Game
     {
         // FxKind.Calling's Pos2.Y
-        public const int CallBat = 0, CallBlastOff = 1, CallBallLand = 2, CallShell = 3, CallSlugHit = 4, CallSlugCaught = 5, CallSlugSwing = 6, CallSlugBatted = 7, CallSlugBoom = 8, CallBoots = 9;
+        public const int CallBat = 0, CallBlastOff = 1, CallBallLand = 2, CallShell = 3, CallSlugHit = 4, CallSlugCaught = 5, CallSlugSwing = 6, CallSlugBatted = 7, CallSlugBoom = 8, CallBoots = 9,
+            CallMittCatch = 10, CallMittWind = 11, CallMittThrow = 12, CallMittHit = 13;
         public const float CallFxTime = 1.5f;
 
         float callLocalCd;  // your own game: s until your Calling weapon's Alt is back

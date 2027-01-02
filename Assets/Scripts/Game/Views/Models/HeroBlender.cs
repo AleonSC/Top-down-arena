@@ -53,6 +53,7 @@ namespace Arena
             var cg = CgOf(p);  // (an ability anyone can hold: the whole torso goes with its gesture; SharedCasts.cs)
             if (cg != null)
                 bmRoot = CgRoot(cg);
+            bmRoot = MtBody(p, bmRoot);  // (rocked by what's on its shoulder: MountMoves.cs)
             var g = HeroGroups[role];
             Rgba RC = p.Def.Color;
             float wd = HeroWide[role], thick = role == 0 ? 1.14f : 1f;
@@ -166,6 +167,7 @@ namespace Arena
                 }
                 if (cg != null && !floats)
                     foot += KtV(cg.Now, s > 0 ? KtFootR : KtFootL) * (1f - amt);
+                foot += MtStep(p, s) * (1f - 0.7f * amt);
                 float under = legs - turned, bend = legs + (0.16f + (kt == null ? 0f : kt.Knees)) * s;  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
                 Vector3 knee = BmKnee(hip, foot, 7.3f, 7.3f, ahead);
@@ -230,6 +232,7 @@ namespace Arena
                 }
             }
 
+            MtMachine(p, chest);  // (a Calling's shoulder mount: MountMoves.cs)
             if (arms)
                 NjFingers(p, rh, lh);  // (a hand sign: NinjaMoves.cs)
 

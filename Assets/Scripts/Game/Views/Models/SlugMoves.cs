@@ -31,7 +31,7 @@ namespace Arena
             public readonly List<Vector4> Points = new List<Vector4>();  // (x, y, z, when)
             public float Heat, Start;
             public V2 Dir;
-            public bool Gold;
+            public bool Gold, Caught;  // (Caught: one of the Flak Mount's, MittMoves.cs)
             public int Owner;
 
             public Vector3 At(float since)
@@ -62,21 +62,23 @@ namespace Arena
             slTracked = now;
             foreach (var b in game.Bullets.Values)
             {
-                if (b.Kind != Defs.SlugRound)
+                if (b.Kind != Defs.SlugRound && b.Kind != Defs.CaughtShot)
                     continue;
                 V2 dir = b.Vel.Normalized();
                 Vector3 at = Cw3(b.Pos, 24f);
                 if (!slPaths.TryGetValue(b.Id, out var q))
                 {
-                    slPaths[b.Id] = q = new CwPath { Start = now, Dir = dir, Gold = b.Full, Owner = b.Owner, Heat = b.Full ? 1f : 0f };
-                    if (!b.Full && cwStates.TryGetValue(unchecked(b.Owner + pwSalt), out var s) && s.Shots.Count > 0)
+                    slPaths[b.Id] = q = new CwPath { Start = now, Dir = dir, Gold = b.Full, Owner = b.Owner, Heat = b.Full ? 1f : 0f, Caught = b.Kind == Defs.CaughtShot };
+                    if (q.Caught && cwMounts.TryGetValue(b.Owner, out var mt) && mt.Hub.sqrMagnitude > 0.01f)
+                        q.Points.Add(new Vector4(mt.Hub.x, mt.Hub.y, mt.Hub.z, now));
+                    else if (!b.Full && cwStates.TryGetValue(unchecked(b.Owner + pwSalt), out var s) && s.Shots.Count > 0)
                         q.Points.Add(new Vector4(s.Shots[s.Shots.Count - 1].Muzzle.x, s.Shots[s.Shots.Count - 1].Muzzle.y, s.Shots[s.Shots.Count - 1].Muzzle.z, now));
                 }
-                if (dir.Dot(q.Dir) < 0.94f)  // (it has bounced)
+                if (!q.Caught && dir.Dot(q.Dir) < 0.94f)  // (it has bounced)
                     q.Heat = Mathf.Min(1f, q.Heat + 0.3f);
                 q.Dir = dir;
-                if (q.Points.Count > 0 && now - q.Start < 0.05f)
-                    at = Vector3.Lerp(q.Points[0], at, (now - q.Start) / 0.05f);  // (out of the barrel, not out of the body)
+                if (q.Points.Count > 0 && now - q.Start < (q.Caught ? 0.2f : 0.05f))
+                    at = Vector3.Lerp(q.Points[0], at, (now - q.Start) / (q.Caught ? 0.2f : 0.05f));  // (out of the barrel, not out of the body)
                 q.Points.Add(new Vector4(at.x, at.y, at.z, now));
                 if (q.Points.Count > 90)
                     q.Points.RemoveAt(0);
@@ -97,6 +99,15 @@ namespace Arena
                 var last = q.Points[q.Points.Count - 1];
                 float end = last.w - q.Start, since = now - q.Start;
                 Rgba hot = SlHot(q);
+                if (q.Caught)
+                {
+                    float apart = Mathf.Clamp01((since - 0.06f) / 0.16f);  // (their lights come up as they spread: all in one place they'd be a white ball)
+                    if (!glow || apart > 0.5f)
+                        CwStreak(q.At, since, end, 0.13f, 9f, MnBlue, glow, 12);
+                    if (since <= end + 0.001f)
+                        MtOrb(last, 1.15f, MnBlue, glow, 0.4f * apart);
+                    continue;
+                }
                 if (!glow && q.Heat > 0.2f)
                     CwTrail(q.At, since, end, 0.3f, 4f + 4f * q.Heat, CwSmoke, 0.28f * q.Heat);
                 CwStreak(q.At, since, end, 0.1f + 0.1f * q.Heat, 13f + 12f * q.Heat, hot, glow, 14);

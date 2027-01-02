@@ -15,7 +15,7 @@ The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two wh
 |---|---|---|---|
 | 1 | Siege Cannon | `siege-a` Kickback | Yes: `Core/Kickback.cs`, `SiegeMoves.cs` |
 | 2 | Slug Breacher | `slug-b` Return to Sender | Yes: `Core/ReturnToSender.cs`, `SlugMoves.cs` |
-| 3 | Flak Mount | `flak-b` Catcher's Mitt | |
+| 3 | Flak Mount | `flak-b` Catcher's Mitt | Yes: `Core/CatchersMitt.cs`, `MountMoves.cs`, `MittMoves.cs` |
 | 4 | Defib Cannon | `defib-a` Heartbeat | |
 | 5 | Nano Sprayer | `nano-a` Locusts | |
 | 6 | Lifeline Tether | `tether-a` Live Wire | |

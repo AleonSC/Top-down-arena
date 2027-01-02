@@ -12,6 +12,7 @@ namespace Arena
     ///   SlugPing         its slug off somebody: a short bright ping over a knock.
     ///   SlugBat          the stock batting it back out: a hard wooden crack and a ringing slug.
     ///   SiegeShot        Siege Cannon: an enormous low boom, a sub-bass shove and a long rolling tail.
+    ///   MittCatch/Wind/Throw   the Flak Mount: a bullet sucked in and clicked home; the lot wound up; and let go.
     ///   SiegeBat         its barrel batting someone away: an iron bong over a thump.
     ///   RailspikeShot    Railspike: an electric whine released into a hard crack, the spike's fizz and a steel ring.
     ///   BumbleSting      Bumble Remote: the robot bee's tiny buzzy zap (BumbleRemote.cs).
@@ -28,7 +29,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] GunWeaponsVolume() => new Sfx[]
         {
-            Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SlugPing, Sfx.SlugBat, Sfx.SiegeShot, Sfx.SiegeBat,
+            Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SlugPing, Sfx.SlugBat, Sfx.MittCatch, Sfx.MittWind, Sfx.MittThrow, Sfx.SiegeShot, Sfx.SiegeBat,
             Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull,
             Sfx.StasisShot,
         };
@@ -176,6 +177,21 @@ namespace Arena
                 Tone(0.25f, S, 190f, 60f, 0.8f, attack: 0.001f, decay: 9f),
                 Tone(0.7f, S, 2090f, 2060f, 0.26f, attack: 0.001f, decay: 6f),
                 Tone(0.5f, S, 3140f, 3110f, 0.12f, attack: 0.001f, decay: 8f)), 0.9f));
+
+            // --- Flak Mount, the Catcher's Mitt: a bullet sucked in and clicked home; the lot wound up; and let go.
+            Set(Sfx.MittCatch, Takes(4, () => Finish(Mix(
+                Tone(0.11f, S, 420f, 1250f + (float)rng.NextDouble() * 260f, 0.4f, attack: 0.02f, decay: 2f),
+                Delay(Tone(0.05f, S, 300f, 120f, 0.5f, noise: 0.35f, lowpass: 0.4f, attack: 0.001f, decay: 18f), 0.09f),
+                Delay(Ping(0.3f, 1760f + (float)rng.NextDouble() * 500f, 0.07f), 0.09f)), 0.3f)), 0.05f);
+            Set(Sfx.MittWind, Finish(Mix(
+                Tremolo(Tone(0.5f, Osc.Saw, 110f, 520f, 0.3f, lowpass: 0.3f, attack: 0.15f, decay: 0.4f), 31f, 0.5f),
+                Tone(0.5f, S, 300f, 1900f, 0.22f, attack: 0.2f, decay: 0.3f),
+                Crackle(0.45f, 10)), 0.5f), 0.1f);
+            Set(Sfx.MittThrow, Finish(Room(Mix(
+                Hiss(0.32f, 260f, 2600f, 0.8f, 0.03f, 1.8f),
+                Tone(0.35f, S, 170f, 42f, 0.9f, attack: 0.002f, decay: 4f),
+                Tone(0.3f, Osc.Saw, 1900f, 240f, 0.22f, noise: 0.3f, lowpass: 0.5f, attack: 0.002f, decay: 2.4f),
+                Delay(Crackle(0.3f, 14), 0.03f)), 0.18f), 0.85f), 0.1f);
 
             // --- Siege Cannon's barrel batting someone away: a dull iron bong over a thump.
             Set(Sfx.SiegeBat, Finish(Mix(

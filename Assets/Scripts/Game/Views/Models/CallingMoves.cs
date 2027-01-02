@@ -6,7 +6,7 @@ namespace Arena
     /// The reworked Calling weapons with the whole body, in the 3D view (rules: Core/CallingAlts.cs and a file per weapon; what was picked: Docs/CallingWeaponsRework.md).
     ///   - What they share: the body's pose (CwState, KatanaMoves.cs's pose clips: 0 the guard, 1 Fire, 2 the Alt by Player.CallT, 3 and up the weapon's own), the figure with the gun in its hands (CwSoldier), its
     ///     shots out of the barrel (CwFired), and the pieces their effects are made of (Cw*: px in the arena, z up).
-    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher), called from CwDraw.
+    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher; the shoulder mounts: MountMoves.cs), called from CwDraw.
     /// The view from above (retired) keeps SoldierCallingsLook.cs.
     public partial class ArenaApp
     {
@@ -28,7 +28,7 @@ namespace Arena
         }
         readonly Dictionary<int, CwState> cwStates = new Dictionary<int, CwState>();
 
-        void ClearCallingLooks() { cwStates.Clear(); slPaths.Clear(); }
+        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); }
 
         static readonly Dictionary<WeaponId, KtClip[]> cwClips = new Dictionary<WeaponId, KtClip[]>();
 
@@ -52,7 +52,7 @@ namespace Arena
         }
 
         /// A shot that draws itself here: no streak, halo or ending of the plain shots'.
-        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound;
+        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound || kind == Defs.CaughtShot;
 
         /// Its body is this file's: also asked while the effects catch up (CwFired), before the 3D pass begins and WpReady is true.
         bool CwHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && CwClipsOf(p.Weapon.Id) != null && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
@@ -238,6 +238,8 @@ namespace Arena
             float now = KtClock;
             foreach (var p in game.Players.Values)
             {
+                if (WpReady && MtFigure(p))
+                    MtDraw(p, now, glow);
                 if (!CwOn(p))
                     continue;
                 var s = CwOf(p);
@@ -262,6 +264,7 @@ namespace Arena
             switch (Mathf.RoundToInt(fx.Pos2.Y))
             {
                 case Game.CallBat: case Game.CallBlastOff: case Game.CallBallLand: case Game.CallShell: SgMoment(fx, glow); break;
+                case Game.CallMittCatch: case Game.CallMittWind: case Game.CallMittThrow: case Game.CallMittHit: MtMoment(fx, glow); break;
                 default: SlMoment(fx, glow); break;
             }
         }
@@ -273,8 +276,10 @@ namespace Arena
             bool mine = me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id;
             if (what <= Game.CallShell)
                 SgFeel(fx, mine);
-            else
+            else if (what <= Game.CallBoots)
                 SlFeel(fx, mine);
+            else
+                MtFeel(fx, mine);
         }
 
         /// The arc the gun leaves through the air in the clip it's in, between `from` and `to` s of it: what's `root` to `tip` along the gun.

@@ -1044,6 +1044,9 @@ namespace Arena
         MeteorFull,
         MeteorGrow,
         MeteorImpact,
+        MittCatch,  // the Flak Mount catching a bullet (CatchersMitt.cs; GunWeaponSoundBank.cs)
+        MittThrow,  // ... throwing them all back
+        MittWind,  // ... winding up
         MoonHook,
         MoonHowl,
         MoonsFall,

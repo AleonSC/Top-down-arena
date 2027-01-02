@@ -21,7 +21,7 @@ namespace Arena
         public const int SiegeBombardEvery = 3, SiegeBomblets = 4;
         public const float SlugStunBase = 0.35f, SlugShove = 40f;
         public const int SlugPierceBase = 2, BreachLoads = 3;
-        public const float FlakMountEvery = 0.6f, FlakMountReach = 170f, ReturnFireDmg = 18f;
+        public const float FlakMountEvery = 0.45f, FlakMountReach = 170f;  // (the rest: CatchersMitt.cs)
         // Healer
         public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
         public const int DefibEvery = 5, DefibChain = 3;
@@ -134,10 +134,10 @@ namespace Arena
             CallCard(Role.Tank, CallingId.SlugBreacher, "Door Kicker", "Slugs bounce to 1 more enemy and hit 20% harder", s => { s.SlugPierce += 1; s.SlugDmgMult += 0.2f; }),
             CallCard(Role.Tank, CallingId.SlugBreacher, "Concussive", "Slugs stun 0.4 s longer", s => s.SlugStun += 0.4f),
             Capstone(Role.Tank, CallingId.SlugBreacher, "Breach and Clear", "Swapping to the Slug Breacher loads 3 slugs that explode on their last enemy", s => s.BreachClear = true),
-            Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a flak gun on your shoulder for the rest of the run, shooting down enemy bullets near you on its own"),
-            CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount fires 30% faster", s => s.FlakMountRate += 0.3f),
+            Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a mitt on your shoulder for the rest of the run catches enemy bullets near you. At 10 it throws them all back, homing"),
+            CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount catches 30% faster", s => s.FlakMountRate += 0.3f),
             CallCard(Role.Tank, CallingId.FlakMount, "Wide Arc", "The Flak Mount reaches 60 px further", s => s.FlakMountReach += 60f),
-            Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount shoots down sends a flak round back at the nearest enemy", s => s.ReturnFire = true),
+            Capstone(Role.Tank, CallingId.FlakMount, "Return Fire", "Each bullet the Flak Mount throws back bursts on what it hits", s => s.ReturnFire = true),
             // Healer
             Call(Role.Healer, CallingId.DefibCannon, "Call the Defib Cannon", "Calling: a Defib Cannon replaces your weapon for the rest of the run: shocks that stun enemies and heal allies; every 5th stands up a downed ally"),
             CallCard(Role.Healer, CallingId.DefibCannon, "Overvolt", "Defib shocks hit and heal 25% more", s => s.DefibMult += 0.25f),
@@ -294,6 +294,9 @@ namespace Arena
                 case CallingId.SlugBreacher:
                     SlugHits(p, b, e);  // (ReturnToSender.cs)
                     break;
+                case CallingId.FlakMount:
+                    MittHits(p, b, e);  // (CatchersMitt.cs)
+                    break;
                 case CallingId.DefibCannon:
                     StunFor(e, b.Full ? DefibFullStun : DefibStun);
                     if (b.Full && p.Stats.DefibClear)
@@ -443,43 +446,6 @@ namespace Arena
 
         public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
 
-        void TickFlakMount(Player p, float dt)
-        {
-            if ((p.CallingCd -= dt) > 0f)
-                return;
-            Bullet best = null;
-            float bestD = FlakMountReachOf(p);
-            foreach (var o in Bullets.Values)
-            {
-                if (!Defs.IsEnemyShot(o.Kind) || Defs.Unblockable(o.Kind))
-                    continue;
-                float d = o.Pos.DistanceTo(p.Pos);
-                if (d < bestD)
-                {
-                    bestD = d;
-                    best = o;
-                }
-            }
-            if (best == null)
-                return;
-            p.CallingCd = FlakMountEvery / p.Stats.FlakMountRate;
-            V2 at = best.Pos;
-            p.MountAim = (at - p.Pos).Angle;
-            BroadcastFx(FxKind.MountTracer, MountPos(p), at, Rgba.Gold, 2f, 0.12f, Sfx.ShotTurret);
-            BroadcastFx(FxKind.Boom, at, new Rgba(0.7f, 0.85f, 1f), 14f, 0.18f, Sfx.None);
-            KillBullet(best.Id);
-            if (p.Stats.ReturnFire)
-            {
-                var e = NearestEnemy(at, 600f, by: p.Id);
-                if (e != null)
-                {
-                    V2 d = (e.Pos - at).Normalized();
-                    var rb = SpawnBullet(Defs.FlakShell, at, d * 620f, 0f, 0.8f, ReturnFireDmg * p.Stats.DmgMult, p.Id);
-                    rb.Splash = 34f;
-                }
-            }
-        }
-
         public static float TetherReachOf(Player p) => LtReach + p.Stats.TetherReach;
 
         void TickTether(Player p, float dt)
@@ -569,8 +535,8 @@ namespace Arena
             }
         }
 
-        /// Where a mount sits: over the shoulder away from the aim's left.
-        public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim - MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
+        /// Where a mount sits: over the right shoulder.
+        public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
 
         /// Gray Goo (the Soldier's OnKill): an enemy that died in a Nano Sprayer's mist bursts, healing allies near it.
         internal void SoldierCallingKill(Enemy e)
