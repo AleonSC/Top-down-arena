@@ -55,15 +55,16 @@ namespace Arena
         struct ArWire { public Vector3 A, B, Facing; public float Half; public string Pic; public Color Col; public float U0, U1; public bool Stands, Lit; public Color Bare; }  // (Bare: its colour before it was Lit)
 
         ArTheme arLaid;  // what's laid is this theme's
-        readonly List<PvRect> arBoxes = new List<PvRect>();   // the walls and rooms it was laid for
-        readonly List<PvRect> arFloors = new List<PvRect>();
+        List<PvRect> arBoxes = new List<PvRect>();   // the walls and rooms it was laid for
+        List<PvRect> arFloors = new List<PvRect>();
         readonly List<PvRect> arFloorsNow = new List<PvRect>();
-        readonly List<Solid> arRounds = new List<Solid>();
+        List<Solid> arRounds = new List<Solid>();
+        readonly List<Solid> arRoundsAre = new List<Solid>();
         bool arLaidGpu;
-        readonly List<ArPiece> arPieces = new List<ArPiece>();     // walls, tops, lamps
-        readonly List<ArPiece> arPaint = new List<ArPiece>();      // on the floor, over the slabs
-        readonly List<ArPiece> arOutside = new List<ArPiece>();    // past the walls, under everything
-        readonly List<ArLamp> arLamps = new List<ArLamp>();
+        List<ArPiece> arPieces = new List<ArPiece>();     // walls, tops, lamps
+        List<ArPiece> arPaint = new List<ArPiece>();      // on the floor, over the slabs
+        List<ArPiece> arOutside = new List<ArPiece>();    // past the walls, under everything
+        List<ArLamp> arLamps = new List<ArLamp>();
         readonly Dictionary<long, ArPiece> arSlabs = new Dictionary<long, ArPiece>();
         readonly Dictionary<int, ArPiece> arCrates = new Dictionary<int, ArPiece>();
         SolidUnion arUnion;
@@ -71,56 +72,29 @@ namespace Arena
 
         // --- Laying -------------------------------------------------------------------------------------------------------------------------
 
+        /// Every frame: what's laid is what stands there, or a laying of it is on its way (ArenaKeep.cs).
         void ArLay()
         {
             PvGatherWalls();
             ArFloorsNow();
+            ArRoundsNow();
             ArSides();
-            bool rounds = ArRoundsSame();  // (always asked: it takes the new pillars, and skipped when a wall changed too, all of it was laid twice)
-            bool same = arLaid == arNow && arLaidGpu == pvGpu && ArSame(arBoxes, pvBoxes) && ArSame(arFloors, arFloorsNow) && rounds;
-            if (same)
-                return;
-            if (arLaid != arNow)
+            bool look = arLaid == arNow && arLaidGpu == pvGpu;
+            if (look && ArSame(arBoxes, pvBoxes) && ArSame(arFloors, arFloorsNow) && ArSame(arRounds, arRoundsAre))
             {
-                arLit.Clear();
-                arLitIn = null;
-            }
-            var middle = new V2((arFloorsNow[0].X0 + arFloorsNow[0].X1) * 0.5f, (arFloorsNow[0].Y0 + arFloorsNow[0].Y1) * 0.5f);
-            float wide = (arFloorsNow[0].X1 - arFloorsNow[0].X0) * 0.5f;
-            arLampsWere.Clear(); arLampsWere.AddRange(arLamps);
-            ArKeepFrom(arLaid == arNow && arLaidGpu == pvGpu && !ArPlain && arNow.Middle.X == middle.X && arNow.Middle.Y == middle.Y && arNow.Wide == wide);  // (ArenaKeep.cs: what's not near a change stays)
-            arNow.Middle = middle;
-            arNow.Wide = wide;
-            arLaid = arNow;
-            arLaidGpu = pvGpu;
-            arLays++;
-            if (!arKeep)
-                arLightLeft = int.MaxValue;  // (all of it is new: one long frame anyway)
-            arBoxes.Clear(); arBoxes.AddRange(pvBoxes);
-            arFloors.Clear(); arFloors.AddRange(arFloorsNow);
-            arPieces.Clear(); arPaint.Clear(); arOutside.Clear(); arLamps.Clear(); arCrates.Clear();
-            var solids = new List<Solid>(pvBoxes.Count);
-            foreach (var r in pvBoxes)
-                solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
-            arUnion = SolidUnion.Build(solids);
-            ArWallsBySquare();
-            if (ArPlain)
-            {
-                ArLayPlain();  // (ArenaCrash.cs)
-                ArKeepLight();
+                ArLayDrop();
                 return;
             }
-            var g = arUnion.Edges;
-            for (int i = 0; i < g.Length; i += 4)
-                ArLayUnit(ArUnitKind.Run, g[i], g[i + 1], g[i + 2], g[i + 3]);
-            var f = arUnion.Fills;
-            for (int i = 0; i < f.Length; i += 4)
-                ArLayUnit(ArUnitKind.Top, f[i], f[i + 1], f[i] + f[i + 2], f[i + 1] + f[i + 3]);
-            foreach (var s in arRounds)
-                ArLayUnit(ArUnitKind.Round, s.Pos.X, s.Pos.Y, s.R, 0f);
-            arNow.DressFloor(this);
-            ArStaleLight();
-            ArKeepLight();
+            bool on = arLaying;
+            if (on && look && ArSame(nextBoxes, pvBoxes) && ArSame(nextFloors, arFloorsNow) && ArSame(nextRounds, arRoundsAre))
+            {
+                ArLayOn(ArLayPieces);
+                return;
+            }
+            ArLayDrop();
+            ArLayBegin();
+            if (on || !arKeep || ArLightQuads == int.MaxValue)  // (changed again before it was done: no waiting twice; nothing to keep; a still)
+                ArLayOn(int.MaxValue);
         }
 
         static bool ArSame(List<PvRect> a, List<PvRect> b)
@@ -133,26 +107,25 @@ namespace Arena
             return true;
         }
 
-        bool ArRoundsSame()
+        static bool ArSame(List<Solid> a, List<Solid> b)
         {
-            int n = 0;
-            bool same = true;
+            if (a.Count != b.Count)
+                return false;
+            for (int i = 0; i < a.Count; i++)
+                if (a[i].Pos.X != b[i].Pos.X || a[i].Pos.Y != b[i].Pos.Y || a[i].R != b[i].R)
+                    return false;
+            return true;
+        }
+
+        /// The pillars that stand there.
+        void ArRoundsNow()
+        {
+            arRoundsAre.Clear();
             var d = game.ActiveLayout;
-            if (d != null)
-                foreach (var s in d.Solids)
-                    if (s.Round && !(s.Edge && game.Walled))
-                    {
-                        same &= n < arRounds.Count && arRounds[n].Pos.X == s.Pos.X && arRounds[n].Pos.Y == s.Pos.Y && arRounds[n].R == s.R;
-                        n++;
-                    }
-            if (same && n == arRounds.Count)
-                return true;
-            arRounds.Clear();
             if (d != null)  // (none: a plan with pillars gave way to the open arena)
                 foreach (var s in d.Solids)
                     if (s.Round && !(s.Edge && game.Walled))
-                        arRounds.Add(s);
-            return false;
+                        arRoundsAre.Add(s);
         }
 
         /// Where there's floor: the rooms, a boss's arena, or the plain one.
@@ -177,7 +150,7 @@ namespace Arena
             return false;
         }
 
-        readonly Dictionary<long, List<PvRect>> arWallsNear = new Dictionary<long, List<PvRect>>();  // the union's boxes by square, ArLampCell wide
+        Dictionary<long, List<PvRect>> arWallsNear = new Dictionary<long, List<PvRect>>();  // the union's boxes by square, ArLampCell wide
 
         void ArWallsBySquare()
         {

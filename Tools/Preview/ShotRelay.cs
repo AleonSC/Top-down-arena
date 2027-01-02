@@ -29,11 +29,12 @@ static partial class Shot {
       for (int s = 0; s < steps.Count; s++) {
         g.Expanded.Clear(); g.Expanded.AddRange(steps[s]); typeof(Game).GetField("expWorld", f2).SetValue(g, null);
         var me = g.Me; if (me != null) me.Pos = me.Disp = new V2(steps[s][steps[s].Count - 1].X + 200f, steps[s][steps[s].Count - 1].Y + 200f);
+        if (s % 3 == 2) { g.Expanded.Clear(); g.Expanded.AddRange(steps[(s + 2) % steps.Count]); frame(); frame(); g.Expanded.Clear(); g.Expanded.AddRange(steps[s]); typeof(Game).GetField("expWorld", f2).SetValue(g, null); }  // (another change on its way: that laying is dropped)
         object warm = g.CurrentWorld, plan = g.ActiveLayout;  // (the sim's part, out of the time)
         var was = new HashSet<object>(((IEnumerable)get("arPieces")).Cast<object>());
         double ms = frame(); if (s > 0) { worst = Math.Max(worst, ms); sum += ms; n++; }
-        foreach (object p in (IEnumerable)get("arPieces")) { all++; if (was.Contains(p)) kept++; }
         for (int i = 0; i < 24; i++) { double m2 = frame(); if (s > 0) worst = Math.Max(worst, m2); }
+        foreach (object p in (IEnumerable)get("arPieces")) { all++; if (was.Contains(p)) kept++; }
         string card = RelayCard(get); if (card != null && why == null) why = "step " + s + " on the card: " + card;
         var part = RelayAll(get, light); var slabs = RelaySlabs; F("arLaid").SetValue(app, null); frame(); var whole = RelayAll(get, light);
         foreach (var k in RelaySlabs) if (why == null && slabs.TryGetValue(k.Key, out string had) && !RelaySame(had, k.Value)) why = "step " + s + " slab\n    part  " + had + "\n    whole " + k.Value;
