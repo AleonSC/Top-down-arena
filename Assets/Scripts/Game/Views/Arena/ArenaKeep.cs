@@ -187,6 +187,7 @@ namespace Arena
             if (arStale.In(x0, y0, x1, y1))
             {
                 p.Lit = false;
+                p.Draft = true;  // (the light it had does for the few frames it waits: ArLitNow)
                 p.Still = 0;
             }
             return p.Still == 0 ? 0 : p.StillSent - p.StillFrom;

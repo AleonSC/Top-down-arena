@@ -460,7 +460,7 @@ namespace Arena
             float edge = c.X + s * hx, x0 = s < 0f ? edge : edge - w, x1 = s < 0f ? edge + w : edge, y0 = c.Y - half, y1 = c.Y + half;
             foreach (var slab in arSlabs.Values)
             {
-                if (slab == null || !slab.Lit)
+                if (slab == null || !slab.Lit && !slab.Draft)
                     continue;
                 foreach (var q in slab.Quads)
                 {

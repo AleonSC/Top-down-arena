@@ -39,7 +39,7 @@ namespace Arena
             public List<Vector4> Rims;     // a top's open edges, whatever the theme lays on them: the hologram's lines (ArenaGlitch.cs)
             public float Round;      // a pillar's top: its radius
             public readonly List<ArQuad> Quads = new List<ArQuad>(8);
-            public bool Lit;
+            public bool Lit, Draft;  // Draft: not Lit, but fit to be drawn till it is (ArLitNow)
             public V2 SurfAt, SurfIn;  // the Storm Coast's: the sea breaks over this top here, that way (zero: it doesn't)
             public ArWire[] Wires;   // strips that turn to the camera
             public bool Glow;        // a lamp's halo round Mid
@@ -94,6 +94,8 @@ namespace Arena
             arLaid = arNow;
             arLaidGpu = pvGpu;
             arLays++;
+            if (!arKeep)
+                arLightLeft = int.MaxValue;  // (all of it is new: one long frame anyway)
             arBoxes.Clear(); arBoxes.AddRange(pvBoxes);
             arFloors.Clear(); arFloors.AddRange(arFloorsNow);
             arPieces.Clear(); arPaint.Clear(); arOutside.Clear(); arLamps.Clear(); arCrates.Clear();
@@ -476,6 +478,8 @@ namespace Arena
         /// The light at a place facing `n` (ArLightNow), kept.
         ArLights ArLight(Vector3 p, Vector3 n)
         {
+            if (arDrafting)
+                return ArLightOwn(p, n);
             int side = n.z > 0.5f ? 0 : n.x > 0.99f ? 1 : n.x < -0.99f ? 2 : n.y > 0.99f ? 3 : n.y < -0.99f ? 4 : -1;
             if (side < 0)
                 return ArLightNow(p, n);  // (round a pillar)
@@ -492,12 +496,18 @@ namespace Arena
             return c;
         }
 
+        /// The side's own light alone.
+        ArLights ArLightOwn(Vector3 p, Vector3 n)
+        {
+            var t = arNow;
+            return new ArLights { Own = n.z > 0.5f ? p.z > 1f ? t.Up : t.Floor : ArBlend(ArBlend(t.West, t.East, n.x * 0.5f + 0.5f), n.y > 0f ? t.South : t.North, n.y * n.y) };
+        }
+
         /// The side's own light, and every lamp near it that no wall hides.
         ArLights ArLightNow(Vector3 p, Vector3 n)
         {
             var t = arNow;
-            Color c = n.z > 0.5f ? p.z > 1f ? t.Up : t.Floor : ArBlend(ArBlend(t.West, t.East, n.x * 0.5f + 0.5f), n.y > 0f ? t.South : t.North, n.y * n.y);
-            var all = new ArLights { Own = c };
+            var all = ArLightOwn(p, n);
             float r = 0f, g = 0f, b = 0f, sure = 0f;
             Vector3 way = Vector3.zero;
             if (!arLampsNear.TryGetValue(ArCell(p.x, p.y), out var lamps))
@@ -541,6 +551,33 @@ namespace Arena
         }
 
         static Color ArBlend(Color a, Color b, float k) => new Color(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, a.a + (b.a - a.a) * k);
+
+        /// How many quads' light is worked out in a frame: a new room, or one walked into, is lit over several (a whole laying at once: ArLay). The preview tools' stills take it all.
+        public static int ArLightQuads = 400;
+        int arLightLeft;  // of this frame's
+        bool arDrafting;
+
+        /// A piece in the picture, lit if this frame has light to spare. False: not yet, so not for the card; it's drawn with the light it had before the walls changed, or without lamps.
+        bool ArLitNow(ArPiece p)
+        {
+            if (p.Lit || ArPlain)
+                return true;
+            if (arLightLeft > 0)
+            {
+                arLightLeft -= p.Quads.Count;
+                ArLightPiece(p);
+                return true;
+            }
+            if (!p.Draft)
+            {
+                arDrafting = true;
+                ArLightPiece(p);
+                arDrafting = false;
+                p.Lit = false;
+                p.Draft = true;
+            }
+            return false;
+        }
 
         void ArLightPiece(ArPiece p)
         {
@@ -657,9 +694,7 @@ namespace Arena
                             return;
                         continue;
                     }
-                    if (!p.Lit && !ArPlain)
-                        ArLightPiece(p);
-                    if (still && !fx && ArStillHas(p, true))
+                    if (ArLitNow(p) && still && !fx && ArStillHas(p, true))
                     {
                         ArFloorRun(p);
                         continue;
@@ -729,9 +764,7 @@ namespace Arena
                         continue;  // (no paint on a hologram)
                     arDim = s.Dim;
                 }
-                if (!p.Lit)
-                    ArLightPiece(p);
-                if (still && !fx && ArStillHas(p, true))
+                if (ArLitNow(p) && still && !fx && ArStillHas(p, true))
                 {
                     ArFloorRun(p);
                     continue;
@@ -800,11 +833,10 @@ namespace Arena
                 var c = PvToCam(p.Mid.x, p.Mid.y, p.Mid.z);
                 if (!ArSeen(c, p.R))
                     continue;
-                if (!p.Lit && !ArPlain)
-                    ArLightPiece(p);
+                bool lit = ArLitNow(p);
                 PvGroupAt((p.Mid.x - pvCam.x) * pvFwd.x + (p.Mid.y - pvCam.y) * pvFwd.y - p.Near);
                 var s = fx ? ArStageAt(p.Mid.x, p.Mid.y, false) : default(ArStage);
-                if (still && (!fx || ArWhole(s)) && ArStillHas(p))
+                if (lit && still && (!fx || ArWhole(s)) && ArStillHas(p))
                 {
                     ArStillRun(p);
                     continue;
