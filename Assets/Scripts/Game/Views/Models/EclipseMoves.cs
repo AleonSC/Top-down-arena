@@ -294,12 +294,14 @@ namespace Arena
             return ecOn.At(p);
         }
 
+        static float EcFireTall(int strip) => strip < 8 ? 12.5f : 11.5f;
+
         /// A flame or a loop: as long as it is now, and off by as much as Blender's cloth has it.
         Vector3 EcFireAt(Vector3 p, float w)
         {
             var d = ecS.Loose;
             int cols = ecS.Clips.Columns, rows = ecS.Clips.Rows;
-            float u = Mathf.Clamp01(p.y / (ecStrip < 8 ? 12.5f : 11.5f)), y = u * rows;
+            float u = Mathf.Clamp01(p.y / EcFireTall(ecStrip)), y = u * rows;
             int r = Mathf.Min((int)y, rows - 1);
             y -= r;
             int b = (r * cols + ecStrip) * 3, a = b - cols * 3;
