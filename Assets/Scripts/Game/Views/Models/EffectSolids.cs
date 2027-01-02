@@ -24,16 +24,24 @@ namespace Arena
             EfSolidDone();
         }
 
+        /// How many sides a puff of radius R needs: its edge has faded to nothing, so a small one on the screen does with few.
+        int EfPuffSegs(V2 c, float R)
+        {
+            Vector3 a = Px(c), b = Px(c + new V2(R, 0f));
+            float px = Mathf.Abs(b.x - a.x) + Mathf.Abs(b.y - a.y);
+            return px < 10f ? 6 : px < 22f ? 8 : px < 45f ? 10 : 14;
+        }
+
         /// A soft ball of smoke, dust or light `z` off the floor: thick in its middle, gone at its edge, lit from above.
         void EfPuff(V2 c, float z, float r, Rgba col)
         {
             if (!Ef3D || col.A <= 0.01f || r < 0.5f)
                 return;
             EfSolidAt(c);
-            const int segs = 14;
+            float R = r * 1.25f;
+            int segs = EfPuffSegs(c, R);
             var unit = UnitCircle(segs);
             Vector3 at = EfCam(EfV(c, z));
-            float R = r * 1.25f;
             for (int k = 0; k < (pvGlowNow ? 1 : 2); k++)  // its body, then the lit top of it
             {
                 float w = k == 0 ? R : R * 0.62f;

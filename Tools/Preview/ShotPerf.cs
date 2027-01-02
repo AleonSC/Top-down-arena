@@ -1,4 +1,4 @@
-using System; using System.Diagnostics; using System.Linq; using Arena; using UnityEngine;
+using System; using System.Diagnostics; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // PERFRUN=<seconds>[,boss]: Quick Play with that boss's approach (default the Twin Reapers) on an Expanding map with two
 // rooms, the bots playing from the wave given; every frame drawn, and every 2 s the enemies, particles, GL vertices,
 // draw time and the garbage a frame makes (drawing and, at the end, the host's sim) printed, with the top vertex sources of one traced frame.
@@ -29,22 +29,31 @@ static partial class Shot {
     var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
     var partN = typeof(ArenaApp).GetField("partN", f2);
     Gl.Batched = false;  // (the traced frames read each vertex's call stack: GL immediate mode, GlBatch.cs)
+    bool card = Environment.GetEnvironmentVariable("PERFGPU") != null;  // PERFGPU=1: as it goes to the graphics card (Docs/ViewGpu.md), what the game does: corners sent and draws a frame in place of the vertex trace, and the models read while it runs
+    long corners = 0, draws = 0; var sent = new System.Collections.Generic.Dictionary<Mesh, int>(); var read = (System.Collections.ICollection)typeof(BmModel).GetField("loaded", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null); var known = new System.Collections.Generic.HashSet<string>();
+    if (card) { Gl.Batched = Resources.Shaders = true; ArenaApp.ViewGpu = ArenaApp.ViewPose = true; Graphics.Card = (m, from, n, at) => { draws++; int had; if (!sent.TryGetValue(m, out had) || had != m.Version) { sent[m] = m.Version; corners += m.V; } }; }
+    var all = new System.Collections.Generic.List<double>(); var gars = new System.Collections.Generic.List<long>(); double simMs = 0; long cornersAll = 0, drawsAll = 0; double enemiesAll = 0;
     var sw = new Stopwatch(); double ms = 0, worst = 0; long verts = 0, alloc = 0, simAlloc = 0; int maxV = 0, maxP = 0, frames = 0, kills0 = 0;
     Console.WriteLine("PERFRUN quick {0} wave {1}", g.Quick, g.Wave);
     for (int i = 0; i < secs * 60; i++) {
       bool idle = i < idleFor * 60;  // PERFIDLE=<s>: the bots stand still that long, so a crowd builds
       g.Bot = !idle; foreach (var c in others) c.Game.Bot = !idle;
-      long sa0 = GC.GetAllocatedBytesForCurrentThread(); Step(host); simAlloc += GC.GetAllocatedBytesForCurrentThread() - sa0; foreach (var c in others) Step(c);
+      long sa0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); Step(host); sw.Stop(); simMs += sw.Elapsed.TotalMilliseconds; simAlloc += GC.GetAllocatedBytesForCurrentThread() - sa0; foreach (var c in others) Step(c);
       foreach (var p in g.Players.Values) { p.InvulnT = 1f; p.Hp = p.MaxHp; p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.PrizePicks = p.PendingMilestones = 0; p.Offer = null; p.LegendaryQueue.Clear(); }
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      bool trace = i % 120 == 119;
+      bool trace = i % 120 == 119 && !card;
       var by = new System.Collections.Generic.Dictionary<string, int>();
       if (trace) GL.Trace = () => { var st = new StackTrace(3, false); string key = ""; for (int fi = 0; fi < Math.Min(6, st.FrameCount); fi++) key += st.GetFrame(fi).GetMethod().Name + " < "; by[key] = by.TryGetValue(key, out int c0) ? c0 + 1 : 1; };
       GL.Tris.Clear(); GUI.Log.Clear(); Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
       typeof(ArenaApp).GetField("holdT", f2).SetValue(app, 0f);
       if (g.RoomsOn) { typeof(ArenaApp).GetField("camFollow", f2).SetValue(app, true); if (g.Me != null) typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, g.Me.Disp); }  // the rooms' following camera, as in the game (CameraZoom.cs: its culling)
-      long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); draw.Invoke(app, null); sw.Stop(); GL.Trace = null; long da = GC.GetAllocatedBytesForCurrentThread() - a0;
+      long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); if (card) { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); } draw.Invoke(app, null); if (card) Gl.End(); sw.Stop(); GL.Trace = null; long da = GC.GetAllocatedBytesForCurrentThread() - a0;
       if (!trace) { alloc += da; ms += sw.Elapsed.TotalMilliseconds; worst = Math.Max(worst, sw.Elapsed.TotalMilliseconds); frames++; }
+      if (card) {
+        string fresh = ""; foreach (System.Collections.DictionaryEntry kv in (System.Collections.IDictionary)read) if (known.Add((string)kv.Key)) fresh += " " + kv.Key;
+        if (fresh != "") Console.WriteLine("t {0:0.0}s {1:0.0} ms, first drawn:{2}", i / 60f, sw.Elapsed.TotalMilliseconds, fresh);
+        if (i >= 120) { all.Add(sw.Elapsed.TotalMilliseconds); gars.Add(da); cornersAll += corners; drawsAll += draws; enemiesAll += g.Enemies.Count; } corners = draws = 0;
+      }
       int v = GL.Tris.Count / 6; verts += v; maxV = Math.Max(maxV, v); maxP = Math.Max(maxP, (int)partN.GetValue(app));
       if (trace) {
         int kills = g.Players.Values.Sum(p => p.Run.Kills);
@@ -54,6 +63,7 @@ static partial class Shot {
         kills0 = kills; ms = worst = 0; verts = 0; alloc = 0; maxV = maxP = frames = 0;
       }
     }
+    if (card) { double avg = all.Average(); all.Sort(); gars.Sort(); int nn = all.Count; Console.WriteLine("FIGHT draw {0:0.00} ms avg {1:0.0} p50 {2:0.0} p95 {3:0.0} p99 {4:0.0} worst | garbage {5} B the middle frame, {6} p95 | {7} corners, {8} draws, {9:0} enemies a frame | sim {10:0.00} ms", avg, all[nn / 2], all[nn * 95 / 100], all[nn * 99 / 100], all[nn - 1], gars[nn / 2], gars[nn * 95 / 100], cornersAll / nn, drawsAll / nn, enemiesAll / nn, simMs / (secs * 60)); }
     Console.WriteLine("sim garbage (host) {0:0} B/frame", simAlloc / (double)Math.Max(1, secs * 60));
     Environment.Exit(0);
   }

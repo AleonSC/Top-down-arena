@@ -433,6 +433,11 @@ The lobby fits about 8 class cards in a row before they get too small.
   Its draw ms counts the one traced frame every 2 s out (a traced frame is many times slower). Each vertex is put on screen
   (`Px`) once where it can be: `Quad` projects its 4 corners once, `SpillBand` its shared corners; what scales with the map
   (walls, room floors, the fog veil) is cut to the follow camera's view (`WallView`/`WallSeen` in `LayoutLook.cs`).
+  `PERFGPU=1` draws it as it goes to the graphics card, as the game does, and prints a `FIGHT` line (draw ms p50, p95, p99, garbage,
+  corners and draws a frame) and each model read on the way with that frame's ms. Use it, not the vertex trace, to compare two commits.
+- **Cost of one weapon, ability or enemy:** `COSTAUDIT=0/1,FrostLance,a:Blizzard,e:Shade COSTSECS=3 mono shot.exe x 7 1 1 hud` in `Tools/Preview/out`
+  (`ShotAudit.cs`), against the same 24 enemies with nothing used (`idle`); no ids: all of them, `<shard>/<shards>` to split the work; `COSTFOES=1`: 24
+  of each enemy. What it costs is mostly the corners it sends: about 0.13 ms a thousand in the preview tools.
 - **UI cost:** `UIPERF=200 Tools/Preview/shot.sh <name> <hud|pause|menu|lobby> 7 4 2` (`ShotPerf.cs`) runs that screen's own
   frame 200 times (OnPostRender, OnGUI's Repaint, the lobby's loadout preview) with the stubs recording nothing (`GUI.Quiet`)
   and prints each part's ms and garbage a frame. Text drawn every frame: numbers through `NumText.Of`, keys made once.
