@@ -9,7 +9,8 @@ Groups (+y ones only where they come in pairs: the pose mirrors them):
   BloodGolem    body (from its pool up), head: where they stand; heart (round its middle); upper, fore (17 long each): along x; fist (from the wrist); drop
   RavagerLeg    legU (44 long), legL (62 long, to its claw's tip): along x, z their upper side
   BloodHeart    low, high: its ventricles, its atria and vessels, its front along x
-  BloodTotem    body, heart (round its middle), roots
+  BloodTotem    arm (out of the floor, its wrist 60 up), roots, palm (from the wrist, x along the hand, z the way it shuts), seg0..2 (a finger's bones from their joints:
+                16, 13 and 12 long), heart (round its middle); grab and clench (a small hand from its wrist, open and shut, palm down), limb (its arm, 20 long along x)
   BloodSapling  stem, bulb (from its cup up), blood (the same, 1 full), petal (from the cup's rim, x out)
   ClotCrystal   body, vein (its light), crack0..3: x ahead, round 0
   BloodWall     strand (24 long along x, 4.6 round), thorn (from its skin, z out), knot (round 0)
@@ -17,10 +18,11 @@ Groups (+y ones only where they come in pairs: the pose mirrors them):
   CaveIn        drum0..2 (24 across the half, from the floor up), rubble, crack
   Meteor        rock (21 round 0), fire (behind it, along x)"""
 from ability_kit import *
-import quarry, colossus
+import quarry, colossus, weapon_brawler
 from quarry import cracked, cells, vein, spire
 
-PIECES = ('upper', 'fore', 'thigh', 'shin', 'foot', 'fist', 'legU', 'legL', 'strand', 'thorn', 'knot', 'drop', 'petal', 'stones', 'fire', 'drops', 'vein', 'rubble', 'shard')
+PIECES = ('upper', 'fore', 'thigh', 'shin', 'foot', 'fist', 'legU', 'legL', 'strand', 'thorn', 'knot', 'drop', 'petal', 'stones', 'fire', 'drops', 'vein', 'rubble', 'shard',
+          'palm', 'seg0', 'seg1', 'seg2', 'grab', 'clench', 'limb')
 
 
 # --- Shared ------------------------------------------------------------------------------------------------------------------
@@ -344,22 +346,45 @@ def ravagerleg():
     return dict(legU=a.scale(1, 0.70, 0.76), legL=b.scale(1, 0.74, 0.80))
 
 
+BONE_ = Mat(0.86, 0.79, 0.66, 0.35); OLD = Mat(0.52, 0.42, 0.34, 0.2); RED = rgb(0.72, 0.05, 0.11, 0.7); DEEP = rgb(0.24, 0.012, 0.04, 0.6); HI = rgb(1.0, 0.25, 0.30, 0.8); PIT_ = on(Mat(0.05, 0.005, 0.012, 0.2), 0.4); EYE_ = lit(1.0, 0.16, 0.18, bias=1.4)
+
+
+def totem_heart(k): lo, h = heart_(rgb(1.0, 0.20, 0.28), rgb(0.55, 0.04, 0.09), rgb(1.0, 0.66, 0.66), rgb(0.30, 0.01, 0.05), k); return lo.add(h).move(0, 0, -14.5).scale(k)
+
+
+def totem_roots(n, far_, r):
+    q = Part()
+    for i in range(n):
+        a = i * tau / n + 0.3; l = far_ * (0.75 + 0.45 * rnd(i, 2)); w = 0.5 * (rnd(i, 4) - 0.5); f = lambda d, z, k=0.0: (d * math.cos(a + k * w), d * math.sin(a + k * w), z)
+        q.add(horn([f(5, 15), f(l * 0.34, 8.0), f(l * 0.7, 2.4, 0.7), f(l, 0.3, 1.6)], r, RED.mix(DEEP, 0.35), RED, 8, 9))
+        if not far(): a2 = a + 0.5 * tau / n; d = np.array([math.cos(a2), math.sin(a2), 0]); q.add(block(d * (far_ * 0.56) + (0, 0, 1.6), (6.5, 5.0, 1.5), Mat(0.20, 0.22, 0.27, 0.1), 7 + i, 0.5).warp(lambda x, y, z: (x, y, z + 0.34 * (x * d[0] + y * d[1] - far_ * 0.45))))
+    return q
+
+
 def bloodtotem():
-    """A spike of clot 58 tall that grew round a heart: cords wound up it, ribs shut over the hollow the heart hangs in, a crown of thorns."""
-    c = look('BtClot', 0.5); rim = look('BtRim', 0.6); rib = look('BtRib', 0.6); m = c.mix(rim, 0.35, gloss=0.55); n = sides(35, 15); t = np.arange(n) * tau / n; u = np.linspace(0, 1, R(24, 9)); prof = ((0, 15.0), (0.06, 12.4), (0.16, 10.4), (0.36, 10.8), (0.60, 11.4), (0.78, 8.6), (0.92, 3.4), (1, 0.6)); r = np.interp(u, *zip(*prof)); q_ = lambda a, tt: 1 + 0.13 * np.cos(7 * tt + 5.0 * a) * (1 - 0.7 * a)
-    b = skin([np.stack([k * 0.86 * q_(a, t) * np.cos(t) + 1.6 * math.sin(a * 5), k * q_(a, t) * np.sin(t) + 1.2 * math.sin(a * 4 + 1), np.full(n, 58 * a)], 1) for a, k in zip(u, r)], m)
-    def tone(x, y, z): a = z / 58; k = float(np.interp(a, u, r)); w = 1 + 0.13 * math.cos(7 * math.atan2((y - 1.2 * math.sin(a * 4 + 1)), (x - 1.6 * math.sin(a * 5)) / 0.86) + 5.0 * a) * (1 - 0.7 * a); v = 0.62 + (w - 0.87) / 0.26 * 0.75; return v * (1 + 0.35 * a), v * 0.92, v * 0.96
-    b.tone(tone); T = b.tree(); p, _ = touch(T, (120, 0, 34), (0, 0, 34)); z0 = 34.0
-    b.add(ball((p[0] - 2.2, 0, z0), (4.6, 7.8, 9.6), on(Mat(0.07, 0.006, 0.02, 0.3), 0.8), 16, 9), hoop((p[0] + 0.2, 0, z0), (1, 0, 0), 7.6, 1.15, on(rim, 0.9), 22, 6, ry=9.4))
-    if not far():
-        for s in (-1, 1): b.add(*[horn([(p[0] - 6, s * 11.0 * k, z), (p[0] - 0.4, s * 10.4 * k, z + 0.4), (p[0] + 3.0, s * 7.4 * k, z - 0.4), (p[0] + 4.4, s * 4.4 * k, z - 1.6)], 1.5, rib, lighter(rib, 0.45), 7, 9) for z, k in ((41.6, 0.84), (35.0, 1.0), (28.0, 0.88))])
-        for i in range(9): a = i * tau / 9 + 0.2; z = 47 + 2.4 * (i % 2); k = float(np.interp(z / 58, u, r)); d = np.array([math.cos(a) * 0.86, math.sin(a), 0]); b.add(horn([d * k * 0.7 + (0, 0, z), d * (k + 3.4) + (0, 0, z + 2.0), d * (k + 4.4) + (0, 0, z + 7.5)], 1.5, rim.mix(c, 0.3), rib, 6, 7))
-        for i, (a, z, l) in enumerate(((1.6, 24, 7), (2.7, 38, 6), (3.7, 20, 8), (4.7, 30, 7), (5.6, 14, 6), (0.8, 13, 6))): k = float(np.interp(z / 58, u, r)); d = np.array([math.cos(a) * 0.86, math.sin(a), 0]); b.add(horn([d * k * 0.8 + (0, 0, z), d * (k + l * 0.5) + (0, 0, z + 1.0), d * (k + l) + (0, 0, z + 4.2)], 1.8, m, rib, 6, 6))
-    lo, h = heart_(rgb(1.0, 0.20, 0.28), rgb(0.55, 0.04, 0.09), rgb(1.0, 0.66, 0.66), rgb(0.30, 0.01, 0.05), 0.56); hr = lo.add(h).move(0, 0, -7.8).add(ball((0, 0, 0), (6.0, 7.6, 8.8), on(lit(1.0, 0.35, 0.42, 0.24), 0.0), 12, 7))
-    ro = Part()
-    for i in range(7 if not far() else 5):
-        a = i * tau / 7 + 0.35; l = 24 + 7 * rnd(i, 2); w = 0.35 * (rnd(i, 4) - 0.5); f = lambda d, z, k=0.0: (d * math.cos(a + k * w * 4) * 0.92, d * math.sin(a + k * w * 4), z); ro.add(horn([f(6, 8), f(12, 4.2), f(l * 0.75, 1.4, 0.6), f(l, 0.2, 1.4)], 3.8, m, rib.mix(m, 0.4), 8, 9))
-    return dict(body=b, heart=hr, roots=ro)
+    """Heartgrip: a giant arm of blood out of the floor, its wrist 60 up, the hand that shuts on a heart (palm, three bones a finger), and the small hands that come up
+    under whoever it holds: open, shut, and the arm they are on."""
+    W_ = lambda a, b: wet(RED, DEEP, HI, a, b, 0.75)
+    def arm():
+        dr = [((x, y, z), (x * 1.05, y * 1.05, z - l), 1.5, 0.9) for x, y, z, l in ((11, 5, 44, 12), (9, -8, 50, 14), (-10, 6, 46, 12), (3, 12, 38, 11), (-4, -12, 42, 13))] + [((x, y, z), 1.9) for x, y, z in ((11.5, 5.2, 31), (9.4, -8.4, 35), (-10.5, 6.3, 33), (3.1, 12.6, 26), (-4.2, -12.6, 28))]
+        q = goo([((0, 0, -6), (0, 0, 14), 17, 12.5), ((0, 0, 14), (1, 0, 36), 12.5, 13.4), ((1, 0, 36), (0, 0, 60), 13.0, 7.6), ((5, 7, 30), (4, 5, 52), 6.0, 3.6), ((5, -7, 28), (4, -5, 50), 6.4, 3.6), ((-7, 0, 30), (-4, 0, 54), 6.6, 3.8)] + (dr if not far() else []), W_(-2, 66), 1.8, 1.5, run=0.5)
+        for j in range(5): K = R(30, 10); u = np.linspace(0, 1, K); g = j * tau / 5 + 3.4 * u; rr = np.interp(u, [0, 0.25, 0.6, 1], [18.5, 13.6, 14.4, 8.6]); q.add(tube(np.stack([rr * np.cos(g), rr * np.sin(g), -2 + 62 * u], 1), np.interp(u, [0, 0.5, 1], [2.7, 1.7, 0.9]), (RED, DEEP.mix(RED, 0.3))[j % 2], 7))
+        if fine(): q.add(*[horn([(12 * math.cos(a), 12 * math.sin(a), z), (17 * math.cos(a), 17 * math.sin(a), z + 3), (19 * math.cos(a), 19 * math.sin(a), z + 9)], 2.2, DEEP.mix(RED, 0.5), BONE_, 7, 7) for a, z in ((0.5, 20), (1.9, 33), (3.0, 22), (4.2, 36), (5.3, 24))])
+        return q
+    def palm():
+        q = goo([((-3, 0, 0), (6, 0, 0), 7.4, 8.0), ((12, 7.0, -0.5), (8.5, 6.4, 5.2)), ((12, -7.0, -0.5), (8.5, 6.4, 5.2)), ((12, 0, -1), (9, 8, 5.4)), ((3, -8, 2.5), (8, -13, 4.5), 5.6, 4.6)], W_(-9, 9), 1.5, 1.4, run=0.25)
+        q.add(*[ball((19.5, y, -2.4), (3.6, 3.6, 3.0), BONE_.mix(RED, 0.15), 10, 7) for y in (-10.5, -3.5, 3.5, 10.5)], *[tube(smooth_path([(-2, y * 0.3, -7.4), (9, y * 0.8, -6.4), (18, y, -4.6)], R(9, 5)), 1.2, HI.mix(RED, 0.5), 6) for y in (-10.5, -3.5, 3.5, 10.5)]); return q
+    def seg(l, r0, r1, nail=False):
+        if nail: return horn([(-1, 0, 0), (l * 0.45, 0, -0.8), (l * 1.0, 0, 1.0), (l * 1.35, 0, 4.2)], r0, RED, BONE_, 10, 10).add(ball((0, 0, 0), r0 * 1.02, RED, 10, 7))
+        q = goo([((0, 0, 0), (l, 0, 0), r0, r1), ((l * 0.45, 0, 0.9), (l * 0.36, r0 * 0.96, r0 * 0.9))], W_(-r0, r0), 1.1, 0.8); return q.add(ball((l, 0, -r1 * 0.5), (r1 * 0.85, r1 * 0.8, r1 * 0.72), BONE_.mix(RED, 0.2), 9, 6))
+    def limb():  # (a small one's arm, 20 long from the floor to its wrist)
+        q = tube([(20 * u, 0, 0) for u in np.linspace(0, 1, R(9, 4))], np.interp(np.linspace(0, 1, R(9, 4)), [0, 0.3, 0.55, 1], [5.4, 3.9, 4.2, 3.0]), RED.mix(DEEP, 0.25), 11)
+        for j in range(3): K = R(12, 5); u = np.linspace(0, 1, K); w = j * tau / 3 + 2.6 * u; r = np.interp(u, [0, 0.3, 0.55, 1], [5.5, 4.0, 4.3, 3.0]); q.add(tube(np.stack([20 * u, r * np.cos(w), r * np.sin(w)], 1), np.interp(u, [0, 1], [1.5, 0.7]), (RED, HI.mix(RED, 0.55))[j % 2], 6))
+        return q
+    kept = weapon_brawler.wrist; weapon_brawler.wrist = lambda: Part()  # (they have an arm of their own)
+    small = lambda c, s, t, l: weapon_brawler.hand(c, s, t, l).move(15, 0, 0).scale(0.62)
+    made = dict(arm=arm(), roots=totem_roots(10, 42, 5.6), palm=palm(), seg0=seg(16, 5.0, 4.5), seg1=seg(13, 4.5, 3.9), seg2=seg(12, 4.0, 1, True), heart=totem_heart(0.92), grab=small(0.30, 0.20, 0.95, -0.05), clench=small(0.98, 0.06, 0.55, 0.25), limb=limb())
+    weapon_brawler.wrist = kept; return made
 
 
 def sapling():

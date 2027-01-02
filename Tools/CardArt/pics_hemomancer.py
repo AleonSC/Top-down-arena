@@ -66,9 +66,12 @@ p.add(circ(16.6,16.8,5.6)|circ(12.6,20,1.8)|circ(21.4,13.4,1.6)|circ(20.6,20.6,1
 # Vein Rush: a runner of blood leaning into the dash, trailing streaks
 RUNNER=circ(17.8,5,2.9)|poly((11.2,9.6),(15,7),(18.6,9.4),(14.4,15.8),(9.6,14.4))|path([(17,9.4),(19.4,12.6),(22.4,11.2)],2.3)|path([(12.6,9),(9,10),(7.6,12.8)],2.3)|path([(13,14.4),(17.4,16.4),(16.4,21.6)],2.8,2.4)|path([(10.8,14),(8.4,18),(3.6,19)],2.8,2.3)
 p=Pic(); p.add(line(.6,4.6,11,4.6,1.4,2)|line(1.6,8.4,8,8.4,1.4,1.8)|line(.4,14,5.4,14,1.2,1.8),'bone',mid=2); p.add(RUNNER,'red',mid=2.4); p.px('bone',4,(18,4),(19,4)); P['Vein Rush']=p
-# Blood Totem: a bone skull on a stake with a beating heart, veins reaching out of it
-p=Pic(); p.add(curve((12,14),(5,9),(1.6,14.4),2,1.2)|curve((12,14),(19,9),(22.4,14.4),2,1.2)|curve((12,17),(6,16),(4,21.4),2,1.2)|curve((12,17),(18,16),(20,21.4),2,1.2),'red',mid=1.9)
-p.add(poly((9.4,10),(14.6,10),(14,18),(12,23),(10,18)),'wood'); p.put(SKULL,12,6.6,k=.58); p.put(HEART,12,14.8,k=.46); P['Blood Totem']=p
+# Blood Totem: a giant hand of blood up out of a pool, a bone-pale heart in its grip, a small hand either side
+TOTEMHAND=[line(5.6,12,4.6,5.2,2.9,2.3),line(9.6,11,9.2,1.8,3,2.3),line(14,11,14.6,1.8,3,2.3),line(17.6,12,19.6,4.6,2.8,2.2)]
+p=Pic(); p.add(ell(12,21.6,10.6,2.3),'red',mid=1.4); p.add(poly((8.6,16),(15.4,16),(17,22),(7,22)),'red',mid=1.9)
+for f in TOTEMHAND: p.add(f,'red',mid=2.4)
+p.add(circ(11.6,13.2,6.3),'red',mid=2.2); p.add(path([(16.4,16.4),(20.4,14),(21.8,10.6)],3,2.2),'red',mid=2.4); p.put(HEART,11.4,12.6,k=.48,mat={'red':'bone'})
+p.px('bone',3,(4,4),(9,1),(14,1),(19,4),(21,10)); P['Blood Totem']=p
 # Clot Crystals: a stand of three crystals of clot, a gold shot shattering on them
 p=Pic(); crystal(p,6.4,14.6,.66,-28); crystal(p,18.4,14.8,.66,28); crystal(p,12.6,11.4,.9); p.add(rect(4.6,19,15.4,3.6,1.6),'coal',mid=2.8); p.add(star(19.6,4.6,3.6,1.6,4),'gold',flat=3); p.px('gold',4,(19,4)); p.px('gold',2,(23,1),(22,8),(16,1)); P['Clot Crystals']=p
 # Thorn Bloom: a blossom of blood throwing long needles all round
@@ -110,9 +113,11 @@ p=Pic(); v=curve((2.6,21),(5.4,1.6),(10,12.4),2.8)|curve((10,12.4),(14,22.4),(18
 t=np.zeros((M,M),bool)
 for i in range(5): t|=circ(18+3*math.cos(math.radians(i*72-90)),5.8+3*math.sin(math.radians(i*72-90)),2.2)
 p.add(t,'red',mid=2.2); p.add(circ(18,5.8,1.4),'gold',flat=3); P['Thornwork']=p
-# Bloodroot: a small totem on the ground, its roots running deep and wide below
+# Bloodroot: the hand out of the ground, its roots running deep and wide below
 p=Pic(); p.add(rect(1.6,11.4,20.8,2.6,1),'green',mid=2)
-p.add(curve((12,11),(12.8,17),(11.4,23),4.6,1.6)|curve((10.6,13),(7,18.4),(1.6,17.4),3.6,1.3)|curve((13.4,13),(17,18.4),(22.4,17.4),3.6,1.3)|curve((10.4,15),(9,20),(5.6,22.6),2.8,1.3)|curve((13.6,15),(15,20),(18.4,22.6),2.8,1.3),'red',mid=2.3); p.put(SKULL,12,6.6,k=.62); P['Bloodroot']=p
+p.add(curve((12,11),(12.8,17),(11.4,23),4.6,1.6)|curve((10.6,13),(7,18.4),(1.6,17.4),3.6,1.3)|curve((13.4,13),(17,18.4),(22.4,17.4),3.6,1.3)|curve((10.4,15),(9,20),(5.6,22.6),2.8,1.3)|curve((13.6,15),(15,20),(18.4,22.6),2.8,1.3),'red',mid=2.3)
+for f in TOTEMHAND: p.add(shift(scale(f,.56),0,-5.6),'red',mid=2.5)
+p.add(shift(scale(circ(11.6,13.2,6.3)|path([(16.4,16.4),(20.4,14),(21.8,10.6)],3,2.2),.56),0,-5.6),'red',mid=2.6); P['Bloodroot']=p
 # Hard Clot: one great crystal set in steel claws, a shot sparking off it
 p=Pic(); crystal(p,12,11.2,1.08); p.add(poly((2.4,9.6),(6.2,12.6),(8.2,17.4),(15,17.4),(17.4,12.6),(21.2,9.6),(20,19),(16.6,22.8),(6.8,22.8),(3.4,19)),'steel',mid=2.2); p.add(circ(11.7,20,1.8),'gold',mid=2.8); p.add(star(18.6,4.6,4,1.5,4),'gold',flat=3); p.px('gold',4,(18,4)); P['Hard Clot']=p
 # Bloodthirst: an open mouth with two long fangs, blood dripping off one

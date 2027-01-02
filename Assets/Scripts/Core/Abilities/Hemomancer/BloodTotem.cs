@@ -4,41 +4,40 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Blood Totem, the Tank Hemomancer's 4th choice (`AbilityId.BloodTotem`, `AbilityDef.Fourth`: the lobby's 4th ability key;
-    /// mockup claude.ai artifact "Blood Totem"). 6% of your max health plants a totem of bone and clot at your cursor (up to
-    /// 420 px away). For 14 s a vein reaches out of its beating heart to each enemy within 180 px (up to 5 a totem, nearest
-    /// first) and wraps round it: gripped enemies move at 40% speed, bosses at 70%. You keep up to 3 totems; a 4th bursts the
-    /// oldest. Each enemy is held by one totem only (the nearest that reaches it), so totems don't stack. Mastered: the veins
-    /// also drain 6 health a second from what they hold. Bloodroot (Rare card): 20% more reach and 3 s longer, a stack.
+    /// Heartgrip, Docs/BloodTotemRework.md). 6% of your max health raises a giant hand of blood with a heart in its grip at your
+    /// cursor (up to 420 px away). For 14 s smaller hands come up out of the floor and hold every enemy within 180 px: they move at
+    /// 40% speed, bosses at 70%. You keep up to 3 totems; a 4th bursts the oldest. Each enemy is held by one totem only (the
+    /// nearest that reaches it), so totems don't stack. Mastered: the hands also drain 6 health a second from what they hold.
+    /// Bloodroot (Rare card): 20% more reach and 3 s longer, a stack.
     ///
     /// Each totem is a `ZoneKind.BloodTotem` zone (replicated like any zone: Pos, Radius = its reach, T and Duration), so no
-    /// snapshot field is needed. Who is gripped is worked out the same way on every screen from the zones and the enemies
-    /// (`TotemGrips`): the host slows what it finds, the look (Game/BloodTotemLook.cs) draws a vein to each.
+    /// snapshot field is needed. Who is held is worked out the same way on every screen from the zones and the enemies
+    /// (`TotemGrips`): the host slows what it finds, the look (Game/HeartgripLook.cs) draws the hands on each.
     public partial class Game
     {
         /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
         static AbilityDef BloodTotemDef() => new AbilityDef
         {
             Id = AbilityId.BloodTotem, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (BloodTotem.cs)
-            Name = "Blood Totem", Cooldown = BtCooldown, HealthCost = BtCost, Desc = "Plant a totem at your cursor whose veins grip and slow nearby enemies; up to 3 at once.",
-            Capstone = "The veins also drain 6 health a second.",
+            Name = "Blood Totem", Cooldown = BtCooldown, HealthCost = BtCost, Desc = "Raise a giant hand of blood at your cursor; smaller hands grab and slow every enemy near it. Up to 3 at once.",
+            Capstone = "The hands also drain 6 health a second.",
             Bot = b => b.HaveTarget && b.TargetD < 300f && b.NearEnemies >= 2 && b.Me.Hp > b.Me.MaxHp * 0.4f,
         };
 
         /// Its upgrade card (HemomancerCards, Hemomancer.cs).
-        static UpgradeDef BloodTotemCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodTotem, MaxStacks = 2, Name = "Bloodroot", Desc = "Blood Totem's veins reach 20% farther, and each totem stands 3 s longer",
+        static UpgradeDef BloodTotemCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodTotem, MaxStacks = 2, Name = "Bloodroot", Desc = "Blood Totem's hands reach 20% farther, and each totem stands 3 s longer",
             Apply = s => { s.BtReachMult += 0.2f; s.BtBonusTime += 3f; } };
 
         public const float BtCost = 0.06f, BtCooldown = 2f;
-        public const float BtReach = 180f;          // how far its veins reach
+        public const float BtReach = 180f;          // how far from it its hands come up
         public const float BtLife = 14f;            // how long a totem stands
         public const float BtThrow = 420f;          // the farthest from you a totem can go
         public const int BtMax = 3;                 // totems you can have up at once
-        public const int BtVeins = 5;               // enemies one totem can hold
-        public const float BtSlow = 0.6f, BtBossSlow = 0.3f;  // how much a vein slows an enemy, a boss
-        public const float BtDrain = 6f, BtDrainTick = 0.5f;  // mastered: health a second the veins drain, dealt every half second
-        public const float BtRise = 0.25f;          // the totem rises out of the floor in this long (the look; veins wait for it)
+        public const float BtSlow = 0.6f, BtBossSlow = 0.3f;  // how much its hands slow an enemy, a boss
+        public const float BtDrain = 6f, BtDrainTick = 0.5f;  // mastered: health a second the hands drain, dealt every half second
+        public const float BtRise = 0.25f;          // it holds nobody before this (the look: the giant hand breaks out of the floor)
 
-        /// One vein: the totem zone and the enemy it holds.
+        /// One held: the totem zone and the enemy it holds.
         public struct TotemGrip
         {
             public Zone Totem;
@@ -55,8 +54,8 @@ namespace Arena
         /// Has this totem risen far enough to grip? (Its age from the replicated T and Duration.)
         public static bool TotemUp(Zone z) => z.Duration - z.T >= BtRise;
 
-        /// Who each totem holds, the same on every screen: an enemy goes to the nearest risen totem that reaches it, and each
-        /// totem keeps its BtVeins nearest. Fills `into` (cleared first).
+        /// Who each totem holds, the same on every screen: everyone in reach, each by the nearest risen totem that reaches it.
+        /// Fills `into` (cleared first): totem by totem, the nearest first.
         public void TotemGrips(List<TotemGrip> into)
         {
             into.Clear();
@@ -84,21 +83,8 @@ namespace Arena
                 if (best != null)
                     into.Add(new TotemGrip { Totem = best, Enemy = e, Dist = bd });
             }
-            // Each totem keeps its nearest BtVeins (stable: by distance, then id).
             into.Sort((a, b) => a.Totem.Id != b.Totem.Id ? a.Totem.Id.CompareTo(b.Totem.Id)
                 : a.Dist != b.Dist ? a.Dist.CompareTo(b.Dist) : a.Enemy.Id.CompareTo(b.Enemy.Id));
-            int run = 0, last = -1, w = 0;
-            for (int i = 0; i < into.Count; i++)
-            {
-                if (into[i].Totem.Id != last)
-                {
-                    last = into[i].Totem.Id;
-                    run = 0;
-                }
-                if (run++ < BtVeins)
-                    into[w++] = into[i];
-            }
-            into.RemoveRange(w, into.Count - w);
         }
 
         /// Host: Blood Totem cast (the health is paid by the ability's HealthCost).
@@ -129,7 +115,7 @@ namespace Arena
             BroadcastFx(FxKind.Ring, at, blood, 40f, 0.35f, Sfx.BloodTotemPlant);
         }
 
-        /// Host, every tick: the veins slow what they hold (mastered: and drain it).
+        /// Host, every tick: the hands slow what they hold (mastered: and drain it).
         void TickBloodTotems(float dt)
         {
             TotemGrips(totemGrips);
