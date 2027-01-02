@@ -7,7 +7,7 @@ namespace Arena
     /// square, and View.shader works out its rim and its shading for each pixel, where it was 24 to 72 corners worked out here each frame. Only
     /// while the frame goes to the card (pvGpu); any other way, and where a hole in the floor cuts it, it's triangles as ever.
     ///
-    /// A shot's spikes are kept too: what PvStampBegin .. PvStampEnd drew is put back for the next shot of the same size, colour and turn.
+    /// A whole enemy shot is one square too (PvShotCard): its glow, a boss's spinning spikes, its ball and heart, and so is an orb of the Colossus's rings (PvOrbCard).
     public partial class ArenaApp
     {
         const float PvDiscLook = 8f;  // on top of a corner's look.w: it's a disc's (View.shader)
@@ -42,7 +42,12 @@ namespace Arena
             if (o.z < 2f * r + 20f)
                 return false;  // (right at the camera)
             float k = 1f + 1f / Mathf.Max(0.5f, r * pvFocal / o.z);  // (a pixel wider, for its soft edge)
-            x *= k; y *= k;
+            return PvSquare(o, x * k, y * k, k, mid, midA);
+        }
+
+        /// A square for the card to draw on, `x` and `y` its half sides: k there, and what it is (View.shader, Frag).
+        bool PvSquare(Vector3 o, Vector3 x, Vector3 y, float k, float mid, float midA)
+        {
             Vector3 a = o - x - y, b = o + x - y, c = o + x + y, d = o - x + y;
             int at = pvV.Count;
             PvVtx(a); PvVtx(b); PvVtx(c);
@@ -67,6 +72,8 @@ namespace Arena
             const float ring = 0.4f;
             float mid = floor ? PvDiscLight : ring, midA = floor ? 1f : LightFall(1f, ring, 1f), one = 1f / f.Reach;
             Vector3 o = Px(f.At), x = Px(new V2(f.At.X + 1f, f.At.Y)) - o, y = Px(new V2(f.At.X, f.At.Y + 1f)) - o;
+            if (!f.Shadowed && o.z > f.Reach + 20f)  // (nothing in its way: one square)
+                return PvSquare(o, x * f.Reach, y * f.Reach, 1f, mid, midA);
             V2 d = V2.FromAngle(f.Ang[f.N - 1]) * f.Dist[f.N - 1];
             Vector3 was = o + x * d.X + y * d.Y;
             var at = new Vector4(0f, 0f, mid, midA);
@@ -126,87 +133,68 @@ namespace Arena
             return PvToCam(w.x, w.y, w.z);
         }
 
-        // --- Stamps --------------------------------------------------------------------------------------------------------
+        // --- Whole shots --------------------------------------------------------------------------------------------------
 
-        struct PvStampKey : System.IEquatable<PvStampKey>
+        const float PvShotLook = 4f, PvOrbLook = 1000f;  // in a square's third number: a whole shot, its radius on top; a boss's orb, how far its glow goes on top
+
+        /// A round enemy shot of radius r on one square, all of it worked out by the card (View.shader, Shot): a boss's (`turn`: its spikes') or any other's (-1). False: draw it in parts.
+        bool PvShotCard(V2 at, float r, float turn, Rgba c)
         {
-            public int Shape, Turn, Side;
-            public float R;
-            public Color Col;
-            public bool Equals(PvStampKey o) => Shape == o.Shape && Turn == o.Turn && Side == o.Side && R == o.R && Col.Equals(o.Col);
-            public override bool Equals(object o) => o is PvStampKey k && Equals(k);
-            public override int GetHashCode() => ((Shape * 397 ^ Turn) * 397 ^ Side) * 397 ^ R.GetHashCode() ^ Col.GetHashCode();
+            if (!PvRounds || !rlOn || !rlShot)
+                return false;
+            SetColor(c);
+            if (!glCur.Equals(c.ToColor()) || glCur.a < 1f)  // (faint or tinted: its other colours are the shader's own)
+                return false;
+            at += rlShift;
+            return rlSkip || PvShotSquare(RlCardCam(at, at), r, turn);
         }
 
-        sealed class PvStampKept { public Vector3[] P; public Color[] C; }  // P: from the shot's middle: to the camera's right, away from it along the floor, up
-
-        const int PvStampTurns = 120, PvStampSides = 72;  // how finely a shot's own turn and where it is from the camera are told apart (3 and 5 degrees)
-        const int PvStampMost = 4000;
-        readonly Dictionary<PvStampKey, PvStampKept> pvStamps = new Dictionary<PvStampKey, PvStampKept>();
-        PvStampKey pvStampNow;
-        int pvStampFrom = -1;
-        Vector3 pvStampO;
-
-        /// A solid part of the shot being drawn, `shape` turned `rot` (the same again every `fold`-th of a turn), is next. True: it's in already, from
-        /// when one like it was drawn. False: draw it turned `rot`, as that now says, then PvStampEnd.
-        bool PvStamp(int shape, float r, Rgba col, int fold, ref float rot)
+        /// It, in the colour set now, round `o` (the camera's space).
+        bool PvShotSquare(Vector3 o, float r, float turn)
         {
-            pvStampFrom = -1;
-            if (!PvRounds || !rlOn || !rlShot || rlSkip)
-                return rlSkip && rlOn;
-            SetColor(col);
-            float yaw = Mathf.Atan2(pvRight.y, pvRight.x), whole = MathX.Tau / fold, one = MathX.Tau / PvStampTurns;
-            int turns = PvStampTurns / fold, turn = Mathf.RoundToInt(Mathf.Repeat(rot - yaw, whole) / one) % turns;
-            rot = yaw + turn * one;
-            Vector3 mid = PvToCam(rlAt.X + rlShift.X, rlAt.Y + rlShift.Y, rlZ0);
-            float ahead = mid.y * pvUp.z + mid.z * pvFwd.z, flat = Mathf.Sqrt(Mathf.Max(0f, mid.y * mid.y + mid.z * mid.z - ahead * ahead));
-            pvStampNow = new PvStampKey { Shape = shape, Turn = turn, Side = Mathf.RoundToInt(Mathf.Atan2(mid.x, flat) / (MathX.Tau / PvStampSides)), R = r, Col = glCur };
-            // (across the floor from the camera, and up: how far each goes up the screen and into it)
-            float fy = Mathf.Sqrt(pvUp.x * pvUp.x + pvUp.y * pvUp.y), fz = Mathf.Sqrt(pvFwd.x * pvFwd.x + pvFwd.y * pvFwd.y);
-            if (!pvStamps.TryGetValue(pvStampNow, out var kept))
-            {
-                pvStampFrom = pvV.Count;
-                pvStampO = mid;
+            float half = (r + 5f) * 1.04f + 0.5f;  // (round its glow, and the spikes seen from any side)
+            half += half / Mathf.Max(0.5f, half * pvFocal / Mathf.Max(1f, o.z));
+            return o.z >= 2f * half + 20f && PvSquare(o, new Vector3(half, 0f, 0f), new Vector3(0f, -half, 0f), half, PvShotLook + r, turn < 0f ? -1f : Mathf.Repeat(turn, MathX.Tau));
+        }
+
+        /// A boss's plain shot, its shadow and all, straight onto its squares: a boss fills the room with them (DrawStandingShot has it otherwise). False: draw it that way.
+        bool PvBossShot(Bullet b, float t)
+        {
+            if (!b.FromBoss || b.Kind < Defs.SmallShot || b.Kind > Defs.FastShot || !Pv3D || !PvRounds || pvMode != 0 || pvEye || PacSkin || foeQuiet)
                 return false;
-            }
-            float uy = pvUp.z, uz = pvFwd.z;
-            if (pvBad || pvMode == 2)
-            {
-                pvBad = false;
-                return true;  // (none of it shows: PvVtx)
-            }
-            int from = pvV.Count / 3, n = kept.P.Length;
-            for (int i = 0; i < n; i++)  // (as PvVtx, all of it at once: PvRounds says no hole in the floor cuts it)
-            {
-                Vector3 p = kept.P[i];
-                pvV.Add(new Vector3(mid.x + p.x, mid.y + p.y * fy + p.z * uy, mid.z + p.y * fz + p.z * uz));
-            }
-            pvC.AddRange(kept.C);
-            for (int i = 0; i < n; i += 3)
-                pvGlowOf.Add(pvGlowNow);
-            if (n > 0)
-                PvRunTo(from, from + n / 3);
+            Rgba c = ShotColor(b.Kind, b.Owner);
+            SetColor(c);
+            if (!glCur.Equals(c.ToColor()) || glCur.a < 1f)
+                return false;
+            V2 at = ShotShown(b);
+            float r = Mathf.Max(3f, b.Radius), deep = (at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y;
+            Vector3 o = PvToCam(at.X, at.Y, PvShotLift + GunRise(b, PvShotLift));
+            if (o.z < 2f * (r + 8f) + 20f)
+                return false;  // (right at the camera)
+            float span = r + 60f;
+            if (Mathf.Abs(o.x) - span > pvCx / pvFocal * (o.z + span) || Mathf.Abs(o.y) - span > pvCy / pvFocal * (o.z + span))
+                return true;  // (off the screen)
+            Circle(at, r * 0.9f, new Rgba(0f, 0f, 0f, 0.32f), 8);
+            PvGroupAt(deep);
+            pvMode = 5; pvModelNow = true;
+            SetColor(c);
+            PvShotSquare(o, b.Radius, t * 5f + b.Id);
+            pvModelNow = false;
+            PvFloor();
             return true;
         }
 
-        void PvStampEnd()
+        /// An orb of a boss's ring on the floor, on one square (View.shader, Orb): its ball of radius r, its hot rim, its dark core, a faint glow out to `glow` of it. False: draw it in parts.
+        bool PvOrbCard(V2 at, float r, float glow, Rgba body, Rgba rim)
         {
-            if (pvStampFrom < 0)
-                return;
-            RlFlush();
-            int from = pvStampFrom, n = pvV.Count - from;
-            pvStampFrom = -1;
-            if (pvStamps.Count >= PvStampMost)
-                pvStamps.Clear();
-            var kept = new PvStampKept { P = new Vector3[n], C = new Color[n] };
-            float fy = Mathf.Sqrt(pvUp.x * pvUp.x + pvUp.y * pvUp.y), fz = Mathf.Sqrt(pvFwd.x * pvFwd.x + pvFwd.y * pvFwd.y);
-            for (int i = 0; i < n; i++)
-            {
-                Vector3 v = pvV[from + i] - pvStampO;
-                kept.P[i] = new Vector3(v.x, v.y * fy + v.z * fz, v.y * pvUp.z + v.z * pvFwd.z);
-                kept.C[i] = pvC[from + i];
-            }
-            pvStamps[pvStampNow] = kept;
+            if (!PvRounds || pvMode != 0)
+                return false;
+            SetColor(body);
+            if (!glCur.Equals(body.ToColor()) || glCur.a < 1f)
+                return false;
+            Vector3 o = Px(at);
+            float far = r * glow, k = glow * (1f + 1f / Mathf.Max(0.5f, far * pvFocal / Mathf.Max(1f, o.z)));
+            return o.z >= 2f * far + 20f && PvSquare(o, (Px(new V2(at.X + r, at.Y)) - o) * k, (Px(new V2(at.X, at.Y + r)) - o) * k, k, PvOrbLook + glow, ArPack(rim.R, rim.G, rim.B));
         }
     }
 }

@@ -275,13 +275,11 @@ namespace Arena
             }
             if (b.FromBoss)  // other boss shots: violet glow, spinning spikes, dark core (they wear blockers down)
             {
-                Circle(b.Pos, b.Radius + 5f, BossShotGlow.WithAlpha(0.3f), 12);
                 float turn = t * 5f + b.Id;
-                if (!PvStamp(0, b.Radius + 4f, BossShotGlow, 4, ref turn))  // (Views/Projection/CardDiscs.cs)
-                {
-                    Polygon(b.Pos, b.Radius + 4f, 4, turn, BossShotGlow);
-                    PvStampEnd();
-                }
+                if (PvShotCard(b.Pos, b.Radius, turn, c))
+                    return;  // (the 3D view: all of it on the graphics card, Views/Projection/CardDiscs.cs)
+                Circle(b.Pos, b.Radius + 5f, BossShotGlow.WithAlpha(0.3f), 12);
+                Polygon(b.Pos, b.Radius + 4f, 4, turn, BossShotGlow);
                 Circle(b.Pos, b.Radius, c, 12);
                 Circle(b.Pos, b.Radius * 0.5f, new Rgba(0.08f, 0f, 0.12f, 1f), 8);
                 return;
@@ -293,6 +291,8 @@ namespace Arena
             }
             if (b.Kind == Defs.MineShot)  // mortar bomb: pulses faster as it's about to burst
                 Arc(b.Pos, b.Radius + 5f + 3f * Mathf.Sin(t * (10f + 20f * (1.3f - b.Life))), 2f, c.WithAlpha(0.8f), 16);
+            if (PvShotCard(b.Pos, b.Radius, -1f, c))
+                return;
             Circle(b.Pos, b.Radius + 2.5f, c.WithAlpha(0.3f), 12);
             Circle(b.Pos, b.Radius, c, 12);
             Circle(b.Pos, b.Radius * 0.45f, new Rgba(1f, 1f, 1f, 0.9f), 8);
@@ -390,7 +390,7 @@ namespace Arena
                 Arc(b.Pos, b.Radius + 1.5f, 1.5f, new Rgba(1f, 0.3f, 0.15f, 0.9f), 10);
         }
 
-        static readonly Rgba BossShotGlow = new Rgba(0.85f, 0.3f, 1f);
+        static readonly Rgba BossShotGlow = new Rgba(0.85f, 0.3f, 1f);  // (View.shader, Shot, has it too)
 
         /// The aim line: a soft glow from your gun along your aim in your role's color, out to your weapon's
         /// range (Game.WeaponRange) with a small cap there, fading with distance, motes drifting outward.

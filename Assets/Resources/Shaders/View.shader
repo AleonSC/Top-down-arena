@@ -15,13 +15,14 @@ Shader "Hidden/ArenaView"
     sampler2D _PvArtBumps;  // their relief: which way each place faces (red right, green up), and how bright a hard moon leaves it (blue; a half: as it is)
     float4 _PvArtCut;  // x: how far under a cut-out how much of it there is; y, z: its contrast (ArenaKit.cs, ArTheme.Deep, Gain)
 
+    #endif
+
     /// Three numbers 0..1 packed in one (ArenaKit.cs, ArPack).
     float3 PvThree(float v)
     {
         float r = floor(v / 65536), g = floor((v - r * 65536) / 256);
         return float3(r, g, v - r * 65536 - g * 256) / 255;
     }
-    #endif
 
     struct Corner
     {
@@ -107,21 +108,27 @@ Shader "Hidden/ArenaView"
         return o;
     }
 
-    /// A disc (CardDiscs.cs), p from its middle with its rim at 1. how.x under 1: it fades to how.y of itself that far out, then to nothing at its
+    /// A shot's ball: light at its upper left and dark at its far rim (RlOrbShade, ReliefShots.cs); p from its middle, its rim at 1.
+    float3 Ball(float3 c, float2 p)
+    {
+        const float2 lit = float2(-0.32, -0.38);
+        float2 to = p - lit;
+        float a = max(1e-6, dot(to, to)), b = dot(lit, to), far1 = (sqrt(max(0, b * b - a * (dot(lit, lit) - 1))) - b) / a;  // (how many times as far the rim is)
+        float2 rim = lit + to * far1;
+        return lerp(lerp(c, 1, 0.35), min(1, c * (0.86 - 0.26 * dot(rim, float2(0.64, 0.77)))), saturate(1 / max(1e-3, far1)));
+    }
+
+    /// A disc (CardDiscs.cs), p from its middle with its rim at 1, `wide`: how much further out the next pixel is. how.x under 1: it fades to how.y of itself that far out, then to nothing at its
     /// rim; 1: to how.y at its rim; 2: a shot's ball, light at its upper left and dark at its far rim (RlOrbShade, ReliefShots.cs);
     /// 3: a light on the floor, as strong as LightFall has it at FloorRings (LightingLook.cs).
-    float4 Round(float4 c, float2 p, float2 how)
+    float4 Round(float4 c, float2 p, float2 how, float wide)
     {
-        float d = length(p), edge = saturate((1 - d) / max(1e-5, fwidth(d)) + 0.5);
+        float d = length(p), edge = saturate((1 - d) / max(1e-5, wide) + 0.5);
         if (how.x > 2.5)
             c.a *= d < 0.16 ? lerp(1, 0.7056, d / 0.16) : d < 0.42 ? lerp(0.7056, 0.3364, (d - 0.16) / 0.26) : 0.3364 * saturate((1 - d) / 0.58);
         else if (how.x > 1.5)
         {
-            const float2 lit = float2(-0.32, -0.38);
-            float2 to = p - lit;
-            float a = max(1e-6, dot(to, to)), b = dot(lit, to), far1 = (sqrt(max(0, b * b - a * (dot(lit, lit) - 1))) - b) / a;  // (how many times as far the rim is)
-            float2 rim = lit + to * far1;
-            c.rgb = lerp(lerp(c.rgb, 1, 0.35), min(1, c.rgb * (0.86 - 0.26 * dot(rim, float2(0.64, 0.77)))), saturate(1 / max(1e-3, far1)));
+            c.rgb = Ball(c.rgb, p);
             c.a *= edge;
         }
         else if (how.x > 0.99)
@@ -131,10 +138,87 @@ Shader "Hidden/ArenaView"
         return c;
     }
 
+    /// `c` laid over what's there, as much of it as `much`.
+    void Lay(inout float4 on, float3 c, float much)
+    {
+        float a = much + on.a * (1 - much);
+        on.rgb = (c * much + on.rgb * on.a * (1 - much)) / max(1e-4, a);
+        on.a = a;
+    }
+
+    /// How much of a pixel `d` from its middle a disc of radius r covers; wide: how much further out the next pixel is.
+    float Within(float d, float r, float wide) { return saturate((r - d) / max(1e-5, wide) + 0.5); }
+
+    /// A solid box as RlRaise has one (Relief.cs): its sides, then its lid. o + t * d: the pixel's line in the box's own axes (z up), from its middle; `half0`: its half
+    /// sizes; `sun`: where the light is, along its two sides.
+    void Box(inout float4 on, float3 o, float3 d, float3 half0, float2 sun, float3 side, float3 lid, float px)
+    {
+        float3 n0 = float3(0, d.z, -d.y), n1 = float3(-d.z, 0, d.x), n2 = float3(d.y, -d.x, 0);  // (its outline is three bands across the line)
+        float3 len = max(1e-4, float3(length(n0), length(n1), length(n2)));
+        float3 off = (abs(float3(dot(o, n0), dot(o, n1), dot(o, n2))) - float3(dot(half0, abs(n0)), dot(half0, abs(n1)), dot(half0, abs(n2)))) / len;
+        float much = saturate(0.5 - max(off.x, max(off.y, off.z)) / px);
+        float2 at = (-half0.xy * sign(d.xy) - o.xy) / (abs(d.xy) < 1e-4 ? 1e-4 : d.xy);  // (where the line meets the two sides that face you)
+        float first = step(at.y, at.x), s = 0.66 - 0.24 * (first > 0.5 ? sun.x * sign(d.x) : sun.y * sign(d.y));
+        float up = saturate((o.z + max(at.x, at.y) * d.z) / (2 * half0.z) + 0.5);
+        Lay(on, lerp(min(1, side * s * 0.62), min(1, side * s), up), much);
+        float down = min(d.z, -0.05);
+        float2 top = half0.xy - abs(o.xy + d.xy * (half0.z - o.z) / down);
+        Lay(on, lid, min(much, saturate(0.5 - min(top.x, top.y) * down / px)));
+    }
+
+    /// A whole shot on one square (PvShotCard, CardDiscs.cs), p from its middle, r its ball: a boss's its violet glow, the spinning spikes (a plate with a rail along each
+    /// side, `turn`ed), the ball, its dark core; an enemy's (turn under 0) its glow, ball and white heart.
+    float4 Shot(float3 c, float2 p, float r, float turn, float3 at, float px, float wide)
+    {
+        const float3 glow = float3(0.85, 0.3, 1);  // (BossShotGlow, WorldShots.cs)
+        bool boss = turn >= 0;
+        float d0 = length(p);
+        float4 on = float4(boss ? glow : c, 0.3 * Within(d0, r + (boss ? 5 : 2.5), wide));
+        if (boss)
+        {
+            float3 right = float3(_PvWorldX.x, _PvWorldY.x, _PvWorldZ.x), up = float3(_PvWorldX.y, _PvWorldY.y, _PvWorldZ.y), ahead = float3(_PvWorldX.z, _PvWorldY.z, _PvWorldZ.z);
+            float2 v = (at.xy / at.z - _PvLens.xy) / _PvLens.z, x, y, toMe = -normalize(ahead.xy + float2(0, 1e-5));
+            float3 o = right * p.x - up * p.y, d = normalize(right * v.x + up * v.y + ahead);
+            float2 sun = normalize(right.xy * -0.75 + toMe * 0.45);  // (rlL)
+            sincos(turn + 0.7853982, x.y, x.x);
+            y = float2(-x.y, x.x);
+            o = float3(dot(o.xy, x), dot(o.xy, y), o.z);
+            d = float3(dot(d.xy, x), dot(d.xy, y), d.z);
+            sun = float2(dot(sun, x), dot(sun, y));
+            float a = (r + 4) * 0.7071068, h = (r + 4) / 6, rail = h + 0.65;
+            float3 plate = glow * 0.82;
+            Box(on, o, d, float3(a, a, h), sun, plate, h * 2 > 0.4 * max(3, r) ? min(1, plate * 1.12 + float3(0.05, 0.05, 0.055)) : plate, px);
+            Box(on, o - float3(0, a, rail), d, float3(a, 1.25, 0.6), sun, glow, glow, px);
+            Box(on, o - float3(-a, 0, rail), d, float3(1.25, a, 0.6), sun, glow, glow, px);
+            Box(on, o - float3(0, -a, rail), d, float3(a, 1.25, 0.6), sun, glow, glow, px);
+            Box(on, o - float3(a, 0, rail), d, float3(1.25, a, 0.6), sun, glow, glow, px);
+        }
+        Lay(on, Ball(c, p / r), Within(d0, r, wide));
+        Lay(on, boss ? float3(0.08, 0, 0.12) : 1, boss ? Within(d0, r * 0.5, wide) : 0.9 * Within(d0, r * 0.45, wide));
+        return on;
+    }
+
+    /// An orb of a boss's ring on one square (PvOrbCard), d from its middle with its ball's rim at 1: a faint glow out to `glow`, the ball, its hot rim, its dark core.
+    float4 Orb(float3 c, float d, float glow, float3 rim, float wide)
+    {
+        float4 on = float4(c, 0.16 * Within(d, glow, wide));
+        Lay(on, c, Within(d, 1, wide));
+        Lay(on, rim, Within(d, 0.87, wide));
+        Lay(on, c, Within(d, 0.57, wide));
+        Lay(on, float3(0.12, 0.05, 0.01), 0.9 * Within(d, 0.4, wide));
+        return on;
+    }
+
     float4 Frag(Dot i) : SV_Target
     {
-        if (i.disc.z > 0)
-            i.color = Round(i.color, i.disc.xy, i.disc.zw);
+        float2 spot = i.at.xy / i.at.z;
+        float px = length(ddx(spot)) * i.at.z / _PvLens.z, wide = fwidth(length(i.disc.xy));  // (a pixel's size there; out here, as no branch may ask its neighbours)
+        [branch] if (i.disc.z > 999)
+            i.color = Orb(i.color.rgb, length(i.disc.xy), i.disc.z - 1000, PvThree(i.disc.w), wide);
+        else if (i.disc.z > 3.9)
+            i.color = Shot(i.color.rgb, i.disc.xy, i.disc.z - 4, i.disc.w, i.at, px, wide);
+        else if (i.disc.z > 0)
+            i.color = Round(i.color, i.disc.xy, i.disc.zw, wide);
         #ifdef PV_ART
         float2 at = abs(i.art.xy);
         float4 art = tex2D(_PvArt, at), much = tex2D(_PvArt, at - float2(0, _PvArtCut.x));

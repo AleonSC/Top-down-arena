@@ -149,15 +149,11 @@ namespace Arena
                 V2 at = Game.RingOrbAt(r, i);
                 if (at.X < lo.X - 20f || at.Y < lo.Y - 20f || at.X > hi.X + 20f || at.Y > hi.Y + 20f)
                     continue;
+                if (PvOrbCard(at, or, 1.9f, body, rim))
+                    continue;  // (the 3D view: all of it on the graphics card, Views/Projection/CardDiscs.cs)
                 Circle(at, or * 1.9f, body.WithAlpha(0.16f), 10);
                 Circle(at, or, body, 12);
-                if (PvRounds)  // the hot rim (on the graphics card two discs: a fifth of the corners)
-                {
-                    Circle(at, or * 0.87f, rim, 12);
-                    Circle(at, or * 0.57f, body, 12);
-                }
-                else
-                    Arc(at, or * 0.72f, or * 0.3f, rim, 12);
+                Arc(at, or * 0.72f, or * 0.3f, rim, 12);  // the hot rim
                 Circle(at, or * 0.4f, new Rgba(0.12f, 0.06f, 0.02f, 0.9f), 8);  // a boss orb's dark core
             }
         }
