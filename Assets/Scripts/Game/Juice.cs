@@ -454,13 +454,11 @@ namespace Arena
             trauma = Mathf.Min(1f, trauma + amount);
         }
 
-        /// Hold the picture for a moment (at most every 0.4 s, so fast weapons don't stutter).
-        void Hold(float seconds, float gap = 0.4f)
+        /// Hold the picture for a moment (at most every `gap` s, and only if Freeze lets it: ClipFeel.cs). `always`: a rare moment's own, however short.
+        void Hold(float seconds, float gap = 0.4f, bool always = false)
         {
-            if (fxReduced || holdGap > 0f)
-                return;
-            holdT = Mathf.Max(holdT, seconds);
-            holdGap = gap;
+            if (holdGap <= 0f && Freeze(seconds, always))
+                holdGap = gap;
         }
 
         /// 1 while the particle pool is quiet, down to 0.25 as it fills: in a flood of kills each burst brings fewer
@@ -632,14 +630,14 @@ namespace Arena
                 TankGunPan((fx.Pos2 - fx.Pos).Normalized(), Mathf.Lerp(8f, 15f, AcPower(fx)), trauma < 0.3f ? Mathf.Lerp(0.06f, 0.16f, AcPower(fx)) : 0f);  // your own cannon's kick: a quick pan along the shot, no zoom (TankGunLooks.cs)
             if (fx.Kind == FxKind.PerfectParry && (int)fx.Pos2.X == game.MyId)
             {
-                Hold(Game.PerfectHold, 0.12f);  // your own perfect parry: the picture holds (the world slowing is Core/Parry.cs)
+                Hold(Game.PerfectHold, 0.12f, true);  // your own perfect parry: the picture holds (the world slowing is Core/Parry.cs)
                 Shake(0.16f);
             }
             if (fx.Kind == FxKind.PerfectDodge && (int)fx.Pos2.X == game.MyId)
-                Hold(0.045f, 0.2f);  // your own perfect dodge: a short catch of breath, no shake (SkillLook.cs)
+                Hold(0.045f, 0.2f, true);  // your own perfect dodge: a short catch of breath, no shake (SkillLook.cs)
             if (fx.Kind == FxKind.CounterHit && (int)fx.Pos2.X == game.MyId)
             {
-                Hold(0.05f, 0.12f);  // your own counter hit
+                Hold(0.05f, 0.12f, true);  // your own counter hit
                 Shake(0.14f);
             }
             if (fx.Kind == FxKind.KatanaHitCue && (int)fx.Pos2.X == game.MyId)

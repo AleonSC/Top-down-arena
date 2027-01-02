@@ -201,7 +201,7 @@ namespace Arena
             bool near = d.Dot(dir) > 0f && Mathf.Abs(d.Dot(dir.Orthogonal())) < RailHitLane + e.Radius;
             if (!near)
                 return;
-            holdT = Mathf.Max(holdT, RailHitPause);
+            Freeze(RailHitPause, true);
             heavyArmed = false;
             if (game.ChargeReleases != camSeen)
                 heavyFirstHit = game.ChargeReleases;  // (so ChargeCamStep doesn't arm it again)
@@ -212,9 +212,7 @@ namespace Arena
         /// still lands just after the release's own hold.
         void FocusHitHold()
         {
-            if (fxReduced)
-                return;
-            holdT = Mathf.Max(holdT, FocusHitPause);
+            Freeze(FocusHitPause, true);
         }
     }
 }
