@@ -304,6 +304,7 @@ namespace Arena
             ClearHealerSoldierLooks();  // HealerSoldierMoves.cs
             ClearCardLooks();  // CardPlainMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
+            ClearThunderheads();  // Thunderhead.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear(); crpRites.Clear();  // SacrificialRitualLook.cs, CrimsonReaper.cs

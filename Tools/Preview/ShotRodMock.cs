@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// Lightning Rod's two new looks (Docs/LightningRodRework.md, rodmock.sh): RODCLIP=<cloud|drums|today>[,<every>[,<from>,<to>]]. The game plays the ultimate itself (Core/Abilities/Elementalist/LightningRod.cs)
-// with enemies shooting at you; the look is all that's new: `cloud` and `drums` draw it their own way, `today` is the game's.
+// Lightning Rod played by the game with enemies shooting at you (rodmock.sh): RODCLIP=<today|drums>[,<every>[,<from>,<to>]]. `today` is the game's look (Game/Views/Models/Thunderhead.cs); `drums` the one that
+// wasn't picked (Docs/LightningRodRework.md). RODWALK=<px/s>: you run up and down meanwhile. RODBEHIND=1: three of them stand behind the cloud. RODFX=0: Visual effects off. RODMASTER=1: mastered. RODCOST=1: how long a frame takes to work out.
 static partial class Shot {
   static bool RodMockClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("RODCLIP"); if (env == null) return false;
@@ -8,59 +8,56 @@ static partial class Shot {
     Func<string, string, float> F = (k, no) => float.Parse(Environment.GetEnvironmentVariable(k) ?? no, inv);
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false; NetPeer.PeerTimeout = 1e9;
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear(); g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f;
-    V2 home = new V2(700f, 470f); ArenaApp.ThrLook = look == "today" ? null : look; ArenaApp.ThrCasts();
+    V2 home = new V2(700f, 470f); ArenaApp.ThrLook = look == "drums" ? look : null; ArenaApp.ThrCasts();
     me.Kit = Kit.Elementalist; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Elementalist, 0); me.Stats = new Stats(); me.AegisT = 0f; me.MaxHp = me.Hp = me.Def.Hp; me.Pos = me.Disp = home;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None; var ult = me.Slots[Upgrades.UltSlot]; ult.Id = AbilityId.LightningRod; ult.Charges = 1; ult.Timer = 0f;
     var spots = new[] { new V2(168f, 34f), new V2(118f, 118f), new V2(-20f, 138f), new V2(-150f, 84f), new V2(-196f, -16f), new V2(-128f, -112f), new V2(206f, -70f), new V2(240f, 92f) };
+    if (Environment.GetEnvironmentVariable("RODBEHIND") != null) { spots[2] = new V2(-34f, -150f); spots[4] = new V2(42f, -185f); spots[5] = new V2(6f, -115f); }
     var foes = new List<Enemy>();
     foreach (var s in spots) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, home + s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Hp = e.MaxHp = 420f; e.FireT = 99f; foes.Add(e); }
     { var b = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, home + new V2(-300f, 120f), 0f, 0, false }); b.SpawnT = 0f; b.Spawning = false; b.Hp = b.MaxHp = 900f; foes.Add(b); }
     if (g.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) g.Profile.TagSeen[et.ToString()] = 99;
-    var cast = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); var steps = new List<string>(); int turn = 0, bolts = 0; float next = 1.25f; var seen = new HashSet<Effect>();
+    var cast = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); var steps = new List<string>(); int turn = 0, bolts = 0; float walk = F("RODWALK", "0"); var watch = new System.Diagnostics.Stopwatch(); List<double> took = new List<double>(), idle = new List<double>(); bool cost = Environment.GetEnvironmentVariable("RODCOST") != null; float next = 1.25f; var seen = new HashSet<Effect>();
     for (int i = -60; i < to * 60f; i++) {
       float t = i / 60f; const float dt = 1f / 60f; g.State = MatchState.Fighting;
       foreach (int id in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id);
       var left = foes.Where(e => g.Enemies.ContainsKey(e.Id) && e.Type == EnemyType.Grunt).ToList(); foreach (var e in left) { e.Pos = home + spots[foes.IndexOf(e)]; if (t < 0f) e.FireT = 99f; }
       if (t >= next && t < 6f && left.Count > 0) { next += F("RODSHOTS", "0.3"); var e = left[(turn++ * 3) % left.Count]; e.FireT = 0.45f; }
       { var b = foes[foes.Count - 1]; V2 o = b.Pos - home; if (o.Length < 74f) b.Pos = home + o.Normalized() * 74f; }
-      me.Pos = home; me.Hp = me.MaxHp; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!(me.RodT > 0f)) me.InvulnT = 0.1f;
-      if (i == 18) { cast.Invoke(g, new object[] { me.Id, Upgrades.UltSlot, home, false }); }
+      V2 here = home + new V2(walk > 0f && t > 0.9f ? Mathf.PingPong((t - 0.9f) * walk, 150f) : 0f, 0f); me.Pos = here; me.Hp = me.MaxHp; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); if (!(me.RodT > 0f)) me.InvulnT = 0.1f;
+      if (i == 18) { if (Environment.GetEnvironmentVariable("RODMASTER") != null) typeof(Game).GetMethod("CastLightningRod", inst).Invoke(g, new object[] { me, true }); else cast.Invoke(g, new object[] { me.Id, Upgrades.UltSlot, home, false }); }
       float aim = 0.5f + 0.5f * Mathf.Sin(t * 0.9f);
-      host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = home + V2.FromAngle(aim) * 220f }); g.Update(dt); me.Disp = me.Pos;
-      if (look != "today") foreach (var fx in g.Effects.ToList()) if (fx.Kind == FxKind.Ring && Math.Abs(fx.Radius - 110f) < 1f) g.Effects.Remove(fx);
+      host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = here + V2.FromAngle(aim) * 220f }); g.Update(dt); me.Disp = me.Pos;
+      if (look == "drums") foreach (var fx in g.Effects.ToList()) if (fx.Kind == FxKind.Ring && Math.Abs(fx.Radius - 110f) < 1f) g.Effects.Remove(fx);
       foreach (var fx in g.Effects) if (fx.Kind == FxKind.RodBolt && seen.Add(fx)) bolts++;
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;
-      set("camZoom", F("RODZOOM", "2.25")); set("camFocus", home + new V2(F("RODX", "6"), F("RODY", "-44"))); set("tdLean", V2.Zero); set("aimLine", false); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
-      if (t >= from - 0.001f && i >= 0 && i % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(Environment.GetEnvironmentVariable("RODLABEL") == "1" ? t.ToString("0.00", inv) : ""); } else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
+      set("camZoom", F("RODZOOM", "2.25")); set("camFocus", home + new V2(F("RODX", "6"), F("RODY", "-44"))); set("tdLean", V2.Zero); set("aimLine", false); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true); if (Environment.GetEnvironmentVariable("RODFX") == "0") set("fxOn", false);
+      if (t >= from - 0.001f && i >= 0 && i % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(Environment.GetEnvironmentVariable("RODLABEL") == "1" ? t.ToString("0.00", inv) : ""); } else { Graphics.Card = (m, x, y, z) => { }; watch.Restart(); frame(); if (cost && i > -50 && (i < 15 || i > 90 && i < 360)) (i < 15 ? idle : took).Add(watch.Elapsed.TotalMilliseconds); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
-    File.WriteAllLines(name + ".steps", steps); Console.Error.WriteLine("{0} frames, {1} bolts, {2} enemies left", n, bolts, foes.Count(e => g.Enemies.ContainsKey(e.Id))); Environment.Exit(0); return true;
+    if (cost) { took.Sort(); idle.Sort(); Console.Error.WriteLine("{0:0.0} ms a frame ({1:0.0} before the cast), the slowest of twenty {2:0.0}", took[took.Count / 2], idle[idle.Count / 2], took[took.Count * 19 / 20]); } File.WriteAllLines(name + ".steps", steps); Console.Error.WriteLine("{0} frames, {1} bolts, {2} enemies left", n, bolts, foes.Count(e => g.Enemies.ContainsKey(e.Id))); Environment.Exit(0); return true;
   }
 }
 
 namespace Arena
 {
-    /// The two looks. Both are told by the same things the game sends every screen: Player.RodT, and FxKind.RodBolt and RodArc (where a bolt fell, where it went on to).
-    ///   cloud   copper rods break out of the floor and circle you; a thundercloud turns over them. A shot that hits you runs up the nearest rod into the cloud, and the cloud strikes back.
-    ///   drums   the thunder god rises behind you inside his ring of drums. Every shot that hits you is a drum beaten, and its bolt leaps off the skin at whoever fired.
+    /// The look that wasn't picked, Raijin: the thunder god rises behind you inside his ring of drums. Every shot that hits you is a drum beaten, and its bolt leaps off the skin at whoever fired.
+    /// It's told by the same things the game sends every screen: Player.RodT, and FxKind.RodBolt and RodArc (where a bolt fell, where it went on to).
     public partial class ArenaApp
     {
         public static string ThrLook;
         static bool ThrOn => ThrLook != null;
-        static bool ThrDrums => ThrLook == "drums";
 
         sealed class ThrHit { public float At; public V2 To, Dir; public float R; public int Way, Seed; public Effect Fx; public readonly List<V2> On = new List<V2>(); }
         sealed class ThrCast { public float On = -99f, Off = 99f, Face; public V2 From; public int Beats; public readonly List<ThrHit> Hits = new List<ThrHit>(); public readonly float[] Beat = new float[8], Arm = { -9f, -9f }; public readonly int[] ArmTo = { 1, 1 }; public float Grown; }
         readonly ThrCast thr = new ThrCast();
         readonly HashSet<Effect> thrSeen = new HashSet<Effect>();
 
-        static readonly Rgba ThrGold = new Rgba(1f, 0.76f, 0.26f), ThrAmber = new Rgba(1f, 0.46f, 0.10f), ThrCream = new Rgba(1f, 0.97f, 0.84f), ThrSlate = new Rgba(0.10f, 0.12f, 0.20f), ThrPaler = new Rgba(0.55f, 0.66f, 0.88f), ThrDusk = new Rgba(0.15f, 0.12f, 0.30f), ThrDuskHi = new Rgba(0.46f, 0.40f, 0.78f);
-        const float ThrLag = 0.05f, ThrTip = 87f, ThrCloudZ = 158f, ThrUnit = 1.32f;
+        static readonly Rgba ThrGold = new Rgba(1f, 0.76f, 0.26f), ThrAmber = new Rgba(1f, 0.46f, 0.10f), ThrCream = new Rgba(1f, 0.97f, 0.84f), ThrDusk = new Rgba(0.15f, 0.12f, 0.30f), ThrDuskHi = new Rgba(0.46f, 0.40f, 0.78f);
+        const float ThrLag = 0.05f, ThrUnit = 1.32f;
 
         internal static void ThrCasts()
         {
-            if (ThrLook == "cloud")  // both fists driven at the floor, then the rods hauled up out of it, to the sky
-                CmCasts[AbilityId.LightningRod] = new CmSpell(CmEl.Spark, "H 0 14 8 20,.09 18 9 4,.17 18 9 4,.3 9 20 50,.42 5 21 57,1.05 5 21 56|F 0 2,.17 2,.3 0|c 0 4,.09 11.5,.17 11.5,.32 -2,1.05 0|n 0 14,.09 44,.17 43,.32 -15,1.05 -9|g .1 -10,.32 32,1.05 24|R .09 9 9|L .09 -8 -9|Q 0 .4,.14 1,1 1,1.25 0");
             if (ThrLook == "drums")  // the arms thrown wide, two claps over the head
                 CmCasts[AbilityId.LightningRod] = new CmSpell(CmEl.Spark, "H 0 10 14 24,.1 2 30 40,.18 9 5 52,.28 2 28 50,.37 9 4 56,.56 4 24 56,1.05 3 26 54|F 0 1,.18 3,.28 1,.37 3,.56 0|c 0 4,.1 7,.18 2,.28 6,.37 -1,1.05 1|n 0 10,.1 -12,.18 8,.28 -12,.37 4,.56 -14,1.05 -9|g .1 6,.37 20,1.05 26|R .1 6 9|L .1 -5 -9|Q 0 .4,.1 1,1 1,1.25 0");
         }
@@ -87,8 +84,7 @@ namespace Arena
                 if (fx.T < 0.2f && thrSeen.Add(fx))
                 {
                     V2 d = fx.Pos - p.Disp; var h = new ThrHit { At = ThrT - fx.T, To = fx.Pos, Dir = d.Length > 1f ? d.Normalized() : V2.FromAngle(p.Aim), R = Mathf.Max(10f, fx.Radius), Seed = thr.Beats * 37 + 11, Fx = fx };
-                    if (ThrDrums) { h.Way = ThrPick(h.Dir); thr.Beat[h.Way] = h.At; int arm = h.Way < 4 ? 0 : 1; if (ThrT - thr.Arm[arm] > 0.12f) { thr.Arm[arm] = h.At; thr.ArmTo[arm] = h.Way; } }
-                    else { float best = -9f; for (int k = 0; k < 3; k++) { float c = V2.FromAngle(ThrRodAng(k)).Dot(h.Dir); if (c > best) { best = c; h.Way = k; } } }
+                    h.Way = ThrPick(h.Dir); thr.Beat[h.Way] = h.At; int arm = h.Way < 4 ? 0 : 1; if (ThrT - thr.Arm[arm] > 0.12f) { thr.Arm[arm] = h.At; thr.ArmTo[arm] = h.Way; }
                     thr.Beats++; thr.Hits.Add(h); OrbBlow(0f, 2.4f);
                 }
             foreach (var fx in FxOf(FxKind.RodArc))
@@ -96,7 +92,7 @@ namespace Arena
                     for (int i = thr.Hits.Count - 1; i >= 0; i--) if (thr.Hits[i].To.CloserThan(fx.Pos, 2f)) { thr.Hits[i].On.Add(fx.Pos2); break; }
             thr.Hits.RemoveAll(h => ThrT - h.At > 2.4f);
             thr.Grown += (Mathf.Clamp01(thr.Beats / 16f) - thr.Grown) * (1f - Mathf.Exp(-4f * Time.deltaTime));
-            float was = ThrAge - Time.deltaTime; float boom = ThrDrums ? 0.42f : 0.32f; if (on && was < boom && ThrAge >= boom) OrbBlow(0.05f, 12f);
+            float was = ThrAge - Time.deltaTime; float boom = 0.42f; if (on && was < boom && ThrAge >= boom) OrbBlow(0.05f, 12f);
         }
         bool thrOn;
         /// He faces the screen, turned some way towards your aim, so his drums are never seen edge on.
@@ -112,7 +108,7 @@ namespace Arena
 
         // --- Lightning of a colour of its own ------------------------------------------------------------------------------------------
 
-        static Rgba ThrWide => ThrDrums ? ThrAmber : ZpBlue; static Rgba ThrMid => ThrDrums ? ThrGold : ZpCyan; static Rgba ThrCore => ThrDrums ? ThrCream : ZpWhite;
+        static Rgba ThrWide => ThrAmber; static Rgba ThrMid => ThrGold; static Rgba ThrCore => ThrCream;
         readonly Vector3[][] thrPath = { new Vector3[20], new Vector3[20] };
 
         void ThrBolt(Vector3 a, Vector3 b, float w, float al, uint seed, float disp = -1f, int forks = 1, float bow = 0f, float thin = 0.8f, int deep = 0)
@@ -179,115 +175,34 @@ namespace Arena
         void ThrFloor()
         {
             if (!ThrOn || !fxOn || !In3D) return; ThrTick(); var p = game.Me; float stay = ThrStay(0.5f), age = ThrAge; if (thr.On < 0f || ThrT - thr.Off > 2f) return; V2 c = p.Disp;
-            Rgba lit = ThrDrums ? ThrGold : ZpCyan; float beat = 0f; foreach (var h in thr.Hits) beat = Mathf.Max(beat, 1f - (ThrT - h.At) / 0.25f);
-            ZpLit(c, 150f + 40f * beat, ThrDrums ? ThrAmber : ZpBlue, (0.26f + 0.3f * beat) * ZpS(age, 0.1f, 0.5f) * stay); ZpLit(c, 70f, lit, (0.3f + 0.3f * beat) * ZpS(age, 0.1f, 0.5f) * stay);
-            ThrBurn(thr.From, 86f, age - (ThrDrums ? 0.42f : 0.32f), 7, 10);
+            Rgba lit = ThrGold; float beat = 0f; foreach (var h in thr.Hits) beat = Mathf.Max(beat, 1f - (ThrT - h.At) / 0.25f);
+            ZpLit(c, 150f + 40f * beat, ThrAmber, (0.26f + 0.3f * beat) * ZpS(age, 0.1f, 0.5f) * stay); ZpLit(c, 70f, lit, (0.3f + 0.3f * beat) * ZpS(age, 0.1f, 0.5f) * stay);
+            ThrBurn(thr.From, 86f, age - 0.42f, 7, 10);
             foreach (var h in thr.Hits) { ThrBurn(h.To, 30f + h.R * 0.5f, ThrT - h.At - ThrLag, h.Seed, 6); for (int i = 0; i < h.On.Count; i++) ThrBurn(h.On[i], 20f, (ThrT - h.At - 0.14f) * 1.3f, h.Seed + 9 + i, 4); ZpLit(h.To, 130f, lit, 0.6f * (1f - ZpL(ThrT - h.At, 0.05f, 0.35f)) * (ThrT - h.At > ThrLag ? 1f : 0f)); }
-            if (ThrDrums) { float b = ThrT - thr.Arm[0] < ThrT - thr.Arm[1] ? ThrT - thr.Arm[0] : ThrT - thr.Arm[1]; for (int i = 0; i < 2; i++) { float u = (b - i * 0.07f) / 0.5f; if (u > 0f && u < 1f) Arc(c, 30f + 110f * ZpOut(u, 0f, 1f), 3.5f * (1f - u), ThrGold.WithAlpha(0.6f * (1f - u) * stay), 56); } }
-            else for (int k = 0; k < 3; k++) { V2 r = c + V2.FromAngle(ThrRodAng(k)) * ThrRodR; float up = ThrRodUp(k); if (up > -60f) Circle(r, 7f * stay, new Rgba(0f, 0f, 0.02f, 0.35f * stay), 16); }
+            { float b = ThrT - thr.Arm[0] < ThrT - thr.Arm[1] ? ThrT - thr.Arm[0] : ThrT - thr.Arm[1]; for (int i = 0; i < 2; i++) { float u = (b - i * 0.07f) / 0.5f; if (u > 0f && u < 1f) Arc(c, 30f + 110f * ZpOut(u, 0f, 1f), 3.5f * (1f - u), ThrGold.WithAlpha(0.6f * (1f - u) * stay), 56); } }
         }
 
         void ThrBurn(V2 at, float R, float age, int seed, int arms)
         {
-            if (!ThrDrums) { ZpBurn(at, R, age, seed, arms); return; } float a = 1f - ZpL(age, 1.3f, 2.2f); if (age < 0f || a <= 0f) return; float grow = ZpOut(age, 0f, 0.13f), hot = 1f - ZpL(age, 0.1f, 0.75f);
+            float a = 1f - ZpL(age, 1.3f, 2.2f); if (age < 0f || a <= 0f) return; float grow = ZpOut(age, 0f, 0.13f), hot = 1f - ZpL(age, 0.1f, 0.75f);
             Circle(at, R * 0.5f * grow, ZpInk.WithAlpha(0.35f * a), 30); if (hot > 0f) FanGradient(at, R * 1.15f * grow, ThrGold.WithAlpha(0.42f * hot), ThrAmber.WithAlpha(0f), 36);
             for (int i = 0; i < arms; i++) { float ang = i * MathX.Tau / arms + 0.5f * EfNoise(seed + i); V2 q = at; for (int k = 0; k < 4; k++) { ang += 0.5f * EfNoise(seed + i * 9 + k); V2 n = q + V2.FromAngle(ang) * (R * (0.72f + 0.28f * ZpH(seed + i)) * grow / 4f); float w = (1.6f + R / 46f) * (1f - 0.2f * k); Line(q, n, w * 1.7f, ZpInk.WithAlpha(0.62f * a)); if (hot > 0.02f) { Line(q, n, w * 1.25f, ThrAmber.Mix(ThrGold, hot).WithAlpha(0.9f * hot)); Line(q, n, w * 0.6f, ThrCream.WithAlpha(hot)); } q = n; } }
         }
 
         void ThrSolids(float t)
         {
-            if (!ThrOn || !fxOn || !In3D || thr.On < 0f || ThrT - thr.Off > 1.2f) return; if (ThrDrums) ThrGod(t); else for (int k = 0; k < 3; k++) ThrRod(k, t);
+            if (!ThrOn || !fxOn || !In3D || thr.On < 0f || ThrT - thr.Off > 1.2f) return; ThrGod(t);
         }
 
         void ThrDraw(bool glow)
         {
             if (!ThrOn || !fxOn || !In3D || thr.On < 0f || ThrT - thr.Off > 2f) return; zpG = glow; var p = game.Me; float age = ThrAge; V2 me = p.Disp;
-            if (ThrDrums) ThrDrumLight(me, age); else ThrCloud(me, age);
-            foreach (var h in thr.Hits) { float a = ThrT - h.At; Vector3 via = ThrDrums ? ThrDrumAt(h.Way) : ThrRodTip(h.Way); ThrTaken(me, h, a, ThrDrums ? via : Zp3(ZpXY(via), 20f)); if (!ThrDrums) ThrUpRod(h, a); ThrStrike(h, a, ThrDrums ? via : ThrCloudFoot(me, h.Dir), ThrDrums ? 34f : 0f); }
+            ThrDrumLight(me, age);
+            foreach (var h in thr.Hits) { float a = ThrT - h.At; Vector3 via = ThrDrumAt(h.Way); ThrTaken(me, h, a, via); ThrStrike(h, a, via, 34f); }
             float on = ZpS(age, 0.3f, 0.5f) * ThrStay(0.3f); if (on > 0f) { EfBegin(me, 24f); for (int i = 0; i < 4; i++) { uint s = ZpSeed(i + 410, 18f); float an = Rand01(ref s) * MathX.Tau, z = 8f + 36f * Rand01(ref s); ThrBolt(Zp3(me + V2.FromAngle(an) * 9f, z), Zp3(me + V2.FromAngle(an + 0.9f) * (17f + 9f * Rand01(ref s)), z + 14f * Rand01(ref s) - 6f), 1.3f, on, s, 5f, 0, 0f, 0.2f); } EfEnd(); }
         }
 
-        // --- A: the thundercloud -------------------------------------------------------------------------------------------------------
-
-        const float ThrRodR = 42f;
-        float ThrRodAng(int k) => 0.5f + k * MathX.Tau / 3f + 0.75f * Mathf.Max(0f, ThrAge - 0.3f);
-        float ThrRodUp(int k)
-        {
-            float a = ThrAge - 0.15f - 0.035f * k, z = a <= 0f ? -99f : Mathf.Lerp(-96f, 5f, VbSpring(a / 0.17f)); z += 1.6f * Mathf.Sin(ThrT * 2.3f + k * 2f) * ZpL(a, 0.3f, 0.6f); float o = ThrT - thr.Off - 0.06f * k; if (o > 0f) z = Mathf.Lerp(z + 9f * Mathf.Sin(Mathf.Min(1f, o / 0.16f) * MathX.Pi), -99f, Mathf.Pow(ZpL(o, 0.12f, 0.4f), 2f)); return z;
-        }
-        float ThrRodHot(int k) { float hot = 1f - ZpL(ThrAge, 0.34f, 0.75f); foreach (var h in thr.Hits) if (h.Way == k) hot = Mathf.Max(hot, 1f - ZpL(ThrT - h.At, 0.02f, 0.3f)); return hot; }
-        Vector3 ThrRodTip(int k) { V2 d = V2.FromAngle(ThrRodAng(k)); return Zp3(game.Me.Disp + d * (ThrRodR + 9f), ThrRodUp(k) + ThrTip * 0.94f); }
-
-        void ThrRod(int k, float t)
-        {
-            float up = ThrRodUp(k); if (up < -94f) return; float ang = ThrRodAng(k), hot = ThrRodHot(k); V2 at = game.Me.Disp + V2.FromAngle(ang) * ThrRodR; int mode = pvMode; PvFloor();
-            if (MsThingBegin(FormThings + 0x320000 + k, at, ang, 1.12f, ZpCyan, 98f, (int)(ThrT * 60f) & 0xfffff, 1f, 0.35f * hot, up))
-            {
-                if (BmAb("ThunderRod")) { var b = BmBone.Root.Turn(Vector3.zero, 0.13f, 0f, 0.05f * Mathf.Sin(ThrT * 1.7f + k)); bmHot = ZpCyan.WithAlpha(0.55f * hot); BmHang("rod", b); bmHot = default(Rgba); var o = b; o.O = b.At(V3(0f, 0f, 64.5f)); BmHang("orb", o, 0f, 0.8f + 0.9f * hot + 0.1f * Mathf.Sin(ThrT * 21f + k)); }
-                MsThingEnd();
-            }
-            FormDone(at, mode);
-        }
-
-        /// The light climbing the rod in coils, out of its crown and into the cloud.
-        void ThrUpRod(ThrHit h, float a)
-        {
-            if (a > 0.26f) return; Vector3 tip = ThrRodTip(h.Way); V2 d = V2.FromAngle(ThrRodAng(h.Way)), foot = game.Me.Disp + d * ThrRodR; float f = 1f - a / 0.26f; EfBegin(foot, 40f);
-            for (int i = 0; i < 4; i++) { float u = Mathf.Repeat(a * 9f + i * 0.25f, 1f); ZpHoop(Vector3.Lerp(Zp3(foot, 12f), tip, u), 7f + 3f * u, a * 30f, 0.15f, 2f * f, (zpG ? ZpBlue : ZpCyan).WithAlpha(f), 14); }
-            ThrGlow(tip, 24f * f + 6f, ZpCyan, 0.9f * f); ThrBolt(tip, ThrCloudFoot(game.Me.Disp, h.Dir * 0.5f), 5.5f * f, 1f, ZpSeed(h.Seed + 1, 30f), 8f, 2, 0f, 1f); EfEnd();
-        }
-
-        Vector3 ThrCloudAt(V2 me) => Zp3(me + new V2(0f, -4f), ThrCloudZ + 4f * Mathf.Sin(ThrT * 1.3f) + 300f * Mathf.Pow(ZpL(ThrT, thr.Off + 0.2f, thr.Off + 1.6f), 2f) * 0.2f);
-        Vector3 ThrCloudFoot(V2 me, V2 dir) { Vector3 c = ThrCloudAt(me); return c + new Vector3(dir.X, dir.Y, 0f) * 58f - new Vector3(0f, 0f, 12f); }
-
-        void ThrCloud(V2 me, float age)
-        {
-            EfBegin(me, 30f);
-            if (age < 0.3f)  // what's in the floor runs in to you
-                for (int i = 0; i < 9; i++) { float u = Mathf.Repeat(ZpH(i) + age * 3.4f, 1f); V2 d = V2.FromAngle(i * MathX.Tau / 9f + 0.5f * u); float r1 = 110f * (1f - u) + 14f; ThrBolt(Zp3(me + d * (r1 + 44f * (1f - u) + 8f), 2f), Zp3(me + d * r1, 3f), 2f, ZpL(age, 0f, 0.08f) * Mathf.Sin(MathX.Pi * u), ZpSeed(i, 20f), 9f, 1, 5f); }
-            EfEnd();
-            ZpPillar(me, age - 0.3f, 0.34f, 15f, 3, 520f); ZpBurst(me, 96f, age - 0.3f, 5, 0.5f);
-            if (!zpG) for (int k = 0; k < 3; k++)  // the floor each rod broke through, and goes back into
-            {
-                V2 d = V2.FromAngle(0.5f + k * MathX.Tau / 3f), at = thr.From + d * ThrRodR; ThrGrit(at, age - 0.16f - 0.035f * k, 30 + k); ThrGrit(me + V2.FromAngle(ThrRodAng(k)) * ThrRodR, ThrT - thr.Off - 0.3f - 0.06f * k, 40 + k);
-            }
-            float grow = ZpOut(age, 0.34f, 0.95f), out_ = ZpL(ThrT, thr.Off + 0.15f, thr.Off + 1.3f), al = grow * (1f - out_); if (al <= 0.01f) return;
-            Vector3 c = ThrCloudAt(me); float R = (60f + 16f * thr.Grown) * grow * (1f + 0.9f * out_), turn = 0.85f * ThrT; var flare = new float[3];
-            EfBegin(me + new V2(0f, 0f), c.z);
-            if (zpG)
-            {
-                ThrGlow(c - new Vector3(0f, 0f, 16f), R * 1.5f, ZpBlue, 0.20f * al * (1f + 0.4f * EfNoise((int)(ThrT * 14f)))); ThrGlow(c, R * 0.7f, ZpCyan, 0.16f * al);
-                foreach (var h in thr.Hits) { float f = 1f - ZpL(ThrT - h.At, 0.03f, 0.34f); if (f > 0f) { ThrGlow(c + new Vector3(h.Dir.X, h.Dir.Y, 0f) * (R * 0.75f), 38f, ZpCyan, 0.34f * f); ThrGlow(c, R * 1.4f, ZpBlue, 0.2f * f); } }
-            }
-            else
-            {
-                for (int ring = 0; ring < 4; ring++)  // wisps drawn out round it, its skirt, its rim, its crown
-                {
-                    int n = ring == 0 ? 28 : ring == 1 ? 15 : ring == 2 ? 18 : 10; float rr = ring == 0 ? 1.45f : ring == 1 ? 0.80f : ring == 2 ? 1.05f : 0.62f, z = ring == 0 ? -2f : ring == 1 ? -11f : ring == 2 ? 2f : 15f, size = ring == 0 ? 15f : ring == 1 ? 18f : ring == 2 ? 21f : 16f;
-                    for (int i = 0; i < n; i++)
-                    {
-                        float s = ZpH(i * 3 + ring * 41), arm = ring == 0 ? (i % 7) / 7f : 0f, an = ring == 0 ? (i / 7) * MathX.Tau / 4f - arm * 1.5f + turn * 1.15f : i * MathX.Tau / n + turn * (1.1f - 0.12f * ring) + 0.3f * s; V2 d = V2.FromAngle(an);
-                        float far = R * (rr + (ring == 0 ? 0.75f * arm - 0.3f : 0.14f * (s - 0.5f))), sz = size * (0.8f + 0.45f * s) * (ring == 0 ? 1.15f - 0.75f * arm : 1f + 0.18f * thr.Grown) * (0.5f + 0.5f * grow); float lit = 0f; foreach (var h in thr.Hits) lit = Mathf.Max(lit, (1f - ZpL(ThrT - h.At, 0.04f, 0.32f)) * Mathf.Clamp01(0.35f + 0.75f * d.Dot(h.Dir)));
-                        lit = Mathf.Max(lit, 1f - ZpL(age, 0.34f, 0.7f)); float own = EfNoise((int)(ThrT * 9f) * 7 + i * 3 + ring * 11); if (own > 0.86f) lit = Mathf.Max(lit, 0.5f);
-                        Rgba col = ThrSlate.Mix(ThrPaler, (ring == 3 ? 0.30f : ring == 2 ? 0.16f : ring == 0 ? 0.24f : 0.02f) + 0.08f * s).Mix(ZpWhite.Mix(ZpCyan, 0.35f), 0.72f * lit);
-                        V2 pq = ZpXY(c) + d * far; float pz = c.z + z + 3f * Mathf.Sin(ThrT * 1.9f + i), pa = (ring == 0 ? 0.5f : 0.7f) * al; sz *= 1f - 0.3f * out_;
-                        EfPuff(pq, pz, sz, col.WithAlpha(pa)); EfPuff(pq + new V2(-0.22f, -0.1f) * sz, pz + 0.42f * sz, sz * 0.62f, col.Mix(ThrPaler, 0.34f).WithAlpha(pa * 0.62f)); EfPuff(pq + new V2(-0.3f, -0.12f) * sz, pz + 0.62f * sz, sz * 0.34f, col.Mix(ZpWhite, 0.30f).WithAlpha(pa * 0.45f));  // (lit from above)
-                    }
-                }
-            }
-            for (int i = 0; i < 4; i++) { uint s = ZpSeed(600 + i, 11f); if (Rand01(ref s) > 0.6f) continue; float an = Rand01(ref s) * MathX.Tau, r = R * (0.5f + 0.6f * Rand01(ref s)); ThrBolt(c + new Vector3(Mathf.Cos(an) * r, Mathf.Sin(an) * r, 12f), c + new Vector3(Mathf.Cos(an + 0.9f) * r * 1.1f, Mathf.Sin(an + 0.9f) * r * 1.1f, 8f * Rand01(ref s)), 1.9f, al, s, 9f, 1, 0f, 0.3f); }
-            for (int k = 0; k < 3; k++) { uint s = ZpSeed(620 + k, 16f); if (ThrT < thr.Off && Rand01(ref s) < 0.62f) { Vector3 tip = ThrRodTip(k); V2 d = V2.FromAngle(ThrRodAng(k)); ThrBolt(tip, c + new Vector3(d.X, d.Y, 0f) * R * 0.6f - new Vector3(0f, 0f, 14f), 1.7f, 0.9f * al, s, 9f, 1, 0f, 0.8f); } uint q = ZpSeed(640 + k, 14f); if (ThrT < thr.Off && Rand01(ref q) < 0.5f) ThrBolt(ThrRodTip(k), ThrRodTip((k + 1) % 3), 1.3f, 0.8f * al, q, 13f, 0, 8f); }
-            EfEnd();
-        }
-
-        void ThrGrit(V2 at, float a, int seed)
-        {
-            if (a < 0f || a > 0.7f) return; EfBegin(at, 4f); float f = 1f - a / 0.7f;
-            for (int i = 0; i < 5; i++) EfPuff(at + V2.FromAngle(i * 1.26f + seed) * (6f + 20f * ZpOut(a, 0f, 0.5f)), 5f + 14f * (1f - f), 7f + 9f * (1f - f), ZpDust.WithAlpha(0.4f * f));
-            for (int i = 0; i < 9; i++) { V2 d = V2.FromAngle(i * 2.4f + seed); float v = 30f + 50f * ZpH(seed + i), up = 90f + 130f * ZpH(seed + i + 7), z = up * a - 400f * a * a; if (z < 0f) continue; EfShard(Zp3(at + d * (4f + v * a), z), 3f + 2.5f * ZpH(seed + i + 3), a * 9f + i, new Rgba(0.34f, 0.37f, 0.45f)); } EfEnd();
-        }
-
-        // --- B: the thunder god --------------------------------------------------------------------------------------------------------
+        // --- The thunder god --------------------------------------------------------------------------------------------------------
 
         const float ThrWaist = 50f;
         float ThrGodUp => ZpOut(ThrAge, 0.24f, 0.6f);

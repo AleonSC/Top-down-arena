@@ -88,7 +88,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Aeroaegis, Water Ward, Eye of Calm | spins on the spot, once, once and twice |
 | Frost Nova, Flood, Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
 | Flame Wall, Gust Gate | drawn with the left hand: a line along the floor, a ring in the air |
-| Healing Rain, Lumen Ward, Sanctum, Static Bubble, Lightning Rod | arms to the sky |
+| Healing Rain, Lumen Ward, Sanctum, Static Bubble | arms to the sky |
+| Lightning Rod | both fists driven at the floor, then hauled up to the sky with its rods (`LightningRodRework.md`) |
 | Meteor, Bullet Rain | reached for and dragged down out of the sky (Meteor: held up over the head for as long as the key is) |
 | Blizzard, Vortex | a breath drawn back over the shoulder, then both palms thrown out and leant into for as long as it blows; wound between the hands and let go |
 | Tsunami, Gale Wall | heaved up from behind; swept up from both sides |
