@@ -24,7 +24,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Blood Brawler | A punch for each of its seven steps; the Puppet Flail (it spins with the puppet, `HmSpin`) and its two-blow hammering |
 | | Embolus Spears | Casts with each arm and hauls both back; hurls both up and closes his fist; spins them on their cords; Alt: holds the Great one overhead and hurls it |
 
-- **Alts, the 12 abilities and the 12 ultimates:** each has a cast. What lasts has a pose it holds: Blood Shell, Blood Wall, Arterial Spray,
+- **Alts, the 12 abilities and the 12 ultimates:** each has a cast. What lasts has a pose it holds: Blood Shell, Arterial Spray,
   the Crimson Harvest ball (carried overhead, then thrown), Blood Boil, Blood Ravager, Vein Tithe, Bloodbath, Heart of the Swarm.
 - **Blood at the hands:** it trails off a fast hand, gathers in a hand that's charging, and drips from it.
 - **Out of the hand:** the Vein Tether's beam, the tendrils, the blood an Implosion hooks out, the Brawler's strings, the spears' recall, the mortar's clot and

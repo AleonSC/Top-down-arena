@@ -268,7 +268,7 @@ namespace Arena
         public float StepDmgMult = 1f, StepRangeMult = 1f, VanishBonusTime, AmbushMult = 2f;
         public int FanExtraKunai;
         // Hemomancer abilities
-        public float ShellBonus, WallLifeBonus, WallRampBonus, DrainMult = 1f, DrainRadiusMult = 1f;
+        public float ShellBonus, WallLifeBonus, DrainMult = 1f, DrainRadiusMult = 1f;
         public float GiftMult = 1f, FreezeBonusTime, MartyrBonus, MartyrInvuln;
         public float SprayMult = 1f, SprayReach = 1f;          // Arterial Spray: High Pressure
         public float DebtRepay, DebtBonusTime;                 // Blood Debt: Usury

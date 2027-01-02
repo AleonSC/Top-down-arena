@@ -206,80 +206,103 @@ static partial class Program
         Console.WriteLine("  no lifesteal: dealt {0:0.0} (Blood Price at half health), healed {1:0.00}", dealt, healed);
         Check(dealt > 120f && Math.Abs(healed) < 0.01f, "Hemomancer hits don't heal it (no lifesteal)");
 
-        // Blood Wall: a toggle that lays a wall behind you as you walk. It stops enemy shots and enemies (who bleed against
-        // it), drains 1% of max health a second doubling every 4 s, and ends at the blood floor; the cooldown starts when it ends.
+        // Blood Wall ("Bloodfall"): one press and a wall of blood stands ahead of you, curved round you, for 6 s. It stops every enemy shot and keeps
+        // enemies off; a hand of it takes whoever gets close, hurts them and throws them off, once a second.
         {
             var shoot = typeof(Game).GetMethod("SpawnBullet", flags);
+            Action still = () => { clear(); foreach (var e in keep) e.FrozenT = 5f; hp.Pos = new V2(400f, 450f); };
+            Func<EnemyType, V2, Enemy> body = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", flags).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Hp = e.MaxHp = 1e5f; e.FireT = 99f; keep.Add(e); return e; };
+            Func<Zone> wall = () => g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.BloodWall);
+            hp.DevGod = false; hp.InvulnT = 0f;
             hp.Hp = hp.MaxHp;
-            place(1, 400f); place(2, 1400f); run(0.2f);  // (the healer well away: a healer's aura is what stretches the wall)
-            float w0 = hp.Hp;
-            use(AbilityId.BloodWall, hp.Pos);
-            Check(hp.BloodWallOn && hp.Hp == w0, "Blood Wall opens on a press and costs nothing up front");
-            run(0.5f);  // standing still lays nothing
-            int still = g.Zones.Values.Count(z => z.Kind == ZoneKind.BloodWall);
-            Run(s, dt, 2f, null, () => { clear(); foreach (var e in keep) e.FrozenT = 5f; hp.Pos = new V2(Math.Min(700f, hp.Pos.X + 150f * dt), 450f); });
-            var nodes = g.Zones.Values.Where(z => z.Kind == ZoneKind.BloodWall && z.Owner == 1).OrderBy(z => z.Id).ToList();
-            bool chained = nodes.Skip(1).All(z => (int)z.Aim == nodes[nodes.IndexOf(z) - 1].Id) && nodes.All(z => Math.Abs(z.Pos.Y - 450f) < 0.5f);
-            run(0.2f);
-            bool seenWall = client.Game.Players[1].BloodWallOn && client.Game.Zones.Values.Count(z => z.Kind == ZoneKind.BloodWall) >= nodes.Count - 2;
-            Console.WriteLine("  blood wall: {0} nodes standing still, {1} after walking 300 px; chained {2}; the healer sees it {3}", still, nodes.Count, chained, seenWall);
-            Check(still == 0 && nodes.Count >= 22 && nodes.Count <= 26 && chained, "Blood Wall lays a node every 12 px as you walk, none standing still, each linked to the one before");
-            Check(seenWall, "other players see the wall and that it's up");
-
-            // An enemy shot crossing it stops there, red aimed shots too.
-            hp.Pos = new V2(800f, 600f);
-            var shot = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, new V2(550f, 350f), new V2(0f, 260f), 0f, 5f, 8f, 0, false, 0f });
-            var aimed = (Bullet)shoot.Invoke(g, new object[] { Defs.StunShot, new V2(500f, 360f), new V2(0f, 260f), 0f, 5f, 8f, 0, false, 0f });
-            bool splashed = false;
-            float shotY = 0f;
-            Run(s, dt, 0.8f, null, () => { clear(); foreach (var e in keep) e.FrozenT = 5f; hp.Pos = new V2(800f, 600f);
-                Bullet sb; if (g.Bullets.TryGetValue(shot.Id, out sb)) shotY = sb.Pos.Y;
-                splashed |= client.Game.Effects.Exists(e => e.Kind == FxKind.WallSplash); });
-            Console.WriteLine("  blood wall: the shot got to y {0:0}; the healer saw the splash {1}", shotY, splashed);
-            bool stopped = !g.Bullets.ContainsKey(shot.Id) && !g.Bullets.ContainsKey(aimed.Id) && shotY < 450f && splashed;
-            Check(stopped, "enemy shots stop on the wall (with a splash), aimed shots too");
-
-            // An enemy can't stand in it (pushed back out the side it came from) and bleeds while against it.
-            var foe = dummy(new V2(600f, 446f));
-            float wf0 = foe.Hp;
-            run(1f);
-            float bled = wf0 - foe.Hp;
-            Console.WriteLine("  blood wall: the enemy was pushed to y {0:0.0}, bled {1:0.0} in 1 s against it", foe.Pos.Y, bled);
-            Check(foe.Pos.Y <= 450f - Game.WallHalf - foe.Radius + 0.1f, "an enemy on the wall is pushed back out the side it came from");
-            Check(bled > 9f && bled < 16f, "an enemy pressed against the wall bleeds about 12 a second");
-            keep.Remove(foe); foe.Hp = 0f;
-
-            // The drain ramps: 1% of max a second, doubling every 4 s.
-            hp.DevGod = false;
+            place(1, 400f); place(2, 1400f); run(0.2f);
             hp.Hp = hp.MaxHp;
-            float wc0 = hp.BloodWallClock, h1 = hp.Hp;
-            run(2f);
-            float wc1 = hp.BloodWallClock, wantW = hp.MaxHp * 0.01f * 4f / (float)Math.Log(2) * ((float)Math.Pow(2, wc1 / 4f) - (float)Math.Pow(2, wc0 / 4f));
-            float lost = h1 - hp.Hp;
-            Console.WriteLine("  blood wall: drained {0:0.0} from {1:0.0} s to {2:0.0} s (ramp says {3:0.0})", lost, wc0, wc1, wantW);
-            Check(Math.Abs(lost - wantW) < wantW * 0.2f + 1f, "Blood Wall drains 1% of max health a second, doubling every 4 s");
+            use(AbilityId.BloodWall, hp.Pos + new V2(200f, 0f));
+            hp.Aim = 0f;
+            float cost = (hp.MaxHp - hp.Hp) / hp.MaxHp;
+            var w = wall();
+            Check(w != null && Math.Abs(cost - Game.WallCost) < 0.01f, "one press raises a Blood Wall, for 10% of max health (" + (cost * 100f).ToString("0.0") + "%)");
             hp.DevGod = true;
+            w.Aim = 0f;
+            Run(s, dt, 0.3f, null, () => { still(); hp.Aim = 0f; });
+            var early = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, new V2(520f, 470f), new V2(-900f, 0f), 0f, 5f, 5f, 0, false, 0f });
+            Run(s, dt, 0.06f, null, still);
+            Check(g.Bullets.ContainsKey(early.Id) && early.Pos.X < 480f, "nothing stands till it has risen: a shot flies through the gash");
+            g.Bullets.Clear();
+            Run(s, dt, 0.5f, null, still);
+            float aim = w.Aim;
+            V2 midW = Game.WallAt(w, 0.5f), end = Game.WallAt(w, 0f);
+            float gapU, nearW = Game.WallGap(w, w.Pos, out gapU), pastW = Game.WallGap(w, w.Pos + new V2(300f, 0f).Rotated(aim), out gapU);
+            Check(Math.Abs(midW.DistanceTo(w.Pos) - 104f) < 0.5f && Math.Abs(Game.WallAt(w, 1f).DistanceTo(end) - 312f) < 0.5f && nearW < 0f && Math.Abs(nearW + 104f) < 3f && pastW > 190f,
+                "it stands 104 px ahead and 312 px wide, and knows its two sides");
+            var theirs = client.Game.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.BloodWall);
+            Check(theirs != null && Game.WallAt(theirs, 0f).DistanceTo(end) < 1f && Math.Abs(Game.WallAge(theirs) - Game.WallAge(w)) < 0.4f, "the healer sees the same wall");
 
-            // A second press stops it; the cooldown starts then, and what was laid stands out its 6 s.
-            hp.Slots[0].Charges = 0;
-            cast.Invoke(g, new object[] { 1, 0, hp.Pos, false });
-            int left = g.Zones.Values.Count(z => z.Kind == ZoneKind.BloodWall);
-            Check(!hp.BloodWallOn && hp.Slots[0].Timer > 7f && left > 0, "pressing Blood Wall again stops it, the cooldown starts then, and the wall stays");
-            run(6.2f);
-            Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.BloodWall), "the wall crumbles after 6 s");
+            // Shots: an enemy's stop in it all along, aimed ones too; the team's go through.
+            V2 face = V2.FromAngle(aim);
+            Func<float, byte, int, Bullet> fire = (u, def, owner) => (Bullet)shoot.Invoke(g, new object[] { def, Game.WallAt(w, u) + face * 90f * (owner == 0 ? 1f : -1f), face * (owner == 0 ? -260f : 260f), 0f, 5f, 8f, owner, false, 0f });
+            var shots = new[] { fire(0.5f, Defs.BigShot, 0), fire(0.08f, Defs.BigShot, 0), fire(0.92f, Defs.StunShot, 0) };
+            bool splashed = false, through = false;
+            Run(s, dt, 0.6f, null, () => { still(); foreach (var b in shots) { float u; through |= g.Bullets.ContainsKey(b.Id) && Game.WallGap(w, b.Pos, out u) < -Game.WallHalf - b.Radius; }
+                splashed |= client.Game.Effects.Exists(e => e.Kind == FxKind.WallSplash); });
+            Check(!through && shots.All(b => !g.Bullets.ContainsKey(b.Id)) && splashed, "enemy shots stop in it from end to end, aimed ones too, with a splash");
+            var ours = fire(0.5f, Defs.DpsShot, 1);
+            float oursGap = -99f;
+            Run(s, dt, 0.5f, null, () => { still(); if (g.Bullets.ContainsKey(ours.Id)) { float u; oursGap = Math.Max(oursGap, Game.WallGap(w, ours.Pos, out u)); } });
+            Check(oursGap > 15f, "the team shoots through it (" + oursGap.ToString("0") + " px past)");
 
-            // Ride the ramp too long and it ends at the blood floor instead of downing you.
-            hp.Hp = hp.MaxHp;
-            use(AbilityId.BloodWall, hp.Pos);
-            hp.Slots[0].Charges = 0;  // (the charge the cast spent)
-            hp.DevGod = false;
-            hp.BloodWallClock = 28f;  // 128%/s
-            run(1f);
-            Check(!hp.Downed && !hp.BloodWallOn && Math.Abs(hp.Hp - hp.MaxHp * Game.HemoFloor) < 0.5f && hp.Slots[0].Timer > 7f, "the ramp stops at the blood floor (20%), never downing you, and the wall ends there");
+            // Enemies: one walking in is taken at its edge, hurt once and thrown 50 px back; one a second. A heavy one is hurt and kept off, not thrown.
+            g.Bullets.Clear();  // (the team's shot, still flying)
+            var foe = body(EnemyType.Grunt, midW + face * 60f);
+            float f0 = foe.Hp, far = 0f, least = 999f;
+            int hits = 0;
+            float last = f0;
+            bool grabbed = false;
+            Action walkIn = () => { still(); foe.FrozenT = 0f; foe.StunT = 1f; if (foe.KnockLeft.LengthSq < 0.01f) foe.Pos -= face * (120f * dt);
+                float u; float d = Game.WallGap(w, foe.Pos, out u); least = Math.Min(least, d); if (hits > 0) far = Math.Max(far, d);
+                if (foe.Hp < last - 0.5f) { hits++; last = foe.Hp; }
+                grabbed |= client.Game.Effects.Exists(e => e.Kind == FxKind.WallGrab); };
+            Run(s, dt, 1.1f, null, walkIn);
+            float took = f0 - foe.Hp;
+            Console.WriteLine("  blood wall: one walking in took {0:0.0} in {1} hit, nearest {2:0} px, thrown to {3:0} px", took, hits, least, far);
+            Check(hits == 1 && took > 19f && took < 26f && grabbed, "a hand takes an enemy that gets close: about 20 damage, once");
+            Check(least > Game.WallHalf + foe.Radius * 0.5f && far > Game.WallHalf + foe.Radius + 40f, "...and throws it back about 50 px; it never gets through");
+            Run(s, dt, 1.6f, null, walkIn);
+            Check(hits >= 2 && hits <= 3, "...again when it comes back, at most once a second (" + hits + " in 2.7 s)");
+            keep.Remove(foe); foe.Hp = 0f;
+            Run(s, dt, 0.1f, null, still);
+
+            Check(w.T > 0f && wall() == w, "it still stands");
+            Run(s, dt, Game.WallEnd(w) - Game.WallAge(w) + 0.05f, null, still);
+            var late = fire(0.5f, Defs.BigShot, 0);
+            float lateGap = 99f;
+            Run(s, dt, 0.5f, null, () => { still(); if (g.Bullets.ContainsKey(late.Id)) { float u; lateGap = Math.Min(lateGap, Game.WallGap(w, late.Pos, out u)); } });
+            Check(lateGap < -15f, "6 s on it crashes down and stops nothing more");
+            Run(s, dt, Game.WallFall, null, still);
+            Check(wall() == null, "...and is gone");
+
+            // Mastered: twice the damage, and slowed. A heavy enemy is hurt and kept off, not thrown.
+            typeof(Game).GetMethod("CastBloodWall", flags).Invoke(g, new object[] { hp, true });
+            w = wall(); w.Aim = aim;
+            Run(s, dt, 0.8f, null, still);
+            Check(w.ExtraSlow == Game.WallMasteredSlow, "a mastered wall slows");
+            foe = body(EnemyType.Grunt, Game.WallAt(w, 0.5f) + V2.FromAngle(w.Aim) * 30f);
+            var heavy = body(EnemyType.RiotCaptain, Game.WallAt(w, 0.1f) + Game.WallOut(w, 0.1f) * 40f);
+            f0 = foe.Hp;
+            float hv = 0f, hv0 = heavy.Hp;
+            Run(s, dt, 0.5f, null, () => { still(); foe.FrozenT = 0f; foe.StunT = 1f; heavy.FrozenT = 0f; heavy.StunT = 1f; if (heavy.KnockLeft.LengthSq < 0.01f) heavy.Pos -= Game.WallOut(w, 0.1f) * (90f * dt); hv = Math.Max(hv, heavy.KnockLeft.Length); });
+            Console.WriteLine("  blood wall mastered: {0:0.0} damage, slow x{1:0.00}; the heavy took {2:0.0}, pushed {3:0}", f0 - foe.Hp, foe.SlowMult, hv0 - heavy.Hp, hv);
+            Check(f0 - foe.Hp > 38f && foe.SlowT > 0f && foe.SlowMult < 0.65f, "mastered, its hands do double and slow by 40%");
+            bool isHeavy = heavy.Def.IsBoss || heavy.Def.Heavy;
+            float hu;
+            Check(!isHeavy || hv0 - heavy.Hp > 30f && hv < 1f && Game.WallGap(w, heavy.Pos, out hu) > Game.WallHalf + heavy.Radius - 2f, "a heavy enemy is hurt and kept off, not thrown");
+            Check(isHeavy, "(the Riot Captain is a heavy one)");
+            foreach (var e in new[] { foe, heavy }) { keep.Remove(e); e.Hp = 0f; }
+            w.T = 0.01f;
             hp.Hp = hp.MaxHp;
             hp.DevGod = true;
             hp.Slots[0].Timer = 0f;
-            place(2, 540f);  // (the healer back where the tests after this expect them)
+            place(1, 700f); place(2, 540f);  // (the healer back where the tests after this expect them)
             run(0.3f);
         }
 

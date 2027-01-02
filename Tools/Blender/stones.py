@@ -1,5 +1,5 @@
 """The abilities' living stone and shaped blood in Blender: the golems (Golem, Titan, Golem Wall, the Stone Colossus, the Stone Sentinel), Rock Gloves, the rocks that
-fall (Meteor, Meteor Call, Cave-In); the Blood Golem, the hearts, the Blood Totem, the ravager's legs, the garden's sapling, clots and Blood Walls.
+fall (Meteor, Meteor Call, Cave-In); the Blood Golem, the hearts, the Blood Totem, the ravager's legs, the garden's sapling, clots and the Blood Wall's hands.
 `Tools/Blender/build.sh stones [RuneGolem ...]` writes Assets/Resources/Models/<Name>.bytes; posed by Game/Views/Models/AbilityStones.cs.
 
 Groups (+y ones only where they come in pairs: the pose mirrors them):
@@ -12,7 +12,7 @@ Groups (+y ones only where they come in pairs: the pose mirrors them):
   BloodTotem    body, heart (round its middle), roots
   BloodSapling  stem, bulb (from its cup up), blood (the same, 1 full), petal (from the cup's rim, x out)
   ClotCrystal   body, vein (its light), crack0..3: x ahead, round 0
-  BloodWall     strand (24 long along x, 4.6 round), thorn (from its skin, z out), knot (round 0)
+  BloodWall     a hand of it, x the way it reaches, z the back of it: palm (its wrist at 0, its knuckles 15 ahead, the thumb's side +y), knuckle (10.5 long), joint (8.5), claw
   HarvestOrb    ball (20 round 0), drops (round it)
   CaveIn        drum0..2 (24 across the half, from the floor up), rubble, crack
   Meteor        rock (21 round 0), fire (behind it, along x)"""
@@ -20,7 +20,7 @@ from ability_kit import *
 import quarry, colossus
 from quarry import cracked, cells, vein, spire
 
-PIECES = ('upper', 'fore', 'thigh', 'shin', 'foot', 'fist', 'legU', 'legL', 'strand', 'thorn', 'knot', 'drop', 'petal', 'stones', 'fire', 'drops', 'vein', 'rubble', 'shard')
+PIECES = ('upper', 'fore', 'thigh', 'shin', 'foot', 'fist', 'legU', 'legL', 'palm', 'knuckle', 'joint', 'claw', 'drop', 'petal', 'stones', 'fire', 'drops', 'vein', 'rubble', 'shard')
 
 
 # --- Shared ------------------------------------------------------------------------------------------------------------------
@@ -410,16 +410,17 @@ def clotcrystal():
 
 
 def bloodwall():
-    """One vein of the braid, whose ends meet the next piece's; a thorn; the knot where the braid ends."""
-    hi, lo, un = look('VeinHigh', 0.6), look('VeinLow', 0.6), look('VeinUnder', 0.5); L = 24.0; n = sides(18, 8); t = np.arange(n) * tau / n; u = np.linspace(0, 1, R(15, 6)); rr = lambda a, tt: 4.4 * (1 + 0.07 * np.cos(2 * tt + tau * a) + 0.035 * np.cos(tau * a * 2 + tt))
-    q = skin([np.stack([np.full(n, L * a), rr(a, t) * np.cos(t), rr(a, t) * np.sin(t)], 1) for a in u], hi, False, False)
-    a_, b_ = np.array(un.mix(lo, 0.25).rgb), np.array(hi.mix(look('PulsePink'), 0.22).rgb); m = hi.but(gloss=0.6)
-    def tone(x, y, z): k = (math.hypot(y, z) / 4.4 - 0.90) / 0.20; c = a_ + (b_ - a_) * min(1.1, max(0.0, k)); return tuple(c / np.maximum(1e-3, np.array(hi.rgb)))
-    q.tone(tone); q.m = [m] * len(q.f)
-    if fine(): q.add(*[tube([(L * a, 1.015 * rr(a, w - tau * a / 2) * math.cos(w - tau * a / 2), 1.015 * rr(a, w - tau * a / 2) * math.sin(w - tau * a / 2)) for a in np.linspace(0, 1, R(12, 6))], 0.26, on(look('PulsePink', 0.6), 0.3), 4, False, False) for w in (0.3, 0.3 + tau / 2)])
-    red = look('ThornRed', 0.6); th = horn([(0, 0, -1.0), (0.4, 0, 3.0), (2.0, 0, 7.4), (5.0, 0, 11.4)], 2.0, red, CREAM.mix(red, 0.25), 8, 8, 3, darker(red, 0.4))
-    kn = goo([((0, 0, 0), (7.0, 8.4, 8.4)), ((1, 5.4, 4.0), 5.0), ((1, -5.6, 3.0), 5.0), ((1.4, 0.6, -6.0), 5.2), ((3.0, -1, 6.4), 4.6)], wet(lo.mix(hi, 0.6), un, look('PulsePink'), -13, 14), 1.4, 0.8); kn.add(*[horn([np.array(d) * 6, np.array(d) * 11 + (0.5, 0, 0.6), np.array(d) * 14.5 + (2.4, 0, 2.2)], 1.9, red, CREAM.mix(red, 0.25), 7, 7) for d in ((0.5, 0.85, 0.2), (0.6, -0.75, 0.4), (0.4, 0.1, 0.95))])
-    return dict(strand=q, thorn=th, knot=kn)
+    """A hand of the Blood Wall, clawed, running with the blood it's made of: the palm, the two bones of a finger and its claw (a finger bends at each)."""
+    m, dk, hi = look('VbMid', 0.75), look('VbDeep', 0.6), look('VbHot', 0.8); pale = CREAM.mix(hi, 0.35); cell = 1.15
+    k4 = [(15.0, y, 1.6 - 0.03 * y * y) for y in (-7.2, -2.5, 2.4, 7.0)]; prims = [((-9, 0, 0), (3, 0, 0.4), 5.6, 6.0), ((6, 0, 0.4), (6.6, 8.4, 4.6))] + [((4, y * 0.55, 1.0), (x, y, z), 3.4, 3.5) for x, y, z in k4] + [((1, 5.0, -0.6), (6.4, 9.6, -2.2), 4.2, 3.8)]
+    prims += [((7, -3.0, -3), (6.2, -3.2, -10.5), 1.9, 0.7), ((1, 2.4, -3.6), (0.2, 2.6, -13.0), 2.1, 0.8), ((11, 3.6, -1.6), (10.6, 3.8, -7.4), 1.5, 0.6), ((-5, -1.6, -4), (-5.6, -1.6, -11.6), 1.7, 0.7)]  # (what runs off it)
+    palm = goo(prims, wet(m, dk, hi, -7, 6.4), cell, 1.1, run=0.16)
+    if not far():
+        for x, y, z in k4:  # the cords over the back of it, to each knuckle
+            palm.add(tube(smooth_path([(-7, y * 0.3, 5.4), (2, y * 0.5, 6.9), (9, y * 0.82, 6.1), (x + 0.6, y, z + 3.6)], R(12, 6)), [0.5, 0.8, 0.95, 1.0, 1.0, 1.0, 1.0, 0.95, 0.9, 0.8, 0.6, 0.3][:R(12, 6)] if R(12, 6) == 12 else 0.8, m.mix(hi, 0.3), 5))
+    bone = lambda l, r0, r1, drip: goo([((0, 0, 0), r0 * 1.06), ((0, 0, 0), (l, 0, 0), r0, r1), ((l, 0, 0), r1 * 1.10), ((l * 0.45, 0, -r1 * 0.6), (l * 0.40, 0.3, -r1 - drip), 1.1, 0.5)], wet(m, dk, hi, -4, 3.4), cell, 0.7, run=0.10)
+    claw = horn([(-1.0, 0, 0), (3.6, 0, 0.7), (8.2, 0, 0.2), (12.6, 0, -2.0), (15.4, 0, -5.2)], 2.9, m, pale, 9, 11, 0); claw.add(ball((0, 0, 0), 2.9, m, 10, 7))
+    return dict(palm=palm, knuckle=bone(10.5, 3.5, 3.0, 4.2), joint=bone(8.5, 3.1, 2.6, 3.4), claw=claw)
 
 
 def harvestorb():

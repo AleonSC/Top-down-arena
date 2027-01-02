@@ -3,6 +3,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 // game: Fire held (or tapped, or the Alt) or an ability cast at CASTAT (0.3 s) at three grunts out of the picture. A frame after another (x-000.gpu, ...), and x.steps.
 // CASTTO=<s> (1.8), CASTEVERY=<frames> (6), CASTHOLD=<s> how long Fire is held (1.2), CASTZOOM (5), CASTAIM=<rad> (0.6: to the right and toward you), CASTWALK=1 (strafing), REDUCED=1.
 // CASTCAM=<px>: the picture's middle that far along the aim (230: on the grunts). An ability that is held (Meteor) is let go of after CASTHOLD.
+// CASTFOE=<EnemyType>: those in place of the grunts.
 // CASTFREE=1: five grunts, and they walk at it (and are pushed, pulled, thrown) as in the game.
 // CASTSTAT=1: no pictures; how far its hands go from where they were when it was cast, and how much its chest leans, turns and sinks (the figure's units, degrees).
 static partial class Shot {
@@ -27,7 +28,7 @@ static partial class Shot {
     bool walk = Environment.GetEnvironmentVariable("CASTWALK") != null;
     V2 dir = V2.FromAngle(aim), target = home + dir * 230f; var foes = new List<Enemy>(); var spots = new List<V2>();
     bool free = Environment.GetEnvironmentVariable("CASTFREE") != null;
-    foreach (var s in free ? new[] { -40f, 0f, 40f, -75f, 62f } : new[] { -40f, 0f, 40f }) { var at = target + dir.Orthogonal() * s + (free ? dir * (MathX.Fmod(spots.Count * 67f, 190f) - 50f) : V2.Zero); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; if (!free) e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
+    foreach (var s in free ? new[] { -40f, 0f, 40f, -75f, 62f } : new[] { -40f, 0f, 40f }) { var at = target + dir.Orthogonal() * s + (free ? dir * (MathX.Fmod(spots.Count * 67f, 190f) - 50f) : V2.Zero); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), Environment.GetEnvironmentVariable("CASTFOE") ?? "Grunt"), at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; if (!free) e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); var steps = new List<string>();
     var cast = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
     bool stat = Environment.GetEnvironmentVariable("CASTSTAT") != null; Vector3 r0 = Vector3.zero, l0 = Vector3.zero; float farR = 0f, farL = 0f; var most = new float[5]; Func<string, object> get = k => { var fi = typeof(ArenaApp).GetField(k, f2); return fi == null ? null : fi.GetValue(app); };

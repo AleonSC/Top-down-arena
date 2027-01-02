@@ -37,7 +37,7 @@ cast-BloodRavager|cast|Blood Ravager|0.15|1.6
 cast-BloodRitual|cast|Blood Ritual|0.15,1.2|1.6
 cast-BloodShell|cast|Blood Shell|0.5|1.6
 cast-BloodTotem|cast|Blood Totem|1.2|1.6
-cast-BloodWall|cast|Blood Wall|0.15|1.6
+cast-BloodWall|cast|Blood Wall|1.2|1.6
 cast-Bloodbath|cast|Bloodbath|0.15,1.2|1.6
 cast-BlossomStorm|cast|Blossom Storm|0.15|1.6
 cast-BonePrison|cast|Bone Prison|1.2|1.6

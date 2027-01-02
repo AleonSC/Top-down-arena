@@ -128,7 +128,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Blood Golem (ult) | Tank | built in code | `BloodGolem` |
 | Blood Shell | Tank | effect | - |
 | Blood Totem | Tank | flat drawing | `BloodTotem` |
-| Blood Wall | Tank | built in code | `BloodWall` |
+| Blood Wall (the hands that come out of it) | Tank | built in code | `BloodWall` |
 | Bloodbath (ult) | Tank | effect | - |
 | Exsanguinate | Tank | effect | - |
 | Sacrificial Ritual (ult) | Tank | built in code | `BloodHeart` |

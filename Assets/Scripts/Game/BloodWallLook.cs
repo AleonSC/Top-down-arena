@@ -1,166 +1,276 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// The tank Hemomancer's Blood Wall (Core/BloodWall.cs), look B "Thornvein" of Docs/Mockups/blood-wall.html: two veins
-    /// braid along the path with blood thorns jutting out both sides (every third node, alternating sides), a heartbeat
-    /// pulse runs down the wall from the tank, faster as the drain climbs, and old wall darkens, its thorns drawing back,
-    /// before it crumbles. Each `ZoneKind.BloodWall` zone draws the stretch from the node before it to itself; the
-    /// stretch from the newest node to the tank is drawn with the tank (DrawWallTail). Round the tank: a ring heating
-    /// through the drain's four stages (Seep, Flow, Gush, Torrent), and the drain over their head on the HUD. A shot
-    /// stopped by the wall bursts back as a spray of blood (FxKind.WallSplash).
+    /// The tank Hemomancer's Blood Wall (Core/Abilities/Hemomancer/BloodWall.cs; Docs/BloodWallRework.md, "Bloodfall"): what of it comes when.
+    ///   the tear  the floor torn open from its middle out, blood welling in it
+    ///   the rise  the blood rushes up out of it, drops and crowns thrown off, a kick for whoever is near
+    ///   it stands the curtain of it running upward; a ring runs through it from everything that hits it; a hand comes out for whoever gets close
+    ///             (FxKind.WallGrab) and throws them off, hopping (BwLift)
+    ///   the fall  it crashes down: crowns, drops, and a pool along the line that dries up
+    /// Each wall is laid out once as a show of the Blood Blast's (VbShow: BloodBlastFxLook.cs), all in the arena's own frame; what it's made of is drawn by
+    /// Views/Models/BloodWallCurtain.cs. Top-down: DrawBloodWallFlat.
     public partial class ArenaApp
     {
-        static readonly Rgba VeinUnder = new Rgba(0.23f, 0.01f, 0.035f), VeinLow = new Rgba(0.54f, 0.05f, 0.125f), VeinHigh = new Rgba(0.7f, 0.08f, 0.17f);
-        static readonly Rgba ThornRed = new Rgba(0.55f, 0.05f, 0.09f), PulsePink = new Rgba(1f, 0.43f, 0.49f), WallAsh = new Rgba(0.16f, 0.06f, 0.07f);
-        static readonly Rgba[] WallTier = { new Rgba(1f, 0.54f, 0.59f), new Rgba(1f, 0.33f, 0.41f), new Rgba(0.91f, 0.13f, 0.23f), new Rgba(1f, 0.82f, 0.84f) };
-        const float BraidStep = 0.75f, BraidAmp = 4.5f, WallSubsteps = 3;
+        /// A ring through the curtain: where along it, how high, when (s into the show), how strong.
+        struct BwRing { public float U, Z, T, Hard; }
 
-        /// The drain's stage: under 2%/s, under 4, under 8, then Torrent.
-        static int WallStage(float pctPerSec) => pctPerSec < 2f ? 0 : pctPerSec < 4f ? 1 : pctPerSec < 8f ? 2 : 3;
+        /// A hand on someone: where along the wall, when it has them (s into the show), whom, and where they were.
+        struct BwHand { public float U, T; public int Foe; public V2 At; }
 
-        static Rgba Mix(Rgba a, Rgba b, float u) => new Rgba(a.R + (b.R - a.R) * u, a.G + (b.G - a.G) * u, a.B + (b.B - a.B) * u, a.A + (b.A - a.A) * u);
-
-        static float WallPct(Player p) => Game.WallRate(p.BloodWallClock, Game.WallDoubleOf(p)) * 100f;
-
-        /// How fast the heartbeat runs down an owner's wall (beats a second): quicker with each stage.
-        float WallBeat(int owner)
+        sealed class BwVis
         {
-            Player p;
-            if (game.Players.TryGetValue(owner, out p) && p.BloodWallOn)
-                return 1.2f + 0.9f * WallStage(WallPct(p));
-            return 0.8f;
+            public Zone Z;
+            public VbShow Show;
+            public float End, See = 1f;       // when it comes down (s into the show); how solid it is (thinner where it hides you: BwSolid)
+            public bool Up, Fell;
+            public readonly bool[] Open = new bool[BwParts];  // where it can stand (WallOpenAt)
+            public readonly List<BwRing> Rings = new List<BwRing>();
+            public readonly List<BwHand> Hands = new List<BwHand>();
         }
 
-        /// A point on one strand of the braid, `k` nodes along the wall (fractional between nodes).
-        static V2 Braid(V2 at, V2 n, float k, float phase) => at + n * (Mathf.Sin(k * BraidStep + phase) * BraidAmp);
+        const int BwParts = 30;
+        const float BwTall = 84f, BwHop = 24f, BwHopFor = 0.42f;
+        readonly Dictionary<int, BwVis> bwVis = new Dictionary<int, BwVis>();
+        readonly List<int> bwGone = new List<int>();
 
-        /// One stretch of wall: thorns, the two veins, the pulse, the ageing.
-        void DrawBloodWallNode(Zone z, float t)
+        /// A wall as this screen shows it, from when it's torn open (till then it goes with its caster).
+        BwVis BwOf(Zone z)
         {
-            Zone prev;
-            V2 b = z.Pos, a = z.Aim >= 0f && game.Zones.TryGetValue((int)z.Aim, out prev) && prev.Kind == ZoneKind.BloodWall ? prev.Pos : b;
-            float age = z.Duration - z.T, life = Mathf.Clamp01(age / Mathf.Max(0.1f, z.Duration)), k = z.GuardFrac;
-            float grow = Mathf.Clamp01(age / 0.18f), crumble = Mathf.Clamp01(z.T / 0.6f);
-            float dark = Mathf.Clamp01((life - 0.6f) / 0.4f);  // the last 40%: it dries and darkens
-            V2 d = b - a;
-            float len = d.Length;
-            V2 dir = len > 0.01f ? d / len : new V2(1f, 0f), n = dir.Orthogonal();
-            float alpha = crumble;
-            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
-            {
-                float hb = Mathf.Repeat(t * WallBeat(z.Owner) - age * 0.9f, 1f);
-                MsBloodWall(z, a, b, n, k, grow * crumble, dark, alpha, hb > 0.86f ? Mathf.Sin((hb - 0.86f) / 0.14f * Mathf.PI) * (1f - dark) * crumble : 0f);
-                return;
-            }
-            DrawStrands(a, b, n, k - 1f, k, grow * crumble, dark, alpha);
-            // a thorn every third node, alternating sides; it springs out as the node goes down and draws back before the crumble
-            int ki = Mathf.RoundToInt(k);
-            if (ki % 3 == 0)
-            {
-                float side = (ki / 3) % 2 == 0 ? -1f : 1f;
-                float tl = (8f + 6f * SprayHash(z.Id * 0.37f)) * Mathf.Clamp01(age / 0.25f) * (dark > 0f ? 1f - 0.35f * dark : 1f) * crumble;
-                V2 baseA = b - dir * 6f, baseB = b + dir * 6f, tip = b + n * (side * (tl + 3f)) - dir * 2f;
-                SetColor(Mix(ThornRed, WallAsh, dark).WithAlpha(alpha));
-                Tri(baseA, tip, baseB);
-                Line(b + n * (side * 2f), tip, 1.2f, new Rgba(1f, 0.45f, 0.5f, 0.35f * (1f - dark) * alpha));  // its lit edge
-            }
-            // the heartbeat: a bright band riding down the wall from the tank
-            float w = Mathf.Repeat(t * WallBeat(z.Owner) - age * 0.9f, 1f);
-            if (w > 0.86f && dark < 1f)
-            {
-                float g = (w - 0.86f) / 0.14f;
-                g = Mathf.Sin(g * Mathf.PI) * (1f - dark) * crumble;
-                Circle(b, 5.5f, PulsePink.WithAlpha(0.45f * g), 10);
-                Line(a, b, 4f, PulsePink.WithAlpha(0.35f * g));
-            }
+            int id = unchecked(z.Id + pwSalt);
+            float age = Game.WallAge(z);
+            if (bwVis.TryGetValue(id, out var v))
+                return v;
+            if (age < Game.WallTear)
+                return null;
+            var s = new VbShow { Salt = pwSalt, Seed = z.Id * 13 + 7, At = KtClock - age, Here = VbFrame.Plain };
+            bwVis[id] = v = new BwVis { Z = z, Show = s, End = Game.WallEnd(z), Up = age > Game.WallUp + 0.25f };
+            bool any = false;
+            for (int i = 0; i < BwParts; i++)
+                any |= v.Open[i] = game.WallOpenAt(z, (i + 0.5f) / BwParts);
+            if (!any && !game.BlizzardOpen(z.Pos))  // (in a room off the map nothing is known to be open: then it all is)
+                for (int i = 0; i < BwParts; i++)
+                    v.Open[i] = true;
+            BwLay(v, age);
+            vbShows.Add(s);
+            return v;
         }
 
-        /// The two braided veins from a (node ka) to b (node kb): a dark under-vein, then each strand on top.
-        void DrawStrands(V2 a, V2 b, V2 n, float ka, float kb, float width, float dark, float alpha)
+        static bool BwOpen(BwVis v, float u) => v.Open[Mathf.Clamp((int)(u * BwParts), 0, BwParts - 1)];
+        static Vector3 BwAt(Zone z, float u, float high = 0f) { V2 p = Game.WallAt(z, u); return new Vector3(p.X, p.Y, high); }
+        static Vector3 BwOut(Zone z, float u) { V2 p = Game.WallOut(z, u); return new Vector3(p.X, p.Y, 0f); }
+
+        /// How tall it stands `u` along it (px), `t` s into it: its middle first and tallest; down again all at once.
+        static float BwHigh(BwVis v, float u, float t)
         {
-            if (width <= 0.01f || alpha <= 0.01f)
-                return;
-            for (int pass = 0; pass < 2; pass++)
-                for (int s = 0; s < 2; s++)
+            if (!BwOpen(v, u))
+                return 0f;
+            float q = Mathf.Abs(2f * u - 1f), up = Mathf.Max(0f, VbSpring((t - Game.WallUp - Game.WallSweep * q) / 0.3f)), down = Mathf.Clamp01((t - v.End - 0.12f * (1f - q)) / 0.26f);
+            return BwTall * up * (1f - down * down) * (1f - 0.5f * q * q) * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(q, 5f)), 0.6f);
+        }
+
+        /// What comes when, once.
+        void BwLay(BwVis v, float age)
+        {
+            var z = v.Z;
+            var s = vbNew = v.Show;
+            vbPin = VbFree; vbReach = 1f;
+            float up = Game.WallUp, tear = Game.WallTear, end = v.End, fell = end + 0.24f, over = end + Game.WallFall;
+            VbAdd(s.Floor, tear, end + 0.5f, glow => BwWound(v, tear, tear + 0.16f, end + 0.5f));
+            VbAdd(s.Floor, fell, over, glow => BwSpill(v, fell, over));
+            VbAdd(s.Air, up, end + 0.42f, glow => BwCurtain(v, glow));
+            VbAdd(s.Air, up, end + 0.42f, glow => BwHands(v, glow));
+            if (age < up + 0.3f)
+            {
+                for (int i = 0; i < 22; i++)  // the floor splitting
                 {
-                    float phase = s == 0 ? 0f : Mathf.PI;
-                    Rgba col = pass == 0 ? VeinUnder : (s == 0 ? VeinLow : VeinHigh);
-                    col = Mix(col, WallAsh, dark * (pass == 0 ? 0.5f : 0.85f)).WithAlpha(alpha);
-                    float wd = (pass == 0 ? 8f : 5f) * width;
-                    V2 last = Braid(a, n, ka, phase);
-                    for (int i = 1; i <= WallSubsteps; i++)
-                    {
-                        float u = i / (float)WallSubsteps;
-                        V2 at = Braid(V2.Lerp(a, b, u), n, Mathf.Lerp(ka, kb, u), phase);
-                        Line(last, at, wd, col);
-                        Circle(at, wd * 0.5f, col, 8);
-                        last = at;
-                    }
+                    float u = 0.5f + 0.4f * VbN(i, 76);
+                    if (BwOpen(v, u))
+                        VbDropAt(tear + 0.12f * Mathf.Abs(2f * u - 1f), BwAt(z, u, 2f), BwOut(z, u) * (60f * VbN(i, 77)) + VbV(0f, 0f, 90f + 90f * VbR(i, 78)), 1.2f + 1.6f * VbR(i, 79));
                 }
+                for (int i = 0; i < 90; i++)
+                {
+                    float u = VbR(i, 80), q = Mathf.Abs(2f * u - 1f);
+                    if (BwOpen(v, u))
+                        VbDropAt(up + Game.WallSweep * q + 0.1f * VbR(i, 81), BwAt(z, u, 20f), BwOut(z, u) * (110f * VbN(i, 82)) + VbV(0f, 0f, 190f + 210f * VbR(i, 83)), 1.4f + 3.2f * VbR(i, 84) * VbR(i, 85));
+                }
+                for (int i = 0; i < 9; i++)
+                {
+                    float u = (i + 0.5f) / 9f;
+                    if (BwOpen(v, u))
+                        VbAddCrown(up + Game.WallSweep * Mathf.Abs(2f * u - 1f), BwAt(z, u), 13f, 30f);
+                }
+            }
+            for (int i = 0; i < 11; i++)
+            {
+                float u = (i + 0.5f) / 11f;
+                if (BwOpen(v, u))
+                    VbAddCrown(fell + 0.03f * VbR(i, 86), BwAt(z, u), 18f, 34f);
+            }
+            for (int i = 0; i < 70; i++)
+            {
+                float u = VbR(i, 90);
+                if (BwOpen(v, u))
+                    VbDropAt(fell, BwAt(z, u, 8f), BwOut(z, u) * (170f * VbN(i, 91)) + VbV(0f, 0f, 60f + 150f * VbR(i, 92)), 1.4f + 2.8f * VbR(i, 93) * VbR(i, 94));
+            }
         }
 
-        /// Under a tank laying the wall: the veins from the newest node to their feet, the drain ring and the drops.
-        void DrawWallTail(Player p, float r, float t, float a)
+        /// A new effect of a wall's (HmSee): a shot stopping in it, a hand going for someone.
+        void BwSee(Effect fx)
         {
-            if (!p.BloodWallOn || p.Downed)
-                return;
-            Zone newest = null;
-            foreach (var z in game.Zones.Values)
-                if (z.Kind == ZoneKind.BloodWall && z.Owner == p.Id && (newest == null || z.Id > newest.Id))
-                    newest = z;
-            if (newest != null && newest.Pos.DistanceTo(p.Disp) < 40f)
+            bool grab = fx.Kind == FxKind.WallGrab;
+            BwVis v = null;
+            float u = 0f, best = 40f;
+            foreach (var w in bwVis.Values)
             {
-                V2 d = p.Disp - newest.Pos;
-                float len = d.Length;
-                if (len > 0.5f)
-                    DrawStrands(newest.Pos, p.Disp, (d / len).Orthogonal(), newest.GuardFrac, newest.GuardFrac + len / Game.WallSpacing, 1f, 0f, a);
+                if (w.Show.Salt != pwSalt || grab && w.Z.Id != (int)fx.Pos2.X)
+                    continue;
+                float gap = Mathf.Abs(Game.WallGap(w.Z, fx.Pos, out float at));
+                if (gap < best || grab)
+                {
+                    best = gap; u = at; v = w;
+                }
             }
-            float pct = WallPct(p);
-            int stage = WallStage(pct);
-            Rgba c = WallTier[stage];
-            float beat = p.BloodWallClock * (1.2f + 0.9f * stage);
-            float pulse = 0.5f + 0.5f * Mathf.Sin(beat * MathX.Tau);
-            Arc(p.Disp, r + 7f + 2f * pulse, 2f + stage, c.WithAlpha((0.35f + 0.4f * pulse) * a), 32);
-            for (int j = 0; j < 2 + stage; j++)  // drops falling from them into the line
+            if (v == null)
+                return;
+            float t = KtClock - v.Show.At - fx.T;
+            vbNew = v.Show;
+            vbPin = VbFree; vbReach = 1f;
+            if (v.Rings.Count > 23)
+                v.Rings.RemoveAt(0);
+            if (!grab)
             {
-                float ph = Mathf.Repeat(t * 2.2f + j * 0.37f, 1f);
-                V2 at = p.Disp + new V2((SprayHash(j * 3.3f + Mathf.Floor(t * 2.2f + j * 0.37f)) - 0.5f) * r * 1.2f, -r * 0.3f + ph * r * 1.1f);
-                Circle(at, 1.8f * (1f - ph * 0.5f), BloodRed.WithAlpha((1f - ph) * 0.9f * a), 6);
+                V2 back = (fx.Pos2 - fx.Pos).Normalized();
+                var p = new Vector3(fx.Pos.X, fx.Pos.Y, 24f);
+                v.Rings.Add(new BwRing { U = u, Z = 24f, T = t, Hard = 0.6f });
+                VbSpurt(t, p, new Vector3(back.X, back.Y, 0.5f), 6, 130f);
+                VbAddFlash(t, p, 13f);
+                return;
+            }
+            u = Mathf.Clamp(u, 0.03f, 0.97f);
+            float has = t + Game.WallGrab;
+            V2 way = (fx.Pos - Game.WallAt(v.Z, u)).Normalized();
+            v.Rings.Add(new BwRing { U = u, Z = 32f, T = has - 0.1f, Hard = 1f });
+            if (v.Hands.Count > 15)
+                v.Hands.RemoveAt(0);
+            v.Hands.Add(new BwHand { U = u, T = has, Foe = (int)fx.Pos2.Y, At = fx.Pos });
+            VbSpurt(has, new Vector3(fx.Pos.X, fx.Pos.Y, 26f), new Vector3(way.X, way.Y, 0.7f), 12, 200f);
+        }
+
+        /// How high the hand that threw it has sent an enemy (LiftOf): the ones that are only kept off stay down.
+        float BwLift(Enemy e)
+        {
+            float high = 0f;
+            if (bwVis.Count > 0 && !e.Def.IsBoss && !e.Def.Heavy && e.Def.Speed > 0f)
+                foreach (var v in bwVis.Values)
+                    foreach (var h in v.Hands)
+                    {
+                        float q = (KtClock - v.Show.At - h.T) / BwHopFor;
+                        if (h.Foe == e.Id && q > 0f && q < 1f)
+                            high = Mathf.Max(high, BwHop * 4f * q * (1f - q));
+                    }
+            return high;
+        }
+
+        /// Every frame (Juice.cs): the kicks for whoever is near; the walls that are over are forgotten.
+        void UpdateBloodWallLook()
+        {
+            var me = game.Me;
+            foreach (var z in game.Zones.Values)
+            {
+                if (z.Kind != ZoneKind.BloodWall)
+                    continue;
+                var v = BwOf(z);
+                if (v == null || me == null)
+                    continue;
+                float t = KtClock - v.Show.At, near = (z.Owner == game.MyId ? 1f : 0.6f) * Mathf.Clamp01(1.5f - me.Pos.DistanceTo(z.Pos) / 450f);
+                if (!v.Up && t > Game.WallUp + 0.03f)
+                {
+                    v.Up = true;
+                    Rattle(12f * near, 0.24f);
+                }
+                if (!v.Fell && t > v.End + 0.24f)
+                {
+                    v.Fell = true;
+                    Rattle(8f * near, 0.2f);
+                }
+            }
+            if (bwVis.Count == 0)
+                return;
+            bwGone.Clear();
+            foreach (var k in bwVis)
+                if (k.Value.Show.Salt == pwSalt && !game.Zones.ContainsKey(k.Value.Z.Id))
+                    bwGone.Add(k.Key);
+            foreach (int id in bwGone)
+            {
+                var v = bwVis[id];
+                if (KtClock - v.Show.At < v.End + Game.WallFall * 0.6f)  // (cleared away while it stood: a new room, the run's end)
+                    vbShows.Remove(v.Show);
+                bwVis.Remove(id);
             }
         }
 
-        /// A shot stopped by the wall (FxKind.WallSplash): drops burst back the way it came, a flash at the vein.
+        /// ZoneKind.BloodWall.
+        void DrawBloodWall(Zone z, float t)
+        {
+            if (Ef3D)
+                BwOf(z);  // (its show draws it: VbFloor, VbDraw3D)
+            else
+                DrawBloodWallFlat(z, t);
+        }
+
+        /// From above, drawn flat: the gash, the blood over it with its bright crest, thinning as it falls.
+        void DrawBloodWallFlat(Zone z, float t)
+        {
+            float age = Game.WallAge(z), end = Game.WallEnd(z), fall = Mathf.Clamp01((age - end) / Game.WallFall);
+            if (age < Game.WallTear)
+                return;
+            const int n = 30;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (i + 0.5f) / n, q = Mathf.Abs(2f * u - 1f);
+                if (q > Mathf.Clamp01((age - Game.WallTear) / 0.16f) || !game.WallOpenAt(z, u))
+                    continue;
+                V2 a = Game.WallAt(z, i / (float)n), b = Game.WallAt(z, (i + 1f) / n), o = Game.WallOut(z, u);
+                Line(a, b, 8f * (1f - fall), VbFloorC.WithAlpha(0.9f * (1f - fall)));
+                float up = Mathf.Clamp01((age - Game.WallUp - Game.WallSweep * q) / 0.15f) * (1f - Mathf.Clamp01(fall * 5f));
+                if (up <= 0f)
+                    continue;
+                float run = 2f * Mathf.Sin(u * 40f - t * 9f);
+                Line(a, b, 2f * Game.WallHalf * up, VbMid.WithAlpha(0.85f * up));
+                Line(a + o * (3f + run), b + o * (3f + run), 3f * up, VbHot.WithAlpha(0.9f * up));
+            }
+        }
+
+        /// A shot stopping in the wall, drawn flat (the 3D view: BwSee).
         void DrawWallSplashFx(Effect fx, float f)
         {
-            V2 back = fx.Pos2 - fx.Pos;
-            float bl = back.Length;
-            V2 dir = bl > 0.01f ? back / bl : new V2(0f, -1f);
+            if (Ef3D)
+                return;
+            V2 dir = (fx.Pos2 - fx.Pos).Normalized();
             float e = 1f - (1f - f) * (1f - f);
-            Circle(fx.Pos, (4f + fx.Radius) * (1f - f), PulsePink.WithAlpha(0.8f * (1f - f)), 10);
+            Circle(fx.Pos, (4f + fx.Radius) * (1f - f), VbPale.WithAlpha(0.8f * (1f - f)), 10);
             for (int k = 0; k < 6; k++)
             {
-                float ang = Mathf.Atan2(dir.Y, dir.X) + (SprayHash(fx.Pos.X * 0.13f + k * 1.7f) - 0.5f) * 1.8f;
-                float dist = (10f + 16f * SprayHash(fx.Pos.Y * 0.11f + k * 2.3f)) * e;
-                V2 at = fx.Pos + V2.FromAngle(ang) * dist + new V2(0f, 6f * f * f);
-                Circle(at, (1.2f + 1.3f * SprayHash(k + fx.Pos.X)) * (1f - f * 0.6f), BloodRed.WithAlpha(1f - f), 6);
+                float ang = dir.Angle + (SprayHash(fx.Pos.X * 0.13f + k * 1.7f) - 0.5f) * 1.8f, dist = (10f + 16f * SprayHash(fx.Pos.Y * 0.11f + k * 2.3f)) * e;
+                Circle(fx.Pos + V2.FromAngle(ang) * dist, (1.2f + 1.3f * SprayHash(k + fx.Pos.X)) * (1f - f * 0.6f), BloodRed.WithAlpha(1f - f), 6);
             }
         }
 
-        /// On the HUD: the drain over each tank laying a wall, in its stage's colour ("-4.0%/s").
-        void DrawBloodWallHud()
+        /// A hand of the wall's taking someone and throwing them off, drawn flat.
+        void DrawWallGrabFx(Effect fx)
         {
-            if (game == null)
+            if (Ef3D || !game.Zones.TryGetValue((int)fx.Pos2.X, out var z) || z.Kind != ZoneKind.BloodWall)
                 return;
-            foreach (var p in game.Players.Values)
-            {
-                if (!p.BloodWallOn || p.Downed)
-                    continue;
-                float pct = WallPct(p);
-                V2 at = ToUi(p.Disp + new V2(0f, -p.Def.BodyR - 44f));  // (above the name tag)
-                string text = "-" + pct.ToString(pct < 10f ? "0.0" : "0") + "%/s";
-                Ui.Shadowed(new Rect(at.X - 60f, at.Y - 10f, 120f, 20f), text, 13, WallTier[WallStage(pct)].ToColor());
-            }
+            float a = fx.T - Game.WallGrab, k = Mathf.Clamp01(1f + a / Game.WallGrab) * (1f - Mathf.Clamp01((a - 0.2f) / 0.3f));
+            if (k <= 0f)
+                return;
+            V2 from = Game.WallAt(z, fx.Radius), d = (fx.Pos - from).Normalized(), palm = from + d * ((18f + 24f * Mathf.Clamp01(a / 0.14f)) * k);
+            Line(from, palm, 9f * k, VbMid);
+            for (int i = -1; i <= 1; i++)
+                Line(palm, palm + d.Rotated(0.5f * i) * (13f * k), 3.5f * k, VbHot);
         }
     }
 }

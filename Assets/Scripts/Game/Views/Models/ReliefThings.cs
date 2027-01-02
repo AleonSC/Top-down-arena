@@ -236,7 +236,6 @@ namespace Arena
                 case ZoneKind.TrojanHorse: PvBeast(z.Pos, 30f, 0f, 1.5f); break;
                 case ZoneKind.BonePhalanx: case ZoneKind.Stampede: PvThing(z.Pos, 24f, 0f, 1.2f, 30f); break;
                 case ZoneKind.BonePrison: PvThing(z.Pos, z.Radius * 0.6f, 0f, 3f); break;
-                case ZoneKind.BloodWall: PvThing(z.Pos, 14f, 0f, 2.2f, 8f); break;
                 case ZoneKind.BloodSapling: case ZoneKind.GustGate: case ZoneKind.ShockGrenade: PvThing(z.Pos, 14f, 0f, 1.4f); break;
                 case ZoneKind.RiftOrb: PvReliefBegin(z.Pos, 14f, 14f); rlBall = true; break;
                 case ZoneKind.HangingBlade: PvThing(z.Pos, 14f, 20f); break;

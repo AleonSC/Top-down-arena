@@ -44,8 +44,8 @@ struct enumerables: no allocation, they nest, and `HurtEnemy` inside one is safe
    a push is a knockback (`KnockPlayer`, half the distance), and burns, bleeds and poison tick as damage over time from whoever set
    them (never your own on yourself). A melee daze does nothing to a player (it would be a stun-lock).
 6. **Walls** (done): another player's Blood Wall and Ossuary Wall keep you off them (a knockback, `PvpWallPush`, at most every
-   0.12 s) and hurt you as they hurt enemies (the Blood Wall's bleed and its mastered slow, the Ossuary Wall's darts). Your own
-   walls never push you; the Blood Wall still drains its caster as before.
+   0.12 s) and hurt you as they hurt enemies (the Blood Wall's hands, which throw you too, and their mastered slow, the Ossuary
+   Wall's darts). Your own walls never push you.
 7. **Marks and other states** (done): each tick a stand-in runs the same status ticks as an enemy (burns, incendiary pools,
    bleeds, poison, venom, wet, bone cages, every class's `TickEnemy` hook), so their damage, timers and stacks work as on an
    enemy. Holds (the Leech Tendrils' grip, the Lamprey's mouth, a bone cage, the Heart Lift) are a stun; wet is a slow, and a wet player draws

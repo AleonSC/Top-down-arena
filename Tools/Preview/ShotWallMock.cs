@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.Linq; using System.Text; using UnityEngine;
 // The tank Hemomancer's Blood Wall reworked, two ways (Docs/BloodWallRework.md): `w-fall` Bloodfall, `w-thorns` Bramble Run. They play on the Blood Blast mockup's stage (ShotBlastMock.cs) with its
-// blood (ShotBlastBlood.cs); blastmock.sh runs them by id. A mockup: no rules are played, the game has nothing of it.
+// blood (ShotBlastBlood.cs); blastmock.sh runs them by id. A mockup: no rules are played. The game has `w-fall` (BloodWall.cs, BloodWallLook.cs).
 namespace Arena
 {
     public static partial class BlastMocks
@@ -53,12 +53,12 @@ namespace Arena
                     Func<float, float, float> tall = (u, x) => { float q = Mathf.Abs(2f * u - 1f), g = Spring((x - up - 0.2f * q) / 0.3f) * (1f - Mathf.Pow(Mathf.Clamp01((x - end - 0.12f * (1f - q)) / 0.26f), 2f)); return 84f * g * (1f - 0.5f * q * q) * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(q, 5f)), 0.6f); };
                     Func<float, float, bool> there = (u, x) => x > up + 0.1f + 0.2f * Mathf.Abs(2f * u - 1f) && x < end; var hits = Rush(w, there, t + 0.3f, end - 0.1f, 92f); var rings = Volleys(w, there, t + 0.45f, end - 0.4f, 0.08f, 30f);
                     foreach (var c in hits) rings.Add(new Vector4(c.U, 26f, c.T - 0.05f, 2f));
-                    Pay(tear); floor.Add(app => app.BwWound(w.At, tear, tear + 0.16f, end + 0.5f)); Shake(tear + 0.06f, 4f, 0.04f); Shake(up + 0.03f, 12f, 0.07f);
+                    Pay(tear); floor.Add(app => app.WmWound(w.At, tear, tear + 0.16f, end + 0.5f)); Shake(tear + 0.06f, 4f, 0.04f); Shake(up + 0.03f, 12f, 0.07f);
                     for (int i = 0; i < 90; i++) { float u = R(i, 80), q = Mathf.Abs(2f * u - 1f); Drop(up + 0.2f * q + 0.1f * R(i, 81), w.At(u) + V(0f, 0f, 20f), w.Out(u) * (110f * N(i, 82)) + V(0f, 0f, 190f + 210f * R(i, 83)), 1.4f + 3.2f * R(i, 84) * R(i, 85)); }
                     for (int i = 0; i < 9; i++) { float u = (i + 0.5f) / 9f; Crown(up + 0.2f * Mathf.Abs(2f * u - 1f), w.At(u), 13f, 30f); }
-                    Fx(up, end + 0.42f, (app, glow, x) => app.BwCurtain(w.At, w.Out, tall, rings, x, glow));
-                    foreach (var c in hits) { var c_ = c; Fx(c.T - 0.14f, c.T + 0.5f, (app, glow, x) => app.BwGrab(w.At(c_.U), c_.P + V(0f, 0f, 27f), x - c_.T, c_.K, glow)); }
-                    float fell = end + 0.24f; Shake(fell, 9f, 0.05f); for (int i = 0; i < 11; i++) { float u = (i + 0.5f) / 11f; Crown(fell + 0.03f * R(i, 86), w.At(u), 18f, 34f); } floor.Add(app => app.BwSpill(w.At, 24f, fell, t + 5.9f)); for (int i = 0; i < 70; i++) { float u = R(i, 90); Drop(fell, w.At(u) + V(0f, 0f, 8f), w.Out(u) * (170f * N(i, 91)) + V(0f, 0f, 60f + 150f * R(i, 92)), 1.4f + 2.8f * R(i, 93) * R(i, 94)); } },
+                    Fx(up, end + 0.42f, (app, glow, x) => app.WmCurtain(w.At, w.Out, tall, rings, x, glow));
+                    foreach (var c in hits) { var c_ = c; Fx(c.T - 0.14f, c.T + 0.5f, (app, glow, x) => app.WmGrab(w.At(c_.U), c_.P + V(0f, 0f, 27f), x - c_.T, c_.K, glow)); }
+                    float fell = end + 0.24f; Shake(fell, 9f, 0.05f); for (int i = 0; i < 11; i++) { float u = (i + 0.5f) / 11f; Crown(fell + 0.03f * R(i, 86), w.At(u), 18f, 34f); } floor.Add(app => app.WmSpill(w.At, 24f, fell, t + 5.9f)); for (int i = 0; i < 70; i++) { float u = R(i, 90); Drop(fell, w.At(u) + V(0f, 0f, 8f), w.Out(u) * (170f * N(i, 91)) + V(0f, 0f, 60f + 150f * R(i, 92)), 1.4f + 2.8f * R(i, 93) * R(i, 94)); } },
                 Body = "h .12 15 -8 20,.2 19 -12 13,.28 18 12 11,.36 9 27 14,.44 10 24 13,.56 12 18 44,.66 8 17 56,1.1 9 18 54,1.35 11 18 40,1.6 13 12 23|l .12 17 9 20,.2 20 13 13,.28 18 -12 11,.36 9 -27 14,.44 10 -24 13,.56 12 -18 44,.66 8 -17 56,1.1 9 -18 54,1.35 11 -18 40,1.6 14 -11 25"
                      + "|b .2 40 -40,.28 0 -50,.36 -60 -40,.56 0 60,.66 20 80,1.1 20 80,1.6 0 10|B .2 -40 -40,.28 0 -50,.36 60 -40,.56 0 60,.66 -20 80,1.1 -20 80,1.6 0 10|n .12 24,.2 38,.36 42,.44 44,.58 -6,.68 -18,1.1 -14,1.6 12|c .12 7,.2 11,.36 11.5,.46 12,.6 1,.7 0,1.1 1,1.6 4|w .2 0,1.3 0,1.6 8|u .48 0,.6 6,.72 0|R .12 -9 9 0,.44 -10 10 0,1.2 -10 10 0,1.5 -6 7 0|L .12 10 -8 0,.44 11 -9 0,1.2 11 -9 0,1.5 7 -6 0"
                      + "|g .1 .6,.24 1,.5 1,.9 .6,1.3 0|e .18 0,.21 1,.38 1,.5 .6,1.1 .6,1.3 0|E .18 0,.21 1,.38 1,.5 .6,1.1 .6,1.3 0" };
@@ -71,11 +71,11 @@ namespace Arena
                     var born = Enumerable.Range(0, 81).Select(j => when(Mathf.Min(1f, j / 80f + 0.06f))).ToArray(); Func<float, float> at = u => born[Mathf.Clamp(Mathf.RoundToInt(u * 80f), 0, 80)];
                     Func<float, float, bool> there = (u, x) => u < 0.95f && x > at(u) && x < end; var hits = Rush(w, there, t + 0.1f, end - 0.1f, 104f); Volleys(w, there, t + 0.6f, end - 0.4f, 0.08f, 28f);
                     for (int i = 0; i < 34; i++) health.Add(new Vector2(go + (stop - go) * i / 34f, -0.0052f)); Spurt(go - 0.12f, Hand(go - 0.12f, 1), V(0f, 0f, 1f), 14, 120f);
-                    floor.Add(app => app.BwWound(u => w.At(u * Mathf.Max(0.01f, run(Mathf.Min(ArenaApp.LkT, stop)))), go, go + 0.05f, end + 0.6f)); Shake(go, 4f); Shake(stop + 0.14f, 10f, 0.07f);
+                    floor.Add(app => app.WmWound(u => w.At(u * Mathf.Max(0.01f, run(Mathf.Min(ArenaApp.LkT, stop)))), go, go + 0.05f, end + 0.6f)); Shake(go, 4f); Shake(stop + 0.14f, 10f, 0.07f);
                     for (int i = 0; i < 26; i++) { float u = (i + 0.4f) / 27f, x = at(u); Geyser(x - 0.03f, w.At(u), w.Out(u) * (16f * N(i, 95)), 46f + 26f * R(i, 96), 7f); if (i % 2 == 0) { Crown(x, w.At(u), 11f, 22f); Shake(x, 1.8f); } Spurt(x, w.At(u) + V(0f, 0f, 8f), V(0f, 0f, 1f), 5, 210f); }
-                    Fx(go, end + 0.5f, (app, glow, x) => app.BwBramble(w.At, w.Out, at, x, stop + 0.14f, end, glow));
-                    foreach (var c in hits) { var c_ = c; Fx(c.T - 0.07f, c.T + 0.5f, (app, glow, x) => app.BwLance(w.At(c_.U), c_.P + V(0f, 0f, 30f), x - c_.T, c_.K, glow)); }
-                    for (int i = 0; i < 110; i++) { float u = 0.95f * R(i, 97); Drop(end + 0.3f * R(i, 98), w.At(u) + w.Out(u) * (14f * N(i, 99)) + V(0f, 0f, 10f + 56f * R(i, 100)), V(40f * N(i, 101), 40f * N(i, 102), 40f * R(i, 103)), 1.4f + 2.6f * R(i, 104) * R(i, 105)); } floor.Add(app => app.BwSpill(u => w.At(0.95f * u), 19f, end + 0.12f, t + 5.9f)); },
+                    Fx(go, end + 0.5f, (app, glow, x) => app.WmBramble(w.At, w.Out, at, x, stop + 0.14f, end, glow));
+                    foreach (var c in hits) { var c_ = c; Fx(c.T - 0.07f, c.T + 0.5f, (app, glow, x) => app.WmLance(w.At(c_.U), c_.P + V(0f, 0f, 30f), x - c_.T, c_.K, glow)); }
+                    for (int i = 0; i < 110; i++) { float u = 0.95f * R(i, 97); Drop(end + 0.3f * R(i, 98), w.At(u) + w.Out(u) * (14f * N(i, 99)) + V(0f, 0f, 10f + 56f * R(i, 100)), V(40f * N(i, 101), 40f * N(i, 102), 40f * R(i, 103)), 1.4f + 2.6f * R(i, 104) * R(i, 105)); } floor.Add(app => app.WmSpill(u => w.At(0.95f * u), 19f, end + 0.12f, t + 5.9f)); },
                 Body = "h .12 12 8 34,.2 8 12 36,.3 2 18 15,.34 -6 19 9,.9 -8 19 8,1.5 -6 20 8,2.1 -8 19 8,2.3 -4 18 12,2.38 10 16 44,2.46 17 9 36,2.54 18 7 26,2.9 17 8 27,3.3 13 12 23|l .12 15 4 33,.2 16 -6 30,.34 15 -12 32,.9 12 -13 28,1.5 16 -12 32,2.1 12 -13 28,2.38 12 -14 30,3.3 14 -11 25|b .2 40 60,.3 120 -40,.34 160 -50,2.3 160 -50,2.4 30 70,2.54 0 20,3.3 0 10"
                      + "|y .1 0,.3 82,.6 64,1.2 84,1.8 98,2.24 104,2.42 20,2.54 0|w .2 -10,.34 24,2.2 24,2.4 -20,2.54 14,3.3 8|n .2 -4,.34 24,.5 28,2.16 26,2.3 -6,2.54 24,2.9 20,3.3 12|c .2 2,.34 7,2.16 6.5,2.3 9,2.54 8,3.3 4|s .34 8,2.2 8,2.5 0"
                      + "|R .1 -6 7 0,.3 -8 7 0," + later(feet[0]).Split(new[] { ',' }, 2)[1] + "," + (Stop_ + 0.14f).ToString("0.00", ci) + " -11 9 0,3.1 -11 9 0,3.3 -6 7 0|L .1 7 -6 0,.3 8 -6 0," + later(feet[1]).Split(new[] { ',' }, 2)[1] + "," + (Stop_ + 0.14f).ToString("0.00", ci) + " 12 -8 0,3.1 12 -8 0,3.3 7 -6 0|g .1 .8,.3 1,2.3 1,2.5 .6,3 0|e .16 0,.2 1,2.5 1,2.7 0" };
@@ -85,10 +85,10 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        static float BwNoise(float x, float y) { int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y); float u = x - i, v = y - j; u = u * u * (3f - 2f * u); v = v * v * (3f - 2f * v); Func<int, int, float> h = (a, b) => BzRand((a & 255) * 57 + (b & 255) * 131 + 11); return Mathf.Lerp(Mathf.Lerp(h(i, j), h(i + 1, j), u), Mathf.Lerp(h(i, j + 1), h(i + 1, j + 1), u), v); }
+        static float WmNoise(float x, float y) { int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y); float u = x - i, v = y - j; u = u * u * (3f - 2f * u); v = v * v * (3f - 2f * v); Func<int, int, float> h = (a, b) => BzRand((a & 255) * 57 + (b & 255) * 131 + 11); return Mathf.Lerp(Mathf.Lerp(h(i, j), h(i + 1, j), u), Mathf.Lerp(h(i, j + 1), h(i + 1, j + 1), u), v); }
 
         /// The floor torn open along a line from its middle out, blood welling in it until `end`.
-        public void BwWound(Func<float, Vector3> at, float a, float b, float end)
+        public void WmWound(Func<float, Vector3> at, float a, float b, float end)
         {
             if (LkT < a || LkT > end) return; float open = KnUp(Mathf.Clamp01((LkT - a) / Mathf.Max(0.01f, b - a))), thin = 1f - BzS(LkT, end - 0.4f, end); const int N = 46;
             for (int layer = 0; layer < 4; layer++) for (int i = 0; i < N; i++)
@@ -100,23 +100,23 @@ namespace Arena
         }
 
         /// What's left of it on the floor: one pool along the line, spreading, then drying up from its edge.
-        public void BwSpill(Func<float, Vector3> at, float wide, float a, float b)
+        public void WmSpill(Func<float, Vector3> at, float wide, float a, float b)
         {
             if (LkT < a || LkT > b) return; float k = KnUp(Mathf.Clamp01((LkT - a) / 0.22f)) * (1f - BzS(LkT, b - 0.6f, b)); for (int layer = 0; layer < 3; layer++) for (int i = 0; i < 44; i++) { Vector3 f = at((i + 0.5f) / 44f); V2 o = Lk2(BzW(f)) + new V2(13f * (BzRand(i + 900) - 0.5f), 13f * (BzRand(i + 950) - 0.5f)); float w = wide * (0.55f + 0.6f * BzRand(i + 1000)) * k; if (layer == 0) Circle(o, w + 3.5f * k, BzFloorC.Mix(BzBlack, 0.5f), 18); else if (layer == 1) Circle(o, w, BzFloorC.Mix(BzMid, 0.18f), 18); else if (i % 3 == 0) Line(o + new V2(-w * 0.45f, -w * 0.3f), o + new V2(w * 0.2f, -w * 0.48f), 1.8f * k, BzHot.Mix(BzPale, 0.3f).WithAlpha(0.45f)); }
         }
 
         /// Bloodfall: a fall of blood that runs upward, `tall(u, t)` px high; a ring runs through it from everything that hits it (u, z, when).
-        public void BwCurtain(Func<float, Vector3> at, Func<float, Vector3> way, Func<float, float, float> tall, List<Vector4> hits, float t, bool glow)
+        public void WmCurtain(Func<float, Vector3> at, Func<float, Vector3> way, Func<float, float, float> tall, List<Vector4> hits, float t, bool glow)
         {
             if (glow) { for (int i = 1; i < 12; i++) { float u = i / 12f, h = tall(u, t); if (h > 8f) BzPuff(at(u) + new Vector3(0f, 0f, h * 0.55f), 30f, BzGlowC.WithAlpha(0.05f)); } foreach (var h in hits) { float a = t - h.z; if (a > 0f && a < 0.2f) BzPuff(at(h.x) + new Vector3(0f, 0f, h.y), 20f, BzGlowC.WithAlpha(0.5f * (1f - a / 0.2f))); } return; }
             const int U = 120, VN = 14; var pos = new Vector3[2, U + 1, VN + 1]; var tone = new float[U + 1, VN + 1]; var ring = new float[U + 1, VN + 1]; var foot = new Vector3[U + 1]; var high = new float[U + 1]; var outs = new Vector3[U + 1]; var live = hits.Where(h => t > h.z && t < h.z + 0.75f).ToList();
-            for (int i = 0; i <= U; i++) { float u = i / (float)U; foot[i] = at(u); outs[i] = way(u); high[i] = tall(u, t); float jet = BwNoise(u * 26f, t * 4f), fing = BwNoise(u * 62f + 40f, t * 8f); high[i] *= 0.6f + 0.34f * jet + 0.55f * fing * fing * fing; }
+            for (int i = 0; i <= U; i++) { float u = i / (float)U; foot[i] = at(u); outs[i] = way(u); high[i] = tall(u, t); float jet = WmNoise(u * 26f, t * 4f), fing = WmNoise(u * 62f + 40f, t * 8f); high[i] *= 0.6f + 0.34f * jet + 0.55f * fing * fing * fing; }
             for (int i = 0; i <= U; i++) for (int j = 0; j <= VN; j++)
             {
-                float u = i / (float)U, v = j / (float)VN, z = high[i] * v, off = (4.5f * Mathf.Sin(u * 34f + v * 4f - t * 6f) + 7f * (BwNoise(u * 20f, v * 2.4f - t * 3.2f) - 0.5f)) * (0.3f + 0.7f * v) + 20f * v * v * v, r = 0f;
+                float u = i / (float)U, v = j / (float)VN, z = high[i] * v, off = (4.5f * Mathf.Sin(u * 34f + v * 4f - t * 6f) + 7f * (WmNoise(u * 20f, v * 2.4f - t * 3.2f) - 0.5f)) * (0.3f + 0.7f * v) + 20f * v * v * v, r = 0f;
                 foreach (var h in live) { float a = t - h.z; var d = foot[i] - at(h.x); float dist = Mathf.Sqrt(d.x * d.x + d.y * d.y + (z - h.y) * (z - h.y)), e = (dist - 130f * a) / 4.5f; r += (h.w == 2f ? 1f : 0.6f) * Mathf.Exp(-e * e) * Mathf.Exp(-6f * a); } ring[i, j] = Mathf.Min(1f, r); off -= 7f * ring[i, j];
                 float thick = (6.5f + 7f * (1f - v) * (1f - v)) * Mathf.Min(1f, high[i] / 40f) * (1f - 0.75f * v * v); for (int s = 0; s < 2; s++) pos[s, i, j] = foot[i] + outs[i] * (off + (s == 0 ? -thick : thick)) + new Vector3(0f, 0f, z);
-                float bend = u + 0.006f * Mathf.Sin(v * 6f - t * 4f), streak = BwNoise(bend * 58f, v * 1.5f - t * 3.6f), fine = BwNoise(bend * 117f + 9f, v * 2.4f - t * 5.4f); tone[i, j] = 0.5f * streak + 0.5f * fine;
+                float bend = u + 0.006f * Mathf.Sin(v * 6f - t * 4f), streak = WmNoise(bend * 58f, v * 1.5f - t * 3.6f), fine = WmNoise(bend * 117f + 9f, v * 2.4f - t * 5.4f); tone[i, j] = 0.5f * streak + 0.5f * fine;
             }
             Vector3 o = BzW(at(0.5f)); EfBegin(Lk2(o), 10f);
             var order = Enumerable.Range(0, U).OrderBy(i => -Vector3.Dot(BzW((foot[i] + foot[i + 1]) * 0.5f), pvFwd)).ToArray();
@@ -152,7 +152,7 @@ namespace Arena
         }
 
         /// A hand of blood out of the wall: it seizes whoever came up against it and throws them off. `a` s since it struck.
-        public void BwGrab(Vector3 foot, Vector3 to, float a, int seed, bool glow)
+        public void WmGrab(Vector3 foot, Vector3 to, float a, int seed, bool glow)
         {
             float reach = BzS(a, -0.14f, 0f) * (1f - BzS(a, 0.22f, 0.5f)); if (reach < 0.05f) return; Vector3 d = to - foot; d.z = 0f; d = d.normalized; Vector3 from = foot + new Vector3(0f, 0f, 40f) - d * 4f, palm = from + d * ((30f + 30f * BzS(a, 0f, 0.14f)) * reach) + new Vector3(0f, 0f, 12f * Mathf.Sin(MathX.Pi * Mathf.Clamp01(reach)) - 10f * reach), g = new Vector3(-d.y, d.x, 0f); if (glow) { BzPuff(palm, 24f, BzGlowC.WithAlpha(0.3f * reach)); return; }
             BzTube(u => Vector3.Lerp(from, palm, u) + new Vector3(0f, 0f, 9f * Mathf.Sin(u * MathX.Pi)) + g * (4f * Mathf.Sin(u * 6f + seed)), u => 10f - 4.5f * Mathf.Sin(u * 2.6f) + 0.8f * Mathf.Sin(u * 21f), 12, 8, BzDeep, BzMid, 1f, 1f); BzBall(palm, 8.5f, BzMid); float shut = BzS(a, -0.05f, 0.05f) * (1f - BzS(a, 0.1f, 0.18f));
@@ -160,7 +160,7 @@ namespace Arena
         }
 
         /// Bramble Run: thorns as tall as a man burst out of the wound behind him, `born(u)` when; veins wind through them. It hardens at `set`, and melts from `end` on.
-        public void BwBramble(Func<float, Vector3> at, Func<float, Vector3> way, Func<float, float> born, float t, float set, float end, bool glow)
+        public void WmBramble(Func<float, Vector3> at, Func<float, Vector3> way, Func<float, float> born, float t, float set, float end, bool glow)
         {
             const int N = 30; float head = 0f; for (int j = 0; j <= 80; j++) if (t > born(j / 80f) - 0.05f) head = j / 80f; if (head < 0.02f) return; float gone = BzS(t, end + 0.1f, end + 0.48f), beat = Mathf.Repeat(t * 1.5f, 1f), flare = t > set ? Mathf.Exp(-3f * (t - set)) : 0f, front = (t - set) * 2.6f; head = Mathf.Min(head, 0.97f);
             Func<float, float> pulse = u => { float d = (head - u) - beat * 1.3f; float q = Mathf.Exp(-130f * d * d); if (t > set && front < 1.4f) { float f = (head - u) - front; q += 1.6f * Mathf.Exp(-90f * f * f); } return Mathf.Min(1f, q) * (1f - gone); };
@@ -177,7 +177,7 @@ namespace Arena
         static float Spring_(float u) => u <= 0f ? 0f : u < 1f ? 1.2f * (1f - (1f - u) * (1f - u) * (1f - u)) : 1f + 0.2f * Mathf.Exp(-4f * (u - 1f)) * Mathf.Cos(5f * (u - 1f));
 
         /// Three thorns run out of the wall into whoever came up against it. `a` s since they struck.
-        public void BwLance(Vector3 foot, Vector3 to, float a, int seed, bool glow)
+        public void WmLance(Vector3 foot, Vector3 to, float a, int seed, bool glow)
         {
             float k = BzS(a, -0.07f, 0f) * (1f - BzS(a, 0.3f, 0.48f)); if (k < 0.04f) return; if (glow) { BzPuff(to, 22f, BzGlowC.WithAlpha(0.35f * k * (1f - BzS(a, 0f, 0.25f)))); return; } Vector3 d = to - foot; d.z = 0f; d = d.normalized; Vector3 g = new Vector3(-d.y, d.x, 0f);
             for (int i = -1; i <= 1; i++) { int s = i; Vector3 f = foot + g * (13f * i) + new Vector3(0f, 0f, 8f), e = to + d * (i == 0 ? 16f : 6f) + g * (5f * i) + new Vector3(0f, 0f, i == 0 ? 8f : -6f); BzTube(v => Vector3.Lerp(f, e, v * k) + new Vector3(0f, 0f, 13f * Mathf.Sin(MathX.Pi * v * k)) + g * (s * 9f * Mathf.Sin(MathX.Pi * v)), v => (i == 0 ? 7.4f : 5f) * Mathf.Pow(1f - v, 0.7f) + 0.15f, 11, 7, BzDeep, BzMid, 1f, 1f, null, v => BzS(v, 0.5f, 0.9f)); }

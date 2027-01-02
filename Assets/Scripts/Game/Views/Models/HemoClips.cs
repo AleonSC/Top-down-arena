@@ -18,7 +18,7 @@ namespace Arena
             // their Alts
             TideRide, RedLeap, SwallowWhole, SwallowRip, FullDraw, CrimsonMaw, HeartJerk, HeartTear, Lamprey, IronMaiden, DeadWeight, Flail2, Flail3, Flail4, Hammer, EsGreat,
             // the abilities
-            Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
+            Shell, ShellBurst, ShellDrop, WallRaise, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
             Tithe, Bath, Golem, Rite, Rain, Garden, SwarmHeart, SwarmBeat, HeartWind, HeartBeat, Ravager, Boil, Ritual, Harvest, HarvestThrow,
         }
@@ -202,8 +202,10 @@ namespace Arena
             [HmMove.ShellBurst] = Hm("h 0 11 -5 31,.06 11 -7 31,.13 17 20 36,.24 12 24 34,.42 12 20 30|l 0 13 5 29,.06 13 7 29,.13 17 -20 36,.24 12 -24 34,.42 12 -20 30|n 0 22,.06 28,.14 -20,.28 -16,.42 -4|c 0 7,.06 9,.14 0,.42 2|w 0 0|u .06 0,.14 4,.24 0|R .05 -5 8 0,.14 -6 10 3,.24 -7 10 0,.42 -7 10 0|L .05 6 -7 0,.14 7 -9 3,.24 8 -9 0,.42 8 -9 0"
                 + "|e .05 0,.07 1,.2 1,.3 0|E .05 0,.07 1,.2 1,.3 0", 0.24f),
             [HmMove.ShellDrop] = Hm("h 0 14 14 32,.14 12 12 20,.3 13 11 22|l 0 14 -14 32,.14 12 -12 20,.3 12 -11 21|n 0 2,.14 18,.3 10|c 0 2,.14 5,.3 3|w 0 0"),
-            [HmMove.WallRaise] = Hm("h 0 13 9 24,.12 17 14 12,.2 17 14 11,.36 15 17 42,.5 14 17 42|l 0 11 -10 22,.12 17 -14 12,.2 17 -14 11,.36 15 -17 42,.5 14 -17 42|n 0 8,.13 38,.2 38,.36 -12,.5 -8|c 0 3,.13 9.5,.2 9.5,.36 0,.5 1|w 0 0|R .06 -5 8,.5 -5 8|L .06 8 -7,.5 8 -7|g .02 0,.16 1,.3 .4|e .16 0,.2 1,.36 1,.45 0|E .16 0,.2 1,.36 1,.45 0", 0.34f),
-            [HmMove.WallSet] = Hm("h 0 14 16 38,.08 15 15 45,.18 17 13 15,.3 16 13 16|l 0 14 -16 38,.08 15 -15 45,.18 17 -13 15,.3 16 -13 16|n 0 -4,.08 -12,.19 26,.3 18|c 0 2,.08 0,.19 8,.3 6|w 0 0|e .08 0,.1 1,.2 1,.27 0|E .08 0,.1 1,.2 1,.27 0"),
+            // both hands over and into the floor, claws in it; down on them; then it heaves, and holds its arms up to what it pulled out (Core: BloodWall.cs, WallTear and WallUp)
+            [HmMove.WallRaise] = Hm("h .12 15 -8 20,.2 19 -12 13,.28 18 12 11,.36 9 27 14,.44 10 24 13,.56 12 18 44,.66 8 17 56,1.1 9 18 54,1.35 11 18 40,1.6 13 12 23|l .12 17 9 20,.2 20 13 13,.28 18 -12 11,.36 9 -27 14,.44 10 -24 13,.56 12 -18 44,.66 8 -17 56,1.1 9 -18 54,1.35 11 -18 40,1.6 14 -11 25" +
+                "|b .2 40 -40,.28 0 -50,.36 -60 -40,.56 0 60,.66 20 80,1.1 20 80,1.6 0 10|B .2 -40 -40,.28 0 -50,.36 60 -40,.56 0 60,.66 -20 80,1.1 -20 80,1.6 0 10|n .12 24,.2 38,.36 42,.44 44,.58 -6,.68 -18,1.1 -14,1.6 12|c .12 7,.2 11,.36 11.5,.46 12,.6 1,.7 0,1.1 1,1.6 4|w .2 0,1.3 0,1.6 8|u .48 0,.6 6,.72 0|R .12 -9 9 0,.44 -10 10 0,1.2 -10 10 0,1.5 -6 7 0|L .12 10 -8 0,.44 11 -9 0,1.2 11 -9 0,1.5 7 -6 0" +
+                "|g .1 .6,.24 1,.5 1,.9 .6,1.3 0|e .18 0,.21 1,.38 1,.5 .6,1.1 .6,1.3 0|E .18 0,.21 1,.38 1,.5 .6,1.1 .6,1.3 0", 0.7f),
             [HmMove.Exsanguinate] = Hm("h 0 12 -6 28,.09 11 -9 30,.16 14 22 34,.34 6 25 32,.46 12 10 26,.56 9 5 28,.72 8 4 29|l 0 12 6 26,.09 11 9 28,.16 14 -22 34,.34 6 -25 32,.46 12 -10 26,.56 9 -5 28,.72 8 -4 29|y .06 0,.12 -60,.2 -220,.28 -325,.36 -360|n 0 16,.09 26,.18 0,.34 -6,.5 28,.72 24|c 0 5,.09 9,.18 3,.36 4,.52 8.5,.72 7"
                 + "|w 0 -30,.09 -40,.16 10,.36 0|u .1 0,.18 3.5,.28 3,.35 0|R 0 -5 8 0,.16 -3 9 3,.3 -3 9 3,.36 -7 10 0,.72 -7 10 0|L 0 6 -7 0,.16 6 -7 5,.3 6 -7 5,.36 8 -9 0,.72 8 -9 0|e .1 0,.13 1,.32 1,.4 0|E .1 0,.13 1,.32 1,.4 0|g .4 0,.6 1,.72 .6", 0.5f),
             [HmMove.TotemPlant] = Hm("h 0 12 7 32,.05 13 6 47,.09 16 5 46,.14 22 4 18,.2 21 4 11,.42 20 5 13|l 0 12 -7 32,.05 13 -6 47,.09 16 -5 46,.14 22 -4 18,.2 21 -4 11,.42 20 -5 13|n 0 -2,.06 -14,.14 40,.2 46,.42 36|c 0 2,.06 0,.15 9.5,.42 8.5|w 0 0|u 0 0,.06 3,.13 0|L 0 7 -6 0,.07 10 -6 5,.14 16 -7 0,.42 16 -7 0|R 0 -6 8,.14 -10 8,.42 -10 8"
@@ -266,7 +268,7 @@ namespace Arena
 
         // --- What it holds on to ------------------------------------------------------------------------------------------------
 
-        enum HmHold { None, Tether, Swarm, Moons, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
+        enum HmHold { None, Tether, Swarm, Moons, Shell, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
 
         /// A pose kept up while something goes on: into it, then round from `From` to its last pose for as long as it lasts;
         /// `Shake`: how much it strains.
@@ -297,8 +299,6 @@ namespace Arena
             H(HmHold.Moons, "h 0 14 9 25,.14 20 7 30,.8 20 5 31,1.5 20 7 30|l 0 9 -11 23,.14 7 -13 25,1.5 7 -13 25|n 0 7,.14 9|c 0 2,.14 4|w 0 8,.14 -4,.8 -8,1.5 -4|L .06 8 -6,.14 10 -6,1.5 10 -6|R .06 -6 8,.14 -8 8,1.5 -8 8|g .1 .7,1.5 .7", 0.14f, 0.3f);
             // behind the shell: arms up to it
             H(HmHold.Shell, "h 0 14 13 32,.6 14 13 34,1.2 14 13 32|l 0 14 -13 32,.6 14 -13 34,1.2 14 -13 32|n 0 8|c 0 5,.6 4,1.2 5|L 0 7 -7|R 0 -6 8|g 0 .35", 0f, 0.15f);
-            // the wall rising out of its hands as it walks
-            H(HmHold.Wall, "h 0 15 16 36,.35 16 15 24,.7 14 17 41,1.05 15 16 36|l 0 15 -16 36,.35 16 -15 24,.7 14 -17 41,1.05 15 -16 36|n 0 0,.35 14,.7 -8,1.05 0|c 0 3,.35 5.5,.7 1.5,1.05 3|w 0 0|g 0 .8,1.05 .8|e 0 .5,1.05 .5|E 0 .5,1.05 .5", 0f, 0.2f);
             // the spray: braced against what's coming out of its wrist
             H(HmHold.Spray, "h 0 21 4 28,.3 22 1 29,.7 21 7 28,1.1 22 3 28|b 0 0 0|l 0 14 0 25,.3 15 -2 26,.7 14 2 25,1.1 15 0 25|n 0 -7,.3 -5,.7 -9,1.1 -7|c 0 7.5,.5 8.5,1.1 7.5|w 0 -14,.3 -22,.7 -4,1.1 -14|L 0 12 -7|R 0 -12 9|g 0 1", 0f, 1f);
             // down in the pool, drawing the vein along the floor

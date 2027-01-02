@@ -27,7 +27,7 @@ namespace Arena
             public V2 Disp;
             // as last seen
             public int Stage, Foe, Beats;
-            public bool Wall, Spray, Sunk;
+            public bool Spray, Sunk;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
             public readonly List<HmDrop> Drops = new List<HmDrop>();
@@ -79,14 +79,13 @@ namespace Arena
         /// What changed about `p` since the last frame (`first`: nothing to compare it with yet).
         void HmWatch(Player p, HmBody b, bool first)
         {
-            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f;
+            bool spray = p.SprayOn, sunk = p.VeinPoolT > 0f;
             if (!first)
             {
-                if (b.Wall && !wall) HmPlay(p, HmMove.WallSet, 0f, 1f, false);
                 if (b.Spray && !spray) HmPlay(p, HmMove.SprayClose, 0f, 1f, false);
                 if (b.Sunk && !sunk) HmPlay(p, HmMove.VeinSurface, 0f, 1f, false);
             }
-            b.Wall = wall; b.Spray = spray; b.Sunk = sunk;
+            b.Spray = spray; b.Sunk = sunk;
 
             int beats = Game.HbOn(p) ? HmBeats(p.HbT, Game.HbBeatAt) : Game.HsOn(p) ? HmBeats(p.HsT, Game.HsBeatAt) : 0;
             if (!first && beats > b.Beats)
@@ -170,6 +169,9 @@ namespace Arena
                 case FxKind.EmbolusMove:
                     EmSee(fx);  // EmbolusLook.cs
                     break;
+                case FxKind.WallGrab: case FxKind.WallSplash:
+                    BwSee(fx);  // (what its Blood Wall does: BloodWallLook.cs)
+                    break;
                 case FxKind.ShellPop:
                     if (fx.Pos2.Y != 2f)
                         HmPlay(BlbOwner((int)fx.Pos2.X), fx.Pos2.Y == 1f ? HmMove.ShellBurst : HmMove.ShellDrop, fx.T, 1f, false);
@@ -196,7 +198,6 @@ namespace Arena
             if (p.VeinPoolT > 0f) return HmHold.Sunk;
             if (Game.HarvestHolding(p)) return HmHold.Ball;
             if (p.SprayOn) return HmHold.Spray;
-            if (p.BloodWallOn) return HmHold.Wall;
             if (p.ShellOn) return HmHold.Shell;
             switch (p.Weapon.Id)
             {

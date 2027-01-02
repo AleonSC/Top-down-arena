@@ -59,14 +59,6 @@ namespace Arena
             }
         }
 
-        /// Under a blood mage: Blood Wall's veins up to their feet and its drain ring (BloodWallLook.cs). Vein Tithe, Sanguine Rain and Crimson Harvest draw their own (VeinTitheLook.cs, SanguineRainLook.cs, CrimsonHarvestLook.cs).
-        void DrawBloodAuras(Player p, float t)
-        {
-            if (p.Downed)
-                return;
-            DrawWallTail(p, p.Def.BodyR, t, 1f);
-        }
-
         /// Implosion: the enemy your click would hit gets four blood ticks pointing in at it.
         void DrawImplodeMark(float t)
         {
