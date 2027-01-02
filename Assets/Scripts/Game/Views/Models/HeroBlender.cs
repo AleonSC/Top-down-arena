@@ -209,7 +209,7 @@ namespace Arena
             // the shoulders, the arms to its hands (kept for a weapon that brings its own arms: WeaponBlender.cs)
             body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
             body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = DrawnFrame;
-            pvJoin = p.Id + 1;
+            pvJoin = p.Id + 1 + msGhost * 100000;
             CmPalms(p);  // (its hands open: SpellMoves.cs)
             for (int s = 1; s >= -1; s -= 2)
             {

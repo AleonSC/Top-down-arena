@@ -508,6 +508,7 @@ namespace Arena
                 BuildGunWeapons,  // GunWeaponSoundBank.cs
                 BuildCompanions,  // CompanionSoundBank.cs
                 BuildSoldierAbilities,  // SoldierAbilitySoundBank.cs
+                BuildHealerSoldier,  // HealerSoldierSoundBank.cs
                 BuildKnightAbilities,  // KnightAbilitySoundBank.cs
                 BuildElementalistAbilities,  // ElementalistAbilitySoundBank.cs
                 BuildSummonerAbilities,  // SummonerAbilitySoundBank.cs

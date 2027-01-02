@@ -17,7 +17,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Double Barrel | Its own moves: the kick, the reload flicked shut with one hand, Both Barrels (`DoubleBarrelMoves.cs`, `Docs/DoubleBarrelRework.md`) |
 | Grenade Launcher | Its own moves: Skipping Stones, swung low from the hip, and Danger Close, leaning back to fire straight up (`NadeMoves.cs`, `Docs/GrenadeLauncherRework.md`) |
 | Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Revolver: after a fan). |
-| Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy |
+| Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop |
 | Calls | The left hand to the helmet's radio: Attack Helicopter, Orbital Laser, Rocket Drop |
 
 Every other ability has a move of its own, for the whole body:
@@ -30,8 +30,10 @@ Every other ability has a move of its own, for the whole body:
 | Bulldoze | Three charges: shoulder first; the gun swung right round; a flying dropkick and a hard landing (`BulldozeMoves.cs`). Without a gun to swing (the bow, bare hands): rams |
 | Fortress | Halt: the gun planted on its butt, the other palm out |
 | Juggernaut Suit | Arms out, a jolt as each plate lands, then a heavy squat |
-| Mend Pulse | A hand to the heart on the first beat, swept out to the team on the second |
-| Adrenaline Shot | A syringe into its own thigh; for an ally it's thrown, overarm |
+| Mend Pulse | Two thumps on the chest, a fist in the floor; if they stay, both arms thrown down as the loop closes (`HeartMoves.cs`) |
+| Adrenaline Shot | An injector flicked from each hand, the last into their own chest, arms thrown wide (`BoosterMoves.cs`) |
+| Deployable Medkit | The case slammed down, a pill dropped in and a duck for each, the giant one stuffed in with a boot; blown onto their back (`MortarMoves.cs`) |
+| Decoy Dummy | Crouched, its canister pressed to the floor, then a hop back (`WobblerMoves.cs`) |
 | Lifeline | Rally: an arm straight up, the hand circling |
 | Field Hospital | Points at it, then waves the team in |
 | Hazard Foam | A solid sprayer (canister, hose, wand) clamped under the arm like a fire hose, for as long as it lasts |

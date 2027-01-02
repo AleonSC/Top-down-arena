@@ -198,14 +198,14 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Swallow | Tank | card | 14 s | - | 18 damage per bullet eaten. | Eat the enemy bullets ahead of you, then spit them back as one bile ball. |
 | Totality | Tank | card | 25 s | - | It lasts 6 s. | The dark falls round you: enemies lose you, and your hits deal +50%. |
 | Turret | Tank | card | 20 s | - | Deploys two turrets. | Deploy a turret that shoots for a while. |
-| Mend Pulse | Healer | 1st, choice 1 | 10 s | - | Also erases enemy bullets within its range. | Heal everyone nearby and revive downed allies. |
-| Adrenaline Shot | Healer | 1st, choice 2 | 14 s | - | Also gives the nearest other ally within 250 px a half-length (4 s) dose. | Boost a player's speed and fire rate and cut their damage taken. |
-| Deployable Medkit | Healer | 1st, choice 3 | 14 s | - | Bursts into 9 orbs worth 20 health each. | Throw a medkit that bursts into health orbs anyone can grab. |
+| Mend Pulse | Healer | 1st, choice 1 | 10 s | - | As it closes, it also erases enemy bullets inside. | A heartbeat line runs round you: each beat heals an ally or hits an enemy. When it closes, it heals everyone inside and revives the downed. |
+| Adrenaline Shot | Healer | 1st, choice 2 | 14 s | - | Reaches allies within 400 px, and lasts 2 s longer. | A shot for you and a dart for every ally near: you all run faster, shoot faster and take less damage. |
+| Deployable Medkit | Healer | 1st, choice 3 | 14 s | - | Fires 5 pills before the giant one. | The case opens into a mortar. It fires pills that heal allies, pick up the downed or hit enemies, then a giant one at your cursor. |
 | Lifeline | Healer | ultimate | 90 s | - | Everyone also gets 4 s of Overdrive. | Revive and fully heal the whole party, with brief invulnerability. |
 | Field Hospital | Healer | ultimate | 150 s | - | 8 orbs, one back every 3 s. | Open a hospital cell behind a door: a shrine, healing orbs and a laser gate for a minute. |
 | Supply Drop | Healer | ultimate | 110 s | - | The zone lasts 18 s and packs heal 40. | Call in a crate that hits enemies where it lands, then opens: faster cooldowns, shooting and movement inside, and health packs. |
 | Hazard Foam | Healer | ultimate | 100 s | - | A 130 tank, and the foam lasts 90 s. | Strap on a foam sprayer for 12 s. Hold Fire to spray foam that sets into solid lumps: they block everyone's movement and shots for 60 s. |
-| Decoy Dummy | Healer | 1st, choice 5 | 8 s (+2 charges) | - | Dummies have 50% more health, and the confetti blast reaches 130 px. | Throw an inflatable soldier that enemies shoot at instead of you. |
+| Decoy Dummy | Healer | 1st, choice 5 | 8 s (+2 charges) | - | Dummies have 50% more health and hit back twice as hard. | Put down an inflatable soldier. Enemies near it run over and beat it up, and it swings back at them. |
 | Poison Dart | Dps | 1st, choice 1 | 8 s | - | Spreads to 5 enemies at a time, at full strength. | Poison the nearest enemy; the poison spreads when it dies. |
 | Airstrike | Dps | 1st, choice 2 | 16 s | - | A second wall lands 160 px further out, half a second later. | Call a jet to carpet a line with bombs. |
 | Claymore | Dps | 1st, choice 3 | 5 s (+1 charges) | - | Each claymore re-arms once after its first blast: it goes off twice. | Plant a mine at your cursor; the first enemy to step into the cone in front of it sets off a wide blast. |

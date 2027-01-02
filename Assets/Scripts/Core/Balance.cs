@@ -110,21 +110,20 @@ namespace Arena
         const float BarrierTime = 4f;
         const float BarrierCapacity = 360f;
         public const float BarrierRadius = 105f;
-        const float PulseRange = 260f;
-        const float PulseHeal = 60f;
+        public const float PulseRange = 220f;  // Mend Pulse (MendPulse.cs, with the rest of its numbers)
         // Walking has a little weight (Game.cs, your own movement): full speed in WalkStartTime, a turn of more than 90 degrees
         // in WalkStopTime, and letting go of every move key glides to a stop over WalkCoastTime. Short enough to dodge with,
         // long enough to feel.
         public const float WalkStartTime = 0.06f, WalkStopTime = 0.04f, WalkCoastTime = 0.24f;
         const float DashSpeed = 1200f;
         const float RoarTime = 5f, RoarReduction = 0.4f;
-        const float AdrenalineCooldown = 14f, AdrenalineTime = 8f, AdrenalineCut = 0.3f, AdrenalineFire = 1.4f, AdrenalineSplashRange = 250f, AdrenalineSplashTime = 0.5f;  // Adrenaline.cs
+        const float AdrenalineCooldown = 14f, AdrenalineTime = 8f, AdrenalineCut = 0.3f, AdrenalineFire = 1.4f, AdrenalineMasteredTime = 2f;  // Adrenaline.cs
         /// Wildcard (Docs/Wildcard.md): damage and ability cooldowns of a role that borrows gear from every class. First guesses.
         public const float WildcardDmgMult = 0.9f, WildcardCdMult = 1.25f;
-        public const float AdrenalineSpeed = 1.3f;
+        public const float AdrenalineSpeed = 1.3f, AdrenalineReach = 250f, AdrenalineReachMastered = 400f;
         public const float HealDashSpeed = 1.7f;  // Healing Dash: the Ninja's sprint (Ninja.cs)
         const float LinkHeal = 8f;  // Soul Lantern's regeneration a second (SoulLantern.cs)
-        const float MedkitCooldown = 14f, MedkitReach = 360f, MedkitFlight = 0.5f, MedkitLife = 6f;  // Medkit.cs
+        const float MedkitCooldown = 14f, MedkitReach = 360f;  // Medkit.cs, with the rest of its numbers
         public const float GrenadeRadius = 110f;  // how far a grenade's ring reaches while nobody knows better (SoldierLooks.cs draws it)
         const float BlinkRange = 300f;
         public const float ShockwaveRange = 230f;  // (Shockwave.cs; public: the preview places its scene by it)

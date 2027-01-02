@@ -291,6 +291,7 @@ namespace Arena
             DrawWolfWhistles(t);  // the Wolf Whistle's cone, marks and leaps, and Moon Howl (Views/Models/WolfWhistleMoves.cs)
             DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             GfWrenches();      // the Greatsword stuck in somebody, and out of them (Views/Models/GreatswordWrench.cs)
+            MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -798,7 +799,7 @@ namespace Arena
             if (p.AdrenalineT > 0f)
             {
                 EfZone(p.Disp);
-                DrawAdrenaline(p, t);  // heartbeat rings and a thumping heart (AdrenalineLook.cs)
+                DrawAdrenaline(p, t);  // a gold ring (AdrenalineLook.cs; its fire: BoosterMoves.cs)
                 EfEnd();
             }
             if (p.AegisT > 0f)  // Aeroaegis: the gust shell (AeroaegisLook.cs)

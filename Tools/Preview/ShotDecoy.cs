@@ -4,9 +4,9 @@ using System.Reflection;
 using Arena;
 
 // DECOY=<seconds into the scene>: the Healer Soldier's Decoy Dummy (Core/DecoyDummy.cs, Game/DecoyDummyLook.cs) played through
-// the real game: you at (520, 540) with four grunts on the right firing small shots; dummies are thrown at 0.3 s (ahead),
+// the real game: you at (520, 540) with four grunts on the right firing small shots; dummies are put down at 0.3 s (ahead),
 // 1.0 s (lower) and 1.7 s (higher), and each grunt shoots at the nearest dummy up within 240 px of it, or at you. DECOYWEAR=1
-// wears the second to 40% once it's up; DECOYPOP=<s> pops the first then (its confetti blast). Use with mode hud; crop about
+// wears the second to 40% once it's up; DECOYPOP=<s> pops the first then. Use with mode hud; crop about
 // (440, 330)-(900, 750).
 static partial class Shot {
   static void DecoyScene() {
@@ -42,7 +42,7 @@ static partial class Shot {
     var rng = new Random(5);
     for (int f = 0; f < frames; f++) {
       for (int k = 0; k < throws.Length; k++)
-        if (f == 18 + k * 42) { me.Pos = home; cast.Invoke(gm, new object[] { 1, 0, throws[k], false }); me.Slots[0].Charges = Math.Max(me.Slots[0].Charges, 1); }
+        if (f == 18 + k * 42) { me.Pos = throws[k] - V2.FromAngle(me.Aim) * Game.DecoyAhead; cast.Invoke(gm, new object[] { 1, 0, throws[k], false }); me.Slots[0].Charges = Math.Max(me.Slots[0].Charges, 1); }
       var ds = gm.Zones.Values.Where(z => z.Kind == ZoneKind.DecoyDummy).OrderBy(z => z.Id).ToList();
       foreach (var z in ds) if (popAt < 0 || f < popAt || z != ds[0]) z.BlockHp = Math.Max(z.BlockHp, z.SoakMax * (wear && z == ds.ElementAtOrDefault(1) ? 0.4f : 0.6f));  // (they stand through the scene)
       if (wear && ds.Count > 1 && Game.DecoyUp(ds[1])) { ds[1].BlockHp = Math.Min(ds[1].BlockHp, ds[1].SoakMax * 0.4f); }

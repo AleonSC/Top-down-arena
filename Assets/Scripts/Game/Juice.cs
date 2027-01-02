@@ -299,6 +299,7 @@ namespace Arena
             ClearFlakLooks();  // FlakMoves.cs
             ClearBulldozeLooks();  // BulldozeMoves.cs
             ClearCoverLooks();  // RampartMoves.cs
+            ClearHealerSoldierLooks();  // HealerSoldierMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
@@ -544,7 +545,8 @@ namespace Arena
             UpdateBulletRainSound(t);  // BulletRainLook.cs: the rain's cast, patter and end sounds
             UpdateFloodSound();  // FloodLook.cs: Flood's stamp, lapping and drain
             UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
-            UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's throw, squeaks, pop and deflate
+            UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's canister, squeaks, pop and deflate
+            UpdateHealerSoldierSounds();  // HealerSoldierMoves.cs: Mend Pulse's thumps, the Medkit's slam, the Adrenaline Shot's injectors
             UpdateConduitWebLook(dt);  // ConduitWebLook.cs: each wired enemy's heat and sparks
             UpdateStaticShockLook(dt);  // StaticShockLook.cs: sparks off wired enemies and the Arc Cannon, Overcharge trails
 

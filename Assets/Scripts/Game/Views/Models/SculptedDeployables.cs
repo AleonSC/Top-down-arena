@@ -197,14 +197,14 @@ namespace Arena
         }
 
         /// The Decoy Dummy: a blow-up medic in a helmet, facing you, grinning.
-        void MsDecoy(Zone z, float s, float sx, float sy, float sway)
+        void MsDecoy(Zone z, float s, float sx, float sy, float sway, Vector2 tilt)
         {
             V2 cam = new V2(pvCam.x - z.Pos.X, pvCam.y - z.Pos.Y);
-            if (!MsThingBegin(z.Id, z.Pos, cam.Angle, Mathf.Max(0.05f, s), DecoyVinyl.Mix(MWhite, 0.3f), 46f))
+            if (!MsThingBegin(z.Id, z.Pos, cam.Angle, 1.16f * Mathf.Max(0.05f, s), WobFoot, 62f))
                 return;
             if (BmAb("DecoyDummy"))  // (from Blender: AbilityRelics.cs)
             {
-                AbDecoy(sx, sy, sway);
+                WobModel(cam.Angle, sx, sy, sway, tilt);  // (WobblerMoves.cs)
                 MsThingEnd();
                 return;
             }
