@@ -1047,6 +1047,7 @@ namespace Arena
 
         void CfBossDraw(bool glow)
         {
+            RhAir(glow);  // Rescue Hounds (RescueHoundsLook.cs)
             CfTaser(glow);
             foreach (var fx in CfParts(CardPart.DiveHit))
                 CfDiveHit(fx, glow);

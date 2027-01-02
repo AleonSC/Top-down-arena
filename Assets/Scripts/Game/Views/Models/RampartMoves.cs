@@ -53,7 +53,7 @@ namespace Arena
 
         /// In one of the moves, its whole body this file's.
         bool CvOn(Player p) => WpReady && fxOn && !PwLone && game != null && p != null && p.Kit == Kit.Soldier && p.Weapon != null && DzGun(p.Weapon.Id) && !p.Downed && !IsChicken(p)
-            && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p) && !CvOf(p).Over;
+            && !Game.RocketOn(p) && !Game.TankOn(p) && !CvOf(p).Over;
 
         /// Bulldoze takes the body over from it: where it was goes into `v`. False: it wasn't in one.
         bool CvCut(Player p, float[] v)

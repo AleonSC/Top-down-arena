@@ -277,12 +277,17 @@ def idle(u):
     b = math.sin(math.tau * u); p = dict(STAND); p['lean'] += 0.02 * b; p['fists'] = [(10, 22 + 0.5 * b, 10.5 + 0.6 * b), (10, -22 - 0.5 * b, 10.5 + 0.6 * b)]; p['root'] = (0, 0, -1.6 + 0.25 * b); p['chain'] = (0.05 * b, 0); return p
 
 
+STRIDE, DOWN = 50.0, 0.45  # his walk: the ground a cycle covers (ThugModel.cs ThugCycle), and how much of it each foot is down for
+FOOT = [(0.0, (10.4, 0, -0.22)), (0.05, (10.4 - 0.05 * STRIDE, 0, 0)), (0.3, (10.4 - 0.3 * STRIDE, 0, 0.1)), (DOWN, (10.4 - DOWN * STRIDE, 0, 0.8)), (0.55, (-11.5, 3.6, 1.05)), (0.7, (-2.0, 6.6, 0.5)), (0.84, (8.5, 6.4, -0.1)), (0.94, (12.0, 3.0, -0.3))]  # one foot's round: ahead, up, how far its toes point down
+def wave(u, at): return math.cos(math.tau * (u - at))  # (1 at `at` of a cycle, -1 half a cycle later)
 def walk(u):
-    p = dict(STAND); a = math.tau * u; s = math.cos(a)  # (s 1: the left foot ahead)
-    p['feet'] = [stride(u, 8.5, 4.4, 0.6), stride(u + 0.5, 8.5, 4.4, 0.6)]
-    p['root'] = (0, 1.3 * math.sin(a), -2.6 - 0.7 * math.cos(2 * a)); p['hips'] = (0.12, -0.16 * s, -0.05 * math.sin(a))
-    p['yaw'] = 0.17 * s; p['roll'] = 0.07 * math.sin(a); p['lean'] = 0.55 + 0.03 * math.cos(2 * a); p['head'] = (0.1, 0.03 * s)
-    f = lambda k: (10 - 6.5 * k * s, k * (22 - 1.2 * k * s), 11 + 1.6 * max(0, -k * s)); p['fists'] = [f(1), f(-1)]; p['chain'] = (-0.35 * math.sin(a - 0.6), 0.12 * math.cos(2 * a)); return p
+    """A heavy swagger: he drops his whole bulk onto each foot in turn and rolls over it, his fists swinging like wrecking balls a beat late, his head still, on you."""
+    def foot(k, v): x, z, q = eased(v, FOOT); return (float(x), k * 1.6, max(0.0, float(z)), float(q))
+    p = dict(STAND); s = wave(u, 0.02); down = wave(u, 0.2); drop = wave(2 * u, 0.1)  # (s 1: the left foot ahead; down 1: his weight on it, -1 on the right; drop 1: lowest, just landed)
+    p['feet'] = [foot(1, u), foot(-1, u + 0.5)]; p['root'] = (0.8 * wave(2 * u, 0.35), 2.5 * down, -3.1 - 1.2 * drop); p['hips'] = (0.14, -0.28 * s, -0.1 * down)
+    p['yaw'] = 0.27 * wave(u, 0.06); p['roll'] = 0.17 * wave(u, 0.17); p['lean'] = 0.56 + 0.06 * wave(2 * u, 0.16); p['head'] = (0.1 + 0.05 * wave(2 * u, 0.2), 0)
+    def fist(k): a = -k * wave(u, 0.1); return (8.5 + 11.5 * a, k * (22.5 + 1.2 * a) + 1.4 * down, 10.6 + 3.8 * a * a - 0.7 * wave(2 * u, 0.2))
+    p['fists'] = [fist(1), fist(-1)]; p['chain'] = (0.55 * wave(u, 0.28), 0.16 * wave(2 * u, 0.2)); return p
 
 
 WOUND = dict(root=(-2.4, 1, -3.2), hips=(0.05, 0.3, 0), lean=0.3, yaw=0.72, roll=0.1, head=(0.12, 0.05), fists=[(-7, 25, 35), (19, -5, 33)], elbows=[(-1, 0.7, -0.15), (0, -0.9, -0.8)],
@@ -335,7 +340,7 @@ crash = keys((0, C0), (0.25, C0), (0.7, C1), (1, P(root=(-3, 0, -3), lean=0.62, 
 def daze(u):
     a = math.tau * u; s, c = math.sin(a), math.cos(a); return P(root=(-2 + 1.4 * c, 2.2 * s, -3.4), hips=(0.12, 0.1 * s, 0.05 * s), lean=0.6 + 0.12 * c, yaw=0.18 * s, roll=0.16 * s, head=(0.3 + 0.12 * c, 0.3 * s), fists=[(9 + 2 * c, 20 + 2 * s, 10), (9 - 2 * c, -20 + 2 * s, 10)], feet=[(-4, 3, 0, 0), (2, -3, 0, 0)])
 
-CLIPS = [('Idle', idle, 8, True), ('Walk', walk, 16, True), ('Wind', wind, 8, False), ('Jab', jab, 7, False), ('Brace', brace, 6, False), ('Rush', rush, 10, True),
+CLIPS = [('Idle', idle, 8, True), ('Walk', walk, 24, True), ('Wind', wind, 8, False), ('Jab', jab, 7, False), ('Brace', brace, 6, False), ('Rush', rush, 10, True),
          ('Heft', heft, 14, False), ('Aloft', aloft, 10, True), ('Toss', toss, 20, False), ('Crash', crash, 12, False), ('Daze', daze, 16, True)]  # name, pose(0-1), frames, loops
 
 

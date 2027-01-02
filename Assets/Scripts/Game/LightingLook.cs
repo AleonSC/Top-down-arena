@@ -374,7 +374,7 @@ namespace Arena
                     break;
                 case FxKind.Repulse:  // the Air Cannon's front, its light riding out in the middle of the cone (AirCannonLook.cs)
                     if (In3D && fxOn)
-                        AddLight(fx.Pos + (fx.Pos2 - fx.Pos) * (0.2f + 0.6f * EaseOut3(Mathf.Clamp01(fx.T / 0.16f))), (fx.Pos2 - fx.Pos).Length * 0.8f, 0.5f * (1f - Mathf.Clamp01(fx.T / 0.3f)), rgb);
+                        AddLight(fx.Pos + (fx.Pos2 - fx.Pos) * (0.2f + 0.6f * EaseOut3(Mathf.Clamp01(fx.T / 0.16f))), (fx.Pos2 - fx.Pos).Length * 0.8f, (0.45f + 0.3f * AcPower(fx)) * (1f - Mathf.Clamp01(fx.T / 0.3f)), rgb);
                     break;
                 case FxKind.FrostBurst:
                 case FxKind.WinterfallBack:

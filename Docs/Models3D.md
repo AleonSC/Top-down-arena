@@ -52,6 +52,8 @@ the Security Guard, the Taser Guard, the Gas Grenadier and the Turnkey, Dec 25; 
   pieces of their own with round tops sunk in the body, and further off each limb is `Wrap`'s rings of corners round its bone (`prisonfolk.py`), with a ring at every joint.
 - **A run that doesn't look like a shuffle:** the ground a cycle covers sets the pace of the legs (`STRIDE` 98 for the Rioter's sprint, at about 211 units a second: 2.2 cycles; it was 77 and 2.8). Each foot has a keyed
   round (`FOOT`: down for 23% of it, heel kicked up, knee driven through), and `RioterModel.cs` steps through the clip by the ground covered (`RioterStride`: change both together).
+  The Guard runs the same way (`STRIDE` 102, `GuardStride`), his stick drawn back at his side and his tie (two bones, `fly` and `flap` in `guard.py`) over his shoulder; drawing back for a blow he goes at a walk (`GuardWalk`), which a sprint in slow motion can't pass for.
+  The Thug's walk too, a heavy swagger (`STRIDE` 50 in `thug.py`, `ThugCycle`): his bulk drops onto each foot and his fists swing a beat late. All of them ease at 34 a second on the move (`FigureEase`): slower, the steps trail behind the floor.
 - **Loose ends** (`dangling`, `rioter.py`): his cuffs' broken chains have a bone each, and swing as a weight on a string would from how the wrists move in each clip.
 - Variants are materials the game leaves out when they aren't there (`Chevron`, `Glass`, `Iron`, ...). `PRISONOLD=1` in the preview shows the old ones.
 - **A clip on part of the body:** `FigurePose(m, clip, at, k, "spine")` moves only that bone and what hangs on it, so it can swing or throw while its legs run on.

@@ -7,7 +7,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 |---|---|
 | Standing by | Patrol carry: the gun slung low across the body, the head looking about |
 | Running, not shooting | Port arms: the gun up across the chest, the shoulders swinging against the hips |
-| Shooting | Rifleman: side on, the stock in the shoulder, the cheek on it. The Air Cannon has no stock: on the hip. The Scattergun, Flak Cannon and Riot Repeater have moves of their own |
+| Shooting | Rifleman: side on, the stock in the shoulder, the cheek on it. The Air Cannon has no stock: on the hip, hauled back while it charges and thrown up by the kick (`AirCannonMoves.cs`). The Scattergun, Flak Cannon and Riot Repeater have moves of their own |
 | Moving while shooting | Glide: short, low, quick steps (`WalkMotion.Glide`), whatever the gun |
 | Recoil | Heavy: the muzzle climbs, the shoulder goes back, the knees give, each gun by its own weight (`SdHard`) |
 | Revolver | The duellist: side on, one straight arm, the other hand behind |
@@ -36,7 +36,7 @@ Every other ability has a move of its own, for the whole body:
 | Decoy Dummy | Crouched, its canister pressed to the floor, then a hop back (`WobblerMoves.cs`) |
 | Lifeline | Rally: an arm straight up, the hand circling |
 | Field Hospital | Points at it, then waves the team in |
-| Hazard Foam | A solid sprayer (canister, hose, wand) clamped under the arm like a fire hose, for as long as it lasts |
+| Rescue Hounds | Two fingers to the lips, chest full, the whistle blown; then the arm thrown out: get them |
 | Poison Dart | Flicked sidearm from across the chest |
 | Claymore | Kneels and slides it out along the floor |
 | Tactical Vest | Rips a cord across the chest |

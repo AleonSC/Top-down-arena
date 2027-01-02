@@ -124,8 +124,8 @@ namespace Arena
         const float HaIn = 0.02f, HaOff = 0.14f;  // s: how quickly the hands go out of the body, and how slowly back to their pose
 
         /// This frame's move of both hands (WpBody.GoR, GoL), `hold` 0-1 how far both are on one thing: there in a few frames and let go of slowly, so hands that go round
-        /// and round through the body (a staff spun) go round ahead of it, not in and out.
-        void HaEase(WpBody b, float hold, bool r, bool l, Vector3 right, Vector3 left, Vector3 rodR, Vector3 rodL)
+        /// and round through the body (a staff spun) go round ahead of it, not in and out. `rest`: see HaSettle.
+        void HaEase(WpBody b, float hold, bool r, bool l, Vector3 right, Vector3 left, Vector3 rodR, Vector3 rodL, bool rest = false)
         {
             if (msGhost != 0 || b.Gone == DrawnFrame)
                 return;
@@ -137,10 +137,27 @@ namespace Arena
             b.Gone = DrawnFrame;
             Vector3 wasR = b.GoR * keep, wasL = b.GoL * keep, goR = wasR, goL = wasL, oneR = wasR, oneL = wasL;
             if (hold < 1f)
-                HaMove(b, false, r, l, right, left, rodR, rodL, ref goR, ref goL);
+                HaSettle(b, false, r, l, right, left, rodR, rodL, rest, ref goR, ref goL);
             if (hold > 0f)
-                HaMove(b, true, r, l, right, left, rodR, rodL, ref oneR, ref oneL);
+                HaSettle(b, true, r, l, right, left, rodR, rodL, rest, ref oneR, ref oneL);
             b.GoR = Vector3.Lerp(b.GoR, Vector3.Lerp(goR, oneR, hold), share); b.GoL = Vector3.Lerp(b.GoL, Vector3.Lerp(goL, oneL, hold), share);
+        }
+
+        /// HaMove from where they have come back to (`goR`, `goL`): if that is in the body again and where they were a frame ago isn't, they stay there. Else a pose whose
+        /// arms rest against the body comes back and is thrown out again, over and over: the twitch the Air Cannon had.
+        /// Only for what is held still (`rest`: a gun); a swing goes on past the body.
+        void HaSettle(WpBody b, bool both, bool r, bool l, Vector3 right, Vector3 left, Vector3 rodR, Vector3 rodL, bool rest, ref Vector3 goR, ref Vector3 goL)
+        {
+            Vector3 fromR = both ? (goR + goL) * 0.5f : goR, fromL = both ? fromR : goL;
+            HaMove(b, both, r, l, right, left, rodR, rodL, ref goR, ref goL);
+            if (!rest || (goR - fromR).sqrMagnitude + (goL - fromL).sqrMagnitude < 0.0025f)
+                return;
+            Vector3 wasR = both ? (b.GoR + b.GoL) * 0.5f : b.GoR, wasL = both ? wasR : b.GoL, stayR = wasR, stayL = wasL;
+            HaMove(b, both, r, l, right, left, rodR, rodL, ref stayR, ref stayL);
+            if ((stayR - wasR).sqrMagnitude + (stayL - wasL).sqrMagnitude < 0.01f)
+            {
+                goR = wasR; goL = wasL;
+            }
         }
 
         /// The same for a figure with its own arms (BmHero): what they hold follows in HaClear.
@@ -160,7 +177,7 @@ namespace Arena
         {
             if (b.R.sqrMagnitude < 1f || DrawnFrame - b.Frame > 3)
                 return;
-            HaEase(b, hold, true, true, rh, lh, heroRodR, heroRodL);
+            HaEase(b, hold, true, true, rh, lh, heroRodR, heroRodL, true);
             rh += b.GoR; lh += b.GoL;
         }
 
@@ -230,7 +247,7 @@ namespace Arena
         internal sealed class HaBent { public Vector3 Way, Wrist; public int Frame = -99; }
 
         const int HaWays = 24;           // the places round its circle an elbow is tried in
-        const float HaTurn = 16f;        // rad a second: the quickest an elbow goes round
+        const float HaTurn = 16f;        // rad a second: the quickest an elbow goes round (2.5 times that out of the body)
         static readonly float[] haIn = new float[HaWays];
 
         /// Which way the elbow of arm `s` points, between `sh` and `wrist` (each half `half` long): toward `bend`, or as near to it as keeps the arm out of the body,
@@ -267,7 +284,7 @@ namespace Arena
             float at = (to + (curve > 1e-4f ? Mathf.Clamp(0.5f * (l - r) / curve, -0.5f, 0.5f) : 0f)) * step;
             if (on)
             {
-                float by = MathX.WrapPi(at - from), most = HaTurn * Mathf.Min(0.05f, Time.deltaTime);
+                float by = MathX.WrapPi(at - from), most = HaTurn * Mathf.Min(0.05f, Time.deltaTime) * (1f + 1.5f * Mathf.Clamp01(haIn[(Mathf.RoundToInt(from / step) + HaWays) % HaWays] * 0.05f));
                 if (Mathf.Abs(by) > 1.2f && HaPast(from, by, step) > HaPast(from, by - Mathf.Sign(by) * MathX.Tau, step) + 1f)
                     by -= Mathf.Sign(by) * MathX.Tau;  // (the other way round: not through the body)
                 at = from + Mathf.Clamp(by, -most, most);

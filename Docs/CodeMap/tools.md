@@ -1,0 +1,130 @@
+# Tools and docs (repo root)
+
+- `Tools/Blender/warden_moves.py`: the Warden's animations and his coat's cloth
+- `Tools/Blender/queen_moves.py`: the Hive Queen's animations and her egg sac's soft body
+- `Tools/Blender/reaper_moves.py`: the Twin Reapers' and the Dual Reaper's animations and their robes' cloth
+- `Tools/Blender/singularity_moves.py`: the Singularity's animations, its six arms and its disc's cloth
+- `Tools/Blender/colossus_moves.py`: the Colossus's animations, its slabs on springs and its rubble as rigid bodies
+- `Tools/Blender/duelist_moves.py`: the Duelist's animations, his cape and his coat tails as cloth
+- `Tools/Blender/lich_moves.py`: the Lich's animations, the sorcerer's and the Wraith's, his robe, mantle and shroud as cloth
+- `Tools/Blender/herald_moves.py`: the Storm Herald's animations, his robe and half cape as cloth, in the Gale's wind too
+- `Tools/Blender/devourer_moves.py`: the Devourer's animations, its flesh as a soft body and the floor it breaks as rigid bodies
+- `Tools/Blender/eclipse_moves.py`: the Eclipse's animations, its blades on springs and its flames and loops as cloth
+- `Tools/Blender/moves_kit.py`: what a boss's animations share: clips, keyed controls, the cloth or soft body's run, the export
+- `Tools/Blender/warden.py`, `warden_kit.py`, `build.sh`: the Warden's Blender model, a script with no.blend: `build.sh warden` installs Blender and writes · Docs/BlenderModels.md
+- `Tools/CodeMap/board.py`, `Tools/CodeMap/board.html`: the Code Map Board: `board.py seed` writes `Tools/CodeMap/out/board.json`
+- `Tools/Views/hooks.sh`: lists every line outside `Game/Views/` that calls into a view: what to remove when retiring one · Docs/Views.md
+- `Tools/CompileCheck`, `Tools/SimTest`, `Tools/RenderCheck`, `Tools/Preview`, `Tools/SoundCheck`, `Tools/SoundForge`, `Tools/EnemyForge`: see `Docs/Testing.md`, `Docs/PreviewTools.md` · Docs/EnemyForge.md
+- `Tools/Blender`: figures modelled in Blender: `Thug.blend`, `RiotCaptain.blend`, `RiotShield.blend`, `Guard.blend`, `Rioter.blend`, `Shiv.blend` · Docs/Models3D.md
+- `Tools/Blender/colossus.py`, `devourer.py`, `duelist.py`, `eclipse.py`, `herald.py`, `lich.py`, `queen.py`, `reapers.py`, `singularity.py`: the other bosses' Blender models, scripts like the Warden's
+- `Tools/Blender/WardenLineup/`: the whole Warden's faction sculpted in Blender, sixteen figures, models only: `lineup.py` the figures, `parts.py` the heads
+- `Tools/Blender/Desk/`: the 3D desk of Who's playing? modelled in Blender at the game's own camera and places: the cream one in the game
+- `Game/Views/Arena/ThroatArena.cs`: the Devourer's look, Throat; preview `GPU=1 VIEW=3d WALLBOSS=Devourer MOCKFIGHT=larder` as the Warden's
+- `Tools/Blender/ArenaKit/`: a boss's arena look baked in Blender as one sheet of pieces: `bake.py` takes the pieces and writes the sheet
+- `Tools/Blender/ArenaMockup/`: MOCKUP: the 3D view's arena modelled in Blender at the game's own map, figures and camera, four looks, three for the Hive Queen
+- `Tools/Blender/ArenaMockup/storm_looks.py`: the same mockup's three looks for the Storm Herald: coils and gauges, drums and cloud scrolls, lightning's branching figures
+- `Tools/Blender/ArenaMockup/gale_looks.py`: the Storm Herald's second round, with the storm blowing through the arena
+- `Tools/Blender/ArenaMockup/harbour.py`: the storm coast's pieces, shared by the mockup and the game's kit: wet blocks, weed, piles, lamps, horns, drains, quay slabs
+- `Tools/Blender/ArenaMockup/weather.py`: the weather those four share: rain, splashes, blown and heaped cloud, lightning, cloth in the wind
+- `Tools/Blender/ArenaKit/`: a boss's arena look baked in Blender as one sheet of pieces: `bake.py` takes the pieces and writes the sheet
+- `Tools/Blender/ArenaMockup/`: MOCKUP: the 3D view's arena modelled in Blender at the game's own map, figures and camera, four looks, three for the Hive Queen
+- `Tools/Blender/hive.py`: the Hive faction's eight Blender models and the Queen's own Drone, Bomber and Egg, a script like the Warden's
+- `Tools/Blender/squall.py`: the Storm Herald's faction's eight Blender models, a script like the Warden's
+- `Tools/Blender/larder.py`: the Devourer's faction's Blender models, a script like the Warden's
+- `Tools/Blender/infall.py`: the Singularity's faction's Blender models, a script like the Warden's
+- `Tools/Blender/court.py`: the Duelist's faction's eight Blender models, cut from one wardrobe of coats, hats, masks and swords, a script like the Warden's
+- `Tools/Blender/blend_moves.py`, `Tools/Preview/record.sh`, `Tools/Preview/ShotRecord.cs`: each boss's animations as `Tools/Blender/Models/<Boss>Moves.blend`: its clips played through the game's own drawing
+- `Tools/Blender/Arenas/`: each boss arena's pieces as a `.blend`
+- `Tools/Blender/blend_file.py`, `Tools/Blender/Models/`: each model's `.blend` to open in Blender, saved by `Model.save` in the same build as the game's file · Docs/BlenderModels.md
+- `Tools/Blender/heroes.py`, `hero_kit.py`, `hero_<class>.py`: the players' Blender models, a file a class with its three roles
+- `Tools/Blender/weapons.py`, `weapon_kit.py`, `weapon_<class>.py`, `weapon_thrown.py`, `weapon_brawler.py`: the players' weapons in Blender, a file a class: `build.sh weapons [Knight...]` writes
+- `Tools/Blender/penumbral.py`: the Eclipse's faction's eight Blender models: robes, suns, flames, a moon knight and a sundial, a script like the Warden's
+- `Tools/Blender/WardenLineup/`: the whole Warden's faction sculpted in Blender, sixteen figures, models only: `lineup.py` the figures, `parts.py` the heads
+- `Tools/Blender/zombies.py`: the Lich's horde's eight Blender models, flesh and cloth sculpted as distance fields and thinned to three finenesses
+- `Tools/Blender/ability_kit.py`: what the ability models share: colours read from the game's own C#, trunks, limbs, horns, paws, lamps, teeth, runes laid on a body
+- `Tools/Blender/beasts.py`, `herd.py`, `wilds.py`: the beasts the abilities call, for AbilityBeasts.cs, AbilityHerd.cs and AbilityWilds.cs
+- `Tools/Blender/stones.py`, `relics.py`, `engines.py`, `spirits.py`: the abilities' other models, for AbilityStones.cs, AbilityRelics.cs, AbilityEngines.cs and AbilitySpirits.cs
+- `Tools/Blender/traps.py`: the room traps' models, for TrapModels.cs, and the room turrets', for TurretModels.cs: `build.sh traps [<Model>...]`
+- `Tools/Blender/mystery_door.py`: the mystery door's model `MysteryVault`, a bank's vault in light, posed by MysteryVault.cs
+- `Tools/Blender/mystery_door_holo.py`: MOCKUP: the mystery door's looks in light that weren't picked: `DoorSignal`, and two of mystery_door_looks.py's
+- `Tools/Blender/mystery_door_looks.py`: MOCKUP: the mystery door's first four looks, solid, for ShotDoorMock.cs
+- `Tools/Blender/creatures.py`, `bots.py`, `familiars.py`: what weapons, Callings and cards call in, for AbilityCreatures.cs, AbilityBots.cs and AbilityFamiliars.cs
+- `Tools/Blender/quarry.py`: the Colossus's faction's eight Blender models, a script like the Warden's
+- `Tools/Blender/cult.py`: the Twin Reapers' cult's eight Blender models, in Dusk's rose, a script like the Warden's
+- `Tools/SimTest/extras.sh`, `Tools/SimTest/ci_coverage.py`, `.github/workflows/checks.yml`, `.github/actions/install-mono`: CI runs `core`, `features` and the other pass/fail suites side by side · suite `FeatureTests`
+- `Tools/SimTest/Content.cs`: content queries for tests, read from the real definitions: a deterministic pick, a clear failed check when none matches · suite `contentfuzz`
+- `Tools/Preview/ShotPerfBuild.cs`: `PERFBUILD=<frames>`: a build round's cost, frame by frame: pieces placed, the break after, the next wave
+- `Tools/Preview/ShotPerf.cs`, `Tools/SimTest/Tests/Perf.cs`, `Tools/SimTest/Tests/SurvivalPerf.cs`, `Tools/SimTest/Tests/BreachCrowd.cs`: lag measuring: `UIPERF=<frames>`, `PERFRUN=`
+- `Tools/Preview/ShotAudit.cs`: `COSTAUDIT=<shard>/<shards>[,<WeaponId or a:AbilityId or e:EnemyType>...]`: what each weapon
+- `Tools/Preview/ShotShackle.cs`, `Tools/Preview/shackle.sh`: the Warden's iron ball as a video and a sheet
+- `Tools/Preview/ShotWardenMoves.cs`: the Warden playing one turn through the real fight
+- `Tools/Preview/ShotQueenMoves.cs`: the Hive Queen playing one turn through the real fight
+- `Tools/Preview/ShotReaperMoves.cs`: the Twin Reapers or the Dual Reaper playing one turn through the real fight
+- `Tools/Preview/ShotSingMoves.cs`: the Singularity playing one turn through the real fight
+- `Tools/Preview/ShotColMoves.cs`: the Colossus playing one turn through the real fight
+- `Tools/Preview/ShotDuelMoves.cs`: the Duelist playing one turn through the real fight
+- `Tools/Preview/ShotLichMoves.cs`: the Lich playing one turn through the real fight
+- `Tools/Preview/ShotHeraldMoves.cs`: the Storm Herald playing one turn through the real fight
+- `Tools/Preview/ShotDevourMoves.cs`: the Devourer playing one turn through the real fight
+- `Tools/Preview/ShotEclipseMoves.cs`: the Eclipse playing one turn, a phase change or the nova through the real fight
+- `Tools/Preview/variants.sh`, `Tools/Preview/clip.sh`, `Tools/Preview/sweep.py`, `Tools/Preview/ShotClip.cs`: the variant sheet and GIF clips
+- `Tools/Preview/bossclip.sh`, `Tools/Preview/bossclip.py`, `Tools/Preview/ShotBossClip.cs`, `Tools/Preview/bossclips/Warden.txt`: a captioned video of a boss's attacks in the 3D view, any boss
+- `Tools/Preview/ShotScope.cs`, `Tools/Preview/scopecheck.sh`: the menus' 3D previews turned, the Game Mode page's boss display being dragged, and the check that turns every boss round in it
+- `Tools/Preview/ShotCamDrag.cs`, `Tools/Preview/camdragcheck.sh`: the check that turns the run's camera with the middle button: the pointer and you stay put on the screen, by a wall too
+- `Tools/Preview/ShotGateMock.cs`, `Tools/Preview/ShotGateClip.cs`, `Tools/Preview/gateclip.py`: the boss gate as pictures or a video of the whole of it, and the looks that aren't in the game, drawn through `gateDraw`
+- `Tools/Preview/ShotDoorMock.cs`, `Tools/Preview/doorlooks.py`: pictures or a video of a mystery door, sealed and opening: `now` the game's
+- `Tools/Preview/ShotPortalMock.cs`, `Tools/Preview/portalclip.py`: a squad's portal and a Data Gate as pictures or a video of their whole life: `now` the game's
+- `Tools/Preview/ShotDesk.cs`, `Tools/Preview/desk3d.js`, `Tools/Preview/desk3d.sh`: the 3D desk's scene drawn without Unity, with the game's own shaders
+- `Tools/Preview/ShotFlameWall.cs`: `FLAMEWALL=<s since the cast>`, Flame Wall cast at your cursor with shots flying
+- `Tools/Preview/ShotLighting.cs`: `LIGHTING=1|2|3`, lighting on the Pillar Ring
+- `Tools/Preview/ShotChalkPlay.cs`, `Tools/Preview/chalkclip.sh`: the Spirit Chalk through the real game as clips
+- `Tools/Preview/ShotBee.cs`, `Tools/Preview/beeclip.sh`: the Honeybee Staff through the real game as clips
+- `Tools/Preview/ShotCall.cs`, `Tools/Preview/callclip.sh`: the reworked Calling weapons through the real game as clips
+- `Tools/Preview/ShotGore.cs`, `Tools/Preview/goreclip.sh`: the Gore Mortar through the real game as clips
+- `Tools/Preview/ShotBossShow.cs`: `BOSSSHOW=<Warden|HiveQueen|Reapers|DualReaper|...>,in|out|kill[,<s>[,<hp>]]`, a boss coming in or falling at a moment of it
+- `Tools/Preview/ShotRedShot.cs`: `REDSHOT=1`, two fans of a boss's red aimed shots flying at you, a violet orb and small shots for scale
+- `Tools/Preview/ShotBuffRooms.cs`: `CARDROOM=<a named room's card>[:<state>]` with `EXPANDMAP=0 GRIDCORE=1`: that room built, its guards standing or its machine
+- `WaveNumbers.cs`: the wave-size numbers in one place and `WaveRules` · Docs/WaveRefactor.md
+- `WavePlan.cs`: the wave being built: size, pool, melee list, the distinct-type cap and the boss faction's share
+- `Spawner.cs`: how a built wave comes in: `TickSpawning` picks the pacing · suite `spawndump`
+- `BossWaves.cs`: what a boss wave holds, the boss-and-partner pair and where bosses stand
+- `Approaches.cs` Warden lessons follow the chart in `Docs/Approaches.md`
+- `FactionRoles.cs`: faction roles: each faction's enemy per role, `Game.FactionRoleType` · suite `celllayouts`
+- `BasicFaction.cs`: the **basic faction**: the eight plain enemies left in the waves, the only plain enemies left, `Game.FactionFor` · suite `basicfaction`
+- `HiveBees.cs`: what sets the Hive's bees apart from their kin: Worker pack speed, the Soldier's charge armour, the Comb Shield's leak
+- `HiveKin.cs`, `Game/HiveLook.cs`: the Hive Queen's faction: eight bees in the Warden's roles, the Hive `FactionDef` in `Approaches.cs` · Docs/HiveFaction.md · suite `hive`
+- `Penumbral.cs`, `Game/PenumbralLook.cs`: the Eclipse's faction, the Penumbral Court, step 1: Ember, Corona Priest, Heliograph · Docs/EclipseFaction.md · suite `penumbral`
+- `Infall.cs`, `Game/InfallLook.cs`: the Singularity's faction, the Infall: the Accretion ring set piece, bot dangers, Lens, White Dwarf, Graviton, Orbiter · Docs/SingularityFaction.md · suite `infall`
+- `Squall.cs`, `Game/SquallLook.cs`: the Storm Herald's faction, the Squall: Dust Devil, Squall Gunner, Stormcaller · Docs/StormFaction.md · suite `squall`
+- `Tools/SimTest/Tests/ProtocolGuard.cs`, `Tools/SimTest/Golden/protocol.txt`: suite `protocol`, the protocol guard: a hash of every wire read/write line, kept for the current `Session.ProtocolVersion` · Docs/ProtocolHistory.md
+- `Tools/SimTest/Tests/EveryEnemy.cs`: suite `everyenemy`: every enemy type in `Defs.Enemies` spawns, shows on the friend's screen, takes a hit both see
+- `Tools/SimTest/Tests/Team.cs`: the test team: `StartTeam`, `EndTeam`, `teamHosts` · Docs/TestTeam.md · suite `team`
+- `Tools/SimTest/Tests/BotBench.cs`: report `botbench`: smart bots fight every boss in Quick Play fights with fixed seeds · Docs/BotAi.md
+- `Tools/SimTest/Tests/BotBosses.cs`: suite `botbosses`: the boss reads in `Core/BotBosses.cs`
+- `Tools/SimTest/Tests/BotRoles.cs`: suite `botroles`: focus fire, the Tank between a heavy and its team, one reviver, around people, gadgets, callouts
+- `Core/Wiring.cs`, `Game/WiringLook.cs`: wiring: `TrapKind.Plate/Door/Camera/Lever` rows in `CellLayout.SetTraps`, wires as channels 1-15 per cell, `World.Plates` · Docs/Wiring.md
+- `Game/HubSelect.cs`: the ARENAS tab's SELECT on a Hunt Hub plan: `hubPick`, `HubSelMouse` click / box / group drag a floor square at a time
+- `Game/CellEditorMirror.cs`: MIRROR X / Y past placing: a thing's mirror twins follow it
+- `Game/CellEditorPrefs.cs`: the Cell Editor's settings kept between launches: read once by `OpenCellEditor`, written when one changes
+- `Game/ArenaSelect.cs`, `Tools/Preview/ShotCedCheck.cs`, `Tools/Preview/cedcheck.sh`: the Cell Editor audit's fixes; ARENAS: SELECT, VIEW layers, the core canvas's zoom and pan, the hover ring and pick
+- `Game/CellEditorWiring.cs`: the Cell Editor's SECURITY · WIRING tiles: clicks, canvas wires, icons, hints and inspector rows
+- `Tools/SimTest/Tests/Wiring.cs`: suite `wiring`: rows turn and mirror, the editor's problems, a built cell's plate, door and placed camera on both machines
+- `Tools/SimTest/Tests/WalkMotion.cs`, `Tools/Preview/ShotWalk.cs`, `Tools/Preview/walk.sh`: walking figures' suite `walk` and their preview: a player or enemies walking in the 3D view, as a video and a sheet
+- `Tools/SimTest/Tests/AutoCam.cs`, `Tools/Preview/ShotAutoCam.cs`: the auto camera's suite `autocam` and its preview
+- `Tools/SimTest/Tests/SecurityCamera.cs`: suite `camera`: planted in a corner, the sweep, lock-on, alarm and rest, the drain
+- `Tools/SimTest/Tests/ListEntries.cs`: suite `lists`: every run modifier, path, Boss Hunt and challenge room is complete and plays over the network
+- `Tools/SimTest/Tests/MiniRoomWave.cs`: in suite `captain`: a Campaign on the Expanding arena gets its mini-boss room on wave 5, not before
+- `Tools/SimTest/Tests/WardenBalance.cs`: report `wardenbal`: a Good bot duo through the Campaign's waves 1-10, per shown wave its fighting time, damage taken
+- `Tools/SimTest/Tests/EnemyRamp.cs`: how fast new enemies come: Quick Play's first ten waves for every faction and the Campaign's · suite `enemyramp`
+- `Tools/SimTest/Tests/ChartCheck.cs`: report `chartcheck`: the Campaign's shown waves 1-20 from the real wave builder next to the chart in `Docs/Approaches.md`
+- `Tools/SimTest/Tests/WaveDump.cs`, `Tools/SimTest/Golden/wavedump.txt`: suite `wavedump`: builds every wave of every mode on fixed seeds and compares with the golden file · Docs/WaveRefactor.md
+- `Tools/BalanceGrid/grid.sh`, `Tools/BalanceGrid/heatmap.py`, `Tools/SimTest/Tests/BalanceGrid.cs`: the balance grid
+- `Tools/BuildTree/tree.sh`, `Tools/BuildTree/Dump.cs`, `Tools/BuildTree/build.py`, `Tools/BuildTree/check.js`, `Tools/BuildTree/page/index.html`: the Arena build tree page, rebuilt from the game's tables
+- `Tools/PickPage/build.py`, `Tools/PickPage/page.html`, `Tools/PickPage/check.js`: the owner's artifact pick pages built from a spec: `Tools/PickPage/README.md`
+- `Docs/History.md`, `Docs/CodeNotes.md`, `Docs/Reference/`
+- `Tools/MapSketch/`: standalone iPad + Apple Pencil map sketcher (`index.html`); not part of the game build
+- `Tools/Blender/thunderrod.py`: Lightning Rod's copper rod and the ball in its crown
+- `Tools/Blender/rod_looks.py`: MOCKUP: the Lightning Rod look that wasn't picked
+- `Tools/Preview/ShotRodMock.cs`, `Tools/Preview/rodmock.sh`: Lightning Rod as a clip, and the look that wasn't picked · Docs/LightningRodRework.md
+- `Tools/Blender/rescue_hound.py`: the robot dog of Rescue Hounds
+- `Tools/Blender/ice_armor.py`: Ice Armor's ice, worn on the body

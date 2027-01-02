@@ -1,6 +1,6 @@
 # Arcanist: telekinesis, runes and enchantments
 
-Status: **step 1 built** (Nov 21, 2026; protocol 462); Healer key 2 Possess built (Nov 29, protocol 569): one weapon, 1st ability and ultimate per role, the Kinetic Field passive,
+Status: **hidden for now** (`KitDef.Hidden`; Jan 2, 2027). **step 1 built** (Nov 21, 2026; protocol 462); Healer key 2 Possess built (Nov 29, protocol 569): one weapon, 1st ability and ultimate per role, the Kinetic Field passive,
 looks and icons. DPS weapons 2-3 built Dec 1 (Rift Orb, Grimoire; see below); DPS abilities 2-3 built Dec 1 (Sigil of Ruin, Phase Step; protocol 586). Next: more weapons and abilities per role (each role has two locked weapon keys and two locked ability keys),
 class cards, bot Alt rules. Numbers are first guesses. Previews: `ARCANIST=tank|healer|dps Tools/Preview/shot.sh x hud`,
 `KIT=7 Tools/Preview/shot.sh x kitgrid`.

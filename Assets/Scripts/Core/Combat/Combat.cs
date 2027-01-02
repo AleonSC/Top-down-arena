@@ -70,6 +70,7 @@ namespace Arena
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearTotem.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (SpiritWard.cs)
+            amount = IceSoak(p, amount);  // then Ice Armor, which answers a blow (IceArmor.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (JuggernautSuit.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
             amount = TankSoak(p, amount);  // or A Literal Tank's (LiteralTank.cs)
@@ -309,9 +310,9 @@ namespace Arena
         }
 
         /// Shots thrown in an arc (grenades, boulders, medkits): they fly over what's below and land.
-        static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
+        static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.HoneyGlob;
 
-        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
+        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
 
         Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f, Sfx? sound = null)
         {
@@ -514,11 +515,6 @@ namespace Arena
                     LandHoney(b);  // a honey puddle (HoneybeeStaff.cs)
                     continue;
                 }
-                if (b.Kind == Defs.FoamGlob)
-                {
-                    LandFoam(b);  // a lump of foam (HazardFoam.cs)
-                    continue;
-                }
                 if (LandShell(b))
                     continue;
                 if (CallShotLanded(b))
@@ -627,8 +623,6 @@ namespace Arena
             return false;
         }
 
-        bool foamNow;  // (Collide: any Hazard Foam up this tick)
-
         void Collide()
         {
             scratchIds.Clear();
@@ -646,7 +640,6 @@ namespace Arena
             FindQuarryCover();    // rubble piles and dropped slabs (QuarryFaction.cs)
             FindEclipseMoon();    // the Eclipse's moon (Eclipse.cs)
             FindMoonwards();      // Moonwards' moons (Penumbral.cs)
-            foamNow = FoamUp();   // Hazard Foam's lumps (HazardFoam.cs)
             foreach (var b in Bullets.Values)
             {
                 if (Lobbed(b.Kind) || b.Kind == Defs.FlakShell || b.Tossed)
@@ -693,8 +686,6 @@ namespace Arena
                 return true;  // a low wall stops a straight shot not fired from right behind it (LowWalls.cs)
             if (Props.Count > 0 && PropStops(b))
                 return true;  // a crate takes an enemy shot; a barrel any shot (Props.cs)
-            if (foamNow && FoamStops(b))
-                return true;  // Hazard Foam stops every shot, both ways (HazardFoam.cs)
             if (quarryCover && QuarryCoverStops(b))
                 return true;  // a rubble pile or a dropped slab stops shots both ways (QuarryFaction.cs)
             if (colCover != null && ColossusCoverStops(b))
@@ -1027,7 +1018,11 @@ namespace Arena
                     JuggShot(p, b);  // the suit's armour takes it and throws flak back (JuggernautSuit.cs)
                 else
                 {
+                    iceShot = b;
                     Damage(p, b.Dmg, ShotSource(b));
+                    if (p.DevGod)
+                        IceSoak(p, b.Dmg);  // (the lobby's preview: nothing hurts you, the ice still wears)
+                    iceShot = null;
                     if (b.Kind == Defs.PierceShot && lastTaken > 0f)
                         p.InvulnT = p.HitGraceT = Math.Max(p.InvulnT, D(DiffKnob.HitGrace) * RedShotGrace);  // a red shot's hit: longer grace, so a second red shot of the volley can't follow it straight in
                 }

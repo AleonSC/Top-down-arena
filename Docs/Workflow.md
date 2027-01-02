@@ -6,6 +6,11 @@ Status: current. The steps behind the one-line rules in `CLAUDE.md`. Open only t
 
 1. `git fetch origin main && git merge origin/main`, then rerun `Tools/CompileCheck/check.sh` only (CI runs the suites),
    plus the suites if the merge touched `Core/` files you changed.
+   A branch from before Jan 2, 2027 (the short docs) clashes in `README.md`, `CODEMAP.md` and `HANDOFF.md`: take main's version
+   (`git checkout origin/main -- README.md CODEMAP.md HANDOFF.md`), then give
+   each new file its short line in `Docs/CodeMap/` and each new preview tool one in `Docs/PreviewTools.md`.
+   A branch from before `Entities.cs` and `Game.cs` were split (Jan 2, 2027) clashes there: take main's version of both, then put your own changed lines
+   (`git diff $(git merge-base HEAD origin/main) HEAD -- Assets/Scripts/Core/Entities.cs Assets/Scripts/Core/Game.cs`) into the file in `Core/Match/` that holds that code now.
 2. Push, open the PR to `main`, `subscribe_pr_activity` and end the turn. GitHub refuses `enable_pr_auto_merge` while the
    checks are still running ("unstable status"); that is not a failure.
 3. When the checks pass, enable auto-merge. The merge queue runs `.github/workflows/checks.yml` and merges one PR at a

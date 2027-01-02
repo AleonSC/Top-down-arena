@@ -1,6 +1,10 @@
 # Fog of war: rooms stay dark until someone walks in
 
-Status: **steps 1-3 built, reworked as a line-of-sight cone (protocol 420, Nov 20); audit tune (Nov 30): 120 degree cone, 250 px circle, cover hides, 85% reveal**: `Core/RoomFog.cs`, `Game/RoomFogLook.cs`, suite `roomfog`, preview `FOG=1` (with `EXPANDMAP`). Step 4 waits for the hand-made layouts. Decided with the owner on Nov 19, 2026; the cone and slow exploring on Nov 20 (scope: unseen rooms only, shared by the team). Expanding arena only.
+Status: **switched off (owner, Jan 2 2027): `RoomFog.On` is false**, so no room starts unseen and everything shows at once; the code stays for
+when it comes back (the `roomfog` suite turns it on). Saves from before load seen; the wire format is unchanged. Sleeping groups now wake only when a player has one in view from
+within `RoomFog.WakeReach` (600 px) or hits one, and a bot with nothing to fight goes to the nearest (`Game.NearestSleeper`). Everything below is how it works switched on.
+
+Before that: **steps 1-3 built, reworked as a line-of-sight cone (protocol 420, Nov 20); audit tune (Nov 30): 120 degree cone, 250 px circle, cover hides, 85% reveal**: `Core/RoomFog.cs`, `Game/RoomFogLook.cs`, suite `roomfog`, preview `FOG=1` (with `EXPANDMAP`). Step 4 waits for the hand-made layouts. Decided with the owner on Nov 19, 2026; the cone and slow exploring on Nov 20 (scope: unseen rooms only, shared by the team). Expanding arena only.
 
 ## The idea
 

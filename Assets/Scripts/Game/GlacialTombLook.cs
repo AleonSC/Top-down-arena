@@ -8,7 +8,7 @@ namespace Arena
     ///   floor   a hex lattice of frost grows out from the caster cell by cell at 1100 px/s, with a bright growing edge, and a
     ///           turning mandala sits under the caster; when the freeze ends the lattice drains back out the same way
     ///   enemies each frozen enemy is caged in a cluster of seven spires that rise as the wave reaches it (`DrawTombSpires`, in place
-    ///           of Frost Nova's ice block); they pale and pulse faster over the last second, then crack and fall as shards and mist
+    ///           of the ice block); they pale and pulse faster over the last second, then crack and fall as shards and mist
     ///           (`DrawTombShatter`) the moment the host stops the freeze
     ///   shots   each enemy shot the cast erases is replaced by a ripple and a tiny crystal or star that blooms and fades; the
     ///           positions come from the last frame before the cast (`UpdateTombLook`), since the host erases them at once
@@ -319,7 +319,7 @@ namespace Arena
             return null;
         }
 
-        /// A frozen enemy's spires. False when this freeze isn't a Glacial Tomb's (the caller draws Frost Nova's block).
+        /// A frozen enemy's spires. False when this freeze isn't a Glacial Tomb's (the caller draws the ice block).
         bool DrawTombSpires(Enemy e, V2 pos, float r, float t)
         {
             var s = TombCage(e, t);

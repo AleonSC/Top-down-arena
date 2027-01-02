@@ -38,10 +38,12 @@ namespace Arena
         /// A Soldier in a camera view, as a 3D model; false: draw it as before (the figure or the card).
         bool PvSoldier3D(Player p, float r, float t, Rgba col)
         {
+            if (pvProject && pvMode == 1 && !p.Recruit && !PacSkin && PvHeroes && DtGunner(p))
+                return MsHeroOff(p.Disp, p.Def.BodyR) || DzSoldier(p, r, t, col, DtGunnerPose(p).Now, null, true);  // (on the Deployable Turret: DeployTurret3D.cs)
             if (pvProject && pvMode == 1 && p.Kit == Kit.Soldier && !p.Recruit && !PacSkin && PvHeroes && CwOn(p) && !DzOn(p) && !CvOn(p))
                 return MsHeroOff(p.Disp, p.Def.BodyR) || CwSoldier(p, r, t, col);  // (a reworked Calling weapon: CallingMoves.cs)
             if (!pvProject || pvMode != 1 || p.Kit != Kit.Soldier || p.Weapon == null || !HasSoldier3D(p.Weapon.Id)
-                || Game.RocketOn(p) || Game.FoamOn(p) && !(PvHeroes && HeroBlender) || Game.TankOn(p) && !(PvHeroes && HeroBlender && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
+                || Game.RocketOn(p) || Game.TankOn(p) && !(PvHeroes && HeroBlender && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
                 return false;
             int role = Mathf.Min((int)p.Role, 2);
             if (PvHeroes && MsHeroOff(p.Disp, p.Def.BodyR))
@@ -132,17 +134,12 @@ namespace Arena
                 default:
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Tilt(S3Fore(id), tilt) - new Vector3(pump, 0f, 0f); onGun = true; break;
             }
-            bool foam = Game.FoamOn(p);
-            if (foam)
-            {
-                onGun = true; bow = ammo = mech = false;
-            }
             Vector3 gunR = rh, gunL = lh;
             bool sd = SdTick(p, id, role, t, out SdPose aimed);  // (SoldierPose3D.cs)
             if (sd && !mech)
             {
                 rh = gunR = sdPose.R / SdK;
-                lh = gunL = onGun ? SdLeft(role, foam ? SdWandFore : S3Fore(id) - new Vector3(pump, 0f, 0f)) / SdK : sdPose.L / SdK;
+                lh = gunL = onGun ? SdLeft(role, S3Fore(id) - new Vector3(pump, 0f, 0f)) / SdK : sdPose.L / SdK;
                 tilt = 0f;
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
@@ -224,8 +221,6 @@ namespace Arena
                     SdHeld(p);
                 if (sdOn && scClip)
                     ScHeld(p, lh * SdK);
-                if (foam)
-                    SdSprayer(p, t);
                 sdOn = false;
                 mU = unit * M3Scale;
                 msGloss = 0.7f;
@@ -243,8 +238,7 @@ namespace Arena
             Vector3 glowAt = new Vector3();
             Rgba glowCol = MWhite;
             bool autoAim = id == WeaponId.TwinRifleAuto || ammo, pistols = id == WeaponId.TwinPistols;
-            if (foam) { }
-            else if (!sculpt || !GnSoldier(p, id, rh, lh, gunR, gunL, autoAim ? headR : pistols ? -twist : mech ? -twist + climbR : 0f, autoAim ? headL : twist - climbL, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol))
+            if (!sculpt || !GnSoldier(p, id, rh, lh, gunR, gunL, autoAim ? headR : pistols ? -twist : mech ? -twist + climbR : 0f, autoAim ? headL : twist - climbL, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol))
             switch (id)  // (its guns from Blender: GunsBlender.cs)
             {
                 case WeaponId.TwinRifle:

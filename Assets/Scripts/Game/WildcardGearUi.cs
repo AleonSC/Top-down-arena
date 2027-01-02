@@ -149,8 +149,9 @@ namespace Arena
             const float headH = 24f, ks = 4f, kh = 26f, blockGap = 4f;
             float bw = Mathf.Min(320f, r.width - 32f), bx = r.center.x - bw / 2f, y0 = r.y + 52f;
             int hovSlot = -1, hovVal = 0, hovKit = 0;
-            for (int k = 0; k < Defs.KitCount; k++)
+            foreach (var shownKit in Classes.Shown)
             {
+                int k = (int)shownKit;
                 bool open = KitOpen((Kit)k), shut = wildOpenKit != k;
                 // The class's label: a click opens it (and folds the open one), or folds it if it's the open one.
                 var hr = new Rect(bx, y0, bw, headH);

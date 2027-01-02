@@ -34,7 +34,7 @@ namespace Arena
         public static readonly List<UnlockDef> All = new List<UnlockDef>
         {
             new UnlockDef { Id = "class-engineer", Name = "Engineer", Desc = "Win a run: the Engineer class (open to everyone for now)", Earned = p => p.RunsWon > 0 },
-        }.Concat(HuntUnlocks()).ToList();
+        }.Where(u => u.Id != "class-engineer" || !Classes.IsHidden(Kit.Engineer)).Concat(HuntUnlocks()).ToList();  // (no unlock for a hidden class)
 
         /// One per Boss Hunt (Hunts.cs): beat its boss in a run to open it.
         static IEnumerable<UnlockDef> HuntUnlocks()

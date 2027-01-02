@@ -67,7 +67,7 @@ namespace Arena
             mAlpha = alpha;
             mWhite = white;
             m3Rise = z;
-            int pose = m.Wind > 0f ? 1 + (int)(m.Wind * 12f) : 0;
+            int pose = m.Kind == MinionKind.RescueHound ? ++cfPose & 0xffffff : m.Wind > 0f ? 1 + (int)(m.Wind * 12f) : 0;
             if (!MsAgain(e.Id, face, pose))
             {
                 MsMinionBody(m, e, t);
@@ -103,6 +103,7 @@ namespace Arena
                 case MinionKind.Spider: return r * m.Scale / 11f;
                 case MinionKind.Broodling: return r / 11f;
                 case MinionKind.BroodQueen: return r / 11.5f;
+                case MinionKind.RescueHound: return RhUnit;
                 case MinionKind.Golem: case MinionKind.Titan: return m.Scale * TitanUnit * 1.2f;
                 case MinionKind.StoneSentinel: return SentinelDrawR / 26f;
                 case MinionKind.SkeletonGuard: return Game.IsColossus(m) ? m.Scale / Game.ColossusScale : 1f;
@@ -151,6 +152,7 @@ namespace Arena
             switch (m.Kind)
             {
                 case MinionKind.Wolf: c = WolfRuff; break;
+                case MinionKind.RescueHound: c = new Rgba(0.12f, 0.5f, 0.32f); break;
                 case MinionKind.Bat: c = BatEdge; break;
                 case MinionKind.BroodQueen: case MinionKind.Broodling: c = BqRim; break;
                 case MinionKind.SkeletonGuard: c = OssuSoul; break;
@@ -188,6 +190,7 @@ namespace Arena
             switch (m.Kind)
             {
                 case MinionKind.Bear: MsBear(m, t); break;
+                case MinionKind.RescueHound: MsWolf(m, t); break;  // (its own model is made in Blender)
                 case MinionKind.Wolf: MsWolf(m, t); break;
                 case MinionKind.Spider: MsArachnid(SpiderBody, SpiderBack, SpiderLeg, SpiderMark, SpiderMark, SpiderEye, t * 11f + m.Id, Mathf.Clamp01(m.Wind), 0f, false); break;
                 case MinionKind.Broodling: MsArachnid(BqBody, BqBack, BqLegLit.Mix(BqLeg, 0.4f), BqGold, BqFang, BqEye, t * (m.Stacks == 0 ? 30f : 12f) + m.Id, 0f, m.Wind, false); break;

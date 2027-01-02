@@ -15,8 +15,11 @@ static partial class Program
             Console.WriteLine("  " + Wiki.KindName(k) + ": " + all.Count(e => e.Kind == k));
         var blank = all.Where(e => string.IsNullOrWhiteSpace(e.Text)).ToList();
         Check(blank.Count == 0, "every wiki entry has text" + (blank.Count > 0 ? " (missing: " + string.Join(", ", blank.Take(12)) + (blank.Count > 12 ? ", ..." : "") + ")" : ""));
-        Check(all.Count(e => e.Kind == WikiKind.Class) == Classes.All.Length, "every class has an entry");
-        Check(Defs.Weapons.Where(w => w != null).Select(w => w.Name).Distinct().All(n => Wiki.Find(n) != null), "every weapon has an entry");
+        Check(all.Count(e => e.Kind == WikiKind.Class) == Classes.Shown.Length, "every class that isn't hidden has an entry");
+        Check(Defs.Weapons.Where(w => w != null && !Classes.IsHidden(w.Kit)).Select(w => w.Name).Distinct().All(n => Wiki.Find(n) != null), "every weapon has an entry");
+        var leaks = Classes.All.Where(k => k.Hidden).SelectMany(k => all.Where(e => System.Text.RegularExpressions.Regex.IsMatch(e.Name + " " + e.Sub + " " + e.Text, "\\b" + k.Name + "\\b"))).Select(e => e.Name)
+            .Concat(all.Where(e => e.Kind == WikiKind.Weapon && Defs.Weapons.Any(w => w != null && w.Name == e.Name && Classes.IsHidden(w.Kit))).Select(e => e.Name)).ToList();
+        Check(leaks.Count == 0, "no entry is about a hidden class" + (leaks.Count > 0 ? " (" + string.Join(", ", leaks) + ")" : ""));
         Check(Perks.All.All(p => Wiki.Find(p.Name, WikiKind.Perk) != null), "every perk has an entry");
         var dupes = all.GroupBy(e => e.Kind + e.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         Check(dupes.Count == 0, "no entry twice" + (dupes.Count > 0 ? " (" + string.Join(", ", dupes) + ")" : ""));

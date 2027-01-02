@@ -18,6 +18,7 @@ namespace Arena
         public string Name;           // what players see ("Elementalist" for Kit.Elementalist)
         public string Blurb;          // the lobby detail box's description of it (a few sentences)
         public string Icon;           // its PixelArt icon (the lobby's class card)
+        public bool Hidden;           // kept out of every menu, the wiki and the bots' random picks (still built and tested; --class= still takes it)
         public float HpMult = 1f;     // share of the role's health
         public float SpeedMult = 1f;  // share of the role's speed
         public float DodgeCdMult = 1f;     // share of the Dodge's cooldown (Game.DodgeCd; Dodge.cs)
@@ -83,6 +84,12 @@ namespace Arena
         public static readonly KitDef[] All = Registry(Lists[0].Kit, Lists[1].Kit, Lists[2].Kit, Lists[3].Kit, Lists[4].Kit, Lists[5].Kit, Lists[6].Kit, Lists[7].Kit);
 
         public static KitDef Get(Kit k) => All[(int)k];
+
+        /// A class put away for now (KitDef.Hidden).
+        public static bool IsHidden(Kit k) => All[(int)k].Hidden;
+
+        /// The classes players are offered, in Kit order: every one that isn't hidden.
+        public static readonly Kit[] Shown = Array.ConvertAll(Array.FindAll(All, k => !k.Hidden), k => k.Id);
 
         // The hooks that are set, gathered once so the game loop doesn't walk empty ones.
         internal static readonly KitAbilityFn[] AbilityHooks = Hooks(k => k.Ability);

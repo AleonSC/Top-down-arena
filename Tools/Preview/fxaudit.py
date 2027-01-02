@@ -24,7 +24,7 @@ def every(kind):
             names += re.findall(r'new AbilityDef\s*\{[^}]*?Name = "([^"]+)"', open(f, encoding='utf-8').read())
         out += ['cast-%s|cast|%s|0.15,0.5,1.2' % (re.sub(r'\W', '', n), n) for n in dict.fromkeys(names)]
     if kind in ('fx', 'all'):
-        ids = re.findall(r'^\s*(\w+),', re.search(r'enum FxKind[^{]*\{(.*?)\n    \}', re.sub(r'//.*', '', core('Entities.cs')), re.S).group(1), re.M)
+        ids = re.findall(r'^\s*(\w+),', re.search(r'enum FxKind[^{]*\{(.*?)\n    \}', re.sub(r'//.*', '', core('Match/FxKind.cs')), re.S).group(1), re.M)
         out += ['fx-%s|fx|%s|0.1,0.3' % (i, i) for i in ids]
     return out
 

@@ -563,7 +563,7 @@ namespace Arena
         static void HfAdopt(Player p, HeartFlailRig rig) => rig.Adopt(p.HfMode, p.HfPhase, p.HfT, p.HfSide, p.HfHeld);
 
         /// An ability has the weapon put away (the host's trigger chain in Game.cs never reaches HfTrigger then).
-        internal bool HfPutAway(Player p) => p.SwallowT > 0f || p.WarpT > 0f || p.StunShots > 0 || Seated(p) || Riding(p) || TankOn(p) || RocketOn(p) || FoamOn(p) || ArmOn(p) || BoltOn(p)
+        internal bool HfPutAway(Player p) => p.SwallowT > 0f || p.WarpT > 0f || p.StunShots > 0 || Seated(p) || Riding(p) || TankOn(p) || RocketOn(p) || ArmOn(p) || BoltOn(p)
             || RavagerOn(p) || CatOn(p) || PsOn(p) || ApOn(p) || FpOn(p) || RodentOn(p) || ColOn(p) || GlvOn(p) || ExcOn(p) || SacOn(p) || GolOn(p) || SpOn(p);
 
         // ---- Open Heart and Rupture (Alt, a tap)

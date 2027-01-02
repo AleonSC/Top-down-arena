@@ -1,0 +1,172 @@
+# Combat (Core)
+
+- `Combat.cs`: bullets, collisions, damage to players/enemies, on-hit/on-kill, burn, orbs
+- `Weapons.cs`: fire rate, firing, volleys, range, and what every hold-to-charge weapon shares
+- `MendersBow.cs`, `Game/BowFocusLook.cs`: the Mender's Bow's Focus bar and Focus shot and Scatter, its Alt
+- `Game/BowJawsLook.cs`: the Mender's Bow's jaws, your own, and its arrows of light
+- `Revolver.cs`, `Game/PistolWhipLook.cs`: the Revolver's Fan the Hammer and Pistol Whip · suite `pistolwhip`
+- `Railgun.cs`, `Game/RailBeamLook.cs`: the Soldier DPS's Railgun: hold to charge, let go for an instant beam that ricochets once off an edge, wall or pillar
+- `ConduitWeb3D.cs`: Conduit Web in the 3D view, from Static Shock's lightning: the wall of static bursting out and the curtain it leaves, ripples
+- `StaticShock3D.cs`: Static Shock in the 3D view: lightning with a height of its own, the cone and its circuit from the palms to chests, Overcharge
+- `RailBeam3D.cs`: the Railgun's shot in the 3D view: the charge's accelerator rings, ball, arcs and lifting grit
+- `BurstSmg.cs`: the Healer Soldier's Burst SMG: Stitch's three bursts, the third burst's lift, pop and orb, your own steps · Docs/BurstSmgRework.md · suite `burstsmg`
+- `MagDump.cs`: its Alt, Mag Dump: the press and lunge, the grab, the magazine, the boot, riding a boss and the flip off it, its bot rule
+- `TwinPistols.cs`, `Game/TwinPistolsLook.cs`: the Soldier DPS's Twin Pistols: Juggler on Fire: a turn's eight rounds, the gun it throws up and what that one shoots · Docs/TwinPistolsRework.md · suite `twinpistols`
+- `Downpour.cs`: the Twin Pistols' Alt: the leap, its 24 rounds spread over whoever is under it, `TpPour`, `TpCd`
+- `HiveCenser.cs`, `Game/HiveCenserLook.cs`: the Healer Summoner's Hive Censer: held Fire pours insects from the cursor that settle into swarms which wrap enemies or shell · Docs/HiveCenserRework.md
+- `StaticShock.cs`, `Game/StaticShockLook.cs`: the Healer Elementalist's Static Shock: the held cone, its circuit, the growing shock · suite `staticshock`
+- `Slows.cs`: enemy slows
+- `RunReset.cs`, `Tools/SimTest/Tests/Restart.cs`: `ResetRunLists`, called by `Stop`: clears every per-run list and your own cooldowns · suite `restart`
+- `Abilities.cs`, `Ultimates.cs`, `Mastery.cs`: a press and its cooldown, which ability's file a cast goes to, `EraseEnemyBullets`, ability XP/levels
+- `Overdrive.cs`: Overdrive, a card ability: double fire rate
+- `Blink.cs`: Blink, a card ability
+- `Starburst.cs`: Starburst, a card ability, "Nova" in the code: the spin and its ring of shots
+- `StunGun.cs`: the Warden's Stun Gun ability
+- `RoyalDive.cs`: the Hive Queen's Royal Dive ability
+- `ScytheThrow.cs`: the Twin Reapers' Scythe Throw ability
+- `MeteorCall.cs`: the Colossus's Meteor Call ability
+- `RodCage.cs`: the Storm Herald's Rod Cage ability
+- `Salute.cs`: the Duelist's Salute ability
+- `Swallow.cs`: the Devourer's Swallow ability
+- `Totality.cs`: the Eclipse's Totality ability
+- `BonePrison.cs`: the Lich's Bone Prison ability
+- `Lifeline.cs`: the Healer Soldier's Lifeline ultimate
+- `IceArmor.cs`: the Tank Elementalist's Ice Armor: what the ice soaks, chilling whoever hits you up close, its burst · Docs/IceArmor.md
+- `HealingRain.cs`: the Healer Elementalist's Healing Rain
+- `FlameWall.cs`, `Game/FlameWallLook.cs`: the Tank Elementalist's Flame Wall, Firebreak: a real wall of fire · Docs/FlameWallRework.md
+- `BurningGround.cs`, `Game/BurningGroundLook.cs`: burning ground: Meteor's embers, the Incendiary, Hellfire; a low ring of fire
+- `GlacialTomb.cs`: the Tank Elementalist's Glacial Tomb ultimate
+- `BulletRain.cs`: the DPS Elementalist's Bullet Rain ultimate
+- `GolemWall.cs`: the Tank Summoner's Golem Wall
+- `BatSwarm.cs`: the DPS Summoner's Bat Swarm
+- `AlphaCall.cs`: the DPS Summoner's Alpha Call and its Blood Scent
+- `Legion.cs`: the DPS Summoner's Legion ultimate
+- `ShieldWall.cs`: the Tank Knight's Shield Wall
+- `LeapSlam.cs`: the Tank Knight's Leap Slam
+- `LayOnHands.cs`: the Healer Knight's Lay on Hands
+- `AegisStandard.cs`: the Tank Knight's Aegis Standard: the shield
+- `PilgrimsStandard.cs`: the Healer Knight's Pilgrim's Standard: the healing and revive help
+- `WarStandard.cs`: the DPS Knight's War Standard: `WarFireMult`, `WarDmgMult`
+- `SmokeBomb.cs`: the Tank Ninja's Smoke Bomb
+- `ThousandClones.cs`: the Tank Ninja's Thousand Clones ultimate
+- `HealingDash.cs`: the Healer Ninja's Healing Dash
+- `Substitution.cs`: the Healer Ninja's Substitution
+- `SpiritWard.cs`: the Healer Ninja's Spirit Ward
+- `BlossomStorm.cs`: the Healer Ninja's Blossom Storm ultimate
+- `ShadowStep.cs`: the DPS Ninja's Shadow Step
+- `Vanish.cs`: the DPS Ninja's Vanish
+- `BladeFan.cs`: the DPS Ninja's Blade Fan: the kunai round you
+- `DeathLotus.cs`: the DPS Ninja's Death Lotus ultimate
+- `BloodGift.cs`: the Healer Hemomancer's Blood Gift
+- `Martyr.cs`: the Healer Hemomancer's Martyr ultimate
+- `KineticGrasp.cs`: the Tank Arcanist's Kinetic Grasp: a knot of up to 4
+- `GrandSigil.cs`: the Tank Arcanist's Grand Sigil ultimate
+- `ArcaneTether.cs`: the Healer Arcanist's Arcane Tether
+- `SanctumSigil.cs`: the Healer Arcanist's Sanctum Sigil ultimate
+- `RunicArray.cs`: the DPS Arcanist's Runic Array ultimate
+- `VectorWall.cs`: the Tank Engineer's Vector Wall
+- `Bastion.cs`: the Tank Engineer's Bastion ultimate
+- `MedPylon.cs`: the Healer Engineer's Med Pylon: its heal laser
+- `SafeRoom.cs`: the Healer Engineer's Safe Room ultimate: its numbers
+- `DragPylon.cs`: the DPS Engineer's Drag Pylon
+- `Breach.cs`: the DPS Engineer's Breach ultimate
+- `Sanctum.cs`: the Healer Elementalist's Sanctum ultimate: seven healing pulses from the dome's centre, each ally healed as the ring reaches them
+- `HallowedBlade.cs`: the Healer Knight's Hallowed Blade ultimate once it lands
+- `ChaliceOfLife.cs`, `Game/ChaliceOfLifeLook.cs`: the Healer Knight's fourth ultimate, Chalice of Life: `CastChalice`, `TickChalices`, `DrinkChalice` · suite `chalice`
+- `HolyLanceRain.cs`, `Game/HolyLanceRainLook.cs`: the Healer Knight's third ultimate, Holy Lance Rain: `CastLanceRain`, `TickLanceRain` · suite `lancerain`
+- `Aeroaegis.cs`: the Elementalist tank's Aeroaegis vortex
+- `Game/AeroaegisFxLook.cs`: Aeroaegis in the 3D view: the hurricane, its slabs, held enemies and whipped-back shots · Docs/AeroaegisRework.md
+- `Roar.cs`, `Game/Views/Models/IronLion.cs`: the Tank Soldier's Roar, Iron Lion: `CastRoar`, `TickRoars`/`RoarBlows` · Docs/RoarRework.md
+- `Barrier.cs`, `Tools/Preview/ShotBarrier.cs`: the Tank Soldier's Barrier; Payback: `BarrierHot`, `BarrierPress`, `BarrierGoesOff` · Docs/BarrierRework.md · suite `payback`
+- `Fortress.cs`: the Tank Soldier's Fortress dome
+- `JuggernautSuit.cs`: the Tank Soldier's second ultimate, the Juggernaut Suit: 10 s of armour soaked before health, 25% slower, a taunt
+- `LiteralTank.cs`, `Game/LiteralTankLook.cs`: the Tank Soldier's third ultimate, A Literal Tank: `CastTank`, `TickTanks`, `TickTankGun`, `TankSoak` · suite `literaltank`
+- `TrojanHorse.cs`, `Game/TrojanHorseLook.cs`: the Tank Knight's second ultimate, Trojan Horse: a `ZoneKind.TrojanHorse` zone · suite `trojanhorse`
+- `AttackHelicopter.cs`, `Game/AttackHelicopterLook.cs`, `Game/HeliSoundBank.cs`: the DPS Soldier's second ultimate, the Attack Helicopter: `CastHeli`, `TickHelis`, `EndHeli` · suite `helicopter`
+- `OrbitalLaser.cs`, `Game/OrbitalLaserLook.cs`, `Game/OrbitalSoundBank.cs`: the DPS Soldier's third ultimate, Orbital Laser: `CastOrbital`, `TickOrbitals`, `OrbCentre` · suite `orbital`
+- `RocketDrop.cs`, `Game/RocketDropLook.cs`: the DPS Soldier's fourth ultimate, Rocket Drop: `CastRocketDrop`, `TickRocketDrop`, `Player.RocketT`, `TickRocketGun` · suite `rocketdrop`
+- `FieldHospital.cs`, `Game/FieldHospitalLook.cs`: the Healer Soldier's second ultimate, the Field Hospital: the pick, `CastHospital` and its `ZoneKind.FieldHospital` · suite `hospital`
+- `SupplyDrop.cs`, `Game/SupplyDropLook.cs`: the Healer Soldier's third ultimate, Supply Drop: `CastSupplyDrop`, `TickSupplyDrop` · suite `supplydrop`
+- `ArmorDrop.cs`, `Game/ArmorDropLook.cs`: the Tank Soldier's fourth ultimate, Armor Drop: `CastArmorDrop`, `TickArmorDrop`, `TickVest`, `ArmorSoak` · suite `armordrop`
+- `RescueHounds.cs`: the Healer Soldier's fourth ultimate, Rescue Hounds: `TickHounds` (who helps whom), `TickHound` (one dog), `HoundsHold`, `LocalHaul` · suite `rescuehounds` · Docs/RescueHounds.md
+- `Cauterize.cs`, `Game/CauterizeLook.cs`: Cauterize: fire on a bleeding enemy lands the bleed left at once ×`CauterizeMult`, split bleeder/burner credit
+- `PoisonDart.cs`, `Game/PoisonDartLook.cs`: Poison Dart: `CastPoisonDart` darts the enemy nearest the cursor, the venom, `SpreadVenom` from the kill loop passes it
+- `TacticalVest.cs`: Tactical Vest: `CastTacticalVest` pops `VestDrops` distinct kinds from `VestGadgets` as real floor gadgets on a 50-90 px ring · suite `vest`
+- `GrenadeLauncher.cs`, `Game/GrenadeLauncherLook.cs`: the Tank Soldier's Grenade Launcher: Skipping Stones on Fire, the drum and reload, Danger Close on Alt · Docs/GrenadeLauncherRework.md
+- `DoubleBarrel.cs`, `Game/DoubleBarrelLook.cs`: the Soldier DPS's Double Barrel: one barrel a click, two shells
+- `BothBarrels.cs`, `Game/DoubleBarrelSoundBank.cs`: its Alt, Both Barrels: planted, the cone, the slide back, the cooldown, the bots' use of it
+- `ChainLight.cs`, `Game/ChainSoundBank.cs` (its sounds and the Chain Wheel's): Live Chain, Chain Light's Fire: `TickLiveChain`, `LetGoLiveChain` and `TickLiveRuns`, who is on it in `Player.LiveLinks` · Docs/ChainLightRework.md
+- `ChainWheel.cs`: the Chain Wheel, Chain Light's Alt: three turns that break shots, shove and heal, then the crack
+- `ArcLightning.cs`, `Game/ArcLockLook.cs`, `Game/ArcLockSoundBank.cs` (its sounds; `TickArcLockSounds` plays them, in the look): Arc Lightning's lock-on chain: hold and a shock jumps enemy to enemy in an unseen cone, first the one nearest the cursor
+- `BloodBrawler.cs`, `Game/BloodBrawlerLook.cs`: the DPS Hemomancer's Blood Brawler, the Puppet Fists: Fire lands a seven-move string on the enemy near the cursor · Docs/BloodBrawler.md · suite `bloodbrawler`
+- `BloodBrawlerPuppet.cs`: its Alt, the Puppet Flail; card Puppeteer
+- `Game/BloodBoxer3D.cs`: both in the 3D view: the blood boxer and his hands, each move's poses, the hits, the flail
+- `NeedleSwarm.cs`, `Game/Views/Models/SwarmMoves.cs`: the DPS Hemomancer's Needle Swarm: a ring of needles siphoned for health that shots break · Docs/NeedleSwarm.md
+- `Tools/Preview/ShotSwarmPlay.cs`, `Tools/Preview/swarmclip.sh`: the Needle Swarm through the real game as clips
+- `EmbolusSpears.cs`, `EmbolusMotion.cs`, `Game/EmbolusLook.cs`, `Game/EmbolusFxLook.cs`: the DPS Hemomancer's Embolus Spears: the chain Crosscast, Clot Rain, Pinwheel and the Alt, Great Embolus · Docs/EmbolusSpearsRework.md · suite `embolus`
+- `Stonespear.cs`, `Game/StonespearLook.cs`: the Elementalist DPS's Stonespear: Fire slams, then throws the risen spear nearest the cursor
+- `FrostLance.cs`, `Game/FrostLanceLook.cs`: the Tank Elementalist's Frost Lance chain: Fire's four steps: Shiver Crescent, Backhand Rime, Crystal Row, Shatterquake · Docs/FrostLanceRework.md
+- `Winterfall.cs`, `Game/WinterfallLook.cs`: its Alt: hurled at the cursor and called back
+- `WindClash.cs`, `WindClashMotion.cs`, `Game/WindClashLook.cs`, `Game/Views/Models/WindClashMoves.cs`, `Game/Views/Models/WindClashWind.cs`: the Tank Elementalist's Wind Clash: two stances, Gust's close chain and Whirl's medium areas · Docs/WindClashRework.md
+- `WyvernStaff.cs`, `Game/WyvernStaffLook.cs`: the Tank Summoner's Wyvern Staff: the gale, Fire held streams fire at the cursor while Cinder lasts, Alt is the Wyrm Slam
+- `HoneybeeStaff.cs`, `Game/HoneybeeLook.cs`: the Summoner DPS's Honeybee Staff: a click hatches two bees at the cursor, off your honey they bounce golden, sting once · Docs/HoneybeeRework.md · suite `honeybee`
+- `Game/NunchakuSoundBank.cs`: the Nunchaku's sounds: one a step, timed to its hits, `NunHit` from `LandSwing`, `NunGuard`, `NunSwat`, `NunVolley`
+- `Game/NodachiSoundBank.cs`: the Nodachi's sounds: one per step built from `NodachiMotion`'s timings so each whoosh lands with its edge
+- `Game/StonespearSoundBank.cs`: the Stonespear's sounds, the Basalt set of `Docs/Mockups/stonespear-sounds.html`
+- `Game/MeleeWeaponSoundBank.cs`: the melee weapons' own swings and cues, replacing the shared `SwingLight`/`SwingHeavy` and borrowed cues · Docs/WeaponSounds.md
+- `Game/ThrowWeaponSoundBank.cs`: the thrown weapons' and Summoner staffs' own sounds, replacing the shared `Throw`/`Summon` cues · Docs/WeaponSounds.md
+- `Game/FanSoundBank.cs`: the Spirit Fan's sounds: the draw, lift, leap and downburst, the Great Fan growing and sweeping
+- `Game/LeechSoundBank.cs`: the Leech Tendrils' sounds: the lash, the bite, a slam, the drive, the great leech's lunge, gulps and spit
+- `Game/VeinSoundBank.cs`: the Vein Tether's sounds: the heartbeat and the burst
+- `Game/SanguineSoundBank.cs`: the Sanguine Orb's sounds: the serve, return, smack, bounces and burst, the Crimson Maw and its clot
+- `Game/SpellWeaponSoundBank.cs`: the spell weapons' own casts, replacing the shared `SpellArcane`/`SpellZap`/`SpellFire`/`SpellFrost` and borrowed ability cues · Docs/WeaponSounds.md
+- `Game/GunWeaponSoundBank.cs`: the guns' own shots, replacing shared gunshots and borrowed cues · Docs/WeaponSounds.md
+- `Game/CompanionSoundBank.cs`: each weapon companion's arrival sound, played by the host as it appears
+- `Game/SoldierAbilitySoundBank.cs`: the Soldier's ability and ultimate sounds · Docs/AbilitySounds.md
+- `Game/HealerSoldierSoundBank.cs`: the sounds of the Healer Soldier's Mend Pulse, Deployable Medkit and Adrenaline Shot
+- `Game/KnightAbilitySoundBank.cs`: the Knight's ability and ultimate sounds · Docs/AbilitySounds.md
+- `Game/ElementalistAbilitySoundBank.cs`: the Elementalist's ability and ultimate sounds · Docs/AbilitySounds.md
+- `Game/SummonerAbilitySoundBank.cs`: the Summoner's ability and ultimate sounds · Docs/AbilitySounds.md
+- `Game/HemomancerAbilitySoundBank.cs`: the Hemomancer's ability and ultimate sounds · Docs/AbilitySounds.md
+- `Game/NinjaAbilitySoundBank.cs`: the Ninja's ability and ultimate sounds · Docs/AbilitySounds.md
+- `Game/ArcanistAbilitySoundBank.cs`: the Arcanist's and the Engineer's, and the card-only abilities' ability and ultimate sounds · Docs/AbilitySounds.md
+- `Stampede.cs`, `Game/StampedeLook.cs`: Stampede: one `ZoneKind.Stampede` zone; `TickStampede` tramples once per charge, shoves non-heavy enemies ahead
+- `Claymore.cs`, `Game/ClaymoreLook.cs`: Claymore, the DPS Soldier's 3rd choice: `CastClaymore` plants a `ZoneKind.Claymore` at the cursor facing away, `TickClaymore` · suite `claymore`
+- `LandShark.cs`, `Game/LandSharkLook.cs`: Land Shark: one `ZoneKind.LandShark` zone · suite `landshark`
+- `MendingWeb.cs`, `Game/MendingWebLook.cs`, `Tools/Preview/ShotMendingWeb.cs`: Mending Web, the Healer Summoner's 1st choice: the pick, the wall snap and pair rules, `CastWeb`
+- `OctopusFamiliar.cs`, `Game/OctopusFamiliarLook.cs`, `Tools/Preview/ShotOctopus.cs`: Octopus Familiar: the pick, `CastOctopus`, `TickOctopus`, its health through `HasHealth`/`HurtGuard`, `OctoGone`/`OctoBurst` · suite `octopus`
+- `FlashFire.cs`, `Game/FlashFireLook.cs`: Flash Fire, the DPS Elementalist's third ultimate: `CastFlashFire` at your feet, `TickFlashFires`: the 0.5 s kindle
+- `RockGloves.cs`, `Game/RockGlovesLook.cs`: Rock Gloves, the DPS Elementalist's fourth ultimate: `CastRockGloves`, replicated `Player.GlvT`/`GlvAge`/`GlvPunch`
+- `IceShards.cs`, `Game/IceShardSpinLook.cs`, `Game/IceSpinSoundBank.cs`: Ice Shards' held Alt, the Shard Spin: `TickShardSpin` cuts and chills every enemy touching the ring each `SpinTick`
+- `RodentMinigun.cs`, `Game/RodentMinigunLook.cs`, `Game/RodentSoundBank.cs`: Rodent Minigun, the DPS Summoner's second ultimate: `CastRodentMinigun`, `TickRodentMinigun` · suite `rodent`
+- `ForbiddenPath.cs`, `Game/ForbiddenPathLook.cs`, `Tools/Preview/ShotForbiddenPath.cs`: Forbidden Path, the DPS Ninja's second ultimate: `CastForbiddenPath`, `TickForbiddenPath`, `FpTrigger` from the fire branch · suite `forbidden`
+- `AstralProjection.cs`, `Game/AstralProjectionLook.cs`, `Tools/Preview/ShotAstral.cs`: Astral Projection, the Healer Ninja's second ultimate: `CastAstral`, `TickAstral`, `AstralTrigger` · suite `astral`
+- `ShadowCloneMedics.cs`, `Game/ShadowCloneMedicsLook.cs`, `Tools/Preview/ShotCloneMedics.cs`: Shadow Clone Medics, the Healer Ninja's fourth ultimate: `CastCloneMedics`, `TickCloneMedic`, `CloneMedicStops`, `CloneMedicGone` · suite `clonemedics`
+- `Heartbeat.cs`, `Game/HeartbeatLook.cs`, `Tools/Preview/ShotHeartbeat.cs`: Heartbeat, the Healer Hemomancer's second ultimate: `CastHeartbeat`, `TickHeartbeat`, `EndHeartbeat` · suite `heartbeat`
+- `BloodGarden.cs`, `Game/BloodGardenLook.cs`, `Tools/Preview/ShotBloodGarden.cs`: Blood Garden, the Healer Hemomancer's fourth ultimate: `CastGarden`, `TickSapling`, `SaplingBurst` · suite `garden`
+- `HeartOfTheSwarm.cs`, `Game/HeartOfTheSwarmLook.cs`, `Tools/Preview/ShotSwarmHeart.cs`: Heart of the Swarm, the Healer Hemomancer's third ultimate: `CastSwarmHeart`, `TickSwarmHeart`, `SwarmHeartBeat`, `EndSwarmHeart` · suite `swarmheart`
+- `StaticBubble.cs`, `Game/StaticBubbleLook.cs`, `Tools/Preview/ShotStaticBubble.cs`: Static Bubble, the Healer Elementalist's second ultimate: `CastStaticBubble`, `TickStaticBubble`, `EndStaticBubble` · suite `staticbubble`
+- `ConduitWeb.cs`, `Game/ConduitWebLook.cs`, `Tools/Preview/ShotConduitWeb.cs`: Conduit Web, the Healer Elementalist's fourth ultimate: `CastConduitWeb`, `TickConduitWeb`, `EndConduitWeb` · suite `conduitweb`
+- `EyeOfCalm.cs`, `Game/EyeOfCalmLook.cs`, `Tools/Preview/ShotEyeOfCalm.cs`: Eye of Calm, the Healer Elementalist's third ultimate: `CastEye`, `TickEye`, `EndEye` · suite `eyeofcalm`
+- `HoneyRaid.cs`, `Game/HoneyRaidLook.cs`, `Tools/Preview/ShotHoneyRaid.cs`: Honey Raid, the Healer Summoner's second ultimate: one `ZoneKind.HoneyRaid` zone · suite `honeyraid`
+- `TortoiseOracle.cs`, `Game/TortoiseOracleLook.cs`, `Tools/Preview/ShotTortoiseOracle.cs`: Tortoise Oracle, the Healer Summoner's third ultimate: one `ZoneKind.TortoiseOracle` zone · suite `oracle`
+- `SleepyCat.cs`, `Game/SleepyCatLook.cs`, `Game/SleepyCatSoundBank.cs`, `Tools/Preview/ShotSleepyCat.cs`: Sleepy Cat, the Healer Summoner's fourth ultimate: one `ZoneKind.SleepyCat` zone · suite `sleepycat`
+- `BloodRavager.cs`, `Game/BloodWidowLook.cs`, `Game/BloodRavagerLook.cs`: Blood Ravager, the DPS Hemomancer's second ultimate: `RavagerGait`, `CastRavager`, `TickRavager`, `HostRavagerLash` · Docs/BloodRavagerRework.md · suite `ravager`
+- `BloodBoil.cs`, `Game/BloodBoilLook.cs`: Blood Boil, the DPS Hemomancer's third ultimate: `CastBoil`, `TickBoil`, `EndBoil`, replicated `Player.BoilT`/`BoilLen` · suite `boil`
+- `MammothFall.cs`, `Game/MammothFallLook.cs`: Mammoth Fall, the DPS Summoner's third ultimate: one `ZoneKind.MammothFall` zone · suite `mammoth`
+- `BroodQueen.cs`, `Game/BroodQueenLook.cs`: Brood Queen, the DPS Summoner's fourth ultimate: the queen is a `MinionKind.BroodQueen` minion and her `MinionKind.Broodling`s · suite `broodqueen`
+- `ForcePact.cs`, `Game/ForcePactLook.cs`: Force Pact: binds the enemy nearest the cursor, the thrall, the pact slots
+- `Daze.cs`: close-in hits daze enemies: no shooting, specials or contact for a split second
+- `Launch.cs`, `Game/LaunchLook.cs`: launching: a heavy move throws an enemy up: stunned, no touch damage, every player's hits +25%, a rest after landing · Docs/Height.md · suite `launch`
+- `MeleeHit.cs`: one feel for every melee hit: the shove by the weapon's size and `MeleeImpact` for hits outside the swing system
+- `Parry.cs`, `Stun.cs`, `Knock.cs`, `AirCannon.cs` (the Air Cannon's blast and its Alt Undertow: `RepelGain`, `HostRepelPull` over `Msg.WeaponDash` `WeaponAlt.PullOn`/`WeaponAlt.PullOff`, `TickAirCannon`, replicated `Player.RepelMeter`/`RepelPull`): parry shield, stun, knockback slides, air cannon
+- `OfferSpecs.cs`: `OfferKind`; what each place offers: `CardKinds` flags, `OfferSpec`, `Offers` · Docs/CardKinds.md
+- `WeaponMods.cs`: the weapon mod cards and what each does per weapon kind, per-weapon overrides, `Off`, `ApplyFor`, `DescFor`
+- `Tools/SimTest/Tests/CardKinds.cs`: suite `cardkinds`: card kinds and sources: weapon mods only from the Arms Dealer and chests · Docs/CardKinds.md
+- `Upgrades.cs`, `StatSheet.cs`, `BuildPower.cs`: upgrade cards and ability registry, stat panel numbers, boss health scaling
+- `KeyText.cs`: the bound keys; `Fill` swaps "Alt" in weapon, ability and upgrade descriptions for the bound key
+- `Game/FrostSoundBank.cs`: The Frost Lance's sounds, sent by the host with the effects
+- `Game/HallowedBladeLook.cs`: Hallowed Blade in look B, "Pillar of Light": a sword of light drops down a thin beam, lands
+- `Game/LitTankSoundBank.cs`: A Literal Tank's sounds: LitTankEngine a seamless one-second loop: a diesel chugging
+- `Game/ParryLook.cs`: A perfect parry, the same for every character in its own colour: the shield's whole arc flashes white
+- `Game/ParrySoundBank.cs`: A perfect parry's sound: a bright two-note ping as the shield takes the shot, a glassy shimmer over it

@@ -122,7 +122,6 @@ namespace Arena
             DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 
             DrawJuiceFloor();  // scorch marks and shot trails (Juice.cs)
-            DrawFrostNovaGround();  // Frost Nova's frosted ground, under everything (FrostNovaLook.cs)
             DrawLighting(t);  // shots, blasts and fire lighting the floor, their shadows cast (LightingLook.cs)
             FlBegin(t);       // and, in the 3D view, the figures (Views/Models/FigureLight.cs)
             BlurFromHere();  // a launch's blur smears what's drawn from here on, not the floor (LaunchBlur.cs)
@@ -228,6 +227,7 @@ namespace Arena
                 {
                     DrawRepelPull(p);  // AirCannonLook.cs: the Undertow's current and meter
                     DrawRepelMeter(p);
+                    DrawAirCharge(p, t);  // Views/Models/AirCannonMoves.cs
                 }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Greatsword)
@@ -408,7 +408,6 @@ namespace Arena
                 DrawZone(z, t);
                 PvTallEnd();
             }
-            DrawHazardFoam(t);  // Hazard Foam's lumps, all together so they merge (HazardFoamLook.cs)
             DrawHiveFloor(t);  // the Hive Censer's refill rings and reach; its insects fly here (HiveCenserLook.cs)
             foreach (var h in game.Hazards.Values)
                 DrawHazard(h, t);
@@ -681,7 +680,6 @@ namespace Arena
             EfZone(p.Disp);
             DrawSoldierCallingUnder(p, t);  // the Nano Sprayer's mist, the Lifeline Tether's beam, Defib pips (SoldierCallingsLook.cs)
             EfEnd();
-            DrawFoamAura(p, t);    // Hazard Foam's time ring, tank bar and where your foam lands (HazardFoamLook.cs)
             EfZone(p.Disp);
             DrawRodAura(p, t);     // Lightning Rod's charge (LightningRodLook.cs)
             EfEnd();
