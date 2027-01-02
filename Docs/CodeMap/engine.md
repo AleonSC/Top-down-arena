@@ -141,7 +141,9 @@
 - `Pause.cs`, `DevTools.cs`, `Showcase.cs`: pause sync, F1 dev tools, lobby loadout preview game · suite `skipboss`
 - `Game/ShowcaseDeck.cs`: the loadout preview window: a stage over a strip of four live loops
 - `DevSpawners.cs`: dev spawners: `DevSpawner` pads that bring in one enemy type every few seconds while a wave is on, up to a cap alive · suite `spawners`
-- `Flood.cs`, `Game/FloodLook.cs`, `Game/FloodSoundBank.cs` (`Sfx.FloodCast`/`FloodLap`/`FloodDrain`, played from the pool's clock by `UpdateFloodSound`, never sent; `Tools/SoundCheck/render.sh Flood`): Flood, the Tank Elementalist's 4th choice: the stamp
+- `Flood.cs`, `Game/FloodLook.cs`, `Game/FloodSoundBank.cs`: Flood, the Tank Elementalist's 4th 1st ability: the Wellspring · Docs/FloodRework.md
+- `Game/FloodSpringLook.cs`: Flood in the 3D view: the cracks, the floor thrown up, the jets, springs and water
+- `Tools/Preview/ShotFloodMock.cs`, `Tools/Preview/floodmock.sh`: MOCKUP: the Flood look that wasn't picked · Docs/FloodRework.md
 - `GaleWall.cs`, `Game/GaleWallLook.cs`, `Game/GaleWall3D.cs`: the Elementalist DPS's Gale Wall: the lens, `GaleStops` from the enemy-bullet loop in `Combat.cs`
 - `SanctumGlass.cs`, `Game/SanctumGlassLook.cs`: the Healer Knight's Sanctum Glass: the flat stained-glass pane, `GlassStops` from the enemy-bullet loop in `Combat.cs`
 - `AimPick.cs`, `Game/AimPickLook.cs`, `Tools/Preview/ShotAimPick.cs`, `Tools/SimTest/Tests/AimPick.cs`: the aim pick: a placed / targeted / dash ability's key brings up a ghost, Fire casts at the cursor, the key again · suite `aimpick`

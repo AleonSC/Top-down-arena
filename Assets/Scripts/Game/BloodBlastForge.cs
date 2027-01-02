@@ -9,8 +9,18 @@ namespace Arena
     /// the arena itself. `glow`: the additive pass.
     public partial class ArenaApp
     {
-        static readonly Rgba VbBlack = new Rgba(0f, 0f, 0f), VbDeep = new Rgba(0.2f, 0f, 0.035f), VbMid = new Rgba(0.8f, 0.03f, 0.1f), VbHot = new Rgba(1f, 0.26f, 0.28f),
+        static readonly Rgba VbBlack = new Rgba(0f, 0f, 0f);
+        static Rgba VbDeep = new Rgba(0.2f, 0f, 0.035f), VbMid = new Rgba(0.8f, 0.03f, 0.1f), VbHot = new Rgba(1f, 0.26f, 0.28f),
             VbPale = new Rgba(1f, 0.8f, 0.8f), VbFloorC = new Rgba(0.36f, 0.01f, 0.055f), VbGlowC = new Rgba(1f, 0.1f, 0.14f);
+        static readonly Rgba[] VbBlood = { VbDeep, VbMid, VbHot, VbPale, VbFloorC, VbGlowC },
+            VbWet = { new Rgba(0.01f, 0.12f, 0.21f), new Rgba(0.2f, 0.68f, 0.84f), new Rgba(0.38f, 0.86f, 0.96f), new Rgba(0.93f, 1f, 1f), new Rgba(0.02f, 0.17f, 0.27f), new Rgba(0.25f, 0.75f, 1f) };
+
+        /// All of it in water from here on (Flood: FloodSpringLook.cs), till it's dyed back.
+        static void VbDye(bool water)
+        {
+            var c = water ? VbWet : VbBlood;
+            VbDeep = c[0]; VbMid = c[1]; VbHot = c[2]; VbPale = c[3]; VbFloorC = c[4]; VbGlowC = c[5];
+        }
 
         struct VbFrame
         {
