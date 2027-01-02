@@ -215,6 +215,7 @@ fails when a model has none or has one from another build (each holds the checks
 - **The script is the original.** Building again replaces the .blend: bring what the owner changed in one by hand into the script first, then build.
 - **In the file:** the finest level, an object a group, its colours as the script gives them (`Colour`, without the baked shading), `bend` the weight of what bends. What stands
   together is in its place; the parts a pose places (arms, feet, a weapon's pieces) are set out beside it. Its `Read me` text says so too.
+- **Colours read from the game's code** (`look` in `ability_kit.py`): one that a rework takes out of the code goes into its `_GONE` table, or the model can't be built again.
 - None for a try-out in another folder or with `QUICK=1`; `BLENDS=<folder>` puts them in that folder. The bosses' moves have none kept (`BLEND=<file>` saves one), nor have
   the arenas (`ArenaKit/`). The Warden's men are the other way round: their `.blend` in `Tools/Blender/` is the original (Docs/Models3D.md, "Made in Blender").
 

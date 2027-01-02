@@ -40,6 +40,7 @@
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
+#        Tools/Blender/build.sh mystery_door             (the mystery door: MysteryVault)
 # The first run installs Blender into Tools/Blender/.venv (1 GB, not in git; BVENV=<folder> elsewhere). Blender 5.3 needs Python 3.13.
 set -e
 cd "$(dirname "$0")"
@@ -62,7 +63,7 @@ case "$1" in
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;
-  beasts|herd|wilds|stones|relics|engines|spirits|creatures|bots|familiars|traps) "$V/bin/python" "$1.py" "$out" "${@:2}" ;;  # (ability_kit.py)
+  beasts|herd|wilds|stones|relics|engines|spirits|creatures|bots|familiars|traps|mystery_door) "$V/bin/python" "$1.py" "$out" "${@:2}" ;;  # (ability_kit.py)
   zombies) "$V/bin/pip" install -q scikit-image scipy; "$V/bin/python" zombies.py "$out" "${@:2}" ;;
   cellblock|comb|cathedral|opera|sunmoon|basalt|graveyard|horizon|stormcoast|throat) "$V/bin/pip" install -q pillow scikit-image scipy OpenEXR; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;

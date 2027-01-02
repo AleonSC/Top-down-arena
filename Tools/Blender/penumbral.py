@@ -229,8 +229,8 @@ def nova():
             for u in U: a = a0 + l * u; z = z0 + 2.2 * math.sin(4.2 * u + i); h = math.sqrt(max(1, r * r - z * z)); P.append(np.array([h * math.cos(a), h * math.sin(a), z]) * 1.012)
             q.add(tube(P, w * np.sin(pi * np.clip(0.04 + 0.95 * U ** 0.8, 0, 1)) + 0.04, on(LT if i % 2 else ORANGE, 0.6), 5, up=(0.01, 0, 1), flat=0.55))
         if best(): q.add(*[tube([touch(T, (40, s * y, z), (0, s * y * 0.8, z))[0] + (0.05, 0, 0) for y, z in ((9.4, 1.6), (9.9, -0.6), (9.1, -3.2))], [0.08, 0.34, 0.08], on(RUST, 1.2), 4) for s in (-1, 1)])
-        q.t = T; return q
-    s0 = star(); T = s0.t; at = lambda y, z, o=0.2: touch(T, (60, y, z), (0, y, z))[0] + np.array([o, 0, 0])
+        q.skin = T; return q
+    s0 = star(); T = s0.skin; at = lambda y, z, o=0.2: touch(T, (60, y, z), (0, y, z))[0] + np.array([o, 0, 0])
     def spike():
         q = Part(); q.add(spar(-2.6, 8.0, 3.9, 3.7, ORANGE.mix(LT, 0.35), ORANGE.mix(RUST, 0.2), at=0.24, foot=0.96))
         if not far(): q.add(lathe([(-2.4, 5.0), (-0.8, 4.9), (0.1, 4.0), (-0.2, 2.8)], GOLDDK.mix(RUST, 0.3), 14, False, False))
