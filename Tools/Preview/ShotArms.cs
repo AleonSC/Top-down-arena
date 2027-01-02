@@ -3,6 +3,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // body it belongs to (Game/Views/Models/HeroArms.cs). A line a weapon and part: the deepest any arm was inside (model units; an arm is 3 thick), how many frames it was more than
 // 1.5 in, the worst frame, the furthest an elbow jumped in one frame past what its hand did, and for melee how many frames the line through what a hand holds (12 back, 24 on) was in the body.
 // ARMSHOW=<from>,<to>,<every>: those frames of the (one) weapon as they go to the graphics card. ARMPART=<rest|fire|alt|both|walk>: only that part. ARMZOOM (3).
+// ARMCAST=<AbilityId>: that ability's own move instead, cast with the weapon in hand.
 static partial class Shot {
   /// In the hips' own frame: ahead, to its right, up.
   static string ArmV(ArenaApp.WpBody b, Vector3 p) { p -= b.Hips.O; return string.Format("({0:0.0} {1:0.0} {2:0.0})", Vector3.Dot(p, b.Hips.X), Vector3.Dot(p, b.Hips.Y), Vector3.Dot(p, b.Hips.Z)); }
@@ -13,9 +14,10 @@ static partial class Shot {
     float zoom = float.Parse(Environment.GetEnvironmentVariable("ARMZOOM") ?? "3", System.Globalization.CultureInfo.InvariantCulture); var only = Environment.GetEnvironmentVariable("ARMPART");
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false; var spawn = typeof(Game).GetMethod("SpawnEnemyAt", inst);
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(640f, 360f, 0f); V2 home = new V2(700f, 450f); bool log = Environment.GetEnvironmentVariable("ARMLOG") != null;
-    foreach (var id in env.Split('+')) foreach (var part in new[] { "rest", "fire", "alt", "both", "walk" }) {
+    var cast = (AbilityId)Enum.Parse(typeof(AbilityId), Environment.GetEnvironmentVariable("ARMCAST") ?? "None", true);
+    foreach (var id in env.Split('+')) foreach (var part in cast != AbilityId.None ? new[] { "cast" } : new[] { "rest", "fire", "alt", "both", "walk" }) {
       if (only != null && only != part) continue;
-      var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), id, true)); int frames = part == "rest" ? 60 : part == "walk" ? 120 : 300;
+      var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), id, true)); int frames = part == "rest" ? 60 : part == "walk" || part == "cast" ? 120 : 300;
       g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
       g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
       foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(-4000f, 820f);
@@ -42,6 +44,7 @@ static partial class Shot {
         int t = i; bool fire = (part == "fire" && t >= 0 || part == "both" && t >= 50) && t < 270 && (w.Melee || t % 40 < 32), alt = part == "alt" && (t % 100 >= 5 && t % 100 < 30) || part == "both" && t >= 5 && t < 9;
         g.State = MatchState.Fighting; me.InvulnT = 0f; me.Hp = me.MaxHp;
         HostInput = () => new PlayerInput { AimAt = me.Pos + new V2(110f, 0f), Fire = fire, WeaponAction = alt, Move = part == "walk" && t >= 0 ? V2.FromAngle(t / 30 * 1.57f) : V2.Zero };
+        if (part == "cast" && t == 0) g.Effects.Add(new Effect { Kind = FxKind.Callout, Pos = me.Pos, Pos2 = new V2(me.Id, (float)cast), Color = new Rgba(1f, 1f, 1f), Dur = Game.CalloutTime });
         Step(host); if (part != "walk") me.Pos += (home - me.Pos) * 0.04f; me.Disp = me.Pos; me.Flash = 0f;
         foreach (var k in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[k])) g.Enemies.Remove(k);
         foreach (var e in foes.Keys) { e.Hp = e.MaxHp; e.FireT = 99f; e.Pos += (foes[e] - e.Pos) * 0.06f; } g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();

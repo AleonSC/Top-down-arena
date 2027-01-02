@@ -3,6 +3,7 @@
 #   Tools/Preview/arms.sh [<WeaponId> ...]                                 -> a line a weapon and part, the worst first
 #   ARMSHOW=<from>,<to>,<every> ARMPART=fire Tools/Preview/arms.sh <WeaponId>  -> out/arms-<WeaponId>.png: those frames side by side (CROP=<w>x<h>, default 300x320)
 # Over 1.5 in for more than a few frames shows; a jump over 10 is an elbow that snaps (Docs/BlenderModels.md, "Arms and the body"). All 95 weapons: about 2 to 3 minutes.
+#   ARMCAST=<AbilityId> Tools/Preview/arms.sh <WeaponId> ...               -> that ability's move, cast with those weapons in hand
 # Env: JOBS (4), ARMLOG=1 (every arm of every frame), ARMZOOM.
 cd "$(dirname "$0")"; export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1
 shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="arms.$$.exe"; trap "rm -f '$PWD/out/arms.$$.'*" EXIT

@@ -108,7 +108,6 @@ namespace Arena
         GuardiansOath,
         GustGate,
         HallowedBlade,
-        HazardFoam,  // the Healer Soldier's fourth ultimate (HazardFoam.cs), key 3 of the lobby's Ultimate row
         HealingDash,
         HealingRain,
         Heartbeat,  // the Healer Hemomancer's second ultimate (Heartbeat.cs), key 1 of the lobby's Ultimate row
@@ -150,6 +149,7 @@ namespace Arena
         PoisonDart,
         Possess,
         PressurePointPress,  // the Healer Ninja's third ultimate (PressurePointPress.cs), key 2 of the lobby's Ultimate row
+        RescueHounds,  // the Healer Soldier's fourth ultimate (RescueHounds.cs), key 3 of the lobby's Ultimate row
         Roar,
         RocketDrop,  // the DPS Soldier's fourth ultimate (RocketDrop.cs), key 3 of the lobby's Ultimate row
         RockGloves,  // the DPS Elementalist's fourth ultimate (RockGloves.cs), key 3 of the lobby's Ultimate row
@@ -557,7 +557,7 @@ namespace Arena
             Game.ChaliceUltimates,  // (on its own line, as below)
             Game.LateBossAbilities,  // the last six bosses' legendary abilities (LateLoot.cs)
             Game.OracleUltimates, Game.CatUltimates, Game.DomainUltimates,  // (on its own line, so parallel sessions appending to the line below don't clash)
-            Game.UltimateAbilities, Game.WardenAbilities, Game.QueenAbilities, Game.ReaperAbilities, Game.SecondUltimates, Game.DogmaUltimates, Game.TankUltimates, Game.ColossusUltimates, Game.VortexUltimates, Game.BoltUltimates, Game.SpiritUltimates, Game.SupplyUltimates, Game.ArmorUltimates, Game.RocketUltimates, Game.OrbitalUltimates, Game.FireUltimates, Game.GloveUltimates, Game.RodentUltimates, Game.MammothUltimates, Game.BroodQueenUltimates, Game.TuskerUltimates, Game.HoneyUltimates, Game.RavagerUltimates, Game.BoilUltimates, Game.BallistaUltimates, Game.ExcaliburUltimates, Game.FpUltimates, Game.CraneUltimates, Game.AstralUltimates, Game.ArmUltimates, Game.StaticBubbleUltimates, Game.EyeUltimates, Game.ConduitUltimates, Game.HorseUltimates, Game.GolemUltimates, Game.SacrificeUltimates, Game.HeartbeatUltimates, Game.SwarmHeartUltimates, Game.BannerUltimates, Game.LanceRainUltimates, Game.GongUltimates, Game.PressUltimates, Game.FoamUltimates, Game.RitualUltimates));  // the classes' own, then the shared and boss-loot ones
+            Game.UltimateAbilities, Game.WardenAbilities, Game.QueenAbilities, Game.ReaperAbilities, Game.SecondUltimates, Game.DogmaUltimates, Game.TankUltimates, Game.ColossusUltimates, Game.VortexUltimates, Game.BoltUltimates, Game.SpiritUltimates, Game.SupplyUltimates, Game.ArmorUltimates, Game.RocketUltimates, Game.OrbitalUltimates, Game.FireUltimates, Game.GloveUltimates, Game.RodentUltimates, Game.MammothUltimates, Game.BroodQueenUltimates, Game.TuskerUltimates, Game.HoneyUltimates, Game.RavagerUltimates, Game.BoilUltimates, Game.BallistaUltimates, Game.ExcaliburUltimates, Game.FpUltimates, Game.CraneUltimates, Game.AstralUltimates, Game.ArmUltimates, Game.StaticBubbleUltimates, Game.EyeUltimates, Game.ConduitUltimates, Game.HorseUltimates, Game.GolemUltimates, Game.SacrificeUltimates, Game.HeartbeatUltimates, Game.SwarmHeartUltimates, Game.BannerUltimates, Game.LanceRainUltimates, Game.GongUltimates, Game.PressUltimates, Game.HoundUltimates, Game.RitualUltimates));  // the classes' own, then the shared and boss-loot ones
 
         static readonly HashSet<int> spaceGaps = new HashSet<int>(), ultGaps = new HashSet<int>();  // (before the tables: LobbyTable fills them)
 

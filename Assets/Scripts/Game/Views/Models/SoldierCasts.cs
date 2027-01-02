@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The 3D Soldier's body moves for the abilities it doesn't throw or call in (Docs/SoldierAnims3D.md), as the owner picked. A move (SdMove) is a pose for
     /// the whole body at each of its times, in the figure's units: the free left hand, the gun in the right hand (from its shoulder), the chest, the head
-    /// and the feet. It begins with the cast's callout, as the throws and calls do (SoldierPose3D.cs). Also Hazard Foam's sprayer and what the hand holds.
+    /// and the feet. It begins with the cast's callout, as the throws and calls do (SoldierPose3D.cs). Also what the hand holds.
     public partial class ArenaApp
     {
         enum SdProp { None, Syringe, Mine, Dart }
@@ -84,6 +84,10 @@ namespace Arena
             // the gun crosswise in both hands, shoved into them; it skids to a stop
             [AbilityId.Bulldoze] = SdStep(Sg(Sk(0f, 0f, 0.4f, 4f, -0.1f, 20f, -9f, 24f, -1f, 0f), 13f, 1f, -8f, -1.4f, 0.05f, 1f), Sg(Sk(0.05f, 0f, 0.5f, 5f, -0.2f, 20f, -9f, 24f, -1f, 0f), 19f, 1f, -6f, -1.45f, 0.05f, 1f), Sg(Sk(0.32f, 0f, 0.5f, 5f, -0.2f, 20f, -9f, 24f, -1f, 0f), 19f, 1f, -6f, -1.45f, 0.05f, 1f),
                 Sg(Sk(0.42f, 0f, 0.1f, 5f, 0f, 20f, -9f, 24f, -1f, 1f), 23f, 0f, -2f, -1.45f, 0.15f, 1f), Sg(Sk(0.56f, 0f, -0.08f, 3.5f, 0f, 20f, -9f, 24f, -1f, 1f, 0f, 0f, 2f), 15f, 0f, -9f, -1.3f, 0.2f, 1f), Sg(Sk(0.85f, 0.1f, 0.03f, 0.8f, 0f, 12f, -6f, 23f, -1f, 0f), 9f, -2f, -11f, -1f, 0f, 1f)),
+            // two fingers to the lips, chest full, and the whistle blown; then the arm thrown out: get them (Views/Models/RescueHoundsLook.cs)
+            [AbilityId.RescueHounds] = SdStep(Sk(0f, 0f, 0f, 1f, 0f, 12f, -8f, 28f), Sk(0.1f, -0.1f, -0.1f, 0.6f, -0.1f, 11.5f, -4f, 41f), Sk(0.2f, -0.12f, -0.16f, 0.2f, -0.22f, 11.5f, -3.4f, 42f),
+                Sk(0.28f, 0.05f, 0.14f, 1.8f, 0.05f, 12.5f, -3.4f, 41f), Sk(0.52f, 0.05f, 0.12f, 1.8f, 0.02f, 12.5f, -3.4f, 41f), Sk(0.64f, -0.35f, -0.08f, 1f, 0f, 2f, -19f, 46f, 1f),
+                Sk(0.78f, 0.55f, 0.2f, 3f, 0f, 29f, -6f, 37f, 1f), Sk(1.02f, 0.5f, 0.18f, 2.8f, 0f, 28f, -6f, 36f, 1f), Sk(1.1f, 0.1f, 0.03f, 0.6f, 0f, 12f, -6f, 24f, -1f, 0f)),
             // the gun's butt on the floor, the other palm out: halt
             [AbilityId.Fortress] = SdWide(Sg(Sk(0f, 0f, -0.05f, 0f, -0.05f, 10f, -10f, 28f), 8f, 1f, 3f, 0.05f, 1.5f), Sg(Sk(0.06f, 0f, -0.06f, 0f, -0.05f, 10f, -10f, 28f), 8f, 1f, 5f, 0.05f, 1.5f), Sg(Sk(0.15f, 0.1f, 0.12f, 3f, 0f, 14f, -10f, 30f, 1f), 9f, 3f, -11.5f, 0.05f, 1.5f),
                 Sg(Sk(0.26f, 0.3f, 0.02f, 1.2f, -0.04f, 27f, -9f, 34f, 1f), 9f, 3f, -14.5f, 0.05f, 1.5f), Sg(Sk(0.95f, 0.3f, 0.02f, 1.2f, -0.04f, 27f, -9f, 34f, 1f), 9f, 3f, -14.5f, 0.05f, 1.5f), Sk(1.25f, 0.1f, 0.03f, 0.6f, 0f, 12f, -6f, 23f, -1f, 0f)),
@@ -155,56 +159,6 @@ namespace Arena
             q.R = SdShoulder(q, role, 1) + Vector3.Lerp(a.R, b.R, k);
             q.Pitch = Mathf.Max(q.Pitch, -Mathf.Asin(Mathf.Clamp01((q.R.z - 3f) / 38f)));  // (never through the floor)
             return q;
-        }
-
-        // --- Hazard Foam's sprayer, solid -------------------------------------------------------------------------------------
-
-        static readonly Vector3 SdWandFore = new Vector3(14f, 0f, 0f);
-
-        /// The sprayer held like a fire hose: clamped under the arm, leaning into the pressure while it's `on`; low across the body while it isn't.
-        static SdPose SdFoaming(bool on, bool run, float t) =>
-            on ? new SdPose { Twist = 0.75f, Lean = 0.3f, Crouch = 4.2f, Back = 0.8f - 0.2f * Mathf.Sin(t * 31f), Nod = 0.02f, R = new Vector3(4f, 10f, 20.5f), Yaw = -0.1f + 0.05f * Mathf.Sin(t * 5f), Pitch = 0.02f, On = 1f, Bob = 0.5f }
-            : new SdPose { Twist = 0.3f, Lean = run ? 0.2f : 0.04f, Crouch = 0.8f, R = new Vector3(6f, 11f, 20f), Yaw = -0.5f, Pitch = 0.5f, On = 1f, Bob = 1f, Sway = 1f };
-
-        /// The canister on its back, the hose round its side and the wand in its hands (figure units), inside the figure's build.
-        void SdSprayer(Player p, float t)
-        {
-            var hips = new Vector3(-sdPose.Back, 0f, 18.5f - sdPose.Crouch);
-            float lean = sdPose.Lean * 1.35f, c = Mathf.Cos(sdPose.Twist), s = Mathf.Sin(sdPose.Twist);
-            Vector3 up = new Vector3(Mathf.Sin(lean) * c, Mathf.Sin(lean) * s, Mathf.Cos(lean)), fwd = new Vector3(Mathf.Cos(lean) * c, Mathf.Cos(lean) * s, -Mathf.Sin(lean)), side = new Vector3(-s, c, 0f);
-            Vector3 tank = hips - fwd * 15f + up * 1f;
-            float full = Mathf.Clamp01(p.FoamTank / Game.FoamTankMax);
-            msGloss = 0.6f;
-            for (int i = 0; i < 6; i++)  // its hazard stripes
-                MsLimb(tank + up * (i * 3f), tank + up * (i * 3f + 3f), 5.4f, 5.4f, i % 2 == 0 ? FmYellow : FmInk, 14);
-            MsLimb(tank - up * 1.4f, tank, 4.6f, 5.4f, FmHose, 14);
-            MsLimb(tank + up * 18f, tank + up * 20f, 5.4f, 3.2f, FmHose, 14);
-            MsLimb(tank + up * 20f, tank + up * 22.4f, 1.6f, 1.6f, FmHose, 8);
-            MsBox(tank + up * 9f - fwd * 5f, fwd, side, up, new Vector3(0.9f, 1.3f, 6.4f), 0.3f, FmInk);  // the gauge
-            if (full > 0.02f)
-                MsBox(tank + up * (3.2f + 5.8f * full) - fwd * 5.9f, fwd, side, up, new Vector3(0.3f, 0.8f, 5.8f * full), 0.1f, FmCream);
-
-            Vector3 way = SdWay(sdPose.Yaw, sdPose.Pitch), across = new Vector3(-Mathf.Sin(sdPose.Yaw), Mathf.Cos(sdPose.Yaw), 0f), high = Vector3.Cross(way, across), butt = sdPose.R - way * 6f;
-            Vector3 from = tank + up * 21.4f, over = hips + side * 13.5f - fwd * 8f + up * 9f, last = from;
-            for (int i = 1; i <= 7; i++)  // the hose
-            {
-                float k = i / 7f;
-                Vector3 at = Vector3.Lerp(Vector3.Lerp(from, over, k), Vector3.Lerp(over, butt, k), k);
-                MsLimb(last, at, 1.25f, 1.25f, FmHose, 7);
-                last = at;
-            }
-            MsLimb(butt, sdPose.R + way * 20f, 1.8f, 1.8f, FmYellow, 10);
-            MsLimb(sdPose.R + way * 4f, sdPose.R + way * 6f, 2.4f, 2.4f, FmInk, 10);
-            MsLimb(sdPose.R + way * 17f, sdPose.R + way * 19.5f, 2.4f, 2.4f, FmInk, 10);
-            MsBox(sdPose.R - high * 3f, way, across, high, new Vector3(1.4f, 1.1f, 2.6f), 0.4f, FmInk);
-            MsLimb(sdPose.R + way * 20f, sdPose.R + way * 25f, 1.8f, 3.4f, FmHose, 10);
-            if (p.Firing && p.FoamTank > 0f)
-                for (int i = 0; i < 4; i++)  // the foam at its mouth
-                {
-                    float k = Mathf.Repeat(t * 9f + i * 0.25f, 1f), r = 1.7f + 2f * k;
-                    Vector3 at = sdPose.R + way * (25f + 9f * k) + across * (Mathf.Sin(i * 2.3f + t * 20f) * 1.6f * k) + high * (Mathf.Cos(i * 1.7f + t * 17f) * 1.4f * k);
-                    MsBlob(at.x, at.y, at.z, r, r, r, FmCream);
-                }
         }
 
         /// Its free hand open, and what it has in it, for the move it's in.

@@ -63,7 +63,7 @@ namespace Arena
         bool FkOn(Player p) => WpReady && FkHas(p);
 
         /// Its body is this file's: also asked while the effects catch up (FkFired), before the 3D pass begins and WpReady is true.
-        bool FkHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.FlakCannon && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool FkHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.FlakCannon && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         static void FkGo(FkState s, int clip, float from, float now, float into)
         {

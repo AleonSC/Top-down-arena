@@ -215,6 +215,8 @@ namespace Arena
                 M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k * flat, w.Y * k * flat, c * wide));
                 return;
             }
+            if (RhOver(e))
+                return;  // (on its back under a Rescue Hound: Views/Models/RescueHoundsLook.cs)
             if (ExsLean(e))
                 return;  // (strung up: ExsanguinateLook.cs)
             if (FxCalm || PwLone || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f && s.Rock.LengthSq < 1e-5f)

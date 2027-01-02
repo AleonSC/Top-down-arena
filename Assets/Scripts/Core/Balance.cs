@@ -90,7 +90,7 @@ namespace Arena
 
         // --- Hit feedback (drawing only) --------------------------------------------------------------------------------
 
-        // An enemy under steady fire builds FlashHeat (Entities.cs): its white hit flash fades to a light tint, so a boss
+        // An enemy under steady fire builds FlashHeat (Enemy.cs): its white hit flash fades to a light tint, so a boss
         // everyone is shooting doesn't turn into a white blob. A fresh hit after a pause still flashes full white.
         public const float FlashHeatUp = 2.5f, FlashHeatDown = 2f;
 
@@ -113,7 +113,7 @@ namespace Arena
 
         // --- Movement ------------------------------------------------------------------------------------------------
 
-        // Walking has a little weight (Game.cs, your own movement): full speed in WalkStartTime, a turn of more than 90 degrees
+        // Walking has a little weight (LocalControl.cs, your own movement): full speed in WalkStartTime, a turn of more than 90 degrees
         // in WalkStopTime, and letting go of every move key glides to a stop over WalkCoastTime. Short enough to dodge with,
         // long enough to feel.
         public const float WalkStartTime = 0.06f, WalkStopTime = 0.04f, WalkCoastTime = 0.24f;

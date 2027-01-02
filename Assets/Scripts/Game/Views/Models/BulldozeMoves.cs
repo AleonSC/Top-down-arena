@@ -60,7 +60,7 @@ namespace Arena
 
         /// In one of the charges, its whole body this file's.
         bool DzOn(Player p) => WpReady && fxOn && !PwLone && game != null && p != null && p.Kit == Kit.Soldier && p.Weapon != null && DzGun(p.Weapon.Id) && !p.Downed && !IsChicken(p)
-            && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p) && !DzOf(p).Over;
+            && !Game.RocketOn(p) && !Game.TankOn(p) && !DzOf(p).Over;
 
         DzState DzOf(Player p)
         {

@@ -179,6 +179,7 @@
 - `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view: from `EfBegin` to `EfEnd` what a look draws stands up · Docs/Views.md
 - `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands and how high its particles fly
 - `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, low rims
+- `Game/Views/Models/RescueHoundsLook.cs`, `Tools/Preview/ShotRescueHounds.cs`: Rescue Hounds: each dog's state (`RhSee`) and pose (`BmHound`), a pinned enemy on its back (`RhOver`), its light
 - `Game/Views/Models/IceArmorLook.cs`: Ice Armor in the 3D view: the ice worn on the body, icicles snapping off, its bar · Docs/IceArmor.md
 - `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor and the block round a frozen enemy
 - `Game/Views/Models/EffectsStatus.cs`: the elemental statuses on an enemy in the 3D view: fire, frost, ice, water, bolts, stone, light round its body

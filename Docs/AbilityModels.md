@@ -224,7 +224,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Decoy Dummy | Healer | built in code | `DecoyDummy` |
 | Deployable Medkit | Healer | flat drawing | `Gadgets` |
 | Field Hospital (ult) | Healer | flat drawing | `Shrine` (its shrine; the cell is light) |
-| Hazard Foam (ult) | Healer | effect | - |
+| Rescue Hounds (ult) | Healer | new | `RescueHound` |
 | Lifeline (ult) | Healer | effect | - |
 | Mend Pulse | Healer | effect | - |
 | Supply Drop (ult) | Healer | flat drawing | `SupplyCrate` |
