@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Arena
 {
     /// The reworked Calling weapons with the whole body, in the 3D view (rules: Core/CallingAlts.cs and a file per weapon; what was picked: Docs/CallingWeaponsRework.md).
-    ///   - What they share: the body's pose (CwState, KatanaMoves.cs's pose clips: 0 the guard, 1 Fire, 2 the Alt by Player.CallT), the figure with the gun in its hands (CwSoldier), its
+    ///   - What they share: the body's pose (CwState, KatanaMoves.cs's pose clips: 0 the guard, 1 Fire, 2 the Alt by Player.CallT, 3 and up the weapon's own), the figure with the gun in its hands (CwSoldier), its
     ///     shots out of the barrel (CwFired), and the pieces their effects are made of (Cw*: px in the arena, z up).
-    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon), called from CwDraw.
+    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher), called from CwDraw.
     /// The view from above (retired) keeps SoldierCallingsLook.cs.
     public partial class ArenaApp
     {
@@ -21,14 +21,14 @@ namespace Arena
         {
             public readonly KtBody K = new KtBody { Loose = 1f, Walks = true, Legs = 99f };
             public int Clip;
-            public float T, Into = 0.2f, Clock = -9f, Call;  // s into the clip; how long it takes to get into it; Player.CallT as last seen
+            public float T, Into = 0.2f, Clock = -9f, Call, Pace;  // s into the clip; how long it takes to get into it; Player.CallT as last seen; how fast they walk, px/s
             public V2 Home;                                  // where the Alt began
             public Vector3 Tip; public bool Tipped;          // the barrel's end in the guard, px from its feet
             public readonly List<CwShot> Shots = new List<CwShot>();
         }
         readonly Dictionary<int, CwState> cwStates = new Dictionary<int, CwState>();
 
-        void ClearCallingLooks() { cwStates.Clear(); }
+        void ClearCallingLooks() { cwStates.Clear(); slPaths.Clear(); }
 
         static readonly Dictionary<WeaponId, KtClip[]> cwClips = new Dictionary<WeaponId, KtClip[]>();
 
@@ -37,16 +37,22 @@ namespace Arena
         {
             if (cwClips.TryGetValue(id, out var made))
                 return made;
-            string[] text = id == WeaponId.SiegeCannon ? SgBody : null;
+            string[] text = id == WeaponId.SiegeCannon ? SgBody : id == WeaponId.SlugBreacher ? SlBody : null;
             return cwClips[id] = text == null ? null : System.Array.ConvertAll(text, q => new KtClip(q));
         }
 
         /// The gun's model and how far its barrel reaches (the gun's units).
         static string CwGunOf(WeaponId id, out float reach)
         {
-            reach = 38f;
-            return "SiegeCannon";
+            switch (id)
+            {
+                case WeaponId.SlugBreacher: reach = 32f; return "SlugBreacher";
+                default: reach = 38f; return "SiegeCannon";
+            }
         }
+
+        /// A shot that draws itself here: no streak, halo or ending of the plain shots'.
+        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound;
 
         /// Its body is this file's: also asked while the effects catch up (CwFired), before the 3D pass begins and WpReady is true.
         bool CwHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && CwClipsOf(p.Weapon.Id) != null && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
@@ -61,7 +67,7 @@ namespace Arena
             System.Array.Copy(s.K.Now, s.K.From, KtN);
             foreach (int k in KtRound)
                 s.K.From[k] -= 360f * Mathf.Round(s.K.From[k] / 360f);
-            s.Clip = clip; s.T = from; s.Into = into; s.K.At = now; s.K.Stepped = clip > 0;
+            s.Clip = clip; s.T = from; s.Into = into; s.K.At = now; s.K.Stepped = clip > 0 && clip < 3;
         }
 
         CwState CwOf(Player p)
@@ -94,14 +100,20 @@ namespace Arena
             }
             else if (s.Clip == 2)
                 CwGo(s, 0, 0f, now, 0.2f);  // (over, or cut short)
-            else if (s.Clip == 1)
+            else
             {
                 s.T += dt;
-                if (s.T >= clips[1].End || p.Parrying || p.StunT > 0f)
+                bool coming = p.Weapon.Id == WeaponId.SlugBreacher && game.SlugComing(p, SlWatch) && !p.Parrying && p.StunT <= 0f;
+                if (coming && (s.Clip == 0 || s.Clip == 1 && s.T > 0.1f))
+                    CwGo(s, 3, 0f, now, 0.05f);  // (the slug is on its way home: the gun up)
+                else if (s.Clip > 0 && !(s.Clip == 3 && coming) && (s.Clip == 3 || s.T >= clips[s.Clip].End || p.Parrying || p.StunT > 0f))
                     CwGo(s, 0, 0f, now, 0.14f);
             }
             s.Call = call;
-            b.LegsOn = Mathf.MoveTowards(b.LegsOn, s.Clip > 0 ? 1f : 0f, dt / 0.1f);
+            if (dt > 0f)
+                s.Pace = Mathf.Lerp(s.Pace, p.Disp.DistanceTo(b.Disp) / dt, Mathf.Clamp01(dt * 12f));
+            bool planted = s.Clip == 2 || s.Clip == 1 && p.Weapon.Id == WeaponId.SiegeCannon && s.Pace < 50f;  // (else they walk through it)
+            b.LegsOn = Mathf.MoveTowards(b.LegsOn, planted ? 1f : 0f, dt / 0.1f);
             b.Loose = 1f - b.LegsOn;
             s.Shots.RemoveAll(q => now - q.T > 1.2f || q.T > now);
             CwShown(s, clips[s.Clip], now);
@@ -140,6 +152,8 @@ namespace Arena
         {
             if (!CwHas(p) || !LeavesGun(p.Weapon.Id, b.Kind))
                 return false;
+            if (b.Full && b.Kind == Defs.SlugRound)
+                return true;  // (off the stock, not out of the barrel: SlSwung)
             var s = CwOf(p);
             float now = KtClock;
             CwGunOf(p.Weapon.Id, out float reach);
@@ -148,10 +162,14 @@ namespace Arena
             for (int k = 0; k < KtN; k++)
                 v[k] = clip.At(k, 0f, 0f);
             V2 way = b.Vel.Normalized();
-            s.Shots.Add(new CwShot { T = now, Kick = 1.6f, Muzzle = CwGunAt(p, v, reach), Way = new Vector3(way.X, way.Y, 0f), Seed = b.Id * 31 % 9973 });
+            s.Shots.Add(new CwShot { T = now, Kick = p.Weapon.Id == WeaponId.SiegeCannon ? 1.6f : 1.3f, Muzzle = CwGunAt(p, v, reach), Way = new Vector3(way.X, way.Y, 0f), Seed = b.Id * 31 % 9973 });
             CwShown(s, clip, now);
             if (p == game.Me)
-                SgOut(way);  // SiegeMoves.cs
+            {
+                float heavy = p.Weapon.Id == WeaponId.SiegeCannon ? 1.5f : 1.1f;
+                Recoil(way, FlakPushPx * heavy, FlakPushTime, true);
+                ClipHold(0.02f * heavy);
+            }
             return true;
         }
 
@@ -162,11 +180,11 @@ namespace Arena
         {
             var s = CwOf(p);
             var v = s.K.Now;
-            bool alt = s.Clip == 2, bare = alt && SgBare(s.T);
-            if (alt && SgInside(s.T))
+            bool alt = s.Clip == 2, ball = alt && p.Weapon.Id == WeaponId.SiegeCannon, bare = ball && SgBare(s.T);
+            if (ball && SgInside(s.T))
                 return true;  // (in the barrel)
             V2.Axes(p.Aim, out V2 dir, out _);
-            EngFrame(p.Disp + dir * (alt ? SgStepIn(s.T) : 0f), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
+            EngFrame(p.Disp + dir * (ball ? SgStepIn(s.T) : 0f), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             if (!PvModelBegin(mO))
                 return false;
             float unit = mU, u = p.Def.BodyR / 18f * MsHeroU;
@@ -227,10 +245,13 @@ namespace Arena
                     CwBlast(q.Muzzle, q.Way, q.Kick, CwAmber, now - q.T, q.Seed, glow);
                 if (p.Weapon.Id == WeaponId.SiegeCannon)
                     SgDraw(p, s, now, glow);
+                else if (p.Weapon.Id == WeaponId.SlugBreacher && s.Clip == 4)
+                    CwArc(p, s, 0.005f, 0.3f, 6f, 34f, CwAmber, glow);
             }
             foreach (var b in game.Bullets.Values)
                 if (b.Kind == Defs.SiegeShell)
                     SgShell(b, glow);
+            SlDraw(now, glow);
             foreach (var fx in FxOf(FxKind.Calling))
                 CwMoment(fx, glow);
         }
@@ -241,6 +262,41 @@ namespace Arena
             switch (Mathf.RoundToInt(fx.Pos2.Y))
             {
                 case Game.CallBat: case Game.CallBlastOff: case Game.CallBallLand: case Game.CallShell: SgMoment(fx, glow); break;
+                default: SlMoment(fx, glow); break;
+            }
+        }
+
+        /// Juice, a new FxKind.Calling: how it feels, and what it sets going.
+        void CwFeel(Effect fx, Player me)
+        {
+            int what = Mathf.RoundToInt(fx.Pos2.Y);
+            bool mine = me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id;
+            if (what <= Game.CallShell)
+                SgFeel(fx, mine);
+            else
+                SlFeel(fx, mine);
+        }
+
+        /// The arc the gun leaves through the air in the clip it's in, between `from` and `to` s of it: what's `root` to `tip` along the gun.
+        void CwArc(Player p, CwState s, float from, float to, float root, float tip, Rgba col, bool glow)
+        {
+            var clip = CwClipsOf(p.Weapon.Id)[s.Clip];
+            Vector3 in0 = Vector3.zero, tip0 = Vector3.zero;
+            bool was = false;
+            for (int i = 0; i < 15; i++)
+            {
+                float t = s.T - i * 0.011f;
+                if (t < from)
+                    break;
+                if (t > to)
+                    continue;
+                var v = cwPose;
+                for (int k = 0; k < KtN; k++)
+                    v[k] = clip.At(k, t, 0f);
+                Vector3 a = CwGunAt(p, v, root), b = CwGunAt(p, v, tip);
+                if (was)
+                    CwSlice(in0, tip0, a, b, col, 1f - i / 15f, glow);
+                in0 = a; tip0 = b; was = true;
             }
         }
 
@@ -338,6 +394,13 @@ namespace Arena
             float e = Mathf.Min(now, end), left = back - (now - e);
             if (now < 0f || left <= 0f)
                 return;
+            if (glow)
+            {
+                for (int i = 0; i < 5; i++)  // (soft all round: nothing with an edge)
+                    if (e - left * i * 0.16f >= 0f)
+                        CwLight(at(e - left * i * 0.16f), w * (1.5f - 0.2f * i), col, 0.26f - 0.045f * i, true);
+                return;
+            }
             Vector3 was = at(e);
             for (int i = 1; i <= n; i++)
             {
@@ -345,15 +408,36 @@ namespace Arena
                 if (s < 0f)
                     break;
                 Vector3 q = at(s);
-                if (glow)
-                    RailGlow(was, q, w * 2.2f * k0, col.WithAlpha(0.35f * k0));
-                else
-                {
-                    EfStick(was, q, w * k0, w * k1, col.WithAlpha(0.85f * k0), col.WithAlpha(0.85f * k1));
-                    EfStick(was, q, w * 0.45f * k0, w * 0.45f * k1, CwWhite.WithAlpha(k0 * k0), CwWhite.WithAlpha(k1 * k1));
-                }
+                EfStick(was, q, w * k0, w * k1, col.WithAlpha(0.85f * k0), col.WithAlpha(0.85f * k1));
+                EfStick(was, q, w * 0.45f * k0, w * 0.45f * k1, CwWhite.WithAlpha(k0 * k0), CwWhite.WithAlpha(k1 * k1));
                 was = q;
             }
+        }
+
+        /// A ring of air thrown out round a blow, facing you, `age` s after.
+        void CwRipple(Vector3 at, float age, float r, Rgba col, bool glow)
+        {
+            float u = age / 0.3f;
+            if (u < 0f || u >= 1f)
+                return;
+            CwLight(at, r * 0.6f, col, 0.4f * (1f - u), glow);
+            if (glow)
+                return;
+            float q = r * KnUp(u), w = 1f - u;
+            Vector3 was = at + new Vector3(q, 0f, 0f);
+            EfBegin(Cw2(at), at.z);
+            for (int i = 1; i <= 26; i++)
+            {
+                float a = i * MathX.Tau / 26f;
+                Vector3 n = at + new Vector3(Mathf.Cos(a), -0.6f * Mathf.Sin(a), 0.8f * Mathf.Sin(a)) * q;
+                if (n.z > 0.5f && was.z > 0.5f)
+                {
+                    EfStick(was, n, 6f * w, 6f * w, col.WithAlpha(0.8f * w), col.WithAlpha(0.8f * w));
+                    EfStick(was, n, 2.4f * w, 2.4f * w, CwWhite.WithAlpha(w), CwWhite.WithAlpha(w));
+                }
+                was = n;
+            }
+            EfEnd();
         }
 
         /// A slice of the air a swing passes through: from its root to its tip, now and a moment ago.

@@ -8,7 +8,7 @@ namespace Arena
     ///     KickDmg as it comes by them (KickFrom to KickTo s after the shot).
     ///   - Alt, Human Cannonball (CallingAlts.cs): the cannon stood on its butt (BallPlant), you in it (BallIn), fired (BallFire) at most BallFar px toward the cursor, down on them
     ///     (BallLand) for BallDmg within BallR, thrown up and out; the cannon drops back into your hands. Nothing can hit you from inside it until you're down. Your own game moves you
-    ///     (LocalBall, as the Red Leap's): over pits you fly, walls stop you, a stun or going down ends it.
+    ///     (LocalCallMove, CallingAlts.cs): over pits you fly, walls stop you, a stun or going down ends it.
     /// Heavies and bosses take the damage and rock back. Bigger Bore widens and strengthens the shell and the landing, Aftershock stuns with both.
     public partial class Game
     {
@@ -123,48 +123,11 @@ namespace Arena
             dmgSrc = src;
         }
 
-        // --- Your own game: the throw ---
-
-        float ballT = -1f, ballDist;  // s since you pressed it, under 0: not in it
-        V2 ballDir;
-
-        bool BallReady(Player me) => ballT < 0f && DashT <= 0f && !me.Parrying && !HoldControls;
-
-        void BeginBall(Player me, V2 spot)
-        {
-            V2 way = spot - me.Pos;
-            ballDist = way.Length;
-            DashDir = ballDir = ballDist > 0.5f ? way.Normalized() : V2.FromAngle(me.Aim);
-            dashSpeed = 0f;
-            DashT = BallMove;
-            kickDash = false;
-            ballT = 0f;
-        }
-
-        /// Every tick (LocalWeaponDash, Ninja.cs). True: you're in it.
-        bool LocalBall(Player me, float dt)
-        {
-            if (ballT < 0f)
-                return false;
-            float was = BallAlong(ballT);
-            ballT += dt;
-            bool other = DashDir.DistanceTo(ballDir) > 0.01f;  // (an ability's own dash has taken over)
-            if (other || DashT <= 0f || me.Weapon.Id != WeaponId.SiegeCannon || me.Downed || me.StunT > 0f)
-            {
-                ballT = -1f;
-                if (!other)
-                    DashT = 0f;
-                return false;
-            }
-            dashSpeed = dt > 0f ? (BallAlong(ballT) - was) * ballDist / dt : 0f;
-            return true;
-        }
-
         /// WeaponDef.BotAlt: onto two or more, or something big, with floor to land on.
         static bool SiegeBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var e = v.ShootAt;
-            if (late || e == null || g.callLocalCd > 0f || v.ShootD > BallFar + 20f || v.ShootD < 80f || !g.BallReady(v.Me))
+            if (late || e == null || g.callLocalCd > 0f || v.ShootD > BallFar + 20f || v.ShootD < 80f || !g.CallMoveReady(v.Me))
                 return false;
             V2 land = g.BallSpot(v.Me, e.Pos);
             if (!g.Tap((Heavy(e) || g.EnemiesNear(e.Pos, BallR * 0.9f) >= 2) && land.CloserThan(e.Pos, 60f) && g.VoidAt(land) < 0, 1f))

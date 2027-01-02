@@ -664,7 +664,7 @@ namespace Arena
             if (fx.Kind == FxKind.Skeet)
                 SkeetFeel(fx);  // TankAltFx.cs
             if (fx.Kind == FxKind.Calling)
-                SgFeel(fx, me);  // SiegeMoves.cs
+                CwFeel(fx, me);  // CallingMoves.cs
             if (fx.Kind == FxKind.FlakBurst)
                 FlakBurstFeel(fx, me);  // ClipFeel.cs
             if (fx.Kind == FxKind.StarHit && me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id)
@@ -937,7 +937,7 @@ namespace Arena
                 if (b.Owner <= 0 && GunShotOf(b, out var foe))
                     OnFoeShot(b, foe);  // (BasicBlender.cs)
             }
-            else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f || SrDraws(b.Kind))
+            else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f || SrDraws(b.Kind) || In3D && CwDraws(b.Kind))
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later
             else
             {

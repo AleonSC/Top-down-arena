@@ -202,6 +202,8 @@ namespace Arena
             }
             if (me.Weapon.Id == WeaponId.ImpCaller)  // thrown one after the other, then held for the snap (ImpCaller.cs)
                 input.Fire = firing && (MathX.Fmod(t, 5f) < 3.2f ? MathX.Fmod(t, 0.6f) < 0.16f : MathX.Fmod(t, 5f) > 3.6f && MathX.Fmod(t, 5f) < 4.15f);
+            if (me.Weapon.Id == WeaponId.SlugBreacher && Game.SlugAway(me))  // clicked as it comes home: batted (ReturnToSender.cs)
+                input.Fire = firing && Game.SlugComing(me, 130f);
             if (AltFire)
                 input.Fire = firing && ShowcaseAlt.FiresFirst(me.Weapon.Id, t);  // ALT FIRE: only the Alt, never the trigger (but where the Alt needs it)
             if (firing && Game.IsFlameStream(me.Weapon.Id))

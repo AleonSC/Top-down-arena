@@ -83,6 +83,7 @@ namespace Arena
             ResetBullLocal();  // Bulldoze.cs
             ResetCoverLocal();  // DeployableCover.cs
             decoyHopT = -1f;  // DecoyDummy.cs
+            callLocalCd = 0f; callMoveT = -1f;  // CallingAlts.cs
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = danceLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;

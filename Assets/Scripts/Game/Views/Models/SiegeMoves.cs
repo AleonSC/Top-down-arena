@@ -26,42 +26,12 @@ namespace Arena
         /// px ahead of its feet the body is drawn: it jumps to the cannon, and comes out of it.
         static float SgStepIn(float t) => SgPot * 0.9f * OaS(t, Game.BallIn - 0.16f, Game.BallIn) * (1f - OaS(t, Game.BallFire, Game.BallLand));
 
-        /// Your own shell out along `dir`.
-        void SgOut(V2 dir)
-        {
-            Recoil(dir, FlakPushPx * 1.5f, FlakPushTime, true);
-            ClipHold(0.03f);
-        }
-
         void SgDraw(Player p, CwState s, float now, bool glow)
         {
             if (s.Clip == 1)
-                SgSwing(p, s, glow);
+                CwArc(p, s, 0.03f, 0.52f, 12f, 40f, CwAmber, glow);  // (the barrel, as its kick takes it round)
             if (s.Clip == 2)
                 SgBall(p, s, s.T, glow);
-        }
-
-        /// The arc the barrel leaves as its kick takes it round.
-        void SgSwing(Player p, CwState s, bool glow)
-        {
-            var clip = CwClipsOf(WeaponId.SiegeCannon)[1];
-            Vector3 in0 = Vector3.zero, tip0 = Vector3.zero;
-            bool was = false;
-            for (int i = 0; i < 15; i++)
-            {
-                float t = s.T - i * 0.011f;
-                if (t < 0.03f)
-                    break;
-                if (t > 0.52f)
-                    continue;
-                var v = cwPose;
-                for (int k = 0; k < KtN; k++)
-                    v[k] = clip.At(k, t, 0f);
-                Vector3 root = CwGunAt(p, v, 12f), tip = CwGunAt(p, v, 40f);
-                if (was)
-                    CwSlice(in0, tip0, root, tip, CwAmber, 1f - i / 15f, glow);
-                in0 = root; tip0 = tip; was = true;
-            }
         }
 
         /// The cannon on its own, the fuse, you in the air, and the ring where you'll land.
@@ -149,10 +119,9 @@ namespace Arena
         }
 
         /// Juice, a new FxKind.Calling of the Siege Cannon's: how it feels.
-        void SgFeel(Effect fx, Player me)
+        void SgFeel(Effect fx, bool mine)
         {
             int what = Mathf.RoundToInt(fx.Pos2.Y);
-            bool mine = me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id;
             if (what == Game.CallShell || what == Game.CallBallLand)
             {
                 Scorch(fx.Pos, fx.Radius * 1.3f);

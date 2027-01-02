@@ -105,6 +105,8 @@ namespace Arena
                     Circle(b.Pos + dir * 4f, 2.5f, new Rgba(1f, 0.93f, 0.75f), 8);
                     return true;
                 case Defs.SlugRound:
+                    if (In3D && Ef3D)
+                        return true;  // (Views/Models/SlugMoves.cs)
                     if (fxOn) TaperTrail(b, 6, 5f, new Rgba(0.55f, 0.75f, 1f), 0.6f);
                     Line(b.Pos - dir * 6f, b.Pos + dir * 4f, 7f, new Rgba(0.75f, 0.82f, 0.9f));
                     Circle(b.Pos + dir * 4f, 3.5f, new Rgba(0.9f, 0.95f, 1f), 8);

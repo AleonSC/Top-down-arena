@@ -1280,6 +1280,8 @@ namespace Arena
         SigilOfRuinBurst,
         SigilOfRuinMark,
         SkeletonSlash,
+        SlugBat,  // the stock batting the slug back out (the Slug Breacher; GunWeaponSoundBank.cs)
+        SlugPing,  // its slug bouncing off somebody
         SlugShot,
         SmgBoot,  // the Burst SMG (SmgSoundBank.cs): Mag Dump's boot.
         SmgGrab,  // ... its grab.

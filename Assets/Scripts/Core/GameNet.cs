@@ -370,9 +370,13 @@ namespace Arena
                         b.Look = (ShotLook)((flags >> 2) & 3);
                         if ((flags & 128) != 0)
                         {
-                            b.Full = true;  // a full-charge Defib shock or Railspike (SoldierCallings.cs)
+                            b.Full = true;  // a full-charge Defib shock or Railspike (SoldierCallings.cs), a batted slug
                             if (kind == Defs.DefibBolt)
                                 b.Radius *= DefibFullSize;
+                            if (kind == Defs.SlugRound)
+                                b.Radius *= SlugGoldSize;  // a batted slug (ReturnToSender.cs)
+                            if (b.Kind == Defs.SlugRound)
+                                b.Radius *= SlugGoldSize;
                         }
                         if (charge >= 0f)
                             SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)

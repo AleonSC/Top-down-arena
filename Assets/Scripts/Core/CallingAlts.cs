@@ -3,14 +3,14 @@ using System;
 namespace Arena
 {
     /// What the Calling weapons' reworks share (Docs/CallingWeaponsRework.md): the Alt key, its cooldown, and the clock of the move. Each weapon's own rules sit in its own file
-    /// (Kickback.cs: the Siege Cannon); it plugs in by a case in each of the switches here.
+    /// (Kickback.cs: the Siege Cannon; ReturnToSender.cs: the Slug Breacher); it plugs in by a case in each of the switches here.
     ///   - Every one goes over Msg.WeaponDash as WeaponAlt.Calling: the weapon in the player's hands says which move it is. A player has one Calling a run, so one cooldown does.
     ///   - Player.CallT: s into the move (0: not in one), and Player.CallTo, where it goes: replicated, so every screen plays the body by them (Game/Views/Models/CallingMoves.cs).
     ///   - What happens at a moment is FxKind.Calling: Pos where, Pos2 whose (X) and which of the Call* codes below (Y).
     public partial class Game
     {
         // FxKind.Calling's Pos2.Y
-        public const int CallBat = 0, CallBlastOff = 1, CallBallLand = 2, CallShell = 3;
+        public const int CallBat = 0, CallBlastOff = 1, CallBallLand = 2, CallShell = 3, CallSlugHit = 4, CallSlugCaught = 5, CallSlugSwing = 6, CallSlugBatted = 7, CallSlugBoom = 8, CallBoots = 9;
         public const float CallFxTime = 1.5f;
 
         float callLocalCd;  // your own game: s until your Calling weapon's Alt is back
@@ -21,6 +21,7 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.SiegeCannon: return BallCd;
+                case WeaponId.SlugBreacher: return BootCd;
                 default: return 0f;
             }
         }
@@ -31,6 +32,7 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.SiegeCannon: return BallDone;
+                case WeaponId.SlugBreacher: return BootDone;
                 default: return 0f;
             }
         }
@@ -53,9 +55,15 @@ namespace Arena
             switch (me.Weapon.Id)
             {
                 case WeaponId.SiegeCannon:
-                    if (!BallReady(me))
+                    if (!CallMoveReady(me))
                         return false;
-                    BeginBall(me, aimAt = BallSpot(me, aimAt));
+                    aimAt = BallSpot(me, aimAt);
+                    BeginCallMove(me, aimAt - me.Pos, BallMove);
+                    break;
+                case WeaponId.SlugBreacher:
+                    if (!CallMoveReady(me))
+                        return false;
+                    BeginCallMove(me, (aimAt - me.Pos).Normalized(), BootLand);
                     break;
             }
             callLocalCd = CallAltCd(me.Weapon.Id);
@@ -92,6 +100,7 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.SiegeCannon: HostBall(p, target); break;
+                case WeaponId.SlugBreacher: p.CallTo = target; break;
             }
             return true;
         }
@@ -104,6 +113,7 @@ namespace Arena
                 bool can = !p.Downed && State != MatchState.GameOver;
                 if (p.KickT >= 0f)
                     TickKick(p, dt, can);
+                TickSlugBat(p, dt, can);
                 if (p.CallT <= 0f)
                     continue;
                 float was = p.CallT;
@@ -117,10 +127,52 @@ namespace Arena
                 switch (p.CallGun)
                 {
                     case WeaponId.SiegeCannon: TickBall(p, was); break;
+                    case WeaponId.SlugBreacher: TickBoots(p, was); break;
                 }
                 if (p.CallT >= CallAltTime(p.CallGun))
                     p.CallT = 0f;
             }
+        }
+
+        // --- Your own game: an Alt that moves you ---
+
+        float callMoveT = -1f;  // s since you pressed it, under 0: not in it
+        V2 callMoveWay, callMoveDir;         // (the whole way it goes: CallAlong times this)
+        WeaponId callMoveGun;
+
+        bool CallMoveReady(Player me) => callMoveT < 0f && DashT <= 0f && !me.Parrying && !HoldControls;
+
+        void BeginCallMove(Player me, V2 way, float time)
+        {
+            callMoveWay = way;
+            DashDir = callMoveDir = way.Length > 0.01f ? way.Normalized() : V2.FromAngle(me.Aim);
+            dashSpeed = 0f;
+            DashT = time;
+            kickDash = false;
+            callMoveT = 0f;
+            callMoveGun = me.Weapon.Id;
+        }
+
+        /// How far along its way the move has you `t` s in (times BeginCallMove's way).
+        static float CallAlong(WeaponId id, float t) => id == WeaponId.SlugBreacher ? BootAlong(t) : BallAlong(t);
+
+        /// Every tick (LocalWeaponDash, Ninja.cs). True: you're in it. Over pits you fly, walls stop you, a stun or going down ends it.
+        bool LocalCallMove(Player me, float dt)
+        {
+            if (callMoveT < 0f)
+                return false;
+            float was = CallAlong(callMoveGun, callMoveT);
+            callMoveT += dt;
+            bool other = DashDir.DistanceTo(callMoveDir) > 0.01f;  // (an ability's own dash has taken over)
+            if (other || DashT <= 0f || me.Weapon.Id != callMoveGun || me.Downed || me.StunT > 0f)
+            {
+                callMoveT = -1f;
+                if (!other)
+                    DashT = 0f;
+                return false;
+            }
+            dashSpeed = dt > 0f ? (CallAlong(callMoveGun, callMoveT) - was) * callMoveWay.Length / dt : 0f;
+            return true;
         }
 
         void SyncCallingAlt(NetSync s, Player p)
