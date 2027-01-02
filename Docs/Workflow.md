@@ -31,6 +31,10 @@ can sit beside its relatives. Other enums still take new values at the end.
 
 ## Offering visual choices
 
+- **Words first** (owner's rule, Jan 2 2027: two full mockups a rework cost too much usage). Read only enough code to know what
+  the thing does now, then offer two clearly different ideas in `AskUserQuestion`, saying what the player would see and do.
+  Mock up only the picked one. If neither fits, offer two new ideas in words; if the mockup misses, change it or go
+  back to the other idea as they say. Make several mockups only when they ask for them.
 - Options are `Tools/Preview` renders of the real draw code (`shot.sh`), not hand-built HTML mockups: those use browser
   effects (blur, glow, fonts, free layout) that `Ui.cs`/`DevKit.cs` can't reproduce, so the result in Unity looks
   different. Use an HTML mockup only for layout ideas with no existing widget, and say that it's approximate.
