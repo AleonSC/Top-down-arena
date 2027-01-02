@@ -388,6 +388,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Exsanguinate:** `Tools/Preview/exsmock.sh <every>[,<from>,<to>] today`, played by the game (`XSFOES=<n>`: fewer enemies, 0 nobody); its rework's mockups: `whirlpool gallows` (`Docs/ExsanguinateRework.md`).
 - **The Vein Tithe (the Open Heart), through the real game:** `CASTAROUND=1 CASTPRESS=3.4 CASTAIM=0 CASTZOOM=2.4 CASTTO=5.6 CASTEVERY=8 CROP=1120x620 SHEET=6 cast.sh x a:VeinTithe` (`CASTAROUND=<n>`: that many enemies, 8 at the least; `CASTPRESS=<s>`: the key again).
 - **The Blood Shell, for real:** `Tools/Preview/shellclip.sh <every> [burst] [drop] [walk]`: shot at till it bursts, let go, walked about in, through the real game, as a video and a sheet (`SHELLGUN=<WeaponId>`, `SHELLFROM`/`SHELLTO`).
+- **Crimson Harvest, and its new looks' mockups:** `Tools/Preview/harvestmock.sh <every> [today] [burst] [rose] [burst-close] [rose-close]`: `Docs/CrimsonHarvestLooks.md`.
 - **The Bulldoze:** `soldier.sh "bz|Tank/Scattergun|bull|total=160,side=190,up=10,zoom=2.3,tilt=40"` (`follow=1`: the camera goes with it).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
