@@ -653,7 +653,7 @@ namespace Arena
         void DrawEnemyShots(float t)
         {
             foreach (var b in game.Bullets.Values)
-                if (b.Kind >= Defs.SmallShot && Defs.IsEnemyShot(b.Kind))
+                if (b.Kind >= Defs.SmallShot && Defs.IsEnemyShot(b.Kind) && !PvBossShot(b, t))
                     DrawStandingShot(b, t, false);
         }
 

@@ -53,13 +53,15 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - A disc on the floor or facing the camera (`Circle`, `GlowDisc`, `EfPuff`, a shot's shadow, halo, ball and core) goes up as one square; its rim and its shading are worked out
      for each pixel. It was 24 to 72 corners. A light's fan is one triangle a ray, all its bands worked out by the pixel, so a busy frame keeps them all.
    - Each corner's place in its disc and how that fades share the stream the arena's pictures use, marked by 8 more in `look.w` (`PvDiscLook`).
-   - A ring over a disc of one colour goes up as two discs (the Colossus's orbs, `DrawColOrbRing`): 12 corners, not 72.
-   - A boss shot's spinning spikes are kept as they were drawn for that size, colour and turn (`PvStamp`, to 3 degrees) and put back where the next one is.
+   - **A whole enemy shot is one square** (`PvShotCard`; a boss's straight from `PvBossShot`): `Shot` in `View.shader` works out its glow, a boss's spinning spikes (solid boxes met by the
+     pixel's line), its ball and its heart. 6 corners, not about 110. So is an orb of the Colossus's rings (`PvOrbCard`, `Orb`). One that's faint or tinted is drawn in parts, as ever.
+   - A light with nothing in its way is one square too (`LightFan.Shadowed`).
    - Where a hole in the floor cuts them, or without the card, they are triangles as ever (`PvRounds`). A new kind of round shape: `PvDisc` where it would draw its fan.
 
    | Preview ms, drawing (Jan 2) | Before | After |
    |---|---|---|
    | One Eclipse, 200 shots up | 15 | 8 |
+   | One Eclipse, 120 shots up, each on one square | 5 | 3.3 |
    | 24 Shades (with step 2's cloth) | 20 | 8 |
    | 24 Grave Callers (the same) | 19 | 9 |
    | 24 Blade Dancers (the same) | 17 | 7 |
