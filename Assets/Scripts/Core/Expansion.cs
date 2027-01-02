@@ -134,8 +134,8 @@ namespace Arena
         /// The map has grown past the plain hub: a room was built (the floating rooms the game places don't count).
         public static bool Grown(IList<ExpansionRoom> rooms)
         {
-            foreach (var r in rooms)
-                if (!r.Floating)
+            for (int i = 0; i < rooms.Count; i++)
+                if (!rooms[i].Floating)
                     return true;
             return false;
         }
@@ -223,8 +223,8 @@ namespace Arena
         public static int BoughtCount(IList<ExpansionRoom> rooms)
         {
             int n = 0;
-            foreach (var r in rooms)
-                if (!r.Floating && r.Piece == 0 && !IsGridCore(r) && !IsHospital(r))  // (a drawn outline is one room, however many boxes; a Grid run's core is free; a Field Hospital isn't built)
+            for (int i = 0; i < rooms.Count; i++)
+                if (!rooms[i].Floating && rooms[i].Piece == 0 && !IsGridCore(rooms[i]) && !IsHospital(rooms[i]))  // (a drawn outline is one room, however many boxes; a Grid run's core is free; a Field Hospital isn't built)
                     n++;
             return n;
         }

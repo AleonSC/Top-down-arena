@@ -125,6 +125,12 @@ namespace Arena
             bridgePitsOf = pits;
             bridgeFloorsOf = floors;
             bridgeOut = state;
+            CutBridges(pits, floors, state);
+        }
+
+        /// Apart from SyncBridges: what its lambdas hold would be made anew at each call of that.
+        void CutBridges(Solid[] pits, MovingFloor[] floors, long state)
+        {
             walkPits = state == 0 ? routePits : Bridges.Cut(pits, floors, i => floors[i].Kind == FloorKind.Crumbling && CrumbleT(i) >= 0f);
             standPits = state == 0 ? routePits : Bridges.Cut(pits, floors, i => floors[i].Kind == FloorKind.Crumbling && FloorGone(i));
         }
