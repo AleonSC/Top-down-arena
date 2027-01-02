@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Arena
 {
-    /// The themed arena's walls kept on the graphics card (Docs/ViewGpu.md, step 5). A piece (ArPiece: a face, a top, a lamp, what stands on them) is sent
+    /// The themed arena's walls and floor kept on the graphics card (Docs/ViewGpu.md, step 5). A piece (ArPiece: a face, a top, a lamp, what stands on them) is sent
     /// once, where it stands in the arena, when it has been lit; from then on a frame sends only which pieces it draws, in what order, and twelve numbers
     /// for each: how it fades, its level in the depth buffer, the light on it. View.shader's second pass does the rest as ArPutPiece, ArPutWire and ArHalo do: leaves out what
     /// turns its back, turns the strips and halos to the camera, runs the moving pictures along, puts the frame's lights on them (PvWallLight, PvLidLight) and brings the arena's
@@ -13,12 +13,15 @@ namespace Arena
     {
         const int ArStAsIs = 0, ArStGlow = 1, ArStLit = 2, ArStHalo = 3, ArStWire = 4, ArStLight = 5;  // what a corner is (View.shader, VertStill)
         const int ArStNumbers = 3;  // rows of gmFrame a piece
-        const int ArStillMany = 24, ArStillWait = 20;  // new pieces go to the card (all of them again) once there are so many, or an eighth more than it has, or after so many frames
+        const int ArStillMany = 700, ArStillWait = 20;  // new pieces go to the card (all of them again) once so many corners in the picture wait, or an eighth of what it has, or after so many frames
+        const int ArFloorNo = 1;  // the number all of the floor shares (ArPiece.Still): nothing of it fades on its own
 
         Mesh arStill;
         int arStillLay = -1;                 // the laying they're from (arLays)
         int arStillN, arStillV, arStillI;    // pieces, corners and corner numbers so far
-        int arStillSent, arStillSentN, arStillAge;  // corners (and pieces) on the card; frames since others wait
+        int arStillSent, arStillAge;         // corners on the card; frames since others wait
+        int arStillAsked;                    // corners of pieces in the picture that weren't on it yet, since the last look
+        bool arStillNow;                     // send what waits at the next chance
         Vector3[] arStP = new Vector3[4096];
         Vector3[] arStFlow = new Vector3[4096];  // a moving picture's: how far into its stretch it starts, how long that is (0: it's still), how fast
         Color[] arStC = new Color[4096];
@@ -43,13 +46,12 @@ namespace Arena
         void ArStillBegin(Vector3 upX, Vector3 upY, Vector3 right)
         {
             arStUpX = upX; arStUpY = upY; arStRight = right;
-            if (arStillLay != arLays)
-            {
-                arStillLay = arLays;
-                arStillN = arStillV = arStillI = arStillSent = arStillSentN = arStillAge = 0;
-            }
-            if (arStillSent == arStillV || arStillN - arStillSentN < Mathf.Max(ArStillMany, arStillSentN / 8) && ++arStillAge < ArStillWait)
+            ArStillFresh();
+            int asked = arStillAsked;
+            arStillAsked = 0;
+            if (arStillSent == arStillV || !arStillNow && (asked == 0 || asked < Mathf.Max(ArStillMany, arStillSent / 8) && ++arStillAge < ArStillWait))
                 return;
+            arStillNow = false;
             if (arStill == null)
                 arStill = PvKeptMesh();
             arStill.Clear();
@@ -57,21 +59,34 @@ namespace Arena
             arStill.SetUVs(0, arStLook, 0, arStillV); arStill.SetUVs(1, arStTurn, 0, arStillV); arStill.SetUVs(2, arStArt, 0, arStillV);
             arStill.SetNormals(arStFlow, 0, arStillV);
             arStillSent = arStillV;
-            arStillSentN = arStillN;
             arStillAge = arStRoom = 0;
         }
 
-        /// Is this piece (lit) on the card? If not it goes with the next ones.
-        bool ArStillHas(ArPiece p)
+        /// Laid anew: nothing that's on the card stands for what's there now.
+        void ArStillFresh()
         {
-            if (p.Still == 0)
-                ArStillJoin(p);
-            return p.StillSent <= arStillSent;
+            if (arStillLay == arLays)
+                return;
+            arStillLay = arLays;
+            arStillN = ArFloorNo;
+            arStillV = arStillI = arStillSent = arStillAge = arStillAsked = 0;
+            arStillNow = false;
         }
 
-        void ArStillJoin(ArPiece p)
+        /// Is this piece (lit) on the card? If not it goes with the next ones.
+        bool ArStillHas(ArPiece p, bool floor = false)
         {
-            p.Still = ++arStillN;
+            if (p.Still == 0)
+                ArStillJoin(p, floor);
+            if (p.StillSent <= arStillSent)
+                return true;
+            arStillAsked += p.StillSent - p.StillFrom;
+            return false;
+        }
+
+        void ArStillJoin(ArPiece p, bool floor = false)
+        {
+            p.Still = floor ? ArFloorNo : ++arStillN;
             p.StillFrom = arStillV;
             p.StillTris = arStillI / 3;
             foreach (var q in p.Quads)
@@ -82,6 +97,12 @@ namespace Arena
                 ArStillQuad(p, q, q.Glow ? ArStGlow : q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? ArStAsIs : ArStLit, turn, turn);
             }
             p.StillWires = arStillI / 3;
+            if (floor)  // (a slab or paint: only its quads)
+            {
+                p.StillLight = p.StillEnd = p.StillWires;
+                p.StillTo = p.StillSent = arStillV;
+                return;
+            }
             if (p.Wires != null)
                 foreach (var w in p.Wires)
                 {
@@ -213,6 +234,149 @@ namespace Arena
                 pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = p.StillTris, To = p.StillEnd, Depth = pvDepth, Clear = pvClear, Wall = pvWallNow, Prop = pvPropNow, Still = p });
         }
 
+        // --- The floor (ArFloor, ArFloorPaint) ------------------------------------------------------------------------------------------------
+
+        struct ArSpan { public int From, To; }  // triangles of arStIx
+        readonly List<ArSpan> arStFloor = new List<ArSpan>(512);  // this frame's floor, in the order it's drawn
+        bool arStFloorLook;  // its look is in gmFrame
+
+        /// Before some of the floor is drawn: can it come off the card?
+        bool ArFloorStill()
+        {
+            if (!ArStillReady())
+                return false;
+            ArStillFresh();  // (the floor comes before the walls)
+            return true;
+        }
+
+        /// A slab or paint into the frame: with the floor before it, unless something was drawn in between.
+        void ArFloorRun(ArPiece p)
+        {
+            if (p.StillEnd <= p.StillTris)
+                return;
+            int at = arStFloor.Count, n = pvRuns.Count;
+            bool on = n > 0 && pvRuns[n - 1].FloorTo == at && at > 0 && pvRuns[n - 1].Group == pvGroup;
+            if (on && arStFloor[at - 1].To == p.StillTris)
+            {
+                arStFloor[at - 1] = new ArSpan { From = arStFloor[at - 1].From, To = p.StillEnd };
+                return;
+            }
+            arStFloor.Add(new ArSpan { From = p.StillTris, To = p.StillEnd });
+            if (on)
+            {
+                var run = pvRuns[n - 1];
+                run.FloorTo = at + 1;
+                pvRuns[n - 1] = run;
+            }
+            else
+                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = -1, To = -1, FloorFrom = at, FloorTo = at + 1, Depth = pvDepth, Clear = pvClear });
+        }
+
+        /// A run of the floor on the end of the order.
+        void ArFloorPart(in PvRun run, Vector4 look)
+        {
+            if (arStLooks < 0)
+                arStLooks = GmFrameRoom(arStillN * ArStNumbers);
+            if (!arStFloorLook)
+                gmFrame[arStLooks + (ArFloorNo - 1) * ArStNumbers] = look;  // (the first run's: the furthest back)
+            arStFloorLook = true;
+            int start = arStNowN, n = 0;
+            for (int i = run.FloorFrom; i < run.FloorTo; i++)
+                n += (arStFloor[i].To - arStFloor[i].From) * 3;
+            if (arStNow.Length < start + n)
+                System.Array.Resize(ref arStNow, (start + n) * 2);
+            for (int i = run.FloorFrom; i < run.FloorTo; i++)
+                ArStillTake(arStFloor[i].From, arStFloor[i].To);
+            arStLast = -1;  // (walls after it: a stretch of their own)
+            pvParts.Add(new PvPart { From = start, Count = n, Still = true });
+        }
+
+        // --- Ahead of the camera ------------------------------------------------------------------------------------------------------------
+
+        // The arrival tour (ArrivalTour.cs) flies over rooms nobody has seen: lit as they came into the picture, several frames of it took 40 ms and more. So
+        // while the build map still covers the screen they're lit some each frame, and sent to the card in one go: first round the new rooms, then all between you and every room that waits.
+        const int ArAheadQuads = 1000;                   // a frame
+        int arAheadLay = -1, arAheadPass, arAheadAt;     // the laying it's at; 0, 1: which of the two, 2: done; how far through the pieces, the paint, the areas
+        int arAhead;                      // over 0: ArFloor lights slabs and draws none, so many quads more
+        bool arAheadOn;
+        float arAheadX0, arAheadY0, arAheadX1, arAheadY1;
+
+        /// While rooms wait for the wave (Game.Arrivals): lights a few more pieces between you and them.
+        void ArLightAhead(World wd, Rgba grid)
+        {
+            if (wd.Arrivals.Length == 0 || ArPlain || !ArFloorStill())
+                return;
+            if (arAheadLay != arLays)
+            {
+                arAheadLay = arLays;
+                arAheadPass = arAheadAt = 0;
+                ArAheadBox(wd, true);
+            }
+            if (arAheadPass > 1)
+                return;
+            int walls = arPieces.Count, paint = walls + arPaint.Count, all = paint + wd.Areas.Length;
+            arAhead = ArAheadQuads;
+            for (; arAheadAt < paint && arAhead > 0; arAheadAt++)
+            {
+                bool floor = arAheadAt >= walls;
+                var p = floor ? arPaint[arAheadAt - walls] : arPieces[arAheadAt];
+                if (p.Still == 0 && ArAheadIn(p.Mid.x, p.Mid.y, p.Mid.x, p.Mid.y))
+                    ArAheadPiece(p, floor);
+            }
+            arAheadOn = true;
+            while (arAheadAt < all && arAhead > 0)
+            {
+                int i = arAheadAt - paint;
+                var a = wd.Areas[i];
+                RoomFloorBox(a, out V2 lo, out V2 hi);
+                if (ArAheadIn(lo.X, lo.Y, hi.X, hi.Y))
+                    DrawRoomFloor(a, i > 0 && i <= game.Expanded.Count ? game.Expanded[i - 1] : (ExpansionRoom?)null, grid);
+                if (arAhead > 0)  // (all of it)
+                    arAheadAt++;
+            }
+            arAheadOn = false;
+            arAhead = 0;
+            if (arAheadAt < all)
+                return;
+            arStillNow = true;
+            arAheadAt = 0;
+            if (++arAheadPass == 1)
+                ArAheadBox(wd, false);
+        }
+
+        void ArAheadPiece(ArPiece p, bool floor)
+        {
+            if (!p.Lit)
+                ArLightPiece(p);
+            ArStillJoin(p, floor);
+            arAhead -= p.Quads.Count;
+        }
+
+        bool ArAheadIn(float x0, float y0, float x1, float y1) => x0 < arAheadX1 && x1 > arAheadX0 && y0 < arAheadY1 && y1 > arAheadY0;
+
+        /// Round the rooms the tour has yet to show (`fresh`; none: every one that waits), or round you and all that wait; and as much again as the camera sees past them.
+        void ArAheadBox(World wd, bool fresh)
+        {
+            var me = game.Me;
+            fresh &= ArrFreshMine();
+            float past = fresh ? 450f : 700f;
+            arAheadX0 = arAheadY0 = float.MaxValue; arAheadX1 = arAheadY1 = float.MinValue;
+            if (!fresh && me != null)
+                ArAheadTake(me.Disp, me.Disp, past);
+            for (int i = 0; i < game.Expanded.Count && i + 1 < wd.Areas.Length; i++)
+            {
+                var r = game.Expanded[i];
+                if (r.Arriving && (!fresh || r.Owner == game.MyId && !arrToured.Contains(ArrKey(r))))
+                    ArAheadTake(wd.Areas[i + 1].Min, wd.Areas[i + 1].Max, past);
+            }
+        }
+
+        void ArAheadTake(V2 lo, V2 hi, float past)
+        {
+            arAheadX0 = Mathf.Min(arAheadX0, lo.X - past); arAheadY0 = Mathf.Min(arAheadY0, lo.Y - past);
+            arAheadX1 = Mathf.Max(arAheadX1, hi.X + past); arAheadY1 = Mathf.Max(arAheadY1, hi.Y + past);
+        }
+
         /// One of its corners in the camera's space (PvRunHides), as the shader has it.
         Vector3 ArStillAt(int i)
         {
@@ -258,6 +422,7 @@ namespace Arena
             arStNowN = 0;
             arStLooks = arStLast = -1;
             arStLeft = 0;
+            arStFloorLook = false;
             foreach (var run in pvRuns)
                 arStLeft += run.Still != null ? 1 : 0;
         }

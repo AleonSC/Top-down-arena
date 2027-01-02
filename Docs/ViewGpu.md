@@ -72,7 +72,9 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - The shader leaves out the quads that turn their backs, turns strips and halos to the camera, runs moving pictures along and brings the lights up, as `ArPutPiece`, `ArPutWire`, `ArPut` and `ArHalo` do. A change goes in both.
    - Walls and what's sorted between them are two meshes, so each change from one to the other costs a draw. A piece that touches nothing drawn since the last stretch of walls on the screen goes with that one
      (`ArStillUnder`, `ArStillClear`): 3 stretches in most arenas where there were 17 to 25 (the storm coast: 15 for 46).
-   - The old way draws only the pieces that glitch, load in or fall apart right now (`ArWhole`: the rest stay on the card, or every break between waves would send the whole map each frame), a new piece's first frames, and all of them without the card. Crates, pits and the floor still go up each frame.
+   - The old way draws only the pieces that glitch, load in or fall apart right now (`ArWhole`: the rest stay on the card, or every break between waves would send the whole map each frame), a new piece's first frames, and all of them without the card. Crates and pits still go up each frame.
+   - **The floor too** (slabs and paint; looks the same): all of it shares one piece number, and a frame sends only which triangles it draws (`ArFloorRun`, `ArFloorPart`). Drawn the old way only while it loads in, glitches or falls apart (`ArFloorFx`).
+   - **Lit ahead** (`ArLightAhead`): while rooms you placed wait for the wave, the pieces round them are lit a few each frame behind the build map and sent in one go, so the arrival tour's camera finds them ready. The doorway of a room that waits is cut as it's placed (`PvDoorway`), not as its door slams, so the arena is laid once. Measure it with `PERFBUILD` (HANDOFF.md §3): the tour's worst frame went from 67 to about 14 ms there, its average from 22 to 9.
 
    | Preview ms, drawing (Jan 2, steps 2 and 5) | Before | After |
    |---|---|---|

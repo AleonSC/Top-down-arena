@@ -165,6 +165,11 @@ namespace Arena
                             ArStillUnder(run);
                         continue;
                     }
+                    if (run.FloorTo > run.FloorFrom)
+                    {
+                        ArFloorPart(run, PvLookNow((slice + 0.99f) / slices));
+                        continue;
+                    }
                     if (run.Still != null)
                     {
                         ArStillPart(run, PvLookNow((slice + 0.99f) / slices));
