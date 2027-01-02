@@ -159,16 +159,17 @@ namespace Arena
             if (p.Weapon.Id == WeaponId.NanoSprayer && (p.Firing || p.FiringSeen))
             {
                 float reach = p.Def.BodyR + Game.NanoReachOf(p), half = Game.NanoHalfArc;
-                if (fxOn)
+                bool swarm = In3D && Ef3D;  // (Views/Models/LocustMoves.cs)
+                if (fxOn && !swarm)
                     for (int i = 0; i < 18; i++)  // drifting nanite motes
                     {
                         float f = MathX.Fmod(t * 1.6f + i * 0.137f, 1f), a = p.Aim + (Mathf.Sin(i * 7.3f + t * 3f) * 0.9f) * half;
                         Circle(p.Disp + V2.FromAngle(a) * (p.Def.BodyR + f * (reach - p.Def.BodyR)), 1.6f + 2.5f * f, Fa(NanoGreen, 0.7f * (1f - f)), 6);
                     }
-                Wedge(p.Disp, reach, p.Aim, half, Fa(NanoGreen, 0.13f), 18);
-                Arc(p.Disp, reach, 1.4f, Fa(NanoGreen, 0.5f), 12, p.Aim - half, half * 2f);
+                Wedge(p.Disp, reach, p.Aim, half, Fa(NanoGreen, swarm ? 0.05f : 0.13f), 18);
+                Arc(p.Disp, reach, 1.4f, Fa(NanoGreen, swarm ? 0.25f : 0.5f), 12, p.Aim - half, half * 2f);
             }
-            if (c == CallingId.LifelineTether && p.TetherTo != 0)
+            if (c == CallingId.LifelineTether && p.TetherTo != 0 && !MtHas(p))  // (else Views/Models/WireMoves.cs)
             {
                 Player q;
                 if (game.Players.TryGetValue(p.TetherTo, out q))

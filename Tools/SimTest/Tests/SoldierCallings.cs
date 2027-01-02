@@ -213,6 +213,16 @@ static partial class Program
         Console.WriteLine("  tether: ally {0:0} -> {1:0}, on {2} (client sees {3})", before, ally.Hp, me.TetherTo, client.Game.Players[1].TetherTo);
         Check(ally.Hp > before + 5f && me.TetherTo == ally.Id && client.Game.Players[1].TetherTo == ally.Id, "the Lifeline Tether heals the hurt ally (its beam seen on the client)");
 
+        // Live Wire (LiveWire.cs): who the cable touches is shocked now and then; the ally at full health, it swings and trips who's near the line.
+        ally.Hp = 1f; var onWire = make(mePos + new V2(50f, 0f)); var byWire = make(mePos + new V2(50f, 50f));
+        step(1.5f);
+        float shocked = onWire.MaxHp - onWire.Hp, missed = byWire.MaxHp - byWire.Hp;
+        ally.Hp = ally.MaxHp; float w0 = onWire.Hp, w1 = byWire.Hp;
+        step(Game.RopeTurn * Game.RopeTurns + 0.1f);
+        Console.WriteLine("  live wire: shocked {0:0}, beside it {1:0}; rope {2:0} and {3:0}", shocked, missed, w0 - onWire.Hp, w1 - byWire.Hp);
+        Check(shocked >= 20f && shocked <= 30f && missed == 0f && Math.Abs(w1 - byWire.Hp - Game.RopeDmg * Game.RopeTurns) < 1f, "the Live Wire shocks who it touches; with its ally at full health it's a jump rope that trips everyone near the line");
+        g.Enemies.Remove(onWire.Id); g.Enemies.Remove(byWire.Id); pinned.Remove(onWire); pinned.Remove(byWire);
+
         // Auto-fire: the Shoulder Minigun.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Shoulder Minigun"));
@@ -230,6 +240,20 @@ static partial class Program
         step(0.5f);
         Console.WriteLine("  railspike: prey hurt {0:0}", hp0 - prey.Hp);
         Check(me.Weapon.Id == WeaponId.Railspike && prey.Hp < hp0 - Game.SpikeMax * 0.8f, "a full Railspike charge hits hard");
+        // Nailed Down (NailedDown.cs): spikes stay in who they hit; the Magnet tears them out, drags them, and sends them out again.
+        me.Nails.Clear(); g.Enemies.Remove(prey.Id);
+        var sn = make(mePos + new V2(220f, 0f)); var past = make(mePos + new V2(300f, 0f)); sn.Speed = 0f; aim = sn.Pos;
+        step(1f); me.BowRelease = 3f; step(0.6f); me.BowRelease = 0.2f; step(0.6f);
+        bool stays = me.Nails.Count == 2 && me.Nails[0].In == sn.Id && past.Hp == past.MaxHp && client.Game.Players[1].CallingN == 2;
+        var inWay = make(mePos + new V2(130f, 14f));
+        pinned.Remove(sn); hp0 = sn.Hp; float way0 = inWay.Hp, dist0 = sn.Pos.DistanceTo(mePos);
+        typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
+        g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true });
+        step(Game.NailRip + 0.5f); float torn = hp0 - sn.Hp, hitWay = way0 - inWay.Hp, dragged = dist0 - sn.Pos.DistanceTo(mePos); hp0 = sn.Hp; step(0.5f);
+        Console.WriteLine("  nailed down: {0} out; torn out {1:0}, in the way {2:0}, dragged {3:0} px, fan {4:0} (past {5:0})", stays, torn, hitWay, dragged, hp0 - sn.Hp, past.MaxHp - past.Hp);
+        Check(stays && torn >= Game.NailDmg * 2f - 1f && hitWay >= Game.NailDmg - 1f && dragged > 30f && hp0 - sn.Hp >= Game.NailDmg - 1f && me.CallingN == 0, "Railspike spikes stay in the first enemy; the Magnet tears them out, drags them home and fans them out again");
+        foreach (var e in new[] { sn, past, inWay }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
+        typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
 
         // Heartbeat (DefibBeat.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
@@ -247,6 +271,23 @@ static partial class Program
         step(Game.ClearSlam - 0.1f); bool early = close.Hp < hp0; step(0.5f);
         Console.WriteLine("  clear: hurt {0:0}, thrown to {1:0} px, ally +{2:0}, client's clock {3:0.00}", hp0 - close.Hp, close.Pos.DistanceTo(mePos), ally.Hp - before, client.Game.Players[1].CallT);
         Check(!early && hp0 - close.Hp > 45f && close.Pos.DistanceTo(mePos) > 130f && ally.Hp > before + 15f && client.Game.Players[1].CallT > Game.ClearSlam, "CLEAR!: on the slam it hurts and throws out who is close, and heals the ally (the move seen on the client)");
+
+        // Locusts (Locusts.cs): the swarm clings on after you let go; Statue holds them, shatters, and shields the ally.
+        foreach (var e in new[] { sa, sb, sc3, close }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
+        me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
+        g.GrantUpgrade(me.Id, U("Call the Nano Sprayer"));
+        typeof(Game).GetMethod("DoSwap", flags).Invoke(g, new object[] { me });
+        sa = make(mePos + new V2(150f, 20f)); step(1f);
+        fire = true; step(1f); fire = false; step(0.1f);
+        la = sa.MaxHp - sa.Hp; step(2f); lb = sa.MaxHp - sa.Hp;
+        Console.WriteLine("  locusts: {0:0} in 1 s, {1:0} with the clinging", la, lb);
+        Check(la > 12f && la < 26f && lb - la > 12f && lb - la < 26f, "the swarm bites about 18 a second, and clings on for 1.2 s after");
+        me.CallAt = 0f; typeof(Game).GetField("callLocalCd", flags).SetValue(g, 0f);  // (one Calling a run, one cooldown: here it is still on from CLEAR!)
+        ally.Hp = ally.MaxHp * 0.2f; ally.ShieldHp = 0f; before = ally.Hp; hp0 = sa.Hp;
+        g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true });
+        step(Game.StatueSet + 0.1f); bool held = sa.StunT > 0.5f && sa.Hp == hp0; step(Game.StatueHome - Game.StatueSet);
+        Console.WriteLine("  statue: held {0}, hurt {1:0}, ally +{2:0}, shield {3:0}", held, hp0 - sa.Hp, ally.Hp - before, ally.ShieldHp);
+        Check(held && Math.Abs(hp0 - sa.Hp - Game.StatueDmg) < 1f && ally.Hp > before + 15f && ally.ShieldHp > 10f, "Statue: held in crystal, shattered for 45, the shards heal and shield the ally");
 
         // Second slot: the client's Nano Sprayer, swapped with the key from the client's game.
         g.GrantUpgrade(ally.Id, U("Call the Nano Sprayer"));

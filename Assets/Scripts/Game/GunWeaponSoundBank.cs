@@ -20,6 +20,9 @@ namespace Arena
     ///   GrenadeSkip      Grenade Launcher: a grenade going off as it touches the floor: a short, tight crack and thump, a ping as it skips on.
     ///   GrenadeThump     Grenade Launcher: a hollow tube "thoomp", a puff, and the drum ratcheting round.
     ///   NanoSpray        Nano Sprayer: a soft aerosol hiss with a faint sparkle, raised every NanoHissEvery while it sprays.
+    ///   WireShock        Live Wire (the Lifeline Tether): a short sharp zap; RopeSwing: its jump rope coming round.
+    ///   SpikeStick/Rip/Fan  Nailed Down (the Railspike): a spike goes in; the Magnet tears them all out; they go out again.
+    ///   StatueSet/Snap   its swarm setting into crystal, and the crystal shattering.
     ///   DefibShot        Defib Cannon: a capacitor thump and a crackling zap.
     ///   DefibFull        its 5th, full-charge shot (on top of DefibShot): a charged whine, a deeper discharge and a ring.
     ///   PaddleRub/Slam   its paddles rubbed together, and into the floor.
@@ -31,7 +34,7 @@ namespace Arena
         static Sfx[] GunWeaponsVolume() => new Sfx[]
         {
             Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SlugPing, Sfx.SlugBat, Sfx.MittCatch, Sfx.MittWind, Sfx.MittThrow, Sfx.SiegeShot, Sfx.SiegeBat,
-            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull, Sfx.PaddleRub, Sfx.PaddleSlam,
+            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.StatueSet, Sfx.StatueSnap, Sfx.WireShock, Sfx.RopeSwing, Sfx.SpikeStick, Sfx.SpikeRip, Sfx.SpikeFan, Sfx.DefibShot, Sfx.DefibFull, Sfx.PaddleRub, Sfx.PaddleSlam,
             Sfx.StasisShot,
         };
 
@@ -252,7 +255,41 @@ namespace Arena
             Set(Sfx.NanoSpray, Takes(Variants, () => Finish(Mix(
                 Tremolo(Hiss(0.5f, 3000f, 9000f, 1f, 0.08f, 1.3f), 23f, 0.25f),
                 Hiss(0.45f, 900f, 2500f, 0.35f, 0.06f, 1.5f),
-                Crackle(0.4f, 6)), 0.15f)), 0.25f);
+                Tremolo(Tone(0.48f, Osc.Saw, 210f + (float)rng.NextDouble() * 50f, 230f, 0.5f, noise: 0.2f, lowpass: 0.3f, attack: 0.08f, decay: 1.2f), 31f, 0.6f),  // the swarm's buzz
+                Crackle(0.4f, 6)), 0.17f)), 0.25f);
+
+            // --- Live Wire (the Lifeline Tether): a short sharp zap, and the rope whipping round.
+            Set(Sfx.WireShock, Takes(Variants, () => Finish(Mix(
+                Tremolo(Tone(0.14f, Osc.Saw, 900f + (float)rng.NextDouble() * 200f, 240f, 0.5f, noise: 0.35f, lowpass: 0.5f, attack: 0.001f, decay: 2f), 70f, 0.7f),
+                Hiss(0.03f, 2500f, 9000f, 0.6f, 0.0005f, 3f),
+                Crackle(0.14f, 10)), 0.4f)), 0.08f);
+            Set(Sfx.RopeSwing, Finish(Mix(
+                Hiss(0.34f, 300f, 1700f, 0.9f, 0.14f, 1.2f),
+                Tremolo(Tone(0.34f, Osc.Saw, 90f, 150f, 0.35f, lowpass: 0.3f, attack: 0.12f, decay: 1.2f), 44f, 0.5f)), 0.45f), 0.08f);
+
+            // --- Nailed Down (the Railspike): a spike driven in; the coils pulling, and every spike tearing out; the volley.
+            Set(Sfx.SpikeStick, Takes(Variants, () => Finish(Mix(
+                MwThump(0.09f, 190f, 70f, 0.9f),
+                Ping(0.2f, 1900f + (float)rng.NextDouble() * 500f, 0.35f)), 0.5f)), 0.06f);
+            Set(Sfx.SpikeRip, Finish(Mix(
+                Tremolo(Tone(0.5f, Osc.Saw, 70f, 190f, 0.5f, lowpass: 0.3f, attack: 0.03f, decay: 1f), 60f, 0.5f),
+                Hiss(0.22f, 1200f, 6500f, 0.7f, 0.002f, 1.6f),
+                Delay(Ping(0.3f, 1500f, 0.4f), 0.3f), Delay(Ping(0.3f, 1860f, 0.35f), 0.35f), Delay(Ping(0.3f, 2240f, 0.3f), 0.39f)), 0.6f), 0.15f);
+            Set(Sfx.SpikeFan, Finish(Mix(
+                MwThump(0.2f, 150f, 45f, 1.1f),
+                Tone(0.24f, Osc.Saw, 1500f, 180f, 0.5f, noise: 0.25f, lowpass: 0.55f, attack: 0.001f, decay: 2f),
+                Hiss(0.2f, 1800f, 7500f, 0.6f, 0.001f, 2f)), 0.65f), 0.1f);
+
+            // --- ... its swarm setting into crystal, and the crystal shattering.
+            Set(Sfx.StatueSet, Finish(Room(Mix(
+                Partials(0.6f, 1320f, 0.3f, new[] { 1f, 1.5f, 2.02f, 2.7f }, new[] { 1f, 0.7f, 0.5f, 0.4f }, new[] { 1f, 0.8f, 0.6f, 0.5f }, 0.04f),
+                Hiss(0.35f, 4000f, 11000f, 0.35f, 0.12f, 1.2f),
+                Crackle(0.4f, 18)), 0.3f), 0.5f), 0.1f);
+            Set(Sfx.StatueSnap, Finish(Room(Mix(
+                Tone(0.25f, S, 170f, 45f, 0.9f, noise: 0.3f, lowpass: 0.3f, attack: 0.001f, decay: 2.6f),
+                Hiss(0.14f, 2500f, 12000f, 0.9f, 0.0005f, 2.4f),
+                Partials(0.55f, 2100f, 0.35f, new[] { 1f, 1.41f, 1.93f, 2.6f, 3.3f }, new[] { 1f, 0.8f, 0.7f, 0.5f, 0.4f }, new[] { 1f, 0.8f, 0.6f, 0.5f, 0.4f }, 0.001f),
+                Delay(Crackle(0.6f, 40), 0.03f)), 0.25f), 0.85f), 0.1f);
 
             // --- Defib Cannon: a capacitor thump and a crackling zap; the full charge adds a charged whine, a deeper discharge
             // and a ring (DefibFull plays on top of DefibShot).

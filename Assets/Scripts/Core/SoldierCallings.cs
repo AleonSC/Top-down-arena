@@ -25,10 +25,10 @@ namespace Arena
         // Healer
         public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
         public const int DefibEvery = 5, DefibChain = 3;
-        public const float NanoReach = 170f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
+        public const float NanoReach = 200f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
         public const float LtHeal = 6f, LtReach = 320f, LtSelfShare = 0.5f, ChanceTime = 3f, ChanceEvery = 30f, ChanceHealth = 0.3f;
         // DPS
-        public const float SpikeMin = 50f, SpikeMax = 180f, SpikePin = 0.5f, SkewerPin = 1f, SkewerBlast = 40f, SkewerShare = 0.4f;
+        public const float SpikeMin = 50f, SpikeMax = 140f, SpikePin = 0.5f, SkewerPin = 1f;  // (the rest: NailedDown.cs)
         public const float PodSpread = 0.9f, PodTurn = 4.5f, PodBlast = 38f;
         public const int PodRockets = 6;
         public const float MinigunReach = 420f, MinigunEvery = 0.09f, MinigunSpinUp = 0.6f, MinigunDmg = 4f, StormAfter = 3f;
@@ -98,12 +98,12 @@ namespace Arena
             new WeaponDef { Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
                 Speed = BeatSpeed, Life = BeatReach / BeatSpeed, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, BotAlt = DefibBotAlt, Name = "Defib Cannon", ExtraDesc = "The beat hits 15% harder",
                 Desc = "Primary Fire: Heartbeat. A beat runs through everyone in line: it hurts and stuns enemies and heals allies. Every 5th is a full charge: twice as hard, and it stands up a downed ally it reaches.\n\nAlternative Fire: CLEAR! Both paddles into the floor: a dome of lightning throws enemies out, heals everyone in it and stands up the downed.", Sound = Sfx.DefibShot },
-            new WeaponDef { Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
-                Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider mist, 15% stronger",
-                Desc = "Primary Fire: A mist of nanites that heals allies in it and corrodes enemies.", Sound = Sfx.NanoSpray },
+            new WeaponDef { Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, BotAlt = NanoBotAlt, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
+                Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider swarm, 15% stronger",
+                Desc = "Primary Fire: Locusts. A swarm of tiny machines that heals allies and hunts enemies: it clings to them and keeps biting after you turn away.\n\nAlternative Fire: Statue. Raise a fist and the swarm sets into crystal round everyone it's on; close it and the crystal shatters, its shards flying to allies as healing and a shield.", Sound = Sfx.NanoSpray },
             new WeaponDef { Id = WeaponId.Railspike, Calling = CallingId.Railspike, Kit = Kit.Soldier, Role = Role.Dps, Charge = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSpike(p, dir, muzzle, dmg, extra),
-                Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, Name = "Railspike", ExtraDesc = "+15% damage",
-                Desc = "Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes.", Sound = Sfx.RailspikeShot },
+                Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, BotAlt = SpikeBotAlt, Name = "Railspike", ExtraDesc = "+15% damage",
+                Desc = "Primary Fire: Nailed Down. Hold to charge a steel spike that stays in the enemy it hits; a full charge pins them where they stand.\n\nAlternative Fire: Magnet. Every spike tears out and flies back to you, dragging enemies through each other, then they all go out again in a fan.", Sound = Sfx.RailspikeShot },
             new WeaponDef { Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
                 Speed = 520f, Life = 1.3f, Damage = 14f, BotRange = 380f, FireInterval = 1.8f, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
                 Desc = "Primary Fire: A salvo of homing rockets that burst on what they hit.", Sound = Sfx.RocketPodShot },
@@ -143,19 +143,19 @@ namespace Arena
             CallCard(Role.Healer, CallingId.DefibCannon, "Overvolt", "Defib shocks hit and heal 25% more", s => s.DefibMult += 0.25f),
             CallCard(Role.Healer, CallingId.DefibCannon, "Quick Paddles", "Defib full charges come 1 shock sooner", s => s.DefibCut += 1),
             Capstone(Role.Healer, CallingId.DefibCannon, "Crash Cart", "A full charge arcs to 3 more enemies and heals every ally near where it hits for 20", s => s.DefibClear = true),
-            Call(Role.Healer, CallingId.NanoSprayer, "Call the Nano Sprayer", "Calling: a Nano Sprayer joins your weapon: press Swap weapon to switch. A mist that heals allies in it and corrodes enemies"),
-            CallCard(Role.Healer, CallingId.NanoSprayer, "Dense Mist", "The Nano Sprayer's mist reaches 30% further", s => s.NanoReachMult += 0.3f),
-            CallCard(Role.Healer, CallingId.NanoSprayer, "Nanite Boost", "The Nano Sprayer heals and corrodes 30% more", s => s.NanoMult += 0.3f),
-            Capstone(Role.Healer, CallingId.NanoSprayer, "Gray Goo", "Enemies that die in your mist burst, healing allies near them for 15", s => s.GrayGoo = true),
-            Call(Role.Healer, CallingId.LifelineTether, "Call the Lifeline Tether", "Calling: a tether on your shoulder for the rest of the run keeps a healing beam on the most hurt ally near you"),
-            CallCard(Role.Healer, CallingId.LifelineTether, "Strong Link", "The Lifeline Tether heals 40% more", s => s.TetherHealMult += 0.4f),
+            Call(Role.Healer, CallingId.NanoSprayer, "Call the Nano Sprayer", "Calling: a Nano Sprayer joins your weapon: press Swap weapon to switch. A swarm of tiny machines that heals allies and clings to enemies"),
+            CallCard(Role.Healer, CallingId.NanoSprayer, "Dense Mist", "The Nano Sprayer's swarm reaches 30% further", s => s.NanoReachMult += 0.3f),
+            CallCard(Role.Healer, CallingId.NanoSprayer, "Nanite Boost", "The Nano Sprayer heals and bites 30% more", s => s.NanoMult += 0.3f),
+            Capstone(Role.Healer, CallingId.NanoSprayer, "Gray Goo", "Enemies that die with your swarm on them burst, healing allies near them for 15", s => s.GrayGoo = true),
+            Call(Role.Healer, CallingId.LifelineTether, "Call the Lifeline Tether", "Calling: a live cable from your shoulder for the rest of the run: it heals the most hurt ally near you and shocks enemies it touches; with your ally at full health it swings like a jump rope and trips them"),
+            CallCard(Role.Healer, CallingId.LifelineTether, "Strong Link", "The Lifeline Tether heals and shocks 40% more", s => s.TetherHealMult += 0.4f),
             CallCard(Role.Healer, CallingId.LifelineTether, "Long Line", "The Lifeline Tether reaches 120 px further", s => s.TetherReach += 120f),
             Capstone(Role.Healer, CallingId.LifelineTether, "Second Chance", "The tether reaches for a downed ally first and stands them up after 3 s, at 30% health; once every 30 s", s => s.SecondChance = true),
             // DPS
-            Call(Role.Dps, CallingId.Railspike, "Call the Railspike", "Calling: a Railspike replaces your weapon for the rest of the run: hold to charge a spike that pierces everything across the arena"),
+            Call(Role.Dps, CallingId.Railspike, "Call the Railspike", "Calling: a Railspike replaces your weapon for the rest of the run: hold to charge a spike that stays in who it hits. Its Alternative Fire pulls them all back out, dragging enemies with them"),
             CallCard(Role.Dps, CallingId.Railspike, "Capacitors", "The Railspike charges 25% faster", s => s.SpikeChargeMult *= 0.8f),
             CallCard(Role.Dps, CallingId.Railspike, "Tungsten Core", "Railspikes hit 25% harder", s => s.SpikeDmgMult += 0.25f),
-            Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge pins what it passes for 1 s and blasts each, for 40% of the hit", s => s.Skewer = true),
+            Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge goes on through everyone, leaves a spike in each and pins them for 1 s", s => s.Skewer = true),
             Call(Role.Dps, CallingId.RocketPod, "Call the Rocket Pod", "Calling: a Rocket Pod joins your weapon: press Swap weapon to switch. A salvo of 6 homing rockets"),
             CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo", s => s.PodExtra += 2),
             CallCard(Role.Dps, CallingId.RocketPod, "Warheads", "Rocket blasts are 30% wider and hit 15% harder", s => { s.PodBlastMult += 0.3f; s.PodDmgMult += 0.15f; }),
@@ -211,38 +211,7 @@ namespace Arena
                 BroadcastSound(sfx);
         }
 
-        /// The Nano Sprayer: everything in the mist's cone, every FireInterval. Its look draws the mist from FiringSeen.
-        void FireNano(Player p, float aim, float dmg, int extra)
-        {
-            HeldCue(p, p.Weapon.Sound, NanoHissEvery);  // its soft hiss (GunWeaponSoundBank.cs): no bullet raises it
-            float reach = p.Def.BodyR + NanoReachOf(p), arc = NanoHalfArc * (1f + 0.2f * extra) * AreaMult(p);
-            foreach (var e in FoesInCircle(p.Pos, reach, by: p.Id))
-                if (InArc(p.Pos, aim, arc, e.Pos))
-                {
-                    HurtEnemy(e, NanoDmg * dmg * p.Stats.NanoMult * (1f + 0.15f * extra), p.Id);
-                    e.NanoT = 0.4f;  // (Gray Goo: it died in the mist)
-                    e.NanoBy = p.Id;
-                }
-            foreach (var q in Players.Values)
-                if (q != p && !q.Downed && q.Pos.CloserThan(p.Pos, reach) && InArc(p.Pos, aim, arc, q.Pos))
-                    Heal(q, NanoHeal * p.Stats.NanoMult * (1f + 0.15f * extra), p, "Nano Sprayer");
-        }
-
         static bool InArc(V2 from, float aim, float half, V2 at) => Math.Abs(MathX.WrapPi((at - from).Angle - aim)) <= half;
-
-        void FireSpike(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            float c = BowCharge(p, p.BowShotDraw);
-            bool full = c >= 0.999f;
-            var b = SpawnBullet(Defs.RailSpikeShot, muzzle, dir * w.Speed, 0f, w.Life, MathX.Lerp(SpikeMin, SpikeMax, c) * dmg * p.Stats.SpikeDmgMult * (1f + 0.15f * extra), p.Id);
-            b.Pierce = 999;
-            b.CallShot = (byte)CallingId.Railspike;
-            if (full)
-                MarkFull(b);
-            if (full)
-                BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.RailSpikeShot), 18f, 0.2f, Sfx.None);
-        }
 
         void FirePod(Player p, float aim, V2 muzzle, float dmg, int extra)
         {
@@ -280,14 +249,7 @@ namespace Arena
                     BeatHits(p, b, e);  // (DefibBeat.cs)
                     break;
                 case CallingId.Railspike:
-                    if (b.Full)
-                        StunFor(e, p.Stats.Skewer ? SkewerPin : SpikePin);
-                    if (b.Full && p.Stats.Skewer)
-                    {
-                        foreach (var o in FoesInCircle(e.Pos, SkewerBlast * AreaMult(p), by: p.Id))
-                            HurtEnemy(o, b.Dmg * SkewerShare, p.Id);
-                        BroadcastFx(FxKind.Boom, e.Pos, Defs.BulletColor(Defs.RailSpikeShot), SkewerBlast, 0.25f, Sfx.None);
-                    }
+                    SpikeHits(p, b, e);  // (NailedDown.cs)
                     break;
             }
         }
@@ -392,9 +354,7 @@ namespace Arena
 
         void TickSoldierCallings(float dt)
         {
-            foreach (var e in Enemies.Values)
-                if (e.NanoT > 0f)
-                    e.NanoT -= dt;
+            TickLocusts(dt);  // (Locusts.cs)
             foreach (var p in Players.Values)
             {
                 var c = CallingNow(p);
@@ -420,50 +380,6 @@ namespace Arena
         }
 
         public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
-
-        public static float TetherReachOf(Player p) => LtReach + p.Stats.TetherReach;
-
-        void TickTether(Player p, float dt)
-        {
-            float reach = TetherReachOf(p);
-            Player to = null;
-            if (p.Stats.SecondChance && p.CallingT <= 0f)
-                foreach (var q in Players.Values)
-                    if (q != p && q.Downed && q.Pos.CloserThan(p.Pos, reach) && (to == null || q.Pos.DistanceTo(p.Pos) < to.Pos.DistanceTo(p.Pos)))
-                        to = q;
-            if (to != null)
-            {
-                if (p.TetherTo != (byte)to.Id)
-                    p.ChanceT = 0f;
-                p.TetherTo = (byte)to.Id;
-                p.MountAim = (to.Pos - p.Pos).Angle;
-                if ((p.ChanceT += dt) >= ChanceTime)
-                {
-                    RevivePlayer(to, ChanceHealth, p);
-                    p.CallingT = ChanceEvery;
-                    p.ChanceT = 0f;
-                    BroadcastFx(FxKind.Ring, to.Pos, new Rgba(0.4f, 1f, 0.6f), 60f, 0.5f, Sfx.Revive);
-                }
-                return;
-            }
-            p.ChanceT = 0f;
-            foreach (var q in Players.Values)
-                if (q != p && !q.Downed && q.Hp < q.MaxHp && q.Pos.CloserThan(p.Pos, reach) && MoreHurt(q, to))
-                    to = q;
-            float heal = LtHeal * p.Stats.TetherHealMult * dt;
-            if (to != null)
-            {
-                p.TetherTo = (byte)to.Id;
-                p.MountAim = (to.Pos - p.Pos).Angle;
-                Heal(to, heal, p, "Lifeline Tether");
-            }
-            else
-            {
-                p.TetherTo = 0;
-                if (p.Hp < p.MaxHp)
-                    Heal(p, heal * LtSelfShare, p, "Lifeline Tether");  // nobody hurt in reach: a trickle for you
-            }
-        }
 
         public static float MinigunReachOf(Player p) => MinigunReach + p.Stats.MinigunReach;
 
@@ -497,7 +413,7 @@ namespace Arena
         /// Where a mount sits: over the right shoulder.
         public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
 
-        /// Gray Goo (the Soldier's OnKill): an enemy that died in a Nano Sprayer's mist bursts, healing allies near it.
+        /// Gray Goo (the Soldier's OnKill): an enemy that died with a Nano Sprayer's swarm on it bursts, healing allies near it.
         internal void SoldierCallingKill(Enemy e)
         {
             Player p;
@@ -508,11 +424,5 @@ namespace Arena
                     Heal(q, GooHeal * p.Stats.NanoMult, p, "Gray Goo");
             BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.55f, 1f, 0.8f), GooReach, 0.4f, Sfx.LightHeal);
         }
-    }
-
-    public partial class Enemy
-    {
-        public float NanoT;  // host: it was in a Nano Sprayer's mist this recently (Gray Goo; SoldierCallings.cs)
-        public int NanoBy;   // host: whose mist
     }
 }
