@@ -147,18 +147,19 @@ namespace Arena
         public static List<RoomTrap> CellTraps(CellLayouts.CellPlan plan, int cx, int cy, int roomPhase = -1)
         {
             var turned = CellLayouts.TurnedOf(plan);
-            return SetTrapsOf(turned.SetTraps, roomPhase >= 0 ? roomPhase & 1 : (cx + cy) & 1, OddsRng(cx, cy));
+            return SetTrapsOf(turned.SetTraps, roomPhase >= 0 ? roomPhase & 1 : (cx + cy) & 1, OddsRng(cx, cy, plan.Odds));
         }
 
         /// The roll of a cell's trap odds squares (seeded from its place): the traps (`CellTraps`) and the pits (`OddsPits`) take the
         /// same rolls in the same order, so a square comes out as one thing on every machine.
-        public static DetRandom OddsRng(int cx, int cy) => new DetRandom(unchecked(cx * -2048144777 ^ cy * -1028477379 ^ 0x27d4eb2f));
+        /// `odds`: its room's own roll (`CellPlan.Odds`), used in place of the cell's place when there is one.
+        public static DetRandom OddsRng(int cx, int cy, int odds = 0) => new DetRandom(unchecked((odds != 0 ? odds * 486187739 : cx * -2048144777 ^ cy * -1028477379) ^ 0x27d4eb2f));
 
         /// The trap odds squares of a cell's set traps (turned) that roll a pit this time: each as a box (x, y, w, h) in the cell's frame.
-        public static List<int[]> OddsPits(int[][] set, int cx, int cy)
+        public static List<int[]> OddsPits(int[][] set, int cx, int cy, int odds = 0)
         {
             var list = new List<int[]>();
-            var rng = OddsRng(cx, cy);
+            var rng = OddsRng(cx, cy, odds);
             foreach (var s in set)
                 if (s[0] == CellLayout.TrapOdds)
                 {
