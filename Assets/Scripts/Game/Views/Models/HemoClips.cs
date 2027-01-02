@@ -20,7 +20,7 @@ namespace Arena
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, WallSet, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
-            Tithe, Bath, Golem, Rite, Rain, Garden, SwarmHeart, SwarmBeat, HeartWind, HeartBeat, Ravager, Boil, Ritual, Harvest, HarvestThrow,
+            Tithe, Bath, Golem, Rite, Rain, Garden, SwarmHeart, SwarmBeat, HeartWind, HeartBeat, Ravager, Boil, Ritual, Harvest, HarvestThrow, TitheCrush,
         }
 
         /// A move: its poses, how long nothing the weapon does may cut in on it, and whether its steps are its own even as you walk (a whirl, a leap).
@@ -236,14 +236,17 @@ namespace Arena
                 + "|e .02 0,.035 1,.18 1,.28 0|E .02 0,.035 1,.18 1,.28 0", 0.26f),
 
             // --- The Tank's ultimates ---
-            [HmMove.Tithe] = Hm("h 0 13 9 26,.16 15 3 20,.24 15 3 19,.4 18 19 36,.62 16 22 37,.8 9 13 31,1 9 12 30|l 0 11 -10 23,.16 15 -3 20,.24 15 -3 19,.4 18 -19 36,.62 16 -22 37,.8 9 -13 31,1 9 -12 29|n 0 8,.18 30,.24 30,.41 -8,.6 -14,.8 4,1 4|c 0 3,.18 9,.24 9,.41 2,.6 1,.8 6,1 5|w 0 0|R .08 -5 8,1 -5 8|L .08 6 -7,1 6 -7"
-                + "|g .05 0,.22 1,.5 .5,.8 1,1 .5|e .22 0,.27 1,.44 1,.55 0,.64 0,.68 1,.8 1,.9 0|E .22 0,.27 1,.44 1,.55 0,.64 0,.68 1,.8 1,.9 0", 0.6f),
+            [HmMove.Tithe] = Hm("h 0 13 12 23,.13 12 4 32,.3 11 2 31,.38 11 2 32,.47 0 28 37,.68 -1 28 38,.95 6 17 53,1.35 8 13 47|l 0 14 -11 25,.13 12 -4 32,.3 11 -2 31,.38 11 -2 32,.47 0 -28 37,.68 -1 -28 38,.95 6 -17 53,1.35 8 -13 47|n 0 12,.14 30,.38 38,.48 -34,.68 -30,.95 -10,1.35 0|c 0 4,.14 9,.38 11,.48 0,.95 2,1.35 5|w 0 8,.14 0,1.35 0"
+                + "|s .14 0,.2 4,.26 -4,.32 4,.38 0|u .4 0,.5 6,.62 0|R 0 -6 7 0,.3 -6 8 0,.5 -9 10 0,1.35 -7 9 0|L 0 7 -6 0,.3 7 -7 0,.5 8 -10 0,1.35 7 -9 0|g 0 0,.3 1,.45 1,.55 .2,1.35 .3|e .4 0,.43 1,.6 1,.72 0|E .4 0,.43 1,.6 1,.72 0", 0.95f),  // his chest torn open, his heart let up out of it
             [HmMove.Bath] = Hm("h 0 13 9 28,.16 9 9 46,.32 7 8 49,.4 16 13 34,.46 19 15 12,.54 18 16 8,.85 18 18 11|l 0 11 -10 25,.16 9 -9 46,.32 7 -8 49,.4 16 -13 34,.46 19 -15 12,.54 18 -16 8,.85 18 -18 11|n 0 6,.16 -10,.33 -22,.46 42,.56 50,.85 40|c 0 3,.18 2,.33 0,.46 9,.85 9|w 0 0|u .26 0,.35 4.5,.45 0"
                 + "|L .12 6 -7 0,.32 9 -7 7,.45 13 -8 0,.85 13 -8 0|R .12 -5 8 0,.35 -7 8 1,.45 -10 10 0,.85 -10 10 0|g .04 0,.3 1,.42 1,.48 0|e .34 0,.38 1,.54 1,.64 0|E .34 0,.38 1,.54 1,.64 0", 0.55f),
             [HmMove.Golem] = Hm("h 0 13 10 24,.25 15 14 12,.7 14 16 20,1.2 12 18 32,1.6 9 11 40,1.8 9 8 41,1.95 13 20 48,2.1 13 21 47|l 0 11 -10 22,.25 15 -14 12,.7 14 -16 20,1.2 12 -18 32,1.6 9 -11 40,1.8 9 -8 41,1.95 13 -20 48,2.1 13 -21 47|n 0 10,.28 40,.7 30,1.2 10,1.7 18,1.82 22,1.96 -22,2.1 -20"
                 + "|c 0 3,.28 9.5,.7 9,1.2 5,1.7 8,1.82 9,1.96 -.5,2.1 0|w .3 0,.6 10,.9 -10,1.2 8,1.5 0|R .1 -5 9,2.1 -5 9|L .1 6 -9,2.1 6 -9|g .1 0,.5 .8,1.7 1,1.9 .4|e .2 0,.3 .7,.5 0,1.85 0,1.9 1,2.1 1|E .2 0,.3 .7,.5 0,1.85 0,1.9 1,2.1 1", 2f),
             [HmMove.Rite] = Hm("h 0 12 6 30,.2 14 5 46,.45 15 4 50,.55 14 3 48,.61 11 0 30,.72 10 0 28,1 10 0 26|b .2 0 -60,.61 180 -20,1 180 -20|l 0 11 -6 28,.2 14 -5 46,.45 15 -4 50,.55 14 -3 48,.61 12 -1 29,.72 11 -1 27,1 11 -1 25|n 0 8,.22 -8,.48 -22,.55 -20,.62 24,.74 34,1 44|c 0 3,.22 3,.48 0,.62 5,.76 9.5,1 9.5|w 0 0"
                 + "|s .6 0,.68 -7,.78 5,.9 -2|R .1 -5 7,.6 -6 7,.76 -13 7,1 -13 7|L .1 6 -6,1 8 -6|g .08 0,.45 1,.6 .2,1 1|e .52 0,.55 1,.64 1,.72 0|E .52 0,.55 1,.64 1,.72 0", 0.95f),
+
+            [HmMove.TitheCrush] = Hm("h .1 7 10 57,.37 19 9 37,.45 19 9 37,.55 20 2 32,.61 20 2 31,.69 2 27 30,1 3 26 28|l .1 7 -10 57,.37 19 -9 37,.45 19 -9 37,.55 20 -2 32,.61 20 -2 31,.69 2 -27 30,1 3 -26 28|n .1 -12,.37 14,.53 34,.62 36,.7 -20,1 -14|c .1 2,.37 8,.55 12,.7 1,1 1|w .1 0,1 0|u .62 0,.71 7,.83 0"
+                + "|R .1 -7 9 0,.25 -9 9 0,.69 -9 11 0,1 -9 11 0|L .1 7 -9 0,.25 10 -9 0,.69 9 -11 0,1 9 -11 0|g .1 .4,.45 1,.65 0|e .62 0,.65 1,.79 1,.89 0|E .62 0,.65 1,.79 1,.89 0", 0.8f, true),  // the heart pulled down between his hands and crushed (at Game.TitheCrush)
 
             // --- The Healer's ultimates (Heartbeat's and the Heart of the Swarm's beats: above) ---
             [HmMove.Rain] = Hm("h 0 13 9 24,.22 12 7 14,.4 12 7 14,.75 11 7 48,1.4 10 10 52,1.7 11 15 50,1.8 13 19 42,1.95 13 19 38|l 0 11 -10 22,.22 12 -7 14,.4 12 -7 14,.75 11 -7 48,1.4 10 -10 52,1.7 11 -15 50,1.8 13 -19 42,1.95 13 -19 38|n 0 7,.25 34,.4 36,.76 -16,1.4 -26,1.75 -22,1.95 -8|c 0 2,.25 9,.4 9.5,.76 0,1.4 -1,1.95 1|w 0 0"
@@ -266,7 +269,7 @@ namespace Arena
 
         // --- What it holds on to ------------------------------------------------------------------------------------------------
 
-        enum HmHold { None, Tether, Swarm, Moons, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil }
+        enum HmHold { None, Tether, Swarm, Moons, Shell, Wall, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil, TitheBare }
 
         /// A pose kept up while something goes on: into it, then round from `From` to its last pose for as long as it lasts;
         /// `Shake`: how much it strains.
@@ -283,7 +286,7 @@ namespace Arena
 
         static HmHeld[] HmHolds()
         {
-            var a = new HmHeld[(int)HmHold.Boil + 1];
+            var a = new HmHeld[(int)HmHold.TitheBare + 1];
             System.Action<HmHold, string, float, float> H = (h, poses, from, shake) => a[(int)h] = new HmHeld(poses, from, shake);
             // the mortar drawn down to the hip and tipped at the sky, the other hand under its barrel
             // the tether: thrown out along the aim, then one hand on it and the other squeezing its heart (at VtSqueeze: VeinMoves.cs sets it by the beats)
@@ -306,7 +309,10 @@ namespace Arena
             // moods: what keeps going on in it while it fights
             H(HmHold.Bath, "n 0 9,.7 12,1.4 9|c 0 4,.7 5,1.4 4", 0f, 0f);
             H(HmHold.Ball, "h 0 7 8 52,.55 6 9 50.5,1.1 7 8 52|l 0 7 -8 52,.55 6 -9 50.5,1.1 7 -8 52|n 0 -16,.55 -12,1.1 -16|c 0 3,.55 5,1.1 3|w 0 0|L 0 8 -9|R 0 -8 10|g 0 1", 0f, 1f);
-            H(HmHold.Tithe, "l 0 9 -14 30,.5 5 -15 27,1 9 -14 30|n 0 8,.5 3,1 8|c 0 4,.5 5.5,1 4|g 0 .3,1 .3", 0f, 0.15f);
+            // the heart over him: reached for, squeezed on every beat (from Game.TitheBeatFrom on, every Game.TitheBeat), one hand busy with what it holds or both bare
+            const string squeeze = "l 0 6 -17 53,1.35 8 -13 47,1.5 6 -15 54,2.05 8 -13 47|n 0 -4,1.35 5,1.5 -5,2.05 5|c 0 2,1.35 5,1.5 2,2.05 5|w 0 0|g 0 .3";
+            H(HmHold.Tithe, squeeze, Game.TitheBeatFrom, 0.5f);
+            H(HmHold.TitheBare, "h 0 6 17 53,1.35 8 13 47,1.5 6 15 54,2.05 8 13 47|" + squeeze, Game.TitheBeatFrom, 0.5f);
             H(HmHold.Heart, "l 0 17 -10 37,.75 17 -11 39,1.5 17 -10 37|n 0 3|w 0 12|g 0 .7", 0f, 0f);
             H(HmHold.Ravager, "l 0 15 -17 19,.6 13 -18 22,1.2 15 -17 19|n 0 28,.6 24,1.2 28|c 0 5,.6 4,1.2 5|s 0 -3,.6 3,1.2 -3", 0f, 0.2f);
             H(HmHold.Boil, "l 0 7 -15 19,.4 6 -15 21,.8 7 -15 19|n 0 15,.4 11,.8 15|c 0 4.5,.4 3.5,.8 4.5", 0f, 0.6f);

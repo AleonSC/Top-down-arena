@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Vein Tithe (Core/VeinTithe.cs), from Docs/Mockups/blood-rite-vein-tithe.html. A heart hovers over the Hemomancer and beats once a
+    /// Vein Tithe (Core/VeinTithe.cs) from above (the 3D view's: Views/Models/OpenHeartMoves.cs), from Docs/Mockups/blood-rite-vein-tithe.html. A heart hovers over the Hemomancer and beats once a
     /// second (a ring goes out with each beat). An artery runs from the Hemomancer to every held enemy (`Player.Tithed`, in the order they
     /// reach: `Game.TitheGrown`): thick at the Hemomancer and thinner at the enemy, swelling on the beat, with a bright pulse running out
     /// along it each beat. A faint dashed ring marks the reach (`Game.TitheRadius`). Each held enemy wears a blood cuff with roots creeping over it and a drip below. When it ends, each artery pulls
@@ -132,6 +132,14 @@ namespace Arena
                 GlowDisc(b + d * (fx.Radius + 30f * Mathf.Sqrt(f) * (0.5f + CavHash(i))), 3.5f, TvLight, 0.9f * (1f - f));
             }
             Arc(b, fx.Radius + 4f + 16f * f, 2.5f, TvCuff.WithAlpha(1f - f), 20);
+        }
+
+        /// FxKind.TitheCrush and TitheBurst: a ring of blood off the heart or off an enemy it held.
+        void DrawTitheBurstFx(Effect fx)
+        {
+            float u = Mathf.Clamp01(fx.T / 0.4f), r = fx.Kind == FxKind.TitheCrush ? fx.Radius : fx.Radius + 40f;
+            if (u < 1f)
+                Arc(fx.Pos, r * (1f - (1f - u) * (1f - u)), 6f * (1f - u) + 1f, TvLight.WithAlpha(1f - u), 40);
         }
     }
 }

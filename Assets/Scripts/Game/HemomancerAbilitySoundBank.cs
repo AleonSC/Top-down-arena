@@ -276,11 +276,20 @@ namespace Arena
                 Tone(1f, Osc.Sine, 3000f, 2600f, 0.05f, noise: 1f, lowpass: 0.6f, attack: 0.1f, decay: 1f)), 0.2f)), 0.6f);
             Set(Sfx.SanguineRainEnd, Finish(Mix(HmSplat(0.45f, 150f), Delay(HmDrops(0.08f, 10, 0.5f), 0.03f), Delay(Bell(0.8f, 523f, 0.08f), 0.05f)), 0.45f), 0.1f);
 
-            // --- Vein Tithe: arteries lashing out to every enemy and gripping, creaking taut; the pump while they hold; letting go.
-            Set(Sfx.VeinTitheSpread, Finish(Mix(HmStagger(6, 0.35f, i => HmCrack(0.25f)), Delay(HmStagger(5, 0.35f, i => HmSplat(0.2f, 180f - 15f * i)), 0.12f),
-                Tremolo(Tone(0.9f, Osc.Saw, 60f, 48f, 0.25f, lowpass: 0.08f, attack: 0.15f, decay: 1f), 22f, 0.6f),
-                Tone(0.4f, Osc.Sine, 80f, 40f, 0.5f, lowpass: 0.25f, attack: 0.003f, decay: 2f)), 0.7f), 0.1f);
-            Set(Sfx.VeinTitheThrob, Takes(2, () => Finish(Mix(Reverse(HmSlurp(0.3f, 70f, 120f, 0.3f, 18f)), Delay(HmThump(55f, 0.6f, 0.22f), 0.28f)), 0.3f)), 0.6f);
+            // --- Vein Tithe (the Open Heart): fingers dug in and straining, his chest giving (0.44 s) and the heart swelling up out of it, the barbed arteries
+            //     whipping out and biting in (from 0.72 s); each heartbeat while it holds, wet and hauling; the heart pulled down and wrung between his hands
+            //     (0.55 s); it bursts, and then they do, one after another outward; or it only lets go.
+            Set(Sfx.VeinTitheSpread, Finish(Room(Mix(Tremolo(Tone(0.45f, Osc.Saw, 55f, 82f, 0.3f, lowpass: 0.08f, attack: 0.2f, decay: 0.6f), 26f, 0.6f), HmScale(Crackle(0.4f, 12), 0.16f),
+                Delay(Mix(HmCrack(0.6f), HmSplat(0.6f, 110f), HmAir(0.3f, 1300f, 300f, 0.3f), HmThump(44f, 0.8f, 0.35f)), 0.44f),
+                Delay(Reverse(HmSlurp(0.32f, 150f, 60f, 0.4f, 20f)), 0.46f),
+                Delay(HmStagger(6, 0.28f, k => Mix(HmAir(0.11f, 500f, 2200f, 0.22f, 0.5f, 0.02f), Delay(Mix(HmCrack(0.22f), HmSplat(0.3f, 190f - 15f * k)), 0.09f))), 0.72f),
+                Delay(Tremolo(Tone(0.5f, Osc.Saw, 60f, 48f, 0.18f, lowpass: 0.08f, attack: 0.05f, decay: 1f), 22f, 0.6f), 0.95f)), 0.2f), 0.75f), 0.1f);
+            Set(Sfx.VeinTitheThrob, Takes(2, () => Finish(Mix(HmLubDub(0.8f, 48f, 0.15f), HmSlurp(0.26f, 110f, 60f, 0.25f, 18f),
+                Delay(HmStagger(3, 0.1f, k => Tone(0.07f, Osc.Triangle, 210f - 25f * k, 120f, 0.1f, noise: 0.3f, lowpass: 0.3f, attack: 0.002f, decay: 2f)), 0.12f)), 0.36f)), 0.3f);
+            Set(Sfx.VeinTitheCrush, Finish(Mix(Tremolo(Tone(0.55f, Osc.Saw, 60f, 130f, 0.34f, lowpass: 0.1f, attack: 0.3f, decay: 0.4f), 30f, 0.6f), Reverse(HmGush(0.55f, 1100f, 220f, 0.35f, 9f)),
+                Delay(HmSlurp(0.3f, 90f, 190f, 0.35f, 34f), 0.24f), HmScale(HmBubbles(0.5f, 7, 0.14f, 160f, 420f), 0.8f)), 0.55f), 0.1f);
+            Set(Sfx.VeinTitheBurst, Finish(Room(Mix(HmThump(40f, 1f, 0.5f), HmSplat(0.8f, 85f), HmGush(0.7f, 1100f, 140f, 0.45f, 5f, 0.35f, 0.004f), HmScale(Crackle(0.25f, 16), 0.3f),
+                Delay(HmStagger(7, 0.24f, k => Mix(HmSplat(0.42f, 165f - 10f * k), HmCrack(0.25f), HmThump(62f, 0.35f, 0.14f))), 0.05f), Delay(HmDrops(0.09f, 14, 0.7f), 0.25f)), 0.3f), 0.85f), 0.1f);
             Set(Sfx.VeinTitheSnap, Finish(Mix(HmStagger(5, 0.2f, i => Tone(0.12f, Osc.Triangle, 320f - 25f * i, 110f, 0.2f, noise: 0.35f, lowpass: 0.35f, attack: 0.001f, decay: 2f)),
                 Delay(HmDrops(0.07f, 8, 0.35f), 0.05f)), 0.55f), 0.1f);
 
