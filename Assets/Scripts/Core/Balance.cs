@@ -1,21 +1,25 @@
 namespace Arena
 {
-    /// The game's general balance numbers in one place: change a value and rebuild. Host and client must run the
-    /// same build (a changed number isn't sent over the network).
+    /// The game's general balance numbers: waves, bosses' health, picks, healing, taking hits, the Healer's aura, roles and movement.
+    /// Change a value and rebuild. Host and client must run the same build (a changed number isn't sent over the network).
     ///
-    /// Every class, boss and system keeps its own numbers in a block at the top of its file, beside the code that
-    /// uses them:
-    ///   Stats       Defs.cs (roles, weapons, enemies) · Kits.cs (minions, zones) · each ability's AbilityDef entry
-    ///               (cooldown, health cost) in its class's file
-    ///   Classes     Knight.cs · Ninja.cs · Hemomancer.cs · Minions.cs (minions, Bear Totem, bleeding, chain lightning;
-    ///               Elementalist and Summoner ability numbers are written in KitAbility) · Ultimates.cs (written in the code)
-    ///   Weapons     Weapons.cs (revolver, bow, fanning, Twin Rifle) · Combat.cs (Homing Rounds) · Parry.cs ·
-    ///               Stun.cs (Stun Gun, guard companion)
-    ///   Enemies     EnemyAI.cs (Shielder, Spinner, Twin Reapers, the Warden's cross, gravity wells) · Warden.cs ·
-    ///               Queen.cs · Singularity.cs · LateGame.cs (written in the code)
-    ///   Difficulty  Difficulty.cs (the presets and every Custom knob: enemy health and damage, damage growth per wave,
-    ///               counts, fire rate, elites, bullet budget, regeneration, orbs, revive time, hit grace)
-    ///   Runs        Upgrades.cs (cards) · Mastery.cs (XP per level) · Shop.cs (the Bazaar) · Paths.cs · Modifiers.cs
+    /// Nothing that belongs to one weapon, ability, boss or system goes here: its numbers are at the top of its own file.
+    /// Where to look:
+    ///   A weapon     its base damage, fire rate, speed and reach: its WeaponDef, in its class's file (Soldier.cs, Knight.cs, Ninja.cs,
+    ///                Elementalist.cs, Hemomancer.cs, Summoner.cs, Arcanist.cs, Engineer.cs; a Calling's: SoldierCallings.cs)
+    ///                its moves: the file named after it (Warhammer.cs, RailBeam.cs, ...), or Weapons.cs and KitWeapons.cs for the simple ones
+    ///   An ability   its cooldown and health cost: its AbilityDef, in its class's file too
+    ///                the rest: the file named after it (Roar.cs, Claymore.cs, ...), else its class's file, Abilities.cs (Overdrive, Blink)
+    ///                or Minions.cs (KitAbility: Elementalist and Summoner)
+    ///   An ultimate  the file named after it, else Ultimates.cs
+    ///   An enemy     its health, speed and damage: Defs.cs · its attacks: EnemyAI.cs, or the file named after it
+    ///   A boss       its health: BossHpMult below · its attacks: the file named after it (Warden.cs, Queen.cs, Lich.cs, ...)
+    ///   Minions      Kits.cs (minions and ground zones)
+    ///   Waves        WaveNumbers.cs (how many enemies), WaveRecipe.cs (which ones, late on), TimedWaves.cs
+    ///   Difficulty   Difficulty.cs (the presets and every Custom knob: enemy health and damage, counts, fire rate, regeneration, orbs, ...)
+    ///   Cards        Upgrades.cs, and each class's file for its own · WeaponMods.cs (what a card does on one weapon)
+    ///   The run      Mastery.cs (ability XP) · Shop.cs (the Bazaar) · Relics.cs · Paths.cs · Modifiers.cs · BuffRooms.cs
+    /// Can't find it? CODEMAP.md has a line for every file.
     public partial class Game
     {
         // --- Waves ---------------------------------------------------------------------------------------------------
@@ -105,35 +109,17 @@ namespace Arena
         // A Healer's heals past full health become a shield: up to this share of the target's max health, for this long.
         public const float OverhealCap = 0.2f, OverhealTime = 4f;
 
-        // --- Soldier abilities, and the ones only very rare cards give -----------------------------------------------
+        // --- Roles ---------------------------------------------------------------------------------------------------
 
-        const float BarrierTime = 4f;
-        const float BarrierCapacity = 360f;
-        public const float BarrierRadius = 105f;
-        public const float PulseRange = 220f;  // Mend Pulse (MendPulse.cs, with the rest of its numbers)
+        /// Wildcard (Docs/Wildcard.md): damage and ability cooldowns of a role that borrows gear from every class. First guesses.
+        public const float WildcardDmgMult = 0.9f, WildcardCdMult = 1.25f;
+
+        // --- Movement ------------------------------------------------------------------------------------------------
+
         // Walking has a little weight (Game.cs, your own movement): full speed in WalkStartTime, a turn of more than 90 degrees
         // in WalkStopTime, and letting go of every move key glides to a stop over WalkCoastTime. Short enough to dodge with,
         // long enough to feel.
         public const float WalkStartTime = 0.06f, WalkStopTime = 0.04f, WalkCoastTime = 0.24f;
-        const float DashSpeed = 1200f;
-        const float RoarTime = 5f, RoarReduction = 0.4f;
-        const float AdrenalineCooldown = 14f, AdrenalineTime = 8f, AdrenalineCut = 0.3f, AdrenalineFire = 1.4f, AdrenalineMasteredTime = 2f;  // Adrenaline.cs
-        /// Wildcard (Docs/Wildcard.md): damage and ability cooldowns of a role that borrows gear from every class. First guesses.
-        public const float WildcardDmgMult = 0.9f, WildcardCdMult = 1.25f;
-        public const float AdrenalineSpeed = 1.3f, AdrenalineReach = 250f, AdrenalineReachMastered = 400f;
-        public const float HealDashSpeed = 1.7f;  // Healing Dash: the Ninja's sprint (Ninja.cs)
-        const float LinkHeal = 8f;  // Soul Lantern's regeneration a second (SoulLantern.cs)
-        const float MedkitCooldown = 14f, MedkitReach = 360f;  // Medkit.cs, with the rest of its numbers
-        public const float GrenadeRadius = 110f;  // how far a grenade's ring reaches while nobody knows better (SoldierLooks.cs draws it)
-        const float BlinkRange = 300f;
-        public const float ShockwaveRange = 230f;  // (Shockwave.cs; public: the preview places its scene by it)
-        const float ShockwaveDamage = 60f;
-        const float OverdriveTime = 5f;
-        const float TurretTime = 10f;
-
-        // --- Elementalist abilities (the rest of their numbers are written in their cast code, Minions.cs) -------------------
-
-        const float AegisCapacity = 300f;
-        const float SpellRange = 420f;
+        const float DashSpeed = 1200f;  // px/s, for a dash that doesn't set its own
     }
 }

@@ -14,6 +14,8 @@ namespace Arena
     /// its edge, and throws them back. You walk and shoot on: no cast, no cooldown. Downed, it's simply gone.
     public partial class Game
     {
+        const float BarrierTime = 4f, BarrierCapacity = 360f;  // how long it stands, and the damage that shatters it
+        public const float BarrierRadius = 105f;
         public const float BarrierShove = 60f;  // px past the edge an enemy caught inside at the cast is thrown
         public const float BarrierBump = 40f, BarrierBumpEvery = 0.35f;  // an enemy walking into it bounces back this far, at most this often
         public const float BarrierPushFx = 0.45f;  // FxKind.BarrierPush's life

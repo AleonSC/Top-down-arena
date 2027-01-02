@@ -20,7 +20,7 @@ namespace Arena
     /// everywhere would mean replicating it, a protocol bump.)
     public partial class ArenaApp
     {
-        const float BulwarkBaseTime = 4f;  // Balance.cs BarrierTime (private there); only used to guess a cast's age on first sight
+        const float BulwarkBaseTime = 4f;  // Barrier.cs BarrierTime (private there); only used to guess a cast's age on first sight
         const int BulwarkPlates = 8;
         const float BulwarkSpan = MathX.Tau / BulwarkPlates * 0.78f;
 

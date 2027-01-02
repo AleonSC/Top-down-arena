@@ -8,6 +8,7 @@ namespace Arena
     /// player (Game/AeroaegisLook.cs, Docs/Mockups/aeroaegis.html, look B "Gust shell").
     public partial class Game
     {
+        const float AegisCapacity = 300f;  // the damage that breaks it
         public const float AegisRadius = 56f;
         const float AegisSweep = 2.4f;  // radians a second an enemy slides round the rim
 
