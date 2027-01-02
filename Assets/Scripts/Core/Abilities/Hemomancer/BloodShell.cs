@@ -6,14 +6,14 @@ namespace Arena
     /// its skin and enemies can't walk in; you and your allies can stand inside. Every bullet it stops costs you health, and
     /// every ally inside gets a little back. It also bleeds you slowly the whole time it stands, and it
     /// stands until you press again or your health falls to a third, when it bursts.
-    /// Player.ShellOn is replicated (the shell's wear is just your health); the cancel press goes to the host like any cast. Drawn in Game/BloodShellLook.cs (look B "Heartbeat" of Docs/Mockups/blood-shell.html).
+    /// Player.ShellOn is replicated (the shell's wear is just your health); the cancel press goes to the host like any cast. Drawn in Game/BloodShellFxLook.cs (the 3D view: Docs/BloodShellRework.md) and Game/BloodShellLook.cs.
     public partial class Game
     {
         /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
         static AbilityDef BloodShellDef() => new AbilityDef
         {
             Id = AbilityId.BloodShell, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0,
-            Name = "Blood Shell", Cooldown = 9f, Desc = "Hold to wrap yourself and allies in a bubble that blocks bullets.",
+            Name = "Blood Shell", Cooldown = 9f, Desc = "Raise a whirling wall of blood round you and allies that swallows bullets. Press again to drop it.",
             Capstone = "The burst also erases enemy bullets within 160 px.",
             Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.55f,
         };
@@ -26,6 +26,7 @@ namespace Arena
         public const float ShellPopFrac = 1f / 3f;   // it bursts when your health falls to this share of your max
         const float ShellCost = 0.04f, ShellHeal = 4f;  // share of your max health you pay / health each ally inside gets, per bullet it stops
         const float ShellDrain = 0.01f;                // share of your max health a second it bleeds you just for standing
+        const float ShellWhirlEvery = 0.5f;            // the whirl's sound, spaced so its 0.7 s takes run together
         const float ShellPopShove = 150f;            // enemies near a burst are flung this far out
 
         /// Pressing Blood Shell again while it stands takes it down (no cooldown is spent for the press itself).
@@ -38,6 +39,7 @@ namespace Arena
             p.ShellT = 0f;
             p.ShellPower = power;
             p.ShellMastered = mastered;
+            HeldCue(p, Sfx.BloodShellWhirl, ShellWhirlEvery, silent: true);
             KeepOutOfShell(0f);  // enemies already inside are put out at the skin
         }
 
@@ -53,6 +55,7 @@ namespace Arena
                 EndShell(p, true);
             else
             {
+                HeldCue(p, Sfx.BloodShellWhirl, ShellWhirlEvery);
                 PayHealth(p, p.MaxHp * ShellDrain * dt, "Blood Shell");
                 if (p.Hp <= p.MaxHp * ShellPopFrac + 0.01f)
                     EndShell(p, true);
