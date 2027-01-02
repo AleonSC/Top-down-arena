@@ -249,7 +249,7 @@ static partial class Program
         Run(s, dt, 1f, null, Target);
         hp0 = dummy.Hp;
         Run(s, dt, 0.5f, null, Target);
-        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.FlameWall && z.Owner == 1 && z.Pos.DistanceTo(spot) < 40f) && dummy.Hp < hp0, "an Incendiary lands as burning ground that hurts the enemy on it");
+        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.BurningGround && z.Owner == 1 && z.Pos.DistanceTo(spot) < 40f) && dummy.Hp < hp0, "an Incendiary lands as burning ground that hurts the enemy on it");
         // The Land Mine: lobbed to the cursor, it lies armed; the enemy standing there sets it off.
         Hold(p1, GadgetId.LandMine);
         g.Zones.Clear();

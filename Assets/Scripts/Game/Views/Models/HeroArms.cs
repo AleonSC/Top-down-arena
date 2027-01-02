@@ -230,7 +230,7 @@ namespace Arena
         internal sealed class HaBent { public Vector3 Way, Wrist; public int Frame = -99; }
 
         const int HaWays = 24;           // the places round its circle an elbow is tried in
-        const float HaTurn = 16f;        // rad a second: the quickest an elbow goes round
+        const float HaTurn = 16f;        // rad a second: the quickest an elbow goes round (2.5 times that out of the body)
         static readonly float[] haIn = new float[HaWays];
 
         /// Which way the elbow of arm `s` points, between `sh` and `wrist` (each half `half` long): toward `bend`, or as near to it as keeps the arm out of the body,
@@ -267,7 +267,7 @@ namespace Arena
             float at = (to + (curve > 1e-4f ? Mathf.Clamp(0.5f * (l - r) / curve, -0.5f, 0.5f) : 0f)) * step;
             if (on)
             {
-                float by = MathX.WrapPi(at - from), most = HaTurn * Mathf.Min(0.05f, Time.deltaTime);
+                float by = MathX.WrapPi(at - from), most = HaTurn * Mathf.Min(0.05f, Time.deltaTime) * (1f + 1.5f * Mathf.Clamp01(haIn[(Mathf.RoundToInt(from / step) + HaWays) % HaWays] * 0.05f));
                 if (Mathf.Abs(by) > 1.2f && HaPast(from, by, step) > HaPast(from, by - Mathf.Sign(by) * MathX.Tau, step) + 1f)
                     by -= Mathf.Sign(by) * MathX.Tau;  // (the other way round: not through the body)
                 at = from + Mathf.Clamp(by, -most, most);

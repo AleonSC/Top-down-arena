@@ -70,6 +70,7 @@ namespace Arena
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearTotem.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (SpiritWard.cs)
+            amount = IceSoak(p, amount);  // then Ice Armor, which answers a blow (IceArmor.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (JuggernautSuit.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
             amount = TankSoak(p, amount);  // or A Literal Tank's (LiteralTank.cs)
@@ -874,6 +875,11 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Blood Wall: everything stops there, red aimed shots too (BloodWall.cs)
                 return;
             }
+            if (FlameStops(b))
+            {
+                scratchIds.Add(b.Id);  // a Flame Wall: everything that comes into it burns up, red aimed shots too (FlameWall.cs)
+                return;
+            }
             if (GroveStops(b))
             {
                 scratchIds.Add(b.Id);  // a Bamboo Grove's fence: enemy shots stop on it (BambooGrove.cs)
@@ -987,11 +993,8 @@ namespace Arena
             }
             if (blockable && p.AegisT > 0f && Enters(b, p, AegisRadius))
             {
-                reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id, Dmg = p.AegisReflectMult, Kind = Defs.ArcaneShot });  // Aeroaegis
                 scratchIds.Add(b.Id);
-                p.AegisHp -= BlockerWear(b);
-                if (p.AegisHp <= 0f)
-                    p.AegisT = 0f;
+                AegisTurns(p, b);  // Aeroaegis.cs
                 return true;
             }
             if (blockable && p.BarrierT > 0f && Enters(b, p, p.BarrierRadius))
@@ -1025,7 +1028,11 @@ namespace Arena
                     JuggShot(p, b);  // the suit's armour takes it and throws flak back (JuggernautSuit.cs)
                 else
                 {
+                    iceShot = b;
                     Damage(p, b.Dmg, ShotSource(b));
+                    if (p.DevGod)
+                        IceSoak(p, b.Dmg);  // (the lobby's preview: nothing hurts you, the ice still wears)
+                    iceShot = null;
                     if (b.Kind == Defs.PierceShot && lastTaken > 0f)
                         p.InvulnT = p.HitGraceT = Math.Max(p.InvulnT, D(DiffKnob.HitGrace) * RedShotGrace);  // a red shot's hit: longer grace, so a second red shot of the volley can't follow it straight in
                 }

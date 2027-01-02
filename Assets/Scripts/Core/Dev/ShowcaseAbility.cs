@@ -167,6 +167,7 @@ namespace Arena
             { AbilityId.ShadowClone, new Demo { Near = 220f } },
             { AbilityId.BloodShell, new Demo { Near = 220f } },
             { AbilityId.CeremonialArmor, new Demo { Near = 95f, See = 170f } },
+            { AbilityId.IceArmor, new Demo { Near = 150f, See = 190f, Every = 8f } },
             { AbilityId.SmokeBomb, new Demo { Near = 220f, Allies = true } },
             { AbilityId.AegisStandard, new Demo { Near = 220f, Allies = true } },
             { AbilityId.DragPylon, new Demo { Near = 180f } },

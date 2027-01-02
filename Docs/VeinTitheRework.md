@@ -7,7 +7,7 @@ Pick page: <https://claude.ai/artifact/AarZuESHDx1Z4geN2xyFBE>.
 ## As built
 
 Rules and numbers `Core/Abilities/Hemomancer/VeinTithe.cs`, 3D look `Game/Views/Models/OpenHeartMoves.cs`, body `HemoClips.cs` (`HmMove.Tithe`, `HmHold.Tithe`/`TitheBare`, `HmMove.TitheCrush`), sounds
-`HemomancerAbilitySoundBank.cs` (`VeinTithe*`). Tests: `Tools/SimTest/run.sh 1 1 tithe`. Preview: HANDOFF §3, "The Vein Tithe (the Open Heart)".
+`HemomancerAbilitySoundBank.cs` (`VeinTithe*`). Tests: `Tools/SimTest/run.sh 1 1 tithe`. Preview: `Docs/PreviewTools.md`, "The Vein Tithe (the Open Heart)".
 
 - **Cast:** he tears his chest open (0.44 s) and his heart rises over him, huge (0.72 s).
 - **Held:** a barbed artery out of the heart into every enemy within 380 px, the nearest first (0.74 to 1.1 s after the cast; they are held from then on, not from the cast as before), for 15 s (mastered 20 s). The heart

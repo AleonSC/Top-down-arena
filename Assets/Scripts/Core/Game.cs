@@ -1717,9 +1717,6 @@ namespace Arena
                         target = MeteorSpot(me, aimAt);
                         HoldMeteor(me, slot);  // Meteor.cs: until the key comes up
                         break;
-                    case AbilityId.FlameWall:
-                        target = ClampToArena(me.Pos + (aimAt - me.Pos).LimitLength(SpellRange), 10f);
-                        break;
                     case AbilityId.ShadowStep:
                         target = ShadowStepLanding(me, aimAt);  // ShadowStep.cs: behind the enemy nearest your cursor
                         AddFx(FxKind.Ring, me.Pos, new Rgba(0.45f, 0.4f, 0.65f), 26f, 0.3f);
@@ -1856,6 +1853,7 @@ namespace Arena
             TickChalices(dt);  // ChaliceOfLife.cs: players drinking from the Healer Knight's chalice
             TickLanceRain(dt);  // HolyLanceRain.cs: the spears falling, landing and their glows healing
             TickAirstrikes(dt);  // Airstrike.cs: jets bombing their lanes, the lanes burning
+            TickIceArmor(dt);   // IceArmor.cs: its time, and the burst as it ends
             TickJugg(dt);       // JuggernautSuit.cs: the suit's time, and taking it off
             TickTanks(dt);      // LiteralTank.cs: the tank's time, running enemies over, getting out
             TickRocketLaunchers(dt);  // RocketDrop.cs: the launcher's time, dropping the tube
@@ -1965,6 +1963,7 @@ namespace Arena
             KeepOutOfShell(dt);  // Blood Shell (BloodShell.cs)
             KeepOffBridges(dt);    // the Drawbridge (Drawbridge.cs)
             TickBloodWalls(dt);  // Blood Wall (BloodWall.cs): keeps enemies off, throws back those that get close
+            TickFlameWalls();  // Flame Wall (FlameWall.cs): burns whoever touches it
             KeepOffCovers();  // Deployable Cover (DeployableCover.cs): enemies can't walk through its plates
             KeepOffFoam(dt);  // Hazard Foam (HazardFoam.cs): enemies can't walk through it; they chew it, bosses plough through
             KeepOffGroveFences();  // Bamboo Grove's fence (BambooGrove.cs): enemies stay outside it
@@ -2072,7 +2071,7 @@ namespace Arena
                 p.DashT = Math.Max(0f, p.DashT - dt);
                 p.VeinPoolT = Math.Max(0f, p.VeinPoolT - dt);  // Vein Rush's pool (VeinRush.cs)
                 p.TauntT = Math.Max(0f, p.TauntT - dt);
-                p.AegisT = Math.Max(0f, p.AegisT - dt);
+                TickAegis(p, dt);  // Aeroaegis.cs
                 p.FrenzyT = Math.Max(0f, p.FrenzyT - dt);
                 p.LegionT = Math.Max(0f, p.LegionT - dt);
                 p.ScentT = Math.Max(0f, p.ScentT - dt);

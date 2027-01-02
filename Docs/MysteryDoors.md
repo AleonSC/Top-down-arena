@@ -188,6 +188,6 @@ Status: **built** (owner: "do holo vault"). In the 3D view a mystery door is a b
 - **Opening** (0.7 s, as the slats): the wheel spins, the bolts pull back, the lock goes in, the leaves slide into the wall and the frame sinks into the floor.
 - **Reduced effects**: it holds still.
 
-The looks that weren't picked stay in the preview tools (HANDOFF.md §3 "Mystery door looks"): `vault` (the same in steel), `chained` (old planks, a gold
+The looks that weren't picked stay in the preview tools (`Docs/PreviewTools.md`, "Mystery door looks"): `vault` (the same in steel), `chained` (old planks, a gold
 padlock), `blocks` (a wall of shifting cubes), `keeper` (a stone face whose eyes follow you), and in light `signal` (a piece of the arena's wall not coming
 through), `hblocks`, `hkeeper`.

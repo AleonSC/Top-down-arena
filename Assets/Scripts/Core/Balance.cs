@@ -8,7 +8,7 @@ namespace Arena
     ///   A weapon     everything (damage, fire rate, speed, reach, moves, its upgrade card, its minion): the file named after it (Railgun.cs, IceShards.cs, ...)
     ///                Shared: FlameStream.cs (Flamethrower, Water Gun, Gale Gun) · BallCharge.cs (Fireball, Waterball, Earthball)
     ///   An ability   everything (cooldown, health cost, damage, range, times, its upgrade card, the minion or ground it makes): the file
-    ///   or ultimate  named after it, in Abilities/<Class> (Roar.cs, FrostNova.cs, BatSwarm.cs, ...)
+    ///   or ultimate  named after it, in Abilities/<Class> (Roar.cs, IceArmor.cs, BatSwarm.cs, ...)
     ///   An enemy     its health, speed and damage: Defs.cs · its attacks: EnemyAI.cs, or the file named after it
     ///   A boss       its health: BossHpMult below · its attacks: the file named after it (Warden.cs, Queen.cs, Lich.cs, ...)
     ///   Minions      with the weapon, ability or boss loot that makes them (GolemStaff.cs: GolemMinion) · the list of all: Kits.cs
@@ -16,7 +16,7 @@ namespace Arena
     ///   Difficulty   Difficulty.cs (the presets and every Custom knob: enemy health and damage, counts, fire rate, regeneration, orbs, ...)
     ///   Cards        an ability's or weapon's: in its own file (XCard) · everyone's: Upgrades.cs · a class's: its class's file · WeaponMods.cs (what a card does on one weapon)
     ///   The run      Mastery.cs (ability XP) · Shop.cs (the Bazaar) · Relics.cs · Paths.cs · Modifiers.cs · BuffRooms.cs
-    /// Can't find it? CODEMAP.md has a line for every file.
+    /// Can't find it? Docs/CodeMap has a line for every file.
     public partial class Game
     {
         // --- Waves ---------------------------------------------------------------------------------------------------

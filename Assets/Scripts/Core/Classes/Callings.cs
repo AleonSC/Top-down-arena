@@ -250,8 +250,7 @@ namespace Arena
             Player p;
             if (b.Hellfire <= 0 || !Players.TryGetValue(b.Owner, out p))
                 return;
-            var burn = AddZone(ZoneKind.FlameWall, p, b.Pos, HellfireRadius + 12f * (b.Hellfire - 1), HellfireLife);
-            burn.BlockHp = 0f;  // (burning ground, not a wall: shots pass)
+            AddZone(ZoneKind.BurningGround, p, b.Pos, HellfireRadius + 12f * (b.Hellfire - 1), HellfireLife);
         }
 
         /// Soul Feast (the Summoner's OnKill): a kill near your demon feeds it.

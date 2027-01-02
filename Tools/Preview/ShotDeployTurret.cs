@@ -6,8 +6,8 @@ using Arena;
 
 // DEPLOYTURRET=<seconds since the cast>: the DPS Soldier's Deployable Turret mockup (Core/DeployableTurret.cs, Game/DeployTurretLook.cs) played through the real
 // game (DEPLOYCAP=1 mastered, DEPLOYHIT=<s after the cast> a 150 hit on it): you at (800, 470), grunts, runners and a Heavy walking in from every side and a fresh one every few frames, the turret
-// cast 0.3 s into the scene. It drops (0-0.55 s), unfolds (to 1.1), fires for 10 s (spool full about 1.2 s in), overheats and blows
-// at 11.9 s. Try 0.3, 0.8, 3, 6, 10, 11.5, 12. FXOFF=1 the plain look. Use with `shot.sh x hud 1 6 1` (6 s in, so the wave is fighting).
+// cast 0.3 s into the scene. It drops (0-0.55 s), unfolds (to 1.1), fires to 21.1 s (spool full about 1.2 s in), overheats and blows
+// at 21.9 s. Try 0.3, 0.8, 3, 9, 21.6, 22, 22.6. FXOFF=1 the plain look. Use with `shot.sh x hud 1 6 1` (6 s in, so the wave is fighting).
 static partial class Shot {
   static void DeployTurretScene() {
     string ts = Environment.GetEnvironmentVariable("DEPLOYTURRET");
@@ -18,7 +18,7 @@ static partial class Shot {
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
     var look = typeof(ArenaApp).GetMethod("UpdateDeployTurrets", flags);
     var cast = typeof(Game).GetMethod("HostAbility", flags, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null);
-    typeof(ArenaApp).GetField("juiceGame", flags).SetValue(app, gm);  // so the first drawn frame doesn't clear what the look saw
+    typeof(ArenaApp).GetField("juiceGame", flags).SetValue(app, gm); typeof(ArenaApp).GetField("juiceRun", flags).SetValue(app, gm.RunsStarted);  // so the first drawn frame doesn't clear what the look saw
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
     gm.Props.Clear(); gm.Layout = LayoutId.Open;
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
@@ -54,6 +54,7 @@ static partial class Shot {
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, Fire = f > 18 }); gm.Update(1f / 60f);
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
+      UnityEngine.Time.unscaledDeltaTime = 1f / 60f; typeof(ArenaApp).GetMethod("UpdateJuice", flags).Invoke(app, null);  // (the effects age as in the game)
       look.Invoke(app, new object[] { gm.AnimT });
     }
     Console.Error.WriteLine("deployturret: enemies {0} zones {1}", gm.Enemies.Count, gm.Zones.Count);

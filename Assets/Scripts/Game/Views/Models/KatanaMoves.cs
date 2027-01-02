@@ -234,7 +234,7 @@ namespace Arena
             return NjLay(p, KcLay(p, KtPose(p)));
         }
 
-        KtBody KtPose(Player p) => DzOn(p) ? DzOf(p).K : CvOn(p) ? CvOf(p).K : MdcOn(p) ? MdcOf(p).K : FkOn(p) ? FkOf(p).K : CwOn(p) ? CwOf(p).K : RrOn(p) ? RrOf(p).K : PmPouring(p) ? PmOf(p).K : TgOn(p) ? TgOf(p).K : DqOn(p) ? DqOf(p).K : OaOn(p) ? OaOf(p).K : NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
+        KtBody KtPose(Player p) => DtGunner(p) ? DtGunnerPose(p) : DzOn(p) ? DzOf(p).K : CvOn(p) ? CvOf(p).K : MdcOn(p) ? MdcOf(p).K : FkOn(p) ? FkOf(p).K : CwOn(p) ? CwOf(p).K : RrOn(p) ? RrOf(p).K : PmPouring(p) ? PmOf(p).K : TgOn(p) ? TgOf(p).K : DqOn(p) ? DqOf(p).K : OaOn(p) ? OaOf(p).K : NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -535,6 +535,7 @@ namespace Arena
             TgDraw(glow);  // (the Twin Rifle's: TwinRifleMoves.cs)
             RrDraw(glow);  // (the Riot Repeater's: RiotMoves.cs)
             FkDraw(glow);  // (the Flak Cannon's: FlakMoves.cs)
+            DtDraw(glow);  // (the Deployable Turret's: DeployTurret3D.cs)
             CwDraw(glow);  // (the Calling weapons': CallingMoves.cs)
             DqDraw(glow);  // (the Double Barrel's: DoubleBarrelMoves.cs)
             LbDraw(glow);  // (the Lightbringer's shafts, column and sunburst: LightbringerFxLook.cs)
@@ -548,10 +549,13 @@ namespace Arena
             TnDraw(glow);  // (the Treant Rod's: TreantRodMoves.cs)
             FumaDraw(glow);  // (the Fuma Shuriken's wake, wire and what its moves throw up: FumaMoves.cs)
             ZpDraw(glow);  // (Living Bolt's ball lightning: BallLightning.cs)
+            ThdDraw(glow);  // (Lightning Rod's thundercloud: Thunderhead.cs)
             CrpDraw(glow);  // (Sacrificial Ritual's: CrimsonReaper.cs)
             BglDraw(glow);  // (the Blood Golem's: BloodGolemMoves.cs)
             RwDraw(glow);  // (the Blood Widow's: BloodWidowLook.cs)
             BshDraw3D(glow);  // (the Blood Shell's: BloodShellFxLook.cs)
+            HcDraw(glow);  // (Aeroaegis's storm and the shots it sends back: AeroaegisFxLook.cs)
+            IaDraw(glow);  // (Ice Armor's: IceArmorLook.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             SrDraw(glow);  // (the Shuriken's: StarMoves.cs)
             TbDraw(glow);  // (the Thug's: ThugMoves.cs)

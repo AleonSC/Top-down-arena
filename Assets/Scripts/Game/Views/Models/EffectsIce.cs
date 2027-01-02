@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Ice in the 3D view (EffectsAir.cs has the solids): crystals breaking out of the floor (the Frost Lance, Frost Nova, a Glacial
+    /// Ice in the 3D view (EffectsAir.cs has the solids): crystals breaking out of the floor (the Frost Lance, a Glacial
     /// Tomb) and the block a frozen enemy stands in. Frozen enemies' looks are put off to DrawFrozen3D: an enemy's own drawing is one standing
     /// picture or model, and the ice goes round it. Top-down draws its flat ones as ever.
     public partial class ArenaApp
@@ -47,10 +47,10 @@ namespace Arena
                 EfBegin(f.Pos, EfHand);
                 if (f.E.Frozen && !LeapCaged(f.E) && !(fxOn && (DrawBloodIce(f.E, f.Pos, f.R, t) || DrawTombSpires(f.E, f.Pos, f.R, t))))
                 {
-                    float left = 1f - (t - EfFrozenSince(f.E, t)) / NovaFreeze;
+                    float left = 1f - (t - EfFrozenSince(f.E, t)) / IceBlockTime;
                     EfIceBlock(f.Pos, f.R, f.E.Id, Mathf.Clamp01((t - EfFrozenSince(f.E, t)) / 0.16f), 1f, IceColor);
                     if (left > 0f && left < 1f)
-                        IceTimer(f.Pos, f.R + 14f, left, NovaPale);
+                        IceTimer(f.Pos, f.R + 14f, left, IceBlockPale);
                 }
                 DrawBloodShatter(f.E, f.Pos, f.R, t);
                 DrawTombShatter(f.E, f.Pos, f.R, t);

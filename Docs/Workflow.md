@@ -6,6 +6,9 @@ Status: current. The steps behind the one-line rules in `CLAUDE.md`. Open only t
 
 1. `git fetch origin main && git merge origin/main`, then rerun `Tools/CompileCheck/check.sh` only (CI runs the suites),
    plus the suites if the merge touched `Core/` files you changed.
+   A branch from before Jan 2, 2027 (the short docs) clashes in `README.md`, `CODEMAP.md` and `HANDOFF.md`: take main's version
+   (`git checkout origin/main -- README.md CODEMAP.md HANDOFF.md`), then give
+   each new file its short line in `Docs/CodeMap/` and each new preview tool one in `Docs/PreviewTools.md`.
 2. Push, open the PR to `main`, `subscribe_pr_activity` and end the turn. GitHub refuses `enable_pr_auto_merge` while the
    checks are still running ("unstable status"); that is not a failure.
 3. When the checks pass, enable auto-merge. The merge queue runs `.github/workflows/checks.yml` and merges one PR at a
@@ -31,6 +34,10 @@ can sit beside its relatives. Other enums still take new values at the end.
 
 ## Offering visual choices
 
+- **Words first** (owner's rule, Jan 2 2027: two full mockups a rework cost too much usage). Read only enough code to know what
+  the thing does now, then offer two clearly different ideas in `AskUserQuestion`, saying what the player would see and do.
+  Mock up only the picked one. If neither fits, offer two new ideas in words; if the mockup misses, change it or go
+  back to the other idea as they say. Make several mockups only when they ask for them.
 - Options are `Tools/Preview` renders of the real draw code (`shot.sh`), not hand-built HTML mockups: those use browser
   effects (blur, glow, fonts, free layout) that `Ui.cs`/`DevKit.cs` can't reproduce, so the result in Unity looks
   different. Use an HTML mockup only for layout ideas with no existing widget, and say that it's approximate.

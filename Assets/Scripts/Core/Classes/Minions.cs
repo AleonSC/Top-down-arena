@@ -21,11 +21,11 @@ namespace Arena
                 case AbilityId.Aeroaegis:
                     CastAeroaegis(p, target, cap, pw);  // Aeroaegis.cs
                     break;
-                case AbilityId.FrostNova:
-                    CastFrostNova(p, cap);  // FrostNova.cs
+                case AbilityId.IceArmor:
+                    CastIceArmor(p, cap, pw);  // IceArmor.cs
                     break;
                 case AbilityId.FlameWall:
-                    CastFlameWall(p, target, cap);  // FlameWall.cs
+                    CastFlameWall(p, cap);  // FlameWall.cs
                     break;
                 case AbilityId.HealingRain:
                     CastHealingRain(p, target, cap);  // HealingRain.cs
@@ -636,7 +636,7 @@ namespace Arena
             return Players.TryGetValue(m.Owner, out p) ? p.Stats.DmgMult : 1f;
         }
 
-        /// Golems, guards, treants, walls, the guardian spirit and flame walls eat enemy bullets.
+        /// Golems, guards, treants, walls and the guardian spirit eat enemy bullets.
         /// They only stop bullets coming in from outside, and each soaks a limited amount
         /// of damage: walls and the guardian break, companions are staggered for a few seconds.
         bool BlockedBySummons(Bullet b)
@@ -906,6 +906,8 @@ namespace Arena
                     TickSteamCloud(z, dt);  // Steam.cs
                     continue;
                 }
+                if (z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.FlameWall)
+                    continue;  // (their own ticks: BloodWall.cs, FlameWall.cs; not a circle, and ExtraSlow is for whoever they catch)
                 if (d.Dps > 0f || d.Slow > 0f || z.ExtraSlow > 0f)
                     foreach (var e in Enemies.Values)
                     {
@@ -919,8 +921,8 @@ namespace Arena
                             e.WetT = Math.Max(e.WetT, BulletRainWetTime);  // soaked: slowed, and lightning arcs to it (Tsunami.cs)
                         else if (z.Kind == ZoneKind.HealingRain)
                             e.WetT = Math.Max(e.WetT, RainWetTime);  // the rain soaks enemies too
-                        else if (z.Kind == ZoneKind.FlameWall && !HallowedSpent(z))
-                            FlameWallBurns(z, e);  // FlameWall.cs
+                        else if (z.Kind == ZoneKind.BurningGround)
+                            GroundBurns(z, e);  // BurningGround.cs
                         if (z.Kind == ZoneKind.GongSmoke)
                             e.FsgSmokeT = FsgSmokeHold;  // it shoots slower too (EnemyAI.cs; FiveShadowGong.cs)
                         float slow = Math.Max(d.Slow, z.ExtraSlow);

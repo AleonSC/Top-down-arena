@@ -58,7 +58,7 @@ namespace Arena
             }
             else
             {
-                if (!SacSpiritShown(p) && !RwRides(p) && !(Ef3D && GolemStanding(p)))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs; the Blood Golem stands in its pool; the Blood Widow carries you: BloodWidowLook.cs)
+                if (!SacSpiritShown(p) && !RwRides(p) && !(!preview && DtMans(p)) && !(Ef3D && GolemStanding(p)))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs; the Blood Golem stands in its pool; the Blood Widow carries you: BloodWidowLook.cs)
                 {
                     FootBegin();
                     if (Pv3D && !preview && p.Id == game.MyId)
@@ -110,6 +110,16 @@ namespace Arena
                     p.Disp = keepAt;
                     p.Aim = keepAim;
                 }
+                else if (!preview && DtMans(p))  // on the step behind the Deployable Turret (Views/Models/DeployTurret3D.cs)
+                {
+                    V2 keepAt = p.Disp;
+                    float keepAim = p.Aim;
+                    p.Disp += DtGunnerAt(p);
+                    p.Aim = dtMen[p.Id].y;
+                    DrawPlayerModel(p, modelR, t, col);
+                    p.Disp = keepAt;
+                    p.Aim = keepAim;
+                }
                 else
                     DrawPlayerModel(p, modelR, t, col);
                 // The class's overlays on top: ability feedback, buffs and the like (ClassLooks.cs)
@@ -140,7 +150,7 @@ namespace Arena
                     DrawHuskMark(p, ds);
                 FootEnd();
             }
-            else if (!(Ef3D && (GolemStanding(p) || CrpMade && SacSpiritShown(p))))  // (it would sit on the Blood Golem's belly; nothing can hit the Crimson Reaper)
+            else if (!(Ef3D && (GolemStanding(p) || !preview && DtMans(p) || CrpMade && SacSpiritShown(p))))  // (it would sit on the Blood Golem's belly; nothing can hit the Crimson Reaper)
             {
                 Circle(p.Disp, p.Def.HitR * 0.3f, col, 10);  // (the white hitbox ring round it was removed: it hid the heads)
             }
@@ -161,6 +171,7 @@ namespace Arena
                 }
                 DrawIronBar(p, t);     // the Tank's Ironhide, five steel plates right over the health (IronhideLook.cs)
                 DrawArmorBar(p);       // an Armor Drop vest's armor, five steel segments (ArmorDropLook.cs)
+                DrawIceArmorBar(p);    // Ice Armor (Views/Models/IceArmorLook.cs)
                 DrawJuggBar(p, keep);  // the Juggernaut Suit's armour (JuggernautLook.cs)
                 DrawTankBar(p, keep);  // A Literal Tank's armour and time (LiteralTankLook.cs)
                 glAlpha = keep;

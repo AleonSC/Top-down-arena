@@ -20,7 +20,7 @@ namespace Arena
         const float NodBlend = 0.2f, NodTrailDt = 0.003f;
         const int NodTrailN = 48;
 
-        class NodView { public int Key = -1; public float Since = 99f, LastAim; public NodachiMotion.Pose From, Last; public Effect Cut; public float CutAt; }
+        class NodView { public int Key = -1; public float Since = 99f, LastAim; public NodachiMotion.Pose From, Last; public Effect Cut; public float CutAt, Free; }  // Free: 0-1, the left hand off the handle
         readonly Dictionary<int, NodView> nodViews = new Dictionary<int, NodView>();
 
         static Rgba NodCol(int stance) => stance == 0 ? Game.NodSteel : Game.NodJade;
@@ -98,7 +98,9 @@ namespace Arena
                 DrawNodTrail(o, aim, step, p.NodStance, fx.T, v.From);
             }
             wpRest = step == null ? p.NodStance : -1;
-            DrawNodBlade(o, aim, now, p.NodStance);
+            bool butt = step != null && System.Array.Exists(step.Segs, g => g.K == NodachiMotion.Kind.Pommel && fx.T < g.T1 + 0.08f);  // (driven out at the end of one arm: the other can't reach)
+            v.Free = Mathf.MoveTowards(v.Free, butt ? 1f : 0f, Mathf.Min(0.05f, dt) * 11f);
+            DrawNodBlade(o, aim, now, p.NodStance, v.Free);
             wpRest = -1;
             DrawNodPips(p, t);
         }
@@ -131,16 +133,40 @@ namespace Arena
             }
         }
 
-        /// Both arms on the grip, then the nodachi: a long wrapped handle, a gold tsuba, the steel with its temper line.
-        void DrawNodBlade(V2 o, float aim, NodachiMotion.Pose m, int stance)
+        const float NodClear = 13f, NodHip = 13f, NodFront = 8f;  // px: how far ahead of the middle the hilt goes across the chest, how far out by the right hip, and how far ahead its butt stays
+
+        /// The 3D view: where the blade's line begins, so the hilt and both hands stay out of the body: ahead of the chest where it points to a side, out by the
+        /// right hip where it's drawn back or turned round. Nothing once it's swung well out.
+        static V2 NodFrom(float aim, NodachiMotion.Pose m)
+        {
+            float th = MathX.WrapPi(m.Th), c = Mathf.Cos(th), s = Mathf.Sin(th), ahead = Mathf.Max(0f, NodClear - m.Fwd) * Mathf.Abs(s) * HaSoft((20f - m.Ext) / 14f), hip;
+            if (c > 0f)
+            {
+                float gap = Mathf.Max(0f, NodFront - (NodachiMotion.Grip + m.Ext + m.Fwd - NodachiMotion.Handle));  // (a little short of clear: on ahead; well short: past the hip)
+                ahead += c * gap * HaSoft((26f - gap) / 18f);
+                hip = c * HaSoft((gap - 5f) / 16f) * HaSoft(1f - th / 0.7f);  // (to its left they would cross)
+            }
+            else
+                hip = -c * HaSoft(th < 0f ? 1f - (th + MathX.Pi) / 0.7f : 1f) * HaSoft((24f - m.Ext) / 16f);
+            V2 f = V2.FromAngle(aim);
+            return f * ahead + new V2(-f.Y, f.X) * (NodHip * hip);
+        }
+
+        /// Both arms on the grip (`free` 0-1: how far the left one has let go), then the nodachi: a long wrapped handle, a gold tsuba, the steel with its temper line.
+        void DrawNodBlade(V2 o, float aim, NodachiMotion.Pose m, int stance, float free = 0f)
         {
             NodPoints(o, aim, m, out V2 grip, out V2 butt, out V2 tip, out V2 dir);
             if (WpPose(o, 1f, "NodachiHilt"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
+                V2 by = NodFrom(aim, m), fwd = V2.FromAngle(aim), right = new V2(-fwd.Y, fwd.X);
+                grip += by; tip += by;
+                float one = HaSoft(free);
                 WpAdd("NodachiHilt", grip, dir, 1f, Mathf.Max(0.4f, m.Len));
                 wpHot = (stance == 0 ? Game.NodVermilion : Game.NodJade).WithAlpha(1f);
                 WpAdd("NodachiBlade", grip + dir * 7f, dir, 1f, Mathf.Max(0.2f, ((tip - grip).Length - 3f) / 98f));
-                WpArms(grip, grip - dir * (NodachiMotion.Handle * 0.55f * m.Len), dir);
+                WpArm(1, grip, dir);
+                V2 rod = V2.Lerp(dir, right, one);
+                WpArm(-1, V2.Lerp(grip - dir * (NodachiMotion.Handle * 0.55f * m.Len), o + fwd * 15f - right * 13f, one), rod.Length > 0.05f ? rod.Normalized() : right);
                 WpDone();
                 return;
             }

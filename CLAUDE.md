@@ -5,18 +5,21 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 
 ## Where to look (read only what the task needs)
 
-- `CODEMAP.md`: **start here**. One line per source file, plus a "Where to look for..." table. Every new source file
-  gets a line (CI checks).
+- **Find a file:** `grep -rn "<name>" Docs/CodeMap` (one short line per source file, a part per system), or the "Where to look for..."
+  table in `CODEMAP.md`. Every new source file gets a line of at most 200 characters in its part (CI checks).
 - `Docs/Glossary.md`: the one word for each thing; code ids match in-game names. Use its words in code, docs and replies.
-- `HANDOFF.md`: §1 the game in one page · §2 key mechanisms, "Adding a class" · §3 every test and preview tool · §6 open ideas.
-- `README.md`: player-facing reference (`grep -n '^## ' README.md` to jump).
+- `HANDOFF.md`: §1 the game in one page · §2 key mechanisms, "Adding a class" · §4 open ideas.
+- `Docs/Testing.md`, `Docs/PreviewTools.md`: every suite, check and preview tool, one line each: grep for the weapon, boss or tool.
+- `README.md`: a short player's page. Numbers: `Docs/Reference.md` (generated; grep it).
 - `Docs/Workflow.md`: the steps for a PR, protocol bump, new id, visual choices or new test. Open that section when you get there.
+- **Keep docs small, they cost every session tokens:** grep for the lines you need, never read a doc over 20 KB whole. Edit `README.md` only when a
+  control, mode, class, or how to set up or join changes: never for a rework, a number, a look or a fix.
 - `Docs/*.md`: design docs, each starting with its status. Background only: `Docs/History.md`, `Docs/CodeNotes.md`.
 - `.ignore` hides big files from searches (`Docs/Reference/`, History, `*.Generated.cs`): name the path to search them.
 
 ## Rules
 
-- Do the whole job: code, tests, README, `CODEMAP.md` line, commit, push, then **open a PR to `main` with auto-merge**
+- Do the whole job: code, tests, a code map line for a new file, commit, push, then **open a PR to `main` with auto-merge**
   (`Docs/Workflow.md`, "Opening the PR"; auto-merge only goes on after the checks pass). Never push to `main`. A failed
   check is a real bug: fix it, never re-run until green, skip or loosen a test. Commits end with the session's
   attribution lines; no model ids.
@@ -50,13 +53,15 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 - Requests are short and outcome-focused ("make the lance a rectangle", "do 1, 2"). Implement them fully and polished.
 - They play-test in Unity and send **screenshots**. Analyses give concrete numbers and a short list of proposed fixes,
   then ask which to do.
-- They choose from live previews, not names: real `Tools/Preview` renders on a pick page. Every artifact with options
+- **Words first, then one mockup**, for any rework or new look: before any mockup code, offer **two ideas** in `AskUserQuestion`, one or two
+  plain lines each on what they would see; mock up **only the one they pick** (Workflow, "Offering visual choices").
+- They judge looks from live previews: real `Tools/Preview` renders on a pick page. Every artifact with options
   (plans too) takes comments and picks (Workflow, "Offering visual choices").
-- **Cheap mockups**, unless they ask otherwise: **2 options**; full, rich moves and effects in both, but no fine polish (shading,
-  small timing, tiny clipping) until one is picked, then polish only that one; check each round on **one contact sheet**,
+- **Cheap mockups**, unless they ask otherwise: full, rich moves and effects, but no fine polish (shading,
+  small timing, tiny clipping) until they approve it; check each round on **one contact sheet**,
   opening a single frame only to chase a fault.
 - Big features: **plan first** in a design doc with their decisions (e.g. `Docs/Paths.md`), then one step at a time when
-  they say "start on step N": code, tests, previews, README and doc status, push, short report.
+  they say "start on step N": code, tests, previews and doc status, push, short report.
 
 ## Checking changes
 

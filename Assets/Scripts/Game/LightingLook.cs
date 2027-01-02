@@ -201,7 +201,7 @@ namespace Arena
                 int cx = Mathf.FloorToInt(shown.X / LightCell), cy = Mathf.FloorToInt(shown.Y / LightCell);
                 int key = ((cx * 7919) ^ (cy * 104729)) * 2 + (foe ? 1 : 0);
                 float reach = Mathf.Min(ShotReachMax, ShotLightReach + b.Radius * ShotReachPerR);
-                var col = Defs.BulletColor(b.Kind);
+                var col = HcShot(b) ? HcTeal : Defs.BulletColor(b.Kind);
                 int at;
                 if (lightCells.TryGetValue(key, out at))
                 {
@@ -252,6 +252,8 @@ namespace Arena
             {
                 float fade = Mathf.Clamp01(z.T / 0.6f);  // gone in its last moments
                 if (z.Kind == ZoneKind.FlameWall)
+                    FlameWallLight(z, t);  // FlameWallLook.cs
+                else if (z.Kind == ZoneKind.BurningGround)
                 {
                     float flick = 0.85f + 0.1f * Mathf.Sin(t * 17f + z.Id) + 0.05f * Mathf.Sin(t * 31f + z.Id * 2.3f);
                     AddLight(z.Pos, z.Radius * 1.5f + 90f, FireLightA * flick * fade, FireLight);

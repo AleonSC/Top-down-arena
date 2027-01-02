@@ -8,11 +8,11 @@ Numbers below are first guesses to tune in play-testing.
 
 The owner doesn't like it. It was also the odd one out in the kit: Arcane Ward already shields and Sanctify already
 erases bullets and heals, and Time Rewind was a third instant "fix everyone now" button. Healing Rain is the
-Healer's only ability that rewards where you stand, in the same family as Flame Wall and Blizzard.
+Healer's only ability that rewards where you stand, in the same family as Blizzard.
 
 ## What it does
 
-Cast at your cursor (like Flame Wall; not instant). A rain zone of radius **130 px** lasts **6 s**.
+Cast at your cursor (not instant). A rain zone of radius **130 px** lasts **6 s**.
 
 | | Base | Capstone |
 |---|---|---|

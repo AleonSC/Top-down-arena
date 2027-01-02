@@ -3,7 +3,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 // game: Fire held (or tapped, or the Alt) or an ability cast at CASTAT (0.3 s) at three grunts out of the picture. A frame after another (x-000.gpu, ...), and x.steps.
 // CASTTO=<s> (1.8), CASTEVERY=<frames> (6), CASTHOLD=<s> how long Fire is held (1.2), CASTZOOM (5), CASTAIM=<rad> (0.6: to the right and toward you), CASTWALK=1 (strafing), REDUCED=1.
 // CASTCAM=<px>: the picture's middle that far along the aim (230: on the grunts). An ability that is held (Meteor) is let go of after CASTHOLD.
-// CASTFOE=<EnemyType>: those in place of the grunts.
+// CASTFOE=<EnemyType>: those in place of the grunts (round it too: CASTAROUND).
 // CASTFREE=1: five grunts, and they walk at it (and are pushed, pulled, thrown) as in the game.
 // CASTAROUND=<n>: eight (or n, if more) all round it instead, a Brute among them, walking in. CASTPRESS=<s>: the ability's key again, that long after the cast. CASTWEAPON=<WeaponId>: what an ability's caster holds. CASTKILL=<s>: two of them die, that long after the cast. CASTDOWN=<s>: it goes down.
 // CASTSTAT=1: no pictures; how far its hands go from where they were when it was cast, and how much its chest leans, turns and sinks (the figure's units, degrees).
@@ -19,7 +19,7 @@ static partial class Shot {
     var ci = System.Globalization.CultureInfo.InvariantCulture; Func<string, float, float> num = (k, d) => { var v = Environment.GetEnvironmentVariable(k); return v == null ? d : float.Parse(v, ci); };
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear(); g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f;
-    V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.DevGod = true; if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
+    V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.DevGod = p != me || Environment.GetEnvironmentVariable("CASTHURT") != "1"; if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
     var q = env.Split(':'); bool spell = q[0] == "a"; string how = !spell && q.Length > 1 ? q[1] : ""; var id = spell ? (AbilityId)Enum.Parse(typeof(AbilityId), q[1]) : AbilityId.None; int slot = 0; Kit kit; Role role; WeaponDef w;
     if (spell) { var def = Upgrades.Ability(id); if (def.Choice == AbilityDef.Ult || def.UltKey > 0) slot = Upgrades.UltSlot; kit = def.Kit; role = def.Role; w = Environment.GetEnvironmentVariable("CASTWEAPON") is string cw ? Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), cw)) : Defs.Weapon(role, kit, 0); }
     else { w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), q[0])); kit = w.Kit; role = w.Role; }
@@ -33,7 +33,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("CASTAROUND") != null) {
       free = true; g.Enemies.Clear(); foes.Clear(); spots.Clear(); var round = new[] { new V2(118f, 26f), new V2(92f, -78f), new V2(-98f, 52f), new V2(186f, -34f), new V2(-122f, -52f), new V2(160f, 92f), new V2(-196f, 8f), new V2(30f, 104f) };
       { var more = new List<V2>(round); int want = (int)num("CASTAROUND", 1f); for (int k = 8; k < want; k++) more.Add(V2.FromAngle(k * 2.4f) * (110f + MathX.Fmod(k * 47f, 220f))); round = more.ToArray(); }
-      for (int k = 0; k < round.Length; k++) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { k == 3 ? EnemyType.Brute : EnemyType.Grunt, home + round[k], 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(home + round[k]); }
+      for (int k = 0; k < round.Length; k++) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { k == 3 ? EnemyType.Brute : (EnemyType)Enum.Parse(typeof(EnemyType), Environment.GetEnvironmentVariable("CASTFOE") ?? "Grunt"), home + round[k], 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(home + round[k]); }
     }
     float press = num("CASTPRESS", -1f); int kill = Mathf.RoundToInt((castAt + num("CASTKILL", 999f)) * 60f), down = Mathf.RoundToInt((castAt + num("CASTDOWN", 999f)) * 60f);
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); var steps = new List<string>();
@@ -45,7 +45,7 @@ static partial class Shot {
       foreach (int k in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[k])) g.Enemies.Remove(k);
       for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; if (!free || i < 0) e.Pos = spots[k]; }
       if (i == kill) for (int k = 0; k < 2; k++) { g.Enemies.Remove(foes[0].Id); foes.RemoveAt(0); spots.RemoveAt(0); } if (i == down) me.Downed = true;
-      g.State = MatchState.Fighting; me.InvulnT = 0f; if (!walk) me.Pos = home; if (spell && i == Mathf.RoundToInt(castAt * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && press > 0f && i == Mathf.RoundToInt((castAt + press) * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && t > castAt && t >= castAt + hold) g.OnAbilityUp(me.Id);  // (a Meteor is held)
+      g.State = MatchState.Fighting; if (me.DevGod) me.InvulnT = 0f; if (!walk) me.Pos = home; if (spell && i == Mathf.RoundToInt(castAt * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && press > 0f && i == Mathf.RoundToInt((castAt + press) * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && t > castAt && t >= castAt + hold) g.OnAbilityUp(me.Id);  // (a Meteor is held)
       host.Poll(); g.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + dir * 230f, Fire = fire, WeaponAction = alt, Move = walk ? dir.Orthogonal() * (t < 0.9f ? 1f : -1f) : V2.Zero }); g.Update(1f / 60f); if (!walk) me.Pos = home; me.Disp = me.Pos; me.Flash = 0f;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       set("camZoom", zoom); set("camFocus", me.Pos + new V2(0f, -12f) + dir * num("CASTCAM", 0f)); set("tdLean", V2.Zero); set("aimLine", false); set("trauma", 0f);
