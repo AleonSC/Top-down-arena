@@ -893,6 +893,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Tools/Preview/ShotBarrierMock.cs`, `Tools/Preview/barriermock.sh`: MOCKUP (preview only): the Barrier's rework acted out (`Docs/BarrierRework.md`): five options and today's (`BarMocks`), drawn by copies of a few game files changed to ask it first
 - `Tools/Preview/ShotCoverMock.cs`: MOCKUP (preview only): the Deployable Cover's rework acted out (`Docs/CoverRework.md`): five options and today's (`CovMake`), played by ShotBarrierMock.cs and `barriermock.sh`: the cover's steel parts toppled, slid and stacked (`ZcWall`), and the flail's tracks and drum (`ZcFlail`)
 - `Tools/Preview/ShotHealMock.cs`, `Tools/Preview/healmock.sh`: MOCKUP (preview only): the Healer Soldier's four abilities reworked (`Docs/HealerSoldierRework.md`), three ways each: the stage, the figures and the shared pieces (`HealMocks`, `Hq...`), drawn by copies of a few game files changed to ask it first
+- `Tools/Preview/ShotBlizzMock.cs`, `Tools/Preview/blizzmock.sh`: MOCKUP (preview only): the DPS Elementalist's Blizzard reworked (`Docs/BlizzardRework.md`), four options and today's: the lying snow (`BlzSnow`), ice (`BlzCrystal`), billows (`BlzPuff`), the casting moves (`BlzClips`)
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
 - `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
 - `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
