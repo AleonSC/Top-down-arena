@@ -1212,6 +1212,7 @@ namespace Arena
         RodentSqueak,  // Rodent Minigun (RodentSoundBank.cs): a rodent squeaking out of the portal (each shot, quiet), the portal tearing open (sent with the cast).
         RodSpark,
         RodStrike,
+        RopeSwing,  // ... its jump rope coming round
         RoyalDiveCrash,
         RoyalDiveLeap,  // Royal Dive card (ArcanistAbilitySoundBank.cs): the buzzing leap and the honey crash.
         RunContinue,
@@ -1316,6 +1317,8 @@ namespace Arena
         StasisShot,
         StaticBuzz,
         StaticCrackle,
+        StatueSet,  // the Nano Sprayer's swarm sets into crystal (Locusts.cs; GunWeaponSoundBank.cs)
+        StatueSnap,  // ... and shatters
         StepThump,
         StepTick,
         StoneHit,
@@ -1462,6 +1465,7 @@ namespace Arena
         WinterfallBurst,
         WinterfallLand,
         WinterfallThrow,  // The Frost Lance hurled, landing, bursting, on its way home (FrostSoundBank.cs). Sent.
+        WireShock,  // the Live Wire's jolt (LiveWire.cs; GunWeaponSoundBank.cs)
         WispDraw,  // The Wisp Lantern (WispLantern.cs, WispSoundBank.cs): the line drawing them out; one going into an enemy; one striking; a wisp sent; torn out.
         WispEnter,
         WispHit,

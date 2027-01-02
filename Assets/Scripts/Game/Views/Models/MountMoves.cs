@@ -7,7 +7,7 @@ namespace Arena
     /// the body it stands on.
     ///   - What they share: where the mount is and points (CwMount, MtOf), how the body goes with it over whatever its own gun has it doing (MtBody, MtStep: HeroBlender.cs), and the machine
     ///     on its pad and arm (MtMachine).
-    ///   - Each mount: its model in MtMachine, and its effects in a file of its own (MittMoves.cs: the Flak Mount), called from CwDraw.
+    ///   - Each mount: its model in MtMachine, and its effects in a file of its own (MittMoves.cs: the Flak Mount; WireMoves.cs: the Lifeline Tether), called from CwDraw.
     public partial class ArenaApp
     {
         static readonly Rgba MnSteel = new Rgba(0.36f, 0.4f, 0.47f), MnBright = new Rgba(0.66f, 0.71f, 0.79f), MnDark = new Rgba(0.13f, 0.14f, 0.18f), MnRed = new Rgba(1f, 0.3f, 0.3f), MnBlue = new Rgba(0.45f, 0.68f, 1f);
@@ -22,12 +22,13 @@ namespace Arena
             public float Turn, TurnPace, Look;                 // the lights' turn round it, rad and rad/s; the way it points off the aim, rad
             public Vector3 Off, At, Hub;                       // off its pad, the figure's units; where it is, and where its lights go round, in the arena
             public readonly List<MtLight> Lights = new List<MtLight>();
+            public int Lows;                                   // the Live Wire: how many times this jump rope has come down
             public float Odd;                                  // s its lights and Player.CallingN have not agreed
         }
         readonly Dictionary<int, CwMount> cwMounts = new Dictionary<int, CwMount>();
 
         /// Has this file's mount on its shoulder (not the view from above's: SoldierCallingsLook.cs).
-        bool MtHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Kit == Kit.Soldier && !p.Downed && !PwLone && Game.CallingNow(p) == CallingId.FlakMount;
+        bool MtHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Kit == Kit.Soldier && !p.Downed && !PwLone && (Game.CallingNow(p) == CallingId.FlakMount || Game.CallingNow(p) == CallingId.LifelineTether);
 
         bool MtFigure(Player p) => MtHas(p) && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
@@ -52,7 +53,11 @@ namespace Arena
             if (m.At.sqrMagnitude < 0.01f)
                 m.Hub = at;
             m.At = at;
-            MtMitt(p, m, now, dt);
+            switch (c)
+            {
+                case CallingId.FlakMount: MtMitt(p, m, now, dt); break;
+                case CallingId.LifelineTether: WrStep(p, m, now, dt); break;
+            }
             return m;
         }
 
@@ -141,7 +146,7 @@ namespace Arena
                 MsBlob(mid, x, y, z, 2.3f, 2.3f, 2.3f, CwAmber);
                 MtTube(mid, c, 1.4f, 1.3f, MnSteel);
             }
-            Vector3 w = new Vector3(Mathf.Cos(m.Look), Mathf.Sin(m.Look), 0.15f + 0.45f * (1f - MtLet(m))).normalized, s = Vector3.Cross(Vector3.forward, w).normalized, u = Vector3.Cross(w, s);
+            Vector3 w = new Vector3(Mathf.Cos(m.Look), Mathf.Sin(m.Look), 0.15f + 0.45f * (m.Is == CallingId.LifelineTether ? 0f : 1f - MtLet(m))).normalized, s = Vector3.Cross(Vector3.forward, w).normalized, u = Vector3.Cross(w, s);
             switch (m.Is)
             {
                 case CallingId.FlakMount:
@@ -158,6 +163,21 @@ namespace Arena
                         MtTube(joint, joint + w * 5f - d * (1.6f + 1.6f * snap), 0.9f, 0.35f, glow);
                     }
                     MsBlob(c + w * 5.8f, w, s, u, 2.2f, 2.2f, 2.2f, MnBlue.Mix(CwWhite, m.Heat), false);
+                    break;
+                }
+                case CallingId.LifelineTether:  // a reel, its cable out through a nozzle
+                {
+                    MsBlob(c, w, s, u, 4f, 3.6f, 3.6f, MnSteel);
+                    MtTube(c - s * 4.6f, c + s * 4.6f, 3.1f, 3.1f, MnDark);
+                    MtTube(c - s * 2.6f, c + s * 2.6f, 3.7f, 3.7f, WrGreen.Mix(MnSteel, 0.35f));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float a = m.Spin + i * MathX.Tau / 3f;
+                        Vector3 d = (w * Mathf.Cos(a) + u * Mathf.Sin(a)) * 3.6f;
+                        MtTube(c - s * 5f + d, c + s * 5f + d, 0.6f, 0.6f, MnBright, 6);
+                    }
+                    MtTube(c + w * 2f, c + w * 8f, 2f, 1.3f, MnBright);
+                    MsBlob(c + w * 9f, w, s, u, 1.9f, 1.9f, 1.9f, WrGreen.Mix(CwWhite, 0.4f + 0.5f * m.Heat), false);
                     break;
                 }
             }

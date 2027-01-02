@@ -460,6 +460,8 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Kickback.cs`: the Siege Cannon's Kickback (the barrel swung round you) and its Alt, Human Cannonball
 - `CatchersMitt.cs`: the Flak Mount's Catcher's Mitt: catches enemy bullets, throws them back
 - `DefibBeat.cs`: the Defib Cannon's Heartbeat (the beat through everyone in line) and its Alt, CLEAR!
+- `Locusts.cs`: the Nano Sprayer's Locusts (the swarm that clings) and its Alt, Statue
+- `LiveWire.cs`: the Lifeline Tether's Live Wire: whom the cable heals, its shocks, the jump rope
 - `ReturnToSender.cs`: the Slug Breacher's bouncing slug, batted back out, and its Alt, Both Boots
 - `FlakCannon.cs`, `Game/FlakSoundBank.cs`: the Tank Soldier's Flak Cannon (`Docs/FlakCannonRework.md`): Skip Shot on Fire (`FireSkipShot`, each stretch a `Defs.SkipShell`, `SkipBurst`; both moves' bursts are `FlakBlow`, `FxKind.FlakBurst`), Fire for Effect on Alt (`HostFireForEffect`, `TickFlakCannon`, `SendShell`, `ZoneKind.FlakRound`, replicated `Player.FfeT`), the bots' use of it; its moves in `Game/Views/Models/FlakMoves.cs`; test suites `scatterflak`, `tankalts` (sounds: `Sfx.FlakFall`, `FlakPlant`, `FlakSkip`)
 - `RiotRepeater.cs`, `Game/RiotSoundBank.cs`: the Tank Soldier's Riot Repeater: Lever Action's rubber balls (`FireRiot`, `RubberBounce` from `SpawnRicochets`, `Bullet.Struck`; suppression is `SuppressHit`, Weapons.cs) and its Alt, Beanbag (`HostBeanbag`, `TickBeanbags`, `Player.BagT`, `BeanbagHit`: the flight and bowling are Out of Ammo's `ThrowEnemy`), your own slide back (`LocalBagKick`), the bots' use of it; test suites `missilesriot`, `tankalts` (sounds: `Sfx.RiotBall` ... `RiotBagHit`)
@@ -948,6 +950,8 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Game/Views/Models/SiegeMoves.cs`: the Siege Cannon's: its clips, the barrel's arc, the shell, the Human Cannonball, the bursts
 - `Game/Views/Models/MountMoves.cs`: the reworked shoulder mounts: the machine on the shoulder and how the body goes with it
 - `Game/Views/Models/BeatMoves.cs`: the Defib Cannon's: the heart-monitor line, the paddles and CLEAR!'s dome of lightning
+- `Game/Views/Models/LocustMoves.cs`: the Nano Sprayer's: every machine of the swarm, the crystals they set into, the shards flying home
+- `Game/Views/Models/WireMoves.cs`: the Lifeline Tether's: the cable, its jump rope and its jolts
 - `Game/Views/Models/MittMoves.cs`: the Flak Mount's: the ring of caught bullets, the throw
 - `Game/Views/Models/SlugMoves.cs`: the Slug Breacher's: its clips, the slug on its way, the bat, Both Boots
 - `Game/Views/Models/FlakMoves.cs`: the Flak Cannon in the 3D view: the whole body's clips (`FkBody`, `FkSwing` from one shot into the next), the figure and the shell in its hand (`FkSoldier`), and `FkDraw`: the muzzle's light and smoke, the case, shells skipping, going up and coming down with their marks, the bursts (`FkBoom`); feel in `ClipFeel.cs` (`FlakOut`, `FlakBurstFeel`); preview `NJKIT=Soldier NJDIST=200 NJKEYS="fire 20-135" Tools/Preview/ninja.sh 1 x=fire:FlakCannon` (`alt:FlakCannon`)

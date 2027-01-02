@@ -140,6 +140,7 @@ namespace Arena
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
             // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.
             { WeaponId.DefibCannon, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },  // CLEAR! (10 s cooldown)
+            { WeaponId.NanoSprayer, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Statue (9 s cooldown)
             { WeaponId.SlugBreacher, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.2f) },    // Both Boots (7 s cooldown)
             { WeaponId.SiegeCannon, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Human Cannonball onto the dummies (9 s cooldown)
             { WeaponId.GoreMortar, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Red Leap onto the dummies (9 s cooldown)

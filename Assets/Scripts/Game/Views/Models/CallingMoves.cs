@@ -6,7 +6,7 @@ namespace Arena
     /// The reworked Calling weapons with the whole body, in the 3D view (rules: Core/CallingAlts.cs and a file per weapon; what was picked: Docs/CallingWeaponsRework.md).
     ///   - What they share: the body's pose (CwState, KatanaMoves.cs's pose clips: 0 the guard, 1 Fire, 2 the Alt by Player.CallT, 3 and up the weapon's own), the figure with the gun in its hands (CwSoldier), its
     ///     shots out of the barrel (CwFired), and the pieces their effects are made of (Cw*: px in the arena, z up).
-    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher; BeatMoves.cs: the Defib Cannon; the shoulder mounts: MountMoves.cs), called from CwDraw.
+    ///   - Each weapon: its clips in CwClipsOf, and its own effects in a file of its own (SiegeMoves.cs: the Siege Cannon; SlugMoves.cs: the Slug Breacher; BeatMoves.cs: the Defib Cannon; LocustMoves.cs: the Nano Sprayer; the shoulder mounts: MountMoves.cs), called from CwDraw.
     /// The view from above (retired) keeps SoldierCallingsLook.cs.
     public partial class ArenaApp
     {
@@ -28,7 +28,7 @@ namespace Arena
         }
         readonly Dictionary<int, CwState> cwStates = new Dictionary<int, CwState>();
 
-        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); btLines.Clear(); }
+        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); btLines.Clear(); lcBugs.Clear(); lcOn.Clear(); }
 
         static readonly Dictionary<WeaponId, KtClip[]> cwClips = new Dictionary<WeaponId, KtClip[]>();
 
@@ -37,7 +37,7 @@ namespace Arena
         {
             if (cwClips.TryGetValue(id, out var made))
                 return made;
-            string[] text = id == WeaponId.SiegeCannon ? SgBody : id == WeaponId.SlugBreacher ? SlBody : id == WeaponId.DefibCannon ? BtBody : null;
+            string[] text = id == WeaponId.SiegeCannon ? SgBody : id == WeaponId.SlugBreacher ? SlBody : id == WeaponId.DefibCannon ? BtBody : id == WeaponId.NanoSprayer ? LcBody : null;
             return cwClips[id] = text == null ? null : System.Array.ConvertAll(text, q => new KtClip(q));
         }
 
@@ -48,6 +48,7 @@ namespace Arena
             {
                 case WeaponId.SlugBreacher: reach = 32f; return "SlugBreacher";
                 case WeaponId.DefibCannon: reach = 31f; return "DefibCannon";
+                case WeaponId.NanoSprayer: reach = 30f; return "NanoSprayer";
                 default: reach = 38f; return "SiegeCannon";
             }
         }
@@ -104,16 +105,18 @@ namespace Arena
             else
             {
                 s.T += dt;
-                bool coming = p.Weapon.Id == WeaponId.SlugBreacher && game.SlugComing(p, SlWatch) && !p.Parrying && p.StunT <= 0f;
+                bool coming = p.Weapon.Id == WeaponId.SlugBreacher && game.SlugComing(p, SlWatch) && !p.Parrying && p.StunT <= 0f || LcPours(p);
                 if (coming && (s.Clip == 0 || s.Clip == 1 && s.T > 0.1f))
-                    CwGo(s, 3, 0f, now, 0.05f);  // (the slug is on its way home: the gun up)
+                    CwGo(s, 3, 0f, now, 0.05f);  // (the slug is on its way home: the gun up; a sprayer pouring)
                 else if (s.Clip > 0 && !(s.Clip == 3 && coming) && (s.Clip == 3 || s.T >= clips[s.Clip].End || p.Parrying || p.StunT > 0f))
                     CwGo(s, 0, 0f, now, 0.14f);
+                else if (coming && p.Weapon.Id == WeaponId.NanoSprayer && s.T >= clips[3].End)
+                    s.T -= clips[3].End;
             }
             s.Call = call;
             if (dt > 0f)
                 s.Pace = Mathf.Lerp(s.Pace, p.Disp.DistanceTo(b.Disp) / dt, Mathf.Clamp01(dt * 12f));
-            bool planted = s.Clip == 2 || s.Clip == 1 && p.Weapon.Id == WeaponId.SiegeCannon && s.Pace < 50f;  // (else they walk through it)
+            bool planted = s.Clip == 2 && (p.Weapon.Id != WeaponId.NanoSprayer || s.Pace < 50f) || s.Clip == 1 && p.Weapon.Id == WeaponId.SiegeCannon && s.Pace < 50f;  // (else they walk through it)
             b.LegsOn = Mathf.MoveTowards(b.LegsOn, planted ? 1f : 0f, dt / 0.1f);
             b.Loose = 1f - b.LegsOn;
             s.Shots.RemoveAll(q => now - q.T > 1.2f || q.T > now);
@@ -251,7 +254,12 @@ namespace Arena
             foreach (var p in game.Players.Values)
             {
                 if (WpReady && MtFigure(p))
-                    MtDraw(p, now, glow);
+                {
+                    if (Game.CallingNow(p) == CallingId.LifelineTether)
+                        WrDraw(p, now, glow);
+                    else
+                        MtDraw(p, now, glow);
+                }
                 if (!CwOn(p))
                     continue;
                 var s = CwOf(p);
@@ -269,6 +277,7 @@ namespace Arena
                     SgShell(b, glow);
             SlDraw(now, glow);
             BtDraw(now, glow);
+            LcDraw(now, glow);
             foreach (var fx in FxOf(FxKind.Calling))
                 CwMoment(fx, glow);
         }
@@ -281,6 +290,8 @@ namespace Arena
                 case Game.CallBat: case Game.CallBlastOff: case Game.CallBallLand: case Game.CallShell: SgMoment(fx, glow); break;
                 case Game.CallMittCatch: case Game.CallMittWind: case Game.CallMittThrow: case Game.CallMittHit: MtMoment(fx, glow); break;
                 case Game.CallBeatHeal: case Game.CallClear: BtMoment(fx, glow); break;
+                case Game.CallStatue: case Game.CallShatter: LcMoment(fx, glow); break;
+                case Game.CallWire: case Game.CallRope: WrMoment(fx, glow); break;
                 default: SlMoment(fx, glow); break;
             }
         }
@@ -296,8 +307,10 @@ namespace Arena
                 SlFeel(fx, mine);
             else if (what <= Game.CallMittHit)
                 MtFeel(fx, mine);
-            else
+            else if (what <= Game.CallClear)
                 BtFeel(fx, mine);
+            else if (what <= Game.CallShatter)
+                LcFeel(fx, mine);
         }
 
         /// The arc the gun leaves through the air in the clip it's in, between `from` and `to` s of it: what's `root` to `tip` along the gun.

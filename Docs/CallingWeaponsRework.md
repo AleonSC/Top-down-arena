@@ -17,8 +17,8 @@ The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two wh
 | 2 | Slug Breacher | `slug-b` Return to Sender | Yes: `Core/ReturnToSender.cs`, `SlugMoves.cs` |
 | 3 | Flak Mount | `flak-b` Catcher's Mitt | Yes: `Core/CatchersMitt.cs`, `MountMoves.cs`, `MittMoves.cs` |
 | 4 | Defib Cannon | `defib-a` Heartbeat | Yes: `Core/DefibBeat.cs`, `BeatMoves.cs` |
-| 5 | Nano Sprayer | `nano-a` Locusts | |
-| 6 | Lifeline Tether | `tether-a` Live Wire | |
+| 5 | Nano Sprayer | `nano-a` Locusts | Yes: `Core/Locusts.cs`, `LocustMoves.cs` |
+| 6 | Lifeline Tether | `tether-a` Live Wire | Yes: `Core/LiveWire.cs`, `WireMoves.cs` |
 | 7 | Railspike | `spike-a` Nailed Down | |
 | 8 | Rocket Pod | `pod-a` Missile Circus | |
 | 9 | Shoulder Minigun | `mini-b` Scorpion | |
