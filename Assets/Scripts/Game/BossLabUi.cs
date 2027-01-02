@@ -325,7 +325,7 @@ namespace Arena
             }
             if (DkTintKey(cells[1], Defs.KitName(seat.Kit).ToUpperInvariant(), ink, false, 11))
             {
-                seat.Kit = (Kit)(((int)seat.Kit + 1) % Defs.KitCount);
+                seat.Kit = Classes.Shown[(System.Array.IndexOf(Classes.Shown, seat.Kit) + 1) % Classes.Shown.Length];
                 LabClampSeat(seat);
             }
             if (DkTintKey(cells[2], Defs.Weapon(seat.Role, seat.Kit, seat.Weapon).Name, ink, false, 11))

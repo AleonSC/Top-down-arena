@@ -192,10 +192,11 @@ namespace Arena
             for (int i = 0; i < Defs.Roles.Length; i++)
                 roleOf[(Role)i] = Add(Defs.Roles[i].Name, WikiKind.Role, "Role", Defs.Roles[i].Desc);
             foreach (var k in Classes.All)
-                kitOf[k.Id] = Add(k.Name, WikiKind.Class, "Class", k.Blurb);
+                if (!k.Hidden)  // (a hidden class has no entries, nor do its weapons, abilities, minions and cards)
+                    kitOf[k.Id] = Add(k.Name, WikiKind.Class, "Class", k.Blurb);
             foreach (var w in Defs.Weapons)
             {
-                if (w == null || string.IsNullOrEmpty(w.Name) || weaponOf.ContainsKey(w.Id))
+                if (w == null || string.IsNullOrEmpty(w.Name) || weaponOf.ContainsKey(w.Id) || Classes.IsHidden(w.Kit))
                     continue;
                 string role = roleOf.TryGetValue(w.Role, out var re) ? re.Name : w.Role.ToString();
                 var e = Add(w.Name, WikiKind.Weapon, kitOf[w.Kit].Name + " · " + role + (w.Variant ? " weapon variant" : " weapon"), w.Desc);
@@ -205,7 +206,7 @@ namespace Arena
             }
             foreach (var a in Upgrades.Abilities)
             {
-                if (a == null || string.IsNullOrEmpty(a.Name) || abilityOf.ContainsKey(a.Id))
+                if (a == null || string.IsNullOrEmpty(a.Name) || abilityOf.ContainsKey(a.Id) || Classes.IsHidden(a.Kit))
                     continue;
                 bool ult = a.Choice == AbilityDef.Ult;
                 string slot = ult ? "Ultimate" : a.Choice == AbilityDef.CardOnly ? "ability from a very rare card" : "1st ability";
@@ -236,7 +237,7 @@ namespace Arena
             }
             foreach (var c in Upgrades.All)
             {
-                if (c == null || c.Unoffered || string.IsNullOrEmpty(c.Name))
+                if (c == null || c.Unoffered || string.IsNullOrEmpty(c.Name) || OfHidden(c))
                     continue;
                 // A card that grants an ability is that ability: the ability's entry says so instead of a second entry.
                 if (c.Grants != AbilityId.None && abilityOf.TryGetValue(c.Grants, out var ga) && ga.Name == c.Name)
@@ -290,6 +291,26 @@ namespace Arena
             }
         }
 
+        /// A card only a hidden class could be offered.
+        static bool OfHidden(UpgradeDef c) => c.Kit.HasValue && Classes.IsHidden(c.Kit.Value)
+            || c.Grants != AbilityId.None && Classes.IsHidden(Upgrades.Ability(c.Grants).Kit)
+            || c.RequiresAbility != AbilityId.None && Classes.IsHidden(Upgrades.Ability(c.RequiresAbility).Kit)
+            || c.Weapons != null && c.Weapons.Length > 0 && c.Weapons.All(w => Classes.IsHidden(Defs.WeaponOf(w).Kit));
+
+        /// A minion only a hidden class calls.
+        static bool OfHidden(MinionKind k)
+        {
+            switch (k)
+            {
+                case MinionKind.AssaultBot: case MinionKind.TankBot: case MinionKind.MedicBot: case MinionKind.BumbleBot: case MinionKind.VectorBlock:
+                    return Classes.IsHidden(Kit.Engineer);
+                case MinionKind.OrbitShard: case MinionKind.DancingBlade: case MinionKind.Glyph: case MinionKind.Grimoire:
+                    return Classes.IsHidden(Kit.Arcanist);
+                default:
+                    return false;
+            }
+        }
+
         /// Step 2's kinds (Docs/Wiki.md): minions, gadgets, relics, buildables, run modifiers, paths, game modes, difficulty presets,
         /// challenge rooms, arena layouts and the mechanics in WikiTopics.cs.
         static void BuildMore(Dictionary<Kit, WikiEntry> kitOf, Dictionary<WeaponId, WikiEntry> weaponOf, Dictionary<AbilityId, WikiEntry> abilityOf,
@@ -299,7 +320,7 @@ namespace Arena
             for (int i = 0; i < Kits.Minions.Length; i++)
             {
                 var m = Kits.Minions[i];
-                if (m == null || string.IsNullOrEmpty(m.Name) || all.Exists(x => x.Kind == WikiKind.Minion && x.Name == m.Name))
+                if (m == null || string.IsNullOrEmpty(m.Name) || OfHidden((MinionKind)i) || all.Exists(x => x.Kind == WikiKind.Minion && x.Name == m.Name))
                     continue;
                 minionOf[(MinionKind)i] = Add(m.Name, WikiKind.Minion, "Minion", MinionText(m));
             }

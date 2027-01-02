@@ -26,6 +26,15 @@ static partial class Program
         bool rolesDiffer = host.Lobby[2].Role != host.Lobby[3].Role && host.Lobby[2].Role != Role.Tank && host.Lobby[3].Role != Role.Tank;
         bool ready = host.Lobby[2].Ready && host.Lobby[3].Ready;
         bool full = !pb.CanAdd(host);
+        bool shownKits = true;
+        for (int n = 0; n < 30; n++)  // (a hidden class is never a bot's random pick: 31 rolls a bot)
+        {
+            foreach (var b in pb.Bots) { shownKits &= !Classes.IsHidden(host.Lobby[b.Id].Kit); pb.Shuffle(b); }
+            run(0.1f, null);
+        }
+        foreach (var b in pb.Bots) shownKits &= !Classes.IsHidden(host.Lobby[b.Id].Kit);
+        Check(shownKits, "a bot's random class is never a hidden one");
+        run(2f, null);
         Console.WriteLine("  added {0}/{1}/{2}, lobby {3}, roles differ {4}, bots ready {5}, full {6}", added1, added2, added3, host.Lobby.Count, rolesDiffer, ready, full);
         Check(added1 && added2 && !added3 && filled, "two bots fill the open slots and a third is refused");
         Check(rolesDiffer && ready && full, "bots take the free roles and ready up by themselves");
