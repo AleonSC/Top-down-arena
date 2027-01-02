@@ -227,6 +227,7 @@ namespace Arena
                 {
                     DrawRepelPull(p);  // AirCannonLook.cs: the Undertow's current and meter
                     DrawRepelMeter(p);
+                    DrawAirCharge(p, t);  // Views/Models/AirCannonMoves.cs
                 }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Greatsword)

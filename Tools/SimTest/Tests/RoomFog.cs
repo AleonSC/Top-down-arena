@@ -57,6 +57,52 @@ static partial class Program
         Check(RoomFog.Sees(open, o, 0f, new V2(-240f, 0f)) && !RoomFog.Sees(open, o, 0f, new V2(-270f, 0f)), "a 250 px circle all round");
     }
 
+    /// The fog is switched off in the game (`RoomFog.On`): its own checks turn it on.
+    static void WithRoomFog(Action check)
+    {
+        RoomFog.On = true;
+        try { check(); }
+        finally { RoomFog.On = false; }
+    }
+
+    // The game as it is, fog off: a built room is seen at once by everyone and hides nothing, its sleepers sleep on until somebody
+    // looks at them from close, and a bot goes to wake them.
+    static void NoRoomFogTest(float dt)
+    {
+        Check(!RoomFog.On, "the fog is off");
+        int port = nextPort++;
+        var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
+        var client = JoinAs(port, false, "Friend", Role.Dps);
+        var s = new[] { host, client };
+        WaitForGame(host, client, dt);
+        var g = host.Game; var cg = client.Game;
+        Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; p.InvulnT = 1f; } };
+        Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
+        foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
+        WithPlacedEnemies(() =>
+        {
+            g.Players[2].Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, 0);
+            var opt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
+            var before = new HashSet<int>(g.Enemies.Keys);
+            cg.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
+            Run(s, dt, 1f, () => cg.Expanded.Count > CoreBoxes, noPicks);
+            var sleepers = g.Enemies.Values.Where(e => !before.Contains(e.Id) && e.Dormant).ToList();
+            Run(s, dt, 2f, null, noPicks);
+            Check(sleepers.Count == 3 && g.Expanded.Concat(cg.Expanded).All(r => !r.Unseen), "a built room is seen at once on both screens (" + sleepers.Count + " sleepers)");
+            Check(sleepers.All(e => e.Dormant && !g.FogHidesEnemy(e) && cg.Enemies.ContainsKey(e.Id) && !cg.FogHidesEnemy(cg.Enemies[e.Id])), "its enemies show, still asleep");
+            var scout = typeof(Game).GetMethod("NearestSleeper", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var to = (V2?)scout.Invoke(g, new object[] { g.Players[1].Pos });
+            Check(to.HasValue && sleepers.Any(e => e.Pos.CloserThan(to.Value, 1f)), "a bot with nothing to fight heads for them");
+            var look = Enumerable.Range(0, 16).Select(k => sleepers[0].Pos + V2.FromAngle(k * MathX.Tau / 16f) * 150f).First(q => !RoomFog.Blocked(g.CurrentWorld, q, sleepers[0].Pos));
+            aimOverride = sleepers[0].Pos;
+            Run(s, dt, 1f, () => sleepers.All(e => !e.Dormant), () => { noPicks(); g.Players[1].Pos = look; });
+            Check(sleepers.All(e => !e.Dormant), "looked at from close, the room wakes");
+        });
+        aimOverride = null;
+        host.Leave(""); client.Leave("");
+    }
+
     static void RoomFogGameTest(float dt)
     {
         int port = nextPort++;

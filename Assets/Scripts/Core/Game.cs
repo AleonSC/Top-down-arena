@@ -1395,7 +1395,7 @@ namespace Arena
                 LocalArmRoll(me, move, aimAt, firing && !HoldControls, dt);  // Iron Armadillo: rolling, not walking (IronArmadillo.cs)
             else
             {
-                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * IronBallSlow(me) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
+                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * DrawSlow(me) * HoneySlowAt(me.Pos) * IronBallSlow(me) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
                 if (OnPathOf(PathId.FrozenLake) || FloorAt(me.Pos) == PathId.FrozenLake)
                 {
                     // Frozen Lake (Paths.cs): speed builds toward where you're heading and carries on when you let go.

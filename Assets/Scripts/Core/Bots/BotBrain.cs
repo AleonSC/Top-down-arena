@@ -291,9 +291,9 @@ namespace Arena
                     downed = null;  // locked in a room (Rooms.cs): clear it first, the door won't let you out to them
             }
             V2 anchor = target != null ? target.Pos : ArenaMid;
-            V2? scout = target == null ? NearestUnseen(me.Pos) : null;
+            V2? scout = target == null ? (RoomFog.On ? NearestUnseen(me.Pos) : NearestSleeper(me.Pos)) : null;
             botScoutAt = scout;  // (BotAim turns the cone onto it)
-            if (scout.HasValue)  // nothing to fight: scout the nearest unseen room (room fog, RoomFog.cs)
+            if (scout.HasValue)  // nothing to fight: scout the nearest sleeping group (DormantGroups.cs), or unseen room with the fog on (RoomFog.cs)
             {
                 anchor = scout.Value;
                 pref = 0f;
@@ -697,7 +697,7 @@ namespace Arena
 
         V2 ChooseMove(Player me, SkillParams sk, V2 anchor, float pref, Player stayNear, out float danger)
         {
-            float speed = me.Speed * SprintMult * (bowDraw >= 0f ? BowDrawSlow : 1f);
+            float speed = me.Speed * SprintMult * DrawSlow(me);
             float T = sk.Lookahead, step = T / sk.Steps;
             float hitR = me.Def.HitR;
             var ms = moveScene;

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The charge camera: your own hold-and-release weapon (Game.ChargeWeapon: the Mender's Bow, Railgun, Golem
-    /// Staff, Arc Lightning, Imp Caller), with Visual effects on. Drawing only: nothing is sent, the game is unchanged.
+    /// Staff, Arc Lightning, Imp Caller, Air Cannon), with Visual effects on. Drawing only: nothing is sent, the game is unchanged.
     ///   - the draw: as you charge, the picture eases out round you (the weapon's Out at full charge) and slides back against
     ///     your aim (Pull), like the camera riding an arrow back on the string; a full charge held stays still;
     ///   - the release: the picture snaps forward along your aim past rest (CamSnapTime), overshooting by the shot's power
@@ -30,6 +30,7 @@ namespace Arena
             {
                 case WeaponId.MendersBow: return new CamProfile(0.05f, 6f, 0.022f, 5f);   // the arrow drawn back and loosed
                 case WeaponId.Railgun: return new CamProfile(0.06f, 7f, 0.03f, 8f);       // the longest wind-up, the hardest kick
+                case WeaponId.AirCannon: return new CamProfile(0.04f, 5f, 0.026f, 6f);   // the cannon hauled back and let off
                 case WeaponId.GolemStaff: return new CamProfile(0.045f, 5f, 0.026f, 6f);  // the boulder heaved and hurled
                 case WeaponId.ArcLightning: return new CamProfile(0.035f, 3f, 0.018f, 3f); // tags gathered, the chain let go
                 case WeaponId.WolfWhistle: return new CamProfile(0.035f, 3f, 0.018f, 3f);  // marks gathered, the pack sent
