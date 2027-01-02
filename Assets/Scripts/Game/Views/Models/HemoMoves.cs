@@ -201,6 +201,7 @@ namespace Arena
         /// What it's holding on to now.
         HmHold HmHoldNow(Player p)
         {
+            if (Game.SacOn(p) && CrpMade) return HmHold.Rite;
             if (p.VeinPoolT > 0f) return HmHold.Sunk;
             if (Game.HarvestHolding(p)) return HmHold.Ball;
             if (p.SprayOn) return HmHold.Spray;
@@ -284,7 +285,10 @@ namespace Arena
             float breath = Mathf.Sin(now * 2.3f + p.Id), sway = Mathf.Sin(now * 0.9f + p.Id * 1.7f);
             v[KtHand + 2] += 0.45f * breath * quiet; v[KtLeft + 2] += 0.55f * breath * quiet; v[KtLeft + 1] += 0.6f * sway * quiet;
             v[KtCrouch] -= 0.3f * breath * quiet; v[KtSide] += 1.4f * sway * quiet;
-            var walk = WalkOf(p);
+            bool hung = hold == HmHold.Rite && Game.SacSpirit(p);  // (Sacrificial Ritual: this is the body left behind, whatever its spirit does)
+            if (crpRites.Count > 0)
+                CrpHang(p, v);
+            var walk = hung ? null : WalkOf(p);
             if (walk != null)
             {
                 float amt = Mathf.Clamp01(walk.Pace * HeroUnit(p) / FeelWalkRef);
@@ -298,7 +302,7 @@ namespace Arena
                 v[KtHand + 1] += 0.5f * k * Mathf.Sin(now * 47f); v[KtHand + 2] += 0.5f * k * Mathf.Sin(now * 61f + 1f);
                 v[KtLeft + 1] += 0.5f * k * Mathf.Sin(now * 53f + 2f); v[KtLeft + 2] += 0.5f * k * Mathf.Sin(now * 43f); v[KtLean] += 0.7f * k * Mathf.Sin(now * 37f);
             }
-            float tuck = DodgeTuck(p);
+            float tuck = hung ? 0f : DodgeTuck(p);
             v[KtLean] += 43f * tuck; v[KtCrouch] += 2f * tuck;
             HmFlail(p, v, quiet);
             if (b.Move >= HmMove.Flail2 && b.Move <= HmMove.Flail4)
@@ -309,7 +313,7 @@ namespace Arena
             // its feet: the move's or the hold's, unless it's walking
             if (dt > 0f)
             {
-                bool walks = p.Disp.DistanceTo(b.Disp) > 40f * dt, own = clip != null && t < clip.C.End || hold != HmHold.None && held.C.T[KtFootR] != null, air = v[KtUp] > 0.8f && clip != null && clip.C.T[KtFootR] != null;
+                bool walks = !hung && p.Disp.DistanceTo(b.Disp) > 40f * dt, own = clip != null && t < clip.C.End || hold != HmHold.None && held.C.T[KtFootR] != null, air = v[KtUp] > 0.8f && clip != null && clip.C.T[KtFootR] != null;
                 b.Feet = Mathf.MoveTowards(b.Feet, air || own && !walks ? 1f : 0f, dt / 0.1f);
             }
             if (p.Weapon.Id == WeaponId.BloodLash)

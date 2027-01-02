@@ -25,7 +25,7 @@ namespace Arena
         class FeelState
         {
             public V2 Last, Dir = new V2(1f, 0f);
-            public bool Seen, Dashing;
+            public bool Seen, Dashing, Spirit;
             public float Speed, S, SV, SkidCd, GhostCd, Raw;
             public V2 RawDir;
             public readonly FeelGhost[] Ghosts = new FeelGhost[FeelGhostMax];
@@ -74,7 +74,8 @@ namespace Arena
                 if (!feel.TryGetValue(p.Id, out s))
                     feel[p.Id] = s = new FeelState();
                 V2 d = p.Disp - s.Last;
-                bool jump = !s.Seen || d.Length > FeelJump || stepDt < 0f;  // a wrap round the edge, a blink or a respawn: not movement
+                bool spirit = Game.SacSpirit(p), jump = !s.Seen || d.Length > FeelJump || stepDt < 0f || spirit != s.Spirit;  // a wrap round the edge, a blink, a respawn or Sacrificial Ritual's way back: not movement
+                s.Spirit = spirit;
                 s.Last = p.Disp;
                 s.Seen = true;
                 if (jump || p.Downed || BoltHides(p))  // (ball lightning has no feet: LivingBoltLook.cs)

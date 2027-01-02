@@ -52,7 +52,7 @@ namespace Arena
             [AbilityId.MendingWeb] = "MendingSpider", [AbilityId.MeteorCall] = "Meteor", [AbilityId.OctopusFamiliar] = "Octopus",
             [AbilityId.RockGloves] = "RockGlove", [AbilityId.RocketDrop] = "RocketPod", [AbilityId.RodCage] = "StormRod",
             [AbilityId.RodentMinigun] = "Mouse Rat Hamster RodentPortal", [AbilityId.RunicArray] = "SpectralBlade",
-            [AbilityId.SacrificialRitual] = "BloodHeart", [AbilityId.SafeRoom] = "Gadgets", [AbilityId.ScytheThrow] = "Scythes",
+            [AbilityId.SacrificialRitual] = "RiteReaper", [AbilityId.SafeRoom] = "Gadgets", [AbilityId.ScytheThrow] = "Scythes",
             [AbilityId.SenbonSeekers] = "WeaponsThrown", [AbilityId.ShieldWall] = "ShieldPlate", [AbilityId.SleepyCat] = "SleepyCat SleepyCatNap",
             [AbilityId.SpiritWard] = "Talisman", [AbilityId.Stampede] = "Bison Boar Stag", [AbilityId.SupplyDrop] = "SupplyCrate",
             [AbilityId.TacticalVest] = "Gadgets", [AbilityId.Titan] = "RuneGolem", [AbilityId.Turret] = "Sentry",

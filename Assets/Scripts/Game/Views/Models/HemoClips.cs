@@ -20,7 +20,7 @@ namespace Arena
             // the abilities
             Shell, ShellBurst, ShellDrop, WallRaise, Exsanguinate, TotemPlant, Gift, Freeze, Martyr, Crystals, SprayOpen, SprayClose, Debt, DebtPaid, DebtForfeit, VeinSurface, ThornBloom,
             // the ultimates
-            Tithe, Bath, Golem, Rite, Rain, Garden, SwarmHeart, SwarmBeat, HeartWind, HeartBeat, Ravager, Boil, Ritual, Harvest, HarvestThrow, TitheCrush,
+            Tithe, Bath, Golem, Rite, Rain, Garden, SwarmHeart, SwarmBeat, HeartWind, HeartBeat, Ravager, Boil, Ritual, Harvest, HarvestThrow, TitheCrush, RiteBack,
         }
 
         /// A move: its poses, how long nothing the weapon does may cut in on it, and whether its steps are its own even as you walk (a whirl, a leap).
@@ -249,9 +249,9 @@ namespace Arena
                 + "|L .12 6 -7 0,.32 9 -7 7,.45 13 -8 0,.85 13 -8 0|R .12 -5 8 0,.35 -7 8 1,.45 -10 10 0,.85 -10 10 0|g .04 0,.3 1,.42 1,.48 0|e .34 0,.38 1,.54 1,.64 0|E .34 0,.38 1,.54 1,.64 0", 0.55f),
             [HmMove.Golem] = Hm("h 0 13 10 24,.25 15 14 12,.7 14 16 20,1.2 12 18 32,1.6 9 11 40,1.8 9 8 41,1.95 13 20 48,2.1 13 21 47|l 0 11 -10 22,.25 15 -14 12,.7 14 -16 20,1.2 12 -18 32,1.6 9 -11 40,1.8 9 -8 41,1.95 13 -20 48,2.1 13 -21 47|n 0 10,.28 40,.7 30,1.2 10,1.7 18,1.82 22,1.96 -22,2.1 -20"
                 + "|c 0 3,.28 9.5,.7 9,1.2 5,1.7 8,1.82 9,1.96 -.5,2.1 0|w .3 0,.6 10,.9 -10,1.2 8,1.5 0|R .1 -5 9,2.1 -5 9|L .1 6 -9,2.1 6 -9|g .1 0,.5 .8,1.7 1,1.9 .4|e .2 0,.3 .7,.5 0,1.85 0,1.9 1,2.1 1|E .2 0,.3 .7,.5 0,1.85 0,1.9 1,2.1 1", 2f),
-            [HmMove.Rite] = Hm("h 0 12 6 30,.2 14 5 46,.45 15 4 50,.55 14 3 48,.61 11 0 30,.72 10 0 28,1 10 0 26|b .2 0 -60,.61 180 -20,1 180 -20|l 0 11 -6 28,.2 14 -5 46,.45 15 -4 50,.55 14 -3 48,.61 12 -1 29,.72 11 -1 27,1 11 -1 25|n 0 8,.22 -8,.48 -22,.55 -20,.62 24,.74 34,1 44|c 0 3,.22 3,.48 0,.62 5,.76 9.5,1 9.5|w 0 0"
-                + "|s .6 0,.68 -7,.78 5,.9 -2|R .1 -5 7,.6 -6 7,.76 -13 7,1 -13 7|L .1 6 -6,1 8 -6|g .08 0,.45 1,.6 .2,1 1|e .52 0,.55 1,.64 1,.72 0|E .52 0,.55 1,.64 1,.72 0", 0.95f),
-
+            // (Sacrificial Ritual: arms crossed, lifted with them spread, run through and hung; then back into the body, down off the thorns and up: CrimsonReaper.cs)
+            [HmMove.Rite] = Hm("h 0 12 6 30,.2 11 -2 37,.34 12 4 38,.55 3 26 44,.68 -1 28 48,.78 1 25 50,.84 -3 27 43,1 1 21 23|b 0 0 0|l 0 11 -6 28,.2 11 2 35,.34 12 -4 37,.55 3 -26 44,.68 -1 -28 48,.78 1 -25 50,.84 -3 -27 43,1 1 -21 23|n 0 8,.2 30,.34 24,.55 -16,.72 -26,.78 20,.84 -18,1 16|c 0 3,.2 9,.36 9,.5 0|u 0 0,.38 0,.64 20,.77 24,.8 36,1 29|R .36 -3 6 0,.6 -2 4 0|L .36 3 -6 0,.6 0 -4 0|g 0 .6,.4 0|w 0 0|y 0 0|s .78 0,.84 9,1 0|B .5 0 0,.66 0 34,.8 0 30,1 0 -34", 1f),
+            [HmMove.RiteBack] = Hm("h .1 1 21 23,.18 1 21 23,.24 -5 27 44,.34 -4 26 42,.5 15 11 8,.72 15 10 9,1.05 12 6 30|l .1 1 -21 23,.18 1 -21 23,.24 -5 -27 44,.34 -4 -26 42,.5 -3 -24 26,.72 0 -20 24,1.05 11 -6 28|n .1 16,.18 16,.24 -28,.36 -20,.5 34,.72 28,1.05 8|u .1 29,.18 29,.24 34,.34 31,.46 0|c .4 0,.5 12,.72 11,1.05 3|R .36 -2 4 0,.48 -11 8 0|L .36 0 -4 0,.48 8 -8 0|g .1 0,.2 1,1.05 0|w .1 0,1 0|y .1 0|s .1 0|B .1 0 -34,.24 0 34,.5 0 0|e 0 0,.26 0,.3 1,.5 1,.62 0|E 0 0,.26 0,.3 1,.5 1,.62 0", 0.6f),
             [HmMove.TitheCrush] = Hm("h .1 7 10 57,.37 19 9 37,.45 19 9 37,.55 20 2 32,.61 20 2 31,.69 2 27 30,1 3 26 28|l .1 7 -10 57,.37 19 -9 37,.45 19 -9 37,.55 20 -2 32,.61 20 -2 31,.69 2 -27 30,1 3 -26 28|n .1 -12,.37 14,.53 34,.62 36,.7 -20,1 -14|c .1 2,.37 8,.55 12,.7 1,1 1|w .1 0,1 0|u .62 0,.71 7,.83 0"
                 + "|R .1 -7 9 0,.25 -9 9 0,.69 -9 11 0,1 -9 11 0|L .1 7 -9 0,.25 10 -9 0,.69 9 -11 0,1 9 -11 0|g .1 .4,.45 1,.65 0|e .62 0,.65 1,.79 1,.89 0|E .62 0,.65 1,.79 1,.89 0", 0.8f, true),  // the heart pulled down between his hands and crushed (at Game.TitheCrush)
 
@@ -276,7 +276,7 @@ namespace Arena
 
         // --- What it holds on to ------------------------------------------------------------------------------------------------
 
-        enum HmHold { None, Tether, Swarm, Moons, Shell, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil, TitheBare }
+        enum HmHold { None, Tether, Swarm, Moons, Shell, Spray, Sunk, Bath, Ball, Tithe, Heart, Ravager, Boil, TitheBare, Rite }
 
         /// A pose kept up while something goes on: into it, then round from `From` to its last pose for as long as it lasts;
         /// `Shake`: how much it strains.
@@ -293,7 +293,7 @@ namespace Arena
 
         static HmHeld[] HmHolds()
         {
-            var a = new HmHeld[(int)HmHold.TitheBare + 1];
+            var a = new HmHeld[(int)HmHold.Rite + 1];
             System.Action<HmHold, string, float, float> H = (h, poses, from, shake) => a[(int)h] = new HmHeld(poses, from, shake);
             // the mortar drawn down to the hip and tipped at the sky, the other hand under its barrel
             // the tether: thrown out along the aim, then one hand on it and the other squeezing its heart (at VtSqueeze: VeinMoves.cs sets it by the beats)
@@ -318,6 +318,7 @@ namespace Arena
             const string squeeze = "l 0 6 -17 53,1.35 8 -13 47,1.5 6 -15 54,2.05 8 -13 47|n 0 -4,1.35 5,1.5 -5,2.05 5|c 0 2,1.35 5,1.5 2,2.05 5|w 0 0|g 0 .3";
             H(HmHold.Tithe, squeeze, Game.TitheBeatFrom, 0.5f);
             H(HmHold.TitheBare, "h 0 6 17 53,1.35 8 13 47,1.5 6 15 54,2.05 8 13 47|" + squeeze, Game.TitheBeatFrom, 0.5f);
+            H(HmHold.Rite, "h 0 1 21 23|b 0 0 0|l 0 1 -21 23|n 0 16|c 0 0|u 0 29|R 0 -2 4 0|L 0 0 -4 0|g 0 0|w 0 0|y 0 0|s 0 0|B 0 0 -34", 0f, 0f);  // (the body, hung on the thorns)
             H(HmHold.Heart, "l 0 17 -10 37,.75 17 -11 39,1.5 17 -10 37|n 0 3|w 0 12|g 0 .7", 0f, 0f);
             H(HmHold.Ravager, "l 0 15 -17 19,.6 13 -18 22,1.2 15 -17 19|n 0 28,.6 24,1.2 28|c 0 5,.6 4,1.2 5|s 0 -3,.6 3,1.2 -3", 0f, 0.2f);
             H(HmHold.Boil, "l 0 7 -15 19,.4 6 -15 21,.8 7 -15 19|n 0 15,.4 11,.8 15|c 0 4.5,.4 3.5,.8 4.5", 0f, 0.6f);

@@ -296,6 +296,7 @@ namespace Arena
             MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
             CfThings();         // the cards' taser, sting, maw and honey crown (Views/Models/CardBossMoves.cs)
             BglThings();       // the fist a Blood Golem threw (Views/Models/BloodGolemMoves.cs)
+            CrpThings();       // Sacrificial Ritual's bodies, candles and thorns (Views/Models/CrimsonReaper.cs)
             OhSolids();         // the Vein Tithe's heart and its barbed arteries (Views/Models/OpenHeartMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
@@ -383,6 +384,7 @@ namespace Arena
             ZpFloor();               // Living Bolt's light, burns and the slam's ring (Views/Models/BallLightning.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             BglFloor();              // the Blood Golem's pool, its wave's and the flood it ends as (Views/Models/BloodGolemMoves.cs)
+            CrpFloor();              // Sacrificial Ritual's star and its ring of time (Views/Models/CrimsonReaper.cs)
             BshFloor();              // the Blood Shell's wet ring and arteries (BloodShellFxLook.cs)
             VbFloor();               // the Blood Blast's pools, grooves and the ripples it sends out (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
@@ -1059,7 +1061,7 @@ namespace Arena
         void DrawHeld(Player p, float t)
         {
             bool form = FormHides(p), holoP = form || PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs); what a player turned into, none (SculptedForms.cs)
-            bool held = !holoP && !Game.ExcOn(p);  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword)
+            bool held = !holoP && !Game.ExcOn(p) && !CrpPutAway(p);  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword), and so does Sacrificial Ritual
             if (held)
             {
                 PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)

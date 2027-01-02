@@ -319,7 +319,7 @@ namespace Arena
             MFrame(bowHands ? bowOx : rhx, bowHands ? bowOy : rhy, -twist + climbR + whipRot, wk, false);  // (the climb turns each gun outward)
             float keepA = mAlpha;
             mAlpha *= p.Weapon.Melee && fxOn && p.Weapon.Id != WeaponId.TwinTessen ? HeldPhase(p.Id) : 1f;  // a melee weapon phases out for its swing and back in after
-            if (mAlpha > 0.01f && !ownArms)
+            if (mAlpha > 0.01f && !ownArms && !CrpPutAway(p))
             {
                 mHeldTube = 1;  // (the right hand's Twin Rifle carries the right launch tube, DpsGunLooks.cs)
                 mHeldOwner = p;
@@ -345,7 +345,7 @@ namespace Arena
         bool LookDrawsArms(Player p)
         {
             var arms = LookOf(p.Weapon.Id)?.Arms;
-            return arms != null && arms(this, p);
+            return arms != null && !CrpPutAway(p) && arms(this, p);
         }
 
         /// True when the weapon's look also puts a pauldron on each shoulder (turning with the swing), so the model leaves its own
