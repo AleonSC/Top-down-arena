@@ -94,11 +94,13 @@ namespace Arena
         }
 
         /// A group of the boss's, hung on `b`; `sx`: stretched along its x.
-        void BmHang(string group, BmBone b, float bias = 0f, float scale = 1f, float sx = 1f)
+        void BmHang(string group, BmBone b, float bias = 0f, float scale = 1f, float sx = 1f) => BmHang(bmM.Part(group, bmLv), b, bias, scale, sx);
+
+        void BmHang(BmPart part, BmBone b, float bias, float scale, float sx = 1f)
         {
             bmO = b.O; bmX = b.X; bmY = b.Y; bmZ = b.Z;
             bmBend = 0f; bmScale = scale; bmWarp = null;
-            BmDraw(bmM.Part(group, bmLv), sx, bias);
+            BmDraw(part, sx, bias);
         }
 
         /// A limb of two pieces, `a` and `b` long as modelled (`a1`: how far to its end, a hand's middle), from `from` to `to`, its joint

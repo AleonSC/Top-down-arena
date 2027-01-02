@@ -47,7 +47,7 @@ namespace Arena
         struct PvFig { public MsKept Kept; public Vector3 At; public int Head, Join; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
         int pvJoin;  // the next figure's PvFig.Join: figures with the same one (a player's body and weapon) share a slice of the depth; 0: its own
         readonly Dictionary<int, int> pvJoined = new Dictionary<int, int>();  // this frame's: Join, its slice
-        readonly Dictionary<int, float> pvJoinReach = new Dictionary<int, float>();  // and how far the farthest-reaching of its figures does: the same for them all, or their depths don't compare
+        readonly Dictionary<int, Vector2> pvJoinSpan = new Dictionary<int, Vector2>();  // and the nearest and farthest any of its figures reaches: the same for them all, or their depths don't compare
         /// Triangles drawn in one go: a figure and its look, or a stretch of pvIx. Tint: a hidden enemy's, over the wall.
         struct PvPart { public int Fig, From, Count, Slice; public Vector4 Look; public Color Tint; public bool See, Still; }  // Slice: a posed figure's in the depth buffer; See: only its see-through parts (the rest: pvSolids); Still: a stretch of arStNow, walls kept on the card (ArenaStill.cs)
 
@@ -126,10 +126,13 @@ namespace Arena
                 pvParts.Clear(); pvSolids.Clear();
                 ArStillSort();
                 // the depth buffer in slices from the far end: one for each posed figure (and its ghost), and what's drawn between two of them lies between their slices
-                pvJoined.Clear(); pvJoinReach.Clear();
+                pvJoined.Clear(); pvJoinSpan.Clear();
                 foreach (var f in pvFigs)
                     if (f.Head >= 0 && f.Join != 0)
-                        pvJoinReach[f.Join] = Mathf.Max(f.Kept.Reach, pvJoinReach.TryGetValue(f.Join, out float had) ? had : 0f);
+                    {
+                        Vector2 span = new Vector2(f.At.z - f.Kept.Reach, f.At.z + f.Kept.Reach);
+                        pvJoinSpan[f.Join] = pvJoinSpan.TryGetValue(f.Join, out Vector2 had) ? new Vector2(Mathf.Min(had.x, span.x), Mathf.Max(had.y, span.y)) : span;
+                    }
                 int slice = 0, most = pvFigs.Count + 2;  // (no more slices than it takes: the fewer, the finer each)
                 bool ghosts = PvAnyGhost();
                 if (ghosts)

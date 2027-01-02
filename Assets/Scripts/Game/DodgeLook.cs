@@ -6,7 +6,9 @@ namespace Arena
     ///   Soldier       rolls low over a shoulder            Engineer      slides in feet first, leaning back
     ///   Ninja         flips over in the air                Knight        drops its shoulder and barges through
     ///   Hemomancer    swoops along flat above the floor    Summoner      bounds over with its knees up
-    ///   Elementalist  spins round on its toes              Arcanist      the same, the other way round
+    ///   Arcanist      lies back on the air, carried along by its own force
+    ///   Elementalist  by role (DodgeSpell): a Tank surges along low on its feet and rocks back as it digs in, a Healer is lifted over on a gust and set down,
+    ///                 a DPS darts low and drawn out like a bolt and snaps upright
     /// Drawing only, and only the figure: where you are, what can hit you and where you aim are as they were (Core/Dodge.cs). It runs on past the
     /// dash (DodgeMove), quick at first. Your own from game.Dodges, a teammate's from a dash that can't be hurt. Phase Shift and Grapple have none.
     /// Reduced effects keeps the upright slide.
@@ -57,9 +59,26 @@ namespace Arena
         /// How tucked up it is (0-1), for the figure's own pose (BmHero): knees up, head down.
         float DodgeTuck(Player p)
         {
-            if (!DodgeK(p, out float k, out _))
+            if (!DodgeK(p, out float k, out V2 way))
                 return 0f;
-            return DodgeIn(k) * (p.Kit == Kit.Soldier ? 1f : p.Kit == Kit.Ninja ? 0.85f : p.Kit == Kit.Summoner ? 0.75f : p.Kit == Kit.Knight ? 0.3f : 0f);
+            return DodgeIn(k) * (p.Kit == Kit.Knight ? 0.55f : p.Kit == Kit.Engineer ? 0.7f * DodgeBack(p, way) : p.Kit == Kit.Soldier ? 1f : p.Kit == Kit.Ninja ? 0.85f : p.Kit == Kit.Summoner ? 0.75f : p.Kit == Kit.Elementalist ? 0.3f : 0f);
+        }
+
+        /// How far it goes away from its aim: 0 ahead or to a side, 1 straight back. Backwards you keep facing your aim, and no one goes over onto its back or face.
+        static float DodgeBack(Player p, V2 way) => Mathf.Max(0f, -V2.FromAngle(p.Aim).Dot(way));
+
+        /// An Elementalist's or an Arcanist's: nobody spins, so what it holds stays ahead of it. Backwards it tips less, or it looks like it's falling.
+        void DodgeSpell(Player p, V2 way, float k, float on, float hop, float side, float u)
+        {
+            float back = 0.5f - 0.5f * V2.FromAngle(p.Aim).Dot(way), end = k < 0.45f ? 0f : Mathf.Sin(MathX.Pi * (k - 0.45f) / 0.55f);  // (back: 1 straight back; end: as it stops)
+            if (p.Kit == Kit.Arcanist)
+                LeanAbout(way, (0.3f * back - 1.1f) * on + 0.12f * end, 0.2f * side * on, 1f, 1f, 21f * u, 21f * u + 9f * u * hop);  // (far back: its float leans it forward)
+            else if (p.Role == Role.Tank)
+                LeanAbout(way, (0.49f - 0.2f * back) * on - 0.28f * end, 0.15f * side * on, 1f - 0.07f * on, 1f + 0.04f * on, 4f * u, 4f * u);
+            else if (p.Role == Role.Healer)
+                LeanAbout(way, (0.36f - 0.12f * back) * on - 0.24f * end, 0.25f * side * on, 1f + 0.04f * hop, 1f, 21f * u, 21f * u + 15f * u * hop);
+            else
+                LeanAbout(way, (0.9f - 0.4f * back) * on - 0.2f * end, 0.35f * side * on, 1f + 0.12f * on, 1f - 0.08f * on, 6f * u, 6f * u);
         }
 
         /// HeroLean: the figure (or its weapon, about the same place) turned for its move. False: not dodging.
@@ -68,7 +87,7 @@ namespace Arena
             if (!DodgeK(p, out float k, out V2 way))
                 return false;
             float on = DodgeIn(k), turn = MathX.Tau * (1f - (1f - k) * (1f - k)), hop = Mathf.Sin(MathX.Pi * Mathf.Min(1f, k * 1.15f)), u = p.Def.BodyR / 18f * MsHeroU, mid = 21f * u;
-            float side = V2.FromAngle(p.Aim).Dot(way.Orthogonal()) >= 0f ? 1f : -1f;
+            float side = V2.FromAngle(p.Aim).Dot(way.Orthogonal()) >= 0f ? 1f : -1f, back = DodgeBack(p, way);
             switch (p.Kit)
             {
                 case Kit.Soldier:
@@ -79,19 +98,19 @@ namespace Arena
                         LeanAbout(way, turn, 0f, 1f - 0.2f * on, 1f, mid, mid + 24f * u * hop);
                     break;
                 case Kit.Knight:
-                    LeanAbout(way, 0.72f * on, 0.8f * side * on, 1f - 0.1f * on, 1f + 0.05f * on, 6f * u, 6f * u);
+                    LeanAbout(way, (0.3f - 0.1f * back) * on, 0.22f * side * on, 1f - 0.08f * on, 1f + 0.05f * on, 6f * u, 6f * u);  // (bent over in DodgeTuck, not here: a long weapon would swing off its aim and into the floor)
                     break;
                 case Kit.Engineer:
-                    LeanAbout(way, -1.02f * on, 0f, 1f, 1f, 9f * u, Mathf.Lerp(9f * u, 6.5f * u, on));
+                    LeanAbout(way, Mathf.Lerp(-1.02f, 0.46f, back) * on, 0f, 1f, 1f, 9f * u, Mathf.Lerp(9f * u, 6.5f * u, on * (1f - back)));  // (back: scooting, low)
                     break;
                 case Kit.Hemomancer:
-                    LeanAbout(way, 1.22f * on, 0f, 1f + 0.08f * on, 1f, mid, Mathf.Lerp(mid, 17f * u, on));
+                    LeanAbout(way, Mathf.Lerp(1.22f, 0.38f, back) * on, 0f, 1f + 0.08f * on, 1f, mid, Mathf.Lerp(mid, 17f * u, on * (1f - back)) + 9f * u * hop * back);  // (back: drifting off the floor)
                     break;
                 case Kit.Summoner:
                     LeanAbout(way, 0.4f * on, 0f, 1f - 0.08f * on, 1f, mid, mid + 19f * u * hop);
                     break;
                 default:
-                    LeanAbout(way, 0.34f * on, p.Kit == Kit.Arcanist ? -turn : turn, 1f, 1f, mid, mid + 7f * u * hop);
+                    DodgeSpell(p, way, k, on, hop, side, u);
                     break;
             }
             return true;

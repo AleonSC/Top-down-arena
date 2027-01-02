@@ -858,9 +858,10 @@ namespace Arena
             RefreshCull();  // WorldRenderer.cs
         }
 
-        V2 MouseArena() => ViewAim(out V2 viewAt) ? viewAt : ScreenToArena(new V2(Input.mousePosition.x, Input.mousePosition.y));  // (+ the camera lean, CameraLean.cs; the scroll-wheel zoom, CameraZoom.cs; a charge weapon's draw zoom, ChargeCameraFx.cs: ScreenToArena, below)
+        V2 MouseArena() => ViewAim(out V2 viewAt) ? viewAt : ScreenToArena(MouseScreen);  // (+ the camera lean, CameraLean.cs; the scroll-wheel zoom, CameraZoom.cs; a charge weapon's draw zoom, ChargeCameraFx.cs: ScreenToArena, below)
 
-        static V2 MouseScreen => new V2(Input.mousePosition.x, Input.mousePosition.y);
+        /// The pointer on the screen, in pixels; it stands still while the middle button turns the camera (CameraRotate.cs).
+        V2 MouseScreen => Time.frameCount <= camDragHold ? camDragAt : new V2(Input.mousePosition.x, Input.mousePosition.y);
 
         /// The point in the arena under a point on the screen (the cursor's math, MouseArena).
         V2 ScreenToArena(V2 m)

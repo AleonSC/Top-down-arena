@@ -782,10 +782,10 @@ namespace Arena
         Matrix4x4 GmPlace(PvPart p, float slices, bool faint)
         {
             var f = pvFigs[p.Fig - 1];
-            float reach = f.Kept.Reach;  // (its slice spans the figure and no more: the finer it tells its parts apart)
-            if (f.Join != 0 && pvJoinReach.TryGetValue(f.Join, out float whole))
-                reach = whole;
-            float far = 1f / (f.At.z + reach), near = 1f / Mathf.Max(20f, f.At.z - reach);
+            Vector2 span = new Vector2(f.At.z - f.Kept.Reach, f.At.z + f.Kept.Reach);  // (its slice spans the figure and no more: the finer it tells its parts apart)
+            if (f.Join != 0 && pvJoinSpan.TryGetValue(f.Join, out Vector2 whole))
+                span = whole;
+            float far = 1f / span.y, near = 1f / Mathf.Max(20f, span.x);
             var m = Matrix4x4.identity;
             m.m00 = f.At.x; m.m01 = f.At.y; m.m02 = f.At.z;
             m.m10 = f.Head; m.m12 = p.Slice / slices; m.m13 = 1f / slices;

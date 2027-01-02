@@ -14,6 +14,7 @@ namespace Arena
 
         Rgba mvInk, mvTier;
         int mvPips;
+        bool mvRed;  // a red door (MysteryDoor.Red): its "?" and the lens behind it are red
         float mvT, mvAge, mvGlow;
         bool mvReady;
 
@@ -55,7 +56,7 @@ namespace Arena
             if ((pvCam.x - d.X) * across.X + (pvCam.y - d.Y) * across.Y < 0f)
                 across = across * -1f;
             mvT = FxCalm ? 0f : t + seed; mvAge = age;
-            mvInk = d.Saver != 0 ? MysterySaved : MysteryHolo; mvTier = MysteryTierInk(d.Tier); mvPips = MysteryPips(d.Tier);
+            mvInk = d.Saver != 0 ? MysterySaved : MysteryHolo; mvTier = MysteryTierInk(d.Tier); mvPips = MysteryPips(d.Tier); mvRed = d.Red;
             if (age >= 0f)
                 mvGlow = 1f + 0.8f * Mathf.Sin(Mathf.PI * MvK(0f, 0.3f)) - MvK(0.35f, 0.7f);
             else if (FxCalm)
@@ -148,12 +149,15 @@ namespace Arena
                     var hub = MvSide(f, V3(-f * into, 0f, 33.4f));
                     MvHang("hub", hub);
                     MvHangLit("groove", hub, MvLight(mvGlow));
-                    MvHangLit("lens", hub, MvLight(0.72f * mvGlow));
-                    BmHang("mark", hub, 0.5f);
+                    MvHangLit("lens", hub, mvRed ? MysteryDark : MvLight(0.72f * mvGlow));  // (dark behind a red "?", so it reads)
+                    MvMark("mark", hub, 0.5f);
                     MvHang("wheel", hub.Turn(Vector3.zero, 0f, 0f, turn));
                 }
-            MvLamps(V3(22.3f, 91.5f, 20f), V3(0f, 0f, 17f), Vector3.right, 1.1f);
-            MvLamps(V3(0f, 40f, 74f), V3(0f, 12.5f, 0f), Vector3.forward, 0.95f);
+            if (Mystery.Tiers)
+            {
+                MvLamps(V3(22.3f, 91.5f, 20f), V3(0f, 0f, 17f), Vector3.right, 1.1f);
+                MvLamps(V3(0f, 40f, 74f), V3(0f, 12.5f, 0f), Vector3.forward, 0.95f);
+            }
             MvLidMark(77f);
         }
 
@@ -171,6 +175,16 @@ namespace Arena
                 }
         }
 
+        /// A "?" of its model, white; red on a red door.
+        void MvMark(string group, BmBone b, float bias, float scale = 1f)
+        {
+            var tint = mTintCol;
+            float was = mTintA;
+            if (mvRed) { mTintCol = MysteryRed; mTintA = 1f; }
+            BmHang(group, b, bias, scale);
+            mTintCol = tint; mTintA = was;
+        }
+
         /// The "?" on its lid at `z`, upright on the screen whichever way the wall runs.
         void MvLidMark(float z, float size = 1f, float x = 0f)
         {
@@ -178,7 +192,7 @@ namespace Arena
                 return;
             float fx = pvFwd.x * mDir.X + pvFwd.y * mDir.Y, fy = pvFwd.x * mSide.X + pvFwd.y * mSide.Y;
             var up = Mathf.Abs(fx) >= Mathf.Abs(fy) ? V3(Mathf.Sign(fx), 0f, 0f) : V3(0f, Mathf.Sign(fy), 0f);
-            BmHang("topmark", BmBone.Along(V3(x, 0f, z), Vector3.forward, up), 0.8f, 1.15f * size);
+            MvMark("topmark", BmBone.Along(V3(x, 0f, z), Vector3.forward, up), 0.8f, 1.15f * size);
         }
 
         /// The bad signal over its face, `x` out from its middle, as over the arena's walls (ArPutHolo): scan lines running up it, a bar rolling, rows

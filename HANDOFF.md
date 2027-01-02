@@ -48,8 +48,8 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   set piece (e.g. the Warden's Riot line) at 10. The old **boss approach** (faction only in the 4 track waves before a
   boss) is what you get with Campaign buildup turned off.
 - **Arena:** Campaign and Quick Play are played on the **Expanding arena**: it starts as a box and grows as the party
-  places **room cards** between waves (`Docs/BuffRooms.md`: named rooms that buff the team at a price, 12 cells a map; vendor rooms; random shapes
-  only behind mystery doors), with a free surprise room after each boss. The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
+  places **room cards** between waves (`Docs/BuffRooms.md`: named rooms that buff the team at a price, 12 cells a map; vendor rooms), with
+  mystery doors to open and a free surprise room after each boss; every room is one cell but the Mini-boss Room (`Docs/OneCellRooms.md`). The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
   own 3200 x 1800 room.
 - **Between waves (Campaign):** level-up cards (3 picks, rerolls, or gold instead), room building and gold shops,
   mini-boss rooms (a card; a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (a gate locked through one of
@@ -333,6 +333,10 @@ The lobby fits about 8 class cards in a row before they get too small.
   dragged in every frame, with its portrait in the list beside it still; then turn on by itself at the right speed, and face you again
   when that's switched off. "SCOPECHECK ok" or each failure and exit 1 (50 s). Run it after touching the Game Mode page, the menu
   previews, their turntables (`PreviewTurn.cs`) or how a boss turns (`Tools/Preview/ShotScope.cs`).
+- **Camera drag check:** `Tools/Preview/camdragcheck.sh` turns the run's camera with the middle button in the 3D view, a frame at a time:
+  the pointer and you must stay put on the screen (in the middle, by a wall, in a corner, in a bigger boss arena), the view turn as far as
+  the hand went, then glide to where the walls hold it. "CAMDRAG ok" or each failure and exit 1
+  (10 s). Run it after touching the camera's turn, lean or follow (`Tools/Preview/ShotCamDrag.cs`).
 - **Menu previews turned:** `PREVIEWTURN=<deg> Tools/Preview/shot.sh <name> <any menu mode>` renders every preview that far round its
   turntable (without it they face you), `PREVIEWSPIN=0` with the turntables switched off, `PREVIEWAT=<x>,<y>` with the pointer there.
 - **The 3D view's shaders:** `GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud [wave secs players]`, then `python3 Tools/Preview/gpu.py <name>`: the frame as the
@@ -397,6 +401,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
+- **Hands showing through a weapon:** `Tools/Preview/grips.sh [<WeaponId>[:tap|:alt|:althold] ...]` (none: every weapon, tap and Alt, about 6 minutes): % of each fist buried in
+  the grip and of the weapon in the body (`grips.py` explains the numbers). Over about 15% the knuckles poke through: open the fist in `WpWide` (`ReadyStance.cs`), or make the grip thinner.
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
 - **The Twin Tessen's moves as clips:** `Tools/Preview/tesmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained, as a video and a sheet in the 3D view: the game's own (`t1`-`t5`, `dance`) and the rework's spares, which aren't in the game (`Docs/TessenRework.md`).

@@ -101,7 +101,11 @@ namespace Arena
             float want = scrollZoom ? apartWant : normal;
             apartZoom = cut ? want : apartZoom + (want - apartZoom) * Mathf.Min(1f, dt * ZoomEase);
             camZoom = apartZoom;
-            V2 to = cell ? CellViewFocus(me) : HoldInView(CamSubject(me), Challenges.PocketMin, Challenges.PocketMax);
+            if (cut)
+                camOff = V2.Zero;
+            if (!cell)
+                camFocus = FocusTurned(camFocus, CamSubject(me));
+            V2 to = cell ? CellViewFocus(me) : HoldTurned(CamSubject(me), Challenges.PocketMin, Challenges.PocketMax, dt);
             camFocus = cut || (to - camFocus).Length > 600f ? to : camFocus + (to - camFocus) * Mathf.Min(1f, dt * RoomEase);
             camFocusRaw = camFocus;
             autoCam.Reset(camZoomBase);
@@ -144,6 +148,7 @@ namespace Arena
             if (back)
             {
                 camCell = false;  // back in the fight: a cut back to the arena
+                camOff = V2.Zero;
                 camFocusRaw = CamSubject(me);
                 camFocus = new V2(AW / 2f, AH / 2f);
             }
@@ -213,7 +218,10 @@ namespace Arena
                 // A boss's arena bigger than the hub (BossArenaGame.cs): the camera follows you, held inside its box.
                 bool fresh = !camFollow;
                 camFollow = true;
-                V2 want2 = HoldInView(subject + autoCam.Slide, game.ArenaMin, game.ArenaMax);  // (at any turn of the camera, CameraRotate.cs)
+                if (fresh)
+                    camOff = V2.Zero;
+                camFocus = FocusTurned(camFocus, subject);
+                V2 want2 = HoldTurned(subject + autoCam.Slide, game.ArenaMin, game.ArenaMax, dt);  // (at any turn of the camera, CameraRotate.cs)
                 if (fresh || back || (want2 - camFocus).Length > 1600f)
                     camFocus = want2;  // (just beamed in, or let out of a cell: a cut)
                 else
@@ -227,10 +235,11 @@ namespace Arena
             }
             if (!CamZoomed)
             {
+                camOff = V2.Zero;
                 camFocus = new V2(AW / 2f, AH / 2f);
                 return;
             }
-            camFocus = HoldInView(camFocusRaw + autoCam.Slide, V2.Zero, new V2(AW, AH));  // (at any turn of the camera, CameraRotate.cs)
+            camFocus = HoldTurned(camFocusRaw + autoCam.Slide, V2.Zero, new V2(AW, AH), dt);  // (at any turn of the camera, CameraRotate.cs)
         }
 
         /// The zoom that fits the box (world) on screen with a margin, the camera's turn included (below 1: further out than the arena);
