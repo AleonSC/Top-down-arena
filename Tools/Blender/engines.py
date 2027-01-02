@@ -454,7 +454,12 @@ def rocket_pod():
     def burn():  # its fire, streaming up off it
         f = lambda r, h, m, n: solid_out(lathe([(r * 0.10, r * 0.55), (r * 0.45, r * 0.95), (h * 0.22, r), (h * 0.45, r * 0.72), (h * 0.72, r * 0.34), (h, 0.03)], m, n, True, False)).turn('y', -pi / 2)
         q = f(13.0, 46.0, shine(org, 0.42, 0.3), 14); q.add(f(9.4, 32.0, shine(org.mix(look('RdHot'), 0.45), 0.6, 0.9), 12), f(5.4, 19.0, shine(look('RdHot'), 0.95, 1.6), 10)); return q
-    return lambda: dict(petal=petal(), core=core(), rack=rack(), launcher=launcher(), warhead=warhead(), burn=burn())
+    def rocket():  # in flight, along x, about its middle: the same warhead on a finned body, its nozzle at -19
+        q = turned([(-19, 3.4, sd), (-15.5, 2.6, st), (-15, 4.2, old), (-14, 4.9, ol), (-5, 4.9, org), (-2.6, 4.9, ol), (7, 4.9, oll), (8.2, 5.3, sd), (9.6, 5.3, org), (11, 5.9, lighter(org, 0.25)), (14, 5.6, org), (20, 2.8, hi), (23, 0.6, hi)], 14, cap0=False)
+        q.add(turned([(-15.6, 1.4, VOID), (-19, 2.9)], 14, cap0=True, cap1=False))
+        for a in ang(4, pi / 4): q.add(side_([(-16.6, 4.2), (-7.0, 4.4), (-13.4, 11.2), (-18.6, 11.2)], 0.9, old, oll, 0.25).turn('x', a), side_([(1.6, 4.6), (6.4, 4.6), (2.6, 7.6), (0.8, 7.6)], 0.7, sd, st, 0.2).turn('x', a))
+        return q
+    return lambda: dict(petal=petal(), core=core(), rack=rack(), launcher=launcher(), warhead=warhead(), burn=burn(), rocket=rocket())
 
 
 RD_LENS = Mat(1.0, 0.45, 0.25)
@@ -677,7 +682,7 @@ def shrine():
 W = lambda g, **kw: (lambda out, name: write_model(out, name, g, free=PIECES, **kw))
 BIG = dict(longest=(12.0, 18.0, 30.0))  # (big and stiff: nothing on it bends)
 PIECES = ('leg', 'legU', 'legL', 'foot', 'wall', 'barrel', 'heat', 'flash', 'arc', 'crate', 'ball', 'orb', 'lamp', 'spark', 'panel', 'bent', 'post', 'arm', 'strut', 'led', 'crack',
-    'chute', 'sideX', 'sideY', 'lidX', 'lidY', 'vest', 'petal', 'rack', 'launcher', 'warhead', 'burn', 'rotor', 'blur', 'tail', 'mount',
+    'chute', 'sideX', 'sideY', 'lidX', 'lidY', 'vest', 'petal', 'rack', 'launcher', 'warhead', 'burn', 'rocket', 'rotor', 'blur', 'tail', 'mount',
     'guns', 'strobe', 'bomb', 'cleat', 'sprocket', 'turret', 'whip', 'plate', 'link', 'grenade', 'smoke', 'gas', 'bottle', 'mine', 'minelamp', 'emp', 'medkit', 'cross')
 ENGINES = dict(DeployTurret=W(deploy_turret()), Sentry=W(sentry()), VectorBlock=W(vector_block()), StormRod=W(storm_rod()), Claymore=W(claymore()),
     DragPylon=W(pylon(False)), MedPylon=W(pylon(True)), Cover=W(cover()), SupplyCrate=W(supply_crate()), ArmorCrate=W(armor_crate()), RocketPod=W(rocket_pod()),

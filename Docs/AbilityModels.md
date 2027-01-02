@@ -234,7 +234,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Deployable Turret (ult) | DPS | flat drawing | `DeployTurret` |
 | Orbital Laser (ult) | DPS | effect | - |
 | Poison Dart | DPS | effect | - |
-| Rocket Drop (ult) | DPS | flat drawing | `RocketPod` |
+| Rocket Drop (ult) | DPS | flat drawing | `RocketPod` (with the rocket in flight; its fire is `RocketDropFx.cs`) |
 | Tactical Vest | DPS | flat drawing | `Gadgets` (three) |
 
 ### Summoner (24)

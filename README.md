@@ -671,8 +671,9 @@ touches, a wall, the arena's edge, or at your **cursor**: a **thermobaric** blas
 the middle falling to **60** at the rim (times your damage), shoves small enemies out, and leaves the ground **burning**
 for **2.6 s** (118 px, **35 a second**). Allies and you are never hurt. On your screen the blast's reach is dashed round
 the cursor. The look: the launcher on your right shoulder kicks back with each shot and shows a fresh warhead once
-reloaded; rockets trail flame and smoke; each blast is a white flash, a fireball, a shockwave ring, debris and smoke,
-and shakes the screen. It ends when the time runs out, you go down or the run is over. Bots call it with an enemy
+reloaded, fire blowing out behind you; the pod comes down burning and breaks the floor open; rockets spin on a long flame
+and leave their smoke hanging; each blast is a white flash, a shock wave out to its reach, rolling fire climbing into a cap
+of black smoke and burning rubble, over tall flames on cracked, glowing floor, and shakes the screen. It ends when the time runs out, you go down or the run is over. Bots call it with an enemy
 within 520 px and walk to the pod. Mastered: the launcher lasts **13 s** and each blast throws **3 bomblets** (60 px,
 40 each). Design: `Docs/Mockups/rocket-drop.html` (look B, the drop pod, with the
 Thermobaric warhead).

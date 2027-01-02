@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Rocket Drop (Core/RocketDrop.cs; mockup Docs/Mockups/rocket-drop.html, look B with the Thermobaric warhead), all worked out
-    /// from replicated state:
+    /// from replicated state. In the 3D view its fire, smoke and broken floor are Views/Models/RocketDropFx.cs; below is the pod, the rings and the flat look:
     ///   the pod     (ZoneKind.RocketDrop, its timer the phase) a red lock-on ring with four gold brackets turning round it, the
     ///               steel pod streaking in on a flame trail with its shadow growing, the slam (orange shockwave, dust, a crater),
     ///               its four petals opening and the launcher rising on its rack, a pulsing gold ring (a gold chevron over it for its owner);
@@ -58,7 +58,9 @@ namespace Arena
             }
 
             float since = age - Game.RocketCallIn, fold = Mathf.Clamp01(z.T / Game.RocketFold), alpha = fold;
-            if (since < 0.5f)  // the slam: an orange shockwave and dust
+            if (Ef3D)
+                RdLanded(z, since, alpha, t);  // (Views/Models/RocketDropFx.cs)
+            else if (since < 0.5f)  // the slam: an orange shockwave and dust
             {
                 float k = since / 0.5f;
                 IndRim(c, 30f + k * (Game.RocketSlamR + 30f), 2f + 7f * (1f - k), RdOrange.WithAlpha(1f - k), 48, 9f);
@@ -71,7 +73,8 @@ namespace Arena
                         Circle(c + V2.FromAngle(a) * (24f + k * (60f + 30f * Mathf.Sin(i * 2.1f))), 5f * (1f - k) + 1f, new Rgba(0.55f, 0.5f, 0.42f, 0.7f * (1f - k)), 8);
                     }
             }
-            Circle(c, 44f, new Rgba(0.05f, 0.04f, 0.03f, 0.55f * alpha), 28);  // the crater
+            if (!Ef3D)
+                Circle(c, 44f, new Rgba(0.05f, 0.04f, 0.03f, 0.55f * alpha), 28);  // the crater
             float open = Mathf.Clamp01(since / Game.RocketOpen);
             open = 1f - (1f - open) * (1f - open);
             if (z.T < Game.RocketFold)
@@ -218,6 +221,8 @@ namespace Arena
         void DrawRocketShell(Bullet b, float t)
         {
             V2 dir = b.Vel.IsZero ? V2.FromAngle(0f) : b.Vel.Normalized();
+            if (RdRocket3D(b, dir, t))  // (Views/Models/RocketDropFx.cs)
+                return;
             V2 side = new V2(-dir.Y, dir.X);
             if (fxOn)
             {
@@ -240,6 +245,11 @@ namespace Arena
         {
             float v = fx.T, R = fx.Radius, k = Mathf.Clamp01(v / Mathf.Max(0.1f, fx.Dur));
             V2 c = fx.Pos;
+            if (Ef3D && fxOn)
+            {
+                RdBlast3D(fx);  // (Views/Models/RocketDropFx.cs)
+                return;
+            }
             if (!fxOn)
             {
                 Circle(c, R * (0.4f + 0.6f * Mathf.Clamp01(v / 0.2f)), RdOrange.WithAlpha(0.35f * (1f - k)), 32);
@@ -284,6 +294,11 @@ namespace Arena
 
         void DrawRocketFire(Zone z, float t)
         {
+            if (Ef3D && fxOn)
+            {
+                RdFire3D(z, t);  // (Views/Models/RocketDropFx.cs)
+                return;
+            }
             V2 c = z.Pos;
             float R = z.Radius, fade = Mathf.Clamp01(z.T / 0.6f) * Mathf.Clamp01((z.Duration - z.T) / 0.15f + 0.3f);
             Circle(c, R * 0.85f, new Rgba(0.05f, 0.03f, 0.02f, 0.45f * Mathf.Clamp01(z.T / 0.6f)), 32);  // the scorch

@@ -286,21 +286,12 @@ namespace Arena
                 {
                     var pod = BmBone.Root.Turn(Vector3.zero, 0.36f * (1f - q * q));
                     AbRocketPod(pod, 0f);
-                    var fire = pod;
-                    fire.O = pod.At(V3(0f, 0f, 22f));
-                    BmHang("burn", fire.Turn(Vector3.zero, 0f, t * 9f), 0f, 1.5f + 0.12f * Mathf.Sin(t * 60f));
                 }
                 MsThingEnd();
             }
             if (!fxOn)
                 return;
-            EfBegin(at, up);
-            for (int i = 1; i <= 6; i++)  // the re-entry trail
-            {
-                V2 p = at + new V2(-i * 8f, 0f);
-                EfPuff(p, up + 58f + i * 17f, 15f - i * 1.2f, RdOrange.Mix(RdSmoke, 0.25f + i / 8f).WithAlpha(0.42f * (1f - i / 7f)));
-            }
-            EfEnd();
+            RdFallFire(z, at, up, q, t);  // (RocketDropFx.cs)
             PvFloor();
         }
 
@@ -351,6 +342,7 @@ namespace Arena
                 }
                 MsThingEnd();
             }
+            RdLaunch(p, at, unit);  // (RocketDropFx.cs)
             FormDone(at, mode);
         }
 
