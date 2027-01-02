@@ -13,6 +13,7 @@ import numpy as np
 import bpy, bmesh
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+import blend_file
 
 
 class Mat:
@@ -374,5 +375,5 @@ class Model:
                 blob += b''.join(struct.pack('<3Hb', *row, int(round(mats[i].bias * 10))) for i, row in enumerate(index))
                 blob += b''.join(struct.pack('<4H', *e) for e in edges.values())
                 total[li] += len(index); each.setdefault(name, []).append(len(index))
-        open(path, 'wb').write(blob)
+        open(path, 'wb').write(blob); blend_file.keep(path, self.groups, near)
         if report: print('%s: %d KB, triangles a level %s' % (path.split('/')[-1], len(blob) // 1024, total)); print('  '.join('%s %s' % (n, '/'.join(map(str, c))) for n, c in each.items()))

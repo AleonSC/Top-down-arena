@@ -68,7 +68,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 
 ## How it works
 
-1. `Tools/Blender/<model>.py` builds the model with `warden_kit.py` (Blender's Python package: no window, no `.blend` file; the script is the source).
+1. `Tools/Blender/<model>.py` builds the model with `warden_kit.py` (Blender's Python package: no window; the script is the source, and a `.blend` is saved beside it to look at: "The .blend files").
 2. `Tools/Blender/build.sh warden` (about 10 s; the first run installs Blender) writes `Assets/Resources/Models/Warden.bytes`.
 3. `BlenderModel.cs` loads it, places its groups by pose, and lights, sorts and edges it with the Sculpt kit: same light, neon edge,
    hit flash and tints as every other figure.
@@ -205,6 +205,19 @@ The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`:
 | Shrieker | a gown she was buried in, black hair to the waist, a dead wreath, black tears | adrift, hands limp; screaming, arms fly out, jaw down to its chest, a light in its throat |
 | Mender | a dead nurse: cap and apron with lit crosses, a stitched cheek, a satchel of vials | healing, both hands lift with a lit cross over each |
 | Grave Caller | a deep cowl and torn robe, a mossy grave cross chained to its back, a collar of finger bones, a soul lantern | calling, both hands thrown up, a soul burning over each |
+
+## The .blend files
+
+`Tools/Blender/Models/<Name>.blend` (Jan 2, the owner's ask): every model above, to open and look at in Blender. `Model.save` writes it (`blend_file.py`) whenever
+a script writes that model into `Assets/Resources/Models`, so the two are always from the same build: commit both. CI runs `python3 Tools/Blender/blend_file.py`, which
+fails when a model has none or has one from another build (each holds the checksum of its game file). Building again never changes a model whose script didn't change.
+
+- **The script is the original.** Building again replaces the .blend: bring what the owner changed in one by hand into the script first, then build.
+- **In the file:** the finest level, an object a group, its colours as the script gives them (`Colour`, without the baked shading), `bend` the weight of what bends. What stands
+  together is in its place; the parts a pose places (arms, feet, a weapon's pieces) are set out beside it. Its `Read me` text says so too.
+- **Colours read from the game's code** (`look` in `ability_kit.py`): one that a rework takes out of the code goes into its `_GONE` table, or the model can't be built again.
+- None for a try-out in another folder or with `QUICK=1`; `BLENDS=<folder>` puts them in that folder. The bosses' moves have none kept (`BLEND=<file>` saves one), nor have
+  the arenas (`ArenaKit/`). The Warden's men are the other way round: their `.blend` in `Tools/Blender/` is the original (Docs/Models3D.md, "Made in Blender").
 
 ## The Warden's moves
 

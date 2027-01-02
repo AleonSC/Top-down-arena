@@ -10,6 +10,8 @@ from weapon_kit import hx, ang, solid_out, turned, flat, side, barrel, facet, st
 
 GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/Scripts')
 _said = {}
+# Colours the game's code no longer has (its looks were reworked, these models keep them): as they last were.
+_GONE = {'CoverInk': (0.149, 0.169, 0.192), 'CoverHazard': (0.85, 0.643, 0.227), 'MfCrack': (0.95, 0.62, 0.25)}
 
 
 def look(name, gloss=0.12, dark=0.0, **kw):
@@ -24,6 +26,7 @@ def look(name, gloss=0.12, dark=0.0, **kw):
                     try: v = [float(q.strip().rstrip('f')) for q in m[2].split(',')]
                     except ValueError: continue
                     if len(v) >= 3: _said[m[1]] = tuple(v[:3])
+        for n, v in _GONE.items(): _said.setdefault(n, v)
     return Mat(*[c * (1 - dark) for c in _said[name]], gloss, **kw)
 
 
