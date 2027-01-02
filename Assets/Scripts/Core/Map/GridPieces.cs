@@ -210,6 +210,21 @@ namespace Arena
 
     public partial class Game
     {
+        /// Host, as a room's boxes (`made`, from `from` on) are built: one roll for them all (`ExpansionRoom.Roll`) of what its cells hold, from
+        /// this run's seed, so the same spot of the map holds another room in another run. It goes with the room to every machine and into a save.
+        internal void RollRooms(IList<ExpansionRoom> made, int from = 0)
+        {
+            if (from >= made.Count)
+                return;
+            byte roll = Expansion.RollFor(expandSeed, made[from], Expanded.Count);
+            for (int i = from; i < made.Count; i++)
+            {
+                var q = made[i];
+                q.Roll = roll;
+                made[i] = q;
+            }
+        }
+
         /// Host, as a boss cycle's nodes are placed: a Grid run gets a mini-boss room waiting on the lattice when none waits (its foe the coming boss's faction's).
         bool PlaceGridMini(int cycle)
         {
@@ -221,6 +236,7 @@ namespace Arena
             var q = r.Value;
             q.Mini = (byte)MiniBossNow();
             Expanded.Add(q);
+            RollRooms(Expanded, Expanded.Count - 1);
             DoLog("a mini-boss room waits at " + q.X + "," + q.Y);
             return true;
         }
@@ -285,6 +301,7 @@ namespace Arena
                     q.Kind = Expansion.CardRoomKind(card);
                 made[i] = q;
             }
+            RollRooms(made);
             TakeCard(p, slot);
             DoLog(p.Name + " plays a " + Expansion.CardName(card) + " card at " + x + "," + y);
             if (named != null && named.Kind == Arena.RoomKind.Node)

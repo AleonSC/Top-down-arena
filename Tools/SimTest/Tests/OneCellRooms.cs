@@ -173,6 +173,30 @@ static partial class Program
                 }
             Check(wrong.Count == 0, "a door opens onto one room with guards and a chest, a red one with two elites and a relic chest (" + string.Join("; ", wrong.Take(6)) + ")");
         });
+        ShippedSlate(() =>  // (owner Jan 2: one spot held the same room in every run)
+        {
+            var held = new HashSet<string>(); int moved = 0, apart = 0;
+            for (int seed = 1; seed <= 24; seed++)
+            {
+                var made = open(seed * 7919, false);
+                if (made.Count != 1 || made[0].Roll == 0) { apart++; continue; }
+                Func<ExpansionRoom, string> name = r => { var l = CellLayouts.Plans(new[] { r }).Values.First(); return CellLayouts.All[l.Layout].Name + " " + l.Rot + l.Mirror + l.Odds; };
+                var far = made[0]; far.X += 3 * Expansion.GridCell; far.Y -= 5 * Expansion.GridCell;
+                if (name(far) != name(made[0])) moved++;
+                var spot = made[0]; spot.X = Expansion.GridX0; spot.Y = Expansion.GridY0 - Expansion.GridCell;  // (every run's room on one spot)
+                held.Add(CellLayouts.All[CellLayouts.Plans(new[] { spot }).Values.First().Layout].Name);
+            }
+            Check(apart == 0 && held.Count >= 6, "one spot of the map holds another room in another run (" + held.Count + " kinds in 24 runs, " + apart + " without a roll)");
+            Check(moved == 0, "and a room moved to the next map stays as it was");
+            var all = new HashSet<string>();
+            for (int k = 1; k < 256; k++)
+                all.Add(RoomDesigns.RollRoom(new List<int[]> { new[] { 0, -1 } }, out _, out _, out _, out _, roll: (byte)k).Name);
+            Check(DoorRooms.All(all.Contains), "each of the eight rooms is in the runs' rolls (" + all.Count + ")");
+            var one = open(77, false)[0];
+            var save = new RunSave { HasExpansion = true }; save.Seats.Add(new SeatSave()); save.Rooms.Add(one);
+            var back = RunSave.Parse(save.ToText()).Rooms[0];
+            Check(back.Roll == one.Roll && one.Roll > 0, "a saved run keeps its rooms' rolls");
+        });
         BareSlate(() =>  // (a room drawn with no chest)
         {
             var made = open(3, false);

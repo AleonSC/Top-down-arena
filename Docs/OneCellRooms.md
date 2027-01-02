@@ -1,6 +1,6 @@
 # One-cell rooms, one kind of mystery door
 
-Status: **steps 1 and 2 built** (owner Jan 2, 2027; no protocol bump: nothing new on the wire). Step 3 waits for the owner. Replaces the sizes and tiers of
+Status: **steps 1 and 2 built** (owner Jan 2, 2027; steps 1 and 2 need no protocol bump, the rolls do: 684). Step 3 waits for the owner. Replaces the sizes and tiers of
 [`MysteryDoors.md`](MysteryDoors.md) and the shapes of [`SurpriseRooms.md`](SurpriseRooms.md). Builds on [`BuffRooms.md`](BuffRooms.md).
 
 ## Why
@@ -54,6 +54,7 @@ In the code as the Cell Editor's SAVE writes them (`CellLayouts.All`, `RoomDesig
 
 - With Cell and Single 1 A that makes **ten** rooms in the roll, all at the same weight. Card rooms with no design of their own take them too, as before.
 - **A vendor's room** never rolls one with moving walls or floors (`RoomDesigns.Moves`): Moat and Crusher. It has no traps either.
-- The roll is seeded from the room's place alone (`RollRoom`), so one spot of the map holds the same room every run.
+- **Every run rolls its own rooms** (owner Jan 2: "fix it"). A room gets a roll from the run's seed as it's built (`ExpansionRoom.Roll`, `Game.RollRooms`; protocol 684), sent and saved with it, so everyone sees
+  the same room and one kept for the next map stays as it was. Before, the roll came from the room's place alone: a spot held the same room in every run. A room with no roll (an old save) still does.
 - Preview one: `ROOMPIECE=Moat ROOMSTAND=300,540 NOHUD=1 NOOFFER=1 EXPANDMAP=2 VIEW=3d,28 ZOOM=0.72 shot.sh x hud 3`. A draft not in the code yet: `ROOMDRAFTS=<file>` (lines as
   the editor saves them) before it; its floor plan: `Tools/CellEdits/sheet.sh <file>`.
