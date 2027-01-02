@@ -9,7 +9,7 @@ namespace Arena
     ///                Elementalist.cs, Hemomancer.cs, Summoner.cs, Arcanist.cs, Engineer.cs; a Calling's: SoldierCallings.cs)
     ///                its moves: the file named after it (Warhammer.cs, RailBeam.cs, ...), or Weapons.cs and KitWeapons.cs for the simple ones
     ///   An ability   everything (cooldown, health cost, damage, range, times): the file named after it (Roar.cs, FrostNova.cs, ...)
-    ///   or ultimate  (one exception: the Turret ability is Sentry.cs). What a minion or zone it makes does a second, or its health: Kits.cs
+    ///   or ultimate  What a minion or zone it makes does each second, and its health: Kits.cs
     ///   An enemy     its health, speed and damage: Defs.cs · its attacks: EnemyAI.cs, or the file named after it
     ///   A boss       its health: BossHpMult below · its attacks: the file named after it (Warden.cs, Queen.cs, Lich.cs, ...)
     ///   Minions      Kits.cs (minions and ground zones)

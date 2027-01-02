@@ -417,7 +417,7 @@ namespace Arena
             DrawBreaches();  // the Expanding arena's breaches: a red hologram barrier in each (BreachLook.cs)
             DrawTourFlash();  // the breach warning's flash on the breach the camera is on (BreachTour.cs)
             DrawProps(t);  // crates, barrels and the chest (PropsLook.cs)
-            DrawTurrets();  // the Black Market's turrets (TurretLook.cs)
+            DrawMapTurrets();  // the Black Market's turrets (MapTurretLook.cs)
             DrawWirePlates(t);  // pressure plates (WiringLook.cs)
             DrawRoomTraps(t);  // a room's spike plates, slow fields and turrets (RoomTrapLook.cs)
             DrawMysteryInside();  // a mystery room just opened: its outline tracing in, its inside built tile by tile (MysteryDoorLook.cs)

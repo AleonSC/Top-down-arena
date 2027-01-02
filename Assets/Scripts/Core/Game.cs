@@ -1873,7 +1873,7 @@ namespace Arena
             TickHarvest(dt);    // CrimsonHarvest.cs: blood torn out, the ball held and thrown
             TickBloodFreeze(dt);  // BloodFreeze.cs: the shockwave freezing what it reaches
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
-            TickNovas(dt);        // Sentry.cs: Starburst's spins
+            TickNovas(dt);        // Starburst.cs: its spins
             TickTasers(dt);       // CardMoves.cs: the Stun Gun's switch
             TickRoars(dt);   // Roar.cs: the Tank Soldier's breath drawn, then the Iron Lion's waves
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
@@ -1970,7 +1970,7 @@ namespace Arena
             KeepOffGroveFences();  // Bamboo Grove's fence (BambooGrove.cs): enemies stay outside it
             KeepOffPhalanx();    // the Bone Phalanx's shields (BonePhalanx.cs)
             TickMinions(dt);
-            TickTurrets(dt);  // Turret.cs: the Black Market's turrets shoot
+            TickMapTurrets(dt);  // MapTurret.cs: the Black Market's turrets shoot
             TickRoomTraps(dt);  // RoomTraps.cs: a room's spike plates and turrets
             TickShiftWalls(dt);  // ShiftingWalls.cs: shoved enemies and the pinned rule
             TickCrumbles();  // MovingFloors.cs: a crumbling floor stepped on starts to go

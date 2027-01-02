@@ -261,7 +261,7 @@ namespace Arena
                         if (m.Kind == MinionKind.Titan)
                             TitanFallen(m);  // Titan.cs
                         else if (m.Kind == MinionKind.Turret)
-                            SentryFolds(m);  // Sentry.cs
+                            SentryFolds(m);  // Turret.cs
                         else if (m.Kind == MinionKind.Octopus)
                             OctoBurst(m);  // its time is up: it bursts into ink (OctopusFamiliar.cs)
                         else if (m.Kind == MinionKind.CloneMedic)
@@ -320,7 +320,7 @@ namespace Arena
                 }
                 bool frenzy = owner.FrenzyT > 0f && !m.NoFrenzy;
                 bool scent = owner.ScentT > 0f && !m.NoFrenzy;  // Alpha Call: the frenzy builds with each bite
-                bool which = m.Kind == MinionKind.Turret || m.Kind == MinionKind.ThrownScythe;  // (theirs say which one it is: Sentry.cs, ReaperLoot.cs)
+                bool which = m.Kind == MinionKind.Turret || m.Kind == MinionKind.ThrownScythe;  // (theirs say which one it is: Turret.cs, ReaperLoot.cs)
                 if (which) { }
                 else if (scent && m.Stacks < ScentStartFor(owner))
                     m.Stacks = ScentStartFor(owner);
@@ -511,7 +511,7 @@ namespace Arena
                     }
                     case MinionMove.Static:
                         if (m.Kind == MinionKind.Turret)
-                            SentryFollows(m, owner, dt);  // Sentry.cs
+                            SentryFollows(m, owner, dt);  // Turret.cs
                         break;
                     case MinionMove.Escort:
                         target = MoveGuard(m, owner, speed, dt);  // Stun.cs

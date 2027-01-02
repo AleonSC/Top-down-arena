@@ -232,7 +232,7 @@ namespace Arena
                     CastNova(p, s, cap);  // Starburst.cs
                     break;
                 case AbilityId.Turret:
-                    CastTurret(p, cap);  // Sentry.cs
+                    CastTurret(p, cap);  // Turret.cs
                     break;
                 default:
                     KitAbility(p, p.Slots[slot].Id, target);  // mage and summoner abilities (Minions.cs), then each class's KitDef.Ability, then ultimates

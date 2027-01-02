@@ -1,72 +1,68 @@
+using System;
+
 namespace Arena
 {
-    /// The Black Market's Turret (Docs/BlackMarket.md): a sentry placed from the stash in the break between waves (the draw screen's Trap
-    /// tool, like the other buildables in `Placed`). In a wave it shoots the nearest enemy in range with its owner's shots; it fights
-    /// Market.TurretWaves waves and goes when the last is cleared. Each player may have Market.TurretsEach up. Enemies don't attack it.
-    /// Game/TurretLook.cs draws it.
+    /// The Turret ability (AbilityId.Turret, a card's; MapTurret.cs is the one you buy and place on the map): a Sentry drops in beside you (one each side mastered), stands
+    /// up, trots at your heel and shoots for TurretTime. `FxKind.Sentry` carries its drop and landing (Pos2 = (0, aim), 2 for a mastered second one,
+    /// Radius = owner id, Dur = SentryDropFx) and its power-down when the time runs out (Pos2 = (1, aim), Dur = SentryFoldFx, from TickMinions).
+    /// The model, its unfolding (the minion's first SentryDeploy seconds), tracking and recoil are drawn from the replicated Minion (T, Duration,
+    /// Aim) and the turret's own shots (Game/SentryNovaLook.cs). Its sounds are played by each game when the effect arrives
+    /// (Game/SentryNovaSoundBank.cs), not as Sfx: the Sfx enum is a byte and nearly full.
     public partial class Game
     {
-        public const float TurretRange = 560f, TurretInterval = 0.3f, TurretShotSpeed = 720f;
-
-        /// A turret shot's damage: it grows with the wave, so one placed early keeps up.
-        public static float TurretDamage(int wave) => 12f + 1.5f * System.Math.Max(0, wave);
-
-        /// The turrets this player has standing.
-        public int TurretsOf(int id)
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef TurretDef() => new AbilityDef
         {
-            int n = 0;
-            foreach (var b in Placed)
-                if (b.Kind == BuildKind.Turret && b.Owner == id)
-                    n++;
-            return n;
+            Id = AbilityId.Turret,
+            Name = "Turret", Cooldown = 20f, Desc = "A turret on four legs keeps at your side and shoots for a while.",
+            Capstone = "Two turrets, one each side.",
+        };
+
+        const float TurretTime = 10f;  // how long the Turret ability's Sentry stays
+        public const float SentryDeploy = 0.5f, SentryLand = 0.16f, SentryDropFx = 0.75f, SentryFoldFx = 0.7f;
+        public static readonly Rgba SentryColor = new Rgba(0.6f, 0.95f, 1f);
+
+        void CastTurret(Player p, bool cap)
+        {
+            if (cap)
+            {
+                DropSentry(p, true);
+                DropSentry(p, false);
+            }
+            else
+                DropSentry(p, true);
         }
 
-        /// Host, every tick: in a wave each turret shoots the nearest enemy in range.
-        void TickTurrets(float dt)
+        void DropSentry(Player p, bool loud)
         {
-            if (Placed.Count == 0 || !Battle)
+            V2 at = ClampToArena(SentryPlace(p, loud ? 1 : 2), 13f);
+            var m = SpawnMinion(MinionKind.Turret, p, at, TurretTime);
+            m.Aim = p.Aim;
+            m.Cd = SentryDeploy;  // (not before it's on its legs)
+            m.Stacks = loud ? 1 : 2;  // (replicated: it walks, and on which side of you)
+            BroadcastFx(FxKind.Sentry, at, new V2(loud ? 0f : 2f, p.Aim), SentryColor, p.Id, SentryDropFx, Sfx.None);  // (2: the mastered second one, which lands silently)
+        }
+
+        public const float SentryHeel = 60f, SentrySlack = 16f, SentryRun = 420f;  // px beside you, px it lets you wander, px a second flat out
+
+        /// At your heel, on its side of you.
+        static V2 SentryPlace(Player p, int side) => p.Pos + V2.FromAngle(p.Aim + (side == 1 ? 1f : -1f) * MathX.Pi * 0.6f) * SentryHeel;
+
+        /// Host, each tick for the card's turret once it has stood up: at your heel, its guns on whoever is near. (Brood Mother's stand where they are.)
+        void SentryFollows(Minion m, Player owner, float dt)
+        {
+            if (m.Stacks == 0 || m.Duration - m.T < SentryDeploy)
                 return;
-            for (int i = 0; i < Placed.Count; i++)
-            {
-                var b = Placed[i];
-                if (b.Kind != BuildKind.Turret)
-                    continue;
-                b.Cd -= dt;
-                if (b.Cd <= 0f)
-                {
-                    var e = NearestEnemy(b.Pos, TurretRange);
-                    if (e != null)
-                    {
-                        b.Cd = TurretInterval;
-                        V2 dir = (e.Pos - b.Pos).Normalized();
-                        SpawnBullet(Defs.TurretShot, b.Pos + dir * 26f, dir * TurretShotSpeed, 0f, TurretRange / TurretShotSpeed, TurretDamage(Wave), b.Owner);
-                    }
-                }
-                Placed[i] = b;
-            }
+            V2 to = SentryPlace(owner, m.Stacks) - m.Pos;
+            float d = to.Length;
+            if (d > SentrySlack)
+                m.Pos += to / d * Math.Min(d - SentrySlack, Math.Min(SentryRun, 90f + 5f * d) * dt);
         }
 
-        /// Host, when a wave is cleared: every turret has one wave fewer; the ones that fought their last go.
-        void AgeTurrets()
+        /// A turret's time ran out (TickMinions): it powers down and folds away.
+        void SentryFolds(Minion m)
         {
-            bool changed = false;
-            for (int i = Placed.Count - 1; i >= 0; i--)
-            {
-                var b = Placed[i];
-                if (b.Kind != BuildKind.Turret)
-                    continue;
-                changed = true;
-                if (b.Waves <= 1)
-                {
-                    Placed.RemoveAt(i);
-                    DoLog("a turret's " + Market.TurretWaves + " waves are up");
-                    continue;
-                }
-                b.Waves--;
-                Placed[i] = b;
-            }
-            if (changed)
-                BroadcastExpansion();
+            BroadcastFx(FxKind.Sentry, m.Pos, new V2(1f, m.Aim), SentryColor, m.Owner, SentryFoldFx, Sfx.None);
         }
     }
 }

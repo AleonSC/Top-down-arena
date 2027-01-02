@@ -566,7 +566,7 @@ static partial class Program
         Run(s, dt, 0.2f, null, Hold);
         int nova = Array.FindIndex(hp.Slots, sl => sl.Id == AbilityId.Starburst);
         int spinHalf = 0;
-        Func<int> Spin = () =>  // (two turns on the spot, a star off each hand in turn: Sentry.cs)
+        Func<int> Spin = () =>  // (two turns on the spot, a star off each hand in turn: Starburst.cs)
         {
             var seen = new HashSet<int>();
             foreach (var b in host.Bullets.Values.Where(b => b.Kind == Defs.NovaShot).ToList()) host.Bullets.Remove(b.Id);  // (the last spin's)
