@@ -11,6 +11,15 @@ namespace Arena
     /// the floor until picked up.
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef TacticalVestDef() => new AbilityDef
+        {
+            Id = AbilityId.TacticalVest, Kit = Kit.Soldier, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (TacticalVest.cs)
+            Name = "Tactical Vest", Cooldown = VestCooldown, Desc = "Pop 3 random gadgets off your vest onto the floor to grab and use.",
+            Capstone = "Pops 4 gadgets, and they stay on the floor until you grab them.",
+            Bot = b => b.HaveTarget && b.TargetD < 600f,
+        };
+
         public const float VestCooldown = 20f, VestFizzle = 12f, VestBlink = 3f, VestDropMin = 50f, VestDropMax = 90f, VestRing = 46f;
         public const int VestDrops = 3, VestDropsMastered = 4;
         public static readonly Rgba VestInk = new Rgba(1f, 0.8f, 0.35f);  // the pop's ring (CrtStyle.Gold)

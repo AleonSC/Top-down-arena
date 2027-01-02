@@ -16,6 +16,16 @@ namespace Arena
     /// (Game/WarhornVolleyLook.cs); its sound is Sfx.Warhorn, the horn and the whole volley in one take (WarhornSoundBank.cs).
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef WarhornVolleyDef() => new AbilityDef
+        {
+            Id = AbilityId.WarhornVolley, Kit = Kit.Knight, Role = Role.Dps, Choice = AbilityDef.Ult,  // the DPS Knight's default ultimate (WarhornVolley.cs)
+            Name = "Warhorn Volley", Cooldown = 70f,
+            Desc = "A volley of fire arrows sweeps the field, burning and pinning enemies.",
+            Capstone = "The volley is 40% wider and the fire burns for 8 s.",
+            Bot = b => b.HaveTarget && b.TargetD < 900f,
+        };
+
         public const float VolHornT = 0.9f, VolBlastT = 0.18f, VolLandT = 0.6f, VolFallT = 0.4f;
         public const float VolBehind = 150f, VolRange = 1400f, VolSpeed = 700f, VolHalf = 350f, VolMasterWide = 1.4f;
         public const float VolDamage = 120f, VolBurnDps = 20f, VolBurnTime = 5f, VolBurnTimeMastered = 8f, VolPin = 0.4f, VolPinTime = 3f;

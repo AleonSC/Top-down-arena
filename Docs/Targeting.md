@@ -58,7 +58,7 @@ struct enumerables: no allocation, they nest, and `HurtEnemy` inside one is safe
    circle), and the hand-written "nearest enemy" picks of Poison Dart, Force Pact and the Nunchaku's deflected shots use
    `NearestEnemy` (`Targets.cs`). Its overload `NearestEnemy(at, ok, range, by)` takes a filter (Force Pact's `CanPact`; no
    `by` there, as a player can't be bound). Same picks in PvE (the first in the list wins a tie, as before). Still hand-written:
-   Shadow Step's landing (`ShadowStepLanding`, Ninja.cs) runs on your own game, where `Targetable` (host-only `SpawnT`) can't be
+   Shadow Step's landing (`ShadowStepLanding`, ShadowStep.cs) runs on your own game, where `Targetable` (host-only `SpawnT`) can't be
    used, and loops with their own rule (venom and Lightning Rod jumps, caged enemies, bot sensing, boss and enemy AI).
 
 ## Behaviour notes

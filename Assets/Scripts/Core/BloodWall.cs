@@ -19,6 +19,15 @@ namespace Arena
     ///   FxKind.WallSplash: an enemy shot stopping on the wall (Pos = where, Pos2 = back along the shot).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BloodWallDef() => new AbilityDef
+        {
+            Id = AbilityId.BloodWall, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1,
+            Name = "Blood Wall", Cooldown = 8f, Desc = "Toggle a wall of blood behind you that blocks bullets and hurts enemies.",
+            Capstone = "Enemies against the wall take double and are slowed 40%.",
+            Bot = b => b.HaveTarget && b.TargetD < 320f && b.Me.Hp > b.Me.MaxHp * 0.7f,
+        };
+
         public const float WallSpacing = 12f, WallHalf = 7f, WallLife = 6f, WallLifeUp = 2f;
         public const float WallDrain = 0.01f, WallDouble = 4f, WallDoubleUp = 1f;
         public const float WallContactDps = 12f, WallMasteredSlow = 0.4f;

@@ -12,6 +12,15 @@ namespace Arena
     /// lancers, colour alpha 1 = mastered) and draw it from its age alone. Mockup: Docs/Mockups/cavalry-call.html. Look: Game/CavalryCallLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef CavalryCallDef() => new AbilityDef
+        {
+            Id = AbilityId.CavalryCall, Kit = Kit.Knight, Role = Role.Tank, Choice = 2,
+            Name = "Cavalry Call", Cooldown = 18f, Desc = "Two lancers charge across the map, shoving and slowing enemies.",
+            Capstone = "Two more lancers ride outside the first pair, and the guard lasts 5 s.",
+            Bot = b => b.HaveTarget && b.TargetD < 700f,
+        };
+
         public const float CavRange = 1100f, CavStart = 30f, CavTip = 70f, CavLane = 38f, CavLaneOuter = 114f, CavHitWidth = 34f, CavTrail = 240f;
         public const float CavSpawnT = 0.45f, CavGoT = 0.85f, CavEndT = 2.75f, CavFadeT = 0.35f;
         public const float CavDamage = 35f, CavKnock = 150f, CavKnockHeavy = 45f, CavSlow = 0.45f, CavSlowHeavy = 0.2f, CavSlowTime = 3f;

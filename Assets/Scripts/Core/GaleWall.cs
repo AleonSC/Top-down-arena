@@ -13,6 +13,15 @@ namespace Arena
     /// FxKind.GaleBlast the unleash (Game/GaleWallLook.cs).
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef GaleWallDef() => new AbilityDef
+        {
+            Id = AbilityId.GaleWall, Kit = Kit.Elementalist, Role = Role.Dps, Choice = AbilityDef.Fourth,
+            Name = "Gale Wall", Cooldown = 18f,
+            Desc = "A wind wall that traps enemy shots, then unleashes them as a blast.",
+            Capstone = "The wall is 40% wider and holds up to 60 charges.",
+        };
+
         public const float GaleTime = 5f, GaleFront = 70f, GaleRadius = 150f, GaleBand = 14f, GaleHalfWidth = 80f, GaleHalfWidthMastered = 110f;
         public const float GaleBase = 40f, GalePerShot = 6f, GaleReach = 420f, GaleConeHalf = 35f * MathX.Pi / 180f, GaleShove = 80f;
         public const float GaleCatchT = 0.3f, GaleBlastT = 0.9f, GaleRadialSpread = 12f;

@@ -23,6 +23,15 @@ namespace Arena
     /// (plates sinking away). The look: Game/Views/Models/RampartMoves.cs, Game/DeployableCoverLook.cs.
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef DeployableCoverDef() => new AbilityDef
+        {
+            Id = AbilityId.DeployableCover, Kit = Kit.Soldier, Role = Role.Tank, Choice = AbilityDef.Fourth, ExtraCharges = 1,  // the lobby's 4th choice (DeployableCover.cs)
+            Name = "Deployable Cover", Cooldown = CoverCooldown, Desc = "Punch the floor: a row of steel plates bursts up, throws enemies and stops their bullets. Press again to march it on, twice.",
+            Capstone = "Each plate takes 180 damage, and each charge comes back 25% sooner.",
+            Bot = b => b.Danger || b.NearEnemies >= 3,
+        };
+
         public const float CoverCooldown = 12f, CoverCdMastered = 0.75f;
         public const float CoverHp = 120f, CoverHpMastered = 180f;   // a plate's
         public const int CoverPlates = 7, CoverMarches = 2, CoverMax = 2;

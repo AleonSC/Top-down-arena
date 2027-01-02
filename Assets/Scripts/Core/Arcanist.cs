@@ -45,21 +45,7 @@ namespace Arena
         public const float BladeOut = 950f, BladeBack = 1000f, BladeReach = 380f, BladeHover = 30f, BladeSlashR = 42f;
         public const float BladeSlashTime = 1f, BladeSlashEvery = 0.25f, BladePassMult = 0.5f, BladePick = 70f;
         // (Glyph Stylus's numbers: GlyphStylus.cs)
-        public const float GraspPick = 70f, GraspRange = 450f, GraspCarry = 700f, GraspSoak = 10f, GraspShell = 6f, GraspSpin = 1.3f, GraspSpinThrown = 6f;
-        public const float GraspThrow = 700f, GraspThrowRange = 380f, GraspHit = 35f, GraspKnock = 140f, GraspStun = 0.6f;
-        public const float GraspBurst = 60f, GraspBurstMastered = 90f, GraspBurstFx = 0.55f;
-        public const int GraspMax = 4, GraspMaxMastered = 5;
-        public const float SigilRadius = 200f, SigilTime = 8f, SigilBand = 24f, SigilSlow = 0.5f, SigilBossSlow = 0.8f;
-        public const float SigilRise = 0.35f, SigilCircle = 0.8f, SigilHold = 2.5f, SigilBreak = 0.35f, SigilRebind = 3f;  // a rune bind's steps (SigilT)
-        public const float SigilSnap = SigilRise + SigilCircle, SigilEnd = SigilSnap + SigilHold + SigilBreak;
-        public const float SigilShotSpeed = 650f, SigilShotLife = 0.7f, SigilShotDmg = 14f;
-        public const int SigilShotMax = 80;
-        public const float TetherRange = 480f, TetherHeal = 30f;
-        public const float SanctumRadius = 170f, SanctumTime = 8f, SanctumRuneR = 22f, SanctumBurst = 70f, SanctumBurstDmg = 50f, SanctumSpin = 0.9f;
-        public const int SanctumRunes = 6;
         // (Telekinetic Crush's numbers: TelekineticCrush.cs)
-        public const float ArrayTime = 6f, ArrayOpen = 0.45f, ArrayEvery = 0.1f, ArrayLock = 130f, ArrayShotDmg = 8f;
-        public const float ArrayLaunch = 380f, ArrayTop = 1000f, ArrayShotLife = 1.6f, ArrayBehind = 50f, ArrayLift = 22f, ArrayRiftH = 46f;
 
         internal static readonly WeaponDef[] ArcanistWeapons =
         {
@@ -86,77 +72,18 @@ namespace Arena
                 ExtraDesc = "Bolt +1 bolt, Chain +1 jump, Nova +1 ring" },
         };
 
+        /// Its abilities. Each entry is in its ability's own file, with its numbers and code.
         internal static readonly AbilityDef[] ArcanistAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.KineticGrasp, Kit = Kit.Arcanist, Role = Role.Tank, Choice = 0, FillsGaps = true,
-                Name = "Kinetic Grasp", Cooldown = 12f,
-                Desc = "Lift up to 4 enemies at your cursor into a knot that shields you until they die or you throw it; it bursts where it lands.",
-                Capstone = "Lifts 5, and the burst reaches 90 px.",
-                Bot = b => b.HaveTarget && b.TargetD < GraspRange,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.GrandSigil, Kit = Kit.Arcanist, Role = Role.Tank, Choice = AbilityDef.Ult, FillsGaps = true,
-                Name = "Grand Sigil", Cooldown = 75f,
-                Desc = "A rune circle around you slows enemies, binds each one inside in a rune glyph for 2.5 s (no moving or shooting) and freezes their bullets, then fires them back.",
-                Capstone = "It lasts 12 s.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ArcaneTether, Kit = Kit.Arcanist, Role = Role.Healer, Choice = 0, FillsGaps = true,
-                Name = "Arcane Tether", Cooldown = 12f,
-                Desc = "Pull the ally nearest your cursor to your side, safe and healed.",
-                Capstone = "It heals twice as much.",
-                Bot = b => b.AllyDown || b.AllyThreatened,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Possess, Kit = Kit.Arcanist, Role = Role.Healer, Choice = 1,
-                Name = "Possess", Cooldown = 14f,
-                Desc = "Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both.",
-                Capstone = "It lasts 7 s.",
-                Bot = b => b.HaveTarget && b.TargetD < PsReach,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SanctumSigil, Kit = Kit.Arcanist, Role = Role.Healer, Choice = AbilityDef.Ult, FillsGaps = true,
-                Name = "Sanctum Sigil", Cooldown = 80f,
-                Desc = "A healing circle follows you and its runes burst on enemies.",
-                Capstone = "It lasts 12 s.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.TelekineticCrush, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 0, FillsGaps = true,
-                Name = "Telekinetic Crush", Cooldown = 8.5f,  // (the meter's refill, empty to full: TelekineticCrush.cs)
-                Desc = "Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls.",
-                Capstone = "The grip is 40% wider.",
-                Bot = b => b.HaveTarget && b.TargetD < CrushLeash,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SigilOfRuin, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1,
-                Name = "Sigil of Ruin", Cooldown = 14f,
-                Desc = "Mark the enemy nearest your cursor for 5 s. It stores 40% of the damage it takes, then bursts for that much, and half to the enemies around it.",
-                Capstone = "It stores 55%.",
-                Bot = b => b.HaveTarget && b.TargetD < RuinReach,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.PhaseStep, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, ExtraCharges = 1, CapstoneCharge = true,
-                Name = "Phase Step", Cooldown = 8f,
-                Desc = "Blink toward your cursor, untouchable on the way. A rune left where you stood blows up a moment later.",
-                Capstone = "A 3rd charge.",
-                Bot = b => b.BotDanger > 2.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.RunicArray, Kit = Kit.Arcanist, Role = Role.Dps, Choice = AbilityDef.Ult, FillsGaps = true,
-                Name = "Runic Array", Cooldown = 65f,
-                Desc = "Open a rune rift behind you that pours homing blades at enemies near your cursor.",
-                Capstone = "It lasts 9 s.",
-            },
+            KineticGraspDef(),
+            GrandSigilDef(),
+            ArcaneTetherDef(),
+            PossessDef(),
+            SanctumSigilDef(),
+            TelekineticCrushDef(),
+            SigilOfRuinDef(),
+            PhaseStepDef(),
+            RunicArrayDef(),
         };
 
         /// The Arcanist's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility). Upgrades.All gathers every
@@ -236,94 +163,6 @@ namespace Arena
             if (!arcHits.TryGetValue(m.Id, out set))
                 arcHits[m.Id] = set = new HashSet<int>();
             return set;
-        }
-
-        /// The middle of Runic Array's rift: behind `pos` facing `aim`, lifted a little (the look draws it here too).
-        public static V2 ArrayRift(V2 pos, float aim) => pos - V2.FromAngle(aim) * ArrayBehind + new V2(0f, -ArrayLift);
-
-        class ArrayRun { public float Since, Next; public int N; }
-        readonly Dictionary<int, ArrayRun> arrayRuns = new Dictionary<int, ArrayRun>();
-
-        /// Host, from TickArcanist: after ArrayOpen the rift lets out a blade every ArrayEvery, each to the next enemy near the
-        /// cursor in turn (nearest first); with none there it flies straight at the cursor.
-        void TickArray(Player p, float dt)
-        {
-            ArrayRun run;
-            if (p.ArrayT <= 0f || p.Downed)
-            {
-                arrayRuns.Remove(p.Id);
-                return;
-            }
-            if (!arrayRuns.TryGetValue(p.Id, out run))
-                arrayRuns[p.Id] = run = new ArrayRun { Next = ArrayOpen };
-            run.Since += dt;
-            while (run.Since >= run.Next && p.ArrayT > 0.25f)
-            {
-                run.Next += ArrayEvery;
-                ArrayBlade(p, run.N++);
-            }
-        }
-
-        readonly List<Enemy> arrayMarks = new List<Enemy>();
-
-        void ArrayBlade(Player p, int n)
-        {
-            arrayMarks.Clear();
-            foreach (var e in AllFoes(by: p.Id))
-                if (Targetable(e) && e.Pos.CloserThan(p.AimAt, ArrayLock + e.Radius))
-                    arrayMarks.Add(e);
-            arrayMarks.Sort((x, y) => x.Pos.DistanceTo(p.AimAt).CompareTo(y.Pos.DistanceTo(p.AimAt)));
-            float side = n % 2 == 0 ? -1f : 1f;
-            V2 rift = ArrayRift(p.Pos, p.Aim);
-            V2 from = rift + new V2(0f, ((n * 7) % 9 / 4f - 1f) * ArrayRiftH * 0.7f);  // up and down the rift's height
-            V2 f = V2.FromAngle(p.Aim), s = new V2(-f.Y, f.X) * side;
-            float dmg = ArrayShotDmg * p.Stats.DmgMult;
-            if (arrayMarks.Count == 0)
-            {
-                V2 to = p.AimAt - from;
-                shotSfx = Sfx.RunicArrayBlade;
-                SpawnBullet(Defs.SpectralBlade, from, (to.Length > 1f ? to.Normalized() : f) * ArrayTop, 0f, ArrayShotLife * 0.6f, dmg, p.Id);
-                shotSfx = null;
-                return;
-            }
-            shotSfx = Sfx.RunicArrayBlade;
-            var b = SpawnBullet(Defs.SpectralBlade, from, (f * 0.4f + s).Normalized() * ArrayLaunch, 0f, ArrayShotLife, dmg, p.Id);
-            shotSfx = null;
-            b.HomeOn = arrayMarks[n % arrayMarks.Count].Id;
-            b.Homing = 0f;
-            b.ArrayBlade = true;
-            b.Pulled = true;  // the host sends its course
-        }
-
-        /// Host, from MoveBullets: a rift blade curves in on its enemy, turning harder and speeding up as it goes. If that one
-        /// dies first it takes the nearest other within ArrayLock x 2; with none it flies on straight.
-        void SteerArrayBlade(Bullet b, float dt)
-        {
-            Enemy e;
-            if (!TryFoe(b.HomeOn, out e) || !Targetable(e))
-            {
-                e = null;
-                float bestD = ArrayLock * 2f;
-                foreach (var o in AllFoes(by: b.Owner))
-                {
-                    float d = o.Pos.DistanceTo(b.Pos);
-                    if (Targetable(o) && d < bestD)
-                    {
-                        bestD = d;
-                        e = o;
-                    }
-                }
-                b.HomeOn = e != null ? e.Id : 0;
-                if (e == null)
-                {
-                    b.ArrayBlade = false;
-                    return;
-                }
-            }
-            float age = b.Life0 - b.Life;
-            float have = b.Vel.Angle, diff = MathX.WrapPi((e.Pos - b.Pos).Angle - have);
-            float speed = Math.Min(ArrayTop, b.Vel.Length + dt * 1500f);
-            b.Vel = V2.FromAngle(have + diff * Math.Min(1f, dt * (3f + age * 16f))) * speed;
         }
 
         // --- The shards and blades (from TickMinions) --------------------------------------
@@ -824,25 +663,20 @@ namespace Arena
             switch (id)
             {
                 case AbilityId.KineticGrasp:
-                    CastGrasp(p, target);
+                    CastGrasp(p, target);  // KineticGrasp.cs
                     return true;
                 case AbilityId.GrandSigil:
-                    CastGrandSigil(p);
+                    CastGrandSigil(p);  // GrandSigil.cs
                     return true;
                 case AbilityId.ArcaneTether:
-                    CastTether(p, target);
+                    CastTether(p, target);  // ArcaneTether.cs
                     return true;
                 case AbilityId.Possess:
                     CastPossess(p, target);  // Possess.cs
                     return true;
                 case AbilityId.SanctumSigil:
-                {
-                    var z = AddZone(ZoneKind.SanctumSigil, p, p.Pos, SanctumRadius, castMastered ? 12f : SanctumTime);
-                    z.Follow = true;
-                    z.Aim = (1 << SanctumRunes) - 1;  // every rune up
-                    BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SanctumRadius, 0.5f, Sfx.SanctumSigilCast);
+                    CastSanctumSigil(p);  // SanctumSigil.cs
                     return true;
-                }
                 case AbilityId.SigilOfRuin:
                     CastRuin(p, target);  // SigilOfRuin.cs
                     return true;
@@ -853,300 +687,13 @@ namespace Arena
                     OpenCrush(p, target);  // TelekineticCrush.cs: a toggle on a meter
                     return true;
                 case AbilityId.RunicArray:
-                    p.ArrayT = castMastered ? 9f : ArrayTime;
-                    arrayRuns.Remove(p.Id);  // (a fresh rift opens again)
-                    BroadcastFx(FxKind.Ring, ArrayRift(p.Pos, p.Aim), new Rgba(0.78f, 0.62f, 1f), ArrayRiftH + 20f, 0.4f, Sfx.RunicArrayOpen);
+                    CastRunicArray(p);  // RunicArray.cs
                     return true;
             }
             return false;
         }
 
-        // Kinetic Grasp: up to GraspMax enemies near the cursor packed into one knot in front of you. The knot blocks enemy
-        // shots until you throw it or everything in it dies; thrown, it bursts where it lands (mockup: look A of
-        // Docs/Mockups/kinetic-grasp-rework.html).
-
-        class GraspRun { public int Owner; public readonly List<int> Held = new List<int>(); public float Power = 1f, Flown, Spin; public bool Mastered, Flying; public V2 Dir, At; }
-        readonly List<GraspRun> graspRuns = new List<GraspRun>();
-        readonly List<Enemy> graspPick = new List<Enemy>();
-
-        /// Kinetic Grasp pressed again while it holds a knot: throw it (no cooldown spent).
-        public bool GraspRelease(Player p, int slot) => p.KgHeld.Count > 0 && !p.KgThrown && p.Slots[slot].Id == AbilityId.KineticGrasp;
-
-        /// How far a held enemy sits from the knot's middle, with n held, the biggest of radius maxR.
-        public static float KnotSpread(int n, float maxR) => n <= 1 ? 0f : maxR * 0.85f / (float)Math.Sin(MathX.Pi / n);  // (neighbours just touching)
-        /// The knot's shell: enemy shots that reach it are stopped.
-        public static float KnotRadius(int n, float maxR) => KnotSpread(n, maxR) + maxR + GraspShell;
-        /// Where the knot hangs: in front of you along your aim, clear of your body.
-        public static V2 GraspHoldPoint(Player p, float knotR) => p.Pos + V2.FromAngle(p.Aim) * (p.Def.BodyR + knotR + 10f);
-        /// Where held enemy k of n sits round the knot's middle.
-        public static V2 KnotSlot(V2 at, int k, int n, float spin, float spread) => n <= 1 ? at : at + V2.FromAngle(spin + MathX.Tau * k / n) * spread;
-
-        /// A held foe by id: an enemy, or in PvP a player's stand-in (TryFoe, Pvp.cs). Only call for ids still in the knot.
-        Enemy KnotFoe(int id)
-        {
-            Enemy e;
-            TryFoe(id, out e);
-            return e;
-        }
-
-        float KnotMaxR(GraspRun r)
-        {
-            float m = 0f;
-            foreach (int id in r.Held)
-            {
-                Enemy e;
-                if (TryFoe(id, out e))
-                    m = Math.Max(m, e.Radius);
-            }
-            return m;
-        }
-
-        void CastGrasp(Player p, V2 target)
-        {
-            graspPick.Clear();
-            foreach (var e in AllFoes(by: p.Id))
-                if (Targetable(e) && !e.Def.IsBoss && !e.Elite && e.Pos.CloserThan(target, GraspPick + e.Radius) && e.Pos.CloserThan(p.Pos, GraspRange + e.Radius)
-                    && !graspRuns.Exists(r => r.Held.Contains(e.Id)))
-                    graspPick.Add(e);
-            if (graspPick.Count == 0)
-            {
-                CutCooldown(p, AbilityId.KineticGrasp, 0.8f);  // nothing to lift: most of it back
-                BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.OrbitShard).Color, 30f, 0.3f, Sfx.None);
-                return;
-            }
-            graspPick.Sort((x, y) => x.Pos.DistanceSq(target).CompareTo(y.Pos.DistanceSq(target)));  // nearest the cursor first
-            int max = castMastered ? GraspMaxMastered : GraspMax;
-            graspRuns.RemoveAll(r => r.Owner == p.Id && !r.Flying);
-            var run = new GraspRun { Owner = p.Id, Power = castPower, Mastered = castMastered, At = GraspHoldPoint(p, 0f) };
-            p.KgHeld.Clear();
-            for (int k = 0; k < graspPick.Count && k < max; k++)
-            {
-                run.Held.Add(graspPick[k].Id);
-                p.KgHeld.Add(graspPick[k].Id);
-            }
-            graspRuns.Add(run);
-            p.KgT = 0f;
-            p.KgThrown = false;
-            BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.OrbitShard).Color, GraspPick, 0.35f, Sfx.KineticGraspLift);  // the pick ring snaps shut
-            foreach (int id in run.Held)
-                BroadcastFx(FxKind.Link, p.Pos, KnotFoe(id).Pos, Kits.Get(MinionKind.OrbitShard).Color, 0f, 0.35f, Sfx.None);
-        }
-
-        /// Throw the knot Kinetic Grasp holds, along your aim. The cooldown starts now (TickSlots waited while it was held).
-        void ThrowGrasp(Player p)
-        {
-            foreach (var r in graspRuns)
-                if (r.Owner == p.Id && !r.Flying)
-                {
-                    r.Flying = true;
-                    r.Dir = V2.FromAngle(p.Aim);
-                    p.KgThrown = true;
-                    BroadcastSound(Sfx.KineticGraspThrow);
-                }
-        }
-
-        /// The knot is gone (it burst, emptied or was dropped): nothing held, and the cooldown runs.
-        void EndGrasp(GraspRun r, Player p)
-        {
-            graspRuns.Remove(r);
-            if (p != null && !graspRuns.Exists(o => o.Owner == p.Id))
-            {
-                p.KgHeld.Clear();
-                p.KgThrown = false;
-            }
-        }
-
-        void TickGrasps(float dt)
-        {
-            for (int i = graspRuns.Count - 1; i >= 0; i--)
-            {
-                var r = graspRuns[i];
-                Player p;
-                bool ownerOk = Players.TryGetValue(r.Owner, out p);
-                r.Held.RemoveAll(id => { Enemy x; return !TryFoe(id, out x) || x.Hp <= 0f; });  // the dead drop out; the rest close up
-                if (ownerOk)
-                    p.KgHeld.RemoveAll(id => !r.Held.Contains(id));
-                if (!ownerOk || r.Held.Count == 0 || (!r.Flying && p.Downed))
-                {
-                    EndGrasp(r, ownerOk ? p : null);
-                    continue;
-                }
-                int n = r.Held.Count;
-                float maxR = KnotMaxR(r), spread = KnotSpread(n, maxR), knotR = KnotRadius(n, maxR);
-                r.Spin += dt * (r.Flying ? GraspSpinThrown : GraspSpin);
-                bool wall = false;
-                if (!r.Flying)
-                {
-                    p.KgT += dt;
-                    r.At = GraspHoldPoint(p, knotR);
-                }
-                else
-                {
-                    float step = GraspThrow * dt;
-                    r.Flown += step;
-                    V2 want = r.At + r.Dir * step, kept = ClampToArena(want, knotR * 0.6f);
-                    wall = kept.DistanceTo(want) > 0.5f;
-                    r.At = kept;
-                }
-                for (int k = 0; k < n; k++)
-                {
-                    var e = KnotFoe(r.Held[k]);
-                    Stun(e, 0.2f);  // held or flying: it can't move or shoot
-                    e.KnockLeft = V2.Zero;
-                    V2 slot = KnotSlot(r.At, k, n, r.Spin, spread);
-                    if (KnuckleCarry(e, e.Pos + (slot - e.Pos).LimitLength((r.Flying ? GraspThrow * 1.5f : GraspCarry) * dt)) && r.Flying)
-                        wall = true;
-                }
-                if (!r.Flying)
-                {
-                    graspCut.Clear();
-                    foreach (var b in Bullets.Values)  // the knot's shell stops the shots that reach it
-                        if (Defs.IsEnemyShot(b.Kind) && !Defs.Unblockable(b.Kind) && b.Pos.CloserThan(r.At, knotR + b.Radius))
-                            graspCut.Add(b.Id);
-                    foreach (int id in graspCut)
-                    {
-                        V2 at = Bullets[id].Pos;
-                        KillBullet(id);
-                        Enemy near = null;
-                        foreach (int h in r.Held)  // the held enemy nearest the shot takes it
-                        {
-                            var he = KnotFoe(h);
-                            if (near == null || he.Pos.DistanceSq(at) < near.Pos.DistanceSq(at))
-                                near = he;
-                        }
-                        HurtEnemy(near, GraspSoak * p.Stats.DmgMult, p.Id);
-                        BroadcastFx(FxKind.Spark, r.At + (at - r.At).Normalized() * knotR, Kits.Get(MinionKind.OrbitShard).Color, 14f, 0.2f, Sfx.None);
-                    }
-                    continue;
-                }
-                Enemy into = null;
-                foreach (var o in AllFoes(by: p.Id))
-                    if (!r.Held.Contains(o.Id) && Targetable(o) && o.Pos.WithinReach(r.At, o.Radius + knotR * 0.8f))
-                    {
-                        into = o;
-                        break;
-                    }
-                if (into == null && !wall && r.Flown < GraspThrowRange)
-                    continue;
-                BurstGrasp(r, p, knotR);
-                EndGrasp(r, p);
-            }
-        }
-
-        /// The thrown knot lands: each held enemy and everything within the burst is hurt, knocked out from the middle and stunned.
-        void BurstGrasp(GraspRun r, Player p, float knotR)
-        {
-            float dmg = GraspHit * p.Stats.DmgMult * p.Stats.GraspHitMult * r.Power, reach = (r.Mastered ? GraspBurstMastered : GraspBurst) * p.Stats.GraspBurstMult;  // (Heavy Knot: harder, wider)
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                bool held = r.Held.Contains(e.Id);
-                if (!held && (!Targetable(e) || !e.Pos.WithinReach(r.At, reach + e.Radius)))
-                    continue;
-                HurtEnemy(e, dmg, p.Id);
-                if (held)
-                {
-                    e.FrozenT = 0f;
-                    e.StunT = 0f;
-                }
-                V2 out_ = e.Pos - r.At;
-                out_ = (out_.LengthSq > 1f ? out_.Normalized() : r.Dir) * GraspKnock;
-                if (!held)
-                    RockBack(e, out_);  // (only the ones too heavy to throw)
-                if (!e.Def.IsBoss)
-                {
-                    if (!Heavy(e) || held)
-                        KnockEnemy(e, out_);
-                    Stun(e, GraspStun);
-                }
-            }
-            BroadcastFx(FxKind.GraspBurst, r.At, Kits.Get(MinionKind.OrbitShard).Color, reach, GraspBurstFx, Sfx.KineticGraspBurst);
-        }
-
         readonly List<int> graspCut = new List<int>();
-
-        // Grand Sigil
-
-        void CastGrandSigil(Player p)
-        {
-            var z = AddZone(ZoneKind.GrandSigil, p, p.Pos, SigilRadius, castMastered ? 12f : SigilTime);
-            foreach (var e in AllFoes(by: p.Id))
-                if (e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
-                    StartSigilBind(e);
-            BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SigilRadius, 0.6f, Sfx.GrandSigilInscribe);
-        }
-
-        /// Runes rise round `e` (inside a Grand Sigil): they circle it SigilCircle s (slowed), then bind it SigilHold s (no moving or
-        /// shooting; it still takes damage), then break. Not bosses, nor one freed less than SigilRebind s ago.
-        void StartSigilBind(Enemy e)
-        {
-            if (e.SigilT > 0f || e.SigilImmuneT > 0f || e.Def.IsBoss || !Targetable(e))
-                return;
-            e.SigilT = SigilStarted;
-        }
-
-        const float SigilStarted = 0.0001f;  // (SigilT 0 is none)
-
-        /// Is `e` held by a Grand Sigil's glyph now?
-        public static bool SigilBound(Enemy e) => e.SigilT >= SigilSnap && e.SigilT < SigilSnap + SigilHold;
-
-        /// Each tick, for each enemy (KitDef.TickEnemy): a rune bind's steps.
-        void TickSigilBind(Enemy e, float dt)
-        {
-            e.SigilImmuneT = Math.Max(0f, e.SigilImmuneT - dt);
-            if (e.SigilT <= 0f)
-                return;
-            float was = e.SigilT;
-            e.SigilT += dt;
-            if (e.SigilT < SigilSnap)
-                Slow(e, 0.1f, SigilSlow);  // rising and circling
-            else if (was < SigilSnap)
-            {
-                Stun(e, SigilHold);  // the glyph snaps shut (no daze stars: GameNet hides them while SigilBound)
-                e.Winding = false;
-                BroadcastFx(FxKind.Ring, e.Pos, Kits.Get(ZoneKind.GrandSigil).Color, e.Radius + 24f, 0.25f, Sfx.GrandSigilBind);
-            }
-            if (e.SigilT >= SigilEnd)
-            {
-                e.SigilT = 0f;
-                e.SigilImmuneT = SigilRebind;
-            }
-        }
-
-        /// Is `at` on a Grand Sigil's rim (where enemy shots freeze)?
-        static bool OnSigilRim(Zone z, V2 at)
-        {
-            float d = at.DistanceTo(z.Pos);
-            return d >= z.Radius - SigilBand && d <= z.Radius + 8f;
-        }
-
-        /// TickZones, as a Grand Sigil ends: its frozen shots fly back out as spectral blades.
-        void ReleaseSigil(Zone z)
-        {
-            Player owner;
-            if (!Players.TryGetValue(z.Owner, out owner))
-                return;
-            graspCut.Clear();
-            foreach (var b in Bullets.Values)
-                if (Defs.IsEnemyShot(b.Kind) && OnSigilRim(z, b.Pos) && graspCut.Count < SigilShotMax)
-                    graspCut.Add(b.Id);
-            var spots = new List<V2>();
-            foreach (int id in graspCut)
-            {
-                Bullet b;
-                if (Bullets.TryGetValue(id, out b))
-                    spots.Add(b.Pos);
-                KillBullet(id);
-            }
-            shotSfx = Sfx.None;  // (the release is one sound)
-            foreach (var at in spots)
-            {
-                V2 out1 = at - z.Pos;
-                var s = SpawnBullet(Defs.SpectralBlade, at, (out1.Length > 1f ? out1.Normalized() : V2.FromAngle(RandAngle())) * SigilShotSpeed, 0f, SigilShotLife, SigilShotDmg * z.DmgMult, owner.Id);
-                s.Pierce += 1;
-            }
-            shotSfx = null;
-            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius + 30f, 0.45f, Sfx.GrandSigilRelease);
-        }
 
         // Kinetic Field and the sigil's rim, on every game (MoveBullets)
 
@@ -1185,40 +732,6 @@ namespace Arena
                 if (b.Pos.CloserThan(p.Pos, FieldRadius))
                     return FieldSlow;
             return 1f;
-        }
-
-        // Arcane Tether
-
-        class TetherRun { public int Ally; public V2 Dest; public float T; }
-        readonly List<TetherRun> tethers = new List<TetherRun>();
-
-        void CastTether(Player p, V2 target)
-        {
-            Player ally = null;
-            foreach (var q in Players.Values)
-                if (q.Id != p.Id && q.Pos.WithinReach(p.Pos, TetherRange * p.Stats.ArcTetherReach + q.Def.BodyR) && (ally == null || q.Pos.DistanceSq(target) < ally.Pos.DistanceSq(target)))
-                    ally = q;
-            if (ally == null)
-            {
-                CutCooldown(p, AbilityId.ArcaneTether, 0.8f);  // nobody to pull: most of it back
-                return;
-            }
-            V2 from = ally.Pos - p.Pos;
-            V2 dir = from.Length > 1f ? from.Normalized() : V2.FromAngle(p.Aim);
-            V2 dest = ClampToArena(p.Pos + dir * (p.Def.BodyR + ally.Def.BodyR + 6f), ally.Def.BodyR);
-            V2 path = dest - ally.Pos;
-            float dist = path.Length, time = dist / KnockSpeed;
-            if (dist > 1f)
-            {
-                if (ally.Downed)
-                    tethers.Add(new TetherRun { Ally = ally.Id, Dest = dest, T = time + 0.1f });  // a downed ally can't be knocked: carried
-                else
-                    KnockPlayer(ally, path / dist, dist);
-            }
-            ally.InvulnT = Math.Max(ally.InvulnT, time + 0.4f);
-            Heal(ally, TetherHeal * castPower * (castMastered ? 2f : 1f) * p.Stats.ArcTetherHeal, p);  // (Soul Anchor: more)
-            BroadcastFx(FxKind.Link, p.Pos, ally.Pos, Kits.Get(ZoneKind.SanctumSigil).Color, 0f, time + 0.25f, Sfx.ArcaneTetherPull);
-            BroadcastFx(FxKind.Ring, dest, Kits.Get(ZoneKind.SanctumSigil).Color, 36f, 0.35f, Sfx.None);
         }
 
         // --- Host, every tick ------------------------------------------------------------------
@@ -1264,36 +777,13 @@ namespace Arena
             }
             TickGrasps(dt);
             TickCrush(dt);  // TelekineticCrush.cs
-            for (int i = tethers.Count - 1; i >= 0; i--)
-            {
-                var r = tethers[i];
-                Player ally;
-                r.T -= dt;
-                if (!Players.TryGetValue(r.Ally, out ally) || r.T <= 0f)
-                {
-                    tethers.RemoveAt(i);
-                    continue;
-                }
-                float step = Math.Min(KnockSpeed * dt, ally.Pos.DistanceTo(r.Dest));
-                if (step > 0.01f)
-                    MovePlayer(ally, ally.Pos + (r.Dest - ally.Pos).Normalized() * step);
-            }
+            TickTethers(dt);  // ArcaneTether.cs
             foreach (var z in Zones.Values)
                 switch (z.Kind)
                 {
                     case ZoneKind.GrandSigil:
-                    {
-                        Player owner = PlayerOrNull(z.Owner);
-                        foreach (var e in AllFoes(by: z.Owner))
-                            if (Targetable(e) && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
-                            {
-                                StartSigilBind(e);  // stepped in: runes rise round it
-                                Slow(e, 0.25f, e.Def.IsBoss ? SigilBossSlow : SigilSlow);
-                                if (owner != null && !owner.Downed)
-                                    TauntEnemy(owner, e, 0.4f);
-                            }
+                        TickGrandSigil(z);
                         break;
-                    }
                     case ZoneKind.SanctumSigil:
                         TickSanctumRunes(z);
                         break;
@@ -1301,38 +791,6 @@ namespace Arena
                         TickRiftOrb(z, dt);  // RiftOrb.cs
                         break;
                 }
-        }
-
-        /// Where the k-th of a Sanctum Sigil's runes is (the look draws them here too).
-        public static V2 SanctumRune(Zone z, int k) => z.Pos + V2.FromAngle((z.Duration - z.T) * SanctumSpin + MathX.Tau * k / SanctumRunes) * z.Radius;
-
-        void TickSanctumRunes(Zone z)
-        {
-            int left = (int)z.Aim;
-            for (int k = 0; k < SanctumRunes; k++)
-            {
-                if ((left & (1 << k)) == 0)
-                    continue;
-                V2 at = SanctumRune(z, k);
-                Enemy touch = null;
-                foreach (var e in AllFoes(by: z.Owner))
-                    if (Targetable(e) && e.Pos.CloserThan(at, e.Radius + SanctumRuneR))
-                    {
-                        touch = e;
-                        break;
-                    }
-                if (touch == null)
-                    continue;
-                left &= ~(1 << k);
-                foreach (var e in FoesInCircle(at, SanctumBurst, by: z.Owner))
-                {
-                    HurtEnemy(e, SanctumBurstDmg * z.DmgMult, z.Owner);
-                    V2 away = e.Pos - at;
-                    PushFoe(e, (away.Length > 1f ? away.Normalized() : (at - z.Pos).Normalized()) * 60f);
-                }
-                BroadcastFx(FxKind.Boom, at, z.Def.Color, SanctumBurst, 0.35f, Sfx.SanctumSigilBurst);
-            }
-            z.Aim = left;
         }
 
         /// TickZones: an Arcanist zone has just ended.

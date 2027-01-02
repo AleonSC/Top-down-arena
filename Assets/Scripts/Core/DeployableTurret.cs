@@ -19,6 +19,15 @@ namespace Arena
     /// blast on each screen from the zone and its owner's aim and trigger; only the damage is the host's.
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef DeployableTurretDef() => new AbilityDef
+        {
+            Id = AbilityId.DeployableTurret, Kit = Kit.Soldier, Role = Role.Dps, Choice = AbilityDef.Ult,  // the default ultimate, key 0 of the lobby's Ultimate row (DeployableTurret.cs)
+            Name = "Deployable Turret", Cooldown = DtCooldown, Desc = "Climb into a heavy turret that spools up to a fast piercing fire.",
+            Capstone = "Fires 26 s, rounds pierce 4, and the blast does double.",
+            Bot = b => b.HaveTarget && b.NearEnemies >= 3 && b.TargetD < 480f,
+        };
+
         public const float DtCooldown = 60f, DtLand = 0.55f, DtDeploy = 1.1f, DtLife = 20f, DtLifeMastered = 26f, DtDying = 0.8f;
         public const float DtRange = 560f, DtDamage = 10f, DtRateLow = 7f, DtRateHigh = 30f, DtSpool = 1.2f, DtTurn = 8f;
         public const float DtBlast = 160f, DtBlastDamage = 80f, DtSeat = 44f, DtHp = 350f;

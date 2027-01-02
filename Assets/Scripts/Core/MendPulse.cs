@@ -14,6 +14,15 @@ namespace Arena
     /// The line itself is drawn by each screen from the zone (Game/Views/Models/HeartMoves.cs).
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef MendPulseDef() => new AbilityDef
+        {
+            Id = AbilityId.MendPulse, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0,
+            Name = "Mend Pulse", Cooldown = 10f, Desc = "A heartbeat line runs round you: each beat heals an ally or hits an enemy. When it closes, it heals everyone inside and revives the downed.",
+            Capstone = "As it closes, it also erases enemy bullets inside.",
+            Bot = b => b.AllyHurt,
+        };
+
         public const float PulseRange = 220f;  // how far the line reaches round him
         public const float PulseFist = 0.46f, PulseSweep = 1.2f, PulseShut = 0.14f, PulseAfter = 0.1f;
         public const float PulseBeatHeal = 15f, PulseCloseHeal = 45f, PulseRevive = 0.5f;

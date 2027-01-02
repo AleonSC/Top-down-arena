@@ -11,6 +11,15 @@ namespace Arena
     /// (the last two types you chose). Look: Game/ForcePactLook.cs.
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ForcePactDef() => new AbilityDef
+        {
+            Id = AbilityId.ForcePact, Kit = Kit.Summoner, Role = Role.Tank, Choice = 2,
+            Name = "Force Pact", Cooldown = 12f, Desc = "Make a regular enemy fight for you.",
+            Capstone = "A second thrall: the pact keeps the last two types you chose.",
+            Bot = b => b.HaveTarget,  // it takes whatever is nearest the cursor, so any target will do
+        };
+
         public const float ForcePactBind = 0.9f;
         const float ThrallLeash = 240f, ThrallRangedLeash = 320f, ThrallHpPerHp = 2.5f, ThrallDmgMult = 0.75f;
 

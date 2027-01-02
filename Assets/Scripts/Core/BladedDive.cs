@@ -14,6 +14,15 @@ namespace Arena
     /// Drawn in Game/KnightDpsLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BladedDiveDef() => new AbilityDef
+        {
+            Id = AbilityId.BladedDive, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Instant = true,  // Bladed Dive (BladedDive.cs) so the numbers stay put
+            Name = "Bladed Dive", Cooldown = 10f, Desc = "Rush forward untouchable with a spinning blade; a kill resets the cooldown.",
+            Capstone = "Each kill heals you 5% of your health.",
+            Bot = b => b.HaveTarget && b.TargetD < 260f,
+        };
+
         public const float BladedRange = 240f, BladedTime = 0.32f, BladedSlashR = 64f, BladedDamage = 18f;
         public const int BladedSlashes = 4;
         public const float BladedHeal = 0.05f;

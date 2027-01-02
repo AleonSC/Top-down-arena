@@ -18,6 +18,15 @@ namespace Arena
     ///   enemy). FxKind.CaltropBreak: one snapping (Pos = where). Drawn in Game/CaltropRunLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef CaltropRunDef() => new AbilityDef
+        {
+            Id = AbilityId.CaltropRun, Kit = Kit.Knight, Role = Role.Dps, Choice = 2,  // Caltrop Run (CaltropRun.cs; took Caught Steel's place and number)
+            Name = "Caltrop Run", Cooldown = CaltropCooldown, Desc = "Sprint and scatter caltrops behind you that cut, bleed and slow enemies.",
+            Capstone = "Caltrops last 9 s and each catches 3 enemies.",
+            Bot = b => b.HaveTarget && b.TargetD < 300f,
+        };
+
         public const float CaltropCooldown = 12f, CaltropRunTime = 4f, CaltropSpeed = 1.2f;
         public const float CaltropStep = 34f;          // px moved per caltrop
         public const int CaltropMax = 16;

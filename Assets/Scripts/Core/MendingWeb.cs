@@ -26,6 +26,16 @@ namespace Arena
     /// much. Its Rare card Silk Choir adds Stats.WebLenBonus and WebLifeBonus. The look: Game/MendingWebLook.cs.
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef MendingWebDef() => new AbilityDef
+        {
+            Id = AbilityId.MendingWeb, Kit = Kit.Summoner, Role = Role.Healer, Choice = 0, ExtraCharges = Game.WebCharges - 1,  // (MendingWeb.cs)
+            Name = "Mending Web", Cooldown = Game.WebCooldown,
+            Desc = "Click a wall, then another: a spirit spider strings a web between them. Allies in it heal, enemies are slowed and poisoned.",
+            Capstone = "Webs heal and poison 40% more.",
+            Bot = b => b.AllyHurt || b.HaveTarget,
+        };
+
         public const float WebCooldown = 8f, WebLife = 10f, WebBand = 25f, WebSnapR = 44f, WebReach = 560f;
         public const float WebMinLen = 60f, WebMaxLen = 420f, WebFreeLen = 200f;
         public const float WebLaySpeed = 320f, WebWeaveT = 0.9f;

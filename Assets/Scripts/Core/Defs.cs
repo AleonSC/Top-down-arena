@@ -898,7 +898,7 @@ namespace Arena
             FrostLance = 38,  // retired: the Frost Lance no longer flies (it is an icicle swing, Minions.cs)
             // Hemomancer
             BloodShot = 39, ClotShot = 40, LeechShot = 41, TransfuseShot = 42, SanguineShot = 43, VeinShot = 44, ImplodeShot = 45, BloodBrawlerShot = 46,
-            StunBolt = 47,   // the Stun Gun's bolt (Stun.cs)
+            StunBolt = 47,   // the Stun Gun's bolt (StunGun.cs)
             FlameShot = 48,  // a Flamethrower flame
             HammerShot = 49, // the Storm Hammer, spinning as it flies
             BoulderShot = 50, // the Golem Staff's boulder, lobbed: it flies over enemies and crushes where it lands
@@ -923,7 +923,7 @@ namespace Arena
             BottleShot = 70,   // a Rioter's thrown bottle: spins as it flies, then shatters (RiotBrains.cs, Game/WardenLook.cs)
             WaterballShot = 71, // the Waterball: rolls on through enemies and soaks them (ElementBalls.cs, Game/ElementBallLook.cs)
             // 73: retired (was the Glyph Stylus's rune bolt; the stylus sends glyph companions now, GlyphStylus.cs)
-            SpectralBlade = 74, // a spectral blade: Runic Array's volleys and the shots a Grand Sigil sends back (Arcanist.cs, Game/ArcanistLook.cs)
+            SpectralBlade = 74, // a spectral blade: Runic Array's volleys and the shots a Grand Sigil sends back (RunicArray.cs, GrandSigil.cs, Game/ArcanistLook.cs)
             FocusArrow = 75,   // a Mender's Bow Focus arrow: gold, wrapped in wind, shoves what it passes (BowFocus.cs, Game/BowFocusLook.cs)
             ScatterArrow = 76, // one of the Mender's Bow's Scatter arrows: small and teal (BowFocus.cs, Game/BowFocusLook.cs)
             WaterJet = 77,     // a Water Gun jet: stops on the first enemy and splashes it and those near it wet (ElementGuns.cs, Game/ElementGunLook.cs)

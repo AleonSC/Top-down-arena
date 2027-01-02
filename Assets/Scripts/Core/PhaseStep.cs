@@ -12,6 +12,16 @@ namespace Arena
     /// streak between), the blast Kinetic Grasp's FxKind.GraspBurst. Look: Game/PhaseStepLook.cs.
     public partial class Game
     {
+        /// Its entry (ArcanistAbilities, Arcanist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef PhaseStepDef() => new AbilityDef
+        {
+            Id = AbilityId.PhaseStep, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, ExtraCharges = 1, CapstoneCharge = true,
+            Name = "Phase Step", Cooldown = 8f,
+            Desc = "Blink toward your cursor, untouchable on the way. A rune left where you stood blows up a moment later.",
+            Capstone = "A 3rd charge.",
+            Bot = b => b.BotDanger > 2.5f,
+        };
+
         public const float PhaseRange = 220f, PhaseInvuln = 0.3f, PhaseDelay = 0.6f, PhaseBlast = 70f, PhaseDmg = 35f, PhaseShove = 40f;
 
         public static readonly Rgba PhaseViolet = new Rgba(0.72f, 0.55f, 1f);

@@ -13,6 +13,15 @@ namespace Arena
     /// are replicated, so every screen draws the same tendrils (Game/VeinTitheLook.cs); `Player.UltT` holds the time left.
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef VeinTitheDef() => new AbilityDef
+        {
+            Id = AbilityId.VeinTithe, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Ult,
+            Name = "Vein Tithe", Cooldown = 75f, Desc = "Bind every enemy on screen at the cost of your health.",
+            Capstone = "Lasts 40 s and costs 25% less.",
+            Bot = b => b.Danger && b.HaveTarget && b.Me.Hp > b.Me.MaxHp * 0.6f,
+        };
+
         public const float TitheLen = 15f, TitheLenMastered = 20f, TitheReach = 1.2f, TitheReachStep = 0.05f, TitheReachTime = 0.55f;
         public const float TitheCost = 0.004f, TitheBossMult = 4f, TitheMasteredCost = 0.75f, TitheOutputMult = 0.6f, TitheSlow = 0.65f;
         public const float TitheRadius = 380f;  // max reach around the player: only enemies inside it are tethered

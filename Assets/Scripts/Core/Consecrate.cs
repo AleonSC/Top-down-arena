@@ -15,6 +15,15 @@ namespace Arena
     /// from the time alone. Mockup: Docs/Mockups/consecrate-cross-v3.html. Look: Game/HolyCrossLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ConsecrateDef() => new AbilityDef
+        {
+            Id = AbilityId.Consecrate, Kit = Kit.Knight, Role = Role.Healer, Choice = 0,
+            Name = "Consecrate", Cooldown = 14f, Desc = "Throw a Holy Cross that heals and speeds allies and hurts enemies.",
+            Capstone = "Two more crosses fly out at 22 degrees either side (each target is hit once).",
+            Bot = b => b.AllyHurt,
+        };
+
         public const float HolyRange = 600f, HolyTime = 1.2f, HolyArmMin = 50f, HolyArmMax = 190f, HolyHalfMin = 10f, HolyHalfMax = 22f;
         public const float HolyHeal = 35f, HolyDamage = 25f, HolySwiftTime = 4f, HolySwiftMult = 1.3f;
         public const float HolySlowTime = 3f, HolySlow = 0.4f, HolySlowHeavy = 0.2f, HolyKnock = 110f, HolyFan = 0.38f;

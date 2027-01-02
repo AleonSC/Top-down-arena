@@ -21,6 +21,16 @@ namespace Arena
     /// mockup https://claude.ai/artifact/JkkFovW3SgSusrqHoiuYNe. Mastered: the grip is 40% wider.
     public partial class Game
     {
+        /// Its entry (ArcanistAbilities, Arcanist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef TelekineticCrushDef() => new AbilityDef
+        {
+            Id = AbilityId.TelekineticCrush, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 0, FillsGaps = true,
+            Name = "Telekinetic Crush", Cooldown = 8.5f,  // (the meter's refill, empty to full: TelekineticCrush.cs)
+            Desc = "Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls.",
+            Capstone = "The grip is 40% wider.",
+            Bot = b => b.HaveTarget && b.TargetD < CrushLeash,
+        };
+
         public const float CrushGripR = 70f, CrushLeash = 420f, CrushMinOn = 0.25f, CrushZoneLife = 3600f;
         public const float CrushDrain = 0.22f, CrushDrainPer = 0.03f, CrushDelay = 0.8f, CrushLockTime = 1.5f;
         public const int CrushHoldMax = 6, CrushCatchMax = 10, CrushSlamPerMax = 4;

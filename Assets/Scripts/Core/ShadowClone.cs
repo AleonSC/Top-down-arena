@@ -9,6 +9,16 @@ namespace Arena
     /// The look is Game/CloneWallLook.cs.
     public partial class Game
     {
+        /// Its entry (NinjaAbilities, Ninja.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ShadowCloneDef() => new AbilityDef
+        {
+            Id = AbilityId.ShadowClone, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0,
+            Name = "Shadow Clone", Cooldown = 14f, Desc = "A wall of clones that every enemy attacks.",
+            Capstone = "Every clone has double the health.",
+            Bot = b => b.Danger,
+        };
+
+        const float CloneWallTime = 7f;
         public const int CloneWallCount = 9;              // 4 clones either side of the middle one
         public const float CloneWallGap = 32f, CloneWallAhead = 80f;
         const float CloneWallSpring = 16f, CloneWallFriction = 6f, CloneWallMaxSlide = 170f;
@@ -93,6 +103,12 @@ namespace Arena
                 foreach (var m in wallBuf)
                     m.Pos = ClampToArena(m.Pos, r);
             }
+        }
+
+        void CastShadowClone(Player p, bool cap, float pw)
+        {
+            SpawnCloneWall(p, CloneWallTime + p.Stats.CloneBonusTime, pw * p.Stats.CloneHpMult * (cap ? 2f : 1f));
+            BroadcastSound(Sfx.ShadowCloneSeal);
         }
     }
 }

@@ -13,6 +13,14 @@ namespace Arena
     /// FxKind.BullHit (somebody hit).
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BulldozeDef() => new AbilityDef
+        {
+            Id = AbilityId.Bulldoze, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2,
+            Name = "Bulldoze", Cooldown = 10f, Desc = "Charge through them with your shoulder. Press again for a clothesline, and again for a dropkick that shakes the floor.",
+            Capstone = "Erases enemy bullets along each charge.",
+        };
+
         /// One of the charges: how long, how far, how wide past an enemy's edge, what it does, and where it throws them (px on ahead and aside).
         public sealed class BullMove
         {

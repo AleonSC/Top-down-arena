@@ -18,6 +18,16 @@ namespace Arena
     ///   impact: Pos = the caster, Pos2 = (-2, caster's id), Radius = enemies that landed (the burst, the shake and the hit-pause).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ExsanguinateDef() => new AbilityDef
+        {
+            Id = AbilityId.Exsanguinate, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2,
+            Name = "Exsanguinate", Cooldown = 8f, HealthCost = 0.1f, Desc = "Yank every nearby enemy in, stunned, and drain them.",
+            Capstone = "Also slows the enemies it drains by 50% for 2 s.",
+            Bot = b => b.HaveTarget && b.TargetD < 220f && b.Me.Hp > b.Me.MaxHp * 0.35f,
+        };
+
+        const float DrainRadius = 220f, DrainAmount = 20f;
         // The show, in seconds from the cast (before each enemy's stagger, up to ExsStagger for one at the edge of the reach).
         public const float ExsHook = 0.34f, ExsBraid = 0.46f, ExsYank = 0.62f, ExsLand = 0.88f, ExsFade = 1.25f, ExsShow = 1.6f;
         public const float ExsWhipStart = 0.12f, ExsStagger = 0.06f, ExsCastFx = 0.6f;

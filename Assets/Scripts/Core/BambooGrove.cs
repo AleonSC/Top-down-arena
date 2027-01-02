@@ -16,6 +16,15 @@ namespace Arena
     /// stalks laid out from a hash of the middle so every screen grows the same grove.
     public partial class Game
     {
+        /// Its entry (NinjaAbilities, Ninja.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BambooGroveDef() => new AbilityDef
+        {
+            Id = AbilityId.BambooGrove, Kit = Kit.Ninja, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (BambooGrove.cs)
+            Name = "Bamboo Grove", Cooldown = BgCooldown, Desc = "Bamboo bursts from the ground around you, stunning enemies, then bleeding them.",
+            Capstone = "The bamboo fence lasts 6 s.",
+            Bot = b => b.NearEnemies >= 3 && b.TargetD < BgRadius,
+        };
+
         public const float BgRadius = 140f, BgWindup = 0.35f;
         public const int BgRings = 6;
         public const float BgRingGap = 0.07f;                      // each ring bursts this long after the one inside it

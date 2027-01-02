@@ -128,7 +128,7 @@ gives (a fourth head, 8 sprites, 14 bats), so they became Venom Glands, healing 
 
 Built: the cards sit in `Game.ElementalistCards`, `Game.SummonerCards` and `Game.SoldierCards`; their numbers are
 `Stats` fields (`Upgrades.cs`, "Elementalist abilities" / "Summoner abilities") read where each ability is cast
-(`Minions.cs` `KitAbility`, `LumenWard.cs`, `Tsunami.cs` (each wave carries its `HalfWidth`), `Burrower.cs`,
+(`Minions.cs` `KitAbility`, `LumenWard.cs`, `Tsunami.cs` (each wave carries its `HalfWidth`), `Earthquake.cs`,
 `ForcePact.cs` (`PactRespawn`), `Hydra.cs` (venom bolts carry `SlowAmt`), `Medkit.cs`, `EnergyPayback`,
 `ScentStartFor`). A golem's health bar now reads against its own `MaxHp`, so Basalt Hide's extra health shows.
 Test: suite `abilitycards` (`Tools/SimTest/Tests/AbilityCards.cs`).

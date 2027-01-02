@@ -62,57 +62,15 @@ namespace Arena
                 Apply = s => s.Corona += 1 },
         };
 
-        /// Their abilities (2nd, 3rd or 4th keys only). (Upgrades.Abilities gathers them.)
+        /// Their abilities (2nd, 3rd or 4th keys only). Each one's entry is in its ability's own file, with its numbers and code. (Upgrades.Abilities gathers them.)
         internal static readonly AbilityDef[] LateBossAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.MeteorCall,
-                Name = "Meteor Call", Cooldown = 16f,
-                Desc = "Punch the floor: three stone fists punch up at your cursor and stay, blocking bullets.",
-                Capstone = "Five fists.",
-                Bot = b => b.HaveTarget && b.TargetD < MeteorCallRange,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Salute,
-                Name = "Salute", Cooldown = 10f,
-                Desc = "Five doubles strike the enemy under your cursor, then you dash through it (150 in all).",
-                Capstone = "+50% damage, and half the cooldown back when it kills.",
-                Bot = b => b.HaveTarget && b.TargetD > 80f && b.TargetD < SaluteRange,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BonePrison,
-                Name = "Bone Prison", Cooldown = 14f,
-                Desc = "A ring of bones at your cursor: enemies inside are held and stabbed.",
-                Capstone = "Lasts 6 s, and the bones hit 50% harder.",
-                Bot = b => b.HaveTarget && b.TargetD < BoneCastRange,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.RodCage,
-                Name = "Rod Cage", Cooldown = 5f, ExtraCharges = 2,
-                Desc = "Plant a lightning rod; your rods arc to each other, hurting what's between.",
-                Capstone = "Rods also zap enemies within 80 px of them.",
-                Bot = b => b.HaveTarget && b.TargetD < RodRange,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Swallow,
-                Name = "Swallow", Cooldown = 14f,
-                Desc = "Eat the enemy bullets ahead of you, then spit them back as one bile ball.",
-                Capstone = "18 damage per bullet eaten.",
-                Bot = b => b.BotDanger > 2f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Totality,
-                Name = "Totality", Cooldown = 25f,
-                Desc = "The dark falls round you: enemies lose you, and your hits deal +50%.",
-                Capstone = "It lasts 6 s.",
-                Bot = b => b.BotDanger > 2.5f || b.HaveTarget && b.TargetD < 300f,
-            },
+            MeteorCallDef(),
+            SaluteDef(),
+            BonePrisonDef(),
+            RodCageDef(),
+            SwallowDef(),
+            TotalityDef(),
         };
 
         // --- Hooks ---------------------------------------------------------------------------
@@ -121,11 +79,11 @@ namespace Arena
         void TickLateLoot(float dt)
         {
             TickLateDodges(dt);
-            TickSalutes(dt);  // DuelistLoot.cs
+            TickSalutes(dt);  // Salute.cs
             TickWailCooldowns(dt);  // LichLoot.cs
-            TickSwallows(dt);  // DevourerLoot.cs
+            TickSwallows(dt);  // Swallow.cs
             TickJaws();
-            TickTotality();  // EclipseLoot.cs
+            TickTotality();  // Totality.cs
             PruneOrbSplits();  // HeraldLoot.cs
             foreach (var p in Players.Values)
             {
@@ -183,18 +141,18 @@ namespace Arena
                         z.T = 0f;  // worn through: it crumbles
                     return true;
                 case ZoneKind.BonePrison:
-                    TickBonePrison(z, dt);  // LichLoot.cs
+                    TickBonePrison(z, dt);  // BonePrison.cs
                     return true;
                 case ZoneKind.Grave:
                     TickGraveHands(z);
                     return true;
                 case ZoneKind.LightningRod:
-                    TickRod(z, dt);  // HeraldLoot.cs
+                    TickRod(z, dt);  // RodCage.cs
                     return true;
                 case ZoneKind.CalmEye:
                     return true;  // kept on its player by TickCalmEye
                 case ZoneKind.Swallow:
-                    return true;  // kept on its player by TickSwallows (DevourerLoot.cs)
+                    return true;  // kept on its player by TickSwallows (Swallow.cs)
                 case ZoneKind.Totality:
                     return true;  // on its player (EclipseLoot.cs)
 
@@ -208,7 +166,7 @@ namespace Arena
             switch (z.Kind)
             {
                 case ZoneKind.MeteorCall:
-                    MeteorLands(z);  // ColossusLoot.cs
+                    MeteorLands(z);  // MeteorCall.cs
                     break;
                 case ZoneKind.FaultLine:
                     FaultErupts(z);
@@ -245,7 +203,7 @@ namespace Arena
         }
 
         /// Host, from HurtEnemy (a player's hit): what these cards multiply it by.
-        float LateDamageMult(Player p) => TotalityHit(p);  // EclipseLoot.cs
+        float LateDamageMult(Player p) => TotalityHit(p);  // Totality.cs
 
         /// Host, from KillEffects (the death sweep): the on-kill cards.
         void LateLootKill(Player p, Enemy dead)

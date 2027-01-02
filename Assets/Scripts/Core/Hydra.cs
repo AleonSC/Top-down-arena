@@ -7,6 +7,15 @@ namespace Arena
     /// enemy (the nearest, the second nearest, ...), so one summon covers three targets. Mastered: a fourth head.
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef HydraDef() => new AbilityDef
+        {
+            Id = AbilityId.Hydra, Kit = Kit.Summoner, Role = Role.Dps, Choice = 1,
+            Name = "Hydra", Cooldown = 18f, Desc = "A three-headed hydra spits venom at enemies.",
+            Capstone = "A fourth head.",
+            Bot = b => b.HaveTarget,
+        };
+
         const float HydraTime = 8f, HydraBoltSpeed = 560f;
 
         /// The head count rides in LinkTo (replicated, and otherwise only a Soul Lantern's), so clients can draw them.

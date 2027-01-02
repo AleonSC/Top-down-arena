@@ -14,6 +14,14 @@ namespace Arena
     /// key even with the aim picks on (AimPick.cs): the rock over your cursor is its own ghost. Look: Game/MeteorLook.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef MeteorDef() => new AbilityDef
+        {
+            Id = AbilityId.Meteor, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 0,
+            Name = "Meteor", Cooldown = 12f, Desc = "Hold: a meteor grows over your cursor and drags enemies in. Let go to drop it.",
+            Capstone = "A full-grown one leaves burning ground for 3 s.",
+        };
+
         public const float MeteorFull = 1.5f, MeteorHoldMax = 4f, MeteorFall = 0.3f, MeteorTap = 0.15f;  // s: to grow; held at the longest; falling; hung at the least
         public const float MeteorTapDmg = 90f, MeteorFullDmg = 300f, MeteorTapR = 80f, MeteorFullR = 170f;
         public const float MeteorWalk = 0.5f;

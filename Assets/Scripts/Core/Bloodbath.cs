@@ -21,6 +21,15 @@ namespace Arena
     /// (Game/BloodbathLook.cs); each tick's heal is sent as `FxKind.BathHeal` for the small numbers over you.
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BloodbathDef() => new AbilityDef
+        {
+            Id = AbilityId.Bloodbath, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 1,
+            Name = "Bloodbath", Cooldown = BathCooldown, Desc = "Flood the floor with blood that slows and bleeds enemies and heals you.",
+            Capstone = "The pool spreads to 220 px and gives back 35% of the bleed.",
+            Bot = b => b.NearEnemies >= 3 && b.Me.Hp > b.Me.MaxHp * 0.4f,
+        };
+
         public const float BathDrain = 0.04f, BathFloor = HemoFloor, BathCooldown = 75f;  // the channel's cost: 4% of max health a second, ending at the blood floor
         public const float BathRadius = 170f, BathRadiusMastered = 220f, BathGrow = 0.9f, BathTime = 10f;
         public const float BathSlow = 0.5f, BathSlowHeavy = 0.35f, BathSlowBoss = 0.2f;

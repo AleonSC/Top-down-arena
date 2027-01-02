@@ -17,6 +17,15 @@ namespace Arena
     /// (Pos = its middle, Pos2.X = its aim, Radius = its half width). The look: Game/SanctumGlassLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SanctumGlassDef() => new AbilityDef
+        {
+            Id = AbilityId.SanctumGlass, Kit = Kit.Knight, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SanctumGlass.cs)
+            Name = "Sanctum Glass", Cooldown = 16f, Desc = "Raise a pane of stained glass ahead that turns enemy shots passing through into healing.",
+            Capstone = "The pane is 40% wider and its motes heal 50% more.",
+            Bot = b => b.Danger || b.AllyHurt,
+        };
+
         public const float GlassTime = 6f, GlassFront = 110f, GlassHalfWidth = 110f, GlassHalfWidthMastered = 155f, GlassBand = 9f;
         public const float GlassCap = 120f, GlassSmallHeal = 4f, GlassBigHeal = 10f, GlassMasteredHeal = 1.5f, GlassReach = 400f, GlassMoteT = 0.45f;
         public const int GlassPanels = 7;

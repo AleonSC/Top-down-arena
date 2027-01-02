@@ -5,7 +5,7 @@ using System.IO;
 using System.Threading;
 using Arena;
 
-// The Juggernaut Suit (Juggernaut.cs) and the lobby's Ultimate row (LobbyEntry.Ult): the pick reaching the host and the other players,
+// The Juggernaut Suit (JuggernautSuit.cs) and the lobby's Ultimate row (LobbyEntry.Ult): the pick reaching the host and the other players,
 // clamped to what the role and class has; the armour soaking before health; a flak shard back at the shooter per bullet the armour
 // takes; the slow and the taunt; ending on time, on armour 0, on going down and between waves; the mastered numbers; the bot's rule;
 // and the pick surviving into the run and a saved run.

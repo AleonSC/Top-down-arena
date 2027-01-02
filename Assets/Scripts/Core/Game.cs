@@ -1605,7 +1605,7 @@ namespace Arena
                     continue;
                 if (TankOn(me) || ArmOn(me) || Riding(me))
                     continue;  // curled up in Iron Armadillo (IronArmadillo.cs), or in A Literal Tank: no abilities (LiteralTank.cs)  // planted: nothing that would carry you off (LastStand.cs)
-                bool orbitOut = OrbitRelease(me, slot);  // Blade Fan pressed again: the host throws the kunai (Ninja.cs)
+                bool orbitOut = OrbitRelease(me, slot);  // Blade Fan pressed again: the host throws the kunai (BladeFan.cs)
                 bool harvestOut = HarvestPress(me, slot);  // Crimson Harvest pressed again: the host throws the ball (CrimsonHarvest.cs)
                 bool standOut = StandRelease(me, slot);  // Last Stand pressed again: the host brings it down (LastStand.cs)
                 bool shellOut = ShellRelease(me, slot);  // Blood Shell pressed again: the host brings it down (BloodShell.cs)
@@ -1623,7 +1623,7 @@ namespace Arena
                     continue;  // right up against a wall: no room for a plate, nothing spent
                 bool barrierOut = BarrierPress(me, slot);  // Barrier pressed again: the host sets it off (Barrier.cs)
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
-                bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
+                bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (KineticGrasp.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
                 if (!psOut && !boltOut && !bullOut && !coverOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
@@ -1678,7 +1678,7 @@ namespace Arena
                     }
                     case AbilityId.Salute:
                     {
-                        // The Duelist's salute strike: carried through the enemy under the cursor; the host cuts the line (DuelistLoot.cs).
+                        // The Duelist's salute strike: carried through the enemy under the cursor; the host cuts the line (Salute.cs).
                         target = SaluteEnd(me.Pos, aimAt, me.Def.BodyR);
                         float dist = target.DistanceTo(me.Pos);
                         DashDir = dist > 1f ? (target - me.Pos) / dist : V2.Zero;
@@ -1721,7 +1721,7 @@ namespace Arena
                         target = ClampToArena(me.Pos + (aimAt - me.Pos).LimitLength(SpellRange), 10f);
                         break;
                     case AbilityId.ShadowStep:
-                        target = ShadowStepLanding(me, aimAt);  // Ninja.cs: behind the enemy nearest your cursor
+                        target = ShadowStepLanding(me, aimAt);  // ShadowStep.cs: behind the enemy nearest your cursor
                         AddFx(FxKind.Ring, me.Pos, new Rgba(0.45f, 0.4f, 0.65f), 26f, 0.3f);
                         me.Pos = target;
                         DashT = 0f;
@@ -1843,12 +1843,12 @@ namespace Arena
             TickLiveStats(dt);  // RunStats.cs
             TickPlayers(dt);
             TickKnights(dt);  // Knight.cs
-            TickDives(dt);    // Royal Dive landings (QueenLoot.cs)
+            TickDives(dt);    // Royal Dive landings (RoyalDive.cs)
             TickScytheClock(dt);  // Twin Scythes' cut timers (ReaperLoot.cs)
             foreach (var tick in Classes.TickHooks)  // each class's KitDef.Tick: TickNinjas (Ninja.cs), TickHemomancers (Hemomancer.cs)
                 tick(this, dt);
             TickTsunami(dt);  // Tsunami.cs: waves rolling out
-            TickHolyCross(dt);  // HolyCross.cs: Holy Crosses flying
+            TickHolyCross(dt);  // Consecrate.cs: Holy Crosses flying
             TickCavalry(dt);    // CavalryCall.cs: lancers riding
             TickVolleys(dt);    // WarhornVolley.cs: the arrows' front crossing the field
             TickCannons(dt);    // CannonCall.cs: the iron balls dropping on their marks
@@ -1856,7 +1856,7 @@ namespace Arena
             TickChalices(dt);  // ChaliceOfLife.cs: players drinking from the Healer Knight's chalice
             TickLanceRain(dt);  // HolyLanceRain.cs: the spears falling, landing and their glows healing
             TickAirstrikes(dt);  // Airstrike.cs: jets bombing their lanes, the lanes burning
-            TickJugg(dt);       // Juggernaut.cs: the suit's time, and taking it off
+            TickJugg(dt);       // JuggernautSuit.cs: the suit's time, and taking it off
             TickTanks(dt);      // LiteralTank.cs: the tank's time, running enemies over, getting out
             TickRocketLaunchers(dt);  // RocketDrop.cs: the launcher's time, dropping the tube
             TickFoamSprayers(dt);  // HazardFoam.cs: the sprayer's time and tank, taking it off
@@ -1873,7 +1873,7 @@ namespace Arena
             TickHarvest(dt);    // CrimsonHarvest.cs: blood torn out, the ball held and thrown
             TickBloodFreeze(dt);  // BloodFreeze.cs: the shockwave freezing what it reaches
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
-            TickNovas(dt);        // SentryNova.cs: Starburst's spins
+            TickNovas(dt);        // Starburst.cs: its spins
             TickTasers(dt);       // CardMoves.cs: the Stun Gun's switch
             TickRoars(dt);   // Roar.cs: the Tank Soldier's breath drawn, then the Iron Lion's waves
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
@@ -1940,8 +1940,8 @@ namespace Arena
                 if (!ArenaHeld)  // (the fight paused round a Holding Cell: HoldingCell.cs)
                     TickRecycling(dt * WorldRate);  // stragglers far from everyone come back in near the party (Recycling.cs)
             }
-            KeepOutOfDomes();  // Fortress's dome (Dome.cs)
-            KeepOutOfAegis(dt);  // Aeroaegis's vortex (Aegis.cs)
+            KeepOutOfDomes();  // Fortress's dome (Fortress.cs)
+            KeepOutOfAegis(dt);  // Aeroaegis's vortex (Aeroaegis.cs)
             KeepOutOfBarriers();  // the Tank Soldier's Barrier (Barrier.cs)
             TickRockGloves(dt);  // Rock Gloves: its clock, the punches' swing and the crumble (RockGloves.cs)
             TickExcalibur(dt);  // Excalibur: its clock, the lake, the swings and the Round Table (Excalibur.cs)
@@ -1970,7 +1970,7 @@ namespace Arena
             KeepOffGroveFences();  // Bamboo Grove's fence (BambooGrove.cs): enemies stay outside it
             KeepOffPhalanx();    // the Bone Phalanx's shields (BonePhalanx.cs)
             TickMinions(dt);
-            TickTurrets(dt);  // Turret.cs: the Black Market's turrets shoot
+            TickMapTurrets(dt);  // MapTurret.cs: the Black Market's turrets shoot
             TickRoomTraps(dt);  // RoomTraps.cs: a room's spike plates and turrets
             TickShiftWalls(dt);  // ShiftingWalls.cs: shoved enemies and the pinned rule
             TickCrumbles();  // MovingFloors.cs: a crumbling floor stepped on starts to go
@@ -2082,7 +2082,7 @@ namespace Arena
                     SpawnMinion(MinionKind.Turret, p, ClampToArena(p.Pos + V2.FromAngle(p.Aim + MathX.Pi + (i - (p.BroodDue - 1) / 2f) * 0.8f) * 40f, 13f), BroodTurretTime);
                 p.BroodDue = 0;
                 p.UltT = p.Downed ? 0f : Math.Max(0f, p.UltT - dt);
-                p.DomeT = Math.Max(0f, p.DomeT - dt);  // Fortress's dome stands on even if its owner goes down (Dome.cs)
+                p.DomeT = Math.Max(0f, p.DomeT - dt);  // Fortress's dome stands on even if its owner goes down (Fortress.cs)
                 TickParry(p, dt);
                 TickStaticCharge(p, dt);  // Static Charge (BossPerks2.cs)
                 TickBloodShell(p, dt);  // BloodShell.cs
@@ -2243,7 +2243,7 @@ namespace Arena
                 else if (SpOn(p))
                     SpiritTrigger(p);  // Spirit Avatar: Fire is the Moon Cleave, the weapon is put away (SpiritAvatar.cs)
                 else if (p.StunShots > 0)
-                    TickStunGun(p);  // the Stun Gun is out instead of your weapon (Stun.cs)
+                    TickStunGun(p);  // the Stun Gun is out instead of your weapon (StunGun.cs)
                 else if (p.Weapon.Id == WeaponId.Revolver)
                     RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
                 else if (p.Weapon.Id == WeaponId.Scattergun)

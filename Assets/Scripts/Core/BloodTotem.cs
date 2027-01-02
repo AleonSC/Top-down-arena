@@ -15,6 +15,15 @@ namespace Arena
     /// (`TotemGrips`): the host slows what it finds, the look (Game/BloodTotemLook.cs) draws a vein to each.
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BloodTotemDef() => new AbilityDef
+        {
+            Id = AbilityId.BloodTotem, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (BloodTotem.cs)
+            Name = "Blood Totem", Cooldown = BtCooldown, HealthCost = BtCost, Desc = "Plant a totem at your cursor whose veins grip and slow nearby enemies; up to 3 at once.",
+            Capstone = "The veins also drain 6 health a second.",
+            Bot = b => b.HaveTarget && b.TargetD < 300f && b.NearEnemies >= 2 && b.Me.Hp > b.Me.MaxHp * 0.4f,
+        };
+
         public const float BtCost = 0.06f, BtCooldown = 2f;
         public const float BtReach = 180f;          // how far its veins reach
         public const float BtLife = 14f;            // how long a totem stands

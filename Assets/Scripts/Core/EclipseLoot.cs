@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The Eclipse's legendaries, each one of its own lights turned yours (Docs/BossLegendaries.md; the cards and hooks
     /// are in LateLoot.cs): Echo (a little eclipse follows you and casts its echoes of the other bosses in turn: the
-    /// Colossus's stomp, the Lich's soul sweep, the Herald's strikes, the Singularity's pull), Totality (a 2nd, 3rd or
+    /// Colossus's stomp, the Lich's soul sweep, the Herald's strikes, the Singularity's pull), Totality (Totality.cs: a 2nd, 3rd or
     /// 4th ability: the dark falls round you, enemies lose you and your hits land harder) and Corona (its ring of light
     /// circles you, burning enemies in it and the small bullets that cross it).
     public partial class Game
@@ -127,53 +127,6 @@ namespace Arena
                     BroadcastFx(FxKind.Ring, m.Pos, new Rgba(0.61f, 0.48f, 1f), EchoPullR, 0.5f, Sfx.BossWarp);
                     break;
             }
-        }
-
-        // --- Totality ------------------------------------------------------------------------
-
-        public const float DarkTime = 4f, DarkMastered = 6f, DarkMult = 1.5f, DarkReach = 420f;
-
-        readonly Dictionary<int, Zone> totality = new Dictionary<int, Zone>();  // host: each player's dark, while it lasts
-
-        /// Cast (CastAbility): the dark falls round you (a zone on you, so every game draws it).
-        void StartTotality(Player p, bool mastered)
-        {
-            Zone z;
-            if (totality.TryGetValue(p.Id, out z))
-                z.T = 0f;
-            z = AddZone(ZoneKind.Totality, p, p.Pos, DarkReach, mastered ? DarkMastered : DarkTime);
-            z.Follow = true;
-            totality[p.Id] = z;
-            p.VanishT = Math.Max(p.VanishT, 0.2f);
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.3f, 0.26f), 90f, 0.5f, Sfx.BossWarp);
-        }
-
-        /// Host, from TickLateLoot: while it lasts, enemies can't see you (as the Cloak: Vanish).
-        void TickTotality()
-        {
-            if (totality.Count == 0)
-                return;
-            List<int> done = null;
-            foreach (var kv in totality)
-            {
-                Player p;
-                if (kv.Value.T <= 0f || !Zones.ContainsKey(kv.Value.Id) || !Players.TryGetValue(kv.Key, out p))
-                {
-                    (done ?? (done = new List<int>())).Add(kv.Key);
-                    continue;
-                }
-                p.VanishT = Math.Max(p.VanishT, 0.2f);
-            }
-            if (done != null)
-                foreach (int id in done)
-                    totality.Remove(id);
-        }
-
-        /// HurtEnemy: your hits in your Totality land harder.
-        float TotalityHit(Player p)
-        {
-            Zone z;
-            return totality.Count > 0 && totality.TryGetValue(p.Id, out z) && z.T > 0f ? DarkMult : 1f;
         }
 
         // --- Corona --------------------------------------------------------------------------

@@ -14,6 +14,15 @@ namespace Arena
     /// Drawn in Game/DrawbridgeLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef DrawbridgeDef() => new AbilityDef
+        {
+            Id = AbilityId.Drawbridge, Kit = Kit.Knight, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 2,  // the Drawbridge (Drawbridge.cs): key 2 of the Tank Knight's Ultimate row
+            Name = "Drawbridge", Cooldown = 75f, Desc = "A drawbridge crushes the lane ahead, then blocks enemies and shots.",
+            Capstone = "The bridge stands for 8 s.",
+            Bot = b => b.HaveTarget && b.TargetD < 450f,
+        };
+
         public const float BridgeLength = 500f, BridgeHalfWidth = 50f, BridgeHingeOut = 30f;
         public const float BridgeFallStart = 0.42f, BridgeChainsSnap = 0.72f, BridgeSlam = 1.05f;
         public const float BridgeStand = 5f, BridgeStandMastered = 8f, BridgeCrumble = 0.9f;

@@ -9,6 +9,14 @@ namespace Arena
     /// Clients draw it from the minion's age (rising), T (crumbling), Aim (facing) and Wind (the slam); see Game/TitanLook.cs.
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef TitanDef() => new AbilityDef
+        {
+            Id = AbilityId.Titan, Kit = Kit.Summoner, Role = Role.Tank, Choice = AbilityDef.Ult,
+            Name = "Titan", Cooldown = 80f, Desc = "Summon a huge stone titan that stomps enemies and blocks bullets.",
+            Capstone = "The titan is 30% bigger and stays for 27 s.",
+        };
+
         public const float TitanTime = 17f, TitanCapTime = 27f, TitanRise = 1.4f, TitanCrumble = 1.2f;
         public const float TitanWindup = 0.4f, TitanFollow = 0.25f, TitanKnock = 60f, TitanAhead = 100f, TitanTurn = 2.2f, TitanSpawnAhead = 120f;
         public const float TitanCrackTime = 4.5f, TitanRubbleTime = 3.5f;

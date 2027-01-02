@@ -12,6 +12,15 @@ namespace Arena
     /// `Player.UltT` holds the time left (siphon and seed included), so the look gets the rain's fraction from RainClock + UltT.
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SanguineRainDef() => new AbilityDef
+        {
+            Id = AbilityId.SanguineRain, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = AbilityDef.Ult,
+            Name = "Sanguine Rain", Cooldown = 80f, Desc = "Rain healing circles that follow your allies.",
+            Capstone = "Lasts 14 s and heals 4% a tick.",
+            Bot = b => b.AllyHurt && b.HaveTarget,
+        };
+
         public const float RainCast = 1.8f, RainSeed = 0.6f, RainLen = 10f, RainLenMastered = 14f, RainTick = 0.5f;
         public const float RainHeal = 0.03f, RainHealMastered = 0.04f, RainUpfront = 0.12f, RainDrain = 0.03f, RainFloor = HemoFloor;
 

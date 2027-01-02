@@ -272,7 +272,7 @@ namespace Arena
             PayTreasuries();  // each Treasury's chest (BuffRooms.cs)
             SendWaveSummary();  // the wave's report goes out with the clear's vectors in it (WaveReady.cs)
             if (IsHost)
-                AgeTurrets();  // a wave fewer for every turret (Turret.cs)
+                AgeMapTurrets();  // a wave fewer for every turret (MapTurret.cs)
             if (!(BossSlot && Hunt == null && MapResetOn && OpenKeepsake()))  // the Campaign: a vote on the room to keep, then a fresh map with half the spent vectors back (MapReset.cs)
             {
                 OpenBuildRound();  // a cleared wave opens a round of room proposals and a vote (ExpansionGame.cs)
