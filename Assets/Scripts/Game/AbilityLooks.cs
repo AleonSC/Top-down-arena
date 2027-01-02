@@ -86,6 +86,7 @@ namespace Arena
             Buff(p => p.DebtT, Rgba.Gold),         // Blood Debt
             Buff(p => p.WardT, new Rgba(0.95f, 0.25f, 0.35f)),     // Martyr's ward
             Buff(p => p.SwiftT, new Rgba(0.31f, 0.82f, 0.91f)),    // Consecrate's Swiftness
+            Buff(p => p.IceT, new Rgba(0.55f, 0.86f, 1f)),          // Ice Armor
             Buff(p => p.UltT, new Rgba(1f, 0.84f, 0.35f)),         // any ultimate
         };
 

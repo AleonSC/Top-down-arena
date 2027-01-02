@@ -256,7 +256,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Totality.cs`: the Eclipse's Totality ability (`StartTotality`, `TickTotality`, `TotalityHit`)
 - `BonePrison.cs`: the Lich's Bone Prison ability (`CastBonePrison`, `TickBonePrison`)
 - `Lifeline.cs`: the Healer Soldier's Lifeline ultimate
-- `FrostNova.cs`: the Tank Elementalist's Frost Nova
+- `IceArmor.cs`: the Tank Elementalist's Ice Armor: what the ice soaks, chilling whoever hits you up close, its burst
 - `HealingRain.cs`: the Healer Elementalist's Healing Rain
 - `FlameWall.cs`, `Game/FlameWallLook.cs`: the Tank Elementalist's Flame Wall (`Docs/FlameWallRework.md`, "Firebreak"): one zone a cast, its shape and times (`FlameAt`, `FlameGap`, `FlameStands`, `FlameOpenAt`), `CastFlameWall`, `TickFlameWalls` (who touches it), `FlameStops` (shots, Combat.cs); the tear, the curtain, its flares and end, its light and kicks
 - `BurningGround.cs`, `Game/BurningGroundLook.cs`: burning ground (`ZoneKind.BurningGround`: Meteor's embers, the Incendiary, Hellfire): `GroundBurns`; a low ring of fire (`DrawFlameRing`, `Docs/Mockups/flame-wall-ring.html`)
@@ -603,6 +603,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Tools/Blender/thunderrod.py`: Lightning Rod's copper rod and the ball in its crown (`ThunderRod`; `build.sh thunderrod`)
 - `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend` (not in the game: it writes to the folder it's given)
 - `Tools/Blender/ravager_looks.py`: MOCKUP: the model of the Blood Ravager look that wasn't picked, `BloodScythes` (not in the game: it writes to the folder it's given)
+- `Tools/Blender/ice_armor.py`: Ice Armor's ice, worn on the body: crust, hump, skirt, mask, claw, an icicle (`IceArmor.bytes`)
 - `Tools/Blender/rite_looks.py`: MOCKUP: the two spirits of the Sacrificial Ritual's new look, `RiteReaper` and `RiteFiend` (not in the game: it writes to the folder it's given)
 - `Tools/Preview/ShotBlastBlood.cs`: its blood: wet lit solids (`BzTube`, `BzBlade`), the forged weapons, the wyrm, heart, maw and wave, splashes, drops and pools
 - `Tools/Preview/ShotWallMock.cs`: MOCKUP (preview only): the tank Hemomancer's Blood Wall reworked two ways (`Docs/BloodWallRework.md`; the game has `w-fall`), on the Blood Blast mockup's stage: `w-fall` a wall of blood that runs upward, `w-thorns` thorns bursting up behind a run; the enemies that walk into it (`Rush`), their shots (`Volleys`)
@@ -852,7 +853,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `ShieldWallLook.cs`: the Knight's Shield Wall as seven steel plates that slam down, kick, crack and break one by one (`Docs/Mockups/shield-wall.html`).
 - `SmokeBombLook.cs`: the Ninja's Smoke Bomb cloud, crack and seal ring, with Visual effects on (`Docs/Mockups/ninja-smoke-bomb.html`).
 - `GlacialTombLook.cs`: the Glacial Tomb in look C (Crystal Reliquary) of `Docs/Mockups/glacial-tomb.html`: frost hex lattice, spire cages on frozen enemies, boss spears, sprouts where shots were erased
-- `AeroaegisLook.cs`, `FrostNovaLook.cs`: Aeroaegis's gust shell (from above), Frost Nova's shatter and ice blocks, with Visual effects on (`Docs/Mockups/aeroaegis.html`, `frost-nova-rework.html`)
+- `AeroaegisLook.cs`, `IceBlockLook.cs`: Aeroaegis's gust shell (from above), the block of ice round a frozen enemy, with Visual effects on (`Docs/Mockups/aeroaegis.html`)
 - `JuggernautLook.cs`: the Juggernaut Suit: six plates bolting on with sparks, the 1.3x body (`JuggSwell`, in `DrawPlayer`), plates coming off a sixth of the armour at a time, the segmented armour bar over the health bar (`DrawJuggBar`), the flak tracers (`DrawJuggShardFx`); a plain ring with Visual effects off
 - `DomeLook.cs`: the Fortress dome, a ring of gold plates that flash as enemy shots reach it (look B of `Docs/Mockups/fortress-dome.html`)
 - `LegionLook.cs`: Legion (Summoner DPS ultimate): the blood moon and red tint, drawn from `Player.LegionT`
@@ -1088,7 +1089,8 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view (`Docs/Views.md`, "Effects"): from `EfBegin` (`EfZone`, `EfWall`, `EfRim`, `EfAir`) to `EfEnd` what a look draws stands up; `EfUp`/`EfDown`, `EfCard`, `EfHoop`, `EfBar`, their order by depth
 - `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands (`EfShapeOf`) and how high its particles fly (`EfPartZ`)
 - `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, low rims (`EfRim`), cages, sheets
-- `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor (Frost Lance, Frost Nova, Glacial Tomb) and the block round a frozen enemy
+- `Game/Views/Models/IceArmorLook.cs`: Ice Armor in the 3D view: the ice worn on the body, icicles snapping off, shot back and flying off at the end; its bar over the health
+- `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor (Frost Lance, Glacial Tomb) and the block round a frozen enemy
 - `Game/Views/Models/EffectsStatus.cs`: the elemental statuses on an enemy in the 3D view: fire, frost, ice, water, bolts, stone, light round its body, bleeding's gashes, spurts and pool, venom's slime and bubbles, Mark for Death's blades and skull, Open's broken ring and crack (`ElStand` from `DrawEnemyStatus`, drawn by `DrawStatuses3D`), and the stones of a shatter (`ElStones`)
 - `Game/Views/Models/EffectsThrown.cs`: loose solid things in the 3D view's effects: a rock, a kunai
 - `Game/Views/Models/Indicators.cs`: weapons' meters, charges, cooldown rings, abilities', enemies' and bosses' time-left rings (`IndClock`, `IndSpan`), plain rims (`IndRim`: the revive ring, a challenge's zones and gate; `ArcStands`: any thin ring `Arc` draws on the floor), pips, lock-on brackets, landing marks and the aim line standing up in the 3D view (`Ind*`: `IndRing`, `IndGauge`, `IndGem`, `IndOver`, `IndWall`, `IndAim`, ...; `Docs/Views.md`, "Effects"); `fxaudit.py indicators.txt`, `enemyclocks.txt` and `rings.txt` preview them
@@ -1450,7 +1452,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 |---|---|
 | Add or change a weapon (or its numbers) | the file named after it (`IceShards.cs`: its entry `IceShardsDef`, numbers, code); listed in its class's file; shared: `Weapons.cs`, `Combat.cs`, look in `ShotLooks.cs`/`WorldShots.cs` |
 | Make an attack hit things (area, lane, cone) | `FoeQuery.cs` (`FoesInCircle`, `FoesInBox`, `FoesInCone`, `AllFoes`), `Combat.cs` (`HurtEnemy`), Docs/Targeting.md |
-| Add or change an ability or ultimate (or its numbers) | the file named after it (`FrostNova.cs`: its entry `FrostNovaDef`, numbers, `CastFrostNova`); listed in its class's file (or `Ultimates.cs`, `LateLoot.cs`...); registry in `Upgrades.cs`; feedback in `AbilityLooks.cs` |
+| Add or change an ability or ultimate (or its numbers) | the file named after it (`IceArmor.cs`: its entry `IceArmorDef`, numbers, `CastIceArmor`); listed in its class's file (or `Ultimates.cs`, `LateLoot.cs`...); registry in `Upgrades.cs`; feedback in `AbilityLooks.cs` |
 | Add or change a buff room (or its numbers) | `RoomCards.cs` (its card), `BuffRooms.cs` (its numbers and effect), `Tools/CardArt/pics_rooms.py` (picture), `Game/Views/Models/RoomMachines.cs` (machine), Docs/BuffRooms.md |
 | Add a new class | `HANDOFF.md` "Adding a class", `Defs.cs` (`Kit` enum, at the end), `Classes.cs`, `ClassLooks.cs`, `Docs/ClassTemplate` |
 | Tune damage, health, wave numbers | `Balance.cs` (general numbers; its header says where a weapon's, ability's or boss's live), `Difficulty.cs`, `Docs/UpgradeBalance.md`, `Docs/WeaponDamageAudit.md` (weapons) |

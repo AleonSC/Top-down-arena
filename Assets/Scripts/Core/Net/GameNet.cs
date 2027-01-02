@@ -802,6 +802,7 @@ namespace Arena
             s.Float(ref p.WarpT);  // (BossBeam.cs)
             s.Float(ref p.PvpSlowT);  // a slow from another player (Pvp.cs)
             s.Float(ref p.PvpSlowMult);
+            SyncIceArmor(s, p);  // IceArmor.cs
             SyncJuggernaut(s, p);  // JuggernautSuit.cs
             SyncLiteralTank(s, p);  // LiteralTank.cs
             SyncRocketDrop(s, p);  // RocketDrop.cs

@@ -874,7 +874,7 @@ namespace Arena
                 if (fxOn)
                 {
                     if (!DrawBloodIce(e, pos, r, t) && !DrawTombSpires(e, pos, r, t))  // a Blood Freeze's crystal (BloodFreezeLook.cs), a Glacial Tomb's spires (GlacialTombLook.cs)
-                        DrawIceBlockFacets(e, pos, r, t);  // FrostNovaLook.cs
+                        DrawIceBlockFacets(e, pos, r, t);  // IceBlockLook.cs
                 }
                 else
                     DrawIceBlock(e, pos, r, t);

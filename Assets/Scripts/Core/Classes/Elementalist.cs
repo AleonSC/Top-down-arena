@@ -48,7 +48,7 @@ namespace Arena
         {
             AeroaegisCard(),
             FloodCard(),
-            FrostNovaCard(),
+            IceArmorCard(),
             FlameWallCard(),
             HealingRainCard(),
             GustGateCard(),
@@ -81,7 +81,7 @@ namespace Arena
         internal static readonly AbilityDef[] ElementalistAbilities =
         {
             AeroaegisDef(),
-            FrostNovaDef(),
+            IceArmorDef(),
             FlameWallDef(),
             FloodDef(),
             HealingRainDef(),

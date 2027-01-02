@@ -182,6 +182,7 @@ namespace Arena
             d[(int)FxKind.SmgPop] = (fx, f, t) => { };  // over the arena: DrawSmgMoves (Views/Models/SmgMoves.cs)
             d[(int)FxKind.ScatterSlam] = (fx, f, t) => { };  // drawn with the moves (Views/Models/ScatterMoves.cs: ScDraw)
             d[(int)FxKind.NadeBlast] = (fx, f, t) => { if (!In3D) DrawGlBlast(fx, f); };  // GrenadeLauncherLook.cs (3D: Views/Models/NadeMoves.cs)
+            d[(int)FxKind.IceArmorOn] = d[(int)FxKind.IceArmorHit] = d[(int)FxKind.IceArmorBurst] = (fx, f, t) => IaPlain(fx, f);  // (Views/Models/IceArmorLook.cs)
             d[(int)FxKind.JuggShard] = (fx, f, t) => DrawJuggShardFx(fx);  // JuggernautLook.cs
             d[(int)FxKind.BossBeam] = (fx, f, t) => DrawBossBeamFx(fx);  // BossBeamLook.cs
             d[(int)FxKind.RedWarn] = (fx, f, t) => DrawRedWarnFx(fx);  // RedVolleyLook.cs
@@ -345,10 +346,6 @@ namespace Arena
 
         void DrawFxRing(Effect fx, float f, float t)
         {
-            if (IsFrostNova(fx))
-            {
-                return;  // drawn on the floor, under everything: DrawFrostNovaGround (FrostNovaLook.cs)
-            }
             if (IsGlacialTomb(fx))
             {
                 DrawGlacialTomb(fx);  // GlacialTombLook.cs
