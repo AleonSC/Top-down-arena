@@ -111,6 +111,7 @@ namespace Arena
             public int Owner, Frame, N;
             public byte Kind;
             public bool Bounced;  // a Riot Repeater's ball off somebody else, a Flak Cannon's shell on from a skip (RiotMoves.cs)
+            public bool Storm;    // Aeroaegis sent it back, and draws it (AeroaegisFxLook.cs)
             public readonly V2[] Trail = new V2[6];
         }
 
@@ -278,7 +279,7 @@ namespace Arena
             katanaBladeAng.Clear();  // KatanaLook.cs
             ktBodies.Clear(); knBodies.Clear(); bearBodies.Clear(); bearMarks.Clear();  // KatanaMoves.cs, TwinMoves.cs, KnuckleMoves.cs, BearMoves.cs
             kmBodies.Clear(); kcBodies.Clear(); njBodies.Clear();  // KnightMoves.cs, KnightCasts.cs, NinjaMoves.cs
-            cmBodies.Clear(); hmBodies.Clear(); bshShows.Clear(); sdBodies.Clear(); cgBodies.Clear();  // SpellMoves.cs, HemoMoves.cs, BloodShellFxLook.cs, SoldierPose3D.cs, SharedCasts.cs
+            cmBodies.Clear(); hmBodies.Clear(); bshShows.Clear(); hcShows.Clear(); hcShots.Clear(); sdBodies.Clear(); cgBodies.Clear();  // SpellMoves.cs, HemoMoves.cs, BloodShellFxLook.cs, AeroaegisFxLook.cs, SoldierPose3D.cs, SharedCasts.cs
             smBodies.Clear(); smSeals.Clear(); mnViews.Clear();  // SummonerMoves.cs, MinionMoves.cs
             fangViews.Clear();  // TwinBladesLook.cs
             standVis.Clear();  // LastStandLook.cs
@@ -604,6 +605,7 @@ namespace Arena
                 EffectFeel(fx, me);
                 RockSee(fx, me);  // (a boss rocked back by a push: RockBackLook.cs)
                 HmSee(fx);  // (the Hemomancer's whole-body moves: Views/Models/HemoMoves.cs)
+                HcSee(fx);  // (Aeroaegis's storm: AeroaegisFxLook.cs)
                 SeeBlast(fx);  // (it throws bodies out from its middle: BodyBlows.cs)
                 if (fx.Kind == FxKind.Boom)
                     BoomFeel(fx, me, ref boomShake);
@@ -904,7 +906,7 @@ namespace Arena
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) || owner.Weapon.Id == WeaponId.TwinPistols ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
                 s.Bounced = owner != null && ShotBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
-                fromGun = fromGun && !s.Bounced;
+                fromGun = fromGun && !s.Bounced && !(owner.AegisT > 0f && b.Kind == Defs.ArcaneShot && b.Pos.DistanceTo(owner.Pos) > Game.AegisRadius * 0.7f);  // (nor off Aeroaegis's rim)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
                 if (fromGun)
                     SmShot(owner, b);  // (Views/Models/SummonerMoves.cs)
@@ -947,7 +949,9 @@ namespace Arena
             }
             s.Shown = ShotShown(b); s.Z = GunShotZ(b);
             s.Pos = b.Pos; s.Vel = b.Vel; s.Life = b.Life; s.Radius = b.Radius; s.Owner = b.Owner; s.Kind = b.Kind;
-            EmitFromShot(b, dt);  // smoke, embers, dust, drips (ShotLooks.cs)
+            s.Storm = HcShot(b);
+            if (!s.Storm)
+                EmitFromShot(b, dt);  // smoke, embers, dust, drips (ShotLooks.cs)
             s.Frame = juiceFrame;
         }
 
@@ -1115,7 +1119,7 @@ namespace Arena
         {
             if (SrDraws(s.Kind) && WhyGone(s.Pos, s.Vel, s.Life, s.Radius, s.Owner) != Ending.Blocked)
                 return;  // (caught, or flipped off: Views/Models/StarMoves.cs)
-            var c = ShotColor(s.Kind, s.Owner);
+            var c = s.Storm ? HcTeal : ShotColor(s.Kind, s.Owner);
             float r = Mathf.Max(2.5f, s.Radius);
             V2 dir = s.Vel.IsZero ? V2.FromAngle(0f) : s.Vel.Normalized();
             switch (WhyGone(s.Pos, s.Vel, s.Life, s.Radius, s.Owner))
@@ -1327,7 +1331,7 @@ namespace Arena
             }
             foreach (var s in seenShots.Values)
             {
-                if (s.N < 2)
+                if (s.N < 2 || s.Storm)
                     continue;
                 var c = s.Kind == Defs.ArcaneShot && ShotWeapon(s.Kind, s.Owner) == WeaponId.Nunchaku ? Game.NunWind : Defs.BulletColor(s.Kind);
                 V2 from = s.Shown;

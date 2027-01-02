@@ -74,6 +74,7 @@
 - `ChaliceOfLife.cs`, `Game/ChaliceOfLifeLook.cs`: the Healer Knight's fourth ultimate, Chalice of Life: `CastChalice`, `TickChalices`, `DrinkChalice` · suite `chalice`
 - `HolyLanceRain.cs`, `Game/HolyLanceRainLook.cs`: the Healer Knight's third ultimate, Holy Lance Rain: `CastLanceRain`, `TickLanceRain` · suite `lancerain`
 - `Aeroaegis.cs`: the Elementalist tank's Aeroaegis vortex
+- `Game/AeroaegisFxLook.cs`: Aeroaegis in the 3D view: the hurricane, its slabs, held enemies and whipped-back shots · Docs/AeroaegisRework.md
 - `Roar.cs`, `Game/Views/Models/IronLion.cs`: the Tank Soldier's Roar, Iron Lion: `CastRoar`, `TickRoars`/`RoarBlows` · Docs/RoarRework.md
 - `Barrier.cs`, `Tools/Preview/ShotBarrier.cs`: the Tank Soldier's Barrier; Payback: `BarrierHot`, `BarrierPress`, `BarrierGoesOff` · Docs/BarrierRework.md · suite `payback`
 - `Fortress.cs`: the Tank Soldier's Fortress dome

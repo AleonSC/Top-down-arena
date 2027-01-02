@@ -100,7 +100,7 @@
 - `Tools/Preview/ShotCardMock.cs`, `Tools/Preview/ShotCardPlain.cs`, `Tools/Preview/ShotCardBossA.cs`, `Tools/Preview/ShotCardBossB.cs`: MOCKUP: the 14 abilities found as upgrade cards reworked, two ways each, on `ShotHealMock.cs`'s stage · Docs/CardAbilityRework.md
 - `Tools/Preview/ShotExsMock.cs`, `Tools/Preview/exsmock.sh`: MOCKUP: the tank Hemomancer's Exsanguinate reworked two ways: the Red Whirlpool and the Gallows, and `today` · Docs/ExsanguinateRework.md
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: the tank Hemomancer's Sacrificial Ritual played by the game as a clip, and the look that wasn't picked · Docs/SacrificialRitualRework.md
-- `Tools/Preview/ShotAeroMock.cs`, `Tools/Preview/aeromock.sh`: MOCKUP: the Tank Elementalist's Aeroaegis reworked two ways: the stage, the Sky Serpent · Docs/AeroaegisRework.md
+- `Tools/Preview/ShotAero.cs`, `Tools/Preview/aeroclip.sh`: Aeroaegis as a clip through the real game · Docs/AeroaegisRework.md
 - `Tools/Preview/ShotRavagerMock.cs`, `Tools/Preview/ravagermock.sh`: MOCKUP: the DPS Hemomancer's Blood Ravager reworked two ways: the Blood Widow and the Scythe Seraph, and `today` · Docs/BloodRavagerRework.md
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP: the tank Hemomancer's Sacrificial Ritual with a new look two ways: the Crimson Reaper and the Heartless, and `today` · Docs/SacrificialRitualRework.md
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
