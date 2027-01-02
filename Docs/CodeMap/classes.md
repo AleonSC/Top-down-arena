@@ -35,6 +35,7 @@
 - `Game/Views/Models/WobblerMoves.cs`: the Decoy Dummy: putting it down, how each one sways, its model, the rings drawing enemies in, the bonks
 - `Game/Views/Models/RampartMoves.cs`: the Deployable Cover's moves and effects in the 3D view: the fist and the two palms, and `CvDraw`
 - `Game/Views/Models/BarrierPlates.cs`: the Tank Soldier's Barrier in the 3D view: eight steel plates, lit blue, gold, white by its heat, the light between them
+- `Game/Views/Models/AirCannonMoves.cs`: the Air Cannon held, charged and fired in the 3D view: its stances, the haul back and kick, the ring filling at the bell
 - `Game/Views/Models/UndertowModel.cs`: the Air Cannon's Undertow in the 3D view: how far it is up, the gun's vanes opening and its fan
 - `Game/Views/Models/BulwarkMoves.cs`: the Bulwark Barrier in the 3D view: the shield in the hand, planted, thrown or caught
 - `LastStand.cs`: the Tank Knight's Last Stand ultimate: plant, a crescent of nine plates that stops enemy bullets from the front while you take

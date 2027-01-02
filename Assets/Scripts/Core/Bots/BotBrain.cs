@@ -697,7 +697,7 @@ namespace Arena
 
         V2 ChooseMove(Player me, SkillParams sk, V2 anchor, float pref, Player stayNear, out float danger)
         {
-            float speed = me.Speed * SprintMult * (bowDraw >= 0f ? BowDrawSlow : 1f);
+            float speed = me.Speed * SprintMult * DrawSlow(me);
             float T = sk.Lookahead, step = T / sk.Steps;
             float hitR = me.Def.HitR;
             var ms = moveScene;

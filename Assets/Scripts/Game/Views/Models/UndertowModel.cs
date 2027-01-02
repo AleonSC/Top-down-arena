@@ -26,7 +26,7 @@ namespace Arena
             {
                 k.Seen = now;
                 k.On = Mathf.MoveTowards(k.On, p.RepelPull && !p.Downed ? 1f : 0f, dt / (p.RepelPull ? UnOpen : UnShut));
-                k.Turn = (k.Turn + dt * 26f * k.On) % MathX.Tau;
+                k.Turn = (k.Turn + dt * 26f * Mathf.Max(k.On, 0.8f * AcCharge(p))) % MathX.Tau;
             }
             return k;
         }
@@ -35,14 +35,14 @@ namespace Arena
 
         const int UnVanes = 8;
 
-        /// The bell's vanes and its fan, in the gun's own frame (GnSoldier): folded back along the bell, or open round the mouth.
-        void GnSuction(UnPull k, float t, Rgba hot)
+        /// The bell's vanes and its fan, in the gun's own frame (GnSoldier): folded back along the bell, or `open1` of the way open round the mouth (the suction, or a charge).
+        void GnSuction(UnPull k, float open1, float t, Rgba hot)
         {
-            float on = Mathf.SmoothStep(0f, 1f, k.On);
+            float on = Mathf.SmoothStep(0f, 1f, open1), flap = Mathf.SmoothStep(0f, 1f, k.On);  // (only the suction flaps them)
             wpHot = hot;
             for (int i = 0; i < UnVanes; i++)
             {
-                float a = MathX.Tau * (i + 0.5f) / UnVanes, open = Mathf.Lerp(213f, 38f, on) * MathX.Pi / 180f + 0.05f * on * Mathf.Sin(t * 43f + i * 2.4f);
+                float a = MathX.Tau * (i + 0.5f) / UnVanes, open = Mathf.Lerp(213f, 38f, on) * MathX.Pi / 180f + 0.02f * flap * Mathf.Sin(t * 43f + i * 2.4f);
                 Vector3 rad = gS * Mathf.Cos(a) + gU * Mathf.Sin(a);
                 float c = Mathf.Cos(open), s = Mathf.Sin(open);
                 GnSet("AirCannonVane", G(18f, 9.5f * Mathf.Cos(a), 2.2f + 9.5f * Mathf.Sin(a)), gF * c + rad * s, rad * c - gF * s, 1f);

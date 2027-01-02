@@ -706,7 +706,7 @@ static partial class Program
                 for (int f = 0; f < 60 * 6; f++)
                 {
                     a1.Pos = at; a2.Pos = side; a1.FrozenT = a2.FrozenT = 1f; me.Pos = from;
-                    host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = at });
+                    host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = id != WeaponId.AirCannon || f % 50 < 3, AimAt = at });  // the Air Cannon fires when let go
                     burned |= pass == 1 && (a1.PoolT > 0f || a2.PoolT > 0f);
                 }
                 dealt[pass] = (a1.MaxHp - a1.Hp) + (a2.MaxHp - a2.Hp);

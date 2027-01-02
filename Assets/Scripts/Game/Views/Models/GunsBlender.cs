@@ -75,11 +75,13 @@ namespace Arena
                     var suck = UndertowOf(p);  // (its Alt: the bell opens to an intake, UndertowModel.cs)
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * Mathf.Lerp(6f, 20f, suck.On));
                     var light = Hx(0x9dffcf).Mix(PullViolet, suck.On);
+                    float charge = AcCharge(p), open = Mathf.Max(suck.On, AcVanes(p));  // (and to its charge: AirCannonMoves.cs)
+                    light = light.Mix(MWhite, 0.45f * charge);
                     GnPut("AirCannon");
-                    GnSuction(suck, t, light.WithAlpha(1f));
-                    wpHot = light.Mix(MWhite, 0.4f * pulse).WithAlpha(1f);
+                    GnSuction(suck, open, t, light.WithAlpha(1f));
+                    wpHot = light.Mix(MWhite, Mathf.Max(0.4f * pulse, charge)).WithAlpha(1f);
                     GnPut("AirCannonGlow");
-                    glow = (0.8f + 0.3f * pulse) * (1f - 0.6f * suck.On); glowAt = G(15f, 0f, 2.2f); glowCol = light;
+                    glow = (0.8f + 0.3f * pulse + 1.1f * charge) * (1f - 0.6f * suck.On); glowAt = G(15f, 0f, 2.2f); glowCol = light;
                     break;
                 }
                 case WeaponId.Revolver:

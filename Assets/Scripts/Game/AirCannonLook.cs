@@ -17,7 +17,7 @@ namespace Arena
             float t = f * Game.RepulseFxTime;  // seconds since the shot
             if (Ef3D)
             {
-                DrawRepulseBlast3D(c, aim, reach, half, t, fx.Color);
+                DrawRepulseBlast3D(c, aim, reach, half, t, fx.Color, AcPower(fx));
                 return;
             }
             uint seed = (uint)((int)fx.Pos.X * 73856093 ^ (int)fx.Pos.Y * 19349663 ^ (int)(aim * 1000f) * 83492791) | 1u;
@@ -58,8 +58,8 @@ namespace Arena
         const float RepulseTall = 0.27f;  // the 3D blast's height over the gun, over how far out it is (~85 px tall at the end of its reach)
 
         /// The blast in the 3D view: a wall of air bursts out of the gun's bell and swells as it goes, its foot sweeping exactly the floor the cone hits,
-        /// two rings chasing it; behind it smoke rolls at every height, grit is torn off the floor and sparks fly up and drop.
-        void DrawRepulseBlast3D(V2 c, float aim, float reach, float half, float t, Rgba col)
+        /// two rings chasing it; behind it smoke rolls at every height, grit is torn off the floor and sparks fly up and drop. `power`: its charge (0 a tap, 1 full): more of everything, and it hangs longer.
+        void DrawRepulseBlast3D(V2 c, float aim, float reach, float half, float t, Rgba col, float power)
         {
             V2 dir = V2.FromAngle(aim), right = new V2(-dir.Y, dir.X);
             float along = 34f, across = 0f, gz = PvShotLift, near = 200f;
@@ -86,9 +86,10 @@ namespace Arena
             }
 
             // Smoke, thrown out at every height, swelling and rising as it thins.
-            for (int i = 0; i < 30; i++)
+            int smokes = 30 + (int)(22f * power), grits = 18 + (int)(16f * power), sparks = 22 + (int)(26f * power);
+            for (int i = 0; i < smokes; i++)
             {
-                float side = XorRand(ref seed) * 2f - 1f, up = XorRand(ref seed), sp = 0.45f + XorRand(ref seed) * 0.6f, born = XorRand(ref seed) * 0.07f, life = 0.36f + XorRand(ref seed) * 0.17f, size = XorRand(ref seed);
+                float side = XorRand(ref seed) * 2f - 1f, up = XorRand(ref seed), sp = 0.45f + XorRand(ref seed) * 0.6f, born = XorRand(ref seed) * 0.07f, life = 0.36f + 0.06f * power + XorRand(ref seed) * 0.17f, size = XorRand(ref seed);
                 float u = (t - born) / life;
                 if (i % few != 0 || u <= 0f || u >= 1f)
                     continue;
@@ -98,7 +99,7 @@ namespace Arena
             }
 
             // Grit torn off the floor as the wall passes over it.
-            for (int i = 0; i < 18; i++)
+            for (int i = 0; i < grits; i++)
             {
                 float a = aim + (XorRand(ref seed) * 2f - 1f) * half * 0.95f, far = 0.25f + 0.65f * XorRand(ref seed), hop = 14f + 26f * XorRand(ref seed), size = 2f + 2.4f * XorRand(ref seed), spin = XorRand(ref seed) * 6f;
                 float u = (t - 0.1f * far) / 0.4f;
@@ -112,18 +113,18 @@ namespace Arena
             }
 
             // The wall itself, and the rings after it.
-            float fade = 1f - Mathf.Clamp01((t - 0.09f) / 0.2f);
+            float fade = 1f - Mathf.Clamp01((t - 0.09f - 0.04f * power) / 0.2f);
             if (fade > 0f)
                 RepulseWall(c, off, aim, half, RepulseOut(t, along, reach), gz, col, pale, fade);
-            for (int k = 1; k <= 2; k++)
+            for (int k = 1; k <= (power > 0.5f ? 4 : 2); k++)
             {
                 float s = t - 0.045f * k, on = 1f - Mathf.Clamp01((s - 0.03f) / 0.16f);
                 if (s > 0f && on > 0f)
-                    RepulseRing(c, off, aim, half * 0.92f, RepulseOut(s, along, reach * (1f - 0.17f * k)), gz, 3.4f - 0.7f * k, col.Mix(Rgba.White, 0.35f).WithAlpha((0.75f - 0.2f * k) * on));
+                    RepulseRing(c, off, aim, half * 0.92f, RepulseOut(s, along, reach * (1f - 0.17f * k)), gz, Mathf.Max(1f, 3.4f - 0.7f * k) * (1f + 0.5f * power), col.Mix(Rgba.White, 0.35f).WithAlpha(Mathf.Max(0.15f, 0.75f - 0.2f * k) * on));
             }
 
             // Sparks: out of the bell every way the cone goes, up and down too, falling as they die.
-            for (int i = 0; i < 22; i++)
+            for (int i = 0; i < sparks; i++)
             {
                 float a = aim + (XorRand(ref seed) * 2f - 1f) * half, climb = XorRand(ref seed) * 1.2f - 0.2f, sp = 0.5f + XorRand(ref seed) * 0.5f, life = 0.2f + XorRand(ref seed) * 0.17f;
                 float u = t / life, v = u - 0.16f;
