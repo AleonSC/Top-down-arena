@@ -312,7 +312,13 @@ static partial class Program
                                 devourerHealed = true;
                         }
                         else
+                        {
                             hungryHp = -1f;
+                            // Hungry is its third turn and only its first phase has it: whether the bots had cut it past that phase by then was luck (on
+                            // main too, Jan 2027), so it can't leave the phase until it has been seen to heal from their shots.
+                            if (hb != null && !devourerHealed)
+                                hb.Hp = Math.Max(hb.Hp, hb.MaxHp * 0.9f);
+                        }
                         break;
                     }
                     case EnemyType.Eclipse:
