@@ -1,6 +1,6 @@
 # One-cell rooms, one kind of mystery door
 
-Status: **step 1 built** (owner Jan 2, 2027; no protocol bump: nothing new on the wire). Steps 2 and 3 wait for the owner. Replaces the sizes and tiers of
+Status: **step 1 built** (owner Jan 2, 2027; no protocol bump: nothing new on the wire). Step 2 is mocked up; step 3 waits for the owner. Replaces the sizes and tiers of
 [`MysteryDoors.md`](MysteryDoors.md) and the shapes of [`SurpriseRooms.md`](SurpriseRooms.md). Builds on [`BuffRooms.md`](BuffRooms.md).
 
 ## Why
@@ -21,7 +21,9 @@ One size and one door is less to learn, less to draw, and a map's 12 cells read 
 ## Steps
 
 1. **One-cell rooms, one door** (built, below).
-2. The owner draws 6-8 one-cell rooms, each with its own contents.
+2. 6-8 one-cell rooms, each with its own contents. **Mocked up, waiting for the owner's picks** (Jan 2): eight drafts in `Docs/CellDrafts/one-cell-rooms.txt`, not in the game:
+   Crossfire, Lighthouse, Moat, Crusher, Checkerboard, Barracks, Strongroom, Mortar Nest. Preview one: `ROOMDRAFTS=<that file, full path> ROOMPIECE=Moat ROOMSTAND=300,540
+   NOHUD=1 NOOFFER=1 EXPANDMAP=2 VIEW=3d,28 ZOOM=0.72 shot.sh x hud 3`; their floor plans: `Tools/CellEdits/sheet.sh <file>`.
 3. Play it, then delete what's switched off: the door tiers, the 2-4 cell gift rooms, and the Cell Editor's TIER tabs, whole-room canvas and bigger shapes.
 
 ## Built (step 1)
