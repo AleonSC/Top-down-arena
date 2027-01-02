@@ -301,7 +301,7 @@ namespace Arena
                     CastBloodWall(p, cap);  // BloodWall.cs
                     return true;
                 case AbilityId.Exsanguinate:
-                    CastExsanguinate(p, cap, blood);  // Exsanguinate.cs: the whips hook, the yank lands later
+                    CastExsanguinate(p, cap, blood);  // Exsanguinate.cs: the limbs seize them, the drain and the slam come later
                     return true;
                 case AbilityId.BloodGift:
                     CastBloodGift(p, cap, pw, blood);  // BloodGift.cs

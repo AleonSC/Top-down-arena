@@ -167,12 +167,14 @@ namespace Arena
             Set(Sfx.ClotCrystalsMelt, Finish(Mix(Tremolo(Tone(0.5f, Osc.Sine, 1500f, 700f, 0.15f, attack: 0.01f, decay: 1.6f), 11f, 0.6f),
                 HmSlurp(0.5f, 160f, 80f, 0.25f), Delay(HmDrops(0.04f, 3, 0.3f), 0.15f)), 0.35f), 0.3f);
 
-            // --- Exsanguinate: the barbed whips cracking out and hooking (then the line creaking taut); the drain as they land.
-            Set(Sfx.ExsanguinateLash, Finish(Mix(HmCrack(0.5f), Delay(HmCrack(0.4f), 0.07f), Delay(HmCrack(0.35f), 0.15f),
-                Delay(HmStagger(4, 0.2f, i => Tone(0.03f, Osc.Square, 1800f + 200f * i, 1400f, 0.06f, lowpass: 0.5f, attack: 0.0005f, decay: 3f)), 0.3f),
-                Delay(Tremolo(Tone(0.5f, Osc.Saw, 72f, 55f, 0.2f, lowpass: 0.1f, attack: 0.1f, decay: 1f), 24f, 0.6f), 0.35f)), 0.6f), 0.1f);
-            Set(Sfx.ExsanguinateDrain, Finish(Mix(Reverse(HmGush(0.35f, 300f, 1000f, 0.35f, 12f)), Delay(HmSplat(0.5f, 110f), 0.33f), Delay(HmThump(65f, 0.5f), 0.33f),
-                Delay(HmSlurp(0.3f, 140f, 90f, 0.25f), 0.38f)), 0.55f), 0.1f);
+            // --- Exsanguinate: limbs of blood bursting out of the back, cracking out and winding tight; everyone wrung out, creaking, running down; the slam.
+            Set(Sfx.ExsanguinateLash, Finish(Mix(Reverse(HmGush(0.3f, 200f, 900f, 0.3f, 12f)), Delay(HmThump(70f, 0.45f), 0.29f), Delay(HmSplat(0.5f, 120f), 0.29f),
+                Delay(HmCrack(0.45f), 0.31f), Delay(HmCrack(0.38f), 0.36f), Delay(HmCrack(0.33f), 0.41f), Delay(HmSlurp(0.35f, 90f, 210f, 0.35f, 16f), 0.46f),
+                Delay(HmAir(0.3f, 400f, 1500f, 0.22f), 0.48f)), 0.6f), 0.1f);
+            Set(Sfx.ExsanguinateDrain, Finish(Mix(HmGush(0.42f, 900f, 350f, 0.35f, 14f), HmSlurp(0.35f, 210f, 90f, 0.3f, 20f), Delay(HmDrops(0.06f, 9, 0.35f), 0.05f),
+                Tremolo(Tone(0.35f, Osc.Saw, 62f, 84f, 0.18f, lowpass: 0.1f, attack: 0.05f, decay: 1f), 26f, 0.6f)), 0.5f), 0.1f);
+            Set(Sfx.ExsanguinateSlam, Finish(Mix(HmThump(48f, 0.75f), Tone(0.1f, Osc.Triangle, 900f, 200f, 0.3f, noise: 0.9f, lowpass: 0.6f, attack: 0.001f, decay: 2.8f), HmSplat(0.6f, 90f),
+                HmGush(0.45f, 1000f, 250f, 0.35f, 11f), Delay(HmThump(62f, 0.35f), 0.07f), Delay(HmDrops(0.05f, 8, 0.45f), 0.15f)), 0.65f), 0.1f);
 
             // --- Martyr: a heart restarting under a rising choir (revive); a ring of beads and a hum (ward); the ward breaking.
             Set(Sfx.MartyrRevive, Finish(Mix(HmChoir(1.1f, 0.1f, 220f, 277f, 330f), Reverse(HmAir(0.4f, 400f, 1500f, 0.15f, 0.3f)),

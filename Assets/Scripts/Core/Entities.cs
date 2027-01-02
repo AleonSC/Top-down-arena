@@ -744,6 +744,7 @@ namespace Arena
         Explode,
         ExsanguinateDrain,
         ExsanguinateLash,
+        ExsanguinateSlam,
         EyeCast,
         EyeHum,
         EyeRelease,
@@ -2293,10 +2294,11 @@ namespace Arena
         public float IceT, IceMult = 1f;    // Blood Freeze: seconds left of its ice, and the damage multiplier while it lasts (host; BloodFreeze.cs)
         public int IceBy;                   // host: who froze it (its death while frozen heals them, FreezeKill)
         public float GraspT;                // Leech Tendrils: held, can't move or shoot (host)
-        public int ReelBy;                  // host: Exsanguinate: the Hemomancer reeling it in (0: nobody; Exsanguinate.cs)
-        public float ReelT, ReelHeal, ReelDmg;  // host: seconds into its reel (negative while staggered), and what it drains when it lands
-        public V2 ReelFrom;                 // host: where it was hooked
-        public bool ReelCap;                // host: the cast was mastered (it lands slowed)
+        public int ReelBy;                  // host: Exsanguinate: the Hemomancer whose limb has hold of it (0: nobody; Exsanguinate.cs)
+        public float ReelT, ReelHeal, ReelDmg;  // host: seconds since that cast, and what it drains
+        public V2 ReelFrom;                 // host: where it was seized
+        public float ReelPlace;             // host: its place round the caster (ExsPlace; 0: it can't be lifted)
+        public bool ReelCap, ReelDrained;   // host: the cast was mastered (the drain slows it); it has been drained
         public float CageT;                 // host: held where it stands (can't move or shoot; tests pin enemies with it, PvP turns it into a stun)
         public float BoneMarkT;             // host: marked by a Bone Guard hit for this long (its skeletons go for it and hit it harder; BoneGuard.cs)
         public bool BoneMarked;             // replicated, for drawing the rune

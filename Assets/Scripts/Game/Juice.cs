@@ -522,6 +522,7 @@ namespace Arena
             NeedleTick();  // the Acupuncture Needles in bodies (Views/Models/NeedleMoves.cs)
             SwarmTick();  // the Needle Swarm's needles (Views/Models/SwarmMoves.cs)
             OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
+            ExsTick();  // where Exsanguinate has everybody, and its blows (ExsanguinateLook.cs)
             LtTick();  // where the Leech Tendrils have everybody, and their blows (Views/Models/LeechMoves.cs)
             EmTick();  // your own Embolus Spears' blows, each once (EmbolusLook.cs)
             ZpTick();  // where each Living Bolt's ball is, and your own strikes (Views/Models/BallLightning.cs)
@@ -708,19 +709,6 @@ namespace Arena
                 ShLanded(fx);  // your own Storm Hammer landing (Views/Models/StormMoves.cs)
             if (fx.Kind == FxKind.KatanaCut && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(fx.Color.A > 0.75f ? 0.08f : 0f);  // a Katana kill nearby (KatanaLook.cs)
-            if (fx.Kind == FxKind.Exsanguinate && fx.Pos2.X < 0f && me != null)  // Exsanguinate's Barbed Lash (ExsanguinateLook.cs)
-            {
-                bool mine = (int)fx.Pos2.Y == game.MyId;
-                if (fx.Pos2.X < -1.5f && mine)
-                {
-                    Hold(0.07f);  // your yank lands: a hit-stop and a hard kick
-                    Shake(0.32f);
-                }
-                else if (fx.Pos2.X < -1.5f && me.Pos.DistanceTo(fx.Pos) < 900f)
-                    Shake(0.12f);
-                else if (mine)
-                    Shake(0.1f);  // the whips crack out
-            }
             if (fx.Kind == FxKind.DeathLotus && fx.Pos2.X < 0f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(0.3f);  // the cast: one kick that dies away over the cuts (DeathLotusLook.cs)
             if (fx.Kind == FxKind.ThugSlam && trauma < 0.4f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
