@@ -1400,6 +1400,8 @@ namespace Arena
                     case PDust:  // a soft-edged puff that swells as it fades
                     {
                         float r = p.Size * (1.8f - 0.8f * f);
+                        if (DustDisc(p.Pos, r * 1.25f, p.Col.WithAlpha(0.42f * f)))
+                            break;
                         var mid = p.Col.WithAlpha(0.3f * f);
                         FanGradient(p.Pos, r * 0.6f, p.Col.WithAlpha(0.42f * f), mid, 14);
                         BfBand(p.Pos, r * 0.6f, r * 1.25f, mid, p.Col.WithAlpha(0f), 14);  // (BloodFreezeLook.cs)
@@ -1448,6 +1450,16 @@ namespace Arena
             EfEnd();
             if (Pv3D && pvMode != 0)
                 PvFloor();
+        }
+
+        /// A puff of dust as one square the graphics card rounds and fades (a shove off 24 enemies throws up over a hundred). False: draw it as triangles.
+        bool DustDisc(V2 c, float r, Rgba col)
+        {
+            bool ball = EfDiscBegin(c, r, col);
+            SetColor(col);
+            bool done = PvDisc(c, r, 0.48f, 0.714f);  // (0.6 of 1.25 out: 0.3 of its 0.42)
+            EfCardEnd(ball);
+            return done;
         }
 
         /// The additive pass: halos that add light. Called between two GL batches with the additive material set.

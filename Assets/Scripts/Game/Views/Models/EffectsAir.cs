@@ -20,6 +20,7 @@ namespace Arena
         const float EfHand = 17f;        // px: the height hands and blades swing at
         const float EfSmall = 15f;       // a circle or a ring up to this big is a ball or a hoop facing you
         const float EfFaceMost = 72f;    // a soft disc up to this big faces you; bigger ones are light on the floor
+        const float EfThin = 2.2f;       // px: a stroke under this is too thin for its two halves to tell apart
         const float EfSliceDeep = 20f;   // px of depth to a slice
 
         struct EfShape
@@ -281,7 +282,8 @@ namespace Arena
         static Vector3 EfV(V2 p, float z) => new Vector3(p.X, p.Y, z);
 
         /// A round bar from `a` to `b` (arena x, y; z up), `wa` and `wb` thick at its ends, facing the camera: its upper half lighter.
-        void EfBar(Vector3 a, Vector3 b, float wa, float wb, Rgba ca, Rgba cb)
+        /// `soft`: shaded straight across from its lighter side to its darker one, for half the corners (the light round a bolt's core).
+        void EfBar(Vector3 a, Vector3 b, float wa, float wb, Rgba ca, Rgba cb, bool soft = false)
         {
             float len = (b - a).magnitude;
             if (len < 0.05f)
@@ -297,12 +299,13 @@ namespace Arena
                 Vector3 p = Vector3.Lerp(pa, pb, u), q = Vector3.Lerp(pa, pb, v);
                 Vector3 hp = up * (Mathf.Lerp(wa, wb, u) * 0.5f), hq = up * (Mathf.Lerp(wa, wb, v) * 0.5f);
                 Rgba cp = ca.Mix(cb, u).WithAlpha(ca.A + (cb.A - ca.A) * u), cq = ca.Mix(cb, v).WithAlpha(ca.A + (cb.A - ca.A) * v);
-                EfStroke(p, q, hp, hq, cp, cq);
+                EfStroke(p, q, hp, hq, cp, cq, soft);
             }
         }
 
         /// A piece of a bar in the camera's space, `hp` and `hq` across it at its ends: two halves, the one toward the light lighter.
-        void EfStroke(Vector3 p, Vector3 q, Vector3 hp, Vector3 hq, Rgba cp, Rgba cq)
+        /// A thin one (EfThin) or a `soft` one is a single piece, as light on the whole.
+        void EfStroke(Vector3 p, Vector3 q, Vector3 hp, Vector3 hq, Rgba cp, Rgba cq, bool soft = false)
         {
             if (pvGlowNow || cp.A + cq.A < 0.5f)
             {
@@ -311,6 +314,12 @@ namespace Arena
                 return;
             }
             float kp = EfTurned(hp), kq = EfTurned(hq);
+            if (soft || Mathf.Max(hp.sqrMagnitude, hq.sqrMagnitude) < EfThin * EfThin * 0.25f)
+            {
+                kp *= 0.5f; kq *= 0.5f;
+                EfQuadCam(p + hp, q + hq, q - hq, p - hp, EfInk(EfSide(cp, kp)), EfInk(EfSide(cq, kq)), EfInk(EfSide(cq, -kq)), EfInk(EfSide(cp, -kp)));
+                return;
+            }
             Color am = EfInk(cp), bm = EfInk(cq);
             EfQuadCam(p + hp, q + hq, q, p, EfInk(EfSide(cp, kp)), EfInk(EfSide(cq, kq)), bm, am);
             EfQuadCam(p, q, q - hq, p - hp, am, bm, EfInk(EfSide(cq, -kq)), EfInk(EfSide(cp, -kp)));

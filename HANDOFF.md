@@ -462,7 +462,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   corners and draws a frame) and each model read on the way with that frame's ms. Use it, not the vertex trace, to compare two commits.
 - **Cost of one weapon, ability or enemy:** `COSTAUDIT=0/1,FrostLance,a:Blizzard,e:Shade COSTSECS=3 mono shot.exe x 7 1 1 hud` in `Tools/Preview/out`
   (`ShotAudit.cs`), against the same 24 enemies with nothing used (`idle`); no ids: all of them, `<shard>/<shards>` to split the work; `COSTFOES=1`: 24
-  of each enemy; `COSTN=<n>` how many, `COSTZOOM=<zoom>`, `COSTREC=<name>` each one's last frame as `<name>-<job>.gpu` for `gpu.py`, to compare two commits' looks. What it costs is mostly the corners it sends: about 0.13 ms a thousand in the preview tools.
+  of each enemy; `COSTN=<n>` how many, `COSTZOOM=<zoom>`, `COSTREC=<name>` each one's last frame as `<name>-<job>.gpu` for `gpu.py`, to compare two commits' looks; `COSTALT=10`: a weapon's Alt alone, pressed every 10 s, with a line for each moment after the press (which part of it lags). What it costs is mostly the corners it sends: about 0.13 ms a thousand in the preview tools.
 - **UI cost:** `UIPERF=200 Tools/Preview/shot.sh <name> <hud|pause|menu|lobby> 7 4 2` (`ShotPerf.cs`) runs that screen's own
   frame 200 times (OnPostRender, OnGUI's Repaint, the lobby's loadout preview) with the stubs recording nothing (`GUI.Quiet`)
   and prints each part's ms and garbage a frame. Text drawn every frame: numbers through `NumText.Of`, keys made once.
