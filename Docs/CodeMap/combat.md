@@ -31,7 +31,7 @@
 - `Totality.cs`: the Eclipse's Totality ability
 - `BonePrison.cs`: the Lich's Bone Prison ability
 - `Lifeline.cs`: the Healer Soldier's Lifeline ultimate
-- `FrostNova.cs`: the Tank Elementalist's Frost Nova
+- `IceArmor.cs`: the Tank Elementalist's Ice Armor: what the ice soaks, chilling whoever hits you up close, its burst · Docs/IceArmor.md
 - `HealingRain.cs`: the Healer Elementalist's Healing Rain
 - `FlameWall.cs`, `Game/FlameWallLook.cs`: the Tank Elementalist's Flame Wall, Firebreak: a real wall of fire · Docs/FlameWallRework.md
 - `BurningGround.cs`, `Game/BurningGroundLook.cs`: burning ground: Meteor's embers, the Incendiary, Hellfire; a low ring of fire

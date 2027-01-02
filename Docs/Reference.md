@@ -220,7 +220,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
 | Aeroaegis | Tank | 1st, choice 1 | 11 s | - | Lasts 4.5 s and reflects bullets for double damage. | A wind vortex wraps a player: enemies can't enter and bullets reflect back. |
-| Frost Nova | Tank | 1st, choice 2 | 12 s | - | Also erases enemy bullets around you. | Freeze every enemy near you and damage them. |
+| Ice Armor | Tank | 1st, choice 2 | 12 s | - | Ends in a burst of icicles that hurts and chills enemies. | Grow ice that soaks damage and chills whoever hits you up close. |
 | Flame Wall | Tank | 1st, choice 3 | 14 s | - | Enemies it sets on fire are slowed 40%. | Raise a tall wall of fire in front of you that burns up bullets and sets enemies who cross it on fire. |
 | Glacial Tomb | Tank | ultimate | 75 s | - | Enemies stay frozen for 6 s and bosses take 500. | Erase every enemy bullet and freeze every enemy. |
 | Lightning Rod | Tank | ultimate | 70 s | - | Lasts 8 s and each bolt arcs to 3 enemies. | You draw every enemy while taking much less damage, and lightning strikes whoever hits you. |

@@ -31,11 +31,11 @@ for x,y,a,b in((12,11.6,10.4,3.6),(12,18.6,9.6,2.8)): p.add(arc(x,y,a,180,360,1.
 p.add(poly((8.6,9),(15.4,9),(18.4,22.6),(5.6,22.6)),'violet'); p.add(poly((12,1),(17,6.6),(16,12),(8,12),(7,6.6)),'violet',mid=2.5); p.add(ell(12,8,2.6,2.6),'coal',flat=0,sep=False); p.px('gold',4,(10,7),(13,7))
 p.add(arc(12,11.6,10.1,-12,168,1,3,ry=3.6),'teal',mid=3); p.add(arc(12,18.6,9.8,-6,172,1.2,2.8,ry=2.8),'teal',mid=3)
 P['Aeroaegis']=p
-# Frost Nova: spikes of ice bursting out all round from a white flash
+# Ice Armor: a mage's hooded body in a coat of ice, icicles standing off its back and shoulders all round
 p=Pic()
-for a in range(45,360,90): p.add(shard(*pol(12,12,1.5,a),a,10,4.4),'ice',mid=1.6)
-for a in range(0,360,90): p.add(shard(*pol(12,12,1,a),a,10.4,5),'ice',mid=2.5)
-p.add(star(12,12,4.6,2.2,8),'ice',flat=4); p.px('ice',3,(6,2),(21,6),(17,21),(2,17)); P['Frost Nova']=p
+for a,l in((-168,9.4),(-146,11),(-122,10.4),(-98,9.2),(-82,9.2),(-58,10.4),(-34,11),(-12,9.4)): p.add(shard(*pol(12,14,2,a),a,l,3.4),'ice',mid=1.6)
+p.add(poly((7.4,12),(16.6,12),(19.6,22.6),(4.4,22.6)),'ice',mid=2.5); p.add(poly((12,4.4),(16.4,9),(15.4,14),(8.6,14),(7.6,9)),'violet',mid=2.5)
+p.add(ell(12,10.4,2.4,2.4),'coal',flat=0,sep=False); p.px('ice',4,(10,10),(13,10)); p.ln('ice',3,(9,16),(11.6,18.4)); p.ln('ice',3,(11.6,18.4),(10.4,21)); p.ln('ice',3,(15,15.6),(13.6,19)); P['Ice Armor']=p
 # Flame Wall: a row of flames shoulder to shoulder
 p=Pic(); flames(p,((4.4,21,6.6,15,-.6),(9.4,21,6.8,18.6,.8),(14.6,21,6.8,16,-.9),(19.6,21,6.4,19,.6)),((1,1),(2,.78),(3,.52),(4,.24))); p.add(rect(1,20,22,2.4,.8),'coal',mid=2.8); P['Flame Wall']=p
 # Healing Rain: a big green drop with a white cross, rain falling round it

@@ -126,3 +126,4 @@
 - `Tools/Blender/thunderrod.py`: Lightning Rod's copper rod and the ball in its crown
 - `Tools/Blender/rod_looks.py`: MOCKUP: the Lightning Rod look that wasn't picked
 - `Tools/Preview/ShotRodMock.cs`, `Tools/Preview/rodmock.sh`: Lightning Rod as a clip, and the look that wasn't picked · Docs/LightningRodRework.md
+- `Tools/Blender/ice_armor.py`: Ice Armor's ice, worn on the body

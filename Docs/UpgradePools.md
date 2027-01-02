@@ -91,7 +91,7 @@ and a sim check that the number changes. They go in the class's own list (`Game.
 | Ability | Card | Effect (per stack) |
 |---|---|---|
 | Aeroaegis | Eye of the Storm | The vortex lasts 1.5 s longer and reflected bullets hit 50% harder |
-| Frost Nova | Permafrost | Freezes 1 s longer and reaches 30% farther |
+| Ice Armor | Permafrost | Soaks 40 more damage and lasts 2 s longer |
 | Flame Wall | Inferno | It stands 2 s longer and burns 50% hotter |
 | Healing Rain | Monsoon | The rain is 40% wider and heals 40% more |
 | Gust Gate | Jet Stream | The ring lasts 3 s longer and its speed boost 1 s longer |

@@ -58,7 +58,7 @@ cast-FlameWall|cast|Flame Wall|1.2|1.6
 cast-FlashFire|cast|Flash Fire|1.2|1.6
 cast-Flood|cast|Flood|0.15|1.6
 cast-ForcePact|cast|Force Pact|1.2|1.6
-cast-FrostNova|cast|Frost Nova|0.5|1.6
+cast-IceArmor|cast|Ice Armor|0.5|1.6
 cast-GaleWall|cast|Gale Wall|0.15|1.6
 cast-GolemWall|cast|Golem Wall|0.15|1.6
 cast-GrandSigil|cast|Grand Sigil|0.15,0.5,1.2|1.6

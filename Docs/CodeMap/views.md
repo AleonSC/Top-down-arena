@@ -179,6 +179,7 @@
 - `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view: from `EfBegin` to `EfEnd` what a look draws stands up · Docs/Views.md
 - `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands and how high its particles fly
 - `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, low rims
+- `Game/Views/Models/IceArmorLook.cs`: Ice Armor in the 3D view: the ice worn on the body, icicles snapping off, its bar · Docs/IceArmor.md
 - `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor and the block round a frozen enemy
 - `Game/Views/Models/EffectsStatus.cs`: the elemental statuses on an enemy in the 3D view: fire, frost, ice, water, bolts, stone, light round its body
 - `Game/Views/Models/EffectsThrown.cs`: loose solid things in the 3D view's effects: a rock, a kunai
@@ -261,3 +262,4 @@
 - `Game/Views/FirstPerson/FirstPersonThreats.cs`: first-person awareness round the crosshair: chevrons toward enemies out of view and enemy shots coming at you
 - `Game/Views/FirstPerson/FirstPersonWeapon.cs`: the first-person view's weapon: a gun, sword or staff built from shaded boxes in camera space, with walk bob
 - `Game/Views/Models/Thunderhead.cs`: Lightning Rod in the 3D view: the copper rods, the strikes and the thundercloud · Docs/LightningRodRework.md
+- `Game/Views/Models/DeployTurret3D.cs`: the Deployable Turret in the 3D view: its gunner, muzzle stars, tracers, brass, smoke, steam, its wreck

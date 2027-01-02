@@ -11,7 +11,7 @@ cells, traps, doors) · `Run` (modes, shops, gadgets, upgrades) · `Net` · `Sav
 
 ## Finding a file
 
-**Grep, don't read:** `grep -rn "FrostNova" Docs/CodeMap`. The task table below is the other way in. Open a whole part only when you need its whole system.
+**Grep, don't read:** `grep -rn "IceArmor" Docs/CodeMap`. The task table below is the other way in. Open a whole part only when you need its whole system.
 
 | Part (`Docs/CodeMap/`) | What's in it |
 |---|---|
@@ -39,7 +39,7 @@ Old long notes, not maintained: `Docs/Reference/CodemapFull.md`, `Docs/CodeNotes
 |---|---|
 | Add or change a weapon (or its numbers) | the file named after it (`IceShards.cs`: its entry `IceShardsDef`, numbers, code); listed in its class's file; shared: `Weapons.cs`, `Combat.cs`, look in `ShotLooks.cs`/`WorldShots.cs` |
 | Make an attack hit things (area, lane, cone) | `FoeQuery.cs` (`FoesInCircle`, `FoesInBox`, `FoesInCone`, `AllFoes`), `Combat.cs` (`HurtEnemy`), Docs/Targeting.md |
-| Add or change an ability or ultimate (or its numbers) | the file named after it (`FrostNova.cs`: its entry `FrostNovaDef`, numbers, `CastFrostNova`); listed in its class's file (or `Ultimates.cs`, `LateLoot.cs`...); registry in `Upgrades.cs`; feedback in `AbilityLooks.cs` |
+| Add or change an ability or ultimate (or its numbers) | the file named after it (`IceArmor.cs`: its entry `IceArmorDef`, numbers, `CastIceArmor`); listed in its class's file (or `Ultimates.cs`, `LateLoot.cs`...); registry in `Upgrades.cs`; feedback in `AbilityLooks.cs` |
 | Add or change a buff room (or its numbers) | `RoomCards.cs` (its card), `BuffRooms.cs` (its numbers and effect), `Tools/CardArt/pics_rooms.py` (picture), `Game/Views/Models/RoomMachines.cs` (machine), Docs/BuffRooms.md |
 | Add a new class | `HANDOFF.md` "Adding a class", `Defs.cs` (`Kit` enum, at the end), `Classes.cs`, `ClassLooks.cs`, `Docs/ClassTemplate` |
 | Tune damage, health, wave numbers | `Balance.cs` (general numbers; its header says where a weapon's, ability's or boss's live), `Difficulty.cs`, `Docs/UpgradeBalance.md`, `Docs/WeaponDamageAudit.md` (weapons) |

@@ -247,7 +247,7 @@ namespace Arena
             cereViews.Clear();  // CeremonialArmorLook.cs
             cwHeat.Clear(); cwHeatSeen.Clear();  // ConduitWebLook.cs
             decoyGhost.Clear();  // DecoyDummyLook.cs
-            dtVis.Clear();  // DeployTurretLook.cs
+            dtVis.Clear(); ClearDeployTurret3D();  // DeployTurretLook.cs, Views/Models/DeployTurret3D.cs
             fangTrails.Clear();  // DragonFangLook.cs
             kunaiThrown.Clear(); kunaiLastId.Clear();
             decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
