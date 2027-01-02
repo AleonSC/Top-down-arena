@@ -315,7 +315,7 @@ namespace Arena
                 float u = (float)i / joints, k = i == joints ? 0f : jag;
                 Vector3 q = Vector3.Lerp(a, b, u) + x * (k * EfNoise(seed + i * 7)) + y * (k * EfNoise(seed + i * 13 + 5));
                 EfSolidAt(new V2((p.x + q.x) * 0.5f, (p.y + q.y) * 0.5f));
-                EfBar(p, q, width * 2.6f, width * 2.6f, glow, glow);
+                EfBar(p, q, width * 2.6f, width * 2.6f, glow, glow, true);
                 EfBar(p, q, width, width, core, core);
                 EfSolidDone();
                 p = q;
