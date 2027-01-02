@@ -90,7 +90,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Flood | Tank | effect | - |
 | Glacial Tomb (ult) | Tank | effect | - |
 | Ice Armor | Tank | new | `IceArmor` |
-| Lightning Rod (ult) | Tank | effect | - |
+| Lightning Rod (ult) | Tank | its own (`Docs/LightningRodRework.md`) | `ThunderRod` |
 | Stone Colossus (ult) | Tank | built in code | `StoneColossus` |
 | Vortex (ult) | Tank | effect | - |
 | Conduit Web (ult) | Healer | effect | - |

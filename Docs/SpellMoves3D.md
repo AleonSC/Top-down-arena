@@ -45,7 +45,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Eye of Calm | 0 / 2 | 31 / 27 | 16°, 5° | 8 | 6 | 720° |
 | Flame Wall | 0 / 0 | 0 / 35 | 24°, 40° | 8 |  |  |
 | Flash Fire | 0 / 2 | 28 / 23 | 30°, 8° | 10 |  |  |
-| Flood | 0 / 0 | 0 / 39 | 34°, 4° | 10 |  |  |
+| Flood (before its rework) | 0 / 0 | 0 / 39 | 34°, 4° | 10 |  |  |
 | Gale Wall | 0 / 2 | 23 / 23 | 20°, 8° | 8 |  |  |
 | Glacial Tomb | 0 / 0 | 0 / 48 | 34°, 4° | 9 | 7 |  |
 | Gust Gate | 0 / 2 | 21 / 22 | 18°, 20° | 5 |  |  |
@@ -86,9 +86,11 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Storm Hammer | reworked since: a clip for each throw and the slam (`StormHammerRework.md`) |
 | Aeroaegis, Water Ward, Eye of Calm | spins on the spot, once, once and twice |
 | Ice Armor | curled in tight, then thrown open as the ice breaks out (`IceArmor.md`) |
-| Flood, Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
+| Flood | reworked since: a leap, both fists driven into the floor, then the water hauled up out of it (`FloodRework.md`) |
+| Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
 | Flame Wall, Gust Gate | drawn with the left hand: a line along the floor, a ring in the air |
-| Healing Rain, Lumen Ward, Sanctum, Static Bubble, Lightning Rod | arms to the sky |
+| Healing Rain, Lumen Ward, Sanctum, Static Bubble | arms to the sky |
+| Lightning Rod | both fists driven at the floor, then hauled up to the sky with its rods (`LightningRodRework.md`) |
 | Meteor, Bullet Rain | reached for and dragged down out of the sky (Meteor: held up over the head for as long as the key is) |
 | Blizzard, Vortex | a breath drawn back over the shoulder, then both palms thrown out and leant into for as long as it blows; wound between the hands and let go |
 | Tsunami, Gale Wall | heaved up from behind; swept up from both sides |
@@ -101,7 +103,7 @@ the floor, arcs, rising motes. **Reduced effects** keeps the moves and drops the
 ## Changing one
 
 - `Game/Views/Models/SpellClips.cs`: a move is a line of poses in time (the letters are explained at its top), in the Katana's own form (`KtClip`, [`KatanaMoves3D.md`](KatanaMoves3D.md)).
-  The hit of a move sits at the moment the game does it: Stonespear's slam at 0.3 s, Living Bolt's ball at 0.5 s.
+  The hit of a move sits at the moment the game does it: Stonespear's slam and Flood's fists at 0.3 s, Living Bolt's ball at 0.5 s.
 - `Game/Views/Models/SpellMoves.cs` plays them from what every screen already has (effects, shots, held Fire), so nothing is sent and nothing in the game waits for them.
 - A new weapon needs a line in `CmCarries` and a case in `CmWatch`; a new ability only a line in `CmCasts`.
 - `Tools/Preview/cast.sh look a:Meteor Fireball:tap` shows them; `CASTSTAT=1` gives the numbers above.

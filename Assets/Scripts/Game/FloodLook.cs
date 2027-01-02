@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Flood (the Tank Elementalist's 4th choice, Core/Flood.cs), look B "Breaker" of Docs/Mockups/flood.html. Everything is drawn
+    /// Flood (the Tank Elementalist's 4th choice, Core/Flood.cs): its sounds, and its look outside the 3D view (there: FloodSpringLook.cs). Everything is drawn
     /// from the replicated zone (`ZoneKind.Flood`: Pos, Radius, T, Duration) and the enemies' positions, so it costs nothing on the network:
     ///   the surge: as the water spreads (Game.FloodGrow s) a white foam crest crashes outward with a cyan band behind it and spray;
     ///   the pool: translucent water, deeper in the middle, with an uneven, churning edge;
@@ -42,9 +42,11 @@ namespace Arena
                 bool mine = z.Owner == game.MyId;
                 float quiet = mine ? 0f : game.QuietAt(z.Pos);
                 float next;
+                if (Game.FloodAge(z) < Game.FloodLead)
+                    continue;  // (the fists haven't landed)
                 if (!floodNext.TryGetValue(z.Id, out next))
                 {
-                    if (Game.FloodAge(z) < 0.5f)  // (a pool already there when you arrive just laps)
+                    if (Game.FloodAge(z) < Game.FloodLead + 0.5f)  // (a pool already there when you arrive just laps)
                         sounds?.Play(new SoundCue { Sfx = Sfx.FloodCast, Ally = !mine, Quiet = quiet }, now);
                     floodNext[z.Id] = now + FloodLapEvery;
                     continue;
@@ -81,12 +83,19 @@ namespace Arena
         /// The pool, on the floor under everyone (DrawZone).
         void DrawFlood(Zone z, float t)
         {
-            float reach = Game.FloodReach(z), age = Game.FloodAge(z), fade = FloodFade(z);
+            if (In3D && fxOn)
+            {
+                WsFloor(z);
+                return;
+            }
+            float reach = Game.FloodReach(z), age = Game.FloodAge(z) - Game.FloodLead, fade = FloodFade(z);
+            if (age < 0f)
+                return;
             if (!fxOn)
             {
                 Circle(z.Pos, reach, FloodMid.WithAlpha(0.3f), 40);
                 Arc(z.Pos, reach, 2f, FloodEdge.WithAlpha(0.7f), 48);
-                float life = Game.FloodLife(z);
+                float life = Game.FloodLife(z) - Game.FloodLead;
                 IndClock(z.Pos, reach + 4f, 2.5f, FloodEdge.WithAlpha(0.8f), MathX.Clamp01(1f - age / Mathf.Max(0.01f, life)), 48);
                 return;
             }

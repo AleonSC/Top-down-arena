@@ -352,6 +352,8 @@ namespace Arena
             }
             if (CrpFx(fx))
                 return;  // (Sacrificial Ritual's: Views/Models/CrimsonReaper.cs)
+            if (ThdFx(fx))
+                return;  // (Lightning Rod's cast: Views/Models/Thunderhead.cs)
             if (HgRing(fx))
                 return;  // (a Blood Totem planted: HeartgripLook.cs)
             if (IsLifelinePlain(fx))
