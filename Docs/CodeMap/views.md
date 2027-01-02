@@ -18,7 +18,7 @@
 - `Game/Views/Arena/ArenaKit.cs`: a boss's own arena look in the 3D view: which boss has one, its sheet and its relief, putting its pieces in the frame · Docs/Views.md
 - `Game/Views/Arena/ArenaPits.cs`: a boss's own masonry down the pits' walls in the 3D view: `ArTheme.Shaft`, `ShaftLow`/`ShaftHigh`, `ShaftTint`, `ShaftAt`
 - `Game/Views/Arena/ArenaLay.cs`: laying a look by rule along the map's walls and lighting it
-- `Game/Views/Arena/ArenaKeep.cs`: laying a changed map again only near the change; the rest keeps its pieces, light and place on the card (`ArLayUnit`, `ArKeepFrom`)
+- `Game/Views/Arena/ArenaKeep.cs`: laying a changed map again only near the change, a few stretches a frame; the rest keeps its pieces and light (`ArLayOn`, `ArLayUnit`, `ArKeepFrom`)
 - `Game/Views/Arena/ArenaStill.cs`: the laid walls and floor **kept on the graphics card**: `ArStillHas`, `ArFloorRun`/`ArFloorPart`, `ArLightAhead`, `ArStillRun` · Docs/ViewGpu.md
 - `Game/Views/Arena/ArenaShade.cs`: a look's shadows: down its walls what hangs on them, their cornices and the walls that stand out throw, its crates' on the floor
 - `Game/Views/Arena/CellblockArena.cs`: the Warden's look, Cellblock; preview `GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1 ZOOM=1.5 CAMAT=800,440 shot.sh x hud 1 1 3`

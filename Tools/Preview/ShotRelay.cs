@@ -1,6 +1,6 @@
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // RELAY=<theme's boss,...|all>: the themed arena laid again as the map grows, shrinks and has walls cut (ArenaLay.cs, ArenaKeep.cs): each change's frame timed, and what was
-// laid in part held against all of it laid anew: every piece, its light, its place on the card. relay.sh runs it. RELAYROOMS=<n> pieces round the core (default 4).
+// laid in part held against all of it laid anew: every piece, its light, its place on the card. relay.sh runs it. RELAYROOMS=<n> pieces round the core (default 4). LIGHTQUADS=<n>: another budget for the light a frame works out (ArLitNow).
 static partial class Shot {
   static void RelayCheck() {
     string env = Environment.GetEnvironmentVariable("RELAY");
@@ -29,11 +29,12 @@ static partial class Shot {
       for (int s = 0; s < steps.Count; s++) {
         g.Expanded.Clear(); g.Expanded.AddRange(steps[s]); typeof(Game).GetField("expWorld", f2).SetValue(g, null);
         var me = g.Me; if (me != null) me.Pos = me.Disp = new V2(steps[s][steps[s].Count - 1].X + 200f, steps[s][steps[s].Count - 1].Y + 200f);
+        if (s % 3 == 2) { g.Expanded.Clear(); g.Expanded.AddRange(steps[(s + 2) % steps.Count]); frame(); frame(); g.Expanded.Clear(); g.Expanded.AddRange(steps[s]); typeof(Game).GetField("expWorld", f2).SetValue(g, null); }  // (another change on its way: that laying is dropped)
         object warm = g.CurrentWorld, plan = g.ActiveLayout;  // (the sim's part, out of the time)
         var was = new HashSet<object>(((IEnumerable)get("arPieces")).Cast<object>());
         double ms = frame(); if (s > 0) { worst = Math.Max(worst, ms); sum += ms; n++; }
+        for (int i = 0; i < 24; i++) { double m2 = frame(); if (s > 0) worst = Math.Max(worst, m2); }
         foreach (object p in (IEnumerable)get("arPieces")) { all++; if (was.Contains(p)) kept++; }
-        for (int i = 0; i < 24; i++) { double m2 = frame(); if (s > 0 && i < 3) worst = Math.Max(worst, m2); }
         string card = RelayCard(get); if (card != null && why == null) why = "step " + s + " on the card: " + card;
         var part = RelayAll(get, light); var slabs = RelaySlabs; F("arLaid").SetValue(app, null); frame(); var whole = RelayAll(get, light);
         foreach (var k in RelaySlabs) if (why == null && slabs.TryGetValue(k.Key, out string had) && !RelaySame(had, k.Value)) why = "step " + s + " slab\n    part  " + had + "\n    whole " + k.Value;
@@ -78,7 +79,7 @@ static partial class Shot {
   }
   static Dictionary<object, string> RelaySlabs;  // the floor's, those in the picture
 
-  static readonly HashSet<string> RelaySkip = new HashSet<string> { "Lit", "Still", "StillFrom", "StillTo", "StillSent", "StillTris", "StillWires", "StillLight", "StillEnd", "StillLow", "StillHigh", "LitNow", "LightNow", "LightAt", "Bare" };
+  static readonly HashSet<string> RelaySkip = new HashSet<string> { "Lit", "Draft", "Still", "StillFrom", "StillTo", "StillSent", "StillTris", "StillWires", "StillLight", "StillEnd", "StillLow", "StillHigh", "LitNow", "LightNow", "LightAt", "Bare" };
   static string RelayText(object o) { var sb = new System.Text.StringBuilder(); RelayText(o, sb); return sb.ToString(); }
   static void RelayText(object o, System.Text.StringBuilder to) {
     if (o == null) to.Append('-');

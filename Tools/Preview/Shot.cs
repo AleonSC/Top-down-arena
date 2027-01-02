@@ -142,6 +142,8 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("VIEW") == null && Environment.GetEnvironmentVariable("FPV") == null && Array.IndexOf(MenuModes, mode) < 0) Environment.SetEnvironmentVariable("VIEW", "3d");
   }
   static void Main(string[] args) {
+    if (Array.TrueForAll(new[] { "RELAY", "PERFRUN", "PERFBUILD" }, v => Environment.GetEnvironmentVariable(v) == null)) ArenaApp.ArLightQuads = int.MaxValue;  // (a still: lit at once; the lag tools as the game does)
+    if (Environment.GetEnvironmentVariable("LIGHTQUADS") != null) ArenaApp.ArLightQuads = int.Parse(Environment.GetEnvironmentVariable("LIGHTQUADS"));
     if (Environment.GetEnvironmentVariable("RANDOM") == null) Game.SeedForTests(1);  // the same rolls every run, so uishots.sh -r can compare pixels (RANDOM=1: as random as the game)
     Expansion.RoomKitsOn = Environment.GetEnvironmentVariable("ROOMKITS") != null;  // ROOMKITS=1: the retired room kits back on (KITS, KITTOAST and KITSPENT need it)
     PickView(args.Length > 4 ? args[4] : "hud");

@@ -23,6 +23,110 @@ namespace Arena
         readonly List<long> arGone = new List<long>();
         bool arKeep;  // this laying keeps what it can
 
+        // A laying on its way: a few stretches a frame, into lists of its own (the themes lay into arPieces and the rest, so they change places with these while it's at
+        // it: ArLaySwap). Till it's done the arena is drawn as it was, then all of the new one at once, so no wall is ever half there.
+        const int ArLayPieces = 400;  // new pieces a frame
+        bool arLaying;
+        int arLayAt;  // how far: the runs, then the tops, then the pillars
+        List<PvRect> nextBoxes = new List<PvRect>(), nextFloors = new List<PvRect>();
+        List<Solid> nextRounds = new List<Solid>();
+        List<ArPiece> nextPieces = new List<ArPiece>(), nextPaint = new List<ArPiece>(), nextOutside = new List<ArPiece>();
+        List<ArLamp> nextLamps = new List<ArLamp>();
+        Dictionary<long, List<PvRect>> nextWallsNear = new Dictionary<long, List<PvRect>>();
+        SolidUnion nextUnion;
+
+        static void ArSwap<T>(ref T a, ref T b)
+        {
+            T t = a;
+            a = b;
+            b = t;
+        }
+
+        void ArLaySwap()
+        {
+            ArSwap(ref arBoxes, ref nextBoxes); ArSwap(ref arFloors, ref nextFloors); ArSwap(ref arRounds, ref nextRounds);
+            ArSwap(ref arPieces, ref nextPieces); ArSwap(ref arPaint, ref nextPaint); ArSwap(ref arOutside, ref nextOutside); ArSwap(ref arLamps, ref nextLamps);
+            ArSwap(ref arWallsNear, ref nextWallsNear); ArSwap(ref arUnion, ref nextUnion);
+        }
+
+        /// A laying for what stands there now: what changed, and its walls joined up. None of it laid yet.
+        void ArLayBegin()
+        {
+            if (arLaid != arNow)
+            {
+                arLit.Clear();
+                arLitIn = null;
+            }
+            var middle = new V2((arFloorsNow[0].X0 + arFloorsNow[0].X1) * 0.5f, (arFloorsNow[0].Y0 + arFloorsNow[0].Y1) * 0.5f);
+            float wide = (arFloorsNow[0].X1 - arFloorsNow[0].X0) * 0.5f;
+            arLampsWere.Clear(); arLampsWere.AddRange(arLamps);
+            ArKeepFrom(arLaid == arNow && arLaidGpu == pvGpu && !ArPlain && arNow.Middle.X == middle.X && arNow.Middle.Y == middle.Y && arNow.Wide == wide);  // (what's not near a change stays)
+            arNow.Middle = middle;
+            arNow.Wide = wide;
+            arLaying = true;
+            arLayAt = 0;
+            ArLaySwap();
+            arBoxes.Clear(); arBoxes.AddRange(pvBoxes);
+            arFloors.Clear(); arFloors.AddRange(arFloorsNow);
+            arRounds.Clear(); arRounds.AddRange(arRoundsAre);
+            arPieces.Clear(); arPaint.Clear(); arOutside.Clear(); arLamps.Clear();
+            var solids = new List<Solid>(pvBoxes.Count);
+            foreach (var r in pvBoxes)
+                solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
+            arUnion = SolidUnion.Build(solids);
+            ArWallsBySquare();
+            ArLaySwap();
+        }
+
+        /// Lays on, till about so many new pieces; the last of them, and it takes the old arena's place.
+        void ArLayOn(int most)
+        {
+            ArLaySwap();
+            if (ArPlain)
+                ArLayPlain();  // (ArenaCrash.cs)
+            else
+            {
+                float[] g = arUnion.Edges, f = arUnion.Fills;
+                int runs = g.Length / 4, tops = runs + f.Length / 4, all = tops + arRounds.Count;
+                for (; arLayAt < all && most > 0; arLayAt++)
+                {
+                    int i = arLayAt < runs ? arLayAt * 4 : (arLayAt - runs) * 4;
+                    if (arLayAt < runs)
+                        most -= ArLayUnit(ArUnitKind.Run, g[i], g[i + 1], g[i + 2], g[i + 3]);
+                    else if (arLayAt < tops)
+                        most -= ArLayUnit(ArUnitKind.Top, f[i], f[i + 1], f[i] + f[i + 2], f[i + 1] + f[i + 3]);
+                    else
+                        most -= ArLayUnit(ArUnitKind.Round, arRounds[arLayAt - tops].Pos.X, arRounds[arLayAt - tops].Pos.Y, arRounds[arLayAt - tops].R, 0f);
+                }
+                if (arLayAt < all)
+                {
+                    ArLaySwap();
+                    return;
+                }
+                arNow.DressFloor(this);
+            }
+            arLaying = false;
+            arLaid = arNow;
+            arLaidGpu = pvGpu;
+            arLays++;
+            arCrates.Clear();
+            if (!arKeep)
+                arLightLeft = int.MaxValue;  // (all of it is new: one long frame anyway)
+            ArKeepSlabs();
+            if (!ArPlain)
+                ArStaleLight();
+            ArKeepLight();
+        }
+
+        /// A laying nobody needs any more: what's drawn stays what the next one goes by.
+        void ArLayDrop()
+        {
+            if (!arLaying)
+                return;
+            arLaying = false;
+            ArSwap(ref arUnits, ref arUnitsWere);
+        }
+
         /// Boxes filed by square, ArLampCell wide, to ask whether one of them is somewhere.
         sealed class ArNear
         {
@@ -70,25 +174,30 @@ namespace Arena
             if (game.ActivePits != null)
                 foreach (var s in game.ActivePits)
                     arPitsNow.Add(new PvRect(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH));
-            foreach (var s in arRounds)
+            foreach (var s in arRoundsAre)
                 arRoundsNow.Add(new PvRect(s.Pos.X - s.R, s.Pos.Y - s.R, s.Pos.X + s.R, s.Pos.Y + s.R));
             ArChanges(arBoxes, pvBoxes, true);
             ArChanges(arRoundsWere, arRoundsNow, true);
             ArChanges(arFloors, arFloorsNow, false);
             ArChanges(arPits, arPitsNow, false);
-            arPits.Clear(); arPits.AddRange(arPitsNow);
-            arRoundsWere.Clear(); arRoundsWere.AddRange(arRoundsNow);
-            var units = arUnitsWere;
-            arUnitsWere = arUnits;
-            arUnits = units;  // (not a swap by tuple: Mono's mcs, the preview tools' compiler, gets one of fields wrong)
+            ArSwap(ref arUnits, ref arUnitsWere);  // (not by tuple: Mono's mcs, the preview tools' compiler, gets one of fields wrong)
             arUnits.Clear();
             arPiecesWere.Clear(); arPaintWere.Clear();
             if (!same)
+                return;
+            arPiecesWere.AddRange(arPieces); arPaintWere.AddRange(arPaint);
+        }
+
+        /// Once it's laid: the slabs near a change forgotten (also those laid while it was on its way, by the walls before it).
+        void ArKeepSlabs()
+        {
+            arPits.Clear(); arPits.AddRange(arPitsNow);
+            arRoundsWere.Clear(); arRoundsWere.AddRange(arRoundsNow);
+            if (!arKeep)
             {
                 arSlabs.Clear();
                 return;
             }
-            arPiecesWere.AddRange(arPieces); arPaintWere.AddRange(arPaint);
             arGone.Clear();
             foreach (var kv in arSlabs)
             {
@@ -124,12 +233,13 @@ namespace Arena
                 }
         }
 
-        /// Lays a stretch of wall (its two ends), a top (its box) or a pillar (its middle and radius), or keeps what it laid last time.
-        void ArLayUnit(ArUnitKind kind, float a, float b, float c, float d)
+        /// Lays a stretch of wall (its two ends), a top (its box) or a pillar (its middle and radius), or keeps what it laid last time. How many pieces are new.
+        int ArLayUnit(ArUnitKind kind, float a, float b, float c, float d)
         {
             var key = (kind, a, b, c, d);
             var unit = new ArUnit { Piece = arPieces.Count, Paint = arPaint.Count, Lamp = arLamps.Count };
-            if (arKeep && arUnitsWere.TryGetValue(key, out var was) && !ArUnitTouched(kind, a, b, c, d))
+            bool keep = arKeep & arUnitsWere.TryGetValue(key, out var was) && !ArUnitTouched(kind, a, b, c, d);
+            if (keep)
             {
                 for (int i = 0; i < was.Pieces; i++) arPieces.Add(arPiecesWere[was.Piece + i]);
                 for (int i = 0; i < was.Paints; i++) arPaint.Add(arPaintWere[was.Paint + i]);
@@ -143,6 +253,7 @@ namespace Arena
                 ArLayRound(new V2(a, b), c);
             unit.Pieces = arPieces.Count - unit.Piece; unit.Paints = arPaint.Count - unit.Paint; unit.Lamps = arLamps.Count - unit.Lamp;
             arUnits[key] = unit;
+            return keep ? 0 : unit.Pieces;
         }
 
         bool ArUnitTouched(ArUnitKind kind, float a, float b, float c, float d)
@@ -187,6 +298,7 @@ namespace Arena
             if (arStale.In(x0, y0, x1, y1))
             {
                 p.Lit = false;
+                p.Draft = true;  // (the light it had does for the few frames it waits: ArLitNow)
                 p.Still = 0;
             }
             return p.Still == 0 ? 0 : p.StillSent - p.StillFrom;
