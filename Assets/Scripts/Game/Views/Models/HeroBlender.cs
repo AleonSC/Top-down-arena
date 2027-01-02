@@ -212,7 +212,9 @@ namespace Arena
             // the shoulders, the arms to its hands (kept for a weapon that brings its own arms: WeaponBlender.cs)
             body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
             body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = DrawnFrame;
+            body.Hips = hips; body.Head = head; body.Lean = lean; body.Wide = wd;
             pvJoin = p.Id + 1 + msGhost * 100000;
+            HaFree(body, arms && !plate && figFree, ref rh, ref lh);  // (out of its own body: HeroArms.cs)
             CmPalms(p);  // (its hands open: SpellMoves.cs)
             WpFists(p);
             for (int s = 1; s >= -1; s -= 2)
@@ -222,7 +224,7 @@ namespace Arena
                 if (plate)
                     h = WpReach(sh, h, (h - sh).normalized);
                 if (arms)
-                    BmHeroArm(s, sh, h, s > 0 ? heroRodR : heroRodL, thick);
+                    BmHeroArm(s, body, h, s > 0 ? heroRodR : heroRodL);
                 if (!pads)
                     continue;
                 var pad = HeroSide(chest.Turn(V3(0f, s * 6f * wd, 33f), 0f, 0f, -s * 0.4f * shrug, V3(0f, 0f, 1.4f * shrug)), s);
@@ -291,8 +293,12 @@ namespace Arena
             var b = WpBodyOf(p.Id);
             CmPalms(p);
             WpFists(p);
-            BmHeroArm(1, b.R, rh, heroRodR, b.Thick, true);
-            BmHeroArm(-1, b.L, lh, heroRodL, b.Thick, true);
+            if (b.Free)
+            {
+                rh += b.GoR; lh += b.GoL;
+            }
+            BmHeroArm(1, b, rh, heroRodR, true);
+            BmHeroArm(-1, b, lh, heroRodL, true);
             return true;
         }
 
@@ -331,25 +337,35 @@ namespace Arena
             BmDraw(bmM.Part(group, bmLv), 1f, 0f);
         }
 
+        /// (Tools/Preview/ShotArms.cs: each arm as it is drawn: its side, the body, its shoulder, elbow and wrist, and where its hand is closed round what runs which way.)
+        internal static System.Action<int, WpBody, Vector3, Vector3, Vector3, Vector3, Vector3> BmArmed;
+
         /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod` (or open there: heroOpenR, heroOpenL): `s` 1 its right, -1 its left.
-        void BmHeroArm(int s, Vector3 sh, Vector3 at, Vector3 rod, float thick, bool fistOnly = false)
+        void BmHeroArm(int s, WpBody b, Vector3 at, Vector3 rod, bool fistOnly = false)
         {
-            Vector3 d = at - sh;
+            float thick = b.Thick;
+            Vector3 sh = s > 0 ? b.R : b.L, d = at - sh;
             if (d.magnitude > 28f)
                 at = sh + d.normalized * 28f;
             d = d.normalized;
-            Vector3 across = d - rod * Vector3.Dot(d, rod) + V3(0f, -s * 0.18f, -0.18f);  // (the way the fist points: the arm's, square to what it holds)
-            across = (across - rod * Vector3.Dot(across, rod)).normalized;
+            Vector3 wrist = HaWrist(s, sh, at, rod, thick, out Vector3 across);
             float open = s > 0 ? heroOpenR : heroOpenL;
             bool palm = open > -0.5f && bmM.Has("palm");  // (an open hand: SpellMoves.cs)
             Vector3 back = Vector3.zero;
             if (palm)
+            {
                 CmOpen(open, d, s, out across, out back);
-            Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : V3(-0.7f, s * 0.55f, -0.9f);
+                wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick);
+            }
+            Vector3 bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : V3(-0.7f, s * 0.55f, -0.9f);
             float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
+            if (!fistOnly)
+                bend = HaElbow(s, b, sh, wrist, half, bend, msGhost == 0);
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
             if (!fistOnly)
             {
+                if (BmArmed != null && msGhost == 0)
+                    BmArmed(s, b, sh, joint, wrist, at, rod);
                 Vector3 fold = up * Vector3.Dot(end, up) - end;  // (away from the forearm: the elbow's side)
                 BmPlace(sh, up, fold.sqrMagnitude > 0.01f ? fold.normalized : (bend - up * Vector3.Dot(bend, up)).normalized);
                 if (s < 0)

@@ -352,6 +352,7 @@ namespace Arena
             mU = unit * MsHeroU;
             heroRodR = KtWay(v[KtBlade], v[KtBlade + 1]); heroRodL = KtWay(v[TmBlade], v[TmBlade + 1]); heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero;
             sdOn = false; sdMoveNow = null;
+            HaGun(body, 0f, ref rh, ref lh);  // (nor in its own body: HeroArms.cs)
             MsHero(p, Mathf.Min((int)p.Role, 2), rh, lh, true, true, t);
             heroRodL = heroRodR = Vector3.right;
             mU = unit * M3Scale;

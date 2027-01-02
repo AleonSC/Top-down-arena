@@ -58,7 +58,7 @@ namespace Arena
         }
 
         /// A part of a figure turned about a joint: takes a place in the model, as it stands, to where the pose has it.
-        struct BmBone
+        internal struct BmBone
         {
             public Vector3 O, X, Y, Z;
 

@@ -35,6 +35,8 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
   Colours: `CrtStyle` is the one palette; `ColorX` has `WithAlpha`/`ScaleAlpha`/`ToColor`.
 - **Session title:** `set_session_title` twice only, a short task name at the start, e.g. "Lancer class (working)", and
   "(done)" at the end. Tag the session by system (`set_session_tags`). Archive only after asking through `AskUserQuestion`.
+- **Reworking a weapon, move or cast in 3D:** keep its hands, arms and weapon out of the player's own body, and no elbow snapping over in a frame:
+  `Tools/Preview/arms.sh <WeaponId>` (`Docs/BlenderModels.md`, "Arms and the body").
 - **Reworking an Arcanist or Engineer weapon:** balance its damage too, unasked: `Docs/WeaponDamageAudit.md`, "Balancing a reworked weapon".
 - No to-do file. The owner tries every change in Unity: never ask or remind them to, in reports or elsewhere.
 - **Screenshots:** before/after PNG from `Tools/Preview` (`SendUserFile`) only for big visual changes (a new or reworked
