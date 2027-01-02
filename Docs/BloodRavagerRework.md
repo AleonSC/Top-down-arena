@@ -10,6 +10,8 @@ Kept: 9 s (12 s mastered), 1.8 times your speed, the trample, a lash a click (20
 | `widow` | Blood Widow | a giant spider of blood and bone heaves up out of a pool, you in it to the waist; it bites what it runs over; at the end it curls up and bursts | a leg rears up and runs the enemy through |
 | `scythes` | Scythe Seraph | eight scythe limbs tear out of your spine, spread like wings, then stab down and lift you 70 px; at the end they fold round you and the blades fly apart | a wide slash, then a stab from above, in turn |
 
+Pick page: https://claude.ai/artifact/MTu3YQz6pmiRBnbgPG3N34 (picks in its `db`, collection `picks`)
+
 Clips: `Tools/Preview/ravagermock.sh 2 widow scythes today` (`ShotRavagerMock.cs`; preview only), played by the game's rules: the cast, the hits and their times are real. Models: `Tools/Blender/ravager_looks.py`.
 
 ## To settle when one is built
