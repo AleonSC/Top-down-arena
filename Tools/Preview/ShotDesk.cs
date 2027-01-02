@@ -2,7 +2,7 @@
 // writes it down (parts, places, materials, the textures drawn into) for desk3d.py, which draws it with the game's own shaders.
 //   DESK=3d Tools/Preview/shot.sh <name> who     DESK=3d,open the carousel out · 3d,hue the LED picker · 3d,load,<s> / 3d,eject,<s> a disk on its way
 //   DESKHUE=<0-1> the LEDs' colour   DESKMOUSE=<x>,<y> your pointer (0-1, from the bottom left)   DESKCLICK=1 its button held
-//   DESKPLAIN=1 the desk built in code   DESKKEY=<legend> that key pointed at   DESKAGE=<s> since it first showed (the camera easing in)
+//   DESKPLAIN=1 the desk built in code   DESKKEY=<legend> that key pointed at   DESKDISKS=<n> that many profiles   DESKAGE=<s> since it first showed (the camera easing in)
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Reflection; using System.Text; using UnityEngine; using Arena;
 
 partial class Shot {
@@ -45,6 +45,9 @@ partial class Shot {
         var keys = (System.Collections.IList)DeskField("deskKeys").GetValue(app);
         for (int k = 0; k < keys.Count; k++) if ((string)keys[k].GetType().GetField("legend").GetValue(keys[k]) == env("DESKKEY")) DeskField("deskHover").SetValue(app, k);
       }
+      var who = (System.Collections.IList)DeskField("whoList").GetValue(app);
+      while (env("DESKDISKS") != null && who.Count > int.Parse(env("DESKDISKS"))) who.RemoveAt(who.Count - 1);
+      while (env("DESKDISKS") != null && who.Count > 0 && who.Count < int.Parse(env("DESKDISKS"))) who.Add(who[who.Count % 3]);
       DeskCall("TickDesk");
       if (i < 2 || i == 59) {  // (a disk shows once its face is drawn, so twice)
         Event.current = new Event { type = EventType.Repaint, mousePosition = new Vector2(-1000f, -1000f) };

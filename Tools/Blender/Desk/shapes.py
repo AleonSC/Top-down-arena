@@ -12,7 +12,7 @@ EYE = np.array(POS0)
 END = np.array([0, GY, F + .12 - GH / 2 / TV])                          # where the zoom into the glass ends
 EYES = [EYE + [x, y, 0] for x in (-.45, 0, .45) for y in (-.25, .25)] + [EYE * .4 + END * .6, EYE * .15 + END * .85, END, EYE * 1.55]
 FLAT = ('Stitches', 'Grille', 'Stripe', 'Top vents', 'Seam', 'Ladder', 'Screw', 'Knob mark', 'Power light', 'Read light', 'Ready light', 'Drive power', 'Key light', 'Under strip', 'Mouse stripe',
-        'Desk face', 'Keyboard board', 'Slot lip', 'Light pipe', 'Drive dark', 'Lip light')
+        'Desk face', 'Keyboard board', 'Slot lip', 'Light pipe', 'Drive dark', 'Lip light', 'Rack stripe', 'Rack text', 'Rack rim', 'Port text')
 
 
 def grab(o, deps):
@@ -83,7 +83,7 @@ def lead(v):
 KEYS = json.load(open(T('keys.json')))
 G = lambda g, *skip: [o for o in OB if o['group'] == g and not (skip and n(o, *skip))]
 put('stand', G('stand'))
-put('things', G('monitor') + G('drive') + [o for o in G('keyboard') if n(o, 'Lead')] + G('extras', 'Rack side', 'Rack back', 'Rack front'))
+put('things', G('monitor') + G('drive') + [o for o in G('keyboard') if n(o, 'Lead')] + G('extras'))
 put('keyboard', [o for o in G('keyboard', 'Lead') if 'key' not in o])
 for o in OB:
     if 'key' in o:
@@ -92,8 +92,6 @@ for o in OB:
 put('mouse', G('mouse', 'Mouse lead', 'Mouse left'), full)
 put('button', [o for o in G('mouse') if n(o, 'Mouse left')], full)
 put('lead', [o for o in G('mouse') if n(o, 'Mouse lead')], lead)
-put('panes', [o for o in G('extras') if n(o, 'Rack side', 'Rack back')])
-put('front', [o for o in G('extras') if n(o, 'Rack front')])
 put('glass', G('glass'))
 # the servers' lights: middle, half size, which (0 LED colour, 1 green, 2 amber)
 spots = []
