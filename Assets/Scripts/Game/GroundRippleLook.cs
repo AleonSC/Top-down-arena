@@ -279,11 +279,17 @@ namespace Arena
                     float x0 = x * GrCell, y0 = y * GrCell, z = lifts ? GrLift(u, w) : 0f;
                     int bx = Mathf.FloorToInt(x / (float)GrLine), by = Mathf.FloorToInt(y / (float)GrLine);
                     bool on = Hash01(bx * 73 + by * 419 + beat * 13, 5) < 0.24f;
-                    GrRect(x0, y0, GrCell, GrCell, z, (on ? lit : dark).WithAlpha(0.97f * fade));
-                    if (x == bx * GrLine) GrRect(x0, y0, 1.3f, GrCell, z, ink.WithAlpha(0.42f * fade));
-                    if (y == by * GrLine) GrRect(x0, y0, GrCell, 1.3f, z, ink.WithAlpha(0.42f * fade));
-                    if (u > 0.72f && !calm)  // the front lights up as it comes
-                        GrRect(x0, y0, GrCell, GrCell, z, ink.Mix(Rgba.White, 0.3f).WithAlpha(0.55f * fade * (u - 0.72f) / 0.28f));
+                    Rgba tile = (on ? lit : dark).WithAlpha(0.97f * fade), line = ink.WithAlpha(0.42f * fade);
+                    if (u > 0.72f && !calm)  // the front lights up as it comes (mixed in here: no square of its own over each)
+                    {
+                        Rgba hot = ink.Mix(Rgba.White, 0.3f);
+                        float k = 0.55f * fade * (u - 0.72f) / 0.28f;
+                        tile = GrOver(tile, hot, k);
+                        line = line.Mix(hot, k).WithAlpha(line.A);
+                    }
+                    GrRect(x0, y0, GrCell, GrCell, z, tile);
+                    if (x == bx * GrLine) GrRect(x0, y0, 1.3f, GrCell, z, line);
+                    if (y == by * GrLine) GrRect(x0, y0, GrCell, 1.3f, z, line);
 
                     // Its edges, where it ends.
                     var edge = ink.WithAlpha(0.85f * fade);
@@ -298,12 +304,25 @@ namespace Arena
                     if (!lifts || z - low < 0.4f)
                         continue;
                     V2 p = new V2(x0, y0 + GrCell), q = new V2(x0 + GrCell, y0 + GrCell);
+                    float rim = (v < 0f ? 0.9f : 0.5f) * fade;
+                    if (z - low <= 1.4f)  // (no higher than its lit rim: one piece)
+                    {
+                        PvWallQuad(p, q, low, z, GrOver(side.WithAlpha(fade), ink, rim).ToColor());
+                        continue;
+                    }
                     PvWallQuad(p, q, low, z, side.WithAlpha(fade).ToColor());
                     if (z - low > 4f)
                         PvWallQuad(p, q, z - 3.6f, z - 2.4f, fringe.WithAlpha(0.5f * fade).ToColor());
-                    PvWallQuad(p, q, Mathf.Max(low, z - 1.4f), z, ink.WithAlpha((v < 0f ? 0.9f : 0.5f) * fade).ToColor());
+                    PvWallQuad(p, q, z - 1.4f, z, ink.WithAlpha(rim).ToColor());
                 }
             }
+        }
+
+        /// `top`, `a` strong, laid over `under`: the one colour that looks the same.
+        static Rgba GrOver(Rgba under, Rgba top, float a)
+        {
+            float all = a + under.A * (1f - a);
+            return under.Mix(top, all <= 0f ? 0f : a / all).WithAlpha(all);
         }
 
         /// GrAt for a square of the floor; none over a pit or a trap.

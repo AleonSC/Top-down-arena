@@ -272,17 +272,18 @@ namespace Arena
             int hop = Mathf.FloorToInt(t * (fxReduced ? 3f : 11f)) * 31 + id;
             Rgba c = wet ? ShortColor : ElVolt;
             float z = pvAloft;
+            int joints = elFew ? 4 : 6;
             if (floor)
                 ElPool(p, r * 2.6f, c, (0.45f + (fxReduced ? 0f : 0.2f * Mathf.Abs(EfNoise(hop)))) * k);
             for (int i = 0, m = ElN(wet ? 7 : 5); i < m; i++)  // over the body
             {
                 float a = MathX.Pi * EfNoise(hop + i * 17), b = a + 1.6f + 0.6f * EfNoise(hop + i * 5), u = (i + 0.5f) / m;
-                EfBolt(EfV(p + V2.FromAngle(a) * (r * 0.95f), z + H * (0.1f + 0.75f * u)), EfV(p + V2.FromAngle(b) * (r * 0.95f), z + H * (0.3f + 0.7f * u)), 1.5f, r * 0.24f, c.WithAlpha(0.4f * k), Rgba.White.WithAlpha(k), hop + i, 6);
+                EfBolt(EfV(p + V2.FromAngle(a) * (r * 0.95f), z + H * (0.1f + 0.75f * u)), EfV(p + V2.FromAngle(b) * (r * 0.95f), z + H * (0.3f + 0.7f * u)), 1.5f, r * 0.24f, c.WithAlpha(0.4f * k), Rgba.White.WithAlpha(k), hop + i, joints);
             }
             for (int i = 0, m = floor ? ElN(wet ? 5 : 3) : 0; i < m; i++)  // to the floor
             {
                 V2 d = V2.FromAngle(MathX.Pi * EfNoise(hop + i * 41 + 3)), f = p + d * (r * (wet ? 1.62f : 1.95f));
-                EfBolt(EfV(p + d * (r * 0.6f), H * 0.6f), EfV(f, 1f), 1.6f, r * 0.22f, c.WithAlpha(0.45f * k), Rgba.White.WithAlpha(k), hop + i * 7, 6);
+                EfBolt(EfV(p + d * (r * 0.6f), H * 0.6f), EfV(f, 1f), 1.6f, r * 0.22f, c.WithAlpha(0.45f * k), Rgba.White.WithAlpha(k), hop + i * 7, joints);
                 EfPuff(f, 3f, r * 0.3f, c.WithAlpha(0.4f * k));
             }
             for (int i = 0, m = ElN(9); i < m; i++)  // sparks

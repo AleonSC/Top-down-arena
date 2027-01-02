@@ -56,6 +56,8 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - **A whole enemy shot is one square** (`PvShotCard`; a boss's straight from `PvBossShot`): `Shot` in `View.shader` works out its glow, a boss's spinning spikes (solid boxes met by the
      pixel's line), its ball and its heart. 6 corners, not about 110. So is an orb of the Colossus's rings (`PvOrbCard`, `Orb`). One that's faint or tinted is drawn in parts, as ever.
    - A light with nothing in its way is one square too (`LightFan.Shadowed`).
+   - A puff of dust is one square (`DustDisc`, Juice.cs; it was 126 corners, and a shove off a crowd throws up over a hundred). Thin strokes and the light round a bolt are one piece
+     shaded across, not two halves (`EfStroke`, `EfThin`).
    - Where a hole in the floor cuts them, or without the card, they are triangles as ever (`PvRounds`). A new kind of round shape: `PvDisc` where it would draw its fan.
 
    | Preview ms, drawing (Jan 2) | Before | After |
@@ -66,6 +68,7 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    | 24 Grave Callers (the same) | 19 | 9 |
    | 24 Blade Dancers (the same) | 17 | 7 |
    | 8 enemies, Twin Rifle / Grenade Launcher / Storm Hammer | 4.4 / 5.1 / 9.9 | 2.9 / 2.9 / 5.1 |
+   | Storm Hammer's Charged Slam into 24 enemies, the second after it lands (idle: 4) | 17 (75k corners at most) | 12 (46k) |
 5. **The arena's walls kept on the card** (built, Jan 2; looks the same). `Views/Arena/ArenaStill.cs` and `VertStill` (the second pass of `View.shader`), for the bosses' own arenas (Docs/Views.md "Arena looks"):
    - A piece of wall goes up once, where it stands in the arena, after its lamps are worked out; a frame sends the order of the pieces it draws and twelve numbers for each (`ArStNumbers`, after the poses in `_GmPose`):
      how it fades, its level in the depth buffer, and this frame's light on it. They were sent corner by corner: about a third of the frame's.
