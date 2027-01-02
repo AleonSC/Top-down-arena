@@ -10,6 +10,7 @@ namespace Arena
         public static bool PrisonBlender = true;  // (false: the officers, Turnkey, Rioter and Shiv built in code, as before: the preview's PRISONOLD=1)
         static readonly Rgba OfficerHair = new Rgba(0.24f, 0.15f, 0.1f);
         static readonly Vector3 GuardTip = new Vector3(30.5f, 45.9f, -4f);  // the end of its stick, at rest
+        const float GuardStride = 102f, GuardWalk = 64f;  // the ground a cycle of its run, and of its walk, covers (STRIDE, HALF and STANCE, Tools/Blender/guard.py)
 
         /// The clip its attack is in, how far through it (0-1), and how fast it eases into it.
         static string GuClip(Enemy e, float swing, float wind, out float at, out float rate)
@@ -54,7 +55,8 @@ namespace Arena
             bool sarge = e.Variant == EnemyVariant.Sergeant, idle = e.LarderStage == Game.LarderIdle;
             float swing = Game.BatonSwingT(e), wind = Game.BatonWindT(e), rate = 16f, going = FigureStep(e, out var step);
             FigurePose(m, "Idle", t * 0.3f + e.Id * 0.37f);
-            FigurePose(m, "Run", step.Way / 64f, going);
+            FigurePose(m, "Walk", step.Way / GuardWalk, going);
+            FigurePose(m, "Run", step.Way / GuardStride, Mathf.SmoothStep(0f, 1f, (step.Speed / mU - 95f) / 50f));  // (walking while it draws back: GuardPace)
             if (idle)
                 FigurePose(m, "ReadyA", 0f, GuardReady(e), "spine");
             else
