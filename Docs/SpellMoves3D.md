@@ -39,7 +39,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Frost Lance | 33 / 32 | 34 / 32 | 38°, 42° | 10 |  |  |
 | Frost Lance, Alt | 57 / 55 | 55 / 52 | 5°, 6° | 3 |  |  |
 | Aeroaegis | 0 / 0 | 0 / 39 | 16°, 4° | 7 | 4 | 360° |
-| Blizzard | 0 / 2 | 32 / 21 | 18°, 12° | 5 |  |  |
+| Blizzard | 0 / 2 | 35 / 33 | 32°, 8° | 8 |  |  |
 | Bullet Rain | 0 / 2 | 34 / 33 | 18°, 14° | 5 |  |  |
 | Conduit Web | 0 / 2 | 27 / 25 | 18°, 5° | 8 |  |  |
 | Eye of Calm | 0 / 2 | 31 / 27 | 16°, 5° | 8 | 6 | 720° |
@@ -90,7 +90,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Flame Wall, Gust Gate | drawn with the left hand: a line along the floor, a ring in the air |
 | Healing Rain, Lumen Ward, Sanctum, Static Bubble, Lightning Rod | arms to the sky |
 | Meteor, Bullet Rain | reached for and dragged down out of the sky (Meteor: held up over the head for as long as the key is) |
-| Blizzard, Vortex | stirred overhead; wound between the hands and let go |
+| Blizzard, Vortex | a breath drawn back over the shoulder, then both palms thrown out and leant into for as long as it blows; wound between the hands and let go |
 | Tsunami, Gale Wall | heaved up from behind; swept up from both sides |
 | Glacial Tomb, Flash Fire, Conduit Web | drawn in tight, then thrown open |
 | Living Bolt | gathered in, curled up into the ball; out of its slam, a skid with one hand down (`CmMove.BoltLand`) |

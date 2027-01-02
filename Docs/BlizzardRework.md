@@ -1,10 +1,17 @@
 # Blizzard rework
 
-**Status: mockups, waiting for the owner's pick.** Nothing is in the game yet. Pick page: https://claude.ai/artifact/LhXdXURZSpgtkToHSUd6Fe (picks in its `db`, collection `picks`)
+**Status: built**: the owner picked **Northwind** (`wind`) on the [pick page](https://claude.ai/artifact/LhXdXURZSpgtkToHSUd6Fe), which has the clips of all four. Rules `Core/Blizzard.cs`, look and leaning `Game/Views/Models/BlizzardLook.cs`, the cast `SpellClips.cs`, tests `run.sh 1 1 blizzard`; see it with `CASTFREE=1 CASTAIM=0 CASTCAM=230 CASTZOOM=1.9 CASTTO=5.8 CASTEVERY=2 CROP=1080x600 Tools/Preview/cast.sh nw a:Blizzard`. The mockups' code is gone (pull request 1751's first commits have it).
 
-Clips: `Tools/Preview/blizzmock.sh 1 <id> ...` (`ShotBlizzMock.cs`; preview only), ids `now wind devil hail winter`.
+## Built
 
-## Today
+- On the key, down your aim (no ghost). A 0.42 s breath, the lane still turning with you; then the front runs its 500 px in 0.62 s and the wind blows till 4 s after the gust, from where you stood.
+- The lane: 500 px long, 190 wide, 48 wide at your hands and full 170 px on. After the wind drops the snow takes 0.9 s to melt and does nothing.
+- In it: 25 damage a second, 60% slower, a chill a second (the 3rd freezes). Light enemies are carried 45 px/s down the lane, frozen ones 16, never through a wall or out of the arena. Heavies and bosses take the damage, rock, and stay put.
+- 14 s cooldown. Mastery 5: blows 2 s longer. Whiteout: the lane 40% bigger (longer and wider) and 2 s longer a card.
+- You can walk, shoot and dodge while it blows; standing still, you stay leant into it.
+- The snow banks up against whoever is stuck in it, and doesn't lie on walls or past the floor's edge.
+
+## Before
 
 - Blizzard (DPS Elementalist, 1st ability, 14 s): one press, a lane at the cursor for 5 s, 570 px long and 200 px wide. 20 damage a second, enemies slowed 60%, a chill stack a second (the 3rd freezes). Mastery 5: lasts 10 s. Whiteout: 40% bigger and 2 s longer a card.
 - It looks like thin fog with a few streaks; the floor, the ice and the enemies don't change.

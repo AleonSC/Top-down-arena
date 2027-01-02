@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The aim pick: an ability that lands at the cursor (Bullet Rain, Blizzard, Airstrike), goes to the player or enemy nearest it
+    /// The aim pick: an ability that lands at the cursor (Bullet Rain, Flame Wall, Airstrike), goes to the player or enemy nearest it
     /// (Aeroaegis, Sigil of Ruin) or carries you there (Leap Slam, Blink) doesn't go off on its key any more: the key opens a
     /// ghost of it at the cursor (`AimPickSlot`, drawn by Game/AimPickLook.cs), left click (Fire) casts it there, and the key
     /// again, right click (Parry) or Esc (ArenaApp.cs, `CancelPicks`) put it away with nothing spent. Your own game only: the
@@ -44,7 +44,6 @@ namespace Arena
             [AbilityId.AegisStandard] = Spot(StdShieldRadius, BannerThrowReach),
             [AbilityId.Airstrike] = new AimSpec(AimShape.Lane, AirFireHalf, 0f),
             [AbilityId.ArmorDrop] = Spot(ArmorBlast, ArmorReach),
-            [AbilityId.Blizzard] = Spot(130f, SpellRange),
             [AbilityId.BloodRitual] = Spot(RitRadius, RitReach),
             [AbilityId.BloodTotem] = Spot(BtReach, BtThrow),
             [AbilityId.BonePrison] = Spot(PrisonR, BoneCastRange),

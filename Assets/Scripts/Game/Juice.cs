@@ -543,6 +543,7 @@ namespace Arena
             UpdateShockwaveLook(t);  // ShockwaveLook.cs: the wave's screen kick, and sparks for the shots it erased
             UpdateSentryNovaLook(t);  // SentryNovaLook.cs: turret heads and recoil, and the Nova and Turret sounds
             UpdateBulletRainSound(t);  // BulletRainLook.cs: the rain's cast, patter and end sounds
+            UpdateBlizzardLook(t);  // Views/Models/BlizzardLook.cs: the gust's kick
             UpdateFloodSound();  // FloodLook.cs: Flood's stamp, lapping and drain
             UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
             UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's canister, squeaks, pop and deflate
