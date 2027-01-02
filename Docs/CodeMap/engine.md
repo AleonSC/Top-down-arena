@@ -1,7 +1,25 @@
 # Engine and match flow (Core)
 
-- `Game.cs`: match state, lifecycle, frame loop, picks, local movement/dash
-- `Entities.cs`: data types
+- `Game.cs`: match state, the frame loop (`FixedStep`, `Update`) and the host's tick (`HostTick`)
+- `GameStart.cs`: a match's start (host and guests), its end, and a player leaving
+- `PlayerPicks.cs`: a player's stats (`Recalc`), ability slots and cooldowns, XP and levels, card offers, rerolls, ability keys
+- `LocalControl.cs`: your own player each tick: movement, dashes, aim, fire and ability keys; `ClampToArena`, `WrapArena`
+- `PlayerTick.cs`: the host's tick of every player: timers, healing, buffs, downs and revives
+- `Entities.cs`: the small data types: `MatchState`, `SoundCue`, `AbilitySlot`, `Orb`, `Zone`, `Effect`, `PlayerInput`
+- `Player.cs`: the `Player` class: what the match keeps about every player
+- `PlayerArcanist.cs`: `Player`'s fields for the Arcanist's weapons and abilities
+- `PlayerElementalist.cs`: `Player`'s fields for the Elementalist's weapons and abilities
+- `PlayerEngineer.cs`: `Player`'s fields for the Engineer's weapons and abilities
+- `PlayerHemomancer.cs`: `Player`'s fields for the Hemomancer's weapons and abilities
+- `PlayerKnight.cs`: `Player`'s fields for the Knight's weapons and abilities
+- `PlayerNinja.cs`: `Player`'s fields for the Ninja's weapons and abilities
+- `PlayerSoldier.cs`: `Player`'s fields for the Soldier's weapons and abilities
+- `PlayerSummoner.cs`: `Player`'s fields for the Summoner's weapons and abilities
+- `Enemy.cs`: the `Enemy` class
+- `Bullet.cs`: the `Bullet` class
+- `Minion.cs`: the `Minion` class
+- `FxKind.cs`: the ids of every effect
+- `Sfx.cs`: the ids of every sound
 - `Waves.cs`: wave ticking, wave cleared, game over
 - `TimedWaves.cs`: timed waves · suite `timed`
 - `SpawnRules.cs`, `Game/SquadWarnLook.cs`: fair spawns: `SpawnRules.SafeDist`, squad sizes, the squad warning, the surges' attack fronts · Docs/Spawns.md
