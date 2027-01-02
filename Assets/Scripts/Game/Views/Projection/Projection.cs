@@ -575,17 +575,23 @@ namespace Arena
                 PvCutLast();  // (at a hole in the floor: Holes.cs)
                 return;
             }
-            int tri = pvV.Count / 3 - 1;
             pvGlowOf.Add(pvGlowNow);
+            int tri = pvV.Count / 3 - 1;
+            PvRunTo(tri, tri + 1);
+        }
+
+        /// The triangles `tri` up to `to` join the current group's run.
+        void PvRunTo(int tri, int to)
+        {
             int n = pvRuns.Count;
             if (n > 0 && pvRuns[n - 1].Group == pvGroup && pvRuns[n - 1].To == tri && pvRuns[n - 1].Still == null)
             {
                 var run = pvRuns[n - 1];
-                run.To = tri + 1;
+                run.To = to;
                 pvRuns[n - 1] = run;
             }
             else
-                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
+                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = to, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------

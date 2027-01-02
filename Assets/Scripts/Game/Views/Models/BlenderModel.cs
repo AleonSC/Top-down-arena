@@ -122,7 +122,7 @@ namespace Arena
 
         static readonly Dictionary<string, System.Threading.Tasks.Task<BmModel>> coming = new Dictionary<string, System.Threading.Tasks.Task<BmModel>>();
 
-        /// Reads that model on another thread, ahead of its first drawing: a big one takes 20 to 50 ms.
+        /// Reads that model on another thread, ahead of its first drawing, and makes its shapes for the graphics card: a big one takes 30 to 60 ms.
         public static void Ready(string name)
         {
             if (loaded.ContainsKey(name) || coming.ContainsKey(name))
@@ -134,7 +134,14 @@ namespace Arena
                 return;
             }
             byte[] bytes = file.bytes;
-            coming[name] = System.Threading.Tasks.Task.Run(() => new BmModel(bytes));
+            coming[name] = System.Threading.Tasks.Task.Run(() =>
+            {
+                var m = new BmModel(bytes);
+                foreach (var levels in m.parts.Values)
+                    foreach (var p in levels)
+                        ArenaApp.GmShapeOf(p);
+                return m;
+            });
         }
 
         BmModel dawn;
