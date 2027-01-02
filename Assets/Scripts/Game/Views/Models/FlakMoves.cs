@@ -516,12 +516,12 @@ namespace Arena
                 EfWave(c, r * grow * 0.95f, 11f * fade + 2f, OaPale.WithAlpha(fade));
             }
             EfEnd();
-            const int n = 10;
+            const int n = 6;  // (most of what the gun costs a frame: with Multishot and Barrage a dozen bursts are up at once)
             float going = Mathf.Clamp01(1f - (a - 0.35f * hang) / (0.65f * hang));
             for (int i = 0; i < n && going > 0f; i++)  // fire, then the black puff
             {
                 float g = i * 2.39996f + seed, h = EfNoise(seed + i * 9), o = r * 0.34f * (0.45f + 0.55f * Mathf.Sqrt((i + 0.5f) / n)) * (0.35f + 0.65f * KnUp(a / 0.22f)), size = r * 0.235f * (0.6f + 0.4f * KnUp(a / 0.2f)) * (1f + 0.22f * h) * (1f + 0.25f * a / hang);
-                EfBillow(new Vector3(c.X + Mathf.Cos(g) * o, c.Y + Mathf.Sin(g) * o, Mathf.Max(size * 0.6f, z + r * 0.24f * EfNoise(seed + i * 5) + 9f * a)), size, Mathf.Clamp01(1f - a / (life * (0.7f + 0.5f * Mathf.Abs(h)))), 0.8f * going, KtClock, i * 1.7f + seed);
+                EfBillow(new Vector3(c.X + Mathf.Cos(g) * o, c.Y + Mathf.Sin(g) * o, Mathf.Max(size * 0.6f, z + r * 0.24f * EfNoise(seed + i * 5) + 9f * a)), size, Mathf.Clamp01(1f - a / (life * (0.7f + 0.5f * Mathf.Abs(h)))), 0.8f * going, KtClock, i * 1.7f + seed, true);
             }
             EfBegin(c, z);
             if (a < 0.1f)
