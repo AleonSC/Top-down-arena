@@ -11,6 +11,11 @@ namespace Arena
         void EfBall(V2 c, float z, float r, Rgba col, int segs = 10)
         {
             EfSolidAt(c);
+            if (PvBall(EfCam(EfV(c, z)), r, col))  // (a square: Views/Projection/CardDiscs.cs)
+            {
+                EfSolidDone();
+                return;
+            }
             segs = Mathf.Clamp(SegsFor(c, r, MathX.Tau, segs), 5, 20);
             var unit = UnitCircle(segs);
             Color mid = EfInk(col), rim = EfInk(pvGlowNow ? col : EfShade(col, 0.6f)), top = EfInk(pvGlowNow ? col : col.Mix(Rgba.White, 0.35f).WithAlpha(col.A));
@@ -39,9 +44,14 @@ namespace Arena
                 return;
             EfSolidAt(c);
             float R = r * 1.25f;
+            Vector3 at = EfCam(EfV(c, z));
+            if (!pvGlowNow && PvPuff(at, R, col))
+            {
+                EfSolidDone();
+                return;
+            }
             int segs = EfPuffSegs(c, R);
             var unit = UnitCircle(segs);
-            Vector3 at = EfCam(EfV(c, z));
             for (int k = 0; k < (pvGlowNow ? 1 : 2); k++)  // its body, then the lit top of it
             {
                 float w = k == 0 ? R : R * 0.62f;

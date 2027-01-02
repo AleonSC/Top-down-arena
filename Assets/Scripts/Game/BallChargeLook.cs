@@ -29,6 +29,13 @@ namespace Arena
                 return;
             bool disc = ry > rx * 0.6f && RlDiscBegin(c), ball = ry > rx * 0.6f && EfDiscBegin(c, Mathf.Max(rx, ry), inner);  // (a shot or an effect in the 3D view: it faces the camera, Views/Models/ReliefShots.cs, EffectsAir.cs)
             V2 ax = V2.FromAngle(rot), ay = ax.Orthogonal();
+            if (outer.A <= 0f && at.X == c.X && at.Y == c.Y && PvFade(c, ax * rx, ay * ry, inner, outer))
+            {
+                if (disc)
+                    rlDiscOn = false;
+                EfCardEnd(ball);
+                return;
+            }
             V2 prev = c + ax * rx;
             bool plain = PlainShapes && pvProject;  // (a flame is hundreds of these: each corner and colour once, WorldRenderer.cs)
             Vector3 mid = default(Vector3), was = default(Vector3);
