@@ -84,8 +84,8 @@ namespace Arena
                     typesUp.Add(te.Type);
             foreach (var e in game.Enemies.Values)
             {
-                if (!HasJobMarker(e) || tagChecked.Contains(e.Id) || game.FogHidesEnemy(e))
-                    continue;
+                if (!HasJobMarker(e) || tagChecked.Contains(e.Id) || e.Dormant || game.FogHidesEnemy(e))
+                    continue;  // (a sleeper, maybe rooms away, gets its tag as it wakes)
                 tagChecked.Add(e.Id);
                 if (!typesUp.Add(e.Type))
                     continue;
