@@ -88,6 +88,7 @@ namespace Arena
                 }
                 if (made != null)
                 {
+                    RollRooms(made);
                     Expanded.AddRange(made);
                     expWorld = null;
                     LayoutAge = 0f;
