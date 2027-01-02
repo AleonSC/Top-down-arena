@@ -15,4 +15,4 @@ What's wrong with today's: the blood comes as dotted lines and small beads, the 
 
 See them: `Tools/Preview/harvestmock.sh 2 today burst rose burst-close rose-close` (`ShotHarvestMock.cs`, drawn in the real ult as `ShotHarvest.cs` plays it).
 
-Pick page: to come, with the clips.
+Pick page: <https://claude.ai/artifact/F6MEETmTStCUnDzjzUxqKN>
