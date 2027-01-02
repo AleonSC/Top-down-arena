@@ -372,7 +372,8 @@ namespace Arena
                 }
                 wpItems[i] = w;
             }
-            KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, to + along * (tip + slide)), KtAt(v, p.Disp, p.Aim, u, to + along * Mathf.Max(10f, tip + slide - set.Wide)));
+            Vector3 wake = to + (arms != null ? arms.GoR : Vector3.zero);  // (where HaClear puts it: HeroArms.cs)
+            KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, wake + along * (tip + slide)), KtAt(v, p.Disp, p.Aim, u, wake + along * Mathf.Max(10f, tip + slide - set.Wide)));
             return to;
         }
 

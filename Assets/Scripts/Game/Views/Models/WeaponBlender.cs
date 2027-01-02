@@ -52,7 +52,7 @@ namespace Arena
         readonly List<WpItem> wpItems = new List<WpItem>();
 
         /// What the last drawn body of a player leaves for its arms: its shoulders (in its own frame), and what its hands did last.
-        sealed class WpBody { public V2 At; public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White, BowUp, BowAt, BowDrawn = -99f; public int Frame = -99, Hands = -99; }
+        internal sealed class WpBody { public V2 At; public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White, BowUp, BowAt, BowDrawn = -99f; public int Frame = -99, Hands = -99; public BmBone Hips = BmBone.Root, Head = BmBone.Root; public float Lean, Wide = 1f; public Vector3 GoR, GoL, HeldR, HeldL; public int Gone = -99; public bool Free; public readonly HaBent[] Bent = { new HaBent(), new HaBent() }; }
         readonly Dictionary<int, WpBody> wpBodies = new Dictionary<int, WpBody>();
 
         Player wpP;            // whose parts are waiting
@@ -219,6 +219,7 @@ namespace Arena
             bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
             if (nj)
                 NjHold();
+            haParts.Clear();
             foreach (var w in wpItems)
             {
                 Vector3 at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
@@ -232,16 +233,27 @@ namespace Arena
                 }
                 if (w.Arm != 0)
                 {
-                    bmM = HeroOf(p.Kit); bmLv = BmLevel;
-                    bmTint = Rgba.White; bmHot = default(Rgba);
                     Vector3 sh = w.Arm > 0 ? body.R : body.L;
                     if (cg != null && w.Arm < 0 && !CgFull(p))  // (let go: as far as its arm goes, not back along the weapon)
                         at = Vector3.Lerp(WpReach(sh, at, x), sh + Vector3.ClampMagnitude(at - sh, 27.5f), cg.Now[KtGrip]);
                     else
                         at = WpReach(sh, at, x);
+                }
+                haParts.Add(new HaPart { W = w, At = at, X = x, Alpha = mAlpha });
+            }
+            HaClear(body);  // (the hands, and what they hold, out of the body: HeroArms.cs)
+            foreach (var part in haParts)
+            {
+                var w = part.W;
+                Vector3 at = part.At, x = part.X;
+                mAlpha = part.Alpha;
+                if (w.Arm != 0)
+                {
+                    bmM = HeroOf(p.Kit); bmLv = BmLevel;
+                    bmTint = Rgba.White; bmHot = default(Rgba);
                     if (w.Arm > 0) hr = at; else hl = at;
                     arms |= w.Arm > 0 ? 1 : 2;
-                    BmHeroArm(w.Arm, sh, at, x, body.Thick);
+                    BmHeroArm(w.Arm, body, at, x);
                     continue;
                 }
                 if (p.Weapon.Id == WeaponId.Nodachi)
@@ -263,7 +275,7 @@ namespace Arena
                 NjFingers(p, hr, hl);
             if (arms == 3)
             {
-                body.HandR = hr; body.HandL = hl; body.Hands = DrawnFrame;
+                body.HandR = hr - body.GoR; body.HandL = hl - body.GoL; body.Hands = DrawnFrame;
                 if (p.Weapon.Id == WeaponId.StaticShock)
                     MarkGunTip(p, 1, M3W((hr + hl) * 0.5f + V3(5f, 0f, 1f)));  // (its lightning starts between its palms: StaticShock3D.cs)
             }

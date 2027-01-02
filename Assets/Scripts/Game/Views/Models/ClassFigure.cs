@@ -17,6 +17,7 @@ namespace Arena
         const float FigChest = 20f, FigHeadZ = 30f;  // body units (BodyR 18): where the arms lie, the head's middle
         bool figOn;  // a figure is being drawn (PvFigureBegin .. PvFigureEnd)
         bool figMs;  // it's a sculpted one (SculptedPlayers.cs)
+        bool figFree;  // its hands may be moved out of its body: what they hold follows (HeroArms.cs)
         bool figLast, figArms;  // it goes over what it holds (its back to the camera); it has its own arms
         Vector3 figR, figL;     // its hands
         Player figP;
@@ -36,7 +37,9 @@ namespace Arena
             int pose = MsHeroPose(figR, figL, figArms) ^ CmPose(figP);
             if (!MsHeroAgain(figP.Id, mAim, pose))
             {
+                figFree = true;
                 MsHero(figP, figRole, figR, figL, figArms, HeroOf(figP.Kit) != null || !LookDrawsPauldrons(figP), figT);
+                figFree = false;
                 MsEnd(MsHeroKey(figP.Id, 0), mAim, pose);
             }
             mU = u;

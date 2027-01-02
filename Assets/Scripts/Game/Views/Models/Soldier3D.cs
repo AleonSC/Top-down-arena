@@ -204,6 +204,17 @@ namespace Arena
             }
             if (tilt != 0f && onGun)
                 lh.z += (lh.x - foreX) * Mathf.Tan(tilt);  // (slid back along the tilted gun)
+            if (sculpt)  // (nor in its own body: HeroArms.cs)
+            {
+                Vector3 outR = rh * SdK, outL = lh * SdK;
+                HaGun(WpBodyOf(p.Id), !onGun ? 0f : (sd ? Mathf.Clamp01(sdPose.On) : 1f) * (1f - Mathf.Clamp01(acting)), ref outR, ref outL);
+                outR = outR / SdK - rh; outL = outL / SdK - lh;
+                rh += outR; lh += outL;
+                if (!mech)
+                {
+                    gunR += outR; gunL += outL; sdPose.R += outR * SdK; sdPose.L += outL * SdK;
+                }
+            }
             if (sculpt)
             {
                 mU = unit * MsHeroU;

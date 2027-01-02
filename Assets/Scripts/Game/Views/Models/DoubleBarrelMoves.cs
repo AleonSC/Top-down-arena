@@ -243,6 +243,7 @@ namespace Arena
             }
             mU = unit * MsHeroU;
             heroRodR = way; heroRodL = Vector3.Lerp(new Vector3(0.2f, 0f, 1f), way, hold).normalized; heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero;
+            HaGun(body, hold, ref at, ref lh);  // (nor in its own body: HeroArms.cs)
             MsHero(p, role, at, lh, true, true, t);
             heroRodL = heroRodR = Vector3.right;
             if (sdOn)
