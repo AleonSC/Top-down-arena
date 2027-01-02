@@ -98,9 +98,11 @@ static partial class Program
         cast();
         Check(Game.RavagerOn(me) && me.RvLen == Game.RvTime && Math.Abs(me.UltT - Game.RvTime) < 1e-3f, "casting: the legs are out for 9 s");
         Check(Math.Abs(me.Speed - baseSpeed * Game.RvSpeed) < 0.5f, "you move 1.8 times as fast (" + baseSpeed.ToString("0") + " -> " + me.Speed.ToString("0") + ")");
-        step(0.3f);
-        Check(me.RvGait != null && Enumerable.Range(0, RavagerGait.Legs).All(i => me.RvGait.Foot[i].DistanceTo(me.Pos) > 40f && me.RvGait.StepT[i] >= 1f),
-            "the eight legs step out and plant round you");
+        step(0.25f);
+        Check(me.RvGait != null && me.RvGait.Down.Count(d => d) < RavagerGait.Legs && me.RvStomps == 0, "at 0.25 s it's still climbing out of the pool");
+        step(0.5f);
+        Check(Enumerable.Range(0, RavagerGait.Legs).All(i => me.RvGait.Down[i] && me.RvGait.Foot[i].DistanceTo(me.Pos) > 40f) && me.RvStomps >= RavagerGait.Legs,
+            "by 0.75 s all eight legs stand round you, each with a stomp");
 
         // A click with nothing in reach does nothing; with one in reach a leg lashes it.
         click();
@@ -154,6 +156,7 @@ static partial class Program
         move = V2.Zero;
         Console.WriteLine("  ravager: walking 1 s: moved {0:0} px, {1} steps, {2} enemies stomped, {3} rams", me.Pos.X - home.X, me.RvStomps, me.RvTrampled, me.RvRams);
         Check(me.RvStomps >= 8 && me.RvTrampled > 0 && path.Any(e => e.Hp < e.MaxHp), "walking, the feet stomp what they land on");
+        Check(me.RvStomps >= 20 && me.RvStomps <= 40, "about 30 feet a second come down at a run");
         Check(me.RvRams >= 1 && rammed.Hp < rammed.MaxHp, "running into an enemy rams it");
 
         // Ends on time; going down ends it.

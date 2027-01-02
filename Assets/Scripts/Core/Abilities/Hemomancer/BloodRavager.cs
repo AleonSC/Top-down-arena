@@ -3,52 +3,59 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The eight blood legs' walk (Blood Ravager): plain maths shared by the host (where a foot lands, it stomps) and every
-    /// screen's look (Game/BloodRavagerLook.cs keeps its own copy per player, fed the drawn position). From the mockup (claude.ai
-    /// artifact "Hemomancer Blood Legs", variant Ravager): each leg rests Reach px out from you at its own angle off your facing
-    /// (LegAng), led by your velocity; when you've moved StepDist px past a planted foot it steps (StepTime s, over the ground
-    /// to a little past the rest spot), the diagonal halves (Group) taking turns. Your facing follows your movement when you
-    /// move fast, else your aim. A leg that's lashing (Busy) is held out of the walk.
+    /// The Blood Widow's walk (Blood Ravager): plain maths shared by the host (where a foot lands, it stomps) and every screen's
+    /// look (Game/BloodRavagerLook.cs keeps its own copy per player, fed the drawn position). The legs come out of the pool one
+    /// after another (OutAt) and stand (StandAt). Each rests Reach px out at its own angle off its facing (LegAng); four of them
+    /// (Group) step together, StepTime s, to where that will be when they land, then the other four. It faces the way it runs
+    /// when it runs, else your aim. A leg that's lashing (Busy) keeps the walk's time but its foot doesn't come down (Landed).
     public sealed class RavagerGait
     {
         public const int Legs = 8;
-        public const float L1 = 44f, L2 = 54f, Reach = 66f, StepDist = 40f, StepTime = 0.07f, Lead = 0.16f, Overshoot = 0.35f;
-        public const float HipOut = 9f, FaceTurn = 6f, MoveFace = 60f;
-        public static readonly float[] LegAng = { -0.45f, 0.45f, -1.1f, 1.1f, -1.9f, 1.9f, -2.6f, 2.6f };
+        public const float Reach = 84f, MaxReach = 143f, StepTime = 0.13f, FaceTurn = 7f, MoveFace = 60f;
+        public const float HipOut = 18f, L1 = 58f, L2 = 70f;  // (the flat drawing's hips and bones)
+        public static readonly float[] LegAng = { -0.5f, 0.5f, -1.15f, 1.15f, -1.85f, 1.85f, -2.55f, 2.55f };
 
         public readonly V2[] Foot = new V2[Legs], From = new V2[Legs], To = new V2[Legs];
         public readonly float[] StepT = new float[Legs];  // 0 to 1 through a step; 1 = planted
-        public readonly bool[] Busy = new bool[Legs];     // lashing: out of the walk
+        public readonly bool[] Busy = new bool[Legs];     // lashing
+        public readonly bool[] Down = new bool[Legs];     // it has come out and stood
         public V2 Pos, Vel;
-        public float Face;
-        public int Landed;   // the legs (bits) whose step ended in the last Update
-        public bool Started;
+        public float Face, Age, Turned;  // Age: s since the cast; Turned: how fast it's turning, radians a second
+        public int Landed;   // the legs (bits) whose foot came down in the last Update
+        public bool Started, Stepping;
 
         /// The leg's walk half: diagonal pairs step together.
         public static int Group(int i) => (i % 2) ^ (i / 2 % 2);
 
-        public static float Ease(float x) => x < 0.5f ? 2f * x * x : 1f - (-2f * x + 2f) * (-2f * x + 2f) / 2f;
+        /// When leg i breaks out of the pool, and when it first stands: s since the cast.
+        public static float OutAt(int i) => 0.14f + 0.045f * (i * 3 % Legs);
+        public static float StandAt(int i) => OutAt(i) + 0.2f;
 
-        /// Where leg i rests, for a body at `pos` facing `face` moving at `vel`.
-        public static V2 Rest(int i, V2 pos, float face, V2 vel, float lead) => pos + V2.FromAngle(face + LegAng[i]) * Reach + vel * lead;
+        public static float Ease(float x) => x * x * (3f - 2f * x);
 
-        /// The hip leg i hangs from.
-        public V2 Hip(int i) => Pos + V2.FromAngle(Face + LegAng[i] * 0.35f) * HipOut;
+        /// Where leg i rests, for a body at `pos` facing `face`.
+        public static V2 Rest(int i, V2 pos, float face) => pos + V2.FromAngle(face + LegAng[i]) * Reach;
 
-        /// The legs burst out of you: every foot at your middle, stepping out to its rest spot.
-        public void Reset(V2 pos, float face)
+        /// The hip leg i hangs from (the flat drawing's).
+        public V2 Hip(int i) => Pos + V2.FromAngle(Face + LegAng[i]) * HipOut;
+
+        /// The start of it, `age` s since the cast (more than 0: this screen only sees it now, so those that should stand do).
+        public void Reset(V2 pos, float face, float age = 0f)
         {
             Pos = pos;
             Vel = V2.Zero;
             Face = face;
+            Age = age;
+            Turned = 0f;
             Started = true;
+            Stepping = false;
             Landed = 0;
             for (int i = 0; i < Legs; i++)
             {
-                Foot[i] = From[i] = pos;
-                To[i] = Rest(i, pos, face, V2.Zero, 0f);
-                StepT[i] = 0f;
+                Foot[i] = From[i] = To[i] = Rest(i, pos, face);
+                StepT[i] = 1f;
                 Busy[i] = false;
+                Down[i] = age >= StandAt(i);
             }
         }
 
@@ -58,57 +65,64 @@ namespace Arena
             Landed = 0;
             if (!Started || pos.DistanceTo(Pos) > 300f)
             {
-                Reset(pos, aim);
+                Reset(pos, aim, Age);
                 return;
             }
             if (dt <= 0f)
                 return;
+            Age += dt;
             V2 raw = (pos - Pos) / dt;
-            Vel = Vel + (raw - Vel) * Math.Min(1f, 20f * dt);
+            Vel = Vel + (raw - Vel) * Math.Min(1f, 14f * dt);
             Pos = pos;
-            float want = Vel.Length > MoveFace ? Vel.Angle : aim;
-            Face += MathX.WrapPi(want - Face) * Math.Min(1f, FaceTurn * dt);
-            bool busy0 = false, busy1 = false;
-            for (int i = 0; i < Legs; i++)
-                if (StepT[i] < 1f && !Busy[i])
-                {
-                    if (Group(i) == 0) busy0 = true;
-                    else busy1 = true;
-                }
+            float fast = Vel.Length, turn = MathX.WrapPi((fast > MoveFace ? Vel.Angle : aim) - Face) * Math.Min(1f, FaceTurn * dt);
+            Face += turn;
+            Turned = turn / dt;
+            float off0 = 0f, off1 = 0f;  // how far each half trails where it should stand
+            Stepping = false;
             for (int i = 0; i < Legs; i++)
             {
-                if (Busy[i])
-                    continue;
+                V2 rest = Rest(i, Pos, Face);
+                if (!Down[i])
+                {
+                    Foot[i] = rest;
+                    if (Age < StandAt(i))
+                        continue;
+                    Down[i] = true;
+                    Landed |= 1 << i;
+                }
                 if (StepT[i] < 1f)
                 {
                     StepT[i] = Math.Min(1f, StepT[i] + dt / StepTime);
+                    To[i] = rest + Vel * (StepTime * 0.62f);
                     Foot[i] = V2.Lerp(From[i], To[i], Ease(StepT[i]));
-                    if (StepT[i] >= 1f)
+                    if (StepT[i] < 1f)
+                        Stepping = true;
+                    else if (!Busy[i])
                         Landed |= 1 << i;
                 }
-                else
-                {
-                    V2 rest = Rest(i, Pos, Face, Vel, Lead);
-                    bool otherBusy = Group(i) == 0 ? busy1 : busy0;
-                    if (rest.DistanceTo(Foot[i]) > StepDist && !otherBusy)
-                    {
-                        From[i] = Foot[i];
-                        To[i] = rest + (rest - Foot[i]) * Overshoot;
-                        StepT[i] = 0f;
-                    }
-                }
-                V2 off = Foot[i] - Pos;
-                float max = L1 + L2 - 4f;
-                if (off.Length > max)
-                    Foot[i] = Pos + off.Normalized() * max;
+                V2 far = Foot[i] - Pos;
+                if (far.Length > MaxReach)
+                    Foot[i] = Pos + far.Normalized() * MaxReach;
+                float off = rest.DistanceTo(Foot[i]);
+                if (Group(i) == 0) off0 = Math.Max(off0, off);
+                else off1 = Math.Max(off1, off);
             }
+            if (Stepping || Math.Max(off0, off1) <= Math.Max(15f, fast * StepTime * 0.42f))
+                return;
+            int half = off0 >= off1 ? 0 : 1;
+            for (int i = 0; i < Legs; i++)
+                if (Down[i] && Group(i) == half)
+                {
+                    From[i] = Foot[i];
+                    StepT[i] = 0f;
+                }
         }
     }
 
     /// Blood Ravager: the DPS Hemomancer's second ultimate (key 1 of the lobby's Ultimate row; Crimson Harvest stays the default),
     /// from the mockup (claude.ai artifact "Hemomancer Blood Legs", variant 4 Ravager).
-    ///   - Eight thin blood legs burst out of you for RvTime s (RvTimeMastered mastered). You move RvSpeed times as fast and
-    ///     walk on them (RavagerGait).
+    ///   - A giant spider of blood heaves up under you for RvTime s (RvTimeMastered mastered) and you ride in it, RvSpeed times
+    ///     as fast, on its eight legs (RavagerGait; the look picked Jan 2: the Blood Widow, Docs/BloodRavagerRework.md).
     ///   - Trample: every foot that lands stomps: RvStomp to each enemy within RvStompR px of it, and a small shove.
     ///     Running into an enemy faster than RvRamSpeed hurts it RvRam and shoves it off (once every RvRamGap s each).
     ///   - Lash: your weapon is put away and Fire lashes. A click picks the enemy within RvLashR px of you that no leg is
@@ -121,11 +135,12 @@ namespace Arena
     /// Like Living Bolt, your own game takes the click (LocalRavager) and sends Msg.WeaponDash (WeaponAlt.Ravager); the host picks
     /// the leg and the enemy (HostRavagerLash) from its own copy of the walk (Player.RvGait).
     /// Replicated: Player.RvT (seconds since the cast; 0 = off) and RvLen (its length). FxKind.RavagerLash is one lash: Pos
-    /// the foot where it starts, Pos2 (leg, enemy id) as numbers, Radius the owner's id. Drawn by Game/BloodRavagerLook.cs.
+    /// the foot where it starts, Pos2 (leg, enemy id) as numbers, Radius the owner's id. Drawn by Game/BloodWidowLook.cs
+    /// (flat: BloodRavagerLook.cs).
     public partial class Game
     {
         public const float RvTime = 9f, RvTimeMastered = 12f, RvSpeed = 1.8f;
-        public const float RvStomp = 7f, RvStompR = 24f, RvStompShove = 6f;
+        public const float RvStomp = 12f, RvStompR = 24f, RvStompShove = 10f;  // (30 feet a second at a run; 7 each before, 50 a second)
         public const float RvRam = 12f, RvRamSpeed = 200f, RvRamGap = 0.3f, RvRamShove = 16f;
         public const float RvLashR = 140f, RvLashDmg = 20f, RvLashSplash = 16f, RvLashShove = 18f;
         public const float RvLashTime = 0.2f, RvLashHitAt = 0.4f, RvLashGap = 0.07f, RvBotGap = 0.25f;
@@ -140,7 +155,7 @@ namespace Arena
             {
                 Id = AbilityId.BloodRavager, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = AbilityDef.Ult, UltKey = 1,
                 Name = "Blood Ravager", Cooldown = 70f,
-                Desc = "Eight blood legs burst out of you for 9 s: run fast and trample, and every click lashes a leg at an enemy nearby.",
+                Desc = "Ride a giant spider of blood for 9 s: run fast and trample, and every click drives a leg through an enemy nearby.",
                 Capstone = "Lasts 12 s.",
                 Bot = b => b.HaveTarget && b.TargetD < RvLashR + 120f,
             },
