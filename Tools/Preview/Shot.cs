@@ -1196,6 +1196,7 @@ static partial class Shot {
       GL.Tris.Clear();  // (a scene's warm-up frame, e.g. CULT or LUNGE, was drawn flat: not under the 3D one)
     }
     AutoCamScene();  // AUTOCAM=<s> (ShotAutoCam.cs)
+    CamDragCheck();  // CAMDRAG=1 (ShotCamDrag.cs)
     if (Environment.GetEnvironmentVariable("FPV") != null) {  // FPV=<yaw deg>[,<pitch deg>]: the first-person view, looking that way (FirstPerson.cs)
       var fp = Environment.GetEnvironmentVariable("FPV").Split(',');
       typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.FirstPerson);
