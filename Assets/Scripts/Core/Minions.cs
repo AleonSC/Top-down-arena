@@ -9,6 +9,7 @@ namespace Arena
     {
         // --- Abilities ---------------------------------------------------------
 
+        const float SpellRange = 420f;  // how far from you Meteor and Flame Wall can be aimed
         public const float FrostNovaFxTime = 3.3f;
         public const float FlameWallBurnTime = 2f, FlameWallBurnShare = 0.4f;  // Flame Wall (and Meteor's embers, Incendiary ground) set what's in it burning: this long, at this share of its own damage
         public const float RainWetTime = 2f;  // Healing Rain soaks the enemies in it for this long after they leave

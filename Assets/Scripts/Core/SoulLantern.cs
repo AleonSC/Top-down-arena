@@ -8,6 +8,7 @@ namespace Arena
     public partial class Game
     {
         const float LanternTime = 6f, LanternMasteredTime = 9f;
+        const float LinkHeal = 8f;  // the health a second it gives who it is linked to
         const float LanternFlameRange = 260f, LanternFlameDamage = 7f, LanternFlameSpeed = 520f;
         static readonly V2 LanternOffset = new V2(-32f, -40f);
 

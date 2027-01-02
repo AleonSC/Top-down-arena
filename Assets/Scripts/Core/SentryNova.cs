@@ -15,6 +15,7 @@ namespace Arena
     /// is a byte and nearly full.
     public partial class Game
     {
+        const float TurretTime = 10f;  // how long the Turret ability's Sentry stays
         public const float NovaFxTime = 1.1f, NovaShotSpeed = 480f, NovaWind = 0.1f, NovaSpin = 0.6f;
         public const float SentryDeploy = 0.5f, SentryLand = 0.16f, SentryDropFx = 0.75f, SentryFoldFx = 0.7f;
         public static readonly Rgba NovaColor = new Rgba(0.95f, 0.8f, 1f), SentryColor = new Rgba(0.6f, 0.95f, 1f);

@@ -1323,6 +1323,7 @@ namespace Arena
         /// Host, every tick: Vanish runs down, Ceremonial Armor's plates turn and block, Blossom Storm heals
         /// and clears bullets, and Shadow Clones about to end burst.
         public const float HealDashTime = 3f, HealDashTimeMastered = 4.5f, FootprintLife = 6f, FootprintStep = 64f, FootprintRadius = 40f, FootprintHeal = 12f;  // Healing Dash: the sprint, how long a footprint lasts, the gap between them, their radius, healing a second
+        public const float HealDashSpeed = 1.7f;  // Healing Dash: how much faster the sprint is
         public const float WardSoakMax = 150f, WardRepay = 0.25f;           // Spirit Ward: the damage it takes for allies; the share it heals back when it ends
 
         /// A Healing Dash footprint goes down where the ninja stands, pointing the way it runs (Aim; the side is the zone's id).
