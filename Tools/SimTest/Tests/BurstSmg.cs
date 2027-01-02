@@ -88,7 +88,7 @@ static partial class Program
         Check(!early && up, "only the third burst lifts who it hits");
         Check(SmgOrbs(r) == 1, "a string pops one health orb out of them (" + SmgOrbs(r) + ")");
         Check(light.Pos.X > from + 20f, "the last round shoves them back");
-        Check(Math.Abs(dealt - (5 * 5f + 5 * 6f + 7f + 7 * 7f * Game.LaunchMult)) < 1f, "its rounds hit for 5, then 6, then 7 (more once they're in the air, as any hit)");
+        Check(Math.Abs(dealt - (5 * 7f + 5 * 8f + 9f + 7 * 9f * Game.LaunchMult)) < 1f, "its rounds hit for 7, then 8, then 9 (more once they're in the air, as any hit)");
 
         SmgClear(r, aim);
         var big = SmgFoe(r, EnemyType.Thunderhead, new V2(560f, 450f), 1e5f);
@@ -97,7 +97,7 @@ static partial class Program
         Check(air == 0f && SmgOrbs(r) == 1, "a heavy stays down, and still drops the orb");
 
         SmgClear(r, aim);
-        var weak = SmgFoe(r, EnemyType.Grunt, new V2(560f, 450f), 70f);
+        var weak = SmgFoe(r, EnemyType.Grunt, new V2(560f, 450f), 95f);
         for (int f = 0; f < 84; f++) AltPlay(r, dt, f < 66, weak.Pos);
         Check(SmgOrbs(r) == 1, "one the third burst kills before its last round drops it too");
 

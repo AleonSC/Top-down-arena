@@ -1,6 +1,6 @@
 # Weapon damage audit
 
-**Status: single-target DPS weapons raised** (Jan 2 2027). The Arcanist's and the Engineer's weapons wait for their reworks: see
+**Status: single-target DPS weapons raised, the outliers fixed** (Jan 2 2027). The Arcanist's and the Engineer's weapons wait for their reworks: see
 "Balancing a reworked weapon".
 
 The question: should weapons that hit one enemy at a time hit harder than those that hit several? Yes: they don't today.
@@ -39,8 +39,21 @@ What it can't see: missing, walking in to hit, damage wasted on a kill, enemies 
 | Ice Shards | 7 → 10.5 | 71 → 106 | 70 → 105 |
 | Stonespear | 24 → 34 | 72 → 102 | 147 → 208 |
 
-Alts built on the weapon's damage rose with it. Still proposed, not picked: trimming the strongest Tank weapons, Needle Swarm's bursts,
-and lifting the Wyvern Staff and the single-target Healer guns.
+Alts built on the weapon's damage rose with it.
+
+## The outliers, second pass
+
+| Weapon | Change | One | Pack |
+|---|---|---|---|
+| Scattergun (Tank) | 6 → 4.5 | 149 → 111 | 158 → 118 |
+| Needle Swarm (DPS) | its bleed burst does a third to others | 130 → 130 | 1146 → 816 |
+| Wyvern Staff (Tank) | 22 → 78 a second | 12 → 32 | 51 → 139 |
+| Burst SMG (Healer) | 6 → 8 | 64 → 85 | 64 → 85 |
+| Transfusion Darts (Healer) | 5 → 9 | 51 → 72 | 51 → 72 |
+| Acupuncture Needles (Healer) | 8 → 13 | 46 → 63 | 53 → 70 |
+
+Still proposed, held back by the owner for now: the other strong Tank weapons (Blood Lash 115 → 88, Fuma Shuriken 112 → 86, Bear Totem 104 → 80,
+Slug Breacher 102 → 78, Flak Cannon 101 → 78).
 
 ## Balancing a reworked weapon
 
@@ -68,12 +81,12 @@ Less when it heals, holds or shields a lot; for a DPS weapon whose reach is two 
 | Arcanist | Tank | Orbit Shards | 122 | 167 | high to one enemy for a Tank |
 | Arcanist | Healer | Glyph Stylus | 7 | 13 | a support weapon: leave low |
 
-## The table (after the raise)
+## The table (after both passes)
 
 | Role | Weapon | One | Pack | Crowd | One +Alt | Pack +Alt | Crowd +Alt |
 |---|---|---|---|---|---|---|---|
 | DPS | Railspike | 140 | 140 | 140 | 183 | 190 | 179 |
-| DPS | NeedleSwarm | 130 | 1146 | 265 | 132 | 1060 | 260 |
+| DPS | NeedleSwarm | 130 | 816 | 265 | 132 | 771 | 260 |
 | DPS | DoubleBarrel | 126 | 226 | 134 | 117 | 259 | 149 |
 | DPS | DragonFangKunai | 125 | 125 | 125 | 99 | 163 | 154 |
 | DPS | TwinRifle | 123 | 123 | 123 | 124 | 124 | 120 |
@@ -109,10 +122,10 @@ Less when it heals, holds or shields a lot; for a DPS weapon whose reach is two 
 | DPS | OutOfAmmo | 59 | 236 | 55 | 60 | 254 | 57 |
 | DPS | RivetGun | 54 | 54 | 54 | 58 | 63 | 61 |
 | DPS | ShoulderMinigun | 44 | 44 | 44 | 45 | 45 | 45 |
-| Tank | Scattergun | 149 | 158 | 95 | 150 | 199 | 123 |
 | Tank | OrbitShards | 122 | 167 | 166 | 121 | 166 | 166 |
 | Tank | BloodLash | 115 | 520 | 244 | 117 | 531 | 277 |
 | Tank | FumaShuriken | 112 | 521 | 282 | 91 | 200 | 232 |
+| Tank | Scattergun | 111 | 118 | 71 | 115 | 161 | 101 |
 | Tank | BearTotem | 104 | 368 | 116 | 105 | 383 | 139 |
 | Tank | Flamethrower | 104 | 104 | 133 | 54 | 111 | 75 |
 | Tank | SlugBreacher | 102 | 438 | 145 | 99 | 409 | 143 |
@@ -138,23 +151,23 @@ Less when it heals, holds or shields a lot; for a DPS weapon whose reach is two 
 | Tank | SiegeCannon | 44 | 150 | 44 | 48 | 176 | 61 |
 | Tank | FrostLance | 42 | 209 | 170 | 43 | 217 | 170 |
 | Tank | Kusarigama | 41 | 189 | 49 | 42 | 195 | 54 |
-| Tank | WyvernStaff | 12 | 51 | 30 | 14 | 79 | 47 |
+| Tank | WyvernStaff | 32 | 139 | 64 | 35 | 205 | 87 |
 | Tank | FlakMount | 0 | 0 | 0 | 10 | 50 | 34 |
 | Healer | Revolver | 100 | 100 | 100 | 100 | 100 | 100 |
+| Healer | BurstSmg | 85 | 85 | 84 | 87 | 87 | 86 |
 | Healer | HeartFlail | 84 | 236 | 68 | 73 | 230 | 77 |
 | Healer | HiveCenser | 82 | 82 | 82 | 74 | 74 | 74 |
 | Healer | VeinTether | 77 | 77 | 68 | 41 | 72 | 44 |
 | Healer | Vowguard | 72 | 227 | 117 | 33 | 102 | 48 |
-| Healer | BurstSmg | 64 | 64 | 64 | 68 | 68 | 68 |
+| Healer | TransfusionDarts | 72 | 72 | 72 | 74 | 107 | 79 |
+| Healer | AcupunctureNeedles | 63 | 70 | 70 | 63 | 122 | 105 |
 | Healer | SanguineOrb | 62 | 264 | 197 | 61 | 271 | 157 |
 | Healer | SpiritFan | 62 | 308 | 167 | 58 | 291 | 166 |
 | Healer | ChainLight | 53 | 481 | 350 | 53 | 375 | 264 |
-| Healer | TransfusionDarts | 51 | 51 | 51 | 58 | 90 | 63 |
 | Healer | Lightbringer | 49 | 188 | 85 | 53 | 201 | 91 |
 | Healer | RadiantOrb | 48 | 166 | 93 | 48 | 181 | 107 |
 | Healer | TreantRod | 46 | 178 | 79 | 64 | 254 | 89 |
 | Healer | SpiritChalk | 46 | 131 | 97 | 51 | 161 | 117 |
-| Healer | AcupunctureNeedles | 46 | 53 | 53 | 48 | 108 | 90 |
 | Healer | Ofuda | 44 | 220 | 118 | 52 | 259 | 139 |
 | Healer | StasisGun | 38 | 98 | 42 | 38 | 98 | 42 |
 | Healer | TwinTessen | 38 | 125 | 90 | 38 | 146 | 69 |

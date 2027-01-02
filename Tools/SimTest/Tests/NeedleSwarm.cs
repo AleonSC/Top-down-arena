@@ -112,6 +112,14 @@ static partial class Program
         Step(0.5f, away, false, false);
         g.Enemies.Clear();
 
+        // the fifth bleed stack bursts it, and everyone round it takes a third (a pack bursts on each other)
+        Enemy full = Dummy(spot, 1e6f), near = Dummy(spot + new V2(45f, 0f), 1e6f);
+        full.BleedStacks = Game.BleedBurstAt - 1;
+        typeof(Game).GetMethod("NeedleBleed", flags).Invoke(g, new object[] { me, full, 90f });
+        float burst = full.MaxHp - full.Hp, splash = near.MaxHp - near.Hp;
+        Check(burst > 350f && Math.Abs(splash - burst * Game.BleedBurstSplash) < 1f && full.BleedStacks == 0, "a full bleed bursts, for a third on those round it (" + burst.ToString("0") + ", " + splash.ToString("0") + ")");
+        g.Enemies.Clear();
+
         // a thin swarm cuts for less
         var thin = Dummy(spot, 1e6f);
         float least2 = float.MaxValue;
@@ -130,7 +138,7 @@ static partial class Program
 
         // the Iron Maiden: holds whoever is light enough, then through them and back through
         var heavy = (Enemy)spawn.Invoke(g, new object[] { EnemyType.RiotCaptain, spot + new V2(0f, 40f), 0f, 0, false });
-        heavy.MaxHp = heavy.Hp = 1e6f; heavy.Speed = 0f; heavy.SpawnT = 0f;
+        heavy.MaxHp = heavy.Hp = 1e6f; heavy.Speed = 0f; heavy.SpawnT = 0f; heavy.T2 = 99f;  // (T2: no shield charge of its own meanwhile, RiotCaptain.cs)
         var light = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, spot + new V2(-70f, 0f), 0f, 0, false });
         light.MaxHp = light.Hp = 1e6f; light.SpawnT = 0f;
         var outside = Dummy(spot + new V2(0f, -Game.MaidenRadius - 70f), 1e6f);
