@@ -18,7 +18,7 @@ namespace Arena
     {
         const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElBleed = 7, ElVenom = 8, ElMark = 9, ElOpen = 10, ElKinds = 11;
         const float ElFade = 0.22f;      // s: a status growing in, or dying away
-        const int ElCrowd = 14;          // more bodies than this with a status: fewer pieces on each
+        const int ElCrowd = 5, ElMob = 10;  // more bodies than this with a status: about half the pieces on each, then a third (elLite, elFew)
 
         sealed class ElState { public float Seen = -1f; public float MarkAge; public readonly float[] K = new float[ElKinds]; }
         struct ElOn { public Enemy E; public V2 Pos; public float R; public ElState S; }
@@ -27,7 +27,7 @@ namespace Arena
         readonly List<ElOn> elOn = new List<ElOn>();
         readonly List<int> elGone = new List<int>();
         V2 elRight, elNear;              // on the floor: right on the screen, and toward the camera
-        bool elLite;
+        bool elLite, elFew;
 
         static readonly Rgba ElFire = Hx(0xff6a1a), ElFireHot = Hx(0xffe27a), ElFireTip = Hx(0xc81e08), ElFrost = Hx(0x9fdcff), ElFrostHot = Hx(0xf2fbff),
             ElWater = Hx(0x2f8fe8), ElWaterHot = Hx(0xa8e6ff), ElVolt = Hx(0xffe04a), ElSeam = Hx(0xe0913c), ElSeamHot = Hx(0xffc46a),
@@ -35,7 +35,7 @@ namespace Arena
 
         static float ElFrac(float x) => x - Mathf.Floor(x);
         static float ElRnd(int i) => 0.5f + 0.5f * EfNoise(i * 37 + 11);
-        int ElN(int n) => elLite ? (n + 1) / 2 : n;
+        int ElN(int n) => elFew ? (n + 2) / 3 : elLite ? (n + 1) / 2 : n;
         static bool ElHas(Enemy e, int kind)
         {
             switch (kind)
@@ -106,6 +106,7 @@ namespace Arena
                 return;
             }
             elLite = !fxOn || fxReduced || elOn.Count > ElCrowd;
+            elFew = elOn.Count > ElMob;
             elRight = new V2(pvRight.x, pvRight.y).Normalized();
             elNear = new V2(-pvFwd.x, -pvFwd.y).Normalized();
             foreach (var o in elOn)
@@ -197,9 +198,9 @@ namespace Arena
             {
                 ElPool(p, r * 2.4f, ElFrost, 0.54f * k);
                 ElFeathers(p, r * 1.9f * k, id, ElFrostHot, 0.65f);
-                for (int i = 0; i < 6; i++)
+                for (int i = 0, m = elFew ? 3 : 6; i < m; i++)
                 {
-                    float a = i * MathX.Tau / 6f + id * 0.7f;
+                    float a = i * MathX.Tau / m + id * 0.7f;
                     EfIceSpike(p + V2.FromAngle(a) * (r * 1.1f), r * (0.55f + 0.25f * EfNoise(i * 7 + id)) * k, a, 0.9f, i + id, Hx(0x5fa8d8), ElFrostHot);
                 }
                 for (int i = 0, m = ElN(7); i < m; i++)  // mist
@@ -239,7 +240,7 @@ namespace Arena
             Circle(p, R * 1.08f, Hx(0x0d3f78, 0.75f * k), 40);
             Circle(p, R, Hx(0x1f6fc0, 0.6f * k), 40);
             Arc(p, R, 1.6f, ElWaterHot.WithAlpha(0.65f * k), 30, 3.5f, 2f);
-            for (int i = 0; i < 3; i++)  // rings spreading
+            for (int i = 0; i < (elFew ? 1 : 3); i++)  // rings spreading
             {
                 float f = ElFrac(t * 0.8f + i / 3f);
                 Arc(p, R * (0.5f + 0.5f * f), 1.5f, ElWaterHot.WithAlpha(0.8f * (1f - f) * k), 36);
@@ -569,7 +570,7 @@ namespace Arena
                 float an = i * MathX.Tau / m + id * 0.31f, len = R * (0.8f + 0.2f * EfNoise(i * 3 + id));
                 V2 d = V2.FromAngle(an);
                 Line(p + d * (R * 0.3f), p + d * len, 1.3f, c.WithAlpha(a));
-                for (int k = 0; k < 3; k++)
+                for (int k = 0; k < (elFew ? 1 : 3); k++)
                     for (int s = -1; s <= 1; s += 2)
                     {
                         V2 at = p + d * (len * (0.5f + 0.17f * k));

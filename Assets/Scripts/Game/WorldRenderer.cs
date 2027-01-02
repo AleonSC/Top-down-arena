@@ -477,6 +477,8 @@ namespace Arena
             DrawFlashFireBack(t);  // Flash Fire's far flames, behind the enemies (FlashFireLook.cs)
             DrawDevourerUnder(t);  // the Devourer under the floor, its back out of it (the 3D view: DevourMoves.cs)
             DrawBossShowsUnder(t);  // a boss coming or falling: the floor under it (BossShowIn.cs, BossShowOut.cs)
+            if (Pv3D && pwSalt == 0)
+                FoeReady();  // the next fight's models, read ahead (Views/Models/FoeReady.cs)
             segTol = CrowdTol();
             foreach (var e in game.Enemies.Values)
                 if (!Game.IsHidden(e) && !Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !game.FogHidesEnemy(e))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
