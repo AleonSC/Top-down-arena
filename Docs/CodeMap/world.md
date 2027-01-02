@@ -112,7 +112,7 @@
 - `Game/ColossusShellLook.cs`: the Colossus's shell blasting off when a stagger breaks: two layers of slabs from its old body fly out
 - `PixelArt.cs`, `ModIcons.cs`: 12 x 12 pixel icons as text grids; suite `classes` fails on a key drawn twice
 - `Game/BatLook.cs`: a Bat Swarm bat, look B of `Docs/Mockups/bat-swarm-rework.html`: flapping wings, a dive streak, feathers as it fades
-- `Game/HealerKitLooks.cs`: the Healer's Soul Lantern and Deployable Medkit looks
+- `Game/HealerKitLooks.cs`: the Healer's Soul Lantern and Pill Mortar looks
 - `Game/PingLooks.cs`: pings on screen and their input; the logic is `Core/Pings.cs`
 - `Game/DevourerBodyLook.cs`: The Devourer's body, the Lamprey: a ridged worm head with a round disc of tooth rings grinding in turn
 - `Game/DevourerLook.cs`: How the Devourer's fight looks: a reddening gullet as it starves, the lunge lines, the inhale cone with air rushing

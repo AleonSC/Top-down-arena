@@ -12,7 +12,7 @@ code, the code wins: fix it here. CI keeps this page under 30 KB: a new feature 
 - **What:** a 1-3 player **co-op top-down bullet hell** made in **Unity 6** (`6000.6.7f1`, Unity 6.6; built-in render
   pipeline). The owner plays it with a friend over **Tailscale** (one hosts, the other joins by IP).
 - **Players** pick a **role** (Tank, Healer, DPS) × **class/kit** (Soldier, Elementalist, Summoner, Knight, Ninja, Engineer,
-  Hemomancer, Arcanist; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
+  Hemomancer, Arcanist; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`) (the Engineer and Arcanist are hidden for now: `KitDef.Hidden`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
   cards add 2nd, 3rd or 4th abilities. Abilities level up with use (**mastery** 1-5, capstone at 5). **Perks** (unlocked by
   winning a Boss Hunt; one per boss at least, e.g. Riot Gear, Death's Door: `Perks.cs`, `BossPerks.cs`) are equipped in the lobby.
 - **The ten bosses, in Campaign order:** Warden, Hive Queen, Twin Reapers, Singularity, Colossus, Duelist, Lich,
@@ -117,7 +117,7 @@ Docs/                  design docs; CodeMap/ the per-file map; Reference/ archiv
   (`Swing.HalfWidth`; `Lance.cs` `LanceBox`), drawn by the move's own `FxKind.LanceStep`.
 - **Arena bounds:** players wrap round the edges (`WrapArena`) except while Narrow Pass's walls are up. Use
   `ClampToArena` / `KeepInArena` / `RandomInArena` / `ArenaMin`-`ArenaMax` (instance members, in `Paths.cs`
-  and `Game.cs`) rather than `0..Width`, so new code respects the walls. Boss-only code still uses the full
+  and `LocalControl.cs`) rather than `0..Width`, so new code respects the walls. Boss-only code still uses the full
   arena (paths never apply to boss fights).
 - **The 100-wave Campaign (legs):** `Game.LongRun` (start message, saved) makes each track wave `Wave` two fights, `Leg` 0
   and 1 (snapshot, saved); the player sees `ShownWave` (1-100), `ShownStart/ShownEnd(n)` convert a track wave, and
@@ -196,7 +196,7 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
    `Defs.Weapons` and `Upgrades.Abilities` are built from it. The game stops at start-up with a message naming anything missing or doubled.
 4. **`Game/<Class>Look.cs`** from the template, plus its `KitLook` line in `Game/ClassLooks.cs`, and an `L(WeaponId.X, ...)`
    line per weapon in `Game/WeaponLooks.cs` (held model, grip, arms/pauldrons, melee colour and rest pose). Per-class player
-   fields (timers, buffs) go on `Player` in `Game.cs`, and in `SyncPlayer` (`GameNet.cs`) if clients draw them.
+   fields (timers, buffs) go on `Player` (a `Player<Class>.cs` beside `Player.cs`), and in `SyncPlayer` (`GameNet.cs`) if clients draw them.
 5. **Icons** in `PixelArt.cs`: the class card (`class_<name>`, named by `KitDef.Icon`) and one per 1st ability
    with no upgrade card of its name (named by its `AbilityDef.Icon`). Ultimates have none.
    **Upgrade cards** for the class (its 1st abilities' Rare cards, weapon or class cards) go in `Game.<Class>Cards`

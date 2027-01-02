@@ -291,9 +291,9 @@ static partial class Program
             sc.Show(Role.Healer, Kit.Soldier, 0, AbilityId.Adrenaline, true);
             for (int f = 0; f < 120; f++) sc.Step(dt);
             bool zoneUp = sc.Game.Players.Values.Any(p => p.AdrenalineT > 0f);  // (on a stand-in teammate)
-            sc.Show(Role.Healer, Kit.Soldier, 0, AbilityId.Medkit, true);
+            sc.Show(Role.Healer, Kit.Soldier, 0, AbilityId.PillMortar, true);
             sc.Step(dt);
-            Console.WriteLine("  showcase switch: Adrenaline up {0}; after switching to the Medkit: {1} zones, {2} casts", zoneUp, sc.Game.Zones.Count, sc.Me.Run.AbilitiesUsed);
+            Console.WriteLine("  showcase switch: Adrenaline up {0}; after switching to the Pill Mortar: {1} zones, {2} casts", zoneUp, sc.Game.Zones.Count, sc.Me.Run.AbilitiesUsed);
             Check(zoneUp && sc.Game.Zones.Count == 0 && sc.Me.Run.AbilitiesUsed == 0, "switching the previewed ability restarts the preview (the last one's effects are gone)");
             sc.Stop();
         }

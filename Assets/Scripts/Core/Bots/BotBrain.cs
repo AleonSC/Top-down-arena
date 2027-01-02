@@ -291,9 +291,9 @@ namespace Arena
                     downed = null;  // locked in a room (Rooms.cs): clear it first, the door won't let you out to them
             }
             V2 anchor = target != null ? target.Pos : ArenaMid;
-            V2? scout = target == null ? NearestUnseen(me.Pos) : null;
+            V2? scout = target == null ? (RoomFog.On ? NearestUnseen(me.Pos) : NearestSleeper(me.Pos)) : null;
             botScoutAt = scout;  // (BotAim turns the cone onto it)
-            if (scout.HasValue)  // nothing to fight: scout the nearest unseen room (room fog, RoomFog.cs)
+            if (scout.HasValue)  // nothing to fight: scout the nearest sleeping group (DormantGroups.cs), or unseen room with the fog on (RoomFog.cs)
             {
                 anchor = scout.Value;
                 pref = 0f;
@@ -468,7 +468,7 @@ namespace Arena
                 else if (s.Id == AbilityId.BonePhalanx)
                     aimAt = PhalanxBotAim(me, target);  // the line marches at the biggest group in front (BonePhalanx.cs)
                 else if (HealsWhereAimed(s.Id) && healSpot != null)
-                    aimAt = healSpot.Pos;  // a medkit, rain, lantern, cross or cone lands where the hurt ally is
+                    aimAt = healSpot.Pos;  // a pill mortar, rain, lantern, cross or cone lands where the hurt ally is
                 else if (target != null)
                     aimAt = target.Pos;  // (a Mark goes on the target too: the boss, not the add that happens to be nearest)
                 break;  // one ability per frame
@@ -586,7 +586,7 @@ namespace Arena
         {
             switch (id)
             {
-                case AbilityId.Medkit:
+                case AbilityId.PillMortar:
                 case AbilityId.HealingRain:
                 case AbilityId.SoulLantern:
                 case AbilityId.OctopusFamiliar:
@@ -697,7 +697,7 @@ namespace Arena
 
         V2 ChooseMove(Player me, SkillParams sk, V2 anchor, float pref, Player stayNear, out float danger)
         {
-            float speed = me.Speed * SprintMult * (bowDraw >= 0f ? BowDrawSlow : 1f);
+            float speed = me.Speed * SprintMult * DrawSlow(me);
             float T = sk.Lookahead, step = T / sk.Steps;
             float hitR = me.Def.HitR;
             var ms = moveScene;

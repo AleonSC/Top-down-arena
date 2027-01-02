@@ -58,20 +58,21 @@ namespace Arena
             dropSel = -1;
             if (box == DropRole || box == DropClass)
             {
-                int n = box == DropRole ? Defs.Roles.Length : Defs.KitCount;
+                int n = box == DropRole ? Defs.Roles.Length : Classes.Shown.Length;
                 dropLocked = new bool[n];
                 dropIcons = new Texture2D[n];
-                dropSel = box == DropRole ? (int)me.Role : (int)me.Kit;
+                dropSel = box == DropRole ? (int)me.Role : System.Array.IndexOf(Classes.Shown, me.Kit);
                 if (box == DropRole)
                     dropTints = new Color[n];
-                for (int i = 0; i < n; i++)
+                for (int row = 0; row < n; row++)
                 {
+                    int i = box == DropRole ? row : (int)Classes.Shown[row];
                     dropPicks.Add(i);
                     names.Add(box == DropRole ? Defs.Roles[i].Name : Defs.KitName((Kit)i));
-                    dropLocked[i] = DropLockText(me, box, i) != null;
-                    dropIcons[i] = PixelArt.Get(box == DropRole ? RoleIcons[i] : Classes.Get((Kit)i).Icon);
+                    dropLocked[row] = DropLockText(me, box, i) != null;
+                    dropIcons[row] = PixelArt.Get(box == DropRole ? RoleIcons[i] : Classes.Get((Kit)i).Icon);
                     if (box == DropRole)
-                        dropTints[i] = Defs.Roles[i].Color.ToColor();
+                        dropTints[row] = Defs.Roles[i].Color.ToColor();
                 }
             }
             else

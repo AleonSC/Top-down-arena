@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// The Healer Soldier's Mend Pulse (MendPulse.cs) and Deployable Medkit (Medkit.cs), as reworked in Docs/HealerSoldierRework.md: the heartbeat line going
+// The Healer Soldier's Mend Pulse (MendPulse.cs) and Pill Mortar (PillMortar.cs), as reworked in Docs/HealerSoldierRework.md: the heartbeat line going
 // round (one beat each as it passes, its close, its cards and mastery) and the pill mortar (whom it fires at, what lands, the giant one).
 static partial class Program
 {
@@ -144,9 +144,9 @@ static partial class Program
         r.Host.Leave(""); r.Client.Leave("");
     }
 
-    static void MedkitTest(float dt)
+    static void PillMortarTest(float dt)
     {
-        var r = Medic(dt, 2, AbilityId.Medkit, ZoneKind.Medkit);
+        var r = Medic(dt, 2, AbilityId.PillMortar, ZoneKind.PillMortar);
         var g = r.G; Player me = r.Me, ally = r.Ally;
         float dmg = me.Stats.DmgMult;
         Func<List<Effect>> fired = () => g.Effects.Where(e => e.Kind == FxKind.MedPill).ToList();
@@ -158,22 +158,22 @@ static partial class Program
         var near = r.Foe(EnemyType.Grunt, cursor + new V2(0f, -110f));
         var brute = r.Foe(EnemyType.Thunderhead, cursor + new V2(0f, 120f));
         var z = r.Cast(cursor, false);
-        Check(z != null && Math.Abs(z.Pos.DistanceTo(r.MeAt) - Game.MedkitAhead) < 1f && Game.MedkitPillsOf(z) == 3, "the case stands in front of you, with 3 pills and the giant one");
-        r.Run(Game.MedkitFirst - 0.05f);
+        Check(z != null && Math.Abs(z.Pos.DistanceTo(r.MeAt) - Game.PillMortarAhead) < 1f && Game.PillMortarPillsOf(z) == 3, "the case stands in front of you, with 3 pills and the giant one");
+        r.Run(Game.PillMortarFirst - 0.05f);
         Check(fired().Count == 0, "it opens first");
         r.Run(0.1f);
         Check(fired().Count == 1 && fired()[0].Pos2.DistanceTo(near.Pos) < 5f, "nobody hurt: the first pill goes for the enemy nearest the cursor");
         Check(near.Hp == near.MaxHp, "it's in the air first");
-        r.Run(Game.MedkitPillFly);
-        Check(Math.Abs(near.MaxHp - near.Hp - Game.MedkitPillDamage * dmg) < 1f && brute.Hp == brute.MaxHp, "and hits what it lands on for 45, 90 px round");
-        r.Run(Game.MedkitEvery * 2f);
-        Check(fired().All(e => e.Radius < 100f) && near.Hp < near.MaxHp - Game.MedkitPillDamage * dmg * 2.9f, "three of those");
+        r.Run(Game.PillMortarPillFly);
+        Check(Math.Abs(near.MaxHp - near.Hp - Game.PillMortarPillDamage * dmg) < 1f && brute.Hp == brute.MaxHp, "and hits what it lands on for 45, 90 px round");
+        r.Run(Game.PillMortarEvery * 2f);
+        Check(fired().All(e => e.Radius < 100f) && near.Hp < near.MaxHp - Game.PillMortarPillDamage * dmg * 2.9f, "three of those");
         r.MeAt += new V2(-200f, 0f);  // (walking off: it fires on)
-        r.Run(Game.MedkitBigWait + Game.MedkitBigFly - Game.MedkitPillFly + 0.05f);
+        r.Run(Game.PillMortarBigWait + Game.PillMortarBigFly - Game.PillMortarPillFly + 0.05f);
         var big = g.Effects.FirstOrDefault(e => e.Kind == FxKind.MedPill && e.Radius > 100f) ?? g.Effects.FirstOrDefault(e => e.Kind == FxKind.MedPillLand && e.Radius > 100f);
         Check(big != null, "then the giant one, though you've walked off");
         r.Run(0.1f);
-        Check(Math.Abs(brute.MaxHp - brute.Hp - Game.MedkitBigDamage * dmg) < 1f && !Game.Airborne(brute) && Game.Airborne(near), "70 damage within 160 px of the cursor; the light ones are thrown");
+        Check(Math.Abs(brute.MaxHp - brute.Hp - Game.PillMortarBigDamage * dmg) < 1f && !Game.Airborne(brute) && Game.Airborne(near), "70 damage within 160 px of the cursor; the light ones are thrown");
         Check(r.Client.Game.Effects.Any(e => e.Kind == FxKind.MedPillLand), "the other screens see it land");
         r.Run(0.6f);
         Check(!g.Zones.ContainsKey(z.Id), "then the case is gone");
@@ -184,28 +184,28 @@ static partial class Program
         r.Foe(EnemyType.Grunt, cursor);
         ally.Downed = true; ally.Hp = 0f; me.Hp = me.MaxHp - 50f;
         r.Cast(cursor, false);
-        r.Run(Game.MedkitFirst + 0.05f);
+        r.Run(Game.PillMortarFirst + 0.05f);
         Check(fired()[0].Pos2.DistanceTo(r.AllyAt) < 5f, "a downed ally in reach comes first");
-        r.Run(Game.MedkitEvery);
+        r.Run(Game.PillMortarEvery);
         Check(fired().Last().Pos2.DistanceTo(r.MeAt) < 30f, "then whoever is hurt, you too");
-        r.Run(Game.MedkitPillFly - Game.MedkitEvery);
+        r.Run(Game.PillMortarPillFly - Game.PillMortarEvery);
         Check(!ally.Downed && ally.Hp >= ally.MaxHp * 0.3f - 1f && ally.Hp < ally.MaxHp * 0.4f, "a pill gets a downed ally up at 30%");
         float hp = me.Hp;
-        r.Run(Game.MedkitEvery);
-        Console.WriteLine("  medkit: a pill healed {0:0}", me.Hp - hp);
+        r.Run(Game.PillMortarEvery);
+        Console.WriteLine("  pill mortar: a pill healed {0:0}", me.Hp - hp);
         Check(me.Hp - hp >= 34f && me.Hp - hp < 40f, "and heals 35");
 
         // Mastered: 5 pills. Field Surgeon: one more, each healing 10 more.
         r.Clean();
-        Check(Game.MedkitPillsOf(r.Cast(cursor, true)) == 5, "mastered: 5 pills");
+        Check(Game.PillMortarPillsOf(r.Cast(cursor, true)) == 5, "mastered: 5 pills");
         var card = Upgrades.All.First(u => u.Name == "Field Surgeon");
         card.Apply(me.Stats);
         r.Clean();
         me.Hp = me.MaxHp - 60f;
         hp = me.Hp;
         z = r.Cast(cursor, false);
-        r.Run(Game.MedkitFirst + Game.MedkitPillFly + 0.1f);
-        Check(Game.MedkitPillsOf(z) == 4 && me.Hp - hp >= 44f && me.Hp - hp < 50f, "Field Surgeon: a 4th pill, each worth 45");
+        r.Run(Game.PillMortarFirst + Game.PillMortarPillFly + 0.1f);
+        Check(Game.PillMortarPillsOf(z) == 4 && me.Hp - hp >= 44f && me.Hp - hp < 50f, "Field Surgeon: a 4th pill, each worth 45");
         r.Host.Leave(""); r.Client.Leave("");
     }
 }

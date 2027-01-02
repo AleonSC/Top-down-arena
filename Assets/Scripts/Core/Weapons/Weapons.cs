@@ -113,18 +113,25 @@ namespace Arena
 
         public float BowFull(Player p) => p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? ArcTagGap(p) * ArcTagMax(p) + 0.05f  // Arc Lightning: every tag in (ArcLightning.cs)
             : p.Weapon != null && IsBall(p.Weapon.Id) ? BallFullDraw / FireRate(p)  // the Fireball and its variants (BallCharge.cs)
+            : p.Weapon != null && p.Weapon.Id == WeaponId.AirCannon ? AirFullDraw / FireRate(p)  // (AirCannon.cs)
             : p.Weapon != null && p.Weapon.Id == WeaponId.WolfWhistle ? WhistleFull(p)  // (every mark out: WolfWhistle.cs)
             : p.Weapon != null && p.Weapon.Id == WeaponId.ImpCaller ? ImpSnapHold / FireRate(p)  // (the finger snap: ImpCaller.cs)
             : (p.Weapon != null && p.Weapon.Id == WeaponId.Railgun ? RailFullDraw : p.Weapon != null && p.Weapon.Id == WeaponId.Railspike ? SpikeFull : BowFullDraw) / FireRate(p) * (p.Weapon != null && p.Weapon.Id == WeaponId.MendersBow ? p.Stats.BowDrawMult : p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? p.Stats.ArcChargeMult : p.Weapon != null && p.Weapon.Id == WeaponId.Railspike ? p.Stats.SpikeChargeMult : 1f);  // (Capacitors: SoldierCallings.cs)  // (Steady Draw, Static Field)  // (Steady Draw: sooner)
 
-        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller and the Wolf Whistle.
+        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller, the Wolf Whistle and the Air Cannon.
         public static bool ChargeWeapon(WeaponId w) => Defs.WeaponOf(w).Charge;  // (WeaponDef.Charge)
 
         /// 0 for a tap, 1 at full draw.
         public float BowCharge(Player p, float draw) => MathX.Clamp01((draw - BowMinDraw) / Math.Max(0.01f, BowFull(p) - BowMinDraw));
 
         /// After a shot, the next draw starts this much later: a ball weapon's taps are its spam (BallCharge.cs).
-        static float BowRecoverOf(Player p) => IsBall(p.Weapon.Id) ? BallRecover : p.Weapon.Id == WeaponId.ImpCaller ? ImpThrowGap : p.Weapon.Id == WeaponId.WolfWhistle ? WhistleRest : BowRecover;
+        static float BowRecoverOf(Player p) => IsBall(p.Weapon.Id) ? BallRecover : p.Weapon.Id == WeaponId.ImpCaller ? ImpThrowGap : p.Weapon.Id == WeaponId.WolfWhistle ? WhistleRest : p.Weapon.Id == WeaponId.AirCannon ? p.Weapon.FireInterval : BowRecover;
+
+        /// Its draw starts at the press even while the last shot recovers: let go too soon, it fires when it's ready, so no tap is lost (the balls, the Air Cannon).
+        static bool DrawsEarly(WeaponId w) => IsBall(w) || w == WeaponId.AirCannon;
+
+        /// How fast you move while holding a charge (the Air Cannon doesn't slow you).
+        float DrawSlow(Player me) => bowDraw >= 0f && me.Weapon.Id != WeaponId.AirCannon ? BowDrawSlow : 1f;
 
         public bool BowPerfect(Player p, float draw) => draw >= BowFull(p) && draw <= BowFull(p) + BowPerfectWindow;
 
@@ -137,7 +144,8 @@ namespace Arena
             p.BowShotFocus = p.BowFocus && p.Weapon.Id == WeaponId.MendersBow;
             p.BowRelease = 0f;
             p.BowFocus = false;
-            FirePlayer(p);
+            if (!p.RepelPull)  // (the Air Cannon's Undertow: no blast while it pulls)
+                FirePlayer(p);
         }
 
         // Local draw state for this machine's player (the shooter measures the draw).
@@ -156,16 +164,16 @@ namespace Arena
             bowCd -= dt;
             float release = 0f;
             bowFocusOut = false;
-            if (!ChargeWeapon(me.Weapon.Id) || me.Downed || me.ParryActive || me.StunShots > 0 || BoltOn(me))
-                bowDraw = -1f;  // the shield (or going down, or Living Bolt: Fire is its ricochet) cancels a draw
+            if (!ChargeWeapon(me.Weapon.Id) || me.Downed || me.ParryActive || me.StunShots > 0 || BoltOn(me) || me.RepelPull)
+                bowDraw = -1f;  // the shield (or going down, or Living Bolt: Fire is its ricochet, or the Undertow) cancels a draw
             else if (firing && !(me.Weapon.Id == WeaponId.ImpCaller && bowDraw >= BowFull(me)))  // (the Imp Caller's snap goes by itself when it's held long enough)
             {
-                if (bowDraw < 0f && (bowCd <= 0f || IsBall(me.Weapon.Id)))
+                if (bowDraw < 0f && (bowCd <= 0f || DrawsEarly(me.Weapon.Id)))
                     bowDraw = 0f;  // (a ball weapon's click starts at once: it waits for the recovery when let go, below)
                 if (bowDraw >= 0f)
                     bowDraw += dt;
             }
-            else if (bowDraw >= 0f && !(IsBall(me.Weapon.Id) && bowCd > 0f))  // a ball weapon's tap let go too soon fires when it's ready (BallCharge.cs)
+            else if (bowDraw >= 0f && !(DrawsEarly(me.Weapon.Id) && bowCd > 0f))  // a ball weapon's tap let go too soon fires when it's ready (BallCharge.cs)
             {
                 bowFocusOut = BowInZone(me, bowDraw);  // let go in the Focus bar's zone: a Focus shot (MendersBow.cs)
                 NoteBowRelease(me, bowDraw);

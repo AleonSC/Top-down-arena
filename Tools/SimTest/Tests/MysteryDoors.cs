@@ -309,14 +309,16 @@ static partial class Program
             var mids = med.SelectMany(r => CellLayouts.CellOrigins(r)).Select(o => CellLayouts.ToWorld(o, 300, 300)).ToList();
             Check(asleep.All(e => mids.Any(m => m.DistanceTo(e.Pos) < 100f)), "each stands where its cell placed it");
             // They wait for the reveal (owner Dec 2 2026: no aggro before the warp-in): seen at once, they stay asleep until it has played.
-            int medAt = g.Expanded.FindIndex(r => r.X == med[0].X && r.Y == med[0].Y);
-            var seenRoom = g.Expanded[medAt]; seenRoom.Unseen = false; g.Expanded[medAt] = seenRoom;
+            var watcher = g.Players.Values.First(p => !p.Downed);
+            var stoodAt = watcher.Pos;
+            watcher.Pos = Enumerable.Range(0, 16).Select(k => asleep[0].Pos + V2.FromAngle(k * MathX.Tau / 16f) * 120f).First(q => !RoomFog.Blocked(g.CurrentWorld, q, asleep[0].Pos));  // (looking at them from close)
             var tickDormant = typeof(Game).GetMethod("TickDormant", flags);
             tickDormant.Invoke(g, null);
             Check(asleep.Count > 0 && g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => e.Dormant), "seen while its reveal plays, the room's sleepers stay asleep");
             g.AnimT += Game.RevealTime + 0.1f;
             tickDormant.Invoke(g, null);
             Check(!g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => !e.Dormant), "once the reveal has played they wake");
+            watcher.Pos = stoodAt;
             g.AnimT -= Game.RevealTime + 0.1f;
             g.State = MatchState.Intermission;
             e0 = g.Enemies.Count;

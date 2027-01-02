@@ -163,7 +163,7 @@ namespace Arena
                 HurtEnemy(e, (RocketMid + (RocketEdge - RocketMid) * f) * mult, b.Owner);
                 PushFoeFrom(e, b.Pos, RocketShove * (1f - 0.5f * f));
             }
-            BroadcastFx(FxKind.RocketBlast, b.Pos, RocketOrange, b.Splash, 0.9f, Sfx.BigExplode);
+            BroadcastFx(FxKind.RocketBlast, b.Pos, b.Pos - b.Vel * Math.Max(0f, b.Life0 - b.Life), RocketOrange, b.Splash, 0.9f, Sfx.BigExplode);  // (Pos2: where it left the tube, for its smoke)
             PropBlast(b.Pos, b.Splash, b.Owner);
             GateLockBlast(b.Pos, b.Splash, b.Owner);
             Player p;

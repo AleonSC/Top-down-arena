@@ -19,18 +19,18 @@ static partial class Program
         Run(s, dt, 6, () => g.State == MatchState.Fighting);
         var me = g.Players[1];
         var weapon = me.Weapon.Sound;
-        Check(weapon != Sfx.MedkitToss, "the shooter's weapon has a sound of its own (" + weapon + ")");
+        Check(weapon != Sfx.PillMortarToss, "the shooter's weapon has a sound of its own (" + weapon + ")");
 
         // An ability's shot with its own sound.
         g.Sounds.Clear(); client.Game.Sounds.Clear();
-        g.shotSfx = Sfx.MedkitToss;
+        g.shotSfx = Sfx.PillMortarToss;
         spawnBullet.Invoke(g, new object[] { Defs.DpsShot, me.Pos, new V2(300f, 0f), 0f, 1f, 1f, me.Id, false, 0f });
         g.shotSfx = null;
-        Check(g.Sounds.Any(c => c.Sfx == Sfx.MedkitToss) && !g.Sounds.Any(c => c.Sfx == weapon), "the host hears the ability shot's own sound, not the weapon's");
+        Check(g.Sounds.Any(c => c.Sfx == Sfx.PillMortarToss) && !g.Sounds.Any(c => c.Sfx == weapon), "the host hears the ability shot's own sound, not the weapon's");
         var heard = clientHeard;  // (Program.cs Step: every sound the client's game raised)
         heard.Clear();
         Run(s, dt, 0.3f);
-        Check(heard.Contains(Sfx.MedkitToss) && !heard.Contains(weapon),
+        Check(heard.Contains(Sfx.PillMortarToss) && !heard.Contains(weapon),
             "and so does the client (the sound rides in Msg.Spawn)");
 
         // A silent ability shot stays silent everywhere; a plain weapon shot still plays the weapon's sound.

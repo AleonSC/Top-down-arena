@@ -39,6 +39,7 @@ namespace Arena
         Octopus,  // Octopus Familiar (the Healer Summoner's 4th choice): floats round the player it guards and slaps enemies near them, up to 8 at once (OctopusFamiliar.cs)
         OrbitShard,
         Phoenix,
+        RescueHound,  // Rescue Hounds (the Healer Soldier's fourth ultimate): pins and bites enemies, heals the hurt, drags the downed back up (RescueHounds.cs)
         ShadowClone,  // the Ninja's Shadow Clone: enemies target it; it bursts when it ends
         ShadowCloneWall,  // Shadow Clone: one of nine afterimages in a wall that soaks bullets and gets shoved by players; it does nothing else (ShadowClone.cs)
         SkeletonGuard,
@@ -127,7 +128,6 @@ namespace Arena
         HallowedBlade,
         HallowedBladeFall,
         HangingBlade,  // Hanging Blades: Pos the blade, Aim the dodge's way, Radius how far it fires; fires as it ends (DuelistLoot.cs)
-        HazardFoam,
         HealingFootprint,
         HealingRain,
         HoneyPool,
@@ -138,7 +138,6 @@ namespace Arena
         LightningRod,  // Rod Cage: a lightning rod; fences to its owner's other rods within RodLink (RodCage.cs)
         LumenWard,
         MammothFall,
-        Medkit,
         MedPylon,
         MendingWeb,
         MendPulse,
@@ -146,6 +145,7 @@ namespace Arena
         MeteorCall,  // a Meteor Call meteor's shadow: lands as it ends (MeteorCall.cs)
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs): a clock-face circle where time stops for enemies and their shots
         PilgrimsStandard,
+        PillMortar,
         ProximityShell,
         RiftOrb,
         RocketDrop,
@@ -250,6 +250,7 @@ namespace Arena
             [MinionKind.Octopus] = Game.OctopusMinion(),
             [MinionKind.ClotCrystal] = Game.ClotCrystalMinion(),
             [MinionKind.BloodImp] = Game.BloodImpMinion(),
+            [MinionKind.RescueHound] = Game.HoundMinion(),
         });
 
         // Indexed by ZoneKind.
@@ -293,7 +294,7 @@ namespace Arena
             [ZoneKind.Stasis] = new ZoneDef { Name = "Stasis", Color = new Rgba(0.55f, 0.85f, 1f) },  // the Stasis Gun's field (StasisGun.cs): at your cursor while you hold Fire; holds enemies in place and hurts them by its own tick
             [ZoneKind.Stampede] = new ZoneDef { Name = "Stampede", Color = new Rgba(0.5f, 0.88f, 0.67f) },  // the Tank Summoner's 4th choice (Stampede.cs): Pos the middle of the line (it moves), Aim the heading, Radius half its length
             [ZoneKind.MendPulse] = new ZoneDef { Name = "Mend Pulse", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 1st choice (MendPulse.cs): Pos where his fist landed, Aim where the line starts round
-            [ZoneKind.Medkit] = new ZoneDef { Name = "Deployable Medkit", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 3rd choice (Medkit.cs): Pos the mortar, Aim the way it last fired
+            [ZoneKind.PillMortar] = new ZoneDef { Name = "Pill Mortar", Color = new Rgba(0.35f, 1f, 0.55f) },  // the Healer Soldier's 3rd choice (PillMortar.cs): Pos the mortar, Aim the way it last fired
             [ZoneKind.DecoyDummy] = new ZoneDef { Name = "Decoy Dummy", Color = new Rgba(0.95f, 0.85f, 0.71f) },  // the Healer Soldier's 4th choice (DecoyDummy.cs): Pos where it stands, Aim the way you faced, GuardFrac its health left
             [ZoneKind.DeployableTurret] = new ZoneDef { Name = "Deployable Turret", Color = new Rgba(1f, 0.78f, 0.29f) },  // the DPS Soldier's 4th choice (DeployableTurret.cs): Pos where it stands (you sit in it), Aim the way the guns point, Radius the seat
             [ZoneKind.GasGrenade] = new ZoneDef { Name = "Gas Grenade", Color = new Rgba(0.72f, 0.42f, 1f) },  // a Gas Grenade gadget's cloud (Gadgets.cs): lobbed in, Aim the way it flew; hurts and slows by its own tick
@@ -338,7 +339,6 @@ namespace Arena
             [ZoneKind.PilgrimsStandard] = new ZoneDef { Name = "Pilgrim's Standard", Color = new Rgba(1f, 0.89f, 0.6f) },  // the Healer Knight's banner ultimate (KnightBanners.cs); TickT (host) the time to the next heal
             [ZoneKind.WarStandard] = new ZoneDef { Name = "War Standard", Color = new Rgba(1f, 0.42f, 0.35f) },  // the DPS Knight's banner ultimate (KnightBanners.cs)
             [ZoneKind.GongSmoke] = Game.GongSmokeZone(),
-            [ZoneKind.HazardFoam] = new ZoneDef { Name = "Hazard Foam", Color = Game.FoamCream },  // a lump of the Healer Soldier's Hazard Foam (HazardFoam.cs): Pos, Radius; solid to everyone and every shot; Soak/SoakMax its health (GuardFrac replicated), Aim its bubbles' turn
             [ZoneKind.BloodTotem] = new ZoneDef { Name = "Blood Totem", Color = new Rgba(0.88f, 0.29f, 0.37f) },  // the Tank Hemomancer's totem (BloodTotem.cs): its hands slow by their own tick; Radius is the reach
             [ZoneKind.BloodSapling] = new ZoneDef { Name = "Blood Sapling", Color = Game.BgRed },  // a Healer Hemomancer's Blood Garden sapling (BloodGarden.cs): Pos, Radius its aura; Aim (replicated) the age its seed lands at; Soaked (host) health siphoned, GuardFrac its share of the bulb
             [ZoneKind.BloodRitual] = new ZoneDef { Name = "Blood Ritual", Color = new Rgba(0.86f, 0.1f, 0.2f) },  // the DPS Hemomancer's fourth ultimate (BloodRitual.cs): Pos the sigil, Radius its size, its age the phase; Side (host) imps poured out, TickT the next one, Landed opened, Cap mastered

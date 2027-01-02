@@ -28,9 +28,9 @@ static partial class Program
         Check(Upgrades.FirstAbility(Role.Dps, Kit.Engineer, 0) == AbilityId.DragPylon && Upgrades.AbilityGap(Role.Dps, Kit.Engineer, 1)
             && Upgrades.Ultimate(Role.Dps, Kit.Engineer) == AbilityId.Breach && !Upgrades.UltGap(Role.Dps, Kit.Engineer), "Drag Pylon as the 1st ability and Breach on the Ultimate row");
         var fresh = new Profile();
-        Check(Unlocks.Get("class-engineer") != null && !fresh.EngineerUnlocked, "the Engineer is a locked class on a new profile (the lobby opens it for everyone for now)");
+        Check((Unlocks.Get("class-engineer") == null) == Classes.IsHidden(Kit.Engineer) && !fresh.EngineerUnlocked, "the Engineer is a locked class on a new profile (its unlock is listed only while the class isn't hidden)");
         fresh.RunsWon = 1;
-        Check(fresh.EngineerUnlocked && Unlocks.Get("class-engineer").Earned(fresh), "winning a run unlocks it");
+        Check(fresh.EngineerUnlocked, "winning a run unlocks it");
         Check(Upgrades.All.Count(u => u.Name == "Drag Pylon") == 1, "one Drag Pylon card, not one per place it stands in for");
 
         // A locked weapon key is refused: the lobby keeps the first.

@@ -12,6 +12,8 @@ namespace Arena
             HeavyTattoo = new Rgba(0.13f, 0.2f, 0.42f), HeavyVein = new Rgba(0.7f, 0.08f, 0.1f);
         static readonly string[] ThugBars = { "N00", "N01", "N02", "N03", "N04", "N05", "N06", "N10", "N11", "N12", "N13", "N14", "N15", "N16" };
 
+        const float ThugCycle = 50f;  // the ground a cycle of his walk covers (STRIDE, Tools/Blender/thug.py)
+
         void MsThug(Enemy e, Rgba col, float t)
         {
             var m = FigureMesh.Get("Thug");
@@ -26,8 +28,8 @@ namespace Arena
                 msSteps[e.Id] = step = new MsStep { Last = e.Disp, Frame = Time.frameCount };
             FigurePose(m, "Idle", t * (0.35f + 0.45f * rage) + e.Id * 0.37f);
             if (step.Speed >= 6f)
-                FigurePose(m, "Walk", step.Way / 34f, Mathf.Clamp01(step.Speed / 40f));
-            float rate = 14f;
+                FigurePose(m, "Walk", step.Way / ThugCycle, Mathf.Clamp01(step.Speed / 40f));
+            float rate = step.Speed >= 6f ? 34f : 14f;  // (slower, his steps would trail behind the floor)
             if (ThugMovePose(m, e, t, ref rate))
             { }  // lifting, throwing or seeing stars (ThugMoves.cs)
             else if (Game.ThugRushing(e))

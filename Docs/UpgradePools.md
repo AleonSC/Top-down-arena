@@ -47,7 +47,7 @@ The Nov 2026 audit of `Core/Upgrades.cs` found:
 - `OfferCtx` (`Core/Upgrades.cs`: role, class, 1st ability, picks, weapon, Expanding arena) is the one argument every
   offer takes: `Available`, `RollOffer`, `PrizeOffer`, `RandomOfRarity`, `ModOffer`, `LegendaryOffer`,
   `MilestoneOffer`. The old loose parameters are gone.
-- In a match, `Game.OfferFor(p)` builds it (`OfferCtx.Of(p, ExpandingOn)`): `Game.cs` (`NextOffer`), `Shop.cs`,
+- In a match, `Game.OfferFor(p)` builds it (`OfferCtx.Of(p, ExpandingOn)`): `PlayerPicks.cs` (`NextOffer`), `Shop.cs`,
   `Props.cs`, `DevTools.cs`, `BossLab.cs`, `DevDock.cs`. Mod, legendary and milestone offers, a chest's legendary and
   the dev spawn sheet now also see your weapon and the arena.
 - `BuildPower` (boss health scaling) builds `new OfferCtx(role, ability, taken)` with no weapon: a typical build of any
@@ -118,7 +118,7 @@ and a sim check that the number changes. They go in the class's own list (`Game.
 
 | Ability | Card | Effect (per stack) |
 |---|---|---|
-| Medkit | Field Surgeon | 3 more orbs, and each heals 5 more |
+| Pill Mortar | Field Surgeon | 3 more orbs, and each heals 5 more |
 
 Effect of the batch on the pool: an Elementalist's Rare pool goes from 8 general cards to 9 (8 + its own one); a card
 for your 1st ability is then about 1 in 9 of your Rare cards, the same as for the other classes.
@@ -129,7 +129,7 @@ gives (a fourth head, 8 sprites, 14 bats), so they became Venom Glands, healing 
 Built: the cards sit in `Game.ElementalistCards`, `Game.SummonerCards` and `Game.SoldierCards`; their numbers are
 `Stats` fields (`Upgrades.cs`, "Elementalist abilities" / "Summoner abilities") read where each ability is cast
 (`Minions.cs` `KitAbility`, `LumenWard.cs`, `Tsunami.cs` (each wave carries its `HalfWidth`), `Earthquake.cs`,
-`ForcePact.cs` (`PactRespawn`), `Hydra.cs` (venom bolts carry `SlowAmt`), `Medkit.cs`, `EnergyPayback`,
+`ForcePact.cs` (`PactRespawn`), `Hydra.cs` (venom bolts carry `SlowAmt`), `PillMortar.cs`, `EnergyPayback`,
 `ScentStartFor`). A golem's health bar now reads against its own `MaxHp`, so Basalt Hide's extra health shows.
 Test: suite `abilitycards` (`Tools/SimTest/Tests/AbilityCards.cs`).
 

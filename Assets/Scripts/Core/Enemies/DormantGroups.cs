@@ -5,9 +5,9 @@ namespace Arena
 {
     /// Dormant groups (Docs/FogOfWar.md, "Dormant groups"): when a piece card or a mystery room is built, the enemies its cells place by
     /// hand (the Cell Editor's ENEMY: `CellLayout.Spawns`) stand asleep at their spots (`Game.PlantSetSpawns`; the rolled groups at sleeper
-    /// spots are gone since Dec 4, Docs/CleanSlate.md). They stand still (no moving, shooting, or counting for the wave) in the unseen room
-    /// until it is seen (RoomFog.cs) or one of them is hit; then the room's groups wake and fight. A spawn set **asleep** (owner Dec 4,
-    /// `SetSpawn.Wake`) ignores the room being seen: it wakes, the spawn's group together, when a player comes within its radius (`Enemy.WakeReach`) or one of them is hit (`WakeHit`).
+    /// spots are gone since Dec 4, Docs/CleanSlate.md). They stand still (no moving, shooting, or counting for the wave) in their room
+    /// until a player has one in view from close (`RoomFog.WakeReach`; with the room fog on, also once the room is seen: RoomFog.cs) or one of them is hit; then the room's groups wake and fight. A spawn set **asleep** (owner Dec 4,
+    /// `SetSpawn.Wake`) ignores being looked at: it wakes, the spawn's group together, when a player comes within its radius (`Enemy.WakeReach`) or one of them is hit (`WakeHit`).
     /// (The core's and boss arenas' sleeper pieces are retired too.)
     public static class DormantGroups
     {
@@ -146,7 +146,7 @@ namespace Arena
 
         int nextWakeGroup;  // host: the last placed spawn's group number (Enemy.WakeGroup)
 
-        /// Host: every dormant enemy in the room at `at` wakes (the room seen, or one of them hit); one set asleep (`Enemy.WakeReach`) sleeps on.
+        /// Host: every dormant enemy in the room at `at` wakes (one of them looked at from close or hit); one set asleep (`Enemy.WakeReach`) sleeps on.
         void WakeDormant(V2 at)
         {
             if (!IsHost)
@@ -157,7 +157,7 @@ namespace Arena
                     e.Dormant = false;
         }
 
-        /// Host, every frame (from TickRoomFog): a dormant enemy whose room is seen, or that a player looks at from close, wakes; one set
+        /// Host, every frame (from TickRoomFog): a dormant enemy that a player looks at from close (or, with the room fog on, whose room is seen) wakes its room; one set
         /// asleep wakes (with its spawn's group) only when a player stands within its radius; in a mystery room only once its reveal has
         /// played (MysteryRevealing).
         void TickDormant()
@@ -170,7 +170,7 @@ namespace Arena
                     if (PlayerWithin(e.Pos, e.WakeReach) && !MysteryRevealing(e.Pos))
                         (groups ?? (groups = new HashSet<int>())).Add(e.WakeGroup);
                 }
-                else if (e.Dormant && (!UnseenAt(e.Pos) || FogSees(e.Pos, RoomFog.WakeReach)) && !MysteryRevealing(e.Pos))  // (a mystery room's wait for its reveal)
+                else if (e.Dormant && (RoomFog.On && !UnseenAt(e.Pos) || FogSees(e.Pos, RoomFog.WakeReach)) && !MysteryRevealing(e.Pos))  // (a mystery room's wait for its reveal)
                     (wake ?? (wake = new List<V2>())).Add(e.Pos);
             if (wake != null)
                 foreach (var p in wake)
@@ -179,6 +179,39 @@ namespace Arena
                 foreach (var e in Enemies.Values)
                     if (e.Dormant && e.WakeReach > 0f && groups.Contains(e.WakeGroup))
                         e.Dormant = false;
+        }
+
+        /// Bots: the nearest sleeper that wakes on being looked at (null: none), to go and wake its room when there is nothing to fight. As
+        /// far as the walk through its room's nearest door.
+        V2? NearestSleeper(V2 from)
+        {
+            if (!ExpandingOn || !RoomsOn)
+                return null;
+            var wd = CurrentWorld;
+            int mine = wd.AreaAt(from);
+            V2? best = null;
+            float bd = float.MaxValue;
+            foreach (var e in Enemies.Values)
+            {
+                if (!e.Dormant || e.WakeReach > 0f || e.Hp <= 0f)
+                    continue;
+                int ai = wd.AreaAt(e.Pos);
+                if (ai < 0 || wd.Areas[ai].Sealed)
+                    continue;  // (a sealed room can't be walked into)
+                float d = float.MaxValue;
+                if (ai != mine)
+                    foreach (var dr in wd.Doors)
+                        if (dr.Joins(ai))
+                            d = Math.Min(d, from.DistanceTo(dr.Pos) + dr.Pos.DistanceTo(e.Pos));
+                if (d == float.MaxValue)
+                    d = from.DistanceTo(e.Pos);
+                if (d < bd)
+                {
+                    bd = d;
+                    best = e.Pos;
+                }
+            }
+            return best;
         }
 
         /// Whether a player who is up stands within `reach` of `at`.

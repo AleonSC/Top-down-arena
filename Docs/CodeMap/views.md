@@ -106,7 +106,7 @@
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP: the tank Hemomancer's Sacrificial Ritual with a new look two ways: the Crimson Reaper and the Heartless, and `today` · Docs/SacrificialRitualRework.md
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
 - `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
-- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
+- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Pill Mortar's `crab`, `pills`, `volley`
 - `Tools/Preview/ShotHealDecoy.cs`: MOCKUP: Decoy Dummy's `tubeman`, `swell`, `surprise`
 - `Tools/Preview/ShotHealSimple.cs`: MOCKUP: the second, simpler round: Adrenaline Shot's `boosters`, `heartbeat`, `mainline` and Decoy Dummy's `popup`, `siren`
 - `Tools/Preview/ShotThugClip.cs`, `Tools/Preview/thugclip.sh`: the Thug fighting by the game's own rules in the 3D view: `toss`, `rush`
@@ -180,6 +180,7 @@
 - `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view: from `EfBegin` to `EfEnd` what a look draws stands up · Docs/Views.md
 - `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands and how high its particles fly
 - `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, low rims
+- `Game/Views/Models/RescueHoundsLook.cs`, `Tools/Preview/ShotRescueHounds.cs`: Rescue Hounds: each dog's state (`RhSee`) and pose (`BmHound`), a pinned enemy on its back (`RhOver`), its light
 - `Game/Views/Models/IceArmorLook.cs`: Ice Armor in the 3D view: the ice worn on the body, icicles snapping off, its bar · Docs/IceArmor.md
 - `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor and the block round a frozen enemy
 - `Game/Views/Models/EffectsStatus.cs`: the elemental statuses on an enemy in the 3D view: fire, frost, ice, water, bolts, stone, light round its body
@@ -196,6 +197,7 @@
 - `Game/Views/Models/AbilityStones.cs`: stone and blood from Blender: golems, the Titan, Stone Colossus, Rock Gloves, meteors, the Cave-in Pillar
 - `Game/Views/Models/AbilityRelics.cs`: the Knight's works from Blender: Trojan Horse, Ballista, Siege Bell, standards, Hallowed Blade, Excalibur, Chalice, Drawbridge
 - `Game/Views/Models/AbilityEngines.cs`: the Soldier's and the Engineer's machines from Blender: turrets, helicopter, jet, drop pod, crates, vest gadgets, cover
+- `Game/Views/Models/RocketDropFx.cs`: Rocket Drop's fire, smoke, rocket, blast and broken floor in the 3D view; frames or a video: `Tools/Preview/strike.sh <out> RocketDrop`
 - `Game/Views/Models/AbilitySpirits.cs`: the Ninja's, the spirits' and the dead's from Blender: Dragon's Dogma's dragon along its path, Spirit Avatar, Oni Mask
 - `Game/Views/Models/AbilityCreatures.cs`: the creatures that weapons, Callings and cards call in, from Blender: Demon, Fairy, Butterfly, Wyvern, Bee, Treant, Stone Sentinel
 - `Game/Views/Models/AbilityBots.cs`: the Engineer's robots, the Bone Guard's Bone Colossus, a grave's headstone and hands, from Blender
@@ -237,11 +239,11 @@
 - `Game/Views/Models/OmenBlender.cs`: the Singularity and the Eclipse made in Blender, both facing you
 - `Game/Views/Models/EclipseMoves.cs`: the Eclipse's moves animated in Blender: which clip plays and when, the figure drawn from it, and what goes with a move
 - `Game/Views/Models/FigureMesh.cs`: a figure made in Blender, in the 3D view: `FigureMesh.Get` reads `Resources/Figures/<name>.bytes`
-- `Game/Views/Models/ThugModel.cs`: the Thug in the 3D view: which of its clips plays and its colours of the moment
+- `Game/Views/Models/ThugModel.cs`: the Thug in the 3D view: which of its clips plays (his walk: `ThugCycle`) and its colours of the moment
 - `Game/Views/Models/ThugMoves.cs`: the Thug's throw and charge in the 3D view: its clips for them, a prisoner held up, thrown or bowled over, the ring
 - `Game/Views/Models/RiotCaptainModel.cs`: the Riot Captain in the 3D view: the clip of each move, what its hands hold, its colours
 - `Game/Views/Models/RiotShieldModel.cs`: the Riot Shield in the 3D view: the clip of each state, the shield's cracks and unit number, the baton once it's broken
-- `Game/Views/Models/GuardModel.cs`: the Guard and its Sergeant in the 3D view: which clip its attack is in, its colours
+- `Game/Views/Models/GuardModel.cs`: the Guard and its Sergeant in the 3D view: which clip its attack is in, its charge (`GuardStride`) and walk (`GuardWalk`), its colours
 - `Game/ZoneLook.cs`: **every warning on the floor**, one look: `ZnWarnLane`, `ZnWarnSector`, `ZnWarnDisc`, `ZnWarnBand`, `ZnWarnLine`, `ZnWarnPoly`
 - `Game/GuardLook.cs`: the riot Guard's attacks drawn: where its stick points, its zones on the floor, the ripple, light and dust of its blows
 - `Game/Views/Models/RioterModel.cs`: the Rioter in the 3D view: sprinting, throwing haymakers up close, its bottle carried, drawn back and thrown

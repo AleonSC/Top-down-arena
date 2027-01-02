@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Healer Soldier's Deployable Medkit in the 3D view (rules: Core/Medkit.cs; "Pill Mortar", Docs/HealerSoldierRework.md).
+    /// The Healer Soldier's Pill Mortar in the 3D view (rules: Core/PillMortar.cs; Docs/HealerSoldierRework.md).
     ///   - PilClip, as long as the pills last: the case slammed down, a pill dropped in and a duck for each, the giant one shaken out, lifted overhead and
     ///     stuffed in with a boot, and him blown over by it. He can walk off at any time: it fires on by itself.
-    ///   - DrawMedkitZone: the case, opened into a mortar that turns to each target and kicks.
+    ///   - DrawPillMortarZone: the case, opened into a mortar that turns to each target and kicks.
     ///   - PilPills: the pills in the air (FxKind.MedPill); PilDraw: muzzle flash and smoke, their trails, the ring where each will land, the landing
     ///     (FxKind.MedPillLand).
     public partial class ArenaApp
@@ -25,14 +25,14 @@ namespace Arena
             StringBuilder h = new StringBuilder("h 0 2 9 52,.06 2 9 52,.18 20 8 10,.26 20 8 12"), l = new StringBuilder("|l 0 2 -9 52,.06 2 -9 52,.18 20 -8 10,.26 20 -8 12"), c = new StringBuilder("|c 0 0,.06 0,.18 11,.3 5"), b = new StringBuilder("|n 0 -14,.06 -14,.18 34,.32 8");
             for (int i = 0; i < n; i++)
             {
-                float f = Game.MedkitFireAt(i, n);
+                float f = Game.PillMortarFireAt(i, n);
                 h.Append("," + MdcKeys("-.2 -3 15 22,-.13 24 4 47,-.08 23 5 46,-.01 6 8 38,.05 6 8 38", 0f, f));
                 l.Append("," + MdcKeys("-.2 13 -11 28,-.1 9 -12 30,-.01 6 -8 38,.05 6 -8 38", 0f, f));
                 c.Append("," + MdcKeys("-.13 0,-.01 13,.06 12", 0f, f));
                 b.Append("," + MdcKeys("-.13 12,-.01 30,.06 28", 0f, f));
             }
             // the giant one: up to its shot at 2.24, then after it
-            float from = Game.MedkitFireAt(n - 1, n), shot = Game.MedkitFireAt(n, n), k = (shot - from) / 0.84f;
+            float from = Game.PillMortarFireAt(n - 1, n), shot = Game.PillMortarFireAt(n, n), k = (shot - from) / 0.84f;
             System.Func<string, string, string> big = (load, fly) => "," + MdcKeys(load, 1.4f, from, k) + "," + MdcKeys(fly, 2.24f, shot);
             h.Append(big("1.58 -8 15 24,1.68 -7 13 30,1.82 3 10 60,1.9 14 8 58,2 22 7 50,2.06 12 14 34,2.15 9 14 34", "2.24 12 13 30,2.36 20 20 40,2.56 -9 16 8,2.86 -9 16 8,3.04 12 12 24,3.24 9 12 21"));
             l.Append(big("1.58 -8 -15 24,1.68 -7 -13 30,1.82 3 -10 60,1.9 14 -8 58,2 22 -7 50,2.06 10 -16 36,2.15 8 -16 36", "2.24 12 -13 30,2.36 20 -20 40,2.56 -9 -16 8,2.86 -9 -16 8,3.04 8 -13 24,3.24 11 -10 23"));
@@ -50,7 +50,7 @@ namespace Arena
         {
             int n = s.Pills;
             Vector3 mid = (r + l) * 0.5f;
-            if (t < Game.MedkitSlam)
+            if (t < Game.PillMortarSlam)
             {
                 if (BmAb("Gadgets"))
                     BmHang("medkit", new BmBone { O = mid + new Vector3(0f, 0f, -7f), X = Vector3.right, Y = Vector3.up, Z = Vector3.forward }, 0f, 1.25f);
@@ -58,11 +58,11 @@ namespace Arena
             }
             for (int i = 0; i < n; i++)
             {
-                float a = t - Game.MedkitFireAt(i, n);
+                float a = t - Game.PillMortarFireAt(i, n);
                 if (a > -0.2f && a < -0.08f)
                     PilPill(r + new Vector3(3f, 0f, 2f), new Vector3(0.3f, 0.2f, 1f), 0.8f, PilGreen);
             }
-            float from = Game.MedkitFireAt(n - 1, n), k = (Game.MedkitFireAt(n, n) - from) / 0.84f, m = 1.4f + (t - from) / k;  // (in the clip's own time, as PilClip has it)
+            float from = Game.PillMortarFireAt(n - 1, n), k = (Game.PillMortarFireAt(n, n) - from) / 0.84f, m = 1.4f + (t - from) / k;  // (in the clip's own time, as PilClip has it)
             if (m > 1.6f && m < 1.97f)
                 PilPill(mid + new Vector3(0f, 0f, 9f), Vector3.Lerp(new Vector3(0f, 1f, 0.1f), new Vector3(0.1f, 0f, 1f), KtSoft((m - 1.82f) / 0.14f)), 2.1f * KtSoft((m - 1.58f) / 0.1f), MdcYellow);
         }
@@ -80,21 +80,21 @@ namespace Arena
         }
 
         /// WorldEnemies.cs: the case standing there.
-        void DrawMedkitZone(Zone z)
+        void DrawPillMortarZone(Zone z)
         {
-            float age = Game.MedkitAge(z);
-            int n = Game.MedkitPillsOf(z);
-            if (age < Game.MedkitSlam && game.Players.TryGetValue(z.Owner, out var p) && MdcOn(p))
+            float age = Game.PillMortarAge(z);
+            int n = Game.PillMortarPillsOf(z);
+            if (age < Game.PillMortarSlam && game.Players.TryGetValue(z.Owner, out var p) && MdcOn(p))
                 return;  // (it's in his hands)
             float kick = 0f;
             for (int i = 0; i <= n; i++)
             {
-                float a = age - Game.MedkitFireAt(i, n);
+                float a = age - Game.PillMortarFireAt(i, n);
                 if (a >= 0f)
                     kick = Mathf.Max(kick, (i == n ? 1.6f : 1f) * Mathf.Exp(-a * 11f));
             }
-            float shot = Game.MedkitFireAt(n, n), fat = KtSoft((age - shot + 0.24f) / 0.14f) * (1f - KtSoft((age - shot) / 0.06f));
-            float gone = KtSoft((0.25f - z.T) / 0.25f), open = KtSoft((age - Game.MedkitSlam - 0.02f) / 0.18f) * (1f - gone), drop = 60f * (1f - Mathf.Clamp01(age / Game.MedkitSlam));
+            float shot = Game.PillMortarFireAt(n, n), fat = KtSoft((age - shot + 0.24f) / 0.14f) * (1f - KtSoft((age - shot) / 0.06f));
+            float gone = KtSoft((0.25f - z.T) / 0.25f), open = KtSoft((age - Game.PillMortarSlam - 0.02f) / 0.18f) * (1f - gone), drop = 60f * (1f - Mathf.Clamp01(age / Game.PillMortarSlam));
             if (!pilTurn.TryGetValue(z.Id, out float turn))
                 turn = z.Aim;
             pilTurn[z.Id] = turn += MathX.WrapPi(z.Aim - turn) * (1f - Mathf.Exp(-Time.deltaTime * 30f));
@@ -142,7 +142,7 @@ namespace Arena
 
         // --- The pills ------------------------------------------------------------------------------------------------------------
 
-        static bool PilBig(Effect fx) => fx.Radius > Game.MedkitPillR + 1f;
+        static bool PilBig(Effect fx) => fx.Radius > Game.PillMortarPillR + 1f;
         static bool PilRed(Effect fx) => fx.Color.G < 0.5f;
 
         /// Where a pill is, `t` s into its flight.
@@ -171,8 +171,8 @@ namespace Arena
         void PilDraw(bool glow)
         {
             foreach (var z in game.Zones.Values)
-                if (z.Kind == ZoneKind.Medkit && Game.MedkitAge(z) >= Game.MedkitSlam)
-                    BpSlam(z.Pos, 54f, Game.MedkitAge(z) - Game.MedkitSlam, MdcSeed(z.Pos), MdcGreen, glow);
+                if (z.Kind == ZoneKind.PillMortar && Game.PillMortarAge(z) >= Game.PillMortarSlam)
+                    BpSlam(z.Pos, 54f, Game.PillMortarAge(z) - Game.PillMortarSlam, MdcSeed(z.Pos), MdcGreen, glow);
             foreach (var fx in FxOf(FxKind.MedPill))
             {
                 bool big = PilBig(fx);

@@ -1,7 +1,25 @@
 # Engine and match flow (Core)
 
-- `Game.cs`: match state, lifecycle, frame loop, picks, local movement/dash
-- `Entities.cs`: data types
+- `Game.cs`: match state, the frame loop (`FixedStep`, `Update`) and the host's tick (`HostTick`)
+- `GameStart.cs`: a match's start (host and guests), its end, and a player leaving
+- `PlayerPicks.cs`: a player's stats (`Recalc`), ability slots and cooldowns, XP and levels, card offers, rerolls, ability keys
+- `LocalControl.cs`: your own player each tick: movement, dashes, aim, fire and ability keys; `ClampToArena`, `WrapArena`
+- `PlayerTick.cs`: the host's tick of every player: timers, healing, buffs, downs and revives
+- `Entities.cs`: the small data types: `MatchState`, `SoundCue`, `AbilitySlot`, `Orb`, `Zone`, `Effect`, `PlayerInput`
+- `Player.cs`: the `Player` class: what the match keeps about every player
+- `PlayerArcanist.cs`: `Player`'s fields for the Arcanist's weapons and abilities
+- `PlayerElementalist.cs`: `Player`'s fields for the Elementalist's weapons and abilities
+- `PlayerEngineer.cs`: `Player`'s fields for the Engineer's weapons and abilities
+- `PlayerHemomancer.cs`: `Player`'s fields for the Hemomancer's weapons and abilities
+- `PlayerKnight.cs`: `Player`'s fields for the Knight's weapons and abilities
+- `PlayerNinja.cs`: `Player`'s fields for the Ninja's weapons and abilities
+- `PlayerSoldier.cs`: `Player`'s fields for the Soldier's weapons and abilities
+- `PlayerSummoner.cs`: `Player`'s fields for the Summoner's weapons and abilities
+- `Enemy.cs`: the `Enemy` class
+- `Bullet.cs`: the `Bullet` class
+- `Minion.cs`: the `Minion` class
+- `FxKind.cs`: the ids of every effect
+- `Sfx.cs`: the ids of every sound
 - `Waves.cs`: wave ticking, wave cleared, game over
 - `TimedWaves.cs`: timed waves · suite `timed`
 - `SpawnRules.cs`, `Game/SquadWarnLook.cs`: fair spawns: `SpawnRules.SafeDist`, squad sizes, the squad warning, the surges' attack fronts · Docs/Spawns.md
@@ -87,11 +105,11 @@
 - `Game/MapResetLook.cs`: the map reset's look: `DrawMapFold`, `DrawKeptRoom`, `DrawMapResetBanner` · Docs/MapReset.md
 - `Game/KeepsakeUi.cs`: the keepsake vote window; preview `KEEPSAKE=1 EXPANDMAP=0 EXPANDROOMS=... shot.sh x hud`
 - `MysteryDoors.cs`, `Game/MysteryDoorLook.cs`: mystery doors: `MysteryDoor`, new doors near the team first, tiers, `Mystery` rules, `Game.MysteryDoors`, host-only plans · Docs/MysteryDoors.md · suite `onecell`
-- `RoomFog.cs`, `Game/RoomFogLook.cs`: room fog: `ExpansionRoom.Unseen`, the line-of-sight cone, the explored cell grid, `FogHides`/`FogSees`, `NearestUnseen` · Docs/FogOfWar.md · suite `roomfog`
+- `RoomFog.cs`, `Game/RoomFogLook.cs`: room fog, switched off (`RoomFog.On`): `ExpansionRoom.Unseen`, line-of-sight cone, explored cells, `FogHides`/`FogSees` · Docs/FogOfWar.md · suite `roomfog`
 - `PieceMods.cs`: piece card modifiers: `PieceMod`, `FloorMod`, `CombatMod`, `LootMod`, `OneWayMod`, the list `PieceMods.All`, `Roll`, `Clean` · Docs/PieceMods.md
 - `OneWayDoors.cs`, `Game/OneWayDoorLook.cs`, `Game/OneWayDoorSoundBank.cs`: One-way pieces: `Expansion.MarkOneWayDoors`, `World.OneWays`/`OneWayHold` /`OneWayStop` /`OneWayBlocks` · Docs/PieceMods.md · suite `oneway`
 - `ArrivingRooms.cs`, `Game/ArrivingRoomLook.cs`, `Game/ArrivalTour.cs`, `Game/ArrivingRoomSoundBank.cs`: arriving rooms: a shape piece placed in a break is `ExpansionRoom.Arriving` · Docs/GridPieces.md
-- `DormantGroups.cs`: sleeping room enemies: a built piece's cells plant the enemies their layouts set by hand asleep round their spots · Docs/FogOfWar.md
+- `DormantGroups.cs`: sleeping room enemies: a built piece's cells plant the enemies their layouts set by hand asleep round their spots; `NearestSleeper` (bots) · Docs/FogOfWar.md
 - `CellLayouts.cs`: the hand-made layouts for a grid cell, shared by every room, `Plans`, `TurnedOf`, `LayoutOf`, `AddWalls`, `AddPits`/`InPit` · Docs/CleanSlate.md · suite `celllayouts`
 - `CellSets.cs`: content sets: `CellSet` in `CellLayout.Sets`, the walls shared · Docs/CellContentSets.md · suite `cellsets`
 - `Game/PitGroupLook.cs`: pits that touch drawn as one hole: `PitGroup`, one bottom and parallax per group, walls and ledge only round its outside

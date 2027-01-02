@@ -767,6 +767,7 @@ namespace Arena
                 var room = r;
                 int id;
                 room.Owner = r.Owner > 0 && playerOf.TryGetValue(r.Owner - 1, out id) ? id : 0;
+                room.Unseen &= RoomFog.On;  // (a save from when the fog was on: seen now)
                 Expanded.Add(room);
             }
             LoadFogCells(save.Fog);  // (RoomFog.cs)

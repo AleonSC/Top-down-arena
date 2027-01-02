@@ -68,6 +68,13 @@ namespace Arena
         /// The saved loadout a new lobby starts with, or null.
         public static FavLoadout Default(Profile p) => p != null && p.DefaultFav >= 0 && p.DefaultFav < p.Favorites.Count ? p.Favorites[p.DefaultFav] : null;
 
+        /// True while it uses a hidden class (KitDef.Hidden): kept, but not loaded until the class is back.
+        public static bool UsesHidden(FavLoadout f) => f.Role != Role.Wildcard ? Classes.IsHidden(f.Kit)
+            : Classes.IsHidden(Defs.Weapon(Role.Wildcard, f.Kit, f.Weapon).Kit)
+                || Classes.IsHidden(Upgrades.Ability(Upgrades.FirstAbility(Role.Wildcard, f.Kit, f.Ability)).Kit)
+                || Classes.IsHidden(Upgrades.Ability(Upgrades.FirstAbility(Role.Wildcard, f.Kit, Defs.WildSecond(f.Wild))).Kit)
+                || Classes.IsHidden(Upgrades.UltKitOf(Role.Wildcard, f.Kit, f.Ult));
+
         /// The default name for a new favourite: "Knight Tank" (a Wildcard: "Wildcard").
         public static string DefaultName(LobbyEntry e) => e.Role == Role.Wildcard ? Defs.Get(e.Role).Name : Defs.KitName(e.Kit) + " " + Defs.Get(e.Role).Name;
 

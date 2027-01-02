@@ -127,8 +127,8 @@ namespace Arena
             EfSolidDone();
         }
 
-        /// A cloud of fire rolling: `heat` 1 white hot, 0 gone to smoke.
-        void EfBillow(Vector3 p, float r, float heat, float a, float t, float seed)
+        /// A cloud of fire rolling: `heat` 1 white hot, 0 gone to smoke. `card`: its smoke is two discs the graphics card rounds (12 corners for 126), where it can.
+        void EfBillow(Vector3 p, float r, float heat, float a, float t, float seed, bool card = false)
         {
             if (!Ef3D || a <= 0.01f || r < 1f)
                 return;
@@ -139,6 +139,18 @@ namespace Arena
             else  // smoke, a little fire left in it
             {
                 Rgba hi = new Rgba(0.3f, 0.26f, 0.26f).Mix(FlHeat(0.3f, 1f), Mathf.Clamp01(heat * 4f)), lo = FlSoot;
+                if (card && PvRounds)
+                {
+                    float top = r * 0.75f, all = r * 1.2f;
+                    glCur = EfInk(lo.WithAlpha(a * 0.9f));
+                    bool drawn = PvDiscAt(m, new Vector3(all, 0f, 0f), new Vector3(0f, all, 0f), all, 0.58f, 0.83f);
+                    glCur = EfInk(hi.WithAlpha(a * 0.7f));
+                    if (drawn && PvDiscAt(lit, new Vector3(top, 0f, 0f), new Vector3(0f, top, 0f), top, 0.5f, 0.5f))
+                    {
+                        EfSolidDone();
+                        return;
+                    }
+                }
                 const int segs = 14;
                 Color c0 = EfInk(hi.WithAlpha(a)), c1 = EfInk(lo.WithAlpha(a * 0.75f)), c2 = EfInk(lo.WithAlpha(0f));
                 var unit = UnitCircle(segs);

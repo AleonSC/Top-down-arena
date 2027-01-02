@@ -1,6 +1,6 @@
 #!/bin/bash
 # The Healer Soldier's abilities in the 3D view, through the real game (ShotHealerSoldier.cs, whose env settings it takes): a sheet of frames each, and a video with HCEVERY=1 or 2.
-#   Tools/Preview/medic.sh <out> <MendPulse|Medkit|Adrenaline|DecoyDummy> ...   -> out/<out>-<ability>.png (and .mp4)
+#   Tools/Preview/medic.sh <out> <MendPulse|PillMortar|Adrenaline|DecoyDummy> ...   -> out/<out>-<ability>.png (and .mp4)
 # Env: CROP=<w>x<h> (900x640), SHEET=<columns> (4), SHEETK (0.5), JOBS (4), EXE=<built medic.exe in out/> (not built again), KEEP=1 leaves it there.
 here="$(dirname "$0")"; out="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1 SHEET="${SHEET:-4}" HCEVERY="${HCEVERY:-6}"; if [ "$HCEVERY" -gt 2 ]; then export ONLYSHEET=1; else export CLIPFPS=$((60 / HCEVERY)); fi

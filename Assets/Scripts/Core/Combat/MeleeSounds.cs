@@ -193,7 +193,7 @@ namespace Arena
                             MeleeCue(Sfx.SwarmerChomp, q);
                         break;
                     case EnemyType.Brute: case EnemyType.Thug: case EnemyType.Gravedigger:
-                        if (!fresh && !m.Alerted && q <= 0.2f)
+                        if (!fresh && !m.Alerted && !e.Dormant && q <= 0.2f)
                         {
                             m.Alerted = true;  // one bark when it first comes within earshot
                             MeleeCue(Sfx.BruteGrunt, qv);
@@ -202,7 +202,7 @@ namespace Arena
                             MeleeCue(Sfx.BruteBash, qv);
                         break;
                     case EnemyType.Rioter:  // Phase 1 is a bottle Rioter cocking its arm (RiotBrains.cs)
-                        if (!fresh && !m.Alerted && q <= 0.2f)
+                        if (!fresh && !m.Alerted && !e.Dormant && q <= 0.2f)
                         {
                             m.Alerted = true;  // one yell when it first comes within earshot (the sound's gap keeps a crowd from drowning you)
                             MeleeCue(Sfx.RiotYell, q);

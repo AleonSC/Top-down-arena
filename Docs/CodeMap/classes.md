@@ -30,11 +30,12 @@
 - `Game/Views/Models/DpsSoldierFx.cs`: the DPS Soldier's four abilities in the 3D view, what they share, and Poison Dart and the Tactical Vest
 - `Game/Views/Models/StrikeFx.cs`: the same for the Airstrike and the Claymore
 - `Game/Views/Models/HeartMoves.cs`: Mend Pulse: the fist and the clap, the heartbeat line drawn in through whoever it passes, its beats and its close
-- `Game/Views/Models/MortarMoves.cs`: the Deployable Medkit: the move, as long as its pills last, the case as a mortar, the pills in the air and their landings
+- `Game/Views/Models/MortarMoves.cs`: the Pill Mortar: the move, as long as its pills last, the case as a mortar, the pills in the air and their landings
 - `Game/Views/Models/BoosterMoves.cs`: the Adrenaline Shot: injectors flicked and stuck, the boost going in, the golden fire while it lasts
 - `Game/Views/Models/WobblerMoves.cs`: the Decoy Dummy: putting it down, how each one sways, its model, the rings drawing enemies in, the bonks
 - `Game/Views/Models/RampartMoves.cs`: the Deployable Cover's moves and effects in the 3D view: the fist and the two palms, and `CvDraw`
 - `Game/Views/Models/BarrierPlates.cs`: the Tank Soldier's Barrier in the 3D view: eight steel plates, lit blue, gold, white by its heat, the light between them
+- `Game/Views/Models/AirCannonMoves.cs`: the Air Cannon held, charged and fired in the 3D view: its stances, the haul back and kick, the ring filling at the bell
 - `Game/Views/Models/UndertowModel.cs`: the Air Cannon's Undertow in the 3D view: how far it is up, the gun's vanes opening and its fan
 - `Game/Views/Models/BulwarkMoves.cs`: the Bulwark Barrier in the 3D view: the shield in the hand, planted, thrown or caught
 - `LastStand.cs`: the Tank Knight's Last Stand ultimate: plant, a crescent of nine plates that stops enemy bullets from the front while you take
@@ -202,6 +203,8 @@
 - `Tools/Preview/ShotHarvestMock.cs`, `Tools/Preview/harvestmock.sh`: MOCKUP: Crimson Harvest's two new looks, played in the real ult · Docs/CrimsonHarvestLooks.md
 - `Tools/Preview/ShotFireMock.cs`, `Tools/Preview/firemock.sh`: Flame Wall as clips, and the look that wasn't picked · Docs/FlameWallRework.md
 - `Tools/Blender/flamewall_looks.py`: MOCKUP: the Fire Serpent of Flame Wall's rework, `FireSerpent`
+- `Tools/Preview/ShotFlameMock.cs`, `Tools/Preview/flamemock.sh`: MOCKUP: the Flamethrower, Water Gun and Gale Gun in two new looks, as clips · Docs/FlamethrowerRework.md
+- `Tools/Blender/flame_looks.py`: MOCKUP: their models: the drake guns and heads, the sun, moon and wind rings
 - `Tools/Blender/totem_looks.py`: MOCKUP: the model of the one that wasn't picked, `TotemIdol`
 - `Tools/Blender/rite.py`: Sacrificial Ritual's spirit, the Crimson Reaper, with its scythe, halo blade, thorn and candle
 - `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend`
@@ -237,7 +240,7 @@
 - `Hydra.cs`, `Game/HydraLook.cs`: the Summoner DPS's Hydra ability and its drawing
 - `SoulLantern.cs`: Healer Summoner's Soul Lantern
 - `MendPulse.cs`: the Healer Soldier's Mend Pulse: the fist, the heartbeat line going round, its beats and its close · Docs/HealerSoldierRework.md
-- `Medkit.cs`: the Healer Soldier's Deployable Medkit: when each pill is fired, at whom, what it does where it lands
+- `PillMortar.cs`: the Healer Soldier's Pill Mortar: when each pill is fired, at whom, what it does where it lands
 - `Game/AdrenalineLook.cs`: The Adrenaline Shot's buff on a player with Visual effects off: a gold ring, flickering for the last 1.5 s
 - `Game/BloodBlastSoundBank.cs`: The Blood Blast's sounds: blood shaped into a blade, so every cut is a whoosh with a wet
 - `Game/BloodShellLook.cs`: The Hemomancer tank's Blood Shell outside the 3D view, in look B, "Heartbeat"

@@ -1,6 +1,6 @@
 # Healer Soldier abilities rework
 
-**Status: built (Jan 1): Mend Pulse is Heart Monitor, Adrenaline Shot is Booster Shots, the Medkit is Pill Mortar and the Decoy Dummy is Wobbler.** What was built: [the last section](#built). Pick page: https://claude.ai/artifact/Xcxhp3ZjSvZwM4UMU6dnjm (picks in its `db`, collection `picks`)
+**Status: built (Jan 1): Mend Pulse is Heart Monitor, Adrenaline Shot is Booster Shots, the Deployable Medkit is Pill Mortar (renamed to that in game, Jan 2) and the Decoy Dummy is Wobbler.** What was built: [the last section](#built). Pick page: https://claude.ai/artifact/Xcxhp3ZjSvZwM4UMU6dnjm (picks in its `db`, collection `picks`)
 
 Clips: `Tools/Preview/healmock.sh 1 <id> ...` (`ShotHealMock.cs`; preview only). In the game a downed player is a disc; the clips lay the figure on the floor.
 
@@ -74,9 +74,9 @@ One press: you put it down in front of you and hop back. Every enemy within 240 
 
 ## Built
 
-Rules in `Core/` (`MendPulse.cs`, `Adrenaline.cs`, `Medkit.cs`, `DecoyDummy.cs`), looks in `Game/Views/Models/` (`HealerSoldierMoves.cs` the shared part, `HeartMoves.cs`, `BoosterMoves.cs`, `MortarMoves.cs`, `WobblerMoves.cs`), sounds in `HealerSoldierSoundBank.cs` and `DecoyDummySoundBank.cs`. Tests: `run.sh 1 30 mendpulse`, `medkit`, `adrenaline`, `decoy`. Clips from the real game: `Tools/Preview/medic.sh`.
+Rules in `Core/` (`MendPulse.cs`, `Adrenaline.cs`, `PillMortar.cs`, `DecoyDummy.cs`), looks in `Game/Views/Models/` (`HealerSoldierMoves.cs` the shared part, `HeartMoves.cs`, `BoosterMoves.cs`, `MortarMoves.cs`, `WobblerMoves.cs`), sounds in `HealerSoldierSoundBank.cs` and `DecoyDummySoundBank.cs`. Tests: `run.sh 1 30 mendpulse`, `pillmortar`, `adrenaline`, `decoy`. Clips from the real game: `Tools/Preview/medic.sh`.
 
 - The numbers are the tables' above. Added: Mend Pulse's close also heals 45, so that it still heals 60 in all; the giant pill reaches 360 px.
 - Nothing holds the Healer in place. Each move goes on only while they stand still; walking off or shooting ends it once its work is done (the fist, the case down, the injectors gone, the dummy up). The line, the mortar and the dummy carry on by themselves.
-- Mastered: Mend Pulse's close erases enemy bullets inside; the Adrenaline Shot reaches 400 px and lasts 2 s longer; the Medkit fires 5 pills; the Decoy Dummy has 50% more health and bonks for 30.
+- Mastered: Mend Pulse's close erases enemy bullets inside; the Adrenaline Shot reaches 400 px and lasts 2 s longer; the Pill Mortar fires 5 pills; the Decoy Dummy has 50% more health and bonks for 30.
 - The Decoy Dummy has 80 health + 8 a wave, double the old one (owner, Jan 1).

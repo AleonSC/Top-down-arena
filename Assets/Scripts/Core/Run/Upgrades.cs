@@ -76,7 +76,7 @@ namespace Arena
         CeremonialArmor,
         ChakraReserves,  // the Healer Ninja's 4th choice (ChakraReserves.cs), the lobby's 4th choice
         ChaliceOfLife,  // the Healer Knight's fourth ultimate (ChaliceOfLife.cs), key 3 of the lobby's Ultimate row
-        Claymore,  // Claymore (Claymore.cs) took Mark for Death's place (and number); Poison Dart (PoisonDart.cs) took Dash's place (and number); Medkit (Medkit.cs) took Soul Link's place (and number); Adrenaline (Adrenaline.cs) took Haven's; Airstrike (Airstrike.cs) the Cluster Grenade's
+        Claymore,  // Claymore (Claymore.cs) took Mark for Death's place (and number); Poison Dart (PoisonDart.cs) took Dash's place (and number); Pill Mortar (PillMortar.cs) took Soul Link's place (and number); Adrenaline (Adrenaline.cs) took Haven's; Airstrike (Airstrike.cs) the Cluster Grenade's
         ClotCrystals,  // the Healer Hemomancer's 4th choice (ClotCrystals.cs), the lobby's 4th choice
         ConduitWeb,  // the Healer Elementalist's fourth ultimate (ConduitWeb.cs), key 3 of the lobby's Ultimate row
         Consecrate,
@@ -108,7 +108,6 @@ namespace Arena
         GuardiansOath,
         GustGate,
         HallowedBlade,
-        HazardFoam,  // the Healer Soldier's fourth ultimate (HazardFoam.cs), key 3 of the lobby's Ultimate row
         HealingDash,
         HealingRain,
         Heartbeat,  // the Healer Hemomancer's second ultimate (Heartbeat.cs), key 1 of the lobby's Ultimate row
@@ -133,7 +132,6 @@ namespace Arena
         LumenWard,
         MammothFall,  // the DPS Summoner's third ultimate (MammothFall.cs), key 2 of the lobby's Ultimate row
         Martyr,
-        Medkit,
         MedPylon,
         MendingWeb,
         MendPulse,
@@ -147,9 +145,11 @@ namespace Arena
         PhaseStep,
         Phoenix,
         PilgrimsStandard,  // the Healer Knight's second ultimate (KnightBanners.cs), key 1
+        PillMortar,
         PoisonDart,
         Possess,
         PressurePointPress,  // the Healer Ninja's third ultimate (PressurePointPress.cs), key 2 of the lobby's Ultimate row
+        RescueHounds,  // the Healer Soldier's fourth ultimate (RescueHounds.cs), key 3 of the lobby's Ultimate row
         Roar,
         RocketDrop,  // the DPS Soldier's fourth ultimate (RocketDrop.cs), key 3 of the lobby's Ultimate row
         RockGloves,  // the DPS Elementalist's fourth ultimate (RockGloves.cs), key 3 of the lobby's Ultimate row
@@ -316,7 +316,7 @@ namespace Arena
         public float BatDmgMult = 1f, BatBonusTime;                        // Bat Swarm: Blood Bats
         public float HydraSlow, HydraBonusTime;                            // Hydra: Venom Glands
         public float ScentBonusTime; public int ScentStartBonus;           // Alpha Call: Pack Leader
-        public int MedkitExtraPills; public float MedkitHealBonus;          // Medkit: Field Surgeon (Soldier)
+        public int PillMortarExtraPills; public float PillMortarHealBonus;          // Pill Mortar: Field Surgeon (Soldier)
         // Class cards (Kit; Docs/UpgradePools.md step 6)
         public float OrbHealMult = 1f, BonusCdMult = 1f;                   // Soldier: Quartermaster (orbs you pick up; 2nd, 3rd or 4th cooldowns)
         public float SurgeRate;                                            // Elementalist: Arcane Surge (fire rate for SurgeTime after a 1st ability cast)
@@ -557,7 +557,7 @@ namespace Arena
             Game.ChaliceUltimates,  // (on its own line, as below)
             Game.LateBossAbilities,  // the last six bosses' legendary abilities (LateLoot.cs)
             Game.OracleUltimates, Game.CatUltimates, Game.DomainUltimates,  // (on its own line, so parallel sessions appending to the line below don't clash)
-            Game.UltimateAbilities, Game.WardenAbilities, Game.QueenAbilities, Game.ReaperAbilities, Game.SecondUltimates, Game.DogmaUltimates, Game.TankUltimates, Game.ColossusUltimates, Game.VortexUltimates, Game.BoltUltimates, Game.SpiritUltimates, Game.SupplyUltimates, Game.ArmorUltimates, Game.RocketUltimates, Game.OrbitalUltimates, Game.FireUltimates, Game.GloveUltimates, Game.RodentUltimates, Game.MammothUltimates, Game.BroodQueenUltimates, Game.TuskerUltimates, Game.HoneyUltimates, Game.RavagerUltimates, Game.BoilUltimates, Game.BallistaUltimates, Game.ExcaliburUltimates, Game.FpUltimates, Game.CraneUltimates, Game.AstralUltimates, Game.ArmUltimates, Game.StaticBubbleUltimates, Game.EyeUltimates, Game.ConduitUltimates, Game.HorseUltimates, Game.GolemUltimates, Game.SacrificeUltimates, Game.HeartbeatUltimates, Game.SwarmHeartUltimates, Game.BannerUltimates, Game.LanceRainUltimates, Game.GongUltimates, Game.PressUltimates, Game.FoamUltimates, Game.RitualUltimates));  // the classes' own, then the shared and boss-loot ones
+            Game.UltimateAbilities, Game.WardenAbilities, Game.QueenAbilities, Game.ReaperAbilities, Game.SecondUltimates, Game.DogmaUltimates, Game.TankUltimates, Game.ColossusUltimates, Game.VortexUltimates, Game.BoltUltimates, Game.SpiritUltimates, Game.SupplyUltimates, Game.ArmorUltimates, Game.RocketUltimates, Game.OrbitalUltimates, Game.FireUltimates, Game.GloveUltimates, Game.RodentUltimates, Game.MammothUltimates, Game.BroodQueenUltimates, Game.TuskerUltimates, Game.HoneyUltimates, Game.RavagerUltimates, Game.BoilUltimates, Game.BallistaUltimates, Game.ExcaliburUltimates, Game.FpUltimates, Game.CraneUltimates, Game.AstralUltimates, Game.ArmUltimates, Game.StaticBubbleUltimates, Game.EyeUltimates, Game.ConduitUltimates, Game.HorseUltimates, Game.GolemUltimates, Game.SacrificeUltimates, Game.HeartbeatUltimates, Game.SwarmHeartUltimates, Game.BannerUltimates, Game.LanceRainUltimates, Game.GongUltimates, Game.PressUltimates, Game.HoundUltimates, Game.RitualUltimates));  // the classes' own, then the shared and boss-loot ones
 
         static readonly HashSet<int> spaceGaps = new HashSet<int>(), ultGaps = new HashSet<int>();  // (before the tables: LobbyTable fills them)
 

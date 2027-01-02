@@ -7,7 +7,7 @@ using Arena;
 // played through the real game: you as a DPS Soldier at (600, 560), the pod called 0.3 s into the scene onto (720, 470). It lands
 // at 1.1 s and opens by 1.5 s; you walk over and take the launcher (about 2.0 s), then fire at a pack of grunts round (1000, 420)
 // from 2.2 s. Try 0.5, 0.9, 1.25, 1.7, 2.45 (a rocket in flight), 2.62 (the blast), 3.4 (fire pools). ROCKETCAP=1 mastered
-// (bomblets). Use with `ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1`.
+// (bomblets). Its 3D look in motion: strike.sh <out> RocketDrop. Use with `ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1`.
 static partial class Shot {
   static void RocketDropScene() {
     string ss = Environment.GetEnvironmentVariable("ROCKETDROP");

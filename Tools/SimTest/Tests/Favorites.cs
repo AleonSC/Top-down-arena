@@ -11,6 +11,9 @@ static partial class Program
         var p = new Profile();
         var knight = new LobbyEntry { Role = Role.Tank, Kit = Kit.Knight, Weapon = 1, Ability = 2, Ult = 0 };
         Check(Favorites.Save(p, "  Lance|Wall  ", knight) && p.Favorites[0].Name == "LanceWall" && p.Favorites[0].Matches(knight), "a loadout saves under a clean name (no '|', trimmed) and matches its seat");
+        foreach (var k in Classes.All)
+            Check(Favorites.UsesHidden(new FavLoadout { Role = Role.Tank, Kit = k.Id }) == k.Hidden
+                && Favorites.UsesHidden(new FavLoadout { Role = Role.Wildcard, Weapon = (byte)Defs.WildWeaponPick(k.Id, 0) }) == k.Hidden, "a loadout with the " + k.Name + "'s gear is " + (k.Hidden ? "locked" : "open"));
         Check(Favorites.Save(p, "", knight) && p.Favorites[1].Name == "Knight Tank", "an empty name becomes the class and role");
         Check(Favorites.Save(p, new string('x', 40), knight) && p.Favorites[2].Name.Length == Favorites.NameMax, "a long name is cut to " + Favorites.NameMax + " letters");
         var wild = new LobbyEntry { Role = Role.Wildcard, Kit = Kit.Soldier, Weapon = 9, Ability = 12, Wild = Defs.MakeWild(14), Ult = (byte)Upgrades.WildUlt(Kit.Ninja, 0) };

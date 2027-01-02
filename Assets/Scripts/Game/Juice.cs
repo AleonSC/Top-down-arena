@@ -267,7 +267,6 @@ namespace Arena
             hbFloors.Clear();  // HalberdMoves.cs
             wgPlaces.Clear();  // WindClashLook.cs
             HkForget();  // HammerMoves.cs
-            fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs
             hfViews.Clear();  // HeartFlailLook.cs
             hsDisp.Clear();  // HeartOfTheSwarmLook.cs
@@ -558,7 +557,7 @@ namespace Arena
             UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
             UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's canister, squeaks, pop and deflate
             UpdateCardSounds();  // CardPlainMoves.cs: Red Hot's strikes, Encore's doubles, the ribs shutting, ...
-            UpdateHealerSoldierSounds();  // HealerSoldierMoves.cs: Mend Pulse's thumps, the Medkit's slam, the Adrenaline Shot's injectors
+            UpdateHealerSoldierSounds();  // HealerSoldierMoves.cs: Mend Pulse's thumps, the Pill Mortar's slam, the Adrenaline Shot's injectors
             UpdateConduitWebLook(dt);  // ConduitWebLook.cs: each wired enemy's heat and sparks
             UpdateStaticShockLook(dt);  // StaticShockLook.cs: sparks off wired enemies and the Arc Cannon, Overcharge trails
 
@@ -627,8 +626,10 @@ namespace Arena
                 Shake(0.14f);  // a Rocket Drop rocket's blast (RocketDropLook.cs)
             if (fx.Kind == FxKind.GongSplit && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(0.05f);  // a Five Shadow Gong cut landing at the sheathe (FiveShadowGongLook.cs)
+            if (fx.Kind == FxKind.Repulse)
+                AcSee(fx);  // (whose, for its body: Views/Models/AirCannonMoves.cs)
             if (fx.Kind == FxKind.Repulse && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
-                TankGunPan((fx.Pos2 - fx.Pos).Normalized(), 8f, trauma < 0.3f ? 0.06f : 0f);  // your own cannon's kick: a quick pan along the shot, no zoom (TankGunLooks.cs)
+                TankGunPan((fx.Pos2 - fx.Pos).Normalized(), Mathf.Lerp(8f, 15f, AcPower(fx)), trauma < 0.3f ? Mathf.Lerp(0.06f, 0.16f, AcPower(fx)) : 0f);  // your own cannon's kick: a quick pan along the shot, no zoom (TankGunLooks.cs)
             if (fx.Kind == FxKind.PerfectParry && (int)fx.Pos2.X == game.MyId)
             {
                 Hold(Game.PerfectHold, 0.12f);  // your own perfect parry: the picture holds (the world slowing is Core/Parry.cs)

@@ -68,9 +68,9 @@ def syringe(p,x=12,y=12,a=45,k=1,fl='fire',plunge=0):
     p.add(t.rect(-3.9,-5.6,7.8,11.6),'ice',mid=2.8); p.add(t.rect(-2.7,-3+u,5.4,8-u),fl,mid=2.2,sep=False)
     p.add(t.rect(-5.6,-6.8,11.2,2.2),'steel',mid=2.2); return p
 p=syringe(Pic(),12.4,11.6,k=.94); P['Adrenaline Shot']=p
-# Deployable Medkit: a white case with a red cross, two green orbs beside it
+# Pill Mortar: a white case with a red cross, two green orbs beside it
 p=Pic(); p.add(rect(7,2.6,10,6,2)&~rect(9,4.8,6,4),'steel',mid=1.8); p.add(rect(2,6,20,14,2.4),'bone',mid=2.7)
-p.add(rect(2,11.6,2.4,3)|rect(19.6,11.6,2.4,3),'steel',mid=1.6); p.add(rect(10,8,4,10)|rect(7,11,10,4),'red',mid=2.3); P['Deployable Medkit']=p
+p.add(rect(2,11.6,2.4,3)|rect(19.6,11.6,2.4,3),'steel',mid=1.6); p.add(rect(10,8,4,10)|rect(7,11,10,4),'red',mid=2.3); P['Pill Mortar']=p
 # Poison Dart: a feathered dart, venom dripping from its needle
 def dart(p,x=12,y=12,a=45,k=1,mat='pink'):
     t=T(x,y,a,k)
@@ -151,7 +151,7 @@ bomb(p,12,8,14,1); P['Bigger Boom']=p
 # Shaped Charge: the claymore from the side, its blast going out in one cone
 p=Pic(); p.add(poly((6,9.6),(17,1),(18,5),(23.4,4.6),(20.4,9),(23.6,12),(20.4,15),(23.4,19.4),(18,19),(17,23),(6,14.4)),'fire',flat=1); p.add(poly((6,10.4),(16,5),(17,8.4),(21,8.8),(18.4,12),(21,15.2),(17,15.6),(16,19),(6,13.6)),'fire',flat=2,sep=False); p.add(poly((6,11),(14,9),(17,12),(14,15),(6,13)),'fire',flat=4,sep=False)
 p.add(line(4,15,1.6,21.4,2.2)|line(5,15,8.4,21.4,2.2),'steel',mid=1.8); p.add(poly((1.6,3),(6,3),(8,7.4),(8,14.6),(6,19),(1.6,19),(3.4,14.6),(3.4,7.4)),'green',mid=1.8); P['Shaped Charge']=p
-# Field Surgeon: the medkit sprung open, health orbs flying out
+# Field Surgeon: the medkit case sprung open, health orbs flying out
 p=Pic(); p.add(poly((2.6,14),(4.6,8),(19.4,8),(21.4,14)),'steel',mid=1.4); p.add(rect(2,13.4,20,8.8,1.6),'bone',mid=2.7); p.add(rect(10.7,14.4,2.6,7)|rect(8.5,16.6,7,2.6),'red',flat=2)
 for x,y in((4,6),(12,4),(20,6)): p.add(circ(x,y,3.4),'green',mid=2.2); p.px('green',4,(x-2,y-1),(x-1,y-2))
 p.add(circ(12,11,2.4),'green',mid=2.8); P['Field Surgeon']=p

@@ -34,8 +34,6 @@ out the arena and beat the bosses.
 | **Knight** | Melee that cuts small bullets out of the air; armoured |
 | **Ninja** | Thrown blades, quick melee and tricks; fast |
 | **Hemomancer** | Blood spells that cost health, drain and heal |
-| **Engineer** | Builds, and works in vectors |
-| **Arcanist** | Telekinesis, runes and enchantments |
 
 Each role and class pair has its own weapons, 1st abilities and ultimates.
 

@@ -6,7 +6,7 @@ front-end `partial class`.
 
 **Core's folders:** `Weapons/<Class>` and `Abilities/<Class>` (one file each, numbers on top; `Abilities/AnyClass`: chest, boss and room ones) ·
 `Classes` (class files, Callings, minions) · `Combat` (statuses, parry, hits) · `Enemies` · `Bosses` (and their loot) · `Bots` · `Waves` · `Map` (rooms,
-cells, traps, doors) · `Run` (modes, shops, gadgets, upgrades) · `Net` · `Saves` (and stats) · `Dev` · `Text` (wiki) · on top: `Balance.cs`, `Game.cs`,
+cells, traps, doors) · `Run` (modes, shops, gadgets, upgrades) · `Match` (the player, enemy and bullet classes, `FxKind`, `Sfx`, a match's start, picks and player ticks) · `Net` · `Saves` (and stats) · `Dev` · `Text` (wiki) · on top: `Balance.cs`, `Game.cs`,
 `Defs.cs`, `Entities.cs`. Names are unique, so here, in the docs and in comments `X.cs` or `Core/X.cs` means that file in whichever folder it is.
 
 ## Finding a file
@@ -50,8 +50,8 @@ Old long notes, not maintained: `Docs/Reference/CodemapFull.md`, `Docs/CodeNotes
 | Make a card a weapon mod or limit where it comes from (shops, chests, bosses, ...) | `Upgrades.cs` (`UpgradeDef.Kind`, `UpgradeDef.From`, `Sources`; Docs/CardKinds.md) |
 | Make a shop or reward offer weapon mods only, player upgrades only or both | `OfferSpecs.cs` (that place's `Kinds` in `Offers`) |
 | Change what a weapon mod does for a kind of weapon or one weapon | `WeaponMods.cs` (`ByKind` rows; a weapon's `Mods` entry) |
-| Upgrade cards and picker | `Upgrades.cs` (cards; class cards in each class file, `Game.<Class>Cards`), `Game.cs` (`HostPick`, `NextOffer`), `HudPicker.cs`, `CardArt.cs`, `CardPanel.cs`, `PhosphorArt.cs`, `PickIntro.cs`; pictures: `Tools/CardArt`; class/weapon pools planned in Docs/UpgradePools.md |
-| Milestone upgrades (every 10 levels, the Milestone Compass) | `Upgrades.cs` (`Milestones()`, `MilestoneOffer`), `Game.cs` (`GrantXpTo`, `NextOffer`, `HostPick`), `Tools/SimTest/Tests/Milestones.cs` |
+| Upgrade cards and picker | `Upgrades.cs` (cards; class cards in each class file, `Game.<Class>Cards`), `PlayerPicks.cs` (`HostPick`, `NextOffer`), `HudPicker.cs`, `CardArt.cs`, `CardPanel.cs`, `PhosphorArt.cs`, `PickIntro.cs`; pictures: `Tools/CardArt`; class/weapon pools planned in Docs/UpgradePools.md |
+| Milestone upgrades (every 10 levels, the Milestone Compass) | `Upgrades.cs` (`Milestones()`, `MilestoneOffer`), `PlayerPicks.cs` (`GrantXpTo`, `NextOffer`, `HostPick`), `Tools/SimTest/Tests/Milestones.cs` |
 | Damage numbers, hit effects, shake | `Juice.cs` (`HitFlashMix`, `ImpactCrowd`), `WorldEffects.cs`, `Combat.cs` (`HurtEnemy`, `Damage`, `SplashFxNearby`); `Enemy.FlashHeat`; test `hitfx` |
 | Late-game pressure (fire rate, budget, melee share, enemy jobs) | `WaveRecipe.cs`, `NonShooters.cs`, `Docs/EnemyRoles.md`, `Docs/LateGamePressure.md`, report `wavemix`, `EnemyAI.cs` (`WaveFireRate`, `ShotBudget`, `MeleeShare`), `Readability.cs`, `Variety.cs` |
 | Camera lean (view shift, mouse/label offsets) | `CameraLean.cs`, `Px` in `WorldRenderer.cs`, `MouseArena` in `ArenaApp.cs` |
