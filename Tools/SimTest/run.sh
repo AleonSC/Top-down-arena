@@ -8,5 +8,5 @@ exe="SimTest.$$.exe"
 trap 'rm -f "$exe"' EXIT
 trap 'rm -f "$exe"; exit 130' INT TERM
 # The music player's list and WAV decoder are plain C#, so they are tested here too.
-mcs -langversion:7.2 -nologo -out:"$exe" Program.cs Content.cs Tests/*.cs ../../Assets/Scripts/Core/*.cs ../../Assets/Scripts/Game/MusicLibrary.cs ../../Assets/Scripts/Game/CustomMusic.cs
+mcs -langversion:7.2 -nologo -out:"$exe" Program.cs Content.cs Tests/*.cs -recurse:'../../Assets/Scripts/Core/*.cs' ../../Assets/Scripts/Game/MusicLibrary.cs ../../Assets/Scripts/Game/CustomMusic.cs
 mono "$exe" "$@"

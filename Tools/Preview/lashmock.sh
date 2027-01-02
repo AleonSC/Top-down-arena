@@ -19,7 +19,7 @@ if [ "$LKBUILD" != 0 ]; then
   for h in LkFx:KatanaMoves LsPose:HemoMoves LkFloor:MeleeLooks LsHold:MeleeLooks LkLift:LaunchLook LsOn:BloodLashLook LashClip:ShotGpu "if (LkNow:AirTrailLooks"; do
     grep -q "${h%:*}" "$S/${h#*:}.cs" || { echo "the game's code has moved: the hook ${h%:*} found no place in ${h#*:}.cs"; exit 1; }; done
   skip=$(ls $S/*.cs | xargs -n1 basename | grep -v ShotGpu | sed 's/^/\//; s/$/$/' | paste -sd'|')
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/lashmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $S/*.cs $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -vE "$skip") > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/lashmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $S/*.cs $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -vE "$skip") > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
 fi
 cd out; names=()
 for s in "$@"; do rm -f "ls-$s"-[0-9]*.gpu; echo "$s"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'LASHCLIP="$1,'"$how"'" mono "$0" "ls-$1" 3 0.5 1 hud > /dev/null 2> "ls-$1.log"' lashmock.exe

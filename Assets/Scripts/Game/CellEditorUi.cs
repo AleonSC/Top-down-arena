@@ -132,7 +132,7 @@ namespace Arena
             return folded.Count > 0 ? Path.GetFileName(codeFile) : null;
         }
 
-        void OpenLayoutFolder() => OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
+        void OpenLayoutFolder() => OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core", "Map")) : Application.persistentDataPath);
 
         /// The layout editors (cell, hub, core) and their edits files: only in the Unity editor or a development build. A shipped
         /// game never loads a layout edit, as a guest with one would build different walls from its host (nothing in Hello says).

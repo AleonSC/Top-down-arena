@@ -22,9 +22,11 @@ DECL = re.compile(r"^(\s*)(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protec
 KIND = {"class": "c", "struct": "s", "enum": "e", "interface": "i", "record": "r"}
 
 
+CORE = {f: os.path.join(d, f) for d, _, names in os.walk(os.path.join(src, "Core")) for f in names}  # (its folders too; no two share a name)
+
+
 def resolve(name):
-    for base in ("", "Core", "Game"):
-        p = os.path.join(src, base, name)
+    for p in (os.path.join(src, name), CORE.get(name[len("Core/"):] if name.startswith("Core/") else name, ""), os.path.join(src, "Game", name)):
         if os.path.isfile(p):
             return os.path.relpath(os.path.normpath(p), src)
     return None

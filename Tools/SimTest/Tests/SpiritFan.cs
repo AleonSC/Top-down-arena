@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Spirit Fan (Assets/Scripts/Core/SpiritFan.cs, GreatFan.cs): Updraft's draw, lift and downburst, the parry, the Great Fan.
+// The Spirit Fan (Assets/Scripts/Core/Weapons/Ninja/SpiritFan.cs, GreatFan.cs): Updraft's draw, lift and downburst, the parry, the Great Fan.
 static partial class Program
 {
     static Enemy FanFoe(AltRig r, EnemyType type, V2 at)

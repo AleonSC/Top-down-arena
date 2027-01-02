@@ -433,7 +433,7 @@ static partial class Program
     // Every weapon's damage a second, as the lobby's hero card shows it (Defs.WeaponDps): each role and class with each
     // weapon, no upgrades, firing for 10 s at a frozen boss-sized dummy (its companions and burning included). Weapons
     // you charge and release try a few hold times, ranged ones a few distances, and each keeps its best. "weapondps write" also writes
-    // Assets/Scripts/Core/WeaponDps.Generated.cs; "weapondps only=<WeaponId>" measures that one weapon (and never writes).
+    // Assets/Scripts/Core/Weapons/WeaponDps.Generated.cs; "weapondps only=<WeaponId>" measures that one weapon (and never writes).
     static void MeasuredWeaponDps(float dt, bool write, string only = "")
     {
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
@@ -509,7 +509,7 @@ static partial class Program
             + "using System.Collections.Generic;\n\nnamespace Arena\n{\n    public static partial class Defs\n    {\n"
             + "        static readonly Dictionary<WeaponId, float> MeasuredDps = new Dictionary<WeaponId, float>\n        {\n"
             + string.Join("\n", rows) + "\n        };\n    }\n}\n";
-        System.IO.File.WriteAllText("../../Assets/Scripts/Core/WeaponDps.Generated.cs", src);
-        Console.WriteLine("  wrote Assets/Scripts/Core/WeaponDps.Generated.cs");
+        System.IO.File.WriteAllText("../../Assets/Scripts/Core/Weapons/WeaponDps.Generated.cs", src);
+        Console.WriteLine("  wrote Assets/Scripts/Core/Weapons/WeaponDps.Generated.cs");
     }
 }

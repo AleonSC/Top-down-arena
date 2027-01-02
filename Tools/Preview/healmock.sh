@@ -18,7 +18,7 @@ if [ "$HQBUILD" != 0 ]; then
   sed 's/if (StageClip(name)/if (HealClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   sed 's/^\( *\)RoleGlow(p.Disp, r, role);/\1if (HqNow == null) RoleGlow(p.Disp, r, role);/' $R/Game/WorldPlayers.cs > $S/WorldPlayers.cs
   grep -q HqK $S/KatanaMoves.cs && grep -q LkFx $S/KatanaMoves.cs && grep -q HqSoldier $S/Soldier3D.cs && grep -q HqSolids $S/WorldRenderer.cs && grep -q LkLift $S/LaunchLook.cs && grep -q HqNow $S/HealerAuraLook.cs && grep -q HqNow $S/HealingAuraLook.cs && grep -q HqNow $S/WorldPlayers.cs && grep -q HealClip $S/ShotGpu.cs || { echo "the game's code has moved: a hook found no place"; exit 1; }
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/healmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/Soldier3D.cs$\|/WorldRenderer.cs$\|/LaunchLook.cs$\|/WorldPlayers.cs$\|/HealerAuraLook.cs$\|/HealingAuraLook.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/healmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/Soldier3D.cs$\|/WorldRenderer.cs$\|/LaunchLook.cs$\|/WorldPlayers.cs$\|/HealerAuraLook.cs$\|/HealingAuraLook.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }
 fi
 [ $# -gt 0 ] || exit 0; cd out; names=()
 for s in "$@"; do rm -f "hq-$s"-[0-9]*.gpu; echo "$s"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'HEALMOCK="$1,'"$how"'" mono "$0" "hq-$1" 3 0.5 3 hud > /dev/null 2> "hq-$1.log"' healmock.exe

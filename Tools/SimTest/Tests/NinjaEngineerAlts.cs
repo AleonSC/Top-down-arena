@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of NinjaEngineer (Assets/Scripts/Core/NinjaEngineerAlts.cs): Iron Fist Ram, Stasis Gun Triage, Vector Blade Overdrive.
+// The late Alts of NinjaEngineer (Assets/Scripts/Core/Weapons/Ninja/NinjaEngineerAlts.cs): Iron Fist Ram, Stasis Gun Triage, Vector Blade Overdrive.
 static partial class Program
 {
     static void NinjaEngineerAltsTest(float dt)

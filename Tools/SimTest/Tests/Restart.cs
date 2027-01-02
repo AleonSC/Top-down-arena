@@ -49,7 +49,7 @@ static partial class Program
         var clear = typeof(Game).GetMethod("ClearForStart", inst);
 
         // Every list: something put in it is gone once a new run starts.
-        string code = string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, "Core"), "*.cs").Select(File.ReadAllText)).Replace("\r", "");
+        string code = string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, "Core"), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText)).Replace("\r", "");
         var lines = code.Split('\n');
         var kept = new List<string>();
         int looked = 0, emptied = 0;

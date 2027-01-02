@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Sanguine Orb (Assets/Scripts/Core/SanguineOrb.cs, CrimsonMaw.cs): Blood Volley's serve, return and spike, its reserve and coats, the parry, the Crimson Maw.
+// The Sanguine Orb (Assets/Scripts/Core/Weapons/Hemomancer/SanguineOrb.cs, CrimsonMaw.cs): Blood Volley's serve, return and spike, its reserve and coats, the parry, the Crimson Maw.
 static partial class Program
 {
     static bool OrbNear(float x, float want, float by) => Math.Abs(x - want) <= by;

@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Imp Caller (Assets/Scripts/Core/ImpCaller.cs): Clingers (tap to throw, hold for the finger snap) and the Ring Dance (Alt, held).
+// The Imp Caller (Assets/Scripts/Core/Weapons/Summoner/ImpCaller.cs): Clingers (tap to throw, hold for the finger snap) and the Ring Dance (Alt, held).
 static partial class Program
 {
     static void ImpCallerTest(float dt)

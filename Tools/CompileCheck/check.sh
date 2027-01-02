@@ -12,7 +12,7 @@ if ! command -v mcs >/dev/null 2>&1; then
     echo "FAILED: mcs (mono) isn't installed, so nothing was checked. See HANDOFF.md section 3 to install it."
     exit 2
 fi
-sources=(Tools/Preview/Stubs.cs Assets/Scripts/Core/*.cs Assets/Scripts/Game/**/*.cs Assets/Editor/*.cs)
+sources=(Tools/Preview/Stubs.cs Assets/Scripts/Core/**/*.cs Assets/Scripts/Game/**/*.cs Assets/Editor/*.cs)
 if [ "$1" = "-r" ]; then
     lib=/usr/lib/mono/4.5
     if [ ! -f "$lib/Facades/netstandard.dll" ]; then

@@ -3,11 +3,12 @@ using UnityEngine;
 namespace Arena
 {
     /// The bends (bmWarp) Figures.shader works out by itself: what it needs to know of each, in the figure's pose (GpuModels.cs). Each is written twice, here as
-    /// the numbers of the one in C# (BmClothAt, RobeAt, DvWormAt, DvMawAt, QnSacAt), and there as Cloth, Robe, Worm, Maw and Sac: a change goes in both.
+    /// the numbers of the one in C# (BmClothAt, RobeAt, DvWormAt, DvMawAt, QnSacAt, BmHungAt and WbCoat,
+    /// EcFireAt, EcFaceAt, BmStreamAt, SgDiscAt, DlClothAt), and there as Cloth, Robe, Worm, Maw, Sac, Hung, Fire, Face, Stream, Disc and Sheet: a change goes in both.
     /// A new one: a kind in GmWarpKind, its numbers and how far it reaches in GmWarpSet, its function in the shader.
     public partial class ArenaApp
     {
-        const int GmCloth = 1, GmRobe = 2, GmWorm = 3, GmMaw = 4, GmSac = 5;  // (Figures.shader's Vert)
+        const int GmCloth = 1, GmRobe = 2, GmWorm = 3, GmMaw = 4, GmSac = 5, GmHung = 6, GmCoat = 7, GmFire = 8, GmFace = 9, GmStream = 10, GmDisc = 11, GmSheet = 12;  // (Figures.shader's Vert)
         int gmRobeAt = -1, gmWormAt = -1;  // where this figure's robe's and worm's numbers are already (several groups share them); -1: nowhere yet
 
         /// Which of them the next group is bent by; 0: it isn't bent, -1: some way the shader doesn't know.
@@ -16,8 +17,9 @@ namespace Arena
             if (bmWarp == null)
                 return 0;
             if (bmWarpWay == null)
-                return bmWarp == bmcWarp ? GmCloth : bmWarp == robeWarp ? robePushed ? GmRobe : GmCloth : -1;
-            return bmWarp == dvBodyWarp ? GmWorm : bmWarp == dvMawWarp ? GmMaw : bmWarp == qnSac ? GmSac : -1;
+                return bmWarp == bmcWarp ? GmCloth : bmWarp == robeWarp ? robePushed ? GmRobe : GmCloth : bmWarp == wbCoat ? GmCoat : bmWarp == ecFire ? GmFire : bmWarp == ecFace ? GmFace
+                    : bmWarp == bmsWarp ? GmStream : bmWarp == sgDisc ? GmDisc : -1;
+            return bmWarp == dvBodyWarp ? GmWorm : bmWarp == dvMawWarp ? GmMaw : bmWarp == qnSac ? GmSac : bmWarp == bcCloth ? GmHung : bmWarp == dlCloth ? GmSheet : -1;
         }
 
         /// Its numbers into gmSets: where they start. `reach`: how far from its figure's origin it can come, at most.
@@ -28,6 +30,13 @@ namespace Arena
                 case GmWorm: return GmWormSet(s, out reach);
                 case GmMaw: return GmMawSet(s, out reach);
                 case GmSac: return GmSacSet(s, out reach);
+                case GmHung: return GmHungSet(s, bcOn, bcTrail * bcTrails, bcSide, bcGap, 0f, bcAt, bcOf.Loose, bcRow, bcOf.Clips.Columns, 0.5f, out reach);
+                case GmCoat: return GmHungSet(s, BmBone.Root, Vector3.zero, 1, 0.10f, 0.26f, wbCoatAt, wbMove.Loose, 0, wbClips.Columns, 0.6f - wbHipO.z, out reach);
+                case GmFire: return GmFireSet(s, out reach);
+                case GmFace: return GmFaceSet(s, out reach);
+                case GmStream: return GmStreamSet(s, out reach);
+                case GmDisc: return GmDiscSet(out reach);
+                case GmSheet: return GmSheetSet(s, out reach);
             }
             Vector3 hung = bmRoot.O + bmcDrift;
             reach = Mathf.Sqrt(Mathf.Max(bmcOn.O.sqrMagnitude, hung.sqrMagnitude)) + s.Reach * Mathf.Max(1f, bmcWide) + bmcPull.magnitude + 1.1f * Mathf.Abs(bmcWave) + 1.4f * bmcRag;
@@ -128,5 +137,119 @@ namespace Arena
             reach = s.Reach * Mathf.Max(1f, Mathf.Max(qnBig, qnHigh)) + Mathf.Max(qnBody.O.magnitude, 1.5f * Mathf.Sqrt(most));
             return at;
         }
+
+        /// Cloth hung as Blender's simulated one has it (a boss's robe, cape or shroud, the Warden's coat): what it's on, how it trails, its columns' gap in front (`wider` toward
+        /// its hem), then its rows' heights, then how far each spot of them has gone; never under `floor`.
+        int GmHungSet(GmShape s, in BmBone on, Vector3 trail, int side, float gap, float wider, float[] heights, float[] loose, int row, int cols, float floor, out float reach)
+        {
+            int n = heights.Length, spots = (n - 1) * cols, at = GmSetRoom(5 + n + spots);
+            GmRows(at, on);
+            gmSets[at + 3] = new Vector4(trail.x, trail.y, trail.z, side);
+            gmSets[at + 4] = new Vector4(gap, wider, cols, n);
+            for (int i = 0; i < n; i++)
+                gmSets[at + 5 + i] = new Vector4(heights[i], floor, 0f, 0f);
+            reach = on.O.magnitude + s.Reach + trail.magnitude + GmSpots(at + 5 + n, loose, row * cols, 1, spots);
+            return at;
+        }
+
+        /// How far `count` spots of a simulated cloth have gone, every `step`th from `first` on; the furthest.
+        float GmSpots(int at, float[] loose, int first, int step, int count)
+        {
+            float most = 0f;
+            for (int i = 0, k = first * 3; i < count; i++, k += step * 3)
+            {
+                float x = loose[k], y = loose[k + 1], z = loose[k + 2];
+                most = Mathf.Max(most, x * x + y * y + z * z);
+                gmSets[at + i] = new Vector4(x, y, z, 0f);
+            }
+            return Mathf.Sqrt(most);
+        }
+
+        /// A flame or a loop of the Eclipse's: what it's on, how long it is, how it sways, its strip.
+        int GmFireSet(GmShape s, out float reach)
+        {
+            int rows = ecS.Clips.Rows, cols = ecS.Clips.Columns, at = GmSetRoom(4 + rows);
+            GmRows(at, ecOn);
+            gmSets[at + 3] = new Vector4(1f / EcFireTall(ecStrip), ecLong, ecSway, rows);
+            reach = ecOn.O.magnitude + GmLongest(ecOn) * (s.Reach * Mathf.Max(1f, ecLong) + Mathf.Abs(ecSway) + GmSpots(at + 4, ecS.Loose, ecStrip, cols, rows));
+            return at;
+        }
+
+        /// The Eclipse's face: what it's on, its brows, cheeks and chin.
+        int GmFaceSet(GmShape s, out float reach)
+        {
+            int at = GmSetRoom(4);
+            GmRows(at, ecOn);
+            gmSets[at + 3] = new Vector4(ecBrow, ecPuff, ecChin, 0f);
+            reach = ecOn.O.magnitude + GmLongest(ecOn) * (s.Reach + 4.6f * Mathf.Abs(ecBrow) + 5.2f * Mathf.Abs(ecPuff) + Mathf.Abs(ecChin));
+            return at;
+        }
+
+        /// A hero's ribbons, plume or scarf: what they're on, how they trail and wave.
+        int GmStreamSet(GmShape s, out float reach)
+        {
+            int at = GmSetRoom(5);
+            GmRows(at, bmsOn);
+            gmSets[at + 3] = new Vector4(bmsPull.x, bmsPull.y, bmsPull.z, bmsWave);
+            gmSets[at + 4] = new Vector4(bmsT * 6f % MathX.Tau, bmsT * 5f % MathX.Tau, 0f, 0f);
+            reach = bmsOn.O.magnitude + GmLongest(bmsOn) * (s.Reach + 2.3f * Mathf.Abs(bmsWave)) + bmsPull.magnitude;
+            return at;
+        }
+
+        /// The Singularity's disc: its middle and frame, how far round it is, its spots.
+        int GmDiscSet(out float reach)
+        {
+            int rows = sgS.Clips.Rows, cols = sgS.Clips.Columns, at = GmSetRoom(4 + rows * cols);
+            GmRows(at, new BmBone { O = sgC, X = sgFig.X, Y = sgFig.Y, Z = sgFig.Z });
+            gmSets[at + 3] = new Vector4(MathX.Fmod(sgRound, MathX.Tau), cols, rows, 0f);
+            reach = sgC.magnitude + GmLongest(sgFig) * GmSpots(at + 4, sgS.Loose, 0, 1, rows * cols);
+            return at;
+        }
+
+        /// The Duelist's cape, or his coat's tails: what it hangs on, how it trails, how ragged it is, then each node of the sheet: its place, the way down it, the way out of it.
+        int GmSheetSet(GmShape s, out float reach)
+        {
+            if (dlNew)
+                GmOntoSheet(s);
+            int nodes = dlRows * dlCols, at = GmSetRoom(5 + 3 * nodes);
+            float far = 0f;
+            GmRows(at, dlOn);
+            gmSets[at + 3] = new Vector4(dlTrail.x, dlTrail.y, dlTrail.z, dlRag);
+            gmSets[at + 4] = new Vector4(dlRows, dlCols, 0f, 0f);
+            for (int i = 0, k = at + 5; i < nodes; i++, k += 3)
+            {
+                Vector3 p = dlP[i], u = dlU[i], v = dlV[i];
+                far = Mathf.Max(far, p.x * p.x + p.y * p.y + p.z * p.z);
+                gmSets[k] = new Vector4(p.x, p.y, p.z, 0f); gmSets[k + 1] = new Vector4(u.x, u.y, u.z, 0f); gmSets[k + 2] = new Vector4(v.x, v.y, v.z, 0f);
+            }
+            reach = dlOn.O.magnitude + Mathf.Max(s.Reach, Mathf.Sqrt(far) + s.Wide) + dlTrail.magnitude;  // (Wide: how far off the sheet its corners are, GmOntoSheet)
+            return at;
+        }
+
+        const float GmFineSpot = 128f;  // how finely a corner's place on the sheet is kept: in so many parts of a node
+
+        /// Once for each of those groups: its corners as they stand on the sheet at rest (how far along it, across it and off it), and where on it, in place of how
+        /// much they bend: the node and the part of the way to the next, down and across, as one number; -1: on his chest.
+        void GmOntoSheet(GmShape s)
+        {
+            s.Wide = 0f;
+            for (int i = 0; i < s.V.Length; i++)
+            {
+                var q = DlSpotOf(s.V[i], s.On[i].z);
+                dlOf.Add(q);
+                s.On[i].z = -1f;
+                if (q.Node < 0)
+                    continue;
+                int down = Mathf.Min((int)((q.Node / dlCols + q.Kr) * GmFineSpot), (int)((dlRows - 1) * GmFineSpot) - 1), across = Mathf.Min((int)((q.Node % dlCols + q.Kc) * GmFineSpot), (int)((dlCols - 1) * GmFineSpot) - 1);
+                s.On[i].z = down * (dlCols * GmFineSpot) + across;
+                Vector3 n = s.N[i], e = s.Edge[i];
+                s.V[i] = q.Off;
+                s.N[i] = V3(Vector3.Dot(n, q.T), Vector3.Dot(n, q.B), Vector3.Dot(n, q.N));
+                s.Edge[i] = new Vector4(Vector3.Dot(e, q.T), Vector3.Dot(e, q.B), Vector3.Dot(e, q.N), s.Edge[i].w);
+                s.Wide = Mathf.Max(s.Wide, q.Off.magnitude);
+            }
+        }
+
+        static float GmLongest(in BmBone b) => Mathf.Sqrt(Mathf.Max(b.X.sqrMagnitude, Mathf.Max(b.Y.sqrMagnitude, b.Z.sqrMagnitude)));
     }
 }

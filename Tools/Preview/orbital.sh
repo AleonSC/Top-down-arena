@@ -6,7 +6,7 @@
 # SHEET=<columns> (3), SHEETK (0.5), JOBS (4); NOBUILD=1: the last build again. Needs what gpu.py needs.
 name="$1"; export ORBCLIP="$2" ORBITAL=0 GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1 ZOOM="${ZOOM:-1.0}" CAMAT="${CAMAT:-${ORBAT:-1000,420}}"
 cd "$(dirname "$0")"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe=orbital.exe
-[ -n "$NOBUILD" ] || mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > out/orbital.log 2>&1 || { grep error out/orbital.log; exit 1; }
+[ -n "$NOBUILD" ] || mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs > out/orbital.log 2>&1 || { grep error out/orbital.log; exit 1; }
 cd out; rm -f "$name"-[0-9]*.gpu; mono "$exe" "$name" "${WAVE:-3}" 0.5 1 hud > /dev/null 2> "$name.log"
 case "$ORBCLIP" in *:*) export CLIPFPS="${ORBCLIP##*:}";; *) export ONLYSHEET=1;; esac
 SHEET="${SHEET:-3}" python3 ../katana.py "${CROP:-1280x720}" "$name"

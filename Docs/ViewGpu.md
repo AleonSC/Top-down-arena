@@ -34,9 +34,9 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - A Blender model's corners go up once; each frame sends only its pose: where each group or bone is, its bend and its colours (`_GmPose`, one texture a frame).
    - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` (all the solids built in
      code) give the card their corners. A shape bent by code (`bmWarp`) goes as corners too, but not
-     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, the Devourer's body and maw, the Hive Queen's sac. Each is a group like
-     any other, with a kind in its last number and a table of texels (the robe's net, the worm's spine and skin, the sac's rings); `Cloth`, `Robe`, `Worm`, `Maw` and `Sac` in the shader bend it as `BmClothAt`,
-     `RobeAt`, `DvWormAt`, `DvMawAt` and `QnSacAt` do, and a change goes in both. Faces turned away are left out by which way round each was before it was bent (`rest`, `was`).
+     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, heroes' ribbons and scarves, the Devourer's body and maw, the Hive Queen's sac, and Blender's simulated cloth: the Storm Herald's, the Reapers' and the Lich's robes and capes, the Warden's coat, the Eclipse's fire and face, the Singularity's disc, the Duelist's cape and tails. Each is a group like
+     any other, with a kind in its last number and a table of texels (the robe's net, the worm's spine and skin, the sac's rings); `Cloth`, `Robe`, `Worm`, `Maw`, `Sac`, `Hung`, `Fire`, `Face`, `Stream`, `Disc` and `Sheet` in the shader bend it as `BmClothAt`,
+     `RobeAt`, `DvWormAt`, `DvMawAt`, `QnSacAt`, `BmHungAt`, `WbCoat`, `EcFireAt`, `EcFaceAt`, `BmStreamAt`, `SgDiscAt` and `DlClothAt` do, and a change goes in both. Faces turned away are left out by which way round each was before it was bent (`rest`, `was`).
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
      Each model has a slice of it, so models still cover one another in the order they stood in. Solid ones are drawn first, near to far.
    - A player's body and weapon (with the arms) are two models that share one slice (`pvJoin`), or one of them would cover all of the other. The weapon is never sorted

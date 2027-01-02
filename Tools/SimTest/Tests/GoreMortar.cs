@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Gore Mortar (Assets/Scripts/Core/GoreMortar.cs, RedLeap.cs): Three Shells (the Glob, the Bone, the Heart), what each costs and leaves, its range, extra projectiles, the parry; the Red Leap.
+// The Gore Mortar (Assets/Scripts/Core/Weapons/Hemomancer/GoreMortar.cs, RedLeap.cs): Three Shells (the Glob, the Bone, the Heart), what each costs and leaves, its range, extra projectiles, the parry; the Red Leap.
 static partial class Program
 {
     static AltRig GoreRig()

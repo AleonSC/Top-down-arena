@@ -8,13 +8,21 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 src = os.path.join(root, "Assets", "Scripts")
 text = open(os.path.join(root, "CODEMAP.md"), encoding="utf-8").read()
 
+core = {}  # file name -> its paths, in any folder of Core
+for dirpath, _, names in sorted(os.walk(os.path.join(src, "Core"))):
+    for f in names:
+        core.setdefault(f, []).append(os.path.normpath(os.path.join(dirpath, f)))
+
 def resolve(name):
-    """A backticked name in a file line: `X.cs` is Core/X.cs (or Game/, Tests/), `Game/X.cs` or `Game/Views/A/X.cs` is explicit."""
-    for base in ("", "Core", "Game"):
-        p = os.path.join(src, base, name)
-        if os.path.isfile(p):
-            return os.path.normpath(p)
-    return None
+    """A backticked name in a file line: `X.cs` (or `Core/X.cs`) is in any folder of Core, else Game/X.cs; `Game/Views/A/X.cs` is explicit."""
+    p = os.path.join(src, name)
+    if os.path.isfile(p):
+        return os.path.normpath(p)
+    short = name[len("Core/"):] if name.startswith("Core/") else name
+    if short in core:
+        return core[short][0]
+    p = os.path.join(src, "Game", name)
+    return os.path.normpath(p) if os.path.isfile(p) else None
 
 lead = Counter()
 where = {}         # file -> the line numbers of its entries
@@ -53,6 +61,7 @@ for no, line in enumerate(lines, 1):
             where.setdefault(p, []).append(no)
 
 problems = []
+problems += [f"two Core files share a name (a name finds one file): {', '.join(os.path.relpath(p, src) for p in ps)}" for f, ps in sorted(core.items()) if len(ps) > 1]
 problems += [f"names a file that doesn't exist: {n}" for n in sorted(missing)]
 problems += [f"listed {c} times (lines {', '.join(map(str, where[p]))}): {os.path.relpath(p, src)}" for p, c in sorted(lead.items()) if c > 1]
 for d in ("Core", "Game"):

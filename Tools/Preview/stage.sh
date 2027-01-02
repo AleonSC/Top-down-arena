@@ -7,7 +7,7 @@ export GPU=1 VIEW=3d BIG=1 SHEET="${SHEET:-8}" STAGEEVERY="${STAGEEVERY:-6}"; [ 
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="${EXE:-stage.$$.exe}"
 if [ -z "$EXE" ]; then
   trap 'rm -f "out/$exe"' EXIT
-  mcs -langversion:7.2 -nowarn:414,168,169,649,219,618,1717 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1
+  mcs -langversion:7.2 -nowarn:414,168,169,649,219,618,1717 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1
 fi
 cd out; names=""; for w in "$@"; do n="$out-${w/:/-}"; names="$names $n"; rm -f "$n"-[0-9]*.gpu "$n.box"; done
 printf '%s\n' "$@" | xargs -P "${JOBS:-4}" -I{} sh -c 'n="$2-$(echo {} | tr : -)"; STAGECLIP={} mono "$1" "$n" 3 0.1 1 lobby > /dev/null 2> "$n.err" || { echo "$n: "; tail -12 "$n.err"; }' _ "$exe" "$out"

@@ -434,7 +434,7 @@ static partial class Program
         // and each layout's copied entry is in it word for word (what's pasted goes in verbatim)
         var savedAll = new List<string>();
         var asMine = CellLayouts.All.Select(l => { var c = CellLayoutEdits.Clone(l); c.Made = true; return c; }).ToList();  // (cells you made: SAVE adds them)
-        string src = LayoutFold.Cells(File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n"), string.Join("\n", asMine.Select(CellLayoutEdits.Line)) + "\n", out string notSaved, savedAll);
+        string src = LayoutFold.Cells(File.ReadAllText(Path.Combine(ScriptsDir, "Core", "Map", "CellLayouts.cs")).Replace("\r\n", "\n"), string.Join("\n", asMine.Select(CellLayoutEdits.Line)) + "\n", out string notSaved, savedAll);
         var notVerbatim = asMine.Where(l => !src.Contains(LayoutFold.CopyText(l).Split(new[] { '\n' }, 2)[1].TrimEnd('\n', ','))).Select(l => l.Name).ToList();
         Check(savedAll.Count == CellLayouts.All.Length && notSaved.Trim().Length == 0 && notVerbatim.Count == 0,
             "SAVE fills the empty CellLayouts.cs with every layout, and COPY CODE gives each entry exactly as SAVE writes it (" + savedAll.Count + " saved, " + notVerbatim.Count + " differ: " + string.Join(", ", notVerbatim.Take(3)) + ")");
@@ -494,7 +494,7 @@ static partial class Program
         string realCells = src;
         var f1 = new List<string>();
         bool realRound = LayoutFold.Cells(realCells, string.Join("\n", asMine.Select(CellLayoutEdits.Line)), out rest, f1) == realCells && rest == "" && f1.Count == CellLayouts.All.Length;
-        string realCores = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CoreLayouts.cs")).Replace("\r\n", "\n");
+        string realCores = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "Map", "CoreLayouts.cs")).Replace("\r\n", "\n");
         var f2 = new List<string>();
         bool coreRound;
         coreRound = LayoutFold.Cores(realCores, CoreLayoutEdits.Whole + "\n" + string.Join("\n", shippedCore.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == shippedCore.Length;

@@ -2,7 +2,14 @@
 
 Quick index of the source. Paths are under `Assets/Scripts/` (`Core/` = plain C# logic, namespace `Arena`, no Unity;
 `Game/` = Unity front end). `Game` (Core) is one big `partial class` split by feature; `ArenaApp` (Game/) is the
-front-end `partial class`. Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Player-facing reference: `README.md`.
+front-end `partial class`.
+
+**Core's folders:** `Weapons/<Class>` and `Abilities/<Class>` (one file each, numbers on top; `Abilities/AnyClass`: chest, boss and room ones) ·
+`Classes` (class files, Callings, minions) · `Combat` (statuses, parry, hits) · `Enemies` · `Bosses` (and their loot) · `Bots` · `Waves` · `Map` (rooms,
+cells, traps, doors) · `Run` (modes, shops, gadgets, upgrades) · `Net` · `Saves` (and stats) · `Dev` · `Text` (wiki) · on top: `Balance.cs`, `Game.cs`,
+`Defs.cs`, `Entities.cs`. Names are unique, so here, in the docs and in comments `X.cs` or `Core/X.cs` means that file in whichever folder it is.
+
+Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Player-facing reference: `README.md`.
 
 ## Engine and match flow (Core)
 - `Game.cs`: match state, lifecycle, frame loop (`FixedStep`, `HostTick`), picks, local movement/dash
@@ -881,7 +888,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Game/Views/Projection/ProjectionGpu.cs`, `Assets/Resources/Shaders/View.shader`: **the 3D view on the graphics card** (Docs/ViewGpu.md): `PvDrawGpu` sends the collected frame up as one mesh and an order (`pvIx`, `pvParts`), `PvFigureGpu` keeps each figure's triangles there (`MsKept.Card`), the shader does the camera, the haze and the fades (`View.cginc`: shared with `Figures.shader`); `ViewGpu` (F1, World; PlayerPrefs `view_gpu`) or an error: `PvDrawRuns` (Projection.cs)
 - `Game/Views/Projection/CardDiscs.cs`: **round things and lights rounded by the graphics card** (Docs/ViewGpu.md step 4): `PvDisc` (`Circle`, `GlowDisc`, `EfPuff`: one square each), `RlShotDisc` (a shot's halo, ball and core), `PvLightFan` (the floor's lights), `PvStamp` / `PvStampEnd` (a boss shot's spikes, kept for the next like it); `Round` in `View.shader` shades them
 - `Game/Views/Models/GpuModels.cs`, `Assets/Resources/Shaders/Figures.shader`: **the 3D view's models posed and lit on the graphics card** (Docs/ViewGpu.md step 2): between `MsBegin` and `MsEnd` the kit's calls end here (`gmOn`): `GmPart` (a Blender group), `GmFigure` (a rig), `GmSkin`/`GmQuad` (solids built in code); `GmEnd` keeps the pose, `GmDrawKept` puts it in the frame's (`_GmPose`), `GmSendSolid`/`GmSendRest` draw it (itself, its edge, its see-through parts) from `PvSend`; `ViewPose` (F1, World; PlayerPrefs `view_pose`)
-- `Game/Views/Models/GpuBends.cs`: the **bends the shader works out** (cloth, robes, the Devourer's body and maw, the Hive Queen's sac): `GmWarpKind`, `GmWarpSet` and each one's numbers (Docs/ViewGpu.md step 2)
+- `Game/Views/Models/GpuBends.cs`: the **bends the shader works out** (cloth, robes, heroes' ribbons, the Devourer's body and maw, the Hive Queen's sac, the bosses' simulated cloth, the Eclipse's fire): `GmWarpKind`, `GmWarpSet` and each one's numbers (Docs/ViewGpu.md step 2)
 - `Game/Views/Models/FigureLight.cs`: **shots, muzzle flashes, blasts, fire and beams light the figures near them** in the 3D view (`flStrength`): the best `FlMost` lights a figure (`FlPut`, into its pose), bosses' and traps' beams (`FlBegin`: a new beam gets its case there); drawn by `Lamps` in Figures.shader
 - `Tools/Models/check.py`: CI: every 3D model goes through the kit, so the card poses it
 - `Tools/Preview/ShotGpu.cs`, `Tools/Preview/gpu.py`: that checked without Unity: `GPU=1 VIEW=3d shot.sh x hud` records what goes to the card and the same frame the old way, `gpu.py x` draws both with OpenGL and the real shaders and compares them

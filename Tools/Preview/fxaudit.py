@@ -20,7 +20,7 @@ def every(kind):
             if kind in (k, 'all'): out += ['%s-%s|%s|%s|%s' % (k, w, k, w, '0.15,0.45,0.95' if k == 'fire' else '0.12,0.4,0.9') for w in ids if w not in ('None', 'TrainingPistol')]
     if kind in ('cast', 'all'):
         names = []
-        for f in sorted(glob.glob(os.path.join(ROOT, 'Assets/Scripts/Core/*.cs'))):
+        for f in sorted(glob.glob(os.path.join(ROOT, 'Assets/Scripts/Core/**/*.cs'), recursive=True)):
             names += re.findall(r'new AbilityDef\s*\{[^}]*?Name = "([^"]+)"', open(f, encoding='utf-8').read())
         out += ['cast-%s|cast|%s|0.15,0.5,1.2' % (re.sub(r'\W', '', n), n) for n in dict.fromkeys(names)]
     if kind in ('fx', 'all'):
@@ -34,7 +34,7 @@ def main():
     os.makedirs(OUT, exist_ok=True); jobs = max(1, min(int(os.environ.get('JOBS', '4')), len(lines)))
     exe = os.environ.get('EXE') or OUT + '/shot.exe'
     if 'EXE' not in os.environ:
-        src = [HERE + '/Stubs.cs'] + sorted(glob.glob(HERE + '/Shot*.cs')) + sorted(glob.glob(ROOT + '/Assets/Scripts/Core/*.cs')) + sorted(glob.glob(ROOT + '/Assets/Scripts/Game/**/*.cs', recursive=True))
+        src = [HERE + '/Stubs.cs'] + sorted(glob.glob(HERE + '/Shot*.cs')) + sorted(glob.glob(ROOT + '/Assets/Scripts/Core/**/*.cs', recursive=True)) + sorted(glob.glob(ROOT + '/Assets/Scripts/Game/**/*.cs', recursive=True))
         r = subprocess.run(['mcs', '-langversion:7.2', '-nowarn:414,169,649,219,618', '-out:' + exe] + src, capture_output=True, text=True)
         if r.returncode: sys.exit('\n'.join(l for l in (r.stdout + r.stderr).split('\n') if 'error' in l)[:4000])
     def part(k):
