@@ -162,6 +162,15 @@ namespace Arena
         {
             ax = ax.normalized;
             Vector3 u = Vector3.Cross(ax, Mathf.Abs(ax.z) > 0.9f ? Vector3.right : Vector3.forward).normalized, v = Vector3.Cross(ax, u);
+            if (GmShapes)
+            {
+                for (int i = 0; i < n; i += 3)
+                {
+                    float from = i * MathX.Tau / n, span = Mathf.Min(3, n - i) * MathX.Tau / n, am1 = from + span * 0.5f;
+                    GmSolid(GmSoArc, c + (u * Mathf.Cos(am1) + v * Mathf.Sin(am1)) * r, MsW(c), MsTurn(u), MsTurn(v), MsTurn(ax), new Vector4(from, span, r * mU, w * mU), (r + w) * mU, col, true);
+                }
+                return;
+            }
             const int step = 3;  // (in arcs, each sorted by its own middle, so what it goes round stands between its near and far sides)
             for (int i = 0; i < n; i += step)
             {

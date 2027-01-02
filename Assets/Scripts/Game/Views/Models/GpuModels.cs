@@ -9,7 +9,8 @@ namespace Arena
     /// while `gmOn`, the kit's calls end here instead of making lit, sorted triangles:
     ///   BmDraw (a group made in Blender)      where it is, its bend and its colours now; the shape itself is on the card already
     ///   FigureDraw (a rig made in Blender)    its bones and its materials' colours now; the same
-    ///   MsBlob, MsLimb, MsLathe, MsBox, ...   its corners as built, sent with the figure: neither lit nor sorted here
+    ///   MsBlob, MsLimb, MsSpike, MsBox, ...   where it is, its sizes and colour now: the card makes the shape (GpuSolids.cs)
+    ///   MsLathe, MsSheet, MsSkin, ...         its corners as built, sent with the figure: neither lit nor sorted here
     ///   a group bent by code (bmWarp)         the same: the bend is worked out here, but for those the shader knows (GpuBends.cs: cloth, robes, the
     ///                                         Devourer, the Hive Queen's sac), which are groups like any other with a few numbers more
     /// The card lights them and hides what's behind (its depth buffer), in the order the kit draws them in: a solid of the kit by its middle
@@ -143,6 +144,7 @@ namespace Arena
             gmRobeAt = gmWormAt = -1;
             gmReach = 0f;
             gmSees.Clear(); gmParts.Clear(); gmDraws.Clear();
+            gmSoN = 0; gmSoSolid.Clear(); gmSoSee.Clear();
         }
 
         /// The figure's own opacity (a ghost while it spawns): what's fainter than that is a see-through part.
@@ -202,6 +204,18 @@ namespace Arena
         {
             if (gmV == gmFrom)
                 return;
+            float order = GmOrder(centre);
+            for (int i = gmFrom; i < gmV; i++)
+            {
+                gmA[i].x = -1f; gmA[i].y = order; gmA[i].z = 0f; gmA[i].w = 0f;
+            }
+            if (gmSeeN > gmSeeFrom)
+                gmSees.Add(new GmSee { Deep = order, From = gmSeeFrom, Count = gmSeeN - gmSeeFrom });
+        }
+
+        /// How far off the next solid of the kit is ordered, round `centre`.
+        float GmOrder(Vector3 centre)
+        {
             float deep = -M3Depth(centre) - m3Bias * mU, order = deep - PvToCam(mO.X, mO.Y, 0f).z - 0.004f * gmSolids, over = 0.3f * mU;
             for (int i = Mathf.Max(0, gmSolids - gmMids.Length); i < gmSolids; i++)  // (round the same middle, a pupil in its eye: the later one shows)
             {
@@ -211,12 +225,7 @@ namespace Arena
                     order = l.w - over;
             }
             gmMids[gmSolids++ % gmMids.Length] = new Vector4(centre.x, centre.y, centre.z, order);
-            for (int i = gmFrom; i < gmV; i++)
-            {
-                gmA[i].x = -1f; gmA[i].y = order; gmA[i].z = 0f; gmA[i].w = 0f;
-            }
-            if (gmSeeN > gmSeeFrom)
-                gmSees.Add(new GmSee { Deep = order, From = gmSeeFrom, Count = gmSeeN - gmSeeFrom });
+            return order;
         }
 
         /// MsSkin's, from msP and msN.
@@ -644,7 +653,7 @@ namespace Arena
             k.Draws.AddRange(gmDraws);
             k.Faded = gmFaded;
             k.OwnEdge = gmOwnEdge;
-            k.SeeAny = gmFaded || gmSeeN > 0;
+            k.SeeAny = gmFaded || gmSeeN > 0 || gmSoSee.Count > 0;
             k.SeeEdge = gmFaded || gmSeeEdge;
             foreach (var d in gmDraws)
             {
@@ -662,6 +671,7 @@ namespace Arena
             }
             System.Array.Copy(gmGroups, k.Pose, gmGroupN);
             System.Array.Copy(gmSets, 0, k.Pose, gmGroupN, gmSetN);
+            GmSolidsEnd(k);
             float r2 = gmReach * gmReach;
             for (int i = 0; i < gmV; i++)
             {
@@ -700,7 +710,7 @@ namespace Arena
         /// The figure into the frame, its feet at `at` (camera space), its pose with the frame's others.
         void GmDrawKept(MsKept k, Vector3 at)
         {
-            if (k.Draws.Count == 0 && k.Solid + k.See == 0)
+            if (k.Draws.Count == 0 && k.Solid + k.See + k.Shapes + k.ShapesSee == 0)
                 return;
             int now = Time.frameCount;
             var hole = k.Hole == null ? null : PitBoxes(k.Hole);
@@ -843,6 +853,7 @@ namespace Arena
             }
             if ((mode == 1f || mode == 5f) && !k.OwnEdge)
                 return;  // (a glow or two: nothing of them in that pass)
+            GmSolidsDraw(k, head, ref m, see ? k.Shapes : 0, see ? k.ShapesSee : k.Shapes);
             if (!see && k.Solid > 0) Graphics.DrawMeshNow(k.Card, m, 0);
             if (see && k.See > 0) Graphics.DrawMeshNow(k.Card, m, 1);
         }

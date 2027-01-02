@@ -88,6 +88,7 @@ namespace Arena
             public readonly List<GmDraw> Draws = new List<GmDraw>();
             public Vector4[] Pose = new Vector4[256];
             public int PoseN, Solid, See;
+            public int Shapes, ShapesSee, ShapesAt, Fine;  // its solids that are shapes there (GpuSolids.cs): how many, see-through ones after them, where in its pose, 1: close up
             public float Clear, Reach;  // (Reach: how far any of it is from its feet)
             public Color Ink;    // its edge's
 
@@ -541,6 +542,11 @@ namespace Arena
                 return;
             int n = MsN(12), rings = Mathf.Clamp(Mathf.RoundToInt(6f * msSeg) + 1, 4, 11);
             Vector3 o = MsW(c), X = MsTurn(ax), Y = MsTurn(ay), Z = MsTurn(az);
+            if (GmShapes)
+            {
+                GmSolid(GmSoBall, c, o, X * (rx * mU), Y * (ry * mU), Z * (rz * mU), default(Vector4), Mathf.Max(rx, Mathf.Max(ry, rz)) * mU, col, lit);
+                return;
+            }
             float sx = rx * mU, sy = ry * mU, sz = rz * mU, ix = 1f / rx, iy = 1f / ry, iz = 1f / rz;
             float[] cu = MsCos(n), su = MsSin(n);
             for (int k = 0, i = 0; k < rings; k++)
@@ -574,6 +580,11 @@ namespace Arena
                 return;
             ax /= len;
             Vector3 u = Vector3.Cross(ax, Mathf.Abs(ax.z) > 0.9f ? Vector3.right : Vector3.forward).normalized, v = Vector3.Cross(ax, u);
+            if (GmShapes)
+            {
+                GmSolid(GmSoLimb, (a + b) * 0.5f, MsW(a), MsTurn(u), MsTurn(v), MsTurn(ax), new Vector4(ra * mU, rb * mU, len * mU, msSeg >= 1f ? 1f : 0f), (len + Mathf.Max(ra, rb)) * mU, col, true);
+                return;
+            }
             int n = MsN(sides), r = 0;
             bool round = msSeg >= 1f;
             MsRing(ref r, n, a - ax * ra, u, v, 0.01f, -ax, 1f);
@@ -605,6 +616,12 @@ namespace Arena
         {
             Vector3 ax = (b - a).normalized;
             Vector3 u = Vector3.Cross(ax, Mathf.Abs(ax.z) > 0.9f ? Vector3.right : Vector3.forward).normalized, v = Vector3.Cross(ax, u);
+            if (GmShapes)
+            {
+                float len = (b - a).magnitude;
+                GmSolid(GmSoSpike, (a + b) * 0.5f, MsW(a), MsTurn(u), MsTurn(v), MsTurn(ax), new Vector4(r * mU, 0f, len * mU, 0f), (len + r) * mU, col, true);
+                return;
+            }
             int n = Mathf.Clamp(MsN(sides), 4, 9), k = 0;
             MsRing(ref k, n, a, u, v, r, ax, 0.1f);
             MsRing(ref k, n, Vector3.Lerp(a, b, 0.5f), u, v, r * 0.58f, ax, 0.15f);
@@ -672,6 +689,11 @@ namespace Arena
             b = Mathf.Min(b, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.9f);
             if (msSeg < 0.6f)
                 b = 0f;  // (too small for its bevels to show)
+            if (gmOn && h.x > 0f && h.y > 0f && h.z > 0f)
+            {
+                GmSolid(GmSoBox, c, MsW(c), MsTurn(ax) * (h.x * mU), MsTurn(ay) * (h.y * mU), MsTurn(az) * (h.z * mU), new Vector4(b / h.x, b / h.y, b / h.z, 0f), h.magnitude * mU, col, !msPlain);
+                return;
+            }
             M3Open(out int f0);
             Color own = MsBase(col);
             for (int s = -1; s <= 1; s += 2)  // the six faces

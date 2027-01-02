@@ -20,7 +20,8 @@ Shader "Hidden/ArenaFigures"
         float3 way : NORMAL;       // out of its surface
         float4 color : COLOR;
         float4 on : TEXCOORD0;     // what it's part of. A group: its number, -1 (-2: a light of its own), how much it bends, its bias. A rig: two
-                                   // bones, how much it follows the first, its material. Built in code: -1, how far off it's ordered, 1: by its own place, its bias
+                                   // bones, how much it follows the first, its material. Built in code: -1, how far off it's ordered, 1: by its own place, its bias.
+                                   // A solid of the kit made here (Solid): its number, -3, 0, 0 its grid's or its box's 1: side, 2: bevel
         float4 edge : TEXCOORD1;   // out from the outline (0: none there), and how hard it shines (-1: a light of its own)
     };
 
@@ -355,6 +356,69 @@ Shader "Hidden/ArenaFigures"
         return sum * (c * 0.8 + 0.2) + edge * (turn * turn * 0.55);  // (dark armour catches a little too)
     }
 
+    /// A solid of the kit (GpuSolids.cs; its shapes as Sculpt.cs has them): v a corner of a plain grid (round it and its ring; how far along the ring, how
+    /// many rings) or of a plain box, `at` its six texels. False: none of it here.
+    bool Solid(int at, Corner v, float3 eye, out float3 p, out float3 n, out float3 out1, out float4 color, out float gloss, out float order)
+    {
+        float4 x = Texel(at), y = Texel(at + 1), z = Texel(at + 2), size = Texel(at + 4), how = Texel(at + 5);
+        float3x3 axes = float3x3(x.xyz, y.xyz, z.xyz);  // (rows: mul(a, axes) is a along them)
+        float3 o = float3(x.w, y.w, z.w), a = float3(v.place.xy, 0);
+        float ring = v.place.z, last = v.way.y - 1, t = ring / max(1, last);
+        color = Texel(at + 3); order = how.y; gloss = how.z;
+        p = o; n = float3(0, 0, 1); out1 = 0;
+        bool box = how.x > 3.5 && how.x < 4.5;
+        if (box != (v.on.w > 0.5))
+            return false;
+        if (box)
+        {
+            float3 long2 = max(1e-12, float3(dot(x.xyz, x.xyz), dot(y.xyz, y.xyz), dot(z.xyz, z.xyz)));
+            p = mul(sign(v.place.xyz) * (abs(v.place.xyz) < 0.75 ? 1 - size.xyz : 1), axes);
+            n = mul(v.way / sqrt(long2), axes);
+            out1 = v.on.w < 1.5 ? p : 0;  // (its six sides, not the bevels)
+        }
+        else if (how.x < 1.5)  // an egg
+        {
+            float s, c;
+            sincos((t - 0.5) * (TAU / 2), s, c);
+            float3 u = float3(a.xy * c, s), long2 = max(1e-12, float3(dot(x.xyz, x.xyz), dot(y.xyz, y.xyz), dot(z.xyz, z.xyz)));
+            p = mul(u, axes);
+            n = mul(u / long2, axes);
+        }
+        else if (how.x < 2.5)  // a limb: half its rings round one end, half round the other
+        {
+            float s, c, apart = floor(last * 0.5), end = ring < apart ? 0 : 1;
+            sincos((end < 0.5 ? ring / (apart - 1) - 1 : (ring - apart) / (last - apart)) * (TAU / 4), s, c);
+            float r = end < 0.5 ? size.x : size.y;
+            float cap = abs(s);
+            if (size.w < 0.5)  // (a small one: two rings and two points, as the kit has it)
+            {
+                bool tip = cap > 0.99;
+                c = tip ? 0 : 0.85; cap = tip ? 1 : 0.7; s = (end * 2 - 1) * (tip ? 1 : 0.4);
+            }
+            p = mul(float3(a.xy * (c * r), end * size.z + s * r), axes);
+            n = mul(float3(a.xy * (1 - cap), (end * 2 - 1) * cap), axes);
+        }
+        else if (how.x < 3.5)  // a spike
+        {
+            float cap = t < 0.5 ? lerp(0.1, 0.15, t * 2) : lerp(0.15, 0.4, t * 2 - 1);
+            p = mul(float3(a.xy * (size.x * (t < 0.5 ? lerp(1, 0.58, t * 2) : lerp(0.58, 0, t * 2 - 1))), t * size.z), axes);
+            n = mul(float3(a.xy * (1 - cap), cap), axes);
+        }
+        else
+        {
+            bool arc = how.x < 5.5;  // some of a hoop, or of a flat ring
+            float s, c;
+            sincos(size.x + size.y * (arc ? t : v.way.x), s, c);
+            float3 way = float3(c, s, 0);
+            p = mul(arc ? way * (size.z + size.w * a.x) + float3(0, 0, size.w * a.y) : way * (ring < 0.5 ? size.z : size.w), axes);
+            n = arc ? mul(way * a.x + float3(0, 0, a.y), axes) : z.xyz * (dot(z.xyz, eye) < 0 ? -1 : 1);
+        }
+        n = normalize(n + float3(0, 0, 1e-9));
+        out1 = how.w < 0.5 ? 0 : box ? out1 * rsqrt(max(1e-12, dot(out1, out1))) : n;
+        p += o;
+        return true;
+    }
+
     Lit Vert(Corner v)
     {
         float4 feet = unity_ObjectToWorld[0];   // in the camera's space; w: 0 itself, 1 its edge, 2 its shape alone; 3, 4, 5 its see-through parts, their shape alone, their edge
@@ -374,6 +438,11 @@ Shader "Hidden/ArenaFigures"
             order = v.on.y;
             own = v.on.z;
             across = own > 0.5;
+        }
+        else if (v.on.y < -2.5)
+        {
+            own = 0;
+            gone = !Solid((int)where.y + 6 * (int)v.on.x, v, look.xyz, p, n, out1, color, gloss, order);
         }
         else
         {
