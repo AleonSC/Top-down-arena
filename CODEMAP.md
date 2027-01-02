@@ -589,6 +589,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Tools/Preview/ShotTotemMock.cs`, `Tools/Preview/totemmock.sh`: MOCKUP (preview only): the Blood Totem's rework acted out two ways (`Docs/BloodTotemRework.md`: `totem-idol`, `totem-hands`) on the Blood Blast mockup's stage (`BlastMocks`), and `today`, played by the game
 - `Tools/Preview/ShotHarvest.cs`, `Tools/Preview/harvestclip.sh`: Crimson Harvest through the real game as clips (`play`, `play-close`): cast at a pack, held, thrown
 - `Tools/Preview/ShotHarvestMock.cs`, `Tools/Preview/harvestmock.sh`: MOCKUP (preview only): Crimson Harvest's two new looks (`Docs/CrimsonHarvestLooks.md`: `burst`, built; `rose`), played in the real ult
+- `Tools/Preview/ShotFloodMock.cs`, `Tools/Preview/floodmock.sh`: MOCKUP (preview only): the Tank Elementalist's Flood reworked two ways (`Docs/FloodRework.md`: `swell`, `spring`) and `today`, cast in the real game through changed copies of a few game files
 - `Tools/Blender/totem_looks.py`: MOCKUP: the model of the one that wasn't picked, `TotemIdol` (not in the game: it writes to the folder it's given)
 - `Tools/Blender/rite.py`: Sacrificial Ritual's spirit, the Crimson Reaper, with its scythe, halo blade, thorn and candle (`RiteReaper`; `build.sh rite`)
 - `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend` (not in the game: it writes to the folder it's given)
