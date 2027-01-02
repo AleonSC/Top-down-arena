@@ -26,6 +26,7 @@ namespace Arena
         void ClearGunBowLooks()
         {
             gunSeen.Clear();
+            acSeen.Clear();  // (the Air Cannon: Views/Models/AirCannonMoves.cs)
             bowSeen.Clear();
             ClearBowFocusLook();  // BowFocusLook.cs
         }

@@ -46,6 +46,7 @@ namespace Arena
         bool sdFoam;        // Hazard Foam's sprayer in its hands, in place of its gun
         bool sdOn, sdGun;   // the figure being drawn has one; its gun lies as the pose says
         float sdOpen;       // loading: the Double Barrel's barrels, broken open (radians); how far the Grenade Launcher's drum is out
+        float sdVanes;      // the Air Cannon: how far the vanes round its bell are open (AcVanes)
         float sdAway;       // the Twin Pistols: how far the left one is put away, for a throw or a call (0 to 1)
         Vector3 gU = Vector3.forward;  // the gun's frame: its up
 
@@ -91,6 +92,7 @@ namespace Arena
             if (gunSeen.TryGetValue(p.Id, out var c)) at = Mathf.Max(at, c.T);
             if (tpSeen.TryGetValue(p.Id, out var d)) at = Mathf.Max(at, Mathf.Max(d.L, d.R));
             if (p.Weapon.Id == WeaponId.GrenadeLauncher) at = Mathf.Max(at, GlOf(p.Id).ShotAt);
+            if (p.Weapon.Id == WeaponId.AirCannon) at = Mathf.Max(at, AcOf(p).At);
             return at;
         }
 
@@ -110,7 +112,7 @@ namespace Arena
             return -1f;
         }
 
-        static bool SdFiring(Player p) => p.Firing || p.FiringSeen || p.DrawT > 0f;
+        static bool SdFiring(Player p) => p.Firing || p.FiringSeen || p.DrawT > 0f || p.RepelPull;  // (or pulling with the Air Cannon)
 
         /// How hard its gun kicks.
         float SdHard(Player p)
@@ -123,6 +125,7 @@ namespace Arena
                 case WeaponId.Railgun: return 0.5f + 0.8f * mRailShotC;
                 case WeaponId.Revolver: return 0.9f;
                 case WeaponId.GrenadeLauncher: return 0.6f;
+                case WeaponId.AirCannon: return 0f;  // (its own: AcMove)
                 case WeaponId.RiotRepeater: return 0.34f;
                 case WeaponId.BurstSmg: return scClip ? 0f : 0.2f;  // (the clip's kick is its own: SgPose)
             }
@@ -134,6 +137,8 @@ namespace Arena
         /// Aiming, the rifleman: side on, the cheek on the stock.
         static SdPose SdAimed(WeaponId id, int role)
         {
+            if (id == WeaponId.AirCannon)
+                return AcAimed();  // (AirCannonMoves.cs)
             var q = new SdPose { Twist = 0.66f, Lean = 0.04f, Crouch = 0.8f, Back = 0.6f, Nod = 0.12f, Tilt = 0.2f, Head = new Vector3(1.6f, 2.4f, -1.8f), Bob = 0.45f };
             if (SdStock(id) > 0f)
                 return SdShouldered(q, id, role, new Vector3(3.4f, -1.4f, -1.2f));
@@ -380,7 +385,7 @@ namespace Arena
             SdPose to = scClip ? aimed : foam ? SdFoaming(p.Firing && p.FoamTank > 0f, run, t) : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
                 : load >= 0f ? SdLoading(id, load)
                 : up ? aimed
-                : pair ? TpLowered(run, t) : rev ? SdRevolver(false, run) : mech ? SdMounted(false, run) : run ? SdPortArms(id) : SdPatrol(id, role, t);
+                : pair ? TpLowered(run, t) : rev ? SdRevolver(false, run) : mech ? SdMounted(false, run) : id == WeaponId.AirCannon ? AcLowered(run, t) : run ? SdPortArms(id) : SdPatrol(id, role, t);
 
             float dt = KtClock - b.Clock;
             b.Now = dt > 0.3f || dt < 0f ? to : SdPose.Lerp(b.Now, to, 1f - Mathf.Exp(-dt * (sdMoveNow != null || scClip ? 46f : act >= 0f ? 34f : load >= 0f ? 18f : !up ? 10f : shot < 0.15f ? 60f : 30f)));  // (snapped up for a first shot)
@@ -410,6 +415,8 @@ namespace Arena
                 TpMoves(p, b, ref q, up, run, act);  // (TwinPistols3D.cs)
                 PmToss(p);  // (one of them in the air: PistolMoves.cs)
             }
+            if (id == WeaponId.AirCannon && !foam && act < 0f)
+                AcMove(p, ref q);  // its charge and its kick (AirCannonMoves.cs)
             // the kick, all of it thrown back; the gun turns about its butt
             float tip = 0f, stock = SdStock(id) * SdK;
             if (shot >= 0f && shot < 1f && !mech && !foam && !pair)
@@ -425,6 +432,7 @@ namespace Arena
                 q.Pitch += tip;
             }
             sdOpen = load < 0f || foam ? 0f : id == WeaponId.DoubleBarrel ? 0.62f * DbOpenOf(DbReloadAt(p)) : id == WeaponId.GrenadeLauncher ? Mathf.Clamp01(Mathf.Min((load - 0.12f) / 0.12f, (0.86f - load) / 0.1f)) : 0f;
+            sdVanes = id == WeaponId.AirCannon ? AcVanes(p) : 0f;
             sdPose = q;
             return true;
         }
@@ -466,7 +474,7 @@ namespace Arena
         {
             var q = sdPose;
             int h = Mathf.RoundToInt(q.Twist * 40f);
-            foreach (float v in new[] { q.Pitch * 40f, q.Yaw * 40f, q.Lean * 60f, q.Crouch * 3f, q.Nod * 40f, q.Look * 40f, q.L.x, q.L.y, q.L.z, q.R.x, q.R.y, q.R.z, q.Feet * 20f, q.Palm * 4f, sdOpen * 20f, q.YawL * 40f, q.PitchL * 40f, sdSpinR * 12f, sdSpinL * 12f, sdAway > 0.4f ? 1f : 0f, pmToss, pmToss < 0 ? 0f : pmYaw * 20f, pmToss < 0 ? 0f : pmAt.z * 2f, sdMoveNow != null && sdMoveNow.Prop != SdProp.None && sdMoveT < sdMoveNow.PropTo ? 1f : 0f })
+            foreach (float v in new[] { q.Pitch * 40f, q.Yaw * 40f, q.Lean * 60f, q.Crouch * 3f, q.Nod * 40f, q.Look * 40f, q.L.x, q.L.y, q.L.z, q.R.x, q.R.y, q.R.z, q.Feet * 20f, q.Palm * 4f, sdOpen * 20f, sdVanes * 24f, q.YawL * 40f, q.PitchL * 40f, sdSpinR * 12f, sdSpinL * 12f, sdAway > 0.4f ? 1f : 0f, pmToss, pmToss < 0 ? 0f : pmYaw * 20f, pmToss < 0 ? 0f : pmAt.z * 2f, sdMoveNow != null && sdMoveNow.Prop != SdProp.None && sdMoveT < sdMoveNow.PropTo ? 1f : 0f })
                 h = h * 31 + Mathf.RoundToInt(v);
             return h;
         }
