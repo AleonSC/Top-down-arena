@@ -128,6 +128,14 @@ Each sheet has a second one for its **relief** (`_PvArtBumps`, half as big, the 
 sheet was baked in. A corner's colour is then the arena's own light only; the lamps' light and the way it comes from travel beside its place on the sheet, three numbers to a float
 (`ArPack`, `PvThree`), and the shader lights every pixel with them. So a brick's edge catches the lamp next to it, at one more texture read a pixel. 0 for the way: no relief, all the light is in the corner's colour.
 
+   | A fight of 24 s, 3 players, about 19 enemies (Jan 2, shared corners, solids and bends) | Corners a frame | Preview ms, drawing |
+   |---|---|---|
+   | The Warden's arena | 21.9k, now 12.6k | 6.3, now 5.9 |
+   | The Hive Queen's | 18.7k, now 11.0k | 5.4, now 4.8 |
+   | The Reaper of Dusk's | 20.9k, now 11.6k | 6.2, now 6.0 |
+
+   What's still sent is many small effects, each with its own code: standing rings, streaks, smears, flames. No one of them is much of a frame.
+
 ## When it isn't used
 
 Models as triangles (step 1): F1, World, "Models posed on the graphics card" off (PlayerPrefs `view_pose`), after an error while posing, or with no depth buffer.
