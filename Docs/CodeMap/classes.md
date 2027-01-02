@@ -203,6 +203,8 @@
 - `Tools/Preview/ShotHarvestMock.cs`, `Tools/Preview/harvestmock.sh`: MOCKUP: Crimson Harvest's two new looks, played in the real ult · Docs/CrimsonHarvestLooks.md
 - `Tools/Preview/ShotFireMock.cs`, `Tools/Preview/firemock.sh`: Flame Wall as clips, and the look that wasn't picked · Docs/FlameWallRework.md
 - `Tools/Blender/flamewall_looks.py`: MOCKUP: the Fire Serpent of Flame Wall's rework, `FireSerpent`
+- `Tools/Preview/ShotFlameMock.cs`, `Tools/Preview/flamemock.sh`: MOCKUP: the Flamethrower, Water Gun and Gale Gun in two new looks, as clips · Docs/FlamethrowerRework.md
+- `Tools/Blender/flame_looks.py`: MOCKUP: their models: the drake guns and heads, the sun, moon and wind rings
 - `Tools/Blender/totem_looks.py`: MOCKUP: the model of the one that wasn't picked, `TotemIdol`
 - `Tools/Blender/rite.py`: Sacrificial Ritual's spirit, the Crimson Reaper, with its scythe, halo blade, thorn and candle
 - `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend`

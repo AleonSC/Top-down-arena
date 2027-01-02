@@ -47,7 +47,7 @@ The Nov 2026 audit of `Core/Upgrades.cs` found:
 - `OfferCtx` (`Core/Upgrades.cs`: role, class, 1st ability, picks, weapon, Expanding arena) is the one argument every
   offer takes: `Available`, `RollOffer`, `PrizeOffer`, `RandomOfRarity`, `ModOffer`, `LegendaryOffer`,
   `MilestoneOffer`. The old loose parameters are gone.
-- In a match, `Game.OfferFor(p)` builds it (`OfferCtx.Of(p, ExpandingOn)`): `Game.cs` (`NextOffer`), `Shop.cs`,
+- In a match, `Game.OfferFor(p)` builds it (`OfferCtx.Of(p, ExpandingOn)`): `PlayerPicks.cs` (`NextOffer`), `Shop.cs`,
   `Props.cs`, `DevTools.cs`, `BossLab.cs`, `DevDock.cs`. Mod, legendary and milestone offers, a chest's legendary and
   the dev spawn sheet now also see your weapon and the arena.
 - `BuildPower` (boss health scaling) builds `new OfferCtx(role, ability, taken)` with no weapon: a typical build of any
