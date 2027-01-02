@@ -97,6 +97,8 @@ namespace Arena
             switch (b.Kind)
             {
                 case Defs.SiegeShell:
+                    if (In3D && Ef3D)
+                        return true;  // (Views/Models/SiegeMoves.cs)
                     if (fxOn) { TaperTrail(b, 10, 9f, new Rgba(0.75f, 0.72f, 0.68f), 0.5f); GlowDisc(b.Pos, 22f, SiegeOrange, 0.5f); }
                     Circle(b.Pos, 9f, new Rgba(0.32f, 0.34f, 0.38f), 16);
                     Circle(b.Pos + dir * 3f, 5.5f, SiegeOrange, 12);

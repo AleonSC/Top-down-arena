@@ -297,6 +297,7 @@ namespace Arena
             ClearNadeMoves();  // NadeMoves.cs
             ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
+            ClearCallingLooks();  // CallingMoves.cs
             ClearBulldozeLooks();  // BulldozeMoves.cs
             ClearCoverLooks();  // RampartMoves.cs
             ClearHealerSoldierLooks();  // HealerSoldierMoves.cs
@@ -662,6 +663,8 @@ namespace Arena
             }
             if (fx.Kind == FxKind.Skeet)
                 SkeetFeel(fx);  // TankAltFx.cs
+            if (fx.Kind == FxKind.Calling)
+                SgFeel(fx, me);  // SiegeMoves.cs
             if (fx.Kind == FxKind.FlakBurst)
                 FlakBurstFeel(fx, me);  // ClipFeel.cs
             if (fx.Kind == FxKind.StarHit && me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id)
@@ -920,7 +923,8 @@ namespace Arena
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
-                if (fromGun && !SrDraws(b.Kind) && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
+                if (fromGun && CwFired(owner, b)) { }  // (a reworked Calling weapon: CallingMoves.cs)
+                else if (fromGun && !SrDraws(b.Kind) && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     V2 muzzle = ShotMuzzle(b);

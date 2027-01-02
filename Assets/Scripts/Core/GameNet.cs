@@ -873,6 +873,7 @@ namespace Arena
             SyncScattergun(s, p);  // Scattergun.cs
             s.Float(ref p.BagT);        // the Riot Repeater's Beanbag (RiotRepeater.cs)
             s.Float(ref p.FfeT);        // the Flak Cannon's Fire for Effect (FlakCannon.cs)
+            SyncCallingAlt(s, p);  // CallingAlts.cs
             SyncAirCannon(s, p);  // AirCannon.cs
             s.Byte(ref p.RailHeat);     // the Railgun's heat (RailBeam.cs)
             s.Byte(ref p.Embers);       // the Censer's Embers (Censer.cs)

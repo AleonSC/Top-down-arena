@@ -90,8 +90,8 @@ namespace Arena
         internal static readonly WeaponDef[] SoldierCallingWeapons =
         {
             new WeaponDef { Id = WeaponId.SiegeCannon, Calling = CallingId.SiegeCannon, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSiege(p, dir, muzzle, dmg, extra),
-                Speed = 480f, Life = 1.1f, Damage = 55f, BotRange = 340f, FireInterval = 1.25f, Name = "Siege Cannon", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 bomblet round each blast",
-                Desc = "Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it.", Sound = Sfx.SiegeShot },
+                Speed = 480f, Life = 1.1f, Damage = 55f, BotRange = 340f, FireInterval = 1.25f, BotAlt = SiegeBotAlt, Name = "Siege Cannon", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 bomblet round each blast",
+                Desc = "Primary Fire: Kickback. A huge shell that bursts and knocks enemies back, and its kick swings the barrel round you, batting away whoever is close. You move 12% slower carrying it.\n\nAlternative Fire: Human Cannonball. Climb into the cannon and fire yourself at the cursor: you land as the shell.", Sound = Sfx.SiegeShot },
             new WeaponDef { Id = WeaponId.SlugBreacher, Calling = CallingId.SlugBreacher, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSlug(p, dir, muzzle, dmg, extra),
                 Speed = 900f, Life = 0.55f, Damage = 38f, BotRange = 260f, FireInterval = 0.85f, Name = "Slug Breacher", ExtraDesc = "The slug goes through one more enemy and hits 25% harder",
                 Desc = "Primary Fire: One heavy slug that blows through enemies, stunning and shoving them.", Sound = Sfx.SlugShot },
@@ -178,6 +178,7 @@ namespace Arena
             p.CallingN = (p.CallingN + 1) % SiegeBombardEvery;
             b.Frags = p.Stats.Bombardment && p.CallingN == 0 ? SiegeBomblets : 0;
             b.Frags += extra;
+            StartKick(p, dir);  // (Kickback.cs)
         }
 
         void FireSlug(Player p, V2 dir, V2 muzzle, float dmg, int extra)
@@ -332,7 +333,7 @@ namespace Arena
                 if (p.Stats.SiegeStun > 0f)
                     StunFor(e, p.Stats.SiegeStun);
             }
-            BroadcastFx(FxKind.Ring, b.Pos, Rgba.White, b.Splash * 1.1f, 0.25f, Sfx.None);
+            CallFx(p, CallShell, b.Pos, b.Splash);
             for (int i = 0; i < b.Frags; i++)
             {
                 V2 d = V2.FromAngle(MathX.Tau * i / b.Frags + Rand(-0.3f, 0.3f));

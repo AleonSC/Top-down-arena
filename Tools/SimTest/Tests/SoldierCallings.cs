@@ -98,6 +98,39 @@ static partial class Program
         Console.WriteLine("  siege: prey hurt {0:0}", prey.MaxHp - prey.Hp);
         Check(prey.Hp < prey.MaxHp - 40f, "Siege Cannon shells hurt what they hit");
 
+        // Kickback (Kickback.cs): the barrel swings round and bats who is close, once a shot; a heavy is hurt and stays.
+        var near = make(mePos + new V2(-56f, 0f)); var far = make(mePos + new V2(-130f, 0f));
+        step(1.3f); float prey0 = prey.Hp; fire = true; step(0.1f); fire = false; step(1f);
+        Console.WriteLine("  kickback: behind you {0:0}, out of reach {1:0}, in front {2:0}", near.MaxHp - near.Hp, far.MaxHp - far.Hp, prey0 - prey.Hp);
+        Check(Math.Abs(near.MaxHp - near.Hp - Game.KickDmg) < 0.5f && far.Hp == far.MaxHp, "Kickback bats somebody behind you once, and nobody out of reach");
+        g.Enemies.Remove(near.Id); pinned.Remove(near); g.Enemies.Remove(far.Id); pinned.Remove(far);
+
+        // Human Cannonball: it throws you to the cursor, lands as a blast, and its cooldown holds.
+        V2 stood = mePos; var there = make(mePos + new V2(200f, -20f)); aim = mePos + new V2(200f, 0f);
+        float landed = 0f; bool seen = false, safe = false;
+        Action<float, bool> alt = (secs, press) =>
+        {
+            for (int f = 0; f < secs / dt; f++)
+            {
+                foreach (var id in g.Enemies.Keys.Where(k => !mine.Contains(k)).ToList()) g.Enemies.Remove(id);
+                foreach (var kv in pinned) { kv.Key.Pos = kv.Value; kv.Key.FireT = 99f; }
+                hostS.Poll(); client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = allyPos }); client.Game.Update(dt);
+                g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = press && f == 0 }); g.Update(dt);
+                seen |= client.Game.Players[1].CallT > 0f; safe |= me.CallT > Game.BallFire && me.CallT < Game.BallLand && me.InvulnT > 0f;
+                if (landed == 0f && there.Hp < there.MaxHp) landed = me.Pos.DistanceTo(stood);
+            }
+        };
+        me.InvulnT = 0f;
+        alt(0.6f, true);
+        Check(me.Pos.DistanceTo(stood) < 2f && there.Hp == there.MaxHp, "Human Cannonball: in the barrel first");
+        alt(1.6f, false);
+        Console.WriteLine("  cannonball: thrown {0:0} px, hurt {1:0}", landed, there.MaxHp - there.Hp);
+        Check(seen && safe && Math.Abs(landed - 200f) < 12f && Math.Abs(there.MaxHp - there.Hp - Game.BallDmg) < 1f && me.CallT == 0f, "...then it throws you to the cursor, untouchable, and you land as the shell (the other screen sees it)");
+        float once = there.Hp;
+        alt(2.2f, true);
+        Check(there.Hp == once, "a second press inside the cooldown does nothing");
+        g.Enemies.Remove(there.Id); pinned.Remove(there); aim = mePos + new V2(0f, -200f); step(0.2f);
+
         // Auto-fire: the Flak Mount shoots down a bullet near you (the dev tool's way: the Calling swapped).
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Flak Mount"));

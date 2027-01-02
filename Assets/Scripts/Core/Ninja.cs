@@ -745,6 +745,8 @@ namespace Arena
                 return;  // the Twin Pistols' Downpour (Downpour.cs)
             if (LocalRedLeap(me, dt))
                 return;  // in the Gore Mortar's Red Leap (RedLeap.cs)
+            if (LocalBall(me, dt))
+                return;  // the Siege Cannon's Human Cannonball (Kickback.cs)
             if (LocalBothBarrels(me, aimAt, pressed, dt))
                 return;  // the Double Barrel's Both Barrels (BothBarrels.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))

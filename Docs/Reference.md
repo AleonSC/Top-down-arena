@@ -32,7 +32,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
 | Scattergun | Tank | 0.45 s | 6 | 520 x 0.5 s | - | 148 | Primary Fire: Slamfire. Hold it: each blast comes sooner than the last, and the sixth throws them back. Brutal up close.  Alternative Fire: Skeet. Toss up a shock grenade and shoot it over their heads: lightning stuns everyone under it. |
-| Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it. |
+| Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Kickback. A huge shell that bursts and knocks enemies back, and its kick swings the barrel round you, batting away whoever is close. You move 12% slower carrying it.  Alternative Fire: Human Cannonball. Climb into the cannon and fire yourself at the cursor: you land as the shell. |
 | Slug Breacher | Tank | 0.85 s | 38 | 900 x 0.55 s | - | 0 | Primary Fire: One heavy slug that blows through enemies, stunning and shoving them. |
 | Flak Cannon | Tank | 0.8 s | 26 | 508 x 0.13 s | - | 96 | Primary Fire: Skip Shot. The shell skims the floor and bursts at every skip, destroying enemy bullets.  Alternative Fire: Fire for Effect. Stand the gun up and drop three shells down it: they land at your cursor a second later. |
 | Riot Repeater | Tank | 0.6 s | 36 | 640 x 0.75 s | - | 61 | Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.  Alternative Fire: Load a beanbag that sends an enemy flying into the others. |
