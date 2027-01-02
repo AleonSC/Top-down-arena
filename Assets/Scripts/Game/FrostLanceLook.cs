@@ -21,7 +21,7 @@ namespace Arena
         static readonly Rgba FlDeep = new Rgba(0.1f, 0.35f, 0.55f), FlMid = new Rgba(0.37f, 0.78f, 0.95f), FlTip = new Rgba(0.94f, 0.98f, 1f),
             FlEdge = new Rgba(0.024f, 0.1f, 0.17f, 0.9f), FlIce = new Rgba(0.56f, 0.89f, 1f), FlRim = new Rgba(0.84f, 0.96f, 1f),
             FlHaft = new Rgba(0.31f, 0.52f, 0.66f), FlGold = new Rgba(1f, 0.81f, 0.48f);
-        const float FlLen = 112f, FlSide = 4f, FlBlendIn = 0.08f, FlBlendOut = 0.24f;
+        const float FlLen = 112f, FlSide = 4f, FlClear = 12f, FlBlendIn = 0.08f, FlBlendOut = 0.24f;
 
         struct FlPose { public float A, Bx, Len, Ext, Glow, Z, Up; }  // (Z px over the hands' height, Up its rise along it: the 3D view)
 
@@ -152,6 +152,14 @@ namespace Arena
             return m;
         }
 
+        /// Where the lance's line begins: beside the aim's own, ahead of the chest where it points to a side and by the hip where it's drawn back, so both hands stay out of the body.
+        static V2 FlFrom(Player p, V2 d, float back)
+        {
+            V2 n = d.Orthogonal(), fwd = V2.FromAngle(p.Aim);
+            float hip = 9f * Mathf.Clamp01((6f - back) / 16f) * Mathf.Max(0f, d.Dot(fwd));
+            return n * (FlSide + hip) + fwd * Mathf.Max(0f, FlClear * Mathf.Abs(n.Dot(fwd)) - Mathf.Min(0f, FlSide * n.Dot(fwd)));
+        }
+
         /// The model's hands on the lance's shaft (model frame: x along the aim, y to the right).
         void FlHandPose(Player p, ref float rhx, ref float rhy, ref float lhx, ref float lhy)
         {
@@ -172,6 +180,7 @@ namespace Arena
             if (WpPose(p.Disp, 1f, "FrostLance", p))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
                 float flat = 1f / Mathf.Sqrt(1f + m.Up * m.Up);  // (how much of its length lies along the floor)
+                o = p.Disp + FlFrom(p, d, m.Bx);
                 wpZ = m.Z; wpSlope = m.Up;
                 WpAdd("FrostLance", o + d * m.Bx, d, 1f, m.Len);
                 if (m.Ext > 2f)

@@ -421,7 +421,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
 - **An enemy's attack:** `Tools/Preview/foeclip.sh <out> <EnemyType>,<seconds>[,<every>[,<how far you stand>]]`: one enemy attacking you for real in the 3D view, its shots and all, to
   `out/<out>.png` (`ANIM=1`: a looping `out/<out>-r0.webp`; `ZOOM`, `FOETURN=<deg>`, `BASICOLD=1`; needs what `gpu.py` needs).
-- **Arms through the body:** `Tools/Preview/arms.sh [<WeaponId> ...]` (all: 2 minutes): every weapon standing, firing, on its Alt and walking, how deep an arm goes into its own chest or head and for how many
+- **Arms through the body:** `Tools/Preview/arms.sh [<WeaponId> ...]` (all: 2 minutes): every weapon standing, firing, on its Alt, firing after its Alt (`both`: the other stance) and walking, how deep an arm goes into its own chest or head and for how many
   frames, elbows that snap, and for melee how long the weapon itself cuts through; `ARMSHOW=<from>,<to>,<every> ARMPART=fire` for its frames (needs what `gpu.py` needs). Run it after any weapon, move or cast rework.
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
