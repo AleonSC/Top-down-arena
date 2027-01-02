@@ -1,6 +1,6 @@
 # Blizzard rework
 
-**Status: mockups, waiting for the owner's pick.** Nothing is in the game yet.
+**Status: mockups, waiting for the owner's pick.** Nothing is in the game yet. Pick page: https://claude.ai/artifact/LhXdXURZSpgtkToHSUd6Fe (picks in its `db`, collection `picks`)
 
 Clips: `Tools/Preview/blizzmock.sh 1 <id> ...` (`ShotBlizzMock.cs`; preview only), ids `now wind devil hail winter`.
 
