@@ -168,6 +168,7 @@ namespace Arena
         WdMotion wbMove;  // (the one being drawn, for its coat)
         BossClips wbClips;
         System.Func<Vector3, float, Vector3> wbCoat;
+        float[] wbCoatAt;  // how far down each row of it is
         Vector3 wbHipO, wbHipX, wbHipY, wbHipZ;  // his hips' frame: where a point of him at rest goes
 
         Vector3 WbHip(Vector3 p) => wbHipO + wbHipX * p.x + wbHipY * p.y + wbHipZ * p.z;
@@ -193,7 +194,12 @@ namespace Arena
             wbHipO = hips + up * 19f - wbHipZ * 19f;
 
             if (wbCoat == null)
+            {
                 wbCoat = WbCoat;
+                wbCoatAt = new float[wbClips.Rows + 1];
+                for (int i = 0; i < wbCoatAt.Length; i++)
+                    wbCoatAt[i] = i / (float)wbClips.Rows;
+            }
             BmPlace(wbHipO, wbHipX, wbHipZ); bmWarp = wbCoat;
             BmDraw(m.Part("skirt", lv));
             BmPlace(wbHipO, wbHipX, wbHipZ);

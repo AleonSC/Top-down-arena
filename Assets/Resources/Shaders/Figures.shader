@@ -180,6 +180,128 @@ Shader "Hidden/ArenaFigures"
         return p;
     }
 
+    /// How far a simulated cloth has gone between two spots next to each other.
+    float3 Spots(int at, float k) { return lerp(Texel(at).xyz, Texel(at + 1).xyz, k); }
+
+    /// A boss's robe, cape or shroud, and the Warden's coat (BmHungAt, BossMoves.cs, and WbCoat, WardenBlender.cs; its numbers: GmHungSet), w how far down it.
+    float3 Hung(int from, float3 p, float w, inout float3 n, inout float3 out1)
+    {
+        float4 x = Texel(from), y = Texel(from + 1), z = Texel(from + 2), trail = Texel(from + 3), how = Texel(from + 4);  // trail: and 1, or -1 for a mirrored one; how: its gap in front, how much wider that is at its hem, its columns, its heights
+        float3 off = 0;
+        if (w > 0)
+        {
+            float gap = how.x + how.y * w, a = atan2(p.y * trail.w, p.x);
+            a += a < 0 ? TAU : 0;
+            int cols = (int)how.z, rows = (int)how.w - 1, r = 0;
+            float u = saturate((a - gap) / (TAU - 2 * gap)) * (cols - 1);
+            int c = min((int)u, cols - 2);
+            [loop]
+            for (int i = 1; i < rows; i++)
+                r += w > Texel(from + 5 + i).x ? 1 : 0;
+            float h0 = Texel(from + 5 + r).x, h1 = Texel(from + 6 + r).x;
+            int under = from + 6 + rows + r * cols + c;
+            float3 over = r > 0 ? Spots(under - cols, u - c) : 0;  // (0: where it's fastened)
+            off = lerp(over, Spots(under, u - c), (w - h0) / (h1 - h0));
+            off.y *= trail.w;
+        }
+        float4 at = float4(p + off, 1);
+        float3 o = float3(dot(x, at), dot(y, at), dot(z, at));
+        if (w > 0)
+        {
+            o += trail.xyz * (w * sqrt(w));
+            o.z = max(Texel(from + 5).y, o.z);
+        }
+        n = float3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n));
+        out1 = float3(dot(x.xyz, out1), dot(y.xyz, out1), dot(z.xyz, out1));
+        return o;
+    }
+
+    /// A flame or a loop of the Eclipse's (EcFireAt, EclipseMoves.cs; its numbers: GmFireSet).
+    float3 Fire(int from, float3 p)
+    {
+        float4 how = Texel(from + 3);  // one over how tall it's modelled, how long it is now, its sway, its rows
+        float u = saturate(p.y * how.x), y = u * how.w;
+        int r = min((int)y, (int)how.w - 1), at = from + 4 + r;
+        float3 over = r > 0 ? Texel(at - 1).xyz : 0, off = lerp(over, Texel(at).xyz, y - r);
+        float4 q = float4(p.x + off.x, p.y * how.y + off.y, p.z + off.z + how.z * u * u, 1);
+        return float3(dot(Texel(from), q), dot(Texel(from + 1), q), dot(Texel(from + 2), q));
+    }
+
+    /// The Eclipse's face (EcFaceAt; its numbers: GmFaceSet), w how far it goes with its chin.
+    float3 Face(int from, float3 p, float w)
+    {
+        float4 how = Texel(from + 3);  // its brows, cheeks, chin
+        float side = p.y < 0 ? -1 : 1, y = p.y * side;
+        if (p.x > 4)
+        {
+            float z = (p.z - 7.4) / 3.6, k = exp(-z * z) * saturate((15 - y) / 4);
+            p.z += how.x * k * (how.x < 0 ? 0.8 + 2.6 * saturate(1 - y / 12) : 2.2);
+            p.x += abs(how.x) * k * 1.1;
+        }
+        float2 d = float2(y - 9.6, p.z + 5);
+        float puff = how.y * exp(-dot(d, d) / 26) * saturate(p.x / 5);
+        p += float3(puff * 4.6, side * puff * 2.4, -how.z * w);
+        float4 q = float4(p, 1);
+        return float3(dot(Texel(from), q), dot(Texel(from + 1), q), dot(Texel(from + 2), q));
+    }
+
+    /// A hero's ribbons, plume or scarf (BmStreamAt, HeroBlender.cs; its numbers: GmStreamSet), w how far along it.
+    float3 Stream(int from, float3 p, float w)
+    {
+        float4 pull = Texel(from + 3), when = Texel(from + 4);
+        float side = p.y > 0 ? 0 : 1.7;
+        p.yz += float2(sin(when.x - w * 4.5 + side) * 2, sin(when.y - w * 4 + side * 2)) * (pull.w * w);
+        float4 q = float4(p, 1);
+        float3 o = float3(dot(Texel(from), q), dot(Texel(from + 1), q), dot(Texel(from + 2), q)) + pull.xyz * (w * w);
+        return float3(o.xy, max(0.6, o.z));
+    }
+
+    /// The Singularity's disc (SgDiscAt, SingMoves.cs; its numbers: GmDiscSet).
+    float3 Disc(int from, float3 p)
+    {
+        float4 how = Texel(from + 3);  // how far round, its columns, its rows
+        float a = (atan2(p.y, p.x) + how.x) / TAU;
+        int cols = (int)how.y, rows = (int)how.z;
+        float x = (a - floor(a)) * cols, y = saturate((length(p.xy) - 20.6) / 20.4) * (rows - 1);
+        int c = min((int)x, cols - 1), c1 = c + 1 == cols ? 0 : c + 1, r = min((int)y, rows - 2), at = from + 4 + r * cols;
+        float4 q = float4(lerp(lerp(Texel(at + c).xyz, Texel(at + c1).xyz, x - c), lerp(Texel(at + cols + c).xyz, Texel(at + cols + c1).xyz, x - c), y - r), 1);
+        return float3(dot(Texel(from), q), dot(Texel(from + 1), q), max(0.8, dot(Texel(from + 2), q)));
+    }
+
+    /// The Duelist's cape and his coat's tails (DlClothAt, DuelMoves.cs; its numbers: GmSheetSet): p, n and out1 as they stand on the sheet, `spot` where on it (GmOntoSheet).
+    float3 Sheet(int from, float3 p, float spot, inout float3 n, inout float3 out1)
+    {
+        float4 mx = Texel(from), my = Texel(from + 1), mz = Texel(from + 2), trail = Texel(from + 3), how = Texel(from + 4);
+        if (spot >= 0)
+        {
+            int rows = (int)how.x, cols = (int)how.y, all = (int)(spot + 0.5), line1 = cols * 128;
+            float down = (all / line1 + 0.5) / 128, across = (all % line1 + 0.5) / 128, u = down / (rows - 1);
+            if (trail.w > 0 && u > 0.5)  // (its hem in rags)
+                down = max(0, down - (u - 0.5) * 2 * trail.w * (rows - 1) * abs(sin(across * 0.9) + 0.5 * sin(across * 2.3)));
+            int r = min((int)down, rows - 2), c = min((int)across, cols - 2), i = from + 5 + 3 * (r * cols + c), j = i + 3 * cols;
+            float kr = down - r, kc = across - c;
+            float3 at = lerp(lerp(Texel(i).xyz, Texel(i + 3).xyz, kc), lerp(Texel(j).xyz, Texel(j + 3).xyz, kc), kr);
+            float3 t = lerp(lerp(Texel(i + 1).xyz, Texel(i + 4).xyz, kc), lerp(Texel(j + 1).xyz, Texel(j + 4).xyz, kc), kr);
+            float3 o = normalize(lerp(lerp(Texel(i + 2).xyz, Texel(i + 5).xyz, kc), lerp(Texel(j + 2).xyz, Texel(j + 5).xyz, kc), kr));
+            t = normalize(t - o * dot(t, o));
+            float3 b = cross(o, t);
+            p = at + t * p.x + b * p.y + o * p.z;
+            n = t * n.x + b * n.y + o * n.z;
+            out1 = t * out1.x + b * out1.y + o * out1.z;
+            trail.xyz *= u * sqrt(u);
+        }
+        float4 q = float4(p, 1);
+        p = float3(dot(mx, q), dot(my, q), dot(mz, q));
+        if (spot >= 0)
+        {
+            p += trail.xyz;
+            p.z = max(0.4, p.z);
+        }
+        n = float3(dot(mx.xyz, n), dot(my.xyz, n), dot(mz.xyz, n));
+        out1 = float3(dot(mx.xyz, out1), dot(my.xyz, out1), dot(mz.xyz, out1));
+        return p;
+    }
+
     /// Falling down a pit (GmDrawKept): how much of it, over 0 or not, is seen at a place `down` it (the camera's space): what's over the floor, and under
     /// it what the eye meets through the opening, whose boxes stand in _GmPose at `from`: how many, then each (x, y to x, y).
     float Pit(int from, float4 at)
@@ -278,8 +400,19 @@ Shader "Hidden/ArenaFigures"
                         p = Worm(how1, p, n, out1);
                     else if (more.w < 4.5)
                         p = Maw(how1, p, v.on.z, n, out1);
-                    else
+                    else if (more.w < 5.5)
                         p = Sac(how1, p, n, out1);
+                    else if (more.w < 7.5)
+                        p = Hung(how1, p, v.on.z, n, out1);
+                    else if (more.w < 9.5)
+                        p = more.w < 8.5 ? Fire(how1, p) : Face(how1, p, v.on.z);
+                    else if (more.w < 11.5)
+                        p = more.w < 10.5 ? Stream(how1, p, v.on.z) : Disc(how1, p);
+                    else
+                    {
+                        p = Sheet(how1, p, v.on.z, n, out1);
+                        rest = 0;  // (its way out goes with it: as good as any other group's)
+                    }
                 }
                 p = mul(turn, p) + float3(x.w, y.w, z.w);
                 float3 size = 1 / max(1e-6, sqrt(x.xyz * x.xyz + y.xyz * y.xyz + z.xyz * z.xyz));  // (its axes' lengths: a stretch leaves the light alone)
