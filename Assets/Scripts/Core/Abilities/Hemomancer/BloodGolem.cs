@@ -52,7 +52,7 @@ namespace Arena
             {
                 Id = AbilityId.BloodGolem, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 2,
                 Name = "Blood Golem", Cooldown = 80f,
-                Desc = "Tear the blood off enemies and your own veins into coats, then fight as a golem made of them.",
+                Desc = "Tear the blood off enemies and your own veins into coats, then fight as a giant made of them, risen out of your own pool.",
                 Capstone = "Lasts 13 s and each coat left bursts for 30.",
                 Bot = b => b.Crowd >= JuggBotCrowd && b.Me.Hp > b.Me.MaxHp * 0.4f,
             },
