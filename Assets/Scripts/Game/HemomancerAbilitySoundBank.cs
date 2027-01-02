@@ -291,9 +291,9 @@ namespace Arena
             Set(Sfx.BloodGolemForm, Finish(Room(Mix(Tone(0.7f, Osc.Sine, 70f, 26f, 0.8f, lowpass: 0.2f, attack: 0.003f, decay: 1.8f), HmSplat(0.6f, 90f),
                 HmSlurp(0.7f, 90f, 50f, 0.4f, 10f), HmScale(Crackle(0.35f, 20), 0.25f), Tone(0.6f, Osc.Saw, 70f, 55f, 0.2f, lowpass: 0.06f, attack: 0.02f, decay: 1.5f)), 0.35f), 0.8f), 0.1f);
             Set(Sfx.BloodGolemFist, Takes(3, () => Finish(Mix(HmAir(0.12f, 400f, 1100f, 0.25f, 0.4f, 0.02f),
-                Delay(Mix(Tone(0.18f, Osc.Sine, 130f, 50f, 0.6f, lowpass: 0.25f, attack: 0.001f, decay: 2.2f), HmSplat(0.4f, 130f)), 0.08f)), 0.5f)), 0.05f);
+                Delay(Mix(Tone(0.18f, Osc.Sine, 130f, 50f, 0.6f, lowpass: 0.25f, attack: 0.001f, decay: 2.2f), HmSplat(0.4f, 130f)), 0.015f), Delay(HmDrops(0.05f, 6, 0.25f), 0.06f)), 0.5f)), 0.05f);  // (it is sent as the blow lands)
             Set(Sfx.BloodGolemSlam, Finish(Room(Mix(Tone(0.5f, Osc.Sine, 75f, 30f, 0.8f, lowpass: 0.2f, attack: 0.002f, decay: 2f), HmSplat(0.6f, 100f),
-                HmScale(Crackle(0.2f, 14), 0.25f), Delay(HmDrops(0.1f, 10, 0.4f), 0.03f)), 0.3f), 0.75f), 0.1f);
+                HmScale(Crackle(0.2f, 14), 0.25f), Delay(HmGush(0.7f, 700f, 180f, 0.3f, 3f, 0.3f), 0.04f), Delay(HmDrops(0.1f, 10, 0.4f), 0.5f)), 0.3f), 0.75f), 0.1f);  // (and the wave running out)
             Set(Sfx.BloodGolemHurl, Finish(Mix(Tone(0.15f, Osc.Sine, 140f, 70f, 0.3f, lowpass: 0.25f, attack: 0.005f, decay: 2f),
                 HmAir(0.5f, 300f, 1000f, 0.3f, 0.4f, 0.04f), Tremolo(HmSlurp(0.5f, 120f, 160f, 0.25f), 10f, 0.4f)), 0.5f), 0.1f);
             Set(Sfx.BloodGolemSplat, Takes(3, () => Finish(Mix(HmSplat(0.6f, 110f + (float)rng.NextDouble() * 40f),

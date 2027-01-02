@@ -1,8 +1,14 @@
 # Blood Golem rework
 
-Status: **mockups, waiting for the owner's pick** (Jan 2). Nothing is in the game yet. Two looks acted out with their own Blender models; **the numbers are today's, and any change to them a first guess**.
-Pick page: <https://claude.ai/artifact/SawaemZ6RHUejVzfn9wHZT>.
-Clips: `Tools/Preview/golemmock.sh 1 giant brute` (the mockups), `Tools/Preview/golemclip.sh 1 pack` (today's, played by the game). Models: `Tools/Blender/golem_mock.py`.
+Status: **built** (Jan 2). The owner picked `giant`, the Giant from the Pool, on the pick page: <https://claude.ai/artifact/SawaemZ6RHUejVzfn9wHZT>.
+Rules: `Core/Abilities/Hemomancer/BloodGolem.cs`. Look: `Game/Views/Models/BloodGolemMoves.cs` (from above and with Visual effects off: `Game/BloodGolemLook.cs`). Model: `BloodGolem` in `Tools/Blender/stones.py`.
+Clips: `Tools/Preview/golemclip.sh 1 pack`. The mockups' code is gone (git history has it).
+
+## As built
+
+- Time, damage, reach, coats and pace are the same as before. A fist now lands 0.16 s after it starts and the Slam 0.28 s, the way you aim by then, so the blow is where the fist is.
+- The body keeps one clock: a punch, a throw or the rise starts from the pose it has, so nothing waits for anything.
+- Its health bar stands over its horns, its time under its pool. The Hemomancer's hands, ring and core dot don't show through it.
 
 ## Before
 
@@ -10,7 +16,7 @@ Clips: `Tools/Preview/golemmock.sh 1 giant brute` (the mockups), `Tools/Preview/
 - Fire: left punch, right punch (45 in 100°, 120 px, 0.42 s apart), Slam (70 in 120 px, stuns 0.5 s). Alt: Hurl Clot (2 s, up to 400 px, 60 in 80 px, a pool for 4 s). A kill gives a coat back. The end: 20 a coat (30 mastered) in 180 px, and heals.
 - It looks like a smooth red pillar; its punches are flat cones and rings, the clot and the burst flat shapes. The Hemomancer's hands and whip show through it while you fire.
 
-## The idea
+## The two mockups
 
 The ability keeps its one job: put on a body of blood and brawl. Its rules, times and damage stay; the golem, every move, the gather and the end are new. The hands and whip showing through go with either.
 

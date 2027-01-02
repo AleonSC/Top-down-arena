@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Blood Golem (Core/BloodGolem.cs; Docs/Mockups/blood-golem.html), drawn from the snapshot: Player.GolT (on), GolAge (the gather,
+    /// Blood Golem (Core/BloodGolem.cs) from above, and with Visual effects off; in the 3D view it is Views/Models/BloodGolemMoves.cs. Drawn from the snapshot: Player.GolT (on), GolAge (the gather,
     /// then the golem), GolCoats (its coats) and GolPunch (the punch and its swing).
     ///   - Gather: a sigil under you whose twelve marks light as coats land, and each coat a lumpy ring of blood round your body.
     ///   - Golem: drawn instead of the model: layered strata of blood (oldest and darkest outside), two shoulders, two fists that punch
@@ -60,7 +60,7 @@ namespace Arena
         /// The gather: the sigil and the coats piling onto you (drawn over the model).
         void DrawGolemGather(Player p, float modelR, float t, float alpha)
         {
-            if (!Game.GolOn(p) || p.GolAge >= Game.GolGather)
+            if (!Game.GolOn(p) || p.GolAge >= Game.GolGather || Ef3D && fxOn)
                 return;
             V2 c = p.Disp;
             float age = p.GolAge, k = Mathf.Clamp01(age / 0.3f) * (1f - Mathf.Clamp01((age - Game.GolGather + 0.35f) / 0.35f));
@@ -78,15 +78,7 @@ namespace Arena
             if (!fxOn)
                 return;
             float shake = coats > 8 ? Mathf.Sin(t * 60f) * 0.8f : 0f;
-            for (int i = 0; i < coats && Ef3D; i++)  // (3D: they wind up round you)
-            {
-                int mode = pvMode;
-                EfBegin(c, 5f + i * 4.6f + 2f * Mathf.Sin(t * 5f + i));
-                GolBlobEdge(c, modelR + 5f - 0.05f * (i - 5f) * (i - 5f), i * 1.7f, t * 2f, 1.6f, 22, 4.4f, GolCoat[Game.GolCoatsMax - 1 - i].WithAlpha(0.9f * alpha));
-                EfEnd();
-                FormDone(c, mode);
-            }
-            for (int i = 0; i < coats && !Ef3D; i++)
+            for (int i = 0; i < coats; i++)
                 GolBlobEdge(c + new V2(shake, 0f), modelR + 2f + i * 1.9f, i * 1.7f, t * 2f, 1.6f, 22, 3f, GolCoat[Game.GolCoatsMax - 1 - i].WithAlpha(0.9f * alpha));
         }
 
@@ -94,6 +86,11 @@ namespace Arena
         void DrawBloodGolem(Player p, float t, float alpha)
         {
             V2 c = p.Disp;
+            if (Ef3D && AbMade("BloodGolem"))
+            {
+                BglFigure(p, c, alpha);
+                return;
+            }
             float coats = Mathf.Max(p.GolCoats, 0.5f), R = GolRadius(coats), ang = p.Aim;
             float since = p.GolAge - Game.GolGather;
             R *= 0.55f + 0.45f * GolEase(since / 0.45f);  // it swells up as it forms
@@ -174,7 +171,14 @@ namespace Arena
         void DrawGolemFx(Effect fx, float f)
         {
             float v = fx.T;
-            int kind = Mathf.RoundToInt(fx.Radius);
+            int kind = Game.GolFxKind(fx);
+            if (Ef3D && fxOn)
+                return;  // (BglDraw)
+            if (kind > (int)Game.GolFxClot)
+            {
+                DrawGolemBlow(fx, kind);
+                return;
+            }
             if (kind == (int)Game.GolFxClot)
             {
                 float fl = Game.GolClotFlight;
@@ -209,6 +213,27 @@ namespace Arena
             V2 dir = fx.Pos2 - fx.Pos;
             float sa = dir.IsZero ? 0f : dir.Angle;
             GolChunks(fx.Pos + V2.FromAngle(sa) * 40f, sa - 0.7f, 1.4f, 4, 60f, Mathf.Clamp01(v / 0.55f), 5f, fx.Pos.X * 0.13f, 1f - Mathf.Clamp01((f - 0.7f) / 0.3f));
+        }
+
+        /// Its blows as plain arcs and rings, the blood torn off enemies, and the ring as it forms.
+        void DrawGolemBlow(Effect fx, int kind)
+        {
+            if (kind == (int)Game.GolFxRip)
+            {
+                DrawDrainFx(new Effect { Kind = FxKind.Drain, Pos = fx.Pos, Pos2 = fx.Pos2, Color = fx.Color, Radius = 3f, Dur = 0.45f, T = fx.T }, Mathf.Clamp01(fx.T / 0.45f));
+                return;
+            }
+            V2 d = fx.Pos2 - fx.Pos;
+            float k = Mathf.Clamp01(fx.T / 0.35f), way = d.IsZero ? 0f : d.Angle;
+            var col = GolLit.WithAlpha(0.8f * (1f - k));
+            if (k >= 1f)
+                return;
+            if (kind == (int)Game.GolFxHook || kind == (int)Game.GolFxBack)
+                Arc(fx.Pos, Game.GolFistReach * (0.6f + 0.4f * GolEase(k)), 8f * (1f - k) + 1f, col, 24, way - Game.GolFistHalf, 2f * Game.GolFistHalf);
+            else if (kind == (int)Game.GolFxSlam)
+                Arc(fx.Pos + V2.FromAngle(way) * Game.GolSlamAhead, Game.GolSlamRadius * GolEase(k), 7f * (1f - k) + 1f, col, 40);
+            else if (kind == (int)Game.GolFxForm || kind == (int)Game.GolFxGather)
+                Arc(fx.Pos, (kind == (int)Game.GolFxForm ? Game.GolFormRadius : 46f) * GolEase(k), 6f * (1f - k) + 1f, col, 40);
         }
 
         /// Chunks of crust flying out over `span` from `a0`, landing as splats (`k` 0 to 1 of the flight).

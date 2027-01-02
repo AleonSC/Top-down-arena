@@ -125,7 +125,7 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 
 | Ability | Role | Was | Blender model |
 |---|---|---|---|
-| Blood Golem (ult) | Tank | built in code | `BloodGolem` |
+| Blood Golem (ult) | Tank | built in code | `BloodGolem`, a giant risen out of its pool (`Docs/BloodGolemRework.md`) |
 | Blood Shell | Tank | effect | - |
 | Blood Totem | Tank | flat drawing | `BloodTotem` |
 | Blood Wall | Tank | built in code | `BloodWall` |
