@@ -1,7 +1,7 @@
-# The bosses in Blender (trial)
+# The models made in Blender
 
-Status: **trial built (Dec 24)**: the Warden, in the 3D view. On by default; F1, World, "Blender Warden (3D view)" switches back to
-the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
+Status: **in use (since Dec 24): this is how the game's 3D models are made.** It began as a trial of the Warden. All on by default in the 3D view; the switches
+on F1, World ("Blender Warden (3D view)" for him) go back to the old figures built in code, kept as a fallback. Top-down is unchanged.
 **The other bosses are modelled and posed too (Dec 24)**, the owner's ask: each stands in for the figure built in code (F1, World,
 "Blender bosses (3D view)", on by default).
 

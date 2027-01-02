@@ -25,7 +25,10 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 - Ask the owner only through `AskUserQuestion`, related questions in one box. Ask before deleting code.
 - **Retired, don't build, fix, preview or mention:** the Bestiary, Armory and Field guide (gone); first person
   (`Game/Views/FirstPerson/`) and top-down 2D (`Flat2D`, back later), whose code stays. New looks and moves are for the 3D view only.
-- **3D models go through the kit** (between `MsBegin` and `MsEnd`: `BmDraw`, `FigureDraw`, `MsBlob`, ...): `Docs/ViewGpu.md`,
+- **3D models are made in Blender**, by scripts run there without a window (`Tools/Blender/`, `build.sh <model>`): heroes, weapons, bosses and their
+  arenas, enemy factions, what abilities call in, traps (`Docs/BlenderModels.md`, "How it works"). Game code poses and lights them; the figures built in code are
+  only the old fallback. Make a new model in Blender, and never tell the owner that models are built in code.
+- **Drawing a model goes through the kit** (between `MsBegin` and `MsEnd`: `BmDraw`, `FigureDraw`, `MsBlob`, ...): `Docs/ViewGpu.md`,
   "A new model"; `Tools/Models/check.py` (CI) fails on one that doesn't.
 - New UI uses `DevKit.cs`'s CRT widgets (`DkKey`, `DkSwitch`, `DkPanel`, ...); `Ui.cs` holds drawing primitives only.
   Colours: `CrtStyle` is the one palette; `ColorX` has `WithAlpha`/`ScaleAlpha`/`ToColor`.
