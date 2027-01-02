@@ -553,6 +553,7 @@ namespace Arena
             BglDraw(glow);  // (the Blood Golem's: BloodGolemMoves.cs)
             RwDraw(glow);  // (the Blood Widow's: BloodWidowLook.cs)
             BshDraw3D(glow);  // (the Blood Shell's: BloodShellFxLook.cs)
+            HcDraw(glow);  // (Aeroaegis's storm and the shots it sends back: AeroaegisFxLook.cs)
             IaDraw(glow);  // (Ice Armor's: IceArmorLook.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             SrDraw(glow);  // (the Shuriken's: StarMoves.cs)

@@ -38,7 +38,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Gale Gun, Alt | 0 / 0 | 7 / 7 | 18°, 8° | 6 |  |  |
 | Frost Lance | 33 / 32 | 34 / 32 | 38°, 42° | 10 |  |  |
 | Frost Lance, Alt | 57 / 55 | 55 / 52 | 5°, 6° | 3 |  |  |
-| Aeroaegis | 0 / 0 | 0 / 39 | 16°, 4° | 7 | 4 | 360° |
+| Aeroaegis (the spin, before Hurricane) | 0 / 0 | 0 / 39 | 16°, 4° | 7 | 4 | 360° |
 | Blizzard | 0 / 2 | 35 / 33 | 32°, 8° | 8 |  |  |
 | Bullet Rain | 0 / 2 | 34 / 33 | 18°, 14° | 5 |  |  |
 | Conduit Web | 0 / 2 | 27 / 25 | 18°, 5° | 8 |  |  |
@@ -84,7 +84,8 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Flamethrower, Water Gun, Gale Gun | leant into the stream, weaving; a tap or the ball kicks the gun back |
 | Frost Lance | its own hands, now with the hips, legs and back in every step |
 | Storm Hammer | reworked since: a clip for each throw and the slam (`StormHammerRework.md`) |
-| Aeroaegis, Water Ward, Eye of Calm | spins on the spot, once, once and twice |
+| Aeroaegis | (reworked, `AeroaegisRework.md`) one arm stirs the sky round, then both haul the storm down and throw it open |
+| Water Ward, Eye of Calm | spins on the spot, once and twice |
 | Ice Armor | curled in tight, then thrown open as the ice breaks out (`IceArmor.md`) |
 | Flood | reworked since: a leap, both fists driven into the floor, then the water hauled up out of it (`FloodRework.md`) |
 | Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
