@@ -228,7 +228,7 @@ namespace Arena
         public int ExtraCharges;       // charges beyond the first
         public bool CapstoneCharge;    // mastering it adds a charge
         public Func<BotSense, bool> Bot;  // when the smart bot uses it (BotBrain.cs); null: when a target is within 520 px
-        public float HealthCost;   // the Hemomancer's abilities cost this much of your max health (it can't take you below 1)
+        public float HealthCost;   // the Hemomancer's abilities cost this much of your max health (it can't take you below the blood floor, HemoFloor)
         public bool CostsCurrent;  // ...or of your current health (Blood Gift)
     }
 
