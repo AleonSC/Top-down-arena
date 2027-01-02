@@ -163,9 +163,10 @@ namespace Arena
                         EfStick(p[i], p[i + 1], u * 2.2f, v * 2.2f, c.WithAlpha(0.5f * al), c.WithAlpha(0.5f * al));
                     continue;
                 }
+                Vector3 lap = w > 2.5f ? (p[i + 1] - p[i]).normalized * (u * 0.55f) : Vector3.zero;  // (its pieces overlap, so no joint shows)
                 if (w <= 7f)
-                    EfStick(p[i], p[i + 1], u * 2f, v * 2f, c.WithAlpha(0.6f * al), c.WithAlpha(0.6f * al));
-                EfStick(p[i], p[i + 1], u, v, white, white);
+                    EfStick(p[i] - lap, p[i + 1] + lap, u * 2f, v * 2f, c.WithAlpha(0.6f * al), c.WithAlpha(0.6f * al));
+                EfStick(p[i] - lap, p[i + 1] + lap, u, v, white, white);
                 if (w > 7f && w < 20f)
                     EfBall(ZpXY(p[i + 1]), p[i + 1].z, v * 0.5f, white, 12);  // (a fat one's corners)
             }

@@ -243,6 +243,8 @@ namespace Arena
         /// One shot in the world: stood up in a camera view, a gun's on its way from the barrel.
         void DrawStandingShot(Bullet b, float t, bool big)
         {
+            if (HcShot(b))
+                return;  // (Aeroaegis sent it back: AeroaegisFxLook.cs)
             V2 real = b.Pos;
             b.Pos = ShotShown(b);
             shotShift = b.Pos - real;

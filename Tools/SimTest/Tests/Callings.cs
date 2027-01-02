@@ -123,7 +123,7 @@ static partial class Program
         step(0.5f);
         float hp0 = prey.Hp;
         bool burnt = false;
-        for (int i = 0; i < 30 && !burnt; i++) { step(0.1f); burnt = g.Zones.Values.Any(z => z.Kind == ZoneKind.FlameWall && z.Owner == me.Id); }
+        for (int i = 0; i < 30 && !burnt; i++) { step(0.1f); burnt = g.Zones.Values.Any(z => z.Kind == ZoneKind.BurningGround && z.Owner == me.Id); }
         step(1f);
         Console.WriteLine("  demon: prey hurt {0:0}, burning ground {1}", hp0 - prey.Hp, burnt);
         Check(find(g, MinionKind.Demon) != null && find(client.Game, MinionKind.Demon) != null && find(g, MinionKind.Spider) == null, "Call the Demon: the demon comes (seen on client), the old Calling's minion goes");

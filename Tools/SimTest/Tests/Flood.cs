@@ -101,7 +101,7 @@ static partial class Program
         Func<Zone> flood = () => g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.Flood);
         Action cast = () => { me.Slots[0].Charges = 1; hostAbility.Invoke(g, new object[] { 1, 0, mePos, false }); };
 
-        // The stamp: what's touching you is hurt and thrown back; heavies are hurt but stay.
+        // The blow lands FloodLead s after the press, where you are by then; its jets hurt and throw up everyone as the water comes to them, once; heavies stay.
         reset();
         var close = make(EnemyType.Grunt, mePos + new V2(40f, 0f));
         pinned.Remove(close.Id);
@@ -110,18 +110,33 @@ static partial class Program
         var mid = make(EnemyType.Grunt, mePos + new V2(0f, 150f));
         float ch = close.Hp, hh = heavy.Hp, mh = mid.Hp;
         V2 heavyAt = heavy.Pos;
+        pinned.Remove(mid.Id);
+        V2 was = mePos;
+        mePos = was + new V2(-6f, 0f); me.Pos = mePos;
         cast();
+        mePos = was;
         var z0 = flood();
-        Check(z0 != null && z0.Radius == Game.FloodRadius && z0.Pos.DistanceTo(mePos) < 1f && Math.Abs(Game.FloodLife(z0) - Game.FloodTime) < 0.01f,
-            "the pool is 190 px round where you stand, for 6 s");
-        Check(ch - close.Hp > 5f && hh - heavy.Hp > 5f && mid.Hp == mh, "the stamp hurts what's touching you, not what's further off");
-        Check(Game.FloodReach(z0) < 5f, "the water starts at your feet");
-        V2 c0 = close.Pos;
+        close.Speed = mid.Speed = heavy.Speed = 0f;
+        step(Game.FloodLead - 0.05f);
+        Check(!Game.FloodOn(z0) && Game.FloodReach(z0) == 0f && close.Hp == ch && close.AirT <= 0f, "nothing till the fists land, 0.3 s after the press");
+        V2 c0 = close.Pos, m0 = mid.Pos;
+        step(0.1f);
+        Check(z0 != null && z0.Radius == Game.FloodRadius && z0.Pos.DistanceTo(mePos) < 1f && Math.Abs(Game.FloodLife(z0) - Game.FloodLead - Game.FloodTime) < 0.01f,
+            "the pool is 190 px round where you come down, for 6 s");
+        Check(ch - close.Hp > 5f && hh - heavy.Hp > 5f && mid.Hp == mh, "the near ones are hurt first, the far ones not yet");
+        Check(close.AirT > 0f && heavy.AirT <= 0f && mid.AirT <= 0f, "a grunt is thrown up, a heavy isn't");
         step(0.3f);
-        Console.WriteLine("  flood: close grunt pushed {0:0} px, heavy moved {1:0} px", close.Pos.DistanceTo(c0), heavy.Pos.DistanceTo(heavyAt));
-        Check(close.Pos.DistanceTo(mePos) > 40f + Game.FloodSurgePush * 0.8f && heavy.Pos.DistanceTo(heavyAt) < 20f, "it throws a grunt back 60 px; a heavy stays");
-        pinned[close.Id] = close.Pos; pinned[heavy.Id] = heavy.Pos;
-        step(Game.FloodGrow);
+        Check(mh - mid.Hp > 5f && mid.AirT > 0f, "the jets come to the far ones too");
+        float ch1 = close.Hp, mh1 = mid.Hp;
+        step(0.25f);
+        Console.WriteLine("  flood: close grunt pushed {0:0} px, far one {1:0} px, heavy moved {2:0} px", close.Pos.DistanceTo(c0), mid.Pos.DistanceTo(m0), heavy.Pos.DistanceTo(heavyAt));
+        Check(close.Pos.DistanceTo(c0) > Game.FloodSurgePush * 0.8f && mid.Pos.DistanceTo(m0) > Game.FloodSurgePush * 0.8f && heavy.Pos.DistanceTo(heavyAt) < 20f, "each thrown back 60 px; a heavy stays");
+        Check(close.Hp == ch1 && mid.Hp == mh1, "each of them once");
+        var late = make(EnemyType.Grunt, mePos + new V2(70f, 90f));
+        float lateHp = late.Hp;
+        pinned[close.Id] = close.Pos; pinned[heavy.Id] = heavy.Pos; pinned[mid.Id] = mePos + new V2(0f, 150f);
+        step(0.2f);
+        Check(late.Hp == lateHp && late.AirT <= 0f && late.SlowT > 0f, "who walks in later only wades");
         Check(Math.Abs(Game.FloodReach(z0) - Game.FloodRadius) < 0.5f, "and spreads to its full size over 0.5 s");
 
         // Wading: slowed and wet.
@@ -147,7 +162,7 @@ static partial class Program
 
         // It drains after 6 s and does nothing meanwhile, then it's gone.
         pinned[mid.Id] = mePos + new V2(0f, 60f);
-        step(Game.FloodTime - 4.2f + 0.1f);
+        step(Game.FloodTime - 4.2f - 0.1f);
         Check(z0.T > 0f && !Game.FloodOn(z0) && Game.FloodReach(z0) < Game.FloodRadius, "after 6 s it drains in from the edge");
         mid.WetT = 0f;
         step(0.2f);
@@ -162,7 +177,7 @@ static partial class Program
         cast();
         var zm = flood();
         Console.WriteLine("  flood: mastered + High Tide radius {0:0}, life {1:0.0} s", zm?.Radius ?? 0f, zm != null ? Game.FloodLife(zm) : 0f);
-        Check(zm != null && Math.Abs(zm.Radius - Game.FloodRadiusMastered * 1.25f) < 0.5f && Game.FloodLife(zm) >= Game.FloodTimeMastered + 2f - 0.01f,
+        Check(zm != null && Math.Abs(zm.Radius - Game.FloodRadiusMastered * 1.25f) < 0.5f && Game.FloodLife(zm) >= Game.FloodLead + Game.FloodTimeMastered + 2f - 0.01f,
             "mastered it's 30% wider and lasts 9 s; High Tide adds 25% and 2 s");
         me.Stats.FloodRadiusMult = 1f; me.Stats.FloodBonusTime = 0f;
         me.MasteryXp.Remove(AbilityId.Flood);

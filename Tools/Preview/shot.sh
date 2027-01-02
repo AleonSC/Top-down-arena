@@ -95,7 +95,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # DART=<s into the scene> (Poison Dart played through the game like the mockup: dart at 0.5 s, deaths at 2.2 and 3.9 s; DARTCAP=1 mastered; ShotPoisonDart.cs).
 # MOMENT=multi|clear|level|lowhp|marks MOMENTN=<n> MOMENTT=<s> MULTISTYLE=1 (the juice moments: multikill call, last kill, level shock, heartbeat, floor marks; ShotJuice.cs).
 # SHOCK=<s since the cast> (the Shockwave ability played through the game; SHOCKCAP=1 mastered; ShotShockwave.cs).
-# FLAMEWALL=<s since the cast> (Flame Wall cast at your cursor, shots flying in; ShotFlameWall.cs).
+# FLAMEWALL=<s since the cast> (Flame Wall in front of you, shots flying in; ShotFlameWall.cs).
 # FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap|sweep] (the Flamethrower and its variants: the held stream, Alt's ball, taps' waves; ShotFlameStream.cs; mode hud, 1 player).
 # TURRET=<s> / NOVA=<s> since the cast (the Turret and Nova abilities played through the game; ABILCAP=1 mastered, TURRETEND=1 its last seconds; ShotSentryNova.cs).
 # WOLFPACK=pack|lineup WOLFT=<s> (the Wolf Whistle's pack facing three grunts: four wolves with two hurt and kill pips, or three posed; ShotWolfPack.cs; its moves: wolfclip.sh).
