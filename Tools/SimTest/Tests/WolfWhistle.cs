@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Wolf Whistle's moves (Assets/Scripts/Core/WolfWhistle.cs, MoonHowl.cs): Point and Pounce, and Moon Howl. The pack's size and health: WolfPack.cs here.
+// The Wolf Whistle's moves (Assets/Scripts/Core/Weapons/Summoner/WolfWhistle.cs, MoonHowl.cs): Point and Pounce, and Moon Howl. The pack's size and health: WolfPack.cs here.
 static partial class Program
 {
     static void WolfWhistleTest(float dt)

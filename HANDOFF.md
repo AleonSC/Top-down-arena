@@ -71,7 +71,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
 ## 2. How the code is organised
 
 ```
-Assets/Scripts/Core/   plain C# game logic (namespace Arena); no UnityEngine dependency at all
+Assets/Scripts/Core/   plain C# game logic (namespace Arena); no UnityEngine dependency at all; in folders (Weapons/<Class>, Enemies, Map, ...: top of CODEMAP.md)
 Assets/Scripts/Game/   the Unity front end: rendering (GL), IMGUI menus/HUD, sound synthesis, playing your music
 Assets/Editor/         ArenaEditor.cs: scene setup and the Windows build menu item
 Tools/SimTest/         headless test suite (mono) that drives real Sessions over the in-memory `NetPeer.Loopback` (SIMTEST_TCP=1: real localhost TCP)

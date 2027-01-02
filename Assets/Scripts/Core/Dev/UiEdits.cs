@@ -63,7 +63,7 @@ namespace Arena
 
         public static void Save(string path) => File.WriteAllText(path, Serialize());
 
-        public const string GeneratedCode = "Assets/Scripts/Core/UiEdits.Generated.cs";
+        public const string GeneratedCode = "Assets/Scripts/Core/Dev/UiEdits.Generated.cs";
 
         /// UiEdits.Generated.cs's text for these file lines (blank and # lines left out), as Tools/UiEdits/fold.py writes it.
         public static string Render(string fileText)

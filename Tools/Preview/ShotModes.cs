@@ -131,9 +131,9 @@ static partial class Shot {
         for (int i = 0; i < 14; i++) ErrorLog.Add(ErrorLog.Kind.Error, "Shader 'CrtGlow': fallback shader not found", "UnityEngine.Shader:Find (string)\nArena.Fx:Load ()", 8f + i * 4f);
         ErrorLog.Add(ErrorLog.Kind.Warning, "Audio clip 'DogmaRoar' is longer than 4 s and will be streamed", "", 41f);
         ErrorLog.Add(ErrorLog.Kind.Exception, "NullReferenceException: Object reference not set to an instance of an object",
-          "Arena.Game.TickDogmas (System.Single dt) (at Assets/Scripts/Core/DragonsDogma.cs:212)\nArena.Game.Step (System.Single dt) (at Assets/Scripts/Core/Game.cs:640)\nArena.ArenaApp.Update () (at Assets/Scripts/Game/ArenaApp.cs:371)", 95f);
+          "Arena.Game.TickDogmas (System.Single dt) (at Assets/Scripts/Core/Abilities/Ninja/DragonsDogma.cs:212)\nArena.Game.Step (System.Single dt) (at Assets/Scripts/Core/Game.cs:640)\nArena.ArenaApp.Update () (at Assets/Scripts/Game/ArenaApp.cs:371)", 95f);
         ErrorLog.Add(ErrorLog.Kind.Exception, "IndexOutOfRangeException: Index was outside the bounds of the array.",
-          "Arena.CellLayouts.TurnedOf (Arena.CellPlan plan) (at Assets/Scripts/Core/CellLayouts.cs:272)\nArena.Expansion.Build () (at Assets/Scripts/Core/Expansion.cs:301)", 132f);
+          "Arena.CellLayouts.TurnedOf (Arena.CellPlan plan) (at Assets/Scripts/Core/Map/CellLayouts.cs:272)\nArena.Expansion.Build () (at Assets/Scripts/Core/Map/Expansion.cs:301)", 132f);
         if (Environment.GetEnvironmentVariable("ERRLOG") == "open") set("errOpen", ErrorLog.Snapshot(false)[0]);
       }
       if (Environment.GetEnvironmentVariable("SPAWNERMODE") != null) set("devSpawnerMode", true);  // the Spawn-an-enemy sheet's Spawner row on (DEVSHEET=5)

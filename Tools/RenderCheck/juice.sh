@@ -7,5 +7,5 @@ set -e
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"$tmp/j.exe" Tools/RenderCheck/JuiceCheck.cs Tools/RenderCheck/RobeCheck.cs Tools/RenderCheck/HeldCheck.cs Tools/Preview/Stubs.cs Assets/Scripts/Core/*.cs Assets/Scripts/Game/**/*.cs >/dev/null
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"$tmp/j.exe" Tools/RenderCheck/JuiceCheck.cs Tools/RenderCheck/RobeCheck.cs Tools/RenderCheck/HeldCheck.cs Tools/Preview/Stubs.cs Assets/Scripts/Core/**/*.cs Assets/Scripts/Game/**/*.cs >/dev/null
 mono "$tmp/j.exe" "$@"

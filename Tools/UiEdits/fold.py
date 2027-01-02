@@ -13,7 +13,7 @@ check = '--check' in sys.argv
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 root = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 edits = os.path.join(root, 'UiEdits.txt')
-code = os.path.join(root, 'Assets', 'Scripts', 'Core', 'UiEdits.Generated.cs')
+code = os.path.join(root, 'Assets', 'Scripts', 'Core', 'Dev', 'UiEdits.Generated.cs')
 
 HEAD = '''namespace Arena
 {

@@ -13,7 +13,7 @@ if [ -z "$NOBUILD" ]; then
   sed '/void DrawHammerFloor()/{n;s/{/{ XwFloor();/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed 's/if (StageClip(name)/if (CallClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   for h in KatanaMoves:XwK KatanaMoves:XwFx Soldier3D:XwSoldier TankAltLook:XwOn MeleeLooks:XwFloor ShotGpu:CallClip; do grep -q "${h#*:}" "$S/${h%%:*}.cs" || { echo "the game's code has moved: no place for the hook $h"; exit 1; }; done
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/callmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/Soldier3D.cs$\|/TankAltLook.cs$\|/MeleeLooks.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/callmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/Soldier3D.cs$\|/TankAltLook.cs$\|/MeleeLooks.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
 fi
 cd out; names=(); for x in "$@"; do names+=("cw-$x"); rm -f "cw-$x"-[0-9]*.gpu; done
 printf '%s\n' "$@" | xargs -P "${JOBS:-4}" -I@ sh -c "CALLMOCK=@,$every mono callmock.exe cw-@ 3 0.5 3 hud > /dev/null 2> cw-@.log || tail -3 cw-@.log"

@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Burst SMG (Assets/Scripts/Core/BurstSmg.cs, MagDump.cs): Stitch's three bursts, and Mag Dump.
+// The Burst SMG (Assets/Scripts/Core/Weapons/Soldier/BurstSmg.cs, MagDump.cs): Stitch's three bursts, and Mag Dump.
 static partial class Program
 {
     static void BurstSmgTest(float dt)

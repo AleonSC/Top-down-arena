@@ -10,7 +10,7 @@ if [ -z "$NOBUILD" ]; then rm -f $S/*.cs
   sed 's/if (!CshBroke(fx)) DrawShatterFx/if (pkLook == null \&\& !CshBroke(fx)) DrawShatterFx/; s/(fx, f, t) => DrawPerfectParryFx(fx);/(fx, f, t) => { if (pkLook == null) DrawPerfectParryFx(fx); };/' $R/Game/WorldEffects.cs > $S/WorldEffects.cs
   sed 's/^\( *\)b.Clock = now;/\1b.Clock = now;\n\1if (PkBody(p, b, now)) return b;/' $R/Game/Views/Models/SharedCasts.cs > $S/SharedCasts.cs
   sed 's/=> In3D \&\& fxOn/=> pkLook == null \&\& In3D \&\& fxOn/' $R/Game/ParryShields.cs > $S/ParryShields.cs
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/parrymock.exe Stubs.cs Shot*.cs $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v '/WorldRenderer.cs$\|/WorldEffects.cs$\|/SharedCasts.cs$\|/ParryShields.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/parrymock.exe Stubs.cs Shot*.cs $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/WorldRenderer.cs$\|/WorldEffects.cs$\|/SharedCasts.cs$\|/ParryShields.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }
 fi
 [ $# -gt 0 ] || exit 0; cd $S; T="$PMTAG"; names=()
 for x in "$@"; do names+=("pm$T-$x"); rm -f "pm$T-$x"-[0-9]*.gpu; done

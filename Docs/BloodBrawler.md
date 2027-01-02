@@ -1,6 +1,6 @@
 # Blood Brawler: the Puppet Fists
 
-**Status: built (protocol 643).** Rules `Assets/Scripts/Core/BloodBrawler.cs` (the string) and `BloodBrawlerPuppet.cs` (the Alt); look
+**Status: built (protocol 643).** Rules `Assets/Scripts/Core/Weapons/Hemomancer/BloodBrawler.cs` (the string) and `BloodBrawlerPuppet.cs` (the Alt); look
 `Assets/Scripts/Game/BloodBoxer3D.cs` (preview `NJKIT=Hemomancer Tools/Preview/ninja.sh 1,0,240 bb=fire:BloodBrawler`) and `BloodBrawlerLook.cs` (from
 above); tests `Tools/SimTest/run.sh 1 30 bloodbrawler`.
 Mockup `Docs/Mockups/puppet-fists.html`. Second rework of the DPS Hemomancer's third weapon (it was the Bone Spear, then the

@@ -4,7 +4,7 @@
 here="$(dirname "$0")"; out="$1"; what="${2:-wave}"; fps="${3:-20}"
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 ZOOM="${ZOOM:-1.35}"
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="fin.$$.exe"; trap 'rm -f "out/$exe"' EXIT
-mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > "out/$exe.log" || { grep error "out/$exe.log"; exit 1; }
+mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs > "out/$exe.log" || { grep error "out/$exe.log"; exit 1; }
 rm -f "out/$exe.log"; cd out; rm -f "$out"-[ab]-[0-9]*.gpu
 for v in a b; do FINCLIP="$what,$fps$([ $v = a ] && echo ,0)" mono "$exe" "$out-$v" 3 0.5 2 hud > /dev/null 2> "$out-$v.log" & done; wait
 SHEET=0 python3 ../katana.py 1280x720 "$out-a" "$out-b" || exit 1

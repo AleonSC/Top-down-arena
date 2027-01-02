@@ -5,7 +5,7 @@
 here="$(dirname "$0")"; out="$1"
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 SHEET="${SHEET:-0}"
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="great.$$.exe"; trap 'rm -f "out/$exe"' EXIT
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1
 cd out; rm -f "$out"-[csp]*.gpu
 names=""; for t in ${GREATONLY:-chain skewer parry}; do names="$names $out-$t"; done
 # (each in a run of its own, side by side: no marks on the floor from the one before)

@@ -5,7 +5,7 @@
 here="$(dirname "$0")"; out="$1"
 export GPU=1 VIEW=3d NOHUD=1 CLIPFPS="${CLIPFPS:-30}"
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="shackle.$$.exe"; trap 'rm -f "out/$exe"' EXIT
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs | grep 'error CS' && exit 1
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs | grep 'error CS' && exit 1
 cd out; rm -f "$out"-[0-9]*.gpu
 SHACKLECLIP="${EVERY:-2}${RANGE:+,$RANGE}" mono "$exe" "$out" 3 0.5 1 hud > /dev/null 2> "$out.log"
 python3 ../katana.py "${CROP:-960x600}" "$out"

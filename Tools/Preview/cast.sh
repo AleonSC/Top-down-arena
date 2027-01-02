@@ -8,7 +8,7 @@ export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1 SHEET="${SHEET:-8}" CASTEVERY="${
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="${EXE:-cast.$$.exe}"
 if [ -z "$EXE" ]; then
   trap 'rm -f "out/$exe"' EXIT
-  mcs -langversion:7.2 -nowarn:414,168,169,649,219,618,1717 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1
+  mcs -langversion:7.2 -nowarn:414,168,169,649,219,618,1717 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1
 fi
 cd out; names=""; for w in "$@"; do n="$out-${w//:/-}"; names="$names $n"; rm -f "$n"-[0-9]*.gpu; done
 printf '%s\n' "$@" | xargs -P "${JOBS:-4}" -I{} sh -c 'n="$2-$(echo {} | tr : -)"; CASTCLIP={} mono "$1" "$n" 3 0.1 1 hud > /dev/null 2> "$n.log" || { echo "$n: "; tail -4 "$n.log"; }' _ "$exe" "$out"

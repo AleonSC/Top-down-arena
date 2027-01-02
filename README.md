@@ -1354,7 +1354,7 @@ strongest slow until that one ends, then at the next-strongest one still running
 **Virulence** (rare, two stacks, with Poison Dart; it took Phase Step's place with the old Dash): the venom deals 30% more and spreads 60 px further.
 
 Rarer cards show up a bit more often as you level. All the numbers live in
-`Assets/Scripts/Core/Upgrades.cs` if you want to rebalance or add upgrades.
+`Assets/Scripts/Core/Run/Upgrades.cs` if you want to rebalance or add upgrades.
 
 ## Rules
 

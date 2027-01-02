@@ -147,7 +147,7 @@ static partial class Program
             Check(added && inFile && gone && reread, "a cell you make joins the pile under a free name, saves and reads back as yours (" + added + "/" + inFile + "/" + gone + "/" + reread + ")");
 
             // SAVE in the Unity editor: your new cell becomes the last entry of CellLayouts.cs's All, and folds back the same after
-            string real = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n");
+            string real = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "Map", "CellLayouts.cs")).Replace("\r\n", "\n");
             var fo = new List<string>();
             string rest2;
             string code = LayoutFold.Cells(real, CellLayoutEdits.Line(cell) + "\n", out rest2, fo);

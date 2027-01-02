@@ -12,8 +12,8 @@ order, one per line, two new ids almost always land in different places. Their n
 import os, re, sys
 
 CORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Scripts", "Core")
-ENUMS = [("AbilityId", "Upgrades.cs"), ("EnemyType", "Defs.cs"), ("FxKind", "Entities.cs"), ("MinionKind", "Kits.cs"),
-         ("Sfx", "Entities.cs"), ("WeaponId", "Defs.cs"), ("ZoneKind", "Kits.cs")]
+ENUMS = [("AbilityId", "Run/Upgrades.cs"), ("EnemyType", "Defs.cs"), ("FxKind", "Entities.cs"), ("MinionKind", "Classes/Kits.cs"),
+         ("Sfx", "Entities.cs"), ("WeaponId", "Defs.cs"), ("ZoneKind", "Classes/Kits.cs")]
 FIRST = {"Sfx": ["None"]}  # ids pinned to the top (Sfx.None is 0, the default)
 NOTE = "// In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order."
 

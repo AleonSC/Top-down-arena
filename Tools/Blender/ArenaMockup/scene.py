@@ -45,7 +45,7 @@ def build():
           ('            pvMode = 0;\n            pvWallNow = true;\n            PvWalls();', '            pvMode = 0;\n            pvWallNow = true;\n            PvWalls();\n            MockWrite();'),
           ('            pvBodies.Clear();\n            if (pvRuns.Count > 0)', '            pvBodies.Clear();\n            MockBuf.SetLength(0); MockId = 0;\n            if (pvRuns.Count > 0)'))
     shutil.copy(os.path.join(HERE, 'MockDump.cs.txt'), os.path.join(src, 'Assets/Scripts/Game/MockDump.cs'))
-    cs = subprocess.run('shopt -s globstar; mcs -langversion:7.2 -nowarn:414,169,649,219,618,1635,168,1717 -out:out/shot.exe Stubs.cs Shot*.cs ../../Assets/Scripts/Core/*.cs '
+    cs = subprocess.run('shopt -s globstar; mcs -langversion:7.2 -nowarn:414,169,649,219,618,1635,168,1717 -out:out/shot.exe Stubs.cs Shot*.cs ../../Assets/Scripts/Core/**/*.cs '
                         '../../Assets/Scripts/Game/**/*.cs', shell=True, executable='/bin/bash', cwd=os.path.join(src, 'Tools/Preview'), capture_output=True, text=True)
     if cs.returncode:
         sys.exit('\n'.join(l for l in (cs.stdout + cs.stderr).splitlines() if 'error' in l)[:4000])

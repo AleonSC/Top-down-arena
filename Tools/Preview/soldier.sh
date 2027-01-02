@@ -6,7 +6,7 @@
 here="$(dirname "$0")"
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 SHEET="${SHEET:-0}" SDCLIP="${SDCLIP:-2}"; export CLIPFPS="${CLIPFPS:-$((60 / SDCLIP))}"
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="${EXE:-sd.$$.exe}"
-if [ -z "$EXE" ]; then trap 'rm -f "out/$exe"' EXIT; mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1; fi
+if [ -z "$EXE" ]; then trap 'rm -f "out/$exe"' EXIT; mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs 2>&1 | grep error && exit 1; fi
 cd out; names=""; for j in "$@"; do n="${j%%|*}"; names="$names $n"; rm -f "$n"-[0-9]*.gpu; done
 # (the clips shared out over JOBS runs of the game, side by side)
 k="${JOBS:-4}"; for ((i = 0; i < k; i++)); do part=""; for ((q = i; q <= $#; q += k)); do [ "$q" -gt 0 ] && part="$part;${!q}"; done; [ -z "$part" ] || SDJOBS="${part#;}" mono "$exe" "sd$i" 3 0.5 1 hud > /dev/null 2> "sd$i.err" & done; wait

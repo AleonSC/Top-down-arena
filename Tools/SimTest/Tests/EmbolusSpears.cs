@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Embolus Spears (Assets/Scripts/Core/EmbolusSpears.cs, EmbolusMotion.cs): Crosscast, Clot Rain, Pinwheel, what they cost and give back, the chain, the parry, walls; the Great Embolus.
+// The Embolus Spears (Assets/Scripts/Core/Weapons/Hemomancer/EmbolusSpears.cs, EmbolusMotion.cs): Crosscast, Clot Rain, Pinwheel, what they cost and give back, the chain, the parry, walls; the Great Embolus.
 static partial class Program
 {
     static int EsCasts(AltRig r, EsPart part) => r.G.Effects.Count(x => { if (x.Kind != FxKind.EmbolusCast) return false; Game.EsCastOf(x, out _, out EsPart p, out _); return p == part; });

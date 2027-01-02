@@ -5,7 +5,7 @@
 here="$(dirname "$0")"; export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts
 [ $# = 0 ] && set -- garden winterfall both
-[ -n "$NOBUILD" ] || mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/frostclip.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > out/frostclip.log 2>&1 || { grep error out/frostclip.log | head; exit 1; }
+[ -n "$NOBUILD" ] || mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/frostclip.exe Stubs.cs Shot*.cs $R/Core/**/*.cs $R/Game/**/*.cs > out/frostclip.log 2>&1 || { grep error out/frostclip.log | head; exit 1; }
 cd out; names=()
 for x in "$@"; do names+=("fc-$x"); rm -f "fc-$x"-[0-9]*.gpu; done
 printf '%s\n' "$@" | xargs -P "${JOBS:-3}" -I@ sh -c 'FROSTCLIP=@ mono frostclip.exe fc-@ 3 0.5 1 hud > /dev/null 2> fc-@.log || tail -3 fc-@.log'

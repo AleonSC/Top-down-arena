@@ -14,11 +14,11 @@ namespace Arena
     /// (`rest`) and the names it folded.
     public static class LayoutFold
     {
-        public const string CellCode = "Assets/Scripts/Core/CellLayouts.cs";
-        public const string HubCode = "Assets/Scripts/Core/HubLayouts.Generated.cs";
-        public const string CoreCode = "Assets/Scripts/Core/CoreLayouts.cs";
-        public const string RoomCode = "Assets/Scripts/Core/RoomDesigns.Generated.cs";
-        public const string ArenaCode = "Assets/Scripts/Core/BossArenas.cs";
+        public const string CellCode = "Assets/Scripts/Core/Map/CellLayouts.cs";
+        public const string HubCode = "Assets/Scripts/Core/Map/HubLayouts.Generated.cs";
+        public const string CoreCode = "Assets/Scripts/Core/Map/CoreLayouts.cs";
+        public const string RoomCode = "Assets/Scripts/Core/Map/RoomDesigns.Generated.cs";
+        public const string ArenaCode = "Assets/Scripts/Core/Bosses/BossArenas.cs";
 
         static IEnumerable<string> Lines(string edits)
         {

@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The Wisp Lantern (Assets/Scripts/Core/WispLantern.cs, LockUp.cs): Flick, Cross, Haunt twice, Tear out; the Alt, Lock-Up.
+// The Wisp Lantern (Assets/Scripts/Core/Weapons/Summoner/WispLantern.cs, LockUp.cs): Flick, Cross, Haunt twice, Tear out; the Alt, Lock-Up.
 static partial class Program
 {
     static void WispLanternTest(float dt)

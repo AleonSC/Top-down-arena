@@ -12,7 +12,7 @@ if [ "$ZBBUILD" != 0 ]; then
   sed 's/if (p.Weapon.Id != WeaponId.Scattergun || p.ScatShells/if (ZbNow != null || p.Weapon.Id != WeaponId.Scattergun || p.ScatShells/' $R/Game/TankAltLook.cs > $S/TankAltLook.cs
   sed 's/if (StageClip(name)/if (BarClip(name, frame) || StageClip(name)/' ShotGpu.cs > $S/ShotGpu.cs
   grep -q ZbK $S/KatanaMoves.cs && grep -q ZbFx $S/KatanaMoves.cs && grep -q ZbSoldier $S/Soldier3D.cs && grep -q ZbNow $S/TankAltLook.cs && grep -q BarClip $S/ShotGpu.cs || { echo "the game's code has moved: a hook found no place"; exit 1; }
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/barriermock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $S/ShotGpu.cs $R/Core/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/Soldier3D.cs$\|/TankAltLook.cs$') $S/KatanaMoves.cs $S/Soldier3D.cs $S/TankAltLook.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }
+  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/barriermock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $S/ShotGpu.cs $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/KatanaMoves.cs$\|/Soldier3D.cs$\|/TankAltLook.cs$') $S/KatanaMoves.cs $S/Soldier3D.cs $S/TankAltLook.cs > $S/log 2>&1 || { grep error $S/log | head -20; exit 1; }
 fi
 [ $# -gt 0 ] || exit 0; cd out; names=()
 for s in "$@"; do rm -f "zb-$s"-[0-9]*.gpu; echo "$s"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'BARMOCK="$1,'"$how"'" mono "$0" "zb-$1" 3 0.5 3 hud > /dev/null 2> "zb-$1.log"' barriermock.exe
