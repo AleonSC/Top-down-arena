@@ -126,7 +126,7 @@ namespace Arena
         }
 
         /// FxKind.HammerSlam, your own.
-        void ShLanded(Effect fx) => ClipBlow(Game.HammerFell(fx) ? 0.13f : 0.1f, Game.HammerFell(fx) ? 14f : 18f);
+        void ShLanded(Effect fx) => ClipBlow(0.1f, Game.HammerFell(fx) ? 14f : 18f);
 
         // --- Its holder's spells -------------------------------------------------------------------------------------------------
 
