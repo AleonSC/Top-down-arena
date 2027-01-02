@@ -37,6 +37,10 @@ namespace Arena
         float ultEvery = UltimateEvery;    // the Titan stays 17 s, so its demo waits for it to crumble
         bool allies, reviveDemo, prepped;  // teammates present; a downed one is part of the demo; they're hurt for the next cast
         int castCount, aimTicks;
+        AbilityId shown = AbilityId.None;  // what the demo casts: the ability, or the ultimate
+        ShowcaseAbility.Demo how = new ShowcaseAbility.Demo();  // ...and how it's played (ShowcaseAbility.cs)
+        bool aimsAlly;                     // it's cast on a teammate
+        float since = -1f;                 // s since the last cast (-1: none yet)
         const float PrepBefore = 0.9f;     // teammates get hurt this long before a cast, so the heal is seen
 
         static readonly Player probe = new Player { Hp = 100f, MaxHp = 100f };
@@ -57,6 +61,9 @@ namespace Arena
             hurt.AllyHurt = hurt.AllyDown = true;
             return !bot(calm) && bot(hurt);
         }
+
+        /// Does its demo have stand-in teammates? Those that target them, and those whose line says so (ShowcaseAbility.cs).
+        public static bool HasAllies(AbilityId id) => TargetsAlly(id) || ShowcaseAbility.Of(id).Allies;
 
         /// Does it only matter when a teammate is down (a revive)?
         static bool RevivesAlly(AbilityId id)
@@ -92,7 +99,7 @@ namespace Arena
                 this.weapon = weapon;
                 this.ability = ability;
                 this.ultimate = ultimate;
-                var shown = ultimate ? Upgrades.Ultimate(role, Upgrades.UltKitOf(role, kit, ultPick), ultPick) : ability;
+                shown = ultimate ? Upgrades.Ultimate(role, Upgrades.UltKitOf(role, kit, ultPick), ultPick) : ability;
                 ultEvery = shown == AbilityId.DeployableTurret ? Game.DtDeploy + TurretDemoFire  // (the turret: drop, fire a while, then the press again steps out and it blows)
                     : shown == AbilityId.Titan ? Game.TitanTime + Game.TitanCrumble + 2f : shown == AbilityId.JuggernautSuit ? Game.JuggTime + 2f
                     : shown == AbilityId.StoneColossus ? Game.ColRise + Game.ColTime + Game.ColRollTime + 1.5f  // (it crumbles before the next)
@@ -141,7 +148,12 @@ namespace Arena
                     : shown == AbilityId.BloodGarden ? Game.BgFlyMax + Game.BgLife + 1.5f  // (the saplings wither before the next)
                     : shown == AbilityId.BloodRitual ? Game.RitInscribe + Game.RitOpen + Game.RitFlood + Game.RitClose + 1.5f  // (the imps fly home before the next)
                     : shown == AbilityId.BonePhalanx ? Game.PhalanxLife(Game.PhalanxCount) + 1.2f : UltimateEvery;  // (the line marches and crumbles before the next)
-                allies = TargetsAlly(shown) || ShowcaseAlt.NeedsAlly(Defs.Weapon(role, kit, weapon).Id);
+                how = demo ? ShowcaseAbility.Of(shown) : new ShowcaseAbility.Demo();
+                if (ultimate && how.Every > 0f)
+                    ultEvery = how.Every;
+                aimsAlly = TargetsAlly(shown);
+                since = -1f;
+                allies = HasAllies(shown) || ShowcaseAlt.NeedsAlly(Defs.Weapon(role, kit, weapon).Id);
                 reviveDemo = allies && (shown == AbilityId.MendPulse || RevivesAlly(shown));
                 prepped = false;
                 castCount = 0;
@@ -156,9 +168,11 @@ namespace Arena
                     Distance = ShowcaseAlt.Near(Me.Weapon.Id);
                 else if (Me.Weapon.Id == WeaponId.TwinPistols)
                     Distance = Game.TpTossReach * 0.85f;  // (close enough for the one in the air to shoot them)
+                if (how.Near > 0f)
+                    Distance = how.Near;
                 Game.ShowcaseDummies(Home, Distance);
                 Extent = shown == AbilityId.Titan ? Math.Max(Distance, 340f)  // zoomed out for a 140 px titan
-                    : shown == AbilityId.BonePhalanx ? Math.Max(Distance, Game.PhalanxAhead + Game.PhalanxMarch + 40f) : Distance;  // and for the whole march
+                    : shown == AbilityId.BonePhalanx ? Math.Max(Distance, Game.PhalanxAhead + Game.PhalanxMarch + 40f) : Math.Max(Distance, how.See);  // and for the whole march
                 t = 0f;
                 castT = FirstCast;
             }
@@ -184,12 +198,15 @@ namespace Arena
                 }
                 Game.ShowcaseHoldAllies();
             }
-            // Stroll around home (and walk back after a dash or leap).
-            V2 stroll = Home + Game.Sway(t, 7, 26f);
+            if (since >= 0f)
+                since += dt;
+            bool playing = demoAbility && !Idle && since >= 0f;  // the demo's own walk, aim and attack (ShowcaseAbility.cs)
+            // Stroll around home (and walk back after a dash or leap), or go where the ability's demo goes.
+            V2 stroll = (playing && how.Walk != null && (how.On == null || how.Seeks || how.On(me)) ? how.Walk(Game, me, since) : null) ?? Home + Game.Sway(t, 7, 26f);
             if (!Idle && me.Pos.FartherThan(stroll, 6f) && Game.DashT <= 0f)
                 input.Move = (stroll - me.Pos).Normalized();
             // The bow draws and lets go; everything else just holds the trigger.
-            bool firing = !Idle && !demoAbility;  // an ability or ultimate demo shows just that: no trigger, no Alt
+            bool firing = !Idle && (!demoAbility || playing && how.Weapon && since >= how.WeaponFrom);  // an ability or ultimate demo shows just that: no trigger, no Alt (but for one that makes the weapon better)
             input.Fire = firing && (!Game.ChargeWeapon(me.Weapon.Id) || MathX.Fmod(t, 1.3f) < 1.05f);
             if (me.Weapon.Id == WeaponId.Revolver)  // single-action: clicked, not held (a click fires, the next cocks it; Revolver.cs)
                 input.Fire = firing && MathX.Fmod(t, 0.25f) < 0.12f;
@@ -223,6 +240,10 @@ namespace Arena
             input.WeaponAction = firing && AltFire && ShowcaseAlt.Held(Game, me, t, dt);
             if (input.WeaponAction && ShowcaseAlt.NeedsAlly(me.Weapon.Id))
                 input.AimAt = Game.ShowcaseAllyPos(0);  // an Alt that helps teammates (ShowcaseAlt.NeedsAlly)
+            if (playing && how.Aim != null)
+                input.AimAt = how.Aim(Game, me, since) ?? input.AimAt;
+            if (playing && how.On != null)  // what you've become, or hold: its own attack, never the weapon's before or after
+                input.Fire = how.On(me) && (how.Click <= 0f || MathX.Fmod(since, how.Click) < how.Click * 0.5f);
             if (demoAbility && !ultimate && ability == AbilityId.BladedDive && castT <= 0.1f)
                 Game.ShowcaseWoundDummies();  // Bladed Dive's demo kills them so its reset shows (BladedDive.cs); just before the cast, or your swings finish them first
             if (demoAbility)
@@ -234,15 +255,20 @@ namespace Arena
                 {
                     Game.ShowcaseRefill(ultimate ? Upgrades.UltSlot : 0);
                     castHeld = true;
-                    castT = ultimate ? ultEvery : AbilityEvery;
+                    castT = ultimate ? ultEvery : how.Every > 0f ? how.Every : AbilityEvery;
+                    since = 0f;
                     prepped = false;
                     castCount++;
                     aimTicks = 4;  // (held abilities cast on release, so the cursor stays put a few ticks)
                 }
+                bool again = false;  // the key pressed again (the clothesline, the heart crushed...)
+                if (how.Again != null)
+                    foreach (float at in how.Again)
+                        again |= since >= at && since - dt < at;
                 if (ultimate)
-                    input.Ultimate = castHeld;
+                    input.Ultimate = castHeld || again;
                 else
-                    input.Ability = castHeld;
+                    input.Ability = castHeld || again;
             }
             // Lightning Rod: the dummies fire at you faster while the charge is up, each hit calling a bolt on its shooter (LightningRod.cs).
             if (me.RodT > 0f && !Idle)
@@ -256,9 +282,9 @@ namespace Arena
             }
             else
                 rodShotT = 0.2f;
-            if (allies && aimTicks > 0)
+            if (aimTicks > 0 && demoAbility && (how.Cast != null || aimsAlly))
             {
-                input.AimAt = Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Medkit, Healing Rain...), alternating
+                input.AimAt = (how.Cast != null ? how.Cast(Game, me, since) : null) ?? Game.ShowcaseAllyPos(castCount % 2);  // the cursor on a teammate (Medkit, Healing Rain...), alternating
                 aimTicks--;
             }
             if (Game.InGreatStar(me))
@@ -272,11 +298,13 @@ namespace Arena
             if (Game.OathPickSlot >= 0 || Game.OctoPickSlot >= 0)  // (Mending Web skips its pick in the lobby: MendingWeb.cs)
             {
                 // Guardian's Oath waits for a click on a teammate (GuardiansOath.cs): the cursor on one, Fire let go a tick, then pressed.
-                input.AimAt = Game.ShowcaseAllyPos(castCount % 2);
+                input.AimAt = (how.Cast != null ? how.Cast(Game, me, since) : null) ?? Game.ShowcaseAllyPos(castCount % 2);
                 input.Fire = oathClick++ % 2 == 1;
             }
             else
                 oathClick = 0;
+            if (playing && how.Do != null)
+                how.Do(Game, me, since, dt, ref input);
             Game.FixedStep(dt, input);
             Game.Update(dt);
             float far = Distance;
@@ -301,7 +329,7 @@ namespace Arena
         readonly List<V2> dummySpots = new List<V2>();
         readonly List<int> dummyIds = new List<int>();
         readonly List<float> dummyRespawn = new List<float>();
-        const float DummyHp = 260f, DummyRespawn = 1f, DummyReturn = 320f;
+        const float DummyHp = 260f, DummyRespawn = 1f, DummyReturn = 320f, DummyLured = 130f;
         const float DummyFirst = 0.7f, DummyApart = 0.6f;  // the preview: a dummy's first volley comes this long after it stands up, each one's this much after the last one's (a third of a Grunt's 1.8 s)
         float showT;  // the preview's clock: the dummies and teammates drift around their spots with it
 
@@ -404,6 +432,32 @@ namespace Arena
             Recalc(me);
         }
 
+        /// Where the k-th dummy (0-2, left to right) stands now, or its spot while it's away.
+        public V2 ShowcaseDummySpot(int k)
+        {
+            Enemy e;
+            if (k < 0 || k >= dummySpots.Count)
+                return Showcase.Home + new V2(0f, -200f);
+            return Enemies.TryGetValue(dummyIds[k], out e) ? e.Pos : dummySpots[k];
+        }
+
+        /// The chalices `me` hasn't drunk from yet (ChaliceOfLife.cs).
+        public IEnumerable<V2> ShowcaseChalices(Player me)
+        {
+            foreach (var c in chalices)
+                if (!c.Drank.Contains(me.Id))
+                    yield return c.At;
+        }
+
+        /// The gadgets on the floor, while `me` holds none (TacticalVest.cs).
+        public IEnumerable<V2> ShowcaseGadgets(Player me)
+        {
+            if (me.Gadget == GadgetId.None)
+                foreach (var g in Gadgets.Values)
+                    if (!g.Flying)
+                        yield return g.Pos;
+        }
+
         /// Three dummies in a shallow arc, `distance` straight up from `home`.
         public void ShowcaseDummies(V2 home, float distance)
         {
@@ -451,7 +505,12 @@ namespace Arena
                     e.ShootT = ShooterTurn;  // no resting between turns (Readability.cs): the three of them keep it up
             }
             JuggShowcaseShots(dummyIds, dt);  // the Juggernaut Suit's flak needs shots to throw back (JuggernautSuit.cs)
-            Orbs.Clear();
+            scratchOrbsGone.Clear();
+            foreach (var o in Orbs.Values)
+                if (!o.Med && !o.Vest && !o.Blood)  // (an ability's own stay: health packs, vests, blood orbs)
+                    scratchOrbsGone.Add(o.Id);
+            foreach (int id in scratchOrbsGone)
+                Orbs.Remove(id);
             Remaining = Enemies.Count;
         }
 
@@ -466,9 +525,14 @@ namespace Arena
                 {
                     // Knocked back (Lance, Bulldoze...): walk back to its spot.
                     V2 goal = dummySpots[i] + (ShowcaseIdle ? V2.Zero : Sway(showT, i, 22f));
+                    bool lured = ShowcaseMode && alive.Lured;  // (the preview: to a Decoy Dummy near them, to beat it)
+                    if (lured)
+                        goal = DecoyTarget(alive, goal);
                     V2 back = goal - alive.Pos;
-                    float step = DummyReturn * dt;
+                    float step = (lured ? DummyLured : DummyReturn) * dt;
                     alive.Pos = back.Length <= step ? goal : alive.Pos + back.Normalized() * step;
+                    if (lured)
+                        DecoyContact(alive, ContactDamage);
                     continue;
                 }
                 dummyIds[i] = 0;

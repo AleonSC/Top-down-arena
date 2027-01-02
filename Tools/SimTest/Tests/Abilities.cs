@@ -341,7 +341,7 @@ static partial class Program
                         var id = Upgrades.FirstAbility(role, (Kit)k, a);
                         sc = new Showcase();
                         sc.Show(role, (Kit)k, 0, id, true);
-                        bool want = Showcase.TargetsAlly(id);
+                        bool want = Showcase.HasAllies(id);
                         if ((sc.Game.Players.Count == 3) != want) solo.Add(Upgrades.Ability(id).Name);
                         sc.Stop();
                     }

@@ -220,6 +220,7 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
    look). Then a sim test file for the class (`Tests/<Class>.cs`, see `Tests/Ninja.cs`), `run.sh 1 1 extra` and `aim`
    (every weapon's extra projectiles and range), a Boss Lab run (`run.sh 1 1 lab 5 2 3 D/<Name>/0`), previews
    (`KIT=<n> Tools/Preview/shot.sh <name> kitgrid`, `LOADOUT=...` in `lobby`), README.
+   The loadout preview has to show what each ability does (`run.sh 1 1 showcaseabilities`): a line in `ShowcaseAbility.cs` if a bare press doesn't.
 
 Things that already work for any class without edits: the lobby's class cards (they size themselves to
 `Defs.KitCount`), saves and records (by name).
