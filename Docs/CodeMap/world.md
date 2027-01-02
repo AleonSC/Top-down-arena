@@ -1,0 +1,123 @@
+# World rendering (Game)
+
+- `OrbLook.cs`: health orbs as green discs with a white cross like the Medkit's, the Hemomancer's crimson blood orb and the pickup burst
+- `WorldRenderer.cs`: GL drawing of the arena
+- `GlBatch.cs`: `Gl`, the one way GL triangles are drawn: each Begin..End collected and drawn as one mesh instead of GL immediate mode's two
+- `FloorDressLook.cs`: under the floor, the equipped reward Background, and floor dressing between the walls and crates: 1 worn stencil markings
+- `FloorGridLook.cs`: the arena floor grid, the "Pressure grid"
+- `FloorStylesLook.cs`: the arena floor's other patterns: Flux, Seismo, Plates, Circuit
+- `SightFloorLook.cs`: the Sightline floor: LED tiles lit with a smooth fade from each player where they can see, hard shadows from walls and cover
+- `WorldPlayers.cs`, `WorldEnemies.cs`, `WorldShots.cs`, `WorldEffects.cs`: players, enemies/zones/minions, shots, effects
+- `RedShotLook.cs`: a boss's red aimed shot: a barbed black-cored spearhead with a red streak
+- `CharacterModels.cs`: the 18 player models and the held-weapon models
+- `MartyrLook.cs`: the Healer Hemomancer's Martyr: chest cross, bead string, rise burst and the ward halo
+- `ClassLooks.cs`, `AbilityLooks.cs`, `HemomancerLook.cs`: per-class ability/buff overlays on the model, ability feedback, Hemomancer visuals
+- `WeaponLooks.cs`: one `WeaponLook` per `WeaponId`: the held model, the grip, whether its look draws the arms and pauldrons
+- `AirCannonLook.cs`: the Air Cannon's blast, the Undertow's current and meter arc
+- `RootLook.cs`: the Treant Rod's flat look and the root tether to its Treant
+- `LumenWardLook.cs`: Lumen Ward's cone of light
+- `DeathLotusLook.cs`: the Ninja's Death Lotus
+- `LifelineLook.cs`: the Healer Soldier's Lifeline
+- `MeteorLook.cs`: Meteor drawn: the rock hanging and growing over its mark, the drop, the landing, its shake
+- `ElementalistLooks.cs`: Tsunami, and Top-down's Blizzard
+- `NimbusLook.cs`: the Nimbus's Anvil cloud, rain curtains, forked bolt and scorch, and the Eye of the Storm hurricane
+- `Game/Bodies.cs`: bodies that react to a blow in the 3D view, on this screen only: which way each weapon is swinging, your lean, squash and step
+- `RockBack.cs`, `Game/RockBackLook.cs`: a push or pull on somebody too heavy to move: they rock back on their heels, heard and seen only
+- `Cling.cs`: a move that carries somebody off, on somebody too heavy to carry: it takes you to them instead and some leap off them: Mag Dump
+- `Game/BodyBlows.cs`: what just hit an enemy, for Bodies.cs: a blast, a swing, a shot that ended there, a beam or a minion
+- `Game/DodgeLook.cs`: each class's own Dodge move in the 3D view: roll, flip, barge, slide, swoop, bound, the Elementalist's three and the Arcanist's
+- `Tools/Preview/ShotMelee.cs`, `Tools/Preview/melee.sh`, `Tools/Preview/melee.py`: its preview: a melee weapon's real swings on three enemies, frame by frame as the graphics card draws them
+- `ShotLooks.cs`, `Juice.cs`, `Ambience.cs`: weapon shot looks, screen shake/particles/glow, weather and trails
+- `JuiceMoments.cs` (Game): kill hit-pause, multikill calls, the wave's last kill, boss-death slow motion, level shock, low-HP heartbeat, lasting floor marks
+- `Tools/Preview/ShotKillPop.cs`: preview `KILLPOP=<s> [KILLPOPOFF=1] ZOOM=2.5 shot.sh x hud 0 0 1`: three kills through `Shatter`, aged that long
+- `CameraZoom.cs`: scroll-wheel zoom, the views apart with a zoom of their own, `ZoomPoint`/`UnzoomPoint` used by `Px`, `ToUi` and `MouseArena`
+- `AutoCamera.cs` (Core), `Game/AutoCameraView.cs`: the auto camera: Core is the framing, Game says which enemies count
+- `CameraRotate.cs`: camera rotation: in the 3D view held keys turn it to any angle, and so does dragging with the middle button
+- `OffscreenMarkers.cs`: while zoomed, edge arrows to off-screen teammates and enemies and unopened treasure chests and unclaimed Stash caches · Docs/BreachRooms.md
+- `MoveFeel.cs`: movement feel, local only: each player's body stretched and leaned along their movement and squashed on stops and dash landings
+- `CameraLean.cs`: the camera lean, `ToUi` for labels placed from a world position
+- `MeleeLooks.cs`: melee attacks with Visual effects on: the weapon model swinging through a glowing arc
+- `BearLooks.cs`: the Bear Totem: from above: a claw on each hand, claw trails, the Bear companion, claw scars on bleeding enemies
+- `Swordsman.cs`, `Game/SwordsmanLook.cs`: the sword cut, today the Twin Reapers' Acolyte's sickle: close in, wind up, cut the cone, recover
+- `NonShooterLooks.cs`: the hook's cable and hook, and the dispatch to the Acolyte's and the Turnkey's looks
+- `EnemyPresenceLook.cs`: regular enemies' soft shadow and quiet colour glow with Visual effects
+- `FogBlobLook.cs`: enemies in the room fog: one blob of light per enemy type per unseen room, at the type's middle, sized by its count
+- `OfficerGlowLook.cs`: the Warden's faction glowing with Visual effects on: a breathing halo in their colour
+- `WallSpillLook.cs`: the walls casting light with Visual effects on: the walls' colour washed across the floor on each wall box's open side and
+- `LightingLook.cs`, `Core/LightCast.cs`: **lighting**: shots, muzzle flashes, blasts, lightning, Railgun beams · suite `lighting`
+- `GlowBudget.cs`: crowded lights share a budget, so a dense volley doesn't white out: `ShareLights`, `CountShotGlows`/`ShotGlowShare`
+- `BloomLook.cs`, `Assets/Resources/Shaders/Bloom.shader`: **bloom**: `BloomBegin`/`BloomEnd` round the world in `OnPostRender` draw it into a picture of its own
+- `RadiantOrbLooks.cs`: the Light Orbs' stardust trail with Visual effects on: motes and sparkles in the glow pass
+- `LeapSlamLook.cs` (Game): the Knight's Leap Slam with Visual effects
+- `ShadowStepLook.cs` (Game): the Ninja's Shadow Step with Visual effects
+- `AirTrailLooks.cs`: the air trail with Visual effects on: two fading streamlines behind any player, enemy or minion, scaled by drawn speed
+- `RevolverRoundLook.cs`: the Revolver's rounds with Visual effects on: the brass magnum round, its twin rifling trails, its glow and its hit
+- `GunBowLooks.cs`: the Healer's Revolver and Mender's Bow with Visual effects
+- `TankGunLooks.cs`: the Tank Soldier's Scattergun, Flak Cannon and Riot Repeater with Visual effects
+- `LaunchBlur.cs`: a short directional blur of the world: the frame's contents drawn again as two faint copies along a direction, fading
+- `TwinTubeLook.cs`: the Twin Rifle's launch tubes on its flat model: the breech, a shell sliding in, the kick
+- `ClipFeel.cs`: how your own hits, shots and landings feel with the reworked weapons and the Tank Soldier's Barrier
+- `ChargeCameraFx.cs`: the charge camera, your own hold-and-release weapon: the charge eases the view out and back against your aim
+- `TwinRifleFx.cs`: the Twin Rifle's firing feedback past the guns: the light pool at each muzzle, the first-frame streak from gun to
+- `DpsGunLooks.cs`: the Soldier DPS's Twin Rifle, Railgun and Burst SMG with Visual effects on, and the Twin Rifle's reload ring
+- `SoldierLooks.cs`: Soldier DPS ability looks with Visual effects on: the comet streak behind your own dashes
+- `TankLooks.cs`: the Tank Soldier's Roar while its taunt runs and the flat Bulldoze with Visual effects
+- `SanctumLook.cs`: Sanctum's Bubble look; the old plain dome with Visual effects off
+- `GolemWallLook.cs` (Game): the Summoner Tank's Golem Wall as the Basalt look
+- `CloneWallLook.cs` (Game): the Ninja's Shadow Clone wall as the Afterimage Phalanx
+- `ShieldWallLook.cs`: the Knight's Shield Wall as seven steel plates that slam down, kick, crack and break one by one
+- `SmokeBombLook.cs`: the Ninja's Smoke Bomb cloud, crack and seal ring, with Visual effects
+- `GlacialTombLook.cs`: the Glacial Tomb in look C of `Docs/Mockups/glacial-tomb.html`: frost hex lattice, spire cages on frozen enemies, boss spears
+- `AeroaegisLook.cs`, `IceBlockLook.cs`: Aeroaegis's gust shell, the block of ice round a frozen enemy
+- `JuggernautLook.cs`: the Juggernaut Suit: six plates bolting on with sparks, the 1.3x body, plates coming off a sixth of the armour at a time
+- `DomeLook.cs`: the Fortress dome, a ring of gold plates that flash as enemy shots reach it
+- `LegionLook.cs`: Legion: the blood moon and red tint, drawn from `Player.LegionT`
+- `BulletRainLook.cs`: Bullet Rain: Rain Barrage, look B of `Docs/Mockups/bullet-rain.html` in rain blues: the locked-on zone and tether
+- `BulletRainSoundBank.cs`: Bullet Rain's three cues, played from the zone's clock by `UpdateBulletRainSound`, nothing sent
+- `NinjaLooks.cs`: Ninja DPS looks: Vanish's smoke and Blade Fan's circling kunai
+- `BarrierLook.cs`: the state of the Tank Soldier's Barrier with Visual effects on and its flat look
+- `Shrines.cs`, `Game/ShrineLook.cs`: health shrines: `Shrines.Ring`/`Reach`/`OverFrac`/`Bit`, `TickShrines`, `UseShrine` · Docs/Nodes.md · suite `shrines`
+- `RoomChests.cs`: room chests: `RoomChestWeights` and `RollChestKind`, `CellMiddles` · Docs/CleanSlate.md · suite `shrines`
+- `GenericChest.cs`: the Generic chest: `GenericDrop`, `GenericChest.Table`, `Pick`, `KitItem` · suite `genericchest`
+- `Relics.cs`: Thorns, faction relics and relics: relic pedestals taken with Interact like a shop pedestal, the relic a node rolls or holds · Docs/NodeRooms.md · suite `expand`
+- `NodeScouting.cs`: `TickNodeFog` only clears an old save's fogged node at once · Docs/Nodes.md · suite `expand`
+- `Game/ChestLooks.cs`: the chest kinds' look with Visual effects · suite `chests`
+- `Game/NodeLook.cs`: map nodes on the arena floor: the ghost marker until a room is built round one, then the shop's pedestals · Docs/Nodes.md
+- `Lasers.cs`, `Game/LaserLook.cs`: the set lasers' shape and timing: `TrapBeam`, `Lasers`, `Game.TrapClock`
+- `Game/RelicLook.cs`: relic pedestal and artefacts: `DrawRelicPedestal`, `DrawRelicTag`, `RelicGlyph`, `RelicFactions` · Docs/RelicNodes.md
+- `Game/BuildMotion.cs`: the build screen's motion: the power-on open, the gliding and spinning ghost, the card fly and hand reflow, the door ripple
+- `Game/BuildMapLook.cs`: the build window's map as the "Holo floor": each room's tile grid
+- `PropsLook.cs`, `ZombieLook.cs`, `VarietyLook.cs`, `ChallengeLook.cs`: props, zombies, wave 15+ enemies, challenge rooms
+- `FloorShaftLook.cs`: the 3D view's two shafts in the floor: a squad's portal, the Breach Hatch, and a Data Gate, the Data Well
+- `RedVolleyLook.cs` (Game): a boss's red volley lanes before they fire
+- `BossBeamLook.cs` (Game): the boss wave's beam-in drawing; logic in `Core/BossBeam.cs`
+- `GasLobLook.cs` (Game): the Gas Grenadier's overhand lob: target ring that fills, dotted arc, the canister in flight with a shadow
+- `OfficerLook.cs` (Game): the Warden's officers in the smooth Rioter style with arms holding each weapon: shared `OfficerTorso`, `OfficerCap`
+- `TaserLook.cs` (Game): the Taser Guard's bolt and hit, its Fork Bolt, its hit and the guard's taser and charge
+- `PrisonLook.cs` (Game): the prisoners' bodies: the Shiv and the Thug's
+- `ThugLook.cs` (Game): the Thug from above, the Heavyweight: one pose, then boots, arms and taped fists, tank top with the inmate number, plates, head
+- `BubbleLook.cs`: a Shielded elite's twelve-cell bubble and its shield bar
+- `WardenBodyLook.cs` (Game): the Warden's body, the Chief Warden: greatcoat, peaked cap, collar, epaulettes, keys
+- `BossShow.cs` (Game): every boss's entrance and fall: when each starts and ends, its sounds, shakes, name and colours, how its body stands in it
+- `BossShowIn.cs`, `BossShowOut.cs` (Game): what each boss's entrance and fall draws round it, on the floor and in the air, the same in both views
+- `BossShowFx.cs` (Game): the brush those are drawn with, one call for both views: glows, balls, streaks, rocks, dust, pillars of light, sigils, bolts
+- `WardenIntro.cs` (Game): the cell of the Warden's entrance, Lockdown: push-bullets close round him, padlock, the bars blown off at `Game.WardenIntroTime`
+- `QueenBodyLook.cs` (Game): the Hive Queen's body, the Brood Mother: head, tiara and stubby wings dragging a see-through egg sac of eggs
+- `HeraldBodyLook.cs` (Game): the Storm Herald's body, the Tempest Herald: a hooded caller facing its target, a torn cloak streaming downwind in the Gale
+- `ReaperShiftLook.cs` (Game): the Twin Reapers' fusion and split, from `R.TransT`: the moon-and-sun sigil closing, afterimages
+- `ReaperBodyLook.cs` (Game), `Tools/Preview/ShotReaperLook.cs`: the Twin Reapers' bodies, the Hooded Reapers: torn cloak, pointed hood and eyes, a pointed scythe posed by the reap
+- `DuelistBodyLook.cs` (Game): the Duelist's body, the Maestro: dark fencer, steel rim, white mask with gold filigree, gold epaulettes
+- Boss visuals: `WardenLook.cs`, `QueenLook.cs`, `ReaperLook.cs`, `SingularityLook.cs`, `ColossusLook.cs`, `DuelistLook.cs`, `LichLook.cs`, `LichBodyLook.cs`
+- `Game/ColossusBodyLook.cs`: the Colossus's body, the Quarry Golem: sandstone with four slab plates, bare and cracked, charred with lava seams and a core
+- `Game/ColossusShellLook.cs`: the Colossus's shell blasting off when a stagger breaks: two layers of slabs from its old body fly out
+- `PixelArt.cs`, `ModIcons.cs`: 12 x 12 pixel icons as text grids; suite `classes` fails on a key drawn twice
+- `Game/BatLook.cs`: a Bat Swarm bat, look B of `Docs/Mockups/bat-swarm-rework.html`: flapping wings, a dive streak, feathers as it fades
+- `Game/HealerKitLooks.cs`: the Healer's Soul Lantern and Deployable Medkit looks
+- `Game/PingLooks.cs`: pings on screen and their input; the logic is `Core/Pings.cs`
+- `Game/DevourerBodyLook.cs`: The Devourer's body, the Lamprey: a ridged worm head with a round disc of tooth rings grinding in turn
+- `Game/DevourerLook.cs`: How the Devourer's fight looks: a reddening gullet as it starves, the lunge lines, the inhale cone with air rushing
+- `Game/EclipseLook.cs`: How the Eclipse's fight looks: the moon and its shadow, solar flares, closing rings of shadow, sunspots and the Umbra's dark
+- `Game/HeraldLook.cs`: How the Storm Herald's fight looks: rain and wind streaks in the Gale, a darker sky in the Supercell
+- `Game/QueenLootLook.cs`: How the Hive Queen's legendaries look: your Hive Drones, Bomber Escort's bombers, and Royal Dive's honey pool
+- `Game/ReaperLootLook.cs`: How the Twin Reapers' legendaries look: your Twin Scythes, in Dusk's pink, Dawn's blue and the Dual Reaper's gold
+- `Game/StageShiftLook.cs`: The phase changes of the Warden and the Hive Queen: on the floor, sirens or wax cells spiralling in and a pulsing tint

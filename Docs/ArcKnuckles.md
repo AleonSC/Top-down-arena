@@ -2,7 +2,7 @@
 
 Status: **built** (Dec 2026, protocol 635; the Hook, the hang and the grab refund: 638): the Sky Breaker combo and the Chain Fist, picked by the owner from the mockups in [`KnuckleMoves3D.md`](KnuckleMoves3D.md).
 They replace the two stances (Brawl with its click wheel, Rocket), which are deleted; `git log -- Docs/ArcKnuckles.md` has that design and the one before it.
-Players' numbers: `README.md`, the Arc Knuckles' row. About 87 damage a second, with the other DPS Knight weapons.
+Players' numbers: `Docs/Reference.md`. About 87 damage a second, with the other DPS Knight weapons.
 
 ## Fire: Sky Breaker
 
