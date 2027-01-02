@@ -1612,6 +1612,7 @@ namespace Arena
                 bool boltOut = BoltPress(me, slot);  // Living Bolt pressed again: the host brings it down (LivingBolt.cs)
                 bool rainOut = RainPress(me, slot);  // Sanguine Rain pressed again: the host cancels it (SanguineRain.cs)
                 bool boilOut = BoilPress(me, slot);  // Blood Boil pressed again: the host ends it (BloodBoil.cs)
+                bool titheOut = TithePress(me, slot);  // Vein Tithe pressed again: the host crushes the heart (VeinTithe.cs)
                 bool bathOut = BathPress(me, slot);  // Bloodbath pressed again: the host ends the channel (Bloodbath.cs)
                 bool bannerOut = BannerPress(me, slot);  // a Knight banner pressed again: the host lifts it (KnightBanners.cs)
                 bool sprayOut = SprayRelease(me, slot);  // Arterial Spray pressed again: the host closes the vein (ArterialSpray.cs)
@@ -1626,7 +1627,7 @@ namespace Arena
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (KineticGrasp.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
-                if (!psOut && !boltOut && !bullOut && !coverOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                if (!psOut && !boltOut && !bullOut && !coverOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !titheOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)

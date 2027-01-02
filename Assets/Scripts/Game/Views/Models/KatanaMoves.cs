@@ -266,6 +266,7 @@ namespace Arena
             GfCarry();  // who's on a Greatsword's blade
             BfCarry();  // ...and in a Blood Brawler's claws (BloodBoxer3D.cs)
             OaCarry();  // ...and between Out of Ammo's rifles (AmmoMoves.cs)
+            OhCarry();  // ...and on the arteries of a Vein Tithe (OpenHeartMoves.cs)
             SgCarry();  // ...and in a Mag Dump's grip (SmgMoves.cs)
         }
 
@@ -576,6 +577,7 @@ namespace Arena
             SmDraw(glow);  // (the Summoner's: SummonerMoves.cs)
             HmDraw(glow);  // (the Hemomancer's hands: HemoMoves.cs)
             BlDraw(glow);  // (the Blood Lash's: BloodLashFxLook.cs)
+            OhDraw(glow);  // (the Vein Tithe's heart: OpenHeartMoves.cs)
             CmDraw(glow);  // (an Elementalist's hands: SpellMoves.cs)
             GuDraw(glow);  // (the Guard's smash and bat: GuardLook.cs)
             foreach (var p in game.Players.Values)
