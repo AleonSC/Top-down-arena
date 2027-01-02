@@ -11,7 +11,8 @@ Status: **steps 1-2 built** (breach spawns, no protocol change; buyable portals,
 
 ## 1. Breach spawns
 
-**Since Jan 2 2027 a wave has only one breach** (`Breaches.Count`, owner), however big the map: where this says several, read one.
+**Since Jan 2 2027 a wave has only one breach** (`Breaches.Count`, owner), however big the map: where this says several, read one. Its 3x enemies
+(`Breaches.Flood`) keep to the usual alive cap (it was 1.5x that): they come in steadier, and the frame rate holds.
 
 - Enemies spawn at **breaches**: glowing cracks on outer walls (not random spots). A few open each wave, weighted to long outer walls and dead ends.
 - Compact builds and loops have less outer wall, so fewer breaches: the shape you draw decides where fights happen.

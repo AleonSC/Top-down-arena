@@ -32,9 +32,9 @@ namespace Arena
         public static float HoldFor(int count) => Hold * TourScale(count);
         public static float WarnTime(int count) => count <= 0 ? Telegraph : Math.Max(Telegraph, Lead + count * (PanFor(count) + HoldFor(count)) + Back);
 
-        /// A breach wave brings Flood times the wave's enemies (bosses not), with room for half as many again alive at once.
+        /// A breach wave brings Flood times the wave's enemies (bosses not), no more of them alive at once than on any other wave (owner Jan 2
+        /// 2027: it was half as many again, and a frame with 80 enemies took twice as long to draw).
         public const int Flood = 3;
-        public const float AliveScale = 1.5f;
 
         /// A breach wave is a rare event (they reveal rooms, so often would clutter the map): wave 3, then every 4th
         /// after it. Every other regular wave enemies come in at a random spot at least Rooms.SpawnClear from every player.

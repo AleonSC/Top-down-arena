@@ -122,8 +122,6 @@ namespace Arena
                 timedTotal = left;  // (something added to the queue mid-wave)
             int spawned = timedTotal - left;
             int cap = (int)Math.Ceiling(TimedWaves.AliveCap(Wave) * ExpansionScale * PartyAliveScale);  // (an Expanding map holds a bigger crowd: ExpansionGame.cs)
-            if (BreachesOn)
-                cap = (int)(cap * Breaches.AliveScale);
             float x = timedClock / TimedWaves.WindowFor(Wave);
             TickFronts(x);  // a surge's attack fronts (SpawnRules.cs)
             int due = (int)Math.Ceiling(TimedWaves.Share(x) * timedTotal);
