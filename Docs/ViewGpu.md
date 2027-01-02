@@ -108,6 +108,8 @@ One falling down a pit (`MsKept.Hole`, drawn between `PvFallBegin` and `PvFallEn
 after the pose in `_GmPose`, the same slot of `GmPlace` says where (2 and up), and the shader's `Pit` looks along each pixel's way from the eye; `PvCutKept` for the way without it.
 Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks (only without its model, `MysteryVault.cs`), weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
 
+**Colours of a solid part are fully solid** (alpha 1). One even 5% see-through has the whole figure drawn again with its see-through parts: 6 draw calls, not 2 (the inmate number did that to every Rioter, Thug and Shiv).
+
 **Flicker** (two surfaces in one place, each on top by turns): keep a layer 0.1 or more clear of what it lies on (`grip(..., over=<the pole's radius>)` in `weapon_kit.py`), or give it a
 bias (`on(m, bias)`, `m3Bias`). `Tools/Preview/flicker.sh [Weapon ...]` finds it on every held weapon and its player: a number a pose, and a picture with the fights in magenta.
 

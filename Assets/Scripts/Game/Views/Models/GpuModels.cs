@@ -69,7 +69,7 @@ namespace Arena
         GmTint gmLast;    // what the last colours were made for
         float gmAlpha;    // its opacity (-1: not asked yet)
         bool gmFaded;     // a whole group or material of it is see-through now
-        bool gmSeeEdge;   // a see-through solid of the kit has an edge
+        bool gmSeeEdge, gmOwnEdge;  // a see-through solid of the kit has an edge; any of its solids has
         float gmReach;    // how far its groups and rigs are from its feet, at most
         // and the meshes on the card it is drawn with
         readonly List<BmPart> gmParts = new List<BmPart>();
@@ -139,7 +139,7 @@ namespace Arena
             gmV = gmIxN = gmSeeN = gmSolids = gmGroupN = gmSetN = 0;
             gmLast = default(GmTint);
             gmAlpha = -1f;
-            gmFaded = gmSeeEdge = false;
+            gmFaded = gmSeeEdge = gmOwnEdge = false;
             gmRobeAt = gmWormAt = -1;
             gmReach = 0f;
             gmSees.Clear(); gmParts.Clear(); gmDraws.Clear();
@@ -226,6 +226,7 @@ namespace Arena
             Color own = MsBase(col);
             bool see = GmIsSee(own.a), edge = msFinish == 2 && lit && own.a > 0.8f;
             gmSeeEdge |= see && edge;
+            gmOwnEdge |= edge;
             float gloss = lit ? msGloss : -1f, speck = 0.0025f * mU * mU;
             GmRoom(rings * n * (facet ? 4 : 1), rings * n * 6);
             int first = gmV;
@@ -266,6 +267,7 @@ namespace Arena
             GmRoom(4, 6);
             bool see = GmIsSee(own.a);
             gmSeeEdge |= see && edge;
+            gmOwnEdge |= edge;
             int f = gmV;
             for (int i = 0; i < 4; i++)
                 GmCorner(msP[i], n, own, edge ? msN[i] : Vector3.zero, lit ? msGloss : -1f);
@@ -365,6 +367,7 @@ namespace Arena
         {
             var s = GmShapeOf(p);
             int n = s.V.Length, first = gmV, set = GmColours();
+            gmOwnEdge = true;
             GmRoom(n, s.Solid.Length + s.See.Length);
             Vector3 o = MsW(bmO), x = MsTurn(bmX), y = MsTurn(bmY), z = MsTurn(bmZ);
             float big = mU * bmScale;
@@ -640,6 +643,7 @@ namespace Arena
             k.Draws.Clear();
             k.Draws.AddRange(gmDraws);
             k.Faded = gmFaded;
+            k.OwnEdge = gmOwnEdge;
             k.SeeAny = gmFaded || gmSeeN > 0;
             k.SeeEdge = gmFaded || gmSeeEdge;
             foreach (var d in gmDraws)
@@ -837,6 +841,8 @@ namespace Arena
                 if (solid && d.Mesh.Solid > 0) Graphics.DrawMeshNow(d.Mesh.Mesh, m, 0);
                 if (see && d.Mesh.See > 0) Graphics.DrawMeshNow(d.Mesh.Mesh, m, 1);
             }
+            if ((mode == 1f || mode == 5f) && !k.OwnEdge)
+                return;  // (a glow or two: nothing of them in that pass)
             if (!see && k.Solid > 0) Graphics.DrawMeshNow(k.Card, m, 0);
             if (see && k.See > 0) Graphics.DrawMeshNow(k.Card, m, 1);
         }

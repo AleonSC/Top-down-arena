@@ -421,7 +421,7 @@ namespace Arena
         static readonly Rgba RiotSteel = new Rgba(0.62f, 0.74f, 0.98f);
 
         static readonly Rgba RioterSkin = new Rgba(0.93f, 0.74f, 0.58f), RioterInk = new Rgba(0.13f, 0.1f, 0.12f, 0.95f),
-            RioterChain = new Rgba(0.6f, 0.64f, 0.7f), RioterIron = new Rgba(0.28f, 0.29f, 0.33f), RioterNumber = new Rgba(0.96f, 0.95f, 0.9f, 0.95f);
+            RioterChain = new Rgba(0.6f, 0.64f, 0.7f), RioterIron = new Rgba(0.28f, 0.29f, 0.33f), RioterNumber = new Rgba(0.96f, 0.95f, 0.9f);  // (solid: a part even a little see-through has its whole figure drawn again, Docs/ViewGpu.md)
 
         /// A rioter: a prisoner in an orange jumpsuit, seen from above (the jumpsuit is its role colour `col`). The regular
         /// one is a Brawler (broad shoulders, cuffed fists throwing haymakers in turn); its variant, the Ball and Chain
