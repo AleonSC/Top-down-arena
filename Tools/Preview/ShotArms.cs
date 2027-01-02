@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // ARMCHECK=<WeaponId>[+<WeaponId>...] (GPU=1 VIEW=3d; arms.sh runs it): each weapon played in the real game (standing, Fire held, its Alt, walking), every arm measured against the
 // body it belongs to (Game/Views/Models/HeroArms.cs). A line a weapon and part: the deepest any arm was inside (model units; an arm is 3 thick), how many frames it was more than
-// 1.5 in, the worst frame, and the furthest an elbow jumped in one frame past what its hand did.
+// 1.5 in, the worst frame, the furthest an elbow jumped in one frame past what its hand did, and for melee how many frames the line through what a hand holds (12 back, 24 on) was in the body.
 // ARMSHOW=<from>,<to>,<every>: those frames of the (one) weapon as they go to the graphics card. ARMPART=<rest|fire|alt|walk>: only that part. ARMZOOM (3).
 static partial class Shot {
   /// In the hips' own frame: ahead, to its right, up.
@@ -22,14 +22,15 @@ static partial class Shot {
       me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.Combo = 0; me.FireCd = 0f; me.VgChain = VowguardMotion.DefaultPack;
       var foes = new Dictionary<Enemy, V2>();
       foreach (var at in new[] { new V2(75f, -34f), new V2(80f, 30f), new V2(130f, 0f) }) { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, home + at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = home + at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = home + at; }
-      float worst = 0f, jump = 0f; int deep = 0, seen = 0, worstAt = -1, jumpAt = -1, i = 0; string where = ""; var was = new Vector3[2]; var hand = new Vector3[2]; var last = new[] { -9, -9 }; bool bad = false;
-      ArenaApp.BmArmed = (s, b, sh, elbow, wrist) => {
+      float worst = 0f, jump = 0f; float held = 0f; int deep = 0, cut = 0, seen = 0, worstAt = -1, jumpAt = -1, i = 0; string where = ""; var was = new Vector3[2]; var hand = new Vector3[2]; var last = new[] { -9, -9 }; bool bad = false;
+      ArenaApp.BmArmed = (s, b, sh, elbow, wrist, at, rod) => {
         if (i < 0 || b.At.DistanceTo(me.Disp) > 30f) return;
         seen++; int a = s > 0 ? 1 : 0; float most = 0f; string bit = "";
         for (int k = 2; k <= 20; k++) {  // (the shoulder's own end is in the body)
           float u = k / 10f, r = u < 1f ? 2.6f * (u - 0.2f) / 0.8f : 2.4f; Vector3 way; float d = ArenaApp.HaInside(b, u < 1f ? Vector3.Lerp(sh, elbow, u) : Vector3.Lerp(elbow, wrist, u - 1f), r, out way) - (u < 1f ? 1.5f * (1f - u) : 0f);
           if (d > most) { most = d; bit = (s > 0 ? "right " : "left ") + (u < 0.9f ? "upper arm" : u < 1.2f ? "elbow" : u < 1.8f ? "forearm" : "wrist"); }
         }
+        if (w.Melee) for (int k = -12; k <= 24; k += 2) { Vector3 way; held = Math.Max(held, ArenaApp.HaInside(b, at + rod * k, 0.6f, out way)); }
         if (most > 1.5f) bad = true;
         if (most > worst) { worst = most; worstAt = i; where = bit; }
         if (log) Console.WriteLine("  {0} {1} {2} {3:0.0} {4} sh {5} el {6} wr {7}", part, i, a, most, bit, ArmV(b, sh), ArmV(b, elbow), ArmV(b, wrist));
@@ -44,11 +45,11 @@ static partial class Shot {
         foreach (var k in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[k])) g.Enemies.Remove(k);
         foreach (var e in foes.Keys) { e.Hp = e.MaxHp; e.FireT = 99f; e.Pos += (foes[e] - e.Pos) * 0.06f; } g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
         Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-        set("camZoom", zoom); set("camFocus", me.Disp + new V2(0f, -26f)); set("trauma", 0f); bad = false;
+        set("camZoom", zoom); set("camFocus", me.Disp + new V2(0f, -26f)); set("trauma", 0f); bad = false; held = 0f;
         if (i >= from && i < to && (i - from) % every == 0) GpuRecord(name + "-" + n++.ToString("000"), true, frame); else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
-        GL.Tris.Clear(); GUI.Log.Clear(); if (bad) deep++;
+        GL.Tris.Clear(); GUI.Log.Clear(); if (bad) deep++; if (i >= 0 && held > 1.5f) cut++;
       }
-      Console.WriteLine("{0,-18} {1,-5} in {2,5:0.0} at {3,3} {4,-16} deep {5,3}/{6,-3} jump {7,5:0.0} at {8,3} arms {9}", w.Id, part, worst, worstAt, where, deep, frames, jump, jumpAt, seen); Console.Out.Flush();
+      Console.WriteLine("{0,-18} {1,-5} in {2,5:0.0} at {3,3} {4,-16} deep {5,3}/{6,-3} jump {7,5:0.0} at {8,3} weapon {9,3} arms {10}", w.Id, part, worst, worstAt, where, deep, frames, jump, jumpAt, cut, seen); Console.Out.Flush();
     }
     ArenaApp.BmArmed = null; Environment.Exit(0); return true;
   }

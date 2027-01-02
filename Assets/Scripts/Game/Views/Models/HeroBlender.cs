@@ -337,8 +337,8 @@ namespace Arena
             BmDraw(bmM.Part(group, bmLv), 1f, 0f);
         }
 
-        /// (Tools/Preview/ShotArms.cs: each arm as it is drawn: its side, the body, its shoulder, elbow and wrist.)
-        internal static System.Action<int, WpBody, Vector3, Vector3, Vector3> BmArmed;
+        /// (Tools/Preview/ShotArms.cs: each arm as it is drawn: its side, the body, its shoulder, elbow and wrist, and where its hand is closed round what runs which way.)
+        internal static System.Action<int, WpBody, Vector3, Vector3, Vector3, Vector3, Vector3> BmArmed;
 
         /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod` (or open there: heroOpenR, heroOpenL): `s` 1 its right, -1 its left.
         void BmHeroArm(int s, WpBody b, Vector3 at, Vector3 rod, bool fistOnly = false)
@@ -365,7 +365,7 @@ namespace Arena
             if (!fistOnly)
             {
                 if (BmArmed != null && msGhost == 0)
-                    BmArmed(s, b, sh, joint, wrist);
+                    BmArmed(s, b, sh, joint, wrist, at, rod);
                 Vector3 fold = up * Vector3.Dot(end, up) - end;  // (away from the forearm: the elbow's side)
                 BmPlace(sh, up, fold.sqrMagnitude > 0.01f ? fold.normalized : (bend - up * Vector3.Dot(bend, up)).normalized);
                 if (s < 0)
