@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Blood Ravager's look (Core/BloodRavager.cs; the mockup is the claude.ai artifact "Hemomancer Blood Legs", variant 4
-    /// Ravager). Drawing only, from the replicated Player.RvT / RvLen and FxKind.RavagerLash:
+    /// Blood Ravager's flat look, and the 3D view's without the spider's model or with Visual effects off (the spider: BloodWidowLook.cs; the rules: Core/BloodRavager.cs).
+    /// Drawing only, from the replicated Player.RvT / RvLen and FxKind.RavagerLash:
     ///   - the walk: this screen keeps its own RavagerGait per player, fed the drawn position, so the eight legs step the same
     ///     way everywhere without sending a foot;
     ///   - each leg (DrawRavagerLeg): a thin two-part blood limb from a hip on the body to a planted claw, the knee bent out and
@@ -100,7 +100,7 @@ namespace Arena
                 return s;
             float dt = s.LastT < 0f ? 0f : Mathf.Clamp(t - s.LastT, 0f, 0.05f);
             if (s.LastT < 0f || rvFrame - s.Frame > 2)
-                s.Gait.Started = false;  // (new, or not drawn for a while: the legs burst out of the body again)
+                s.Gait.Reset(p.Disp, p.Aim, p.RvT);  // (new, or not drawn for a while)
             s.LastT = t;
             s.Frame = rvFrame;
             for (int i = 0; i < RavagerGait.Legs; i++)
@@ -165,7 +165,7 @@ namespace Arena
             var j = RavagerJoints(p, g, i);
             if (Ef3D)  // (a jointed leg: off the back, up to the knee, down to its claw)
             {
-                Vector3 hip = EfV(j.Hip, 24f), knee = EfV(j.Knee, 40f + j.Lift * 14f), foot = EfV(j.Foot, 1f + j.Lift * 20f);
+                Vector3 hip = EfV(j.Hip, 24f), knee = EfV(V2.Lerp(j.Hip, j.Foot, 0.4f), 58f + j.Lift * 14f), foot = EfV(j.Foot, 1f + j.Lift * 20f);  // (its knee straight up over it)
                 EfDown();
                 Ellipse(j.Ground, 10f - j.Lift * 3f, 5f - j.Lift * 1.5f, RvShadow);
                 EfUp();
@@ -184,7 +184,7 @@ namespace Arena
                     Vector3 at = Vector3.Lerp(hip, knee, s == 0 ? 0.4f : 0.75f);
                     EfStick(at, at + new Vector3(0f, 0f, 9f) + (knee - hip) * 0.1f, 3f, 0.2f, Game.RvBloodDk, Game.RvBloodHi);
                 }
-                EfBall(j.Knee, knee.z, 4.2f, Game.RvBlood, 10);
+                EfBall(new V2(knee.x, knee.y), knee.z, 4.2f, Game.RvBlood, 10);
                 if (j.Lash != null)  // the streak it leaves
                     EfStick(EfV(j.Lash.Pos, 3f), foot, 0.5f, 3f, Game.RvBloodHi.WithAlpha(0f), Game.RvBloodHi.WithAlpha((1f - Mathf.Clamp01(j.Lash.T / j.Lash.Dur)) * 0.5f));
                 return;
@@ -221,7 +221,7 @@ namespace Arena
         /// WorldRenderer.DrawPlayerAuras: under a player whose legs are out: stains, glow, the reach ring, the back four legs.
         void DrawRavagerUnder(Player p, float t)
         {
-            if (!Game.RavagerOn(p))
+            if (RwUnder(p) || !Game.RavagerOn(p))
                 return;
             var seen = RavagerWalk(p, t);
             if (p.Id == game.MyId)
@@ -246,7 +246,7 @@ namespace Arena
         /// WorldRenderer, after the body: the front four legs and your lash pips.
         void DrawRavagerOver(Player p, float t)
         {
-            if (!Game.RavagerOn(p))
+            if (RwOn || !Game.RavagerOn(p))
                 return;
             var seen = RavagerWalk(p, t);
             for (int i = 0; i < RavagerGait.Legs; i++)
@@ -270,6 +270,8 @@ namespace Arena
         /// WorldRenderer.DrawArenaContents, before anyone's auras: the particles' clock and the stains where feet landed.
         void DrawRavagerStains(float t)
         {
+            if (RwFloor())
+                return;
             TickRavagerBits(t);
             if (fxOn)
                 foreach (var s in rvStains)
@@ -279,7 +281,7 @@ namespace Arena
         /// WorldRenderer, over the arena's contents: the drops off the legs.
         void DrawRavagerDrops()
         {
-            if (fxOn)
+            if (fxOn && !RwOn)
                 foreach (var d in rvDrops)
                     Circle(d.Pos, d.R, Game.RvBloodHi.WithAlpha(Mathf.Min(1f, d.Life * 2f)), 8);
         }

@@ -144,9 +144,9 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Arterial Spray | DPS | effect | - |
 | Blood Boil (ult) | DPS | effect | - |
 | Blood Debt | DPS | effect | - |
-| Blood Ravager (ult) | DPS | built in code | `RavagerLeg` (eight) |
+| Blood Ravager (ult) | DPS | built in code | `BloodWidow` |
 | Blood Ritual (ult) | DPS | built in code | `BloodImp` |
-| Crimson Harvest (ult) | DPS | flat drawing | `HarvestOrb` |
+| Crimson Harvest (ult) | DPS | flat drawing | - (liquid, an effect: `CrimsonHarvestBurst.cs`; `HarvestOrb`, its ball till January 2027, is used by the views other than the 3D one) |
 | Thorn Bloom | DPS | effect | - |
 | Vein Rush | DPS | effect | - |
 

@@ -355,7 +355,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Blood Debt | Dps | 1st, choice 2 | 16 s | - | Kills repay 50% more. | Borrow health to heal on hit, and pay it back with kills. |
 | Vein Rush | Dps | 1st, choice 3 | 6 s | 10% of max health | The trail bursts after 1 s for 20 to everything on it. | Press to draw a line of blood, press again to rush along it untouchable, bleeding enemies on the way. |
 | Crimson Harvest | Dps | ultimate | 65 s | - | Hold 8 s, and 25% more blood. | Rip blood from every enemy into a ball, then throw it as a huge blast. |
-| Blood Ravager | Dps | ultimate | 70 s | - | Lasts 12 s. | Eight blood legs burst out of you for 9 s: run fast and trample, and every click lashes a leg at an enemy nearby. |
+| Blood Ravager | Dps | ultimate | 70 s | - | Lasts 12 s. | Ride a giant spider of blood for 9 s: run fast and trample, and every click drives a leg through an enemy nearby. |
 | Blood Boil | Dps | ultimate | 70 s | - | Up to +90% damage at full boil. | Your health drains for 10 s; the lower it gets, the faster you move and fire and the harder you hit. Press again to end it. |
 | Blood Ritual | Dps | ultimate | 80 s | - | The portal stays open 10 s and pours out 50 imps. | Bleed a pentagram onto the floor that tears open and floods out blood imps to claw and taunt enemies. |
 | Thorn Bloom | Dps | 1st, choice 5 | 8 s | 12% of max health | Tendrils jump 5 times. | Burst blood needles all round that chain between enemies; each needle that hits heals you. |
