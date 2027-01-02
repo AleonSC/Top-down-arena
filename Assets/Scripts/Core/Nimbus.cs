@@ -16,6 +16,19 @@ namespace Arena
     ///     Everyone draws it from one FxKind.NimbusStorm (Pos2.X = the cloud's minion id, Radius = its radius, Dur = its life).
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef NimbusDef() => new WeaponDef
+        {
+            Damage = 16f, FireInterval = 0.6f, Reach = 380f, CompanionCount = 1, BotRange = 300f,
+            Id = WeaponId.Nimbus, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 2, Sound = Sfx.NimbusBolt, Companion = MinionKind.Nimbus,
+            Range = (g, p, w, x) => NimbusReach(p),
+            BotAlt = NimbusBotAlt,
+            Name = "Nimbus",
+            Desc = "Primary Fire: A storm cloud over your cursor: click to call lightning, and its rain heals allies and soaks enemies.\n\nAlternative Fire: The cloud becomes a hurricane that drags enemies in and heals allies.",
+            ExtraDesc = "+1 lightning strike on every click, landing in a ring round the cloud",
+            AreaDesc = "the strike, the rain and the hurricane are 25% wider",
+        };
+
         public const float NimbusLeash = 380f, NimbusRain = 70f, NimbusRainHeal = 8f, NimbusBlast = 40f, NimbusSpread = 45f, StrikeFxTime = 0.4f;
         public const float NimbusStrikeFxTime = 1.5f;  // the Nimbus's own strike effect: the bolt in its first StrikeFxTime, then the scorch fading
         public const float NimbusWetLinger = 1.5f;

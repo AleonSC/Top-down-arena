@@ -53,7 +53,7 @@ namespace Arena
         void TickSoldierElementAlts(float dt)
         {
             TickSupernovas(dt);  // (Supernova.cs)
-            TickLiveRuns(dt);    // (LiveChain.cs)
+            TickLiveRuns(dt);    // (ChainLight.cs)
         }
 
         public float SoldierElementAltCd(WeaponId id) =>

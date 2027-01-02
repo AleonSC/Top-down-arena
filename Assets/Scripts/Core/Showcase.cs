@@ -191,9 +191,9 @@ namespace Arena
             // The bow draws and lets go; everything else just holds the trigger.
             bool firing = !Idle && !demoAbility;  // an ability or ultimate demo shows just that: no trigger, no Alt
             input.Fire = firing && (!Game.ChargeWeapon(me.Weapon.Id) || MathX.Fmod(t, 1.3f) < 1.05f);
-            if (me.Weapon.Id == WeaponId.Revolver)  // single-action: clicked, not held (a click fires, the next cocks it; PistolWhip.cs)
+            if (me.Weapon.Id == WeaponId.Revolver)  // single-action: clicked, not held (a click fires, the next cocks it; Revolver.cs)
                 input.Fire = firing && MathX.Fmod(t, 0.25f) < 0.12f;
-            if (me.Weapon.Id == WeaponId.ChainLight)  // held until the chain is long, then let go so it goes off (LiveChain.cs)
+            if (me.Weapon.Id == WeaponId.ChainLight)  // held until the chain is long, then let go so it goes off (ChainLight.cs)
                 input.Fire = firing && MathX.Fmod(t, 3f) < 2.2f;
             if (me.Weapon.Id == WeaponId.Ofuda)  // the Paper Serpent, through the dummies and back (Ofuda.cs)
             {
@@ -202,7 +202,7 @@ namespace Arena
             }
             if (me.Weapon.Id == WeaponId.ImpCaller)  // thrown one after the other, then held for the snap (ImpCaller.cs)
                 input.Fire = firing && (MathX.Fmod(t, 5f) < 3.2f ? MathX.Fmod(t, 0.6f) < 0.16f : MathX.Fmod(t, 5f) > 3.6f && MathX.Fmod(t, 5f) < 4.15f);
-            if (me.Weapon.Id == WeaponId.SlugBreacher && Game.SlugAway(me))  // clicked as it comes home: batted (ReturnToSender.cs)
+            if (me.Weapon.Id == WeaponId.SlugBreacher && Game.SlugAway(me))  // clicked as it comes home: batted (SlugBreacher.cs)
                 input.Fire = firing && Game.SlugComing(me, 130f);
             if (AltFire)
                 input.Fire = firing && ShowcaseAlt.FiresFirst(me.Weapon.Id, t);  // ALT FIRE: only the Alt, never the trigger (but where the Alt needs it)

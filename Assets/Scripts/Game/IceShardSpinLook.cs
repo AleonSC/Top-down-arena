@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Ice Shards in orbit, and the Shard Spin (Core/IceShardSpin.cs): at rest they circle slowly, rocking; while Alt is held
+    /// Ice Shards in orbit, and the Shard Spin (Core/IceShards.cs): at rest they circle slowly, rocking; while Alt is held
     /// they spin up (`spinLook`: client-side phase and blend, no wire) out to Game.SpinR, turned along their path, each with a
     /// frost streak behind it, over a faint ring of rime that marks what they cut.
     public partial class ArenaApp

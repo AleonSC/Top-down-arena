@@ -5,7 +5,7 @@ using Arena;
 
 static partial class Program
 {
-    /// Ice Shards' Shard Spin (Core/IceShardSpin.cs): held Alt spins the orbit as a contact ring; it hurts and chills what
+    /// Ice Shards' Shard Spin (Core/IceShards.cs): held Alt spins the orbit as a contact ring; it hurts and chills what
     /// touches it, not what stands outside, the shards stay instead of launching, the guest sees it, and letting go ends it.
     static void IceShardSpinTest(float dt)
     {

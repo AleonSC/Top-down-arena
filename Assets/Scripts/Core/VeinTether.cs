@@ -11,6 +11,22 @@ namespace Arena
     /// (BeamOn, BeamEnd); the beats and the burst are FxKind.Heartline. The look: Game/Views/Models/VeinMoves.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef VeinTetherDef() => new WeaponDef
+        {
+            Damage = 3.2f, FireInterval = 0.08f, Reach = 350f, Grow = 0.25f,
+            Id = WeaponId.VeinTether, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2, Sound = Sfx.VeinTetherHum,
+            BotAlt = VeinTetherBotAlt,
+            Range = (g, p, w, x) => p.Def.BodyR + w.Reach * (1f + w.Grow * x) * p.Stats.ShotSpeedMult,
+            Name = "Vein Tether",
+            Desc = "Primary Fire: Heartline, a draining beam that swells with every heartbeat you keep it on the same enemy, then bursts when you move off or let go. Its damage heals you and the nearest ally.\n\nAlternative Fire: Lamprey, a giant lamprey swallows everyone on a line, drinks from them three times, then pours the blood over your most hurt ally, healing everyone there (9 s cooldown).",
+            ExtraDesc = "+25% beam length and +25% damage",
+            AreaDesc = "the beam, its burst and the Lamprey 25% wider",
+        };
+
+        const float VeinThrobEvery = 0.4f;  // its held cue
+        const float VeinSteal = 0.4f, VeinRange = 300f;
+
         public const float VeinBeamHalfWidth = 6f;  // (its length and damage a tick are the weapon's Reach and Damage)
         public const int HlTicks = 5, HlSteps = 3, HlSlack = 2;
         public const float HlStep = 0.25f, HlBurstDmg = 10f, HlBurstR = 62f, HlFxBeatTime = 0.45f, HlFxBurstTime = 1f;
@@ -206,10 +222,10 @@ namespace Arena
 
     public partial class Player
     {
-        public readonly HeartPlay Heart = new HeartPlay();  // host: whom its Vein Tether is in (Heartline.cs)
+        public readonly HeartPlay Heart = new HeartPlay();  // host: whom its Vein Tether is in (VeinTether.cs)
     }
 
-    /// Host: one player's Heartline (Heartline.cs).
+    /// Host: one player's Heartline (VeinTether.cs).
     public class HeartPlay
     {
         public int Foe, Ticks, Steps, Missed;  // whom it's in; beam ticks since the last beat; how far it has swelled; ticks in a row it wasn't on them

@@ -5,7 +5,7 @@ using System.IO;
 namespace Arena
 {
     /// The DPS Ninja's Shuriken, Great Star stance (Docs/GreatStar.md; what the star does now, Ride the Route: Docs/ShurikenRework.md).
-    ///   - The weapon-action key swaps between the skipping stars (StarStance 0, SkipStars.cs) and the Great Star (1).
+    ///   - The weapon-action key swaps between the skipping stars (StarStance 0, Shuriken.cs) and the Great Star (1).
     ///   - In the Great Star stance, holding Fire draws a route of ink from your Ninja through the cursor (your own game: LocalGreatStar, up to
     ///     GreatStarInkMax of ink). Letting go throws the huge star along it and you jump on (Msg.StarThrow carries the points); a click without drawing
     ///     goes straight at the cursor, GreatStarStraight far.

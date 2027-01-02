@@ -20,6 +20,18 @@ namespace Arena
     ///   struck another (WindHit: Pos2 = (id, the move, + WcHitMore: not the first), Radius the way it went): Game/WindClashLook.cs, Game/Views/Models/WindClashMoves.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef WindClashDef() => new WeaponDef
+        {
+            Damage = 18f, FireInterval = 0.34f, Reach = 150f, BotRange = 95f,
+            Id = WeaponId.WindClash, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 3, Sound = Sfx.None,
+            BotAlt = WindClashBotAlt,
+            Name = "Wind Clash",
+            Desc = "Primary Fire: Hold for a chain of four by stance. Gust strikes whoever is within arm's reach, throws them up, then back. Whirl pulls in and spins the crowd round you, then flattens it.\n\nAlternative Fire: Change stance with a move. Tailwind dashes through enemies and leaves them round you, Thunderclap claps them into a stunned knot in front of you (4 s each).",
+            ExtraDesc = "+20% damage and every move 10% bigger",
+            AreaDesc = "every move is 25% bigger",
+        };
+
         public const float WcChainWindow = 0.9f, WcFxTail = 1f, WcAltCd = 4f, WcSwitchGap = 0.25f, WcBaseInterval = 0.34f, WcUnit = 100f;
         public const float WcPullStop = 40f, WcSlide = 0.3f, WindCatchTime = 0.3f;  // Drag Wind leaves them this far out; how long a throw takes to travel
         public const byte WcHitMore = 20;  // WindHit's code: not the first that blow struck

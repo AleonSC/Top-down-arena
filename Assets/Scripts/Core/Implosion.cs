@@ -16,6 +16,21 @@ namespace Arena
     /// (replicated), and FxKind.BloodMoons for the fourth press. The Alt: DeadWeight.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ImplosionDef() => new WeaponDef
+        {
+            Damage = 22f, FireInterval = 0.42f, Reach = 480f,
+            Id = WeaponId.Implosion, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Sound = Sfx.MoonHook,
+            Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult,
+            BotAlt = ImplosionBotAlt,
+            Name = "Implosion",
+            Desc = "Primary Fire: Blood Moons, a chain of four on one enemy: three presses each hook a moon of blood out of it that circles and cuts the enemies round it, and the fourth brings all three down: it implodes, pulling enemies in and blasting them away.\n\nAlternative Fire: Dead Weight: everything in a circle at your cursor floats up, you too, then your fists bring it all crashing down (9 s cooldown).",
+            ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (80% damage)",
+            AreaDesc = "the implosion's blast and Dead Weight's circle reach 25% farther",
+        };
+
+        public const float ImplodeGrab = 26f;  // how near an enemy the click must land (how far away you can click, and the damage, are the weapon's Reach and Damage)
+
         public const int BloodMoonCount = 3;
         public const float BloodMoonHook = 0.14f, BloodMoonHold = 1.5f, BloodMoonDrop = 0.4f;
         public const float BloodMoonCut = 12f / 22f, BloodMoonFall = 18f / 22f, BloodMoonBlast = 90f / 22f, BloodMoonArea = 55f / 22f;  // of the weapon's Damage (a moon hooked: 22)
@@ -244,6 +259,37 @@ namespace Arena
             s.Int(ref p.MoonFoe);  // the enemy its moons are round, how many, the time since the last was pressed for
             s.Byte(ref p.Moons);
             s.Float(ref p.MoonSince);
+        }
+
+        /// The enemy an Implosion would hit: the one nearest `at` whose body is within ImplodeGrab of it, and in
+        /// reach of the player. Screens pass `drawn` to use where enemies are drawn (the target marker).
+        public Enemy ImplodeTarget(Player p, V2 at, bool drawn = false)
+        {
+            float reach = WeaponRange(p);
+            Enemy best = null;
+            float bestGap = ImplodeGrab;
+            foreach (var e in AllFoes(by: p.Id))
+            {
+                if (IsSpawning(e) || e.Hp <= 0f)
+                    continue;
+                V2 pos = drawn ? e.Disp : e.Pos;
+                float gap = pos.DistanceTo(at) - e.Radius;
+                if (gap <= bestGap && pos.DistanceTo(p.Pos) - e.Radius <= reach)
+                {
+                    best = e;
+                    bestGap = gap;
+                }
+            }
+            return best;
+        }
+
+        void HitImplode(Player p, Enemy e, float dmg)
+        {
+            float hit = dmg * HomingCost(p) * NinjaHitMult(p.Id, Defs.ImplodeShot, e);
+            HurtEnemy(e, hit, p.Id);
+            var pseudo = new Bullet { Pos = e.Pos, Vel = (e.Pos - p.Pos).Normalized(), Owner = p.Id, Dmg = hit, Kind = Defs.ImplodeShot };
+            BloodShotHit(pseudo, e, hit);
+            OnBulletHit(pseudo, e);
         }
     }
 

@@ -20,6 +20,18 @@ namespace Arena
     ///   - Alt (Msg.WeaponDash, WeaponAlt.Puppet), the Puppet Flail: BloodBrawlerPuppet.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BloodBrawlerDef() => new WeaponDef
+        {
+            Damage = 15f, FireInterval = 0.22f, Reach = 320f,
+            Id = WeaponId.BloodBrawler, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Sound = Sfx.BrawlerJab,
+            Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult,
+            BotAlt = BloodBrawlerBotAlt,
+            Name = "Blood Brawler",
+            Desc = "Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.\n\nAlternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead.",
+            ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)",
+        };
+
         public const float BfWindow = 0.9f, BfThread = 1.4f, BfGrab = 60f;
         public const float BfShove = 24f, BfPull = 80f, BfEchoMult = 0.5f;
         public const float BfUpAir = 0.6f, BfRiseAir = 0.8f, BfBleed = 0.3f, BfRipHeal = 0.02f;

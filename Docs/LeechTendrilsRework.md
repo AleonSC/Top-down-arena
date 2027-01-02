@@ -1,6 +1,6 @@
 # Leech Tendrils rework
 
-**Status: built. The owner picked `thresh` (Thresher, Fire) and `swallow` (Swallow Whole, Alt)** on the [pick page](https://claude.ai/artifact/Xpyu6z8gNu7QFSAGhZ1pCQ). Rules: `Core/Thresher.cs`, `Core/SwallowWhole.cs`; look: `Game/Views/Models/LeechMoves.cs`; clips of the real thing: `Tools/Preview/leechclip.sh`. The mockups' code is gone (git history has it).
+**Status: built. The owner picked `thresh` (Thresher, Fire) and `swallow` (Swallow Whole, Alt)** on the [pick page](https://claude.ai/artifact/Xpyu6z8gNu7QFSAGhZ1pCQ). Rules: `Core/LeechTendrils.cs`, `Core/SwallowWhole.cs`; look: `Game/Views/Models/LeechMoves.cs`; clips of the real thing: `Tools/Preview/leechclip.sh`. The mockups' code is gone (git history has it).
 
 ## Before
 

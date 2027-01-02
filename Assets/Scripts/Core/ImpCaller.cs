@@ -16,6 +16,19 @@ namespace Arena
     /// in the snapshot, so every screen draws it from there. Look: Game/ImpCallerLook.cs; the body: SummonerMoves.cs.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ImpCallerDef() => new WeaponDef
+        {
+            FireInterval = 0.35f, CompanionCount = 5, BotRange = 380f,
+            Id = WeaponId.ImpCaller, Charge = true, BotAltHold = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 2, Companion = MinionKind.Imp, CompanionRespawn = 1f,
+            BotAlt = ImpCallerBotAlt,
+            Range = (g, p, w, x) => ImpReach * PierceReach(p),
+            Mods = WeaponMods.Say(ModId.Homing, "imps pick an enemy 50% farther from your cursor per stack, and one sent at empty ground turns onto an enemy near it. 5% less damage per stack"),
+            Name = "Imp Caller",
+            Desc = "Primary Fire: Clingers. Tap to throw an imp on an enemy's back: it bites and sends them staggering. Hold to snap your fingers: every clinging imp explodes, harder the more share an enemy.\n\nAlternative Fire: Ring Dance. Hold: your waiting imps dance around you and bat shots away. Let go: each flies at an enemy and explodes.",
+            ExtraDesc = "+1 Imp, and they arrive 50% faster",
+        };
+
         public const int ImpWaiting = 0, ImpThrown = 1, ImpClinging = 2, ImpLit = 3, ImpDancing = 4, ImpFlung = 5, ImpBack = 6;
         public const float ImpReach = 600f, ImpSpeed = 640f, ImpOutMax = 2.5f, ImpThrowGap = 0.15f;  // (ImpThrowGap: s between throws)
         public const float ImpLandDamage = 10f, ImpBiteDps = 12f, ImpBiteEvery = 0.25f, ImpClingTime = 4f, ImpHopRange = 160f, ImpLostRange = 90f;

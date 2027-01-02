@@ -22,6 +22,19 @@ namespace Arena
     /// The fans, the figure and the paper: Game/TwinTessenLook.cs, TwinTessenPose.cs, TwinTessenFxLook.cs.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TwinTessenDef() => new WeaponDef
+        {
+            Damage = 10f, FireInterval = 0.8f, Reach = 168f, BotRange = 130f,
+            Id = WeaponId.TwinTessen, Kit = Kit.Ninja, Role = Role.Healer, Choice = 3, Melee = true,
+            Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area),
+            BotAlt = TwinTessenBotAlt,
+            Name = "Twin Tessen",
+            Desc = "Primary Fire: The Paper Crane, a chain of five: a giant fan opens across everything ahead, silks draw it in close, a lotus throws it up, ten paper cranes come down on it, and a great crane goes through it all. It heals the allies it reaches, and petals fly to the most hurt.\n\nAlternative Fire: Swallow Dance: dash past up to four enemies, untouchable, and back. Your fans shut, and everyone near is cut at once; petals heal the most hurt player for 40 (6 s cooldown).",
+            ExtraDesc = "+15% damage, +2 cranes and +2 petals",
+            AreaDesc = "the Lotus and Swallow Dance reach 25% wider",
+        };
+
         public const float TtWindow = 0.8f, TtFxTail = 1.4f;  // ...; how long a step's effect outlasts it
         public const float TtPetalHeal = 5f, TtPetalRange = 420f, TtPetalFlight = 0.5f, TtBloomTail = 2f, TtCraneHeal = 10f, TtCraneTail = 0.7f;  // TtCraneTail: how long a crane's effect outlasts it
         static readonly float[] TtBrush = { 0f, 10f, 10f, 12f, 0f, 0f };  // what a step heals the allies it reaches, once

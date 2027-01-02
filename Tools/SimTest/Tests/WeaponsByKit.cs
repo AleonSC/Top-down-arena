@@ -294,7 +294,7 @@ static partial class Program
 
         allyAt = new V2(420f, 200f);
 
-        // Railgun (a full charge: RailBeam.cs; the rest is the railgun suite).
+        // Railgun (a full charge: Railgun.cs; the rest is the railgun suite).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Railgun);
         me.BowShotDraw = 1.6f;
         g.Minions.Clear();

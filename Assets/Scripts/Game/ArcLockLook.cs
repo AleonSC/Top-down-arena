@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Arc Lightning's lock-on chain (Core/ArcLock.cs has the rules).
+    /// Arc Lightning's lock-on chain (Core/ArcLightning.cs has the rules).
     ///   Holding: the spark rider (the "Arc Lightning: jumping shock" pick page): no cone on screen; a floating shock jumps to each
     ///     enemy as it's tagged and rides over the newest, growing a pip a stack, a faint trail behind it the release's path.
     ///   Letting go: a cyan bolt jumps hop to hop down the chain (FxKind.ArcLink), white-hot for 0.12 s, then fading over 0.6 s, each

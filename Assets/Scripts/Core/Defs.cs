@@ -169,7 +169,7 @@ namespace Arena
         DancingBlades,
         DefibCannon,
         DoubleBarrel,
-        DragonFangKunai,  // the DPS Ninja's Dragon Fang Kunai (DragonFang.cs): one huge kunai bouncing through enemies, a fire dragon behind it
+        DragonFangKunai,  // the DPS Ninja's Dragon Fang Kunai (DragonFangKunai.cs): one huge kunai bouncing through enemies, a fire dragon behind it
         Earthball,
         EmbolusSpears,  // the Hemomancer DPS's fourth (EmbolusSpears.cs): a blood spear in each hand
         Fireball,
@@ -905,9 +905,9 @@ namespace Arena
             FireballShot = 51, // the Fireball: big, rolling on through enemies and setting them burning
             CrescentShot = 52, // the Eclipse's crescent blade (an enemy kind: 10-19 were all taken)
             // 53, 54: retired (were the Pauser's and the Stitcher's shots)
-            FireflyShot = 55,  // the Sprite Staff's firefly: seeds what it hits, then hops to the nearest enemy that isn't seeded (KitWeapons.cs)
+            FireflyShot = 55,  // the Sprite Staff's firefly: seeds what it hits, then hops to the nearest enemy that isn't seeded (SpriteStaff.cs)
             // 56: retired (was the Deployable Medkit, lobbed)
-            TreantSeed = 57,   // a tiny seed the Treant Rod's Treant flicks at enemies, drawn as a thorn dart (KitWeapons.cs, Game/SeedLook.cs)
+            TreantSeed = 57,   // a tiny seed the Treant Rod's Treant flicks at enemies, drawn as a thorn dart (TreantRod.cs, Game/SeedLook.cs)
             RepulsedShot = 58,   // a shot the Bulwark Barrier held and sent back (BulwarkBarrier.cs; drawn in Game/BulwarkBarrierLook.cs)
             ParryNeedle = 59,  // a perfectly parried shot, sent straight back as a fast white needle (Parry.cs, Game/ParryLook.cs)
             Caltrop = 60,      // a Katana caltrop: thrown, then lying (it hurts and slows what steps on it) (Katana.cs, Game/KatanaLook.cs)
@@ -924,8 +924,8 @@ namespace Arena
             WaterballShot = 71, // the Waterball: rolls on through enemies and soaks them (ElementBalls.cs, Game/ElementBallLook.cs)
             // 73: retired (was the Glyph Stylus's rune bolt; the stylus sends glyph companions now, GlyphStylus.cs)
             SpectralBlade = 74, // a spectral blade: Runic Array's volleys and the shots a Grand Sigil sends back (RunicArray.cs, GrandSigil.cs, Game/ArcanistLook.cs)
-            FocusArrow = 75,   // a Mender's Bow Focus arrow: gold, wrapped in wind, shoves what it passes (BowFocus.cs, Game/BowFocusLook.cs)
-            ScatterArrow = 76, // one of the Mender's Bow's Scatter arrows: small and teal (BowFocus.cs, Game/BowFocusLook.cs)
+            FocusArrow = 75,   // a Mender's Bow Focus arrow: gold, wrapped in wind, shoves what it passes (MendersBow.cs, Game/BowFocusLook.cs)
+            ScatterArrow = 76, // one of the Mender's Bow's Scatter arrows: small and teal (MendersBow.cs, Game/BowFocusLook.cs)
             WaterJet = 77,     // a Water Gun jet: stops on the first enemy and splashes it and those near it wet (ElementGuns.cs, Game/ElementGunLook.cs)
             GaleShot = 78,     // a Gale Gun gust: passes through, slicing (bleed) and slowing (ElementGuns.cs, Game/ElementGunLook.cs)
             TankShell = 79,    // A Literal Tank's shell: bursts on what it hits, or at the cursor (LiteralTank.cs, Game/LiteralTankLook.cs)
@@ -933,22 +933,22 @@ namespace Arena
             RodentShot = 80,   // a Rodent Minigun rodent: a mouse, rat or hamster by its id (Game.RodentOf; RodentMinigun.cs, Game/RodentMinigunLook.cs)
             AstralBolt = 83,   // Astral Projection's bolt, shot from the spirit (AstralProjection.cs)
             HorseArrow = 85,   // an arrow shot out of a Trojan Horse's side slit (TrojanHorse.cs, Game/TrojanHorseLook.cs)
-            DragonFang = 96,   // the Dragon Fang Kunai: one huge kunai bouncing from enemy to enemy (DragonFang.cs, Game/DragonFangLook.cs)
+            DragonFang = 96,   // the Dragon Fang Kunai: one huge kunai bouncing from enemy to enemy (DragonFangKunai.cs, Game/DragonFangLook.cs)
             FoamGlob = 88,     // a Hazard Foam glob: flies over everything and lands as foam (HazardFoam.cs, Game/HazardFoamLook.cs)
             RocketShell = 87,  // a Rocket Drop rocket: bursts on what it touches, a wall, or at the cursor (RocketDrop.cs, Game/RocketDropLook.cs)
             PaperCrane = 89,   // a Hundred Paper Cranes crane homing on an enemy (HundredPaperCranes.cs, Game/HundredPaperCranesLook.cs)
             BallistaBolt = 86, // a Ballista's giant bolt: through everything, knocking what it passes (Ballista.cs, Game/BallistaLook.cs)
             SiegeShell = 90,   // a Siege Cannon shell: bursts on what it hits or where its flight ends, knocking enemies back (SoldierCallings.cs, Game/SoldierCallingsLook.cs)
             SlugRound = 91,    // a Slug Breacher slug: through enemies, stunning and shoving (SoldierCallings.cs)
-            DefibBolt = 92,    // a Defib Cannon shock: stuns enemies, heals allies it passes (SoldierCallings.cs)
-            RailSpikeShot = 93, // a Railspike spike: through everything (SoldierCallings.cs)
-            PodRocket = 94,    // a Rocket Pod rocket: homes in and bursts (SoldierCallings.cs)
+            DefibBolt = 92,    // a Defib Cannon shock: stuns enemies, heals allies it passes (DefibCannon.cs)
+            RailSpikeShot = 93, // a Railspike spike: through everything (Railspike.cs)
+            PodRocket = 94,    // a Rocket Pod rocket: homes in and bursts (RocketPod.cs)
             MinigunRound = 95, // a Shoulder Minigun round (SoldierCallings.cs)
             GrimoireBolt = 97, // the Grimoire's Bolt page: a violet arcane bolt that pierces (Grimoire.cs, Game/RiftGrimoireLook.cs)
             RubberBall = 98,   // a Riot Repeater ball: bounces from enemy to enemy (RiotRepeater.cs, Game/Views/Models/RiotMoves.cs)
             Beanbag = 99,      // the Riot Repeater's Beanbag: throws whoever it hits (RiotRepeater.cs)
             SkipShell = 100,   // a Flak Cannon shell skimming the floor: one stretch between two bursts (FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
-            SkipStar = 101,    // a Shuriken star skipping from enemy to enemy (SkipStars.cs, Game/Views/Models/StarMoves.cs)
+            SkipStar = 101,    // a Shuriken star skipping from enemy to enemy (Shuriken.cs, Game/Views/Models/StarMoves.cs)
             SkipStarTwin = 102,  // ... one of the third throw's two, which fly home
             CaughtShot = 103,  // an enemy bullet the Flak Mount caught, thrown back homing (CatchersMitt.cs, Game/Views/Models/MittMoves.cs)
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)

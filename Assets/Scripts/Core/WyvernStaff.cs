@@ -20,6 +20,21 @@ namespace Arena
     ///   Stormwing (Rare card): +25% gale shove and slow, and the slam is 25 px wider.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef WyvernStaffDef() => new WeaponDef
+        {
+            Damage = 78f, FireInterval = 0.1f, CompanionCount = 1, BotRange = 300f,
+            Id = WeaponId.WyvernStaff, Kit = Kit.Summoner, Role = Role.Tank, Choice = 3, Companion = MinionKind.Wyvern, Sound = Sfx.WyvernRoar,
+            Range = (g, p, w, x) => BreathReach,
+            BotAlt = WyvernStaffBotAlt,
+            Name = "Wyvern Staff",
+            Desc = "Primary Fire: A Wyvern slows and shoves enemies under it; hold to make it breathe fire.\n\nAlternative Fire: Wyrm Slam: a stunning dive.",
+            ExtraDesc = "+25% breath damage, and a 10% bigger gale and slam",
+            AreaDesc = "the gale and the slam are 15% wider",
+        };
+
+        const float WyvernBreathEvery = 0.5f;  // the spell weapons' held cues
+
         public const float WyvGaleR = 95f, WyvGaleShove = 34f, WyvGaleSlow = 0.7f, WyvGaleBossSlow = 0.85f, WyvGaleShotSlow = 0.7f;
         public const float CinderMax = 100f, CinderRegen = 6f, CinderPerFoe = 1.5f, CinderDrain = 30f, CinderMin = 15f;
         public const float BreathReach = 420f, BreathStand = 120f, BreathWidth = 26f, BreathTick = 0.1f, BreathBurnTime = 2f, BreathBurnDps = 4f;

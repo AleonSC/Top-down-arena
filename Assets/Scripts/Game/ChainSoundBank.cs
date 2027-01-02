@@ -1,6 +1,6 @@
 namespace Arena
 {
-    /// Chain Light's sounds (cues raised in Core/LiveChain.cs and Core/ChainWheel.cs): bright links rattling out, a ping as each one locks on, a humming
+    /// Chain Light's sounds (cues raised in Core/ChainLight.cs and Core/ChainWheel.cs): bright links rattling out, a ping as each one locks on, a humming
     /// crackle while it burns, a rising zip as the light runs down it and a crack at every link; the Chain Wheel's three whooshes and its crack. All on the
     /// Weapons volume (the Categories() table in SoundBank.cs).
     public partial class SoundBank

@@ -97,8 +97,8 @@ static partial class Program
                 foreach (var fx in client.Game.Effects)
                 {
                     bolt |= fx.Kind == FxKind.Bolt;
-                    live |= fx.Kind == FxKind.LiveLink;  // a link of Chain Light's (LiveChain.cs)
-                    link |= fx.Kind == FxKind.ArcLink && fx.Radius >= 0f;  // a hop of Arc Lightning's chain (ArcLock.cs)
+                    live |= fx.Kind == FxKind.LiveLink;  // a link of Chain Light's (ChainLight.cs)
+                    link |= fx.Kind == FxKind.ArcLink && fx.Radius >= 0f;  // a hop of Arc Lightning's chain (ArcLightning.cs)
                     wave |= fx.Kind == FxKind.Tsunami;
                     boltShot |= fx.Kind == FxKind.HammerFly;  // the Storm Hammer thrown
                     club |= fx.Kind == FxKind.BoneSwing;  // a Bone Guard combo step (its skeletons come only from hits)

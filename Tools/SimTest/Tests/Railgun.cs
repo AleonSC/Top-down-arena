@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Soldier DPS's Railgun (RailBeam.cs): hold to charge a ricochet beam, Alt dumps the heat as a cone of fire.
+// The Soldier DPS's Railgun (Railgun.cs): hold to charge a ricochet beam, Alt dumps the heat as a cone of fire.
 static partial class Program
 {
     /// A tap is weak and thin, a full charge five times harder and wider and passes everything, a perfect release harder

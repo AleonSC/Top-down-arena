@@ -19,6 +19,24 @@ namespace Arena
     ///     another (FxKind.HammerSwingHit): Game/Views/Models/HammerMoves.cs draws them.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef WarhammerDef() => new WeaponDef
+        {
+            Damage = 60f, FireInterval = 0.52f, Reach = 110f, Grow = 75f,
+            Id = WeaponId.Warhammer, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Melee = true,
+            Range = WarhammerRange,
+            BotAlt = WarhammerBotAlt,
+            Name = "Warhammer",
+            Desc = "Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.\n\nAlternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown).",
+            ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage. The swings reach 20 px further and hit 10% harder",
+        };
+
+        // The Warhammer's Slam: a circle in front of you.
+        public const float HammerRadius = 80f;
+        /// The Warhammer's blast colour: it also marks the blast as the hammer's, so the screen's melee look (MeleeLooks.cs),
+        /// which draws the whole slam itself, can leave it out.
+        public static readonly Rgba HammerBoomColor = new Rgba(0.85f, 0.8f, 0.7f);
+
         // The steps: Sweep, Upswing, Slam, and the bat (s, px, degrees)
         public static readonly float[] HamNext = { 0.44f, 0.4f, 0.92f, 0.88f };       // before the next press counts (at the base fire rate)
         public static readonly float[] HamHitAt = { 0.28f, 0.24f, 0.35f, HamBatWind };  // into the step its blow lands
@@ -311,5 +329,11 @@ namespace Arena
 
         /// The reach the bots and tests use for the Warhammer: the swings', which the Slam's far rim just passes.
         static float WarhammerRange(Game g, Player p, WeaponDef w, int extra) => HamReach(p, extra);
+
+        /// How far in front of you the Warhammer's circle is centred, for a weapon reach (Reach upgrades push it out and, through the radius, widen it).
+        public static float HammerCentre(float reach) => 0.53f * reach;
+
+        /// The Warhammer's slam radius for this player: Reach upgrades widen it, and Quake Hammer.
+        public static float HammerR(Player p) => HammerRadius * MeleeReach(p, p.Weapon.Reach) / p.Weapon.Reach * p.Stats.HammerAreaMult;
     }
 }

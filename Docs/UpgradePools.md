@@ -204,7 +204,7 @@ Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (wid
 the Bo Staff's stance changes' push and both finishers (`PlayBo`, `BoStaff.cs`), `Game.FumaThrowFar` (the Fuma's throws) and
 `Game.FumaR` (the Orbit circle, Reversal ring and its look in `FumaLook.cs`), `DoseAlly` / `PoisonHit`
 (`DoseMultOf`), the Spirit Fan's reach (`FanReachOf`, `GreatFanReachOf`) and healing (`FanHeals`), `BurstWard` (radius, heal reach, heal), the Shuriken's skips
-(`SkipStars.cs`), the Momentum Burst's push and the tossed caltrops' life, `ShadowKunaiLanded` and `NinjaHitMult`
+(`Shuriken.cs`), the Momentum Burst's push and the tossed caltrops' life, `ShadowKunaiLanded` and `NinjaHitMult`
 (`Player.BlinkBoost`, set by the blink and spent with the ambush). Test: suite `abilitycards`, its Ninja checks.
 
 ### Step 9: Hemomancer weapon cards (built, protocol 316)

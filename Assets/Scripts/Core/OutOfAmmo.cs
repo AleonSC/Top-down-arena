@@ -32,6 +32,19 @@ namespace Arena
 
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef OutOfAmmoDef() => new WeaponDef
+        {
+            Damage = 12f, FireInterval = 0.5f, Reach = 80f,
+            Id = WeaponId.OutOfAmmo, Kit = Kit.Soldier, Role = Role.Dps, Choice = 5, Variant = true, Sound = Sfx.SwingLight,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => { if (p.AmmoMove == 0) g.AmmoStart(p); },
+            Range = (g, p, w, x) => p.Def.BodyR + AmmoReach,
+            BotAlt = OutOfAmmoBotAlt,
+            Name = "Out of Ammo",
+            Desc = "Primary Fire: Cut, pin an enemy between your empty rifles, carve it and kick it into the rest. Each rifle swats bullets by itself.\n\nAlternative Fire: Spin through them, swatting every bullet, and throw them out.",
+            ExtraDesc = "+50% damage on every strike and spin tick",
+        };
+
         public const float AmmoReach = 78f, AmmoChainGap = 0.5f, AmmoHoldOut = 30f, AmmoHoldEase = 0.12f;  // (AmmoHoldOut: from you to the near side of who's held)
         public const float AmmoKickFar = 170f, AmmoKickTime = 0.36f, AmmoKickAir = 0.45f, AmmoKickStun = 0.5f;
         public const float AmmoBowlMult = 0.5f, AmmoBowlKnock = 55f, AmmoBowlAir = 0.35f;  // whoever the kicked one runs into: x the Boot's damage

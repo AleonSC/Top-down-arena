@@ -13,6 +13,20 @@ namespace Arena
     /// FxKind.FanDownburst where the last two land, and FxKind.FanHit on whoever is hit (Game/Views/Models/FanMoves.cs). The Alt, the Great Fan: GreatFan.cs.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef SpiritFanDef() => new WeaponDef
+        {
+            Damage = 18f, FireInterval = FanBaseInterval, Reach = 250f, BotRange = 150f,
+            Id = WeaponId.SpiritFan, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Sound = Sfx.FanDraw,
+            Range = (g, p, w, x) => FanReachOf(p),
+            BotAlt = SpiritFanBotAlt,
+            Name = "Spirit Fan",
+            Desc = "Primary Fire: Updraft, a chain of three: draw every enemy ahead of you into one clump, throw it up in a whirlwind, then leap and bring the fan down on it, a blast that heals allies in it.\n\nAlternative Fire: Great Fan: your fan grows huge and sweeps everything in front of you: enemies are thrown back, their bullets turn into your own darts, and allies heal 10 (8 s cooldown).",
+            ExtraDesc = "+15% damage and healing",
+            AreaDesc = "the whirlwind and the Downburst 25% bigger",
+            BarrageDesc = "+15% damage and healing per stack",
+        };
+
         public const int FanDraw = 0, FanLift = 1, FanBurst = 2, FanSteps = 3, FanBroken = 3;  // the chain; a FanStep's step: FanBroken takes the last one back (a parry)
         public static readonly float[] FanGap = { 0.52f, 0.6f, 0.63f };  // s from each swing to the next
         static readonly float[] FanBusy = { 0.4f, 0.2f, 0.32f };         // ...and the least it can be, however fast you swing

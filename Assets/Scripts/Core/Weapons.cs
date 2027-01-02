@@ -34,57 +34,6 @@ namespace Arena
             firingWeapon = false;
         }
 
-        /// Riot Repeater: each rubber ball that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
-        /// that on bosses); it fades by SuppressFade a second. Shown from SuppressShown.
-        public const float SuppressPerHit = 0.25f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;
-
-        void SuppressHit(Bullet b, Enemy e)
-        {
-            if (b.Struck != null)
-                b.Struck.Add(e.Id);  // (it doesn't bounce back to it: RubberBounce)
-            if (b.Suppressive)
-                e.Suppress = Math.Min(e.Def.IsBoss ? SuppressMax * 0.5f : SuppressMax, e.Suppress + SuppressPerHit * (Players.ContainsKey(b.Owner) ? Players[b.Owner].Stats.SuppressMult : 1f));  // (Crowd Control: faster)
-        }
-
-        /// Twin Rifle (TwinRifle.cs; TwinAuto.cs): TwinBarrelGap is the total width of the barrels (however many), TwinCopySpan the same for
-        /// a Barrage copy. The Twin Rifle Auto's locked rounds are crossfire: a hit within TwinCrossZone of where they meet does TwinCrossMult.
-        public const float TwinCopySpan = 20f;
-        /// How far past your edge the Twin Rifle's muzzles are: the guns are held out wide (Spread arms,
-        /// Docs/Mockups/twin-rifle-firing.html) and the rounds start at the drawn muzzles. Against a wall they start at your edge.
-        public const float TwinMuzzleOut = 22f;
-        public const float TwinBarrelGap = 60f, TwinCrossMin = 120f, TwinCrossZone = 45f, TwinCrossMult = 1.5f;
-        /// Your cursor's distance, from TwinCrossMin to the rounds' full range.
-        public float TwinCrossDistance(Player p) => Math.Max(TwinCrossMin, Math.Min(p.Weapon.Speed * p.Weapon.Life * p.Stats.ShotSpeedMult, p.AimAt.DistanceTo(p.Pos)));
-
-        float CrossfireMult(Bullet b, Enemy e)
-        {
-            Player p;
-            if (!b.Crossfire)
-                return 1f;
-            Players.TryGetValue(b.Owner, out p);
-            return e.Pos.WithinReach(b.Cross, CrossZone(p) + e.Radius) ? TwinCrossMult + (p != null ? p.Stats.CrossBonus : 0f) : 1f;  // (Kill Zone: wider, harder)
-        }
-
-        /// The Twin Rifle Auto's crossfire zone for this player (Kill Zone widens it).
-        public static float CrossZone(Player p) => TwinCrossZone * (p != null ? p.Stats.CrossZoneMult : 1f);
-
-        /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
-        public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 4f;
-
-        float PointBlankMult(Bullet b, Enemy e)
-        {
-            Player p;
-            if (!b.PointBlank || !Players.TryGetValue(b.Owner, out p))
-                return 1f;
-            if (b.Slam)
-                ScatterSlam(p, b, e);  // Slamfire's sixth blast (Scattergun.cs)
-            if (p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
-                return 1f;
-            if (!b.Slam)
-                PushFoeFrom(e, p.Pos, ScatterShove * p.Stats.ScatterShoveMult, b.Vel.Normalized());  // slides (Knock.cs)
-            return ScatterPointBlank;
-        }
-
         readonly List<int> flakScratch = new List<int>();  // (PopShots)
 
         /// A flak airburst: the Flak Mount's Return Fire (SoldierCallings.cs) and the Land Mine (Gadgets.cs). The Flak Cannon's own: FlakBlow (FlakCannon.cs).
@@ -156,24 +105,13 @@ namespace Arena
         public int ExtraShots(Player p) => p.Stats.ExtraShots
             + (p.OverdriveT > 0f && Mastered(p, AbilityId.Overdrive) ? 1 : 0);
 
-        // --- Revolver (the Healer's Pistol): a single-action gun ------------------------------------------------------
-
-        public const float RevCock = 0.15f;     // a click after a shot pulls the hammer back over this long...
-        public const float RevShotRecover = 0.08f;  // ...and a shot holds the gun this long before the next click counts
-        const float RevBotClick = 0.25f;        // a bot holding Fire clicks this often (four clicks a second: two shots)
-
-        /// How long the hammer takes to come back (fire-rate upgrades and Hot Lead shorten it).
-        public float RevCockTime(Player p) => RevCock / FireRate(p) * p.Stats.RevolverCockMult;
-
         // --- Mender's Bow: hold to draw, release to fire ----------------------------------
 
         public const float BowMinDraw = 0.15f;   // a quick tap still looses a weak arrow (drawn this far)
-        public const float BowFullDraw = 0.9f;   // a full draw (fire-rate upgrades shorten it)
-        public const float BowPerfectWindow = 0.25f;  // the Railgun: let go this soon after full draw for a perfect shot (the bow has the Focus bar: BowFocus.cs)
         public const float BowRecover = 0.25f;   // after a shot, the next draw starts this much later
         public const float BowDrawSlow = 0.85f;  // move speed while drawing
 
-        public float BowFull(Player p) => p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? ArcTagGap(p) * ArcTagMax(p) + 0.05f  // Arc Lightning: every tag in (ArcLock.cs)
+        public float BowFull(Player p) => p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? ArcTagGap(p) * ArcTagMax(p) + 0.05f  // Arc Lightning: every tag in (ArcLightning.cs)
             : p.Weapon != null && IsBall(p.Weapon.Id) ? BallFullDraw / FireRate(p)  // the Fireball and its variants (BallCharge.cs)
             : p.Weapon != null && p.Weapon.Id == WeaponId.WolfWhistle ? WhistleFull(p)  // (every mark out: WolfWhistle.cs)
             : p.Weapon != null && p.Weapon.Id == WeaponId.ImpCaller ? ImpSnapHold / FireRate(p)  // (the finger snap: ImpCaller.cs)
@@ -189,7 +127,6 @@ namespace Arena
         static float BowRecoverOf(Player p) => IsBall(p.Weapon.Id) ? BallRecover : p.Weapon.Id == WeaponId.ImpCaller ? ImpThrowGap : p.Weapon.Id == WeaponId.WolfWhistle ? WhistleRest : BowRecover;
 
         public bool BowPerfect(Player p, float draw) => draw >= BowFull(p) && draw <= BowFull(p) + BowPerfectWindow;
-
 
         /// The host fires a bow shot when the shooter's release arrives (with how long they drew).
         void TickBow(Player p)
@@ -230,7 +167,7 @@ namespace Arena
             }
             else if (bowDraw >= 0f && !(IsBall(me.Weapon.Id) && bowCd > 0f))  // a ball weapon's tap let go too soon fires when it's ready (BallCharge.cs)
             {
-                bowFocusOut = BowInZone(me, bowDraw);  // let go in the Focus bar's zone: a Focus shot (BowFocus.cs)
+                bowFocusOut = BowInZone(me, bowDraw);  // let go in the Focus bar's zone: a Focus shot (MendersBow.cs)
                 NoteBowRelease(me, bowDraw);
                 ChargeReleases++;  // (the charge camera, Game/ChargeCameraFx.cs)
                 ChargeLastWeapon = me.Weapon.Id;
@@ -241,49 +178,6 @@ namespace Arena
             }
             me.DrawT = Math.Max(0f, bowDraw);
             return release;
-        }
-
-        /// The Revolver's trigger. Every click alternates between firing (a hard, perfectly aimed round) and pulling the hammer
-        /// back (RevCock), so it shoots as fast as you click; a click that comes while the gun is busy is kept and used the
-        /// moment it can be. Holding Fire loads Fan the Hammer (PistolWhip.cs). A bot holding Fire clicks every RevBotClick.
-        void RevolverTrigger(Player p, float dt)
-        {
-            bool pressed = p.Firing && !p.WasFiring;
-            p.WasFiring = p.Firing;
-            if (p.IsBot)
-            {
-                p.RevBotClick -= dt;
-                pressed = p.Firing && p.RevBotClick <= 0f;
-                if (pressed)
-                    p.RevBotClick = RevBotClick;
-            }
-            if (p.RevCockT > 0f)
-            {
-                p.RevCockT -= dt;
-                if (p.RevCockT <= 0f)
-                {
-                    p.RevCockT = 0f;
-                    p.RevCocked = true;
-                }
-            }
-            p.TapQueued |= pressed;
-            RevFanTick(p, dt);  // the hold that loads Fan the Hammer, and the fan (PistolWhip.cs)
-            if (!p.TapQueued || p.FireCd > 0f || p.RevCockT > 0f || p.RevStep == RevFan || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
-                return;
-            if (p.ParryActive)
-            {
-                p.TapQueued = false;  // (can't shoot behind the shield)
-                return;
-            }
-            p.TapQueued = false;
-            if (p.RevCocked)
-            {
-                p.RevCocked = false;
-                p.FireCd = RevShotRecover / FireRate(p);
-                FirePlayer(p);
-            }
-            else
-                p.RevCockT = RevCockTime(p);
         }
 
         /// One shot of the player's weapon, upgraded by `extra` extra projectiles: the weapon's own WeaponDef.Fire, or else its
@@ -304,43 +198,6 @@ namespace Arena
         {
             var w = p.Weapon;
             SpawnBullet(Defs.DpsShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-        }
-
-        /// The Revolver's Fire: one hard, perfectly accurate round; each extra projectile lets it go through one more enemy.
-        void FireRevolver(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            var rb = SpawnBullet(Defs.HealerShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * (1f + p.Stats.RevolverShotBonus) * dmg, p.Id);  // (Hot Lead: harder)
-            rb.Radius = 6f * p.Stats.ShotSizeMult;  // Magnum Rounds
-            rb.Pierce += extra;
-        }
-
-        /// The Mender's Bow's Fire: draw and release. The longer the draw, the harder, faster and farther the arrow. Let go in
-        /// the Focus bar's zone and the first arrow is a Focus arrow instead (BowFocus.cs).
-        void FireMendersBow(Player p, float aim, V2 muzzle, float dmg, int extra)
-        {
-            float c = BowCharge(p, p.BowShotDraw);
-            bool focus = p.BowShotFocus && c >= 1f;
-            float baseDmg = MathX.Lerp(8f, 40f, c), speed = MathX.Lerp(450f, 950f, c), reach = MathX.Lerp(500f, 900f, c);
-            float heal = MathX.Lerp(5f, 20f, c);
-            // A full draw also looses an extra arrow (half damage) per extra projectile, in a tight fan.
-            int arrows = c >= 1f ? 1 + extra : 1;
-            for (int k = 0; k < arrows; k++)
-            {
-                float a = aim + (k == 0 ? 0f : (k % 2 == 1 ? 1f : -1f) * 0.07f * ((k + 1) / 2));
-                if (k == 0 && focus)
-                {
-                    FocusArrow(p, muzzle, a, dmg);
-                    continue;
-                }
-                float d = baseDmg * (k == 0 ? 1f : 0.5f);
-                var b = SpawnBullet(Defs.ArrowShot, muzzle, V2.FromAngle(a) * speed, 0f, reach / speed, d * dmg, p.Id);
-                b.HealAlly = heal * (k == 0 ? 1f : 0.5f) * 9f / d;  // HealAllyHit scales it by Dmg / 9 (so damage upgrades heal more too)
-                b.Pierce += (c >= 1f ? 2 : c >= 0.5f ? 1 : 0) + p.Stats.BowPierceBonus;  // (Steady Draw: one more)
-                b.Bolts = c >= 0.5f;  // a drawn arrow pierces: Ricochet flings bounce bolts off it
-            }
-            if (focus)
-                BroadcastFx(FxKind.Spark, muzzle, new Rgba(1f, 0.85f, 0.35f), 26f, 0.3f, Sfx.Pick);
         }
 
         /// How far the player's weapon reaches from their centre right now: its WeaponDef.Range, or a swing's reach, or a
@@ -376,8 +233,6 @@ namespace Arena
             b.FragSplash = splash;
             b.FragSideways = sideways;
         }
-
-        const float TwinRifleSpread = 2f * MathX.Pi / 180f;
 
         bool firingWeapon;  // set while a player's weapon fires, to tag gun shots for accuracy
     }

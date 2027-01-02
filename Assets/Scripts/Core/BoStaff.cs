@@ -16,6 +16,18 @@ namespace Arena
     /// change into that stance), drawn from its age (Game/BoStaffLook.cs, BoStaffPose.cs, BoStaffFxLook.cs).
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BoStaffDef() => new WeaponDef
+        {
+            Damage = 16f, FireInterval = 0.47f, Reach = 122f, Grow = 20f,
+            Id = WeaponId.BoStaff, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Melee = true,
+            Range = (g, p, w, x) => MeleeReach(p, BoRangeOf(p) + w.Grow * x),
+            BotAlt = BoStaffBotAlt,
+            Name = "Bo Staff",
+            Desc = "Primary Fire: A staff with two four-step combo stances: quick strikes all round you, or long heavy ones down a line.\n\nAlternative Fire: Switch stance with a strike: swing round the planted staff with both feet, or run them back behind it (5 s cooldown each way; in between, it only switches).",
+            ExtraDesc = "+20 px reach and +15% damage on every move",
+        };
+
         public const float BoSwitchCd = 0.3f, BoChangeCd = 5f;  // until the key switches again; the Pole Kick's cooldown, and the Floodgate's own
         public const float BoExtraDmg = 0.15f;  // each extra projectile (upgrade): +15% damage on every move, on top of the weapon's Grow in reach
         const float BoPullReach = 190f, BoPullSpeed = 72f, BoPullEase = 8.3f, BoPullTurn = 0.055f;  // the Whirlpool: who it draws, px/s, and faster the farther out; the turn round you it gives them

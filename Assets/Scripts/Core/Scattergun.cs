@@ -15,6 +15,21 @@ namespace Arena
     /// Game/Views/Models/ScatterMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ScattergunDef() => new WeaponDef
+        {
+            Damage = 4.5f, FireInterval = 0.45f, Speed = 520f, Life = 0.5f, BotRange = 210f,
+            Id = WeaponId.Scattergun, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Sound = Sfx.ShotShotgun,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra),
+            BotAlt = ScattergunBotAlt,
+            Name = "Scattergun",
+            Desc = "Primary Fire: Slamfire. Hold it: each blast comes sooner than the last, and the sixth throws them back. Brutal up close.\n\nAlternative Fire: Skeet. Toss up a shock grenade and shoot it over their heads: lightning stuns everyone under it.",
+            ExtraDesc = "+2 pellets (the sixth blast +4) and a 15% tighter cone",
+        };
+
+        /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
+        public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 4f;
+
         public const int ScatBlasts = 6;
         public static readonly float[] ScatGap = { 0.38f, 0.32f, 0.25f, 0.2f, 0.42f, 1.13f };  // s after each blast until the next (after the sixth: the reload)
         public static readonly float[] ScatLoadAt = { 0.61f, 0.33f };  // s before the reload is done: a shell goes in
@@ -173,6 +188,20 @@ namespace Arena
             s.Byte(ref p.ScatCharge);
             s.Byte(ref p.ScatBlast);    // Slamfire
             s.Byte(ref p.ScatSeq);
+        }
+
+        float PointBlankMult(Bullet b, Enemy e)
+        {
+            Player p;
+            if (!b.PointBlank || !Players.TryGetValue(b.Owner, out p))
+                return 1f;
+            if (b.Slam)
+                ScatterSlam(p, b, e);  // Slamfire's sixth blast (Scattergun.cs)
+            if (p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
+                return 1f;
+            if (!b.Slam)
+                PushFoeFrom(e, p.Pos, ScatterShove * p.Stats.ScatterShoveMult, b.Vel.Normalized());  // slides (Knock.cs)
+            return ScatterPointBlank;
         }
     }
 }

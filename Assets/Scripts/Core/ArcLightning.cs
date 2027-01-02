@@ -17,8 +17,25 @@ namespace Arena
     ///     Homing Rounds widen the cone; Velocity and Piercing Rounds stretch it.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ArcLightningDef() => new WeaponDef
+        {
+            Damage = 22f, FireInterval = 0.25f, BotRange = 320f,
+            Id = WeaponId.ArcLightning, Charge = true, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 1, Sound = Sfx.SpellZap,
+            Range = (g, p, w, x) => ArcReach(p),
+            BotAlt = ArcLightningBotAlt,
+            Name = "Arc Lightning",
+            Desc = "Primary Fire: Hold to tag up to 10 enemies, let go to chain lightning through them and stun.\n\nAlternative Fire: Three forked bolts at the enemies nearest your cursor.",
+            ExtraDesc = "+25% damage",
+            AreaDesc = "the tagging cone 25% wider",
+            BarrageDesc = "+2 tags a stack (up to 16), and the chain grows with them",
+        };
+
+        /// Arc Lightning (the lock-on chain: ArcLightning.cs): its stun (not bosses) and the damage each extra projectile adds.
+        public const float ArcStun = 0.4f, ArcGrow = 0.25f;
+
         public const float ArcConeHalf = 0.873f, ArcConeMaxHalf = 1.2f, ArcConeReach = 360f, ArcTagEvery = 0.14f, ArcHop = 0.06f, ArcPerTag = 4f;
-        public const float ArcCancel = 0.25f;  // tags left with no draw this long are dropped (ArcStun and ArcGrow: KitWeapons.cs)
+        public const float ArcCancel = 0.25f;  // tags left with no draw this long are dropped
         public const int ArcMaxTags = 10, ArcFanTags = 2, ArcTagCap = 16;
         public const float ForkCd = 1.4f, ForkGap = 0.07f, ForkDamage = 14f, ForkPick = 200f, ForkRange = 560f, ForkBend = 55f;
         public const int ForkBolts = 3;

@@ -335,7 +335,7 @@ namespace Arena
             climbL = mTwinClimb + mNadeClimb0;
         }
 
-        /// The hands for the Twin Rifle Auto (Core/TwinAuto.cs): each gun's grip out at your side, the gun turned to its own heading
+        /// The hands for the Twin Rifle Auto (Core/TwinRifleAuto.cs): each gun's grip out at your side, the gun turned to its own heading
         /// (Player.TwinAimL / TwinAimR, relative to your facing, + toward your right), recoiling back along its barrel and climbing outward.
         /// headR / headL are the headings the model draws each gun at.
         void TwinAutoPose(Player p, ref float rhx, ref float rhy, ref float lhx, ref float lhy, out float headR, out float headL)

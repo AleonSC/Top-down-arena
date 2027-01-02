@@ -98,7 +98,7 @@ static partial class Program
         Console.WriteLine("  siege: prey hurt {0:0}", prey.MaxHp - prey.Hp);
         Check(prey.Hp < prey.MaxHp - 40f, "Siege Cannon shells hurt what they hit");
 
-        // Kickback (Kickback.cs): the barrel swings round and bats who is close, once a shot; a heavy is hurt and stays.
+        // Kickback (SiegeCannon.cs): the barrel swings round and bats who is close, once a shot; a heavy is hurt and stays.
         var near = make(mePos + new V2(-56f, 0f)); var far = make(mePos + new V2(-130f, 0f));
         step(1.3f); float prey0 = prey.Hp; fire = true; step(0.1f); fire = false; step(1f);
         Console.WriteLine("  kickback: behind you {0:0}, out of reach {1:0}, in front {2:0}", near.MaxHp - near.Hp, far.MaxHp - far.Hp, prey0 - prey.Hp);
@@ -131,7 +131,7 @@ static partial class Program
         Check(there.Hp == once, "a second press inside the cooldown does nothing");
         g.Enemies.Remove(there.Id); pinned.Remove(there); aim = mePos + new V2(0f, -200f); step(0.2f);
 
-        // Return to Sender (ReturnToSender.cs): the slug goes from one to the next and home; caught if you do nothing, batted out golden if you click as it comes.
+        // Return to Sender (SlugBreacher.cs): the slug goes from one to the next and home; caught if you do nothing, batted out golden if you click as it comes.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Slug Breacher"));
         typeof(Game).GetMethod("DoSwap", flags).Invoke(g, new object[] { me });
@@ -249,7 +249,7 @@ static partial class Program
         step(0.5f);
         Console.WriteLine("  railspike: prey hurt {0:0}", hp0 - prey.Hp);
         Check(me.Weapon.Id == WeaponId.Railspike && prey.Hp < hp0 - Game.SpikeMax * 0.8f, "a full Railspike charge hits hard");
-        // Nailed Down (NailedDown.cs): spikes stay in who they hit; the Magnet tears them out, drags them, and sends them out again.
+        // Nailed Down (Railspike.cs): spikes stay in who they hit; the Magnet tears them out, drags them, and sends them out again.
         me.Nails.Clear(); g.Enemies.Remove(prey.Id);
         var sn = make(mePos + new V2(220f, 0f)); var past = make(mePos + new V2(300f, 0f)); sn.Speed = 0f; aim = sn.Pos;
         step(1f); me.BowRelease = 3f; step(0.6f); me.BowRelease = 0.2f; step(0.6f);
@@ -264,7 +264,7 @@ static partial class Program
         foreach (var e in new[] { sn, past, inWay }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
         typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
 
-        // Missile Circus (MissileCircus.cs): a salvo splits, a rocket for each; the Alt's come down on every mark, wherever it has gone.
+        // Missile Circus (RocketPod.cs): a salvo splits, a rocket for each; the Alt's come down on every mark, wherever it has gone.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Rocket Pod"));
         if (me.Weapon.Id != WeaponId.RocketPod) typeof(Game).GetMethod("DoSwap", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { me });
@@ -279,7 +279,7 @@ static partial class Program
         foreach (var e in pods) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
         typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
 
-        // Heartbeat (DefibBeat.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.
+        // Heartbeat (DefibCannon.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Defib Cannon"));
         sa = make(mePos + new V2(200f, 0f)); sb = make(mePos + new V2(212f, 0f)); sc3 = make(mePos + new V2(224f, 0f)); aim = mePos + new V2(300f, 0f);
@@ -296,7 +296,7 @@ static partial class Program
         Console.WriteLine("  clear: hurt {0:0}, thrown to {1:0} px, ally +{2:0}, client's clock {3:0.00}", hp0 - close.Hp, close.Pos.DistanceTo(mePos), ally.Hp - before, client.Game.Players[1].CallT);
         Check(!early && hp0 - close.Hp > 45f && close.Pos.DistanceTo(mePos) > 130f && ally.Hp > before + 15f && client.Game.Players[1].CallT > Game.ClearSlam, "CLEAR!: on the slam it hurts and throws out who is close, and heals the ally (the move seen on the client)");
 
-        // Locusts (Locusts.cs): the swarm clings on after you let go; Statue holds them, shatters, and shields the ally.
+        // Locusts (NanoSprayer.cs): the swarm clings on after you let go; Statue holds them, shatters, and shields the ally.
         foreach (var e in new[] { sa, sb, sc3, close }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Nano Sprayer"));

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Arena;
 
-// The Spirit Chalk (Assets/Scripts/Core/Chalk.cs): the crane, the fox and the tiger of Living Drawings, Whale Breach, its cards, a bot, and the loadout preview.
+// The Spirit Chalk (Assets/Scripts/Core/SpiritChalk.cs): the crane, the fox and the tiger of Living Drawings, Whale Breach, its cards, a bot, and the loadout preview.
 static partial class Program
 {
     static void SpiritChalkTest(float dt)

@@ -80,7 +80,7 @@ namespace Arena
                     + "|u 0 0,.07 5,.16 0|c 0 0,.08 -2,.17 13,.34 11,.54 -1|n 0 -6,.08 -10,.17 30,.34 24,.54 -10,.7 -4|w 0 6,.17 0,.54 -8|R 0 -4 7,.17 -8 8|L 0 5 -7,.17 9 -8|B .3 0 -6,.54 0 18|e .1 0,.17 1,.6 .4,.75 0|E .36 0,.54 1,.75 0",
                 Idle = "h 0 14 12 24,.3 14 12 24,.5 15 10 30,.68 15 10 22,.9 15 10 30,1.08 15 10 22,1.5 14 12 24|b 0 2 74,.5 0 84,1.1 0 84,1.5 2 74|c 0 1.5,.5 1,.7 4,.9 1,1.1 4,1.5 1.5|n 0 6,.7 12,.9 5,1.1 12,1.5 6|B .5 0 0,.7 0 -10,.9 0 0,1.1 0 -10,1.4 0 0|e .6 0,.7 .8,.86 0,1.1 .8,1.4 0",
             },
-            // Spirit Chalk: a brush as long as an arm. A drawing flicked onto the floor and called up off it, a clip for each (Core/Chalk.cs).
+            // Spirit Chalk: a brush as long as an arm. A drawing flicked onto the floor and called up off it, a clip for each (Core/SpiritChalk.cs).
             [WeaponId.SpiritChalk] = new SmKit
             {
                 Glow = new Rgba(0.72f, 0.92f, 1f), Head = 21f, Grip = -7f,

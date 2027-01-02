@@ -35,7 +35,7 @@ namespace Arena
         public float Bleed;           // each hit bleeds for this much of its damage per second (Bear Totem)
         public float ClawSide;        // != 0: a bear-claw swipe, drawn as claw marks raking this way (+1 / -1)
         public bool LaunchAgain;      // throws up even what's in the air or only just down (the Bear Totem's Bear Rush)
-        public bool Drive;            // shoves what it hits straight along its aim, not away from you (the Bear Totem's Bear Rush; BearClaws.cs)
+        public bool Drive;            // shoves what it hits straight along its aim, not away from you (the Bear Totem's Bear Rush; BearTotem.cs)
         public int FromMinion;        // lands from this minion of yours, wherever it is by then, not from you (the Bear's part in a Maul or a Bear Rush)
         public byte Lash;             // a Blood Lash hit (its LashMove; BloodLash.cs): its marks, and the parry takes back one still winding up
         public int LashPress;         // ... the press it's from: one counts as a hit, however many of its lashes land
@@ -79,17 +79,6 @@ namespace Arena
     public partial class Game
     {
         readonly List<Swing> pendingSwings = new List<Swing>();
-
-        public const float RootHalfWidth = 22f, RootHeal = 10f;  // the Treant Rod's root (TreantRod.cs)
-        // The Warhammer's Slam: a circle in front of you.
-        public const float HammerRadius = 80f;
-        /// How far in front of you the Warhammer's circle is centred, for a weapon reach (Reach upgrades push it out and, through the radius, widen it).
-        public static float HammerCentre(float reach) => 0.53f * reach;
-        /// The Warhammer's blast colour: it also marks the blast as the hammer's, so the screen's melee look (MeleeLooks.cs),
-        /// which draws the whole slam itself, can leave it out.
-        public static readonly Rgba HammerBoomColor = new Rgba(0.85f, 0.8f, 0.7f);
-        /// The Warhammer's slam radius for this player: Reach upgrades widen it, and Quake Hammer.
-        public static float HammerR(Player p) => HammerRadius * MeleeReach(p, p.Weapon.Reach) / p.Weapon.Reach * p.Stats.HammerAreaMult;
 
         int sweepCount;
 
@@ -169,10 +158,6 @@ namespace Arena
                 SpawnBullet(Defs.KnightWave, p.Pos + V2.FromAngle(a) * p.Def.BodyR, V2.FromAngle(a) * 650f, 0f, 0.5f, 9f * p.Stats.DmgMult, p.Id);
             }
         }
-
-        /// Lightbringer: each enemy its swings hit fills the light gauge; full, the next Noon Sunburst is Radiant (Lightbringer.cs).
-        public const int LightMax = 12;
-        public const float LightRadiant = 2f;
 
         /// Queue a swing to land after its Delay; one the weapon throws (as it fires, or in a Katana step) is marked as the weapon's.
         void QueueSwing(Swing s)
@@ -448,7 +433,7 @@ namespace Arena
                 else if (s.Drive)
                 {
                     if (!Heavy(e))
-                        RushDrive(e, origin, dir, knock, p.Def.BodyR);  // (BearClaws.cs)
+                        RushDrive(e, origin, dir, knock, p.Def.BodyR);  // (BearTotem.cs)
                     else
                         RockBack(e, dir * knock);
                 }
@@ -505,40 +490,6 @@ namespace Arena
             else if (!s.NoCut)
                 CutBullets(origin, s.Aim, (s.Reach + p.Def.BodyR * 0.5f) * p.Stats.CutReachMult, full ? MathX.Pi : s.HalfArc, false, s.HalfWidth);  // Plate Armour: farther out
         }
-
-        const float DeflectSpeed = 520f, DeflectDamage = 12f;
-
-        /// The Quarterstaff parries as it swings: enemy bullets in the arc (big orbs too, but never red aimed shots) are
-        /// batted back out the way the staff was swinging, as the swinger's own holy shots.
-        int DeflectBullets(Player p, V2 origin, float aim, float reach, float halfArc)
-        {
-            var hit = swingDeflected;
-            hit.Clear();
-            foreach (var b in Bullets.Values)
-            {
-                if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind))
-                    continue;
-                if (b.Pos.FartherThan(origin, reach + b.Radius) || AngleTo(origin, b.Pos, aim) > halfArc)
-                    continue;
-                hit.Add(b);
-            }
-            foreach (var b in hit)
-            {
-                KillBullet(b.Id);
-                V2 away = (b.Pos - origin).Normalized();
-                if (away.IsZero)
-                    away = V2.FromAngle(aim);
-                SpawnBullet(Defs.HolyShot, b.Pos, away * DeflectSpeed, 0f, 1f, DeflectDamage * p.Stats.DmgMult, p.Id);
-            }
-            if (hit.Count > 0)
-                BroadcastFx(FxKind.Spark, origin + V2.FromAngle(aim) * reach * 0.6f, new Rgba(1f, 0.92f, 0.6f), 26f, 0.25f, Sfx.Clang);
-            return hit.Count;
-        }
-
-        /// Swings slice small enemy bullets out of the air (the Rapier's skewer stops big orbs too).
-        /// Bosses' red aimed shots always get through.
-        public const float RapierSkewerWidth = 14f;
-        public const int RapierSkewerMax = 3;
 
         void CutBulletsInCircle(V2 at, float radius)
         {
@@ -609,32 +560,20 @@ namespace Arena
         internal static readonly WeaponDef[] KnightWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Warhammer, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 60f, Reach = 110f, Grow = 75f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage. The swings reach 20 px further and hit 10% harder", Name = "Warhammer", FireInterval = 0.52f,
-                Desc = "Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.\n\nAlternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown)." },
-            new WeaponDef { Id = WeaponId.Lance, Range = LanceRange, BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust and Timber: +30 px reach, 24 px wider and +60 px knockback (Timber +30 px)", Name = "Lance", FireInterval = 0.24f,
-                Desc = "Primary Fire: A four-step combo for each stance: the Shield stance keeps them off you, the Rush stance drives through them.\n\nAlternative Fire: Change stance with a move: vault over them into Rush, hook one onto your shield to go back (a boss hauls you in instead)." },
-            new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every move", Name = "Halberd", FireInterval = 0.6f,
-                Desc = "Primary Fire: A chain of four by stance. Reaper sweeps the crowd in front and all round you. Pike thrusts down a line and splits the ground.\n\nAlternative Fire: Change stance with a move. Hook hauls the crowd into a line, Whirl bats it back out." },
-            new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
-                Desc = "Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.\n\nAlternative Fire: Hold to brace and catch shots, let go to send them all back in one blast." },
+            WarhammerDef(),
+            LanceDef(),
+            HalberdDef(),
+            BulwarkBarrierDef(),
             // Healer
-            new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 145f, Melee = true, ExtraDesc = "Halo and the Lantern Slam 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
-                Desc = "Primary Fire: Sweep, Return Sweep, a Halo all round you, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, Gathering Light: drains every enemy near you to heal you and allies, then bursts." },
-            new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => ShaftDist + ShaftRadius, BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 16f, Reach = 80f, Melee = true, ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out; Halo Turn cuts 15% harder; +30 px on its ring and the Noon column", Name = "Lightbringer", FireInterval = 0.5f,
-                Desc = "Primary Fire: A four-step sword combo that drops healing shafts of sunlight, spins out a healing ring and ends in a column of sun.\n\nAlternative Fire: Searing Dawn, a sunburst that burns and stuns foes, pops shots and heals allies near you." },
-            new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 18f, Reach = 104f, Grow = 18f, Melee = true, ExtraDesc = "+18 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,
-                Desc = "Primary Fire: A four-step censer chain that heals allies, throws enemies in the air and leaves incense that makes enemy shots stray.\n\nAlternative Fire: Lifeline: haul an ally to your side through the crowd, heal them and send out a shockwave." },
-            new WeaponDef { Id = WeaponId.Vowguard, BotAlt = VowguardBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 3, Damage = 16f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and healing on every step", Name = "Vowguard", FireInterval = 0.3f,
-                Desc = "Primary Fire: A sword and shield with two stances and chains you build in the lobby.\n\nAlternative Fire: Switch stance, with a Slam into Sanctuary or a Snap back to Valor." },
+            QuarterstaffDef(),
+            LightbringerDef(),
+            CenserDef(),
+            VowguardDef(),
             // DPS
-            new WeaponDef { Id = WeaponId.TwinBlades, BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Damage = 16f, Reach = 90f, Melee = true, ExtraDesc = "+1 crescent: the Rising Spiral and the Moonfall each launch a piercing wave, fanned out", Name = "Twin Blades", FireInterval = 0.18f,
-                Desc = "Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.\n\nAlternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back." },
-            new WeaponDef { Id = WeaponId.Greatsword, BotAlt = SkewerBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = GreatReach, Melee = true, ExtraDesc = "+1 sword wave: the Crater launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
-                Desc = "Primary Fire: An eight-step flurry with a sword too heavy to stop. It drags you along, throws enemies in the air and ends in a crater.\n\nAlternative Fire: Skewer up to five enemies on the blade and hurl them at your cursor. In a boss or a heavy it sticks fast: you wrench it out and leap off." },
-            new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "+1 enemy for every stab of Point, and +10% damage on every other move", Name = "Rapier", FireInterval = 0.36f,  // the Thrust; Tempo makes every move quicker (Rapier.cs)
-                Desc = "Primary Fire: A chain of four by stance. Point stabs down one line, Edge cuts all round you. Every hit builds Tempo, which speeds you up.\n\nAlternative Fire: Change stance with a move. Passata spins straight through the crowd, Riposte sends shots back and lunges." },
-            new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
-                Desc = "Primary Fire: Sky Breaker: jab, cross, hook, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.\n\nAlternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. Kill what you caught and half the cooldown comes back." },
+            TwinBladesDef(),
+            GreatswordDef(),
+            RapierDef(),
+            ArcKnucklesDef(),
         };
 
         /// The Knight's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons

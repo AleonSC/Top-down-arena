@@ -18,6 +18,22 @@ namespace Arena
     ///   Under NsThin of a full swarm both hit for less. Extra projectiles: +NsPerExtra needles in the swarm, hitting NsCutPerExtra harder.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef NeedleSwarmDef() => new WeaponDef
+        {
+            Damage = 30f, FireInterval = Game.FlockLap / 2f, Reach = Game.FlockReach, BotRange = 260f,
+            Id = WeaponId.NeedleSwarm, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Sound = Sfx.SwarmFly,
+            BotAlt = NeedleSwarmBotAlt,
+            Range = (g, p, w, x) => w.Reach * p.Stats.ShotSpeedMult,
+            Name = "Needle Swarm",
+            Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to send the swarm after your cursor as one flock that cuts everything on each pass.\n\nAlternative Fire: Iron Maiden: shut a cage of needles round a crowd, run them through, then tear the needles back out through them.",
+            ExtraDesc = "+20 needles in the swarm, and it cuts 15% harder",
+            AreaDesc = "the flock and the cage reach 25% wider",
+        };
+
+        public const int BleedBurstAt = 5;
+        public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f, BleedBurstSplash = 1f / 3f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage, and this share of it to everyone else in it
+
         public const int NsBase = 160, NsPerExtra = 20;
         public const float NsCutPerExtra = 0.15f, NsThin = 0.5f;
         public const float NsCost = 0.0014f, NsRate = 32f, NsFloor = HemoFloor;      // health per needle (of max), needles a second, no siphon below
@@ -151,7 +167,7 @@ namespace Arena
             WeaponHurt(e, dmg, p.Id);
             ModHit(e, p.Id, dmg, Defs.BloodShot, way);
             if (Targetable(e))
-                NeedleBleed(p, e, NsHit(p, NsBleedHit));  // Hemomancer.cs
+                NeedleBleed(p, e, NsHit(p, NsBleedHit));
         }
 
         // --- Iron Maiden --------------------------------------------------------------------------------------------------
@@ -290,6 +306,21 @@ namespace Arena
                 return false;
             aimAt = e.Pos;
             return true;
+        }
+
+        /// The Needle Swarm's needles went through `e`: another bleed stack, and the one that fills its bleed
+        /// (BleedBurstAt stacks, from any source) bursts it, hurting it, every enemy round it a third as much (a pack bursts on each other) and clearing the bleed.
+        void NeedleBleed(Player p, Enemy e, float boltDmg)
+        {
+            ApplyBleed(e, boltDmg * BoltBleed, p.Id);  // KitWeapons.cs
+            if (e.BleedStacks < BleedBurstAt - p.Stats.HemoHitCut)  // (Hemophilia: fewer)
+                return;
+            e.BleedStacks = e.BleedHits = 0;
+            e.BleedT = e.BleedDps = 0f;
+            float dmg = boltDmg * BleedBurstMult, r = BleedBurstRadius * AreaMult(p) * p.Stats.HemoRadiusMult;
+            foreach (var o in FoesInCircle(e.Pos, r, by: p.Id))
+                HurtEnemy(o, o == e ? dmg : dmg * BleedBurstSplash, p.Id);
+            BroadcastFx(FxKind.Implode, e.Pos, new Rgba(0.85f, 0.1f, 0.18f), r, 0.35f, Sfx.Explode);
         }
     }
 

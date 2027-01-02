@@ -23,6 +23,18 @@ namespace Arena
     ///     (FxKind.BoneSlam). Cooldown BoneFuseCd; no skeletons, nothing happens.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BoneGuardDef() => new WeaponDef
+        {
+            Damage = 12f, FireInterval = 0.32f, Reach = 60f, CompanionCount = 0,
+            Id = WeaponId.BoneGuard, Kit = Kit.Summoner, Role = Role.Tank, Choice = 1, Melee = true, Sound = Sfx.None, Companion = MinionKind.SkeletonGuard,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBoneClub(p, aim, dmg, extra),
+            BotAlt = BoneGuardBotAlt,
+            Name = "Bone Guard",
+            Desc = "Primary Fire: A femur club: sweep, backhand, then a crushing shove. Hits mark enemies for your skeletons; every 6 hits raise a Skeleton Guard (up to 3).\n\nAlternative Fire: Fuse your skeletons into a Bone Colossus, or feed it new ones.",
+            ExtraDesc = "+1 Skeleton Guard at most",
+        };
+
         public const int BoneSkelBase = 3, BoneHitsPerSkel = 6;
         public const float BoneChainWindow = 0.8f, BoneRecover = 0.2f, BoneCrushKnock = 60f;
         public static readonly float[] BoneStepDur = { 0.3f, 0.3f, 0.42f };   // each step's swing, s

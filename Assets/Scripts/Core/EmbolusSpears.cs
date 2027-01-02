@@ -19,6 +19,19 @@ namespace Arena
     /// burst: Pos2 = (id, EsPart)). Where they are in between is EmbolusMotion's. Game/EmbolusLook.cs, Game/EmbolusFxLook.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef EmbolusSpearsDef() => new WeaponDef
+        {
+            Damage = 42f, FireInterval = 1.33f, Speed = Game.EsSpeed, BotRange = 380f,
+            Id = WeaponId.EmbolusSpears, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Sound = Sfx.EmbolusThrow,
+            Range = (g, p, w, x) => g.EsReach(p),
+            BotAlt = EmbolusSpearsBotAlt,
+            Name = "Embolus Spears",
+            Desc = "Primary Fire: a chain of three. Crosscast: a spear from each hand, crossing at your cursor, then both torn back through everyone. Clot Rain: 16 spears fall at your cursor, then burst. Pinwheel: both swing round you on cords of blood. What you catch, and each enemy a burst hits, gives back the health you paid.\n\nAlternative Fire: Great Embolus: the two become one giant spear; hurled at your cursor, it drags the enemies in front along and blows up (10 s cooldown).",
+            ExtraDesc = "+20% spear and burst damage, and 4 more spears in the Clot Rain",
+            AreaDesc = "the Clot Rain, the Great Embolus and their bursts 25% wider",
+        };
+
         public const float EsCost = 0.12f, EsBurstHeal = 0.04f, EsChainWindow = 0.9f, EsExtraDmg = 0.2f, EsTail = 0.6f;
         public const int EsExtraRain = 4, EsRainSpears = 16;
         public const float EsHandFwd = 14f, EsHandSide = 11f;  // the hands, held out in front

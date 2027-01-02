@@ -1,6 +1,6 @@
 # Chain Light rework
 
-Status: **built** (Jan 1): Fire is `live` Live Chain (`Core/LiveChain.cs`), the Alt `wheel` Chain Wheel (`Core/ChainWheel.cs`), the owner's picks; the cone and the Storm Rod are deleted. Pick page: <https://claude.ai/artifact/AvneY5f8LYD7MxDECQsfAf>. The game's own clips: `Tools/Preview/chainclip.sh 1`.
+Status: **built** (Jan 1): Fire is `live` Live Chain (`Core/ChainLight.cs`), the Alt `wheel` Chain Wheel (`Core/ChainWheel.cs`), the owner's picks; the cone and the Storm Rod are deleted. Pick page: <https://claude.ai/artifact/AvneY5f8LYD7MxDECQsfAf>. The game's own clips: `Tools/Preview/chainclip.sh 1`.
 Clips of the real thing: `Tools/Preview/chainclip.sh`. The mockups' code is gone (git history has it). **The other looks' damage and times are first guesses.**
 
 ## Before

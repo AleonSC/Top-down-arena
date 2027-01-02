@@ -19,6 +19,17 @@ namespace Arena
     /// step, step 4 the change into that stance), drawn from its age.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef NodachiDef() => new WeaponDef
+        {
+            Damage = 20f, FireInterval = 0.3f, Reach = 150f, BotRange = 140f,
+            Id = WeaponId.Nodachi, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Melee = true,
+            BotAlt = NodachiBotAlt,
+            Name = "Nodachi",
+            Desc = "Primary Fire: A tall katana with two four-step combo stances: wide sweeps, or quick moves that block.\n\nAlternative Fire: Switch stance with a cut: hop back into guard, or dash through them into the storm (5 s cooldown each way; in between, it only switches).",
+            ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)",
+        };
+
         /// WeaponDef.BotAlt: Mamori (guard) under a hail of small shots (a smaller one with little close by), Arashi (storm) for a crowd at
         /// hand or once the shooting stops. Not more than about once a second, so it plays its steps rather than flickering.
         static bool NodachiBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

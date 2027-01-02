@@ -4,7 +4,7 @@ namespace Arena
 {
     /// The Healer's Revolver rounds in flight and where they land, with Visual effects on: a brass magnum round with glowing green grooves,
     /// spinning, two threads of vapour wound round its path by the rifling. Drawing only (the rounds are Core/Weapons.cs
-    /// FireRevolver and Core/PistolWhip.cs FanRound; the gun's own kick and smoke GunBowLooks.cs).
+    /// FireRevolver and Core/Revolver.cs FanRound; the gun's own kick and smoke GunBowLooks.cs).
     public partial class ArenaApp
     {
         static readonly Rgba RevGreen = new Rgba(0.32f, 1f, 0.55f), RevHot = new Rgba(0.9f, 1f, 0.93f), RevBrass = new Rgba(1f, 0.8f, 0.36f);

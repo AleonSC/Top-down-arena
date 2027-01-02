@@ -22,6 +22,23 @@ namespace Arena
     ///   code), Radius the way it went), each one marked a RapierMark, each crescent a RapierWave: Game/RapierLook.cs, Game/Views/Models/RapierMoves.cs.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        // the Thrust; Tempo makes every move quicker (Rapier.cs)
+        static WeaponDef RapierDef() => new WeaponDef
+        {
+            Damage = 18f, FireInterval = 0.36f, Reach = 130f,
+            Id = WeaponId.Rapier, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Melee = true,
+            BotAlt = RapierBotAlt,
+            Name = "Rapier",
+            Desc = "Primary Fire: A chain of four by stance. Point stabs down one line, Edge cuts all round you. Every hit builds Tempo, which speeds you up.\n\nAlternative Fire: Change stance with a move. Passata spins straight through the crowd, Riposte sends shots back and lunges.",
+            ExtraDesc = "+1 enemy for every stab of Point, and +10% damage on every other move",
+        };
+
+        /// Swings slice small enemy bullets out of the air (the Rapier's skewer stops big orbs too).
+        /// Bosses' red aimed shots always get through.
+        public const float RapierSkewerWidth = 14f;
+        public const int RapierSkewerMax = 3;
+
         public const int RapierTempoMax = 20;
         public const float RapierQuick = 2.3f, RapierGrace = 1.2f, RapierDrain = 2f;
         public const float RapierChainWindow = 0.9f, RapierFxTail = 1f, RapierAltCd = 5f, RapierSwitchGap = 0.25f;

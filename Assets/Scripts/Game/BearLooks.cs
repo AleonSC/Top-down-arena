@@ -8,7 +8,7 @@ namespace Arena
     /// (arena px = the mockup's canvas px). Drawing only, on each screen: hits, reach, bleed and timing are the game's own.
     ///   - A claw on each hand: a fur-cuffed gauntlet with three ivory claws that stretches out as the arm swings. A rake one
     ///     way is the left hand, the other way the right (DrawBearHands, from DrawPlayerModel): a Swat is one
-    ///     paw, a Maul both at once from either side, and a Bear Rush's take turns (Core/BearClaws.cs). In the 3D view the whole
+    ///     paw, a Maul both at once from either side, and a Bear Rush's take turns (Core/BearTotem.cs). In the 3D view the whole
     ///     body moves instead (Views/Models/BearMoves.cs). Which hand and how
     ///     far along it is come from the swipe's own FxKind.Claw effect, so nothing is sent for it.
     ///   - The claws' trail: three comet-shaped gouges that follow the claw tips, a red scar behind them and a few flicked

@@ -140,7 +140,7 @@ namespace Arena
             V2 u = ab / len;
             if (u.Dot(a.Normal) < 0.1f || -u.Dot(b.Normal) < 0.1f)
                 return "no line";  // (an end on the far side of its wall)
-            RailCast(a.At + a.Normal * 1.5f, u, len + 8f, out float hit, out _);  // the first wall along the line (RailBeam.cs)
+            RailCast(a.At + a.Normal * 1.5f, u, len + 8f, out float hit, out _);  // the first wall along the line (Railgun.cs)
             return hit < len - 6f ? "no line" : null;
         }
 

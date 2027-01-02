@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Dragon Fang Kunai (Core/DragonFang.cs; mockup claude.ai artifact "Dragon Fang Kunai", look A Fire Serpent):
+    /// The Dragon Fang Kunai (Core/DragonFangKunai.cs; mockup claude.ai artifact "Dragon Fang Kunai", look A Fire Serpent):
     ///   - DrawDragonFangShot (WorldShots.DrawNinjaShot): the kunai is the fang in a fire dragon's jaws; the dragon's body traces
     ///     the kunai's real path, so the chain it bit is drawn as the serpent. It grows with each bite (FxKind.DragonFangBite's
     ///     Pos2.Y, the bites so far): longer, wider, hotter; legs from the 4th bite, a fire mane from the 8th, white-hot at the 12th.

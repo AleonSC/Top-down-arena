@@ -15,6 +15,18 @@ namespace Arena
     ///   It cruises no farther than BumbleLeash from you; while you're down it hovers over you and holds its fire.
     public partial class Game
     {
+        /// Its entry (EngineerWeapons, Engineer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BumbleRemoteDef() => new WeaponDef
+        {
+            Damage = 7f, FireInterval = BumbleAuto, CompanionCount = 1, BotRange = 260f,
+            Id = WeaponId.BumbleRemote, Kit = Kit.Engineer, Role = Role.Dps, Choice = 1, Sound = Sfx.BumbleSting, Companion = MinionKind.BumbleBot,
+            Range = (g, p, w, x) => BumbleLeash,
+            BotAlt = BumbleRemoteBotAlt,
+            Name = "Bumble Remote",
+            Desc = "You can't attack: a giant robot bee follows your cursor and fights for you. Enemies still go for you.\n\nPrimary Fire: Hold to double its stinger rate.\n\nAlternative Fire: Swarm Burst: it dives to your cursor, blasts enemies away and releases a swarm of bees.",
+            ExtraDesc = "one more stinger a shot and one more bee in the Swarm Burst",
+        };
+
         public const float BumbleRange = 340f, BumbleAuto = 0.24f, BumbleHeld = 0.12f, BumbleShotSpeed = 900f, BumbleFan = 0.09f;
         public const float BumbleSpring = 14f, BumbleDamp = 0.86f, BumbleMaxSpeed = 1100f, BumbleLeash = 460f;
         public const float BumbleBurstCd = 6f, BumbleBurstR = 95f, BumbleBurstDmg = 30f, BumbleShove = 120f, BumbleDiveSpeed = 1500f;

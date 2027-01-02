@@ -16,6 +16,18 @@ namespace Arena
     ///   behind you when you move (Game/StonespearLook.cs).
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef StonespearDef() => new WeaponDef
+        {
+            Damage = 34f, FireInterval = 0.18f, Speed = 900f, Life = 0.6f, BotRange = 420f,
+            Id = WeaponId.Stonespear, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 3, Sound = Sfx.None,
+            BotAlt = StonespearBotAlt,
+            Name = "Stonespear",
+            Desc = "Primary Fire: Slam the ground, then throw the earth spears that rise from it, one per click.\n\nAlternative Fire: Hurl every spear at once.",
+            ExtraDesc = "+1 spear a side, and each click throws one more",
+            BarrageDesc = "each throw also flings a fanned copy of the spear (60% damage) that uses none up",
+        };
+
         public const float SsWind = 0.3f, SsSlamRadius = 110f, SsSlamDmg = 0.75f, SsSlamKnock = 34f, SsCd = 0.6f;
         public const float SsRise = 0.42f, SsRiseGap = 0.035f;                 // a spear's rise out of the ground; each slot starts this much after the last
         public const float SsVolleyGap = 0.06f, SsVolleyMult = 1.25f, SsLockRange = 220f, SsVolleySpeed = 620f, SsVolleyTop = 1100f, SsVolleyLife = 2.2f, SsPeel = 1.1f;

@@ -24,6 +24,18 @@ namespace Arena
     /// Extra projectiles: +15% damage and reach each (BlastGrow), the Tide's too.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BloodBlastDef() => new WeaponDef
+        {
+            Damage = 36f, FireInterval = 0.8f, Reach = 152f, BotRange = 120f,
+            Id = WeaponId.BloodBlast, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Melee = true,
+            BotAlt = BloodBlastBotAlt,
+            Range = (g, p, w, x) => g.BlastNextReach(p),
+            Name = "Blood Blast",
+            Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you.",
+            ExtraDesc = "+15% damage and reach",
+        };
+
         public const int BlastSteps = BlastMotion.Steps, BlastStackMax = 10, BlastTideBit = 128;
         public const float BlastHealPerStack = 2f, BlastReturnTime = 0.97f, BlastGrow = 0.15f;
         public const float BlastFxTail = 0.45f, BlastReturnFx = 1.15f;  // how long a step's effect outlasts it; the Blood Vortex's whole show (it lands at BlastReturnTime)

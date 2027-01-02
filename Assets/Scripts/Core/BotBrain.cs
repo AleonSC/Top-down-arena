@@ -418,7 +418,7 @@ namespace Arena
             if (!aimSettled)
                 firing = false;
             if (me.Weapon.Id == WeaponId.MendersBow && BowFocusBar(me, bowDraw))
-                firing = !BowInZone(me, bowDraw) && bowDraw < BowFull(me) + BowFocusPeriod;  // the Mender's Bow: let go in the Focus bar's zone (one sweep at most: BowFocus.cs)
+                firing = !BowInZone(me, bowDraw) && bowDraw < BowFull(me) + BowFocusPeriod;  // the Mender's Bow: let go in the Focus bar's zone (one sweep at most: MendersBow.cs)
             else if (me.Weapon.Id == WeaponId.ImpCaller)
                 firing = BotImpFire(me, firing);  // taps to throw, holds to snap (ImpCaller.cs)
             else if (ChargeWeapon(me.Weapon.Id) && bowDraw >= BowFull(me))

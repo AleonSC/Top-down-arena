@@ -97,7 +97,7 @@ every ally inside, gauge spent.
   no swings. Release after 3+ blocks fires a Sunburst. Overlaps the Greatsword guard and Quarterstaff batting.
 
 ## Code touched when built
-`Knight.cs` (fire case, `LightMax` use, ResolveSwings light gain), `Ninja.cs` `LocalWeaponDash` (alt), `Entities.cs`
+`Lightbringer.cs` (fire case, `LightMax` use, ResolveSwings light gain), `Ninja.cs` `LocalWeaponDash` (alt), `Entities.cs`
 (chain step + timer, replicated), `GameNet.cs` (snapshot; bump `Session.ProtocolVersion`), `MeleeLooks.cs` /
 `WorldRenderer.cs` (cuts, ring, lance), `Defs` description, README rows, `WeaponsByKit.cs` test.
 

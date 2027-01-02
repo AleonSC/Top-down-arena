@@ -3,7 +3,7 @@ namespace Arena
     /// The hub for the Alts of the seventeen weapons that had none (owner, Dec 1 2026): each class group keeps its Alts in its own
     /// file and plugs in here, so the groups never edit the same lines.
     ///   - SoldierElementAlts.cs: Burst SMG (Mag Dump), Radiant Orb (Supernova), Chain Light (Chain Wheel)
-    ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Uproot), Wisp Lantern (Lock-Up, LockUp.cs), Spirit Chalk (Whale Breach, Chalk.cs), Imp Caller (Ring Dance, ImpCaller.cs)
+    ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Uproot), Wisp Lantern (Lock-Up, LockUp.cs), Spirit Chalk (Whale Breach, SpiritChalk.cs), Imp Caller (Ring Dance, ImpCaller.cs)
     ///   - HemomancerAlts.cs: Gore Mortar (Red Leap, RedLeap.cs), Leech Tendrils (Swallow Whole), Transfusion Darts (Full Draw, FullDraw.cs), Sanguine Orb (Crimson Maw),
     ///     Vein Tether (Snap)
     ///   - NinjaEngineerAlts.cs: Spirit Fan (Great Fan, GreatFan.cs), Iron Fist (Ram), Stasis Gun (Triage), Vector Blade (Overdrive)

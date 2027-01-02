@@ -11,6 +11,21 @@ namespace Arena
     /// Player.CallingN: how many are out (replicated). Each screen keeps its own list of where they stick, from the Calling effects: Game/Views/Models/NailMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierCallingWeapons, SoldierCallings.cs): its numbers and its text.
+        static WeaponDef RailspikeDef() => new WeaponDef
+        {
+            Damage = SpikeMax, FireInterval = 0.6f, Speed = 1800f, Life = 0.8f, BotRange = 520f,
+            Id = WeaponId.Railspike, Calling = CallingId.Railspike, Kit = Kit.Soldier, Role = Role.Dps, Charge = true, Sound = Sfx.RailspikeShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSpike(p, dir, muzzle, dmg, extra),
+            Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult,
+            BotAlt = SpikeBotAlt,
+            Name = "Railspike",
+            Desc = "Primary Fire: Nailed Down. Hold to charge a steel spike that stays in the enemy it hits; a full charge pins them where they stand.\n\nAlternative Fire: Magnet. Every spike tears out and flies back to you, dragging enemies through each other, then they all go out again in a fan.",
+            ExtraDesc = "+15% damage",
+        };
+
+        public const float SpikeMin = 50f, SpikeMax = 140f, SpikePin = 0.5f, SkewerPin = 1f;
+
         public const int NailMax = 8;
         public const float SpikeFull = 0.8f, NailLie = 12f;
         public const float NailCd = 6f, NailRip = 0.3f, NailHome = 0.66f, NailFan = 1.05f, NailDone = 1.35f;  // s after the press
@@ -167,7 +182,7 @@ namespace Arena
 
     public partial class Player
     {
-        public readonly List<Nail> Nails = new List<Nail>();  // host: its Railspike's spikes that are out (NailedDown.cs)
+        public readonly List<Nail> Nails = new List<Nail>();  // host: its Railspike's spikes that are out (Railspike.cs)
         public int NailsHome;                                 // host: how many its Magnet has called home
     }
 

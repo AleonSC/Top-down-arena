@@ -1593,7 +1593,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     }
-    // TWINAUTO=<s>: the Soldier DPS's Twin Rifle Auto (Core/TwinAuto.cs, TwinAutoLook.cs) that long into a fight: two grunts either side of
+    // TWINAUTO=<s>: the Soldier DPS's Twin Rifle Auto (Core/TwinRifleAuto.cs, TwinAutoLook.cs) that long into a fight: two grunts either side of
     // you and a third further out, aiming right, nobody pulling the trigger. TWINLOCK=1: Alt pressed 0.3 s in, locking the one lower down
     // (the cursor sits by it). Needs a few seconds for the guns to get going.
     if (Environment.GetEnvironmentVariable("TWINAUTO") != null) {
@@ -1618,7 +1618,7 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // WHIP=<s>: the Revolver's Pistol Whip (Core/PistolWhip.cs, Game/PistolWhipLook.cs) that long into a fight: grunts in the arc and a
+    // WHIP=<s>: the Revolver's Pistol Whip (Core/Revolver.cs, Game/PistolWhipLook.cs) that long into a fight: grunts in the arc and a
     // spray of small and big enemy shots flying in, Alt 0.1 s in (WHIPIDLE=1: no whip; WHIPFAN=1: Fire held from 0.2 s to 1 s, loading
     // Fan the Hammer, then let go).
     if (Environment.GetEnvironmentVariable("WHIP") != null) {
@@ -1774,7 +1774,7 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // RAILGUN=<s>: the Soldier DPS's Railgun (Core/RailBeam.cs, Game/RailBeamLook.cs) that long into a scripted shot: fire held from 0 for
+    // RAILGUN=<s>: the Soldier DPS's Railgun (Core/Railgun.cs, Game/RailBeamLook.cs) that long into a scripted shot: fire held from 0 for
     // RAILHOLD s (default 1.6, a full charge; 1.15 is a perfect one), then let go, aimed RAILAIM degrees (default 25: down into the
     // bottom wall, so it bounces) at a pack of grunts. RAILHEAT=<0-100>: the heat meter starts there. RAILDUMP=1: no shot; Alt at 0.05 s (Heat Dump).
     if (Environment.GetEnvironmentVariable("RAILGUN") != null) {
@@ -2315,7 +2315,7 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // ARCLOCK=<s>: Arc Lightning's lock-on chain (Core/ArcLock.cs, Game/ArcLockLook.cs: the spark rider) that long in, on a clean floor: fire held
+    // ARCLOCK=<s>: Arc Lightning's lock-on chain (Core/ArcLightning.cs, Game/ArcLockLook.cs: the spark rider) that long in, on a clean floor: fire held
     // from 0, the cursor sweeping down the cone (one enemy walks out of it, still tagged), let go at 1.5 s; the chain hops from there.
     // ARCFORK=1: Alt instead at 0 (Forked Volley at the enemies nearest the cursor), no hold.
     if (Environment.GetEnvironmentVariable("ARCLOCK") != null) {
@@ -2637,7 +2637,7 @@ static partial class Shot {
           else fx(FxKind.HalberdStep, to, me.Id * 100 + hs, 0f, hm.Len + Game.HbFxTail);
           break;
         }
-        case WeaponId.BearTotem:  // BEARSTEP=1|2 a Swat, 3 the Maul (default), rush Bear Rush's swipes, from above (the 3D view's moves: melee.sh BearTotem); a Bear beside you and the three enemies bleeding (BLEEDHITS=<stacks>, default 3); Core/BearClaws.cs
+        case WeaponId.BearTotem:  // BEARSTEP=1|2 a Swat, 3 the Maul (default), rush Bear Rush's swipes, from above (the 3D view's moves: melee.sh BearTotem); a Bear beside you and the three enemies bleeding (BLEEDHITS=<stacks>, default 3); Core/BearTotem.cs
         {
           string bs = Environment.GetEnvironmentVariable("BEARSTEP") ?? "3";
           me.AegisT = 0f; me.BarrierT = 0f;  // (a clear look at the claws)

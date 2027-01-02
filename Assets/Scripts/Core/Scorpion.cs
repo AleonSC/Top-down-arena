@@ -10,6 +10,8 @@ namespace Arena
     /// Its look: Game/Views/Models/ScorpionMoves.cs.
     public partial class Game
     {
+        public const float MinigunReach = 420f, MinigunEvery = 0.09f, MinigunSpinUp = 0.6f, MinigunDmg = 4f, StormAfter = 3f;
+
         public const float TailEvery = 5f, TailReach = 52f, TailRise = 0.3f, TailOut = 0.95f, TailGnaw = 0.1f;
         public const float TailStab = 20f, TailBite = 5f, TailFling = 150f, TailAir = 0.45f, TailLandR = 62f, TailLandDmg = 20f;
 

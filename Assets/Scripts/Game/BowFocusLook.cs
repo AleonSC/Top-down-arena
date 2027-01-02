@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Mender's Bow's Focus shot, Scatter and held look (Core/BowFocus.cs; Docs/Mockups/menders-bow-rework.html). The jaws round your feet as you
+    /// The Mender's Bow's Focus shot, Scatter and held look (Core/MendersBow.cs; Docs/Mockups/menders-bow-rework.html). The jaws round your feet as you
     /// draw (the Focus meter) and the arrows of light are in BowJawsLook.cs.
     ///
     /// Always: Scatter's cooldown as a teal arc under you.

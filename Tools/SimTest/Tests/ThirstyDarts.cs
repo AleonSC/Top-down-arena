@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Healer Hemomancer's Transfusion Darts: Thirsty Darts (ThirstyDarts.cs) and Full Draw (FullDraw.cs).
+// The Healer Hemomancer's Transfusion Darts: Thirsty Darts (TransfusionDarts.cs) and Full Draw (FullDraw.cs).
 static partial class Program
 {
     static void ThirstyDartsTest(float dt)

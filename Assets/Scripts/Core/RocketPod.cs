@@ -10,6 +10,23 @@ namespace Arena
     /// The host steers the salvo (Bullet.Pulled). Its look: Game/Views/Models/CircusMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierCallingWeapons, SoldierCallings.cs): its numbers and its text.
+        static WeaponDef RocketPodDef() => new WeaponDef
+        {
+            Damage = 25f, FireInterval = 1.8f, Speed = 440f, Life = 1.5f, BotRange = 380f,
+            Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Sound = Sfx.RocketPodShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
+            BotAlt = PodBotAlt,
+            Name = "Rocket Pod",
+            Desc = "Primary Fire: Plait. The salvo flies out wound together, then comes undone at the crowd, each rocket after an enemy of its own.\n\nAlternative Fire: Missile Circus. Sweep a laser over the enemies near the cursor; a dozen rockets climb, loop over and come down on their marks.",
+            AreaDesc = "blasts 25% wider",
+            ExtraDesc = "+1 rocket a salvo",
+        };
+
+        // DPS
+        public const float PodSpread = 0.9f, PodTurn = 4.5f, PodBlast = 38f;
+        public const int PodRockets = 6;
+
         public const float PodTogether = 0.42f, PodSplits = 78f, PodSeek = 330f;
         public const int CircusRockets = 12, CircusEach = 3;
         public const float CircusCd = 10f, CircusFar = 460f, CircusR = 230f, CircusDmg = 16f, CircusSoft = 8f;
@@ -240,6 +257,6 @@ namespace Arena
 
     public partial class Player
     {
-        public readonly List<int> Marks = new List<int>();  // host: the enemies its Missile Circus marks, in order (0: the floor; MissileCircus.cs)
+        public readonly List<int> Marks = new List<int>();  // host: the enemies its Missile Circus marks, in order (0: the floor; RocketPod.cs)
     }
 }

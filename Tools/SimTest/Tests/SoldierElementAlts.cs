@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Radiant Orb Supernova, Chain Light's Chain Wheel (its Fire: LiveChain.cs). (The Burst SMG's: BurstSmg.cs.)
+// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Radiant Orb Supernova, Chain Light's Chain Wheel (its Fire: ChainLight.cs). (The Burst SMG's: BurstSmg.cs.)
 static partial class Program
 {
     static void SoldierElementAltsTest(float dt)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Chain Light's chain of light in the 3D view (rules: Core/LiveChain.cs, Core/ChainWheel.cs; what was picked: Docs/ChainLightRework.md).
+    /// Chain Light's chain of light in the 3D view (rules: Core/ChainLight.cs, Core/ChainWheel.cs; what was picked: Docs/ChainLightRework.md).
     ///   - The body's moves are SpellClips.cs's (LiveCast, CmHold.Chain while it's held, LiveLash as it's let go, ChainWheel), begun by SpellMoves.cs.
     ///   - Live Chain (ChainTick, DrawChains): from the rod's head through everyone in Player.LiveLinks, each link shot out as it joins, buzzing harder the longer
     ///     it is; let go, it's drawn from FxKind.LiveRun as the light eats its way down it, and FxKind.LiveBlast is each link going off.

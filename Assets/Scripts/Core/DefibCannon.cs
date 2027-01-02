@@ -11,6 +11,22 @@ namespace Arena
     /// Its look: Game/Views/Models/BeatMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierCallingWeapons, SoldierCallings.cs): its numbers and its text.
+        static WeaponDef DefibCannonDef() => new WeaponDef
+        {
+            Damage = 26f, FireInterval = 0.9f, Speed = BeatSpeed, Life = BeatReach / BeatSpeed, BotRange = 360f,
+            Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Sound = Sfx.DefibShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
+            BotAlt = DefibBotAlt,
+            Name = "Defib Cannon",
+            Desc = "Primary Fire: Heartbeat. A beat runs through everyone in line: it hurts and stuns enemies and heals allies. Every 5th is a full charge: twice as hard, and it stands up a downed ally it reaches.\n\nAlternative Fire: CLEAR! Both paddles into the floor: a dome of lightning throws enemies out, heals everyone in it and stands up the downed.",
+            ExtraDesc = "The beat hits 15% harder",
+        };
+
+        // Healer
+        public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
+        public const int DefibEvery = 5, DefibChain = 3;
+
         public const float BeatReach = 540f, BeatSpeed = 900f;
         public const float ClearCd = 10f, ClearR = 150f, ClearDmg = 50f, ClearHeal = 30f, ClearShove = 90f, ClearAir = 0.5f, ClearStun = 0.8f;
         public const float ClearDraw = 0.13f, ClearRub = 0.34f, ClearSlam = 0.82f, ClearBack = 1.28f, ClearDone = 1.44f, ClearStill = 1.15f;  // s after the press
@@ -120,5 +136,8 @@ namespace Arena
                 help |= q != v.Me && (q.Downed || q.Hp < q.MaxHp * 0.5f) && q.Pos.CloserThan(v.Me.Pos, ClearR * 0.8f);
             return g.Tap(help || g.EnemiesNear(v.Me.Pos, ClearR * 0.8f) >= 3, 1f);
         }
+
+        /// Shocks to a full charge (Quick Paddles: sooner).
+        public static int DefibEveryOf(Player p) => Math.Max(2, DefibEvery - p.Stats.DefibCut);
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Fuma Shuriken's stars (Core/FumaOrbit.cs, Docs/FumaRework.md). Where each is comes from Game.FumaPose and a clock: each screen runs its own copy of
+    /// The Fuma Shuriken's stars (Core/FumaShuriken.cs, Docs/FumaRework.md). Where each is comes from Game.FumaPose and a clock: each screen runs its own copy of
     /// that clock every frame and eases it toward the host's (FumaView), so the star moves smoothly however often snapshots come.
     ///   - FumaTick (once a frame, whichever pass is first): the clock, where every star is, which way its disc is tipped, and where it has been.
     ///   - DrawFumaWorld (with the players): the stars, in the hand, on a move's path or circling; and the stolen stars.

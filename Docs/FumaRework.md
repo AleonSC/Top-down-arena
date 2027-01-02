@@ -10,7 +10,7 @@ same mockup and were not picked.
 ## As built (Jan 1)
 The owner picked **Reel In / Fling Off** and both chains as proposed.
 - `Core/FumaMotion.cs`: a move is two lines of poses, one for the body (the figure plays it) and one for the star (every screen draws it, the host cuts with it), with its passes and blows.
-- `Core/FumaOrbit.cs`: `FireFuma` and `HostFumaSwitch` start a move (`FumaPlay`), `FumaRun` cuts along the star's path in 6 ms steps, `FumaPose` says where the star is from the replicated clock. Each change is every 5 s; before that the key changes stance without the move.
+- `Core/FumaShuriken.cs`: `FireFuma` and `HostFumaSwitch` start a move (`FumaPlay`), `FumaRun` cuts along the star's path in 6 ms steps, `FumaPose` says where the star is from the replicated clock. Each change is every 5 s; before that the key changes stance without the move.
 - The star goes back to wherever you are, comes into a move from wherever it was, and a parry or a change cuts a move off.
 - `Game/FumaLook.cs`, `Game/Views/Models/FumaMoves.cs`: the star, its wake, the wire and what the moves throw up.
 - Kept from the first rework: the circle between Orbit moves, cutting small shots, Reversal, the catch and Star Thief.
@@ -35,7 +35,7 @@ The owner picked **Reel In / Fling Off** and both chains as proposed.
   whoever fired them (25 each).
 
 ## How it's built
-- `Core/FumaOrbit.cs`: the star isn't a bullet. Its place is `Game.FumaPose`, a function of the stance's clock and an anchor
+- `Core/FumaShuriken.cs`: the star isn't a bullet. Its place is `Game.FumaPose`, a function of the stance's clock and an anchor
   (angle, clock, turn rate) that the host replicates; Reversal and the end of its speed-up re-anchor it where it is.
 - `Game/FumaLook.cs`: each screen runs its own copy of the clock every frame, eased toward the host's, so the star and its trail
   (the same circle sampled a moment back) move smoothly whatever the snapshot rate.

@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// The Sanguine Orb through the real game (Core/BloodVolley.cs, Core/CrimsonMaw.cs; looks Views/Models/SanguineMoves.cs), a frame at a time for sangclip.sh:
+// The Sanguine Orb through the real game (Core/SanguineOrb.cs, Core/CrimsonMaw.cs; looks Views/Models/SanguineMoves.cs), a frame at a time for sangclip.sh:
 //   SANGPLAY=<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Blood Volley, Fire held for a chain and the start of the next. alt: the Crimson Maw under a pack, a 60 reserve, an ally badly hurt.
 static partial class Shot {
   static bool SangPlayClip(string name, Action frame) {

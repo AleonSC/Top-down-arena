@@ -18,6 +18,22 @@ namespace Arena
     /// heat gauge in Game/DpsGunLooks.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef RailgunDef() => new WeaponDef
+        {
+            Damage = 120f, FireInterval = 0.7f, Speed = 1600f, Life = 0.7f, BotRange = 460f,
+            Id = WeaponId.Railgun, Charge = true, Kit = Kit.Soldier, Role = Role.Dps, Choice = 1, Sound = Sfx.ShotSniper,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRailgun(p, muzzle, dir, dmg, extra),
+            Range = (g, p, w, x) => g.RailFirstReach(p),
+            BotAlt = RailgunBotAlt,
+            Name = "Railgun",
+            Desc = "Primary Fire: Hold to charge a beam that ricochets once off a wall.\n\nAlternative Fire: Dump the gun's heat as a cone of fire.",
+            ExtraDesc = "25% more damage",
+        };
+
+        public const float BowPerfectWindow = 0.25f;  // the Railgun: let go this soon after full draw for a perfect shot (the bow has the Focus bar: MendersBow.cs)
+        public const float IonTrailTime = 1f, IonTrailWidth = 10f;
+
         public const float RailFullDraw = 1.1f;  // seconds to a full charge (fire-rate upgrades shorten it)
         public const float RailDmgTap = 24f, RailDmgFull = 120f, RailPerfectBonus = 1.25f;
         public const float RailWideTap = 4f, RailWideFull = 26f;  // the beam's full width, px
@@ -296,5 +312,44 @@ namespace Arena
             BroadcastFx(FxKind.HeatDump, p.Pos, p.Pos + fwd * reach, HeatColor, heat, DumpFx, Sfx.ShotFireball);
         }
 
+        class Trail
+        {
+            public int Owner;
+            public V2 From, Dir;
+            public float Speed, Len, Age, Dps, Time = IonTrailTime, Width = IonTrailWidth;
+        }
+
+        readonly List<Trail> ionTrails = new List<Trail>();
+        readonly Dictionary<int, Trail> trailOn = new Dictionary<int, Trail>();  // each enemy's hottest trail this tick
+
+        /// Charged paths don't stack: an enemy standing in several (a beam and its bounce, or shot after shot) burns in the hottest.
+        void TickIonTrails(float dt)
+        {
+            trailOn.Clear();
+            for (int i = ionTrails.Count - 1; i >= 0; i--)
+            {
+                var tr = ionTrails[i];
+                tr.Age += dt;
+                float head = Math.Min(tr.Len, tr.Speed * tr.Age), tail = Math.Max(0f, tr.Speed * (tr.Age - tr.Time));  // charged behind the round, for IonTrailTime
+                if (tail >= tr.Len)
+                {
+                    ionTrails.RemoveAt(i);
+                    continue;
+                }
+                foreach (var e in AllFoes(by: tr.Owner))
+                {
+                    if (!Targetable(e))
+                        continue;
+                    V2 rel = e.Pos - tr.From;
+                    float along = Dot(rel, tr.Dir), across = Math.Abs(Dot(rel, tr.Dir.Orthogonal()));
+                    if (along >= tail - e.Radius && along <= head + e.Radius && across <= tr.Width + e.Radius
+                        && (!trailOn.TryGetValue(e.Id, out Trail was) || was.Dps < tr.Dps))
+                        trailOn[e.Id] = tr;
+                }
+            }
+            foreach (var kv in trailOn)
+                if (TryFoe(kv.Key, out Enemy e))
+                    WeaponHurt(e, kv.Value.Dps * dt, kv.Value.Owner);
+        }
     }
 }

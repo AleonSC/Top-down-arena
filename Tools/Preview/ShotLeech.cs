@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// The Leech Tendrils through the real game (Core/Thresher.cs, Core/SwallowWhole.cs; looks Views/Models/LeechMoves.cs), a frame at a time for leechclip.sh:
+// The Leech Tendrils through the real game (Core/LeechTendrils.cs, Core/SwallowWhole.cs; looks Views/Models/LeechMoves.cs), a frame at a time for leechclip.sh:
 //   LEECHPLAY=<fire|alt|lone|boss|latch>[,<every>] (GPU=1 VIEW=3d). fire: the Thresher on five grunts. alt: Swallow Whole on them, the cursor moved on for the spit. lone: one grunt. boss: latched on to a Gatekeeper. latch: Swallow Whole on a Warden.
 static partial class Shot {
   static bool LeechPlayClip(string name, Action frame) {

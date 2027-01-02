@@ -5,6 +5,17 @@ namespace Arena
     /// The Greatsword's clock (TickGreat) and its reset (ResetGreatChain); the chain is in GreatswordChain.cs, the Alt in GreatswordSkewer.cs.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef GreatswordDef() => new WeaponDef
+        {
+            Damage = 40f, FireInterval = 0.5f, Reach = GreatReach,
+            Id = WeaponId.Greatsword, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Melee = true,
+            BotAlt = SkewerBotAlt,
+            Name = "Greatsword",
+            Desc = "Primary Fire: An eight-step flurry with a sword too heavy to stop. It drags you along, throws enemies in the air and ends in a crater.\n\nAlternative Fire: Skewer up to five enemies on the blade and hurl them at your cursor. In a boss or a heavy it sticks fast: you wrench it out and leap off.",
+            ExtraDesc = "+1 sword wave: the Crater launches a piercing crescent",
+        };
+
         /// Host, every tick: the chain forgets its place, everything goes when the sword is put away.
         void TickGreat(float dt)
         {

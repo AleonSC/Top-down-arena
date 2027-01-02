@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Railspike's Nailed Down in the 3D view (rules: Core/NailedDown.cs; the body and the shared pieces: CallingMoves.cs).
+    /// The Railspike's Nailed Down in the 3D view (rules: Core/Railspike.cs; the body and the shared pieces: CallingMoves.cs).
     ///   - Fire: the spike on its real way, a line of light behind it; it stays in who it hits, and brackets on the floor mark who has any.
     ///   - Alt, Magnet: braced, the gun up and its coils alight; every spike rattles, tears out and flies home, they ring the barrel, and all go out again in a fan.
     public partial class ArenaApp

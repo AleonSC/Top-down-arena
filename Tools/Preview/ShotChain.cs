@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// Chain Light through the real game (Core/LiveChain.cs, Core/ChainWheel.cs; looks Views/Models/ChainMoves.cs), a frame at a time for chainclip.sh:
+// Chain Light through the real game (Core/ChainLight.cs, Core/ChainWheel.cs; looks Views/Models/ChainMoves.cs), a frame at a time for chainclip.sh:
 //   CHAINPLAY=<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Live Chain held till it's whole, then let go. alt: the Chain Wheel with enemies on you and their shots coming in.
 static partial class Shot {
   static bool ChainPlayClip(string name, Action frame) {

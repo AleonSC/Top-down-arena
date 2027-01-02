@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Soldier DPS's fourth weapon, the Twin Rifle Auto (TwinAuto.cs).
+// The Soldier DPS's fourth weapon, the Twin Rifle Auto (TwinRifleAuto.cs).
 static partial class Program
 {
     /// Each gun picks the nearest enemy on its own side and fires with no trigger; Alt locks both on the enemy nearest the cursor

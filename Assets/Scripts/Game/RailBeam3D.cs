@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Railgun's shot in the 3D view (Core/RailBeam.cs has the rules, RailBeamLook.cs the look from above and the heat).
+    /// The Railgun's shot in the 3D view (Core/Railgun.cs has the rules, RailBeamLook.cs the look from above and the heat).
     ///   charge   accelerator rings open one after another ahead of the rails and spin, light spirals in to a ball at their end, grit
     ///            lifts off the floor round your feet and arcs jump down to it; gold in the perfect window (DrawRailCharge)
     ///   shot     the head of the beam races out (RailTravel a stretch), a white-hot core in a double helix that unwinds as it dies,

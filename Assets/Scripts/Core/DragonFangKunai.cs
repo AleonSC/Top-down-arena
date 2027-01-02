@@ -22,6 +22,18 @@ namespace Arena
     ///     the dragon is (Game/DragonFangLook.cs); Pos2.Y 0 is its end, where it fades.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef DragonFangKunaiDef() => new WeaponDef
+        {
+            Damage = 38f, FireInterval = 0.3f, Speed = DragonFangSpeed, Life = 0.8f, BotRange = 420f,
+            Id = WeaponId.DragonFangKunai, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2, Sound = Sfx.ShotKunai,
+            Range = DragonFangRange,
+            BotAlt = KunaiBotAlt,
+            Name = "Dragon Fang Kunai",
+            Desc = "Primary Fire: Huge kunai, two out at once, each with a fire dragon behind it. Dragon's Hunger cards let it bite up to 12 enemies in turn, 10% harder each bite, bouncing off walls to bite again; the 12th bite bursts.\n\nAlternative Fire: Blink to where it bit last, and your next hit lands double.",
+            ExtraDesc = "+2 bites a throw (up to 12)",
+        };
+
         public const float DragonFangSpeed = 950f, DragonFangReach = 300f, DragonFangWallReach = 2000f, DragonFangGrow = 0.1f;
         public const int DragonFangHits = 12, DragonFangBaseHits = 1, DragonFangHungerBites = 4, DragonFangExtraHits = 2, DragonFangWalls = 2;
         public const float DragonFangLaunch = 1.5f, DragonFangEase = 8f, DragonFangCarry = 0.6f, DragonFangBuffer = 0.2f;

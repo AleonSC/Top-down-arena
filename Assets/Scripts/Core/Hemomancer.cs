@@ -10,13 +10,7 @@ namespace Arena
     public partial class Game
     {
         // (The Gore Mortar: GoreMortar.cs, RedLeap.cs.) Its pools slow enemies and congeal after PoolCongeal: a look only, it never stops them.
-        public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
-        const float BloodPriceMax = 0.4f, VeinSteal = 0.4f, VeinRange = 300f;
-        public const float TransfuseCost = 0.03f, TransfuseHeal = 20f, TransfuseSteal = 0.5f;  // a dart gives an ally a lot, costs you a little (a share of your max health); each enemy hit steals a sliver
-        public const float ImplodeGrab = 26f;  // how near an enemy the click must land (how far away you can click, and the damage, are the weapon's Reach and Damage)
-        public const int ClotMaxBase = 5;
-        public const float ClotCutEach = 0.04f, ClotHold = 3f, ClotFade = 0.5f;  // each Clot stack; how long they hold, then one fades per ClotFade
-        static readonly Rgba LashRed = new Rgba(0.85f, 0.1f, 0.18f);
+        const float BloodPriceMax = 0.4f;
 
         // --- Weapons ------------------------------------------------------------------
 
@@ -36,20 +30,20 @@ namespace Arena
                     FireGoreMortar(p, dmg, extra);  // Three Shells: the chain's next one (GoreMortar.cs)
                     break;
                 case WeaponId.LeechTendrils:
-                    break;  // never a volley: ThreshTrigger and TickThresher play it (Thresher.cs)
+                    break;  // never a volley: ThreshTrigger and TickThresher play it (LeechTendrils.cs)
                 case WeaponId.VeinTether:
-                    FireVein(p, aim, dmg, extra);  // a tick of the beam (Heartline.cs)
+                    FireVein(p, aim, dmg, extra);  // a tick of the beam (VeinTether.cs)
                     break;
                 case WeaponId.TransfusionDarts:
                 {
-                    // (its chain goes from TickThirstyDarts: ThirstyDarts.cs; this is a volley something else fires)
+                    // (its chain goes from TickThirstyDarts: TransfusionDarts.cs; this is a volley something else fires)
                     int n = 1 + extra;
                     for (int i = 0; i < n; i++)
                         ThrowDart(p, Fanned(aim, i, n, 0.08f), w.Damage * dmg);
                     break;
                 }
                 case WeaponId.SanguineOrb:
-                    break;  // never a volley: VolleyTrigger and TickBloodVolley play it (BloodVolley.cs)
+                    break;  // never a volley: VolleyTrigger and TickBloodVolley play it (SanguineOrb.cs)
                 case WeaponId.Implosion:
                 {
                     FireImplosion(p, dmg * (casting && !firingWeapon ? castPower : 1f), extra);  // Blood Moons on the enemy under the cursor (Implosion.cs; ImplodeReady made sure there is one)
@@ -63,7 +57,7 @@ namespace Arena
             }
         }
 
-        // --- Leech Tendrils (the weapon itself: Thresher.cs, SwallowWhole.cs; the Arterial Spray uses the arc too) -----------
+        // --- Leech Tendrils (the weapon itself: LeechTendrils.cs, SwallowWhole.cs; the Arterial Spray uses the arc too) -----------
 
         readonly List<Enemy> graspNew = new List<Enemy>();
         V2 graspFrom;  // the holder, for the sort (one comparer made once, not a closure every time)
@@ -83,40 +77,9 @@ namespace Arena
 
         // --- Implosion's targeting (the weapon itself: Implosion.cs; the Blood Brawler uses it too) ---------------------
 
-        /// The enemy an Implosion would hit: the one nearest `at` whose body is within ImplodeGrab of it, and in
-        /// reach of the player. Screens pass `drawn` to use where enemies are drawn (the target marker).
-        public Enemy ImplodeTarget(Player p, V2 at, bool drawn = false)
-        {
-            float reach = WeaponRange(p);
-            Enemy best = null;
-            float bestGap = ImplodeGrab;
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                if (IsSpawning(e) || e.Hp <= 0f)
-                    continue;
-                V2 pos = drawn ? e.Disp : e.Pos;
-                float gap = pos.DistanceTo(at) - e.Radius;
-                if (gap <= bestGap && pos.DistanceTo(p.Pos) - e.Radius <= reach)
-                {
-                    best = e;
-                    bestGap = gap;
-                }
-            }
-            return best;
-        }
-
         /// Implosion only fires with an enemy under the cursor, the Blood Brawler with one near it; otherwise holding fire waits (and keeps the cooldown).
         bool ImplodeReady(Player p) => p.Weapon.Id == WeaponId.BloodBrawler ? BfTarget(p, p.AimAt) != null  // (BloodBrawler.cs)
             : p.Weapon.Id != WeaponId.Implosion || ImplodeTarget(p, p.AimAt) != null;
-
-        void HitImplode(Player p, Enemy e, float dmg)
-        {
-            float hit = dmg * HomingCost(p) * NinjaHitMult(p.Id, Defs.ImplodeShot, e);
-            HurtEnemy(e, hit, p.Id);
-            var pseudo = new Bullet { Pos = e.Pos, Vel = (e.Pos - p.Pos).Normalized(), Owner = p.Id, Dmg = hit, Kind = Defs.ImplodeShot };
-            BloodShotHit(pseudo, e, hit);
-            OnBulletHit(pseudo, e);
-        }
 
         /// Shot i of n, fanned out `step` radians apart around the aim (a lone shot flies straight). Use this for any spread.
         public static float Fanned(float aim, int i, int n, float step) => aim + (n == 1 ? 0f : (i / (n - 1f) - 0.5f) * step * (n - 1));
@@ -149,41 +112,6 @@ namespace Arena
                     break;
                 }
             }
-        }
-
-        // --- Needle Swarm: hemorrhage (NeedleSwarm.cs) ---------------------------------------------------
-
-        public const int BleedBurstAt = 5;
-        public const float BoltBleed = 0.3f, BleedBurstMult = 4f, BleedBurstRadius = 80f, BleedBurstSplash = 1f / 3f;  // a stack bleeds this share of the hit a second; the burst is this many hits' damage, and this share of it to everyone else in it
-
-        /// The Needle Swarm's needles went through `e`: another bleed stack, and the one that fills its bleed
-        /// (BleedBurstAt stacks, from any source) bursts it, hurting it, every enemy round it a third as much (a pack bursts on each other) and clearing the bleed.
-        void NeedleBleed(Player p, Enemy e, float boltDmg)
-        {
-            ApplyBleed(e, boltDmg * BoltBleed, p.Id);  // KitWeapons.cs
-            if (e.BleedStacks < BleedBurstAt - p.Stats.HemoHitCut)  // (Hemophilia: fewer)
-                return;
-            e.BleedStacks = e.BleedHits = 0;
-            e.BleedT = e.BleedDps = 0f;
-            float dmg = boltDmg * BleedBurstMult, r = BleedBurstRadius * AreaMult(p) * p.Stats.HemoRadiusMult;
-            foreach (var o in FoesInCircle(e.Pos, r, by: p.Id))
-                HurtEnemy(o, o == e ? dmg : dmg * BleedBurstSplash, p.Id);
-            BroadcastFx(FxKind.Implode, e.Pos, new Rgba(0.85f, 0.1f, 0.18f), r, 0.35f, Sfx.Explode);
-        }
-
-        /// A Gore Mortar's pool sets: it crusts over with a thump (only the look: enemies in it are slowed, never stuck).
-        void CongealPool(Zone z)
-        {
-            z.Congealed = true;
-            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.3f, Sfx.None);
-        }
-
-        /// Transfusion Darts cost the healer some of their own health for each ally they heal.
-        void TransfusionCost(Bullet b)
-        {
-            Player p;
-            if (b.Kind == Defs.TransfuseShot && Players.TryGetValue(b.Owner, out p))
-                PayHealth(p, p.MaxHp * TransfuseCost, p.Weapon.Name);
         }
 
         // --- Health as a resource ---------------------------------------------------------
@@ -262,15 +190,6 @@ namespace Arena
                 RepayDebt(p, dealt * DebtBossShare * p.DebtRepay, e.Pos, false);
         }
 
-        /// Blood Lash's Clot (from the links the Spine Splitter rips out): each stack takes 4% off the damage you take.
-        public static float ClotCut(Player p) => Math.Min(0.5f, (ClotCutEach + p.Stats.ClotCutBonus) * p.Clot);  // (Crimson Whip: more a stack)
-
-        void AddClot(Player p, int n)
-        {
-            p.Clot = Math.Min(p.ClotMax, p.Clot + n);
-            p.ClotT = ClotHold;
-        }
-
         /// This enemy goes for `p` for a while (the tip of a Blood Lash's Flay, a bite of the Burst Pool).
         void TauntEnemy(Player p, Enemy e, float time)
         {
@@ -297,41 +216,20 @@ namespace Arena
         internal static readonly WeaponDef[] HemomancerWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.BloodLash, BotAlt = BloodLashBotAlt, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0, Damage = 52f, Reach = 185f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach, +1 link per enemy and +1 max Clot", Name = "Blood Lash", FireInterval = 0.62f,
-                Desc = "Primary Fire: A five-step blood whip. Every hit hooks blood links; the last step rips them out for damage and Clot.\n\nAlternative Fire: Thousand Lashes, ten lashes ahead, then one that throws them (9 s cooldown)." },
-            new WeaponDef { Id = WeaponId.GoreMortar, BotAlt = GoreMortarBotAlt, Range = (g, p, w, x) => GoreReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1, Damage = 27f, BotRange = 380f, ExtraDesc = "+1 glob, +4 bones, and the heart bursts 15% harder", Name = "Gore Mortar", FireInterval = 0.82f,
-                Desc = "Primary Fire: Three Shells, lobbed at your cursor for 3% health each: a glob that leaves a slowing pool, a bone that rains spikes and pins, a heart that pulls them in, then bursts and throws them.\n\nAlternative Fire: Red Leap, blast off the floor, shell your landing spot, then crash down on them: throws and taunts (9 s cooldown).",
-                AreaDesc = "every blast and pool 25% wider" },
-            new WeaponDef { Id = WeaponId.LeechTendrils, BotAlt = LeechTendrilsBotAlt, Range = (g, p, w, x) => g.ThreshReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 19f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril, +20 px reach and +15% damage", Name = "Leech Tendrils", FireInterval = ThreshBaseInterval,
-                Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). It latches on to a boss or a heavy, drinks, and rips itself off.",
-                Sound = Sfx.LeechLash, AreaDesc = "the slams, the bite and the cannonball 25% wider" },
-            new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 36f, Reach = 152f, Melee = true, BotRange = 120f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.8f,
-                Desc = "Primary Fire: Your blood takes another shape every click: a scythe that hauls them in, claws, bonesaws, a patch of thorns and a falling blood moon. Every click marks the enemies it hits, and their deaths heal you.\n\nAlternative Fire: Crimson Tide: spend health to ride a wave of blood that sweeps enemies along, breaks over them and brings their blood home to you." },
+            BloodLashDef(),
+            GoreMortarDef(),
+            LeechTendrilsDef(),
+            BloodBlastDef(),
             // Healer
-            new WeaponDef { Id = WeaponId.TransfusionDarts, BotAlt = TransfusionDartsBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 1500f, Life = 0.45f, Damage = 9f, ExtraDesc = "+1 dart on every throw", Name = "Transfusion Darts", FireInterval = DartBaseInterval, Sound = Sfx.DartThrow,
-                Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown)." },
-            new WeaponDef { Id = WeaponId.SanguineOrb, Range = (g, p, w, x) => g.VolleyReach(p), BotAlt = SanguineOrbBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Damage = 14f, Reach = 360f, BotRange = 260f, ExtraDesc = "+15% damage and healing", Name = "Sanguine Orb", FireInterval = 0.5f,
-                Desc = "Primary Fire: Blood Volley, a growing orb that bounces through 3 enemies, is smacked back through 3 more, then spiked at your cursor in a blast that throws them. Its blood heals hurt allies.\n\nAlternative Fire: Crimson Maw, jaws rise at your cursor, drag enemies in and bite three times, then spit your heal reserve at hurt allies (8 s cooldown).",
-                Sound = Sfx.VolleyServe, AreaDesc = "the Spike's burst and the Crimson Maw 25% wider" },
-            new WeaponDef { Id = WeaponId.VeinTether, BotAlt = VeinTetherBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * (1f + w.Grow * x) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2, Damage = 3.2f, Reach = 350f, Grow = 0.25f, ExtraDesc = "+25% beam length and +25% damage", Name = "Vein Tether", FireInterval = 0.08f,
-                Desc = "Primary Fire: Heartline, a draining beam that swells with every heartbeat you keep it on the same enemy, then bursts when you move off or let go. Its damage heals you and the nearest ally.\n\nAlternative Fire: Lamprey, a giant lamprey swallows everyone on a line, drinks from them three times, then pours the blood over your most hurt ally, healing everyone there (9 s cooldown).",
-                Sound = Sfx.VeinTetherHum, AreaDesc = "the beam, its burst and the Lamprey 25% wider" },
-            new WeaponDef { Id = WeaponId.HeartFlail, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), Range = (g, p, w, x) => g.HfSpinROf(p) + HfHeartR, BotAlt = HeartFlailBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 3, Damage = 26f, Reach = 105f, Melee = true, BotRange = 100f, ExtraDesc = "+1 blood drop a hit and 10% more reach", Name = "Heart Flail", FireInterval = 0.45f,
-                Desc = "Primary Fire: Click to swing a living heart that makes enemies bleed and sprays healing blood; every third click smashes down over shields. Its chain catches enemies too close for the heart: click to yank them in. Hold to spin it, healing allies near you with every heartbeat. Hits quicken the beat: at 180 the next beat is a Cardiac Burst.\n\nAlternative Fire: Open Heart: throw the heart to your cursor, harder out of a spin; it roots and heals every ally near it through its veins. Press again to Rupture it: it bursts, bleeding enemies round it, and comes home.",
-                Sound = Sfx.SwingHeavy, AreaDesc = "the heartbeat pulses, the Cardiac Burst, Rupture and Open Heart's veins reach 25% farther" },
+            TransfusionDartsDef(),
+            SanguineOrbDef(),
+            VeinTetherDef(),
+            HeartFlailDef(),
             // DPS
-            new WeaponDef { Id = WeaponId.NeedleSwarm, BotAlt = NeedleSwarmBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Damage = 30f, Reach = Game.FlockReach, Range = (g, p, w, x) => w.Reach * p.Stats.ShotSpeedMult, ExtraDesc = "+20 needles in the swarm, and it cuts 15% harder", Name = "Needle Swarm", FireInterval = Game.FlockLap / 2f, BotRange = 260f,
-                Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to send the swarm after your cursor as one flock that cuts everything on each pass.\n\nAlternative Fire: Iron Maiden: shut a cage of needles round a crowd, run them through, then tear the needles back out through them.",
-                Sound = Sfx.SwarmFly, AreaDesc = "the flock and the cage reach 25% wider" },
-            new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = ImplosionBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 22f, Reach = 480f, ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (80% damage)", Name = "Implosion", FireInterval = 0.42f,
-                Desc = "Primary Fire: Blood Moons, a chain of four on one enemy: three presses each hook a moon of blood out of it that circles and cuts the enemies round it, and the fourth brings all three down: it implodes, pulling enemies in and blasting them away.\n\nAlternative Fire: Dead Weight: everything in a circle at your cursor floats up, you too, then your fists bring it all crashing down (9 s cooldown).",
-                Sound = Sfx.MoonHook, AreaDesc = "the implosion's blast and Dead Weight's circle reach 25% farther" },
-            new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
-                Desc = "Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.\n\nAlternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead.",
-                Sound = Sfx.BrawlerJab },
-            new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => g.EsReach(p), BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 42f, ExtraDesc = "+20% spear and burst damage, and 4 more spears in the Clot Rain", Name = "Embolus Spears", FireInterval = 1.33f, BotRange = 380f,
-                Desc = "Primary Fire: a chain of three. Crosscast: a spear from each hand, crossing at your cursor, then both torn back through everyone. Clot Rain: 16 spears fall at your cursor, then burst. Pinwheel: both swing round you on cords of blood. What you catch, and each enemy a burst hits, gives back the health you paid.\n\nAlternative Fire: Great Embolus: the two become one giant spear; hurled at your cursor, it drags the enemies in front along and blows up (10 s cooldown).",
-                Sound = Sfx.EmbolusThrow, AreaDesc = "the Clot Rain, the Great Embolus and their bursts 25% wider" },
+            NeedleSwarmDef(),
+            ImplosionDef(),
+            BloodBrawlerDef(),
+            EmbolusSpearsDef(),
         };
 
         /// The Hemomancer's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons
@@ -495,7 +393,7 @@ namespace Arena
         /// Host, every tick: Blood Wall drains and is laid, Blood Debt's window runs out, Arterial Spray gushes.
         void TickHemomancers(float dt)
         {
-            TickCoats(dt);  // (BloodVolley.cs)
+            TickCoats(dt);  // (SanguineOrb.cs)
             TickRain(dt);  // SanguineRain.cs
             TickTithe(dt);  // VeinTithe.cs
             foreach (var p in Players.Values)  // a Bloodbath cleared with the wave's zones: its channel's time goes too (Bloodbath.cs)

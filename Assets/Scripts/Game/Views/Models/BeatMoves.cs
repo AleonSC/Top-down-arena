@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Defib Cannon's Heartbeat and CLEAR! in the 3D view (rules: Core/DefibBeat.cs; the body and the shared pieces: CallingMoves.cs).
+    /// The Defib Cannon's Heartbeat and CLEAR! in the 3D view (rules: Core/DefibCannon.cs; the body and the shared pieces: CallingMoves.cs).
     ///   - Fire: a heart monitor's line across the floor: flat, and the spike at every body it has met, green at an ally.
     ///   - Alt: the gun slung on its back, the paddles on their leads, rubbed till they spark; up, and both into the floor: a dome of lightning.
     public partial class ArenaApp

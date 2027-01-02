@@ -33,7 +33,7 @@ namespace Arena
             if (release > 0f && ChargeWeapon(p.Weapon.Id))
             {
                 p.BowRelease = Math.Min(10f, release);  // the shooter timed it; one release per message
-                p.BowFocus = focus;                     // and saw the Focus bar (BowFocus.cs)
+                p.BowFocus = focus;                     // and saw the Focus bar (MendersBow.cs)
             }
             if (!p.Downed)
                 p.Pos = KeepInArena(pos, 0f);
@@ -374,7 +374,7 @@ namespace Arena
                             if (kind == Defs.DefibBolt)
                                 b.Radius *= DefibFullSize;
                             if (kind == Defs.SlugRound)
-                                b.Radius *= SlugGoldSize;  // a batted slug (ReturnToSender.cs)
+                                b.Radius *= SlugGoldSize;  // a batted slug (SlugBreacher.cs)
                             if (b.Kind == Defs.SlugRound)
                                 b.Radius *= SlugGoldSize;
                         }
@@ -853,14 +853,14 @@ namespace Arena
             s.Float(ref p.RainClock);  // Sanguine Rain (SanguineRain.cs)
             SyncKusarigama(s, p);  // Kusarigama.cs
             s.Byte(ref p.StarStance);  // the Shuriken's Great Star stance (GreatStar.cs)
-            SyncFumaOrbit(s, p);  // FumaOrbit.cs
+            SyncFumaOrbit(s, p);  // FumaShuriken.cs
             SyncBurstSmg(s, p);  // BurstSmg.cs, MagDump.cs
             SyncTwinRifle(s, p);  // TwinRifle.cs
             SyncPack(s, p);  // the Wolf Whistle's marks (WolfWhistle.cs)
             s.Byte(ref p.PackKills);
             s.Byte(ref p.BoneCharge);  // the Bone Guard's charge toward the next skeleton (BoneGuard.cs)
             s.Byte(ref p.Orbiters);
-            SyncShardSpin(s, p);  // IceShardSpin.cs
+            SyncShardSpin(s, p);  // IceShards.cs
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
             SyncKatana(s, p);  // Katana.cs
@@ -871,7 +871,7 @@ namespace Arena
             s.Byte(ref relic);          // the relic slot (Relics.cs)
             if (s.Reading && (RelicId)relic != p.Relic) { p.Relic = (RelicId)relic; Recalc(p); } else p.Relic = (RelicId)relic;  // (a faction relic changes stats)
             SyncBlowback(s, p);  // TwinBlowback.cs
-            SyncTwinAuto(s, p);  // TwinAuto.cs
+            SyncTwinAuto(s, p);  // TwinRifleAuto.cs
             SyncTwinFang(s, p);  // TwinBlades.cs
             SyncOutOfAmmo(s, p);  // OutOfAmmo.cs
             SyncScattergun(s, p);  // Scattergun.cs
@@ -879,7 +879,7 @@ namespace Arena
             s.Float(ref p.FfeT);        // the Flak Cannon's Fire for Effect (FlakCannon.cs)
             SyncCallingAlt(s, p);  // CallingAlts.cs
             SyncAirCannon(s, p);  // AirCannon.cs
-            s.Byte(ref p.RailHeat);     // the Railgun's heat (RailBeam.cs)
+            s.Byte(ref p.RailHeat);     // the Railgun's heat (Railgun.cs)
             s.Byte(ref p.Embers);       // the Censer's Embers (Censer.cs)
             SyncGreat(s, p);  // GreatswordSkewer.cs
             s.Bool(ref p.LanceRush);    // the Lance's stance (Lance.cs)
@@ -899,7 +899,7 @@ namespace Arena
             SyncBloodBrawler(s, p);  // BloodBrawler.cs
             SyncImplosion(s, p);  // Implosion.cs
             SyncHemomancer(s, p);  // Hemomancer.cs
-            SyncRevolver(s, p);  // PistolWhip.cs
+            SyncRevolver(s, p);  // Revolver.cs
             s.Byte(ref p.StunShots);
             s.Byte(ref p.PactRez);
             s.Vec(ref p.LightPos);
@@ -924,8 +924,8 @@ namespace Arena
             s.Float(ref p.SupplyT);  // Supply Drop (SupplyDrop.cs)
             s.Float(ref p.Armor);  // an Armor Drop vest's armor (ArmorDrop.cs)
             SyncNeedleSwarm(s, p);  // NeedleSwarm.cs
-            SyncArcTags(s, p);  // ArcLock.cs
-            SyncLiveChain(s, p);  // LiveChain.cs
+            SyncArcTags(s, p);  // ArcLightning.cs
+            SyncLiveChain(s, p);  // ChainLight.cs
             SyncSerpent(s, p);  // Ofuda.cs
             float drawT = p.DrawT;
             s.Float(ref drawT);

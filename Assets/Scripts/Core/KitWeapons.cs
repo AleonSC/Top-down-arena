@@ -9,14 +9,11 @@ namespace Arena
     public partial class Game
     {
         const float MinionChaseRange = 600f;
-        public const float FireballBurn = 8f;  // the Fireball sets what it passes through burning: 8 a second (for FlameBurnTime)
-        public const float FlameBurn = 5f, FlameBurnTime = 3f, FlamePierced = 1f / 3f;  // the Flamethrower sets what it hits burning: 5 a second for 3 s; past the first enemy its stream does a third
 
         // --- Weapons -----------------------------------------------------------
 
         // Elementalist and summoner weapons. `extra` is the number of extra projectiles (see FireVolley).
-        internal const float BleedTime = 3f, MaxBleed = 5f;  // a bleed lasts 3 s, stacking up to five hits' worth (the Bear Totem's claws: BearClaws.cs)
-        public static readonly Rgba BearClawColor = new Rgba(1f, 0.86f, 0.78f);  // the claw effect's colour (the front end tells a Bear Totem's claws from other claws by it)
+        internal const float BleedTime = 3f, MaxBleed = 5f;  // a bleed lasts 3 s, stacking up to five hits' worth (the Bear Totem's claws: BearTotem.cs)
 
         void ApplyBleed(Enemy e, float dps, int owner, bool claws = false)
         {
@@ -68,7 +65,7 @@ namespace Arena
                 case WeaponId.RadiantOrb:
                     break;  // its chain goes from OrbTrigger, never from FireVolley (RadiantOrb.cs); extra projectiles become Light Orbs circling you (TickMinions)
                 case WeaponId.ChainLight:
-                    break;  // held, never fired: TickLiveChain (LiveChain.cs)
+                    break;  // held, never fired: TickLiveChain (ChainLight.cs)
                 case WeaponId.Nimbus:
                     NimbusStrike(p, w.Damage * dmg, extra);  // lightning under the cloud (Nimbus.cs)
                     break;
@@ -78,7 +75,7 @@ namespace Arena
                     FireBall(p, p.Weapon, aim, muzzle, dmg, extra);  // a tap or a charged ball, extras fanned out (BallCharge.cs)
                     break;
                 case WeaponId.ArcLightning:
-                    ArcChain(p, aim, (1f + ArcGrow * extra) * HomingCost(p) * dmg);  // the lock-on chain through every tag (ArcLock.cs)
+                    ArcChain(p, aim, (1f + ArcGrow * extra) * HomingCost(p) * dmg);  // the lock-on chain through every tag (ArcLightning.cs)
                     break;
                 case WeaponId.Stonespear:
                     ThrowStonespear(p, aim, muzzle, dmg, extra);  // a hovering spear at your cursor (Stonespear.cs)
@@ -88,31 +85,12 @@ namespace Arena
                 case WeaponId.WyvernStaff:
                     break;  // its breath goes from TickWyvernStaff, never from FireVolley (WyvernStaff.cs)
                 case WeaponId.IceShards:
-                {
-                    // Conjured into orbit round you (TickOrbiters launches them at enemies that come near). With the
-                    // orbit full, the cast flies at your aim instead: fanned out, homing.
-                    int n = 3 + extra;
-                    if (p.Orbiters < OrbitCap(extra, p))
-                    {
-                        p.Orbiters = Math.Min(OrbitCap(extra, p), p.Orbiters + n);
-                        BroadcastSound(Sfx.IceShardsForm);  // conjured into orbit (SpellWeaponSoundBank.cs)
-                        break;
-                    }
-                    for (int i = 0; i < n; i++)
-                        SpawnBullet(Defs.ArcaneShot, muzzle, V2.FromAngle(aim + (i * 2f / (n - 1) - 1f) * 0.3f) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id, false, MissileTurn);
+                    FireIceShards(p, aim, muzzle, dmg, extra);  // IceShards.cs
                     break;
-                }
                 // Summoner (extra projectiles mostly add companions: see CompanionCount)
                 case WeaponId.GolemStaff:
-                {
-                    // Hold and let go: a boulder lobbed over enemies, landing farther (and harder) the longer you held.
-                    float c = BowCharge(p, p.BowShotDraw), flight = BoulderFlight(c);
-                    V2 vel = V2.FromAngle(aim) * (BoulderDistance(c) / flight);  // SpawnBullet adds Velocity Rounds, which throw it farther
-                    var b = SpawnBullet(Defs.BoulderShot, p.Pos, vel, 0f, flight, w.Damage * (BoulderTap + (1f - BoulderTap) * c) * dmg, p.Id);
-                    b.Splash = BoulderSplash * AreaMult(p) * p.Stats.BoulderSplashMult;  // (Granite Golem: wider)
-                    b.Burst = 1;  // marks it as landing (MoveBullets)
+                    FireGolemStaff(p, aim, dmg);  // a boulder (GolemStaff.cs)
                     break;
-                }
                 case WeaponId.WolfWhistle:
                     WhistleBlown(p);  // every mark is called (WolfWhistle.cs)
                     break;
@@ -123,15 +101,10 @@ namespace Arena
                     FireImpCaller(p, BowCharge(p, p.BowShotDraw));  // a tap throws one; held, the finger snap (ImpCaller.cs)
                     break;
                 case WeaponId.SpriteStaff:
-                    // A firefly: seeds the enemy it hits, then hops on to the nearest enemy that isn't seeded (FireflyHop).
-                {
-                    var fly = SpawnBullet(Defs.FireflyShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-                    fly.Hops = FireflyHops + p.Stats.FireflyHopBonus;  // (Wildfire Seeds: one more)
-                    fly.Course = aim;  // it flutters along your aim until an enemy is near (SteerFirefly)
-                }
+                    FireSpriteStaff(p, aim, dir, muzzle, dmg);  // a firefly (SpriteStaff.cs)
                     break;
                 case WeaponId.SpiritChalk:
-                    FireSpiritChalk(p, aim, dmg, extra);  // the chain's next drawing (Chalk.cs)
+                    FireSpiritChalk(p, aim, dmg, extra);  // the chain's next drawing (SpiritChalk.cs)
                     break;
                 case WeaponId.TreantRod:
                     FireTreantRod(p, aim, dmg, extra);  // the chain's next step (TreantRod.cs)
@@ -141,9 +114,6 @@ namespace Arena
             }
         }
 
-        /// Companions a player's weapon keeps around: the weapon's own, plus one per extra projectile
-        /// (Golems top out at 3). The Radiant Orb gets Light Orbs; the Treant grows instead of multiplying.
-        public const float LightOrbRing = 45f, LightOrbSpeed = 900f;  // Radiant Orb's light orbs: their ring round the orb; how fast they follow it
         public MinionKind CompanionKind(Player p) => p.Weapon.Id == WeaponId.RadiantOrb ? MinionKind.LightOrb : p.Weapon.Companion;
 
         public int CompanionCount(Player p)
@@ -192,131 +162,6 @@ namespace Arena
 
         // --- Healer kit: the Censer's incense (made by its swings, Censer.cs), Sprite Staff seeds ---------
 
-        public const float IncenseStray = 0.35f;  // enemy shots fired inside the Censer's incense stray this far either side
-        public const int FireflyHops = 2;  // a firefly hops this many times: three enemies seeded from one shot
-        public const float FireflyReach = 300f, FireflySpeed = 860f;
-        public const float SeedTime = 4f, SpriteFreed = 6f;
-        public const int FreedCap = 4;
-
-        bool InIncense(V2 pos)
-        {
-            foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.Incense && pos.WithinReach(z.Pos, z.Radius))
-                    return true;
-            return false;
-        }
-
-        /// A seed (or firefly) hit something: it sticks in the enemy, which a kill then turns into a freed sprite.
-        void SeedHit(Bullet b, Enemy e)
-        {
-            Player p;
-            if (b.Kind != Defs.SeedShot && b.Kind != Defs.FireflyShot || !Players.TryGetValue(b.Owner, out p))
-                return;
-            if (p.Weapon.Id == WeaponId.SpriteStaff)
-            {
-                e.SeededBy = p.Id;
-                e.SeededT = SeedTime;
-            }
-        }
-
-        /// A firefly landed: it carries on to the nearest enemy that isn't seeded yet (hops left in b.Hops), so one shot can
-        /// seed three. Nothing to hop to (everything near is seeded, or dead): it ends there.
-        void FireflyHop(Bullet b)
-        {
-            Player owner;
-            if (!Players.TryGetValue(b.Owner, out owner))
-                return;
-            Enemy next = null;
-            float bestD = FireflyReach * FireflyReach;
-            foreach (var e in AllFoes(by: b.Owner))
-            {
-                if (e.Id == b.LastHit || !Targetable(e) || e.Def.Xp == 0 || e.SeededT > 0f && e.SeededBy == b.Owner)
-                    continue;
-                float d = e.Pos.DistanceSq(b.Pos);
-                if (d < bestD)
-                {
-                    next = e;
-                    bestD = d;
-                }
-            }
-            if (next == null)
-                return;
-            V2 to = next.Pos - b.Pos;
-            float dist = to.Length;
-            if (dist < 1f)
-                return;
-            // SpawnBullet applies Velocity Rounds and Homing Rounds' cost again, so hand it the base speed and the uncosted damage.
-            var hop = SpawnBullet(Defs.FireflyShot, b.Pos, to / dist * (FireflySpeed / owner.Stats.ShotSpeedMult), 0f, dist / FireflySpeed * 1.4f + 0.25f, b.Dmg / Math.Max(0.01f, HomingCost(owner)), b.Owner);
-            hop.LastHit = b.LastHit;
-            hop.Hops = b.Hops - 1;
-            hop.HomeOn = next.Id;
-            hop.Course = to.Angle;
-        }
-
-        public const float FlutterSeek = 260f;     // a sprite picks the nearest enemy this close ahead of it (within FlutterCone of its course)
-        public const float FlutterCone = 1.3f;
-        public const float FlutterTurn = 7f;       // how fast its course swings round to its enemy (radians a second)
-        public const float FlutterSwing = 0.85f;   // its weave either side of its course (radians), easing off as it closes in
-        public const float FlutterGain = 0.92f;    // the weave covers this much of a straight flight's ground (the aim line, WeaponDef.Range)
-
-        /// Host, every tick: a Sprite Staff sprite flies like a butterfly. Its course turns toward its enemy (the nearest one
-        /// ahead, picked as it goes), and its heading swings either side of that course in an uneven weave while its speed
-        /// pulses with each wingbeat; close in, the weave dies down so it lands. b.Pulled: the host sends its course.
-        void SteerFirefly(Bullet b, float dt)
-        {
-            if (!IsHost)
-                return;
-            b.Pulled = true;
-            if (b.SbAge == 0f)
-                b.FlySpeed = b.Vel.Length;  // (with Velocity Rounds in)
-            b.SbAge += dt;
-            Enemy e;
-            if (b.HomeOn == 0 || !TryFoe(b.HomeOn, out e) || !Targetable(e))
-            {
-                e = null;
-                float bestD = FlutterSeek * FlutterSeek;
-                foreach (var f in AllFoes(by: b.Owner))
-                {
-                    if (f.Id == b.LastHit || !Targetable(f) || f.Def.Xp == 0)
-                        continue;
-                    V2 to = f.Pos - b.Pos;
-                    float d = to.LengthSq;
-                    if (d < bestD && Math.Abs(MathX.WrapPi(to.Angle - b.Course)) < FlutterCone)
-                    {
-                        e = f;
-                        bestD = d;
-                    }
-                }
-                b.HomeOn = e != null ? e.Id : 0;
-            }
-            float close = 1f;
-            if (e != null)
-            {
-                V2 to = e.Pos - b.Pos;
-                float turn = FlutterTurn * dt, diff = MathX.WrapPi(to.Angle - b.Course);
-                b.Course += Math.Max(-turn, Math.Min(turn, diff));
-                close = MathX.Clamp01((to.Length - e.Radius) / 90f);  // the weave fades over the last 90 px
-            }
-            float ph = b.Id * 1.7f, age = b.SbAge;
-            float swing = FlutterSwing * close * (float)(Math.Sin(age * 9f + ph) + 0.4 * Math.Sin(age * 23f + ph * 2.3f)) / 1.4f;
-            float beat = 0.8f + 0.35f * (float)Math.Abs(Math.Sin(age * 14f + ph));  // a burst on each wingbeat
-            b.Vel = V2.FromAngle(b.Course + swing) * (b.FlySpeed * beat);
-        }
-
-        /// A seeded enemy died: a sprite springs from it, healing whoever is hurt for a while.
-        void SeededKill(Enemy e)
-        {
-            Player p;
-            if (e.SeededT <= 0f || !Players.TryGetValue(e.SeededBy, out p) || p.Downed)
-                return;
-            int freed = 0;
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Sprite && !m.Companion)
-                    freed++;
-            if (freed < FreedCap)
-                SpawnMinion(MinionKind.Sprite, p, e.Pos, SpriteFreed);
-        }
-
         /// Host, every tick: who walks through a Torii Gate; seeds wear off. (The Censer's incense comes from its swings: Censer.cs.)
         void TickHealerKit(float dt)
         {
@@ -326,71 +171,9 @@ namespace Arena
                     e.SeededT -= dt;
         }
 
-        // --- Treant Rod: the vine ------------------------------------------------------------------
-
-        public const float VineMax = 360f, VineRegroup = 160f, VineWidth = 14f, VineHeal = 8f, VineDps = 6f, VineSlow = 0.5f;
-
-        /// The Treant roots where it is; once you're VineMax away it walks back toward you (to VineRegroup). Uprooted, it goes after enemies (TreantRod.cs).
-        V2 TreantGoal(Minion m, Player owner)
-        {
-            if (owner.Weapon.Id != WeaponId.TreantRod)
-                return owner.Pos + V2.FromAngle(owner.Aim) * 45f;
-            if (TreantWalks(m))
-                return WalkingTreantGoal(m, owner);
-            float d = m.Pos.DistanceTo(owner.Pos);
-            if (d > VineMax)
-                m.Returning = true;
-            if (m.Returning && d <= VineRegroup)
-                m.Returning = false;
-            return m.Returning ? owner.Pos : m.Pos;
-        }
-
-        /// Host, every tick: the vine from each Treant Rod user to their Treant heals allies crossing it and slows
-        /// (and stings) enemies crossing it.
-        void TickVines(float dt)
-        {
-            foreach (var m in Minions.Values)
-            {
-                Player p;
-                if (m.Kind != MinionKind.Treant || !m.Companion || TreantWalks(m) || !Players.TryGetValue(m.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.TreantRod)
-                    continue;
-                V2 a = p.Pos, b = m.Pos;
-                foreach (var q in Players.Values)
-                    if (q != p && !q.Downed && q.Pos.DistanceToSegment(a, b) <= VineWidth + q.Def.BodyR)
-                        Heal(q, VineHeal * dt, p);
-                foreach (var e in AllFoes(by: p.Id))
-                {
-                    if (!Targetable(e) || e.Pos.DistanceToSegment(a, b) > VineWidth + e.Radius)
-                        continue;
-                    if (!e.Def.IsBoss)
-                    {
-                        Slow(e, 0.3f, 1f - VineSlow);
-                    }
-                    DotDamage(e, VineDps * p.Stats.DmgMult * dt, p.Id);
-                }
-            }
-        }
-
-        public const float SeedDamage = 3f, SeedInterval = 0.4f, SeedRange = 320f, SeedSpeed = 520f;
-
-        /// Host: a Treant Rod's Treant flicks a tiny seed (SeedDamage, every SeedInterval) at the nearest enemy within SeedRange. Seeds take
-        /// your damage and fire-rate boosts and reach as far as the Treant's size allows; they get no weapon mods. A staggered Treant holds fire.
-        void TickTreantSeeds(Minion m, Player owner, float rate, float dt)
-        {
-            m.SeedCd -= dt * rate;
-            if (!m.Companion || m.StaggerT > 0f || owner.Weapon.Id != WeaponId.TreantRod || owner.Downed || !Battle || m.SeedCd > 0f)
-                return;
-            var e = NearestEnemy(m.Pos, SeedRange * m.Scale, by: owner.Id);
-            if (e == null)
-                return;
-            m.SeedCd = SeedInterval;
-            V2 dir = (e.Pos - m.Pos).Normalized();
-            SpawnBullet(Defs.TreantSeed, m.Pos + dir * (m.Def.Radius * m.Scale), dir * SeedSpeed, 0f, SeedRange * m.Scale / SeedSpeed, SeedDamage * owner.Stats.DmgMult, m.Owner);
-        }
-
         // --- Wisp Lantern: companions you send (the Imp Caller's: ImpCaller.cs) -------------------------
 
-        public const float WispReach = 420f, SendPick = 120f;
+        public const float SendPick = 120f;
 
         /// Homing Rounds on a sent wisp or imp: it picks an enemy up to 50% farther from your cursor a stack, and one
         /// sent at empty ground (or whose target dies) turns onto the nearest enemy within HomingRange of it.
@@ -408,94 +191,7 @@ namespace Arena
             m.SentT = 0f;
         }
 
-        /// Host, each tick for a Wisp Lantern wisp (instead of its usual moves): it only circles you (WispLantern.cs has those out).
-        void MoveSent(Minion m, Player owner, float dt)
-        {
-            m.Ang += m.Def.Speed * dt;
-            m.Pos = owner.Pos + V2.FromAngle(m.Ang) * m.Def.OrbitRadius;
-        }
-
-        // --- Ice Shards: the stockpile -----------------------------------------------------------
-
-        public const float OrbitRadius = 34f, LaunchRange = 300f, LaunchEvery = 0.08f, MissileTurn = 6f;  // launching outpaces casting, so more missiles a cast is more damage
-        public static int OrbitCap(int extra, Player p = null) => 6 + 2 * extra + (p != null ? p.Stats.OrbitExtra : 0);  // (Frozen Halo: more)
-
-        /// Where the i-th of n orbiting missiles is now (the same formula draws them).
-        public static V2 OrbiterPos(V2 center, int i, int n, float t) => center + V2.FromAngle(t * 3f + MathX.Tau * i / Math.Max(1, n)) * OrbitRadius;
-
-        /// Host, every tick: while an enemy is within LaunchRange, orbiting missiles launch at the nearest, one every LaunchEvery.
-        void TickOrbiters(float dt)
-        {
-            foreach (var p in Players.Values)
-            {
-                p.LaunchCd -= dt;
-                if (p.Orbiters <= 0)
-                    continue;
-                if (p.Downed || p.Weapon.Id != WeaponId.IceShards)
-                {
-                    p.Orbiters = 0;
-                    continue;
-                }
-                if (p.LaunchCd > 0f || p.ShardSpin || State == MatchState.GameOver)
-                    continue;  // (spinning: they stay in the ring, IceShardSpin.cs)
-                var e = NearestEnemy(p.Pos, LaunchRange * p.Stats.LaunchRangeMult, by: p.Id);  // (Frozen Halo: farther)
-                if (e == null)
-                    continue;
-                V2 from = OrbiterPos(p.Pos, p.Orbiters - 1, p.Orbiters, AnimT);
-                var w = p.Weapon;
-                SpawnBullet(Defs.ArcaneShot, from, (e.Pos - from).Normalized() * w.Speed, 0f, w.Life, w.Damage * p.Stats.DmgMult, p.Id, false, MissileTurn);
-                p.Orbiters--;
-                p.LaunchCd = LaunchEvery / (1f + 0.35f * ExtraShots(p));  // more missiles a cast: they launch faster too
-            }
-        }
-
         // --- Railgun: the ion trail --------------------------------------------------------------
-
-        public const float IonTrailTime = 1f, IonTrailWidth = 10f;
-
-        class Trail
-        {
-            public int Owner;
-            public V2 From, Dir;
-            public float Speed, Len, Age, Dps, Time = IonTrailTime, Width = IonTrailWidth;
-        }
-
-        readonly List<Trail> ionTrails = new List<Trail>();
-
-        readonly Dictionary<int, Trail> trailOn = new Dictionary<int, Trail>();  // each enemy's hottest trail this tick
-
-        /// Charged paths don't stack: an enemy standing in several (a beam and its bounce, or shot after shot) burns in the hottest.
-        void TickIonTrails(float dt)
-        {
-            trailOn.Clear();
-            for (int i = ionTrails.Count - 1; i >= 0; i--)
-            {
-                var tr = ionTrails[i];
-                tr.Age += dt;
-                float head = Math.Min(tr.Len, tr.Speed * tr.Age), tail = Math.Max(0f, tr.Speed * (tr.Age - tr.Time));  // charged behind the round, for IonTrailTime
-                if (tail >= tr.Len)
-                {
-                    ionTrails.RemoveAt(i);
-                    continue;
-                }
-                foreach (var e in AllFoes(by: tr.Owner))
-                {
-                    if (!Targetable(e))
-                        continue;
-                    V2 rel = e.Pos - tr.From;
-                    float along = Dot(rel, tr.Dir), across = Math.Abs(Dot(rel, tr.Dir.Orthogonal()));
-                    if (along >= tail - e.Radius && along <= head + e.Radius && across <= tr.Width + e.Radius
-                        && (!trailOn.TryGetValue(e.Id, out Trail was) || was.Dps < tr.Dps))
-                        trailOn[e.Id] = tr;
-                }
-            }
-            foreach (var kv in trailOn)
-                if (TryFoe(kv.Key, out Enemy e))
-                    WeaponHurt(e, kv.Value.Dps * dt, kv.Value.Owner);
-        }
-
-        /// Arc Lightning (the lock-on chain: ArcLock.cs): its stun (not bosses) and the damage each extra projectile adds.
-        public const float ArcStun = 0.4f, ArcGrow = 0.25f;
 
         /// Host, every tick for each enemy: a hold (CageT) runs out, and a Bone Guard mark fades (BoneGuard.cs).
         void TickCage(Enemy e, float dt)
@@ -505,85 +201,5 @@ namespace Arena
             TickBoneMark(e, dt);
         }
 
-        /// The Golem Staff's boulder: how far it lands (from your centre, before Velocity Rounds) and how long it
-        /// flies for a charge `c` (0 = a tap, 1 = held to full).
-        public const float BoulderMin = 140f, BoulderMax = 460f, BoulderSplash = 75f, BoulderTap = 0.5f;
-        public static float BoulderDistance(float c) => BoulderMin + (BoulderMax - BoulderMin) * c;
-        public static float BoulderFlight(float c) => 0.4f + 0.3f * c;
-
-        /// A boulder landed: it crushes every enemy under it (weapon mods apply to each, as on a melee hit).
-        void LandBoulder(Bullet b)
-        {
-            foreach (var e in FoesInCircle(b.Pos, b.Splash, b.Pos, by: b.Owner))
-            {
-                HurtEnemy(e, b.Dmg, b.Owner);
-                OnBulletHit(b, e);
-            }
-            GateLockBlast(b.Pos, b.Splash, b.Owner);  // Warden.cs
-            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.BoulderShot), b.Splash, 0.35f, Sfx.Explode);
-            BroadcastFx(FxKind.Ring, b.Pos, new Rgba(0.85f, 0.78f, 0.65f), b.Splash * 1.2f, 0.3f, Sfx.None);
-        }
-
-        /// An enemy the Storm Hammer electrified: it arcs lightning to the enemies round it a few times.
-        class Shock
-        {
-            public int Enemy, Owner, Jumps, Pulses;
-            public float T, Dmg, Reach;
-        }
-
-        readonly List<Shock> shocks = new List<Shock>();
-        public const float HammerArcMult = 0.125f, ShockEvery = 0.5f;  // each arc's share of the hammer's damage; time between arcs
-        public const float HammerGrow = 0.15f;                         // more hammer damage per extra projectile
-        public const int ShockPulses = 3;                              // arcs per electrified enemy (the first as the hammer lands)
-
-        /// The Storm Hammer landed: `e` is electrified (hit again, it starts over).
-        void Electrify(Enemy e, float hammerDmg, int jumps, int owner)
-        {
-            shocks.RemoveAll(s => s.Enemy == e.Id);
-            Player p;
-            float reach = ChainReach * (Players.TryGetValue(owner, out p) ? AreaMult(p) : 1f);  // Homing Rounds: the arcs reach further
-            var sh = new Shock { Enemy = e.Id, Owner = owner, Jumps = jumps + (p != null ? p.Stats.ShockJumpBonus : 0), Pulses = ShockPulses,
-                Dmg = hammerDmg * HammerArcMult * (p != null ? p.Stats.ShockArcMult : 1f), Reach = reach };  // (Stormcaller: one more, harder)
-            shocks.Add(sh);
-            ShockPulse(sh, e);
-            sh.T = ShockEvery;
-        }
-
-        /// One arc: lightning from the electrified enemy to the nearest few round it.
-        void ShockPulse(Shock sh, Enemy from)
-        {
-            sh.Pulses--;
-            BroadcastFx(FxKind.Spark, from.Pos, Defs.BulletColor(Defs.HammerShot), from.Radius + 14f, 0.3f, Sfx.None);
-            var near = new List<Enemy>();
-            foreach (var e in AllFoes(by: sh.Owner))
-                if (e != from && Targetable(e) && e.Pos.CloserThan(from.Pos, sh.Reach + e.Radius))
-                    near.Add(e);
-            WetArcs(from.Pos, from, sh.Dmg / HammerArcMult * 0.5f, sh.Owner);  // Tsunami.cs: a pulse counts as half a hammer hit (its own arcs are only an eighth)
-            near.Sort((a, b) => a.Pos.DistanceSq(from.Pos).CompareTo(b.Pos.DistanceSq(from.Pos)));
-            for (int i = 0; i < near.Count && i < sh.Jumps; i++)
-            {
-                HurtEnemy(near[i], sh.Dmg, sh.Owner);
-                BroadcastFx(FxKind.Bolt, from.Pos, near[i].Pos, Defs.BulletColor(Defs.BoltShot), 0f, 0.15f, Sfx.None);
-            }
-        }
-
-        /// Host, every tick: electrified enemies arc again every ShockEvery until they've arced ShockPulses times.
-        void TickShocks(float dt)
-        {
-            for (int i = shocks.Count - 1; i >= 0; i--)
-            {
-                var sh = shocks[i];
-                Enemy e;
-                if (!TryFoe(sh.Enemy, out e) || e.Hp <= 0f || sh.Pulses <= 0)
-                {
-                    shocks.RemoveAt(i);
-                    continue;
-                }
-                if ((sh.T -= dt) > 0f)
-                    continue;
-                ShockPulse(sh, e);
-                sh.T = ShockEvery;
-            }
-        }
     }
 }

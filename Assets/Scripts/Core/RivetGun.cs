@@ -9,6 +9,18 @@ namespace Arena
     /// Drawn by the 3D Engineer (Game/Engineer3D.cs) holding it.
     public partial class Game
     {
+        /// Its entry (EngineerWeapons, Engineer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef RivetGunDef() => new WeaponDef
+        {
+            Damage = 9f, FireInterval = 0.16f, Speed = 900f, Life = 0.55f, BotRange = 420f,
+            Id = WeaponId.RivetGun, Kit = Kit.Engineer, Role = Role.Dps, Choice = 3, Sound = Sfx.RivetShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRivetGun(p, aim, muzzle, dmg, extra),
+            BotAlt = RivetGunBotAlt,
+            Name = "Rivet Gun",
+            Desc = "Primary Fire: Drive a steady stream of rivets.\n\nAlternative Fire: Rivet Fan: fire " + RivetFanCount + " rivets in a wide fan at once (" + (int)RivetFanCd + " s cooldown).",
+            ExtraDesc = "+1 rivet a shot, and one more in the Rivet Fan",
+        };
+
         public const float RivetFanCd = 5f, RivetFanArc = 0.9f;
         public const int RivetFanCount = 7;
 

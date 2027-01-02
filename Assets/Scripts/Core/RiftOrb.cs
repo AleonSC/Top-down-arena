@@ -16,6 +16,19 @@ namespace Arena
     /// lands), TickT (the grind's clock), Quiet (collapsed). Look: Game/RiftGrimoireLook.cs. Test: `run.sh 1 1 arcanist`.
     public partial class Game
     {
+        /// Its entry (ArcanistWeapons, Arcanist.cs): its numbers, its place in the lobby and its text.
+        // Damage: the well's grind each second (RiftOrb.cs)
+        static WeaponDef RiftOrbDef() => new WeaponDef
+        {
+            Damage = 20f, FireInterval = 0.8f, Speed = RiftFly, Life = RiftReach / RiftFly, BotRange = 320f,
+            Id = WeaponId.RiftOrb, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1, Sound = Sfx.RiftOrbLob,
+            BotAlt = RiftOrbBotAlt,
+            Range = (g, p, w, x) => RiftReach * PierceReach(p),
+            Name = "Rift Orb",
+            Desc = "Primary Fire: Lob an orb that opens a rift where it lands, pulling enemies in and grinding them for 4 s. Two can be out at once.\n\nAlternative Fire: Collapse every orb at once, harder for each enemy caught inside.",
+            ExtraDesc = "+1 orb out at once, and every orb 20% stronger",
+        };
+
         public const float RiftFly = 420f, RiftReach = 380f, RiftFlyR = 11f, RiftR = 60f, RiftTime = 4f, RiftPull = 170f, RiftPullBand = 24f;
         public const float RiftHeavySlow = 0.6f, RiftTick = 0.25f, RiftExtraPower = 0.2f;
         public const float RiftBurst = 80f, RiftBurstDmg = 45f, RiftBurstPer = 8f, RiftShove = 45f, RiftFizzle = 0.5f;

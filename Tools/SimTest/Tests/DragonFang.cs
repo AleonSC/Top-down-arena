@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The DPS Ninja's Dragon Fang Kunai (DragonFang.cs).
+// The DPS Ninja's Dragon Fang Kunai (DragonFangKunai.cs).
 static partial class Program
 {
     /// One huge kunai at a time; one bite with no cards, Dragon's Hunger +4 a card up to 12; with them it bites 12 enemies in turn, 10% harder each bite, never one twice in a row of new ones; the other

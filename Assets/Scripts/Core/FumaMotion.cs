@@ -2,7 +2,7 @@ using System;
 
 namespace Arena
 {
-    /// The Fuma Shuriken's moves (FumaOrbit.cs); the numbers go in Player.FumaMove.
+    /// The Fuma Shuriken's moves (FumaShuriken.cs); the numbers go in Player.FumaMove.
     public enum FumaMove : byte { None, Windmill, Ripsaw, Split, Buzzsaw, Lash, Backlash, Wheel, Cyclone, ReelIn, FlingOff }
 
     /// The Fuma Shuriken's moves as poses in time (Docs/FumaRework.md): one line for the body, which the figure plays (Game/Views/Models/NinjaMoves.cs: its

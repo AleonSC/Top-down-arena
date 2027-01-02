@@ -5,11 +5,10 @@ namespace Arena
     ///
     /// Nothing that belongs to one weapon, ability, boss or system goes here: its numbers are at the top of its own file.
     /// Where to look:
-    ///   A weapon     its base damage, fire rate, speed and reach: its WeaponDef, in its class's file (Soldier.cs, Knight.cs, Ninja.cs,
-    ///                Elementalist.cs, Hemomancer.cs, Summoner.cs, Arcanist.cs, Engineer.cs; a Calling's: SoldierCallings.cs)
-    ///                its moves: the file named after it (Warhammer.cs, RailBeam.cs, ...), or Weapons.cs and KitWeapons.cs for the simple ones
+    ///   A weapon     everything (damage, fire rate, speed, reach, moves): the file named after it (Railgun.cs, IceShards.cs, ...)
+    ///                Shared: FlameStream.cs (Flamethrower, Water Gun, Gale Gun) · BallCharge.cs (Fireball, Waterball, Earthball)
     ///   An ability   everything (cooldown, health cost, damage, range, times): the file named after it (Roar.cs, FrostNova.cs, ...)
-    ///   or ultimate  What a minion or zone it makes does each second, and its health: Kits.cs
+    ///   or ultimate  (what a minion or zone it makes does each second, and its health: Kits.cs)
     ///   An enemy     its health, speed and damage: Defs.cs · its attacks: EnemyAI.cs, or the file named after it
     ///   A boss       its health: BossHpMult below · its attacks: the file named after it (Warden.cs, Queen.cs, Lich.cs, ...)
     ///   Minions      Kits.cs (minions and ground zones)

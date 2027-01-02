@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using Arena;
 
-// SPRITESTAFF=<seconds> [SPRITEPATH=<file>]: the Sprite Staff (Core/KitWeapons.cs SteerFirefly, Game/ShotLooks.cs
+// SPRITESTAFF=<seconds> [SPRITEPATH=<file>]: the Sprite Staff (Core/SpriteStaff.cs SteerFirefly, Game/ShotLooks.cs
 // DrawFlutterSprite) through the real game: you at (520, 470) as the Healer Summoner, firing to the right for <seconds>
 // with grunts (held still, unkillable) spread 250-420 px ahead, so the sprites weave out to them and hop on.
 // SPRITEPATH: also write every sprite's position each frame (id x y) to that file, for a path plot.

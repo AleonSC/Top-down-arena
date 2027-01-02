@@ -19,6 +19,20 @@ namespace Arena
     ///   widens the puddles 20%.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef HoneybeeStaffDef() => new WeaponDef
+        {
+            Damage = 21f, FireInterval = 0.4f, BotRange = 360f,
+            Id = WeaponId.HoneybeeStaff, BotAltHold = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 3,
+            Range = (g, p, w, x) => HatchReach,
+            BotAlt = HoneybeeStaffBotAlt,
+            Mods = WeaponMods.Say(ModId.Homing, "bees look for enemies 25% farther out per stack"),
+            Name = "Honeybee Staff",
+            Desc = "Primary Fire: Click to send out two bees from your cursor; each stings the nearest enemy. Click on your honey and they bounce off it golden: they sting harder, splash everyone near and leave more honey.\n\nAlternative Fire: Spray slowing honey; enemies that die in it burst into bees.",
+            ExtraDesc = "+1 bee a click, and 2 more can be out",
+            BarrageDesc = "each click hatches one more bee (full damage)",
+        };
+
         public const float BeeWait = 0.1f, BeeLife = 4f, BeeSpeed = 560f, BeeTurn = 14f, BeeSeek = 320f, HatchReach = 380f, BeeFan = 32f;
         public const int BeesPerClick = 2, BeeCap = 10, HarvestBees = 2, BeesMax = 24;
         public const float BeeBounce = 0.24f, BeeTouch = 1.45f, BeeSkim = 0.75f;  // off honey: how long it takes; when it's down in it (Minion.Wind, 1 to 2); how much of a puddle's radius catches one flying over

@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// The Transfusion Darts through the real game (Core/ThirstyDarts.cs, Core/FullDraw.cs; looks Views/Models/DartMoves.cs), a frame at a time for dartclip.sh:
+// The Transfusion Darts through the real game (Core/TransfusionDarts.cs, Core/FullDraw.cs; looks Views/Models/DartMoves.cs), a frame at a time for dartclip.sh:
 //   DARTPLAY=<fire|mate|alt>[,<every>] (GPU=1 VIEW=3d). fire: Thirsty Darts held, a chain and the start of the next, at three enemies. mate: the same with a hurt teammate among them. alt: Full Draw into a pack, a hurt teammate by it.
 static partial class Shot {
   static bool DartPlayClip(string name, Action frame) {

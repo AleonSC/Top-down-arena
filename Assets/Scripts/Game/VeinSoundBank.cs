@@ -1,6 +1,6 @@
 namespace Arena
 {
-    /// The Vein Tether's sounds (Core/Heartline.cs, Core/Lamprey.cs), all sent: HeartlineBeat (a lub-dub down the beam) and HeartlineBurst, over the beam's own
+    /// The Vein Tether's sounds (Core/VeinTether.cs, Core/Lamprey.cs), all sent: HeartlineBeat (a lub-dub down the beam) and HeartlineBurst, over the beam's own
     /// VeinTetherHum and VeinTetherDrain (SpellWeaponSoundBank.cs); LampreyLunge (from the press: the blood gathering, then out of both arms at LampreyBurst),
     /// LampreyGulp and LampreyPour. On the Weapons volume (the Categories() table in SoundBank.cs). WetSlap: SanguineSoundBank.cs.
     public partial class SoundBank

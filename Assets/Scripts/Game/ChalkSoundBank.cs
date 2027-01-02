@@ -1,6 +1,6 @@
 namespace Arena
 {
-    /// The Spirit Chalk's sounds (Core/Chalk.cs). Drawing: ChalkDraw (a crane or a fox: the chalk down, three quick strokes), ChalkTiger (longer strokes, then a growl
+    /// The Spirit Chalk's sounds (Core/SpiritChalk.cs). Drawing: ChalkDraw (a crane or a fox: the chalk down, three quick strokes), ChalkTiger (longer strokes, then a growl
     /// as it rears up), ChalkRing (Whale Breach's circle dragged round and the floor giving way). Blows: ChalkHit (the crane through someone: paper and dust), ChalkBite (a
     /// snap of chalk teeth), ChalkPounce (the tiger down: a thump and a cloud of chalk), WhaleUp (the floor bursting open, a whale's call), WhaleDown (its weight back on
     /// them, and the water falling). ChalkMend: two soft glass notes. All on the Weapons volume.

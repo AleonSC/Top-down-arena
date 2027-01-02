@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Rocket Pod's Missile Circus in the 3D view (rules: Core/MissileCircus.cs; the body and the shared pieces: CallingMoves.cs).
+    /// The Rocket Pod's Missile Circus in the 3D view (rules: Core/RocketPod.cs; the body and the shared pieces: CallingMoves.cs).
     ///   - Fire: the salvo wound round itself in a plait of smoke, which comes undone as the rockets part.
     ///   - Alt: the laser hops from mark to mark; the pod swings up and the rockets climb, loop over, corkscrewing, and come down one on each mark, each with its own smoke.
     public partial class ArenaApp

@@ -6,7 +6,7 @@ namespace Arena
     /// The Riot Repeater, the Tank Soldier's third gun (Docs/RiotRepeaterRework.md).
     ///   - Fire, Lever Action: one fat rubber ball at a time (Defs.RubberBall). It bounces off whoever it hits to the nearest enemy within RicochetReach it
     ///     hasn't hit yet, RubberBounces of them (Crowd Control and Ricochet: one more a stack), for RubberBounceShare of the first hit each. Every hit
-    ///     suppresses (SuppressHit, Weapons.cs). An extra projectile: one more ball right behind the first, then a longer pause (FirePlayer).
+    ///     suppresses (SuppressHit). An extra projectile: one more ball right behind the first, then a longer pause (FirePlayer).
     ///   - Alt, Beanbag (Msg.WeaponDash, WeaponAlt.Beanbag): a fat shell loaded by hand for BagLoad s (no other shot meanwhile), then a bag (Defs.Beanbag) along
     ///     your aim at that moment: BagDamage to the one it hits, which flies BagFar px bowling over whoever it runs into (BagBowl each), and you slide
     ///     BagBack px the other way (your own game: LocalBagKick). One it kills flies on and dies where it comes down (AmmoKick.Dead, OutOfAmmo.cs). Heavies, bosses and
@@ -14,6 +14,22 @@ namespace Arena
     /// Replicated: Player.BagT (s left of the move, 0 not in it). Drawn in Game/Views/Models/RiotMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef RiotRepeaterDef() => new WeaponDef
+        {
+            Damage = 36f, FireInterval = 0.6f, Speed = 640f, Life = 0.75f,
+            Id = WeaponId.RiotRepeater, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2, Sound = Sfx.RiotBall,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRiot(p, aim, muzzle, dmg),
+            BotAlt = RiotRepeaterBotAlt,
+            Name = "Riot Repeater",
+            Desc = "Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.\n\nAlternative Fire: Load a beanbag that sends an enemy flying into the others.",
+            ExtraDesc = "+1 rubber ball right behind the first, then a longer pause",
+        };
+
+        /// Riot Repeater: each rubber ball that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
+        /// that on bosses); it fades by SuppressFade a second. Shown from SuppressShown.
+        public const float SuppressPerHit = 0.25f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;
+
         public const int RubberBounces = 2;
         public const float RubberBounceShare = 22f / 36f, RubberStray = 0.02f;
         public const float BagCd = 8f, BagLoad = 0.6f, BagRest = 0.45f, BagTime = BagLoad + BagRest;
@@ -157,6 +173,14 @@ namespace Arena
         static bool RiotRepeaterBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             return !late && v.ShootAt != null && v.InReach && v.ShootD < BagSpeed * BagLife * 0.75f && g.Tap(g.BagLocalCd <= 0f, 2f);
+        }
+
+        void SuppressHit(Bullet b, Enemy e)
+        {
+            if (b.Struck != null)
+                b.Struck.Add(e.Id);  // (it doesn't bounce back to it: RubberBounce)
+            if (b.Suppressive)
+                e.Suppress = Math.Min(e.Def.IsBoss ? SuppressMax * 0.5f : SuppressMax, e.Suppress + SuppressPerHit * (Players.ContainsKey(b.Owner) ? Players[b.Owner].Stats.SuppressMult : 1f));  // (Crowd Control: faster)
         }
     }
 
