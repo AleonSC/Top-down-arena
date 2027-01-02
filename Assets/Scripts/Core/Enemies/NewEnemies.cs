@@ -15,7 +15,7 @@ namespace Arena
 
         /// The regular types the next fight brings, from the state between waves (the same rules as BuildWave, without its
         /// rolls): `all` the types it draws from (the boss factions' first), `fresh` the ones it brings for the first time
-        /// (a Campaign lesson's star, a member's debut, a lesson's new members, a faction member the approach reaches now, or a
+        /// (a lesson's star, a member's debut, a lesson's new members, a faction member the approach reaches now, or a
         /// regular type the pool or the rushers gain). Both empty when the boss is next. The new-enemy chips and the Next
         /// wave panel read it on every screen (Game/NewEnemyChips.cs, Game/WaveClearedUi.cs).
         public void NextFightTypes(List<EnemyType> all, List<EnemyType> fresh)
@@ -34,7 +34,9 @@ namespace Arena
         {
             all.Clear();
             fresh.Clear();
-            int at = shown >= 1 ? (shown - 1) % 10 + 1 : n - Bosses.LastBossWave(n);  // (the wave of the boss's approach: ApproachWaveOf)
+            if (Quick)
+                shown = n;  // (its first ten waves are lessons too: LessonAt)
+            int at = shown >= 1 ? (shown - 1) % 10 + 1 : n - Bosses.LastBossWave(n - 1);  // (the wave of the boss's approach: PickDebuts)
             int step = ApproachStepAt(n);
             float themed = 0f;
             if (CampaignOn)
@@ -124,17 +126,21 @@ namespace Arena
                 if (firstLesson && l.Members != null)
                     Add(fresh, m.Type);
             }
-            var squads = l.Squads == null ? f.Squads : Array.FindAll(f.Squads, q => Array.IndexOf(l.Squads, q.Name) >= 0);
-            if (l.Squads != null)
-                squads = Concat(squads, Array.FindAll(f.LessonSquads, q => Array.IndexOf(l.Squads, q.Name) >= 0));
+            var squads = f.SquadsOf(LessonIndex(f, shown));
             foreach (var q in squads)
                 SquadTypes(q, all);
             if (l.Also != null)
                 foreach (var q in f.Squads)
                     if (q.Name == l.Also)
                         SquadTypes(q, all);
-            if (l.Finale && f.Finale != null)
-                SquadTypes(f.Finale, all);
+            var piece = LessonFinale(f, l, n);
+            if (piece != null)
+            {
+                SquadTypes(piece, all);
+                foreach (var t in piece.Members)
+                    if (!f.TaughtBy(LessonIndex(f, shown), t))
+                        Add(fresh, t);  // (Quick Play's wave 5 set piece, before the lesson on its enemies)
+            }
         }
 
         static void SquadTypes(SquadDef q, List<EnemyType> all)

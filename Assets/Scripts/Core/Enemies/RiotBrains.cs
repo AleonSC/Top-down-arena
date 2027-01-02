@@ -29,7 +29,7 @@ namespace Arena
         /// thrown; it doesn't get another). Its first throw waits Enemy.LarderCd. It only throws with a clear line to you (no wall, pillar or
         /// cover between: BottleClear): lose it during the wind-up and it lowers its arm, keeping the bottle (BottleRecheck s later).
         public const float BottleChance = 0.3f, BottleMin = 110f, BottleMax = 300f, BottleWind = 0.6f, BottleSpeed = 330f, BottleLife = 1.0f, BottleRecheck = 0.3f;
-        public const int BottleFromWave = 2;
+        public const int BottleFromWave = 6;
 
         public static bool BottleRioter(Enemy e) => e.Type == EnemyType.Rioter && e.Phase != 2 && IdRoll(e.Id, 11) < BottleChance;
 

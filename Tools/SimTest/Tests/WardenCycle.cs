@@ -94,7 +94,7 @@ static partial class Program
             Check(first(EnemyType.RiotShield) == 6 && first(EnemyType.GasGrenadier) == 7 && first(EnemyType.TaserGuard) == 8,
                 "the Riot Shield first comes on wave 6, the Gas Grenadier on 7 and the Taser Guard on 8 (first waves: " + first(EnemyType.RiotShield) + ", " + first(EnemyType.GasGrenadier) + ", " + first(EnemyType.TaserGuard) + ")");
             var before5 = new HashSet<EnemyType>(Enumerable.Range(1, 4).SelectMany(w => waves[w]));
-            Check(waves[5].All(t => before5.Contains(t) || t == EnemyType.Shiv), "wave 5 is a recap: nothing new in it (bar the Shiv, which the Yard squad carries and the chart gives no intro wave)");
+            Check(waves[5].All(t => before5.Contains(t) || t == EnemyType.Turnkey) && has(5, EnemyType.Turnkey) && !before5.Contains(EnemyType.Shiv), "wave 5 is a recap plus the Turnkey's debut; no Shiv so far");
             Console.WriteLine("  Sergeants by wave: {0}", string.Join(" ", Enumerable.Range(1, 10).Select(w => w + ":" + (sarges.ContainsKey(w) ? sarges[w].Count + "/" + (sarges[w].Count + plainGuards[w].Count) : "-"))));
             Check(Enumerable.Range(1, 7).All(w => !sarges.ContainsKey(w) || sarges[w].Count == 0), "no Sergeant before wave 8");
             Check(sarges[7].Count == 0 && plainGuards[7].Count >= 2, "wave 7's Guards are plain");
@@ -128,7 +128,7 @@ static partial class Program
             var hunt = new Game(new Session()) { LongRun = true, Hunt = Hunts.All[0] };
             var old = new Game(new Session()) { LongRun = false };
             var f = Approaches.For(EnemyType.Warden);
-            Check(hunt.LessonNow(f) == null && old.LessonNow(f) == null && f.Lessons.Length == 10, "the lessons are the Campaign's only (not a Boss Hunt's or an old 50-wave run's)");
+            Check(hunt.LessonNow(f) == null && old.LessonNow(f) == null && f.Lessons.Length == 10, "the lessons are the Campaign's and Quick Play's (not a Boss Hunt's or an old 50-wave run's)");
         }
         finally
         {

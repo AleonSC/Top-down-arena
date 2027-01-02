@@ -16,7 +16,7 @@ static partial class Program
         var warden = Approaches.For(EnemyType.Warden);
         var W = new HashSet<EnemyType>(warden.Members.Select(m => m.Type));
         // What the chart says (Docs/Approaches.md): the new enemy trickling in on each wave, and the squads in use.
-        string[] star = { "Rioter", "Guard", "Thug", "SecurityGuard", "-", "RiotShield", "GasGrenadier", "TaserGuard", "-", "-" };
+        string[] star = { "Rioter", "Guard", "Thug", "SecurityGuard", "Turnkey", "RiotShield", "GasGrenadier", "TaserGuard", "Shiv", "-" };
         string[] chartSquads = { "none", "Rioter pack", "Rioter pack, Guard pair", "Yard, Guard pair", "Yard, Patrol", "Yard, Patrol", "Yard, Cell block", "Yard, Cell block", "every squad", "Riot Line + Breakout" };
         float[] leftover = { 0.40f, 0.20f, 0.08f };
         string[] leftoverTypes = { "Rioter Guard Thug SecurityGuard", "Rioter Guard Thug", "Rioter Guard" };

@@ -287,10 +287,10 @@ static partial class Program
         g.Bullets.Clear(); g.DevSetGod(1, true);
         var me = g.Players[1]; var friend = g.Players[2];
         int bottlers = 0, total = 40, early = 0;
-        int wave0 = g.Wave; g.Wave = 1;
+        int wave0 = g.Wave; g.Wave = Game.BottleFromWave - 1;
         for (int i = 0; i < total; i++) { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, new V2(100f, 100f), 0f, 0, false }); if (Game.BottleRioter(e)) early++; e.Hp = 0f; }
-        Check(early == 0, "no Rioter carries a bottle on wave 1 (" + early + " of " + total + ")");
-        // The Campaign counts the wave the player sees: its waves 1 and 2 are both the track's wave 1.
+        Check(early == 0, "no Rioter carries a bottle before wave 6 (" + early + " of " + total + ")");
+        // The Campaign counts the wave the player sees: its waves 5 and 6 are both the track's wave 3 (and not wave 6 itself, its 11 and 12).
         Func<int> campaignBottlers = () =>
         {
             int with = 0;
@@ -298,14 +298,14 @@ static partial class Program
             return with;
         };
         bool long0 = g.LongRun; int leg0 = g.Leg;
-        g.LongRun = true; g.Leg = 0;
-        Check(g.LongLegs && g.ShownWave == 1, "the bottle test's Campaign is on wave 1");
+        g.LongRun = true; g.Wave = Game.BottleFromWave / 2; g.Leg = 0;
+        Check(g.LongLegs && g.ShownWave == Game.BottleFromWave - 1, "the bottle test's Campaign is on wave 5");
         int camp1 = campaignBottlers();
         g.Leg = 1;
         int camp2 = campaignBottlers();
-        Check(camp1 == 0 && camp2 > 0, "a Campaign's Rioters have no bottles on wave 1, some from wave 2 (" + camp1 + ", " + camp2 + " of " + total + ")");
+        Check(camp1 == 0 && camp2 > 0, "a Campaign's Rioters have no bottles on wave 5, some from wave 6 (" + camp1 + ", " + camp2 + " of " + total + ")");
         g.LongRun = long0; g.Leg = leg0;
-        g.Wave = Math.Max(2, wave0);
+        g.Wave = Math.Max(Game.BottleFromWave, wave0);
         for (int i = 0; i < total; i++) { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, new V2(100f, 100f), 0f, 0, false }); if (Game.BottleRioter(e)) bottlers++; e.Hp = 0f; }
         Run(s, dt, 0.3f);
         Check(bottlers >= 4 && bottlers <= 22, "some Rioters carry a bottle, not all (" + bottlers + " of " + total + ")");
