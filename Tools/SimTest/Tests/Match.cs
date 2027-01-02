@@ -606,7 +606,7 @@ static partial class Program
             var boss = Find(s[0], EnemyType.Warden);
             var tank = s[0].Game.Players[1];
             if (mode == "flame wall")
-                s[0].Game.AddZone(ZoneKind.FlameWall, tank, boss.Pos, 90f, 30f);
+                s[0].Game.AddZone(ZoneKind.FlameWall, tank, boss.Pos, Game.FlameLong * 0.5f, 30f);
             int escaped = 0, frame = 0, bossShots = 0, plain = 0;
             Run(s, dt, 8, null, () =>
             {
@@ -619,7 +619,7 @@ static partial class Program
                     tank.BarrierT = 4f;        // with Barrier up the whole time
                 }
                 foreach (var z in s[0].Game.Zones.Values)
-                    z.Pos = b.Pos;             // the flame wall follows the boss
+                    z.Pos = b.Pos - V2.FromAngle(z.Aim) * Game.FlameOff;  // the flame wall's middle follows the boss
                 foreach (var e in s[0].Game.Enemies.Values)
                     if (e != b)
                         e.Hp = 0f;             // only the boss's own bullets count

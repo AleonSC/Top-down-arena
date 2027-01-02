@@ -874,6 +874,11 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Blood Wall: everything stops there, red aimed shots too (BloodWall.cs)
                 return;
             }
+            if (FlameStops(b))
+            {
+                scratchIds.Add(b.Id);  // a Flame Wall: everything that comes into it burns up, red aimed shots too (FlameWall.cs)
+                return;
+            }
             if (GroveStops(b))
             {
                 scratchIds.Add(b.Id);  // a Bamboo Grove's fence: enemy shots stop on it (BambooGrove.cs)
@@ -987,11 +992,8 @@ namespace Arena
             }
             if (blockable && p.AegisT > 0f && Enters(b, p, AegisRadius))
             {
-                reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id, Dmg = p.AegisReflectMult, Kind = Defs.ArcaneShot });  // Aeroaegis
                 scratchIds.Add(b.Id);
-                p.AegisHp -= BlockerWear(b);
-                if (p.AegisHp <= 0f)
-                    p.AegisT = 0f;
+                AegisTurns(p, b);  // Aeroaegis.cs
                 return true;
             }
             if (blockable && p.BarrierT > 0f && Enters(b, p, p.BarrierRadius))

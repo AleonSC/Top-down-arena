@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Lightning Rod: the Tank Elementalist's second ultimate (lobby key 1 of the Ultimate row; Glacial Tomb stays the
     /// default). Docs/Mockups/lightning-rod.html. Host only, except Player.RodT, which is replicated for the look
-    /// (Game/LightningRodLook.cs).
+    /// (Game/Views/Models/Thunderhead.cs, from above Game/LightningRodLook.cs).
     ///
     /// For RodTime (6 s, 8 s mastered) the tank crackles with charge: it takes RodCut (80%) less damage and every enemy,
     /// bosses too, goes for it (the taunt path: PickTarget and each enemy's TargetId, as Roar does, but without Roar's own
