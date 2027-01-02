@@ -37,9 +37,9 @@ namespace Arena
             // the wall drawn along the floor with the left hand, then pulled up out of it
             [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -18 18,.07 8 -25 15,.24 23 0 18,.4 13 0 47,.62 12 -2 47|h 0 8 14 22,.07 12 12 24,.24 -6 22 21,.62 0 20 24|B 0 0 2,.1 0 2,.26 0 1,.38 0 0"
                 + "|w 0 -20,.07 -40,.24 26,.4 14,.62 8|n 0 8,.24 24,.42 -6|c 0 3,.2 8,.42 0|g .24 -6,.42 14|s .07 -5,.24 6,.42 0|R .1 -6 8|L .1 9 -7|E 0 .3,.05 1,.46 1,.7 0"),
-            // scooped up off the floor and poured out to both sides
-            [AbilityId.Flood] = new CmSpell(CmEl.Water, "H 0 12 6 22,.05 15 5 9,.1 17 8 24,.2 9 29 19,.55 6 30 20|F 0 0,.09 0,.18 2|c 0 2,.05 10,.1 4,.23 7,.55 4|n 0 10,.05 34,.1 10,.23 16,.55 6|g .05 -10,.12 6"
-                + "|R .05 6 8|L .05 -6 -8|Q 0 .4,.03 1,.33 1,.6 0"),
+            // a leap with both fists high, driven into the floor as it lands (Game.FloodLead); then it hauls the water up out of it
+            [AbilityId.Flood] = new CmSpell(CmEl.Water, "H 0 12 8 24,.1 4 13 52,.19 1 10 58,.3 17 7 4,.46 16 7 4,.62 10 19 40,.74 8 22 52,1 9 20 50,1.25 13 9 24|F 0 -1,.46 -1,.6 0|c 0 3,.05 7,.16 -2,.3 12,.46 11,.66 -1,1 0,1.25 2"
+                + "|n 0 8,.16 -18,.3 46,.46 42,.66 -14,1 -10,1.25 5|g .16 16,.3 -8,.66 24,1 18|u .05 0,.17 15,.22 14,.3 0|R .1 -4 7,.3 -9 9|L .1 4 -7,.3 8 -9|Q 0 .2,.1 1,1 1,1.25 0"),
             // an offering lifted to the sky, the palms turned over to let it rain
             [AbilityId.HealingRain] = new CmSpell(CmEl.Light, "H 0 13 7 24,.12 13 6 20,.34 9 17 50,.5 8 21 52,.66 11 21 46,.84 10 20 49|F 0 0,.42 0,.56 2|c 0 3,.12 6,.36 -1.5,.84 0|n 0 6,.12 16,.36 -9"
                 + "|g .12 -10,.36 24,.84 18|R .12 5 6|L .12 -4 -6|Q 0 .4,.12 1,.72 1,.94 0"),

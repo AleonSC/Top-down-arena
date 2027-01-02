@@ -1391,8 +1391,8 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("FLOOD") != null) {
-      // A tank Elementalist's Flood (FloodLook.cs): FLOOD=<seconds since the cast> (the crest spreads to 0.5 s, it floods to 6 s, then drains over 0.8;
-      // use 0.3, 3 or 6.4), with enemies wading in it and around it, the wading ones wet. FLOODMASTERED=1: 247 px. Use with mode hud.
+      // A tank Elementalist's Flood (FloodLook.cs): FLOOD=<seconds since the cast> (the blow at 0.3 s, out to its edge by 0.8 s, it floods to 6.3 s, then drains over 1.2;
+      // use 0.6, 3 or 6.8), with enemies wading in it and around it, the wading ones wet. FLOODMASTERED=1: 247 px. Use with mode hud.
       var gm = host.Game; gm.Bot = false;
       foreach (var e in gm.Enemies.Values) e.Hp = 0f;
       gm.Bullets.Clear(); gm.Effects.Clear();
@@ -1401,7 +1401,7 @@ static partial class Shot {
       me.Pos = me.Disp = from + new V2(20f, 10f); me.Aim = -0.2f; me.AimAt = from + new V2(300f, -60f);
       float ft = float.Parse(Environment.GetEnvironmentVariable("FLOOD"));
       float R = Environment.GetEnvironmentVariable("FLOODMASTERED") != null ? Game.FloodRadiusMastered : Game.FloodRadius;
-      var fz = new Zone { Id = 9101, Kind = ZoneKind.Flood, Owner = me.Id, Pos = from, Radius = R, Duration = Game.FloodTime + Game.FloodDrain };
+      var fz = new Zone { Id = 9101, Kind = ZoneKind.Flood, Owner = me.Id, Pos = from, Radius = R, Duration = Game.FloodLead + Game.FloodTime + Game.FloodDrain };
       fz.T = Math.Max(0.01f, fz.Duration - ft);
       gm.Zones[fz.Id] = fz;
       V2[] spots = { new V2(110f, -70f), new V2(-130f, -40f), new V2(30f, 130f), new V2(150f, 80f), new V2(-80f, 120f), new V2(330f, -40f), new V2(-330f, 90f), new V2(270f, 210f) };
