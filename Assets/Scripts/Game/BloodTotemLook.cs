@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Blood Totem (Core/BloodTotem.cs), from the claude.ai artifact "Blood Totem". Each `ZoneKind.BloodTotem` zone draws in two
+    /// Blood Totem (Core/BloodTotem.cs) where its model isn't there to draw; in the 3D view it is Heartgrip (HeartgripLook.cs). Each `ZoneKind.BloodTotem` zone draws in two
     /// parts. On the floor (`DrawBloodTotemFloor`, from DrawZone): a faint blood wash out to its reach, a slowly turning dashed
     /// ring and seven roots creeping out from its foot. Over the enemies (`DrawBloodTotemsOver`): the totem, a spike of clot with
     /// crimson ribs rising out of the floor, a beating heart on top (Vein Tithe's `TvHeart`) and a thin arc of the time it has
@@ -27,6 +27,11 @@ namespace Arena
         /// The floor under a totem: the wash, the dashed reach ring and the roots (DrawZone, WorldEnemies.cs).
         void DrawBloodTotemFloor(Zone z, float t)
         {
+            if (HgOn)
+            {
+                HgFloor(z);  // HeartgripLook.cs
+                return;
+            }
             float up = BtUp(z), grow = Mathf.Clamp01((z.Duration - z.T) / 0.35f), r = z.Radius * (1f - (1f - grow) * (1f - grow));
             float fade = Mathf.Clamp01(z.T / 1f);
             Circle(z.Pos, r, BtVein.WithAlpha(0.07f * fade), 48);
@@ -55,6 +60,11 @@ namespace Arena
         /// Every totem's body and veins, over the enemies (WorldRenderer.cs).
         void DrawBloodTotemsOver(float t)
         {
+            if (HgOn)
+            {
+                HgHands();  // HeartgripLook.cs
+                return;
+            }
             bool any = false;
             foreach (var z in game.Zones.Values)
                 if (z.Kind == ZoneKind.BloodTotem)
@@ -103,14 +113,6 @@ namespace Arena
             if (up <= 0.01f)
                 return;
             V2 p = z.Pos;
-            if (AbThing("BloodTotem"))  // (its Blender model: AbilityStones.cs)
-            {
-                float time = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
-                Circle(p, 22f * up, new Rgba(0f, 0f, 0f, 0.4f), 20);
-                IndRing(p, 36f, 3f, BtDark.WithAlpha(0.7f), 2.5f, BtVein, time, 40);
-                AbTotem(z, up, beat, t);
-                return;
-            }
             Ellipse(p + new V2(0f, 3f), 22f, 8f, new Rgba(0f, 0f, 0f, 0.45f));
             PvThingUp(p + new V2(0f, 2f), 20f, 0f, 0.9f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             // the spike: a wide foot narrowing to a point
@@ -156,7 +158,7 @@ namespace Arena
             if (grown <= 0.01f)
                 return;
             float fade = Mathf.Clamp01(z.T / 1f), up = BtUp(z);
-            V2 from = z.Pos + new V2(0f, AbThing("BloodTotem") ? 0f : -BtHeartY * up), to = e.Disp;
+            V2 from = z.Pos + new V2(0f, -BtHeartY * up), to = e.Disp;
             float boss = e.Def.IsBoss ? 1.4f : e.Def.Heavy ? 1.2f : 1f, amp = 11f * boss;
             const int N = 22;
             int n = Mathf.Max(2, (int)(grown * N));

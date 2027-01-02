@@ -1,11 +1,11 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using System.Text; using Arena; using UnityEngine;
 // MOCKUP (preview only): the Blood Totem's rework acted out (Docs/BloodTotemRework.md), on the Blood Blast mockup's stage (ShotBlastMock.cs: the body, the blood). totemmock.sh runs it.
-// `idol`: a horned idol of bone that hooks them on chains of spine and hauls; `hands`: a giant hand of blood with a heart in its grip, and a hand for every leg. Their models: Tools/Blender/totem_looks.py.
-// `today` (TOTEMCLIP): the one in the game, cast by the game's rules among the same enemies.
+// `idol`: a horned idol of bone that hooks them on chains of spine and hauls; `hands`: a giant hand of blood with a heart in its grip, and a hand for every leg. The idol's model: Tools/Blender/totem_looks.py; the hand's is the game's.
+// `today` (TOTEMCLIP): the one in the game, cast by the game's rules among the same enemies; TOTEMENDS=1: four of them, so the 4th bursts the 1st, then the rest run out.
 static partial class Shot {
   static bool TotemClip(string name, Action frame) {
     var models = (System.Collections.IDictionary)typeof(BmModel).GetField("loaded", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null); var made = typeof(BmModel);
-    foreach (var k in new[] { "TotemIdol", "TotemHand" }) if (File.Exists("totem/" + k + ".bytes")) models[k] = Activator.CreateInstance(made, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, null, new object[] { File.ReadAllBytes("totem/" + k + ".bytes") }, null);
+    foreach (var k in new[] { "TotemIdol" }) if (File.Exists("totem/" + k + ".bytes")) models[k] = Activator.CreateInstance(made, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, null, new object[] { File.ReadAllBytes("totem/" + k + ".bytes") }, null);
     var env = Environment.GetEnvironmentVariable("TOTEMCLIP"); if (env == null) return false;
     var q = env.Split(','); int every = q.Length > 1 ? int.Parse(q[1]) : 1, n = 0; const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear(); g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
@@ -15,7 +15,8 @@ static partial class Shot {
     var cast = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); set("aimLine", false); ArenaApp.LkNow = null; ArenaApp.LkLifts.Clear();
     for (int i = -30; i < 282; i++) {
       g.State = MatchState.Fighting; me.Hp = me.MaxHp; me.InvulnT = 9f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id]) && g.Enemies[id] != far) g.Enemies.Remove(id);
-      HostInput = () => new PlayerInput { AimAt = home + new V2(BlastMocks.TotemSpot.x, 0f) }; if (i == 12) { me.Slots[0].Timer = 0f; me.Slots[0].Charges = 1; cast.Invoke(g, new object[] { me.Id, 0, home + new V2(BlastMocks.TotemSpot.x, 0f), false }); }
+      HostInput = () => new PlayerInput { AimAt = home + new V2(BlastMocks.TotemSpot.x, 0f) }; bool ends = Environment.GetEnvironmentVariable("TOTEMENDS") != null; int nth = Array.IndexOf(new[] { 12, 30, 48, 90 }, i); if (nth == 0 || nth > 0 && ends) { me.Slots[0].Timer = 0f; me.Slots[0].Charges = 1; cast.Invoke(g, new object[] { me.Id, 0, home + new[] { new V2(BlastMocks.TotemSpot.x, 0f), new V2(300f, -130f), new V2(20f, -130f), new V2(20f, 110f) }[nth], false }); }
+      if (ends && i == 150) foreach (var z in g.Zones.Values) z.T = Math.Min(z.T, 1.1f);  // (and the three that stand run out)
       if (i >= 0) foreach (var e in foes) { V2 d = home - e.Pos; if (d.Length > 46f) e.Pos += d.Normalized() * (BlastMocks.TotemWalk / 60f * (e.SlowT > 0f ? 0.4f : 1f)); } var keep = foes.Select(e => e.Pos).ToList();
       Step(host); for (int k = 0; k < foes.Count; k++) { foes[k].Pos = foes[k].Disp = keep[k]; foes[k].FireT = 99f; foes[k].Hp = foes[k].MaxHp; } me.InvulnT = 0f; me.Flash = 0f; me.Aim = 0f; me.Pos = me.Disp = home; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++; var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); set("camZoom", BlastMocks.TotemZoom); set("camFocus", home + BlastMocks.TotemLook - new V2(lean.X, -lean.Y)); set("trauma", 0f);
@@ -158,7 +159,7 @@ namespace Arena
         /// The giant hand, facing the camera: `shut` how far its fingers close on the heart, `sq` the squeeze.
         public void TmHand(Vector3 at, float up, float shut, float sq, float t) => HqThing(2, at, MathX.Pi * 0.5f - 0.15f, 1.35f, 170f, () =>
         {
-            if (!BmAb("TotemHand")) return; float w = 0.55f + 0.45f * up, sway = 0.03f * Mathf.Sin(t * 1.3f); AbPut("roots", Vector3.zero, Vector3.right * up, Vector3.up * up, Vector3.forward * up); var on = BmBone.Root.Turn(Vector3.zero, sway - 0.05f * sq, 0f, 0.6f * sway); AbPut("arm", on.O, on.X * w, on.Y * w, on.Z * up);
+            if (!BmAb("BloodTotem")) return; float w = 0.55f + 0.45f * up, sway = 0.03f * Mathf.Sin(t * 1.3f); AbPut("roots", Vector3.zero, Vector3.right * up, Vector3.up * up, Vector3.forward * up); var on = BmBone.Root.Turn(Vector3.zero, sway - 0.05f * sq, 0f, 0.6f * sway); AbPut("arm", on.O, on.X * w, on.Y * w, on.Z * up);
             var palm = BmBone.Along(on.At(new Vector3(0f, 0f, 60f * up)), on.X * (-0.22f + 0.10f * sq) + on.Z, on.X); BmHang("palm", palm, 0f, up); bmHot = BzPale.WithAlpha(0.22f + 0.5f * sq); float thud = 1.45f + 0.14f * Mathf.Exp(-9f * Mathf.Repeat(t * 1.1f, 1f)) - 0.34f * sq; var h = TmAt(palm.At(new Vector3(24f, 0f, 19f) * up), new BmBone { X = on.X, Y = on.Y, Z = on.Z }); BmHang("heart", h, 1f, up * thud); bmHot = default(Rgba);
             for (int i = 0; i < 5; i++)
             {
@@ -171,12 +172,12 @@ namespace Arena
         /// A hand out of the floor with hold of somebody at `p`, from the side `g`, `high` up them.
         public void TmGrab(int id, Vector3 p, float g, float r, float high, float up, bool shut, float size, float t) => HqThing(20 + id, p, g, 1f, 44f, () =>
         {
-            if (!BmAb("TotemHand")) return; float pull = 1.5f * Mathf.Sin(t * 9f + id); Vector3 wrist = new Vector3(r * 0.78f, 0f, (high - 6f + pull) * up), way = new Vector3(-0.55f, 0f, 0.84f); TmArm(new Vector3(r + 5f, 0f, -3f), wrist, size * (0.4f + 0.6f * up)); BmHang(shut ? "clench" : "grab", BmBone.Along(wrist, way, new Vector3(0.84f, 0f, 0.55f)), 0f, size * up * 0.92f);
+            if (!BmAb("BloodTotem")) return; float pull = 1.5f * Mathf.Sin(t * 9f + id); Vector3 wrist = new Vector3(r * 0.78f, 0f, (high - 6f + pull) * up), way = new Vector3(-0.55f, 0f, 0.84f); TmArm(new Vector3(r + 5f, 0f, -3f), wrist, size * (0.4f + 0.6f * up)); BmHang(shut ? "clench" : "grab", BmBone.Along(wrist, way, new Vector3(0.84f, 0f, 0.55f)), 0f, size * up * 0.92f);
         }, 1f, 0f, BzHot);
         /// One with nobody yet: swaying, clawing at the air.
         public void TmLoose(int id, Vector3 p, float up, float t, int i, float sq) => HqThing(20 + id, p, i * 1.7f, 1f, 44f, () =>
         {
-            if (!BmAb("TotemHand")) return; float a = 0.35f * Mathf.Sin(t * 2.1f + i), b = 0.3f * Mathf.Cos(t * 1.7f + i * 2f); Vector3 wrist = new Vector3(9f * a, 9f * b, 15f * up), way = new Vector3(a, b, 1f); TmArm(new Vector3(0f, 0f, -3f), wrist, 0.85f * (0.4f + 0.6f * up)); BmHang(sq > 0.25f ? "clench" : "grab", BmBone.Along(wrist, way, new Vector3(1f, 0f, -a)), 0f, 0.8f * up);
+            if (!BmAb("BloodTotem")) return; float a = 0.35f * Mathf.Sin(t * 2.1f + i), b = 0.3f * Mathf.Cos(t * 1.7f + i * 2f); Vector3 wrist = new Vector3(9f * a, 9f * b, 15f * up), way = new Vector3(a, b, 1f); TmArm(new Vector3(0f, 0f, -3f), wrist, 0.85f * (0.4f + 0.6f * up)); BmHang(sq > 0.25f ? "clench" : "grab", BmBone.Along(wrist, way, new Vector3(1f, 0f, -a)), 0f, 0.8f * up);
         }, 1f, 0f, BzHot);
         void TmArm(Vector3 a, Vector3 b, float k) { Vector3 m = (a + b) * 0.5f + new Vector3(3f, 0f, 0f); MsLimb(a, m, 5.0f * k, 4.0f * k, new Rgba(0.5f, 0.02f, 0.07f), 10); MsLimb(m, b, 4.0f * k, 3.2f * k, new Rgba(0.62f, 0.04f, 0.1f), 10); }
     }

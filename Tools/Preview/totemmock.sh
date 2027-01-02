@@ -2,7 +2,7 @@
 # The Blood Totem's rework acted out in the 3D view (ShotTotemMock.cs; Docs/BloodTotemRework.md), on the Blood Blast mockup's stage, as videos and sheets.
 #   Tools/Preview/totemmock.sh <every>[,<from>,<to>] <clip> ...   -> out/tm-<clip>.mp4 (60 a second) and .png (a sheet)
 # Clips: totem-idol, totem-hands, today (the one in the game, played by the game). The models first: `python Tools/Blender/totem_looks.py Tools/Preview/out/totem` (the Python of Tools/Blender/build.sh's .venv).
-# Env: as blastmock.sh. The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
+# Env: TOTEMENDS=1 (today: a 4th bursts the 1st, then they run out); as blastmock.sh. The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/tmsrc; mkdir -p $S; R=../../Assets/Scripts; how="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1
 if [ "$LKBUILD" != 0 ]; then

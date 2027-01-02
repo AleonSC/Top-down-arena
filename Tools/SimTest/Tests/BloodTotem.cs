@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using Arena;
 
 // Blood Totem (BloodTotem.cs), the Tank Hemomancer's 4th choice on the lobby's 4th key: the table and cards, the pick reaching
-// the run and both screens, the real key path (6% health, a totem at the cursor, at most 420 px out), the veins gripping only
-// within 180 px once it has risen (40% speed), 5 veins a totem, one totem a vein (no stacking), both screens agreeing on who
+// the run and both screens, the real key path (6% health, a totem at the cursor, at most 420 px out), its hands holding everyone
+// within 180 px, however many, and nobody past it, once it has risen (40% speed), one totem an enemy (no stacking), both screens agreeing on who
 // is held, 3 totems at most (a 4th bursts the oldest), 14 s, mastery (6 a second drained) and Bloodroot (+20% reach, +3 s).
 static partial class Program
 {
@@ -78,11 +78,11 @@ static partial class Program
         step(dt, true);
         Check(totems().Count() == 1 && totems().First().Pos.DistanceTo(spot) < 1f, "pressing the ability key plants a totem at the cursor");
         Check(Math.Abs(hp0 - me.Hp - me.MaxHp * Game.BtCost) < 1f, "it costs 6% of max health (" + (hp0 - me.Hp).ToString("0.0") + ")");
-        Check(Math.Abs(totems().First().Radius - Game.BtReach) < 0.1f, "its veins reach 180 px");
-        Check(!slowed(inside), "nothing is gripped before it has risen");
+        Check(Math.Abs(totems().First().Radius - Game.BtReach) < 0.1f, "its hands reach 180 px");
+        Check(!slowed(inside), "nobody is held before it has risen");
         step(0.4f, false);
         Check(client.Game.Zones.Values.Count(z => z.Kind == ZoneKind.BloodTotem) == 1, "the other screen sees the totem");
-        Check(slowed(inside) && slowed(edge), "enemies within reach are gripped: 40% speed");
+        Check(slowed(inside) && slowed(edge), "enemies within reach are held: 40% speed");
         Check(!slowed(outside), "an enemy past the reach is not");
         var hostGrips = new List<Game.TotemGrip>(); var clientGrips = new List<Game.TotemGrip>();
         g.TotemGrips(hostGrips); client.Game.TotemGrips(clientGrips);
@@ -96,12 +96,12 @@ static partial class Program
         Check(totems().Count() == 1 && Math.Abs(totems().First().Pos.DistanceTo(home) - Game.BtThrow) < 2f, "a far cursor plants it 420 px out");
         aim = home + new V2(200f, 0f);
 
-        // Five veins a totem, nearest first.
+        // Everyone in reach, however many.
         reset();
-        var ring = Enumerable.Range(0, 8).Select(i => make(spot + V2.FromAngle(i * MathX.Tau / 8f) * (40f + i * 15f))).ToList();
+        var ring = Enumerable.Range(0, 16).Select(i => make(spot + V2.FromAngle(i * MathX.Tau / 16f) * (40f + i * 9f))).ToList();
         step(dt, true);
         step(0.4f, false);
-        Check(ring.Count(slowed) == Game.BtVeins && ring.Take(5).All(slowed), "one totem holds its 5 nearest (" + ring.Count(slowed) + ")");
+        Check(ring.All(slowed), "one totem holds all 16 in its reach (" + ring.Count(slowed) + ")");
 
         // Totems don't stack, and a 4th bursts the oldest.
         reset();
@@ -110,7 +110,7 @@ static partial class Program
         aim = spot + new V2(0f, 300f); ready(); step(dt, true);
         step(0.4f, false);
         g.TotemGrips(hostGrips);
-        Check(totems().Count() == 2 && totems().All(z => z.Pos.DistanceTo(both.Pos) <= z.Radius) && hostGrips.Count(x => x.Enemy == both) == 1, "an enemy two totems reach is held by one vein");
+        Check(totems().Count() == 2 && totems().All(z => z.Pos.DistanceTo(both.Pos) <= z.Radius) && hostGrips.Count(x => x.Enemy == both) == 1, "an enemy two totems reach is held once");
         int first = totems().Min(z => z.Id);
         aim = spot + new V2(-200f, 0f); ready(); step(dt, true);
         Check(totems().Count() == 3, "three totems at once");
@@ -127,7 +127,7 @@ static partial class Program
         step(1f, false);
         Check(!totems().Any(), "gone after 14 s");
 
-        // Mastered: the veins drain 6 a second.
+        // Mastered: the hands drain 6 a second.
         reset();
         me.MasteryXp[AbilityId.BloodTotem] = 99999f;
         var drained = make(spot + new V2(80f, 0f));
@@ -136,7 +136,7 @@ static partial class Program
         drained.Hp = drained.MaxHp;
         step(2f, false);
         float lost = drained.MaxHp - drained.Hp;
-        Check(lost > 10f * Might && lost < 18f * Might, "mastered: the veins drain about 6 a second, Blood Price on top (" + lost.ToString("0.0") + " in 2 s)");
+        Check(lost > 10f * Might && lost < 18f * Might, "mastered: the hands drain about 6 a second, Blood Price on top (" + lost.ToString("0.0") + " in 2 s)");
 
         // Bloodroot: +20% reach and 3 s longer.
         reset();

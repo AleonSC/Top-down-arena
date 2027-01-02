@@ -431,6 +431,8 @@ namespace Arena
         void HmDraw(bool glow)
         {
             VbDraw3D(glow);  // (the Blood Blast's weapons and what they throw up: BloodBlastFxLook.cs)
+            if (glow)
+                HgGlow();  // (the Blood Totem's heart: HeartgripLook.cs)
             foreach (var p in game.Players.Values)
             {
                 if (!HmOn(p) || FormHides(p))
