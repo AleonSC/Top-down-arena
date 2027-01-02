@@ -1,4 +1,4 @@
-# katana.sh's frames (ShotKatana.cs) drawn with the game's shaders (gpu.py), into a video and a sheet each: katana.py <w>x<h> <name> ...; run in out/
+# katana.sh's frames (ShotKatana.cs) drawn with the game's shaders (gpu.py), into a video and a sheet each: katana.py <w>x<h> <name> ...; run in out/ (SS=1: a quick draft)
 import glob, multiprocessing as mp, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -11,7 +11,7 @@ def draw(f):
     global card, bloom
     if card is None:
         import gpu
-        card = gpu.Card(1280, 720, 2); bloom = gpu.Bloom(card.gl)
+        card = gpu.Card(1280, 720, int(os.environ.get('SS', '2'))); bloom = gpu.Bloom(card.gl)
     px = bloom.draw(card.draw(os.path.abspath(f))); os.remove(f)
     for more in ('.sheet', '.bumps'):  # (each frame's own copy of the arena's pictures)
         if os.path.exists(f[:-4] + more): os.remove(f[:-4] + more)
