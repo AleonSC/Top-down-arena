@@ -29,7 +29,15 @@ namespace Arena
         public readonly Level[] Levels = new Level[4];
         public float[] Rot, Slide, Bone;  // the pose being made (ArenaApp.fgRot, fgSlide, fgBone: one figure's at a time)
 
-        public int MatOf(string name) => System.Array.IndexOf(Mats, name);
+        readonly Dictionary<string, int> matAt = new Dictionary<string, int>();  // (asked for each colour of each figure, each frame)
+
+        public int MatOf(string name)
+        {
+            if (!matAt.TryGetValue(name, out int i))
+                matAt[name] = i = System.Array.IndexOf(Mats, name);
+            return i;
+        }
+
         public int BoneOf(string name) => System.Array.IndexOf(BoneNames, name);
 
         readonly Dictionary<string, bool[]> from = new Dictionary<string, bool[]>();

@@ -141,7 +141,7 @@ namespace Arena
             gmLast = default(GmTint);
             gmAlpha = -1f;
             gmFaded = gmSeeEdge = gmOwnEdge = false;
-            gmRobeAt = gmWormAt = -1;
+            gmRobeAt = gmWormAt = gmDragonAt = -1;
             gmReach = 0f;
             gmSees.Clear(); gmParts.Clear(); gmDraws.Clear();
             gmSoN = 0; gmSoSolid.Clear(); gmSoSee.Clear();
