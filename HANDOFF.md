@@ -368,6 +368,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
 - **The Embolus Spears, for real:** `Tools/Preview/emclip.sh <every> [fire] [alt]`: the chain and the Great Embolus through the real game, as a video and a sheet.
+- **The Blood Golem's rework mockups:** `Tools/Preview/golemmock.sh <every> giant brute`, and the built one played by the game, `golemclip.sh <every> pack|boss|friend|plain`: `Docs/BloodGolemRework.md`.
 - **The Blood Lash (built) and its mockups:** `Tools/Preview/lashmock.sh <every>[,<from>,<to>] <clip> ...` (`chain a-thousand c-<move>`, and `today`, `today-alt`, the built ones played by the game): `Docs/BloodLashRework.md`.
 - **The Nodachi's moves as clips:** `Tools/Preview/nodmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet, and the two stance changes that weren't picked; the move ids are in its header (`Docs/NodachiRework.md`).
 - **The Wolf Whistle:** `Tools/Preview/wolfclip.sh <every> [sweep] [one] [alt]`: through the real game.
