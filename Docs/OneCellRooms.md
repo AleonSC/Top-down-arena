@@ -1,6 +1,6 @@
 # One-cell rooms, one kind of mystery door
 
-Status: **step 1 built** (owner Jan 2, 2027; no protocol bump: nothing new on the wire). Steps 2 and 3 wait for the owner. Replaces the sizes and tiers of
+Status: **steps 1 and 2 built** (owner Jan 2, 2027; no protocol bump: nothing new on the wire). Step 3 waits for the owner. Replaces the sizes and tiers of
 [`MysteryDoors.md`](MysteryDoors.md) and the shapes of [`SurpriseRooms.md`](SurpriseRooms.md). Builds on [`BuffRooms.md`](BuffRooms.md).
 
 ## Why
@@ -21,7 +21,7 @@ One size and one door is less to learn, less to draw, and a map's 12 cells read 
 ## Steps
 
 1. **One-cell rooms, one door** (built, below).
-2. The owner draws 6-8 one-cell rooms, each with its own contents.
+2. Eight one-cell rooms, each with its own contents (**built**, below; the owner took all eight mockups).
 3. Play it, then delete what's switched off: the door tiers, the 2-4 cell gift rooms, and the Cell Editor's TIER tabs, whole-room canvas and bigger shapes.
 
 ## Built (step 1)
@@ -36,3 +36,24 @@ One size and one door is less to learn, less to draw, and a map's 12 cells read 
 - **Look**: no tier lamps, pips or tags. A red door: red **?** on the door and its tag, *RED DOOR · ELITES GUARD A RELIC* by it, red on the minimap and build map.
 - **Bots** open any door but a red one, which needs 70% health and a teammate standing (`BotDares`, as tier III did).
 - Suite `onecell` (`Tools/SimTest/Tests/OneCellRooms.cs`). Preview `EXPANDMAP=2 MYSTERY=1 MYSTERYTIERS=0,1,2 MYSTERYAT=3 ZOOM=2.2 VIEW=3d shot.sh x hud 8 3` (2 is a red door).
+
+## Built (step 2): the eight rooms
+
+In the code as the Cell Editor's SAVE writes them (`CellLayouts.All`, `RoomDesigns.Generated.cs`), so edit them there. Each room's cell has its name (but `Barracks A` and `Crossfire A`: retired layouts the tests use have those names). Enemies are the run's faction, by role.
+
+| Room | Idea | Enemies | Chests |
+|---|---|---|---|
+| **Crossfire** | Four turrets cover the chest; low walls to hide behind | 12 | Upgrade |
+| **Lighthouse** | A spinning laser over slow floor | 10 | Generic, Vector |
+| **Moat** | An island in the void: two moving platforms, two crumbling bridges | 12 | Upgrade |
+| **Crusher** | Two walls slam up and down beside the chest | 14 | Buildable |
+| **Checkerboard** | Spikes swap between two sets of squares | 12 | Gadget |
+| **Barracks** | No traps: four sleeping packs, two guards | 30 | Generic, Vector |
+| **Strongroom** | A walled vault, its gap shut by a laser that blinks off | 11 | Upgrade, Vector |
+| **Mortar Nest** | Lobbers in four corners, slow floor in the middle | 10 | Generic, Vector |
+
+- With Cell and Single 1 A that makes **ten** rooms in the roll, all at the same weight. Card rooms with no design of their own take them too, as before.
+- **A vendor's room** never rolls one with moving walls or floors (`RoomDesigns.Moves`): Moat and Crusher. It has no traps either.
+- The roll is seeded from the room's place alone (`RollRoom`), so one spot of the map holds the same room every run.
+- Preview one: `ROOMPIECE=Moat ROOMSTAND=300,540 NOHUD=1 NOOFFER=1 EXPANDMAP=2 VIEW=3d,28 ZOOM=0.72 shot.sh x hud 3`. A draft not in the code yet: `ROOMDRAFTS=<file>` (lines as
+  the editor saves them) before it; its floor plan: `Tools/CellEdits/sheet.sh <file>`.

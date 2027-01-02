@@ -517,6 +517,9 @@ namespace Arena
             return sb.ToString();
         }
 
+        /// The most fields a layout's line holds (`Line`, up to its low walls): a longer one isn't a layout's. Goes up with `Line`.
+        internal const int MaxFields = 18;
+
         /// Read edits (lines of a name that matches a layout) and apply them, and add your cells the code doesn't have yet; returns how many landed.
         public static int Parse(string content)
         {
@@ -528,7 +531,7 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length < 5 || f.Length > 16)
+                if (f.Length < 5 || f.Length > MaxFields)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
                 try
@@ -553,7 +556,7 @@ namespace Arena
         {
             Snapshot();
             var f = line.Split('\t');
-            if (f.Length < 5 || f.Length > 16)
+            if (f.Length < 5 || f.Length > MaxFields)
                 return false;
             try
             {
