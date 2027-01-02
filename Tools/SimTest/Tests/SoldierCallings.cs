@@ -230,6 +230,15 @@ static partial class Program
         step(2f);
         Console.WriteLine("  minigun: spin {0}, prey hurt {1:0}", me.MountSpin, hp0 - prey.Hp);
         Check(me.MountSpin == 255 && prey.Hp < hp0 - 20f, "the Shoulder Minigun spins up and hurts the nearest enemy");
+        // Scorpion (Scorpion.cs): who comes close is stung, drilled and flung, onto who stands where they land; not again for 5 s.
+        var closeBy = make(me.Pos + new V2(-50f, 0f)); pinned.Remove(closeBy); closeBy.Speed = 0f;
+        step(Game.TailRise + 0.1f); V2 heldAt = closeBy.Pos; step(Game.TailOut - Game.TailRise - 0.2f); bool kept = closeBy.Pos.DistanceTo(heldAt) < 1f && closeBy.Hp < closeBy.MaxHp - 30f;
+        var under = make(me.Pos + new V2(-200f, 20f));
+        step(0.2f); float stung = closeBy.MaxHp - closeBy.Hp; step(Game.TailAir + 0.05f); float fell = under.MaxHp - under.Hp, flew = closeBy.Pos.DistanceTo(me.Pos);
+        closeBy.Pos = me.Pos + new V2(-50f, 0f); step(1f); bool restsNow = me.TailT == 0f && closeBy.Pos.DistanceTo(me.Pos) < 60f;
+        Console.WriteLine("  scorpion: stung {0:0}, flung to {1:0} px, landed for {2:0}", stung, flew, fell);
+        Check(kept && stung >= 48f && stung <= 56f && flew > 150f && fell >= Game.TailLandDmg && restsNow, "the Scorpion stings who comes close, drills, and flings them onto the others; then it rests");
+        g.Enemies.Remove(closeBy.Id); g.Enemies.Remove(under.Id); pinned.Remove(under);
 
         // Replace with a charge: the Railspike.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
@@ -253,6 +262,21 @@ static partial class Program
         Console.WriteLine("  nailed down: {0} out; torn out {1:0}, in the way {2:0}, dragged {3:0} px, fan {4:0} (past {5:0})", stays, torn, hitWay, dragged, hp0 - sn.Hp, past.MaxHp - past.Hp);
         Check(stays && torn >= Game.NailDmg * 2f - 1f && hitWay >= Game.NailDmg - 1f && dragged > 30f && hp0 - sn.Hp >= Game.NailDmg - 1f && me.CallingN == 0, "Railspike spikes stay in the first enemy; the Magnet tears them out, drags them home and fans them out again");
         foreach (var e in new[] { sn, past, inWay }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
+        typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
+
+        // Missile Circus (MissileCircus.cs): a salvo splits, a rocket for each; the Alt's come down on every mark, wherever it has gone.
+        me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
+        g.GrantUpgrade(me.Id, U("Call the Rocket Pod"));
+        if (me.Weapon.Id != WeaponId.RocketPod) typeof(Game).GetMethod("DoSwap", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { me });
+        var pods = new[] { make(mePos + new V2(230f, -90f)), make(mePos + new V2(250f, 0f)), make(mePos + new V2(230f, 90f)) }; aim = pods[1].Pos;
+        step(1.2f); fire = true; step(0.1f); fire = false; step(1.2f);
+        int split = pods.Count(e => e.MaxHp - e.Hp >= 20f);
+        pinned[pods[1]] = mePos + new V2(300f, 60f); step(0.1f); var was = pods.Select(e => e.Hp).ToArray();
+        g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = true });
+        step(0.5f); pinned[pods[1]] = mePos + new V2(330f, -40f); step(0.5f); bool upYet = pods[1].Hp == was[1]; step(1.3f);
+        Console.WriteLine("  missile circus: salvo hit {0} of 3; marks took {1}", split, string.Join(" ", pods.Select((e, i) => (was[i] - e.Hp).ToString("0")).ToArray()));
+        Check(me.Weapon.Id == WeaponId.RocketPod && split == 3 && upYet && pods.Select((e, i) => was[i] - e.Hp).All(x => x >= 40f), "the Rocket Pod's salvo splits among them; Missile Circus lands three on each mark, wherever it has gone");
+        foreach (var e in pods) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
         typeof(Game).GetField("callLocalCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, 0f); me.CallAt = 0f;
 
         // Heartbeat (DefibBeat.cs): through a packed line, each once, the ally in it healed; CLEAR! throws out and heals.

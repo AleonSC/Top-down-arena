@@ -142,6 +142,7 @@ namespace Arena
             { WeaponId.DefibCannon, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },  // CLEAR! (10 s cooldown)
             { WeaponId.NanoSprayer, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Statue (9 s cooldown)
             { WeaponId.Railspike, (g, me, t, dt) => Tap(t, dt, 6.5f, 3.5f) },  // Magnet (6 s cooldown)
+            { WeaponId.RocketPod, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) },  // Missile Circus (10 s cooldown)
             { WeaponId.SlugBreacher, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.2f) },    // Both Boots (7 s cooldown)
             { WeaponId.SiegeCannon, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // Human Cannonball onto the dummies (9 s cooldown)
             { WeaponId.GoreMortar, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },  // the Red Leap onto the dummies (9 s cooldown)

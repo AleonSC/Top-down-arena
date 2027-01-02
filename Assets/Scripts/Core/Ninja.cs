@@ -1315,6 +1315,7 @@ namespace Arena
             TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
             TickSlugs(dt);  // the Slug Breacher's slugs (ReturnToSender.cs)
             TickCaught(dt);  // (CatchersMitt.cs)
+            TickPodFlights(dt);  // (MissileCircus.cs)
         }
 
         // --- Timed effects ---------------------------------------------------------------

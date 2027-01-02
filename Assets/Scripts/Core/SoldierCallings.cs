@@ -105,8 +105,8 @@ namespace Arena
                 Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, BotAlt = SpikeBotAlt, Name = "Railspike", ExtraDesc = "+15% damage",
                 Desc = "Primary Fire: Nailed Down. Hold to charge a steel spike that stays in the enemy it hits; a full charge pins them where they stand.\n\nAlternative Fire: Magnet. Every spike tears out and flies back to you, dragging enemies through each other, then they all go out again in a fan.", Sound = Sfx.RailspikeShot },
             new WeaponDef { Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
-                Speed = 520f, Life = 1.3f, Damage = 14f, BotRange = 380f, FireInterval = 1.8f, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
-                Desc = "Primary Fire: A salvo of homing rockets that burst on what they hit.", Sound = Sfx.RocketPodShot },
+                Speed = 440f, Life = 1.5f, Damage = 14f, BotRange = 380f, FireInterval = 1.8f, BotAlt = PodBotAlt, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
+                Desc = "Primary Fire: Plait. The salvo flies out wound together, then comes undone at the crowd, each rocket after an enemy of its own.\n\nAlternative Fire: Missile Circus. Sweep a laser over the enemies near the cursor; a dozen rockets climb, loop over and come down on their marks.", Sound = Sfx.RocketPodShot },
         };
 
         // --- Cards ---------------------------------------------------------------------------------------------------------
@@ -156,11 +156,11 @@ namespace Arena
             CallCard(Role.Dps, CallingId.Railspike, "Capacitors", "The Railspike charges 25% faster", s => s.SpikeChargeMult *= 0.8f),
             CallCard(Role.Dps, CallingId.Railspike, "Tungsten Core", "Railspikes hit 25% harder", s => s.SpikeDmgMult += 0.25f),
             Capstone(Role.Dps, CallingId.Railspike, "Skewer", "A full charge goes on through everyone, leaves a spike in each and pins them for 1 s", s => s.Skewer = true),
-            Call(Role.Dps, CallingId.RocketPod, "Call the Rocket Pod", "Calling: a Rocket Pod joins your weapon: press Swap weapon to switch. A salvo of 6 homing rockets"),
-            CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo", s => s.PodExtra += 2),
+            Call(Role.Dps, CallingId.RocketPod, "Call the Rocket Pod", "Calling: a Rocket Pod joins your weapon: press Swap weapon to switch. Salvos of 6 rockets that fly as one, then split at the crowd. Its Alternative Fire marks enemies and drops a dozen on them"),
+            CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo, and in the Missile Circus", s => s.PodExtra += 2),
             CallCard(Role.Dps, CallingId.RocketPod, "Warheads", "Rocket blasts are 30% wider and hit 15% harder", s => { s.PodBlastMult += 0.3f; s.PodDmgMult += 0.15f; }),
             Capstone(Role.Dps, CallingId.RocketPod, "Cluster Payload", "Each rocket bursts into 2 bomblets", s => s.PodCluster = true),
-            Call(Role.Dps, CallingId.ShoulderMinigun, "Call the Shoulder Minigun", "Calling: a minigun on your shoulder for the rest of the run spins up and sprays the nearest enemy on its own"),
+            Call(Role.Dps, CallingId.ShoulderMinigun, "Call the Shoulder Minigun", "Calling: a minigun on a long arm over your shoulder for the rest of the run: it sprays the nearest enemy on its own, all round you, and stings who gets close, drilling in and flinging them away"),
             CallCard(Role.Dps, CallingId.ShoulderMinigun, "Belt Feed", "The Shoulder Minigun fires 25% faster", s => s.MinigunRate += 0.25f),
             CallCard(Role.Dps, CallingId.ShoulderMinigun, "Tracer Rounds", "The Shoulder Minigun hits 25% harder and reaches 80 px further", s => { s.MinigunDmgMult += 0.25f; s.MinigunReach += 80f; }),
             Capstone(Role.Dps, CallingId.ShoulderMinigun, "Bullet Storm", "After 3 s of non-stop fire, the Shoulder Minigun fires two streams", s => s.BulletStorm = true),
@@ -213,22 +213,6 @@ namespace Arena
 
         static bool InArc(V2 from, float aim, float half, V2 at) => Math.Abs(MathX.WrapPi((at - from).Angle - aim)) <= half;
 
-        void FirePod(Player p, float aim, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            int n = PodRockets + p.Stats.PodExtra + extra;
-            for (int i = 0; i < n; i++)
-            {
-                float a = aim + (n == 1 ? 0f : (i / (n - 1f) - 0.5f) * PodSpread);
-                var b = SpawnBullet(Defs.PodRocket, muzzle, V2.FromAngle(a) * w.Speed * (i % 2 == 0 ? 1f : 0.88f), 0f, w.Life, w.Damage * dmg * p.Stats.PodDmgMult, p.Id, homingTurn: PodTurn);
-                b.Splash = PodBlast * AreaMult(p) * p.Stats.PodBlastMult;
-                b.Burst = 1;
-                b.CallShot = (byte)CallingId.RocketPod;
-                if (p.Stats.PodCluster)
-                    SetFrags(b, 2, Defs.GrenadeShot, w.Damage * 0.4f * dmg, 220f, 0.25f, 30f * AreaMult(p), false);
-            }
-        }
-
         // --- Shots landing (Combat.cs) ------------------------------------------------------------------------------------
 
         /// A Calling shot hit an enemy (OnBulletHit).
@@ -258,7 +242,11 @@ namespace Arena
         void CallShotBurst(Bullet b)
         {
             Player p;
-            if (b.CallShot != (byte)CallingId.SiegeCannon || !Players.TryGetValue(b.Owner, out p))
+            if (!Players.TryGetValue(b.Owner, out p))
+                return;
+            if (b.CallShot == (byte)CallingId.RocketPod)
+                CallFx(p, CallCircusHit, b.Pos, b.Splash, Sfx.CircusLand);
+            if (b.CallShot != (byte)CallingId.SiegeCannon)
                 return;
             foreach (var e in FoesInCircle(b.Pos, b.Splash, by: p.Id))
             {
@@ -355,6 +343,7 @@ namespace Arena
         void TickSoldierCallings(float dt)
         {
             TickLocusts(dt);  // (Locusts.cs)
+            TickCircus();     // (MissileCircus.cs)
             foreach (var p in Players.Values)
             {
                 var c = CallingNow(p);
@@ -369,6 +358,7 @@ namespace Arena
                 if (p.Downed || !Battle)
                 {
                     p.MountSpin = 0;
+                    p.TailT = p.TailLands = 0f;  // (Scorpion.cs)
                     p.TetherTo = 0;
                     continue;
                 }
@@ -380,35 +370,6 @@ namespace Arena
         }
 
         public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
-
-        public static float MinigunReachOf(Player p) => MinigunReach + p.Stats.MinigunReach;
-
-        void TickMinigun(Player p, float dt)
-        {
-            var e = NearestEnemy(p.Pos, MinigunReachOf(p), by: p.Id);
-            float spin = p.MountSpin / 255f;
-            spin = e != null ? Math.Min(1f, spin + dt / MinigunSpinUp) : Math.Max(0f, spin - dt / MinigunSpinUp);
-            p.MountSpin = (byte)Math.Round(spin * 255f);
-            if (e == null)
-            {
-                p.ChanceT = 0f;  // (the Bullet Storm's heat)
-                return;
-            }
-            p.MountAim = (e.Pos - MountPos(p)).Angle;
-            if (spin < 1f || (p.CallingCd -= dt) > 0f)
-                return;
-            p.CallingCd += MinigunEvery / p.Stats.MinigunRate;
-            if (p.CallingCd < 0f)
-                p.CallingCd = 0f;
-            p.ChanceT += MinigunEvery / p.Stats.MinigunRate;
-            int streams = p.Stats.BulletStorm && p.ChanceT >= StormAfter ? 2 : 1;
-            V2 from = MountPos(p);
-            for (int i = 0; i < streams; i++)
-            {
-                float a = p.MountAim + Rand(-0.05f, 0.05f) + (streams == 2 ? (i - 0.5f) * 0.16f : 0f);
-                SpawnBullet(Defs.MinigunRound, from, V2.FromAngle(a) * 900f, 0f, MinigunReachOf(p) / 900f, MinigunDmg * p.Stats.DmgMult * p.Stats.MinigunDmgMult, p.Id);
-            }
-        }
 
         /// Where a mount sits: over the right shoulder.
         public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);

@@ -1,6 +1,6 @@
 # Calling weapons rework
 
-**Status: all nine picked; being built one weapon at a time** (picks made on https://claude.ai/artifact/46rzU2r4c554Sbb8ML63QR).
+**Status: built, all nine** (picks made on https://claude.ai/artifact/46rzU2r4c554Sbb8ML63QR).
 
 The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two whole reworks for each, beside today's. A replacing or second-slot weapon gets a Fire and an Alt; a shoulder mount works by itself and has no Alt.
 
@@ -20,8 +20,8 @@ The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two wh
 | 5 | Nano Sprayer | `nano-a` Locusts | Yes: `Core/Locusts.cs`, `LocustMoves.cs` |
 | 6 | Lifeline Tether | `tether-a` Live Wire | Yes: `Core/LiveWire.cs`, `WireMoves.cs` |
 | 7 | Railspike | `spike-a` Nailed Down | Yes: `Core/NailedDown.cs`, `NailMoves.cs` (50 quick, so that charging pays) |
-| 8 | Rocket Pod | `pod-a` Missile Circus | |
-| 9 | Shoulder Minigun | `mini-b` Scorpion | |
+| 8 | Rocket Pod | `pod-a` Missile Circus | Yes: `Core/MissileCircus.cs`, `CircusMoves.cs` |
+| 9 | Shoulder Minigun | `mini-b` Scorpion | Yes: `Core/Scorpion.cs`, `ScorpionMoves.cs` |
 
 ## The options
 

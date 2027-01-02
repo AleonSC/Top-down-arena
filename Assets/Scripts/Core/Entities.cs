@@ -630,6 +630,9 @@ namespace Arena
         ChickMoonfall,
         ChickSpin,
         ChickThrow,
+        CircusLand,  // ... and one comes down
+        CircusMark,  // the Rocket Pod's laser marks one (MissileCircus.cs; GunWeaponSoundBank.cs)
+        CircusUp,  // ... its rockets climb
         Clang,  // Knight swings, and a shield taking a hit
         ClaymoreBeep,
         ClaymorePlant,
@@ -1351,6 +1354,9 @@ namespace Arena
         SwingHeavy,
         SwingLight,
         SwingRoot,  // The Treant Rod (TreantSoundBank.cs, from Docs/Mockups/treant-rod-sounds-seeds.html): the root lash's leaf rustle, the Treant's seed shot (Pod Pop) and a seed landing (Tick). Sent, so quieter for allies.
+        TailFling,  // ... and flings them off
+        TailRise,  // the Scorpion's arm goes up (Scorpion.cs; GunWeaponSoundBank.cs)
+        TailStab,  // ... in, and drilling
         TankDouble,  // The Tank Soldier's Alt fires (TankAltSoundBank.cs): Double Barrel and a shell loading, the Proximity Shell fired, armed and going off, a gas canister fired and hissing. Sent; the three launches use the Weapons volume.
         TankGasHiss,
         TankGasLaunch,

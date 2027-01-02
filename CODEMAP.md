@@ -465,6 +465,8 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `CatchersMitt.cs`: the Flak Mount's Catcher's Mitt: catches enemy bullets, throws them back
 - `DefibBeat.cs`: the Defib Cannon's Heartbeat (the beat through everyone in line) and its Alt, CLEAR!
 - `Locusts.cs`: the Nano Sprayer's Locusts (the swarm that clings) and its Alt, Statue
+- `MissileCircus.cs`: the Rocket Pod's Missile Circus: the plaited salvo that splits at the crowd, and the marked rockets from above
+- `Scorpion.cs`: the Shoulder Minigun: it sprays the nearest enemy, and stings and flings who gets close
 - `NailedDown.cs`: the Railspike's Nailed Down: spikes that stay in who they hit, and the Magnet that calls them home
 - `LiveWire.cs`: the Lifeline Tether's Live Wire: whom the cable heals, its shocks, the jump rope
 - `ReturnToSender.cs`: the Slug Breacher's bouncing slug, batted back out, and its Alt, Both Boots
@@ -956,6 +958,8 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Game/Views/Models/MountMoves.cs`: the reworked shoulder mounts: the machine on the shoulder and how the body goes with it
 - `Game/Views/Models/BeatMoves.cs`: the Defib Cannon's: the heart-monitor line, the paddles and CLEAR!'s dome of lightning
 - `Game/Views/Models/LocustMoves.cs`: the Nano Sprayer's: every machine of the swarm, the crystals they set into, the shards flying home
+- `Game/Views/Models/CircusMoves.cs`: the Rocket Pod's: the plait, the laser's marks, the rockets up, over and down
+- `Game/Views/Models/ScorpionMoves.cs`: the Shoulder Minigun's: the arm like a tail, its rounds and cases, the sting and the fling
 - `Game/Views/Models/NailMoves.cs`: the Railspike's: the spikes stuck, called home, round the barrel and out again
 - `Game/Views/Models/WireMoves.cs`: the Lifeline Tether's: the cable, its jump rope and its jolts
 - `Game/Views/Models/MittMoves.cs`: the Flak Mount's: the ring of caught bullets, the throw

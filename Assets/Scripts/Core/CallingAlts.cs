@@ -3,7 +3,7 @@ using System;
 namespace Arena
 {
     /// What the Calling weapons' reworks share (Docs/CallingWeaponsRework.md): the Alt key, its cooldown, and the clock of the move. Each weapon's own rules sit in its own file
-    /// (Kickback.cs: the Siege Cannon; ReturnToSender.cs: the Slug Breacher; DefibBeat.cs: the Defib Cannon; Locusts.cs: the Nano Sprayer; NailedDown.cs: the Railspike); it plugs in by a case in each of the switches here.
+    /// (Kickback.cs: the Siege Cannon; ReturnToSender.cs: the Slug Breacher; DefibBeat.cs: the Defib Cannon; Locusts.cs: the Nano Sprayer; NailedDown.cs: the Railspike; MissileCircus.cs: the Rocket Pod); it plugs in by a case in each of the switches here.
     ///   - Every one goes over Msg.WeaponDash as WeaponAlt.Calling: the weapon in the player's hands says which move it is. A player has one Calling a run, so one cooldown does.
     ///   - Player.CallT: s into the move (0: not in one), and Player.CallTo, where it goes: replicated, so every screen plays the body by them (Game/Views/Models/CallingMoves.cs).
     ///   - What happens at a moment is FxKind.Calling: Pos where, Pos2 whose (X) and which of the Call* codes below (Y).
@@ -12,7 +12,7 @@ namespace Arena
         // FxKind.Calling's Pos2.Y
         public const int CallBat = 0, CallBlastOff = 1, CallBallLand = 2, CallShell = 3, CallSlugHit = 4, CallSlugCaught = 5, CallSlugSwing = 6, CallSlugBatted = 7, CallSlugBoom = 8, CallBoots = 9,
             CallMittCatch = 10, CallMittWind = 11, CallMittThrow = 12, CallMittHit = 13, CallBeatHeal = 14, CallClear = 15, CallStatue = 16, CallShatter = 17, CallWire = 18, CallRope = 19,
-            CallNail = 20, CallNailRip = 21, CallNailFan = 22;
+            CallNail = 20, CallNailRip = 21, CallNailFan = 22, CallMark = 23, CallCircusHit = 24, CallTail = 25, CallTailIn = 26, CallTailOut = 27, CallTailLand = 28;
         public const float CallFxTime = 1.5f;
 
         float callLocalCd;  // your own game: s until your Calling weapon's Alt is back
@@ -27,6 +27,7 @@ namespace Arena
                 case WeaponId.DefibCannon: return ClearCd;
                 case WeaponId.NanoSprayer: return StatueCd;
                 case WeaponId.Railspike: return NailCd;
+                case WeaponId.RocketPod: return CircusCd;
                 default: return 0f;
             }
         }
@@ -41,6 +42,7 @@ namespace Arena
                 case WeaponId.DefibCannon: return ClearDone;
                 case WeaponId.NanoSprayer: return StatueDone;
                 case WeaponId.Railspike: return NailDone;
+                case WeaponId.RocketPod: return CircusDone;
                 default: return 0f;
             }
         }
@@ -119,6 +121,7 @@ namespace Arena
             {
                 case WeaponId.SiegeCannon: HostBall(p, target); break;
                 case WeaponId.SlugBreacher: p.CallTo = target; break;
+                case WeaponId.RocketPod: HostCircus(p, target); break;
             }
             return true;
         }
@@ -150,6 +153,7 @@ namespace Arena
                     case WeaponId.DefibCannon: TickClear(p, was); break;
                     case WeaponId.NanoSprayer: TickStatue(p, was); break;
                     case WeaponId.Railspike: TickMagnet(p, was); break;
+                    case WeaponId.RocketPod: TickCircusCast(p, was); break;
                 }
                 if (p.CallT >= CallAltTime(p.CallGun))
                     p.CallT = 0f;
