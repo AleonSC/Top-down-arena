@@ -1,0 +1,78 @@
+# Enemies and bosses (Core)
+
+- `RedVolley.cs`: warned red volleys; look in `Game/RedVolleyLook.cs`
+- `EnemyAI.cs`: enemy roster per wave, movement, firing, contact damage, bullet budget
+- `EnemySpacing.cs`: enemy spacing: personal space, shooters spread round their player, enemies just pulled or shoved skip both · suite `spacing`
+- `EnemyIndex.cs`: enemies by type, gathered once per tick for per-enemy checks
+- `NonShooters.cs`: the enemies that don't shoot: the hook, the sword cut's brain and the Turnkey's kin
+- `Turnkey.cs`, `Game/TurnkeyLook.cs`: the Warden faction's Turnkey; `IsPlanted`/`IsTrap` · suite `turnkey`
+- `SecurityCamera.cs`, `Game/SecurityCameraLook.cs`: the Security Camera room hazard: `PlantSetCameras`, `CameraSpecial`, `InCameraLight`, `CallBackup`, `CameraHit` · Docs/SecurityCamera.md · suite `camera`
+- `Game/CellDoorLook.cs`, `Tools/Preview/ShotCellDoor.cs`: the Turnkey's Cell Door in the wall; the floor wash in the body pass, the door after the walls
+- `WaveRecipe.cs`: the late wave recipe from wave 13: `EnemyJob`, job shares, headliners, types and squads retiring · Docs/EnemyRoles.md
+- `Variety.cs`, `Readability.cs`: squads, elite traits, player motion; shooters taking turns
+- `Game/JobMarkerLook.cs`: the job marker under each regular enemy · Docs/EnemyReadability.md
+- `Game/LungeLaneLook.cs`: the shared lunge wind-up lane for the Lunger and its kin and the Riot Shield
+- `Game/ShooterAimLook.cs`: the shared shooting line of the aimed shooters while they wind up
+- `Game/FoeShotLook.cs`: the lobby loadout preview's enemies kept faint: their aimed shots and wind-up ring, no aim lanes
+- `Game/EnemyTagLook.cs`, `Profile.TagSeen`: the name and job tag an enemy type carries for its first three sightings
+- `Core/BruteEnrage.cs`: Brute enrage
+- `Core/NewEnemies.cs`, `Game/NewEnemyChips.cs`: the new-enemy chips under the between-waves box
+- `Zombies.cs`: Zombie Infection modifier, and the Lich faction's Grave Caller · suite `zombies`
+- `Approaches.cs`, `WardenFaction.cs`: boss factions/approach mixes, Warden's faction enemies
+- `ShieldBrains.cs`: brains step 1, the shield family: `ShieldMove`, `ShieldSpecial`, `ShieldGuard` and its `CombGuard`, `SlabGuard`/`CarcassGuard`
+- `LungeBrains.cs`: brains step 2, the lungers: `LungeNumbers`, `LungeMove`, `LungeSpecial`
+- `ChaseBrains.cs`: brains step 3, the brutes and chasers: `ChaseMove` for Brute, Thug, Bumble, Gravedigger, Swarmer, Wisp, Stomper, Gulper, Harlequin
+- `ThugPunch.cs`: the Thug's charged punch: planted and face-locked, a `PunchWind` wind-up then a narrow jab wedge
+- `ThugToss.cs`: the Thug's Rioter Toss: where the one in its hands is and when it drops him, his flight and landing, its ring
+- `GuardSwing.cs`: the riot Guard's string, One, two, down: forehand, backhand, the smash, its stick stuck, a Sergeant's crack
+- `GuardBat.cs`: the Guard's Move along: hauling a Rioter in, the lane, its flight, a Sergeant's second
+- `LobBrains.cs`: brains step 5, the lobbers: `PlantMove` at `GrenadierRange`, `LobFire`, `CircleFire`
+- `ShootBrains.cs`: brains step 6, the shooters: `PlantMove(range)`, `SecurityMovePart`, fire parts `BoltFire`, `CrackFire`, `MagmaFire`, `MawFire`
+- `BasicBrains.cs`: brains step 8a, the basic faction: `KeepMove`, `ShardMove`, `SpinnerMove`, `ShielderGuard`
+- `NonShooters.cs` brains: `HookMove`, `StillMove`, `SwordsmanMovePart`, wired in `NonShooterBrains`
+- `BossAddBrains.cs`: brains step 8f: Hive Bomber, Gutworm, Riot Captain, the challenge rooms' Gatekeeper and Shadow, the Mummer's `MaskSpecial`
+- Brains sections at the end of `NonShooters.cs`, `ReaperFaction.cs`, `Infall.cs`, `Penumbral.cs`, `Squall.cs`, `Zombies.cs`, `LateGame.cs`: each family's per-enemy methods
+- `PrisonKin.cs`: `Game.IsBrute` and `Game.IsLunger`, read from the brains' roles
+- `Brain.cs`: **enemy behaviour classes**: `Brain`, the part base classes, the registry · Docs/EnemyBehaviours.md · suite `aitrace`
+- `SecurityGuard.cs` (Core), `Game/SecurityLook.cs`: the Warden's Security Guard: a single-shot pistol aimed straight at you, walks while it locks on, keeps a strafe side 2-4 s
+- `ReaperFaction.cs` (Core), `Game/ReaperCultLook.cs`: the Twin Reapers' faction, the Dusk and Dawn cult: Bound Wraiths, the Scythe Wraith's reap, Lamplighter and Mourner
+- `QuarryFaction.cs` (Core), `Game/QuarryLook.cs`: the Colossus's faction, The Quarry: Rubble, Quarryman, Stomper on brains · Docs/Approaches.md · suite `quarry`
+- `LarderFaction.cs` (Core), `Game/LarderLook.cs`: the Devourer's faction, The Larder, step 1: Gnawling, Butcher, Gulper on brains · Docs/Approaches.md · suite `larder`
+- `CourtFaction.cs` (Core), `Game/CourtLook.cs`: the Duelist's faction, the Masked Court: Fencer, Blade Dancer, Parrier · suite `court`
+- Bosses by Campaign wave: `Warden.cs` 10, `Queen.cs` 20, `Reapers.cs` 30, `Singularity.cs` 40, `Colossus.cs` 50, `Duelist.cs` 60, `Lich.cs` 70, `Herald.cs` 80, `Devourer.cs` 90, `Eclipse.cs` 100
+- `BossFight.cs`: the base of every boss's state: `BossFight<TStage, TTurn>`, `Enemy.Boss`, `Game.BossOf<T>`
+- `BossEntrances.cs`: how long each boss's entrance holds it and its escort, the Reapers a beat apart
+- `BossStages.cs`: **every boss's stages in one table**: `BossStage` rows, `Game.StagesFor(boss, tier)`/`StagesOf`, `StageIndex`, `StageAt` · Docs/DifficultyTiers.md · suite `stages`
+- `BossRules.cs`: boss numbers by mechanics tier: `BossRules`, `Game.TierBossRules`, `BossRulesNow`, `BossTurnLen`, `BossAdds`, `EscortMult` · Docs/DifficultyTiers.md · suite `bossrules`
+- `Targets.cs`: shared targeting helpers: `FirstAlive`, `AlivePlayersList`, `NearestPlayer`, `RandomLivingPlayer`, `BossTarget(e)`
+- `FoeQuery.cs`: **what an attack hits**: `FoesInCircle`, `FoesInBox`, `FoesInCone`, `AllFoes` · Docs/Targeting.md · suite `foequery`
+- `Pvp.cs`: **PvP in the Hangout**: `PvpOn`, `PvpDamage`, `StandOf`, `PvpHurt`, `TryFoe`/`FoeExists`, `StandBase`, `TickPvp`, `PvpWallPush` · Docs/Targeting.md · suite `pvp`
+- `BossLab.cs`, `BotBrain.cs`: Boss Lab fights, the "smart" bot · suite `botgate`
+- `BossLabRecord.cs`: what a Boss Lab fight records for the Unity lab's graphs and heatmaps: `LabSample`, `LabMark` spots, hits and downs, `LabBatch` · suite `labwatch`
+- `BotDebug.cs`: the smart bot's debug record for the lab overlay
+- `Game/BossLabUi.cs`, `Game/BossLabLook.cs`: the Boss Lab in Unity: the setup screen, `LabStart`/`LabStop`, the seat on screen, `LabFixedStep`, the lab bar, labels · Docs/BossLabWatch.md
+- `BotParry.cs`: the smart bot's parry; test suite `botweapon`
+- `BotMoveSwaps.cs`: the smart bot with a move swap card: `BotPhase`, `BotGrapple`, `WantBubble`, `WantMaelstrom` · Docs/MoveSwaps.md · suite `botmoveswaps`
+- `BotDodge.cs`: the smart bot's Dodge: evasive dodges and travel sprints · suite `botdodge`
+- `BotPicks.cs`: the bots' level-up picks; also used by the bot's shop · suite `botpicks`
+- `BotWeaponAlt.cs`: the smart bot's weapon Alt; suite `botweapon`
+- `BotKatana.cs`: the smart bot's Katana: a tap of the parry after the fifth quick slash, the combo played out with three or more enemies round it · suite `botweapon`
+- `BotBosses.cs`: the smart bot's newer boss reads: `ReadBossReads` once a tick, `AddBossReadDanger`, `BossReadPlace`, `BossReadHoldFire` · Docs/BotAi.md · suite `botbosses`
+- `BotUltimates.cs`: when the smart bot spends its ultimate: `UltMoment`, `BossOpenness`, `BotBoss` · Docs/BotAi.md
+- `BotRoles.cs`: the smart bot in a team: `FocusScore`, `RolePlace`, `ReviverFor`, `HumanPlace`/`FollowHuman`/`OrbForSomeoneElse` · suite `botroles`
+- `BotCallouts.cs`: lobby bots' callouts in the run chat: `Game.BotCallouts`, `Callout`, `CalloutText`, `TickCallouts`
+- `BotShopping.cs`: bots in the Expanding arena's vendor rooms: `BotVendorWalk`, `BotVendorWanted`, `BotModPick`
+- `BotGadgets.cs`: the smart bot's gadget in hand: `BotGadget`
+- `BotTerrain.cs`: pits as danger, cover when hurt and a shoving weapon lined up to drive its target into a pit
+- `BotPersonality.cs`: `BotStyle` and what each changes
+- `PartyBots.cs`: bots that fill the lobby's open slots
+- Boss loot: `QueenLoot.cs`, `ReaperLoot.cs`
+- `LateLoot.cs`, `Game/LateLootLook.cs`: the last six bosses' legendaries: their cards and the list of their abilities, and the hooks the game calls: `TickLateLoot` · Docs/BossLegendaries.md
+- `ColossusLoot.cs`, `Game/ColossusLootLook.cs`: the Colossus's legendaries: Stone Sentinel, Meteor Call, Fault Line · suite `colossusloot`
+- `DuelistLoot.cs`, `Game/DuelistLootLook.cs`: the Duelist's legendaries: Masquerade, Salute, Hanging Blades · suite `duelistloot`
+- `LichLoot.cs`, `Game/LichLootLook.cs`: the Lich's legendaries: Wailing Spirits, Bone Prison, Grave Hands · suite `lichloot`
+- `HeraldLoot.cs`, `Game/HeraldLootLook.cs`: the Storm Herald's legendaries: Storm Orb, Rod Cage, Calm Eye · suite `heraldloot`
+- `DevourerLoot.cs`, `Game/DevourerLootLook.cs`: the Devourer's legendaries: Tunnel Worm, Swallow, Jaws · suite `devourerloot`
+- `EclipseLoot.cs`, `Game/EclipseLootLook.cs`: the Eclipse's legendaries: Echo, Totality, Corona · suite `eclipseloot`
+- `Devourer.cs`: The Devourer's phase of the fight, by its health: three phases, then a last stand
+- `Eclipse.cs`: The Eclipse's phase of the fight, by its health: five phases, then a last stand

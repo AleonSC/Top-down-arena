@@ -1,0 +1,79 @@
+# Menus and lobby (Game)
+
+- `ArenaApp.cs`: boot, input, frame loop, layout/scaling, `OnGUI` dispatch
+- `DrawScratch.cs`: reused lists for the draw code's cache pruning, so a frame allocates nothing for it
+- `Ui.cs`: IMGUI drawing primitives; all text in Rajdhani, in menus and in a run
+- `ColorX.cs`: colour helpers: `c.WithAlpha(a)`, `c.ScaleAlpha(k)`, `rgba.ToColor()`, `c.ToRgba(a)`
+- `MenuBackgrounds.cs`: the menu background, the reward Backgrounds, `BackgroundThumb` and the shared drawing helpers
+- `BackgroundReact.cs`: groundwork for reactive menu backgrounds
+- `MenuBeat.cs`: the Holo Floor dancing to the music: the playing track's spectrum into 24 bands, a beat when the bass jumps
+- `BackgroundArena.cs`: Deep Field, the quiet reactive menu background
+- `MenuSoundBank.cs`: the menu's holo sounds: phosphor hover tick, Play/New run power chord, Join/Settings chirp, Quit's CRT-off
+- `MenuHolo.cs`: the holo look's helpers: neon, title flap sounds, Quit's tube-off, the run rows' hover tick
+- `Menus.cs`, `MenuIntro.cs`, `MenuDrawer.cs`, `WindowAnim.cs`: main menu, pause/lobby menus with their Settings and How to play, slide clocks
+- `CrtWindows.cs`: the menu box and its side window
+- `PcMonitor.cs`, `MachineLook.cs`, `UiRound.cs`: the machine's parts: the monitor, the shared look and `Ui.RoundBox` / `Ui.RoundGrad`
+- `DeskBackdrops.cs`: the desk top's texture, the glossy tiled floor and the 3D desk's backdrop, one of five, drawn into its own texture each frame
+- `DeskGridLobby.cs`: with the 3D desk on, New run tips the synthwave menu's camera down to look straight at its grid and the lobby's background is
+- `DeskLightCone.cs`: the light above the 3D desk: a real spot shining straight down from out of view and its visible beam on the UI
+- `DeskNeonSign.cs`: the 3D desk's neon sign left of the monitor, its light and flicker and its halo on the UI
+- `DeskCream.cs`: the cream 3D desk made in Blender: `BuildDeskCream` reads `Resources/Desk/CreamDesk.bytes`, `TickDeskCream` colours its LEDs
+- `DeskMouse.cs`: the cream 3D desk's mouse, right of the keyboard: slides with your pointer, its shadow and lead with it
+- `DeskTrackpad.cs`: the 3D desk keyboard's trackpad module on its right end with a glowing dot following the mouse
+- `DeskUnderglow.cs`: the hidden LED strip under the 3D desk's ledge as real light
+- `DeskPhone.cs`: the phone lying on the 3D desk's left front with a hue circle on its screen
+- `DeskLedGlow.cs`: the 3D desk's floppy slot and keyboard in the LED colour: the slit lit
+- `SynthSkyVisitors.cs`: visitors in the synthwave menu's sky: a shooting star every few seconds and, rarer
+- `DeskWho.cs`: Who's playing? over the 3D desk in the loadout's style
+- `DeskRack.cs`: the 3D desk's disk rack left of the PC, the neon light bar right of the PC
+- `DeskScene.cs`, `DeskMenu.cs`: the **3D desk** of Who's playing?: a CRT monitor on a hard drive unit with the floppy slot on a desk, from above and in front · Docs/DeskMenu3D.md
+- `DeskBaySwitch.cs`: the 3D desk menu's NOW PLAYING screen switching page: a 0.34 s tube flip as Settings' groups
+- `DeskMenuLook.cs`: the pause and lobby Esc menus and their windows in the 3D desk menu's look while the 3D DESK switch is on: blue
+- `MenuMachine.cs`: the main menu's case: Play / Join game / Wiki keycaps, the control strip under the profile, the bay behind a roller shutter
+- `BayWiki.cs`: the main menu's Wiki on the case's bay screen, and the wide wiki screen over a run: a search box over `Wiki.Search`
+- `WikiDossier.cs`: the wiki's entry page on the wide screen: trail, ‹ BACK, PIN
+- `WikiDock.cs`: the wiki as a side dock in a co-op run, its home, EXPAND to the full screen
+- `UiPick.cs`: the eyedropper's text side
+- `WikiPick.cs`: the wiki everywhere: the Wiki key; the pause and lobby menus' WIKI rows call `OpenWiki`
+- `BaySettings.cs`: the main menu's Settings on the case's bay screen: `menuSetOpen`, the four group tiles, the tube-off switch between pages
+- `CrtStyle.cs`: **the CRT look's settings**: the palette and how every CRT key is drawn
+- `CrtUi.cs`: the blue-phosphor CRT look of the Play picker and the path choice
+- `StormHammer.cs`, `StormHammerMotion.cs`, `Game/StormHammerLook.cs`, `Game/StormFxLook.cs`, `Game/Views/Models/StormMoves.cs`: the Elementalist Tank's Storm Hammer: a chain of four throws that come back and Alt, the Charged Slam · Docs/StormHammerRework.md
+- `Keybinds.cs`, `KeybindsUi.cs`: every rebindable key and Settings → Keybinds
+- `MapView.cs`: the Map key cycling the Expanding/Survival map: minimap → full map → off, remembered
+- `Game/MapStyleLook.cs`: the map's dress: backing, lattice grid, scanlines and sweep, bracket corners, the minimap's tab, aim arrows, view-box corners
+- `LoadoutBoxes.cs`: the lobby loadout's right column: Role, Class, Weapon, Ability and Ultimate as dropdown boxes, the hovered role or class's card
+- `LoadoutCarousel.cs`: carousel rows; preview `LOBBYTAB=2 CAROUSEL=<0-2>,<first> shot.sh x lobby`
+- `PerksUi.cs`: the lobby's Perks view, opened by the lobby's Perks key and the perk icons on party cards · Docs/RiotGear.md
+- `Core/Favorites.cs`, `FavoritesUi.cs`: saved favourite loadouts; the lobby's **Saved loadouts** drawer over the loadout's right column · suite `favorites`
+- `PlayerInspect.cs`: click a lobby party card: yours opens your profile, a teammate's opens their large holo card
+- `ProfileUi.cs`: your profile as a CRT cabinet and the "YOUR PROFILE" nudge beside the card
+- `ProfileScreen.cs`: **the full-screen profile**: a grey CRT screen in the Game Mode screen's style in violet, header, the Look tab's page
+- `ProfileHangar.cs`: the profile's Look tab page, in the Game Mode page's CRT look: the eight slots as a numbered list on the left
+- `ReactiveFloorUi.cs`: the profile's Look > **Reactive floor design** slot: the real floor code drawn live in the scope, a live card per pattern
+- `ProfileBoot.cs`: opening the profile from the main menu with effects on, the **disk read**: the menu squashes to a line
+- `ProfileWindows.cs`: the profile's CRT windows: Rank > Progress / Tiers / XP sources, the Unlocks tab
+- `CosmeticsUi.cs`: the Look windows and the Reward ladder
+- `ChickenLook.cs`, `ChickenSoundBank.cs`: the Twin Blades' Rubber Chicken skin: `DrawChicken`, `DrawChickenTrail`
+- `WeaponSkinUi.cs`: the Look tab's Weapon skin section: the lobby class's weapon keys, each weapon's skins to equip, a live preview
+- `RankLook.cs`, `RankUi.cs`, `RankTrails.cs`, `FrameLooks.cs` + `FrameLooksMore.cs`, `CardBackgrounds.cs` + `CardBackgroundsMore.cs`, `NameEffects.cs`, `AimLineLooks.cs`
+- `LobbyLayout.cs`: **the lobby's layout**: every box round the lobby's edges and the bands the entrance, leave, New run boot
+- `ModeScreenUi.cs`: the lobby's **Game Mode screen**: the mode carousel and the mode's own page full screen, a view inside the lobby
+- `LobbyFx.cs`: the lobby's live effects: the neon dot running round the loadout preview, the loadout's separator line, `HoloBoot`
+- `LobbyKit.cs`: lobby-only digital CRT keys, headings, panel, tiles and stat bars
+- `LobbyCrt.cs`: the lobby's blue CRT screen and glass, and New run's CRT boot into the lobby
+- `LobbyCrtLeave.cs`: the lobby's Back with effects on: the CRT power-cycle
+- `ModeBlink.cs`: the Game Mode screen's way back to the lobby with effects on, the quick relink: `LeaveModeScreen`
+- `RunGraphs.cs`: Records > Recent runs
+- `RunGraphsMore.cs`: Records > Recent runs, phases 2-4: the Damage tab, Survival, Team, the player picker, arrow keys, DELETE
+- `LivesUi.cs`: the lives chip over the wave panel and `DrawLifePrompt`
+- `SavesUi.cs`: the saved runs on the case's bay screen behind the shutter, Records, unlock toasts, the lobby's resume seats
+- `Game/CrtKit.cs`: shared CRT cabinet pieces
+- `Game/DifficultyUi.cs`: the lobby's Difficulty tab
+- `Game/ModifiersUi.cs`: the lobby's Modifiers tab; preview `LOBBYTAB=2 CAROUSEL=<0-2>,<first>`
+- `Game/CursorLooks.cs`: The crosshairs a rank unlocks; Only your own crosshair is drawn, so nothing here goes on the wire. 0 is the Classic crosshair
+- `Game/CursorLooksMore.cs`: Eight more crosshairs: Radar Sweep, Sniper Scope, Chevron Snap, Sonar Ping, Pixel Plus, Petal Ring, Laser Dot and Target Lock
+- `Game/EmoteBar.cs`: The emote bar: hold the Emote key and a see-through bar slides up above the ability bar or the foot of the Hangout room
+- `Game/EmoteLooks.cs`: How the emotes look: a bubble over a player's head with a small effect, for Session.EmoteLife seconds
+- `Game/LightCycleTrail.cs`: The Light Cycle trail: a wall of light that follows where you've been but snaps to long straight runs with 90 degree corners
+- `Game/LobbyEnter.cs`: Going from the main menu into the lobby, about 1.6 s, after Host game or once a join connects

@@ -24,7 +24,7 @@ jobs:
         run: Tools/Preview/scopecheck.sh
       - name: Camera drag check (middle button, 3D view)
         run: Tools/Preview/camdragcheck.sh
-      - name: CODEMAP.md lists every source file once
+      - name: The code map lists every source file once, and stays short
         run: python3 Tools/CodeMap/check.py
       - name: Every 3D model goes through the kit (posed on the graphics card)
         run: python3 Tools/Models/check.py

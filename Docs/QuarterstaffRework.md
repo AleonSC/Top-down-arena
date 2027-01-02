@@ -1,6 +1,6 @@
 # Quarterstaff rework
 
-Status: **built** (Jan 1): the chain as proposed and Gathering Light, the owner's picks. Numbers: `Core/Quarterstaff.cs`; what each does: `README.md`.
+Status: **built** (Jan 1): the chain as proposed and Gathering Light, the owner's picks. Numbers: `Core/Quarterstaff.cs`.
 
 ## As built
 - Chain: Sweep 12, Return Sweep 14, Halo 22, Lantern Slam 40. The pushes are small (12 to 46 px, were 70 to 120), so the chain keeps its enemies in reach.
