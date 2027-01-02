@@ -122,7 +122,7 @@ def finish(L, hue=.535, wide=2400):
     full = {}
     for k in ('lamp', 'led'):
         c = np.zeros((size[1], size[0], 3), np.float32)
-        for n in ORDER[:3] + ['kb', 'keys', 'panes', 'front']:
+        for n in ORDER:
             c = over(c, crop(L[n][k], L[n]['window'], win, size))
         full[k] = c
     top = (full['lamp'] + full['led'] * led(hue)).max(-1, keepdims=True)
@@ -149,7 +149,7 @@ def finish(L, hue=.535, wide=2400):
     return L
 
 
-def picture(L, hue, window, size, extra=('panes', 'front')):
+def picture(L, hue, window, size, extra=()):
     c = np.zeros((size[1], size[0], 3), np.float32)
     for n in ORDER + list(extra):
         a = crop(L[n]['lamp'], L[n]['window'], window, size)

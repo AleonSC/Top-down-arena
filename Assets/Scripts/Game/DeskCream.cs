@@ -120,11 +120,9 @@ namespace Arena
                 m.SetVector("_Gain", new Vector4(1f, 1f, 1f, name == "shade" ? 1f : 0f));
                 if (name == "shade")
                     CreamBlend(m, 0, 3, 2450);   // the mouse's shadow, multiplied onto the mat (Zero, SrcColor)
-                else if (name == "panes" || name == "front")
-                    CreamBlend(m, 1, 10, name == "panes" ? 2990 : 3000);  // the disk rack's clear sides, over its disks (One, OneMinusSrcAlpha)
                 else if (name == "glass")
                 {
-                    CreamBlend(m, 1, 1, 3000);   // what the monitor's glass reflects, added to its picture
+                    CreamBlend(m, 1, 1, 3000);   // what the monitor's glass reflects and the lamp's beam before it, added to its picture
                     m.SetVector("_Move", new Vector4(0f, 0f, -0.015f, 0f));  // (a hair in front of the glass itself)
                 }
                 creamParts[name] = m;
@@ -147,7 +145,7 @@ namespace Arena
             creamBar = CreamLamp(lights, DeskBarAt + new D3(0f, 0.1f + BarH / 2f, 0f), 0.022f, BarH / 2f, new Color(0f, 0f, 0f, 0f), 7f, 0f);
             creamRead = CreamLamp(lights, new D3(-0.7f, 0.27f, DeskDriveFront - 0.01f), 0.013f, 0.013f, DriveAmber);
             creamReady = CreamLamp(lights, new D3(-0.63f, 0.27f, DeskDriveFront - 0.01f), 0.013f, 0.013f, LampGreen);
-            creamRim = CreamLamp(lights, new D3(DeskRackAt.x, 0.2f, DeskRackAt.z - 0.49f), 0.325f, 0.005f, new Color(0f, 0f, 0f, 0f));
+            creamRim = CreamLamp(lights, new D3(DeskRackAt.x, 0.1375f, DeskRackAt.z - 0.487f), 0.31f, 0.0035f, new Color(0f, 0f, 0f, 0f));
         }
 
         static Vector4 CreamVector(D3 v) => new Vector4(v.x, v.y, v.z, 0f);

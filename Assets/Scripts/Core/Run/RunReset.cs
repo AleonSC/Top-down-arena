@@ -17,7 +17,7 @@ namespace Arena
             dolls.Clear();
             draws.Clear();
             dartFlocks.Clear();
-            fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
+            fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear(); titheBursts.Clear();
             // Hemomancer and Elementalist
             freezeWaves.Clear(); shockRuns.Clear(); novaRuns.Clear(); tasers.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
             ResetHive();  // HiveCenser.cs
