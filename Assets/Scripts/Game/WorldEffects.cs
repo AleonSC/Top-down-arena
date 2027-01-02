@@ -311,6 +311,8 @@ namespace Arena
         {
             if (CfLook && CfIsBile(fx))
                 return;  // (Swallow's, its own splash: Views/Models/CardBossMoves.cs)
+            if (HgBoom(fx))
+                return;  // (a Blood Totem burst: HeartgripLook.cs)
             if (IsAirBoom(fx))
             {
                 Arc(fx.Pos, fx.Radius * EaseOut3(f), 3f, FragGold.WithAlpha(0.9f * (1f - f)), 40);  // how far it reaches; the rest: AirBlast (Views/Models/StrikeFx.cs)
@@ -351,6 +353,8 @@ namespace Arena
                 DrawGlacialTomb(fx);  // GlacialTombLook.cs
                 return;
             }
+            if (HgRing(fx))
+                return;  // (a Blood Totem planted: HeartgripLook.cs)
             if (IsLifelinePlain(fx))
                 return;  // Lifeline's plain ring: its look draws from FxKind.Lifeline (LifelineLook.cs)
             if (IsShadowStepPlain(fx))

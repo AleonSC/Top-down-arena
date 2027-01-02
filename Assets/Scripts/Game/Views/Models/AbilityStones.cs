@@ -4,7 +4,7 @@ namespace Arena
 {
     /// The abilities' living stone and shaped blood, made in Blender (AbilityBlender.cs, whose switch they share; Tools/Blender/stones.py), with the poses,
     /// sizes and tells of the figures they stand in for: the golems and the Stone Colossus, Rock Gloves, the rocks that fall; the Blood Golem, the
-    /// hearts, the Blood Totem, the ravager's legs, the garden's saplings, the Clot Crystals, the Blood Wall and Crimson Harvest's ball.
+    /// hearts, the ravager's legs, the garden's saplings, the Clot Crystals, the Blood Wall and Crimson Harvest's ball.
     public partial class ArenaApp
     {
         static readonly Rgba AbMagma = new Rgba(1f, 0.86f, 0.5f), AbWhite = new Rgba(1f, 0.97f, 0.9f);
@@ -233,25 +233,6 @@ namespace Arena
             BmHang("low", low.Turn(V3(0f, 0f, 16f), lean, 0.05f * sq), 0f, a);
             BmHang("high", top.Turn(V3(0f, 0f, 16f), lean * 0.5f), 0f, c);
             bmTint = Rgba.White;
-        }
-
-        /// A Blood Totem: up out of the floor by `up`, its heart thudding between its ribs, the side it hangs in toward you.
-        void AbTotem(Zone z, float up, float beat, float t)
-        {
-            V2 cam = new V2(pvCam.x - z.Pos.X, pvCam.y - z.Pos.Y);
-            if (!MsThingBegin(z.Id, z.Pos, cam.Angle + 0.22f, 1f, BtRib.Mix(TvPulse, 0.35f * Mathf.Clamp01(beat)), 62f, FormPose(t)))
-                return;
-            if (BmAb("BloodTotem"))
-            {
-                float wide = 0.45f + 0.55f * up, sway = 0.02f * Mathf.Sin(t * 1.4f + z.Id);
-                BmBone on = BmBone.Root.Turn(Vector3.zero, sway, 0f, 0.6f * sway);
-                AbPut("body", on.O, on.X * wide, on.Y * wide, on.Z * up);
-                AbPut("roots", Vector3.zero, Vector3.right * up, Vector3.up * up, Vector3.forward * up);
-                bmHot = AbWhite.WithAlpha(0.5f * Mathf.Clamp01(beat));
-                BmHang("heart", new BmBone { O = on.At(V3(10.2f * wide, 0f, 33.5f * up)), X = on.X, Y = on.Y, Z = on.Z }, 1f, up * (0.92f + 0.2f * Mathf.Clamp01(beat)));
-                bmHot = default(Rgba);
-            }
-            MsThingEnd();
         }
 
         // --- The ravager's legs -----------------------------------------------------------------------------------------

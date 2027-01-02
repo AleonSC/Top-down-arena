@@ -380,7 +380,7 @@ namespace Arena
             TickBloodBrawler(dt);  // BloodBrawler.cs: the string, the mark, the Puppet Flail
             TickImplosion(dt);  // Implosion.cs: the Blood Moons out, their falls and blasts; DeadWeight.cs
             TickThornBloom(dt);  // ThornBloom.cs: needles and tendrils landing
-            TickBloodTotems(dt);  // BloodTotem.cs: the veins slow (and, mastered, drain) what they hold
+            TickBloodTotems(dt);  // BloodTotem.cs: the hands slow (and, mastered, drain) what they hold
             foreach (var p in Players.Values)
             {
                 if (p.Downed)
