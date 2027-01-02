@@ -1489,8 +1489,8 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Thrown weapons** (3D view): what you throw flies as the thing you held (stars, kunai, needles, charms, boulders, arrows), turning and rolling;
   earth spears, grenades, senbon, caltrops, paper cranes and the enemies' daggers and burning bottles are models too
 - **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a knee slide (Tank),
-  a turning split leap (Healer) or a flat corkscrew (DPS; a flip with the Katana). Knight: a shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
-  each way. The dodge itself is the same for all of them (distance, safe time, where you aim). Reduced effects keeps the plain slide.
+  a turning split leap (Healer) or a flat corkscrew (DPS; a flip with the Katana). Knight: a shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist: a low,
+  heavy surge (Tank), lifted over on a gust (Healer) or a dart drawn out like a bolt (DPS). Arcanist: laid back on the air, carried by its own force. The dodge itself is the same for all of them (distance, safe time, where you aim). Reduced effects keeps the plain slide.
 - **Daze:** a close-in hit (every melee hit, Bulldoze, the Katana's Momentum Burst, the Bo Staff's stance changes, the Kusarigama's
   Dragnet) dazes the enemy for 0.4 s (bosses 0.2 s): it still moves, but can't shoot, use its special attacks or hurt you by
   touch, and a wind-up it was in starts over. Three gold stars wheel over its head. After a daze it can't be dazed again
