@@ -105,11 +105,11 @@
 - `Game/MapResetLook.cs`: the map reset's look: `DrawMapFold`, `DrawKeptRoom`, `DrawMapResetBanner` · Docs/MapReset.md
 - `Game/KeepsakeUi.cs`: the keepsake vote window; preview `KEEPSAKE=1 EXPANDMAP=0 EXPANDROOMS=... shot.sh x hud`
 - `MysteryDoors.cs`, `Game/MysteryDoorLook.cs`: mystery doors: `MysteryDoor`, new doors near the team first, tiers, `Mystery` rules, `Game.MysteryDoors`, host-only plans · Docs/MysteryDoors.md · suite `onecell`
-- `RoomFog.cs`, `Game/RoomFogLook.cs`: room fog: `ExpansionRoom.Unseen`, the line-of-sight cone, the explored cell grid, `FogHides`/`FogSees`, `NearestUnseen` · Docs/FogOfWar.md · suite `roomfog`
+- `RoomFog.cs`, `Game/RoomFogLook.cs`: room fog, switched off (`RoomFog.On`): `ExpansionRoom.Unseen`, line-of-sight cone, explored cells, `FogHides`/`FogSees` · Docs/FogOfWar.md · suite `roomfog`
 - `PieceMods.cs`: piece card modifiers: `PieceMod`, `FloorMod`, `CombatMod`, `LootMod`, `OneWayMod`, the list `PieceMods.All`, `Roll`, `Clean` · Docs/PieceMods.md
 - `OneWayDoors.cs`, `Game/OneWayDoorLook.cs`, `Game/OneWayDoorSoundBank.cs`: One-way pieces: `Expansion.MarkOneWayDoors`, `World.OneWays`/`OneWayHold` /`OneWayStop` /`OneWayBlocks` · Docs/PieceMods.md · suite `oneway`
 - `ArrivingRooms.cs`, `Game/ArrivingRoomLook.cs`, `Game/ArrivalTour.cs`, `Game/ArrivingRoomSoundBank.cs`: arriving rooms: a shape piece placed in a break is `ExpansionRoom.Arriving` · Docs/GridPieces.md
-- `DormantGroups.cs`: sleeping room enemies: a built piece's cells plant the enemies their layouts set by hand asleep round their spots · Docs/FogOfWar.md
+- `DormantGroups.cs`: sleeping room enemies: a built piece's cells plant the enemies their layouts set by hand asleep round their spots; `NearestSleeper` (bots) · Docs/FogOfWar.md
 - `CellLayouts.cs`: the hand-made layouts for a grid cell, shared by every room, `Plans`, `TurnedOf`, `LayoutOf`, `AddWalls`, `AddPits`/`InPit` · Docs/CleanSlate.md · suite `celllayouts`
 - `CellSets.cs`: content sets: `CellSet` in `CellLayout.Sets`, the walls shared · Docs/CellContentSets.md · suite `cellsets`
 - `Game/PitGroupLook.cs`: pits that touch drawn as one hole: `PitGroup`, one bottom and parallax per group, walls and ledge only round its outside

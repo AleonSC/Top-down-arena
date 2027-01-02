@@ -10,8 +10,10 @@ namespace Arena
     /// circle round them. Everything the cone sweeps over in an unseen room is explored for good (a grid of cells, shared by the
     /// team); an enemy, coin or pickup in an unseen room shows only while somebody is looking at it. Once most of a room (every
     /// box of its piece) is explored, the whole room is seen. Enemies still spawn in unseen rooms; bots scout them first.
+    /// **Switched off** (owner Jan 2 2027, `RoomFog.On`): every room is seen from the start; the code stays for when it comes back.
     public static class RoomFog
     {
+        public static bool On = false;          // the fog itself: false, no room ever starts unseen (the `roomfog` suite turns it on to keep it working)
         public const float ConeReach = 900f;    // how far the cone sees
         public const float ConeHalf = 1.0472f;  // half its angle: 60 degrees, a 120 degree cone (90 left half the rooms a walk-through short of DoneShare)
         public const float CloseReach = 250f;   // the circle round a player: seen in every direction, walls still block it (the corners by the door you came in)
@@ -230,7 +232,7 @@ namespace Arena
             for (int i = roomFogMark; i < Expanded.Count; i++)
             {
                 var r = Expanded[i];
-                if (r.Unseen || !RoomFog.StartsUnseen(r))
+                if (!RoomFog.On || r.Unseen || !RoomFog.StartsUnseen(r))
                     continue;
                 r.Unseen = true;
                 Expanded[i] = r;
