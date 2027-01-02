@@ -113,21 +113,23 @@ static partial class Program
         cp.Pos = cp.Disp = home;
         step(new PlayerInput { AbilityQ = slot == 1, AbilityE = slot == 2, AbilityShift = slot == 3, AimAt = home + new V2(300f, 0f) });
         float prev = cp.Slots[slot].Timer, drop = 0f;
-        bool flew = false;
+        bool flew = false, pair = false;
         for (int f = 0; f < 60 * 2; f++)
         {
             step(new PlayerInput { AimAt = home + new V2(300f, 0f) });
             flew |= g.Minions.Values.Any(m => m.Owner == 2 && m.Kind == MinionKind.ThrownScythe);
+            var mine = s[1].Game.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.ThrownScythe).ToList();
+            pair |= mine.Count == 2 && mine.Any(m => m.Stacks == 0) && mine.Any(m => m.Stacks == 1) && mine[0].Pos.DistanceTo(mine[1].Pos) > 80f;
             float now = cp.Slots[slot].Timer;
             if (prev - now > 0.5f) drop = prev - now;
             prev = now;
         }
         float thrown = target.MaxHp - target.Hp, per = Kits.Get(MinionKind.ThrownScythe).Damage * hp.Stats.DmgMult;
         bool gone = !g.Minions.Values.Any(m => m.Owner == 2 && m.Kind == MinionKind.ThrownScythe);
-        Console.WriteLine("  scythe throw: flew {0}; the enemy in its path took {1:0.0} ({2:0.0} each way); caught (gone) {3}; the friend's own cooldown dropped {4:0.0} s at the catch, now {5:0.0} s",
-            flew, thrown, per, gone, drop, cp.Slots[slot].Timer);
-        Check(flew && Math.Abs(thrown - 2f * per) < 1f && gone && drop > 1.5f,
-            "Scythe Throw cuts on the way out and back, and catching it takes 40% off the cooldown on your own game");
+        Console.WriteLine("  scythe throw: flew {0}, dusk and dawn apart {6}; the enemy in its path took {1:0.0} ({2:0.0} each way); caught (gone) {3}; the friend's own cooldown dropped {4:0.0} s at the catch, now {5:0.0} s",
+            flew, thrown, per, gone, drop, cp.Slots[slot].Timer, pair);
+        Check(flew && pair && Math.Abs(thrown - 2f * per) < 1f && gone && drop > 1.5f,
+            "Scythe Throw sends one round each side, which cuts on the way out and back, and catching it takes 40% off the cooldown on your own game");
 
         foreach (var x in s) x.Leave("");
     }

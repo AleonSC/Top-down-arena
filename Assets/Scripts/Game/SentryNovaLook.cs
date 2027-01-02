@@ -104,7 +104,7 @@ namespace Arena
                     sounds?.Play(new SoundCue { Sfx = Sfx.NovaBurst, Ally = !mine, Quiet = quiet }, now);
                     if (mine)
                         Shake(0.16f);
-                    if (fxOn)
+                    if (fxOn && !CfLook)
                     {
                         int n = Mathf.Max(1, (int)fx.Pos2.Y), step = fxReduced ? 4 : 2;
                         for (int i = 0; i < n; i += step)
@@ -339,6 +339,8 @@ namespace Arena
         /// FxKind.Nova: the flash, the ring running out with the shots, their spokes and the floor sigil.
         void DrawNovaFx(Effect fx)
         {
+            if (CfLook)
+                return;  // (Pinwheel: Views/Models/CardPlainMoves.cs)
             V2 c = fx.Pos;
             float age = fx.T, aim = fx.Radius;
             Rgba nc = Game.NovaColor;
@@ -387,6 +389,8 @@ namespace Arena
         {
             if (!fxOn || b.Kind != Defs.NovaShot && b.Kind != Defs.TurretShot)
                 return false;
+            if (CfLook && b.Kind == Defs.NovaShot)
+                return true;  // (a star: CfShots, Views/Models/CardPlainMoves.cs)
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized();
             if (b.Kind == Defs.NovaShot)
             {

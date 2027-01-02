@@ -161,35 +161,35 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Shockwave, Instant = true,
-                Name = "Shockwave", Cooldown = 14f, Desc = "A shockwave erases bullets and shoves enemies back.",
+                Name = "Shockwave", Cooldown = 14f, Desc = "Leap and punch the floor: the shockwave erases bullets and shoves enemies back.",
                 Capstone = "The wave runs out 300 px.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.Overdrive,
-                Name = "Overdrive", Cooldown = 18f, Desc = "Double your fire rate for a few seconds.",
+                Name = "Overdrive", Cooldown = 18f, Desc = "Your weapon goes red hot: double fire rate for a few seconds.",
                 Capstone = "+1 extra projectile while it lasts.",
             },
             new AbilityDef
             {
                 Id = AbilityId.Blink,
-                Name = "Blink", Cooldown = 7f, Desc = "Teleport toward your cursor.",
+                Name = "Blink", Cooldown = 7f, Desc = "Strike down at your cursor as lightning.",
                 Capstone = "Erases enemy bullets where you leave and where you land.",
                 Bot = b => b.BotDanger > 2.5f,
             },
             new AbilityDef
             {
                 Id = AbilityId.Starburst, Instant = true,
-                Name = "Starburst", Cooldown = 9f, Desc = "Fire a ring of heavy shots.",
+                Name = "Starburst", Cooldown = 9f, Desc = "Spin, throwing heavy stars all round you.",
                 Capstone = "Fires 48 shots instead of 24.",
                 Bot = b => b.Danger || b.HaveTarget && b.TargetD < 230f,
             },
             new AbilityDef
             {
                 Id = AbilityId.Turret,
-                Name = "Turret", Cooldown = 20f, Desc = "Deploy a turret that shoots for a while.",
-                Capstone = "Deploys two turrets.",
+                Name = "Turret", Cooldown = 20f, Desc = "A turret on four legs keeps at your side and shoots for a while.",
+                Capstone = "Two turrets, one each side.",
             },
             new AbilityDef
             {

@@ -339,6 +339,14 @@ namespace Arena
                 case FxKind.Overcharge:
                     AddLight(fx.Pos, Mathf.Clamp(fx.Kind == FxKind.Overcharge ? 30f : fx.Radius, 40f, 220f) * 1.4f + 60f, 0.5f * k2, StrikeLight);
                     break;
+                case FxKind.CardMove:  // (CardMoves.cs)
+                {
+                    var part = Game.CardPartOf(fx);
+                    float left = Mathf.Clamp01(1f - fx.T / 0.5f);
+                    if (part == CardPart.DiveHit || part == CardPart.TaserSwitch || part == CardPart.Blink)
+                        AddLight(part == CardPart.Blink ? fx.Pos2 : fx.Pos, part == CardPart.DiveHit ? 260f : 150f, 0.5f * left * left, rgb);
+                    break;
+                }
                 case FxKind.Nova:
                     AddLight(fx.Pos, 230f, 0.5f * k2, rgb);
                     break;

@@ -133,6 +133,11 @@ namespace Arena
                 BmHang("ball", BmBone.Root);
                 return true;
             }
+            if (m.Stacks > 0)  // the Turret card's: a gun dog (CardPlainMoves.cs)
+            {
+                BmDog(m);
+                return true;
+            }
             float o = Mathf.Clamp01(msGunOpen), top = 12f + 9f * o, back = msGunAng - m.Id * 1.9f, s = msGunHead;
             for (int k = 0; k < 3; k++)
             {

@@ -71,6 +71,7 @@ namespace Arena
         CaltropRun,
         CameraWreck,  // a shot-down Security Camera's smoking wreck (SecurityCamera.cs, Game/SecurityCameraLook.cs)
         CannonCall,  // CannonCall: one ball of the DPS Knight's Cannon Call, sent at the cast (Pos = where the knight stood, Pos2 = where it lands, Radius = their id * 1000 + the blast radius, Color.A = the landing time / 4 s, Dur = the landing + Game.CcCraterT; Core/CannonCall.cs, Game/CannonCallLook.cs)
+        CardMove,  // a card ability's own look (CardMoves.cs): Pos, Pos2 = its ends, Radius = whose * 16 + the CardPart
         Cauterize,
         CavalryCall,
         CenserHit,
@@ -2515,13 +2516,13 @@ namespace Arena
         public byte Pact = 255;          // replicated: the EnemyType a Thrall was; PactSlot (host) is its Force Pact slot
         public int PactSlot;
         public float Hold;               // host: Legion's pack circles its owner this many seconds before it is let loose
-        public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5); a Honeybee Staff bee: 1 golden
+        public int Stacks;               // replicated: Alpha Call's Blood Scent stacks, 0 when not in it (2..5); a Honeybee Staff bee: 1 golden; a turret: which side of you it trots on (1, 2; 0 it stands); a thrown scythe: 0 dusk's, 1 dawn's
         public bool NoFrenzy;            // host: Legion's pack, which doesn't frenzy (the frenzy is for your other minions)
         public MinionDef Def => Kits.Get(Kind);
         public bool Sent;                // host: an Imp Caller imp sent out at something
         public bool Returning;           // host: one flying back to you (Apiary bees, soul imps, wyverns; Sent is still on)
         public int GoalEnemy;            // host: what it was sent at (0: just the point Goal)
-        public V2 Goal;
+        public V2 Goal, From;            // (From: where a thrown scythe left)
         public float SentT;              // host: how long it has been out
         public int Stings;               // host: a Hive Drone's stings left on this sortie (QueenLoot.cs)
         public int LinkTo;               // replicated: the player a Soul Lantern is linked to (SoulLantern.cs)

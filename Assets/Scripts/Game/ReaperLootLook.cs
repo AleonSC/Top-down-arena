@@ -35,15 +35,15 @@ namespace Arena
             return older == 0 ? DuskCol : older == 1 ? DawnCol : DualGold;
         }
 
-        /// The thrown scythe: big, spinning, with a soft blur round it.
+        /// A thrown scythe of the two (Stacks): big, spinning, with a soft blur round it.
         void DrawThrownScythe(Minion m, float t)
         {
-            float spin = t * 18f + m.Id;
-            Circle(m.Disp, 30f, new Rgba(0.85f, 0.75f, 1f, 0.12f), 20);
+            float spin = CfScytheTurn(m, t);
+            if (!CfLook)
+                Circle(m.Disp, 30f, new Rgba(0.85f, 0.75f, 1f, 0.12f), 20);
             if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
                 return;
-            for (int k = 0; k < 2; k++)
-                DrawScytheShape(m.Disp, spin + MathX.Pi * k, 34f, k == 0 ? DuskCol : DawnCol, 0.8f);
+            DrawScytheShape(m.Disp, spin, 34f, m.Stacks == 0 ? DuskCol : DawnCol, 0.8f);
         }
     }
 }

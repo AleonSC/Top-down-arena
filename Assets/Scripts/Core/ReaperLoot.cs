@@ -157,8 +157,8 @@ namespace Arena
 
         // --- Scythe Throw ------------------------------------------------------------------
 
-        public const float ThrowRange = 380f, ThrowOutTime = 0.45f, ThrowBackSpeed = 760f, ThrowLife = 3f, ThrowCatch = 0.4f, ThrowCatchMastered = 0.6f;
-        public const float ThrowReach = 30f;  // the spinning blade's reach
+        public const float ThrowRange = 380f, ThrowWide = 46f, ThrowLife = 3f, ThrowCatch = 0.4f, ThrowCatchMastered = 0.6f;
+        public const float ThrowReach = 36f;  // a spinning blade's reach
 
         /// Scythe Throw, from the Twin Reapers' legendary card (2nd, 3rd or 4th only). (Upgrades.Abilities gathers it.)
         internal static readonly AbilityDef[] ReaperAbilities =
@@ -167,62 +167,66 @@ namespace Arena
             {
                 Id = AbilityId.ScytheThrow,
                 Name = "Scythe Throw", Cooldown = 9f,
-                Desc = "Throw a giant scythe that cuts out and back; catch it to cool down faster.",
-                Capstone = "Catching it takes 60% off, and it cuts 50% harder.",
+                Desc = "Throw two giant scythes on loops that cross; catch them to cool down faster.",
+                Capstone = "Catching them takes 60% off, and they cut 50% harder.",
                 Bot = b => b.HaveTarget && b.TargetD < 380f,
             },
         };
 
-        readonly Dictionary<int, HashSet<int>> throwHits = new Dictionary<int, HashSet<int>>();  // thrown scythe -> enemies it cut on this leg
+        readonly Dictionary<int, HashSet<int>> throwHits = new Dictionary<int, HashSet<int>>();  // thrown scythe -> enemies it cut
 
-        /// Cast (CastAbility): the scythe leaves you toward the cursor.
+        /// Cast (CastAbility): both Reapers' scythes leave you toward the cursor, on loops that cross there.
         void ThrowScythe(Player p, V2 target, float power, bool mastered)
         {
             V2 goal = ClampToArena(p.Pos + (target - p.Pos).LimitLength(ThrowRange), 20f);
-            var m = SpawnMinion(MinionKind.ThrownScythe, p, p.Pos + (goal - p.Pos).LimitLength(p.Def.BodyR), ThrowLife);
-            m.Goal = goal;
-            m.Power = power * (mastered ? 1.5f : 1f);
-            m.Mastered = mastered;
-            m.Sent = true;
-            m.SentT = 0f;
-            m.Aim = (goal - p.Pos).Angle;
-            throwHits[m.Id] = new HashSet<int>();
+            for (int i = 0; i < 2; i++)
+            {
+                var m = SpawnMinion(MinionKind.ThrownScythe, p, p.Pos, ThrowLife);
+                m.Goal = goal;
+                m.From = p.Pos;
+                m.Power = power * (mastered ? 1.5f : 1f);
+                m.Mastered = mastered;
+                m.Stacks = i;
+                m.Sent = true;
+                m.SentT = 0f;
+                m.Aim = (goal - p.Pos).Angle;
+                throwHits[m.Id] = new HashSet<int>();
+            }
             Sounds.Add(new SoundCue { Sfx = Sfx.ScytheThrowCast, Ally = p.Id != MyId });
         }
 
-        /// Host, each tick for a thrown scythe: out to its point, then back to its owner. True once it's caught (it's
-        /// removed then); it also cuts what it passes, once per enemy per leg.
+        /// A scythe's loop, `u` of the way round (0 to 1): out on its own side, across at the far end, home on the other. From `from` to `home`, by `goal`.
+        public static V2 ScytheLoop(V2 from, V2 goal, V2 home, float u, int side)
+        {
+            float back = Math.Max(0f, 2f * u - 1f);
+            back = back * back * (3f - 2f * back);
+            V2 at = from + (home - from) * back, way = goal - at;
+            V2 across = way.Length > 1f ? way.Normalized().Orthogonal() : V2.Zero;
+            return at + way * (float)Math.Sin(MathX.Pi * u) + across * (ThrowWide * (side == 0 ? 1f : -1f) * (float)Math.Sin(MathX.Tau * u));
+        }
+
+        /// How long the round trip takes, for how far it goes.
+        public static float ScytheTime(float reach) => 0.55f + 0.6f * reach / ThrowRange;
+
+        /// Host, each tick for a thrown scythe: round its loop and back to its owner. True once it's caught (it's removed then); it also
+        /// cuts what it passes, once per enemy, so the two of them cut it twice.
         bool MoveThrownScythe(Minion m, Player owner, float dt)
         {
             m.SentT += dt;
             m.Ang += 18f * dt;  // spinning
-            if (!m.Returning)
+            float u = m.SentT / ScytheTime((m.Goal - m.From).Length);
+            if (u >= 1f)
             {
-                float speed = Math.Max(400f, ThrowRange / ThrowOutTime);
-                V2 to = m.Goal - m.Pos;
-                if (to.Length <= speed * dt)
+                throwHits.Remove(m.Id);
+                if (m.Stacks == 0)  // (one catch for the two)
                 {
-                    m.Pos = m.Goal;
-                    m.Returning = true;
-                    HashSet<int> hit;
-                    if (throwHits.TryGetValue(m.Id, out hit))
-                        hit.Clear();  // the way back cuts everything again
-                }
-                else
-                    m.Pos += to.Normalized() * speed * dt;
-            }
-            else
-            {
-                V2 back = owner.Pos - m.Pos;
-                if (back.Length <= ThrowBackSpeed * dt + owner.Def.BodyR)
-                {
-                    CutCooldown(owner, AbilityId.ScytheThrow, m.Mastered ? ThrowCatchMastered : ThrowCatch);  // caught
+                    CutCooldown(owner, AbilityId.ScytheThrow, m.Mastered ? ThrowCatchMastered : ThrowCatch);
                     BroadcastFx(FxKind.Ring, owner.Pos, m.Def.Color, 30f, 0.25f, Sfx.ScytheThrowCatch);
-                    throwHits.Remove(m.Id);
-                    return true;
                 }
-                m.Pos += back.Normalized() * ThrowBackSpeed * dt;
+                return true;
             }
+            m.Returning = u > 0.5f;
+            m.Pos = ScytheLoop(m.From, m.Goal, owner.Pos, u, m.Stacks);
             HashSet<int> cut;
             if (!throwHits.TryGetValue(m.Id, out cut))
                 throwHits[m.Id] = cut = new HashSet<int>();

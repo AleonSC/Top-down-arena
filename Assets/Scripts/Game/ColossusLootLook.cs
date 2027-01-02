@@ -52,6 +52,8 @@ namespace Arena
         /// toward it from the sky with a smoke trail (the Colossus's meteors: DrawColossusAir).
         void DrawMeteorCall(Zone z, float t)
         {
+            if (CfLook)
+                return;  // (a stone fist's mark: CfFistMark, Views/Models/CardBossMoves.cs)
             float k = Mathf.Clamp01(1f - z.T / Mathf.Max(0.01f, z.Duration)), blink = k > 0.7f ? 0.6f + 0.4f * Mathf.Sin(t * 30f) : 1f;
             Circle(z.Pos, z.Radius * (0.3f + 0.7f * k), new Rgba(0f, 0f, 0f, 0.22f + 0.33f * k), 28);
             Arc(z.Pos, z.Radius, 2.5f, Magma.WithAlpha(0.85f * blink), 32);
@@ -95,7 +97,8 @@ namespace Arena
             Circle(z.Pos + new V2(0f, 6f), z.Radius + 4f, new Rgba(0f, 0f, 0f, 0.4f * drop), 20);
             if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
             {
-                MsCaveIn(z, drop);
+                if (!CfFist(z))  // (Views/Models/CardBossMoves.cs)
+                    MsCaveIn(z, drop);
                 return;
             }
             Polygon(at, z.Radius, 7, z.Aim, new Rgba(0.43f, 0.35f, 0.27f));

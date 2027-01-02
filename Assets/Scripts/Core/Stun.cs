@@ -23,7 +23,7 @@ namespace Arena
             {
                 Id = AbilityId.StunGun,
                 Name = "Stun Gun", Cooldown = 14f,
-                Desc = "Your next shots are stun bolts.",
+                Desc = "Your next shots wire up who they hit; then the switch stuns them all at once.",
                 Capstone = "Nine shots instead of six.",
                 Bot = b => b.HaveTarget && b.TargetD < 560f,
             },
@@ -55,23 +55,16 @@ namespace Arena
             shotSfx = null;
             firingWeapon = false;
             p.StunShots--;
+            TaserFired(p);  // (CardMoves.cs)
             if (p.StunShots == 0)
                 p.FireCd = Math.Max(p.FireCd, 0.25f);  // a beat before the weapon is back in hand
         }
 
-        /// A stun bolt landing (OnBulletHit): regular enemies are stunned, bosses slowed.
+        /// A stun bolt landing (OnBulletHit): its barb stays in, on a wire, until the switch is thrown (TickTasers: CardMoves.cs).
         void StunBoltHit(Bullet b, Enemy e)
         {
-            if (b.Kind != Defs.StunBolt)
-                return;
-            if (e.Def.IsBoss)
-            {
-                Slow(e, StunGunStun, 1f - StunBossSlow);
-            }
-            else
-            {
-                Hold(e, StunGunStun);
-            }
+            if (b.Kind == Defs.StunBolt)
+                TaserWires(b, e);
         }
 
         /// How far the stun gun reaches (WeaponRange, while it's out).

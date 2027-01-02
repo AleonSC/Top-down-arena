@@ -68,7 +68,7 @@ namespace Arena
         public readonly List<SoundCue> Sounds = new List<SoundCue>();  // drained by the front end each frame
 
         public float DashT, AnimT;
-        float dashSpeed = DashSpeed;
+        float dashSpeed = DashSpeed, dashWait;  // (dashWait: still saluting, the dash to come)
         public V2 DashDir = new V2(1f, 0f);
         readonly bool[] abilityWasDown = new bool[Upgrades.SlotCount];
         bool awaitingPick;  // client sent a pick; ignore offers until the host confirms it
@@ -1367,8 +1367,12 @@ namespace Arena
             LocalCling(me, ref move, dt);  // on somebody too heavy to move, or leaping off them (Cling.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me) && ballLobT < 0f, dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             LocalFlameTap(me, firing && !Riding(me), aimAt, dt);  // a stream weapon's tap sends a wave (FlameStream.cs)
+            if (DashT <= 0f)
+                dashWait = 0f;
             if (me.Downed)
                 DashT = 0f;
+            else if (DashT > 0f && dashWait > 0f)
+                dashWait -= dt;
             else if (DashT > 0f)
             {
                 DashT -= dt;
@@ -1679,6 +1683,7 @@ namespace Arena
                         float dist = target.DistanceTo(me.Pos);
                         DashDir = dist > 1f ? (target - me.Pos) / dist : V2.Zero;
                         DashT = SaluteTime;
+                        dashWait = SaluteWind;
                         dashSpeed = dist / SaluteTime;
                         break;
                     }
@@ -1723,7 +1728,6 @@ namespace Arena
                         break;
                     case AbilityId.Blink:
                         target = TeleportLanding(me.Pos, me.Pos + (aimAt - me.Pos).LimitLength(BlinkRange), me.Def.BodyR);  // (Ninja.cs)
-                        AddFx(FxKind.Ring, me.Pos, new Rgba(0.7f, 0.6f, 1f), 30f, 0.3f);
                         me.Pos = target;
                         DashT = 0f;
                         break;
@@ -1869,6 +1873,8 @@ namespace Arena
             TickHarvest(dt);    // CrimsonHarvest.cs: blood torn out, the ball held and thrown
             TickBloodFreeze(dt);  // BloodFreeze.cs: the shockwave freezing what it reaches
             TickShockwaves(dt);   // Shockwave.cs: the Shockwave ability's wave running out
+            TickNovas(dt);        // SentryNova.cs: Starburst's spins
+            TickTasers(dt);       // CardMoves.cs: the Stun Gun's switch
             TickRoars(dt);   // Roar.cs: the Tank Soldier's breath drawn, then the Iron Lion's waves
             TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
             TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths

@@ -293,6 +293,7 @@ namespace Arena
             GfWrenches();      // the Greatsword stuck in somebody, and out of them (Views/Models/GreatswordWrench.cs)
             DsThings();         // the DPS Soldier's Poison Dart in the air (Views/Models/DpsSoldierFx.cs)
             MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
+            CfThings();         // the cards' taser, sting, maw and honey crown (Views/Models/CardBossMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -787,7 +788,7 @@ namespace Arena
                 Circle(p.Disp, p.BarrierRadius, new Rgba(0.4f, 0.7f, 1f, 0.04f + 0.1f * strength), 64);
                 Arc(p.Disp, p.BarrierRadius, 1.5f + 2.5f * strength, new Rgba(0.5f, 0.8f, 1f).Mix(BpLamp(p.BarrierHeat), p.BarrierHeat).WithAlpha(a), 64);
             }
-            if (p.OverdriveT > 0f)
+            if (p.OverdriveT > 0f && !CfLook)
                 EfHoop(p.Disp, 14f + 10f * Mathf.Sin(t * 5f), p.Def.BodyR + 7f + 2f * Mathf.Sin(t * 20f), 2.5f, new Rgba(1f, 0.4f, 0.3f, 0.8f), 32);
             if (p.SwiftT > 0f)
             {
@@ -1097,9 +1098,12 @@ namespace Arena
             if (LaunchHides(p))
                 return;  // still on its way down in a pillar of light (LaunchIntro.cs)
             DrawMoveGhosts(p, t);  // a dash's fading copies (MoveFeel.cs)
+            CfDoubles(p, t);  // Salute's five more of them (Views/Models/CardBossMoves.cs)
             float aim = p.Aim;
-            p.Aim += BallTurn(p) + ExkTurn(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs; facing Excalibur while it's in the floor: ExcaliburMoves.cs)
+            p.Aim += BallTurn(p) + ExkTurn(p) + CfSpun(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs; facing Excalibur while it's in the floor: ExcaliburMoves.cs; Starburst's spin: CardPlainMoves.cs)
+            CfWear(p);  // (Overdrive: its weapon red hot; Views/Models/CardPlainMoves.cs)
             DrawPlayer(p, t);
+            CfWear(null);
             p.Aim = aim;
             DrawSoldierMount(p, t);  // a Soldier Calling's shoulder mount (SoldierCallingsLook.cs)
             if (!p.Downed)

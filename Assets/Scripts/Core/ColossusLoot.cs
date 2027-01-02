@@ -102,12 +102,12 @@ namespace Arena
 
         // --- Meteor Call ---------------------------------------------------------------------
 
-        public const float MeteorCallRange = 420f, MeteorCallR = 70f, MeteorCallDamage = 70f, MeteorFirstFall = 1f, MeteorNextFall = 0.25f;
+        public const float MeteorCallRange = 420f, MeteorCallR = 70f, MeteorCallDamage = 70f, MeteorFirstFall = 0.62f, MeteorNextFall = 0.45f, MeteorNextMastered = 0.3f;
         public const float MeteorSpread = 95f, CaveInR = 24f, CaveInTime = 6f;
         public const int MeteorCount = 3, MeteorCountMastered = 5;
 
-        /// Cast (CastAbility): the meteors' shadows appear at once, the first at the cursor and the rest round it; each
-        /// lands as its shadow fills (MeteorLands).
+        /// Cast (CastAbility): you punch the floor, and stone fists punch up out of it, the first at the cursor and the rest round it; the floor
+        /// shows where at once (the zone), and each comes up as its time runs out (MeteorLands). Zone Aim = the fist's turn.
         void CastMeteorCall(Player p, V2 target, bool mastered)
         {
             V2 mid = ClampToArena(p.Pos + (target - p.Pos).LimitLength(MeteorCallRange), MeteorCallR * 0.5f);
@@ -116,13 +116,12 @@ namespace Arena
             for (int i = 0; i < n; i++)
             {
                 V2 at = i == 0 ? mid : ClampToArena(mid + V2.FromAngle(turn + MathX.Tau * i / (n - 1)) * MeteorSpread * (0.8f + 0.3f * (float)rng.NextDouble()), MeteorCallR * 0.5f);
-                var z = AddZone(ZoneKind.MeteorCall, p, at, MeteorCallR, MeteorFirstFall + MeteorNextFall * i);
-                z.Aim = -MathX.Pi / 2f + ((float)rng.NextDouble() - 0.5f);  // where it falls from (the look: up and a little to the side)
+                var z = AddZone(ZoneKind.MeteorCall, p, at, MeteorCallR, MeteorFirstFall + (mastered ? MeteorNextMastered : MeteorNextFall) * i);
+                z.Aim = ((float)rng.NextDouble() - 0.5f);
             }
-            Sounds.Add(new SoundCue { Sfx = Sfx.MeteorFall, Ally = p.Id != MyId });
         }
 
-        /// TickZones, as a meteor's shadow runs out: it crushes everything under it and leaves a pillar.
+        /// TickZones, as its time runs out: the fist punches up through everyone over it and stays as a pillar.
         void MeteorLands(Zone z)
         {
             foreach (var e in FoesInCircle(z.Pos, z.Radius, by: z.Owner))

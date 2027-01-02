@@ -122,7 +122,7 @@ namespace Arena
         }
 
         /// The move for ability `a`, called out as `cast`; null: none.
-        SdMove SdMoveOf(AbilityId a, Effect cast) => SdMoves.TryGetValue(a, out var m) ? m : CgSoldier(a);  // (SharedCasts.cs)
+        SdMove SdMoveOf(AbilityId a, Effect cast) => SdMoves.TryGetValue(a, out var m) ? m : CfSoldier(a, cast) ?? CgSoldier(a);  // (SharedCasts.cs)
 
         /// The body `t` s into its move. `firing`: the gun stays up in the right hand (`aimed`), the rest goes round it.
         static SdPose SdMoving(SdMove m, float t, SdPose aimed, WeaponId id, int role, bool firing)

@@ -430,7 +430,7 @@ namespace Arena
                 BmHang("tip", BmBone.Root.Turn(Vector3.zero, 0f, 0f, 0f, b.At(V3(15.4f, bend < 0f ? -5f : 5f, 38.4f) * k)), 0.5f, (0.45f + 0.75f * charge) * (1f - spent) * (1f + 0.12f * Mathf.Sin(t * 11f + bend)));
         }
 
-        /// Scythe Throw's pair back to back; a Twin Scythe on its own.
+        /// One of Scythe Throw's pair (dusk or dawn: Stacks); a Twin Scythe.
         bool BmScythes(Minion m)
         {
             if (!BmAb("Scythes"))
@@ -438,8 +438,8 @@ namespace Arena
             var b = BmBone.Root.Turn(Vector3.zero, 0f, 0f, 0f, V3(0f, 0f, 20f));
             if (m.Kind == MinionKind.ThrownScythe)
             {
-                BmHang("dusk", b);
-                BmHang("dawn", BmBone.Root.Turn(Vector3.zero, 0f, MathX.Pi, 0f, V3(0f, 0f, 21.6f)));
+                b.O += b.X * 19f;  // (spinning round its own middle)
+                BmHang(m.Stacks == 0 ? "dusk" : "dawn", b);
                 return true;
             }
             var col = TwinScytheCol(m);

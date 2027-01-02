@@ -396,12 +396,15 @@ namespace Arena
                 }
                 bool frenzy = owner.FrenzyT > 0f && !m.NoFrenzy;
                 bool scent = owner.ScentT > 0f && !m.NoFrenzy;  // Alpha Call: the frenzy builds with each bite
-                if (scent && m.Stacks < ScentStartFor(owner))
+                bool which = m.Kind == MinionKind.Turret || m.Kind == MinionKind.ThrownScythe;  // (theirs say which one it is: SentryNova.cs, ReaperLoot.cs)
+                if (which) { }
+                else if (scent && m.Stacks < ScentStartFor(owner))
                     m.Stacks = ScentStartFor(owner);
                 else if (!scent && m.Stacks != 0 && m.Kind != MinionKind.Bee)  // (a bee's are its gold: HoneybeeStaff.cs)
                     m.Stacks = 0;
-                float speed = d.Speed * (scent ? 1f + ScentSpeedPer * m.Stacks : frenzy ? 1.6f : 1f) * (m.NoFrenzy && owner.LegionT > 0f ? LegionSpeed : 1f);
-                float rate = owner.Stats.FireRateMult * (scent ? 1f + ScentRatePer * m.Stacks : frenzy ? 2f : 1f);
+                int bites = which ? ScentStartFor(owner) : m.Stacks;
+                float speed = d.Speed * (scent ? 1f + ScentSpeedPer * bites : frenzy ? 1.6f : 1f) * (m.NoFrenzy && owner.LegionT > 0f ? LegionSpeed : 1f);
+                float rate = owner.Stats.FireRateMult * (scent ? 1f + ScentRatePer * bites : frenzy ? 2f : 1f);
                 float dmg = d.Damage * owner.Stats.DmgMult * (frenzy ? 1.3f : 1f) * m.Scale * m.Power;
                 float reach = d.Range * m.Scale;
                 m.Cd -= dt * rate;
@@ -587,6 +590,10 @@ namespace Arena
                         m.Pos += (goal - m.Pos).LimitLength(speed * dt);
                         break;
                     }
+                    case MinionMove.Static:
+                        if (m.Kind == MinionKind.Turret)
+                            SentryFollows(m, owner, dt);  // SentryNova.cs
+                        break;
                     case MinionMove.Escort:
                         target = MoveGuard(m, owner, speed, dt);  // Stun.cs
                         break;

@@ -15,6 +15,8 @@ namespace Arena
                 DrawLootTeeth(fx, f);
                 return;
             }
+            if (CfRodBolt(fx) || CfSaluteStreak(fx))
+                return;  // (drawn their own way: Views/Models/CardBossMoves.cs)
             float k = 1f - f, w = fx.Radius * (0.4f + 0.6f * k);
             V2 a = fx.Pos, b = fx.Pos2;
             Line(a, b, w * 2.6f, fx.Color.WithAlpha(0.18f * k));

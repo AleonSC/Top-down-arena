@@ -418,6 +418,7 @@ namespace Arena
                 float f = (float)i / n, t = now - dt * (1f - f);
                 SmShown(p, b, kit, t, b.K.Now);
                 CshSummonerBody(p, b.K.Now);  // behind its parry shield (ParryShields.cs)
+                CfTaserSummoner(p, b.K.Now);  // the Stun Gun held out (CardBossMoves.cs)
                 var v = b.K.Now;
                 V2 at = b.Disp + (p.Disp - b.Disp) * f;
                 float aim = b.Aim + turn * f;
@@ -599,7 +600,7 @@ namespace Arena
                 var s = p.Slots[k];
                 if (b.Slot0 >= 0 && s.Id == b.Ids[k] && s.Id != AbilityId.None && SmBegan(ref b.CastAt[k], s.Charges < b.Charges[k], s.Id == called, now))
                 {
-                    SmBegin(b, SmCastOf(s.Id), SmMove.Cast);
+                    SmBegin(b, CfSummoner(p, s.Id) ?? SmCastOf(s.Id), SmMove.Cast);
                     b.CastGlow = SmGlowOf(p, s.Id);
                     if (p.Kit == Kit.Summoner && s.Id != AbilityId.IronArmadillo)
                         SmNote(p, k == Upgrades.UltSlot ? 1.5f : 1f, b.CastGlow);

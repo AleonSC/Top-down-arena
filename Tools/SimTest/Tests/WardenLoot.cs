@@ -62,21 +62,29 @@ static partial class Program
             "casting the Stun Gun draws it with 6 shots, and its cooldown waits while it's out");
         var bolts = new HashSet<int>();
         int otherShots = 0;
-        bool stunned = false;
+        bool stunned = false, early = false;  // (the wires go live once you stop: CardMoves.cs)
+        var wires = new List<int>();
         for (int f = 0; f < 4 * 60 && hp.StunShots > 0; f++)
         {
             drive(1f / 60f, true, d.Pos);
             foreach (var b in g.Bullets.Values)
                 if (b.Owner == 2 && b.Kind == Defs.StunBolt) bolts.Add(b.Id);
                 else if (b.Owner == 2) otherShots++;
-            stunned |= d.FrozenT > 0.5f;
+            early |= d.FrozenT > 0.5f;
         }
         float cdAfter = hp.Slots[slot].Timer;
-        drive(1f, false, d.Pos);
-        Console.WriteLine("  stun gun: {0} bolts, {1} other shots meanwhile; the dummy was stunned: {2}; cooldown {3:0.0} s, a second later {4:0.0} s",
-            bolts.Count, otherShots, stunned, cdAfter, hp.Slots[slot].Timer);
-        Check(bolts.Count == Game.StunGunShots && otherShots == 0 && stunned && hp.StunShots == 0 && cp.StunShots == 0,
-            "the Stun Gun fires exactly 6 stun bolts (no weapon shots meanwhile) that stun what they hit");
+        for (int f = 0; f < 60; f++)
+        {
+            drive(1f / 60f, false, d.Pos);
+            stunned |= d.FrozenT > 0.5f;
+            foreach (var fx in s[1].Game.Effects)
+                if (fx.Kind == FxKind.CardMove && Game.CardPartOf(fx) == CardPart.TaserBarb && Game.CardOwnerOf(fx) == 2 && !wires.Contains((int)fx.Pos2.X))
+                    wires.Add((int)fx.Pos2.X);
+        }
+        Console.WriteLine("  stun gun: {0} bolts, {1} other shots meanwhile; the dummy was stunned while you shot: {2}, and once you stopped: {3}; wires the friend sees: {4}; cooldown {5:0.0} s, a second later {6:0.0} s",
+            bolts.Count, otherShots, early, stunned, wires.Count, cdAfter, hp.Slots[slot].Timer);
+        Check(bolts.Count == Game.StunGunShots && otherShots == 0 && !early && stunned && wires.Count == 1 && wires[0] == d.Id && hp.StunShots == 0 && cp.StunShots == 0,
+            "the Stun Gun fires exactly 6 barbs (no weapon shots meanwhile), and stopping stuns what they hit");
         Check(hp.Slots[slot].Timer < cdAfter - 0.8f, "once the last bolt is fired, the cooldown starts");
         g.Bullets.Clear();
         drive(0.5f, true, d.Pos);
