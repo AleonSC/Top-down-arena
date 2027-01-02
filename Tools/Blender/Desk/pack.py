@@ -1,6 +1,6 @@
 """The cream desk's one file for the game, Assets/Resources/Desk/CreamDesk.bytes (read by DeskCream.cs): the baked pictures (bake.py; their
 bloom, haze and dark corners put in by layers.py) and the shapes they're laid on (shapes.py).   Usage: python pack.py <work folder> [out file]
-  "DSK1"; pictures: a count, each its name, window (4 floats), the lamps' light and the LEDs' (each a length and a JPEG or PNG)
+  "DSK1"; pictures: a count, each its name, window (4 floats), the lamps' light and the LEDs' (each a length and a JPEG)
   shapes: a count, each its name, its picture's name, corners (a count, then x y z as 1/2000ths and its share of the move, 4 shorts), faces
   lights: a count, each x, y, z, half width, half height, how dark the corner it's in, and its colour (0 LED, 1 green, 2 amber)
 Names: a length byte and ASCII. Light x is kept as (x / (x + 1)) ^ (1 / 2.2), so the dark keeps its steps."""
@@ -38,13 +38,10 @@ def keep(x):
 rng = np.random.default_rng(3)
 
 
-def code(img, png=False):
+def code(img):
     a = np.clip(img * 255 + rng.random(img.shape[:2] + (1,)) * .9 - .45 + .5, 0, 255).astype(np.uint8)
     b = io.BytesIO()
-    if png:
-        Image.fromarray(a).save(b, 'PNG', optimize=True)
-    else:
-        Image.fromarray(a).save(b, 'JPEG', quality=QUALITY, subsampling=0, optimize=True)
+    Image.fromarray(a).save(b, 'JPEG', quality=QUALITY, subsampling=0, optimize=True)
     return b.getvalue()
 
 
@@ -58,10 +55,6 @@ for n in ORDER:
     pics.append((n, a['window'], [code(keep(edge(a[k][..., :3], a[k][..., 3]))) for k in ('lamp', 'led')]))
 a = L['glass']
 pics.append(('glass', a['window'], [code(keep(fill(a[k][..., :3], a[k][..., 3]))) for k in ('lamp', 'led')]))
-for n in ('panes', 'front'):  # see-through: what they add, and how much of what's behind they hide
-    a = L[n]
-    lamp = np.concatenate([keep(a['lamp'][..., :3]), np.clip(a['lamp'][..., 3:4], 0, 1)], -1)
-    pics.append((n, a['window'], [code(lamp, True), code(keep(a['led'][..., :3]), True)]))
 look = lambda n: film(L[n]['lamp'][..., :3] + L[n]['led'][..., :3] * led(.535))
 s = np.clip((look('shade') + .004) / (look('bare') + .004), 0, 1)     # the mouse's shadow: how much of the mat's look is left under and round it
 h, w = s.shape[:2]
@@ -87,7 +80,7 @@ for x, y in ((x0, y0), (x0, y1), (x1, y1), (x1, y0)):  # the mat's part the shad
     flat.append(EYE + d * (.0205 - EYE[1]) / d[1])
 v, t, wt = quad(*flat)
 shapes.append(('shade', 'shade', (v, t, wt + 1)))
-OFPIC = dict(stand='stand', things='things', keyboard='kb', mouse='kb', button='kb', lead='kb', panes='panes', front='front', glass='glass')
+OFPIC = dict(stand='stand', things='things', keyboard='kb', mouse='kb', button='kb', lead='kb', glass='glass')
 for k in sorted({k.split('.')[0] for k in S.files if '.' in k}):
     shapes.append((k, OFPIC.get(k, 'keys'), (S[k + '.v'], S[k + '.t'], np.ones(len(S[k + '.v'])) if k == 'glass' else S[k + '.w'])))
 out.append(struct.pack('<i', len(shapes)))
