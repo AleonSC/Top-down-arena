@@ -50,10 +50,12 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 - Requests are short and outcome-focused ("make the lance a rectangle", "do 1, 2"). Implement them fully and polished.
 - They play-test in Unity and send **screenshots**. Analyses give concrete numbers and a short list of proposed fixes,
   then ask which to do.
-- They choose from live previews, not names: real `Tools/Preview` renders on a pick page. Every artifact with options
+- **Words first, then one mockup**, for any rework or new look: before any mockup code, offer **two ideas** in `AskUserQuestion`, one or two
+  plain lines each on what they would see; mock up **only the one they pick** (Workflow, "Offering visual choices").
+- They judge looks from live previews: real `Tools/Preview` renders on a pick page. Every artifact with options
   (plans too) takes comments and picks (Workflow, "Offering visual choices").
-- **Cheap mockups**, unless they ask otherwise: **2 options**; full, rich moves and effects in both, but no fine polish (shading,
-  small timing, tiny clipping) until one is picked, then polish only that one; check each round on **one contact sheet**,
+- **Cheap mockups**, unless they ask otherwise: full, rich moves and effects, but no fine polish (shading,
+  small timing, tiny clipping) until they approve it; check each round on **one contact sheet**,
   opening a single frame only to chase a fault.
 - Big features: **plan first** in a design doc with their decisions (e.g. `Docs/Paths.md`), then one step at a time when
   they say "start on step N": code, tests, previews, README and doc status, push, short report.

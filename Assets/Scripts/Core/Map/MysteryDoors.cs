@@ -574,6 +574,7 @@ namespace Arena
             RemoveMysteryDoor(i);
             var head = rooms[0];
             int roomsFrom = Expanded.Count;
+            RollRooms(rooms);
             Expanded.AddRange(rooms);
             if (kind == MysteryKind.Chest && !PlaceSetChests(rooms, "mystery hallway"))  // (the chests its cells place; none: one at its far end)
             {

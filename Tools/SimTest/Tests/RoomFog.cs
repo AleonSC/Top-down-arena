@@ -27,7 +27,7 @@ static partial class Program
         save.Fog[4] = "FF0F";
         back = RunSave.Parse(save.ToText());
         Check(back != null && back.Fog.Count == 1 && back.Fog[4] == "FF0F", "a save keeps the explored cells");
-        var oldLine = string.Join(" ", line.Split(' ').Reverse().Skip(5).Reverse());  // (before the Unseen, One-way, Tier, Sets and On fields)
+        var oldLine = string.Join(" ", line.Split(' ').Reverse().Skip(6).Reverse());  // (before the Unseen, One-way, Tier, Sets, On and Roll fields)
         var old = RunSave.Parse(save.ToText().Replace(line, oldLine));
         Check(old != null && !old.Rooms.Last().Unseen, "an old save's rooms are seen");
 
