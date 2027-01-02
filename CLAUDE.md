@@ -45,6 +45,9 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
   then ask which to do.
 - They choose from live previews, not names: real `Tools/Preview` renders on a pick page. Every artifact with options
   (plans too) takes comments and picks (Workflow, "Offering visual choices").
+- **Cheap mockups**, unless they ask otherwise: **2 options**; full, rich moves and effects in both, but no fine polish (shading,
+  small timing, tiny clipping) until one is picked, then polish only that one; check each round on **one contact sheet**,
+  opening a single frame only to chase a fault.
 - Big features: **plan first** in a design doc with their decisions (e.g. `Docs/Paths.md`), then one step at a time when
   they say "start on step N": code, tests, previews, README and doc status, push, short report.
 
