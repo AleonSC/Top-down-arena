@@ -17,6 +17,8 @@ namespace Arena
     ///            frame: DesktopPointer): your aim stays on one spot of the screen and the lean with it, so the view turns round you, and
     ///            no edge of the screen stops the turn
     ///   view     a turned view is a following camera (CamZoomed); HoldInView keeps the focus in the world and you on the screen at any angle
+    ///   walls    by a wall the view is held off you, each angle another way: in the 3D view that waits until the turn is over (HoldTurned), so
+    ///            you stay put on the screen while it turns, then the view glides to where it is held (camOff to nothing)
     ///   moving   the move keys are screen directions (W is up the screen): FixedUpdate turns them back by UnrotateView, so they
     ///            swing with the camera; the mouse aim already does through MouseArena
     ///   lean     the camera lean's target is an arena direction; it is turned with the view (LeanTurn, LeanAim), then scaled along the screen's axes, so it still leans toward your aim
@@ -24,12 +26,15 @@ namespace Arena
     {
         const float RotateEase = 9f;
         const float CamTurnRate = 2.4f, CamTurnEase = 11f;  // 3D: a quarter turn in about 0.7 s
+        const float CamOffEase = 5f;                        // 3D: the glide to where the view is held, once the turn is over
         const float CamDragTurn = 240f * Mathf.Deg2Rad;     // 3D: a drag as long as the screen is high
         const float CamDragSlop = 4f;                       // pixels the middle button may move and still be a click (at 1080 lines)
 
         int camRot;       // wanted quarter turns clockwise
         float camAng;     // drawn angle, radians clockwise
         float camAngWas;  // last frame's: the 3D view's pointer is still read through that frame's camera
+        V2 camOff;        // 3D: how far the view still is from where it's held, along the screen's axes (arena units)
+        float camOffT;    // seconds since the turn ended
         float camSpin;    // 3D: how fast the keys turn it now, radians a second
         bool camDragOn, camDragLoaded;  // the setting (PlayerPrefs "cam_drag_on", on by default; its old name, "cam_drag", was off by default)
         bool camDragHeld, camDragging;  // the middle button went down in the fight; it has moved since: turning
@@ -213,6 +218,34 @@ namespace Arena
 
         /// The focus nearest `want` that keeps the turned screen in the box lo..hi (AutoCamera.Hold).
         V2 HoldInView(V2 want, V2 lo, V2 hi) => AutoCamera.Hold(want, lo, hi, camAng, camZoom);
+
+        /// The same for a view that turns freely (3D): while it turns, what's at `want` stays where it is on the screen; then it glides to
+        /// HoldInView's, starting softly.
+        V2 HoldTurned(V2 want, V2 lo, V2 hi, float dt)
+        {
+            V2 held = HoldInView(want, lo, hi);
+            if (viewNow != ViewMode.ThreeD || EndingOn)
+            {
+                camOff = V2.Zero;
+                return held;
+            }
+            if (camAng != camAngWas)
+                camOff += (AutoCamera.Hold(want, lo, hi, camAngWas, camZoom) - want).Rotated(camAngWas) - (held - want).Rotated(camAng);
+            if (camDragging || camSpin != 0f)
+                camOffT = 0f;
+            else
+            {
+                camOffT += dt;
+                float k = Mathf.Min(1f, camOffT / 0.3f);
+                camOff *= Mathf.Exp(-CamOffEase * k * k * dt);
+                if (camOff.LengthSq < 0.01f)
+                    camOff = V2.Zero;
+            }
+            return held + camOff.Rotated(-camAng);
+        }
+
+        /// A focus that eases along is taken round `you` with this frame's turn first, so the ease has nothing of the turn to catch up with.
+        V2 FocusTurned(V2 focus, V2 you) => viewNow == ViewMode.ThreeD && camAng != camAngWas ? you + (focus - you).Rotated(camAngWas - camAng) : focus;
     }
 
     /// The desktop's own pointer, which Unity can't move: read and put back while a drag turns the camera. Windows only (the built game and
