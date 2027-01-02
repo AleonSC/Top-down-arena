@@ -495,6 +495,7 @@ namespace Arena
         {
             juiceSalt = pwSalt;
             TickWalks();  // everyone's steps (Footsteps.cs)
+            TickHurtBlink();  // who can't be hurt because they just were (MoveFeel.cs)
             if (!fxOn)
             {
                 juiceGame = null;

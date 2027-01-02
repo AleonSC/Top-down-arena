@@ -330,6 +330,7 @@ namespace Arena
                 if (h[KtGrip] >= 0f && !set.OneHand)
                     slide = (tail - h[KtGrip]) * own;
             }
+            bool cast = KcWeapon(p, b.K, round + spin, own, up, tip + slide, ref spin, ref tilt, ref to);  // (KnightCasts.cs)
             // off the floor: the point stops at it, the tail is drawn up through the hands
             float end = up + tilt, low = (3f - to.z) / Mathf.Max(1f, tip + slide), rise = Mathf.Sin(end * Mathf.Deg2Rad);
             bool moved = b.K.Step >= set.Guards || own > 0f || Mathf.Abs(tilt) > 0.5f;
@@ -337,7 +338,7 @@ namespace Arena
             {
                 // (Excalibur driven in: through the floor it goes, ExcaliburMoves.cs)
             }
-            else if (set.Free)
+            else if (set.Free && !cast)
             {
             }
             else if (moved && end < 90f && rise < low && tip + slide > 20f)
