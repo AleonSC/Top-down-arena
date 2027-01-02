@@ -105,7 +105,7 @@ namespace Arena
                 Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, BotAlt = SpikeBotAlt, Name = "Railspike", ExtraDesc = "+15% damage",
                 Desc = "Primary Fire: Nailed Down. Hold to charge a steel spike that stays in the enemy it hits; a full charge pins them where they stand.\n\nAlternative Fire: Magnet. Every spike tears out and flies back to you, dragging enemies through each other, then they all go out again in a fan.", Sound = Sfx.RailspikeShot },
             new WeaponDef { Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
-                Speed = 440f, Life = 1.5f, Damage = 14f, BotRange = 380f, FireInterval = 1.8f, BotAlt = PodBotAlt, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
+                Speed = 440f, Life = 1.5f, Damage = 25f, BotRange = 380f, FireInterval = 1.8f, BotAlt = PodBotAlt, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
                 Desc = "Primary Fire: Plait. The salvo flies out wound together, then comes undone at the crowd, each rocket after an enemy of its own.\n\nAlternative Fire: Missile Circus. Sweep a laser over the enemies near the cursor; a dozen rockets climb, loop over and come down on their marks.", Sound = Sfx.RocketPodShot },
         };
 

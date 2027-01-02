@@ -1338,7 +1338,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 | Add or change an ability | the class's file; registry in `Upgrades.cs` (`AbilityDef`); `Abilities.cs` for Soldier; feedback in `AbilityLooks.cs` |
 | Add or change a buff room (or its numbers) | `RoomCards.cs` (its card), `BuffRooms.cs` (its numbers and effect), `Tools/CardArt/pics_rooms.py` (picture), `Game/Views/Models/RoomMachines.cs` (machine), Docs/BuffRooms.md |
 | Add a new class | `HANDOFF.md` "Adding a class", `Defs.cs` (`Kit` enum, at the end), `Classes.cs`, `ClassLooks.cs`, `Docs/ClassTemplate` |
-| Tune damage, health, wave numbers | `Balance.cs` (index of where every system's numbers live), `Difficulty.cs`, `Docs/UpgradeBalance.md` |
+| Tune damage, health, wave numbers | `Balance.cs` (index of where every system's numbers live), `Difficulty.cs`, `Docs/UpgradeBalance.md`, `Docs/WeaponDamageAudit.md` (weapons) |
 | Add or change an enemy | `Defs.cs` (`EnemyType`, def), `EnemyAI.cs` or `Variety.cs`, look in `WorldEnemies.cs`/`VarietyLook.cs` |
 | Add an enemy variant (spawns in place of a regular one) | `EnemyVariants.cs` (`EnemyVariant`, `VariantTable`), the look reads `e.Variant` |
 | Warn of an attack on the floor | `Game/ZoneLook.cs` (`ZnWarn*`, drawn in the floor pass: `DrawFoeZones`), a line in `Tools/Preview/zones.txt` |

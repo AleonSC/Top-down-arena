@@ -49,7 +49,7 @@ namespace Arena
                 Desc = "Primary Fire: Hold to pour insects from your cursor. They gather into swarms that wrap enemies (damage and slow) and shell allies in chitin, a barrier that wears off and is topped up near a swarm.\n\nAlternative Fire: Hive Call: every swarm rushes to your cursor.",
                 Sound = Sfx.None },
             // DPS
-            new WeaponDef { Id = WeaponId.WolfWhistle, Charge = true, Range = (g, p, w, x) => WhistleReach(p), BotAlt = WolfWhistleBotAlt, Kit = Kit.Summoner, Role = Role.Dps, Choice = 0, Damage = 36f, BotRange = 260f, ExtraDesc = "+1 starting wolf", Name = "Wolf Whistle", FireInterval = 0.55f, Sound = Sfx.WolfWhistleShot,
+            new WeaponDef { Id = WeaponId.WolfWhistle, Charge = true, Range = (g, p, w, x) => WhistleReach(p), BotAlt = WolfWhistleBotAlt, Kit = Kit.Summoner, Role = Role.Dps, Choice = 0, Damage = 61f, BotRange = 260f, ExtraDesc = "+1 starting wolf", Name = "Wolf Whistle", FireInterval = 0.55f, Sound = Sfx.WolfWhistleShot,
                 Desc = "Primary Fire: Hold and sweep your whistle over enemies to mark them (up to 5, or all on one), let go and your wolves leap at every mark. Kills grow the pack.\n\nAlternative Fire: Moon Howl, everyone close is stunned and the pack hunts by itself for 5 s, biting 50% harder.",
                 AreaDesc = "the whistle's cone 25% wider", BarrageDesc = "+1 wolf a stack, and room for it: one more in the pack and one more mark at once",
                 Companion = MinionKind.Wolf, CompanionCount = 1 },
@@ -61,7 +61,7 @@ namespace Arena
                 Desc = "Primary Fire: Clingers. Tap to throw an imp on an enemy's back: it bites and sends them staggering. Hold to snap your fingers: every clinging imp explodes, harder the more share an enemy.\n\nAlternative Fire: Ring Dance. Hold: your waiting imps dance around you and bat shots away. Let go: each flies at an enemy and explodes.",
                 Companion = MinionKind.Imp, CompanionCount = 5, CompanionRespawn = 1f,
                 Mods = WeaponMods.Say(ModId.Homing, "imps pick an enemy 50% farther from your cursor per stack, and one sent at empty ground turns onto an enemy near it. 5% less damage per stack") },
-            new WeaponDef { Id = WeaponId.HoneybeeStaff, Range = (g, p, w, x) => HatchReach, BotAlt = HoneybeeStaffBotAlt, BotAltHold = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 3, Damage = 15f, BotRange = 360f, ExtraDesc = "+1 bee a click, and 2 more can be out", Name = "Honeybee Staff", FireInterval = 0.4f,
+            new WeaponDef { Id = WeaponId.HoneybeeStaff, Range = (g, p, w, x) => HatchReach, BotAlt = HoneybeeStaffBotAlt, BotAltHold = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 3, Damage = 21f, BotRange = 360f, ExtraDesc = "+1 bee a click, and 2 more can be out", Name = "Honeybee Staff", FireInterval = 0.4f,
                 Desc = "Primary Fire: Click to send out two bees from your cursor; each stings the nearest enemy. Click on your honey and they bounce off it golden: they sting harder, splash everyone near and leave more honey.\n\nAlternative Fire: Spray slowing honey; enemies that die in it burst into bees.",
                 Mods = WeaponMods.Say(ModId.Homing, "bees look for enemies 25% farther out per stack"),
                 BarrageDesc = "each click hatches one more bee (full damage)" },

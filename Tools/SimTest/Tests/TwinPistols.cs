@@ -62,7 +62,7 @@ static partial class Program
         var sides = new string(fresh.Select(b => b.Pos.Y < from.Y ? 'L' : 'R').ToArray());
         string want = up == 1 ? "LLLLLLRL" : "RRRRRRLR";
         Check(sides == want, "six rounds from the hand, then one from each gun (" + sides + ")");
-        Check(fresh.All(b => !Air(b) && Math.Abs(b.Dmg - 10f * me.Stats.DmgMult) < 0.01f), "10 a round, and nobody close enough for the one in the air");
+        Check(fresh.All(b => !Air(b) && Math.Abs(b.Dmg - 14f * me.Stats.DmgMult) < 0.01f), "14 a round, and nobody close enough for the one in the air");
         fresh.Clear();
         Step(0.2f, target.Pos, true, false);
         Check(me.TpSide != up && me.TpToss > 0f, "then the other gun goes up");
@@ -70,7 +70,7 @@ static partial class Program
         Step(4.6f, target.Pos, true, false);
         float dps = (hp - target.Hp) / 4.6f;
         Console.WriteLine("  juggler: {0:0} DPS on one at 260 px", dps);
-        Check(dps > 75f * me.Stats.DmgMult && dps < 100f * me.Stats.DmgMult, "about 87 a second on one at range (" + dps.ToString("0") + ")");
+        Check(dps > 105f * me.Stats.DmgMult && dps < 140f * me.Stats.DmgMult, "about 122 a second on one at range (" + dps.ToString("0") + ")");
 
         // up close: the one in the air shoots those round you, never those out of reach
         Clear(); Step(1.5f, target.Pos, false, false); Clear();
@@ -78,7 +78,7 @@ static partial class Program
         var ring = new[] { new V2(80f, 0f), new V2(-40f, 70f), new V2(-40f, -70f) }.Select(o => Dummy(EnemyType.Brute, from + o)).ToArray();
         var far = Dummy(EnemyType.Brute, from + new V2(-240f, 0f));
         Step(0.7f, ring[0].Pos, true, false);
-        Check(fresh.Count(Air) == Game.TpTossRounds && fresh.Where(Air).All(b => Math.Abs(b.Dmg - 8f * me.Stats.DmgMult) < 0.01f), "ten rounds of 8 from the air (" + fresh.Count(Air) + ")");
+        Check(fresh.Count(Air) == Game.TpTossRounds && fresh.Where(Air).All(b => Math.Abs(b.Dmg - 11.2f * me.Stats.DmgMult) < 0.01f), "ten rounds of 11.2 from the air (" + fresh.Count(Air) + ")");
         Check(client.Game.Bullets.Values.Where(b => b.Owner == 1).All(b => Air(b) == (b.Life0 < 0.35f)), "the other screen can tell them apart");
         Step(0.4f, ring[0].Pos, false, false);
         Check(ring[1].Hp < ring[1].MaxHp && ring[2].Hp < ring[2].MaxHp && far.Hp >= far.MaxHp, "those behind you are hit too, one out of reach isn't");

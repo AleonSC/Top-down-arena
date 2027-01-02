@@ -1,6 +1,7 @@
 # Weapon damage audit
 
-**Status: measured; the changes to make are being picked** (Jan 2 2027).
+**Status: single-target DPS weapons raised** (Jan 2 2027). The Arcanist's and the Engineer's weapons wait for their reworks: see
+"Balancing a reworked weapon".
 
 The question: should weapons that hit one enemy at a time hit harder than those that hit several? Yes: they don't today.
 
@@ -14,7 +15,7 @@ The question: should weapons that hit one enemy at a time hit harder than those 
 
 What it can't see: missing, walking in to hit, damage wasted on a kill, enemies thrown out of reach, and healing. The Shuriken's Alt (a route you draw) and the Flamethrower's (a ball you steer) read low. Shoulder mounts are measured without your own gun.
 
-## What it found
+## What it found (before the raise)
 
 - **DPS, one enemy at a time** (Rivet Gun, Twin Rifle and Twin Rifle Auto, Wolf Whistle, Ice Shards, Honeybee Staff, Twin Pistols, Bumble Remote, Blood Brawler, Dragon Fang Kunai, Railspike): median **75** to one enemy, and 75 to a pack.
 - **DPS, three or more at a time** (16 weapons): median **99** to one enemy, and about **410** to a pack. So they win both ways.
@@ -24,22 +25,73 @@ What it can't see: missing, walking in to hit, damage wasted on a kill, enemies 
 - **Wyvern Staff** does 12 to one enemy, by far the least of any Tank weapon.
 - **A bug, fixed:** a piercing shot only remembered the last two enemies it hit, so a big Fireball or Waterball inside three or more hit them again and again (1245 and 1193 to a pack; now 465 and 413). `Bullet.Within`.
 
-## The table
+## Raised
+
+| Weapon | Damage a hit | One | Pack |
+|---|---|---|---|
+| Twin Rifle | 6 → 10 | 74 → 123 | 74 → 123 |
+| Twin Rifle Auto | 4 → 7 | 60 → 105 | 60 → 105 |
+| Twin Pistols | 10 → 14 | 87 → 122 | 87 → 122 |
+| Double Barrel | 7 → 10 | 88 → 126 | 158 → 226 |
+| Rocket Pod | 14 → 25 | 50 → 90 | 96 → 171 |
+| Wolf Whistle | 36 → 61 | 65 → 110 | 65 → 110 |
+| Honeybee Staff | 15 → 21 | 75 → 105 | 75 → 105 |
+| Ice Shards | 7 → 10.5 | 71 → 106 | 70 → 105 |
+| Stonespear | 24 → 34 | 72 → 102 | 147 → 208 |
+
+Alts built on the weapon's damage rose with it. Still proposed, not picked: trimming the strongest Tank weapons, Needle Swarm's bursts,
+and lifting the Wyvern Staff and the single-target Healer guns.
+
+## Balancing a reworked weapon
+
+**Every Arcanist and Engineer weapon rework includes this step** (owner, Jan 2 2027); nobody has to ask for it. Set the new weapon's damage so
+`Tools/SimTest/run.sh 1 1 weaponaudit only=<WeaponId>` lands near these, then run `weapondps write` and `refdocwrite`, and give before and after in the report:
+
+| Role | Hits one at a time: One | Hits several: One / Pack |
+|---|---|---|
+| DPS | 105-125 | about 100 / 400 |
+| Tank | about 70-80 | about 60 / 270 |
+| Healer | about 70 | about 45 / 180 |
+
+Less when it heals, holds or shields a lot; for a DPS weapon whose reach is two at a time, in between. What they do today:
+
+| Class | Role | Weapon | One | Pack | For its rework |
+|---|---|---|---|---|---|
+| Engineer | DPS | Rivet Gun | 54 | 54 | half what it should be if it stays one at a time; the several-target row if its rework hits several |
+| Engineer | DPS | Bumble Remote | 105 | 105 | fine |
+| Engineer | DPS | Vector Blade | 107 | 227 | fine |
+| Engineer | Tank | Iron Fist | 53 | 81 | low |
+| Engineer | Healer | Stasis Gun | 38 | 98 | a little low; it holds enemies |
+| Arcanist | DPS | Dancing Blades | 117 | 585 | high to a pack |
+| Arcanist | DPS | Rift Orb | 95 | 665 | high to a pack: the collapse grows with everyone caught and hits them all |
+| Arcanist | DPS | Grimoire | 93 | 226 | a little low to a pack |
+| Arcanist | Tank | Orbit Shards | 122 | 167 | high to one enemy for a Tank |
+| Arcanist | Healer | Glyph Stylus | 7 | 13 | a support weapon: leave low |
+
+## The table (after the raise)
 
 | Role | Weapon | One | Pack | Crowd | One +Alt | Pack +Alt | Crowd +Alt |
 |---|---|---|---|---|---|---|---|
 | DPS | Railspike | 140 | 140 | 140 | 183 | 190 | 179 |
 | DPS | NeedleSwarm | 130 | 1146 | 265 | 132 | 1060 | 260 |
+| DPS | DoubleBarrel | 126 | 226 | 134 | 117 | 259 | 149 |
 | DPS | DragonFangKunai | 125 | 125 | 125 | 99 | 163 | 154 |
+| DPS | TwinRifle | 123 | 123 | 123 | 124 | 124 | 120 |
+| DPS | TwinPistols | 122 | 122 | 119 | 99 | 99 | 103 |
 | DPS | Shuriken | 118 | 281 | 272 | 22 | 52 | 52 |
 | DPS | DancingBlades | 117 | 585 | 117 | 116 | 580 | 116 |
 | DPS | Railgun | 115 | 345 | 149 | 115 | 345 | 155 |
 | DPS | BloodBrawler | 114 | 114 | 110 | 114 | 210 | 116 |
 | DPS | Earthball | 112 | 380 | 213 | 94 | 341 | 158 |
+| DPS | WolfWhistle | 110 | 110 | 110 | 114 | 114 | 114 |
 | DPS | VectorBlade | 107 | 227 | 107 | 119 | 239 | 119 |
 | DPS | EmbolusSpears | 107 | 344 | 203 | 131 | 398 | 265 |
 | DPS | Implosion | 106 | 270 | 58 | 113 | 324 | 71 |
+| DPS | IceShards | 106 | 105 | 106 | 105 | 102 | 105 |
 | DPS | BumbleRemote | 105 | 105 | 105 | 117 | 135 | 119 |
+| DPS | HoneybeeStaff | 105 | 105 | 105 | 157 | 411 | 109 |
+| DPS | TwinRifleAuto | 105 | 105 | 103 | 131 | 131 | 120 |
+| DPS | Stonespear | 102 | 208 | 124 | 138 | 199 | 151 |
 | DPS | Nunchaku | 100 | 469 | 202 | 68 | 300 | 125 |
 | DPS | ImpCaller | 99 | 387 | 78 | 90 | 328 | 71 |
 | DPS | Greatsword | 99 | 494 | 245 | 97 | 491 | 262 |
@@ -49,21 +101,13 @@ What it can't see: missing, walking in to hit, damage wasted on a kill, enemies 
 | DPS | Fireball | 93 | 465 | 260 | 80 | 385 | 214 |
 | DPS | Grimoire | 93 | 226 | 186 | 93 | 228 | 196 |
 | DPS | ArcKnuckles | 92 | 404 | 113 | 97 | 432 | 123 |
+| DPS | RocketPod | 90 | 171 | 90 | 81 | 190 | 94 |
 | DPS | WispLantern | 89 | 201 | 152 | 81 | 219 | 143 |
-| DPS | DoubleBarrel | 88 | 158 | 94 | 87 | 206 | 119 |
-| DPS | TwinPistols | 87 | 87 | 85 | 71 | 71 | 75 |
 | DPS | Waterball | 81 | 413 | 151 | 66 | 314 | 105 |
-| DPS | HoneybeeStaff | 75 | 75 | 75 | 112 | 366 | 78 |
-| DPS | TwinRifle | 74 | 74 | 74 | 74 | 74 | 72 |
-| DPS | Stonespear | 72 | 147 | 88 | 97 | 140 | 107 |
-| DPS | IceShards | 71 | 70 | 71 | 70 | 68 | 70 |
 | DPS | ArcLightning | 70 | 223 | 211 | 87 | 238 | 229 |
 | DPS | Katana | 67 | 267 | 127 | 70 | 288 | 143 |
-| DPS | WolfWhistle | 65 | 65 | 65 | 68 | 68 | 68 |
-| DPS | TwinRifleAuto | 60 | 60 | 59 | 75 | 75 | 68 |
 | DPS | OutOfAmmo | 59 | 236 | 55 | 60 | 254 | 57 |
 | DPS | RivetGun | 54 | 54 | 54 | 58 | 63 | 61 |
-| DPS | RocketPod | 50 | 96 | 50 | 48 | 127 | 61 |
 | DPS | ShoulderMinigun | 44 | 44 | 44 | 45 | 45 | 45 |
 | Tank | Scattergun | 149 | 158 | 95 | 150 | 199 | 123 |
 | Tank | OrbitShards | 122 | 167 | 166 | 121 | 166 | 166 |
