@@ -303,6 +303,7 @@ namespace Arena
                     b.Dmg *= Relics.WallBounceDmg;
                 }
                 b.LastHit = 0;   // it may come back for what it just hit
+                b.Within = null;
                 b.Homing = 0f;   // (homing would steer it straight back into the wall)
                 b.Pulled = true; // the host sends its course from now on (GameNet.cs SendSteer)
                 if (fang)

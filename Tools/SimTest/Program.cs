@@ -843,6 +843,7 @@ static partial class Program
         Report("grid", "the balance grid: every role, class and weapon vs each listed boss (run.sh 1 1 grid <waves> [runs] [roles DTH] [skill] [classes]; Tools/BalanceGrid/grid.sh draws it)", args => BalanceGrid(args)),
         Report("dps", "every weapon's damage per second", args => WeaponDpsReport(Dt)),
         Report("weapondps", "every weapon's damage a second as the lobby shows it; \"write\" saves Defs.WeaponDps's table, \"only=<WeaponId>\" measures one weapon", args => MeasuredWeaponDps(Dt, args.Contains("write"), (args.FirstOrDefault(a => a.StartsWith("only=")) ?? "").Replace("only=", ""))),
+        Report("weaponaudit", "each weapon on one enemy, a boss, a pack and a crowd, with Fire alone and with its Alt; kit=<0-7>, only=<WeaponId>", args => WeaponAuditReport(Dt, int.Parse((args.FirstOrDefault(a => a.StartsWith("kit=")) ?? "kit=-1").Substring(4)), (args.FirstOrDefault(a => a.StartsWith("only=")) ?? "").Replace("only=", ""))),
         Report("upgradecov", "which weapon upgrades each weapon ignores", args => UpgradeCoverageReport(Dt)),
         Report("bosspower", "a typical build's power at each boss wave, and the boss health a strong build would bring", args => BossPowerReport(Dt)),
         Report("balance", "what one pick and a full stack of each damage upgrade is worth: boss, pack, spread wave", args => UpgradeBalanceReport(Dt)),
