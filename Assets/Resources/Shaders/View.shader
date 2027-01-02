@@ -53,6 +53,60 @@ Shader "Hidden/ArenaView"
         return o;
     }
 
+    Texture2D<float4> _GmPose;  // 512 texels a row: the frame's poses, then each wall piece's twelve numbers (Views/Arena/ArenaStill.cs)
+    float4 _PvStill;  // where those start, how far the arena's lights are up, -1: the camera's space is the arena's mirror image, the time (-1: Reduced effects, pictures stand still)
+    float4 _PvStillX, _PvStillY, _PvStillRight;  // across a strip along x, along y, and a standing one
+
+    struct StillCorner
+    {
+        float4 place : POSITION;  // in the arena (unity_ObjectToWorld takes it to the camera's space)
+        float3 flow : NORMAL;     // a picture that runs along: how far into its stretch of the sheet it starts, how long that is (0: it's still), how much a second
+        float4 color : COLOR;
+        float4 look : TEXCOORD0;  // its piece; 0 as it is, 1 light, 2 lit, 3 a halo, 4 a strip, 5 this frame's light; 1: there's a picture on it
+        float4 turn : TEXCOORD1;  // which way it faces and how far out that is (0: seen from both sides); a strip's way across (standing, x, y) and how far; a halo's place round its middle; which of its piece's four strengths a light has, and how much of it
+        float4 art : TEXCOORD2;   // (Corner's)
+    };
+
+    /// The walls kept on the card (ArenaStill.cs), as ArPutPiece, ArPutWire, ArPut and ArHalo have them, and the light on them (PvWallLight, PvLidLight).
+    Dot VertStill(StillCorner v)
+    {
+        int at = (int)(_PvStill.x + 3 * v.look.x + 0.5);
+        float4 look = _GmPose.Load(int3(at & 511, at >> 9, 0));
+        float kind = v.look.y, up = _PvStill.y;
+        bool halo = kind > 2.5 && kind < 3.5, shone = kind > 4.5, light = halo || shone || kind > 0.5 && kind < 1.5;
+        float3 p = v.place.xyz;
+        if (kind > 3.5 && !shone)
+            p += (v.turn.x < 0.5 ? _PvStillRight.xyz : v.turn.x < 1.5 ? _PvStillX.xyz : _PvStillY.xyz) * v.turn.y;
+        float3 c = mul(unity_ObjectToWorld, float4(p, 1)).xyz;
+        if (halo)
+            c.xy += v.turn.xy;
+        float k = halo || shone || kind < 0.5 ? 1 : light ? up : 0.2 + 0.8 * up;
+        float4 color = float4(v.color.rgb * k, v.color.a * (halo ? up : 1));
+        if (shone)
+        {
+            int l = at + 1;
+            float4 strong = _GmPose.Load(int3((l + 1) & 511, (l + 1) >> 9, 0));
+            color = float4(_GmPose.Load(int3(l & 511, l >> 9, 0)).rgb, dot(strong, float4(v.turn.x == float4(0, 1, 2, 3))) * v.turn.y);
+        }
+        Dot o = PvDot(c, color, float4(look.xyz, light ? 1 : 0));
+        o.pos.z = PvDeep(look.w) * o.pos.w;
+        if (kind < 2.5 && dot(v.turn.xyz, v.turn.xyz) > 0 && (v.turn.w - dot(v.turn.xyz, float3(_PvWorldX.w, _PvWorldY.w, _PvWorldZ.w))) * _PvStill.z <= 0)
+            o.pos = float4(0, 0, 0, 1);  // (its back: all its corners in one place)
+        #ifdef PV_ART
+        float on = v.look.z, bumps = on * step(0.5, v.art.w);
+        if (v.flow.y > 0 && _PvStill.w >= 0)
+        {
+            float along = v.flow.x + _PvStill.w * v.flow.z;
+            v.art.x += along - floor(along / v.flow.y) * v.flow.y - v.flow.x;
+        }
+        o.art = float3(v.art.xy * on, on);
+        o.lamp = float4(PvThree(v.art.z), 1) * bumps;
+        o.lamp.rgb *= o.lamp.rgb * k;
+        o.way = (PvThree(max(0, v.art.w - 1)) * 2 - 1) * bumps;
+        #endif
+        return o;
+    }
+
     /// A disc (CardDiscs.cs), p from its middle with its rim at 1. how.x under 1: it fades to how.y of itself that far out, then to nothing at its
     /// rim; 1: to how.y at its rim; 2: a shot's ball, light at its upper left and dark at its far rim (RlOrbShade, ReliefShots.cs);
     /// 3: a light on the floor, as strong as LightFall has it at FloorRings (LightingLook.cs).
@@ -105,6 +159,15 @@ Shader "Hidden/ArenaView"
             CGPROGRAM
             #pragma target 3.0
             #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_local _ PV_ART
+            ENDCG
+        }
+        Pass  // the walls kept on the card
+        {
+            CGPROGRAM
+            #pragma target 3.5
+            #pragma vertex VertStill
             #pragma fragment Frag
             #pragma multi_compile_local _ PV_ART
             ENDCG

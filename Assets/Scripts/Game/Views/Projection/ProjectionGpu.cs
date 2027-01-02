@@ -49,7 +49,7 @@ namespace Arena
         readonly Dictionary<int, int> pvJoined = new Dictionary<int, int>();  // this frame's: Join, its slice
         readonly Dictionary<int, float> pvJoinReach = new Dictionary<int, float>();  // and how far the farthest-reaching of its figures does: the same for them all, or their depths don't compare
         /// Triangles drawn in one go: a figure and its look, or a stretch of pvIx. Tint: a hidden enemy's, over the wall.
-        struct PvPart { public int Fig, From, Count, Slice; public Vector4 Look; public Color Tint; public bool See; }  // Slice: a posed figure's in the depth buffer; See: only its see-through parts (the rest: pvSolids)
+        struct PvPart { public int Fig, From, Count, Slice; public Vector4 Look; public Color Tint; public bool See, Still; }  // Slice: a posed figure's in the depth buffer; See: only its see-through parts (the rest: pvSolids); Still: a stretch of arStNow, walls kept on the card (ArenaStill.cs)
 
         bool pvGpu;  // the frame being collected goes to the card (PvBegin .. PvEnd)
         Material pvMat;
@@ -124,6 +124,7 @@ namespace Arena
                     pvLooks = new Vector4[pvV.Count * 2];
                 pvIxN = 0;
                 pvParts.Clear(); pvSolids.Clear();
+                ArStillSort();
                 // the depth buffer in slices from the far end: one for each posed figure (and its ghost), and what's drawn between two of them lies between their slices
                 pvJoined.Clear(); pvJoinReach.Clear();
                 foreach (var f in pvFigs)
@@ -145,6 +146,7 @@ namespace Arena
                         var look = PvLookNow(run.Glow ? 1f : 0f);
                         look.y = 0f;  // (in its triangles, or its pose)
                         var part = new PvPart { Fig = run.Fig, Look = look };
+                        int before = pvParts.Count;
                         if (pvFigs[run.Fig - 1].Head < 0)
                             pvParts.Add(part);
                         else
@@ -156,6 +158,13 @@ namespace Arena
                                 pvJoined[join] = part.Slice = ++slice;
                             GmSort(part);
                         }
+                        if (pvParts.Count > before)  // (a solid one is drawn before all of it)
+                            ArStillUnder(run);
+                        continue;
+                    }
+                    if (run.Still != null)
+                    {
+                        ArStillPart(run, PvLookNow((slice + 0.99f) / slices));
                         continue;
                     }
                     Vector4 solid = PvLookNow((slice + 0.99f) / slices), light = solid;
@@ -163,6 +172,7 @@ namespace Arena
                     for (int i = run.From; i < run.To; i++)
                         pvLooks[i * 3] = pvLooks[i * 3 + 1] = pvLooks[i * 3 + 2] = pvGlowOf[i] ? light : solid;
                     PvPartOf(run, default(Color), true);
+                    ArStillUnder(run);
                 }
                 if (ghosts)
                     foreach (var run in pvRuns)
@@ -212,7 +222,7 @@ namespace Arena
             if (pvIxN == start)
                 return;
             int p = pvParts.Count - 1;
-            if (p >= 0 && pvParts[p].Fig == 0 && pvParts[p].Tint.Equals(tint))
+            if (p >= 0 && pvParts[p].Fig == 0 && !pvParts[p].Still && pvParts[p].Tint.Equals(tint))
             {
                 var q = pvParts[p];
                 q.Count = pvIxN - q.From;
@@ -226,6 +236,7 @@ namespace Arena
         void PvSend(int n, float slices)
         {
             Mesh mesh = null;
+            PvArtSet();
             if (pvIxN > 0)
             {
                 const MeshUpdateFlags plain = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
@@ -239,10 +250,10 @@ namespace Arena
                 mesh.SetIndexBufferData(pvIx, 0, 0, pvIxN, plain);
                 int subs = 0, sub = 0;
                 foreach (var p in pvParts)
-                    subs += p.Fig > 0 ? 0 : 1;
+                    subs += p.Fig > 0 || p.Still ? 0 : 1;
                 mesh.subMeshCount = subs;
                 foreach (var p in pvParts)
-                    if (p.Fig == 0)
+                    if (p.Fig == 0 && !p.Still)
                         mesh.SetSubMesh(sub++, new SubMeshDescriptor(p.From, p.Count) { vertexCount = n }, plain);
             }
             PvSetFrame(pvMat);
@@ -254,14 +265,24 @@ namespace Arena
                 for (int i = pvSolids.Count - 1; i >= 0; i--)  // (near to far: what's hidden isn't worked out)
                     GmSendSolid(pvSolids[i], slices);
             }
+            if (arStNowN > 0)
+                ArStillSend();
             var place = Matrix4x4.identity;  // a figure's own space to the camera's: turned the same for all of them
             place.SetRow(0, new Vector4(pvRight.x, pvRight.y, pvRight.z, 0f));
             place.SetRow(1, new Vector4(pvUp.x, pvUp.y, pvUp.z, 0f));
             place.SetRow(2, new Vector4(pvFwd.x, pvFwd.y, pvFwd.z, 0f));
-            int at = 0;
+            var arena = place;  // and the arena's
+            arena.m03 = -Vector3.Dot(pvRight, pvCam); arena.m13 = -Vector3.Dot(pvUp, pvCam); arena.m23 = -Vector3.Dot(pvFwd, pvCam);
+            int at = 0, still = 0;
             for (int i = 0; i < pvParts.Count; i++)
             {
                 var p = pvParts[i];
+                if (p.Still)
+                {
+                    PvUse(pvMat, 1, default(Vector4), default(Color));
+                    Graphics.DrawMeshNow(arStill, arena, still++);
+                    continue;
+                }
                 if (p.Fig > 0 && pvFigs[p.Fig - 1].Head >= 0)
                 {
                     GmSendRest(p, slices);
@@ -283,17 +304,15 @@ namespace Arena
         bool pvArtOn;                // the shader's pictures are on
         Texture2D pvArtSheet;
 
-        /// Where in the arena's sheet each corner's picture is, and the lamps' light on it (Views/Arena/ArenaKit.cs). Without any, the shader leaves pictures out altogether.
-        void PvSendArt(Mesh mesh, int n)
+        /// The arena's sheet (Views/Arena/ArenaKit.cs). Without any picture in the frame, the shader leaves them out altogether.
+        void PvArtSet()
         {
-            bool on = arAt.Count > 0;
+            bool on = arAt.Count > 0 || arStNowN > 0;
             if (on != pvArtOn)
             {
                 pvArtOn = on;
                 if (on) pvMat.EnableKeyword("PV_ART"); else pvMat.DisableKeyword("PV_ART");
             }
-            if (!on && dsAt.Count == 0)
-                return;
             if (on && pvArtSheet != arSheet)
             {
                 pvArtSheet = arSheet;
@@ -302,6 +321,13 @@ namespace Arena
                     pvMat.SetTexture(PvId.ArtBumps, arBumps);
                 pvMat.SetVector(PvId.ArtCut, new Vector4(arCutDown, arHeld.Deep, arHeld.Gain, 0f));
             }
+        }
+
+        /// Where in the arena's sheet each corner's picture is, and the lamps' light on it.
+        void PvSendArt(Mesh mesh, int n)
+        {
+            if (arAt.Count == 0 && dsAt.Count == 0)
+                return;
             if (arCorner.Length < n)
                 arCorner = new Vector4[n * 2];  // (only the marked corners' are looked at)
             for (int i = 0; i < arAt.Count; i++)
@@ -310,6 +336,9 @@ namespace Arena
                 arCorner[dsAt[i]] = dsUv[i];  // (a disc's own numbers go the same way: CardDiscs.cs)
             mesh.SetUVs(2, arCorner, 0, n);
         }
+
+        /// A mesh whose corners stay as they are from frame to frame (Gl.NewMesh's are filled anew).
+        static Mesh PvKeptMesh() => new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
 
         /// What the whole frame shares.
         void PvSetFrame(Material mat)

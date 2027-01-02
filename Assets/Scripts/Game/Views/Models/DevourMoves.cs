@@ -436,6 +436,7 @@ namespace Arena
         {
             dvDrawn = Time.time;
             dvLoose = loose; dvT = t;
+            gmWormAt = -1;
             int stage = e.Devour == null ? 0 : (int)(e.Devour.TransT > 0f ? e.Devour.TransTo : e.Devour.Stage);
             MsWalk(e, out _, out float amt, out V2 mv);
             float way = msSteps.TryGetValue(e.Id, out var walked) ? walked.Way * MathX.Tau / 60f : 0f, crawl = v[DevourClips.Crawl], lag = v[DevourClips.Lag], track = v[DevourClips.Track];

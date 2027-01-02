@@ -44,6 +44,9 @@ namespace Arena
             public bool Glow;        // a lamp's halo round Mid
             public Color Halo;       // its own colour, and how far it goes (none: the theme's lamps')
             public float HaloR;
+            public int Still, StillFrom, StillTo, StillSent, StillTris, StillWires, StillLight, StillEnd;  // on the card (ArenaStill.cs): its number (0: not yet), its corners (to Sent: with its light's), and its triangles: its quads, its strips and halo, the light on it
+            public Vector3 StillLow, StillHigh;  // and the box round them in the arena
+            public bool LitNow; public Color LightNow; public Vector4 LightAt;  // there: this frame's lights on it (PvWallLightOf, PvLidLightOf)
         }
 
         /// Along the wall, turned to the camera round its length; or standing (B right over A, or Stands: it leans), turned round its middle. Facing: lit there as what
@@ -756,6 +759,9 @@ namespace Arena
         void ArWalls()
         {
             Vector3 upX = ArFacing(new Vector3(1f, 0f, 0f)), upY = ArFacing(new Vector3(0f, 1f, 0f)), right = new Vector3(pvRight.x, pvRight.y, 0f);
+            bool still = ArStillReady();  // (ArenaStill.cs)
+            if (still)
+                ArStillBegin(upX, upY, right);
             foreach (var p in arPieces)
             {
                 if ((p.Out.X != 0f || p.Out.Y != 0f) && (pvCam.x - p.Mid.x) * p.Out.X + (pvCam.y - p.Mid.y) * p.Out.Y <= 0f)
@@ -766,6 +772,11 @@ namespace Arena
                 if (!p.Lit && !ArPlain)
                     ArLightPiece(p);
                 PvGroupAt((p.Mid.x - pvCam.x) * pvFwd.x + (p.Mid.y - pvCam.y) * pvFwd.y - p.Near);
+                if (still && ArStillHas(p))
+                {
+                    ArStillRun(p);
+                    continue;
+                }
                 bool made = true;
                 float dim = 1f;
                 if (ArFxOn)
