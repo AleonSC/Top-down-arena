@@ -333,6 +333,9 @@ The lobby fits about 8 class cards in a row before they get too small.
   dragged in every frame, with its portrait in the list beside it still; then turn on by itself at the right speed, and face you again
   when that's switched off. "SCOPECHECK ok" or each failure and exit 1 (50 s). Run it after touching the Game Mode page, the menu
   previews, their turntables (`PreviewTurn.cs`) or how a boss turns (`Tools/Preview/ShotScope.cs`).
+- **Camera drag check:** `Tools/Preview/camdragcheck.sh` turns the run's camera with the middle button in the 3D view, a frame at a time:
+  the pointer and you must stay put on the screen, and the view turn as far as the hand went. "CAMDRAG ok" or each failure and exit 1
+  (10 s). Run it after touching the camera's turn, lean or follow (`Tools/Preview/ShotCamDrag.cs`).
 - **Menu previews turned:** `PREVIEWTURN=<deg> Tools/Preview/shot.sh <name> <any menu mode>` renders every preview that far round its
   turntable (without it they face you), `PREVIEWSPIN=0` with the turntables switched off, `PREVIEWAT=<x>,<y>` with the pointer there.
 - **The 3D view's shaders:** `GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud [wave secs players]`, then `python3 Tools/Preview/gpu.py <name>`: the frame as the

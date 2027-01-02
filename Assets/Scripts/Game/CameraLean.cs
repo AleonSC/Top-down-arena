@@ -62,13 +62,13 @@ namespace Arena
                     leanVel = d.Length < 120f ? d * (1f / stepDt) : V2.Zero;  // (a wrap round the edge or a teleport is a jump, not speed)
                 }
                 V2 vel = leanVel;
-                V2 toAim = MouseArena() - me.Disp;
+                V2 toAim = MouseFloor() - me.Disp;  // (the floor under the pointer: no jump as an enemy passes under it)
                 float reach = Mathf.Clamp01(toAim.Length / LeanReach);
                 V2 aim = toAim.Length > 1f ? toAim.Normalized() : V2.Zero;
                 float speed = Mathf.Clamp01(vel.Length / 300f);
                 V2 move = vel.Length > 1f ? vel.Normalized() : V2.Zero;
-                V2 want = aim * (reach * 0.65f) + move * (speed * 0.55f);
-                target = LeanTurn(new V2(Mathf.Clamp(want.X * LeanMaxX * LeanStrength, -LeanMaxX, LeanMaxX), Mathf.Clamp(want.Y * LeanMaxY * LeanStrength, -LeanMaxY, LeanMaxY)));  // (turned with the camera, CameraRotate.cs)
+                V2 want = LeanAim(aim * (reach * 0.65f)) + LeanTurn(move * (speed * 0.55f));  // (along the screen: turned with the camera, CameraRotate.cs)
+                target = new V2(Mathf.Clamp(want.X * LeanMaxX * LeanStrength, -LeanMaxX, LeanMaxX), Mathf.Clamp(want.Y * LeanMaxY * LeanStrength, -LeanMaxY, LeanMaxY));
             }
             leanLast = me.Disp;
             leanHasLast = true;
