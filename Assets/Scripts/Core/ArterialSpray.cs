@@ -10,6 +10,15 @@ namespace Arena
     /// Docs/Mockups/arterial-spray.html).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ArterialSprayDef() => new AbilityDef
+        {
+            Id = AbilityId.ArterialSpray, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0,
+            Name = "Arterial Spray", Cooldown = 8f, Desc = "Open a vein: a jet of blood hurts and bleeds everything in front of you.",
+            Capstone = "The spray also washes away enemy bullets it touches.",
+            Bot = b => b.HaveTarget && b.TargetD < 190f && b.Me.Hp > b.Me.MaxHp * 0.5f,
+        };
+
         public const float SprayReach = 200f;                    // the jet's length...
         public const float SprayHalfArc = 30f * MathX.Pi / 180f; // ...and half its spread
         public const float SprayFloor = HemoFloor;               // it sputters out at the blood floor

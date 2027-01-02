@@ -78,7 +78,7 @@ static partial class Program
         Check(inStorm.FrozenT > 0f, "...a stack a second, so it freezes on the third");
         g.Zones.Clear();
         var nova = pin(EnemyType.Grunt, new V2(400f, 600f));
-        ice(nova, 1, 3f, 0.1f, false);  // as Frost Nova does (Minions.cs)
+        ice(nova, 1, 3f, 0.1f, false);  // as Frost Nova does (FrostNova.cs)
         step(0.3f);
         Check(seen(nova).Chilled && !seen(nova).Frozen, "a deep 0.1x ice slow shows chilled, not frozen");
 

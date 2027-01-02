@@ -11,6 +11,15 @@ namespace Arena
     /// tick from the owner; both replicated). It opens over LumenOpen and closes over the last LumenClose.
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef LumenWardDef() => new AbilityDef
+        {
+            Id = AbilityId.LumenWard, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 2,  // Lumen Ward (LumenWard.cs)
+            Name = "Lumen Ward", Cooldown = 20f, Desc = "A cone of light that heals allies and burns away enemy bullets.",
+            Capstone = "Also freezes enemies outside the light for as long as it lasts (not bosses).",
+            Bot = b => b.AllyHurt || b.Danger,
+        };
+
         public const float LumenLength = 740f, LumenHalf = 0.47f, LumenTime = 6f, LumenOpen = 0.5f, LumenClose = 0.7f;
         public const float LumenBurnFrom = 0.25f;  // bullets burn once the cone is this open
         public const float LumenDazzleHold = 1f;   // enemies in the light are dazzled, and stay so this long after (Dazzled.cs)

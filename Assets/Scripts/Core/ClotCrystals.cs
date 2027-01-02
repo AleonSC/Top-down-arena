@@ -16,6 +16,15 @@ namespace Arena
     /// through that state), so no snapshot field is needed. The look is Game/ClotCrystalsLook.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ClotCrystalsDef() => new AbilityDef
+        {
+            Id = AbilityId.ClotCrystals, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ClotCrystals.cs)
+            Name = "Clot Crystals", Cooldown = CryCooldown, HealthCost = CryCost, Desc = "Grow three blood crystals round you that jerk at enemy bullets and eat them.",
+            Capstone = "A 4th crystal.",
+            Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.45f,
+        };
+
         public const float CryCost = 0.15f, CryCooldown = 18f;
         public const int CryCount = 3, CryCountMastered = 4;
         public const float CryHp = 150f;             // each crystal's health

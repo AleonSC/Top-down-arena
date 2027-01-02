@@ -11,6 +11,15 @@ namespace Arena
     /// a normal Msg.Ability. Drawn in Game/LastStandLook.cs (option B "Aegis" of Docs/Mockups/last-stand-aegis.html).
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef LastStandDef() => new AbilityDef
+        {
+            Id = AbilityId.LastStand, Kit = Kit.Knight, Role = Role.Tank, Choice = AbilityDef.Ult,
+            Name = "Last Stand", Cooldown = 70f, Desc = "Plant yourself behind a wall of steel plates that blocks every bullet in front.",
+            Capstone = "You take 5% of the damage instead of 10%.",
+            Bot = b => b.Danger || b.AllyDown && b.DownedD < 70f,  // planted over a downed ally, the reviver stands in the lee
+        };
+
         public const float StandRadius = 120f;     // how far out the plates stand
         public const float StandHalfArc = 1.55f;   // half the crescent's width (about 178 degrees in all)
         public const int StandPlates = 9;          // plates across the crescent (drawing only)

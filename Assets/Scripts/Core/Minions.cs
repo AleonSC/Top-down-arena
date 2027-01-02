@@ -9,17 +9,6 @@ namespace Arena
     {
         // --- Abilities ---------------------------------------------------------
 
-        const float SpellRange = 420f;  // how far from you Meteor and Flame Wall can be aimed
-        public const float FrostNovaFxTime = 3.3f;
-        public const float FlameWallBurnTime = 2f, FlameWallBurnShare = 0.4f;  // Flame Wall (and Meteor's embers, Incendiary ground) set what's in it burning: this long, at this share of its own damage
-        public const float RainWetTime = 2f;  // Healing Rain soaks the enemies in it for this long after they leave
-        // Alpha Call's Blood Scent: stacks per minion, and what each one adds to its speed and attack rate (2 stacks is about the old flat frenzy)
-        public const int ScentStart = 2, ScentMax = 5;
-        public const float ScentSpeedPer = 0.16f, ScentRatePer = 0.25f, ScentLunge = 3f;
-
-        /// Where Blood Scent's stacks start for this owner (Pack Leader adds to it), below a lunge.
-        static int ScentStartFor(Player owner) => Math.Min(ScentMax - 1, ScentStart + owner.Stats.ScentStartBonus);
-
         void KitAbility(Player p, AbilityId id, V2 target)
         {
             var s = p.Stats;
@@ -29,45 +18,18 @@ namespace Arena
             switch (id)
             {
                 // Elementalist
-                case AbilityId.Aeroaegis:  // Aeroaegis (Aegis.cs): the vortex goes to whoever your cursor is nearest
-                {
-                    var ward = AegisTarget(p, target);
-                    ward.AegisT = (cap ? 4.5f : 3f) + s.AegisBonusTime;  // Eye of the Storm
-                    ward.AegisHp = AegisCapacity * pw;
-                    ward.AegisReflectMult = pw * (cap ? 2f : 1f) * (1f + s.AegisReflectBonus);
-                    KeepOutOfAegis(0f);  // enemies already inside are put out at the rim
-                    BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.AeroaegisCast);
+                case AbilityId.Aeroaegis:
+                    CastAeroaegis(p, target, cap, pw);  // Aeroaegis.cs
                     break;
-                }
                 case AbilityId.FrostNova:
-                {
-                    float reach = 220f * s.NovaRangeMult;  // Permafrost: farther, and a longer freeze
-                    foreach (var e in FoesInCircle(p.Pos, reach, by: p.Id))
-                    {
-                        HurtEnemy(e, 40f * dmg, p.Id);
-                        Chill(e, 1, 3f + s.NovaFreezeBonus, 0.1f);  // nearly still, and chilled (Chill.cs)
-                    }
-                    if (cap)
-                        EraseEnemyBullets(p.Pos, reach);
-                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), reach, FrostNovaFxTime + s.NovaFreezeBonus, Sfx.FrostNovaBurst);  // lasts as long as the freeze: the frost stays on the ground (Game/FrostNovaLook.cs)
+                    CastFrostNova(p, cap);  // FrostNova.cs
                     break;
-                }
                 case AbilityId.FlameWall:
-                {
-                    var wall = AddZone(ZoneKind.FlameWall, p, target, 90f, 5f + s.FlameWallBonusTime);  // Inferno: longer, hotter
-                    wall.ExtraSlow = cap ? 0.4f : 0f;
-                    wall.DmgMult *= s.FlameWallBurnMult;
-                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.FlameWall).Color, 90f, 0.4f, Sfx.FlameWallCast);
+                    CastFlameWall(p, target, cap);  // FlameWall.cs
                     break;
-                }
                 case AbilityId.HealingRain:
-                {
-                    var rain = AddZone(ZoneKind.HealingRain, p, target, 130f * s.RainRadiusMult, cap ? 10f : 6f);  // Monsoon: wider, heals more
-                    rain.ExtraRevive = cap ? 1f : 0f;
-                    rain.HealMult *= s.RainHealMult;
-                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.HealingRain).Color, rain.Radius, 0.4f, Sfx.HealRainCast);
+                    CastHealingRain(p, target, cap);  // HealingRain.cs
                     break;
-                }
                 case AbilityId.GustGate:  // Gust Gate (GustGate.cs)
                     CastGustGate(p, target, cap);
                     break;
@@ -94,26 +56,10 @@ namespace Arena
                     break;
                 // Summoner
                 case AbilityId.GolemWall:
-                {
-                    V2.Axes(p.Aim, out V2 fwd, out V2 side);
-                    int half = cap ? 2 : 1;
-                    var old = new List<int>();  // a new wall replaces the caster's old one
-                    foreach (var m in Minions.Values)
-                        if (m.Kind == MinionKind.BasaltGolem && m.Owner == p.Id)
-                            old.Add(m.Id);
-                    foreach (int oldId in old)
-                        Minions.Remove(oldId);
-                    for (int i = -half; i <= half; i++)
-                    {
-                        var g = SpawnMinion(MinionKind.BasaltGolem, p, p.Pos + fwd * GolemWallAhead + side * (i * GolemWallGap), -1f);  // -1: no timer, it stands until broken
-                        g.BlockHp *= s.GolemHpMult;  // Basalt Hide
-                        g.MaxHp = g.BlockHp;         // (its health bar reads against this)
-                    }
-                    Sounds.Add(Sfx.GolemWallRise);
+                    CastGolemWall(p, cap);  // GolemWall.cs
                     break;
-                }
                 case AbilityId.Earthquake:
-                    CastEarthquake(p, target, cap, dmg);  // Burrower.cs
+                    CastEarthquake(p, target, cap, dmg);  // Earthquake.cs
                     break;
                 case AbilityId.ForcePact:
                     ForcePactCast(p, target, cap);  // ForcePact.cs
@@ -128,8 +74,7 @@ namespace Arena
                     CastWeb(p, target, cap);  // MendingWeb.cs
                     break;
                 case AbilityId.Phoenix:
-                    SpawnMinion(MinionKind.Phoenix, p, p.Pos, 10f + s.PhoenixBonusTime);  // Rebirth Flame
-                    Sounds.Add(Sfx.PhoenixCry);
+                    CastPhoenix(p);  // Phoenix.cs
                     break;
                 case AbilityId.SoulLantern:
                     SpawnSoulLantern(p, target, cap, pw);  // SoulLantern.cs
@@ -138,31 +83,13 @@ namespace Arena
                     CastOctopus(p, target, cap);  // OctopusFamiliar.cs
                     break;
                 case AbilityId.BatSwarm:
-                {
-                    int bats = cap ? 14 : 8;
-                    foreach (var old in Minions.Values)
-                        if (old.Owner == p.Id && old.Kind == MinionKind.Bat && old.T > 0.5f)
-                            old.T = 0.5f;  // a new swarm sends the last one home (overlapping swarms doubled the bats: Nov 30 balance audit)
-                    for (int i = 0; i < bats; i++)
-                    {
-                        var bat = SpawnMinion(MinionKind.Bat, p, p.Pos + V2.FromAngle(MathX.Tau * i / bats) * 15f, 6f + s.BatBonusTime);
-                        bat.Power *= s.BatDmgMult;  // Blood Bats
-                        bat.Ang = MathX.Tau * i / bats;
-                        bat.Launch = BatGuardTime + i * (BatPeelSpan / bats);  // they circle you first, then peel off one by one
-                    }
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.7f, 0.5f, 0.95f), 120f, 0.5f, Sfx.BatSwarmCall);  // the bell toll
+                    CastBatSwarm(p, cap);  // BatSwarm.cs
                     break;
-                }
                 case AbilityId.Hydra:
                     CastHydra(p, target, pw);  // Hydra.cs (mastered: a fourth head)
                     break;
                 case AbilityId.AlphaCall:
-                    p.FrenzyT = 6f * pw + s.ScentBonusTime;  // Pack Leader: longer
-                    p.ScentT = 6f * pw + s.ScentBonusTime;  // Blood Scent: the minions' stacks build while it runs (ScentStart..ScentMax)
-                    if (cap)
-                        for (int i = 0; i < 3; i++)
-                            SpawnMinion(MinionKind.Wolf, p, p.Pos + V2.FromAngle(MathX.Tau * i / 3f) * 30f, 6f);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.5f, 0.3f), 120f, 0.4f, Sfx.AlphaHowl);
+                    CastAlphaCall(p, cap, pw);  // AlphaCall.cs
                     break;
                 default:
                     foreach (var cast in Classes.AbilityHooks)  // each class's KitDef.Ability (Knight.cs, Ninja.cs, Hemomancer.cs)
@@ -174,10 +101,6 @@ namespace Arena
         }
 
         // --- Minions -----------------------------------------------------------
-
-        const float BatGuardTime = 0.6f, BatPeelSpan = 0.6f, BatRingNear = 34f, BatRingGrow = 18f;  // Bat Swarm: circle the owner 0.6 s, then each bat peels off in turn over 0.6 s
-
-        public const float GolemWallAhead = 112f, GolemWallGap = 76f;  // Golem Wall: golems touch (radius 38), their backs clear the caster
 
         /// How much more a minion takes before it breaks: Pack Bond for every one of yours, Granite Golem for the Golem Staff's Golem.
         static float MinionTough(Player owner, MinionKind kind, bool companion) =>
@@ -338,7 +261,7 @@ namespace Arena
                         if (m.Kind == MinionKind.Titan)
                             TitanFallen(m);  // Titan.cs
                         else if (m.Kind == MinionKind.Turret)
-                            SentryFolds(m);  // SentryNova.cs
+                            SentryFolds(m);  // Sentry.cs
                         else if (m.Kind == MinionKind.Octopus)
                             OctoBurst(m);  // its time is up: it bursts into ink (OctopusFamiliar.cs)
                         else if (m.Kind == MinionKind.CloneMedic)
@@ -397,7 +320,7 @@ namespace Arena
                 }
                 bool frenzy = owner.FrenzyT > 0f && !m.NoFrenzy;
                 bool scent = owner.ScentT > 0f && !m.NoFrenzy;  // Alpha Call: the frenzy builds with each bite
-                bool which = m.Kind == MinionKind.Turret || m.Kind == MinionKind.ThrownScythe;  // (theirs say which one it is: SentryNova.cs, ReaperLoot.cs)
+                bool which = m.Kind == MinionKind.Turret || m.Kind == MinionKind.ThrownScythe;  // (theirs say which one it is: Sentry.cs, ReaperLoot.cs)
                 if (which) { }
                 else if (scent && m.Stacks < ScentStartFor(owner))
                     m.Stacks = ScentStartFor(owner);
@@ -475,7 +398,7 @@ namespace Arena
                 }
                 if (m.Kind == MinionKind.Burrower)
                 {
-                    TickBurrower(m, owner, dt, dmg);  // Burrower.cs
+                    TickBurrower(m, owner, dt, dmg);  // Earthquake.cs
                     continue;
                 }
                 if (IsTitanLike(m.Kind))
@@ -503,7 +426,7 @@ namespace Arena
                 }
                 if (m.Kind == MinionKind.ThrownScythe)
                 {
-                    if (MoveThrownScythe(m, owner, dt))  // caught (ReaperLoot.cs)
+                    if (MoveThrownScythe(m, owner, dt))  // caught (ScytheThrow.cs)
                         expired.Add(m);
                     m.Pos = ClampToArena(m.Pos, d.Radius);
                     continue;
@@ -562,12 +485,7 @@ namespace Arena
                     {
                         if (m.Launch > 0f)  // a Bat Swarm bat still circling its owner
                         {
-                            m.Launch -= dt;
-                            V2 before = m.Pos;
-                            m.Ang += 6f * dt;
-                            float ring = BatRingNear + Math.Min((m.Duration - m.T) * 40f, BatRingGrow);
-                            m.Pos = owner.Pos + V2.FromAngle(m.Ang) * ring;
-                            m.Aim = (m.Pos - before).Angle;
+                            BatCircles(m, owner, dt);  // BatSwarm.cs
                             break;
                         }
                         target = NearestEnemy(m.Pos, MinionChaseRange, by: owner.Id);
@@ -593,7 +511,7 @@ namespace Arena
                     }
                     case MinionMove.Static:
                         if (m.Kind == MinionKind.Turret)
-                            SentryFollows(m, owner, dt);  // SentryNova.cs
+                            SentryFollows(m, owner, dt);  // Sentry.cs
                         break;
                     case MinionMove.Escort:
                         target = MoveGuard(m, owner, speed, dt);  // Stun.cs
@@ -646,16 +564,7 @@ namespace Arena
                             if (m.Kind == MinionKind.Bat && m.BiteN++ % 2 == 0)  // a crescent slash across the prey (Game/BatLook.cs draws the bat)
                                 BroadcastFx(FxKind.Slash, m.Pos, e.Pos, new Rgba(0.85f, 0.7f, 1f), 0.9f, 0.2f, Sfx.None);
                             if (scent)
-                            {
-                                if (m.Stacks >= ScentMax)  // a full stack lunges: triple damage in all, then back to 2
-                                {
-                                    HurtEnemy(e, dmg * (ScentLunge - 1f), m.Owner);
-                                    m.Stacks = ScentStartFor(owner);
-                                    BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.95f, 0.15f, 0.2f), 48f, 0.35f, Sfx.None);
-                                }
-                                else
-                                    m.Stacks++;
-                            }
+                                ScentBite(m, owner, e, dmg);  // AlphaCall.cs
                             // Bear Totem's extra projectiles: the bear's bites also hit enemies around its target.
                             int extraBear = m.Kind == MinionKind.Bear && owner.Weapon.Id == WeaponId.BearTotem ? ExtraShots(owner) : 0;
                             if (extraBear > 0)
@@ -1011,11 +920,7 @@ namespace Arena
                         else if (z.Kind == ZoneKind.HealingRain)
                             e.WetT = Math.Max(e.WetT, RainWetTime);  // the rain soaks enemies too
                         else if (z.Kind == ZoneKind.FlameWall && !HallowedSpent(z))
-                        {
-                            e.BurnT = Math.Max(e.BurnT, FlameWallBurnTime);  // set burning: it keeps burning a moment after it leaves (and steams, fans...)
-                            e.BurnDps = Math.Max(e.BurnDps, d.Dps * z.DmgMult * FlameWallBurnShare);
-                            e.BurnBy = z.Owner;
-                        }
+                            FlameWallBurns(z, e);  // FlameWall.cs
                         if (z.Kind == ZoneKind.GongSmoke)
                             e.FsgSmokeT = FsgSmokeHold;  // it shoots slower too (EnemyAI.cs; FiveShadowGong.cs)
                         float slow = Math.Max(d.Slow, z.ExtraSlow);
@@ -1029,7 +934,7 @@ namespace Arena
                 if (z.Kind == ZoneKind.DeployableTurret)
                     TurretBlow(z);  // the overheat blast (DeployableTurret.cs)
                 if (z.Kind == ZoneKind.SpiritWard)
-                    WardEnds(z);  // Ninja.cs
+                    WardEnds(z);  // SpiritWard.cs
                 LateZoneEnds(z);  // the last six bosses' legendaries (LateLoot.cs)
                 if (z.Kind == ZoneKind.Meteor)
                     MeteorHits(z);  // Meteor.cs

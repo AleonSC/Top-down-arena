@@ -17,6 +17,15 @@ namespace Arena
     /// Drawn in Game/VeinRushLook.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef VeinRushDef() => new AbilityDef
+        {
+            Id = AbilityId.VeinRush, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Instant = true,
+            Name = "Vein Rush", Cooldown = 6f, HealthCost = 0.1f, Desc = "Press to draw a line of blood, press again to rush along it untouchable, bleeding enemies on the way.",
+            Capstone = "The trail bursts after 1 s for 20 to everything on it.",
+            Bot = b => b.HaveTarget && b.TargetD < 260f && b.Me.Hp > b.Me.MaxHp * 0.3f,
+        };
+
         public const float VeinRushReach = 280f;           // a bot's straight rush (Crimson Tide adds 25%)
         public const float VeinInkMax = 720f, VeinPoolTime = 2.5f, VeinRushSpeed = 1900f, VeinTipSpeed = 1700f;  // the most vein you can draw; how long you can draw it; the rush's speed; how fast the vein's tip follows the cursor
         public const float VeinMinInk = 30f, VeinPointGap = 16f;  // less vein than this closes it for free; the gap between the line's points

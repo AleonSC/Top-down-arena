@@ -15,6 +15,16 @@ namespace Arena
     /// Mastered: PsTimeMastered s. Replicated: Player.PsT, PsEnemy and PsBody (SyncPossess). Look: Game/PossessLook.cs.
     public partial class Game
     {
+        /// Its entry (ArcanistAbilities, Arcanist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef PossessDef() => new AbilityDef
+        {
+            Id = AbilityId.Possess, Kit = Kit.Arcanist, Role = Role.Healer, Choice = 1,
+            Name = "Possess", Cooldown = 14f,
+            Desc = "Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both.",
+            Capstone = "It lasts 7 s.",
+            Bot = b => b.HaveTarget && b.TargetD < PsReach,
+        };
+
         public const float PsTime = 5f, PsTimeMastered = 7f, PsReach = 360f;
         public const float PsRateMult = 0.5f, PsSiphon = 0.5f, PsSiphonR = 300f, PsStatueTaken = 0.5f;
         public const float PsHollow = 0.3f, PsHollowStun = 1.5f, PsLinkEvery = 0.15f, PsShowcase = 3f;

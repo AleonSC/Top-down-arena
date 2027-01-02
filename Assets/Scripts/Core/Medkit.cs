@@ -16,6 +16,15 @@ namespace Arena
     /// Its looks: Game/Views/Models/MortarMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef MedkitDef() => new AbilityDef
+        {
+            Id = AbilityId.Medkit, Kit = Kit.Soldier, Role = Role.Healer, Choice = 2,
+            Name = "Deployable Medkit", Cooldown = MedkitCooldown, Desc = "The case opens into a mortar. It fires pills that heal allies, pick up the downed or hit enemies, then a giant one at your cursor.",
+            Capstone = "Fires 5 pills before the giant one.",
+            Bot = b => b.AllyHurt,
+        };
+
         const float MedkitCooldown = 14f, MedkitReach = 360f;  // how far its pills go, and the giant one can be aimed
         public const int MedkitPills = 3, MedkitPillsMastered = 5;
         public const float MedkitAhead = 31f, MedkitSlam = 0.18f, MedkitFirst = 0.54f, MedkitEvery = 0.3f, MedkitBigWait = 0.74f, MedkitAfter = 0.5f;

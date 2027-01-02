@@ -17,6 +17,15 @@ namespace Arena
     ///     ripple and sound; the look draws the impact itself (IsLeapBoom).
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef CannonCallDef() => new AbilityDef
+        {
+            Id = AbilityId.CannonCall, Kit = Kit.Knight, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (CannonCall.cs)
+            Name = "Cannon Call", Cooldown = 12f, Desc = "Flare a spot and a cannonball slams into it, blasting and stunning the pack; 3 kills give back half the cooldown.",
+            Capstone = "Two smaller balls land either side of the mark along your aim.",
+            Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 420f,
+        };
+
         public const float CcReach = 420f, CcFlareT = 0.3f, CcFallT = 0.9f, CcLandT = 1.25f, CcCraterT = 3f;
         public const float CcRadius = 130f, CcCore = 70f, CcDamage = 70f, CcEdgeDamage = 35f, CcStun = 0.6f;
         public const float CcShoveMax = 140f, CcShoveMin = 40f, CcRefund = 0.5f;

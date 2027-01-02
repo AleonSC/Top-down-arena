@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Turret and Nova abilities (Core/SentryNova.cs).
+    /// The Turret and Nova abilities (Core/Sentry.cs).
     /// Sentry, the Turret: a steel pod drops in and lands with a thud and a dust ring, three legs and the head unfold, the
     ///   eye boots up; the head eases round to its target and its twin barrels fire in turn, each kicking back with a cyan
     ///   flash and a wisp of smoke; idle, it sweeps a faint scan cone; ten segments round its feet count its time down and

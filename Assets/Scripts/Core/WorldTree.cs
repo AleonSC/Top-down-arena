@@ -11,6 +11,15 @@ namespace Arena
     /// (`LinkTo` = the ally they fly to). Looks: Game/WorldTreeLook.cs. Mockup: Docs/Mockups/world-tree.html (look A, Heartwood).
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef WorldTreeDef() => new AbilityDef
+        {
+            Id = AbilityId.WorldTree, Kit = Kit.Summoner, Role = Role.Healer, Choice = AbilityDef.Ult,
+            Name = "World Tree", Cooldown = 80f, Desc = "Grow a tree that heals and slows around it and sends healing butterflies.",
+            Capstone = "Lasts 16 s with 8 sprites.",
+            Bot = b => b.AllyHurt,
+        };
+
         public const float WorldTreeRadius = 100f, WorldTreeTime = 15f, WorldTreeTimeMastered = 20f;
         public const float WorldTreeGrow = 1.4f, WorldTreeFade = 1.2f;  // the tree grows in over this long, and fades over the last of its time
         public const float WorldTreeFirstWave = 0.9f, WorldTreeWaveEvery = 1.9f, WorldTreeWaveEveryMastered = 1.4f;
@@ -93,6 +102,12 @@ namespace Arena
             if (m.Vel.Length > 1f)
                 m.Aim = m.Vel.Angle;
             return false;
+        }
+
+        void CastWorldTree(Player p, bool cap)
+        {
+            AddZone(ZoneKind.WorldTree, p, p.Pos, WorldTreeRadius, cap ? WorldTreeTimeMastered : WorldTreeTime);  // butterflies leave it in waves
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.WorldTree).Color, WorldTreeRadius, 0.6f, Sfx.WorldTreeGrow);
         }
     }
 }

@@ -33,7 +33,7 @@ namespace Arena
         public short X, Y;
         public NodeKind Kind;
         public bool Spent;   // a chest that has been opened
-        public byte Rule;    // a Breach loot node: its kind (Engineer.cs)
+        public byte Rule;    // a Breach loot node: its kind (Breach.cs)
         public bool Hidden;  // fogged: its kind shows as "?" (off since Nov 18; NodeScouting.cs clears an old save's)
         public const byte StandsHere = 255;  // a chest node's Drop: it stands right at its point (Game.AddClearChest), not in the middle of its cell
         public byte Drop;    // a relic node: the relic a player left in it, as RelicId + 1 (0: it still holds the relic rolled from its spot; Relics.cs)

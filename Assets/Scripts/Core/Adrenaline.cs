@@ -4,6 +4,15 @@ namespace Arena
 {
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef AdrenalineDef() => new AbilityDef
+        {
+            Id = AbilityId.Adrenaline, Kit = Kit.Soldier, Role = Role.Healer, Choice = 1,
+            Name = "Adrenaline Shot", Cooldown = AdrenalineCooldown, Desc = "A shot for you and a dart for every ally near: you all run faster, shoot faster and take less damage.",
+            Capstone = "Reaches allies within 400 px, and lasts 2 s longer.",
+            Bot = b => b.HaveTarget,
+        };
+
         const float AdrenalineCooldown = 14f, AdrenalineTime = 8f, AdrenalineMasteredTime = 2f;  // (mastered: this much longer)
         const float AdrenalineCut = 0.3f, AdrenalineFire = 1.4f;  // less damage taken, faster fire
         public const float AdrenalineSpeed = 1.3f, AdrenalineReach = 250f, AdrenalineReachMastered = 400f;

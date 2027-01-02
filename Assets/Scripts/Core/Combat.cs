@@ -21,7 +21,7 @@ namespace Arena
             if (p.SwallowT > 0f && !stomach)
                 return;  // inside the Devourer: nothing out here can reach you (Devourer.cs)
             if (InDome(p.Pos, -2f))
-                return;  // inside Fortress's dome nothing hostile reaches you (Dome.cs)
+                return;  // inside Fortress's dome nothing hostile reaches you (Fortress.cs)
             if (Riding(p))
                 return;  // inside a Trojan Horse: it takes the hits (TrojanHorse.cs)
             if (ArmOn(p))
@@ -69,15 +69,15 @@ namespace Arena
             amount *= 1f - ClotCut(p);      // Blood Lash's Clot
             amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearClaws.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
-            amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (Ninja.cs)
-            amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (Juggernaut.cs)
+            amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (SpiritWard.cs)
+            amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (JuggernautSuit.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
             amount = TankSoak(p, amount);  // or A Literal Tank's (LiteralTank.cs)
             amount = TurretSoak(p, amount);  // the Deployable Turret you sit in takes the rest first (DeployableTurret.cs)
             amount = BallistaSoak(p, amount);  // the Ballista you ride takes a share (Ballista.cs)
             amount = ArmorSoak(p, amount);  // then an Armor Drop vest's ballistic armor (ArmorDrop.cs)
             amount = ChitinSoak(p, amount);  // Hive Censer chitin takes it before any shield (HiveCenser.cs)
-            amount = StdShieldSoak(p, amount);  // an Aegis Standard's shield (KnightBanners.cs)
+            amount = StdShieldSoak(p, amount);  // an Aegis Standard's shield (AegisStandard.cs)
             if (p.ShieldHp > 0f)  // shields soak damage next (Guardian's Oath, Substitution, Blood Shell)
             {
                 float soak = Math.Min(p.ShieldHp, amount);
@@ -429,7 +429,7 @@ namespace Arena
             V2 lo = ArenaMin, hi = ArenaMax, margin = new V2(Walled ? 0f : 40f, Walled ? 0f : 40f);
             lo -= margin;
             hi += margin;
-            bool domesUp = AnyDome();  // Fortress's dome (Dome.cs)
+            bool domesUp = AnyDome();  // Fortress's dome (Fortress.cs)
             PrepareToriiGates();  // the Ofuda's Torii Gates (ToriiGate.cs)
             bool held = ArenaHeld, cells = HoldingCells.Count > 0;  // the fight paused while everyone's in a Holding Cell (HoldingCell.cs)
             foreach (var b in Bullets.Values)
@@ -448,7 +448,7 @@ namespace Arena
                 else if (b.Crane)
                     SteerCrane(b, dt);  // a Hundred Paper Cranes crane (host only: HundredPaperCranes.cs)
                 else if (b.ArrayBlade)
-                    SteerArrayBlade(b, dt);  // a Runic Array blade (host only: Arcanist.cs)
+                    SteerArrayBlade(b, dt);  // a Runic Array blade (host only: RunicArray.cs)
                 else if (b.Kind == Defs.FireflyShot)
                     SteerFirefly(b, dt);  // a Sprite Staff sprite fluttering to an enemy (host only: KitWeapons.cs)
                 else if (b.HomeOn != 0)
@@ -1009,7 +1009,7 @@ namespace Arena
             else if (p.InvulnT <= 0f)
             {
                 if (JuggOn(p))
-                    JuggShot(p, b);  // the suit's armour takes it and throws flak back (Juggernaut.cs)
+                    JuggShot(p, b);  // the suit's armour takes it and throws flak back (JuggernautSuit.cs)
                 else
                 {
                     Damage(p, b.Dmg, ShotSource(b));
@@ -1327,7 +1327,7 @@ namespace Arena
             dmg *= HonourMult(attacker);  // Point of Honour, after a perfect parry (BossPerks.cs)
             Player perkHolder = attacker > 0 && !staticArcing ? PlayerOrNull(attacker) : null;
             dmg *= FlourishMult(perkHolder);  // Flourish: every third hit (BossPerks2.cs)
-            dmg *= WarDmgMult(attacker);  // standing at a War Standard (KnightBanners.cs)
+            dmg *= WarDmgMult(attacker);  // standing at a War Standard (WarStandard.cs)
             dmg *= OniDmgMult(attacker);  // wearing an Oni Mask (OniMask.cs)
             if (casting)
             {
@@ -1466,7 +1466,7 @@ namespace Arena
         {
             if (b.Chain > 0)
                 ChainLightning(e, b.Dmg * 0.6f, b.Chain, b.Owner, ChainReach * (b.Owner != 0 && Players.ContainsKey(b.Owner) ? AreaMult(Players[b.Owner]) : 1f));
-            StunBoltHit(b, e);  // Stun.cs
+            StunBoltHit(b, e);  // StunGun.cs
             PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
             BeanbagHit(b, e);  // the Riot Repeater's Beanbag throws it (RiotRepeater.cs)

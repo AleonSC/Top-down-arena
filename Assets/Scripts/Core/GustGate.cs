@@ -14,6 +14,15 @@ namespace Arena
     /// The look: Game/GustGateLook.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef GustGateDef() => new AbilityDef
+        {
+            Id = AbilityId.GustGate, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 1,  // Gust Gate (GustGate.cs)
+            Name = "Gust Gate", Cooldown = GgCooldown, Desc = "A wind ring that gives anyone passing through a speed boost.",
+            Capstone = "The ring is 40% wider and pushes enemies twice as hard.",
+            Bot = b => b.Danger,
+        };
+
         public const float GgCooldown = 14f, GgReach = 340f, GgRadius = 70f, GgLife = 8f, GgBoost = 0.8f, GgBoostT = 3f, GgFade = 1f;
         public const float GgRetrigger = 1.2f, GgPush = 55f, GgCastPush = 30f, GgMasteredSize = 1.4f;
         public static readonly Rgba GgColor = new Rgba(0.78f, 0.96f, 1f);  // pale wind cyan

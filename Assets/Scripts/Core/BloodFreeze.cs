@@ -12,6 +12,15 @@ namespace Arena
     /// The cast sends one `FxKind.BloodFreeze`; every screen draws the whole show from its age (Game/BloodFreezeLook.cs).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BloodFreezeDef() => new AbilityDef
+        {
+            Id = AbilityId.BloodFreeze, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1,
+            Name = "Blood Freeze", Cooldown = 14f, HealthCost = 0.25f, Desc = "Freeze every enemy near you at a cost of health; enemies that die frozen heal you.",
+            Capstone = "Frozen enemies take 25% more damage.",
+            Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.5f,
+        };
+
         public const float FreezeCharge = 0.55f, FreezeSweep = 0.4f, FreezeMaxR = 260f;
         public const float FreezeTime = 5f, FreezeBossTime = 3f, FreezeThaw = 0.6f, FreezeVuln = 1.25f;
 

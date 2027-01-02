@@ -9,6 +9,15 @@ namespace Arena
     /// Player.ShellOn is replicated (the shell's wear is just your health); the cancel press goes to the host like any cast. Drawn in Game/BloodShellLook.cs (look B "Heartbeat" of Docs/Mockups/blood-shell.html).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BloodShellDef() => new AbilityDef
+        {
+            Id = AbilityId.BloodShell, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0,
+            Name = "Blood Shell", Cooldown = 9f, Desc = "Hold to wrap yourself and allies in a bubble that blocks bullets.",
+            Capstone = "The burst also erases enemy bullets within 160 px.",
+            Bot = b => b.Danger && b.Me.Hp > b.Me.MaxHp * 0.55f,
+        };
+
         public const float ShellRadius = 96f;
         public const float ShellPopFrac = 1f / 3f;   // it bursts when your health falls to this share of your max
         const float ShellCost = 0.04f, ShellHeal = 4f;  // share of your max health you pay / health each ally inside gets, per bullet it stops
@@ -111,6 +120,12 @@ namespace Arena
                     e.Pos = ClampToArena(p.Pos + V2.FromAngle(a) * lim, e.Radius);
                 }
             }
+        }
+
+        void CastBloodShell(Player p, float pw, bool cap, Rgba blood)
+        {
+            RaiseShell(p, pw, cap);
+            BroadcastFx(FxKind.ShellPop, p.Pos, new V2(p.Id, 2f), blood, ShellRadius, 0.5f, Sfx.BloodShellForm);  // forming
         }
     }
 }

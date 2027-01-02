@@ -8,6 +8,15 @@ namespace Arena
     /// replicated so every screen draws it (ArenaApp DrawFortressDome, Docs/Mockups/fortress-dome.html, look B).
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef FortressDef() => new AbilityDef
+        {
+            Id = AbilityId.Fortress, Kit = Kit.Soldier, Role = Role.Tank, Choice = AbilityDef.Ult,
+            Name = "Fortress", Cooldown = 70f, Desc = "A dome only players and their bullets can cross.",
+            Capstone = "Lasts 14 s.",
+            Bot = b => b.Danger,
+        };
+
         public const float DomeRadius = 240f;
         public const float DomeTime = 10f, DomeTimeMastered = 14f;
 
@@ -46,6 +55,17 @@ namespace Arena
                     e.Pos = ClampToArena(p.DomePos + dir * lim, e.Radius);
                 }
             }
+        }
+
+        void CastFortress(Player p, bool cap)
+        {
+            float time = cap ? DomeTimeMastered : DomeTime;
+            p.UltT = time;
+            p.DomeT = time;
+            p.DomePos = p.Pos;
+            EraseEnemyBullets(p.Pos, DomeRadius + 30f);  // anything already in flight inside is gone
+            KeepOutOfDomes();  // enemies inside are put out at the edge
+            BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, DomeRadius, 0.6f, Sfx.FortressRaise);  // (SoldierAbilitySoundBank.cs)
         }
     }
 }

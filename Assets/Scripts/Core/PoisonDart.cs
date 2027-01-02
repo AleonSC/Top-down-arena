@@ -10,6 +10,15 @@ namespace Arena
     /// in Combat.cs). Senbon Seekers' poison (Ninja.cs TickPoison) is a separate status and never spreads.
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef PoisonDartDef() => new AbilityDef
+        {
+            Id = AbilityId.PoisonDart, Kit = Kit.Soldier, Role = Role.Dps, Choice = 0,
+            Name = "Poison Dart", Cooldown = 8f, Desc = "Poison the nearest enemy; the poison spreads when it dies.",
+            Capstone = "Spreads to 5 enemies at a time, at full strength.",
+            Bot = b => b.HaveTarget && b.TargetD < 700f,
+        };
+
         public const float VenomHit = 20f;         // the dart's own hit
         public const float VenomDps = 18f;         // the venom, a second
         public const float VenomTime = 5f;         // how long it lasts (a spread starts it over)

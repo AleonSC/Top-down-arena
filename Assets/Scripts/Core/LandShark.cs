@@ -15,6 +15,15 @@ namespace Arena
     /// ordinary zone, so every screen draws the same puddle, fin and leap from its age (Game/LandSharkLook.cs).
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef LandSharkDef() => new AbilityDef
+        {
+            Id = AbilityId.LandShark, Kit = Kit.Summoner, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (LandShark.cs)
+            Name = "Land Shark", Cooldown = LandSharkCooldown, Desc = "A puddle opens at your cursor and a shark leaps out, biting everything in it.",
+            Capstone = "A 30% wider puddle, and the bite hits for 160.",
+            Bot = b => b.HaveTarget && b.TargetD < LandSharkRange,
+        };
+
         public const float LandSharkCooldown = 14f, LandSharkRange = 420f;
         public const float LandSharkRadius = 100f, LandSharkRadiusMastered = 130f;
         public const float LandSharkDamage = 120f, LandSharkDamageMastered = 160f, LandSharkStun = 0.5f, LandSharkSlow = 0.3f;

@@ -6,9 +6,6 @@ namespace Arena
     /// Casting abilities (host): the Soldier abilities here; kits, Knight and ultimates elsewhere.
     public partial class Game
     {
-        const float OverdriveTime = 5f;
-        const float BlinkRange = 300f;  // (Substitution and a Shadow Step with nobody in reach go this far too, Ninja.cs)
-
         void HostAbility(int id, int slot, V2 target, bool consumed)
         {
             Player p;
@@ -105,7 +102,7 @@ namespace Arena
                     EndPossess(p, PsHostOf(p));
                 return;
             }
-            if (GraspRelease(p, slot))  // Kinetic Grasp pressed again: the knot is thrown (no cooldown spent; Arcanist.cs)
+            if (GraspRelease(p, slot))  // Kinetic Grasp pressed again: the knot is thrown (no cooldown spent; KineticGrasp.cs)
             {
                 p.Run.AbilitiesUsed++;
                 ThrowGrasp(p);
@@ -157,14 +154,7 @@ namespace Arena
             switch (p.Slots[slot].Id)
             {
                 case AbilityId.Barrier:
-                    p.BarrierT = p.BarrierFull = BarrierTime + s.BarrierBonusTime;
-                    p.BarrierHeat = 0f;
-                    p.BarrierBroke = false;
-                    p.BarrierPower = pw;
-                    p.BarrierMax = p.BarrierHp = BarrierCapacity * s.BarrierCapacityMult * pw;
-                    p.BarrierReflect = cap;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierRaise);  // (SoldierAbilitySoundBank.cs)
-                    BarrierThrow(p);  // enemies inside are thrown out (Barrier.cs)
+                    CastBarrier(p, cap, pw);  // Barrier.cs
                     break;
                 case AbilityId.Roar:
                     CastRoar(p, cap, pw);  // Roar.cs
@@ -206,50 +196,43 @@ namespace Arena
                     CastShockwave(p, cap, ShockwaveDamage * s.DmgMult);  // Shockwave.cs: the wave runs out over ShockwaveSweep s
                     break;
                 case AbilityId.Overdrive:
-                    p.OverdriveT = OverdriveTime * pw;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.4f, 0.3f), 60f, 0.4f, Sfx.OverdriveCast);
+                    CastOverdrive(p, pw);  // Overdrive.cs
                     break;
                 case AbilityId.Blink:
-                    p.InvulnT = Math.Max(p.InvulnT, 0.3f);
-                    if (cap)
-                    {
-                        EraseEnemyBullets(p.Pos, 120f);
-                        EraseEnemyBullets(target, 120f);
-                    }
-                    CardFx(CardPart.Blink, p.Id, StepFrom.HasValue && StepFrom.Value.CloserThan(target, BlinkRange + 60f) ? StepFrom.Value : p.Pos, target, BlinkColor, BlinkFxTime, Sfx.BlinkCast);  // (CardMoves.cs)
+                    CastBlink(p, target, cap);  // Blink.cs
                     break;
                 case AbilityId.StunGun:
-                    DrawStunGun(p, cap);  // Stun.cs
+                    DrawStunGun(p, cap);  // StunGun.cs
                     break;
                 case AbilityId.RoyalDive:
-                    StartRoyalDive(p, target, pw, cap);  // QueenLoot.cs
+                    StartRoyalDive(p, target, pw, cap);  // RoyalDive.cs
                     break;
                 case AbilityId.BonePrison:
-                    CastBonePrison(p, target, cap);  // LichLoot.cs
+                    CastBonePrison(p, target, cap);  // BonePrison.cs
                     break;
                 case AbilityId.RodCage:
-                    PlantRod(p, target, cap);  // HeraldLoot.cs
+                    PlantRod(p, target, cap);  // RodCage.cs
                     break;
                 case AbilityId.Swallow:
-                    StartSwallow(p, cap);  // DevourerLoot.cs
+                    StartSwallow(p, cap);  // Swallow.cs
                     break;
                 case AbilityId.Totality:
-                    StartTotality(p, cap);  // EclipseLoot.cs
+                    StartTotality(p, cap);  // Totality.cs
                     break;
                 case AbilityId.Salute:
                     StartSalute(p, target, pw, cap);  // DuelistLoot.cs
                     break;
                 case AbilityId.MeteorCall:
-                    CastMeteorCall(p, target, cap);  // ColossusLoot.cs
+                    CastMeteorCall(p, target, cap);  // MeteorCall.cs
                     break;
                 case AbilityId.ScytheThrow:
-                    ThrowScythe(p, target, pw, cap);  // ReaperLoot.cs
+                    ThrowScythe(p, target, pw, cap);  // ScytheThrow.cs
                     break;
                 case AbilityId.Starburst:
-                    CastNova(p, s, cap);  // SentryNova.cs
+                    CastNova(p, s, cap);  // Starburst.cs
                     break;
                 case AbilityId.Turret:
-                    CastTurret(p, cap);  // SentryNova.cs
+                    CastTurret(p, cap);  // Sentry.cs
                     break;
                 default:
                     KitAbility(p, p.Slots[slot].Id, target);  // mage and summoner abilities (Minions.cs), then each class's KitDef.Ability, then ultimates

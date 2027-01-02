@@ -10,6 +10,16 @@ namespace Arena
     /// Mockup: Docs/Mockups/sanctum.html (look B, Bubble).
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef SanctumDef() => new AbilityDef
+        {
+            Id = AbilityId.Sanctum, Kit = Kit.Elementalist, Role = Role.Healer, Choice = AbilityDef.Ult,
+            Name = "Sanctum", Cooldown = 80f, Desc = "A dome of light that blocks bullets, keeps allies up and heals them.",
+            Capstone = "The dome is half again as wide (300 px).",
+            Bot = b => b.AllyHurt,
+        };
+
+        const float SanctumDome = 200f, SanctumDomeMastered = 300f, SanctumDomeTime = 7f;  // (how far it reaches)
         public const int SanctumPulses = 7;
         public const float SanctumFirstPulse = 0.9f, SanctumPulseEvery = 0.9f, SanctumPulseRing = 0.55f;
         public const float SanctumPulseHeal = 20f, SanctumFinaleHeal = 30f;  // 6 x 20 + 30 = 150, against the old steady 20 a second (140)
@@ -37,6 +47,14 @@ namespace Arena
                         Heal(q, (k == SanctumPulses - 1 ? SanctumFinaleHeal : SanctumPulseHeal) * z.HealMult, owner);
                 }
             }
+        }
+
+        void CastSanctum(Player p, bool cap)
+        {
+            float r = cap ? SanctumDomeMastered : SanctumDome;
+            EraseEnemyBullets(p.Pos, r);
+            AddZone(ZoneKind.Sanctum, p, p.Pos, r, SanctumDomeTime);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Sanctum).Color, r, 0.6f, Sfx.SanctumCast);
         }
     }
 }

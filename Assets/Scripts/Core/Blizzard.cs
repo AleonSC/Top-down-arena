@@ -12,6 +12,14 @@ namespace Arena
     /// It casts on the key, as everything aimed along your facing does (no ghost: AimPick.cs). Whiteout makes all of the lane bigger.
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef BlizzardDef() => new AbilityDef
+        {
+            Id = AbilityId.Blizzard, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 1,
+            Name = "Blizzard", Cooldown = 14f, Desc = "A wall of snow down your aim. Its wind hurts, slows and freezes enemies and blows them back.",
+            Capstone = "Blows 2 s longer.",
+        };
+
         public const float BlizzardGust = 0.42f, BlizzardRun = 0.62f, BlizzardBlow = 4f, BlizzardBlowMore = 2f, BlizzardMelt = 0.9f;  // s (More: mastered)
         public const float BlizzardReach = 500f, BlizzardHalf = 95f;       // px: how long it is, and half as wide
         public const float BlizzardMouth = 24f, BlizzardFlare = 170f;      // px: half as wide at your hands, and how far off it's as wide as it gets

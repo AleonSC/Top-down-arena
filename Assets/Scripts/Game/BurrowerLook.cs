@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Burrower (Burrower.cs; Docs/Mockups/burrower-visuals.html, look A "dirt mound"), drawn from the minion's age:
+    /// The Burrower (Earthquake.cs; Docs/Mockups/burrower-visuals.html, look A "dirt mound"), drawn from the minion's age:
     /// the floor ripples at the cursor (telegraph), it breaks out in a burst of rock and dust and rises with its
     /// mandibles open (breach), dives, then shows only as a moving mound of soil with cracks fanning out ahead, dust puffs
     /// behind and a dark scar that fades over 2.4 s (tunnel). When its run ends the mound shrinks into the ground. The scar and

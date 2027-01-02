@@ -13,7 +13,7 @@ namespace Arena
             * (Supplied(p) ? SupplyFire : 1f)  // a Supply Drop (SupplyDrop.cs)
             * BoilFireMult(p)  // Blood Boil (BloodBoil.cs)
             * CrFireMult(p)  // a Chakra Surge (ChakraReserves.cs)
-            * WarFireMult(p)  // standing at a War Standard (KnightBanners.cs)
+            * WarFireMult(p)  // standing at a War Standard (WarStandard.cs)
             * OracleTempo(p);  // inside a Tortoise Oracle's circle (TortoiseOracle.cs)
 
         /// spread: each shot lands somewhere within this many radians of your aim.
@@ -349,7 +349,7 @@ namespace Arena
         public float WeaponRange(Player p)
         {
             if (p.StunShots > 0)
-                return StunGunRange(p);  // Stun.cs
+                return StunGunRange(p);  // StunGun.cs
             int x = ExtraShots(p);
             var w = p.Weapon;
             if (w.Range != null)

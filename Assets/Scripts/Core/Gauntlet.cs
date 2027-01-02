@@ -21,6 +21,15 @@ namespace Arena
     /// Drawn in Game/GauntletLook.cs.
     public partial class Game
     {
+        /// Its entry (KnightAbilities, Knight.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef GauntletDef() => new AbilityDef
+        {
+            Id = AbilityId.Gauntlet, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Instant = true,  // The Gauntlet (Gauntlet.cs); the id is Lunge's
+            Name = "The Gauntlet", Cooldown = 9f, Desc = "Challenge an enemy and charge it; kill it in time to reset the cooldown.",
+            Capstone = "The Challenge lasts 8 s, and the charge's impact stuns for 1 s.",
+            Bot = b => b.HaveTarget && b.TargetD > 90f && b.TargetD < 380f,
+        };
+
         public const float GauntletRange = 380f, GauntletSpeed = 850f, GauntletBrace = 0.2f, GauntletChargeSpeed = 1000f;
         public const float GauntletHitDamage = 12f, GauntletBowlDamage = 18f, GauntletImpactDamage = 30f, GauntletBowlShove = 55f;
         public const float ChallengeTime = 5f, ChallengeTimeMastered = 8f;

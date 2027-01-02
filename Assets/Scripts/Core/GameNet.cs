@@ -409,7 +409,7 @@ namespace Arena
                 case Msg.Sound:
                     Sounds.Add((Sfx)r.ReadUInt16());
                     break;
-                case Msg.CooldownCut:  // a caught Scythe Throw, Chakra Reserves' refresh: that player's own game takes the share off (ReaperLoot.cs)
+                case Msg.CooldownCut:  // a caught Scythe Throw, Chakra Reserves' refresh: that player's own game takes the share off (ScytheThrow.cs)
                 {
                     int id = r.ReadInt32();
                     var ab = (AbilityId)r.ReadByte();
@@ -766,7 +766,7 @@ namespace Arena
             s.Float(ref p.SurgeT);  // Arcane Surge (your own firing reads it)
             SyncMomentum(s, p);  // Momentum.cs
             SyncIronhide(s, p);  // Ironhide.cs
-            s.Float(ref p.SwiftT);  // Consecrate's Swiftness (HolyCross.cs)
+            s.Float(ref p.SwiftT);  // Consecrate's Swiftness (Consecrate.cs)
             s.Float(ref p.TauntT);
             s.Float(ref p.AegisT);
             s.Float(ref p.FrenzyT);
@@ -802,7 +802,7 @@ namespace Arena
             s.Float(ref p.WarpT);  // (BossBeam.cs)
             s.Float(ref p.PvpSlowT);  // a slow from another player (Pvp.cs)
             s.Float(ref p.PvpSlowMult);
-            SyncJuggernaut(s, p);  // Juggernaut.cs
+            SyncJuggernaut(s, p);  // JuggernautSuit.cs
             SyncLiteralTank(s, p);  // LiteralTank.cs
             SyncRocketDrop(s, p);  // RocketDrop.cs
             SyncHazardFoam(s, p);  // HazardFoam.cs
@@ -843,7 +843,7 @@ namespace Arena
             SyncSenbon(s, p);  // SenbonSeekers.cs
             s.Vec(ref p.VanishFrom);
             s.Float(ref p.OrbitT);
-            s.Float(ref p.DashT);  // Healing Dash's sprint (Ninja.cs)
+            s.Float(ref p.DashT);  // Healing Dash's sprint (HealingDash.cs)
             s.Byte(ref p.Sprint);  // the Dodge's held sprint (Dodge.cs)
             s.Byte(ref p.OrbitN);
             SyncHarvest(s, p);  // CrimsonHarvest.cs
@@ -1080,7 +1080,7 @@ namespace Arena
             int catNap = !s.Reading ? e.CatNap : 0;  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
             int ruinT = !s.Reading && e.RuinT > 0f ? Math.Min(255, (int)Math.Ceiling(e.RuinT * 10f)) : 0;  // Sigil of Ruin's mark: tenths left (SigilOfRuin.cs)
             int ruinStored = !s.Reading ? Math.Min(30000, (int)e.RuinStored) : 0;
-            int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;  // a Grand Sigil's rune bind: 1 + its age in 1/60 s, 0 none (Arcanist.cs; the look smooths it)
+            int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;  // a Grand Sigil's rune bind: 1 + its age in 1/60 s, 0 none (GrandSigil.cs; the look smooths it)
             // Packed (protocol 580): one word of flags, the yes/no states and which of the mostly-zero fields follow, then
             // the health, the facing and only the fields that aren't zero (a busy snapshot was about 70% zero bytes).
             uint bits = 0;

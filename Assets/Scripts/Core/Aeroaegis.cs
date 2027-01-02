@@ -8,6 +8,16 @@ namespace Arena
     /// player (Game/AeroaegisLook.cs, Docs/Mockups/aeroaegis.html, look B "Gust shell").
     public partial class Game
     {
+        /// Its entry (ElementalistAbilities, Elementalist.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef AeroaegisDef() => new AbilityDef
+        {
+            Id = AbilityId.Aeroaegis, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 0,
+            Name = "Aeroaegis", Cooldown = 11f, Desc = "A wind vortex wraps a player: enemies can't enter and bullets reflect back.",
+            Capstone = "Lasts 4.5 s and reflects bullets for double damage.",
+            Bot = b => b.Danger,
+        };
+
+        const float AegisTime = 3f, AegisTimeMastered = 4.5f;
         const float AegisCapacity = 300f;  // the damage that breaks it
         public const float AegisRadius = 56f;
         const float AegisSweep = 2.4f;  // radians a second an enemy slides round the rim
@@ -52,6 +62,18 @@ namespace Arena
                     e.Pos = ClampToArena(p.Pos + V2.FromAngle(a) * lim, e.Radius);
                 }
             }
+        }
+
+        /// The cast (inside BeginCast/EndCast).
+        void CastAeroaegis(Player p, V2 target, bool cap, float pw)
+        {
+            var s = p.Stats;
+            var ward = AegisTarget(p, target);
+            ward.AegisT = (cap ? AegisTimeMastered : AegisTime) + s.AegisBonusTime;  // Eye of the Storm
+            ward.AegisHp = AegisCapacity * pw;
+            ward.AegisReflectMult = pw * (cap ? 2f : 1f) * (1f + s.AegisReflectBonus);
+            KeepOutOfAegis(0f);  // enemies already inside are put out at the rim
+            BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.AeroaegisCast);
         }
     }
 }

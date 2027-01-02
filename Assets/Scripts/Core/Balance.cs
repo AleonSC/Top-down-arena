@@ -8,10 +8,8 @@ namespace Arena
     ///   A weapon     its base damage, fire rate, speed and reach: its WeaponDef, in its class's file (Soldier.cs, Knight.cs, Ninja.cs,
     ///                Elementalist.cs, Hemomancer.cs, Summoner.cs, Arcanist.cs, Engineer.cs; a Calling's: SoldierCallings.cs)
     ///                its moves: the file named after it (Warhammer.cs, RailBeam.cs, ...), or Weapons.cs and KitWeapons.cs for the simple ones
-    ///   An ability   its cooldown and health cost: its AbilityDef, in its class's file too
-    ///                the rest: the file named after it (Roar.cs, Claymore.cs, ...), else its class's file, Abilities.cs (Overdrive, Blink)
-    ///                or Minions.cs (KitAbility: Elementalist and Summoner)
-    ///   An ultimate  the file named after it, else Ultimates.cs
+    ///   An ability   everything (cooldown, health cost, damage, range, times): the file named after it (Roar.cs, FrostNova.cs, ...)
+    ///   or ultimate  (one exception: the Turret ability is Sentry.cs). What a minion or zone it makes does a second, or its health: Kits.cs
     ///   An enemy     its health, speed and damage: Defs.cs · its attacks: EnemyAI.cs, or the file named after it
     ///   A boss       its health: BossHpMult below · its attacks: the file named after it (Warden.cs, Queen.cs, Lich.cs, ...)
     ///   Minions      Kits.cs (minions and ground zones)

@@ -14,6 +14,14 @@ namespace Arena
     /// (Game/AttackHelicopterLook.cs, which also flies it in and away).
     public partial class Game
     {
+        /// Its entry (UltimateAbilities, Ultimates.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef AttackHelicopterDef() => new AbilityDef
+        {
+            Id = AbilityId.AttackHelicopter, Kit = Kit.Soldier, Role = Role.Dps, Choice = AbilityDef.Ult, UltKey = 1,
+            Name = "Attack Helicopter", Cooldown = 70f, Desc = "A gunship locks enemies one at a time and can't be hit.",
+            Capstone = "A second gun on the wing: two targets at once.",
+        };
+
         public const float HeliArrive = 0.9f, HeliStation = 10f, HeliTime = HeliArrive + HeliStation;
         public const float HeliRate = 20f, HeliDamage = 8f;     // rounds a second, and each one's damage (times your damage multiplier)
         public const float HeliLeash = 560f;                     // it only shoots enemies this close to its caller

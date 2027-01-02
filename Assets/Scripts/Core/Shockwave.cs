@@ -10,6 +10,15 @@ namespace Arena
     /// bosses not at all: they and the Heavies rock back on their heels, RockBack.cs). Every screen draws the wave from the effect's age (Game/ShockwaveLook.cs).
     public partial class Game
     {
+        /// Its entry (SoldierAbilities, Soldier.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ShockwaveDef() => new AbilityDef
+        {
+            Id = AbilityId.Shockwave, Instant = true,
+            Name = "Shockwave", Cooldown = 14f, Desc = "Leap and punch the floor: the shockwave erases bullets and shoves enemies back.",
+            Capstone = "The wave runs out 300 px.",
+            Bot = b => b.Danger,
+        };
+
         public const float ShockwaveRange = 230f;  // (public: the preview places its scene by it)
         const float ShockwaveDamage = 60f;
         public const float ShockwaveLeap = 0.3f, ShockwaveSweep = 0.42f, ShockwaveKnock = 120f, ShockwaveHeavyKnock = 50f, ShockwaveCapRange = 300f;

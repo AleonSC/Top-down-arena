@@ -17,6 +17,15 @@ namespace Arena
     /// (Game/OctopusFamiliarLook.cs).
     public partial class Game
     {
+        /// Its entry (SummonerAbilities, Summoner.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef OctopusFamiliarDef() => new AbilityDef
+        {
+            Id = AbilityId.OctopusFamiliar, Kit = Kit.Summoner, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (OctopusFamiliar.cs)
+            Name = "Octopus Familiar", Cooldown = Game.OctoCooldown, Desc = "Click a player: a spirit octopus guards them for 60 s, slapping up to 8 enemies near them at once and healing them a little each slap.",
+            Capstone = "The octopus has 380 health and slaps for 22.",
+            Bot = b => b.AllyThreatened || b.AllyHurt && b.HaveTarget,
+        };
+
         public const float OctoCooldown = 40f, OctoLife = 60f, OctoRange = 500f, OctoPickR = 50f;
         public const float OctoHp = 260f, OctoHpMastered = 380f;
         public const int OctoArms = 8;

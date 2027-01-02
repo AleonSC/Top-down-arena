@@ -15,6 +15,15 @@ namespace Arena
     /// `FxKind.ThornBloom` (the burst out of you), `FxKind.ThornNeedle` (one a needle) and `FxKind.ThornTendril` (one a jump).
     public partial class Game
     {
+        /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
+        static AbilityDef ThornBloomDef() => new AbilityDef
+        {
+            Id = AbilityId.ThornBloom, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ThornBloom.cs)
+            Name = "Thorn Bloom", Cooldown = TbCooldown, HealthCost = TbCost, Desc = "Burst blood needles all round that chain between enemies; each needle that hits heals you.",
+            Capstone = "Tendrils jump 5 times.",
+            Bot = b => b.NearEnemies >= 3 && b.TargetD < 240f && b.Me.Hp > b.Me.MaxHp * 0.4f,
+        };
+
         public const int TbNeedles = 12;
         public const float TbReach = 240f, TbSpeed = 1150f;           // needle reach (from your body) and flight speed
         public const float TbTendrilSpeed = 1500f, TbTendrilBase = 0.1f, TbTendrilGap = 0.05f;  // a jump takes base + length / speed, then the next waits a beat

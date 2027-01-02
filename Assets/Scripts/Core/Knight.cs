@@ -80,10 +80,6 @@ namespace Arena
     {
         readonly List<Swing> pendingSwings = new List<Swing>();
 
-        const float LeapRange = 320f, SlamRadius = 130f, SlamDamage = 50f;
-        public const float LeapTime = 0.45f, LeapFxTail = 0.5f;  // the leap's length, and how long its look outlasts the stun (Game/LeapSlamLook.cs)
-        public static readonly Rgba LeapBoomColor = new Rgba(0.6f, 0.78f, 1f);  // the landing's Boom: the Bulwark look draws its own impact
-        const float WallCapacity = 400f, WallHalfArc = 1.05f;  // 120 degrees across; the capacity is shared out between the plates
         public const float RootHalfWidth = 22f, RootHeal = 10f;  // the Treant Rod's root (TreantRod.cs)
         // The Warhammer's Slam: a circle in front of you.
         public const float HammerRadius = 80f;
@@ -701,148 +697,39 @@ namespace Arena
                 Apply = s => { s.KnuckleChainMult += 0.25f; s.KnuckleStunBonus += 0.3f; } },
         };
 
-        /// The Knight's abilities and ultimates. (Upgrades.Abilities gathers every class's list.)
+        /// The Knight's abilities and ultimates. Each one's entry is in its ability's own file, with its numbers and code. (Upgrades.Abilities gathers every class's list.)
         internal static readonly AbilityDef[] KnightAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.ShieldWall, Kit = Kit.Knight, Role = Role.Tank, Choice = 0,
-                Name = "Shield Wall", Cooldown = 12f, Desc = "Raise a wall of steel plates that blocks bullets at your front.",
-                Capstone = "Bullets that hit the shield are reflected back as your own.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.LeapSlam, Kit = Kit.Knight, Role = Role.Tank, Choice = 1,
-                Name = "Leap Slam", Cooldown = 9f, Desc = "Leap to your cursor untouchable, then slam and stun.",
-                Capstone = "The landing also erases enemy bullets within 160 px.",
-                Bot = b => b.HaveTarget && b.TargetD > 140f && b.TargetD < 340f || b.BotDanger > 2.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.CavalryCall, Kit = Kit.Knight, Role = Role.Tank, Choice = 2,
-                Name = "Cavalry Call", Cooldown = 18f, Desc = "Two lancers charge across the map, shoving and slowing enemies.",
-                Capstone = "Two more lancers ride outside the first pair, and the guard lasts 5 s.",
-                Bot = b => b.HaveTarget && b.TargetD < 700f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SiegeBell, Kit = Kit.Knight, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SiegeBell.cs)
-                Name = "Siege Bell", Cooldown = BellCooldown, Desc = "Ring a ghostly bell three times; the last toll's shockwave stuns enemies around it.",
-                Capstone = "The stun lasts 3.5 s and the shockwave erases enemy bullets.",
-                Bot = b => b.NearEnemies >= 4 && b.TargetD < 220f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Consecrate, Kit = Kit.Knight, Role = Role.Healer, Choice = 0,
-                Name = "Consecrate", Cooldown = 14f, Desc = "Throw a Holy Cross that heals and speeds allies and hurts enemies.",
-                Capstone = "Two more crosses fly out at 22 degrees either side (each target is hit once).",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.GuardiansOath, Kit = Kit.Knight, Role = Role.Healer, Choice = 1,
-                Name = "Guardian's Oath", Cooldown = 15f, Desc = "Haul an ally to safety and protect everyone in a ward of light.",
-                Capstone = "Charges up to 800 px. The ward is wider, follows you, and stands a downed ally back up at 25% health.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.LayOnHands, Kit = Kit.Knight, Role = Role.Healer, Choice = 2,
-                Name = "Lay on Hands", Cooldown = 18f, Desc = "Heal the most hurt ally, or revive a downed one.",
-                Capstone = "Also heals everyone else near them for half as much.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SanctumGlass, Kit = Kit.Knight, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SanctumGlass.cs)
-                Name = "Sanctum Glass", Cooldown = 16f, Desc = "Raise a pane of stained glass ahead that turns enemy shots passing through into healing.",
-                Capstone = "The pane is 40% wider and its motes heal 50% more.",
-                Bot = b => b.Danger || b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BladedDive, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Instant = true,  // Bladed Dive (BladedDive.cs) so the numbers stay put
-                Name = "Bladed Dive", Cooldown = 10f, Desc = "Rush forward untouchable with a spinning blade; a kill resets the cooldown.",
-                Capstone = "Each kill heals you 5% of your health.",
-                Bot = b => b.HaveTarget && b.TargetD < 260f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Gauntlet, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Instant = true,  // The Gauntlet (Gauntlet.cs); the id is Lunge's
-                Name = "The Gauntlet", Cooldown = 9f, Desc = "Challenge an enemy and charge it; kill it in time to reset the cooldown.",
-                Capstone = "The Challenge lasts 8 s, and the charge's impact stuns for 1 s.",
-                Bot = b => b.HaveTarget && b.TargetD > 90f && b.TargetD < 380f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.CaltropRun, Kit = Kit.Knight, Role = Role.Dps, Choice = 2,  // Caltrop Run (CaltropRun.cs; took Caught Steel's place and number)
-                Name = "Caltrop Run", Cooldown = CaltropCooldown, Desc = "Sprint and scatter caltrops behind you that cut, bleed and slow enemies.",
-                Capstone = "Caltrops last 9 s and each catches 3 enemies.",
-                Bot = b => b.HaveTarget && b.TargetD < 300f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.CannonCall, Kit = Kit.Knight, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (CannonCall.cs)
-                Name = "Cannon Call", Cooldown = 12f, Desc = "Flare a spot and a cannonball slams into it, blasting and stunning the pack; 3 kills give back half the cooldown.",
-                Capstone = "Two smaller balls land either side of the mark along your aim.",
-                Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 420f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.LastStand, Kit = Kit.Knight, Role = Role.Tank, Choice = AbilityDef.Ult,
-                Name = "Last Stand", Cooldown = 70f, Desc = "Plant yourself behind a wall of steel plates that blocks every bullet in front.",
-                Capstone = "You take 5% of the damage instead of 10%.",
-                Bot = b => b.Danger || b.AllyDown && b.DownedD < 70f,  // planted over a downed ally, the reviver stands in the lee
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.HallowedBlade, Kit = Kit.Knight, Role = Role.Healer, Choice = AbilityDef.Ult,
-                Name = "Hallowed Blade", Cooldown = 80f, Desc = "A giant holy sword lands, healing allies and burning enemies for a while.",
-                Capstone = "Three swords fall: one at your cursor and one either side.",
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Drawbridge, Kit = Kit.Knight, Role = Role.Tank, Choice = AbilityDef.Ult, UltKey = 2,  // the Drawbridge (Drawbridge.cs): key 2 of the Tank Knight's Ultimate row
-                Name = "Drawbridge", Cooldown = 75f, Desc = "A drawbridge crushes the lane ahead, then blocks enemies and shots.",
-                Capstone = "The bridge stands for 8 s.",
-                Bot = b => b.HaveTarget && b.TargetD < 450f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.WarhornVolley, Kit = Kit.Knight, Role = Role.Dps, Choice = AbilityDef.Ult,  // the DPS Knight's default ultimate (WarhornVolley.cs)
-                Name = "Warhorn Volley", Cooldown = 70f,
-                Desc = "A volley of fire arrows sweeps the field, burning and pinning enemies.",
-                Capstone = "The volley is 40% wider and the fire burns for 8 s.",
-                Bot = b => b.HaveTarget && b.TargetD < 900f,
-            },
+            ShieldWallDef(),
+            LeapSlamDef(),
+            CavalryCallDef(),
+            SiegeBellDef(),
+            ConsecrateDef(),
+            GuardiansOathDef(),
+            LayOnHandsDef(),
+            SanctumGlassDef(),
+            BladedDiveDef(),
+            GauntletDef(),
+            CaltropRunDef(),
+            CannonCallDef(),
+            LastStandDef(),
+            HallowedBladeDef(),
+            DrawbridgeDef(),
+            WarhornVolleyDef(),
         };
 
         /// Knight abilities and ultimates. Returns false if `id` isn't one.
         bool KnightAbility(Player p, AbilityId id, V2 target)
         {
-            var s = p.Stats;
             bool cap = castMastered;
             float pw = castPower;
             switch (id)
             {
                 case AbilityId.ShieldWall:
-                    p.WallPlateMax = WallCapacity * s.WallCapMult * pw / Player.WallPlates;
-                    for (int k = 0; k < Player.WallPlates; k++)
-                    {
-                        p.WallPlateHp[k] = p.WallPlateMax;
-                        p.WallPlate[k] = 255;
-                    }
-                    p.WallReflect = cap;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.75f, 0.85f, 1f), 50f, 0.35f, Sfx.ShieldWallRaise);
+                    CastShieldWall(p, cap, pw);  // ShieldWall.cs
                     return true;
                 case AbilityId.LeapSlam:
-                    // The player's own game moves them (LocalControl); the slam lands where they come down.
-                    p.InvulnT = Math.Max(p.InvulnT, LeapTime + 0.1f);
-                    slams.Add(new Slam { Owner = p.Id, Pos = target, T = LeapTime, Power = pw, Mastered = cap,
-                        Radius = SlamRadius * s.SlamRadiusMult, Stun = 1f + s.SlamStunBonus });
-                    // The Bulwark look (Game/LeapSlamLook.cs) covers the whole leap, landing and stun from this one effect.
-                    BroadcastFx(FxKind.LeapSlam, p.Pos, target, LeapBoomColor.WithAlpha(cap ? 1f : 0.5f), p.Id * 1000f + SlamRadius * s.SlamRadiusMult, LeapTime + LeapFxTail + 1f + s.SlamStunBonus, Sfx.LeapSlamJump);
+                    CastLeapSlam(p, target, cap, pw);  // LeapSlam.cs
                     return true;
                 case AbilityId.CavalryCall:
                     CastCavalryCall(p, target, cap, pw);  // CavalryCall.cs
@@ -852,39 +739,14 @@ namespace Arena
                     return true;
                 case AbilityId.Consecrate:
                 {
-                    CastHolyCross(p, target, cap, pw);  // HolyCross.cs
+                    CastHolyCross(p, target, cap, pw);  // Consecrate.cs
                     return true;
                 }
                 case AbilityId.GuardiansOath:
                     return OathCast(p, target, cap);  // GuardiansOath.cs
                 case AbilityId.LayOnHands:
-                {
-                    float range = 300f * (1f + 0.5f * (s.LayMult - 1f));
-                    Player best = null;
-                    foreach (var q in Players.Values)
-                    {
-                        if (q.Pos.FartherThan(p.Pos, range))
-                            continue;
-                        if (best == null || q.Downed && !best.Downed || q.Downed == best.Downed && q.Hp / q.MaxHp < best.Hp / best.MaxHp)
-                            best = q;
-                    }
-                    if (best != null)
-                    {
-                        if (best.Downed)
-                            RevivePlayer(best, 0.5f, p);
-                        else
-                            Heal(best, 70f * s.LayMult, p);
-                        castHits++;
-                        if (best != p)
-                            BroadcastFx(FxKind.Link, p.Pos, best.Pos, new Rgba(1f, 0.95f, 0.6f), 0f, 0.5f, Sfx.None);
-                        BroadcastFx(FxKind.Ring, best.Pos, new Rgba(1f, 0.95f, 0.6f), 70f, 0.5f, Sfx.LayOnHands);
-                        if (cap)
-                            foreach (var q in Players.Values)
-                                if (q != best && !q.Downed && q.Pos.CloserThan(best.Pos, 200f))
-                                    Heal(q, 35f * s.LayMult, p);
-                    }
+                    CastLayOnHands(p, cap);  // LayOnHands.cs
                     return true;
-                }
                 case AbilityId.SanctumGlass:
                     CastSanctumGlass(p, cap);  // SanctumGlass.cs
                     return true;
@@ -906,21 +768,8 @@ namespace Arena
                     PlantStand(p, cap);  // LastStand.cs
                     return true;
                 case AbilityId.HallowedBlade:
-                {
-                    var spots = new List<V2> { target };
-                    if (cap)
-                    {
-                        V2 side = (target - p.Pos).Normalized().Orthogonal();
-                        if (side.IsZero)
-                            side = new V2(1f, 0f);
-                        spots.Add(ClampToArena(target + side * 220f, 10f));
-                        spots.Add(ClampToArena(target - side * 220f, 10f));
-                    }
-                    foreach (var at in spots)
-                        AddZone(ZoneKind.HallowedBladeFall, p, at, 200f, 0.6f).Consecrates = true;
-                    Sounds.Add(Sfx.HallowedBladeCall);
+                    CastHallowedBlade(p, target, cap);  // HallowedBlade.cs
                     return true;
-                }
                 case AbilityId.Drawbridge:
                     CastDrawbridge(p, target, cap);  // Drawbridge.cs (the Tank Knight's key 2)
                     return true;
@@ -950,16 +799,6 @@ namespace Arena
 
         // --- Timed effects ---------------------------------------------------------------
 
-        class Slam
-        {
-            public int Owner;
-            public V2 Pos;
-            public float T, Power, Radius, Stun;
-            public bool Mastered;
-        }
-
-        readonly List<Slam> slams = new List<Slam>();
-
         /// Host, every tick: Knight buffs run down, the DPS Knight's abilities run, Leap Slams land.
         void TickKnights(float dt)
         {
@@ -974,65 +813,14 @@ namespace Arena
                 p.BossContactT = Math.Max(0f, p.BossContactT - dt);
                 p.MeleeGraceT = Math.Max(0f, p.MeleeGraceT - dt);
                 TickStand(p, dt);  // LastStand.cs
-                TickStdShield(p, dt);  // the Aegis Standard's shield (KnightBanners.cs)
+                TickStdShield(p, dt);  // the Aegis Standard's shield (AegisStandard.cs)
                 if (p.Downed)
                 {
                     Array.Clear(p.WallPlate, 0, Player.WallPlates);
                     p.UnbreakT = 0f;
                 }
             }
-            for (int i = slams.Count - 1; i >= 0; i--)
-            {
-                var sl = slams[i];
-                sl.T -= dt;
-                if (sl.T > 0f)
-                    continue;
-                slams.RemoveAt(i);
-                Player p;
-                if (!Players.TryGetValue(sl.Owner, out p) || p.Downed)
-                    continue;  // (downed mid-leap: no landing)
-                foreach (var e in FoesInCircle(sl.Pos, sl.Radius, by: p.Id))
-                {
-                    HurtEnemy(e, SlamDamage * p.Stats.DmgMult * sl.Power, p.Id);
-                    if (!e.Def.IsBoss)
-                    {
-                        Hold(e, sl.Stun);
-                    }
-                }
-                if (sl.Mastered)
-                    EraseEnemyBullets(sl.Pos, 160f);
-                BroadcastFx(FxKind.Boom, sl.Pos, LeapBoomColor, sl.Radius, 0.4f, Sfx.LeapSlamLand);
-            }
-        }
-
-        /// Does a raised Shield Wall cover this point (in front of the knight)? `plate` is the one it would hit; a
-        /// broken plate leaves a gap, so only a plate that is still standing covers.
-        bool WallCovers(Player p, V2 pos, float radius, out int plate)
-        {
-            plate = -1;
-            V2 d = pos - p.Pos;
-            float reach = p.Def.BodyR + 34f + radius;
-            if (d.LengthSq > reach * reach)
-                return false;
-            float half = WallHalfArc * p.Stats.WallArcMult;
-            float off = MathX.WrapPi(d.Angle - p.Aim);  // -pi..pi, signed
-            if (Math.Abs(off) >= half)
-                return false;
-            plate = Math.Min(Player.WallPlates - 1, (int)((off + half) / (2f * half) * Player.WallPlates));
-            return p.WallPlate[plate] > 0;
-        }
-
-        /// A blocked shot wears its plate down; at zero the plate breaks and the wall has a hole there.
-        void WearWall(Player p, int plate, float wear, V2 at)
-        {
-            p.WallPlateHp[plate] -= wear;
-            if (p.WallPlateHp[plate] <= 0f)
-            {
-                p.WallPlate[plate] = 0;
-                BroadcastFx(FxKind.Boom, at, new Rgba(0.75f, 0.85f, 1f), 26f, 0.3f, Sfx.ShieldWallBreak);
-            }
-            else
-                p.WallPlate[plate] = (byte)Math.Max(1, (int)Math.Ceiling(255f * p.WallPlateHp[plate] / p.WallPlateMax));
+            TickSlams(dt);  // LeapSlam.cs
         }
 
         // --- Network: the player's Knight fields (SyncPlayer) ---

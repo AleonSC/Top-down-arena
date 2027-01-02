@@ -20,19 +20,7 @@ namespace Arena
         public const float KatanaIdleReset = 1f;    // the combo starts over after this long without a move
         public const float KatanaExtraMult = 0.6f;  // +1: Engetsu and the dash strike once more at this; also +2 caltrops and a 25% wider Burst
         public const float KatanaSlashHold = 0.012f, KatanaDashHold = 0.02f, KatanaMoonHold = 0.045f, KatanaHoldPer = 0.005f;  // your own hits' hit-pause: the picture holds this long; Engetsu's and the dash's this much more per extra enemy (up to 3 more)
-        const float StepRange = 450f, StepDamage = 80f;
-        public const float ShadowStepFxTime = 1f;
-        V2? StepFrom;  // where the caster stood when they pressed Shadow Step (set around HostAbility; null: use their position)
-        const float CloneWallTime = 7f, CloneBurst = 60f, CloneBurstRadius = 110f;
-        const int ThousandClonesCount = 12, ThousandClonesCapstone = 20;
-        const float CloneSpacing = 140f, CloneNinjaGap = 90f, CloneEdge = 60f;
-        const float SmokeRadius = 140f, SmokeTime = 5f, SmokeCut = 0.3f, SmokeBulletSpeed = 0.5f;
-        const float SubShield = 60f, SubShieldTime = 6f, WardRadius = 140f, WardTime = 8f;
-        const float VanishTime = 3f, AmbushGrace = 1f, FanDamage = 18f, KunaiBonus = 0.5f;
-        public const float OrbitTime = 4f, BladeOrbitR = 60f, OrbitTurns = 2.2f, OrbitSpin = 0.25f, OrbitCutGap = 0.5f, OrbitBladeR = 8f;  // Blade Fan: how long the kunai circle you, how far out, turns a second, how long they take to spiral out, the gap between cuts on one enemy, a kunai's reach
-        const float BlossomWindEvery = 1.2f;
-        const float BlossomTime = 5f, BlossomHeal = 20f, BlossomClear = 100f, LotusRange = 350f, LotusDamage = 100f, LotusStagger = 0.11f, LotusStaggerCap = 0.07f, LotusStain = 2.2f;
-        public static readonly Rgba LotusCrimson = new Rgba(1f, 0.18f, 0.42f);
+        const float KunaiBonus = 0.5f;  // a kunai hits an enemy that isn't after you this much harder
 
         // --- Weapons ------------------------------------------------------------------
 
@@ -98,76 +86,6 @@ namespace Arena
             }
             return m;
         }
-
-        // --- Blade Fan: the orbit ---------------------------------------------------------
-
-        /// Where the i-th of a player's orbiting kunai is `el` seconds after the cast (the host, and every screen from the replicated timer).
-        public static V2 OrbitBladeAt(Player p, int i, float el)
-        {
-            float rad = BladeOrbitR * MathX.Clamp01(el / OrbitSpin);  // they spiral out from the body
-            return p.Pos + V2.FromAngle(MathX.Tau * (i / (float)Math.Max(1, p.OrbitN) + OrbitTurns * el)) * rad;
-        }
-
-        public static V2 OrbitBlade(Player p, int i) => OrbitBladeAt(p, i, OrbitTime - p.OrbitT);
-
-        /// Host, every tick: the circling kunai cut what they touch and erase enemy bullets they meet.
-        void TickOrbit(Player p, float dt)
-        {
-            if (p.OrbitT <= 0f)
-                return;
-            if (p.Downed)
-            {
-                p.OrbitT = 0f;
-                p.OrbitN = 0;
-                return;
-            }
-            p.OrbitT -= dt;
-            if (p.OrbitT <= 0f)
-            {
-                ReleaseOrbit(p);
-                return;
-            }
-            p.OrbitClock += dt;
-            for (int i = 0; i < p.OrbitN; i++)
-            {
-                V2 b = OrbitBlade(p, i);
-                EraseEnemyBullets(b, OrbitBladeR + 6f);
-                foreach (var e in FoesInCircle(b, OrbitBladeR, by: p.Id))
-                {
-                    float last;
-                    if ((p.OrbitCut.TryGetValue(e.Id, out last) && p.OrbitClock - last < OrbitCutGap))
-                        continue;
-                    p.OrbitCut[e.Id] = p.OrbitClock;
-                    float dmg = FanDamage * p.Stats.DmgMult * NinjaHitMult(p.Id, Defs.KunaiShot, e);
-                    HurtEnemy(e, dmg, p.Id);
-                    ModHit(e, p.Id, dmg, Defs.KunaiShot, (e.Pos - p.Pos).Normalized());
-                }
-            }
-        }
-
-        /// Host: the orbit ends (time ran out, or Blade Fan was pressed again) and the kunai fly out from where they are, the old Blade Fan's ring.
-        void ReleaseOrbit(Player p)
-        {
-            int n = p.OrbitN;
-            float el = OrbitTime - Math.Max(0f, p.OrbitT);
-            p.OrbitT = 0f;
-            p.OrbitN = 0;
-            if (n <= 0)
-                return;
-            shotSfx = Sfx.None;  // (the volley's one NinjaFanBurst below)
-            for (int i = 0; i < n; i++)
-            {
-                V2 from = OrbitBladeAt(p, i, el), d = (from - p.Pos).Normalized();
-                if (d.IsZero)
-                    d = V2.FromAngle(MathX.Tau * i / n);
-                SpawnBullet(Defs.KunaiShot, from, d * 600f, 0f, 0.7f, FanDamage * p.Stats.DmgMult, p.Id).Pierce += 1;
-            }
-            shotSfx = null;
-            Sounds.Add(Sfx.NinjaFanBurst);
-        }
-
-        /// True if this slot is a Blade Fan that is circling you now: pressing it throws the kunai instead of casting again.
-        public bool OrbitRelease(Player p, int slot) => p.Slots[slot].Id == AbilityId.BladeFan && p.OrbitT > 0f;
 
         // --- Abilities ------------------------------------------------------------------
 
@@ -290,113 +208,24 @@ namespace Arena
                 Apply = s => { s.TtDanceMore += 2; s.TtHealMult += 0.5f; } },
         };
 
-        /// The Ninja's abilities and ultimates. (Upgrades.Abilities gathers every class's list.)
+        /// The Ninja's abilities and ultimates. Each one's entry is in its ability's own file, with its numbers and code. (Upgrades.Abilities gathers every class's list.)
         internal static readonly AbilityDef[] NinjaAbilities =
         {
-            new AbilityDef
-            {
-                Id = AbilityId.ShadowClone, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0,
-                Name = "Shadow Clone", Cooldown = 14f, Desc = "A wall of clones that every enemy attacks.",
-                Capstone = "Every clone has double the health.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SmokeBomb, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1,
-                Name = "Smoke Bomb", Cooldown = 14f, Desc = "A smoke cloud that slows enemy bullets and shields allies.",
-                Capstone = "Enemies inside the smoke are also slowed by 40%.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.CeremonialArmor, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2,
-                Name = "Ceremonial Armor", Cooldown = 2.5f, Desc = "Armour plates circle you, blocking bullets and shoving enemies.",
-                Capstone = "A plate that breaks bursts for 30 damage to enemies within 60 px.",
-                Bot = b => b.Me.PlateN < Game.CerePlateMax,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BambooGrove, Kit = Kit.Ninja, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (BambooGrove.cs)
-                Name = "Bamboo Grove", Cooldown = BgCooldown, Desc = "Bamboo bursts from the ground around you, stunning enemies, then bleeding them.",
-                Capstone = "The bamboo fence lasts 6 s.",
-                Bot = b => b.NearEnemies >= 3 && b.TargetD < BgRadius,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.HealingDash, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0,
-                Name = "Healing Dash", Cooldown = 15f, Desc = "Sprint, leaving footprints that heal you and allies.",
-                Capstone = "The sprint lasts 4.5 s.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Substitution, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1,
-                Name = "Substitution", Cooldown = 12f, Desc = "Swap places with an ally and shield them.",
-                Capstone = "You and your ally are both invulnerable for 1 s after the swap.",
-                Bot = b => b.AllyDown || b.AllyHurt && b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SpiritWard, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2,
-                Name = "Spirit Ward", Cooldown = 18f, Desc = "Plant a talisman that absorbs damage for allies, then heals them.",
-                Capstone = "The ward follows you.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ChakraReserves, Kit = Kit.Ninja, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ChakraReserves.cs)
-                Name = "Chakra Reserves", Cooldown = CrCooldown, Desc = "Pour chakra into an ally: it heals them, speeds up their moving and attacks, and refreshes their cooldowns.",
-                Capstone = "A second thread reaches the next ally: half the heal and the full Surge.",
-                Bot = b => b.AllyHurt || b.AllyDown,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ShadowStep, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, CapstoneCharge = true,
-                Name = "Shadow Step", Cooldown = 7f, Desc = "Teleport behind an enemy and strike it hard.",
-                Capstone = "+1 charge.",
-                Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 440f || b.BotDanger > 2.5f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.Vanish, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1,
-                Name = "Vanish", Cooldown = 16f, Desc = "Enemies lose track of you and your next hit deals double.",
-                Capstone = "Erases enemy bullets around you when you vanish.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BladeFan, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2,
-                Name = "Blade Fan", Cooldown = 12f, Desc = "Spinning kunai cut enemies around you, then fly out in a ring.",
-                Capstone = "Throws twice as many kunai.",
-                Bot = b => b.Danger || b.HaveTarget && b.TargetD < 260f,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.SenbonSeekers, Kit = Kit.Ninja, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SenbonSeekers.cs)
-                Name = "Senbon Seekers", Cooldown = SbCooldown, Desc = "Three poisoned needles circle you and fly at enemies that come close. Stacks to 9.",
-                Capstone = "Holds up to 12 needles.",
-                Bot = b => !SbFull(b.Me),
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.ThousandClones, Kit = Kit.Ninja, Role = Role.Tank, Choice = AbilityDef.Ult,
-                Name = "Thousand Clones", Cooldown = 70f, Desc = "Twelve clones appear all over the map and draw every enemy.",
-                Capstone = "Twenty clones.",
-                Bot = b => b.Danger,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.BlossomStorm, Kit = Kit.Ninja, Role = Role.Healer, Choice = AbilityDef.Ult,
-                Name = "Blossom Storm", Cooldown = 80f, Desc = "Petals heal the whole party and erase enemy bullets.",
-                Capstone = "Lasts 8 s.",
-                Bot = b => b.AllyHurt,
-            },
-            new AbilityDef
-            {
-                Id = AbilityId.DeathLotus, Kit = Kit.Ninja, Role = Role.Dps, Choice = AbilityDef.Ult,
-                Name = "Death Lotus", Cooldown = 65f, Desc = "A flurry of cuts on up to 8 enemies near your cursor.",
-                Capstone = "Strikes up to 14 enemies.",
-            },
+            ShadowCloneDef(),
+            SmokeBombDef(),
+            CeremonialArmorDef(),
+            BambooGroveDef(),
+            HealingDashDef(),
+            SubstitutionDef(),
+            SpiritWardDef(),
+            ChakraReservesDef(),
+            ShadowStepDef(),
+            VanishDef(),
+            BladeFanDef(),
+            SenbonSeekersDef(),
+            ThousandClonesDef(),
+            BlossomStormDef(),
+            DeathLotusDef(),
         };
 
         /// Ninja abilities and ultimates. Returns false if `id` isn't one.
@@ -408,20 +237,11 @@ namespace Arena
             switch (id)
             {
                 case AbilityId.ShadowClone:
-                {
-                    SpawnCloneWall(p, CloneWallTime + s.CloneBonusTime, pw * s.CloneHpMult * (cap ? 2f : 1f));  // CloneWall.cs
-                    BroadcastSound(Sfx.ShadowCloneSeal);
+                    CastShadowClone(p, cap, pw);  // ShadowClone.cs
                     return true;
-                }
                 case AbilityId.SmokeBomb:
-                {
-                    var z = AddZone(ZoneKind.SmokeBomb, p, p.Pos, SmokeRadius * s.SmokeRadiusMult, SmokeTime + s.SmokeBonusTime);
-                    z.DamageCut = SmokeCut;
-                    if (cap)
-                        z.ExtraSlow = 0.4f;
-                    BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, z.Radius, 0.4f, Sfx.SmokeBombPop);
+                    CastSmokeBomb(p, cap);  // SmokeBomb.cs
                     return true;
-                }
                 case AbilityId.CeremonialArmor:  // Ceremonial Armor (CeremonialArmor.cs)
                     SummonCerePlate(p, pw, cap);
                     return true;
@@ -432,171 +252,39 @@ namespace Arena
                     CastSenbon(p, pw, cap);
                     return true;
                 case AbilityId.HealingDash:
-                {
-                    p.DashT = cap ? HealDashTimeMastered : HealDashTime;
-                    p.DashHeal = s.MistHealMult * pw;
-                    p.DashRadius = FootprintRadius * s.MistRadiusMult;
-                    p.DashLast = p.Pos;
-                    DropFootprint(p, p.Aim);
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.HealingFootprint).Color, 80f, 0.45f, Sfx.HealingDashMist);
+                    CastHealingDash(p, cap, pw);  // HealingDash.cs
                     return true;
-                }
                 case AbilityId.Substitution:
-                    Substitute(p, target, SubShield * s.SubShieldMult * pw, SubShieldTime + s.SubBonusTime, cap);
+                    Substitute(p, target, SubShield * s.SubShieldMult * pw, SubShieldTime + s.SubBonusTime, cap);  // Substitution.cs
                     return true;
                 case AbilityId.ChakraReserves:  // Chakra Reserves (ChakraReserves.cs)
                     CastChakraReserves(p, target, pw, cap);
                     return true;
                 case AbilityId.SpiritWard:
-                {
-                    var z = AddZone(ZoneKind.SpiritWard, p, ClampToArena(target, 10f), WardRadius * s.WardRadiusMult, WardTime + s.WardBonusTime);
-                    z.Follow = cap;
-                    if (cap)
-                        z.Pos = p.Pos;
-                    z.Soak = z.SoakMax = WardSoakMax * pw;
-                    BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.45f, Sfx.SpiritWardSeal);
+                    CastSpiritWard(p, target, cap, pw);  // SpiritWard.cs
                     return true;
-                }
                 case AbilityId.ShadowStep:
-                {
-                    // The player's own game moved them behind the enemy (LocalControl); strike whoever is right there.
-                    Enemy best = null;
-                    foreach (var e in AllFoes(by: p.Id))
-                        if (e.SpawnT <= 0f && e.Pos.CloserThan(target, e.Radius + p.Def.BodyR + 60f) && (best == null || e.Pos.DistanceSq(target) < best.Pos.DistanceSq(target)))
-                            best = e;
-                    if (best != null)
-                    {
-                        float dmg = StepDamage * s.DmgMult * s.StepDmgMult * NinjaHitMult(p.Id, Defs.KnightSlash, best);
-                        HurtEnemy(best, dmg, p.Id);
-                        ModHit(best, p.Id, dmg, Defs.KnightSlash, (best.Pos - target).Normalized());
-                        BroadcastFx(FxKind.Slash, target, best.Pos + (best.Pos - target).Normalized() * best.Radius, new Rgba(0.75f, 0.6f, 1f), 0.12f, 0.2f, Sfx.NinjaStepStrike);
-                    }
-                    // The smoke look (Game/ShadowStepLook.cs) starts where they stood; the plain ring and slash above stay for Visual effects off.
-                    BroadcastFx(FxKind.ShadowStep, StepFrom ?? p.Pos, target, new Rgba(0.72f, 0.58f, 1f), p.Id * 1000f + (best != null ? best.Radius : 0f), ShadowStepFxTime, Sfx.NinjaStepCast);
+                    CastShadowStep(p, target);  // ShadowStep.cs
                     return true;
-                }
                 case AbilityId.Vanish:
-                    p.VanishT = VanishTime + s.VanishBonusTime;
-                    p.AmbushT = p.VanishT + AmbushGrace;
-                    p.VanishFrom = p.Pos;
-                    foreach (var e in Enemies.Values)
-                        if (e.TargetId == p.Id)
-                            e.RetargetT = 0f;  // they look for someone else
-                    if (cap)
-                        EraseEnemyBullets(p.Pos, 160f);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.45f, 0.4f, 0.65f), 45f, 0.35f, Sfx.NinjaVanish);
+                    CastVanish(p, cap);  // Vanish.cs
                     return true;
                 case AbilityId.BladeFan:
-                {
-                    p.OrbitN = (12 + s.FanExtraKunai) * (cap ? 2 : 1);
-                    p.OrbitT = OrbitTime;
-                    p.OrbitClock = 0f;
-                    p.OrbitCut.Clear();
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.75f, 0.65f, 1f), BladeOrbitR + 10f, 0.3f, Sfx.NinjaFanOpen);
+                    CastBladeFan(p, cap);  // BladeFan.cs
                     return true;
-                }
 
                 // Ultimates
                 case AbilityId.ThousandClones:
-                {
-                    int n = cap ? ThousandClonesCapstone : ThousandClonesCount;
-                    foreach (var spot in CloneSpots(p, n))
-                        SpawnClone(p, spot, -1f, s.DmgMult);  // life -1: no timer, they last until killed or the round ends
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ShadowClone).Color, 90f, 0.5f, Sfx.ThousandClonesCast);
+                    CastThousandClones(p, cap);  // ThousandClones.cs
                     return true;
-                }
                 case AbilityId.BlossomStorm:
-                    p.UltT = cap ? 8f : BlossomTime;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.7f, 0.85f), 160f, 0.6f, Sfx.BlossomStormCast);
+                    CastBlossomStorm(p, cap);  // BlossomStorm.cs
                     return true;
                 case AbilityId.DeathLotus:
-                {
-                    var marks = new List<Enemy>();
-                    foreach (var e in AllFoes(by: p.Id))
-                        if (e.SpawnT <= 0f && e.Pos.CloserThan(target, LotusRange))
-                            marks.Add(e);
-                    marks.Sort((a, b) => a.Pos.DistanceSq(target).CompareTo(b.Pos.DistanceSq(target)));
-                    int most = cap ? 14 : 8;
-                    if (marks.Count > most)
-                        marks.RemoveRange(most, marks.Count - most);
-                    float gap = cap ? LotusStaggerCap : LotusStagger;  // the cuts show one after another; the damage lands now
-                    BroadcastFx(FxKind.DeathLotus, p.Pos, new V2(-1f, p.Id), LotusCrimson, marks.Count, marks.Count * gap + 1.5f, Sfx.NinjaLotusCast);
-                    for (int i = 0; i < marks.Count; i++)
-                    {
-                        var e = marks[i];
-                        float dmg = LotusDamage * s.DmgMult;
-                        HurtEnemy(e, dmg, p.Id);
-                        ModHit(e, p.Id, dmg, Defs.KnightSlash, (e.Pos - p.Pos).Normalized());
-                        BroadcastFx(FxKind.DeathLotus, e.Pos, new V2(i * gap, p.Id), LotusCrimson, e.Radius, i * gap + LotusStain, Sfx.None);
-                    }
-                    p.InvulnT = Math.Max(p.InvulnT, 1f);
+                    CastDeathLotus(p, target, cap);  // DeathLotus.cs
                     return true;
-                }
             }
             return false;
-        }
-
-        /// Thousand Clones: n spots spread over the whole arena, kept apart from each other (the gap relaxes if the map
-        /// is crowded) and off the walls and pillars.
-        List<V2> CloneSpots(Player p, int n)
-        {
-            var spots = new List<V2>();
-            for (int tries = 0; spots.Count < n && tries < 4000; tries++)
-            {
-                var c = PushOutOfSolids(new V2(Rand(ArenaMin.X + CloneEdge, ArenaMax.X - CloneEdge), Rand(ArenaMin.Y + CloneEdge, ArenaMax.Y - CloneEdge)), 20f);
-                if (RoomsOn && !CurrentWorld.Areas[CurrentWorld.AreaAt(c)].Contains(c))
-                    continue;  // (the Expanding map has gaps between its rooms)
-                float gap = CloneSpacing - Math.Min(60f, tries / 60f);
-                if (c.CloserThan(p.Pos, CloneNinjaGap))
-                    continue;
-                bool ok = true;
-                foreach (var o in spots)
-                    if (o.CloserThan(c, gap)) { ok = false; break; }
-                if (ok)
-                    spots.Add(c);
-            }
-            while (spots.Count < n)  // (a map too crowded to space them out: ring the rest around the Ninja)
-                spots.Add(ClampToArena(p.Pos + RandDir() * 100f, 10f));
-            return spots;
-        }
-
-        /// A Shadow Clone: enemies go for it. It soaks bullets, bursts when killed, and (life < 0) never times out
-        /// (burst = damage multiplier).
-        void SpawnClone(Player p, V2 pos, float life, float burst)
-        {
-            var m = SpawnMinion(MinionKind.ShadowClone, p, pos, life);
-            m.Duration = Math.Max(0f, life);
-            m.Power = burst;
-            m.Aim = p.Aim;
-        }
-
-        /// Substitution: swap places with the ally nearest the cursor and shield them (alone: slip toward the
-        /// cursor and shield yourself). Each player's own game moves them, so the host tells them where to go.
-        void Substitute(Player p, V2 target, float shield, float time, bool mastered)
-        {
-            Player ally = null;
-            foreach (var q in Players.Values)
-                if (q.Id != p.Id && !q.Downed && (ally == null || q.Pos.DistanceSq(target) < ally.Pos.DistanceSq(target)))
-                    ally = q;
-            V2 mine = p.Pos;
-            var guard = ally ?? p;
-            if (ally != null)
-            {
-                MovePlayer(p, ally.Pos);
-                MovePlayer(ally, mine);
-            }
-            else
-                MovePlayer(p, ClampToArena(p.Pos + (target - p.Pos).LimitLength(BlinkRange), p.Def.BodyR));
-            guard.ShieldHp = Math.Max(guard.ShieldHp, shield);
-            guard.ShieldT = time;
-            if (mastered)
-            {
-                p.InvulnT = Math.Max(p.InvulnT, 1f);
-                guard.InvulnT = Math.Max(guard.InvulnT, 1f);
-            }
-            castHits++;
-            BroadcastFx(FxKind.Ring, mine, new Rgba(0.55f, 1f, 0.8f), 35f, 0.35f, Sfx.SubstitutionLog);
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.55f, 1f, 0.8f), 35f, 0.35f, Sfx.None);
         }
 
         /// Host: move a player. Players move themselves, so their own game is told (the host's player directly).
@@ -608,21 +296,6 @@ namespace Arena
             w.Write(q.Id);
             w.Write(pos);
             session.Broadcast(Proto.End(w));
-        }
-
-        /// Shadow Step (your own game, as you press it): just behind the enemy nearest your cursor, if one is in
-        /// reach; otherwise a short step toward the cursor.
-        V2 ShadowStepLanding(Player me, V2 aimAt)
-        {
-            float range = StepRange * me.Stats.StepRangeMult;
-            Enemy best = null;
-            foreach (var e in Enemies.Values)
-                if (!IsSpawning(e) && e.Pos.WithinReach(me.Pos, range + e.Radius) && (best == null || e.Pos.DistanceSq(aimAt) < best.Pos.DistanceSq(aimAt)))
-                    best = e;
-            if (best == null)
-                return TeleportLanding(me.Pos, me.Pos + (aimAt - me.Pos).LimitLength(BlinkRange), me.Def.BodyR);
-            V2 away = (best.Pos - me.Pos).IsZero ? V2.FromAngle(me.Aim) : (best.Pos - me.Pos).Normalized();
-            return TeleportLanding(me.Pos, best.Pos + away * (best.Radius + me.Def.BodyR + 8f), me.Def.BodyR);
         }
 
         /// Where a teleport (Shadow Step, Blink) really lands: on the floor, never in a wall, pillar or crate (whose
@@ -646,7 +319,6 @@ namespace Arena
         // --- Enemies and bullets --------------------------------------------------------
 
         readonly List<Minion> clones = new List<Minion>();
-        readonly List<Zone> smokes = new List<Zone>();
 
         /// Where an enemy aims: at the nearest Shadow Clone if there is one, and at the spot it last saw you if
         /// you've vanished.
@@ -661,17 +333,6 @@ namespace Arena
             if (target != null && target.VanishT > 0f)
                 return target.VanishFrom;
             return tpos;
-        }
-
-        /// Enemy bullets inside a Smoke Bomb move at half speed (on every peer, from the replicated zones).
-        float SmokeSpeed(Bullet b)
-        {
-            if (smokes.Count == 0 || !Defs.IsEnemyShot(b.Kind))
-                return 1f;
-            foreach (var z in smokes)
-                if (b.Pos.DistanceSq(z.Pos) < z.Radius * z.Radius)
-                    return SmokeBulletSpeed;
-            return 1f;
         }
 
         // --- Bo Staff, Twin Blades and the weapon-action key: weapons that move you ---------------------------------------------
@@ -706,7 +367,6 @@ namespace Arena
             p.KunaiMark = ClampToArena(at, p.Def.BodyR);
             p.KunaiMarkT = KunaiMarkTime + p.Stats.KunaiMarkBonus;  // (Shadow Mark: longer)
         }
-
 
         // Local: this machine's player's weapon dashes.
         float twinLocalCd, fumaSwitchLocalCd;
@@ -1306,10 +966,7 @@ namespace Arena
         /// Called by MoveBullets before it moves anything: gather the smoke, and turn chain shuriken around.
         void PrepareNinjaBullets(float dt)
         {
-            smokes.Clear();
-            foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.SmokeBomb)
-                    smokes.Add(z);
+            GatherSmokes();  // SmokeBomb.cs
             TickGreatStars(dt);  // the Great Star under its rider (GreatStar.cs)
             TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (SkipStars.cs)
             TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
@@ -1322,69 +979,6 @@ namespace Arena
 
         /// Host, every tick: Vanish runs down, Ceremonial Armor's plates turn and block, Blossom Storm heals
         /// and clears bullets, and Shadow Clones about to end burst.
-        public const float HealDashTime = 3f, HealDashTimeMastered = 4.5f, FootprintLife = 6f, FootprintStep = 64f, FootprintRadius = 40f, FootprintHeal = 12f;  // Healing Dash: the sprint, how long a footprint lasts, the gap between them, their radius, healing a second
-        public const float HealDashSpeed = 1.7f;  // Healing Dash: how much faster the sprint is
-        public const float WardSoakMax = 150f, WardRepay = 0.25f;           // Spirit Ward: the damage it takes for allies; the share it heals back when it ends
-
-        /// A Healing Dash footprint goes down where the ninja stands, pointing the way it runs (Aim; the side is the zone's id).
-        void DropFootprint(Player p, float heading)
-        {
-            var z = AddZone(ZoneKind.HealingFootprint, p, p.Pos, p.DashRadius, FootprintLife);
-            z.HealMult = p.DashHeal;
-            z.Aim = heading;
-        }
-
-        /// Healing Dash: the sprinting ninja leaves a footprint every FootprintStep px, and whoever stands in any footprint heals
-        /// (once, however many overlap: the best one counts).
-        void TickMists(float dt)
-        {
-            foreach (var p in Players.Values)
-                if (p.DashT > 0f && !p.Downed && p.Pos.FartherOrAt(p.DashLast, FootprintStep))
-                {
-                    V2 d = p.Pos - p.DashLast;
-                    DropFootprint(p, (float)Math.Atan2(d.Y, d.X));
-                    p.DashLast = p.Pos;
-                }
-            foreach (var q in Players.Values)
-            {
-                if (q.Downed)
-                    continue;
-                Zone best = null;
-                foreach (var z in Zones.Values)
-                    if (z.Kind == ZoneKind.HealingFootprint && q.Pos.WithinReach(z.Pos, z.Radius) && (best == null || z.HealMult > best.HealMult))
-                        best = z;
-                if (best != null)
-                    Heal(q, FootprintHeal * best.HealMult * dt, PlayerOrNull(best.Owner));
-            }
-        }
-
-        /// A Spirit Ward near this player takes the damage first, while it lasts; returns what's left.
-        float WardSoak(Player p, float amount)
-        {
-            foreach (var z in Zones.Values)
-            {
-                if (z.Kind != ZoneKind.SpiritWard || z.Soak <= 0f || amount <= 0f || p.Pos.FartherThan(z.Pos, z.Radius))
-                    continue;
-                float take = Math.Min(z.Soak, amount);
-                z.Soak -= take;
-                z.Soaked += take;
-                amount -= take;
-                if (z.Soak <= 0f)
-                    z.T = Math.Min(z.T, 0.001f);  // spent: it breaks
-            }
-            return amount;
-        }
-
-        /// A Spirit Ward ends (broken or run out): a share of what it took heals the allies near it.
-        void WardEnds(Zone z)
-        {
-            float heal = z.Soaked * WardRepay * z.HealMult;
-            if (heal > 0f)
-                foreach (var q in Players.Values)
-                    if (!q.Downed && q.Pos.WithinReach(z.Pos, z.Radius))
-                        Heal(q, heal, PlayerOrNull(z.Owner));
-            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.45f, z.Soak <= 0f ? Sfx.SpiritWardBreak : Sfx.None);
-        }
 
         void TickNinjas(float dt)
         {
@@ -1403,7 +997,7 @@ namespace Arena
             foreach (var m in Minions.Values)
                 if (m.Kind == MinionKind.ShadowClone || m.Kind == MinionKind.ShadowCloneWall)
                     clones.Add(m);
-            TickCloneWalls(dt);  // CloneWall.cs
+            TickCloneWalls(dt);  // ShadowClone.cs
             TickBambooGroves(dt);  // BambooGrove.cs: the wave, the stuns' bleeds
             foreach (var p in Players.Values)
             {
@@ -1414,29 +1008,9 @@ namespace Arena
                     p.VanishT = p.AmbushT = 0f;
                 TickCereArmor(p, dt);  // Ceremonial Armor's plates (CeremonialArmor.cs)
                 TickSenbon(p, dt);  // Senbon Seekers' needles (SenbonSeekers.cs)
-                if (p.UltT > 0f && p.Slots[Upgrades.UltSlot].Id == AbilityId.BlossomStorm)
-                {
-                    HeldCue(p, Sfx.BlossomStormWind, BlossomWindEvery);  // the petals' wind while it lasts (SoldierCallings.cs)
-                    foreach (var q in Players.Values)
-                    {
-                        if (q.Downed)
-                            continue;
-                        Heal(q, BlossomHeal * dt, p);
-                        EraseEnemyBullets(q.Pos, BlossomClear);
-                    }
-                }
+                TickBlossomStorm(p, dt);  // BlossomStorm.cs
             }
-            foreach (var m in clones)
-            {
-                if (m.Kind != MinionKind.ShadowClone || m.T < 0f || m.T > dt)
-                    continue;
-                Player owner;
-                if (!Players.TryGetValue(m.Owner, out owner))
-                    continue;
-                foreach (var e in FoesInCircle(m.Pos, CloneBurstRadius, by: m.Owner))
-                    HurtEnemy(e, CloneBurst * m.Power, m.Owner);
-                BroadcastFx(FxKind.Boom, m.Pos, Kits.Get(MinionKind.ShadowClone).Color, CloneBurstRadius, 0.35f, Sfx.Explode);
-            }
+            BurstClones(dt);  // ThousandClones.cs
         }
     }
 }
