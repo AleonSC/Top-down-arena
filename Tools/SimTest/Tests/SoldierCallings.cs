@@ -98,6 +98,84 @@ static partial class Program
         Console.WriteLine("  siege: prey hurt {0:0}", prey.MaxHp - prey.Hp);
         Check(prey.Hp < prey.MaxHp - 40f, "Siege Cannon shells hurt what they hit");
 
+        // Kickback (Kickback.cs): the barrel swings round and bats who is close, once a shot; a heavy is hurt and stays.
+        var near = make(mePos + new V2(-56f, 0f)); var far = make(mePos + new V2(-130f, 0f));
+        step(1.3f); float prey0 = prey.Hp; fire = true; step(0.1f); fire = false; step(1f);
+        Console.WriteLine("  kickback: behind you {0:0}, out of reach {1:0}, in front {2:0}", near.MaxHp - near.Hp, far.MaxHp - far.Hp, prey0 - prey.Hp);
+        Check(Math.Abs(near.MaxHp - near.Hp - Game.KickDmg) < 0.5f && far.Hp == far.MaxHp, "Kickback bats somebody behind you once, and nobody out of reach");
+        g.Enemies.Remove(near.Id); pinned.Remove(near); g.Enemies.Remove(far.Id); pinned.Remove(far);
+
+        // Human Cannonball: it throws you to the cursor, lands as a blast, and its cooldown holds.
+        V2 stood = mePos; var there = make(mePos + new V2(200f, -20f)); aim = mePos + new V2(200f, 0f);
+        float landed = 0f; bool seen = false, safe = false;
+        Action<float, bool> alt = (secs, press) =>
+        {
+            for (int f = 0; f < secs / dt; f++)
+            {
+                foreach (var id in g.Enemies.Keys.Where(k => !mine.Contains(k)).ToList()) g.Enemies.Remove(id);
+                foreach (var kv in pinned) { kv.Key.Pos = kv.Value; kv.Key.FireT = 99f; }
+                hostS.Poll(); client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = allyPos }); client.Game.Update(dt);
+                g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = press && f == 0 }); g.Update(dt);
+                seen |= client.Game.Players[1].CallT > 0f; safe |= me.CallT > Game.BallFire && me.CallT < Game.BallLand && me.InvulnT > 0f;
+                if (landed == 0f && there.Hp < there.MaxHp) landed = me.Pos.DistanceTo(stood);
+            }
+        };
+        me.InvulnT = 0f;
+        alt(0.6f, true);
+        Check(me.Pos.DistanceTo(stood) < 2f && there.Hp == there.MaxHp, "Human Cannonball: in the barrel first");
+        alt(1.6f, false);
+        Console.WriteLine("  cannonball: thrown {0:0} px, hurt {1:0}", landed, there.MaxHp - there.Hp);
+        Check(seen && safe && Math.Abs(landed - 200f) < 12f && Math.Abs(there.MaxHp - there.Hp - Game.BallDmg) < 1f && me.CallT == 0f, "...then it throws you to the cursor, untouchable, and you land as the shell (the other screen sees it)");
+        float once = there.Hp;
+        alt(2.2f, true);
+        Check(there.Hp == once, "a second press inside the cooldown does nothing");
+        g.Enemies.Remove(there.Id); pinned.Remove(there); aim = mePos + new V2(0f, -200f); step(0.2f);
+
+        // Return to Sender (ReturnToSender.cs): the slug goes from one to the next and home; caught if you do nothing, batted out golden if you click as it comes.
+        me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
+        g.GrantUpgrade(me.Id, U("Call the Slug Breacher"));
+        typeof(Game).GetMethod("DoSwap", flags).Invoke(g, new object[] { me });
+        g.Enemies.Remove(prey.Id); pinned.Remove(prey);
+        var sa = make(mePos + new V2(0f, -150f)); var sb = make(mePos + new V2(110f, -190f)); var sc3 = make(mePos + new V2(60f, -60f)); var off = make(mePos + new V2(0f, 520f));
+        step(0.5f);
+        var back = new List<float>(); bool comes = false, comesC = false, gold = false;
+        Action<float, bool> slug = (secs, bat) =>
+        {
+            for (float s = 0f; s < secs; s += dt)
+            {
+                comes |= g.SlugComing(me, 200f); comesC |= client.Game.SlugComing(client.Game.Players[1], 200f); gold |= client.Game.Bullets.Values.Any(b => b.Kind == Defs.SlugRound && b.Full);
+                fire = s < 0.06f || bat && g.SlugComing(me, 110f);
+                step(dt * 0.99f);
+            }
+            fire = false;
+        };
+        Func<Enemy, float> lost = e => { float h = e.MaxHp - e.Hp; e.Hp = e.MaxHp; return h; };
+        slug(1.6f, false);
+        float la = lost(sa), lb = lost(sb), lc = lost(sc3);
+        Console.WriteLine("  slug: {0:0} {1:0} {2:0}, out of reach {3:0}", la, lb, lc, lost(off));
+        Check(Math.Abs(la - 30f) < 1f && Math.Abs(lb - 30f) < 1f && Math.Abs(lc - 30f) < 1f && off.Hp == off.MaxHp, "the slug bounces through three, once each");
+        Check(comes && comesC && !gold && !g.SlugAway(me), "...and comes home to be caught, on both screens");
+        slug(1.6f, true);
+        la = lost(sa); lb = lost(sb); lc = lost(sc3);
+        Console.WriteLine("  batted: {0:0} {1:0} {2:0}", la, lb, lc);
+        Check(gold && Math.Abs(la - 85f) < 1f, "clicked as it gets to you: batted back out, golden, 55 on what it hits");
+
+        // Both Boots: a hop in, both barrels into the cone, and thrown back.
+        V2 from0 = me.Pos; var close = make(mePos + new V2(0f, -110f)); aim = close.Pos; float ahead = 0f; step(3f);
+        for (int f = 0; f < 1.3f / dt; f++)
+        {
+            foreach (var kv in pinned) { kv.Key.Pos = kv.Value; kv.Key.FireT = 99f; }
+            hostS.Poll(); client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = allyPos }); client.Game.Update(dt);
+            g.FixedStep(dt, new PlayerInput { AimAt = aim, WeaponAction = f == 0 }); g.Update(dt);
+            ahead = Math.Max(ahead, me.Pos.DistanceTo(from0));
+        }
+        la = close.MaxHp - close.Hp;
+        Console.WriteLine("  boots: {0:0} px in, {1:0} px behind after, hurt {2:0}", ahead, me.Pos.Y - from0.Y, la);
+        Check(ahead > 50f && Math.Abs(me.Pos.Y - from0.Y - (Game.BootBack - Game.BootFar)) < 12f && la >= 80f && la <= 96.5f && off.Hp == off.MaxHp, "Both Boots: jumped in, all but a pellet or so point blank, thrown back");
+        foreach (var e in new[] { sa, sb, sc3, off, close }) { g.Enemies.Remove(e.Id); pinned.Remove(e); }
+        prey = make(mePos + new V2(0f, -180f)); aim = mePos + new V2(0f, -200f); step(0.2f);
+        typeof(Game).GetMethod("DoSwap", flags).Invoke(g, new object[] { me });
+
         // Auto-fire: the Flak Mount shoots down a bullet near you (the dev tool's way: the Calling swapped).
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
         g.GrantUpgrade(me.Id, U("Call the Flak Mount"));

@@ -370,9 +370,13 @@ namespace Arena
                         b.Look = (ShotLook)((flags >> 2) & 3);
                         if ((flags & 128) != 0)
                         {
-                            b.Full = true;  // a full-charge Defib shock or Railspike (SoldierCallings.cs)
+                            b.Full = true;  // a full-charge Defib shock or Railspike (SoldierCallings.cs), a batted slug
                             if (kind == Defs.DefibBolt)
                                 b.Radius *= DefibFullSize;
+                            if (kind == Defs.SlugRound)
+                                b.Radius *= SlugGoldSize;  // a batted slug (ReturnToSender.cs)
+                            if (b.Kind == Defs.SlugRound)
+                                b.Radius *= SlugGoldSize;
                         }
                         if (charge >= 0f)
                             SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)
@@ -873,6 +877,7 @@ namespace Arena
             SyncScattergun(s, p);  // Scattergun.cs
             s.Float(ref p.BagT);        // the Riot Repeater's Beanbag (RiotRepeater.cs)
             s.Float(ref p.FfeT);        // the Flak Cannon's Fire for Effect (FlakCannon.cs)
+            SyncCallingAlt(s, p);  // CallingAlts.cs
             SyncAirCannon(s, p);  // AirCannon.cs
             s.Byte(ref p.RailHeat);     // the Railgun's heat (RailBeam.cs)
             s.Byte(ref p.Embers);       // the Censer's Embers (Censer.cs)

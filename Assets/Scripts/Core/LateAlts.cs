@@ -7,6 +7,7 @@ namespace Arena
     ///   - HemomancerAlts.cs: Gore Mortar (Red Leap, RedLeap.cs), Leech Tendrils (Swallow Whole), Transfusion Darts (Full Draw, FullDraw.cs), Sanguine Orb (Crimson Maw),
     ///     Vein Tether (Snap)
     ///   - NinjaEngineerAlts.cs: Spirit Fan (Great Fan, GreatFan.cs), Iron Fist (Ram), Stasis Gun (Triage), Vector Blade (Overdrive)
+    ///   - CallingAlts.cs: the Soldier's Calling weapons (WeaponAlt.Calling)
     /// Each goes over Msg.WeaponDash with its WeaponAlt kind (85-101): LocalWeaponDash calls LocalLateAlts, HostWeaponDash calls
     /// HostLateAlts, the host tick calls TickLateAlts, and the HUD's cooldown ring under you (TankAltLook.cs) asks LateAltCd/LateAltColor.
     public partial class Game
@@ -19,6 +20,7 @@ namespace Arena
             done |= !done && LocalSummonerAlts(me, aimAt, held, pressed, released, dt);
             done |= !done && LocalHemomancerAlts(me, aimAt, held, pressed, released, dt);
             done |= !done && LocalNinjaEngineerAlts(me, aimAt, held, pressed, released, dt);
+            done |= LocalCallingAlts(me, aimAt, pressed && !done, dt);
             return done;
         }
 
@@ -26,7 +28,7 @@ namespace Arena
         bool HostLateAlts(Player p, int kind, V2 target)
         {
             return HostSoldierElementAlts(p, kind, target) || HostSummonerAlts(p, kind, target)
-                || HostHemomancerAlts(p, kind, target) || HostNinjaEngineerAlts(p, kind, target);
+                || HostHemomancerAlts(p, kind, target) || HostNinjaEngineerAlts(p, kind, target) || HostCallingAlts(p, kind, target);
         }
 
         /// Host, every tick.
@@ -36,6 +38,7 @@ namespace Arena
             TickSummonerAlts(dt);
             TickHemomancerAlts(dt);
             TickNinjaEngineerAlts(dt);
+            TickCallingAlts(dt);
         }
 
         /// Your own game: how much of the weapon's late Alt cooldown is left (1 just used, 0 ready), for the ring under you.
@@ -45,11 +48,14 @@ namespace Arena
             if (f <= 0f) f = SummonerAltCd(id);
             if (f <= 0f) f = HemomancerAltCd(id);
             if (f <= 0f) f = NinjaEngineerAltCd(id);
+            if (f <= 0f) f = CallAltLeft(id);
             return f;
         }
 
         public static bool HasLateAlt(WeaponId id)
         {
+            if (HasCallAlt(id))
+                return true;
             switch (id)
             {
                 case WeaponId.RadiantOrb: case WeaponId.ChainLight: case WeaponId.BurstSmg:
@@ -62,6 +68,6 @@ namespace Arena
         }
 
         /// The colour of the cooldown ring under you (each group's own tone).
-        public static Rgba LateAltColor(WeaponId id) => SoldierElementAltColor(id) ?? SummonerAltColor(id) ?? HemomancerAltColor(id) ?? NinjaEngineerAltColor(id) ?? new Rgba(1f, 1f, 1f);
+        public static Rgba LateAltColor(WeaponId id) => SoldierElementAltColor(id) ?? SummonerAltColor(id) ?? HemomancerAltColor(id) ?? NinjaEngineerAltColor(id) ?? CallAltColor(id) ?? new Rgba(1f, 1f, 1f);
     }
 }

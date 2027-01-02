@@ -38,6 +38,8 @@ namespace Arena
         /// A Soldier in a camera view, as a 3D model; false: draw it as before (the figure or the card).
         bool PvSoldier3D(Player p, float r, float t, Rgba col)
         {
+            if (pvProject && pvMode == 1 && p.Kit == Kit.Soldier && !p.Recruit && !PacSkin && PvHeroes && CwOn(p) && !DzOn(p) && !CvOn(p))
+                return MsHeroOff(p.Disp, p.Def.BodyR) || CwSoldier(p, r, t, col);  // (a reworked Calling weapon: CallingMoves.cs)
             if (!pvProject || pvMode != 1 || p.Kit != Kit.Soldier || p.Weapon == null || !HasSoldier3D(p.Weapon.Id)
                 || Game.RocketOn(p) || Game.FoamOn(p) && !(PvHeroes && HeroBlender) || Game.TankOn(p) && !(PvHeroes && HeroBlender && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
                 return false;

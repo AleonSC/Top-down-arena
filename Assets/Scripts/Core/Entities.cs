@@ -64,6 +64,7 @@ namespace Arena
         BulwarkThrow,  // BulwarkThrow: a thrown Bulwark Barrier in flight, one leg of it, drawn from its age (Pos = where it sets off, Pos2 = where to, Radius = the thrower's id * 10, + 1 on the way home, Dur = the flight + Game.BbThrowCatchFx; Core/BulwarkBarrier.cs, Game/BulwarkBarrierLook.cs);
         BumbleBurst,
         BurrowSnap,
+        Calling,  // a Calling weapon's rework: a moment of it (CallingAlts.cs, Call* codes)
         Callout,
         CaltropBreak,
         CaltropHit,
@@ -1273,11 +1274,14 @@ namespace Arena
         ShurikenSkip,
         ShurikenStance,
         ShurikenThrow,
+        SiegeBat,  // the Siege Cannon's barrel batting someone away as its kick swings it round (Kickback.cs)
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
         SiegeShot,
         SigilOfRuinBurst,
         SigilOfRuinMark,
         SkeletonSlash,
+        SlugBat,  // the stock batting the slug back out (the Slug Breacher; GunWeaponSoundBank.cs)
+        SlugPing,  // its slug bouncing off somebody
         SlugShot,
         SmgBoot,  // the Burst SMG (SmgSoundBank.cs): Mag Dump's boot.
         SmgGrab,  // ... its grab.
