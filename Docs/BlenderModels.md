@@ -566,6 +566,8 @@ above (grip at 0, x along it, the same units), so its point and its muzzle are w
   - pose the hands ahead of the chest or beside it (the torso is about 7 deep and 10 wide either side, wider for a Tank), never in it; a pole crosses in front;
   - a hand may cross to the other side only well ahead of the chest (an arm is 24 long to the wrist, its shoulder 10 to 12 out): past that, turn the chest (`w`) or slide the hand along the grip;
   - a hand that goes past its own shoulder, or behind the back, goes round the outside, not through;
+  - both hands on a pole that swings across: its middle 18 to 24 ahead, so the back hand stays in front of the chest; drawn back or thrust ahead: out by the hip;
+  - a second hand lets go for the stretch the weapon is round its far side (the Heart Flail, `HfView.Two`);
   - a new figure that draws its own gun calls `HaGun` before `MsHero`;
   - check it: `Tools/Preview/arms.sh <WeaponId>` (how deep, how many frames, elbow jumps, frames the weapon cuts through; `ARMSHOW` for the frames).
 - `ShotModels.cs`: a thrown one in flight is a shot, which the 3D view draws as a relief of its flat look (a star becomes a block): `if (ShotFlies("Shuriken", b)) { ...glows...; ShotPart("Shuriken", b, ...); return; }`
