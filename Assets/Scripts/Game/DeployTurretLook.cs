@@ -19,7 +19,7 @@ namespace Arena
             public Zone Z; public int Seen;
             public float Aim, Spool, Heat, Next, Flash, Ring, Age, FireEnd, Frac = 1f, HitT;
             public readonly float[] Rec = new float[2];
-            public int Side; public bool Landed, Mine, Out, Hot, Firing;
+            public int Side; public bool Landed, Flat, Mine, Out, Hot, Firing;
         }
 
         struct TurretTracer { public V2 From, To; public float Age, Len; }
@@ -46,11 +46,16 @@ namespace Arena
         void DrawDeployTurrets(float t)
         {
             UpdateDeployTurrets(t);
-            if (dtVis.Count == 0 && turretTracers.Count == 0 && turretBrass.Count == 0)
+            if (dtVis.Count == 0 && turretTracers.Count == 0 && turretBrass.Count == 0 && dtMarks.Count == 0)
                 return;
-            DrawTurretBrass();
-            DrawTurretTracers();
+            if (!DtSolid)  // (the 3D view's: DtDraw, Views/Models/DeployTurret3D.cs)
+            {
+                DrawTurretBrass();
+                DrawTurretTracers();
+            }
             bool made = AbThing("DeployTurret");  // (Views/Models/AbilityEngines.cs)
+            if (made)
+                DtWrecks(t);
             foreach (var v in dtVis.Values)
             {
                 if (made)
@@ -87,6 +92,11 @@ namespace Arena
                 Player p;
                 game.Players.TryGetValue(z.Owner, out p);
                 v.Mine = p != null && p == game.Me;
+                if (!v.Flat && v.Age >= Game.DtLand + (Game.DtDeploy - Game.DtLand) * 0.47f)
+                {
+                    v.Flat = true;  // (its sides hit the floor: AbSwing)
+                    DtMarkAt(z.Pos, 1, 0f);
+                }
                 if (!v.Landed && v.Age >= Game.DtLand)
                 {
                     v.Landed = true;
@@ -135,7 +145,7 @@ namespace Arena
                         if (v.Ring <= 0f)
                         {
                             v.Ring = 0.22f;
-                            if (Juicy)
+                            if (Juicy && !DtSolid)
                                 Ring(z.Pos, 120f, 0.4f, DtGlow.WithAlpha(0.8f));
                         }
                     }
@@ -155,7 +165,7 @@ namespace Arena
                     v.Heat = 1.1f;
                     if (v.Mine)
                         Shake(dt * 2.5f);
-                    if (Juicy && Rnd(0f, 1f) < 0.7f)
+                    if (Juicy && !DtSolid && Rnd(0f, 1f) < 0.7f)
                         Sparks(z.Pos + new V2(Rnd(-20f, 20f), Rnd(-20f, 20f)), Rgba.White, 3, 260f, 0.35f, 2f);
                 }
             }
@@ -170,6 +180,7 @@ namespace Arena
                 dtVis.Remove(id);
             dtGone.Clear();
             DeployTurretMoveBits(dt);
+            DtStep3D(dt);
         }
 
         void DtSound(Sfx sfx, Zone z, DtVis v) =>
@@ -180,6 +191,9 @@ namespace Arena
             DtSound(Sfx.DtDrop, z, v);
             if (v.Mine)
                 Shake(0.8f);
+            DtMarkAt(z.Pos, 0, 0f);
+            if (DtSolid)
+                return;
             Ring(z.Pos, 190f, 0.6f, DtGold);
             Ring(z.Pos, 120f, 0.5f, DtWhiteHot);
             if (Juicy)
@@ -195,6 +209,10 @@ namespace Arena
             V2 at = v.Z.Pos;
             DtSound(Sfx.DtBlast, v.Z, v);
             Shake(v.Mine ? 1f : 0.5f);
+            DtMarkAt(at, 2, v.Aim);
+            Scorch(at, 44f);
+            if (DtSolid)
+                return;
             Ring(at, Game.DtBlast * 1.6f, 0.7f, Rgba.White);
             Ring(at, Game.DtBlast * 1.2f, 0.6f, DtOrange);
             Ring(at, Game.DtBlast * 0.8f, 0.5f, DtDanger);
@@ -204,7 +222,6 @@ namespace Arena
                 Sparks(at, Rgba.White, 30, 600f, 0.5f, 2f);
                 FanGradient(at, Game.DtBlast, new Rgba(1f, 0.9f, 0.7f, 0.8f), new Rgba(1f, 0.55f, 0.2f, 0f), 24);
             }
-            Scorch(at, 44f);
         }
 
         void DeployTurretFire(Zone z, DtVis v)
@@ -229,7 +246,7 @@ namespace Arena
                 if (u < 0f || u > Game.DtRange || w > e.Radius + 3f)
                     continue;
                 hitProbe.Add(u);
-                if (Juicy && n++ < 2)
+                if (Juicy && !DtSolid && n++ < 2)
                     Sparks(e.Disp, DtWhiteHot, 3, 300f, 0.22f, 2f);
             }
             if (hitProbe.Count > 0)
@@ -238,7 +255,8 @@ namespace Arena
                 len = hitProbe[Mathf.Min(pierce, hitProbe.Count) - 1];
             }
             turretTracers.Add(new TurretTracer { From = muzzle, To = muzzle + d * len, Len = len });
-            if (Juicy)
+            DtRoundOff(z, v, g, muzzle + d * len, hitProbe.Count > 0);
+            if (Juicy && !DtSolid)
             {
                 Sparks(muzzle, DtGold, 3, 380f, 0.25f, 1.8f);
                 turretBrass.Add(new TurretBrass { Pos = z.Pos + s * 10f, Vel = s * Rnd(120f, 240f) - f * 20f, Spin = Rnd(0f, MathX.Tau) });
