@@ -177,7 +177,7 @@
 - `BloodTotem.cs`: Blood Totem, the Tank Hemomancer's 4th choice: `CastBloodTotem` plants a `ZoneKind.BloodTotem` at the cursor · Docs/BloodTotemRework.md
 - `Game/HeartgripLook.cs`: its look in the 3D view, Heartgrip: `HgTick`, `HgFloor`, `HgHands`, `HgGlow`
 - `Game/BloodTotemLook.cs`: the same where its model isn't there to draw: `DrawBloodTotemFloor` and `DrawBloodTotemsOver`
-- `LightningRod.cs`, `Game/LightningRodLook.cs`: Lightning Rod, the Tank Elementalist's second ultimate: `CastLightningRod`, the 80% cut · suite `rod`
+- `LightningRod.cs`, `Game/LightningRodLook.cs`: Lightning Rod, the Tank Elementalist's second ultimate · Docs/LightningRodRework.md
 - `StoneColossus.cs`, `Game/StoneColossusLook.cs`: Stone Colossus, the Tank Elementalist's third ultimate: `CastColossus`, `Player.ColT`/`ColAge`/`ColWind` replicated, the 70% cut · suite `stonecolossus`
 - `HundredPaperCranes.cs`, `Game/HundredPaperCranesLook.cs`, `Tools/Preview/ShotCranes.cs`, `Tools/SimTest/Tests/HundredPaperCranes.cs`: Hundred Paper Cranes, the DPS Ninja's third ultimate: `CastCranes` folds the ring · suite `cranes`
 - `OniMask.cs`, `Game/OniMaskLook.cs`, `Tools/Preview/ShotOniMask.cs`, `Tools/SimTest/Tests/OniMask.cs`: Oni Mask, the DPS Ninja's fourth ultimate: `CastOniMask`, `TickOniMask`, `OniKill` from `EnemyDied`, the buffs `OmSpeed` · suite `onimask`

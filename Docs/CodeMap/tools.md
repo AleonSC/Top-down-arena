@@ -123,3 +123,6 @@
 - `Tools/PickPage/build.py`, `Tools/PickPage/page.html`, `Tools/PickPage/check.js`: the owner's artifact pick pages built from a spec: `Tools/PickPage/README.md`
 - `Docs/History.md`, `Docs/CodeNotes.md`, `Docs/Reference/`
 - `Tools/MapSketch/`: standalone iPad + Apple Pencil map sketcher (`index.html`); not part of the game build
+- `Tools/Blender/thunderrod.py`: Lightning Rod's copper rod and the ball in its crown
+- `Tools/Blender/rod_looks.py`: MOCKUP: the Lightning Rod look that wasn't picked
+- `Tools/Preview/ShotRodMock.cs`, `Tools/Preview/rodmock.sh`: Lightning Rod as a clip, and the look that wasn't picked · Docs/LightningRodRework.md

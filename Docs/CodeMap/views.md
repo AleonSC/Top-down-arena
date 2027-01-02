@@ -260,3 +260,4 @@
 - `Game/Views/FirstPerson/FirstPerson.cs`: the first-person view: the camera in your body, mouse look and cursor lock, `FpvMove`/`FpvAimPoint`
 - `Game/Views/FirstPerson/FirstPersonThreats.cs`: first-person awareness round the crosshair: chevrons toward enemies out of view and enemy shots coming at you
 - `Game/Views/FirstPerson/FirstPersonWeapon.cs`: the first-person view's weapon: a gun, sword or staff built from shaded boxes in camera space, with walk bob
+- `Game/Views/Models/Thunderhead.cs`: Lightning Rod in the 3D view: the copper rods, the strikes and the thundercloud · Docs/LightningRodRework.md
