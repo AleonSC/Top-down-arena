@@ -1,6 +1,7 @@
 # Blood Golem rework
 
 Status: **mockups, waiting for the owner's pick** (Jan 2). Nothing is in the game yet. Two looks acted out with their own Blender models; **the numbers are today's, and any change to them a first guess**.
+Pick page: <https://claude.ai/artifact/SawaemZ6RHUejVzfn9wHZT>.
 Clips: `Tools/Preview/golemmock.sh 1 giant brute` (the mockups), `Tools/Preview/golemclip.sh 1 pack` (today's, played by the game). Models: `Tools/Blender/golem_mock.py`.
 
 ## Before
