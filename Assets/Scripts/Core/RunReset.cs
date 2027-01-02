@@ -19,7 +19,7 @@ namespace Arena
             dartFlocks.Clear();
             fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
-            freezeWaves.Clear(); shockRuns.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
+            freezeWaves.Clear(); shockRuns.Clear(); novaRuns.Clear(); tasers.Clear(); harvestTargets.Clear(); harvests.Clear(); waves.Clear();
             ResetHive();  // HiveCenser.cs
             heartDrops.Clear(); hfHost.Clear();  // HeartFlail.cs
             // enemies and bosses

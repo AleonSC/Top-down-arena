@@ -3,14 +3,14 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Shockwave (the universal very rare ability), look B "Kinetic Burst" of the Shockwave Rework mockup. The cast sends one
-    /// `FxKind.Shockwave` and starts a wave at the caster's feet: its front runs out to ShockwaveRange (ShockwaveCapRange mastered)
+    /// Shockwave (the universal very rare ability), look "Quake" of the card ability rework (Docs/CardAbilityRework.md). You leap (ShockwaveLeap s,
+    /// untouchable) and punch the floor: that sends one `FxKind.Shockwave` and starts a wave at your feet: its front runs out to ShockwaveRange (ShockwaveCapRange mastered)
     /// in ShockwaveSweep s, fast then slowing (`ShockwaveR`). Enemy bullets vanish as the front reaches them; each enemy it reaches
-    /// takes ShockwaveDamage once and is shoved ShockwaveKnock px straight away from where it was cast (Heavies ShockwaveHeavyKnock,
+    /// takes ShockwaveDamage once and is shoved ShockwaveKnock px straight away from where you landed (Heavies ShockwaveHeavyKnock,
     /// bosses not at all: they and the Heavies rock back on their heels, RockBack.cs). Every screen draws the wave from the effect's age (Game/ShockwaveLook.cs).
     public partial class Game
     {
-        public const float ShockwaveSweep = 0.42f, ShockwaveKnock = 120f, ShockwaveHeavyKnock = 50f, ShockwaveCapRange = 300f;
+        public const float ShockwaveLeap = 0.3f, ShockwaveSweep = 0.42f, ShockwaveKnock = 120f, ShockwaveHeavyKnock = 50f, ShockwaveCapRange = 300f;
         public const float ShockwaveFxTime = 1.6f;  // the wave, then the scorch and dust settling
         public static readonly Rgba ShockwaveColor = new Rgba(1f, 0.64f, 0.36f);
 
@@ -18,7 +18,7 @@ namespace Arena
         {
             public V2 Pos;
             public int Owner;
-            public float Age, Range, Dmg;
+            public float Age = -ShockwaveLeap, Range, Dmg;  // (below 0: still up in its leap)
             public readonly HashSet<int> Hit = new HashSet<int>();
         }
         readonly List<ShockRun> shockRuns = new List<ShockRun>();
@@ -38,7 +38,7 @@ namespace Arena
         {
             float range = cap ? ShockwaveCapRange : ShockwaveRange;
             shockRuns.Add(new ShockRun { Pos = p.Pos, Owner = p.Id, Range = range, Dmg = dmg * castPower });
-            BroadcastFx(FxKind.Shockwave, p.Pos, new V2(p.Id, 0f), ShockwaveColor, range, ShockwaveFxTime, Sfx.ShockwaveCast);
+            p.InvulnT = Math.Max(p.InvulnT, ShockwaveLeap + 0.1f);  // nothing touches you up there
             int shots = 0;
             foreach (var b in Bullets.Values)
                 if (Defs.IsEnemyShot(b.Kind) && b.Pos.CloserThan(p.Pos, range))
@@ -55,11 +55,26 @@ namespace Arena
             for (int i = shockRuns.Count - 1; i >= 0; i--)
             {
                 var w = shockRuns[i];
+                bool up = w.Age < 0f;
                 w.Age += dt;
+                if (w.Age < 0f)
+                    continue;
+                if (up)
+                    ShockwaveLands(w);
                 TickShockRun(w);
                 if (w.Age >= ShockwaveSweep + 0.05f)
                     shockRuns.RemoveAt(i);
             }
+        }
+
+        /// The leap comes down and the fist goes into the floor: the wave starts where you are now.
+        void ShockwaveLands(ShockRun w)
+        {
+            w.Age = 0f;
+            Player p;
+            if (Players.TryGetValue(w.Owner, out p))
+                w.Pos = p.Pos;
+            BroadcastFx(FxKind.Shockwave, w.Pos, new V2(w.Owner, 0f), ShockwaveColor, w.Range, ShockwaveFxTime, Sfx.ShockwaveCast);
         }
 
         void TickShockRun(ShockRun w)

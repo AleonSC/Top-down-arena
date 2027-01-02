@@ -89,7 +89,7 @@ namespace Arena
                 case MinionKind.Treant: return PwLone ? MathX.Pi / 2f : TnFace(m, t);  // (TreantRodMoves.cs)
                 case MinionKind.Turret: return msGunAng;
                 case MinionKind.Imp: return icNow != null ? icNow.Face : m.Aim;  // (ImpCallerLook.cs)
-                case MinionKind.ThrownScythe: return t * 18f + m.Id;
+                case MinionKind.ThrownScythe: return CfScytheTurn(m, t);  // (CardBossMoves.cs)
                 case MinionKind.OrbitShard: return m.Wind > 0.4f && m.Wind < 0.6f ? m.Aim + t * 24f + m.Id : m.Aim;  // (flung: spinning)
             }
             return m.Aim;
@@ -172,7 +172,7 @@ namespace Arena
                 case MinionKind.Glyph: c = GlyphCol(Game.GlyphIsMend(m)); break;
                 case MinionKind.Grimoire: c = Game.GrimoireHeld(m) ? ArcGold : ArcViolet; break;
                 case MinionKind.TwinScythe: c = TwinScytheCol(m); break;
-                case MinionKind.ThrownScythe: c = DuskCol.Mix(DawnCol, 0.5f); break;
+                case MinionKind.ThrownScythe: c = m.Stacks == 0 ? DuskCol : DawnCol; break;
                 case MinionKind.ClotCrystal: c = CryLit; break;
                 case MinionKind.Butterfly: c = WingColors[m.Id % WingColors.Length]; break;
             }

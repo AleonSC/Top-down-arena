@@ -39,6 +39,8 @@ namespace Arena
 
         void DrawTotalityZone(Zone z, float t)
         {
+            if (CfLook)
+                return;  // (CfBlackSun, Views/Models/CardBossMoves.cs)
             float age = z.Duration - z.T, k = Mathf.Clamp01(age / 0.3f) * Mathf.Clamp01(z.T / 0.4f);
             V2 c = z.Pos;
             Circle(c, z.Radius, new Rgba(0.01f, 0.01f, 0.03f, 0.28f * k), 48);

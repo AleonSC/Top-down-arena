@@ -29,6 +29,7 @@ namespace Arena
         {
             var d = new FxDraw[Enum.GetValues(typeof(FxKind)).Length];
             d[(int)FxKind.Boom] = DrawFxBoom;
+            d[(int)FxKind.CardMove] = (fx, f, t) => DrawCardMove(fx, f);  // Views/Models/CardPlainMoves.cs
             d[(int)FxKind.LootStreak] = DrawLootStreak;  // LateLootLook.cs
             d[(int)FxKind.BallLobBurst] = (fx, f, t) => DrawBallBurst(fx, f);  // BallChargeLook.cs (3D: BallLobLook.cs)
             d[(int)FxKind.BallBurst] = (fx, f, t) => DrawBallBurst(fx, f);  // BallChargeLook.cs
@@ -304,6 +305,8 @@ namespace Arena
 
         void DrawFxBoom(Effect fx, float f, float t)
         {
+            if (CfLook && CfIsBile(fx))
+                return;  // (Swallow's, its own splash: Views/Models/CardBossMoves.cs)
             if (IsAirBoom(fx))
             {
                 Arc(fx.Pos, fx.Radius * EaseOut3(f), 3f, FragGold.WithAlpha(0.9f * (1f - f)), 40);  // how far it reaches; the rest: AirBlast (Views/Models/StrikeFx.cs)

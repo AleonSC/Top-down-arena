@@ -531,6 +531,7 @@ static partial class Program
         float xpMiss = Xp() - xpHit;
         Console.WriteLine("  shockwave XP: {0:0.0} for a hit, {1:0.0} for a miss (cooldown {2:0.0}s)", xpHit, xpMiss, cd1);
         Check(xpHit > 0f && xpMiss > 0f && xpMiss < xpHit * 0.8f, "abilities earn mastery XP, more when they land");
+        Run(s, dt, 0.6f, null, Hold);  // (that one lands, out there)
 
         // Level 3: +16% damage, -8% cooldown.
         host.GainMastery(hp, AbilityId.Shockwave, Game.MasteryXpFor[2] - Xp());
@@ -542,7 +543,7 @@ static partial class Program
         float farHp = far.Hp;
         cast.Invoke(host, new object[] { 1, slot, dummy.Pos, true });
         float cd3 = host.Cooldown(hp, slot);
-        Run(s, dt, 0.5f, null, Hold);
+        Run(s, dt, 0.8f, null, Hold);  // (the leap, then the wave)
         float dmg3 = before - dummy.Hp, farHit3 = farHp - far.Hp;
         var cp = s[1].Game.Players[1];
         Console.WriteLine("  shockwave level {0}: damage {1:0.0} -> {2:0.0}, cooldown {3:0.00}s -> {4:0.00}s; client sees level {5}",
@@ -557,21 +558,58 @@ static partial class Program
         far.Pos = new V2(870f, 450f);
         farHp = far.Hp;
         cast.Invoke(host, new object[] { 1, slot, dummy.Pos, true });
-        Run(s, dt, 0.5f, null, Hold);
+        Run(s, dt, 0.8f, null, Hold);  // (the leap, then the wave)
         float farHit5 = farHp - far.Hp;
         Console.WriteLine("  shockwave reach: an enemy 270 px out takes {0:0} before mastery, {1:0} mastered", farHit3, farHit5);
         Check(farHit3 < 0.01f && farHit5 > 50f, "the mastered Shockwave runs out 300 px");
         host.GrantUpgrade(1, U("Starburst"));
         Run(s, dt, 0.2f, null, Hold);
         int nova = Array.FindIndex(hp.Slots, sl => sl.Id == AbilityId.Starburst);
-        Func<int> NovaShots = () => host.Bullets.Values.Count(b => b.Kind == Defs.NovaShot);
-        foreach (var b in host.Bullets.Values.Where(b => b.Kind == Defs.NovaShot).ToList()) host.Bullets.Remove(b.Id);
-        cast.Invoke(host, new object[] { 1, nova, dummy.Pos, true });
-        int novaBase = NovaShots();
-        foreach (var b in host.Bullets.Values.Where(b => b.Kind == Defs.NovaShot).ToList()) host.Bullets.Remove(b.Id);
+        int spinHalf = 0;
+        Func<int> Spin = () =>  // (two turns on the spot, a star off each hand in turn: SentryNova.cs)
+        {
+            var seen = new HashSet<int>();
+            foreach (var b in host.Bullets.Values.Where(b => b.Kind == Defs.NovaShot).ToList()) host.Bullets.Remove(b.Id);  // (the last spin's)
+            cast.Invoke(host, new object[] { 1, nova, dummy.Pos, true });
+            for (int f = 0; f < 54; f++)
+            {
+                Run(s, dt, dt, null, Hold);
+                foreach (var b in host.Bullets.Values) if (b.Kind == Defs.NovaShot) seen.Add(b.Id);
+                if (f == 23) spinHalf = seen.Count;
+            }
+            return seen.Count;
+        };
+        int novaBase = Spin(), half = spinHalf;
         host.GainMastery(hp, AbilityId.Starburst, 1e4f);
-        cast.Invoke(host, new object[] { 1, nova, dummy.Pos, true });
-        int novaMax = NovaShots();
+        int novaMax = Spin();
+        Check(half > 8 && half < 16, "Starburst's stars leave one after another over its spin (" + half + " of 24 halfway)");
+
+        // Shockwave: nothing touches you from the jump to just after the landing, and it lands where you are by then.
+        hp.InvulnT = 0f;
+        host.DevSetGod(1, false);
+        cast.Invoke(host, new object[] { 1, slot, dummy.Pos, true });
+        bool safe = hp.InvulnT >= Game.ShockwaveLeap;
+        V2 landsAt = hp.Pos + new V2(0f, 60f), rang = V2.Zero;
+        Run(s, dt, 0.1f, null, Hold);
+        hp.Pos = s[1].Game.Players[1].Pos = landsAt;
+        bool soon = host.Effects.Any(fx => fx.Kind == FxKind.Shockwave && fx.T < 0.2f);
+        Run(s, dt, 0.3f, null, Hold);
+        foreach (var fx in host.Effects) if (fx.Kind == FxKind.Shockwave) rang = fx.Pos;
+        Check(safe && !soon && rang.DistanceTo(landsAt) < 12f, "the Shockwave is a leap: nothing touches you in the air, and it breaks where you land");
+
+        // The Turret card's turret keeps at your heel; Brood Mother's stands where it dropped.
+        host.GrantUpgrade(1, U("Turret"));
+        Run(s, dt, 0.2f, null, Hold);
+        int tur = Array.FindIndex(hp.Slots, sl => sl.Id == AbilityId.Turret);
+        cast.Invoke(host, new object[] { 1, tur, dummy.Pos, true });
+        var dog = host.Minions.Values.First(m => m.Kind == MinionKind.Turret);
+        var brood = (Minion)typeof(Game).GetMethod("SpawnMinion", flags).Invoke(host, new object[] { MinionKind.Turret, hp, hp.Pos + new V2(60f, 0f), 10f, false });
+        V2 dropped = dog.Pos, stood = brood.Pos;
+        Run(s, dt, 0.7f, null, Hold);
+        hp.Pos = s[1].Game.Players[1].Pos = hp.Pos + new V2(-260f, 0f);
+        Run(s, dt, 1.5f, null, Hold);
+        Console.WriteLine("  turrets: the card's dropped {0:0} px from you and is {1:0} px away after you went 260; Brood Mother's moved {2:0} px", dropped.DistanceTo(landsAt), dog.Pos.DistanceTo(hp.Pos), brood.Pos.DistanceTo(stood));
+        Check(dog.Pos.DistanceTo(hp.Pos) < Game.SentryHeel + Game.SentrySlack + 2f && brood.Pos.DistanceTo(stood) < 0.1f, "the Turret card's turret trots at your heel, and Brood Mother's stands where it dropped");
         var dp = host.Players[2];
         host.DevMasterAll(2);
         Run(s, dt, 0.3f, null, Hold);

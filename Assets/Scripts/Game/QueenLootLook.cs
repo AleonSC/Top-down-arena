@@ -46,6 +46,11 @@ namespace Arena
         /// Royal Dive's honey pool: a glossy amber puddle with wax cells in it and a slow shine across it.
         void DrawHoneyPool(Zone z, Rgba c, float t)
         {
+            if (CfLook)
+            {
+                CfPool(z, t);  // (Views/Models/CardBossMoves.cs)
+                return;
+            }
             Circle(z.Pos, z.Radius, c.WithAlpha(0.2f + 0.04f * Mathf.Sin(t * 3f)), 48);
             Circle(z.Pos, z.Radius * 0.7f, c.WithAlpha(0.1f), 40);
             const float s = 15f;  // wax cells (flat-topped, like HexOutline draws them): columns 1.5 s apart, rows sqrt(3) s

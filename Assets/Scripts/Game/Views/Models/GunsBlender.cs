@@ -190,7 +190,13 @@ namespace Arena
             bmWarp = warp;
             bmScale = scale;
             bmTint = Rgba.White; bmHot = default(Rgba);
-            BmDraw(g.M.Part(part, BmLevel), sx, 0f);
+            var drawn = g.M.Part(part, BmLevel);
+            Rgba tint = mTintCol;
+            float tintA = mTintA;
+            CfWarmUp(drawn, sx);  // (Overdrive: red hot; CardPlainMoves.cs)
+            BmDraw(drawn, sx, 0f);
+            mTintCol = tint; mTintA = tintA;
+            bmHot = default(Rgba);
             bmWarp = null;
         }
 

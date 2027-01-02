@@ -264,8 +264,7 @@ namespace Arena
                 }
                 EraseEnemyBullets(dv.Pos, RoyalDiveRadius);
                 AddZone(ZoneKind.HoneyPool, p, dv.Pos, dv.Mastered ? DivePoolMastered : DivePool, dv.Mastered ? DivePoolMasteredTime : DivePoolTime);
-                BroadcastFx(FxKind.Boom, dv.Pos, Kits.Get(ZoneKind.HoneyPool).Color, RoyalDiveRadius, 0.4f, Sfx.RoyalDiveCrash);
-                BroadcastFx(FxKind.Ring, dv.Pos, new Rgba(1f, 0.9f, 0.55f), RoyalDiveRadius * 1.3f, 0.35f, Sfx.None);
+                CardFx(CardPart.DiveHit, p.Id, dv.Pos, new V2(RoyalDiveRadius, 0f), Kits.Get(ZoneKind.HoneyPool).Color, 1.6f, Sfx.RoyalDiveCrash);  // (CardMoves.cs)
             }
         }
     }

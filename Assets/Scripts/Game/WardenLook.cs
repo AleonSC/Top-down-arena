@@ -370,12 +370,15 @@ namespace Arena
             if (p.StunShots <= 0 || p.Downed)
                 return;
             V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), grip = p.Disp + dir * (p.Def.BodyR + 2f);
-            Line(grip, grip + dir * 11f, 7f, new Rgba(0.2f, 0.24f, 0.32f));
-            Line(grip + dir * 2f, grip + dir * 9f, 3f, new Rgba(0.98f, 0.8f, 0.25f));  // the warning stripe
-            for (int k = -1; k <= 1; k += 2)
-                Line(grip + dir * 11f + side * (2.5f * k), grip + dir * 15f + side * (2.5f * k), 1.5f, StunCol);
-            if (Mathf.Sin(t * 30f + p.Id) > 0f)
-                Line(grip + dir * 15f + side * 2.5f, grip + dir * 15f - side * 2.5f, 1.5f, new Rgba(0.9f, 0.98f, 1f, 0.9f));
+            if (!CfLook)  // (3D: CfTaserGun, Views/Models/CardBossMoves.cs)
+            {
+                Line(grip, grip + dir * 11f, 7f, new Rgba(0.2f, 0.24f, 0.32f));
+                Line(grip + dir * 2f, grip + dir * 9f, 3f, new Rgba(0.98f, 0.8f, 0.25f));  // the warning stripe
+                for (int k = -1; k <= 1; k += 2)
+                    Line(grip + dir * 11f + side * (2.5f * k), grip + dir * 15f + side * (2.5f * k), 1.5f, StunCol);
+                if (Mathf.Sin(t * 30f + p.Id) > 0f)
+                    Line(grip + dir * 15f + side * 2.5f, grip + dir * 15f - side * 2.5f, 1.5f, new Rgba(0.9f, 0.98f, 1f, 0.9f));
+            }
             int max = Mathf.Max(Game.StunGunShots, p.StunShots);
             float r = p.Def.BodyR + 13f, span = Mathf.Min(MathX.Pi * 0.9f, max * 0.2f);
             for (int i = 0; i < max; i++)

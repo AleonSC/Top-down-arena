@@ -21,7 +21,7 @@ static partial class Shot {
       zoom = own("zoom", num("SDZOOM", 6f)); tilt = own("tilt", num("SDTILT", 56f)); face = own("aim", num("SDAIM", 0.5f)); lift = own("up", num("SDUP", 26f)); float beside = own("side", num("SDSIDE", 14f)); string file = f[0], scene = f[2]; var who = f[1].Split('/');
       g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Gadgets.Clear(); g.Minions.Clear(); g.Effects.Clear();
       typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-      me.Kit = Kit.Soldier; me.Role = (Role)Enum.Parse(typeof(Role), who[0]); me.Def = Defs.Get(me.Role); me.Weapon = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), who[1]));
+      me.Role = (Role)Enum.Parse(typeof(Role), who[0]); me.Def = Defs.Get(me.Role); me.Weapon = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), who[1])); me.Kit = me.Weapon.Kit;
       V2 home = new V2(620f, 420f); float near = zoom * Defs.Get(Role.Tank).BodyR / me.Def.BodyR; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = face; me.FireCd = 0f; me.DrawT = 0f; me.DbReload = 0f; me.DbUsed = 0; me.GlReload = 0f; me.TwinReload = 0f; me.TwinShots = 0; me.RevFanReload = 0f; me.InvulnT = 0f;
       me.TauntT = me.BarrierT = me.BarrierHp = me.UltT = me.TankT = me.DomeT = me.JuggT = me.JuggArmor = me.FoamT = me.AdrenalineT = me.OverdriveT = me.DashT = 0f;
       var far = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, new V2(1500f, 80f), 0f, 0, false });

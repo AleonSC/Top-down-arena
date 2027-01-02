@@ -195,6 +195,7 @@ namespace Arena
                 wpItems.Clear();
                 return;
             }
+            CfWear(p);
             MeleeFlow(p);  // (its moves flow into each other: MeleeFlow.cs)
             if (!wpBodies.TryGetValue(p.Id, out var body) || DrawnFrame - body.Frame > 8)
             {
@@ -271,6 +272,7 @@ namespace Arena
             pvJoin = 0;  // (nothing drawn, its weapon put away: what comes next isn't part of the body)
             WpEnd(keep);
             CnChain(p, body.Alpha);  // (the Censer on its chain: CenserMoves.cs)
+            CfWear(null);
             wpItems.Clear();
         }
 
@@ -316,7 +318,12 @@ namespace Arena
                 wpBeat = 0.25f + 0.75f * Mathf.Sin(w.Flap);
                 bmWarp = wpFlaps ?? (wpFlaps = WpFlapAt);
             }
-            BmDraw(w.G.M.Part(w.G.Name, BmLevel), w.Sx, 0f);
+            var part = w.G.M.Part(w.G.Name, BmLevel);
+            Rgba tint = mTintCol;
+            float tintA = mTintA;
+            CfWarmUp(part, w.Sx);  // (Overdrive: red hot; CardPlainMoves.cs)
+            BmDraw(part, w.Sx, 0f);
+            mTintCol = tint; mTintA = tintA;
             bmTint = Rgba.White; bmHot = default(Rgba); bmWarp = null;
         }
 

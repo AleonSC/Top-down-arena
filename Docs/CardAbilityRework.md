@@ -1,8 +1,14 @@
 # Card abilities rework
 
-**Status: two options each, waiting for picks.** Nothing here is in the game. Pick page: https://claude.ai/artifact/RGnF4vAniJgzfnd1ndZZyN (picks in its `db`, collection `picks`)
+**Status: built.** The owner's picks are in the game; the other option of each stays a mockup.
 
-Clips: `Tools/Preview/healmock.sh 1 <id> ...` (`ShotCardMock.cs` and the three files beside it; preview only).
+Picked: `livewire`, `redhot`, `quake`, `pinwheel`, `gundog`, `taser`, `sting`, `pair`, `fists`, `encore`, `ribcage`, `javelins`, `maw`, `blacksun`. For `quake` the owner asked for the digital ripple of the other slams in place of the heaving slabs.
+
+- **Rules:** `Core/CardMoves.cs` (the one effect kind for their looks, the Stun Gun's wires) and each ability's own file.
+- **Looks, sounds and feel (3D view):** `Game/Views/Models/CardPlainMoves.cs` (the five very rare cards), `CardBossMoves.cs` (the nine boss cards), `CardFx.cs` (shared pieces of light and stone). Flat, or with effects off, they look as they did.
+- **The body's moves:** `CgMoves` (`SharedCasts.cs`), for every class; Red Hot's strikes (by weapon) and Stone Fists' punches are `CfClipOf`.
+
+See them: `soldier.sh "<name>|Dps/BurstSmg|press:<AbilityId>|aim=0,zoom=2.8,foes=90,reach=140,total=130"` (the real key press). The mockups: `Tools/Preview/healmock.sh 1 <id> ...` (`ShotCardMock.cs` and the three files beside it; preview only).
 
 ## What's in
 
@@ -48,7 +54,16 @@ Every option keeps the ability's one job, its key and its cooldown. The numbers 
 | Totality (Eclipse) | 25 s; 4 s unseen, +50% damage | `blacksun` Black Sun | a black sun opens over you; nobody can tell where you are, and your shots burn red |
 | | | `nightcloak` Night Cloak | you put the dark on as a cloak, walk straight past them, and open fire from behind |
 
-## Next
+## What changed in the rules
 
-1. The owner picks one (or today's) for each ability, with notes.
-2. Build the picks one boss or card at a time: the cast in `Assets/Scripts/Game/Views/Models/`, tests, README.
+Cooldowns, damage and reach are as they were, unless it says so here.
+
+| Ability | Now |
+|---|---|
+| Shockwave | lands 0.3 s after the press, where you are by then; nothing touches you from the press to 0.1 s after it |
+| Starburst | the 24 (48) leave over 0.6 s, from where you are as each goes |
+| Turret | drops in beside you, follows at your heel once up (Brood Mother's turrets still stand); it shoots from 0.5 s on |
+| Stun Gun | the stun comes when you stop shooting (0.9 s; 0.45 s after the last barb), for everyone wired at once |
+| Scythe Throw | two scythes, each cutting an enemy once (45), where one cut out (45) and back (45) |
+| Meteor Call | the fists come 0.62 s after the press, then every 0.45 s (mastered 0.3 s); the meteors came after 1 s, every 0.25 s |
+| Salute | five strikes of 15 from 0.05 s on, then your own 75 as you dash 0.34 s after the press; 150 in all, as before |

@@ -96,6 +96,11 @@ namespace Arena
                     Arc(fx.Pos, R * f, 3f, new Rgba(1f, 0.9f, 0.5f, 1f - f), 64);
                 return;
             }
+            if (CfLook)
+            {
+                DrawShockwaveSparks();  // (the rest: CfQuake, Views/Models/CardPlainMoves.cs)
+                return;
+            }
             V2 c = fx.Pos;
             if (age < 0.22f)
                 GlowDisc(c, 90f, SwHot, 0.75f * (1f - age / 0.22f));

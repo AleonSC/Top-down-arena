@@ -25,7 +25,7 @@ namespace Arena
                 case MinionKind.Glyph: MsGlyph(m, t); break;
                 case MinionKind.Grimoire: MsTome(m, t); break;
                 case MinionKind.TwinScythe: MsScythe(TwinScytheCol(m), 38f, 0f); break;
-                case MinionKind.ThrownScythe: MsScythe(DuskCol, 58f, 0f); MsScythe(DawnCol, 58f, Mathf.PI); break;
+                case MinionKind.ThrownScythe: MsScythe(m.Stacks == 0 ? DuskCol : DawnCol, 58f, 0f); break;
                 case MinionKind.ClotCrystal: MsGarnet(m, t); break;
                 case MinionKind.StormOrb: MsStormOrb(m, t); break;
                 case MinionKind.BileBall: MsBile(m, t); break;

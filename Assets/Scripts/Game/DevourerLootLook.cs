@@ -63,7 +63,7 @@ namespace Arena
             Arc(pos, reach, 2f, BileGreen.WithAlpha(0.45f * k), 20, z.Aim - half, 2f * half);
             for (int side = -1; side <= 1; side += 2)
                 DashedLine(pos, pos + V2.FromAngle(z.Aim + side * half) * reach, 1.5f, BileGreen.WithAlpha(0.35f * k));
-            for (int j = 0; j < 14; j++)  // air rushing in
+            for (int j = 0; j < 14 && !CfLook; j++)  // air rushing in (3D: CfGulp, Views/Models/CardBossMoves.cs)
             {
                 float a = z.Aim + (j / 13f - 0.5f) * 2f * half * 0.9f, d = reach - Fmod(t * 420f + j * 97f, reach - 30f);
                 Line(pos + V2.FromAngle(a) * d, pos + V2.FromAngle(a) * Mathf.Max(20f, d - 34f), 2f, new Rgba(0.86f, 0.94f, 0.55f, 0.4f * k));

@@ -26,6 +26,11 @@ namespace Arena
 
         void DrawStormRod(Zone z, float t)
         {
+            if (CfLook && AbMade("StormRod"))
+            {
+                CfRod(z);  // (and its fences: CfRodLight, Views/Models/CardBossMoves.cs)
+                return;
+            }
             float age = z.Duration - z.T, drop = Mathf.Clamp01(age / 0.15f), fade = Mathf.Clamp01(z.T / 0.5f);
             V2 tip = z.Pos - new V2(0f, 32f);
             int seed = (int)(t * 14f);

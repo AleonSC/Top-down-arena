@@ -213,7 +213,7 @@ namespace Arena
                         EraseEnemyBullets(p.Pos, 120f);
                         EraseEnemyBullets(target, 120f);
                     }
-                    BroadcastFx(FxKind.Ring, target, new Rgba(0.7f, 0.6f, 1f), 40f, 0.35f, Sfx.BlinkCast);
+                    CardFx(CardPart.Blink, p.Id, StepFrom.HasValue && StepFrom.Value.CloserThan(target, BlinkRange + 60f) ? StepFrom.Value : p.Pos, target, BlinkColor, BlinkFxTime, Sfx.BlinkCast);  // (CardMoves.cs)
                     break;
                 case AbilityId.StunGun:
                     DrawStunGun(p, cap);  // Stun.cs

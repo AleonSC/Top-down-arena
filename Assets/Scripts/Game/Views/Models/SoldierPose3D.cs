@@ -242,6 +242,7 @@ namespace Arena
             }
             b.Cast = cast ?? b.Cast;
             CshSoldierBody(p, b);  // behind its parry shield (ParryShields.cs)
+            CfTaserSoldier(p, b);  // the Stun Gun held out (CardBossMoves.cs)
             return b;
         }
 

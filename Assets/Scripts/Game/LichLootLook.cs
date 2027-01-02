@@ -25,6 +25,11 @@ namespace Arena
 
         void DrawBonePrisonZone(Zone z, float t)
         {
+            if (CfLook && AbMade("PrisonRib"))
+            {
+                CfRibcage(z);  // (Views/Models/CardBossMoves.cs)
+                return;
+            }
             float age = z.Duration - z.T;
             float up = Mathf.Clamp01(age / Game.BoneRise), sink = Mathf.Clamp01(z.T / 0.35f);
             lootPrison.Center = z.Pos;
