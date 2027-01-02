@@ -14,12 +14,13 @@ APART = 26                                   # of 255: colours this far apart ar
 def patch(code):
     """Figures.shader telling, beside each pixel's colour, which face it is and how far away it's ordered."""
     code = code.replace('float4 mid : TEXCOORD5;', 'float4 mid : TEXCOORD5; float2 far : TEXCOORD6; nointerpolation float2 of : TEXCOORD7;')
-    code = code.replace('Dot d = PvDot(c1, color,', 'o.far = float2(far1, 1); o.of = float2(v.on.x, own); Dot d = PvDot(c1, color,')
+    code = code.replace('Dot d = PvDot(c1, color,', 'o.far = float2(far1, 1); o.of = float2(v.on.x, mode); Dot d = PvDot(c1, color,')
     code = code.replace('float4 Frag(Lit i) : SV_Target\n', 'float4 _ZfDraw; Texture2D<float4> _ZfWon;\nstruct Two { float4 c : SV_Target0; float4 of : SV_Target1; };\nfloat4 FragOne(Lit i)\n')
     return code + '''
     Two FragZf(Lit i, uint prim : SV_PrimitiveID)
     {
         Two t;
+        clip(i.of.y > 0.5 ? -1 : 1);  // (an edge, drawn with what it's the edge of: not a surface)
         if (_ZfDraw.y > 0) { float4 w = _ZfWon.Load(int3(i.pos.xy, 0)); clip(abs(w.x - _ZfDraw.x) < 0.5 && abs(w.y - (float)prim) < 0.5 ? -1 : 1); }
         t.c = FragOne(i); t.of = float4(_ZfDraw.x, (float)prim, i.far.x, i.of.x); return t;
     }
@@ -29,7 +30,7 @@ class Peel(gpu.Program):
     def __init__(self, gl):
         src = open(os.path.join(gpu.SHADERS, 'Figures.shader')).read()
         code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "View.cginc"', open(os.path.join(gpu.SHADERS, 'View.cginc')).read()).replace('#include "UnityCG.cginc"', gpu.UNITY)
-        real = gpu.shader; gpu.shader = lambda name, art=False: gpu.compile_stages(patch(code), (('vert', 'Vert'), ('frag', 'FragZf')))
+        real = gpu.shader; gpu.shader = lambda name, art=False, entry='Vert': gpu.compile_stages(patch(code), (('vert', 'Vert'), ('frag', 'FragZf')))
         try: super().__init__(gl, 'Figures')
         finally: gpu.shader = real
         for n in self.prog:

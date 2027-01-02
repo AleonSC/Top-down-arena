@@ -27,14 +27,17 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
 1. **The camera on the card** (built; looks the same). `ProjectionGpu.cs` and `Assets/Resources/Shaders/View.shader`:
    - The frame is still collected and sorted far to near (`pvRuns`), then goes up once as one mesh with one list of corners in that order.
    - A figure (`MsKept`) has a mesh of its own, sent only when it's built anew; drawing it is one call with its place as the matrix.
+   - Triangles share their corners (`pvT`, Jan 2; the same to the pixel): `PvVtx` uses a corner again if it's one of the last few, and a quad or a fan shares its own, so about half as many go up.
    - Solid and light parts share one blend (colour times opacity; light covers nothing), so only figures split the drawing.
    - Haze, the fade over the HUD and the hole round you are worked out per pixel: no walls cut into small triangles any more.
    - Nothing small is left out any more: thin edges the processor's version skipped to save time are drawn.
 2. **Posing on the card** (built). `Views/Models/GpuModels.cs` and `Figures.shader` (`View.cginc`: the camera, shared with `View.shader`):
    - A Blender model's corners go up once; each frame sends only its pose: where each group or bone is, its bend and its colours (`_GmPose`, one texture a frame).
-   - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` (all the solids built in
-     code) give the card their corners. A shape bent by code (`bmWarp`) goes as corners too, but not
-     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, heroes' ribbons and scarves, the Devourer's body and maw, the Hive Queen's sac, and Blender's simulated cloth: the Storm Herald's, the Reapers' and the Lich's robes and capes, the Warden's coat, the Eclipse's fire and face, the Singularity's disc, the Duelist's cape and tails. Each is a group like
+   - The kit's calls are the same. Between `MsBegin` and `MsEnd`, `BmDraw` and `FigureDraw` note a pose, `MsSkin`, `MsFlat` and `MsSheet` give the card their corners.
+   - **The kit's own solids are shapes there** (`GpuSolids.cs` and `Solid` in the shader, Jan 2): `MsBlob`, `MsLimb`, `MsSpike`, `MsBox`, `MsHoop2` and `MsBand` send six texels each, and one mesh that
+     stays on the card is drawn for all of a figure's. Small balls and rods are a little rounder than they were. Corners still: `MsLathe`, `MsSheet` and flat-faced ones (`msFlat`). A change to a shape goes in both.
+   - A shape bent by code (`bmWarp`) goes as corners too, but not
+     the bends the shader knows (`GpuBends.cs`, Jan 2): cloth hung with `BmCloth` (capes, tails), a robe pushed out by the legs, heroes' ribbons and scarves, the Devourer's body and maw, the Hive Queen's sac, and Blender's simulated cloth: the Storm Herald's, the Reapers' and the Lich's robes and capes, the Warden's coat, the Eclipse's fire and face, the Singularity's disc, the Duelist's cape and tails, the Mourner's ribbons, the Maw Priest's mouths, the Gutworm, the octopus's arms, paper cranes' wings, a drawn bow, the blue dragon and a gun broken open (kinds 13 to 21). Each is a group like
      any other, with a kind in its last number and a table of texels (the robe's net, the worm's spine and skin, the sac's rings); `Cloth`, `Robe`, `Worm`, `Maw`, `Sac`, `Hung`, `Fire`, `Face`, `Stream`, `Disc` and `Sheet` in the shader bend it as `BmClothAt`,
      `RobeAt`, `DvWormAt`, `DvMawAt`, `QnSacAt`, `BmHungAt`, `WbCoat`, `EcFireAt`, `EcFaceAt`, `BmStreamAt`, `SgDiscAt` and `DlClothAt` do, and a change goes in both. Faces turned away are left out by which way round each was before it was bent (`rest`, `was`).
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
@@ -45,6 +48,8 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
      the depth, the closer two surfaces may lie before they flicker.
    - Faces turned away from the camera are left out of solids and cloth built in code: a solid there is ordered by its middle, so its far side would fight with its near one.
    - The lit edge is the model once more, a little bigger, behind it. Faces without an edge (`ink=False` in `warden_kit.py`) keep none.
+     It's in the same mesh as a second copy of those corners (`GmInk`), so a solid model is **one draw call**, edge and all (Jan 2; the same to the pixel). Each see-through layer
+     adds 2 to 3. Apart still: a mesh over `GmInkMost` (a boss's), over 400 corners built in code, and a faint model (a ghost).
    - See-through parts come last; a faint model (a ghost, an echo) shows only its nearest faces, so its inside doesn't show through.
    - A model with more than 400 corners built in code (`GmHeavy`) is built every few frames, as before; the rest, and every player's body (or its
      arms and weapon would move without it), are posed every frame.
@@ -108,7 +113,7 @@ One falling down a pit (`MsKept.Hole`, drawn between `PvFallBegin` and `PvFallEn
 after the pose in `_GmPose`, the same slot of `GmPlace` says where (2 and up), and the shader's `Pit` looks along each pixel's way from the eye; `PvCutKept` for the way without it.
 Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks (only without its model, `MysteryVault.cs`), weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
 
-**Colours of a solid part are fully solid** (alpha 1). One even 5% see-through has the whole figure drawn again with its see-through parts: 6 draw calls, not 2 (the inmate number did that to every Rioter, Thug and Shiv).
+**Colours of a solid part are fully solid** (alpha 1). One even 5% see-through has the whole figure drawn again with its see-through parts: 5 draw calls, not 1 (the inmate number did that to every Rioter, Thug and Shiv).
 
 **Flicker** (two surfaces in one place, each on top by turns): keep a layer 0.1 or more clear of what it lies on (`grip(..., over=<the pole's radius>)` in `weapon_kit.py`), or give it a
 bias (`on(m, bias)`, `m3Bias`). `Tools/Preview/flicker.sh [Weapon ...]` finds it on every held weapon and its player: a number a pose, and a picture with the fights in magenta.

@@ -22,7 +22,7 @@ Shader "Hidden/ArenaFigures"
         float4 on : TEXCOORD0;     // what it's part of. A group: its number, -1 (-2: a light of its own), how much it bends, its bias. A rig: two
                                    // bones, how much it follows the first, its material. Built in code: -1, how far off it's ordered, 1: by its own place, its bias.
                                    // A solid of the kit made here (Solid): its number, -3, 0, 0 its grid's or its box's 1: side, 2: bevel
-        float4 edge : TEXCOORD1;   // out from the outline (0: none there), and how hard it shines (-1: a light of its own)
+        float4 edge : TEXCOORD1;   // out from the outline (0: none there), and how hard it shines (-1: a light of its own; 16: a copy for the edge)
     };
 
     struct Lit
@@ -496,7 +496,7 @@ Shader "Hidden/ArenaFigures"
         float4 feet = unity_ObjectToWorld[0];   // in the camera's space; w: 0 itself, 1 its edge, 2 its shape alone; 3, 4, 5 its see-through parts, their shape alone, their edge
         float4 where = unity_ObjectToWorld[1];  // where its pose and this model's groups start in _GmPose; its slice of the depth: from, how much
         float4 deep = unity_ObjectToWorld[2];   // x: 1, only what's over the floor shows; 2 and up, it's falling down a pit whose opening stands in _GmPose at this less 2; y, z: the depths it spans (one over the far end's, one over the difference); w: 0 it's faint
-        float mode = feet.w;
+        float mode = feet.w + (v.edge.w > 8 ? 1 : 0);  // (the edge's own copy of a corner, in the same draw after what it's the edge of: GmInk, GpuModels.cs)
         int head = (int)where.x;
         float4 look = Texel(head), ink = Texel(head + 1), shine = Texel(head + 2);  // toward the camera and its edge's width; its edge's colour; halfway to the light and how much it fades at the bottom
         float3 p = v.place.xyz, n = v.way, out1 = v.edge.xyz;

@@ -7,6 +7,7 @@
 - `Game/Views/Projection/CardDiscs.cs`: **round things and lights rounded by the graphics card**: `PvDisc`, `PvBand` (rings), `RlShotDisc`, `PvLightFan`, `PvShotCard` / `PvBossShot` · Docs/ViewGpu.md
 - `Game/Views/Models/GpuModels.cs`, `Assets/Resources/Shaders/Figures.shader`: **the 3D view's models posed and lit on the graphics card**: between `MsBegin` and `MsEnd` the kit's calls end here: `GmPart` · Docs/ViewGpu.md
 - `Game/Views/Models/GpuBends.cs`: the **bends the shader works out**: `GmWarpKind`, `GmWarpSet` and each one's numbers · Docs/ViewGpu.md
+- `Game/Views/Models/GpuSolids.cs`: the **kit's own solids as shapes on the graphics card** (`GmSolid`, `GmSolidsDraw`): balls, limbs, spikes, boxes, hoops, bands · Docs/ViewGpu.md
 - `Game/Views/Models/FigureLight.cs`: **shots, muzzle flashes, blasts, fire and beams light the figures near them** in the 3D view: the best `FlMost` lights a figure
 - `Tools/Models/check.py`: CI: every 3D model goes through the kit, so the card poses it
 - `Tools/Preview/ShotGpu.cs`, `Tools/Preview/gpu.py`: that checked without Unity: `GPU=1 VIEW=3d shot.sh x hud` records what goes to the card and the same frame the old way

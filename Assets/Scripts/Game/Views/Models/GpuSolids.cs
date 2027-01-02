@@ -17,7 +17,6 @@ namespace Arena
         int gmSoN;
         readonly List<GmSee> gmSoSolid = new List<GmSee>(), gmSoSee = new List<GmSee>();  // (From: its first texel)
         static readonly Mesh[] gmSoMesh = new Mesh[2];   // for a figure of a usual size, and close up
-        static readonly int[] gmSoCorners = new int[2];
 
         /// Does the next solid go as a shape? (Flat faces, hewn, have their own corners.)
         bool GmShapes => gmOn && !msFlat && msFinish != 0;
@@ -66,8 +65,8 @@ namespace Arena
             k.PoseN += GmSoTexels;
         }
 
-        /// `n` of a figure's solids, from its `from`th, in the pass `m` is set for.
-        void GmSolidsDraw(MsKept k, int head, ref Matrix4x4 m, int from, int n)
+        /// `n` of a figure's solids, from its `from`th, in the pass `m` is set for; `edged`: with their edge.
+        void GmSolidsDraw(MsKept k, int head, ref Matrix4x4 m, int from, int n, bool edged)
         {
             if (n == 0)
                 return;
@@ -76,11 +75,12 @@ namespace Arena
             for (; n > 0; from += GmSoMost, n -= GmSoMost)
             {
                 m.m11 = head + GmHead + k.ShapesAt + from * GmSoTexels;
-                Graphics.DrawMeshNow(gmSoMesh[k.Fine], m, Mathf.Min(n, GmSoMost) - 1);
+                Graphics.DrawMeshNow(gmSoMesh[k.Fine], m, Mathf.Min(n, GmSoMost) - 1 + (edged ? GmSoMost : 0));
             }
         }
 
-        /// The mesh: each copy a grid of `rings` rings of `n` corners (the first again at the end) and a box with bevelled edges; its i-th submesh is the first i + 1 copies.
+        /// The mesh: each copy a grid of `rings` rings of `n` corners (the first again at the end) and a box with bevelled edges; its i-th submesh is the first i + 1 copies, and GmSoMost on, those with
+        /// their edge: their corners once more (GmInk).
         static Mesh GmSolidMesh(int rings, int n)
         {
             var v = new List<Vector3>(); var way = new List<Vector3>(); var on = new List<Vector4>(); var ix = new List<int>();
@@ -120,19 +120,32 @@ namespace Arena
                         }
                     }
             }
-            int corners = v.Count, each = ix.Count / GmSoMost;
+            int n1 = v.Count, one = n1 / GmSoMost, each = ix.Count / GmSoMost, corners = n1 * 2;
+            v.AddRange(v.ToArray()); way.AddRange(way.ToArray()); on.AddRange(on.ToArray());
             var white = new Color32[corners];
+            var ink = new Vector4[corners];
             for (int i = 0; i < corners; i++)
+            {
                 white[i] = new Color32(255, 255, 255, 255);
+                ink[i].w = i < n1 ? 0f : GmInk;
+            }
+            int faces = ix.Count;
+            for (int copy = 0; copy < GmSoMost; copy++)
+                for (int part = 0; part <= n1; part += n1)
+                    for (int i = copy * each; i < (copy + 1) * each; i++)
+                        ix.Add(ix[i] + part);
             const MeshUpdateFlags plain = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
             var mesh = GmNewMesh();
             mesh.SetVertices(v.ToArray(), 0, corners); mesh.SetNormals(way.ToArray(), 0, corners); mesh.SetColors(white, 0, corners); mesh.SetUVs(0, on.ToArray(), 0, corners);
-            mesh.SetUVs(1, new Vector4[corners], 0, corners);
+            mesh.SetUVs(1, ink, 0, corners);
             mesh.SetIndexBufferParams(ix.Count, IndexFormat.UInt32);
             mesh.SetIndexBufferData(ix.ToArray(), 0, 0, ix.Count, plain);
-            mesh.subMeshCount = GmSoMost;
+            mesh.subMeshCount = GmSoMost * 2;
             for (int i = 0; i < GmSoMost; i++)
-                mesh.SetSubMesh(i, new SubMeshDescriptor(0, each * (i + 1)) { vertexCount = corners / GmSoMost * (i + 1) }, plain);
+            {
+                mesh.SetSubMesh(i, new SubMeshDescriptor(0, each * (i + 1)) { vertexCount = one * (i + 1) }, plain);
+                mesh.SetSubMesh(GmSoMost + i, new SubMeshDescriptor(faces, each * 2 * (i + 1)) { vertexCount = corners }, plain);
+            }
             mesh.UploadMeshData(true);
             return mesh;
         }
