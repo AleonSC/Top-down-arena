@@ -351,6 +351,8 @@ namespace Arena
         Thresh,  // Leech Tendrils' Thresher (Core/LeechTendrils.cs, Game/Views/Models/LeechMoves.cs): Pos2 = (whose, what: Game.ThreshFxStart...), Pos = the Hemomancer, the one seized or the spot, Radius = the one seized's id or the spot's reach
         ThugSlam,  // a Thug's throw or charge ending (Pos = where, Pos2 = (Game.SlamLand a Rioter thrown down / SlamDrop dropped / SlamWall it ran into a wall / SlamWallPlates and its plates broke, the way it sprays), Radius = its reach; Core/ThugToss.cs, Game/Views/Models/ThugMoves.cs)
         TitanSlam,
+        TitheBurst,
+        TitheCrush,
         TitheSnap,
         ToriiPass,  // a player walks through a Torii Gate (Pos = where, Pos2 = (their id, the gate's); Core/ToriiGate.cs)
         TreantStep,
@@ -508,6 +510,7 @@ namespace Arena
         BloodShellDrop,
         BloodShellForm,
         BloodShellHit,
+        BloodShellWhirl,
         BloodTotemBurst,
         BloodTotemPlant,
         BloodWallClose,
@@ -1430,6 +1433,8 @@ namespace Arena
         VeinRushSink,
         VeinTetherDrain,
         VeinTetherHum,
+        VeinTitheBurst,
+        VeinTitheCrush,
         VeinTitheSnap,
         VeinTitheSpread,
         VeinTitheThrob,
@@ -1748,6 +1753,9 @@ namespace Arena
         public int TankShells, TankCrushes, TankWrecks;  // host: shells fired, enemies run over, tanks blown up this run (tests, stats)
         public float TitheClock;  // Vein Tithe (VeinTithe.cs), replicated: seconds since the cast (0 = not holding anyone)
         public readonly List<int> Tithed = new List<int>();  // Vein Tithe: the enemies held right now, in the order the tendrils reach them (replicated)
+        public readonly Dictionary<int, float> TitheStrikes = new Dictionary<int, float>();  // host: when (by TitheClock) each one's artery strikes it
+        public float TithePower = 1f;  // host: the cast's ability power, for the burst at its end
+        public bool TitheSqueezed;  // host: the ending's sound is out
         public bool HarvestMastered;  // (host)
         public float CaltropPower = 1f; public bool CaltropMastered;  // host: Caltrop Run's cast
         public readonly float[] WallPlateHp = new float[WallPlates];  // host: Shield Wall plate health

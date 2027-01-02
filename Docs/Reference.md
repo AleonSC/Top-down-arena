@@ -335,14 +335,14 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
-| Blood Shell | Tank | 1st, choice 1 | 9 s | - | The burst also erases enemy bullets within 160 px. | Hold to wrap yourself and allies in a bubble that blocks bullets. |
+| Blood Shell | Tank | 1st, choice 1 | 9 s | - | The burst also erases enemy bullets within 160 px. | Raise a whirling wall of blood round you and allies that swallows bullets. Press again to drop it. |
 | Blood Wall | Tank | 1st, choice 2 | 8 s | - | Enemies against the wall take double and are slowed 40%. | Toggle a wall of blood behind you that blocks bullets and hurts enemies. |
 | Exsanguinate | Tank | 1st, choice 3 | 8 s | 10% of max health | Also slows the enemies it drains by 50% for 2 s. | String up every nearby enemy over your head, wring them out into you, then slam them down round you. |
-| Vein Tithe | Tank | ultimate | 75 s | - | Lasts 40 s and costs 25% less. | Bind every enemy on screen at the cost of your health. |
+| Vein Tithe | Tank | ultimate | 75 s | - | Lasts 20 s and costs 25% less. | Your heart binds every enemy on screen at the cost of your health. Press again to crush it: they all burst. |
 | Bloodbath | Tank | ultimate | 75 s | - | The pool spreads to 220 px and gives back 35% of the bleed. | Flood the floor with blood that slows and bleeds enemies and heals you. |
 | Blood Golem | Tank | ultimate | 80 s | - | Lasts 13 s and each coat left bursts for 30. | Tear the blood off enemies and your own veins into coats, then fight as a golem made of them. |
 | Sacrificial Ritual | Tank | ultimate | 90 s | - | The spirit lasts 12 s and each kill gives back 15%. | Kill yourself on a blood sigil and hunt for 10 s as a spirit enemies can't see. Each kill gives back 10% health when you return to your body; no kills, 1 HP. |
-| Blood Totem | Tank | 1st, choice 5 | 2 s | 6% of max health | The veins also drain 6 health a second. | Plant a totem at your cursor whose veins grip and slow nearby enemies; up to 3 at once. |
+| Blood Totem | Tank | 1st, choice 5 | 2 s | 6% of max health | The hands also drain 6 health a second. | Raise a giant hand of blood at your cursor; smaller hands grab and slow every enemy near it. Up to 3 at once. |
 | Blood Gift | Healer | 1st, choice 1 | 8 s | 25% of current health | Also heals everyone else within 200 px of them for half as much. | Pay health to heal the most hurt ally twice as much. |
 | Blood Freeze | Healer | 1st, choice 2 | 14 s | 25% of max health | Frozen enemies take 25% more damage. | Freeze every enemy near you at a cost of health; enemies that die frozen heal you. |
 | Martyr | Healer | 1st, choice 3 | 16 s | 40% of max health | You're invulnerable for 2 s after the sacrifice. | Pay health to revive a downed ally, or ward the most hurt one. |

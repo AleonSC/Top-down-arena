@@ -19,6 +19,15 @@ Built (`DeskCream.cs`, `DeskMouse.cs`, `Shaders/Desk.shader`, `Shaders/DeskLight
 - **The mouse** slides as yours does (0.11 across and 0.09 along the desk each way, so it stays off the keyboard), its shadow and its lead with it; its left button dips as you click.
 - **F1, World: Cream 3D desk (Blender)** goes back to the desk built in code (PlayerPrefs `desk_cream`), which also shows if the file or shader can't be used.
 
+### Light, disk box and keyboard lead (Jan 2)
+
+- **The overhead light shines down over the computer**: its beam showed only behind the monitor. It now comes down in front too (thin over the
+  glass, so the screen stays readable), warm like its light, which is five times stronger on the monitor's top, the keyboard and the mat.
+- **The disk rack is a box of the computer's own cream plastic** (`desk.py`'s `caddy`), not smoked acrylic: eight slots between leaning dividers.
+  Each disk stands in a slot, leaning back (they leaned forward and hung loose), its corner cut, its face shaded as the room lights it
+  (`DeskRack.cs`: `RackSlotZ`, `RackSlotOf`, `DrawRackShade`). The slots' places are in both `desk.py` (`SLOTS`) and `DeskRack.cs`: keep them equal.
+- **The keyboard's coiled lead plugs in**: out of the keyboard's back into a KEYBOARD socket on the drive's front (`coiled_lead`, `PORT`).
+
 ## Shooting stars and a UFO (Nov 29)
 
 The synthwave sky has visitors (`SynthSkyVisitors.cs`): a shooting star streaks across it every six seconds or so (some slots stay

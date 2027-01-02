@@ -295,6 +295,7 @@ namespace Arena
             DsThings();         // the DPS Soldier's Poison Dart in the air (Views/Models/DpsSoldierFx.cs)
             MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
             CfThings();         // the cards' taser, sting, maw and honey crown (Views/Models/CardBossMoves.cs)
+            OhSolids();         // the Vein Tithe's heart and its barbed arteries (Views/Models/OpenHeartMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -380,6 +381,7 @@ namespace Arena
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
             ZpFloor();               // Living Bolt's light, burns and the slam's ring (Views/Models/BallLightning.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
+            BshFloor();              // the Blood Shell's wet ring and arteries (BloodShellFxLook.cs)
             VbFloor();               // the Blood Blast's pools, grooves and the ripples it sends out (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
@@ -389,6 +391,7 @@ namespace Arena
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawEmbolusFloor();      // the Embolus Spears' pools, the rain's marks, the Great one's trench (EmbolusLook.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
+            OhFloor();               // the blood a Vein Tithe spills (Views/Models/OpenHeartMoves.cs)
             BlFloor();               // the floor the Blood Lash splits, and its pools (BloodLashFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
@@ -506,7 +509,7 @@ namespace Arena
             DrawFogBlobs(t);  // enemies in unseen rooms: a blob of light per type, sized by how many (FogBlobLook.cs)
             DrawBambooGroveFront(t);  // Bamboo Grove's near stalks, in front of the enemies (BambooGroveLook.cs)
             DrawSiegeBellOver(t);  // Siege Bell's bell and its stun marks (SiegeBellLook.cs)
-            DrawBloodTotemsOver(t);  // Blood Totems and their veins to the enemies they hold (BloodTotemLook.cs)
+            DrawBloodTotemsOver(t);  // Blood Totems and their hands on the enemies they hold (HeartgripLook.cs; BloodTotemLook.cs)
             DrawFlashFireFront(t);  // Flash Fire's near flames, in front of the enemies (FlashFireLook.cs)
             EfAir();
             DrawSprayOver(t);  // Arterial Spray's soaked enemies and drops in flight (ArterialSprayLook.cs)
@@ -818,7 +821,7 @@ namespace Arena
             EfZone(p.Disp);
             DrawGustBoost(p, t);  // a Gust Gate boost: speed lines and a swirl (GustGateLook.cs)
             EfEnd();
-            if (p.ShellOn)  // Blood Shell: the bubble (BloodShellLook.cs)
+            if (p.ShellOn && !BshShown(p))  // Blood Shell: the bubble (BloodShellLook.cs; in the 3D view: BloodShellFxLook.cs)
                 DrawBloodShell(p, t);
             if (p.ShieldHp > 0f && p.Kit == Kit.Hemomancer)  // Blood Gift alone: plates of blood (HemomancerLook.cs)
             {
@@ -894,7 +897,7 @@ namespace Arena
                 DrawBsFists(p, t);
                 EfEnd();
             }
-            if (p.TitheClock > 0f)  // Vein Tithe: heart, arteries, cuffs (VeinTitheLook.cs)
+            if (p.TitheClock > 0f && !MsThings)  // Vein Tithe from above: heart, arteries, cuffs (VeinTitheLook.cs; in the 3D view: OpenHeartMoves.cs)
             {
                 EfZone(p.Disp);
                 DrawTithe(p, t);

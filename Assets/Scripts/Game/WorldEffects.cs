@@ -191,7 +191,9 @@ namespace Arena
             d[(int)FxKind.PactSnap] = (fx, f, t) => DrawPactSnapFx(fx, f);
             d[(int)FxKind.PactDissolve] = (fx, f, t) => DrawPactDissolveFx(fx, f);
             d[(int)FxKind.PactRise] = (fx, f, t) => DrawPactRiseFx(fx, f);
-            d[(int)FxKind.TitheSnap] = (fx, f, t) => DrawTitheSnapFx(fx, f);  // VeinTitheLook.cs
+            d[(int)FxKind.TitheSnap] = (fx, f, t) => { if (!MsThings) DrawTitheSnapFx(fx, f); };  // VeinTitheLook.cs (this and the two below in the 3D view: OpenHeartMoves.cs)
+            d[(int)FxKind.TitheCrush] = (fx, f, t) => { if (!MsThings) DrawTitheBurstFx(fx); };
+            d[(int)FxKind.TitheBurst] = (fx, f, t) => { if (!MsThings) DrawTitheBurstFx(fx); };
             d[(int)FxKind.Exsanguinate] = (fx, f, t) => { };  // over the arena: DrawExsanguinate (ExsanguinateLook.cs)
             d[(int)FxKind.RainRelease] = (fx, f, t) => DrawRainReleaseFx(fx, f);  // SanguineRainLook.cs
             d[(int)FxKind.HarvestThrow] = (fx, f, t) => DrawHarvestThrowFx(fx);  // CrimsonHarvestLook.cs
@@ -308,6 +310,8 @@ namespace Arena
         {
             if (CfLook && CfIsBile(fx))
                 return;  // (Swallow's, its own splash: Views/Models/CardBossMoves.cs)
+            if (HgBoom(fx))
+                return;  // (a Blood Totem burst: HeartgripLook.cs)
             if (IsAirBoom(fx))
             {
                 Arc(fx.Pos, fx.Radius * EaseOut3(f), 3f, FragGold.WithAlpha(0.9f * (1f - f)), 40);  // how far it reaches; the rest: AirBlast (Views/Models/StrikeFx.cs)
@@ -348,6 +352,8 @@ namespace Arena
                 DrawGlacialTomb(fx);  // GlacialTombLook.cs
                 return;
             }
+            if (HgRing(fx))
+                return;  // (a Blood Totem planted: HeartgripLook.cs)
             if (IsLifelinePlain(fx))
                 return;  // Lifeline's plain ring: its look draws from FxKind.Lifeline (LifelineLook.cs)
             if (IsShadowStepPlain(fx))

@@ -51,6 +51,11 @@ namespace Arena
                 EndRain(p, true);
                 return;
             }
+            if (TithePress(p, slot))  // Vein Tithe pressed again: the heart is crushed (no cooldown spent; VeinTithe.cs)
+            {
+                PressTithe(p);
+                return;
+            }
             if (BoilPress(p, slot))  // Blood Boil pressed again: it ends (no cooldown spent; BloodBoil.cs)
             {
                 EndBoil(p);

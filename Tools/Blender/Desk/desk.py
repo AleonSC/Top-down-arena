@@ -544,6 +544,9 @@ def traces(cy, z, hx, hy, gold):
     boxes('Tracks', p, [gold])
 
 
+PORT = (-1.675, .235)  # the keyboard's socket on the drive's front (the cream look)
+
+
 def drive(s):
     x, y1, z0 = 1.9, DTOP, DF
     # the case: a rounded box; its front is a panel with real openings: the disk bay, the grille either side
@@ -562,7 +565,10 @@ def drive(s):
     if not clearlook:
         for sx in (-1, 1):
             for i in range(5):
-                vents.append(rrect(.36, .0125, .012, 4, sx * 1.36, .15 + i * .05))
+                if cream and sx < 0:  # (shorter: the keyboard's port is beside them)
+                    vents.append(rrect(.255, .0125, .012, 4, -1.255, .15 + i * .05))
+                else:
+                    vents.append(rrect(.36, .0125, .012, 4, sx * 1.36, .15 + i * .05))
     front_m = s['shell']
     plate('Drive front', rrect(x - .035, (y1 - .1) / 2, .07, 6, 0, (y1 + .03) / 2), [bay] + vents, .035, .008, front_m, front(0, 0, z0 - .008))
     if not clearlook:
@@ -588,6 +594,11 @@ def drive(s):
     boxes('Ladder', [((1.12 + i * .06, ty, z0 - .008), (.02, .022, .004), 0 if i < 5 else 1, .003) for i in range(8)],
           [glow('ladder on', LED, 3.5), Mat('ladder off', (.03, .05, .06), .3).m])
     rod('Drive power', (1.7, ty, z0 + .01), (1.7, ty, z0 - .012), .022, glow('dpower', GREEN, 5.), .004)
+    if cream:  # the keyboard's port: a dark socket in a raised ring, named
+        px, py = PORT
+        rod('Port ring', (px, py, z0 + .01), (px, py, z0 - .024), .098, s['inner'], .008)
+        rod('Port hole', (px, py, z0 + .01), (px, py, z0 - .026), .078, s['dark'], 0)
+        text('Port text', 'KEYBOARD', .042, s['badge'], front(px, py + .135, z0 - .01), depth=.0015, align='CENTER')
     for sx in (-1, 1):  # screws
         for sy in (.09, .585):
             if clearlook or sy < .2:
@@ -683,20 +694,55 @@ def keyboard(s):
         for sx in (-1, 1):
             plate('Pad button', rrect(.096, .062, .02, 4, mx + sx * .105, -hz + .13), [], .024, .007, s['inner'] if not cream else Mat('pb', s['cap2'], .5).m, flat(0, top + .016, cz))
         rod('Pad dot', (mx + .06, top + .006, cz + .2), (mx + .06, top + .0085, cz + .2), .02, glow('dot', (.8, .97, 1.), 6.), 0)
-    # its coiled lead, from the back round to the drive
-    pts = []
-    n = 26
-    for i in range(n * 10 + 1):
-        t = i / (n * 10)
-        a = t * n * 2 * math.pi
-        x, z = -1.72 - .42 * math.sin(t * math.pi * .5), -1.87 + .55 * t ** 1.5
-        dx, dz = -.42 * .5 * math.pi * math.cos(t * math.pi * .5), .55 * 1.5 * t ** .5
-        l = math.hypot(dx, dz)
-        nx, nz = -dz / l, dx / l
-        r = .036 * min(1, t * 12, (1 - t) * 12)
-        pts.append((x + nx * r * math.cos(a), .062 + r * math.sin(a), z + nz * r * math.cos(a)))
-    tube('Lead', pts, .0125, s['dark'] if not cream else s['inner'], res=3)
-    tube('Lead plug', [(-1.72, .1, -1.98), (-1.72, .08, -1.92), (-1.72, .062, -1.87)], .02, s['dark'])
+    if cream:
+        coiled_lead(s)
+    else:  # its coiled lead, from the back round to the drive
+        pts = []
+        n = 26
+        for i in range(n * 10 + 1):
+            t = i / (n * 10)
+            a = t * n * 2 * math.pi
+            x, z = -1.72 - .42 * math.sin(t * math.pi * .5), -1.87 + .55 * t ** 1.5
+            dx, dz = -.42 * .5 * math.pi * math.cos(t * math.pi * .5), .55 * 1.5 * t ** .5
+            l = math.hypot(dx, dz)
+            nx, nz = -dz / l, dx / l
+            r = .036 * min(1, t * 12, (1 - t) * 12)
+            pts.append((x + nx * r * math.cos(a), .062 + r * math.sin(a), z + nz * r * math.cos(a)))
+        tube('Lead', pts, .0125, s['dark'] if not cream else s['inner'], res=3)
+        tube('Lead plug', [(-1.72, .1, -1.98), (-1.72, .08, -1.92), (-1.72, .062, -1.87)], .02, s['dark'])
+
+
+def coiled_lead(s):
+    """The cream keyboard's lead: out of a boot in its back edge, coiled over the mat, up into the plug in the drive's front (PORT)."""
+    px, py = PORT
+    zb = KB[2] + KD / 2 + .17
+    way = [(-2.06, .112, zb + .06), (-2.065, .104, zb + .12), (-2.14, .066, zb + .22), (-2.13, .064, zb + .34), (-2.0, .064, zb + .36), (-1.87, .072, zb + .25),
+           (-1.75, .12, zb + .17), (px, .2, zb + .18), (px, py, DF - .23), (px, py, DF - .17)]
+    def at(t):  # Catmull-Rom through them
+        t = min(max(t, 0), 1) * (len(way) - 1)
+        i = min(int(t), len(way) - 2)
+        a, b, c, d = (Vector(way[min(max(i + k, 0), len(way) - 1)]) for k in (-1, 0, 1, 2))
+        u = t - i
+        return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+    steps = 1200
+    line = [at(i / steps) for i in range(steps + 1)]
+    far = [0.]
+    for a, b in zip(line, line[1:]):
+        far.append(far[-1] + (b - a).length)
+    pts, turn, pitch = [], 0., .0265
+    for i in range(0, steps + 1, 2):
+        d = (line[min(i + 1, steps)] - line[max(i - 1, 0)]).normalized()
+        side = d.cross(Vector((0, 1, 0))).normalized()
+        up = side.cross(d)
+        r = .034 * min(1, max(0, far[i] - .03) * 12, max(0, far[-1] - far[i] - .05) * 12)   # straight where it goes in, both ends
+        turn = far[i] / pitch * 2 * math.pi
+        pts.append(line[i] + side * (r * math.cos(turn)) + up * (r * math.sin(turn)))
+    tube('Lead', pts, .0125, s['inner'], res=3)
+    rod('Lead boot', (way[0][0], way[0][1], zb - .01), (way[0][0], way[0][1], zb + .07), .034, s['dark'], .008)
+    grey = Mat('plug', s['cap2'], .5, 0., spec=.45).m
+    rod('Lead plug', (px, py, DF - .02), (px, py, DF - .125), .07, grey, .012)
+    rod('Lead plug', (px, py, DF - .12), (px, py, DF - .165), .045, grey, .01)
+    rod('Lead plug', (px, py, DF - .16), (px, py, DF - .2), .027, s['dark'], .006)
 
 
 MOUSE = (2.1, .02, -2.76)  # its middle, on the mat right of the keyboard (DeskMouse.cs)
@@ -749,22 +795,56 @@ def mouse(s):
 LEAD = [(2.1, .118, -2.25), (2.1, .105, -2.12), (2.12, .05, -1.98), (2.2, .037, -1.8), (2.32, .035, -1.55), (2.33, .035, -1.28), (2.2, .035, -1.0), (2.04, .035, -.8), (1.96, .06, -.62), (1.9, .12, -.45)]
 
 
-def extras(s):
-    # the disk rack: smoked acrylic you can see through, the profiles' disks standing in it
-    r = (-2.95, 0, -1.05)
-    smoke = clear('smoke', (.5, .62, .7), .04, .75, .5)
-    dark = Mat('rack base2', (.02, .024, .03), .3, .4).m
-    plate('Rack foot', rrect(.36, .48, .05, 5, 0, 0), [], .035, .008, dark, flat(r[0], .036, r[2]))
+RACK = (-2.95, 0, -1.05)
+SLOTS = [-.395 + i * .1035 for i in range(8)]   # where a disk's foot stands, from the rack's middle (DeskRack.cs's RackSlotZ)
+LEAN = 9.65                                     # how far the disks and the slots lean back, degrees
+
+
+def caddy(s):
+    """The cream computer's disk box: the same plastic, open in front, its sides rising to the back; eight slots cut by leaning dividers, a disk
+    standing in each (the game's own: DeskRack.cs)."""
+    x, _, z = RACK
+    hx, hz, t, low, high = .36, .48, .022, .165, .35
+    def side(y0, y1, n=10):  # a side seen from the right: low in front, a soft rise to the back
+        top = [(-hz + 2 * hz * i / n, y0 + (y1 - y0) * (lambda k: k * k * (3 - 2 * k))(min(1, i / n * 1.15))) for i in range(n + 1)]
+        return [(-hz, .012), (hz, .012)] + top[::-1]
     for sx in (-1, 1):
-        plate('Rack side', rrect(.47, .19, .05, 5, 0, .19), [], .022, .005, smoke, Matrix.Translation(P(r[0] + sx * .345 + .011, .03, r[2])) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    plate('Rack back', rrect(.345, .25, .05, 5, 0, .25), [], .022, .005, smoke, front(r[0], .03, r[2] + .45))
-    plate('Rack front', rrect(.345, .085, .03, 5, 0, .085), [], .022, .005, smoke, front(r[0], .03, r[2] - .465))
-    box('Rack rim', (r[0], .2, r[2] - .455), (.325, .005, .006), glow('rrim', LED, 4.5))
-    box('Rack under', (r[0], .04, r[2]), (.3, .003, .42), glow('runder', LED, 1.1))
+        plate('Rack wall', side(low, high), [], t * 2, .009, s['shell'], Matrix.Translation(P(x + sx * (hx - t) + t, 0, z)) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    plate('Rack wall', rrect(hx - t, (high - .012) / 2, .012, 3, 0, (high + .012) / 2), [], t * 2, .009, s['shell'], front(x, 0, z + hz - t * 2))
+    plate('Rack wall', rrect(hx - t, (low - .012) / 2, .012, 3, 0, (low + .012) / 2), [], t * 2, .009, s['shell'], front(x, 0, z - hz))
+    box('Rack floor', (x, .03, z), (hx - t, .013, hz - t), s['dark'])
+    box('Rack foot', (x, .007, z), (hx - .03, .007, hz - .03), s['dark'])
+    for i, q in enumerate(SLOTS):
+        h = .115 + .15 * i / 7
+        a = front(x, .042, z + q + .034) @ Matrix.Rotation(math.radians(-LEAN), 4, 'X')
+        plate('Rack divider', rrect(hx - t * 2 + .004, h / 2, .02, 4, 0, h / 2), [], .014, .004, s['inner'], a)
+    for i, c in enumerate((GOLD, (.9, .36, .3), (.36, .55, .95), (.3, .75, .8))):   # the monitor's stripes, and its name
+        box('Rack stripe', (x - .285 + i * .024, .082, z - hz - .001), (.0085, .03, .003), Mat('stripe', c, .4).m, .002)
+    text('Rack text', 'DISKS', .075, s['badge'], front(x - .175, .08, z - hz - .002), depth=.0015)
+    box('Rack rim', (x, .1375, z - hz - .001), (hx - .05, .0035, .003), glow('rrim', LED, 2.2))
     cols = [(.24, .44, .86), (.33, .36, .44), (.33, .36, .44)]
     for i in range(3):
-        M_ = front(r[0], .345, r[2] - .33 + i * .33) @ Matrix.Rotation(math.radians(-9.6), 4, 'X') @ Matrix.Scale(.5, 4)
-        floppy('Rack disk', 'label%d' % (0, 1, 2)[i], cols[i], M_)
+        floppy('Rack disk', 'label%d' % i, cols[i], front(x, .045, z + SLOTS[i * 3]) @ Matrix.Rotation(math.radians(-LEAN), 4, 'X') @ Matrix.Translation((0, .29, 0)) @ Matrix.Scale(.5, 4))
+
+
+def extras(s):
+    dark = Mat('rack base2', (.02, .024, .03), .3, .4).m
+    if cream:
+        caddy(s)
+    else:  # the disk rack: smoked acrylic you can see through, the profiles' disks standing in it
+        r = (-2.95, 0, -1.05)
+        smoke = clear('smoke', (.5, .62, .7), .04, .75, .5)
+        plate('Rack foot', rrect(.36, .48, .05, 5, 0, 0), [], .035, .008, dark, flat(r[0], .036, r[2]))
+        for sx in (-1, 1):
+            plate('Rack side', rrect(.47, .19, .05, 5, 0, .19), [], .022, .005, smoke, Matrix.Translation(P(r[0] + sx * .345 + .011, .03, r[2])) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        plate('Rack back', rrect(.345, .25, .05, 5, 0, .25), [], .022, .005, smoke, front(r[0], .03, r[2] + .45))
+        plate('Rack front', rrect(.345, .085, .03, 5, 0, .085), [], .022, .005, smoke, front(r[0], .03, r[2] - .465))
+        box('Rack rim', (r[0], .2, r[2] - .455), (.325, .005, .006), glow('rrim', LED, 4.5))
+        box('Rack under', (r[0], .04, r[2]), (.3, .003, .42), glow('runder', LED, 1.1))
+        cols = [(.24, .44, .86), (.33, .36, .44), (.33, .36, .44)]
+        for i in range(3):
+            M_ = front(r[0], .345, r[2] - .33 + i * .33) @ Matrix.Rotation(math.radians(-9.6), 4, 'X') @ Matrix.Scale(.5, 4)
+            floppy('Rack disk', 'label%d' % (0, 1, 2)[i], cols[i], M_)
     # the light bar: a lit core in a glass sleeve, turned metal at both ends
     b = (2.95, 0, -1.05)
     metal = Mat('turned', (.3, .34, .4), .24, 1.).m
@@ -798,7 +878,7 @@ def lights():
     light('key', 'AREA', (-5.2, 5.6, -7.2), (.2, 1.2, -1.6), lin((1., .87, .7)) if warm else lin((1., .955, .9)), 1250 if not warm else 900, size=2.4)
     light('fill', 'AREA', (6.5, 3., -8.), (.3, 1.4, -1.5), lin((.6, .82, 1.)), 420 if not warm else 260, size=4., glossy=False)
     light('racks', 'AREA', (0, 7.5, 1.5), (0, -1.5, 7.), LEDX, 420, size=16., size_y=1.5, glossy=False)
-    light('cone', 'SPOT', (0, 9, -1.9), (0, 0, -1.9), lin((.86, .94, 1.)) if not warm else lin((1., .94, .86)), 900, size=.35, angle=40, blend=.6, glossy=False)
+    light('cone', 'SPOT', (0, 9, -1.9), (0, 0, -1.9), lin((.86, .94, 1.)) if not warm else lin((1., .94, .86)), 900 if not warm else 4600, size=.35, angle=40, blend=.6, glossy=False)
     light('rim', 'AREA', (-1.5, 6.2, 4.2), (0, 2.6, -.6), LEDX, 330, size=5., size_y=1.2)
     light('rim2', 'AREA', (6., 3.4, 1.5), (1.2, 1.8, -1.3), lin((.5, .6, 1.)), 120, size=1.6, glossy=False)
     light('screen', 'AREA', (0, GY - .1, F - .05), (0, GY - 1.2, F - 2.2), lin((.36, .6, 1.)), 20 if SHOT != 'menu' else 34, size=3.6, size_y=1.8, glossy=False)
@@ -882,11 +962,11 @@ def beam():
     o = t.nodes.new('ShaderNodeOutputMaterial')
     a = t.nodes.new('ShaderNodeAddShader')
     tr, e = t.nodes.new('ShaderNodeBsdfTransparent'), t.nodes.new('ShaderNodeEmission')
-    e.inputs[0].default_value = (*lin((.75, .92, 1.)), 1)
+    e.inputs[0].default_value = (*lin((.75, .92, 1.) if not cream else (1., .93, .82)), 1)
     g, sp = t.nodes.new('ShaderNodeTexCoord'), t.nodes.new('ShaderNodeSeparateXYZ')
     t.links.new(g.outputs['Object'], sp.inputs[0])
     up = t.nodes.new('ShaderNodeMapRange')
-    for i, v in enumerate((0., 6., 0., 1.)):
+    for i, v in enumerate((0., 6., 0., 1.) if not cream else (.1, 5., 0., 1.)):
         up.inputs[i + 1].default_value = v
     t.links.new(sp.outputs[2], up.inputs[0])
     lw = t.nodes.new('ShaderNodeLayerWeight')
@@ -897,14 +977,14 @@ def beam():
     t.links.new(lw.outputs['Facing'], f.inputs[1])
     p1, p2, mu, st = (t.nodes.new('ShaderNodeMath') for _ in range(4))
     p1.operation = p2.operation = 'POWER'
-    p1.inputs[1].default_value, p2.inputs[1].default_value = 1.6, 2.2
+    p1.inputs[1].default_value, p2.inputs[1].default_value = (1.6, 2.2) if not cream else (1.25, 1.5)
     t.links.new(up.outputs[0], p1.inputs[0])
     t.links.new(f.outputs[0], p2.inputs[0])
     mu.operation = st.operation = 'MULTIPLY'
     t.links.new(p1.outputs[0], mu.inputs[0])
     t.links.new(p2.outputs[0], mu.inputs[1])
     t.links.new(mu.outputs[0], st.inputs[0])
-    st.inputs[1].default_value = .42
+    st.inputs[1].default_value = .42 if not cream else .19
     t.links.new(st.outputs[0], e.inputs[1])
     t.links.new(tr.outputs[0], a.inputs[0])
     t.links.new(e.outputs[0], a.inputs[1])
@@ -915,7 +995,7 @@ def beam():
     dim = m.copy()  # the half in front of the monitor, much fainter
     for x in dim.node_tree.nodes:
         if x.type == 'MATH' and x.operation == 'MULTIPLY' and not x.inputs[1].is_linked:
-            x.inputs[1].default_value *= .16
+            x.inputs[1].default_value *= .16 if not cream else 1.35   # (the cream one's comes down over the computer)
     c.data.materials.append(dim)
     for q in c.data.polygons:
         q.material_index = 1 if q.center.y < -1.2 else 0

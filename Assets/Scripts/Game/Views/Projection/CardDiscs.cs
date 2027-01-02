@@ -170,14 +170,22 @@ namespace Arena
                 return false;
             }
             float uy = pvUp.z, uz = pvFwd.z;
-            Color own = glCur;
-            for (int i = 0; i < kept.P.Length; i++)
+            if (pvBad || pvMode == 2)
+            {
+                pvBad = false;
+                return true;  // (none of it shows: PvVtx)
+            }
+            int from = pvV.Count / 3, n = kept.P.Length;
+            for (int i = 0; i < n; i++)  // (as PvVtx, all of it at once: PvRounds says no hole in the floor cuts it)
             {
                 Vector3 p = kept.P[i];
-                glCur = kept.C[i];
-                PvVtx(new Vector3(mid.x + p.x, mid.y + p.y * fy + p.z * uy, mid.z + p.y * fz + p.z * uz));
+                pvV.Add(new Vector3(mid.x + p.x, mid.y + p.y * fy + p.z * uy, mid.z + p.y * fz + p.z * uz));
             }
-            glCur = own;
+            pvC.AddRange(kept.C);
+            for (int i = 0; i < n; i += 3)
+                pvGlowOf.Add(pvGlowNow);
+            if (n > 0)
+                PvRunTo(from, from + n / 3);
             return true;
         }
 

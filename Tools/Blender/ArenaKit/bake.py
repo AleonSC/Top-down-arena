@@ -1,14 +1,14 @@
 """Takes the pieces of an arena kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): each built on its own, seen straight on with its own
 relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit(); one that
 paints its pictures itself (horizon.py) gives them with their margin.
-Settings:  ONLY=door0,slab1  just those, nothing written     FROM=<kit file>  with ONLY: the rest as they are in there, and the kit written     SHEET=<file.png>  the picture to look at (and <file>-relief.png)     SPP  samples (48)     JOBS  at once (4)
+Settings:  ONLY=door0,slab1  just those, nothing written     FROM=<kit file>  with ONLY: the rest as they are in there, and the kit written     SHEET=<file.png>  the picture to look at (and <file>-relief.png)     BLENDONLY=1  only its .blend again, nothing baked     SPP  samples (48)     JOBS  at once (4)
 File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
 colour r g b (bytes), its kind (PICTURE; PAINT, the picture is how much of it there is; CUT, cut out: how much is below it, by the height of the
 piece named "cut"); then the picture (a length and a JPEG), and its relief the same way, half as big: which way each place faces (red: right, green: up, a
 half: straight out) and how bright it is under a hard moon against the soft light of the picture (blue, a half: the same); a kit that's all painted has none."""
 import io, math, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..', 'ArenaMockup'), os.path.join(HERE, '..', 'Desk')]
+sys.path[:0] = [os.path.join(HERE, '..', 'ArenaMockup'), os.path.join(HERE, '..', 'Desk'), os.path.join(HERE, '..')]
 import OpenEXR
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -237,8 +237,85 @@ def packed(names, made, y, kinds):
     return place, int(top.max())
 
 
+def shelf(pieces, out):
+    """The kit's pieces as they are modelled, as a .blend to open and look at (../blend_file.py): each in a collection of its own, standing as in the
+    arena (a wall's upright, the floor's flat) in rows, next to nothing of it baked. One that's painted, not modelled, is a picture on a board."""
+    import blend_file
+    path = blend_file.target(out)
+    if path is None:
+        return
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    home = bpy.data.collections.new(os.path.splitext(os.path.basename(out))[0])
+    S.collection.children.link(home)
+    gap, wide, x, y, deep = 14 * U, 1500 * U, 0., 0., 0.
+    for name, (build, w, h, px, kind) in pieces.items():
+        aim = build()
+        if isinstance(aim, np.ndarray):
+            board(name, aim, w * U, h * U, kind)
+            turn = Matrix()
+        else:
+            B.done(name)
+            aim()
+            right = S.camera.matrix_world.col[0]
+            turn = Matrix.Rotation(-math.atan2(right.y, right.x), 4, 'Z')  # (what the kit's camera sees from in front is seen from the front here)
+        its = [o for o in S.collection.objects if o.name not in ('Eye', 'Sun')]
+        bpy.context.view_layer.update()
+        far = [turn @ o.matrix_world @ Vector(c) for o in its if o.type in ('MESH', 'FONT', 'CURVE') for c in o.bound_box]
+        lo, hi = (Vector([f(v[i] for v in far) for i in range(3)]) for f in (min, max))
+        c = bpy.data.collections.new(name)
+        home.children.link(c)
+        stand = bpy.data.objects.new(name + ' place', None)
+        stand.empty_display_size = .2
+        c.objects.link(stand)
+        for o in its:
+            for k in list(o.users_collection):
+                k.objects.unlink(o)
+            c.objects.link(o)
+            o.parent = stand
+        if x and x + hi.x - lo.x > wide:
+            x, y, deep = 0., y - deep - gap, 0.
+        stand.matrix_world = Matrix.Translation((x - lo.x, y - hi.y, -lo.z)) @ turn
+        # (what stands hides what's behind it, seen from in front and above: as much room as it's tall)
+        x, deep = x + hi.x - lo.x + gap, max(deep, hi.y - lo.y + min(hi.z - lo.z, 80 * U))
+    look(Vector((wide / 2, y / 2 - 20., 20.)), (0, 1, -1), (0, 0, 1))
+    light((.55, 1., -1.1))
+    for space in (v for screen in bpy.data.screens for area in screen.areas for v in area.spaces if v.type == 'VIEW_3D'):
+        space.shading.type, space.clip_end = 'MATERIAL', 1000.
+        space.region_3d.view_location, space.region_3d.view_distance = (wide / 2, y / 2, 0.), wide * 1.2
+    blend_file.close(path, out, 'ArenaKit/' + os.path.basename(sys.argv[0]), blend_file.ARENA)
+
+
+def board(name, a, w, h, kind):
+    """A painted piece: its picture on a flat board, lit by itself; a cut-out's or a paint's with how much of it there is."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0)], [], [(0, 1, 2, 3)])
+    me.uv_layers.new(name='UV').data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
+    half = len(a) // 2 if kind in (CUT, LIT) else 0
+    pic, much = (a[:half], a[half:]) if half else (np.full_like(a, 255), a) if kind == PAINT else (a, np.full_like(a, 255))
+    pic, k = (v[EDGE:-EDGE, EDGE:-EDGE].astype(np.float32) / 255 for v in (pic[..., :3], much[..., :1]))
+    i = bpy.data.images.new(name, pic.shape[1], pic.shape[0], alpha=True)
+    i.pixels.foreach_set(np.concatenate((pic, k), 2)[::-1].ravel())
+    i.pack()
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    t = m.node_tree
+    face = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+    tex = t.nodes.new('ShaderNodeTexImage')
+    tex.image = i
+    tex.location = -400, 200
+    face.inputs['Base Color'].default_value = 0, 0, 0, 1
+    face.inputs['Emission Strength'].default_value = 1.
+    t.links.new(tex.outputs['Color'], face.inputs['Emission Color'])
+    t.links.new(tex.outputs['Alpha'], face.inputs['Alpha'])
+    me.materials.append(m)
+    S.collection.objects.link(bpy.data.objects.new(name, me))
+
+
 def kit(pieces, out):
     """pieces: {name: (how it's built, a function that builds it and gives back the one that sets the camera; w, h in units; pixels a unit; its kind)}."""
+    if E('BLENDONLY'):
+        return shelf(pieces, out)
     only = E('ONLY')
     names = [n for n in pieces if not only or n in only.split(',')]
     jobs = min(int(E('JOBS', '4')), len(names)) if not E('PART') else 1
@@ -285,6 +362,7 @@ def kit(pieces, out):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'wb').write(b''.join(b))
     print(out, len(b''.join(b)) // 1024, 'KB')
+    shelf(pieces, out)
 
 
 def file(name):

@@ -27,7 +27,7 @@ namespace Arena
             public V2 Disp;
             // as last seen
             public int Stage, Foe, Beats;
-            public bool Wall, Spray, Sunk;
+            public bool Wall, Spray, Sunk, Crush;
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
             public readonly List<HmDrop> Drops = new List<HmDrop>();
@@ -79,14 +79,15 @@ namespace Arena
         /// What changed about `p` since the last frame (`first`: nothing to compare it with yet).
         void HmWatch(Player p, HmBody b, bool first)
         {
-            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f;
+            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f, crush = Game.TitheEnding(p);
             if (!first)
             {
                 if (b.Wall && !wall) HmPlay(p, HmMove.WallSet, 0f, 1f, false);
                 if (b.Spray && !spray) HmPlay(p, HmMove.SprayClose, 0f, 1f, false);
                 if (b.Sunk && !sunk) HmPlay(p, HmMove.VeinSurface, 0f, 1f, false);
+                if (!b.Crush && crush) HmPlay(p, HmMove.TitheCrush, 0f, 1f, false);
             }
-            b.Wall = wall; b.Spray = spray; b.Sunk = sunk;
+            b.Wall = wall; b.Spray = spray; b.Sunk = sunk; b.Crush = crush;
 
             int beats = Game.HbOn(p) ? HmBeats(p.HbT, Game.HbBeatAt) : Game.HsOn(p) ? HmBeats(p.HsT, Game.HsBeatAt) : 0;
             if (!first && beats > b.Beats)
@@ -170,7 +171,11 @@ namespace Arena
                 case FxKind.EmbolusMove:
                     EmSee(fx);  // EmbolusLook.cs
                     break;
+                case FxKind.ShellHit:
+                    BshSee(fx);  // BloodShellFxLook.cs
+                    break;
                 case FxKind.ShellPop:
+                    BshSee(fx);
                     if (fx.Pos2.Y != 2f)
                         HmPlay(BlbOwner((int)fx.Pos2.X), fx.Pos2.Y == 1f ? HmMove.ShellBurst : HmMove.ShellDrop, fx.T, 1f, false);
                     break;
@@ -204,7 +209,7 @@ namespace Arena
                 case WeaponId.NeedleSwarm: if (p.FlockT > 0f) return HmHold.Swarm; break;
                 case WeaponId.Implosion: if (p.Moons > 0) return HmHold.Moons; break;
             }
-            return Game.HsOn(p) ? HmHold.Heart : Game.RavagerOn(p) ? HmHold.Ravager : Game.BoilOn(p) ? HmHold.Boil : Game.TitheActive(p) ? HmHold.Tithe : game.ActiveBath(p) != null ? HmHold.Bath : HmHold.None;
+            return Game.HsOn(p) ? HmHold.Heart : Game.RavagerOn(p) ? HmHold.Ravager : Game.BoilOn(p) ? HmHold.Boil : Game.TitheActive(p) ? (p.Weapon.Id == WeaponId.BloodBlast ? HmHold.TitheBare : HmHold.Tithe) : game.ActiveBath(p) != null ? HmHold.Bath : HmHold.None;
         }
 
         // --- Its pose now ---------------------------------------------------------------------------------------------------------
@@ -431,6 +436,8 @@ namespace Arena
         void HmDraw(bool glow)
         {
             VbDraw3D(glow);  // (the Blood Blast's weapons and what they throw up: BloodBlastFxLook.cs)
+            if (glow)
+                HgGlow();  // (the Blood Totem's heart: HeartgripLook.cs)
             foreach (var p in game.Players.Values)
             {
                 if (!HmOn(p) || FormHides(p))
