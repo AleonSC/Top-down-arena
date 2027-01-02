@@ -594,7 +594,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend` (not in the game: it writes to the folder it's given)
 - `Tools/Blender/ravager_looks.py`: MOCKUP: the model of the Blood Ravager look that wasn't picked, `BloodScythes` (not in the game: it writes to the folder it's given)
 - `Tools/Blender/rite_looks.py`: MOCKUP: the two spirits of the Sacrificial Ritual's new look, `RiteReaper` and `RiteFiend` (not in the game: it writes to the folder it's given)
-- `Tools/Blender/flame_looks.py`: MOCKUP: the models of the Flamethrower's two new looks: the drake gun and its jaw, the fire drake's head, the sun ring (not in the game: it writes to the folder it's given)
+- `Tools/Blender/flame_looks.py`: MOCKUP: the models of the Flamethrower's two new looks: the drake gun and its jaw, the fire drake's head, the sun ring, and the same for the Water Gun and the Gale Gun (not in the game: it writes to the folder it's given)
 - `Tools/Preview/ShotBlastBlood.cs`: its blood: wet lit solids (`BzTube`, `BzBlade`), the forged weapons, the wyrm, heart, maw and wave, splashes, drops and pools
 - `Tools/Preview/ShotWallMock.cs`: MOCKUP (preview only): the tank Hemomancer's Blood Wall reworked two ways (`Docs/BloodWallRework.md`; the game has `w-fall`), on the Blood Blast mockup's stage: `w-fall` a wall of blood that runs upward, `w-thorns` thorns bursting up behind a run; the enemies that walk into it (`Rush`), their shots (`Volleys`)
 - `Tools/Preview/ShotEmbolus.cs`, `Tools/Preview/emclip.sh`: the Embolus Spears through the real game as clips (`fire`, `alt`)
@@ -1001,7 +1001,7 @@ Older, more detailed per-file notes (not maintained): `Docs/CodeNotes.md`. Playe
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: the tank Hemomancer's Sacrificial Ritual played by the game as a clip (`today`), and the look that wasn't picked (`fiend`, MOCKUP: the Heartless; `Docs/SacrificialRitualRework.md`)
 - `Tools/Preview/ShotRavagerMock.cs`, `Tools/Preview/ravagermock.sh`: MOCKUP (preview only): the DPS Hemomancer's Blood Ravager reworked two ways (`Docs/BloodRavagerRework.md`): the Blood Widow (picked) and the Scythe Seraph (`RmLook`, `RmBody`), and `today`, the one in the game, all three played by the game
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP (preview only): the tank Hemomancer's Sacrificial Ritual with a new look two ways (`Docs/SacrificialRitualRework.md`): the Crimson Reaper and the Heartless (`SacPlay`), and `today`, the one in the game
-- `Tools/Preview/ShotFlameMock.cs`, `Tools/Preview/flamemock.sh`: MOCKUP (preview only): the Flamethrower with a new look two ways (`Docs/FlamethrowerRework.md`): the Forge Drake and the Sunspiral (`FmDraw`, drawn by copies of a few game files changed to ask it first), and `today`, all played by the game
+- `Tools/Preview/ShotFlameMock.cs`, `Tools/Preview/flamemock.sh`: MOCKUP (preview only): the Flamethrower with a new look two ways (`Docs/FlamethrowerRework.md`): the Forge Drake and the Sunspiral, for it and its variants (`FmDraw`, drawn by copies of a few game files changed to ask it first), and `today`, all played by the game
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
 - `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
 - `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
