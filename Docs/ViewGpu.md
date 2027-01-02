@@ -72,7 +72,7 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - The shader leaves out the quads that turn their backs, turns strips and halos to the camera, runs moving pictures along and brings the lights up, as `ArPutPiece`, `ArPutWire`, `ArPut` and `ArHalo` do. A change goes in both.
    - Walls and what's sorted between them are two meshes, so each change from one to the other costs a draw. A piece that touches nothing drawn since the last stretch of walls on the screen goes with that one
      (`ArStillUnder`, `ArStillClear`): 3 stretches in most arenas where there were 17 to 25 (the storm coast: 15 for 46).
-   - The old way draws them while the arena glitches, loads in or falls apart (`ArFxOn`), for a new piece's first frames, and without the card. Crates, pits and the floor still go up each frame.
+   - The old way draws only the pieces that glitch, load in or fall apart right now (`ArWhole`: the rest stay on the card, or every break between waves would send the whole map each frame), a new piece's first frames, and all of them without the card. Crates, pits and the floor still go up each frame.
 
    | Preview ms, drawing (Jan 2, steps 2 and 5) | Before | After |
    |---|---|---|

@@ -435,6 +435,9 @@ The lobby fits about 8 class cards in a row before they get too small.
   combination of the listed env-flag values (or `WAVE`/`SECS`/`PLAYERS`) in parallel and lays them out as a labelled
   grid, `Tools/Preview/out/<name>.png`. Values split on `|` when they hold commas (`MOUSE=100,200|300,400`). `CROP=x,y,w,h`
   zooms on a part of the screen, `SCALE`, `COLS`. Use it to offer the owner looks to choose from.
+- **Build round cost:** `EXPANDVOTE=0 GRID=1 GRIDCARDS=tett:combat,tetl,tril,domino,mono PERFBUILD=200 Tools/Preview/shot.sh x hud 7 1 1`
+  (`ShotPerfBuild.cs`): ms, corners and garbage a frame before and after pieces are placed, in the break after and in the next wave;
+  `PERFPLACE=0` places nothing, to compare.
 - **Draw cost (lag):** `PERFRUN=70[,boss] PERFIDLE=50 Tools/Preview/shot.sh <name> hud 7 1 2` (`ShotPerf.cs`) plays a Quick
   Play breach wave (default the Twin Reapers' cult, two rooms built) with the bots standing still `PERFIDLE` s so a crowd
   builds, drawing every frame; every 2 s it prints enemies, particles, GL vertices a frame and draw ms, plus the top

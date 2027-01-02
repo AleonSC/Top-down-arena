@@ -69,6 +69,9 @@ namespace Arena
             rows = Math.Max(1, (int)Math.Ceiling(a.Size.Y / Cell));
         }
 
+        /// Whether bit `bit` (row * cols + column) of a box's explored cells is set (null: none yet).
+        public static bool Explored(byte[] cells, int bit) => cells != null && (bit >> 3) < cells.Length && (cells[bit >> 3] & (1 << (bit & 7))) != 0;
+
         /// The middle of a cell.
         public static V2 CellMid(RoomArea a, int c, int r) =>
             new V2(Math.Min(a.Max.X, a.Min.X + (c + 0.5f) * Cell), Math.Min(a.Max.Y, a.Min.Y + (r + 0.5f) * Cell));
@@ -91,9 +94,11 @@ namespace Arena
         public bool UnseenAt(V2 p) => ExpandingOn && RoomsOn && AreaUnseen(CurrentWorld.AreaAt(p));
 
         /// Whether a standing player is looking at `p` (their cone or close circle, no wall between).
-        public bool FogSees(V2 p, float reach = RoomFog.ConeReach)
+        public bool FogSees(V2 p, float reach = RoomFog.ConeReach) => FogSees(CurrentWorld, p, reach);
+
+        /// The same, for many spots at once: the world looked up once (`CurrentWorld`).
+        public bool FogSees(World wd, V2 p, float reach = RoomFog.ConeReach)
         {
-            var wd = CurrentWorld;
             foreach (var q in Players.Values)
                 if (!q.Downed && RoomFog.Sees(wd, q.Pos, q.Aim, p, reach))
                     return true;
@@ -151,10 +156,11 @@ namespace Arena
             if (room + 1 >= wd.Areas.Length)
                 return false;
             RoomFog.Grid(wd.Areas[room + 1], out cols, out rows);
-            int bit = r * cols + c;
-            var cells = fogCells[room];
-            return (bit >> 3) < cells.Length && (cells[bit >> 3] & (1 << (bit & 7))) != 0;
+            return RoomFog.Explored(fogCells[room], r * cols + c);
         }
+
+        /// Expanded[room]'s explored cells, for `RoomFog.Explored` (null: none yet).
+        public byte[] FogCellsOf(int room) => room >= 0 && room < fogCells.Length ? fogCells[room] : null;
 
         /// The share (0..1) of a box's cells explored.
         public float FogShare(int room)

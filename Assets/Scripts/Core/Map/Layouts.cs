@@ -87,7 +87,7 @@ namespace Arena
         /// A corner's spot hugging it in a tight gap (MakeWaypoints), and how clear of other walls it must be: inside the steering's slim line width (LayoutRules.cs NarrowR).
         public const float TightPad = 17f, TightClear = 16f;
         /// Gaps between walls narrower than this get a spot either side of their middle (MakeWaypoints): twice the steering's line width, LayoutRules.cs GraphR.
-        const float GapMost = 44f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
+        internal const float GapMost = 44f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
         const float W = Game.Width, H = Game.Height;
 
         static readonly List<LayoutDef> defs = Build();

@@ -123,6 +123,9 @@ namespace Arena
         Vector3 MsLeanX => m3Leans ? m3LX : Vector3.right;
         Vector3 MsLeanZ => m3Leans ? m3LZ : Vector3.forward;
 
+        const int MsStandEvery = 10;
+        bool msStands;  // the figure asked for next is a thing that stands still (a sealed door): built every MsStandEvery frames however big it is, sooner if its phase changes or you turn
+
         /// Whether the figure `id`, placed by MsBegin, can be drawn as it was last built (and is). Else build it, then MsEnd.
         bool MsAgain(int id, float face, int phase)
         {
@@ -160,6 +163,8 @@ namespace Arena
             int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && hero ? 2 : 1;  // (a player at a middling size too)
             if (every > 1 && msBuilds > msCrowd / every + 1)
                 every *= 2;
+            if (msStands)
+                every = MsStandEvery;
             if (pwHeld.HasValue && k.Face != face)
                 every = 1;  // (turned by hand in a menu: at once)
             float turned = Mathf.Min(Mathf.Cos(k.Face - face), Pv3D ? Mathf.Cos(k.Turn - camAng) : 1f);  // (either way round you see another side of it)

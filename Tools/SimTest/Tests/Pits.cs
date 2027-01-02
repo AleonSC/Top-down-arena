@@ -22,6 +22,21 @@ static partial class Program
             var cell = mono.Rooms[0];
             Check(w.Pits.Length == 4 && w.Pits.All(p => !p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a cell with four set (square) pits puts them in the world (" + w.Pits.Length + ")");
             Check(!w.Pits.Any(p => w.Cover.Any(c => c.Pos.CloserThan(p.Pos, 1f))), "pits are not walls (shots fly over)");
+
+            // A wall that ends 36 px from a pit: steering has a spot either side of the gap, in the middle of it (without them a pack behind the wall sees no corner at all).
+            var alcove = CellGen.Empty("Alcove test");
+            alcove.Pits = new[] { new[] { 200, 200, 200, 200 } };
+            alcove.Walls = new[] { new[] { 275, 25, 50, 150 } };  // (25 on the cell's plan: 36 px)
+            ForceCells(cell, CellLayouts.Add(alcove));
+            CellLayouts.ForgetTurned();
+            w = Expansion.Build(rooms, Expansion.GridCoreCuts());
+            var pit = w.Pits.Single();
+            var end = w.Cover.Where(c => !c.Round).Select(c => new { c.Pos, c.HW, c.HH, X = Math.Abs(c.Pos.X - pit.Pos.X) - c.HW - pit.HW, Y = Math.Abs(c.Pos.Y - pit.Pos.Y) - c.HH - pit.HH }).First(c => Math.Abs(Math.Max(c.X, c.Y) - 36f) < 1f && Math.Min(c.X, c.Y) < 0f);
+            bool sideways = end.X > 0f;  // (the cell may have been turned)
+            V2 into = sideways ? new V2(Math.Sign(end.Pos.X - pit.Pos.X), 0f) : new V2(0f, Math.Sign(end.Pos.Y - pit.Pos.Y)), by = sideways ? new V2(0f, 1f) : new V2(1f, 0f);
+            V2 mid = pit.Pos + into * ((sideways ? pit.HW : pit.HH) + 18f);
+            float side = (sideways ? end.HH : end.HW) + Layouts.WayPad;
+            Check(new[] { -1f, 1f }.All(k => w.With(LayoutId.Open).Waypoints.Any(p => p.CloserThan(mid + by * (k * side), 1f))), "a wall ending 36 px from a pit has a steering spot either side of the gap");
         }
         finally { CellLayouts.ClearForced(); }
 

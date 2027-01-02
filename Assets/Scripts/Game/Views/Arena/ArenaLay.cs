@@ -759,7 +759,7 @@ namespace Arena
         void ArWalls()
         {
             Vector3 upX = ArFacing(new Vector3(1f, 0f, 0f)), upY = ArFacing(new Vector3(0f, 1f, 0f)), right = new Vector3(pvRight.x, pvRight.y, 0f);
-            bool still = ArStillReady();  // (ArenaStill.cs)
+            bool still = ArStillReady(), fx = ArFxOn;  // (ArenaStill.cs)
             if (still)
                 ArStillBegin(upX, upY, right);
             foreach (var p in arPieces)
@@ -772,16 +772,16 @@ namespace Arena
                 if (!p.Lit && !ArPlain)
                     ArLightPiece(p);
                 PvGroupAt((p.Mid.x - pvCam.x) * pvFwd.x + (p.Mid.y - pvCam.y) * pvFwd.y - p.Near);
-                if (still && ArStillHas(p))
+                var s = fx ? ArStageAt(p.Mid.x, p.Mid.y, false) : default(ArStage);
+                if (still && (!fx || ArWhole(s)) && ArStillHas(p))
                 {
                     ArStillRun(p);
                     continue;
                 }
                 bool made = true;
                 float dim = 1f;
-                if (ArFxOn)
+                if (fx)
                 {
-                    var s = ArStageAt(p.Mid.x, p.Mid.y, false);
                     ArPutAs(p, s);
                     made = s.Kind == ArKind.Made && (s.Dim > 0.6f || !p.Glow);
                     dim = s.Dim;

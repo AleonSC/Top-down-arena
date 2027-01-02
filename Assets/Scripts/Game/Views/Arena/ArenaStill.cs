@@ -8,12 +8,12 @@ namespace Arena
     /// once, where it stands in the arena, when it has been lit; from then on a frame sends only which pieces it draws, in what order, and twelve numbers
     /// for each: how it fades, its level in the depth buffer, the light on it. View.shader's second pass does the rest as ArPutPiece, ArPutWire and ArHalo do: leaves out what
     /// turns its back, turns the strips and halos to the camera, runs the moving pictures along, puts the frame's lights on them (PvWallLight, PvLidLight) and brings the arena's
-    /// own up (arShow). Drawn the old way (ArenaLay.cs): a piece just lit, all of them while the arena is glitching or loading in (ArFxOn), and without the card.
+    /// own up (arShow). Drawn the old way (ArenaLay.cs): a piece just lit, one that is glitching or loading in right now (ArWhole), and without the card.
     public partial class ArenaApp
     {
         const int ArStAsIs = 0, ArStGlow = 1, ArStLit = 2, ArStHalo = 3, ArStWire = 4, ArStLight = 5;  // what a corner is (View.shader, VertStill)
         const int ArStNumbers = 3;  // rows of gmFrame a piece
-        const int ArStillMany = 24, ArStillWait = 20;  // new pieces go to the card once there are so many, or after so many frames
+        const int ArStillMany = 24, ArStillWait = 20;  // new pieces go to the card (all of them again) once there are so many, or an eighth more than it has, or after so many frames
 
         Mesh arStill;
         int arStillLay = -1;                 // the laying they're from (arLays)
@@ -34,7 +34,10 @@ namespace Arena
             internal static readonly int How = Shader.PropertyToID("_PvStill"), UpX = Shader.PropertyToID("_PvStillX"), UpY = Shader.PropertyToID("_PvStillY"), Right = Shader.PropertyToID("_PvStillRight");
         }
 
-        bool ArStillReady() => gmPose && !ArFxOn && !ArPlain && pvCut == PvCut.None;
+        bool ArStillReady() => gmPose && !ArPlain && pvCut == PvCut.None;
+
+        /// While the arena glitches: is a piece at this stage just as it always looks (so it can come off the card)?
+        static bool ArWhole(in ArStage s) => s.Kind == ArKind.Made && s.Dim == 1f && s.Flash <= 0f;
 
         /// Before the walls are drawn: those laid anew forgotten, the new ones sent.
         void ArStillBegin(Vector3 upX, Vector3 upY, Vector3 right)
@@ -45,7 +48,7 @@ namespace Arena
                 arStillLay = arLays;
                 arStillN = arStillV = arStillI = arStillSent = arStillSentN = arStillAge = 0;
             }
-            if (arStillSent == arStillV || arStillN - arStillSentN < ArStillMany && ++arStillAge < ArStillWait)
+            if (arStillSent == arStillV || arStillN - arStillSentN < Mathf.Max(ArStillMany, arStillSentN / 8) && ++arStillAge < ArStillWait)
                 return;
             if (arStill == null)
                 arStill = PvKeptMesh();
