@@ -84,7 +84,7 @@ namespace Arena
             public bool Cut;     // it's partly under the floor (m3Rise below 0: a boss climbing out of it): only what's over it shows
             public PitGroup Hole;  // it's falling into this one: under the floor it shows through the opening (Projection/Holes.cs)
             // posed there (GpuModels.cs): the meshes it is drawn with, its pose, Card's corners (Solid, then See: the see-through ones), its opacity
-            public bool Gm, Heavy, Faded, SeeAny, SeeEdge;
+            public bool Gm, Heavy, Faded, SeeAny, SeeEdge, OwnEdge;
             public readonly List<GmDraw> Draws = new List<GmDraw>();
             public Vector4[] Pose = new Vector4[256];
             public int PoseN, Solid, See;
