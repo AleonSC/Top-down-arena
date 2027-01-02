@@ -83,7 +83,7 @@ Tools/CardArt/         draws every upgrade card's, room card's and shop service'
 Tools/BuildTree/       rebuilds the Arena build tree page: every role, class, weapon and ability with its upgrade cards [added Dec 2026]
 Tools/PickPage/        builds the owner's artifact pick pages from a spec, with chain builders [added Dec 2026]
 Tools/RenderCheck/     proves a refactor left the arena's drawing byte-identical      [added Oct 2026]
-Tools/Blender/         the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's, the Reapers' cult's, the Singularity's faction's, the Masked Court's, the Colossus's faction's, the Devourer's faction's, the Storm Herald's faction's, the Lich's horde's, the players' and their weapons' (Docs/BlenderModels.md), and what abilities, weapons and cards call in (Docs/AbilityModels.md); ArenaKit/ the Warden's, the Hive Queen's, the Twin Reapers', the Duelist's, the Eclipse's, the Colossus's, the Lich's, the Singularity's and the Devourer's arenas in the 3D view (Docs/Views.md "Arena looks")
+Tools/Blender/         **where the game's 3D models are made** (Docs/BlenderModels.md): the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's, the Reapers' cult's, the Singularity's faction's, the Masked Court's, the Colossus's faction's, the Devourer's faction's, the Storm Herald's faction's, the Lich's horde's, the players' and their weapons' (Docs/BlenderModels.md), and what abilities, weapons and cards call in (Docs/AbilityModels.md); ArenaKit/ the Warden's, the Hive Queen's, the Twin Reapers', the Duelist's, the Eclipse's, the Colossus's, the Lich's, the Singularity's and the Devourer's arenas in the 3D view (Docs/Views.md "Arena looks")
 Tools/SoundCheck/      renders the synthesized sounds to WAV to listen without Unity  [added Nov 2026]
 Tools/SoundForge/      browser synth that exports WAVs named after game sounds (replace any Sfx)
 Docs/                  design docs, mockups, history
@@ -238,6 +238,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   Missing so far and avoided: `Mathf.Lerp`, `Mathf.Tan`, `Mathf.Approximately` (use `System.Math`).
   `check.sh -W` (run by CI) also fails on any compiler warning: the game compiles with none. A field only
   `Tools/Preview` sets (by reflection) gets `#pragma warning disable 0649` around it; `check.sh -w` lists them.
+  `check.sh -r` (CI's `roslyn` job) compiles with Roslyn, the compiler Unity uses: `mcs` misses some errors that stop the
+  game from starting in Unity (CS0165 on an `out var` read after a bool that tested it). Needs `apt-get install -y mono-devel`.
 - **Sim tests:** `Tools/SimTest/run.sh <wave> <seconds> [suite]` builds `Program.cs` (shared helpers, the **`Suites`
   table** and `Main`) and `Tests/*.cs` (one file per system: `Match`, `Upgrades`, `Weapons`, `Abilities`, `Parry`,
   `Knight`, `Ninja`, `Hemomancer`, `Classes`, `Enemies`, `Bosses`, `Paths`, `BossLab`, `Reports`, `Music`). `run.sh list` prints every suite.

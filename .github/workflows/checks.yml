@@ -44,7 +44,23 @@ jobs:
       - uses: ./.github/actions/install-mono
       - name: Feature suite
         run: Tools/SimTest/run.sh 1 30 features
-  # The suites neither job above runs (ci_coverage.py --extras works them out), split into shards that run beside them.
+  # The compiler Unity uses: mono's mcs (the core job) lets through some errors that stop the game from starting in Unity.
+  roslyn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install-mono
+        with:
+          extra-packages: mono-devel unzip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/arena-roslyn
+          key: roslyn-${{ hashFiles('Tools/CompileCheck/check.sh') }}
+          restore-keys: roslyn-
+      - name: Compile check with Roslyn
+        run: Tools/CompileCheck/check.sh -r
+  # The suites the core and features jobs don't run (ci_coverage.py --extras works them out), split into shards that run beside them.
   extras:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -60,9 +76,9 @@ jobs:
   # The branch ruleset requires a check named `checks`: it passes only when every job above does.
   checks:
     if: always()
-    needs: [core, features, extras]
+    needs: [core, features, roslyn, extras]
     runs-on: ubuntu-latest
     steps:
       - name: All suites passed
         run: |
-          [ "${{ needs.core.result }}" = success ] && [ "${{ needs.features.result }}" = success ] && [ "${{ needs.extras.result }}" = success ]
+          [ "${{ needs.core.result }}" = success ] && [ "${{ needs.features.result }}" = success ] && [ "${{ needs.roslyn.result }}" = success ] && [ "${{ needs.extras.result }}" = success ]
