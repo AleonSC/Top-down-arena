@@ -59,6 +59,7 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 
 ```bash
 Tools/CompileCheck/check.sh            # fast compile with Unity stubs (-W: fail on any warning, as CI does)
+Tools/CompileCheck/check.sh -r         # same with Unity's own compiler (slower, stricter; CI runs it)
 Tools/SimTest/run.sh list              # every suite (parry, knight, bosses, ...); run one: run.sh 1 1 <suite>
 Tools/SimTest/run.sh                   # core suite (defaults; `run.sh 1 1 core` is too short)
 Tools/SimTest/run.sh 1 30 features     # feature suite

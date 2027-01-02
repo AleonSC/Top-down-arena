@@ -238,6 +238,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   Missing so far and avoided: `Mathf.Lerp`, `Mathf.Tan`, `Mathf.Approximately` (use `System.Math`).
   `check.sh -W` (run by CI) also fails on any compiler warning: the game compiles with none. A field only
   `Tools/Preview` sets (by reflection) gets `#pragma warning disable 0649` around it; `check.sh -w` lists them.
+  `check.sh -r` (CI's `roslyn` job) compiles with Roslyn, the compiler Unity uses: `mcs` misses some errors that stop the
+  game from starting in Unity (CS0165 on an `out var` read after a bool that tested it). Needs `apt-get install -y mono-devel`.
 - **Sim tests:** `Tools/SimTest/run.sh <wave> <seconds> [suite]` builds `Program.cs` (shared helpers, the **`Suites`
   table** and `Main`) and `Tests/*.cs` (one file per system: `Match`, `Upgrades`, `Weapons`, `Abilities`, `Parry`,
   `Knight`, `Ninja`, `Hemomancer`, `Classes`, `Enemies`, `Bosses`, `Paths`, `BossLab`, `Reports`, `Music`). `run.sh list` prints every suite.
