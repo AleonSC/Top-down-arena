@@ -335,7 +335,7 @@ namespace Arena
                     bool slam = Game.GolIsSlam(b.No);
                     for (int s = -1; s <= 1; s += 2)
                         if (slam || s > 0 == (b.No % 3 == 1))
-                            BglSwing(BglClip(b.No), s, u, slam ? land - 0.1f : land - 0.07f, slam ? land : land + 0.07f);
+                            BglSwing(BglClip(b.No), s, u, slam ? land - 0.1f : land - 0.07f, slam ? land : land + 0.07f, slam ? 9f : 19f);
                 }
             }
             foreach (var fx in FxOf(FxKind.GolemFx))
@@ -344,7 +344,7 @@ namespace Arena
         }
 
         /// What a fist drags along from `a` to `b` s, before it gathers back into it.
-        void BglSwing(KtClip c, int s, float u, float a, float b)
+        void BglSwing(KtClip c, int s, float u, float a, float b, float r)
         {
             int k = s > 0 ? KtHand : KtLeft;
             Vector3 from = V3(0f, s * 20f, 34f);
@@ -355,7 +355,7 @@ namespace Arena
                 m = (m - (m - from).normalized * 2f) * u;
                 m.z = Mathf.Max(3f, m.z);
                 return m;
-            }, vbT, a, 0.15f, 19f * (1f - VbS(vbT, b, b + 0.15f)));
+            }, vbT, a, 0.15f, r * (1f - VbS(vbT, b, b + 0.15f)));
         }
 
         /// Wet blood behind something that moves, along its way over the last `len` s (from `t0`): up to `r` px thick, drawn out to a thread behind and closing in on it in front, drops falling out of it.
