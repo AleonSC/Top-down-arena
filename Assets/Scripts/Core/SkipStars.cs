@@ -96,6 +96,7 @@ namespace Arena
                     continue;
                 }
                 b.PrevHit = 0;  // (it may go back to the one before)
+                b.Within = null;
                 if (f.Hit.Count == 0)
                     continue;  // (the first flight goes straight)
                 float speed = Math.Max(b.Vel.Length, 1f);

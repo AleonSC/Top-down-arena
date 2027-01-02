@@ -63,6 +63,20 @@ static partial class Program
         Check(ct != null && cf != null && Math.Abs(ct.Radius - tap.Radius) < 0.1f && Math.Abs(cf.Radius - full.Radius) < 0.1f && cf.Charge > 0.99f,
             "a teammate's game draws each ball its own size (" + (cf == null ? -1f : cf.Radius) + ")");
 
+        // Rolling through five who overlap, a full Waterball hits each of them once.
+        g.Enemies.Clear(); g.Bullets.Clear();
+        var five = new[] { new V2(0f, 0f), new V2(38f, 24f), new V2(36f, -26f), new V2(-8f, 44f), new V2(-6f, -46f) }.Select(at => dummy(EnemyType.Brute, from + new V2(200f, 0f) + at)).ToArray();
+        var bare = me.Weapon;
+        me.Weapon = Defs.WeaponOf(WeaponId.Waterball);  // (no burn or burst among them)
+        me.BowShotDraw = 5f;
+        volley.Invoke(g, new object[] { me, 0f, 0 });
+        float ballDmg = g.Bullets.Values.First(b => b.Owner == 1).Dmg;
+        run(0.9f, f => { for (int i = 0; i < five.Length; i++) five[i].DazeT = 1f; return idle(f); });
+        me.Weapon = bare;
+        Console.WriteLine("  through five at once: {0} (a hit is {1:0})", string.Join(" ", five.Select(e => (e.MaxHp - e.Hp).ToString("0")).ToArray()), ballDmg);
+        Check(five.All(e => e.MaxHp - e.Hp > ballDmg * 0.5f && e.MaxHp - e.Hp < ballDmg * 1.6f), "a full ball through five who overlap hits each of them once");
+        g.Enemies.Clear(); g.Bullets.Clear();
+
         // Clicking fast spams taps, BallRecover apart; holding past full and letting go throws one full ball.
         g.Bullets.Clear();
         int before = 0, shots = 0;
