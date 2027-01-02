@@ -53,7 +53,7 @@ namespace Arena
                 return;
             }
             bool sarge = e.Variant == EnemyVariant.Sergeant, idle = e.LarderStage == Game.LarderIdle;
-            float swing = Game.BatonSwingT(e), wind = Game.BatonWindT(e), rate = 16f, going = FigureStep(e, out var step);
+            float swing = Game.BatonSwingT(e), wind = Game.BatonWindT(e), going = FigureStep(e, out var step), rate = Mathf.Lerp(16f, 34f, going);
             FigurePose(m, "Idle", t * 0.3f + e.Id * 0.37f);
             FigurePose(m, "Walk", step.Way / GuardWalk, going);
             FigurePose(m, "Run", step.Way / GuardStride, Mathf.SmoothStep(0f, 1f, (step.Speed / mU - 95f) / 50f));  // (walking while it draws back: GuardPace)
