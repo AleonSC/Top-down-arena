@@ -64,6 +64,7 @@ static partial class Program
         // Fire held on a big one: the five beats in turn, all the damage, never lifted or moved.
         Fresh();
         var heavy = Foe(EnemyType.RiotCaptain, new V2(from.X + 70f, from.Y));
+        heavy.T2 = 99f;  // (none of its own moves: its shield charge runs off mid-string)
         V2 stood = heavy.Pos; bool lifted = false;
         holdFire = true;
         float took = -1f;

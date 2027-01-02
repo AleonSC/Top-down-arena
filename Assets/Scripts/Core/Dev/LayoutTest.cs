@@ -46,6 +46,7 @@ namespace Arena
                 AddNodeOf(made[0], named.Node);
             ApplyBuilt(MyId, made[0], made.GetRange(1, made.Count - 1));
             roundBuilt++;
+            devAllRoles = true;  // (the layout as drawn, whatever the wave: SetSpawnPick)
             if (named != null && named.Guarded)
                 PlantGuards(Expanded.FindIndex(q => q.X == made[0].X && q.Y == made[0].Y), -1, true);  // (a card's guarded room: BuffRooms.cs)
             else
@@ -53,6 +54,7 @@ namespace Arena
                 PlantSetSpawns(made);  // (the enemies its cells place: DormantGroups.cs)
                 PlaceSetChests(made, "test piece");  // (a layout's set chest: RoomChests.cs)
             }
+            devAllRoles = false;
             PlantSetCameras(made);  // (its cameras: SecurityCamera.cs)
             BroadcastExpansion();
             Me.Pos = spot.Mid;

@@ -16,7 +16,7 @@ the **guided tutorial**.
 | Length | Waves 1-10, then the boss after wave 10 (the Campaign's `BossSlot` layout, so the HUD and wave box read the same). Win screen: **End run** or **Continue endless** (host picks) |
 | Endless | A boss after every **10th** wave (after 20, 30, ...), each a random boss, scaling with the wave as a run does |
 | Boss pick | A profile's first Quick Play: always the **Warden**. After that random from all 10, no repeat until every boss has come up (a shuffle bag, seeded by the run so every machine agrees) |
-| Waves between bosses | The **coming boss's faction** (as Boss Hunt: `Hunts.Step`, set piece on the 5th and 10th wave of each ten). Bosses without a faction yet (all but the Warden) fall back to the normal run's mixed waves |
+| Waves between bosses | The **coming boss's faction**: waves 1-10 are its Campaign lessons, one new enemy at a time (since Jan 2 2027, `Game.LessonAt`); endless goes as Boss Hunt (`Hunts.Step`). Set piece on the 5th and 10th wave of each ten. Bosses without a faction yet (all but the Warden) fall back to the normal run's mixed waves |
 | Building | The Expanding arena's **vector room drawing**, as in the Campaign (build round after each cleared wave) |
 | Rewards | Full XP, rank and boss-beaten unlocks; its own records (plays, best wave, bosses beaten); **not saved** to continue |
 | Boss mechanics | **The same in every mode**: no per-mode or per-wave attack tuning; only health and damage follow the wave (as now). Any boss can roll after wave 10 |

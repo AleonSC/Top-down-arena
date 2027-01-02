@@ -24,7 +24,7 @@ static partial class Program
         g.DevSetGod(1, true); g.DevSetGod(2, true);
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", bf).GetValue(g);
         V2 from = new V2(400f, 450f), aimAt = new V2(700f, 450f);
-        Func<EnemyType, V2, Enemy> Foe = (type, at) => { var d = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f; return d; };
+        Func<EnemyType, V2, Enemy> Foe = (type, at) => { var d = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = d.T2 = 99f; d.SpawnT = 0f; return d; };  // (T2: a Riot Captain's own moves, its charge too)
         bool fire = false, parry = false, alt = false;
         float clock = 0f;
         int seq = me.ScatSeq, shots = 0, skeets = 0;
@@ -34,7 +34,7 @@ static partial class Program
         {
             for (int f = 0; f < Math.Round(secs / dt); f++)
             {
-                clock += dt; me.Pos = from; queue.Clear();
+                clock += dt; me.Pos = from; queue.Clear(); ClearSquads(g);
                 foreach (var e in g.Enemies.Values) e.FireT = 99f;
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = aimAt, Fire = fire, Parry = parry, WeaponAction = alt } : new PlayerInput()); }
                 foreach (var fx in client.Game.Effects) if (fx.Kind == FxKind.Skeet && skeetSeen.Add(fx)) skeets++;
@@ -76,7 +76,7 @@ static partial class Program
 
         // The sixth throws a grunt back and stuns it, hurts a heavy one where it stands, and hits hardest close in.
         Fresh();
-        var grunt = Foe(EnemyType.Grunt, new V2(from.X + 170f, from.Y - 18f)); var heavy = Foe(EnemyType.RiotCaptain, new V2(from.X + 200f, from.Y + 24f));
+        var grunt = Foe(EnemyType.Grunt, new V2(from.X + 170f, from.Y - 18f)); var heavy = Foe(EnemyType.Thunderhead, new V2(from.X + 200f, from.Y + 24f));  // (a heavy with no shield to stop the blast)
         fire = true; while (blasts.Count < 5) Step(dt);
         Step(0.36f);
         V2 g0 = grunt.Pos, h0 = heavy.Pos; float hp = heavy.Hp;

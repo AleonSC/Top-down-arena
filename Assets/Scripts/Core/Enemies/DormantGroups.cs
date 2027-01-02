@@ -113,17 +113,36 @@ namespace Arena
 
         /// Host: what one enemy of a set spawn becomes as its room is built: its kind, the faction's enemy of its role, or of a random role
         /// (RANDOM); false when its NOTHING chance leaves it out. Rolls only for RANDOM or NOTHING, so other spawns roll as before.
+        /// A faction spot only holds enemies the run has met (`MetKin`): RANDOM rolls among those, a role still to come is the basic enemy.
         internal bool SetSpawnPick(SetSpawn s, DetRandom roll, out EnemyType type)
         {
             type = s.Type;
             if (s.Nothing > 0 && roll.Int(100) < s.Nothing)
                 return false;
+            if (!s.Basic)
+                return true;
+            var met = AllRolesInRooms ? null : MetKin();
             if (s.Random)
-                type = FactionRoleType((FactionRole)roll.Int(FactionRoles.Count));
-            else if (s.Basic)
-                type = FactionRoleType(s.Role);
+            {
+                var roles = new List<EnemyType>();
+                for (int i = 0; i < FactionRoles.Count; i++)
+                {
+                    var t = FactionRoleType((FactionRole)i);
+                    if (i == 0 || met == null || met.Contains(t))
+                        roles.Add(t);
+                }
+                type = roles[roll.Int(roles.Count)];
+                return true;
+            }
+            type = FactionRoleType(s.Role);
+            if (met != null && !met.Contains(type))
+                type = FactionRoleType(FactionRole.Basic);
             return true;
         }
+
+        /// A room's faction spots hold any of the faction, met or not: the Cell Editor's TEST (DevTestCells), and modes without a wave ladder.
+        bool AllRolesInRooms => devAllRoles || !ModeRules.RunEvents || SurvivalOn;
+        bool devAllRoles;
 
         int nextWakeGroup;  // host: the last placed spawn's group number (Enemy.WakeGroup)
 

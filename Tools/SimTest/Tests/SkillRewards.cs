@@ -102,7 +102,8 @@ static partial class Program
         var r = SkillStart(dt);
         var g = r.G;
         var keep = r.Put(EnemyType.Grunt, new V2(1500f, 950f));  // (the wave goes on)
-        r.Each = () => { keep.Hp = keep.MaxHp; keep.Pos = new V2(1500f, 950f); keep.FireT = 99f; };
+        var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(g);
+        r.Each = () => { queue.Clear(); ClearSquads(g); keep.Hp = keep.MaxHp; keep.Pos = new V2(1500f, 950f); keep.FireT = 99f; };  // (nobody else walks in)
         r.Me.Stats.DamageTaken = 0f; r.Friend.Stats.DamageTaken = 0f;
         Func<Player, float> ult = p => p.Slots[Upgrades.UltSlot].Timer;
         Action<Player> ultOn = p => { p.Slots[Upgrades.UltSlot].Charges = 0; p.Slots[Upgrades.UltSlot].Timer = 40f; };

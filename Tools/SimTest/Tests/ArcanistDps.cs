@@ -193,6 +193,7 @@ static partial class Program
         step(0.5f);
         me.Pos = me.Disp = start;
         e.Pos = start + new V2(0f, Game.PhaseBlast + e.Radius + 8f);  // (past the old blast, inside the new one)
+        e.Speed = 0f;  // (it stays there: a Brute walks out of the blast while the rune waits)
         me.Slots[0].Charges = 2; me.Slots[0].Timer = 0f;
         float hpR = e.Hp;
         press = true;

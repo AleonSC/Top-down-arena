@@ -62,7 +62,7 @@ existing regular enemy that fits the theme (a higher weight during the approach)
 
 | Boss (waves) | Faction | Notes |
 |---|---|---|
-| **The Warden** (1-4) | **Rioter** (ready) · **Guard** (ready) · **Riot Shield Guard** (new, below) · **Gas Grenadier** (new) · **Turnkey** (built Nov 2026: flees, plants traps, builds Cell Doors that let Rioters out; always on the approach's third wave, `FactionMember.Debut`; Turnkey.cs) | Rioters already chase players when there's no Warden; Guards are plain fast chasers (their baton only hits rioters inside the boss fight). Riot Shield Guards are the front line: shield walls you go round or break. Gas Grenadier: lobs tear-gas canisters that leave a short gas patch (the Warden's `PathPatch` gas), so you learn to step out of gas. Squads: "Breakout" (6 Rioters with a Guard behind) and "Cell block" (2 Riot Shield Guards with Rioters pouring past them). All weak enough for waves 1-4. |
+| **The Warden** (1-4) | **Rioter** (ready) · **Guard** (ready) · **Riot Shield Guard** (new, below) · **Gas Grenadier** (new) · **Turnkey** (built Nov 2026: flees, plants traps, builds Cell Doors that let Rioters out; always on the approach's fifth wave (the third until Jan 2), `FactionMember.Debut`; Turnkey.cs) | Rioters already chase players when there's no Warden; Guards are plain fast chasers (their baton only hits rioters inside the boss fight). Riot Shield Guards are the front line: shield walls you go round or break. Gas Grenadier: lobs tear-gas canisters that leave a short gas patch (the Warden's `PathPatch` gas), so you learn to step out of gas. Squads: "Breakout" (6 Rioters with a Guard behind) and "Cell block" (2 Riot Shield Guards with Rioters pouring past them). All weak enough for waves 1-4. |
 | **Hive Queen** (6-9) | **Hive Bomber** (fix) · **Hive Egg** (rework) · **Nectar Spitter** (new) · Shard (regular) | Bombers need a target: launch them at a player's position when they spawn (`LaunchBomber` takes any launcher), or they blow up where they appear. Eggs hatch into two Shards on their own timer (5 s), so break them first. Nectar Spitter sprays honey that leaves slowing patches (the Queen's `PatchKind.Honey`). Her "drones" are Shards already. |
 | **Twin Reapers** (11-14) | **Bound Wraiths** (new, always a pair) · **Scythe Wraith** (new) · **BUILT** (Nov 2026) as 8: also Wisp (Swarmer), Acolyte (Swordsman with a sickle), Lamplighter, Mourner (new), Gravedigger (Brute), Shade (Phantom); squads Vigil, Procession, Twin graves, Harvest; finale Dusk and Dawn (`ReaperFaction.cs`, `Docs/Mockups/reaper-faction.html`) | Bound Wraiths: two wraiths joined by a harmful tether that sweeps as they circle; kill one and the other revives it after 3 s unless both are dead (the Soul Bond, small). Scythe Wraith: marks a player, then dashes and swings along the mark (the Sundered reaps). Reaper Pillars don't work without the fusion: left out. |
 | **Singularity** (16-19) | **Gravity Well** (ready) · **Cage Well** (rework) · **Slingshot** (new) | Gravity Wells already bend shots and drift players with no boss; at most one per wave (they're 260 health). Cage Wells: a trio that rings a player in a shrinking cage (move the cage tick out of the boss-only `TickSingularityHazards`). Slingshot: fires orbs that curve round it and fling out. **Not** the Singularity Shard: it can't be killed without its core, so the wave would never end. |
@@ -240,7 +240,9 @@ Shields. The two sides only share a wave through the random mix or by one squad 
 
 ### The Warden (waves 1-10)
 
-**Built as this table** (November 2026, `Approaches.cs` lessons; `run.sh 1 1 chartcheck` prints the real waves next to it). The table's "Rioter pack" and "Guard pair" are `FactionDef.LessonSquads` (only the lessons use them). Wave 10 is the Riot line plus a big Breakout (`WaveLesson.Also`). A wave's new enemy comes last, after its squads (`stragglers`, `SpawnNextSquad`). One gap: the Yard squad carries a Shiv, which has no intro wave.
+**Built as this table** (November 2026, `Approaches.cs` lessons; `run.sh 1 1 chartcheck` prints the real waves next to it). The table's "Rioter pack" and "Guard pair" are `FactionDef.LessonSquads` (only the lessons use them). Wave 10 is the Riot line plus a big Breakout (`WaveLesson.Also`). A wave's new enemy comes last, after its squads (`stragglers`, `SpawnNextSquad`). A squad member the cycle hasn't taught yet comes in as the faction's basic enemy (`FactionDef.SquadsOf`, Jan 2): the Yard's Shiv is a Rioter until wave 9.
+
+**Same pace everywhere** (owner, Jan 2 2027: "ramps up enemy type way too fast", wave 2 had bottles, Riot Shields and Guards): Quick Play's first ten waves use these lessons too (`LessonAt`; its set piece still comes on waves 5 and 10), and a room's RANDOM and faction spots only hold enemies the run has met (`MetKin`, `SetSpawnPick`). Suite `enemyramp` prints every faction's new enemies by wave.
 
 | Wave | Squads (from earlier waves) | New: stragglers in the second half |
 |---|---|---|
@@ -248,17 +250,15 @@ Shields. The two sides only share a wave through the random mix or by one squad 
 | 2 | Rioter pack | **Guard** |
 | 3 | Rioter pack, Guard pair | **Thug** |
 | 4 | Yard (Rioters + Thugs), Guard pair | **Security Guard** |
-| 5 | Yard, Patrol (Security Guards + Guards); recap | none |
+| 5 | Yard, Patrol (Security Guards + Guards); recap | **Turnkey** (its debut) |
 | 6 | Yard, Patrol | **Riot Shield** |
 | 7 | Yard, Cell block (Shields + Guards) | **Gas Grenadier** |
 | 8 | Yard, Cell block | **Taser Guard** |
-| 9 | every Warden squad, tighter | none |
+| 9 | every Warden squad, tighter | **Shiv** (in the mix and the Yard) |
 | 10 | the exam: Riot Line (guards) + a big Breakout (prisoners) | none |
 
-(The Shiv, a lunger reskin, is in the pool and the Yard squad but has no intro wave yet: wave 6 or 7 is the slot.)
-
 **Difficulty pass (owner's picks, November 2026).** The bots (`wardenbal`) measured waves 1-2 as nearly free (0-5% of
-max health taken) and waves 6-9 as light, so: Rioters carry bottles from wave 2 (`BottleFromWave`; the Campaign had them from wave 1 until Dec 25); the Turnkey gives up running after 25 s or as the wave's last foe (`TurnkeyCornered`); from wave 6 the officers are veterans (`WardenSharp`): Security Guards lead you by half
+max health taken) and waves 6-9 as light, so: Rioters carry bottles from wave 6 (`BottleFromWave`; wave 2 until Jan 2); the Turnkey gives up running after 25 s or as the wave's last foe (`TurnkeyCornered`); from wave 6 the officers are veterans (`WardenSharp`): Security Guards lead you by half
 (`SecurityAimAt`) and Guards curl round your side, a squad's from both (`GuardFlank`); on waves 8-10 the first Guard is a
 **Sergeant** (`EnemyVariant.Sergeant`: 1.5x health, gold chevrons). Report `run.sh 1 1 wardenbal [runs] [seed]` measures
 each wave with a bot duo.
@@ -323,7 +323,7 @@ use only already-introduced members; the leftover share is 40/20/8% on waves 11-
 from beaten bosses, never on boss or exam waves, at most one a wave, and the same on every game; wave 10 is unchanged.
 
 **Open:** the Warden's order (Taser last, as the trickiest, vs. shields earlier); whether wave 5 stays a pure recap;
-the Shiv's intro wave; the callback chance (20%) and size (2x).
+the callback chance (20%) and size (2x).
 
 ## The Riot Line (built, November 2026)
 

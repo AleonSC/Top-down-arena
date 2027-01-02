@@ -23,6 +23,35 @@ namespace Arena
         public SquadDef Finale;  // always in the last wave before the boss (when the approach is on), counting toward its share
         public WaveLesson[] Lessons;  // a Campaign's ten waves before this boss, one lesson each (null: built by reach, as before)
         public SquadDef[] LessonSquads = new SquadDef[0];  // small squads only the lessons use (by name); reach, comebacks and callbacks never pick them
+
+        /// Has the teaching cycle brought this member in by lesson `i` (from 0), that one included: as a star, a single or a debut?
+        public bool TaughtBy(int i, EnemyType t)
+        {
+            if (Array.Exists(Members, m => m.Type == t && m.Debut > 0 && m.Debut <= i + 1))
+                return true;
+            for (int k = 0; k <= i && k < Lessons.Length; k++)
+            {
+                var l = Lessons[k];
+                if (l.Star == t || Array.Exists(l.Members ?? Members, m => m.Type == t))
+                    return true;
+            }
+            return false;
+        }
+
+        /// The squads lesson `i` picks from. A member the cycle hasn't taught yet comes in as the faction's basic enemy (the Yard's
+        /// Shiv is a Rioter until wave 9): a squad never spoils a new enemy.
+        public SquadDef[] SquadsOf(int i)
+        {
+            var l = Lessons[i];
+            var list = new List<SquadDef>(l.Squads == null ? Squads : Array.FindAll(Squads, s => Array.IndexOf(l.Squads, s.Name) >= 0));
+            if (l.Squads != null)
+                list.AddRange(Array.FindAll(LessonSquads, s => Array.IndexOf(l.Squads, s.Name) >= 0));
+            Predicate<EnemyType> early = t => !TaughtBy(i, t);
+            for (int k = 0; k < list.Count; k++)
+                if (Array.Exists(list[k].Members, early))
+                    list[k] = new SquadDef { Name = list[k].Name, From = list[k].From, Form = list[k].Form, Members = Array.ConvertAll(list[k].Members, t => early(t) ? Members[0].Type : t) };
+            return list.ToArray();
+        }
     }
 
     /// One wave of a boss's teaching cycle in the 100-wave Campaign (Docs/RunLength.md step 3): the faction's enemies and
@@ -62,7 +91,7 @@ namespace Arena
                     new FactionMember { Type = EnemyType.SecurityGuard, Fade = 1, Weight = 2f, From = 2 },  // its pistol guard: leading tracer rounds, a magazine of seven (SecurityGuard.cs)
                     new FactionMember { Type = EnemyType.Thug, Fade = 2, Weight = 1.5f, From = 2 },  // the prisoners' brute: a Brute with a ball and chain (PrisonKin.cs)
                     new FactionMember { Type = EnemyType.Shiv, Fade = 2, Weight = 1f, From = 3 },  // the prisoners' lunger: a taped shank (PrisonKin.cs)
-                    new FactionMember { Type = EnemyType.Turnkey, Fade = 0, Weight = 0.8f, From = 3, Debut = 3 },  // the trapper: runs, plants traps and Cell Doors (Turnkey.cs); always on the approach's third wave
+                    new FactionMember { Type = EnemyType.Turnkey, Fade = 0, Weight = 0.8f, From = 3, Debut = 5 },  // the trapper: runs, plants traps and Cell Doors (Turnkey.cs); always on the approach's fifth wave
                 },
                 Squads = new[]
                 {
@@ -176,8 +205,8 @@ namespace Arena
                     new WaveLesson { Teaches = "Bound Wraiths: the tether sweep, and killing both (Soul Bond)", Trickle = true, Star = EnemyType.BoundWraith, Members = new[] { M(EnemyType.BoundWraith, 2f), M(EnemyType.Wisp, 2f) }, Squads = new[] { "Twin graves" } },
                     new WaveLesson { Teaches = "A recap of everything so far, and the Gravediggers join", Trickle = true, Star = EnemyType.Gravedigger, Members = new[] { M(EnemyType.Wisp, 2f), M(EnemyType.Acolyte, 2f), M(EnemyType.Gravedigger, 1.5f), M(EnemyType.Lamplighter, 1f), M(EnemyType.BoundWraith, 1f) }, Squads = new[] { "Vigil", "Twin graves" } },
                     new WaveLesson { Teaches = "Mourners: the twin spiral, and pushing in while they rest", Trickle = true, Star = EnemyType.Mourner, Members = new[] { M(EnemyType.Mourner, 2.5f), M(EnemyType.Acolyte, 2f), M(EnemyType.Wisp, 1f) } },
-                    new WaveLesson { Teaches = "Scythe Wraiths: marked reaps (Sundered), and the Shades blink in", Trickle = true, Star = EnemyType.ScytheWraith, Members = new[] { M(EnemyType.ScytheWraith, 2f), M(EnemyType.Shade, 1.5f), M(EnemyType.Lamplighter, 1.5f), M(EnemyType.Wisp, 1f) }, Squads = new[] { "Harvest" } },
-                    new WaveLesson { Teaches = "Squads: Vigil, Procession, Twin graves, Harvest", Members = new[] { M(EnemyType.Wisp, 1f), M(EnemyType.Acolyte, 1f) }, Squads = null, SquadChance = 0.9f },
+                    new WaveLesson { Teaches = "Scythe Wraiths: marked reaps (Sundered)", Trickle = true, Star = EnemyType.ScytheWraith, Members = new[] { M(EnemyType.ScytheWraith, 2f), M(EnemyType.Lamplighter, 1.5f), M(EnemyType.Wisp, 1f) }, Squads = new[] { "Harvest" } },
+                    new WaveLesson { Teaches = "Squads: Vigil, Procession, Twin graves, Harvest; the Shades blink in", Trickle = true, Star = EnemyType.Shade, Members = new[] { M(EnemyType.Wisp, 1f), M(EnemyType.Acolyte, 1f) }, Squads = null, SquadChance = 0.9f },
                     new WaveLesson { Teaches = "Everything, tighter", Members = null, Squads = null, SquadChance = 0.75f },
                     new WaveLesson { Teaches = "The exam: Dusk and Dawn with everything", Members = null, Squads = null, Finale = true },
                 },
@@ -730,7 +759,7 @@ namespace Arena
         /// A faction's members whose debut is this wave come in one each, last and alone (like a lesson's star), off the themed share.
         void PickDebuts(FactionDef f, int n, ref int count, ref int themed)
         {
-            int at = ApproachWaveOf(n);
+            int at = LongLegs && ShownWave >= 1 ? ApproachWaveOf(n) : n - Bosses.LastBossWave(n - 1);  // (the wave before a boss shares its number: count from the boss before)
             foreach (var m in f.Members)
             {
                 if (m.Debut == 0 || m.Debut != at || themed <= 0)
@@ -757,32 +786,49 @@ namespace Arena
             PickFrom(members, squads, finale, 0.5f, ref count, themed);
         }
 
-        static SquadDef[] Concat(SquadDef[] a, SquadDef[] b)
-        {
-            var r = new SquadDef[a.Length + b.Length];
-            a.CopyTo(r, 0);
-            b.CopyTo(r, a.Length);
-            return r;
-        }
-
-        /// The lesson of the wave being built, in a Campaign wave that leads to this faction's boss (null: none).
+        /// The lesson of the wave being built, in a Campaign wave (or one of Quick Play's first ten) that leads to this faction's boss (null: none).
         public WaveLesson LessonNow(FactionDef f) => LessonAt(f, ShownWave);
 
-        /// The lesson of shown wave `shown` in a Campaign wave that leads to this faction's boss (null: none).
+        /// The lesson of shown wave `shown` in a wave that leads to this faction's boss (null: none).
         public WaveLesson LessonAt(FactionDef f, int shown)
         {
-            if (!LongLegs || f == null || f.Lessons == null || f.Lessons.Length == 0 || shown < 1)
-                return null;
-            return f.Lessons[Math.Min(f.Lessons.Length - 1, (shown - 1) % 10)];  // (a cycle is ten Campaign waves)
+            int i = LessonIndex(f, shown);
+            return i < 0 ? null : f.Lessons[i];
+        }
+
+        /// Its place in the faction's teaching cycle, from 0 (-1: no lesson). A cycle is ten waves: each of the Campaign's, and Quick
+        /// Play's first (later ones go by reach: by then the run is hard enough for a whole faction).
+        int LessonIndex(FactionDef f, int shown)
+        {
+            if (f == null || f.Lessons == null || f.Lessons.Length == 0 || shown < 1 || !(LongLegs || Quick && shown <= QuickPlay.Length))
+                return -1;
+            return Math.Min(f.Lessons.Length - 1, (shown - 1) % 10);
+        }
+
+        /// The set piece a lesson wave brings (null: none): the exam's, or in Quick Play its schedule's (waves 5 and 10).
+        SquadDef LessonFinale(FactionDef f, WaveLesson l, int n) => Quick ? FinaleNow(f, n) : l.Finale ? f.Finale : null;
+
+        /// The coming boss's enemies this run has met so far (the wave being fought, or just cleared, included): what a room's
+        /// faction spots may hold (SetSpawnPick, DormantGroups.cs), so a room never brings an enemy before its wave does.
+        HashSet<EnemyType> MetKin()
+        {
+            var met = new HashSet<EnemyType>();
+            var all = new List<EnemyType>();
+            var fresh = new List<EnemyType>();
+            int last = LongLegs ? ShownWave : Wave;
+            for (int w = LongLegs ? (last - 1) / 10 * 10 + 1 : Bosses.LastBossWave(Wave - 1) + 1; w <= last && last > 0; w++)
+            {
+                FightTypes(LongLegs ? (w + 1) / 2 : w, LongLegs ? w : 0, all, fresh);
+                met.UnionWith(all);
+            }
+            return met;
         }
 
         /// Takes `themed` enemies off `count` from a lesson's members and squads (Approaches.cs WaveLesson).
         void PickLesson(FactionDef f, WaveLesson l, ref int count, int themed)
         {
             var members = l.Members ?? f.Members;
-            var squads = l.Squads == null ? f.Squads : Array.FindAll(f.Squads, s => Array.IndexOf(l.Squads, s.Name) >= 0);
-            if (l.Squads != null)
-                squads = Concat(squads, Array.FindAll(f.LessonSquads, s => Array.IndexOf(l.Squads, s.Name) >= 0));
+            var squads = f.SquadsOf(Array.IndexOf(f.Lessons, l));
             if (l.Also != null)
             {
                 var also = Array.Find(f.Squads, s => s.Name == l.Also);
@@ -802,7 +848,7 @@ namespace Arena
             if (stars > 0)
                 plan.Kinds.Add(l.Star.Value);
             count -= stars;
-            PickFrom(members, squads, l.Finale ? f.Finale : null, l.SquadChance, ref count, themed - stars);
+            PickFrom(members, squads, LessonFinale(f, l, plan.N), l.SquadChance, ref count, themed - stars);
         }
 
         /// A boss faction may bring in this type (already in the wave, or a new type within its share of the type budget).

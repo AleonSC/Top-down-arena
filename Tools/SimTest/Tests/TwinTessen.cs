@@ -40,7 +40,7 @@ static partial class Program
         {
             for (int f = 0; f < secs / dt; f++)
             {
-                me.Pos = from; ally.Pos = allyPos; client.Game.Players[2].Pos = allyPos; queue.Clear();
+                me.Pos = from; ally.Pos = allyPos; client.Game.Players[2].Pos = allyPos; queue.Clear(); ClearSquads(g);
                 foreach (var e in g.Enemies.Values) e.FireT = 99f;
                 foreach (var x in s) { x.Poll(); ally.Pos = allyPos; x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = right, Fire = fire, WeaponAction = alt } : new PlayerInput()); }
             }
@@ -131,7 +131,7 @@ static partial class Program
         {
             for (int f = 0; f < secs / dt; f++)
             {
-                ally.Pos = allyPos; client.Game.Players[2].Pos = allyPos; queue.Clear();
+                ally.Pos = allyPos; client.Game.Players[2].Pos = allyPos; queue.Clear(); ClearSquads(g);
                 foreach (var x in s) { x.Poll(); ally.Pos = allyPos; x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = right, Fire = true, WeaponAction = alt && f == 0 } : new PlayerInput()); }
             }
         };

@@ -266,7 +266,11 @@ static partial class Program
             var extras = typeof(Game).GetMethod("PlaceCoreExtras", flags);
             var before = new HashSet<int>(g.Enemies.Keys);
             int chests0 = g.Nodes.Count(n => n.Kind == NodeKind.Chest);
+            int wave0 = g.Wave;
+            g.Wave = 4;  // (Guards met by then: a faction spot's Guard is a Rioter until they have come, SetSpawnPick)
             extras.Invoke(g, new object[] { g.CoreLayout });
+            var guardType = g.FactionRoleType(FactionRole.Guard);
+            g.Wave = wave0;
             var mine = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
             extras.Invoke(g, new object[] { g.CoreLayout });
             int chests = g.Nodes.Count(n => n.Kind == NodeKind.Chest) - chests0;
@@ -274,7 +278,7 @@ static partial class Program
             var sleepers = mine.Where(e => e.WakeReach > 0f).ToList();
             float want = 400f * CoreLayouts.FrameToWorld;
             Check(chests == 1 && mine.Count == 5 && mine.All(e => e.Dormant) && sleepers.Count == 3 && sleepers.All(e => e.Type == EnemyType.TaserGuard && Math.Abs(e.WakeReach - want) < 1f)
-                && mine.Count(e => e.WakeReach <= 0f && e.Type == g.FactionRoleType(FactionRole.Guard)) == 2,
+                && mine.Count(e => e.WakeReach <= 0f && e.Type == guardType) == 2,
                 "the core plan's chest stands once a map as its crates go down; its enemy pieces sleep there, the ASLEEP one with its radius ("
                 + chests + " chest, " + mine.Count + " enemies, " + sleepers.Count + " asleep, reach " + (sleepers.Count > 0 ? sleepers[0].WakeReach : 0f) + " / " + want + ")");
         }

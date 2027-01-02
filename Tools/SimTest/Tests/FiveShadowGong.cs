@@ -55,7 +55,7 @@ static partial class Program
             for (int f = 0; f < n; f++)
             {
                 foreach (var id in g.Enemies.Keys.Where(k => !mine.Contains(k)).ToList()) g.Enemies.Remove(id);
-                g.Bullets.Clear();
+                g.Bullets.Clear(); ClearSquads(g);
                 host.Poll(); c1.Poll();
                 me.Pos = mePos; mate.Pos = new V2(200f, 900f);
                 g.FixedStep(dt, new PlayerInput { AimAt = aimAt });
@@ -87,6 +87,7 @@ static partial class Program
         var far = make(EnemyType.Grunt, new V2(1570f, 870f), 1e6f);  // beyond the reach (945 px)
         far.FrozenT = 999f;  // (held there)
         var heavy = make(EnemyType.Gatekeeper, mePos + new V2(0f, 600f), 1e6f);
+        heavy.FrozenT = 999f;  // (held too: one that charges in is among the nearest and takes a cut)
         cast();
         Check(g.FsgRuns.Count == 1 && g.Effects.Any(x => x.Kind == FxKind.GongShow), "casting drops the gong (GongShow)");
         step(0.3f);

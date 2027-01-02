@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Arena;
 
-// The Turnkey (Core/Turnkey.cs): the Warden faction's trapper. It debuts on the approach's third wave, runs from you (out
+// The Turnkey (Core/Turnkey.cs): the Warden faction's trapper. It debuts on the approach's fifth wave, runs from you (out
 // of corners too), plants Floor Mines, Shackle Traps and Mop Slicks, builds Cell Doors that let Rioters out (jammed once it
 // dies), and none of what it leaves holds a wave open.
 static partial class Program
@@ -20,7 +20,7 @@ static partial class Program
 
         // --- The roster and its debut ---------------------------------------------------------------------------------
         var tm = Approaches.For(EnemyType.Warden).Members.FirstOrDefault(m => m.Type == EnemyType.Turnkey);
-        Check(tm != null && tm.Debut == 3 && tm.From == 3, "the Warden's faction has the Turnkey, from its third step, debuting on the approach's third wave");
+        Check(tm != null && tm.Debut == 5 && tm.From == 3, "the Warden's faction has the Turnkey, from its third step, debuting on the approach's fifth wave");
         Check(Approaches.All.All(f => f.Members.All(m => m.Debut == 0 || m.Type == EnemyType.Turnkey)), "only the Turnkey has a debut wave");
         Func<Action<Game>, int, int, int> turnkeys = (setup, n, seed) =>
         {
@@ -36,19 +36,19 @@ static partial class Program
         Action<Game> quick = g0 => { g0.Quick = true; g0.QuickOrder = new[] { EnemyType.Warden, EnemyType.HiveQueen }; };
         Action<Game> quickLater = g0 => { g0.Quick = true; g0.QuickOrder = new[] { EnemyType.HiveQueen, EnemyType.Warden }; };
         Action<Game> plain = g0 => { g0.Diff.Set(DiffKnob.Campaign, 0f); g0.Diff.Set(DiffKnob.ApproachShare, 0.6f); };
-        int q3 = 0, q12 = 0, l13 = 0, p3 = 0, hive3 = 0;
+        int q5 = 0, sooner = 0, l15 = 0, p5 = 0, hive5 = 0;
         for (int r = 0; r < 12; r++)
         {
-            q3 += turnkeys(quick, 3, r) > 0 ? 1 : 0;
-            q12 += turnkeys(quick, 1, r) + turnkeys(quick, 2, r);
-            l13 += turnkeys(quickLater, 13, r) > 0 ? 1 : 0;
-            p3 += turnkeys(plain, 3, r) > 0 ? 1 : 0;
-            hive3 += turnkeys(quickLater, 3, r);
+            q5 += turnkeys(quick, 5, r) > 0 ? 1 : 0;
+            sooner += turnkeys(quick, 1, r) + turnkeys(quick, 2, r) + turnkeys(quick, 3, r) + turnkeys(quick, 4, r);
+            l15 += turnkeys(quickLater, 15, r) > 0 ? 1 : 0;
+            p5 += turnkeys(plain, 5, r) > 0 ? 1 : 0;
+            hive5 += turnkeys(quickLater, 5, r);
         }
-        Console.WriteLine("  Turnkey in wave 3 of the Warden's approach: Quick Play {0}/12, Quick Play's second leg (wave 13) {1}/12, a plain run {2}/12; in waves 1-2: {3}; before the Hive Queen: {4}",
-            q3, l13, p3, q12, hive3);
-        Check(q3 == 12 && l13 == 12 && p3 == 12, "a Turnkey always comes on the third wave of the Warden's approach (Quick Play, its later legs, a plain run)");
-        Check(q12 == 0 && hive3 == 0, "never before that, and not in another boss's approach");
+        Console.WriteLine("  Turnkey in wave 5 of the Warden's approach: Quick Play {0}/12, Quick Play's second leg (wave 15) {1}/12, a plain run {2}/12; in waves 1-4: {3}; before the Hive Queen: {4}",
+            q5, l15, p5, sooner, hive5);
+        Check(q5 == 12 && l15 == 12 && p5 == 12, "a Turnkey always comes on the fifth wave of the Warden's approach (Quick Play, its later legs, a plain run)");
+        Check(sooner == 0 && hive5 == 0, "never before that, and not in another boss's approach");
 
         // --- Live: a test arena held open by a frozen anchor --------------------------------------------------------------
         var s = StartPlain(dt, 19);
