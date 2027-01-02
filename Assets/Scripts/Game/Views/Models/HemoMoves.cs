@@ -187,6 +187,7 @@ namespace Arena
                     break;
                 case FxKind.HarvestThrow:
                 {
+                    CbSee(fx);  // (the ball's flight and its blast: CrimsonHarvestBurst.cs)
                     Player best = null;
                     foreach (var p in game.Players.Values)
                         if (HmHas(p) && (best == null || p.Pos.DistanceTo(fx.Pos) < best.Pos.DistanceTo(fx.Pos)))

@@ -7,7 +7,7 @@ namespace Arena
     /// (Membrane: a wobbling skin with a heartbeat, veins, a glint and a rim). While the ball is up (Player.HarvestHold > 0) it floats over its
     /// owner and swells with Player.HarvestBlood; in the hold a countdown ring runs round it, and the owner's own screen shows where it
     /// would land. The throw is FxKind.HarvestThrow, drawn from its age alone: the ball's flight (Pos to Pos2), then shock rings, a flash,
-    /// flung drops and a blood stain.
+    /// flung drops and a blood stain. In the 3D view all of it is CrimsonHarvestBurst.cs's.
     public partial class ArenaApp
     {
         static readonly Rgba HvCore = new Rgba(0.23f, 0.02f, 0.06f), HvMid = new Rgba(0.86f, 0.17f, 0.27f), HvRim = new Rgba(1f, 0.35f, 0.44f);
@@ -78,6 +78,11 @@ namespace Arena
         {
             if (p.Downed || !Game.HarvestActive(p))
                 return;
+            if (In3D)
+            {
+                CbCastOf(p);  // (CrimsonHarvestBurst.cs)
+                return;
+            }
             float el = p.HarvestClock, R = Game.HarvestBallR(p.HarvestBlood);
             bool holding = el >= Game.HarvestRip;
             V2 ball = HarvestBallAt(p, t);
@@ -183,6 +188,13 @@ namespace Arena
         /// FxKind.HarvestThrow: Pos = where the thrower stood, Pos2 = where it lands, Radius = the blood in it.
         void DrawHarvestThrowFx(Effect fx)
         {
+            if (In3D)
+            {
+                CbSee(fx);
+                if (pwSalt != 0)
+                    CbTick();  // (a loadout preview's own game: Juice.cs sees only the run's)
+                return;
+            }
             float age = fx.T, R = Game.HarvestRadius(fx.Radius), ballR = Game.HarvestBallR(fx.Radius);
             V2 land = fx.Pos2;
             if (age < Game.HarvestThrowT)
