@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Arena;
 
-// The Turnkey (Core/Turnkey.cs): the Warden faction's trapper. It debuts on the approach's fifth wave, runs from you (out
+// The Turnkey (Core/Turnkey.cs): the Warden faction's trapper. Retired: nothing spawns it. It runs from you (out
 // of corners too), plants Floor Mines, Shackle Traps and Mop Slicks, builds Cell Doors that let Rioters out (jammed once it
 // dies), and none of what it leaves holds a wave open.
 static partial class Program
@@ -18,37 +18,25 @@ static partial class Program
         var queueF = typeof(Game).GetField("spawnQueue", NPf);
         var squadsF = typeof(Game).GetField("squadQueue", NPf);
 
-        // --- The roster and its debut ---------------------------------------------------------------------------------
-        var tm = Approaches.For(EnemyType.Warden).Members.FirstOrDefault(m => m.Type == EnemyType.Turnkey);
-        Check(tm != null && tm.Debut == 5 && tm.From == 3, "the Warden's faction has the Turnkey, from its third step, debuting on the approach's fifth wave");
-        Check(Approaches.All.All(f => f.Members.All(m => m.Debut == 0 || m.Type == EnemyType.Turnkey)), "only the Turnkey has a debut wave");
-        Func<Action<Game>, int, int, int> turnkeys = (setup, n, seed) =>
-        {
-            Game.SeedForTests(5150 + n * 100 + seed);
-            var g0 = new Session().Game;
-            setup(g0);
-            build.Invoke(g0, new object[] { n });
-            var all = new List<EnemyType>((List<EnemyType>)queueF.GetValue(g0));
-            foreach (var q in (List<SquadDef>)squadsF.GetValue(g0))
-                all.AddRange(q.Members);
-            return all.Count(t => t == EnemyType.Turnkey);
-        };
-        Action<Game> quick = g0 => { g0.Quick = true; g0.QuickOrder = new[] { EnemyType.Warden, EnemyType.HiveQueen }; };
-        Action<Game> quickLater = g0 => { g0.Quick = true; g0.QuickOrder = new[] { EnemyType.HiveQueen, EnemyType.Warden }; };
-        Action<Game> plain = g0 => { g0.Diff.Set(DiffKnob.Campaign, 0f); g0.Diff.Set(DiffKnob.ApproachShare, 0.6f); };
-        int q5 = 0, sooner = 0, l15 = 0, p5 = 0, hive5 = 0;
-        for (int r = 0; r < 12; r++)
-        {
-            q5 += turnkeys(quick, 5, r) > 0 ? 1 : 0;
-            sooner += turnkeys(quick, 1, r) + turnkeys(quick, 2, r) + turnkeys(quick, 3, r) + turnkeys(quick, 4, r);
-            l15 += turnkeys(quickLater, 15, r) > 0 ? 1 : 0;
-            p5 += turnkeys(plain, 5, r) > 0 ? 1 : 0;
-            hive5 += turnkeys(quickLater, 5, r);
-        }
-        Console.WriteLine("  Turnkey in wave 5 of the Warden's approach: Quick Play {0}/12, Quick Play's second leg (wave 15) {1}/12, a plain run {2}/12; in waves 1-4: {3}; before the Hive Queen: {4}",
-            q5, l15, p5, sooner, hive5);
-        Check(q5 == 12 && l15 == 12 && p5 == 12, "a Turnkey always comes on the fifth wave of the Warden's approach (Quick Play, its later legs, a plain run)");
-        Check(sooner == 0 && hive5 == 0, "never before that, and not in another boss's approach");
+        // --- Retired (the owner, Jan 2 2027): no wave, room, spawner list or wiki entry has it -----------------------------
+        var kin = new[] { EnemyType.Turnkey, EnemyType.CellDoor, EnemyType.FloorMine, EnemyType.ShackleTrap };
+        Check(kin.All(t => Defs.Get(t).Retired && !Defs.Pickable.Contains(t) && Wiki.Of(t) == null), "the Turnkey, its doors and traps are retired: in no spawner list and not in the wiki");
+        Check(Approaches.All.All(f => f.Members.All(m => !Defs.Get(m.Type).Retired) && f.Squads.Concat(f.LessonSquads).All(q => q.Members.All(t => !Defs.Get(t).Retired))), "no faction has a retired enemy");
+        int came = 0;
+        for (int n = 1; n <= 10; n++)
+            for (int r = 0; r < 12; r++)
+            {
+                Game.SeedForTests(5150 + n * 100 + r);
+                var g0 = new Session().Game;
+                g0.Quick = true;
+                g0.QuickOrder = new[] { EnemyType.Warden, EnemyType.HiveQueen };
+                build.Invoke(g0, new object[] { n });
+                came += ((List<EnemyType>)queueF.GetValue(g0)).Count(t => kin.Contains(t)) + ((List<SquadDef>)squadsF.GetValue(g0)).Sum(q => q.Members.Count(t => kin.Contains(t)));
+            }
+        Check(came == 0, "none comes in the Warden's ten waves (" + came + ")");
+        EnemyType stand;
+        new Session().Game.SetSpawnPick(new SetSpawn(EnemyType.Turnkey, 300, 300, 1), new DetRandom(7), out stand);
+        Check(!Defs.Get(stand).Retired, "a saved room's Turnkey spot holds the faction's basic enemy (" + stand + ")");
 
         // --- Live: a test arena held open by a frozen anchor --------------------------------------------------------------
         var s = StartPlain(dt, 19);

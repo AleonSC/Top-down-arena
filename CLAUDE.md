@@ -26,7 +26,7 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 - **Protocol:** bump `Session.ProtocolVersion` only when a message or snapshot field read or written changes (Workflow).
 - **Ids:** after adding one to a growing id list, run `python3 Tools/Ids/ids.py --fix`. Other enums: new values at the end.
 - Ask the owner only through `AskUserQuestion`, related questions in one box. Ask before deleting code.
-- **Retired, don't build, fix, preview or mention:** the Bestiary, Armory and Field guide (gone); first person
+- **Retired, don't build, fix, preview or mention:** the Turnkey enemy (`EnemyDef.Retired`, its code stays); the Bestiary, Armory and Field guide (gone); first person
   (`Game/Views/FirstPerson/`) and top-down 2D (`Flat2D`, back later), whose code stays. New looks and moves are for the 3D view only.
 - **3D models are made in Blender**, by scripts run there without a window (`Tools/Blender/`, `build.sh <model>`): heroes, weapons, bosses and their
   arenas, enemy factions, what abilities call in, traps (`Docs/BlenderModels.md`, "How it works"). Game code poses and lights them; the figures built in code are

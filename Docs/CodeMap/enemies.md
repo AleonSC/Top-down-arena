@@ -5,7 +5,7 @@
 - `EnemySpacing.cs`: enemy spacing: personal space, shooters spread round their player, enemies just pulled or shoved skip both · suite `spacing`
 - `EnemyIndex.cs`: enemies by type, gathered once per tick for per-enemy checks
 - `NonShooters.cs`: the enemies that don't shoot: the hook, the sword cut's brain and the Turnkey's kin
-- `Turnkey.cs`, `Game/TurnkeyLook.cs`: the Warden faction's Turnkey; `IsPlanted`/`IsTrap` · suite `turnkey`
+- `Turnkey.cs`, `Game/TurnkeyLook.cs`: the Warden faction's Turnkey (retired: nothing spawns it); `IsPlanted`/`IsTrap` · suite `turnkey`
 - `SecurityCamera.cs`, `Game/SecurityCameraLook.cs`: the Security Camera room hazard: `PlantSetCameras`, `CameraSpecial`, `InCameraLight`, `CallBackup`, `CameraHit` · Docs/SecurityCamera.md · suite `camera`
 - `Game/CellDoorLook.cs`, `Tools/Preview/ShotCellDoor.cs`: the Turnkey's Cell Door in the wall; the floor wash in the body pass, the door after the walls
 - `WaveRecipe.cs`: the late wave recipe from wave 13: `EnemyJob`, job shares, headliners, types and squads retiring · Docs/EnemyRoles.md

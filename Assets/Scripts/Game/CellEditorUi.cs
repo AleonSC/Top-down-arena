@@ -60,7 +60,7 @@ namespace Arena
         /// The CHEST tool's chest at (x, y): its code and NOTHING chance.
         int[] CedChestOf(int x, int y) => CellLayouts.Chest(CedChestCodes[cedChestKind], x, y, cedNothing);
 
-        /// The enemies the ENEMY tool places (`CellLayout.Spawns`): every kind but the bosses, in name order.
+        /// The enemies the ENEMY tool places (`CellLayout.Spawns`): every kind but the bosses and the retired, in name order.
         static EnemyType[] cedEnemies;
         static EnemyType[] CedEnemies
         {
@@ -70,7 +70,7 @@ namespace Arena
                 {
                     var list = new List<EnemyType>();
                     foreach (EnemyType t in Enum.GetValues(typeof(EnemyType)))
-                        if (!Defs.Get(t).IsBoss)
+                        if (!Defs.Get(t).IsBoss && !Defs.Get(t).Retired)
                             list.Add(t);
                     cedEnemies = list.ToArray();
                 }
