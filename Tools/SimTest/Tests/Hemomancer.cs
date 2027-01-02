@@ -258,7 +258,7 @@ static partial class Program
             int hits = 0;
             float last = f0;
             bool grabbed = false;
-            Action walkIn = () => { still(); foe.FrozenT = 0f; foe.StunT = 1f; if (foe.KnockLeft.LengthSq < 0.01f) foe.Pos -= face * (120f * dt);
+            Action walkIn = () => { still(); foe.StunT = foe.FrozenT; if (foe.KnockLeft.LengthSq < 0.01f) foe.Pos -= face * (120f * dt);
                 float u; float d = Game.WallGap(w, foe.Pos, out u); least = Math.Min(least, d); if (hits > 0) far = Math.Max(far, d);
                 if (foe.Hp < last - 0.5f) { hits++; last = foe.Hp; }
                 grabbed |= client.Game.Effects.Exists(e => e.Kind == FxKind.WallGrab); };
@@ -290,7 +290,7 @@ static partial class Program
             var heavy = body(EnemyType.RiotCaptain, Game.WallAt(w, 0.1f) + Game.WallOut(w, 0.1f) * 40f);
             f0 = foe.Hp;
             float hv = 0f, hv0 = heavy.Hp;
-            Run(s, dt, 0.5f, null, () => { still(); foe.FrozenT = 0f; foe.StunT = 1f; heavy.FrozenT = 0f; heavy.StunT = 1f; if (heavy.KnockLeft.LengthSq < 0.01f) heavy.Pos -= Game.WallOut(w, 0.1f) * (90f * dt); hv = Math.Max(hv, heavy.KnockLeft.Length); });
+            Run(s, dt, 0.5f, null, () => { still(); foe.StunT = foe.FrozenT; heavy.StunT = heavy.FrozenT; if (heavy.KnockLeft.LengthSq < 0.01f) heavy.Pos -= Game.WallOut(w, 0.1f) * (90f * dt); hv = Math.Max(hv, heavy.KnockLeft.Length); });
             Console.WriteLine("  blood wall mastered: {0:0.0} damage, slow x{1:0.00}; the heavy took {2:0.0}, pushed {3:0}", f0 - foe.Hp, foe.SlowMult, hv0 - heavy.Hp, hv);
             Check(f0 - foe.Hp > 38f && foe.SlowT > 0f && foe.SlowMult < 0.65f, "mastered, its hands do double and slow by 40%");
             bool isHeavy = heavy.Def.IsBoss || heavy.Def.Heavy;
@@ -304,6 +304,7 @@ static partial class Program
             hp.Slots[0].Timer = 0f;
             place(1, 700f); place(2, 540f);  // (the healer back where the tests after this expect them)
             run(0.3f);
+            g.Orbs.Clear();  // (a blood orb a dead one dropped would heal you in the next test)
         }
 
         // Exsanguinate: pulls enemies in and drains them into you.
