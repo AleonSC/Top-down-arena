@@ -161,6 +161,7 @@ namespace Arena
                 }
                 DrawIronBar(p, t);     // the Tank's Ironhide, five steel plates right over the health (IronhideLook.cs)
                 DrawArmorBar(p);       // an Armor Drop vest's armor, five steel segments (ArmorDropLook.cs)
+                DrawIceArmorBar(p);    // Ice Armor (Views/Models/IceArmorLook.cs)
                 DrawJuggBar(p, keep);  // the Juggernaut Suit's armour (JuggernautLook.cs)
                 DrawTankBar(p, keep);  // A Literal Tank's armour and time (LiteralTankLook.cs)
                 glAlpha = keep;

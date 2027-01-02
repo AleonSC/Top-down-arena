@@ -21,8 +21,8 @@ namespace Arena
                 case AbilityId.Aeroaegis:
                     CastAeroaegis(p, target, cap, pw);  // Aeroaegis.cs
                     break;
-                case AbilityId.FrostNova:
-                    CastFrostNova(p, cap);  // FrostNova.cs
+                case AbilityId.IceArmor:
+                    CastIceArmor(p, cap, pw);  // IceArmor.cs
                     break;
                 case AbilityId.FlameWall:
                     CastFlameWall(p, target, cap);  // FlameWall.cs

@@ -122,7 +122,6 @@ namespace Arena
             DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 
             DrawJuiceFloor();  // scorch marks and shot trails (Juice.cs)
-            DrawFrostNovaGround();  // Frost Nova's frosted ground, under everything (FrostNovaLook.cs)
             DrawLighting(t);  // shots, blasts and fire lighting the floor, their shadows cast (LightingLook.cs)
             FlBegin(t);       // and, in the 3D view, the figures (Views/Models/FigureLight.cs)
             BlurFromHere();  // a launch's blur smears what's drawn from here on, not the floor (LaunchBlur.cs)

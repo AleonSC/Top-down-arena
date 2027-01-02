@@ -1856,6 +1856,7 @@ namespace Arena
             TickChalices(dt);  // ChaliceOfLife.cs: players drinking from the Healer Knight's chalice
             TickLanceRain(dt);  // HolyLanceRain.cs: the spears falling, landing and their glows healing
             TickAirstrikes(dt);  // Airstrike.cs: jets bombing their lanes, the lanes burning
+            TickIceArmor(dt);   // IceArmor.cs: its time, and the burst as it ends
             TickJugg(dt);       // JuggernautSuit.cs: the suit's time, and taking it off
             TickTanks(dt);      // LiteralTank.cs: the tank's time, running enemies over, getting out
             TickRocketLaunchers(dt);  // RocketDrop.cs: the launcher's time, dropping the tube

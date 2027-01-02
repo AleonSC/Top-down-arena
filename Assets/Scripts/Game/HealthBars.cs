@@ -66,7 +66,7 @@ namespace Arena
         }
 
         public const float HurtBarHold = 2.5f, HurtBarFade = 0.5f;  // seconds a player's bar stays after the last hit, then its fade
-        struct HurtBar { public float Hp, Vest, Jugg, Tank, IronLost, At; }
+        struct HurtBar { public float Hp, Vest, Jugg, Ice, Tank, IronLost, At; }
         readonly Dictionary<int, HurtBar> hurtBars = new Dictionary<int, HurtBar>();
         Game hurtBarsGame;  // whose hits these are: a new game starts afresh
 
@@ -85,6 +85,10 @@ namespace Arena
                 b = new HurtBar { Hp = p.Hp, Vest = p.Armor, IronLost = p.IronLost, At = -99f };  // first sight: hidden, even when they come in hurt (a save, joining)
             bool hit = Lost(ref b.Hp, p.Hp) | Lost(ref b.Vest, p.Armor);
             hit |= Lost(ref b.IronLost, p.IronLost, -1f);  // (what's off the shield, not what's left: its size can change with no hit)
+            if (Game.IceArmorOn(p))
+                hit |= Lost(ref b.Ice, p.IceHp);
+            else
+                b.Ice = 0f;
             if (p.JuggT > 0f)
                 hit |= Lost(ref b.Jugg, p.JuggArmor);
             else

@@ -19,7 +19,7 @@ static partial class Shot {
     var ci = System.Globalization.CultureInfo.InvariantCulture; Func<string, float, float> num = (k, d) => { var v = Environment.GetEnvironmentVariable(k); return v == null ? d : float.Parse(v, ci); };
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear(); g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f;
-    V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.DevGod = true; if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
+    V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.DevGod = p != me || Environment.GetEnvironmentVariable("CASTHURT") != "1"; if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
     var q = env.Split(':'); bool spell = q[0] == "a"; string how = !spell && q.Length > 1 ? q[1] : ""; var id = spell ? (AbilityId)Enum.Parse(typeof(AbilityId), q[1]) : AbilityId.None; int slot = 0; Kit kit; Role role; WeaponDef w;
     if (spell) { var def = Upgrades.Ability(id); if (def.Choice == AbilityDef.Ult || def.UltKey > 0) slot = Upgrades.UltSlot; kit = def.Kit; role = def.Role; w = Environment.GetEnvironmentVariable("CASTWEAPON") is string cw ? Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), cw)) : Defs.Weapon(role, kit, 0); }
     else { w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), q[0])); kit = w.Kit; role = w.Role; }
@@ -45,7 +45,7 @@ static partial class Shot {
       foreach (int k in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[k])) g.Enemies.Remove(k);
       for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; if (!free || i < 0) e.Pos = spots[k]; }
       if (i == kill) for (int k = 0; k < 2; k++) { g.Enemies.Remove(foes[0].Id); foes.RemoveAt(0); spots.RemoveAt(0); } if (i == down) me.Downed = true;
-      g.State = MatchState.Fighting; me.InvulnT = 0f; if (!walk) me.Pos = home; if (spell && i == Mathf.RoundToInt(castAt * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && press > 0f && i == Mathf.RoundToInt((castAt + press) * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && t > castAt && t >= castAt + hold) g.OnAbilityUp(me.Id);  // (a Meteor is held)
+      g.State = MatchState.Fighting; if (me.DevGod) me.InvulnT = 0f; if (!walk) me.Pos = home; if (spell && i == Mathf.RoundToInt(castAt * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && press > 0f && i == Mathf.RoundToInt((castAt + press) * 60f)) cast.Invoke(g, new object[] { me.Id, slot, target, false }); if (spell && t > castAt && t >= castAt + hold) g.OnAbilityUp(me.Id);  // (a Meteor is held)
       host.Poll(); g.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + dir * 230f, Fire = fire, WeaponAction = alt, Move = walk ? dir.Orthogonal() * (t < 0.9f ? 1f : -1f) : V2.Zero }); g.Update(1f / 60f); if (!walk) me.Pos = home; me.Disp = me.Pos; me.Flash = 0f;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       set("camZoom", zoom); set("camFocus", me.Pos + new V2(0f, -12f) + dir * num("CASTCAM", 0f)); set("tdLean", V2.Zero); set("aimLine", false); set("trauma", 0f);

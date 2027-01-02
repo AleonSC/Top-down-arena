@@ -88,8 +88,8 @@ Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) a
 | Aeroaegis | Tank | effect | - |
 | Flame Wall | Tank | effect | - |
 | Flood | Tank | effect | - |
-| Frost Nova | Tank | effect | - |
 | Glacial Tomb (ult) | Tank | effect | - |
+| Ice Armor | Tank | new | `IceArmor` |
 | Lightning Rod (ult) | Tank | effect | - |
 | Stone Colossus (ult) | Tank | built in code | `StoneColossus` |
 | Vortex (ult) | Tank | effect | - |

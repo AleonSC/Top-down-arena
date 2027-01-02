@@ -31,9 +31,9 @@ namespace Arena
             // a spin on the spot, both arms winding the wind up from the hips to the sky
             [AbilityId.Aeroaegis] = new CmSpell(CmEl.Wind, "h 0 10 10 18,.1 16 4 15,.28 10 22 32,.46 4 18 52,.72 4 18 52|l 0 10 -10 18,.1 -4 -20 18,.28 -2 -24 32,.46 4 -19 48,.72 6 -19 44|F 0 3,.3 1,.5 0"
                 + "|y 0 0,.09 -24,.5 360|c 0 3,.1 7,.5 -1,.72 1|n 0 8,.1 16,.5 -8|g .1 -6,.46 18,.72 14|u .16 0,.36 4,.56 0|Q 0 .2,.08 1,.55 1,.78 0"),
-            // up on its toes, then both palms down on the floor
-            [AbilityId.FrostNova] = new CmSpell(CmEl.Ice, "H 0 10 14 38,.04 8 15 50,.11 20 10 6,.45 20 10 6|F 0 0,.05 1,.11 2|c 0 0,.04 -1.5,.11 9.5,.45 8.5|n 0 -2,.04 -12,.11 40,.45 34|g .04 14,.13 -8"
-                + "|R .05 5 7,.11 9 9|L .05 -4 -6,.11 -8 -8|Q 0 .3,.035 1,.36 1,.58 0"),
+            // drawn in tight, then thrown open as the ice breaks out of it (IceArmorLook.cs)
+            [AbilityId.IceArmor] = new CmSpell(CmEl.Ice, "H 0 12 6 28,.1 14 4 25,.28 14 4 24,.38 4 31 40,.62 5 30 34,.9 10 18 25|F 0 3,.28 3,.38 -1|c 0 3,.1 10,.28 11.5,.38 -1,.62 2,.9 2|n 0 10,.1 34,.28 42,.38 -16,.62 -8,.9 3|g .1 -18,.28 -24,.38 26,.9 4"
+                + "|R .34 -6 9|L .34 6 -9|Q 0 .5,.1 1,.7 1,1 0"),
             // the wall drawn along the floor with the left hand, then pulled up out of it
             [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -18 18,.07 8 -25 15,.24 23 0 18,.4 13 0 47,.62 12 -2 47|h 0 8 14 22,.07 12 12 24,.24 -6 22 21,.62 0 20 24|B 0 0 2,.1 0 2,.26 0 1,.38 0 0"
                 + "|w 0 -20,.07 -40,.24 26,.4 14,.62 8|n 0 8,.24 24,.42 -6|c 0 3,.2 8,.42 0|g .24 -6,.42 14|s .07 -5,.24 6,.42 0|R .1 -6 8|L .1 9 -7|E 0 .3,.05 1,.46 1,.7 0"),

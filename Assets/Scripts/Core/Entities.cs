@@ -195,6 +195,9 @@ namespace Arena
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
         HolyLanceSpear,  // one spear of Holy Lance Rain: its warning, fall, impact and healing glow
         HoneyHarvest,
+        IceArmorBurst,  // Ice Armor ending (Pos = where, Pos2.X = the player's id, Radius = how far the mastered burst reaches, else 0; Core/IceArmor.cs, Game/Views/Models/IceArmorLook.cs)
+        IceArmorHit,  // a hit it took (Pos2 = (the player's id, 1: up close, so icicles shoot back), Radius = the way it came from)
+        IceArmorOn,  // ...cast (Pos2.X = the player's id)
         ImpBurst,  // an imp, or a few on one enemy, going off (Pos2 = (how many, whose back), Radius = its reach; Core/ImpCaller.cs, Game/ImpCallerLook.cs); ImpSnap: the finger snap that lights them (Pos2.X = the player's id)
         Implode,
         ImpSnap,
@@ -783,7 +786,6 @@ namespace Arena
         FrostCrescent,  // The Frost Lance (FrostSoundBank.cs): the chain's four steps (the quake's wind-up, then its stamp), a crystal bursting, a freeze, a shatter, a parry breaking the lance. Sent.
         FrostFan,
         FrostFreeze,
-        FrostNovaBurst,
         FrostShatter,
         FrostSlam,
         FrostSlamWind,
@@ -907,6 +909,9 @@ namespace Arena
         HundredCranesScatter,
         Hurt,
         HydraRise,
+        IceArmorBurst,  // Ice Armor (ElementalistAbilitySoundBank.cs): bursting off you, growing on, icicles shot into whoever struck you
+        IceArmorOn,
+        IceArmorStrike,
         IceShardsForm,
         IceShardsLaunch,
         IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
@@ -1729,6 +1734,10 @@ namespace Arena
         public bool WwWide;         // host: mastered, splashes and bursts reach farther
         public float RainClock;  // Sanguine Rain (SanguineRain.cs), replicated: seconds since the cast (0 = not raining)
         public float RainAcc;    // host: until the next heal tick
+        public float IceT, IceHp, IceMax;  // Ice Armor (IceArmor.cs), replicated: time left (0 = off), what it can still soak, what it went on with
+        public bool IceMastered;           // host: it ends in a burst that hurts
+        public float IcePower = 1f;        // ...this strong (the cast's mastery)
+        public float IceTickT;             // host: no crack for steady damage until IceT is down to this
         public float JuggT, JuggArmor, JuggMax;  // the Juggernaut Suit (JuggernautSuit.cs), replicated: time left (0 = off), armour left, armour it went on with
         public bool JuggMastered;                // host: worn with the capstone (bigger shards)
         public int JuggShards;                   // host: flak shards thrown this run (tests, stats)

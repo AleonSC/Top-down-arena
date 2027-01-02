@@ -8,7 +8,7 @@ namespace Arena
     ///   A weapon     everything (damage, fire rate, speed, reach, moves, its upgrade card, its minion): the file named after it (Railgun.cs, IceShards.cs, ...)
     ///                Shared: FlameStream.cs (Flamethrower, Water Gun, Gale Gun) · BallCharge.cs (Fireball, Waterball, Earthball)
     ///   An ability   everything (cooldown, health cost, damage, range, times, its upgrade card, the minion or ground it makes): the file
-    ///   or ultimate  named after it, in Abilities/<Class> (Roar.cs, FrostNova.cs, BatSwarm.cs, ...)
+    ///   or ultimate  named after it, in Abilities/<Class> (Roar.cs, IceArmor.cs, BatSwarm.cs, ...)
     ///   An enemy     its health, speed and damage: Defs.cs · its attacks: EnemyAI.cs, or the file named after it
     ///   A boss       its health: BossHpMult below · its attacks: the file named after it (Warden.cs, Queen.cs, Lich.cs, ...)
     ///   Minions      with the weapon, ability or boss loot that makes them (GolemStaff.cs: GolemMinion) · the list of all: Kits.cs

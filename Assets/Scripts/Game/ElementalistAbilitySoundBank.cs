@@ -7,7 +7,9 @@ namespace Arena
     ///   AeroaegisCast    Aeroaegis: a gust wrapping round, swirling, two airy whistles over it
     ///   BlizzardCast     Blizzard: an icy howl gusting, a cold whistle and ice glitter in the wind
     ///   FlameWallCast    Flame Wall: a low "whoomp" of catching fire, then a roaring, crackling ring
-    ///   FrostNovaBurst   Frost Nova: a sharp ice crack, a cold blast sweeping out, shards tinkling, a low thump
+    ///   IceArmorOn       Ice Armor: a breath of cold drawn in, ice creaking up, a crack and a glassy burst as it breaks out 0.34 s later
+    ///   IceArmorStrike   icicles shot into whoever struck you: a snap, a quick rush, shards
+    ///   IceArmorBurst    its end: a sharp ice crack, a cold blast sweeping out, shards tinkling, a low thump
     ///   HealRainCast     Healing Rain: a soft hiss of rain, drops patting, a gentle rising arpeggio
     ///   LumenWardCast    Lumen Ward: a radiant open fifth swelling in, a bright shimmer on top
     ///   MeteorGrow       Meteor called: a rumble that climbs for the 1.5 s it grows, stones ticking up to it
@@ -99,7 +101,19 @@ namespace Arena
                 Tone(0.35f, S, 55f, 150f, 0.6f, noise: 0.5f, lowpass: 0.06f, attack: 0.01f, decay: 2.5f),      // whoomp
                 Delay(Tremolo(Tone(0.85f, S, 1f, 1f, 0.45f, noise: 1f, lowpass: 0.09f, attack: 0.06f, decay: 1.3f), 17f, 0.35f), 0.06f),  // the roar
                 Delay(Crackle(0.75f, 16, 0.16f, 1800f, 5200f), 0.1f)), 0.55f), 0.1f);                         // crackling
-            Set(Sfx.FrostNovaBurst, Finish(Room(Mix(
+            Set(Sfx.IceArmorOn, Finish(Room(Mix(
+                Tone(0.34f, S, 500f, 1900f, 0.5f, noise: 1f, lowpass: 0.12f, attack: 0.28f, decay: 0.3f),      // the breath drawn in
+                Crackle(0.34f, 12, 0.14f, 1500f, 4200f),                                                       // ice creaking up
+                Delay(ElCrack(0.8f, 0.05f), ArenaApp.IaBreak),                                                          // out of you
+                Delay(Tone(0.35f, S, 150f, 55f, 0.5f, attack: 0.002f, decay: 2.5f), ArenaApp.IaBreak),
+                Delay(Glass(0.5f, 14, 0.12f), ArenaApp.IaBreak + 0.03f),
+                Delay(Chime(0.6f, 1480f, 0.07f), ArenaApp.IaBreak + 0.02f)), 0.2f), 0.55f), 0.1f);
+            Set(Sfx.IceArmorStrike, Finish(Mix(
+                ElCrack(0.6f, 0.03f),                                                                          // they snap off
+                Delay(Rush(0.16f, 1400f, 4200f, 0.35f, 0.01f), 0.01f),                                         // and go
+                Delay(Glass(0.35f, 9, 0.12f, 2600f, 6500f), 0.06f),                                            // into it
+                Tone(0.16f, S, 190f, 80f, 0.35f, attack: 0.002f, decay: 2.5f)), 0.5f), 0.08f);
+            Set(Sfx.IceArmorBurst, Finish(Room(Mix(
                 ElCrack(0.9f, 0.05f),                                                                          // the crack
                 Tone(0.45f, S, 130f, 45f, 0.6f, attack: 0.002f, decay: 2.5f),                                  // thump
                 Delay(Rush(0.6f, 3200f, 600f, 0.4f, 0.01f), 0.02f),                                            // the blast out
@@ -301,7 +315,7 @@ namespace Arena
                 Tone(1f, S, 1f, 1f, 0.12f, noise: 1f, lowpass: 0.6f, attack: 0.05f, decay: 1.6f),             // hissing out
                 Tone(0.4f, S, 75f, 35f, 0.4f, attack: 0.003f, decay: 2f)), 0.55f), 0.1f);
 
-            Jitter(0.06f, Sfx.AeroaegisCast, Sfx.BlizzardCast, Sfx.FlameWallCast, Sfx.FrostNovaBurst, Sfx.MeteorImpact, Sfx.TsunamiCast,
+            Jitter(0.06f, Sfx.AeroaegisCast, Sfx.BlizzardCast, Sfx.FlameWallCast, Sfx.IceArmorOn, Sfx.IceArmorStrike, Sfx.IceArmorBurst, Sfx.MeteorImpact, Sfx.TsunamiCast,
                 Sfx.FlashFireCast, Sfx.RodCast, Sfx.BoltCharge, Sfx.BoltDischarge, Sfx.BubbleCast, Sfx.BubbleBurst, Sfx.WebCast,
                 Sfx.EyeRelease, Sfx.VortexCast, Sfx.VortexRelease, Sfx.ColossusRise, Sfx.ColossusSlam, Sfx.GlovesGather, Sfx.GlovesHaymaker);
             Jitter(0.03f, Sfx.HealRainCast, Sfx.LumenWardCast, Sfx.GlacialTombCast, Sfx.SanctumCast, Sfx.SanctumChime, Sfx.SanctumFinale,
