@@ -39,7 +39,7 @@ Guard 6c72bcec2e05f7de at (665,450) phase 0 hp 1368 shots 0
 Gulper b19e7f11c6fddbfb at (617,450) phase 0 hp 381 shots 0
 Gutworm cf314d9cf4a8a8b3 at (800,450) phase 0 hp 180 shots 16
 Harlequin 9ebced8624301a3d at (800,329) phase 0 hp 1050 shots 20
-Heliograph 55ce6168111b9213 at (523,288) phase 3 hp 0 shots 0
+Heliograph bac016b1e9ac5eee at (522,289) phase 3 hp 0 shots 0
 HiveBomber bc243e4146b664ee at (480,450) phase 0 hp 1000000 shots 0
 HiveEgg d477b12168c1f0ae at (480,450) phase 0 hp 0 shots 0
 HoneyLobber 801eadc62df0c05c at (485,389) phase 0 hp 0 shots 0
