@@ -14,7 +14,7 @@
 - `Tools/Blender/warden.py`, `warden_kit.py`, `build.sh`: the Warden's Blender model, a script with no.blend: `build.sh warden` installs Blender and writes · Docs/BlenderModels.md
 - `Tools/CodeMap/board.py`, `Tools/CodeMap/board.html`: the Code Map Board: `board.py seed` writes `Tools/CodeMap/out/board.json`
 - `Tools/Views/hooks.sh`: lists every line outside `Game/Views/` that calls into a view: what to remove when retiring one · Docs/Views.md
-- `Tools/CompileCheck`, `Tools/SimTest`, `Tools/RenderCheck`, `Tools/Preview`, `Tools/SoundCheck`, `Tools/SoundForge`, `Tools/EnemyForge`: see `HANDOFF.md` §3 · Docs/EnemyForge.md
+- `Tools/CompileCheck`, `Tools/SimTest`, `Tools/RenderCheck`, `Tools/Preview`, `Tools/SoundCheck`, `Tools/SoundForge`, `Tools/EnemyForge`: see `Docs/Testing.md`, `Docs/PreviewTools.md` · Docs/EnemyForge.md
 - `Tools/Blender`: figures modelled in Blender: `Thug.blend`, `RiotCaptain.blend`, `RiotShield.blend`, `Guard.blend`, `Rioter.blend`, `Shiv.blend` · Docs/Models3D.md
 - `Tools/Blender/colossus.py`, `devourer.py`, `duelist.py`, `eclipse.py`, `herald.py`, `lich.py`, `queen.py`, `reapers.py`, `singularity.py`: the other bosses' Blender models, scripts like the Warden's
 - `Tools/Blender/WardenLineup/`: the whole Warden's faction sculpted in Blender, sixteen figures, models only: `lineup.py` the figures, `parts.py` the heads

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The code map board's data (the board itself is a published page; see HANDOFF §3).
+"""The code map board's data (the board itself is a published page; https://claude.ai/artifact/JRaz16RYqk9LKsiVg5LyoT; its saved edits are its db doc board/state).
 
   Tools/CodeMap/board.py seed [out.json]   every source file under Assets/Scripts with its CODEMAP group, its
                                            CODEMAP line (else its first /// comment), a one-line summary of it

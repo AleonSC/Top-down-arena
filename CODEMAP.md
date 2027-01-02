@@ -77,10 +77,10 @@ Old long notes, not maintained: `Docs/Reference/CodemapFull.md`, `Docs/CodeNotes
 | Sounds and music | `SoundBank.cs`, `BossSounds.cs`; music (your own clips only): `MusicPack.cs`, `MusicLibrary.cs`, `MusicPlayerUi.cs`, `UpdateMusic` in `ArenaApp.cs`; hear the sounds with `Tools/SoundCheck/render.sh` |
 | Pixel icons | `PixelArt.cs` (an upgrade card's, room card's or shop service's picture: `Tools/CardArt`) |
 | Bots, Boss Lab, lobby bots | `BotBrain.cs`, `BossLab.cs`, `Game/BossLabUi.cs` (the Unity lab), `BotDebug.cs`, `PartyBots.cs`; plan and benchmark: `Docs/BotAi.md` (`run.sh 1 1 botbench`) |
-| Pick between looks (variants) or see motion (GIF) | `Tools/Preview/variants.sh`, `Tools/Preview/clip.sh` (`HANDOFF.md` §3) |
-| A video of a boss's attacks | `Tools/Preview/bossclip.sh <boss>` (`HANDOFF.md` §3) |
+| Pick between looks (variants) or see motion (GIF) | `Tools/Preview/variants.sh`, `Tools/Preview/clip.sh` (`Docs/PreviewTools.md`) |
+| A video of a boss's attacks | `Tools/Preview/bossclip.sh <boss>` (`Docs/PreviewTools.md`) |
 | Which class or weapon is too strong or weak vs a boss | `Tools/BalanceGrid/grid.sh [waves] [runs] [roles]` (heatmap in `Tools/BalanceGrid/out/grid.png`) |
 | Which upgrade cards a weapon, ability or Ultimate has (or has none) | `Tools/BuildTree/tree.sh` (prints the gaps; the page: `Tools/BuildTree/README.md`) |
 | Put clips or renders on a pick page for the owner | `Tools/PickPage/README.md` |
-| See every UI screen, or what a UI change changed | `Tools/Preview/uishots.sh [-r git-ref]` (list in `Tools/Preview/ui-screens.txt`; `HANDOFF.md` §3) |
+| See every UI screen, or what a UI change changed | `Tools/Preview/uishots.sh [-r git-ref]` (list in `Tools/Preview/ui-screens.txt`; `Docs/PreviewTools.md`) |
 | A change doesn't compile or a test fails | `Tools/CompileCheck/check.sh`, `Tools/SimTest/run.sh`; Unity stubs in `Tools/Preview/Stubs.cs` (one copy for every tool) |

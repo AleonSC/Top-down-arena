@@ -8,7 +8,8 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
 - **Find a file:** `grep -rn "<name>" Docs/CodeMap` (one short line per source file, a part per system), or the "Where to look for..."
   table in `CODEMAP.md`. Every new source file gets a line of at most 200 characters in its part (CI checks).
 - `Docs/Glossary.md`: the one word for each thing; code ids match in-game names. Use its words in code, docs and replies.
-- `HANDOFF.md`: §1 the game in one page · §2 key mechanisms, "Adding a class" · §3 every test and preview tool · §6 open ideas.
+- `HANDOFF.md`: §1 the game in one page · §2 key mechanisms, "Adding a class" · §4 open ideas.
+- `Docs/Testing.md`, `Docs/PreviewTools.md`: every suite, check and preview tool, one line each: grep for the weapon, boss or tool.
 - `README.md`: a short player's page. Numbers: `Docs/Reference.md` (generated; grep it).
 - `Docs/Workflow.md`: the steps for a PR, protocol bump, new id, visual choices or new test. Open that section when you get there.
 - **Keep docs small, they cost every session tokens:** grep for the lines you need, never read a doc over 20 KB whole. Edit `README.md` only when a

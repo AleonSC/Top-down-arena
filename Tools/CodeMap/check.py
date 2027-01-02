@@ -9,7 +9,7 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 src = os.path.join(root, "Assets", "Scripts")
 MAX_DESC = 200                                                       # characters after a line's file names
 MAX_LINE = 340
-MAX_KB = {"CODEMAP.md": 24, "README.md": 24, "CLAUDE.md": 10}        # raise one only if the owner agrees
+MAX_KB = {"CODEMAP.md": 24, "README.md": 24, "CLAUDE.md": 10, "HANDOFF.md": 30}        # raise one only if the owner agrees
 
 def read(rel):
     return open(os.path.join(root, rel), encoding="utf-8").read()

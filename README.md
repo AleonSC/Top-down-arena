@@ -5,7 +5,7 @@ out the arena and beat the bosses.
 
 - **Every number** (weapons, abilities, enemies, roles): [`Docs/Reference.md`](Docs/Reference.md), generated from the game.
 - **In the game:** the Wiki key (I) looks up anything on screen.
-- **Working on the code:** [`CODEMAP.md`](CODEMAP.md) finds a file, [`HANDOFF.md`](HANDOFF.md) explains how it fits together and every test and preview tool.
+- **Working on the code:** [`CODEMAP.md`](CODEMAP.md) finds a file, [`HANDOFF.md`](HANDOFF.md) explains how it fits together.
 - **Old, long version of this page** (not maintained): [`Docs/Reference/ReadmeFull.md`](Docs/Reference/ReadmeFull.md).
 
 ## Opening the project

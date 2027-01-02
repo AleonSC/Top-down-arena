@@ -4,7 +4,7 @@ What was worth keeping when `Docs/Mockups/` was deleted (Jan 1, 2027). Every oth
 
 | File | Why it's kept |
 |---|---|
-| `ReadmeFull.md`, `CodemapFull.md` | `README.md` and `CODEMAP.md` before they were cut short (Jan 2, 2027); not maintained, grep them, never read them whole |
+| `ReadmeFull.md`, `CodemapFull.md`, `HandoffFull.md` | `README.md`, `CODEMAP.md` and `HANDOFF.md` before they were cut short (Jan 2, 2027); not maintained, grep them, never read them whole |
 | `heart-flail-physics.js` | The physics `Docs/HeartFlail.md` was built from |
 | `arena-layouts-digital.html` | Never built: the arena floor plans drawn as a screen or a circuit |
 | `balance-test-run.html` | Never built: an F1 tool that plays waves 1 to 5 and reports the balance numbers |
