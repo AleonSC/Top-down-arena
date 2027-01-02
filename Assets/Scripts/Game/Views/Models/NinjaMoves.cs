@@ -115,7 +115,7 @@ namespace Arena
             float face = to * Mathf.Clamp01(quick * 2.2f) * (1f - home);  // (it faces where it goes, and back to the aim)
             switch ((int)p.Role)
             {
-                case 0: LeanAbout(way, -0.42f * on, face, 1f, 1f, 6f * u, 6f * u); break;
+                case 0: LeanAbout(way, (-0.42f + 0.24f * DodgeBack(p, way)) * on, face * (1f - DodgeBack(p, way)), 1f, 1f, 6f * u, 6f * u); break;  // (back: it keeps facing its aim)
                 case 1: LeanAbout(way, 0.16f * on, face + MathX.Tau * ease, 1f, 1f, mid, mid + 22f * u * hop); break;
                 default: LeanAbout(way, 1.42f * on, face + 2f * MathX.Tau * ease, 1f, 1f, 22f * u, Mathf.Lerp(22f * u, 27f * u, on)); break;
             }
