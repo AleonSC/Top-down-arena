@@ -54,6 +54,17 @@ namespace Arena
         /// What the last drawn body of a player leaves for its arms: its shoulders (in its own frame), and what its hands did last.
         sealed class WpBody { public V2 At; public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White, BowUp, BowAt, BowDrawn = -99f; public int Frame = -99, Hands = -99; }
         readonly Dictionary<int, WpBody> wpBodies = new Dictionary<int, WpBody>();
+        readonly WpBody wpCopy = new WpBody();
+
+        /// One of a dash's fading copies is drawn next (MoveFeel.cs): it has a body of its own, so the player's own weapon, drawn before its body, isn't left on the copy's.
+        void WpCopyOf(int id, WpBody real, V2 at, float aim, float alpha)
+        {
+            if (real == null)
+                return;
+            wpCopy.R = real.R; wpCopy.L = real.L; wpCopy.Thick = real.Thick; wpCopy.Hands = 0;
+            wpCopy.At = at; wpCopy.Aim = aim; wpCopy.Alpha = alpha; wpCopy.White = 0f; wpCopy.Frame = DrawnFrame;
+            wpBodies[id] = wpCopy;
+        }
 
         Player wpP;            // whose parts are waiting
         V2 wpO;                // the place their pose is round
@@ -202,6 +213,8 @@ namespace Arena
                 float wide = HeroWide[Mathf.Min((int)p.Role, 2)] * 10.4f;
                 body = new WpBody { R = V3(0f, wide, 31.5f), L = V3(0f, -wide, 31.5f), Aim = p.Aim, At = p.Disp };
             }
+            else if (body.Frame != DrawnFrame)
+                body.At = p.Disp;  // (its body is drawn after it: where that will be, not where it was a frame ago)
             SeeSwing(p);  // (which way it swings: Bodies.cs)
             KmShape(p);  // (the Knight's: up, down and round with the body: KnightMoves.cs)
             WpBegin(body.At, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);

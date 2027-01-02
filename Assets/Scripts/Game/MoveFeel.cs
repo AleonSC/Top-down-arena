@@ -202,6 +202,7 @@ namespace Arena
             V2 keepAt = p.Disp;
             float keepAim = p.Aim;
             Rgba col = p.Def.Color;
+            wpBodies.TryGetValue(p.Id, out var body);
             for (int i = s.GhostN - 1; i >= 0; i--)
             {
                 var g = s.Ghosts[i];
@@ -216,9 +217,13 @@ namespace Arena
                 p.Disp = g.Pos;
                 p.Aim = g.Aim;
                 msGhost = i + 1;
-                DrawPlayerModel(p, p.Def.BodyR * (0.92f + 0.08f * f), t, col.WithAlpha(0.42f * f * (1f - i * 0.12f)));
+                float a = 0.42f * f * (1f - i * 0.12f);
+                WpCopyOf(p.Id, body, g.Pos, g.Aim, a);  // (Views/Models/WeaponBlender.cs)
+                DrawPlayerModel(p, p.Def.BodyR * (0.92f + 0.08f * f), t, col.WithAlpha(a));
             }
             msGhost = 0;
+            if (body != null)
+                wpBodies[p.Id] = body;
             p.Disp = keepAt;
             p.Aim = keepAim;
         }
