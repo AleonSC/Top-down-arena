@@ -36,13 +36,15 @@
 #        Tools/Blender/build.sh graveyard                  (the Lich's: Graveyard.bytes, 5 minutes)
 #        Tools/Blender/build.sh stormcoast                 (the Storm Herald's: StormCoast.bytes, 8 minutes)
 #        Tools/Blender/build.sh throat                     (the Devourer's: Throat.bytes, 18 minutes)
-# Each model's .blend is saved too, to Tools/Blender/Models (blend_file.py): commit it with the .bytes. Hand edits in one are replaced.
+#        Tools/Blender/build.sh bossblends [Warden Lich ...]  (only the bosses' <Boss>Moves.blend again, those or all ten, 2 minutes: after a boss's model or moves it's done by itself)
+#        BLENDONLY=1 Tools/Blender/build.sh <arena>       (only that arena's .blend again, nothing baked: 10 s)
+# Each one's .blend is saved too, to Tools/Blender/Models and Arenas (blend_file.py, blend_moves.py; the moves' need mono): commit it with the .bytes. Hand edits in one are replaced.
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
 #        Tools/Blender/build.sh mystery_door             (the mystery door: MysteryVault)
 # The first run installs Blender into Tools/Blender/.venv (1 GB, not in git; BVENV=<folder> elsewhere). Blender 5.3 needs Python 3.13.
-set -e
+set -e -o pipefail
 cd "$(dirname "$0")"
 V="${BVENV:-$PWD/.venv}"
 if [ ! -x "$V/bin/python" ]; then
@@ -50,7 +52,14 @@ if [ ! -x "$V/bin/python" ]; then
   "$V/bin/pip" install -q bpy==5.3.1 numpy
 fi
 out=../../Assets/Resources/Models
+bossblends() {  # [Warden Lich ...]: their moves' .blend, from the game's own drawing (blend_moves.py)
+  command -v mcs >/dev/null || { echo "No mono: $* keeps its old Moves.blend, and CI will say so. Install it (Docs/Workflow.md, Tests), then: Tools/Blender/build.sh bossblends $*"; return 1; }
+  local rec ok=0; rec=$(mktemp -d)
+  ../Preview/record.sh "$rec" "$@" && ls "$rec"/*.rec | OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 xargs -P "$(nproc)" -n1 "$V/bin/python" -W ignore blend_moves.py | { grep -v ^Info || true; } || ok=$?
+  rm -rf "$rec"; return $ok
+}
 case "$1" in
+  bossblends) bossblends "${@:2}" ;;
   reapers) "$V/bin/python" reapers.py "$out" ;;  # (ReaperOfDusk, ReaperOfDawn, DualReaper)
   hive) "$V/bin/python" hive.py "$out" "${@:2}" ;;
   penumbral) "$V/bin/python" penumbral.py "$out" "${@:2}" ;;
@@ -80,3 +89,18 @@ case "$1" in
   eclipsemoves) "$V/bin/python" eclipse_moves.py "$out/EclipseMoves.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
 esac
+if [ -z "$QUICK" ]; then
+  case "$1" in  # (a boss's moves show its model too)
+    wardenmoves|warden) bossblends Warden ;;
+    queenmoves|queen) bossblends Queen ;;
+    reapermoves|reapers) bossblends Reaper ;;
+    singularitymoves|singularity) bossblends Singularity ;;
+    colossusmoves) bossblends Colossus ;;
+    colossus) bossblends Colossus Devourer ;;  # (the floor the Devourer breaks is his rubble)
+    duelistmoves|duelist) bossblends Duelist ;;
+    lichmoves|lich) bossblends Lich ;;
+    heraldmoves|herald) bossblends Herald ;;
+    devourermoves|devourer) bossblends Devourer ;;
+    eclipsemoves|eclipse) bossblends Eclipse ;;
+  esac
+fi

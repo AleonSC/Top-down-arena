@@ -26,7 +26,7 @@ jobs:
         run: python3 Tools/CodeMap/check.py
       - name: Every 3D model goes through the kit (posed on the graphics card)
         run: python3 Tools/Models/check.py
-      - name: Every Blender model has its .blend, from the same build
+      - name: Every Blender model, boss's moves and arena has its .blend, from the same build
         run: python3 Tools/Blender/blend_file.py
       - name: CI runs every test suite
         run: python3 Tools/SimTest/ci_coverage.py
