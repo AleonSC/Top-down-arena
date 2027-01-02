@@ -45,6 +45,7 @@ namespace Arena
             public readonly List<Vector2> Shakes = new List<Vector2>();  // when, px
             public VbDrop[] Drops = new VbDrop[0];
             public int Dropped;
+            public bool Water;  // not blood (VbDye)
             public readonly List<float> WayT = new List<float>();
             public readonly List<VbFrame> Way = new List<VbFrame>();
         }
@@ -568,12 +569,14 @@ namespace Arena
             {
                 if (s.Salt != pwSalt)
                     continue;
+                VbDye(s.Water);
                 foreach (var part in s.Air)
                     if (VbBegin(s, part))
                         part.Draw(glow);
                 if (!glow && s.Dropped > 0)
                     VbDrops(s);
             }
+            VbDye(false);
             VbPlain();
         }
 
@@ -606,6 +609,7 @@ namespace Arena
             {
                 if (s.Salt != pwSalt)
                     continue;
+                VbDye(s.Water);
                 foreach (var part in s.Floor)
                     if (VbBegin(s, part))
                         part.Draw(false);
@@ -618,6 +622,7 @@ namespace Arena
                     Circle(VbXY(d.At(d.Land)), d.Size * 1.25f * Mathf.Min(1f, 0.5f + a / 0.05f) * (1f - VbS(a, 0.35f, 0.75f)), VbFloorC, 9);
                 }
             }
+            VbDye(false);
             VbPlain();
         }
 

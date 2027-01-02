@@ -12,6 +12,8 @@ namespace Arena
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         AdrenalineDart,
+        AeroaegisCast,  // Aeroaegis goes up (Pos who it's round, Pos2.X their id, half more if it's mastered, Pos2.Y how long it stands, Radius today's ring; Game/AeroaegisFxLook.cs)
+        AeroaegisTurn,  // it sends a shot back (Pos where, Pos2.X the id of who it's round, Pos2.Y the way it goes, Radius how hard: 1 as ever)
         Airstrike,
         AmmoHit,
         AmmoSwat,
@@ -405,6 +407,9 @@ namespace Arena
         AdrenalineThrow,
         AegisStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         AeroaegisCast,
+        AeroaegisLift,
+        AeroaegisTurn,
+        AeroaegisWhirl,
         AirstrikeCall,
         AirstrikeJet,
         AlphaHowl,

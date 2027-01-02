@@ -2070,7 +2070,7 @@ namespace Arena
                 p.DashT = Math.Max(0f, p.DashT - dt);
                 p.VeinPoolT = Math.Max(0f, p.VeinPoolT - dt);  // Vein Rush's pool (VeinRush.cs)
                 p.TauntT = Math.Max(0f, p.TauntT - dt);
-                p.AegisT = Math.Max(0f, p.AegisT - dt);
+                TickAegis(p, dt);  // Aeroaegis.cs
                 p.FrenzyT = Math.Max(0f, p.FrenzyT - dt);
                 p.LegionT = Math.Max(0f, p.LegionT - dt);
                 p.ScentT = Math.Max(0f, p.ScentT - dt);
