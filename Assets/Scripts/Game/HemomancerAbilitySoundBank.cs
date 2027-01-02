@@ -126,15 +126,18 @@ namespace Arena
             Set(Sfx.BloodGiftTransfuse, Finish(Mix(Tremolo(Tone(0.5f, Osc.Sine, 400f, 900f, 0.25f, noise: 0.6f, lowpass: 0.25f, attack: 0.05f, decay: 1f), 9f, 0.5f),
                 Delay(HmLubDub(0.4f, 82f), 0.3f), Delay(Bell(0.7f, 659f, 0.1f), 0.36f), Delay(Bell(0.7f, 988f, 0.06f), 0.42f)), 0.5f), 0.1f);
 
-            // --- Blood Shell: a membrane stretching up, bullets thwapping the skin, the burst (a pop and a rain of drops), the sag.
-            Set(Sfx.BloodShellForm, Finish(Mix(Tremolo(Tone(0.45f, Osc.Triangle, 90f, 190f, 0.3f, lowpass: 0.15f, attack: 0.08f, decay: 1f), 30f, 0.5f),
-                Reverse(HmAir(0.3f, 300f, 900f, 0.15f, 0.3f)), HmSlurp(0.45f, 120f, 160f, 0.2f)), 0.5f), 0.1f);
-            Set(Sfx.BloodShellHit, Takes(3, () => Finish(Mix(Tremolo(Tone(0.14f, Osc.Sine, 230f + (float)rng.NextDouble() * 40f, 110f, 0.4f, lowpass: 0.3f, attack: 0.001f, decay: 2f), 45f, 0.4f),
-                Tone(0.05f, Osc.Sine, 900f, 300f, 0.2f, noise: 1f, lowpass: 0.35f, attack: 0.0006f, decay: 3f)), 0.35f)), 0.06f);
+            // --- Blood Shell: blood whipped up off the floor into a whirl, its rush while it turns, a shot gulped down, the wave it bursts as, and it draining away.
+            Set(Sfx.BloodShellForm, Finish(Mix(HmAir(0.22f, 400f, 1500f, 0.3f, 0.4f, 0.06f), Delay(HmGush(0.55f, 130f, 620f, 0.5f, 11f, 0.28f, 0.12f), 0.05f), Delay(HmSplat(0.4f, 130f), 0.06f),
+                Delay(HmSlurp(0.5f, 70f, 170f, 0.35f, 13f), 0.06f), Delay(HmAir(0.4f, 1100f, 420f, 0.22f, 0.35f, 0.12f), 0.24f), Delay(HmDrops(0.06f, 8, 0.35f), 0.2f)), 0.58f), 0.1f);
+            Set(Sfx.BloodShellWhirl, Takes(3, () => Finish(Mix(HmGush(0.7f, 260f + (float)rng.NextDouble() * 60f, 300f, 0.3f, 5.5f, 0.2f, 0.2f),
+                HmSlurp(0.7f, 74f, 66f, 0.28f, 5.5f), HmAir(0.7f, 620f, 480f, 0.1f, 0.25f, 0.25f)), 0.17f)), 0.3f);
+            Set(Sfx.BloodShellHit, Takes(3, () => Finish(Mix(HmSplat(0.35f, 170f + (float)rng.NextDouble() * 40f), Delay(HmSlurp(0.16f, 300f, 120f, 0.4f, 34f), 0.02f),
+                Delay(Tone(0.06f, Osc.Sine, 240f, 520f, 0.18f, attack: 0.004f, decay: 2f), 0.09f)), 0.36f)), 0.06f);
             Set(Sfx.BloodShellBurst, Finish(Room(Mix(Tone(0.05f, Osc.Sine, 1200f, 300f, 0.5f, noise: 1f, lowpass: 0.6f, attack: 0.0005f, decay: 3f),
-                Tone(0.35f, Osc.Sine, 90f, 38f, 0.7f, lowpass: 0.25f, attack: 0.002f, decay: 2f), HmSplat(0.5f, 120f), Delay(HmDrops(0.12f, 12, 0.5f), 0.05f)), 0.3f), 0.7f), 0.1f);
-            Set(Sfx.BloodShellDrop, Finish(Mix(Tremolo(Tone(0.35f, Osc.Sine, 200f, 75f, 0.35f, noise: 0.2f, lowpass: 0.2f, attack: 0.01f, decay: 1.5f), 18f, 0.5f),
-                Delay(HmDrops(0.05f, 4, 0.25f), 0.1f)), 0.35f), 0.1f);
+                Tone(0.45f, Osc.Sine, 92f, 34f, 0.75f, lowpass: 0.25f, attack: 0.002f, decay: 2f), HmSplat(0.5f, 120f), Delay(HmGush(0.6f, 900f, 180f, 0.5f, 9f, 0.35f, 0.02f), 0.03f),
+                Delay(HmDrops(0.12f, 14, 0.6f), 0.12f)), 0.3f), 0.72f), 0.1f);
+            Set(Sfx.BloodShellDrop, Finish(Mix(HmGush(0.45f, 520f, 130f, 0.4f, 12f, 0.25f, 0.01f), Reverse(HmSlurp(0.35f, 90f, 200f, 0.25f, 16f)),
+                Delay(HmThump(70f, 0.35f), 0.34f), Delay(HmDrops(0.05f, 5, 0.25f), 0.16f)), 0.4f), 0.1f);
 
             // --- Blood Totem (Heartgrip): a fist driven into the floor (0.1 s in), the hand breaking out of it (0.22), its fingers wringing the heart (0.56); all of it bursting.
             Set(Sfx.BloodTotemPlant, Finish(Room(Mix(HmAir(0.1f, 500f, 1400f, 0.18f, 0.06f), Delay(Mix(HmThump(62f, 0.8f, 0.24f), HmSplat(0.4f, 130f)), 0.1f), Delay(HmSlurp(0.16f, 70f, 170f, 0.25f), 0.12f),

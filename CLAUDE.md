@@ -27,7 +27,7 @@ A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`). Game logi
   (`Game/Views/FirstPerson/`) and top-down 2D (`Flat2D`, back later), whose code stays. New looks and moves are for the 3D view only.
 - **3D models are made in Blender**, by scripts run there without a window (`Tools/Blender/`, `build.sh <model>`): heroes, weapons, bosses and their
   arenas, enemy factions, what abilities call in, traps (`Docs/BlenderModels.md`, "How it works"). Game code poses and lights them; the figures built in code are
-  only the old fallback. Each build also saves the model's `.blend` (`Tools/Blender/Models/`):
+  only the old fallback. Each build also saves a `.blend` (`Tools/Blender/Models/`, the arenas' in `Arenas/`; a boss's model or moves: `<Boss>Moves.blend` too):
   commit both, and bring the owner's hand edits in a `.blend` into the script before building. Make a new model in Blender, and never tell the owner that models are built in code.
 - **Drawing a model goes through the kit** (between `MsBegin` and `MsEnd`: `BmDraw`, `FigureDraw`, `MsBlob`, ...): `Docs/ViewGpu.md`,
   "A new model"; `Tools/Models/check.py` (CI) fails on one that doesn't.
