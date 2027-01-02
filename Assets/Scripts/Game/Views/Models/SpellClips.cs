@@ -34,9 +34,10 @@ namespace Arena
             // drawn in tight, then thrown open as the ice breaks out of it (IceArmorLook.cs)
             [AbilityId.IceArmor] = new CmSpell(CmEl.Ice, "H 0 12 6 28,.1 14 4 25,.28 14 4 24,.38 4 31 40,.62 5 30 34,.9 10 18 25|F 0 3,.28 3,.38 -1|c 0 3,.1 10,.28 11.5,.38 -1,.62 2,.9 2|n 0 10,.1 34,.28 42,.38 -16,.62 -8,.9 3|g .1 -18,.28 -24,.38 26,.9 4"
                 + "|R .34 -6 9|L .34 6 -9|Q 0 .5,.1 1,.7 1,1 0"),
-            // the wall drawn along the floor with the left hand, then pulled up out of it
-            [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -18 18,.07 8 -25 15,.24 23 0 18,.4 13 0 47,.62 12 -2 47|h 0 8 14 22,.07 12 12 24,.24 -6 22 21,.62 0 20 24|B 0 0 2,.1 0 2,.26 0 1,.38 0 0"
-                + "|w 0 -20,.07 -40,.24 26,.4 14,.62 8|n 0 8,.24 24,.42 -6|c 0 3,.2 8,.42 0|g .24 -6,.42 14|s .07 -5,.24 6,.42 0|R .1 -6 8|L .1 9 -7|E 0 .3,.05 1,.46 1,.7 0"),
+            // wound up low on its left, the palm dragged right across the floor, then the whole wall heaved up with it (Core: FlameWall.cs, FlameTear and FlameUp)
+            [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -14 20,.1 -2 -27 13,.16 4 -25 6,.34 25 -4 5,.42 22 2 8,.58 13 -9 56,.68 9 -12 62,1.05 9 -12 60,1.4 14 -14 24|h 0 8 14 22,.16 8 13 24,.34 -5 21 21,.58 -6 23 27,1.05 -5 22 26,1.4 8 14 22"
+                + "|B 0 0 2,.1 0 2,.34 0 2,.46 0 0,1.05 0 0,1.4 0 2|w 0 -10,.12 -46,.18 -44,.34 32,.44 30,.58 -6,1.05 -8,1.4 -4|n 0 8,.12 26,.34 42,.44 38,.58 -14,1.05 -11,1.4 5|c 0 3,.12 10,.34 12.5,.44 11,.58 -1,1.05 0,1.4 2"
+                + "|g 0 0,.3 -8,.58 20,1.05 16,1.4 0|s .12 -8,.34 7,.58 0|u .46 0,.56 7,.68 0|R 0 -5 7,.12 -8 8,.34 -13 9,.58 -8 8,1.4 -5 7|L 0 6 -6,.12 8 -8,.34 13 -7,.58 7 -7,1.4 6 -6|E 0 .4,.06 1,1.1 1,1.4 0"),
             // a leap with both fists high, driven into the floor as it lands (Game.FloodLead); then it hauls the water up out of it
             [AbilityId.Flood] = new CmSpell(CmEl.Water, "H 0 12 8 24,.1 4 13 52,.19 1 10 58,.3 17 7 4,.46 16 7 4,.62 10 19 40,.74 8 22 52,1 9 20 50,1.25 13 9 24|F 0 -1,.46 -1,.6 0|c 0 3,.05 7,.16 -2,.3 12,.46 11,.66 -1,1 0,1.25 2"
                 + "|n 0 8,.16 -18,.3 46,.46 42,.66 -14,1 -10,1.25 5|g .16 16,.3 -8,.66 24,1 18|u .05 0,.17 15,.22 14,.3 0|R .1 -4 7,.3 -9 9|L .1 4 -7,.3 8 -9|Q 0 .2,.1 1,1 1,1.25 0"),

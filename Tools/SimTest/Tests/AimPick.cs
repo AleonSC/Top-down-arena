@@ -37,17 +37,17 @@ static partial class Program
                 Nap(1);
             }
         };
-        Func<int> walls = () => g.Zones.Values.Count(z => z.Kind == ZoneKind.FlameWall && z.Owner == 1);
+        Func<int> walls = () => g.Zones.Values.Count(z => z.Kind == ZoneKind.GustGate && z.Owner == 1);
         Action press = () => { hin.Ability = true; frames(1); hin.Ability = false; frames(1); };
         Action click = () => { hin.Fire = true; frames(1); hin.Fire = false; frames(1); };
         Action rclick = () => { hin.Parry = true; frames(1); hin.Parry = false; frames(1); };
         g.Zones.Clear(); g.Bullets.Clear();
-        me.Slots[0].Id = AbilityId.FlameWall; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+        me.Slots[0].Id = AbilityId.GustGate; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
         frames(2);
 
         press();
         Check(g.AimPickSlot == 0 && walls() == 0 && me.Slots[0].Charges == 1, "the key brings up the ghost and spends nothing");
-        Check(g.AimPickSpot(me, mePos + new V2(1000f, 0f)).DistanceTo(mePos + new V2(420f, 0f)) < 0.5f, "the ghost stops at the spell's reach");
+        Check(g.AimPickSpot(me, mePos + new V2(1000f, 0f)).DistanceTo(mePos + new V2(Game.GgReach, 0f)) < 0.5f, "the ghost stops at the spell's reach");
         press();
         Check(g.AimPickSlot < 0 && walls() == 0 && me.Slots[0].Charges == 1, "the key again cancels, nothing spent");
 
@@ -65,7 +65,7 @@ static partial class Program
         int shots = g.Bullets.Values.Count(b => b.Owner == 1);
         press();
         hin.Fire = true; frames(1);
-        var m = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.FlameWall && z.Owner == 1);
+        var m = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.GustGate && z.Owner == 1);
         Check(m != null && m.Pos.DistanceTo(hin.AimAt) < 1f && me.Slots[0].Charges == 0 && g.AimPickSlot < 0, "the click casts it at the cursor and spends the charge");
         frames(10);
         Check(g.Bullets.Values.Count(b => b.Owner == 1) == shots, "the click (held) fires no shot");
