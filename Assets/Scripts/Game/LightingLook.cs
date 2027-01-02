@@ -258,6 +258,10 @@ namespace Arena
                     float flick = 0.85f + 0.1f * Mathf.Sin(t * 17f + z.Id) + 0.05f * Mathf.Sin(t * 31f + z.Id * 2.3f);
                     AddLight(z.Pos, z.Radius * 1.5f + 90f, FireLightA * flick * fade, FireLight);
                 }
+                else if (z.Kind == ZoneKind.RocketFire)
+                    AddLight(z.Pos, z.Radius * 1.5f + 60f, FireLightA * 0.8f * (0.9f + 0.1f * Mathf.Sin(t * 19f + z.Id)) * fade, FireLight);
+                else if (z.Kind == ZoneKind.RocketDrop)
+                    RocketPodLight(z, t);  // (Views/Models/RocketDropFx.cs)
                 else if (z.Kind == ZoneKind.Meteor)  // the rock over the floor, brighter as it grows
                     AddLight(z.Pos, z.Radius * 1.6f + 80f, FireLightA * (0.45f + 0.55f * z.Marched) * (0.9f + 0.1f * Mathf.Sin(t * 19f + z.Id)), FireLight);
                 else if (z.Kind == ZoneKind.ShockGrenade || z.Kind == ZoneKind.TelekineticCrush)
@@ -295,6 +299,10 @@ namespace Arena
                     k = Mathf.Clamp01(1f - fx.T / 0.4f);
                     if (k > 0f)
                         AddLight(fx.Pos, fx.Radius * BoomReachK + 60f, BoomLightA * k * k, FragOrange);
+                    break;
+                case FxKind.RocketBlast:  // a Rocket Drop rocket's (Views/Models/RocketDropFx.cs)
+                    k = Mathf.Clamp01(1f - fx.T / 0.6f);
+                    AddLight(fx.Pos, fx.Radius * 1.9f + 60f, BoomLightA * k * k, FragOrange);
                     break;
                 case FxKind.Airstrike:  // its flare, then the burning lane (Views/Models/StrikeFx.cs)
                     AirstrikeLight(fx);

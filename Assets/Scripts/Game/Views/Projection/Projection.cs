@@ -699,6 +699,27 @@ namespace Arena
             pvOpenKept.Clear();
             pvBoxesWere.Clear();
             pvBoxesWere.AddRange(pvBoxes);
+            pvOpenRows.Clear(); pvOpenCols.Clear();
+            for (int k = 0; k < pvBoxes.Count; k++)
+            {
+                PvOpenBand(pvOpenRows, pvBoxes[k].Y0, pvBoxes[k].Y1, k);
+                PvOpenBand(pvOpenCols, pvBoxes[k].X0, pvBoxes[k].X1, k);
+            }
+        }
+
+        // The wall boxes by band of the arena, PvBandW wide (rows by y, columns by x): an edge only asks those on its line. A new room asks
+        // thousands of edges at once (ArLay), and each against every wall of a grown map was a good part of the freeze.
+        const float PvBandW = 64f;
+        readonly Dictionary<int, List<int>> pvOpenRows = new Dictionary<int, List<int>>(), pvOpenCols = new Dictionary<int, List<int>>();
+
+        static void PvOpenBand(Dictionary<int, List<int>> bands, float from, float to, int box)
+        {
+            for (int i = Mathf.FloorToInt(from / PvBandW), last = Mathf.FloorToInt(to / PvBandW); i <= last; i++)
+            {
+                if (!bands.TryGetValue(i, out var on))
+                    bands[i] = on = new List<int>();
+                on.Add(box);
+            }
         }
 
         /// The parts of a box's edge (along x at y when `alongX`, else along y at x; from `a` to `b`, facing `outward`)
@@ -714,9 +735,10 @@ namespace Arena
             }
             pvOpen.Add(new Vector2(a, b));
             float o = at + outward;  // just outside the edge
-            for (int k = 0; k < pvBoxes.Count && pvOpen.Count > 0; k++)
+            (alongX ? pvOpenRows : pvOpenCols).TryGetValue(Mathf.FloorToInt(o / PvBandW), out var near);
+            for (int k = 0; near != null && k < near.Count && pvOpen.Count > 0; k++)
             {
-                var r = pvBoxes[k];
+                var r = pvBoxes[near[k]];
                 float r0 = alongX ? r.Y0 : r.X0, r1 = alongX ? r.Y1 : r.X1;   // across the edge
                 float c0 = alongX ? r.X0 : r.Y0, c1 = alongX ? r.X1 : r.Y1;   // along it
                 if (o <= r0 || o >= r1)

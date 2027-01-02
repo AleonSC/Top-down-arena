@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Healer Soldier's four abilities in the 3D view (Docs/HealerSoldierRework.md): what their moves share.
-    ///   - MdcOf: the caster's body, in a pose clip (KatanaMoves.cs) set off by what every screen gets: its Mend Pulse, Medkit or Decoy Dummy zone, or its own
+    ///   - MdcOf: the caster's body, in a pose clip (KatanaMoves.cs) set off by what every screen gets: its Mend Pulse, Pill Mortar or Decoy Dummy zone, or its own
     ///     FxKind.AdrenalineDart. Taken from and handed back to the gun's moves the way Bulldoze's are (DzTake, DzGive; the figure: DzSoldier, the gun slung on
     ///     its back and MdcHeld in its hands), sooner if it shoots or walks off.
     ///   - MdcDraw, in both passes: HeartMoves.cs, MortarMoves.cs, BoosterMoves.cs, WobblerMoves.cs. MdcThings: what flies (pills, injectors).
@@ -47,7 +47,7 @@ namespace Arena
 
         /// In one of the moves, its whole body this file's.
         bool MdcOn(Player p) => WpReady && fxOn && !PwLone && game != null && p != null && p.Kit == Kit.Soldier && p.Weapon != null && DzGun(p.Weapon.Id) && !p.Downed && !IsChicken(p)
-            && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p) && !MdcOf(p).Over;
+            && !Game.RocketOn(p) && !Game.TankOn(p) && !MdcOf(p).Over;
 
         /// Another move takes the body over from it: where it was goes into `v`. False: it wasn't in one.
         bool MdcCut(Player p, float[] v)
@@ -69,10 +69,10 @@ namespace Arena
             move = MdcMove.Fist; age = 99f; aim = p.Aim; pills = 0;
             foreach (var z in game.Zones.Values)
             {
-                if (z.Owner != p.Id || z.Kind != ZoneKind.MendPulse && z.Kind != ZoneKind.Medkit && z.Kind != ZoneKind.DecoyDummy)
+                if (z.Owner != p.Id || z.Kind != ZoneKind.MendPulse && z.Kind != ZoneKind.PillMortar && z.Kind != ZoneKind.DecoyDummy)
                     continue;
                 float a = z.Duration - z.T;
-                var m = z.Kind == ZoneKind.Medkit ? MdcMove.Mortar : z.Kind == ZoneKind.DecoyDummy ? MdcMove.Decoy : MdcMove.Fist;
+                var m = z.Kind == ZoneKind.PillMortar ? MdcMove.Mortar : z.Kind == ZoneKind.DecoyDummy ? MdcMove.Decoy : MdcMove.Fist;
                 if (z.Kind == ZoneKind.MendPulse && a > EcgClapAt)
                 {
                     a -= EcgClapAt;
@@ -83,7 +83,7 @@ namespace Arena
                 age = a; move = m; aim = z.Aim;
                 key = z.Id * 8L + (int)m + 1;
                 if (m == MdcMove.Mortar)
-                    pills = Game.MedkitPillsOf(z);
+                    pills = Game.PillMortarPillsOf(z);
             }
             foreach (var fx in FxOf(FxKind.AdrenalineDart))
             {
@@ -219,8 +219,8 @@ namespace Arena
             if (mdcHeard.Count > 400)
                 mdcHeard.Clear();
             foreach (var z in game.Zones.Values)
-                if (z.Kind == ZoneKind.MendPulse || z.Kind == ZoneKind.Medkit)
-                    MdcSound(z.Id, 0, z.Duration - z.T, z.Kind == ZoneKind.Medkit ? Sfx.MedkitToss : Sfx.MendPulseThump, z.Owner, z.Pos);
+                if (z.Kind == ZoneKind.MendPulse || z.Kind == ZoneKind.PillMortar)
+                    MdcSound(z.Id, 0, z.Duration - z.T, z.Kind == ZoneKind.PillMortar ? Sfx.PillMortarToss : Sfx.MendPulseThump, z.Owner, z.Pos);
             foreach (var fx in FxOf(FxKind.AdrenalineDart))
             {
                 int key = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(fx);
@@ -257,14 +257,14 @@ namespace Arena
                     MdcBlow(z.Id, 0, a - Game.PulseFist, 0.05f, 6f);
                     MdcBlow(z.Id, 1, a - Game.PulseFist - Game.PulseSweep - Game.PulseShut, 0.08f, 9f);
                 }
-                else if (z.Kind == ZoneKind.Medkit)
+                else if (z.Kind == ZoneKind.PillMortar)
                 {
-                    int n = Game.MedkitPillsOf(z);
-                    MdcBlow(z.Id, 0, a - Game.MedkitSlam, 0.04f, 4f);
+                    int n = Game.PillMortarPillsOf(z);
+                    MdcBlow(z.Id, 0, a - Game.PillMortarSlam, 0.04f, 4f);
                     for (int i = 0; i < n; i++)
-                        MdcBlow(z.Id, 1 + i, a - Game.MedkitFireAt(i, n), 0f, 2.5f);
-                    MdcBlow(z.Id, 60, a - Game.MedkitFireAt(n, n), 0.04f, 7f);
-                    MdcBlow(z.Id, 61, a - Game.MedkitFireAt(n, n) - Game.MedkitBigFly, 0.09f, 11f);
+                        MdcBlow(z.Id, 1 + i, a - Game.PillMortarFireAt(i, n), 0f, 2.5f);
+                    MdcBlow(z.Id, 60, a - Game.PillMortarFireAt(n, n), 0.04f, 7f);
+                    MdcBlow(z.Id, 61, a - Game.PillMortarFireAt(n, n) - Game.PillMortarBigFly, 0.09f, 11f);
                 }
                 else if (z.Kind == ZoneKind.DecoyDummy)
                     MdcBlow(z.Id, 0, a - Game.DecoyFly, 0.02f, 2.5f);

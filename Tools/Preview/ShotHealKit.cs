@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.Linq; using System.Text; using Arena; using UnityEngine;
-// The Healer Soldier's Deployable Medkit reworked, three ways (ShotHealMock.cs runs them; Docs/HealerSoldierRework.md): `crab`, `pills`, `volley`.
+// The Healer Soldier's Pill Mortar (then the Deployable Medkit) reworked, three ways (ShotHealMock.cs runs them; Docs/HealerSoldierRework.md): `crab`, `pills`, `volley`.
 namespace Arena
 {
     public static partial class HealMocks

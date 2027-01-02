@@ -468,7 +468,7 @@ namespace Arena
                 else if (s.Id == AbilityId.BonePhalanx)
                     aimAt = PhalanxBotAim(me, target);  // the line marches at the biggest group in front (BonePhalanx.cs)
                 else if (HealsWhereAimed(s.Id) && healSpot != null)
-                    aimAt = healSpot.Pos;  // a medkit, rain, lantern, cross or cone lands where the hurt ally is
+                    aimAt = healSpot.Pos;  // a pill mortar, rain, lantern, cross or cone lands where the hurt ally is
                 else if (target != null)
                     aimAt = target.Pos;  // (a Mark goes on the target too: the boss, not the add that happens to be nearest)
                 break;  // one ability per frame
@@ -586,7 +586,7 @@ namespace Arena
         {
             switch (id)
             {
-                case AbilityId.Medkit:
+                case AbilityId.PillMortar:
                 case AbilityId.HealingRain:
                 case AbilityId.SoulLantern:
                 case AbilityId.OctopusFamiliar:

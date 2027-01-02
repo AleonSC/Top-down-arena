@@ -92,6 +92,8 @@ One bump: the `Surprise` flag in the room list (snapshot/`ExpandState`) and the 
 
 ## Step 3 (built, protocol 287): the breach event
 
+**Since Jan 2 2027 a wave has only one breach** (`Breaches.Count`, owner), however big the map: where this says several, read one; a gold breach is the wave's only one, so such a wave opens no Stash.
+
 - `BreachEvent.IsEventWave(seed, wave)` (`Core/BreachEvent.cs`): a **breach wave** (`Breaches.IsBreachWave`: 3, 7, 11, 15, ... since the breaches became a rare event, PR #90) from wave 7 (`FromWave`), a seeded
   half of them (`Chance` 0.5), never the wave after a boss (wave % 5 == 1). Host only (the seed isn't synced). Skipped in Practice and Boss Hunts, and within 2 rooms of `MaxRooms`.
   (The first design was "1 in 8 regular waves from wave 10"; the breaches themselves are now rare, so the event rides on them.)

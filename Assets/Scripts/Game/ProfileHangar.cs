@@ -343,9 +343,7 @@ namespace Arena
                 fields[i] = new Rect(HbSX + 84f, dy + i * 36f, HbSideW - 84f, 30f);
             WeaponDef[] weapons;
             SkinWeaponNow(out weapons);
-            var kitNames = new string[Defs.KitCount];
-            for (int i = 0; i < Defs.KitCount; i++)
-                kitNames[i] = Defs.KitName((Kit)i);
+            var kitNames = System.Array.ConvertAll(Classes.Shown, Defs.KitName);
             var roleNames = new string[3];
             var roleLocked = new bool[3];
             for (int r = 0; r < 3; r++)
@@ -441,7 +439,7 @@ namespace Arena
             for (int i = 0; i < 3; i++)
                 LobbyKit.Spaced(new Rect(HbSX + 4f, fields[i].y, 76f, fields[i].height), labels[i], 10, CrtStyle.Dim, TextAnchor.MiddleLeft, 1.6f);
             GUI.enabled = wasOn;
-            if (DkDrop(fields[0], kitNames[(int)kit], skinDrop == 0, calm))
+            if (DkDrop(fields[0], Defs.KitName(kit), skinDrop == 0, calm))
                 skinDrop = 0;
             if (DkDrop(fields[1], roleNames[(int)skinRole], skinDrop == 1, calm))
                 skinDrop = 1;
@@ -454,7 +452,7 @@ namespace Arena
             LobbyGlowBox(HbPanel);
 
             if (skinDrop == 0)
-                DkDropList(fields[0], kitNames, (int)kit, false);
+                DkDropList(fields[0], kitNames, System.Array.IndexOf(Classes.Shown, kit), false);
             else if (skinDrop == 1)
                 DkDropList(fields[1], roleNames, (int)skinRole, false, roleLocked);
             else if (skinDrop == 2 && weapons.Length > 0)
@@ -467,9 +465,9 @@ namespace Arena
         /// A row picked in dropdown d: a new class keeps the role unless that class can't take it (then DPS), and starts on its first weapon.
         void SkinDropPick(int d, int row)
         {
-            if (d == 0 && (int)skinKit != row)
+            if (d == 0 && skinKit != Classes.Shown[row])
             {
-                skinKit = (Kit)row;
+                skinKit = Classes.Shown[row];
                 if (Defs.KitLocked(skinRole, skinKit))
                     skinRole = Role.Dps;
                 skinWeapon = 0;

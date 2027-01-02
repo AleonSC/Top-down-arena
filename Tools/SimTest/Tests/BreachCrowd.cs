@@ -7,7 +7,7 @@ using Arena;
 static partial class Program
 {
     /// A breach wave's crowd as the game plays it: timed spawning on, the Campaign's first approach (the Warden's), a big
-    /// grid map (six breaches), two bots fighting. Every 4 s: alive enemies by type, what the alive cap counts (Foes), the
+    /// grid map, two bots fighting. Every 4 s: alive enemies by type, what the alive cap counts (Foes), the
     /// planted ones, and the host's sim ms a frame.
     /// run.sh 1 1 breachcrowd [seconds] [wave]
     static void BreachCrowdReport(float dt, int seconds, int wave)

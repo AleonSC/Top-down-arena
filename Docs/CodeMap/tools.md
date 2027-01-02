@@ -54,6 +54,7 @@
 - `Tools/SimTest/extras.sh`, `Tools/SimTest/ci_coverage.py`, `.github/workflows/checks.yml`, `.github/actions/install-mono`: CI runs `core`, `features` and the other pass/fail suites side by side · suite `FeatureTests`
 - `Tools/SimTest/Content.cs`: content queries for tests, read from the real definitions: a deterministic pick, a clear failed check when none matches · suite `contentfuzz`
 - `Tools/Preview/ShotPerfBuild.cs`: `PERFBUILD=<frames>`: a build round's cost, frame by frame: pieces placed, the break after, the next wave
+- `Tools/Preview/relay.sh`, `ShotRelay.cs`: the themed arenas laid in part as the map changes, held against laid whole, and timed
 - `Tools/Preview/ShotPerf.cs`, `Tools/SimTest/Tests/Perf.cs`, `Tools/SimTest/Tests/SurvivalPerf.cs`, `Tools/SimTest/Tests/BreachCrowd.cs`: lag measuring: `UIPERF=<frames>`, `PERFRUN=`
 - `Tools/Preview/ShotAudit.cs`: `COSTAUDIT=<shard>/<shards>[,<WeaponId or a:AbilityId or e:EnemyType>...]`: what each weapon
 - `Tools/Preview/ShotShackle.cs`, `Tools/Preview/shackle.sh`: the Warden's iron ball as a video and a sheet
@@ -126,4 +127,5 @@
 - `Tools/Blender/thunderrod.py`: Lightning Rod's copper rod and the ball in its crown
 - `Tools/Blender/rod_looks.py`: MOCKUP: the Lightning Rod look that wasn't picked
 - `Tools/Preview/ShotRodMock.cs`, `Tools/Preview/rodmock.sh`: Lightning Rod as a clip, and the look that wasn't picked · Docs/LightningRodRework.md
+- `Tools/Blender/rescue_hound.py`: the robot dog of Rescue Hounds
 - `Tools/Blender/ice_armor.py`: Ice Armor's ice, worn on the body

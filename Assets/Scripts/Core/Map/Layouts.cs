@@ -247,6 +247,9 @@ namespace Arena
         /// only the ones that aren't inside something else.
         static V2[] MakeWaypoints(LayoutDef d) => MakeWaypoints(d, V2.Zero, new V2(W, H), null);
 
+        /// The square GapMost wide that `at` is in (or dx, dy of them on), for MakeWaypoints.
+        static long GapSquare(V2 at, int dx, int dy) => ((long)((int)Math.Floor(at.X / GapMost) + dx) << 32) ^ (uint)((int)Math.Floor(at.Y / GapMost) + dy);
+
         /// The same for any bounds (lo..hi), plus extra spots of the caller's (Rooms.cs: either side of each door).
         /// squarePillars: a pillar gets the four corners of its square, as a box does, not eight spots round it (the walled
         /// worlds: their many pillars would make the route graph, all pairs of spots, slow to build).
@@ -279,9 +282,10 @@ namespace Arena
             // A corner whose usual spot is inside another wall (a gap narrower than two pads: a half-square channel) gets the spot
             // hugging it instead, so steering has a corner in the gap (owner Dec 5: a pack piled up under a player in a 36 px channel).
             int first = pts.Count;  // (the tight spots added from here)
+            var grid = SolidGrid.For(d);  // (a big map: each spot asks only the walls by it)
             for (int i = 0; i < tight.Count; i++)
             {
-                if (InWall(d, pts[usual[i]], clear))
+                if (InAny(d.Solids, grid, pts[usual[i]], clear))
                     pts.Add(tight[i]);  // (checked like any spot below, against TightClear)
             }
             // A gap between two walls too narrow for the usual lines (under two GraphR, LayoutRules.cs) but one a slim walker fits
@@ -297,20 +301,31 @@ namespace Arena
                 for (int i = 0; i < 4; i++)
                     boxCorners.Add(new KeyValuePair<int, V2>(k, s.Pos + new V2((i % 2 == 0 ? -1f : 1f) * hw, (i < 2 ? -1f : 1f) * hh)));
             }
-            var near = new SpotCells();  // (only corners in the cells next to each other can be that close: a grown map has over a thousand)
-            foreach (var c in boxCorners)
-                near.Add(c.Value);
-            var others = new List<int>();
+            // (the corners by square, GapMost wide: each asks only those round it, in their own order. Every pair of a grown map was most of what its plan took, as a room opened.)
+            var bySquare = new Dictionary<long, List<int>>();
             for (int i = 0; i < boxCorners.Count; i++)
             {
-                near.After(boxCorners[i].Value, i, others);
-                foreach (int j in others)
+                long at = GapSquare(boxCorners[i].Value, 0, 0);
+                if (!bySquare.TryGetValue(at, out var here))
+                    bySquare[at] = here = new List<int>();
+                here.Add(i);
+            }
+            var near = new List<int>();
+            for (int i = 0; i < boxCorners.Count; i++)
+            {
+                near.Clear();
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dy = -1; dy <= 1; dy++)
+                        if (bySquare.TryGetValue(GapSquare(boxCorners[i].Value, dx, dy), out var there))
+                            foreach (int j in there)
+                                if (j > i && boxCorners[i].Key != boxCorners[j].Key)
+                                    near.Add(j);
+                near.Sort();
+                foreach (int j in near)
                 {
-                    if (boxCorners[i].Key == boxCorners[j].Key)
-                        continue;
                     V2 a = boxCorners[i].Value, b = boxCorners[j].Value, ab = b - a;
                     if (Math.Abs(ab.X) >= GapMost || Math.Abs(ab.Y) >= GapMost)
-                        continue;
+                        continue;  // (most pairs: far apart)
                     float gap = ab.Length;
                     if (gap <= 2f * TightClear || gap >= GapMost)
                         continue;
@@ -320,91 +335,48 @@ namespace Arena
                 }
             }
             var keep = new List<V2>();
-            var kept = new SpotCells();
+            var kept = new Dictionary<long, List<V2>>();  // (the same by square)
             int idx = 0;
             foreach (var p in pts)
             {
                 bool tightSpot = idx++ >= first;
                 if (p.X < lo.X + 40f || p.Y < lo.Y + 40f || p.X > hi.X - 40f || p.Y > hi.Y - 40f)
                     continue;
-                if (InWall(d, p, tightSpot ? TightClear : clear))
+                if (InAny(d.Solids, grid, p, tightSpot ? TightClear : clear))
                     continue;
-                if (kept.Any(p, 1f))  // two walls' padded corners can coincide: twin spots point at each other and trap an enemy standing on them
+                bool twin = false;  // two walls' padded corners can coincide: twin spots point at each other and trap an enemy standing on them
+                for (int dx = -1; dx <= 1 && !twin; dx++)
+                    for (int dy = -1; dy <= 1 && !twin; dy++)
+                        if (kept.TryGetValue(GapSquare(p, dx, dy), out var by))
+                            foreach (var k in by)
+                                twin |= k.CloserThan(p, 1f);
+                if (twin)
                     continue;
                 keep.Add(p);
-                kept.Add(p);
+                if (!kept.TryGetValue(GapSquare(p, 0, 0), out var on))
+                    kept[GapSquare(p, 0, 0)] = on = new List<V2>();
+                on.Add(p);
             }
             return keep.ToArray();
         }
 
-        /// Is p within pad (at most SolidGrid.Margin) of one of the plan's solids, those numbered from..to only? A big map asks the walls in p's cell.
-        internal static bool InWall(LayoutDef d, V2 p, float pad, int from = 0, int to = int.MaxValue)
+        /// Is a spot inside any of the walls, `pad` (at most SolidGrid.Margin) round them? `grid`: theirs, or null to ask every one.
+        internal static bool InAny(Solid[] solids, SolidGrid grid, V2 p, float pad)
         {
-            var grid = SolidGrid.For(d);
             if (grid == null)
             {
-                for (int i = from; i < d.Solids.Length && i < to; i++)
-                    if (Inside(d.Solids[i], p, pad))
+                foreach (var s in solids)
+                    if (Inside(s, p, pad))
                         return true;
                 return false;
             }
             foreach (int i in grid.CellAt(p))
-                if (i >= from && i < to && Inside(d.Solids[i], p, pad))
+                if (Inside(solids[i], p, pad))
                     return true;
             foreach (int i in grid.Edges)
-                if (i >= from && i < to && Inside(d.Solids[i], p, pad))
+                if (Inside(solids[i], p, pad))
                     return true;
             return false;
-        }
-
-        /// Spots filed by square cell, to find those close by without looking at them all.
-        sealed class SpotCells
-        {
-            const float Cell = 50f;  // (at least GapMost: anything nearer is in p's cell or one beside it)
-            readonly Dictionary<long, List<int>> cells = new Dictionary<long, List<int>>();
-            readonly List<V2> spots = new List<V2>();
-
-            static long Key(int cx, int cy) => ((long)cx << 32) ^ (uint)cy;
-            static int At(float v) => (int)Math.Floor(v / Cell);
-
-            public void Add(V2 p)
-            {
-                long key = Key(At(p.X), At(p.Y));
-                List<int> l;
-                if (!cells.TryGetValue(key, out l))
-                    cells[key] = l = new List<int>();
-                l.Add(spots.Count);
-                spots.Add(p);
-            }
-
-            /// The spots added after number i in p's cell and the eight round it, in the order they were added.
-            public void After(V2 p, int i, List<int> into)
-            {
-                into.Clear();
-                int cx = At(p.X), cy = At(p.Y);
-                List<int> l;
-                for (int y = cy - 1; y <= cy + 1; y++)
-                    for (int x = cx - 1; x <= cx + 1; x++)
-                        if (cells.TryGetValue(Key(x, y), out l))
-                            foreach (int j in l)
-                                if (j > i)
-                                    into.Add(j);
-                into.Sort();
-            }
-
-            /// Is there a spot closer to p than `least` (at most Cell)?
-            public bool Any(V2 p, float least)
-            {
-                int cx = At(p.X), cy = At(p.Y);
-                List<int> l;
-                for (int y = cy - 1; y <= cy + 1; y++)
-                    for (int x = cx - 1; x <= cx + 1; x++)
-                        if (cells.TryGetValue(Key(x, y), out l))
-                            foreach (int j in l)
-                                if (spots[j].CloserThan(p, least))
-                                    return true;
-                return false;
-            }
         }
 
         /// Is p within pad of the solid (inside it, or touching its padded outline)?

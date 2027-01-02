@@ -18,6 +18,7 @@
 - `Game/Views/Arena/ArenaKit.cs`: a boss's own arena look in the 3D view: which boss has one, its sheet and its relief, putting its pieces in the frame · Docs/Views.md
 - `Game/Views/Arena/ArenaPits.cs`: a boss's own masonry down the pits' walls in the 3D view: `ArTheme.Shaft`, `ShaftLow`/`ShaftHigh`, `ShaftTint`, `ShaftAt`
 - `Game/Views/Arena/ArenaLay.cs`: laying a look by rule along the map's walls and lighting it
+- `Game/Views/Arena/ArenaKeep.cs`: laying a changed map again only near the change; the rest keeps its pieces, light and place on the card (`ArLayUnit`, `ArKeepFrom`)
 - `Game/Views/Arena/ArenaStill.cs`: the laid walls and floor **kept on the graphics card**: `ArStillHas`, `ArFloorRun`/`ArFloorPart`, `ArLightAhead`, `ArStillRun` · Docs/ViewGpu.md
 - `Game/Views/Arena/ArenaShade.cs`: a look's shadows: down its walls what hangs on them, their cornices and the walls that stand out throw, its crates' on the floor
 - `Game/Views/Arena/CellblockArena.cs`: the Warden's look, Cellblock; preview `GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1 ZOOM=1.5 CAMAT=800,440 shot.sh x hud 1 1 3`
@@ -106,7 +107,7 @@
 - `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP: the tank Hemomancer's Sacrificial Ritual with a new look two ways: the Crimson Reaper and the Heartless, and `today` · Docs/SacrificialRitualRework.md
 - `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
 - `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
-- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
+- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Pill Mortar's `crab`, `pills`, `volley`
 - `Tools/Preview/ShotHealDecoy.cs`: MOCKUP: Decoy Dummy's `tubeman`, `swell`, `surprise`
 - `Tools/Preview/ShotHealSimple.cs`: MOCKUP: the second, simpler round: Adrenaline Shot's `boosters`, `heartbeat`, `mainline` and Decoy Dummy's `popup`, `siren`
 - `Tools/Preview/ShotThugClip.cs`, `Tools/Preview/thugclip.sh`: the Thug fighting by the game's own rules in the 3D view: `toss`, `rush`
@@ -180,6 +181,7 @@
 - `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view: from `EfBegin` to `EfEnd` what a look draws stands up · Docs/Views.md
 - `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands and how high its particles fly
 - `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, low rims
+- `Game/Views/Models/RescueHoundsLook.cs`, `Tools/Preview/ShotRescueHounds.cs`: Rescue Hounds: each dog's state (`RhSee`) and pose (`BmHound`), a pinned enemy on its back (`RhOver`), its light
 - `Game/Views/Models/IceArmorLook.cs`: Ice Armor in the 3D view: the ice worn on the body, icicles snapping off, its bar · Docs/IceArmor.md
 - `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor and the block round a frozen enemy
 - `Game/Views/Models/EffectsStatus.cs`: the elemental statuses on an enemy in the 3D view: fire, frost, ice, water, bolts, stone, light round its body
@@ -196,6 +198,7 @@
 - `Game/Views/Models/AbilityStones.cs`: stone and blood from Blender: golems, the Titan, Stone Colossus, Rock Gloves, meteors, the Cave-in Pillar
 - `Game/Views/Models/AbilityRelics.cs`: the Knight's works from Blender: Trojan Horse, Ballista, Siege Bell, standards, Hallowed Blade, Excalibur, Chalice, Drawbridge
 - `Game/Views/Models/AbilityEngines.cs`: the Soldier's and the Engineer's machines from Blender: turrets, helicopter, jet, drop pod, crates, vest gadgets, cover
+- `Game/Views/Models/RocketDropFx.cs`: Rocket Drop's fire, smoke, rocket, blast and broken floor in the 3D view; frames or a video: `Tools/Preview/strike.sh <out> RocketDrop`
 - `Game/Views/Models/AbilitySpirits.cs`: the Ninja's, the spirits' and the dead's from Blender: Dragon's Dogma's dragon along its path, Spirit Avatar, Oni Mask
 - `Game/Views/Models/AbilityCreatures.cs`: the creatures that weapons, Callings and cards call in, from Blender: Demon, Fairy, Butterfly, Wyvern, Bee, Treant, Stone Sentinel
 - `Game/Views/Models/AbilityBots.cs`: the Engineer's robots, the Bone Guard's Bone Colossus, a grave's headstone and hands, from Blender

@@ -181,6 +181,7 @@ namespace Arena
 
         void TickMinions(float dt)
         {
+            TickHounds(dt);  // which Rescue Hound helps whom (RescueHounds.cs)
             TickLateLoot(dt);  // the last six bosses' legendaries (LateLoot.cs)
             // Summoner weapons keep their companions topped up; the totem staff plants totems.
             foreach (var p in Players.Values)
@@ -303,6 +304,11 @@ namespace Arena
                 {
                     if (m.Kind == MinionKind.BroodQueen ? TickBroodQueen(m, owner, dt) : TickBroodling(m, owner, dt))  // BroodQueen.cs
                         expired.Add(m);
+                    continue;
+                }
+                if (m.Kind == MinionKind.RescueHound)
+                {
+                    TickHound(m, owner, dt);  // RescueHounds.cs
                     continue;
                 }
                 if (m.Kind == MinionKind.BloodImp)
@@ -829,9 +835,9 @@ namespace Arena
                     TickMendPulse(z);  // MendPulse.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.Medkit)
+                if (z.Kind == ZoneKind.PillMortar)
                 {
-                    TickMedkit(z, dt);  // Medkit.cs
+                    TickPillMortar(z, dt);  // PillMortar.cs
                     continue;  // (not a circle: nothing below applies)
                 }
                 if (z.Kind == ZoneKind.DecoyDummy)

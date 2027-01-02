@@ -21,7 +21,7 @@ static partial class Program
         Check(def.Name == "Decoy Dummy" && def.Choice == AbilityDef.Fourth && def.Kit == Kit.Soldier && def.Role == Role.Healer && def.Cooldown == 8f && def.ExtraCharges == 2,
             "Decoy Dummy: an 8 s, three-charge Healer Soldier 1st ability on the 4th key");
         Check(Upgrades.AbilityLimit(Role.Healer, Kit.Soldier) == 4 && Upgrades.FirstAbility(Role.Healer, Kit.Soldier, 3) == AbilityId.DecoyDummy
-            && Upgrades.FirstAbility(Role.Healer, Kit.Soldier, 2) == AbilityId.Medkit, "the Healer Soldier's 4th key is Decoy Dummy; its first three are unchanged");
+            && Upgrades.FirstAbility(Role.Healer, Kit.Soldier, 2) == AbilityId.PillMortar, "the Healer Soldier's 4th key is Decoy Dummy; its first three are unchanged");
 
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, false, "Medic", Role.Healer, 0, 3, Kit.Soldier);

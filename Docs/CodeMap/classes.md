@@ -30,7 +30,7 @@
 - `Game/Views/Models/DpsSoldierFx.cs`: the DPS Soldier's four abilities in the 3D view, what they share, and Poison Dart and the Tactical Vest
 - `Game/Views/Models/StrikeFx.cs`: the same for the Airstrike and the Claymore
 - `Game/Views/Models/HeartMoves.cs`: Mend Pulse: the fist and the clap, the heartbeat line drawn in through whoever it passes, its beats and its close
-- `Game/Views/Models/MortarMoves.cs`: the Deployable Medkit: the move, as long as its pills last, the case as a mortar, the pills in the air and their landings
+- `Game/Views/Models/MortarMoves.cs`: the Pill Mortar: the move, as long as its pills last, the case as a mortar, the pills in the air and their landings
 - `Game/Views/Models/BoosterMoves.cs`: the Adrenaline Shot: injectors flicked and stuck, the boost going in, the golden fire while it lasts
 - `Game/Views/Models/WobblerMoves.cs`: the Decoy Dummy: putting it down, how each one sways, its model, the rings drawing enemies in, the bonks
 - `Game/Views/Models/RampartMoves.cs`: the Deployable Cover's moves and effects in the 3D view: the fist and the two palms, and `CvDraw`
@@ -203,6 +203,8 @@
 - `Tools/Preview/ShotHarvestMock.cs`, `Tools/Preview/harvestmock.sh`: MOCKUP: Crimson Harvest's two new looks, played in the real ult · Docs/CrimsonHarvestLooks.md
 - `Tools/Preview/ShotFireMock.cs`, `Tools/Preview/firemock.sh`: Flame Wall as clips, and the look that wasn't picked · Docs/FlameWallRework.md
 - `Tools/Blender/flamewall_looks.py`: MOCKUP: the Fire Serpent of Flame Wall's rework, `FireSerpent`
+- `Tools/Preview/ShotFlameMock.cs`, `Tools/Preview/flamemock.sh`: MOCKUP: the Flamethrower, Water Gun and Gale Gun in two new looks, as clips · Docs/FlamethrowerRework.md
+- `Tools/Blender/flame_looks.py`: MOCKUP: their models: the drake guns and heads, the sun, moon and wind rings
 - `Tools/Blender/totem_looks.py`: MOCKUP: the model of the one that wasn't picked, `TotemIdol`
 - `Tools/Blender/rite.py`: Sacrificial Ritual's spirit, the Crimson Reaper, with its scythe, halo blade, thorn and candle
 - `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend`
@@ -238,7 +240,7 @@
 - `Hydra.cs`, `Game/HydraLook.cs`: the Summoner DPS's Hydra ability and its drawing
 - `SoulLantern.cs`: Healer Summoner's Soul Lantern
 - `MendPulse.cs`: the Healer Soldier's Mend Pulse: the fist, the heartbeat line going round, its beats and its close · Docs/HealerSoldierRework.md
-- `Medkit.cs`: the Healer Soldier's Deployable Medkit: when each pill is fired, at whom, what it does where it lands
+- `PillMortar.cs`: the Healer Soldier's Pill Mortar: when each pill is fired, at whom, what it does where it lands
 - `Game/AdrenalineLook.cs`: The Adrenaline Shot's buff on a player with Visual effects off: a gold ring, flickering for the last 1.5 s
 - `Game/BloodBlastSoundBank.cs`: The Blood Blast's sounds: blood shaped into a blade, so every cut is a whoosh with a wet
 - `Game/BloodShellLook.cs`: The Hemomancer tank's Blood Shell outside the 3D view, in look B, "Heartbeat"

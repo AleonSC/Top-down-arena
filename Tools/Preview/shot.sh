@@ -88,7 +88,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # COVER=<s into the scene> (Deployable Cover: the key at 0.5 s, its marches at 1.5 and 2.5 s; COVERWEAR=1 wears its plates; COVERBREAK=<s> breaks one then; COVERWALL=1 [COVERAT=<x>,<y>,<deg>] among walls; ShotCover.cs).
 # CLAYMORE=<s into the scene> (Claymore: claymores planted at 0.2, 0.5 and 0.8 s, arming 0.6 s; CLAYTRIP=<s> walks a grunt into the first one's cone then; CLAYCAP=1 mastered; ShotClaymore.cs).
 # DECOY=<s into the scene> (Decoy Dummy: dummies put down at 0.3, 1.0 and 1.7 s, grunts shooting the nearest; DECOYWEAR=1 wears the second; DECOYPOP=<s> pops the first then; ShotDecoy.cs).
-# HEALERCLIP=MendPulse|Medkit|Adrenaline|DecoyDummy (the Healer Soldier's ability as frames for gpu.py; medic.sh runs it; ShotHealerSoldier.cs).
+# HEALERCLIP=MendPulse|PillMortar|Adrenaline|DecoyDummy (the Healer Soldier's ability as frames for gpu.py; medic.sh runs it; ShotHealerSoldier.cs).
 # SKILL=dodge,<s>|counter,<s>|open, FLOW=<0-100>[,<seen>], GRADE=<grade> (the skill rewards: a perfect dodge, a counter hit, enemies left open, the Flow bar, a boss grade; ShotSkill.cs; ZOOM=2.2 mode hud).
 # GRAZE=<s into the scene> (Graze: shots skimming past you above and below from 0.3 s, the streaks and the ultimate's tile flash; ShotGraze.cs; ZOOM=2).
 # CAUTER=1 (Cauterize on four bleeding Brutes at four stages of its look; ZOOM=2.4; ShotCauterize.cs).
@@ -181,10 +181,10 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # JUGG=<s since cast> JUGGARMOR=<0-1> (the Tank Soldier's Juggernaut Suit: plates, armour bar, flak tracers; mode hud).
 # ARMORDROP=<s since the cast> [ARMORCAP=1] [ARMORHIT=<armor left>] (the Tank Soldier's Armor Drop: crate, vests, armor shell and bar; mode hud).
 # ROCKETDROP=<s since the cast> [ROCKETCAP=1] (the DPS Soldier's Rocket Drop: pod, launcher, rockets, blasts, fire; ShotRocketDrop.cs; ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1).
+# RHOUNDS=<s since the cast> [RHCAP=1] (the Healer Soldier's Rescue Hounds: the whistle, the pack on grunts and a brute, a hurt teammate, a downed one; ShotRescueHounds.cs; GPU=1 VIEW=3d ZOOM=2 shot.sh x hud 3 6 1).
 # NINJAGUN=<role>:<weapon>[,<role>:<weapon>] (the lobby's players as Ninjas, e.g. 0:0,1:0; VIEW=3d, mode lobby).
 # NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>] (gale: the Spirit Fan's Great Fan; and the robot weapons' Ram, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
 # FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>: stopped that long after the throw instead, the arm whip and empty hand] (the DPS Ninja's Dragon Fang Kunai: thrown through 13 grunts, stopped just after that many bites; ShotDragonFang.cs; ZOOM=1.25 CAMAT=760,450 shot.sh x hud 1 6 1).
-# FOAM=<s since the cast> [FOAMCAP=1] [FOAMFIZZ=1] (the Healer Soldier's Hazard Foam: sprayer, globs, a wall of foam soaking grunts' shots; ShotHazardFoam.cs; ZOOM=1.3 CAMAT=700,520 shot.sh x hud 1 6 3).
 # RITUAL=<s since the cast> [RITUALCAP=1] (the Tank Hemomancer's Blood Ritual: sigil, portal, imps; ShotBloodRitual.cs; ZOOM=1.4 CAMAT=700,440 shot.sh x hud 1 6 3).
 # BANNER=aegis|pilgrim|war [BANNERT=<s since the cast>] [BANNERCAP=1] (the Knight banner ultimates; ShotKnightBanners.cs; ZOOM=1.3 CAMAT=700,430 shot.sh x hud 1 6 3).
 # VORTEX=<s since cast> VXMASTERED=1 (the Tank Elementalist's Vortex: wind-up, storm, grunts swept round, shots swept away; mode hud; VortexLook.cs).

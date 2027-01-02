@@ -1058,8 +1058,6 @@ namespace Arena
                 speed *= e.SlowMult;
             else if (e.WadeT > 0f)
                 speed *= e.WadeMult;  // Heavy enemies and bosses ignore the usual slow, but not a Bloodbath (Bloodbath.cs)
-            if (e.FoamT > 0f)
-                speed *= FoamEnemySlow;  // pressed against Hazard Foam (HazardFoam.cs)
             V2 step = v.LimitLength(1f) * speed * dt;
             // Walking at its spot (a zombie weaves a little), it stops there: stepping past it, it would turn round and come back, every tick, on top of you.
             if (!e.Def.IsBoss && !charging && dist > 0.01f && step.LengthSq > dist * dist && step.Dot(straight) > 0.85f * step.Length)

@@ -170,8 +170,8 @@ namespace Arena
                 case AbilityId.Adrenaline:
                     Adrenaline(p, cap, pw);  // Adrenaline.cs
                     break;
-                case AbilityId.Medkit:
-                    CastMedkit(p, target, cap);  // Medkit.cs
+                case AbilityId.PillMortar:
+                    CastPillMortar(p, target, cap);  // PillMortar.cs
                     break;
                 case AbilityId.DecoyDummy:
                     CastDecoy(p, cap);  // DecoyDummy.cs

@@ -1,6 +1,6 @@
 #!/bin/bash
 # The DPS Soldier's abilities in the 3D view, through the real game (ShotDpsSoldier.cs, whose env settings it takes): a sheet of frames each, and a video with SCEVERY=1 or 2.
-#   Tools/Preview/strike.sh <out> <PoisonDart|Airstrike|Claymore|TacticalVest> ...   -> out/<out>-<ability>.png (and .mp4)
+#   Tools/Preview/strike.sh <out> <PoisonDart|Airstrike|Claymore|TacticalVest|RocketDrop> ...   -> out/<out>-<ability>.png (and .mp4)
 # Env: CROP=<w>x<h> (1000x640), SHEET=<columns> (4), SHEETK (0.5), JOBS (4), EXE=<built strike.exe in out/> (not built again), KEEP=1 leaves it there.
 here="$(dirname "$0")"; out="$1"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1 SHEET="${SHEET:-4}" SCEVERY="${SCEVERY:-6}"; if [ "$SCEVERY" -gt 2 ]; then export ONLYSHEET=1; else export CLIPFPS=$((60 / SCEVERY)); fi

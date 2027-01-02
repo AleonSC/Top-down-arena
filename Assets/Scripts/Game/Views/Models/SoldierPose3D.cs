@@ -43,7 +43,6 @@ namespace Arena
         readonly System.Collections.Generic.Dictionary<int, SdBody> sdBodies = new System.Collections.Generic.Dictionary<int, SdBody>();
         SdPose sdPose;      // the one being drawn
         bool scClip;        // the Scattergun's, the Grenade Launcher's, the Burst SMG's or the Twin Pistols' own moves have it (ScatterMoves.cs, NadeMoves.cs, SmgMoves.cs, PistolMoves.cs)
-        bool sdFoam;        // Hazard Foam's sprayer in its hands, in place of its gun
         bool sdOn, sdGun;   // the figure being drawn has one; its gun lies as the pose says
         float sdOpen;       // loading: the Double Barrel's barrels, broken open (radians); how far the Grenade Launcher's drum is out
         float sdVanes;      // the Air Cannon: how far the vanes round its bell are open (AcVanes)
@@ -224,7 +223,7 @@ namespace Arena
         static readonly Vector3[] SdThrowPlaces = { new Vector3(-8f, -11f, 41f), new Vector3(-8f, -11f, 41f), new Vector3(16f, -7f, 42f), new Vector3(21f, -1f, 30f), new Vector3(15f, 3f, 20f), new Vector3(14f, -1f, 22f) };
 
         /// Its abilities thrown by hand, and the ones called in.
-        static bool SdThrown(AbilityId a) => a == AbilityId.Airstrike || a == AbilityId.SupplyDrop || a == AbilityId.ArmorDrop || a == AbilityId.Medkit || a == AbilityId.DecoyDummy || a == AbilityId.DeployableCover;
+        static bool SdThrown(AbilityId a) => a == AbilityId.Airstrike || a == AbilityId.SupplyDrop || a == AbilityId.ArmorDrop || a == AbilityId.PillMortar || a == AbilityId.DecoyDummy || a == AbilityId.DeployableCover;
         static bool SdCalled(AbilityId a) => a == AbilityId.AttackHelicopter || a == AbilityId.OrbitalLaser || a == AbilityId.RocketDrop;
 
         /// The body of `p`, its newest ability seen (by its callout, as everyone's screen gets it).
@@ -237,7 +236,7 @@ namespace Arena
             if (cast != null && cast != b.Cast && cast.T < 0.15f)
             {
                 var a = (AbilityId)(int)cast.Pos2.Y;
-                bool own = (a == AbilityId.Bulldoze || a == AbilityId.DeployableCover || a == AbilityId.MendPulse || a == AbilityId.Adrenaline || a == AbilityId.Medkit || a == AbilityId.DecoyDummy)
+                bool own = (a == AbilityId.Bulldoze || a == AbilityId.DeployableCover || a == AbilityId.MendPulse || a == AbilityId.Adrenaline || a == AbilityId.PillMortar || a == AbilityId.DecoyDummy)
                     && fxOn && DzGun(p.Weapon.Id);  // (BulldozeMoves.cs, RampartMoves.cs, HealerSoldierMoves.cs)
                 var move = own ? null : SdMoveOf(a, cast);
                 if (SdThrown(a) && !own || SdCalled(a) || move != null)
@@ -356,8 +355,8 @@ namespace Arena
         bool SdTick(Player p, WeaponId id, int role, float t, out SdPose aimed)
         {
             aimed = default(SdPose);
-            bool foam = Game.FoamOn(p), two = foam || SdTwo(id), rev = !foam && id == WeaponId.Revolver, mech = !foam && SdMech(id), pair = !foam && id == WeaponId.TwinPistols;
-            sdMoveNow = null; sdMirror = false; scClip = false; scFeet = 0f; pmToss = -1; sdFoam = foam; sdAway = sdSpinR = sdSpinL = 0f;
+            bool two = SdTwo(id), rev = id == WeaponId.Revolver, mech = SdMech(id), pair = id == WeaponId.TwinPistols;
+            sdMoveNow = null; sdMirror = false; scClip = false; scFeet = 0f; pmToss = -1; sdAway = sdSpinR = sdSpinL = 0f;
             if (!HeroBlender || !(two || rev || mech || pair))
                 return false;
             var b = SdBodyOf(p);
@@ -367,12 +366,10 @@ namespace Arena
             if (rev && (firing || shot < 0.25f))
                 load = -1f;  // (it still shoots while its hammer is being seen to)
             aimed = pair ? TpAimed() : rev ? SdRevolver(true, false) : mech ? SdMounted(true, false) : SdAimed(id, role);
-            if (foam)
-                aimed = SdFoaming(true, false, t);
             sdMoveNow = act >= 0f ? b.Move : null; sdMoveT = act;
             float when = 0f;
             bool smg = id == WeaponId.BurstSmg;
-            var clip = foam || act >= 0f ? null : pair ? PmClipOf(p, out when) : smg ? SgClipOf(p, out when) : ScClipOf(p, out when) ?? NmClipOf(p, out when);  // Stitch or Mag Dump (SmgMoves.cs), Slamfire or Skeet (ScatterMoves.cs), Skipping Stones or Danger Close (NadeMoves.cs), Juggler (PistolMoves.cs)
+            var clip = act >= 0f ? null : pair ? PmClipOf(p, out when) : smg ? SgClipOf(p, out when) : ScClipOf(p, out when) ?? NmClipOf(p, out when);  // Stitch or Mag Dump (SmgMoves.cs), Slamfire or Skeet (ScatterMoves.cs), Skipping Stones or Danger Close (NadeMoves.cs), Juggler (PistolMoves.cs)
             scClip = clip != null;
             if (pair)
                 PmStand(p, scClip);
@@ -382,7 +379,7 @@ namespace Arena
                 ScStand(p, scClip);
             if (scClip)
                 aimed = pair ? PmPose(clip, when) : smg ? SgPose(p, clip, when) : ScPose(p, clip, when);
-            SdPose to = scClip ? aimed : foam ? SdFoaming(p.Firing && p.FoamTank > 0f, run, t) : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
+            SdPose to = scClip ? aimed : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
                 : load >= 0f ? SdLoading(id, load)
                 : up ? aimed
                 : pair ? TpLowered(run, t) : rev ? SdRevolver(false, run) : mech ? SdMounted(false, run) : id == WeaponId.AirCannon ? AcLowered(run, t) : run ? SdPortArms(id) : SdPatrol(id, role, t);
@@ -415,11 +412,11 @@ namespace Arena
                 TpMoves(p, b, ref q, up, run, act);  // (TwinPistols3D.cs)
                 PmToss(p);  // (one of them in the air: PistolMoves.cs)
             }
-            if (id == WeaponId.AirCannon && !foam && act < 0f)
+            if (id == WeaponId.AirCannon && act < 0f)
                 AcMove(p, ref q);  // its charge and its kick (AirCannonMoves.cs)
             // the kick, all of it thrown back; the gun turns about its butt
             float tip = 0f, stock = SdStock(id) * SdK;
-            if (shot >= 0f && shot < 1f && !mech && !foam && !pair)
+            if (shot >= 0f && shot < 1f && !mech && !pair)
             {
                 float k = (shot < 0.025f ? shot / 0.025f : Mathf.Exp(-(shot - 0.025f) * 7.5f)) * SdHard(p);
                 q.R += SdWay(q.Yaw, q.Pitch) * (-4.2f * k) + new Vector3(0f, 0f, stock > 0f ? 0f : 2.2f * k);
@@ -431,7 +428,7 @@ namespace Arena
                 q.R += (SdWay(q.Yaw, q.Pitch + tip) - SdWay(q.Yaw, q.Pitch)) * stock;
                 q.Pitch += tip;
             }
-            sdOpen = load < 0f || foam ? 0f : id == WeaponId.DoubleBarrel ? 0.62f * DbOpenOf(DbReloadAt(p)) : id == WeaponId.GrenadeLauncher ? Mathf.Clamp01(Mathf.Min((load - 0.12f) / 0.12f, (0.86f - load) / 0.1f)) : 0f;
+            sdOpen = load < 0f ? 0f : id == WeaponId.DoubleBarrel ? 0.62f * DbOpenOf(DbReloadAt(p)) : id == WeaponId.GrenadeLauncher ? Mathf.Clamp01(Mathf.Min((load - 0.12f) / 0.12f, (0.86f - load) / 0.1f)) : 0f;
             sdVanes = id == WeaponId.AirCannon ? AcVanes(p) : 0f;
             sdPose = q;
             return true;
@@ -455,7 +452,7 @@ namespace Arena
         /// The body and the fists about to be drawn, as the pose has them.
         void SdHold(WeaponId id)
         {
-            bool mech = !sdFoam && SdMech(id);
+            bool mech = SdMech(id);
             sdOn = true; sdGun = !mech;
             heroTwist = sdPose.Twist;
             Vector3 way = SdWay(sdPose.Yaw, sdPose.Pitch);
@@ -466,7 +463,7 @@ namespace Arena
             }
             Vector3 open = V3(0.3f, 0f, 0.95f);  // (a hand whose pistol is in the air)
             heroRodR = pmToss == 1 ? open : way;
-            heroRodL = pmToss == 0 ? open : id == WeaponId.TwinPistols && !sdFoam && sdAway < 0.4f ? SdWay(sdPose.YawL, sdPose.PitchL) : (id == WeaponId.Revolver || id == WeaponId.TwinPistols) && !sdFoam ? Vector3.right : Vector3.Lerp(V3(0.2f, 0f, 1f), way, sdPose.On).normalized;
+            heroRodL = pmToss == 0 ? open : id == WeaponId.TwinPistols && sdAway < 0.4f ? SdWay(sdPose.YawL, sdPose.PitchL) : (id == WeaponId.Revolver || id == WeaponId.TwinPistols) ? Vector3.right : Vector3.Lerp(V3(0.2f, 0f, 1f), way, sdPose.On).normalized;
         }
 
         /// What's worth building the figure again for.

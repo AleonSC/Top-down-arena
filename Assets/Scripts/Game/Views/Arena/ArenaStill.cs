@@ -17,8 +17,7 @@ namespace Arena
         const int ArFloorNo = 1;  // the number all of the floor shares (ArPiece.Still): nothing of it fades on its own
 
         Mesh arStill;
-        int arStillLay = -1;                 // the laying they're from (arLays)
-        int arStillN, arStillV, arStillI;    // pieces, corners and corner numbers so far
+        int arStillN = ArFloorNo, arStillV, arStillI;    // pieces, corners and corner numbers so far
         int arStillSent, arStillAge;         // corners on the card; frames since others wait
         int arStillAsked;                    // corners of pieces in the picture that weren't on it yet, since the last look
         bool arStillNow;                     // send what waits at the next chance
@@ -42,11 +41,10 @@ namespace Arena
         /// While the arena glitches: is a piece at this stage just as it always looks (so it can come off the card)?
         static bool ArWhole(in ArStage s) => s.Kind == ArKind.Made && s.Dim == 1f && s.Flash <= 0f;
 
-        /// Before the walls are drawn: those laid anew forgotten, the new ones sent.
+        /// Before the walls are drawn: the new ones sent.
         void ArStillBegin(Vector3 upX, Vector3 upY, Vector3 right)
         {
             arStUpX = upX; arStUpY = upY; arStRight = right;
-            ArStillFresh();
             int asked = arStillAsked;
             arStillAsked = 0;
             if (arStillSent == arStillV || !arStillNow && (asked == 0 || asked < Mathf.Max(ArStillMany, arStillSent / 8) && ++arStillAge < ArStillWait))
@@ -62,12 +60,9 @@ namespace Arena
             arStillAge = arStRoom = 0;
         }
 
-        /// Laid anew: nothing that's on the card stands for what's there now.
+        /// Laid anew: nothing that's on the card stands for what's there now (ArKeepLight).
         void ArStillFresh()
         {
-            if (arStillLay == arLays)
-                return;
-            arStillLay = arLays;
             arStillN = ArFloorNo;
             arStillV = arStillI = arStillSent = arStillAge = arStillAsked = 0;
             arStillNow = false;
@@ -245,7 +240,6 @@ namespace Arena
         {
             if (!ArStillReady())
                 return false;
-            ArStillFresh();  // (the floor comes before the walls)
             return true;
         }
 
