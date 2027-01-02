@@ -552,6 +552,7 @@ namespace Arena
             UpdateBulletRainSound(t);  // BulletRainLook.cs: the rain's cast, patter and end sounds
             UpdateBlizzardLook(t);  // Views/Models/BlizzardLook.cs: the gust's kick
             UpdateBloodWallLook();  // BloodWallLook.cs: a Blood Wall's kicks as it rises and falls
+            UpdateFlameWallLook();  // FlameWallLook.cs: a Flame Wall's kicks as it tears and rises, and how solid it is
             CbTick();  // CrimsonHarvestBurst.cs: Crimson Harvest's landing kick, and casts that are over
             UpdateFloodSound();  // FloodLook.cs: Flood's stamp, lapping and drain
             UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off

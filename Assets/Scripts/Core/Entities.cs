@@ -143,6 +143,7 @@ namespace Arena
         FanWhirl,  // the whirlwind its Lift throws them up in (Pos = where, Pos2.X = whose, Radius = its reach)
         FistShove,
         FlakBurst,  // a Flak Cannon shell going off (Pos where, Pos2 (whose, Game.FlakSkip.. which kind), Radius its reach; Core/FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
+        FlameWallHit,  // a shot burnt up in a Flame Wall, or an enemy come through it (FlameWall.cs)
         FlashFire,  // FlashFire: the DPS Elementalist's Flash Fire for its life (Pos = the middle, Pos2 = (the caster's id, the fire's life), Radius = its radius; Core/FlashFire.cs, Game/FlashFireLook.cs)
         ForbiddenPath,
         FrostBreak,
@@ -768,6 +769,8 @@ namespace Arena
         FlakPlant,
         FlakSkip,
         FlameWallCast,
+        FlameWallFlare,
+        FlameWallScorch,
         FlashFireCast,
         FloodCast,  // Flood (FloodSoundBank.cs): the stamp and splash, the water lapping, the pool draining. Played by each screen from the pool's clock, never sent.
         FloodDrain,
@@ -2213,6 +2216,7 @@ namespace Arena
         public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier, or was in one, too heavy to hold (Barrier.cs)
         public float CoverTouchAt = -10f;   // host: when (its T) one too heavy to throw was last against a plate of Deployable Cover (DeployableCover.cs)
         public float WallGrabAt, WallFreeAt;  // host: when (hostClock) the hand of a Blood Wall throws it, and when one may go for it again (BloodWall.cs)
+        public float FlameFreeAt;             // host: when (hostClock) a Flame Wall it's in may burn it again (FlameWall.cs)
         public int WallBy;                    // host: that wall's zone id, and the way it's thrown
         public V2 WallWay;
         public float BubFedAt = -10f;  // host: when it last fed a Static Bubble (its T; StaticBubble.cs)
@@ -2489,8 +2493,8 @@ namespace Arena
         public float Radius, T, Duration;
         public float DmgMult = 1f;  // host: owner's damage multiplier when cast
         public float HealMult = 1f; // host: the casting ability's mastery
-        public float ExtraSlow;     // host: mastered Flame Wall also slows
-        public int WallOpen;        // where a Blood Wall can stand, a bit a piece (every game works it out: WallOpenAt, BloodWall.cs)
+        public float ExtraSlow;     // host: a mastered Blood Wall, Flame Wall or Smoke Bomb slows whoever it catches by this
+        public int WallOpen;        // where a Blood Wall or Flame Wall can stand, a bit a piece (every game works it out: WallOpenAt, FlameOpenAt)
         public float ExtraRevive;   // host: mastered Healing Rain revives downed allies inside this much faster (1 = twice as fast)
         public bool Follow;         // host: mastered Soul Lantern moves with its owner
         public float DamageCut;     // host: allies inside take less damage (the Ninja's smoke)

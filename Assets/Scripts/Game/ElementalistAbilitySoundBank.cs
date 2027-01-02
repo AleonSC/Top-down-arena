@@ -6,7 +6,9 @@ namespace Arena
     /// another weapon's or ability's, or had none. All on the Effects volume. `Tools/SoundCheck/render.sh <name>` renders them.
     ///   Aeroaegis*       Cast: a funnel howling down, thunder where it lands, stones torn up; Whirl: its roar while it stands; Turn: a shot whipped back; Lift: drawn up, the stones falling
     ///   BlizzardCast     Blizzard: an icy howl gusting, a cold whistle and ice glitter in the wind
-    ///   FlameWallCast    Flame Wall: a low "whoomp" of catching fire, then a roaring, crackling ring
+    ///   FlameWallCast    Flame Wall: the floor ripping open under the hand, a deep "whoomp" as the curtain is heaved up, and its roar settling
+    ///   FlameWallFlare   a shot burnt up in it: a short hiss and flare
+    ///   FlameWallScorch  an enemy coming through it: a burst of fire and a sizzle
     ///   FrostNovaBurst   Frost Nova: a sharp ice crack, a cold blast sweeping out, shards tinkling, a low thump
     ///   HealRainCast     Healing Rain: a soft hiss of rain, drops patting, a gentle rising arpeggio
     ///   LumenWardCast    Lumen Ward: a radiant open fifth swelling in, a bright shimmer on top
@@ -107,10 +109,19 @@ namespace Arena
                 Delay(Tremolo(Tone(4.1f, S, 900f, 420f, 2.2f, noise: 1f, lowpass: 0.09f, attack: 0.3f, decay: 0.9f), 1.7f, 0.5f), 0.45f),  // the howl
                 Delay(Tremolo(Tone(3.6f, S, 760f, 540f, 0.07f, noise: 0.3f, attack: 0.5f, decay: 1f), 0.9f, 0.7f), 0.6f),  // the whistle in it
                 Delay(Glass(3f, 24, 0.06f, 3500f, 8000f), 0.5f)), 0.5f), 0.1f);                               // ice on the wind
-            Set(Sfx.FlameWallCast, Finish(Mix(
-                Tone(0.35f, S, 55f, 150f, 0.6f, noise: 0.5f, lowpass: 0.06f, attack: 0.01f, decay: 2.5f),      // whoomp
-                Delay(Tremolo(Tone(0.85f, S, 1f, 1f, 0.45f, noise: 1f, lowpass: 0.09f, attack: 0.06f, decay: 1.3f), 17f, 0.35f), 0.06f),  // the roar
-                Delay(Crackle(0.75f, 16, 0.16f, 1800f, 5200f), 0.1f)), 0.55f), 0.1f);                         // crackling
+            Set(Sfx.FlameWallCast, Finish(Mix(  // (Core/FlameWall.cs: it tears from FlameTear s and comes up at FlameUp)
+                Delay(Tone(0.26f, S, 60f, 130f, 0.5f, noise: 0.9f, lowpass: 0.12f, attack: 0.16f, decay: 1.2f), Game.FlameTear - 0.05f),  // the floor ripping
+                Delay(ElRocks(0.24f, 9, 0.3f, 140f, 420f), Game.FlameTear), Delay(Crackle(0.26f, 9, 0.2f, 1500f, 4200f), Game.FlameTear),
+                Delay(Tone(0.5f, S, 46f, 120f, 0.95f, noise: 0.45f, lowpass: 0.06f, attack: 0.012f, decay: 2.3f), Game.FlameUp - 0.02f),  // whoomp
+                Delay(Rush(0.55f, 300f, 2200f, 0.4f, 0.05f), Game.FlameUp - 0.02f),                            // the curtain going up
+                Delay(Tremolo(Tone(2.2f, S, 1f, 1f, 0.55f, noise: 1f, lowpass: 0.09f, attack: 0.08f, decay: 1.5f), 15f, 0.35f), Game.FlameUp),  // the roar
+                Delay(Crackle(1.9f, 34, 0.15f, 1800f, 5200f), Game.FlameUp + 0.05f)), 0.6f), 0.1f);            // crackling
+            Set(Sfx.FlameWallFlare, Takes(3, () => Finish(Mix(
+                Rush(0.16f, 900f + (float)rng.NextDouble() * 300f, 3200f, 0.35f, 0.01f),                       // it flares
+                Tone(0.12f, S, 190f, 90f, 0.25f, noise: 0.7f, lowpass: 0.2f, attack: 0.002f, decay: 2.5f)), 0.22f)), 0.1f);
+            Set(Sfx.FlameWallScorch, Takes(3, () => Finish(Mix(
+                Tone(0.22f, S, 80f + (float)rng.NextDouble() * 20f, 48f, 0.6f, noise: 0.6f, lowpass: 0.1f, attack: 0.004f, decay: 2.4f),  // caught
+                Rush(0.32f, 700f, 2600f, 0.4f, 0.02f), Delay(Crackle(0.3f, 10, 0.2f, 2200f, 6000f), 0.05f)), 0.45f)), 0.1f);              // the sizzle
             Set(Sfx.FrostNovaBurst, Finish(Room(Mix(
                 ElCrack(0.9f, 0.05f),                                                                          // the crack
                 Tone(0.45f, S, 130f, 45f, 0.6f, attack: 0.002f, decay: 2.5f),                                  // thump

@@ -252,6 +252,8 @@ namespace Arena
             {
                 float fade = Mathf.Clamp01(z.T / 0.6f);  // gone in its last moments
                 if (z.Kind == ZoneKind.FlameWall)
+                    FlameWallLight(z, t);  // FlameWallLook.cs
+                else if (z.Kind == ZoneKind.BurningGround)
                 {
                     float flick = 0.85f + 0.1f * Mathf.Sin(t * 17f + z.Id) + 0.05f * Mathf.Sin(t * 31f + z.Id * 2.3f);
                     AddLight(z.Pos, z.Radius * 1.5f + 90f, FireLightA * flick * fade, FireLight);
