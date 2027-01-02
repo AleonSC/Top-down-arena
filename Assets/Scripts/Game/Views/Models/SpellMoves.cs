@@ -47,7 +47,7 @@ namespace Arena
         readonly Dictionary<int, CmBody> cmBodies = new Dictionary<int, CmBody>();
 
         /// Casting this way: an Elementalist's weapon in hand, in the 3D view (a menu's preview too).
-        bool CmHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && !p.Downed && CmCarries.ContainsKey(p.Weapon.Id) && !Game.FoamOn(p) && !Game.RocketOn(p) && HeroOf(p.Kit) != null;
+        bool CmHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && !p.Downed && CmCarries.ContainsKey(p.Weapon.Id) && !Game.RocketOn(p) && HeroOf(p.Kit) != null;
 
         /// Its pose this frame; null: it stands as every other figure does.
         CmBody CmOf(Player p)

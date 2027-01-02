@@ -378,7 +378,7 @@ namespace Arena
         }
         readonly Dictionary<int, SmBody> smBodies = new Dictionary<int, SmBody>();
 
-        bool SmHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && !p.Downed && SmKits.ContainsKey(p.Weapon.Id) && !Game.RocketOn(p) && !Game.FoamOn(p);
+        bool SmHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && !p.Downed && SmKits.ContainsKey(p.Weapon.Id) && !Game.RocketOn(p);
         bool SmOn(Player p) => SmHas(p) && WpReady;
         SmBody SmBodyOf(Player p) => smBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KtClock && b.Weapon == p.Weapon.Id ? b : SmTick(p);
 

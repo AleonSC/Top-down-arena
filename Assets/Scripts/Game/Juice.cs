@@ -267,7 +267,6 @@ namespace Arena
             hbFloors.Clear();  // HalberdMoves.cs
             wgPlaces.Clear();  // WindClashLook.cs
             HkForget();  // HammerMoves.cs
-            fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs
             hfViews.Clear();  // HeartFlailLook.cs
             hsDisp.Clear();  // HeartOfTheSwarmLook.cs

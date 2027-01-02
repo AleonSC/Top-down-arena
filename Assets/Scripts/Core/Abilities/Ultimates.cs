@@ -209,8 +209,8 @@ namespace Arena
                     CastRocketDrop(p, target, cap);
                     break;
 
-                case AbilityId.HazardFoam:  // Healer: Soldier, the fourth ultimate (HazardFoam.cs)
-                    CastHazardFoam(p, cap);
+                case AbilityId.RescueHounds:  // Healer: Soldier, the fourth ultimate (RescueHounds.cs)
+                    CastRescueHounds(p, cap);
                     break;
 
                 case AbilityId.OrbitalLaser:  // DPS: Soldier, the third ultimate (OrbitalLaser.cs)

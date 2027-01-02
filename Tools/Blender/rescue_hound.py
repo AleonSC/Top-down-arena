@@ -1,6 +1,6 @@
-"""MOCKUP: the robot dog of Rescue Hounds (Docs/RescueHounds.md), for Tools/Preview/ShotHoundMock.cs; not in the game.
+"""The robot dog of Rescue Hounds in Blender (the Healer Soldier's: Docs/RescueHounds.md): `Tools/Blender/build.sh rescue_hound` writes
+Assets/Resources/Models/RescueHound.bytes; posed by Game/Views/Models/RescueHoundsLook.cs. QUICK=1: only the finest level.
 
-  python hound_looks.py <folder>      QUICK=1: only the finest level
 Groups of RescueHound: body, neckF, head, jaw stand as modelled (x ahead, z up, the ground at 0); foreU foreL hindU hindL paw tail needle are pieces (ability_kit.py)."""
 from ability_kit import *
 from engines import rect, ngon, stack, prism, case, side_, front, rod, put, cross, CHROME
@@ -87,4 +87,4 @@ def hound():
     return dict(body=body(), neckF=neck(), head=head(), jaw=jaw(), tail=tail(), foreU=upper(7.4, 1.0), foreL=fore_lower(), hindU=upper(7.8, 1.35), hindL=hind_lower(), paw=foot(), needle=needle())
 
 
-if __name__ == '__main__': os.makedirs(sys.argv[1], exist_ok=True); main({'RescueHound': lambda out, name: write_model(out, name, hound, PIECES)})
+if __name__ == '__main__': main(dict(RescueHound=lambda o, n: write_model(o, n, hound, PIECES)))

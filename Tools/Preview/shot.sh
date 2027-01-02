@@ -181,10 +181,10 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # JUGG=<s since cast> JUGGARMOR=<0-1> (the Tank Soldier's Juggernaut Suit: plates, armour bar, flak tracers; mode hud).
 # ARMORDROP=<s since the cast> [ARMORCAP=1] [ARMORHIT=<armor left>] (the Tank Soldier's Armor Drop: crate, vests, armor shell and bar; mode hud).
 # ROCKETDROP=<s since the cast> [ROCKETCAP=1] (the DPS Soldier's Rocket Drop: pod, launcher, rockets, blasts, fire; ShotRocketDrop.cs; ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1).
+# RHOUNDS=<s since the cast> [RHCAP=1] (the Healer Soldier's Rescue Hounds: the whistle, the pack on grunts and a brute, a hurt teammate, a downed one; ShotRescueHounds.cs; GPU=1 VIEW=3d ZOOM=2 shot.sh x hud 3 6 1).
 # NINJAGUN=<role>:<weapon>[,<role>:<weapon>] (the lobby's players as Ninjas, e.g. 0:0,1:0; VIEW=3d, mode lobby).
 # NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>] (gale: the Spirit Fan's Great Fan; and the robot weapons' Ram, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
 # FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>: stopped that long after the throw instead, the arm whip and empty hand] (the DPS Ninja's Dragon Fang Kunai: thrown through 13 grunts, stopped just after that many bites; ShotDragonFang.cs; ZOOM=1.25 CAMAT=760,450 shot.sh x hud 1 6 1).
-# FOAM=<s since the cast> [FOAMCAP=1] [FOAMFIZZ=1] (the Healer Soldier's Hazard Foam: sprayer, globs, a wall of foam soaking grunts' shots; ShotHazardFoam.cs; ZOOM=1.3 CAMAT=700,520 shot.sh x hud 1 6 3).
 # RITUAL=<s since the cast> [RITUALCAP=1] (the Tank Hemomancer's Blood Ritual: sigil, portal, imps; ShotBloodRitual.cs; ZOOM=1.4 CAMAT=700,440 shot.sh x hud 1 6 3).
 # BANNER=aegis|pilgrim|war [BANNERT=<s since the cast>] [BANNERCAP=1] (the Knight banner ultimates; ShotKnightBanners.cs; ZOOM=1.3 CAMAT=700,430 shot.sh x hud 1 6 3).
 # VORTEX=<s since cast> VXMASTERED=1 (the Tank Elementalist's Vortex: wind-up, storm, grunts swept round, shots swept away; mode hud; VortexLook.cs).

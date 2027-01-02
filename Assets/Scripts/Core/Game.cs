@@ -1370,7 +1370,10 @@ namespace Arena
             if (DashT <= 0f)
                 dashWait = 0f;
             if (me.Downed)
+            {
                 DashT = 0f;
+                LocalHaul(me);  // a Rescue Hound has you by the collar (RescueHounds.cs)
+            }
             else if (DashT > 0f && dashWait > 0f)
                 dashWait -= dt;
             else if (DashT > 0f)
@@ -1455,8 +1458,6 @@ namespace Arena
                 WallKick(me, kickWant);  // a Dodge into it stops and refunds (Dodge.cs)
                 LowWallLocal(me, before, dt);  // a low wall holds a walker; a dash goes over it (LowWalls.cs)
             }
-            if (!me.Downed && FoamUp())
-                me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
             // Touching a boss shoves you back out (its body doesn't hurt: TickEnemies).
             if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar && !TessenDancing && !Hanging && !LeapingOff)  // (the blood spirit passes through: SacrificialRitual.cs; so do the Great Star's rider and a Swallow Dance; who hangs on it: Cling.cs)
                 foreach (var e in Enemies.Values)
@@ -1752,7 +1753,7 @@ namespace Arena
 
             LocalDodge(me, move, dodgePress, dodgeHeld, dt);  // the tiny dash with invulnerability (Dodge.cs)
             me.Sprint = (byte)Math.Round(SprintFade * 255f);  // for everyone else's wake (sent in Msg.Input, then the snapshot)
-            LocalWeaponDash(me, move, aimAt, weaponAction && !me.ParryActive && !TankOn(me) && !ArmOn(me) && !Riding(me) && !RocketOn(me) && !FoamOn(me), dt);  // weapon secondaries on their own key (Ninja.cs)
+            LocalWeaponDash(me, move, aimAt, weaponAction && !me.ParryActive && !TankOn(me) && !ArmOn(me) && !Riding(me) && !RocketOn(me), dt);  // weapon secondaries on their own key (Ninja.cs)
             if (LocalLivingBolt(me, firing && !HoldControls, aimAt, dt))
                 firing = false;  // ball lightning: Fire is its ricochet (LivingBolt.cs)
             if (LocalRavager(me, firing && !HoldControls, dt))
@@ -1857,7 +1858,6 @@ namespace Arena
             TickJugg(dt);       // JuggernautSuit.cs: the suit's time, and taking it off
             TickTanks(dt);      // LiteralTank.cs: the tank's time, running enemies over, getting out
             TickRocketLaunchers(dt);  // RocketDrop.cs: the launcher's time, dropping the tube
-            TickFoamSprayers(dt);  // HazardFoam.cs: the sprayer's time and tank, taking it off
             TickSoldierCallings(dt);  // SoldierCallings.cs: the shoulder mounts, Defib revives
             TickHorseRiders(dt);  // TrojanHorse.cs: riders of a horse that's gone, Sally Forth's time
             TickArmadillo(dt);  // IronArmadillo.cs: the ball's time, its speed and hits, the uncurl slam
@@ -1965,7 +1965,6 @@ namespace Arena
             TickBloodWalls(dt);  // Blood Wall (BloodWall.cs): keeps enemies off, throws back those that get close
             TickFlameWalls();  // Flame Wall (FlameWall.cs): burns whoever touches it
             KeepOffCovers();  // Deployable Cover (DeployableCover.cs): enemies can't walk through its plates
-            KeepOffFoam(dt);  // Hazard Foam (HazardFoam.cs): enemies can't walk through it; they chew it, bosses plough through
             KeepOffGroveFences();  // Bamboo Grove's fence (BambooGrove.cs): enemies stay outside it
             KeepOffPhalanx();    // the Bone Phalanx's shields (BonePhalanx.cs)
             TickMinions(dt);
@@ -2201,8 +2200,6 @@ namespace Arena
                     TickTankGun(p, dt);
                 else if (RocketOn(p))
                     TickRocketGun(p, dt);  // Rocket Drop: the launcher, not your weapon (RocketDrop.cs)
-                else if (FoamOn(p))
-                    TickFoamGun(p, dt);  // Hazard Foam: the sprayer, not your weapon (HazardFoam.cs)
                 else if (ArmOn(p))
                 {
                     // curled up in Iron Armadillo: the weapon is away, Fire revs the roll (IronArmadillo.cs)

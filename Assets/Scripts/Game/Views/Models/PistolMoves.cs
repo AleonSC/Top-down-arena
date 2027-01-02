@@ -81,7 +81,7 @@ namespace Arena
 
         PmState PmSeen(Player p) => !PwLone && pmStates.TryGetValue(unchecked(p.Id + pwSalt), out var s) && juiceClock - s.Clock < 0.5f ? s : null;
 
-        bool PmHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.TwinPistols && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool PmHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.TwinPistols && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         /// In a Downpour: its body is this file's.
         bool PmPouring(Player p) => WpReady && PmHas(p) && PmSeen(p) is PmState s && s.PourT >= 0f;

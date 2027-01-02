@@ -229,19 +229,6 @@ namespace Arena
                 return;
             }
 
-            if (Game.FoamOn(p))  // Hazard Foam: the canister on the back and the spray wand in place of the weapon (HazardFoamLook.cs)
-            {
-                PvFigureArms();
-                DrawFoamArms(p, K, ry);
-                DrawFoamSprayerPv(p, t);
-                PvFigureHead(sh);
-                ModelHead(p, kit, role, K, RC, r, sh, t);
-                if (!figure)
-                    DrawFoamSprayer(p, t);
-                PvFigureEnd();
-                return;
-            }
-
             // Arms and the weapon.
             float sway = Mathf.Sin(t * 2.4f) * 1.2f, u = mU, wk = (0.8f + 0.2f * u) / u;
             int hold; float offX;
