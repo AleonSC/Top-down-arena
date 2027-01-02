@@ -3,26 +3,26 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Exsanguinate (Tank Hemomancer, Choice 2), the "Barbed Lash" rework from Docs/Mockups/exsanguinate-rework.html.
-    /// Pay 10% of your max health: barbed blood whips crack out of you to the edge of the reach (DrainRadius) and hook every enemy in
-    /// it. The hook rips the enemy's own veins out toward you, the two braid together, then one hard yank throws it in to touching you.
-    /// It is stunned (`Enemy.GraspT`) from the cast until it lands. The drain lands on arrival, not at the cast: 20 into you from each
-    /// (Deep Veins: more, and farther). Heavy enemies and bosses aren't moved (the tendril strains against them) but still get drained.
-    /// Mastered: what it drains is slowed 50% for 2 s, as before.
+    /// Exsanguinate (Tank Hemomancer, Choice 2), the Gallows (Docs/ExsanguinateRework.md).
+    /// Pay 10% of your max health: limbs of blood burst out of your back (ExsOut) and seize every enemy within DrainRadius. They heave everyone up by
+    /// the ankles (ExsHeave to ExsUp) and hang them over your head, where they go as you go; wring them out on you (ExsDrain): 20 from each into you
+    /// (Deep Veins: more, and farther); then slam them down round you (ExsDrop to ExsLand), evenly spread, each on about the side it came from.
+    /// They are stunned (`Enemy.GraspT`) from the cast until ExsDown s after the slam, and count as in the air while they're up (Launch.cs): out of reach of
+    /// pits and floors, +25% from every player's hits, the drain itself not included. What can't be lifted (Heavy, bosses, whatever never moves, or somebody
+    /// else has hold of: Skewerable) stays where it is and is drained all the same. If you go down, all are let go.
+    /// Mastered: what it drains is slowed 50% for 2 s.
     ///
-    /// Host: the reel lives on the enemy (`ReelBy`, `ReelT`, `ReelFrom`, ...), ticked by TickReels from TickHemomancers. The pull is
-    /// ordinary replicated movement. Screens draw it from FxKind.Exsanguinate (Game/ExsanguinateLook.cs):
-    ///   cast:   Pos = the caster, Pos2 = (-1, caster's id), Radius = the reach, Dur = ExsCastFx;
-    ///   tendril, one per enemy hooked: Pos = where it stood, Pos2 = (its id, caster's id), Radius = its size,
-    ///           Color.A = 1 when it's too heavy to move, Dur = ExsShow + its stagger (so the stagger is Dur - ExsShow);
-    ///   impact: Pos = the caster, Pos2 = (-2, caster's id), Radius = enemies that landed (the burst, the shake and the hit-pause).
+    /// Host: the hold lives on the enemy (`ReelBy`, `ReelT`, `ReelFrom`, ...), ticked by TickReels from TickHemomancers. Every screen works out the same way
+    /// where each one hangs (ExsAt) from FxKind.Exsanguinate (Game/ExsanguinateLook.cs):
+    ///   cast: Pos = the caster, Pos2 = (-1, caster's id), Radius = the reach, Dur = ExsShow;
+    ///   limb, one per enemy seized: Pos = where it stood, Pos2 = (its id, caster's id), Radius = its place round you (ExsPlace), 0 if it can't be lifted, Dur = ExsShow.
     public partial class Game
     {
         /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
         static AbilityDef ExsanguinateDef() => new AbilityDef
         {
             Id = AbilityId.Exsanguinate, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2,
-            Name = "Exsanguinate", Cooldown = 8f, HealthCost = 0.1f, Desc = "Yank every nearby enemy in, stunned, and drain them.",
+            Name = "Exsanguinate", Cooldown = 8f, HealthCost = 0.1f, Desc = "String up every nearby enemy over your head, wring them out into you, then slam them down round you.",
             Capstone = "Also slows the enemies it drains by 50% for 2 s.",
             Bot = b => b.HaveTarget && b.TargetD < 220f && b.Me.Hp > b.Me.MaxHp * 0.35f,
         };
@@ -32,96 +32,170 @@ namespace Arena
             Apply = s => { s.DrainRadiusMult += 0.3f; s.DrainMult += 0.5f; } };
 
         const float DrainRadius = 220f, DrainAmount = 20f;
-        // The show, in seconds from the cast (before each enemy's stagger, up to ExsStagger for one at the edge of the reach).
-        public const float ExsHook = 0.34f, ExsBraid = 0.46f, ExsYank = 0.62f, ExsLand = 0.88f, ExsFade = 1.25f, ExsShow = 1.6f;
-        public const float ExsWhipStart = 0.12f, ExsStagger = 0.06f, ExsCastFx = 0.6f;
-        const float ReelHold = 0.25f;  // the stun each tick tops up while it's reeled
+        // Seconds from the cast: the limbs burst out, heave, have everyone up, wring them out, drop them, slam them down; and the last of the blood is gone.
+        public const float ExsOut = 0.3f, ExsHeave = 0.48f, ExsUp = 0.78f, ExsDrain = 0.9f, ExsDrop = 1.2f, ExsLand = 1.29f, ExsShow = 2f;
+        public const float ExsDown = 0.45f;  // s they lie there stunned after the slam
+        public const float ExsHigh = 112f;   // px off the floor they hang, by the ankles
+        const float ExsHangNear = 80f, ExsHangPast = 42f;  // px from you they hang: at least, and past where they come down
+        const float ReelHold = 0.25f;  // the stun each tick tops up while it's held
 
-        /// How far along its yank an enemy is, 0 to 1, `el` seconds after its own start (an ease-in: slow, then hard).
-        public static float ExsPull(float el)
+        /// An enemy's place round the caster, in one number: how far off it comes down (whole px), and which way (the rest: a share of a turn).
+        static float ExsPlace(float far, float angle)
         {
-            float k = Math.Max(0f, Math.Min(1f, (el - ExsYank) / (ExsLand - ExsYank)));
-            return k * k * k * k;
+            float turn = angle / MathX.Tau;
+            return (float)Math.Ceiling(far) + Math.Min(0.998f, turn - (float)Math.Floor(turn));
         }
 
-        /// Where a reeled enemy ends up: touching the caster, on the side it came from.
-        V2 ReelEnd(Player p, Enemy e)
+        /// Which way a place (ExsPlace) is from the caster.
+        public static V2 ExsWay(float place) => V2.FromAngle((place - (float)Math.Floor(place)) * MathX.Tau);
+
+        /// Where an enemy of radius `r` seized at `from` is, `t` s from the cast, its caster at `you`; `z`: how high.
+        public V2 ExsAt(V2 you, V2 from, float r, float place, float t, out float z)
         {
-            V2 away = (e.ReelFrom - p.Pos).Normalized();
-            if (away.IsZero)
-                away = V2.FromAngle(p.Aim);
-            return ClampToArena(p.Pos + away * (e.Radius + p.Def.BodyR + 5f), e.Radius);
+            z = 0f;
+            if (t <= ExsHeave)
+                return from;
+            V2 way = ExsWay(place);
+            float far = (float)Math.Floor(place);
+            V2 hang = ClampToArena(you + way * Math.Max(ExsHangNear, far + ExsHangPast), r);
+            if (t < ExsDrop)
+            {
+                float u = Math.Min(1f, (t - ExsHeave) / (ExsUp - ExsHeave));
+                z = ExsHigh * (1f - (1f - u) * (1f - u)) + 34f * (float)Math.Sin(Math.PI * u);
+                return V2.Lerp(from, hang, u * u * (3f - 2f * u));
+            }
+            float fall = Math.Min(1f, (t - ExsDrop) / (ExsLand - ExsDrop));
+            z = ExsHigh * (1f - fall * fall);
+            V2 down = ClampToArena(you + way * far, r);
+            return V2.Lerp(hang, LayoutOn ? PushOutOfSolids(down, r * 0.8f) : down, fall);
         }
+
+        readonly List<Enemy> exsUp = new List<Enemy>();  // (scratch)
+        readonly List<Player> exsSlams = new List<Player>(), exsWrings = new List<Player>();
 
         void CastExsanguinate(Player p, bool cap, Rgba blood)
         {
             var s = p.Stats;
             float r = DrainRadius * s.DrainRadiusMult, drain = DrainAmount * s.DrainMult;
+            exsUp.Clear();
             foreach (var e in Enemies.Values)
             {
-                float d = e.Pos.DistanceTo(p.Pos);
-                if (!Targetable(e) || d > r + e.Radius)
+                if (!Targetable(e) || e.ReelBy != 0 || e.Pos.DistanceTo(p.Pos) > r + e.Radius)
                     continue;
-                bool heavy = Heavy(e);
-                float stagger = ExsStagger * Math.Min(1f, d / Math.Max(1f, r));
+                bool lifts = Skewerable(e);
                 e.ReelBy = p.Id;
-                e.ReelT = -stagger;
+                e.ReelT = 0f;
                 e.ReelFrom = e.Pos;
                 e.ReelHeal = drain;
                 e.ReelDmg = drain * s.DmgMult;
                 e.ReelCap = cap;
-                if (!heavy)
+                e.ReelDrained = false;
+                e.ReelPlace = 0f;
+                if (!Heavy(e))
                     e.GraspT = Math.Max(e.GraspT, ReelHold);
-                BroadcastFx(FxKind.Exsanguinate, e.Pos, new V2(e.Id, p.Id), blood.WithAlpha(heavy ? 1f : 0.5f), e.Radius, ExsShow + stagger, Sfx.None);
+                if (lifts)
+                    exsUp.Add(e);
+                else
+                    BroadcastFx(FxKind.Exsanguinate, e.Pos, new V2(e.Id, p.Id), blood, 0f, ExsShow, Sfx.None);
             }
-            BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-1f, p.Id), blood, r, ExsCastFx, Sfx.ExsanguinateLash);  // the whips crack out
+            ExsPlaces(p);
+            foreach (var e in exsUp)
+                BroadcastFx(FxKind.Exsanguinate, e.Pos, new V2(e.Id, p.Id), blood, e.ReelPlace, ExsShow, Sfx.None);
+            BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-1f, p.Id), blood, r, ExsShow, Sfx.ExsanguinateLash);  // the limbs burst out
         }
 
-        readonly Dictionary<int, int> reelLanded = new Dictionary<int, int>();
+        /// Everyone it lifts gets a place round `p`: evenly spread, as near as can be to the side each is on, touching `p` unless they're too many for that.
+        void ExsPlaces(Player p)
+        {
+            int n = exsUp.Count;
+            if (n == 0)
+                return;
+            Func<Enemy, float> side = e => e.Pos.DistanceTo(p.Pos) < 1f ? p.Aim : (e.Pos - p.Pos).Angle;
+            float first = side(exsUp[0]), round = 0f, off = 0f;
+            exsUp.Sort((a, b) =>
+            {
+                int by = MathX.WrapPi(side(a) - first).CompareTo(MathX.WrapPi(side(b) - first));
+                return by != 0 ? by : a.Id.CompareTo(b.Id);
+            });
+            float from = side(exsUp[0]);
+            for (int i = 0; i < n; i++)
+            {
+                round += 2f * exsUp[i].Radius + 4f;
+                off += MathX.WrapPi(side(exsUp[i]) - from - i * MathX.Tau / n) / n;
+            }
+            for (int i = 0; i < n; i++)
+                exsUp[i].ReelPlace = ExsPlace(Math.Max(exsUp[i].Radius + p.Def.BodyR + 5f, round / MathX.Tau), from + off + i * MathX.Tau / n);
+        }
 
-        /// Host, every tick: hold reeled enemies, yank them in, and drain them when they land.
+        /// Host, every tick: carry whoever is held, drain them as they're wrung out, and slam them down.
         void TickReels(float dt)
         {
-            reelLanded.Clear();
+            exsWrings.Clear();
+            exsSlams.Clear();
             foreach (var e in Enemies.Values)
             {
                 if (e.ReelBy == 0)
                     continue;
                 Player p;
-                if (e.Hp <= 0f || !Players.TryGetValue(e.ReelBy, out p) || p.Downed)
+                bool lifts = e.ReelPlace > 0f, there = Players.TryGetValue(e.ReelBy, out p) && !p.Downed;
+                if (e.Hp <= 0f || !there)
                 {
-                    e.ReelBy = 0;  // it died on the way, or you went down: the tendril lets go
+                    if (e.Hp > 0f && lifts)
+                        ExsDropped(e);
+                    e.ReelBy = 0;  // it died up there, or you went down: the limb lets go
                     continue;
                 }
                 e.ReelT += dt;
-                bool heavy = Heavy(e);
-                if (!heavy)
-                {
+                if (!Heavy(e))
                     e.GraspT = Math.Max(e.GraspT, ReelHold);
-                    float k = ExsPull(e.ReelT);
-                    if (k > 0f)
-                        e.Pos = V2.Lerp(e.ReelFrom, ReelEnd(p, e), k);
+                if (e.ReelT >= ExsDrain && !e.ReelDrained)
+                {
+                    e.ReelDrained = true;
+                    e.AirT = 0f;  // (the drain itself has no +25%)
+                    HurtEnemy(e, e.ReelDmg, p.Id);
+                    Heal(p, e.ReelHeal, p);
+                    if (e.ReelCap && !e.Def.IsBoss)
+                        Slow(e, 2f, 0.5f);
+                    if (!exsWrings.Contains(p))
+                        exsWrings.Add(p);
+                }
+                if (e.Hp <= 0f)
+                {
+                    e.ReelBy = 0;
+                    continue;
+                }
+                if (lifts)
+                {
+                    float z;
+                    e.Pos = ExsAt(p.Pos, e.ReelFrom, e.Radius, e.ReelPlace, e.ReelT, out z);
+                    LeechHolds(e, z);  // (LeechTendrils.cs)
                 }
                 if (e.ReelT < ExsLand)
                     continue;
                 e.ReelBy = 0;
-                RockBack(e, AwayFrom(p.Pos, e.Pos, V2.Zero) * RockHaul);  // (too heavy to reel in: it tears loose)
-                HurtEnemy(e, e.ReelDmg, p.Id);
-                Heal(p, e.ReelHeal, p);
-                if (e.ReelCap && !e.Def.IsBoss)
-                {
-                    Slow(e, 2f, 0.5f);
-                }
-                int n;
-                reelLanded.TryGetValue(p.Id, out n);
-                reelLanded[p.Id] = n + 1;
+                if (lifts)
+                    e.GraspT = Math.Max(e.GraspT, ExsDown);
+                RockBack(e, AwayFrom(p.Pos, e.Pos, V2.Zero) * RockHaul);  // (only the ones too heavy to lift: the limb tears loose)
+                if (!exsSlams.Contains(p))
+                    exsSlams.Add(p);
             }
-            foreach (var kv in reelLanded)
-            {
-                Player p;
-                if (Players.TryGetValue(kv.Key, out p))
-                    BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-2f, p.Id), new Rgba(0.85f, 0.12f, 0.2f), kv.Value, 0.5f, Sfx.ExsanguinateDrain);
-            }
+            foreach (var p in exsWrings)
+                BroadcastSound(Sfx.ExsanguinateDrain);
+            foreach (var p in exsSlams)
+                BroadcastSound(Sfx.ExsanguinateSlam);
+        }
+
+        /// Let go half way: it falls from where it is.
+        void ExsDropped(Enemy e)
+        {
+            if (!Airborne(e))
+                return;
+            float z;
+            ExsAt(e.Pos, e.ReelFrom, e.Radius, e.ReelPlace, e.ReelT, out z);
+            e.AirT = e.AirMax = 0.2f;
+            e.AirFrom = z;
+            if (LayoutOn)
+                e.Pos = PushOutOfSolids(e.Pos, e.Radius * 0.8f);
         }
     }
 }

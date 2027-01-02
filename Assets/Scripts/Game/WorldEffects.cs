@@ -194,7 +194,7 @@ namespace Arena
             d[(int)FxKind.TitheSnap] = (fx, f, t) => { if (!MsThings) DrawTitheSnapFx(fx, f); };  // VeinTitheLook.cs (this and the two below in the 3D view: OpenHeartMoves.cs)
             d[(int)FxKind.TitheCrush] = (fx, f, t) => { if (!MsThings) DrawTitheBurstFx(fx); };
             d[(int)FxKind.TitheBurst] = (fx, f, t) => { if (!MsThings) DrawTitheBurstFx(fx); };
-            d[(int)FxKind.Exsanguinate] = (fx, f, t) => DrawExsanguinateFx(fx, t);  // ExsanguinateLook.cs
+            d[(int)FxKind.Exsanguinate] = (fx, f, t) => { };  // over the arena: DrawExsanguinate (ExsanguinateLook.cs)
             d[(int)FxKind.RainRelease] = (fx, f, t) => DrawRainReleaseFx(fx, f);  // SanguineRainLook.cs
             d[(int)FxKind.HarvestThrow] = (fx, f, t) => DrawHarvestThrowFx(fx);  // CrimsonHarvestLook.cs
             d[(int)FxKind.ThugSlam] = (fx, f, t) => { };  // TbDraw (Views/Models/ThugMoves.cs)

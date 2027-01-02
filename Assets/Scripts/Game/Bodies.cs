@@ -203,7 +203,7 @@ namespace Arena
             }
         }
 
-        /// After MsBegin, for an enemy's figure: tipped by the last blow, or thrown by the one that killed it.
+        /// After MsBegin, for an enemy's figure: tipped by the last blow, strung up by Exsanguinate, or thrown by the one that killed it.
         void EnemyLean(Enemy e)
         {
             if (thrownOn)
@@ -215,6 +215,8 @@ namespace Arena
                 M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k * flat, w.Y * k * flat, c * wide));
                 return;
             }
+            if (ExsLean(e))
+                return;  // (strung up: ExsanguinateLook.cs)
             if (FxCalm || PwLone || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f && s.Rock.LengthSq < 1e-5f)
                 return;
             if (s.Rock.LengthSq >= 1e-5f)

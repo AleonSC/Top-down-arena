@@ -1,190 +1,339 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// Exsanguinate's Barbed Lash (Core/Exsanguinate.cs), from Docs/Mockups/exsanguinate-rework.html take B. Drawn from the age of each
-    /// FxKind.Exsanguinate:
-    ///   the cast (Pos2.X = -1): ten whips crack out of the Hemomancer to the edge of the reach and back, a ring races out to it;
-    ///   a tendril (Pos2.X = the enemy's id): your barbed whip with a bone hook reaches 80% of the way to the enemy; on the hook its
-    ///     own veins tear out toward you with a spray of blood; they braid together and a knot pulses where they meet; the yank drags
-    ///     the knot in toward you as the enemy comes (its position is replicated), blood running down the strand into you; then it
-    ///     fades. A heavy enemy's tendril just goes taut and trembles. It is drawn between where the Hemomancer and enemy are now;
-    ///   the impact (Pos2.X = -2): a burst ring and drops thrown off the Hemomancer (Juice.cs adds the shake and hit-pause).
-    /// With Visual effects off: the strands and knots only, no glow, spray or drops.
+    /// Exsanguinate, the Gallows (rules and times: Core/Abilities/Hemomancer/Exsanguinate.cs; what was picked: Docs/ExsanguinateRework.md), from the age of
+    /// each FxKind.Exsanguinate:
+    ///   - The body's move is HemoClips.cs's (HmMove.Exsanguinate), begun as the cast's name comes up (HmCasts).
+    ///   - ExsTick, once a frame: whoever is held is put where the host has worked out that they hang (Game.ExsAt), how high (ExsHolds, for LiftOf) and which
+    ///     way up (ExsLean, for EnemyLean); and how your own blows feel.
+    ///   - DrawExsanguinate: limbs of blood out of the caster's back (the Leech Tendrils' LtTube), wound round their ankles; what is wrung out of them runs
+    ///     down onto the caster; the slam, and the limbs coming apart. What can't be lifted is held round its chest and squeezed.
+    /// With Visual effects off: the limbs and plain rings. The view from above (retired) gets lines.
     public partial class ArenaApp
     {
-        static readonly Rgba ExOutline = new Rgba(0.24f, 0.01f, 0.04f), ExBlood = new Rgba(0.69f, 0.07f, 0.16f);
-        static readonly Rgba ExLight = new Rgba(1f, 0.48f, 0.53f), ExBone = new Rgba(0.95f, 0.89f, 0.89f);
+        const float ExsGrabBy = 0.13f, ExsApart = 1.52f, ExsRise = 0.25f;  // s: the farthest is seized this long after they burst out; the limbs have come apart; on its feet again from this long after the slam
+        const int ExsLimbs = 6, ExsCrowd = 12;  // limbs out of its back, at least; with more than so many, each is drawn plainer
 
-        static float ExOutC(float x) { x = Mathf.Clamp01(x); return 1f - (1f - x) * (1f - x) * (1f - x); }
-        static float ExOutBack(float x) { x = Mathf.Clamp01(x); const float c = 1.9f; return 1f + (c + 1f) * Mathf.Pow(x - 1f, 3f) + c * Mathf.Pow(x - 1f, 2f); }
+        struct ExsTip { public V2 Way; public float Z, Turn; }  // (tipped toward Way, radians: pi is upside down)
 
-        struct ExStrand
+        /// One limb, or (Cast) the whole of it.
+        sealed class ExsSeen
         {
-            public V2 A, B, N;
-            public float Len, Amp, Wave, Ph, Side, Twist;
+            public Effect Fx;
+            public Player P;
+            public int Id;
+            public bool Cast, Live, There, Landed;
+            public int Beat;
+            public float R = 14f, Cut = -1f, Lost = -1f;  // its size; when the caster went down, and when whoever it held was gone
+            public V2 At, Spot;  // where that is now; where it was slammed down
+            public ExsTip Tip;
+            public bool Lifts => Fx.Radius > 0f;
+            public float T => Fx.T;
+            public float Hit => Game.ExsOut + ExsGrabBy * Mathf.Min(1f, Fx.Pos.DistanceTo(Began) / 220f);
+            public V2 Began;  // the caster as it began
+        }
+        readonly List<ExsSeen> exsSeen = new List<ExsSeen>();
+        readonly Dictionary<int, ExsTip> exsHeld = new Dictionary<int, ExsTip>();
+
+        /// How high a limb has it.
+        bool ExsHolds(Enemy e, out float z)
+        {
+            bool held = exsHeld.TryGetValue(e.Id, out var s);
+            z = s.Z;
+            return held;
         }
 
-        /// A point `u` of the way along a writhing strand.
-        V2 ExAt(ExStrand s, float u, float t)
+        /// EnemyLean: on its side, or upside down.
+        bool ExsLean(Enemy e)
         {
-            float env = Mathf.Sin(Mathf.PI * u) * Mathf.Min(1f, s.Len / 90f);
-            float off = s.Amp * env * (0.7f * Mathf.Sin(u * 9f + s.Ph + t * s.Wave) + 0.3f * Mathf.Sin(u * 21f - s.Ph * 1.7f + t * s.Wave * 1.6f)) * s.Side;
-            if (s.Twist > 0f)
-                off += s.Twist * Mathf.Sin(u * 38f + t * 10f);
-            return V2.Lerp(s.A, s.B, u) + s.N * off;
+            if (!exsHeld.TryGetValue(e.Id, out var s) || Mathf.Abs(s.Turn) < 0.01f)
+                return false;
+            float c = Mathf.Cos(s.Turn), k = Mathf.Sin(s.Turn);
+            V2 w = s.Way;
+            Vector3 along = new Vector3(w.X * c, w.Y * c, -k), across = new Vector3(-w.Y, w.X, 0f);
+            M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k, w.Y * k, c));
+            return true;
         }
 
-        /// The strand from u0 to u1, its width going w0 to w1: a dark rim, the blood, a light line along it.
-        void ExRibbon(ExStrand s, float u0, float u1, float w0, float w1, float a, float t)
+        /// Once a frame, before the bodies.
+        void ExsTick()
         {
-            if (u1 - u0 < 0.002f)
-                return;
-            int n = Mathf.Max(4, (int)(26f * (u1 - u0)));
-            V2 prev = ExAt(s, u0, t);
-            for (int j = 1; j <= n; j++)
+            exsHeld.Clear();
+            foreach (var s in exsSeen)
+                s.Live = false;
+            foreach (var fx in FxOf(FxKind.Exsanguinate))
             {
-                float k = j / (float)n;
-                V2 pt = ExAt(s, Mathf.Lerp(u0, u1, k), t);
-                float w = Mathf.Lerp(w0, w1, k);
-                Line(prev, pt, w + 2.5f, ExOutline.WithAlpha(a));
-                Line(prev, pt, w, ExBlood.WithAlpha(a));
-                Line(prev + new V2(0f, -w * 0.22f), pt + new V2(0f, -w * 0.22f), Mathf.Max(0.8f, w * 0.18f), ExLight.WithAlpha(0.7f * a));
-                prev = pt;
+                if (fx.T >= fx.Dur || !game.Players.TryGetValue((int)fx.Pos2.Y, out var p))
+                    continue;
+                ExsSeen run = null;
+                foreach (var s in exsSeen)
+                    if (s.Fx == fx)
+                        run = s;
+                if (run == null)
+                    exsSeen.Add(run = new ExsSeen { Fx = fx, Id = (int)fx.Pos2.X, Cast = fx.Pos2.X < 0f, At = fx.Pos, Began = p.Disp });
+                run.P = p;
+                run.Live = true;
+                if (run.Cut < 0f && p.Downed && fx.T < Game.ExsLand)
+                    run.Cut = fx.T;
             }
+            exsSeen.RemoveAll(s => !s.Live);
+            foreach (var s in exsSeen)
+                if (s.Cast)
+                    ExsFeel(s);
+                else
+                    ExsCarry(s);
         }
 
-        /// Barbs along your whip, swept back toward you.
-        void ExBarbs(ExStrand s, float u1, float a, float t)
+        /// Whoever this limb has hold of: where, how high, which way up.
+        void ExsCarry(ExsSeen s)
         {
-            SetColor(ExOutline.WithAlpha(a));
-            for (float u = 0.06f; u < u1 - 0.04f; u += 0.09f)
+            float t = s.T;
+            s.There = game.Enemies.TryGetValue(s.Id, out var e) && e.Hp > 0f;
+            if (!s.There)
             {
-                V2 p = ExAt(s, u, t), q = ExAt(s, u + 0.02f, t), d = (q - p).Normalized(), n = d.Orthogonal();
-                Tri(p + n * 2f, p + n * 7f - d * 5f, p - d);
-                Tri(p - n * 2f, p - n * 7f - d * 5f, p - d);
-            }
-        }
-
-        /// The bone hook on the whip's tip, before it catches.
-        void ExHook(ExStrand s, float u, float a, float t)
-        {
-            V2 p = ExAt(s, u, t), d = (p - ExAt(s, Mathf.Max(0f, u - 0.03f), t)).Normalized(), n = d.Orthogonal();
-            SetColor(ExBone.WithAlpha(a));
-            Tri(p - d * 3f, p + d * 4f + n * 9f, p + n * 2f);
-            Tri(p - d * 3f, p + d * 4f - n * 9f, p - n * 2f);
-            Circle(p, 2.5f, ExOutline.WithAlpha(a), 8);
-        }
-
-        /// WorldEffects.cs: FxKind.Exsanguinate.
-        void DrawExsanguinateFx(Effect fx, float t)
-        {
-            int kind = (int)fx.Pos2.X;
-            Player caster;
-            game.Players.TryGetValue((int)fx.Pos2.Y, out caster);
-            V2 from = caster != null ? caster.Disp : fx.Pos;
-            if (kind == -1)
-                ExCast(fx, from, t);
-            else if (kind == -2)
-                ExImpact(fx, from);
-            else if (caster != null && game.Enemies.TryGetValue(kind, out var e) && e.Hp > 0f)
-                ExTendril(fx, caster, e, t);
-        }
-
-        void ExCast(Effect fx, V2 from, float t)
-        {
-            float age = fx.T, reach = fx.Radius;
-            float rk = Mathf.Clamp01(age / 0.22f);
-            Arc(from, Mathf.Max(4f, Mathf.Lerp(10f, reach, ExOutC(rk))), 5f * (1f - 0.6f * rk), ExLight.WithAlpha(1f - rk), 48);
-            float k = Mathf.Clamp01((age - 0.08f) / 0.3f);
-            if (k <= 0f || k >= 1f)
+                if (s.Lost < 0f)
+                    s.Lost = t;
                 return;
-            float outK = k < 0.5f ? ExOutC(k * 2f) : 1f - Mathf.Pow((k - 0.5f) * 2f, 3f);
-            for (int i = 0; i < 10; i++)
-            {
-                float an = i / 10f * MathX.Tau + CavHash(i + (int)fx.Pos.X) * 0.3f;
-                V2 dir = V2.FromAngle(an);
-                var s = new ExStrand { A = from + dir * 14f, B = from + dir * reach, N = dir.Orthogonal(), Len = reach, Amp = 16f, Wave = 22f, Ph = i * 1.7f, Side = 1f };
-                ExRibbon(s, 0f, outK, 5f, 1f, 0.75f, t);
-                if (outK > 0.85f && fxOn)
-                    Arc(ExAt(s, outK, t), 6f, 1.5f, ExLight.WithAlpha(0.6f), 12);  // the crack at the tip
             }
-        }
-
-        void ExImpact(Effect fx, V2 from)
-        {
-            float f = Mathf.Clamp01(fx.T / 0.4f);
-            Arc(from, Mathf.Lerp(16f, 64f, ExOutC(f)), 5f * (1f - 0.6f * f), ExLight.WithAlpha(1f - f), 32);
-            if (!fxOn)
-                return;
-            GlowDisc(from, 40f * (1f - f * 0.5f), ExLight, 0.5f * (1f - f));
-            for (int i = 0; i < 14; i++)
+            s.R = e.Radius;
+            if (s.Cut >= 0f)
             {
-                V2 d = V2.FromAngle(CavHash(i * 7 + (int)fx.Pos.X) * MathX.Tau);
-                GlowDisc(from + d * (18f + 60f * Mathf.Sqrt(f) * (0.4f + CavHash(i + 3))), 3f, ExBlood, 0.9f * (1f - f));
+                s.At = e.Disp;
+                s.Tip = new ExsTip { Z = LiftOf(e) };
+                return;
             }
-        }
-
-        void ExTendril(Effect fx, Player caster, Enemy e, float t)
-        {
-            float stagger = Mathf.Max(0f, fx.Dur - Game.ExsShow), a = fx.T - stagger;
-            if (a < Game.ExsWhipStart)
-                return;
-            bool heavy = fx.Color.A > 0.75f;
-            float pull = heavy ? 0f : Game.ExsPull(a);
-            bool joined = a >= Game.ExsBraid;
-            float gp = joined ? 1f : Mathf.Min(1.06f, ExOutBack((a - Game.ExsWhipStart) / (Game.ExsHook - Game.ExsWhipStart)));
-            float ge = joined ? 1f : ExOutC((a - Game.ExsHook) / (Game.ExsBraid - Game.ExsHook));
-            float fade = Mathf.Clamp01((a - Game.ExsFade) / (Game.ExsShow - Game.ExsFade)), al = 1f - fade, ws = 1f - 0.7f * fade;
-            if (al <= 0.01f)
-                return;
-            float m = Mathf.Lerp(0.8f, 0.45f, pull);
-            V2 to = e.Disp, d = to - caster.Disp;
-            float len = Mathf.Max(1f, d.Length);
-            V2 dir = d / len;
-            var s = new ExStrand
+            V2 o = (s.Fx.Pos - s.Began).Normalized();
+            if (o.IsZero)
+                o = V2.FromAngle(s.P.Aim);
+            float calm = FxCalm ? 0f : 1f, hit = s.Hit;
+            if (!s.Lifts)
             {
-                A = caster.Disp + dir * (caster.Def.BodyR * 0.8f), B = to - dir * Mathf.Max(0f, e.Radius - 2f), N = dir.Orthogonal(),
-                Ph = CavHash(e.Id) * 6.28f, Side = e.Id % 2 == 0 ? -1f : 1f,
-                Amp = joined ? Mathf.Lerp(9f, 2f, Mathf.Clamp01((a - Game.ExsBraid) / 0.3f)) : 26f,
-                Wave = joined ? 6f : 16f,
-                Twist = joined ? 5f * (1f - Mathf.Clamp01((a - 1f) / 0.3f)) : 0f,
-            };
-            s.Len = (s.B - s.A).Length;
-            if (heavy && joined)
-            {
-                s.Amp = 1.2f;  // too heavy to move: taut and trembling
-                s.A += s.N * Mathf.Sin(t * 70f) * 0.8f;
+                float k = OrbSoft(t, hit, Game.ExsHeave + 0.08f) * (1f - OrbSoft(t, Game.ExsDrop, Game.ExsDrop + 0.15f));
+                s.At = e.Disp;
+                s.Tip = new ExsTip();
+                if (k > 0f && !e.Def.IsBoss)  // pulled off its balance
+                    exsHeld[e.Id] = s.Tip = new ExsTip { Way = (s.P.Disp - e.Disp).Normalized(), Z = LiftOf(e), Turn = k * (0.3f + 0.03f * calm * Mathf.Sin(t * 55f)) };
+                return;
             }
-            if (ge > 0f)  // its own veins, torn out toward you
-                ExRibbon(s, joined ? m - 0.12f : 1f - ge * (1f - m), 1f, joined ? 3.5f * ws : 1.2f, 5.5f * ws * (heavy ? 1.3f : 1f), al, t);
-            float tip = joined ? m + 0.1f : Mathf.Min(1f, gp * m);
-            ExRibbon(s, 0f, tip, 8f * ws, joined ? 3.5f * ws : 1.3f, al, t);  // your whip
-            ExBarbs(s, tip, al, t);
-            if (!joined)
-                ExHook(s, tip, al, t);
-            if (fxOn && a >= Game.ExsHook && a < Game.ExsHook + 0.3f)  // the veins rip out: a spray toward you
+            float up = Game.ExsLand + Game.ExsDown;
+            if (t < hit || t >= up)
             {
-                float sf = (a - Game.ExsHook) / 0.3f;
-                for (int i = 0; i < 7; i++)
+                s.At = e.Disp;
+                s.Tip = new ExsTip { Z = LiftOf(e) };
+                return;
+            }
+            V2 way = Game.ExsWay(s.Fx.Radius);
+            var tip = new ExsTip { Way = t < Game.ExsHeave + 0.15f ? o : way };
+            if (t < Game.ExsLand)
+            {
+                float over = Mathf.Lerp(0.35f * OrbSoft(t, hit, hit + 0.08f), MathX.Pi, OrbSoft(t, Game.ExsHeave, Game.ExsUp)), hung = OrbSoft(t, Game.ExsUp, Game.ExsUp + 0.1f) * (1f - OrbLin(t, Game.ExsDrop, Game.ExsLand));
+                s.At = game.ExsAt(s.P.Disp, t <= Game.ExsHeave ? e.Disp : s.Fx.Pos, e.Radius, s.Fx.Radius, t, out tip.Z);
+                tip.Turn = Mathf.Lerp(over, 1.5f, OrbSoft(t, Game.ExsDrop, Game.ExsLand)) + 0.2f * calm * hung * Mathf.Sin(t * 15f + s.Id);
+                s.Spot = s.At;
+                e.Disp = s.At;
+            }
+            else  // it bounces, lies there, and gets up
+            {
+                if (!s.Landed)
                 {
-                    float an = Mathf.Atan2(-dir.Y, -dir.X) + (CavHash(i + e.Id * 11) - 0.5f) * 1.6f;
-                    GlowDisc(to + V2.FromAngle(an) * (e.Radius + 40f * Mathf.Sqrt(sf) * (0.4f + CavHash(i + 5))), 2.6f, ExBlood, 0.95f * (1f - sf));
+                    s.Landed = true;
+                    s.Spot = game.ExsAt(s.P.Disp, s.Fx.Pos, e.Radius, s.Fx.Radius, Game.ExsLand, out _);
                 }
+                float a = t - Game.ExsLand;
+                if (a < 0.15f && e.KnockLeft.IsZero)
+                    e.Disp = s.Spot;  // (till the host's word on where it lies is in)
+                s.At = e.Disp;
+                tip.Z = Mathf.Max(Game.AirHeight(e), 15f * Mathf.Sin(MathX.Pi * OrbLin(a, 0f, 0.24f)));
+                tip.Turn = 1.5f * (1f - OrbSoft(a, ExsRise, Game.ExsDown));
             }
-            if (!joined)
-                return;
-            V2 j = ExAt(s, m, t);  // the knot where they braided
-            float kp = 1f + 0.25f * Mathf.Sin(t * 14f + s.Ph);
-            Circle(j, (5.2f * kp + 1.5f) * ws, ExOutline.WithAlpha(al), 14);
-            Circle(j, 5.2f * kp * ws, ExBlood.WithAlpha(al), 14);
-            Circle(j + new V2(-1.3f, -1.3f), 1.8f * ws, ExLight.WithAlpha(al), 8);
-            if (!fxOn)
-                return;
-            for (int k = 0; k < 5; k++)  // blood running down the strand into you
+            exsHeld[e.Id] = s.Tip = tip;
+        }
+
+        /// How many limbs of `cast` have hold of somebody.
+        int ExsCaught(ExsSeen cast)
+        {
+            int n = 0;
+            foreach (var s in exsSeen)
+                if (!s.Cast && ExsOf(cast, s))
+                    n++;
+            return n;
+        }
+
+        static bool ExsOf(ExsSeen cast, ExsSeen limb) => limb.P == cast.P && Mathf.Abs(limb.T - cast.T) < 0.03f;
+
+        static readonly float[] ExsBeats = { Game.ExsOut, Game.ExsHeave, Game.ExsDrain, Game.ExsLand }, ExsBeatHold = { 0f, 0.04f, 0f, 0.09f }, ExsBeatPx = { 4f, 5f, 3f, 14f };
+
+        /// Each blow as it lands: the picture held and shaken for your own; bodies and props knocked about by any slam.
+        void ExsFeel(ExsSeen s)
+        {
+            while (s.Beat < ExsBeats.Length && s.T >= ExsBeats[s.Beat])
             {
-                float u = 1f - MathX.Fmod(t * 2.2f + k / 5f + s.Ph, 1f);
-                GlowDisc(ExAt(s, u, t), 2.6f * ws, ExLight, 0.9f * al);
+                int b = s.Beat++;
+                if (s.Cut >= 0f || s.T - ExsBeats[b] > 0.2f || b > 0 && ExsCaught(s) == 0)
+                    continue;
+                bool slam = b == ExsBeats.Length - 1;
+                if (slam && In3D)
+                    blasts.Add(new BlastSeen { At = s.P.Disp, R = 112f, T = juiceClock });  // BodyBlows.cs
+                if (s.P.Id == game.MyId)
+                    OrbBlow(ExsBeatHold[b], ExsBeatPx[b]);  // ClipFeel.cs
+                else if (slam && trauma < 0.3f && game.Me != null && game.Me.Pos.CloserThan(s.P.Disp, 500f))
+                    Shake(0.08f);
+            }
+        }
+
+        // --- Drawn ---------------------------------------------------------------------------------------------------------------
+
+        /// DrawArenaOver.
+        void DrawExsanguinate()
+        {
+            foreach (var s in exsSeen)
+                if (s.Cast && s.P.VanishT <= 0f)
+                    if (Ef3D)
+                        ExsGallows(s);
+                    else
+                        ExsFlat(s);
+        }
+
+        /// The view from above: lines to whoever is held, and rings.
+        void ExsFlat(ExsSeen c)
+        {
+            float t = c.T;
+            V2 you = c.P.Disp;
+            if (t > Game.ExsOut && t < Game.ExsLand && c.Cut < 0f)
+                foreach (var s in exsSeen)
+                    if (!s.Cast && ExsOf(c, s) && s.There)
+                        Line(you, V2.Lerp(you, s.At - new V2(0f, s.Tip.Z), OrbEase(t, Game.ExsOut, s.Hit)), 5f, LtWet);
+            if (t < 0.4f)
+                Arc(you, Mathf.Max(4f, c.Fx.Radius * OrbEase(t, 0f, 0.4f)), 4f, LtHot.WithAlpha(1f - t / 0.4f), 48);
+            float a = t - Game.ExsLand;
+            if (a > 0f && a < 0.4f && c.Cut < 0f && ExsCaught(c) > 0)
+                Arc(you, 100f * OrbEase(a, 0f, 0.3f), 5f, LtHot.WithAlpha(1f - a / 0.4f), 48);
+        }
+
+        void ExsGallows(ExsSeen c)
+        {
+            float t = c.T;
+            V2 you = c.P.Disp, ahead = V2.FromAngle(c.P.Aim);
+            Vector3 back = Orb3(you - ahead * 7f, 30f + HeroAloft(c.P));
+            int n = ExsCaught(c);
+            bool cut = c.Cut >= 0f;
+            float apart = cut ? OrbLin(t, c.Cut, c.Cut + 0.25f) : n == 0 ? OrbSoft(t, 0.62f, 0.9f) : OrbSoft(t, Game.ExsLand, ExsApart);
+            float wring = cut || n == 0 ? 0f : OrbSoft(t, 0.84f, 0.92f) * (1f - OrbLin(t, 1.1f, Game.ExsDrop)), pool = cut || n == 0 ? 0f : OrbEase(t, 0.84f, 1.15f);
+            if (pool > 0f)
+                LtPuddle(you, 88f * pool * (1f - 0.4f * OrbSoft(t, 1.3f, 1.8f)), t, 1f - OrbSoft(t, 1.5f, 1.95f), 3);
+            if (fxOn && !cut)
+            {
+                if (t > 0.08f && t < Game.ExsOut)
+                    LtGlow(you, 54f, LtHot.WithAlpha(0.5f * OrbLin(t, 0.08f, 0.28f)));
+                if (t > Game.ExsOut)
+                    LtPop(back + new Vector3(0f, 0f, 8f), 34f, t - Game.ExsOut, 2);
+                if (wring > 0f)
+                    LtGlow(you, 80f, LtHot.WithAlpha(0.45f * wring));
+            }
+            if (t > Game.ExsOut && apart < 1f && !c.P.Downed)
+            {
+                int i = 0;
+                foreach (var s in exsSeen)
+                    if (!s.Cast && ExsOf(c, s))
+                        ExsLimb(s, back, i++, 0, n, wring, apart);
+                if (n == 0)
+                    for (; i < ExsLimbs; i++)
+                        ExsGrope(c, back, i, apart);
+                else if (n < ExsLimbs)  // more of them round whoever there is
+                    for (int more = 1; i < ExsLimbs; more++)
+                        foreach (var s in exsSeen)
+                            if (!s.Cast && i < ExsLimbs && ExsOf(c, s))
+                                ExsLimb(s, back, i++, more, n, wring, apart);
+            }
+            if (cut || n == 0)
+                return;
+            if (fxOn)
+                foreach (var s in exsSeen)
+                    if (!s.Cast && s.Lifts && s.There && ExsOf(c, s))
+                    {
+                        if (wring > 0f)
+                            ExsWrung(s, you, n, wring);
+                        if (t > Game.ExsLand && n <= ExsCrowd)
+                            LtPop(Orb3(s.At, 8f), 20f, t - Game.ExsLand, s.Id + 30);
+                    }
+            if (t > Game.ExsDrain)
+                OrbMended(you, t - Game.ExsDrain, 3);  // (OrbMoves.cs)
+            float land = t - Game.ExsLand;
+            if (land < 0f)
+                return;
+            LtSlam(you, 112f, land, 21, t, 1.2f);
+            if (fxOn)
+                LtPop(Orb3(you, 34f), 40f, land, 4);
+        }
+
+        /// One limb: out of its back to `s`, over and down to its ankles, or round the chest of what it can't lift. `more`: another round the same one.
+        void ExsLimb(ExsSeen s, Vector3 back, int i, int more, int n, float wring, float apart)
+        {
+            float t = s.T, hit = s.Hit + 0.03f * more, reach = OrbEase(t, Game.ExsOut, hit);
+            if (s.Lost >= 0f)
+                apart = Mathf.Max(apart, OrbLin(t, s.Lost, s.Lost + 0.25f));  // (it died in its grip)
+            if (reach <= 0f || apart >= 1f)
+                return;
+            bool lifts = s.Lifts, plain = n > ExsCrowd;
+            float rise = lifts ? OrbSoft(t, Game.ExsHeave, Game.ExsUp) : 0f, fall = OrbLin(t, Game.ExsDrop, Game.ExsLand), squeeze = lifts ? 0f : OrbSoft(t, Game.ExsHeave, Game.ExsHeave + 0.1f), big = lifts ? 1f : Mathf.Clamp(s.R / 20f, 1.2f, 2.2f);
+            V2 o = (s.At - OrbXY(back)).Normalized(), e = lifts ? V2.Lerp(o, Game.ExsWay(s.Fx.Radius), rise) : o, aside = e.Orthogonal() * (more == 0 ? 0f : (more % 2 == 0 ? -1f : 1f) * 26f);
+            Vector3 hold = Orb3(s.At - (lifts ? V2.Zero : o * (s.R * 0.6f)), s.Tip.Z + (lifts ? 4f : 16f + 0.5f * s.R + 9f * more)), tip = Vector3.Lerp(back, hold, reach);
+            float far = (tip - back).magnitude, peak = Mathf.Lerp(0.3f * far + 12f, 96f, rise) * (1f - 0.55f * fall) * (1f - 0.6f * squeeze);
+            Vector3 down = Vector3.Lerp(new Vector3(e.X * 0.45f * far, e.Y * 0.45f * far, lifts ? -0.15f * far : 0f), new Vector3(e.X * 40f, e.Y * 40f, -44f), rise);
+            var way = LtBez(back, new Vector3(e.X * (14f + 0.15f * far) + aside.X, e.Y * (14f + 0.15f * far) + aside.Y, peak), tip, down + new Vector3(aside.X, aside.Y, 0f), 5f * (1f - 0.7f * rise), t * 12f + i * 2f);
+            float flow = t * 2.6f + i * 0.37f, wet = Mathf.Max(wring, squeeze * (1f - fall));
+            LtTube(way, u => Mathf.Lerp(6.4f, 3.1f, u) * big * (more == 0 ? 1f : 0.75f) * (1f + 0.8f * wet * (LtGulp(u, 1f - MathX.Fmod(flow, 1f), 0.09f) + LtGulp(u, 1f - MathX.Fmod(flow + 0.5f, 1f), 0.09f))) * (1f - apart),
+                (int)Mathf.Clamp(far / (plain ? 8f : 4.5f), plain ? 10f : 16f, plain ? 20f : 44f), 1f, 0.25f * wet, 0.8f, plain ? 7 : 10);
+            if (reach < 1f)
+                LtMaw(tip, tip - back, 9f * big, 0.9f);
+            if (fxOn && more == 0 && !plain && t > hit)
+                LtPop(Orb3(s.At, 12f), 17f, t - hit, s.Id);
+            float wound = OrbSoft(t, hit, hit + 0.08f);
+            if (wound <= 0.05f || t >= Game.ExsLand || !s.There)
+                return;
+            float round = lifts ? Mathf.Max(7.5f, s.R * 0.5f) : s.R * 1.1f, z0 = lifts ? 2f + 5f * more : 10f + 0.4f * s.R + 9f * more, turn = e.Angle, c = Mathf.Cos(s.Tip.Turn);
+            V2 at = s.At, axis = s.Tip.Way * Mathf.Sin(s.Tip.Turn);
+            LtTube(u =>
+            {
+                float g = u * 2f * MathX.Tau * wound + turn, h = z0 + 9f * u;
+                return new Vector3(at.X + Mathf.Cos(g) * round + axis.X * h, at.Y + Mathf.Sin(g) * round + axis.Y * h, s.Tip.Z + h * c);
+            }, u => 2.6f * big * (1f - 0.4f * u) * (1f - apart), plain ? 14 : 24, 1f, 0.2f, plain ? 0f : 0.7f, plain ? 6 : 8);
+        }
+
+        /// Nobody in reach: a limb strikes out, finds nothing and draws back.
+        void ExsGrope(ExsSeen c, Vector3 back, int i, float apart)
+        {
+            float t = c.T, at = Game.ExsOut + 0.1f + 0.05f * OrbRnd(i), strike = OrbEase(t, Game.ExsOut, at + 0.06f) * (1f - 0.8f * OrbSoft(t, 0.56f, 0.85f));
+            V2 d = V2.FromAngle(c.P.Aim + (i + 0.5f) * MathX.Tau / ExsLimbs + 0.35f * Mathf.Sin(t * 7f + i * 2f));
+            float far = c.Fx.Radius * (0.55f + 0.2f * OrbRnd(i + 7)) * strike;
+            Vector3 tip = Orb3(c.P.Disp + d * (10f + far), Mathf.Lerp(40f, 10f, OrbSoft(t, at - 0.08f, at + 0.06f)));
+            LtTube(LtBez(back, new Vector3(d.X * 20f, d.Y * 20f, 0.3f * far + 24f), tip, new Vector3(d.X * 0.4f * far, d.Y * 0.4f * far, -16f), 7f, t * 14f + i * 2f), u => Mathf.Lerp(6.4f, 2.6f, u) * (1f - apart), 24, 1f, 0f, 0.8f);
+            LtMaw(tip, tip - back, 8f * (1f - apart), 0.8f);
+        }
+
+        /// What is wrung out of one hanging there: a stream onto the caster, one to the floor, and drops.
+        void ExsWrung(ExsSeen s, V2 you, int n, float a)
+        {
+            float t = s.T, tall = 26f + s.R;
+            int k = s.Id;
+            V2 way = Game.ExsWay(s.Fx.Radius), over = s.Tip.Way * (Mathf.Sin(s.Tip.Turn) * tall);
+            Vector3 head = new Vector3(s.At.X + over.X, s.At.Y + over.Y, Mathf.Max(20f, s.Tip.Z + Mathf.Cos(s.Tip.Turn) * tall));
+            for (int i = 0; i < (n > ExsCrowd ? 1 : 2); i++)
+            {
+                int j = i;
+                V2 to = you + way * (i == 0 ? 9f : 50f);
+                float end = i == 0 ? 46f : 2f;
+                LtTube(u => new Vector3(Mathf.Lerp(head.x, to.X, u), Mathf.Lerp(head.y, to.Y, u), Mathf.Lerp(head.z, end, u * u) + (j == 0 ? 15f * Mathf.Sin(MathX.Pi * u) : 0f)),
+                    u => (j == 0 ? 2.5f : 1.9f) * a * (1f + 0.35f * Mathf.Sin(u * 20f - t * 46f)), 12, 0.95f, 0.45f, 0f, 6);
+            }
+            for (int i = 0; i < (n > ExsCrowd ? 2 : 5); i++)
+            {
+                float v = MathX.Fmod(t * 3.1f + OrbRnd(i + k * 11), 1f), z = head.z * (1f - v * v);
+                V2 q = OrbXY(head) + V2.FromAngle(OrbRnd(i + k * 5) * MathX.Tau) * (11f * OrbRnd(i + k * 3));
+                EfStick(Orb3(q, z), Orb3(q, z + 11f), 2.6f, 0.4f, LtWet.WithAlpha(a), LtWet.WithAlpha(0f));
             }
         }
     }
