@@ -2,7 +2,7 @@
 
 **Status: two mockups, preview only.** The owner hasn't picked yet; the game still has today's ring.
 
-Clips: `Tools/Preview/firemock.sh 2 curtain serpent today` (`ShotFireMock.cs`; the serpent's model first: `Tools/Blender/flamewall_looks.py`).
+Pick page: https://claude.ai/artifact/7y3SeZ9QPYu1PdyBaWDkPj. Clips: `Tools/Preview/firemock.sh 2 curtain serpent today` (`ShotFireMock.cs`; the serpent's model first: `Tools/Blender/flamewall_looks.py`).
 
 ## Before
 
