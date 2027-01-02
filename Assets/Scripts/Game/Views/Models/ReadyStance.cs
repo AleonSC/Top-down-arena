@@ -42,7 +42,6 @@ namespace Arena
             [WeaponId.Greatsword] = new V2(0.8f, 0.8f), [WeaponId.Quarterstaff] = new V2(0.8f, 0.7f), [WeaponId.BoneGuard] = new V2(0.9f, 0.7f),
             [WeaponId.StormHammer] = new V2(0.6f, 0.6f), [WeaponId.Nunchaku] = new V2(1.3f, 1.3f), [WeaponId.Kusarigama] = new V2(1.2f, 0f),
             [WeaponId.EmbolusSpears] = new V2(0.8f, 0.8f), [WeaponId.SpiritChalk] = new V2(1f, 0f), [WeaponId.TreantRod] = new V2(0.6f, 1.3f),
-            [WeaponId.Censer] = new V2(0f, 0.8f),
             [WeaponId.ImpCaller] = new V2(0.3f, 0f),
         };
 
