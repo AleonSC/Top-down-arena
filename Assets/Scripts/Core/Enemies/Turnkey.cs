@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
+    /// Retired (the owner, Jan 2 2027; `EnemyDef.Retired`): nothing spawns it, its code and suite stay.
     /// The Turnkey, the Warden faction's trapper (drawn in Game/TurnkeyLook.cs). It never fights: it runs from every player
     /// near it (a little slower than any of them, and it slides along the arena's edge instead of backing into a corner)
     /// and stops to work, which is the window to catch it. After TurnkeyGiveUp s, or as the wave's last foe, it gives up

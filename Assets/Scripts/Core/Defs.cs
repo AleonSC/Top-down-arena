@@ -309,6 +309,7 @@ namespace Arena
         public bool Mini;      // a challenge room's mini-boss: a boss bar, but none of a boss's rules (Challenges.cs)
         public PickerGroup Picker;  // where the dev tools' enemy list puts it (Hidden: only comes with its boss)
         public string Blurb;   // one line on what it does
+        public bool Retired;   // taken out of the game, its code and tests kept: no wave, room, spawner, editor list or wiki entry has it
     }
 
     /// Stats for roles, enemies and bullets. Tweak numbers here to rebalance.
@@ -589,19 +590,19 @@ namespace Arena
             [EnemyType.Thunderhead] = new EnemyDef { Name = "Thunderhead", Hp = 220f, Radius = 24f, Speed = 55f, Score = 12, Xp = 20, Sides = 9, Color = new Rgba(0.6f, 0.68f, 0.82f), Melee = true, Contact = 20f, Heavy = true,
                 Picker = PickerGroup.Melee, Blurb = "A slow, heavy storm cloud. As it rolls at you it drops a row of strikes ahead of it. Sidestep the row." },
             [EnemyType.Turnkey] = new EnemyDef { Name = "Turnkey", Hp = 70f, Radius = 13f, Speed = 160f, Score = 12, Xp = 16, Sides = 8, Color = new Rgba(0.95f, 0.78f, 0.3f), Melee = true, Contact = 6f,
-                Picker = PickerGroup.Ranged, Blurb = "A prison janitor with a ring of keys. Runs from you, stops to plant mines, shackle traps and wet floors, and builds Cell Doors that let Rioters out. Corner it while it works." },
+                Retired = true, Picker = PickerGroup.Hidden, Blurb = "A prison janitor with a ring of keys. Runs from you, stops to plant mines, shackle traps and wet floors, and builds Cell Doors that let Rioters out. Corner it while it works." },
             [EnemyType.CellDoor] = new EnemyDef { Name = "Cell Door", Hp = 90f, Radius = 16f, Speed = 0f, Score = 4, Xp = 5, Sides = 4, Color = new Rgba(0.6f, 0.66f, 0.74f), Melee = true, Heavy = true,
-                Picker = PickerGroup.Hidden, Blurb = "A Turnkey's cell door, built into the arena's outer wall: its red beacon spins faster as a Rioter is due, then the gate slides open to let it out. It jams shut when its Turnkey dies." },
+                Retired = true, Picker = PickerGroup.Hidden, Blurb = "A Turnkey's cell door, built into the arena's outer wall: its red beacon spins faster as a Rioter is due, then the gate slides open to let it out. It jams shut when its Turnkey dies." },
             [EnemyType.SecurityCamera] = new EnemyDef { Name = "Security Camera", Hp = Game.CamHits, Radius = 15f, Speed = 0f, Score = 10, Xp = 8, Sides = 6, Color = new Rgba(1f, 0.74f, 0.3f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A dome camera in a room's corner sweeping a light. Caught in it for a moment, you set off the alarm and it calls enemies in; shoot it down (six hits) and it still calls a couple." },
             [EnemyType.RoomTurret] = new EnemyDef { Name = "Room Turret", Hp = 40f, Radius = RoomTraps.TurretHitR, Speed = 0f, Score = 0, Xp = 0, Sides = 6, Color = new Rgba(1f, 0.45f, 0.4f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A turret set into a room's wall (its hidden stand-in, so every weapon can hit it). Shoots the nearest player it sees; wreck it for a few coins." },
             [EnemyType.FloorMine] = new EnemyDef { Name = "Floor Mine", Hp = 1f, Radius = 8f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(1f, 0.45f, 0.3f), Melee = true, Heavy = true,
-                Picker = PickerGroup.Hidden, Blurb = "A Turnkey's mine: arms, then beeps and blows when you step close. Shoot it to blow it on enemies." },
+                Retired = true, Picker = PickerGroup.Hidden, Blurb = "A Turnkey's mine: arms, then beeps and blows when you step close. Shoot it to blow it on enemies." },
             [EnemyType.IronBall] = new EnemyDef { Name = "Iron Ball", Hp = 45f, Radius = 17f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(0.46f, 0.5f, 0.59f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "The Warden drops one beside each player as every phase starts. Its shackle snaps onto you and you drag it, slowed, until it's shot apart." },
             [EnemyType.ShackleTrap] = new EnemyDef { Name = "Shackle Trap", Hp = 1f, Radius = 9f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(0.75f, 0.78f, 0.85f), Melee = true, Heavy = true,
-                Picker = PickerGroup.Hidden, Blurb = "A Turnkey's shackle: arms, then snaps shut on the first player over it and holds them a moment. Shoot it to break it." },
+                Retired = true, Picker = PickerGroup.Hidden, Blurb = "A Turnkey's shackle: arms, then snaps shut on the first player over it and holds them a moment. Shoot it to break it." },
         });
 
         public const int WeaponsPerRole = 3;  // every role and class has three weapons (Choice 0-2); a few have a fourth (Choice 3, the lobby's 4th key): WeaponCount

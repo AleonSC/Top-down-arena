@@ -52,7 +52,7 @@ static partial class Program
                     // (Quick Play's wave 5 brings the set piece; waves 9 and 10 are the whole faction)
                     if (n != 5 && n < 9 && added.Count > 1)
                         tooMany.Add((quick ? "" : "Campaign ") + f.Boss + " " + n + ":" + string.Join("+", added));
-                    if (n <= 4 && f.Boss == EnemyType.Warden && (drawn.Contains(EnemyType.RiotShield) || drawn.Contains(EnemyType.Turnkey) || drawn.Contains(EnemyType.Shiv)))
+                    if (n <= 4 && f.Boss == EnemyType.Warden && (drawn.Contains(EnemyType.RiotShield) || drawn.Contains(EnemyType.Shiv)))
                         early.Add(n.ToString());
 
                     // A room placed after this wave: what its RANDOM and role spots turn into.
@@ -73,7 +73,7 @@ static partial class Program
                 Console.WriteLine("  {0,-9}{1,-13}{2}", quick ? "Quick" : "Campaign", f.Boss, line);
             }
         Check(tooMany.Count == 0, "no wave before the ninth brings two new enemies, but for the set piece's (" + string.Join(", ", tooMany) + ")");
-        Check(early.Count == 0, "no Riot Shield, Turnkey or Shiv in the Warden's first four waves (" + string.Join(", ", early) + ")");
+        Check(early.Count == 0, "no Riot Shield or Shiv in the Warden's first four waves (" + string.Join(", ", early) + ")");
         Check(unlisted.Count == 0, "the next-wave list has everything those waves bring (" + string.Join(", ", unlisted.Take(8)) + ")");
         Check(roomEarly.Count == 0, "a room's RANDOM and role spots never bring an enemy before its wave: after wave 1 only the basic enemy (" + string.Join(", ", roomEarly.Take(8)) + ")");
         Check(late == 11 * FactionRoles.Count, "after wave 10 they hold every role again (" + late + " of " + 11 * FactionRoles.Count + ")");

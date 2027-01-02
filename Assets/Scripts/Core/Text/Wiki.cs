@@ -223,7 +223,7 @@ namespace Arena
             {
                 var d = Defs.Get(t);
                 // Skip repeats, and a boss's stand-ins that carry its name (the Duelist's decoys).
-                if (d == null || string.IsNullOrEmpty(d.Name) || Find(d.Name, d.IsBoss ? WikiKind.Boss : WikiKind.Enemy) != null
+                if (d == null || d.Retired || string.IsNullOrEmpty(d.Name) || Find(d.Name, d.IsBoss ? WikiKind.Boss : WikiKind.Enemy) != null
                     || !d.IsBoss && Find(d.Name, WikiKind.Boss) != null)
                     continue;
                 string sub = d.IsBoss ? "Boss" : d.Mini ? "Mini-boss" : d.Melee ? "Melee enemy" : "Ranged enemy";

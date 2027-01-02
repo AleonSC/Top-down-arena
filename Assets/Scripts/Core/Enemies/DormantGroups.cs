@@ -120,7 +120,11 @@ namespace Arena
             if (s.Nothing > 0 && roll.Int(100) < s.Nothing)
                 return false;
             if (!s.Basic)
+            {
+                if (Defs.Get(s.Type).Retired)  // (a room saved before it was)
+                    type = FactionRoleType(FactionRole.Basic);
                 return true;
+            }
             var met = AllRolesInRooms ? null : MetKin();
             if (s.Random)
             {

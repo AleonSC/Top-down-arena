@@ -384,7 +384,7 @@ static partial class Program
         Test("rioterbottle", "from wave 6 some Rioters carry one bottle and throw it at a player 110-300 px away", () => RioterBottleTest(Dt)),
         Test("security", "the Security Guard walks while it locks on, keeps its strafe side and aims straight at you", () => SecurityTest(Dt)),
         Test("reapercult", "the Twin Reapers' cult: Bound Wraiths' tether and revive, Scythe Wraith's reap, Lamplighter, Mourner", () => ReaperCultTest(Dt)),
-        Test("turnkey", "the Warden faction's Turnkey: its wave-5 debut, running, traps, Cell Doors and their Rioters", () => TurnkeyTest(Dt)),
+        Test("turnkey", "the Warden faction's retired Turnkey: nothing spawns it; its running, traps, Cell Doors and their Rioters", () => TurnkeyTest(Dt)),
         Test("hitfx", "hit feedback: fire alone doesn't flash an enemy, steady fire softens the flash, Explosive Rounds' blasts are thinned", () => HitFxTest(Dt)),
         Test("upgradefix", "Velocity Rounds land airbursts at the cursor; Incendiary Rounds add up", () => UpgradeFixesTest(Dt)),
         Test("fivemore", "Acupuncture Needles, Greatsword, Kunai and Wisp Lantern", () => FiveMoreTest(Dt)),

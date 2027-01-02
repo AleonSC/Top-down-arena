@@ -91,7 +91,6 @@ namespace Arena
                     new FactionMember { Type = EnemyType.SecurityGuard, Fade = 1, Weight = 2f, From = 2 },  // its pistol guard: leading tracer rounds, a magazine of seven (SecurityGuard.cs)
                     new FactionMember { Type = EnemyType.Thug, Fade = 2, Weight = 1.5f, From = 2 },  // the prisoners' brute: a Brute with a ball and chain (PrisonKin.cs)
                     new FactionMember { Type = EnemyType.Shiv, Fade = 2, Weight = 1f, From = 3 },  // the prisoners' lunger: a taped shank (PrisonKin.cs)
-                    new FactionMember { Type = EnemyType.Turnkey, Fade = 0, Weight = 0.8f, From = 3, Debut = 5 },  // the trapper: runs, plants traps and Cell Doors (Turnkey.cs); always on the approach's fifth wave
                 },
                 Squads = new[]
                 {
