@@ -192,14 +192,14 @@ static partial class Program
             "Pack Leader: Blood Scent lasts 3 s longer and starts 1 stack higher per card");
 
         // --- Soldier ---
-        Func<int, Bullet> medkit = n =>
+        Func<int, Zone> medkit = n =>
         {
+            g.Zones.Clear();
             castWith(AbilityId.Medkit, "Field Surgeon", n, there);
-            return g.Bullets.Values.First(b => b.Kind == Defs.MedkitShot);
+            return g.Zones.Values.First(z => z.Kind == ZoneKind.Medkit);
         };
-        var k0 = medkit(0); int o0 = k0.Burst; float h0 = k0.Dmg;
-        var k2 = medkit(2);
-        Check(k2.Burst - o0 == 6 && near(k2.Dmg - h0, 10f, 0.01f), "Field Surgeon: the Medkit bursts into 3 more orbs, each healing 5 more, per card (" + o0 + " x " + h0 + " -> " + k2.Burst + " x " + k2.Dmg + ")");
+        int o0 = Game.MedkitPillsOf(medkit(0)), o2 = Game.MedkitPillsOf(medkit(2));
+        Check(o2 - o0 == 2, "Field Surgeon: the Medkit fires 1 more pill per card (" + o0 + " -> " + o2 + "; what they heal: suite medkit)");
 
         // --- Class cards (Kit; Docs/UpgradePools.md step 6) ---
         var damage = typeof(Game).GetMethod("Damage", flags);

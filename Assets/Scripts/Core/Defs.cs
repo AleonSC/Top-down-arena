@@ -906,7 +906,7 @@ namespace Arena
             CrescentShot = 52, // the Eclipse's crescent blade (an enemy kind: 10-19 were all taken)
             // 53, 54: retired (were the Pauser's and the Stitcher's shots)
             FireflyShot = 55,  // the Sprite Staff's firefly: seeds what it hits, then hops to the nearest enemy that isn't seeded (KitWeapons.cs)
-            MedkitShot = 56,   // the Deployable Medkit, lobbed: it flies over everything and bursts into healing orbs where it lands (Medkit.cs)
+            // 56: retired (was the Deployable Medkit, lobbed)
             TreantSeed = 57,   // a tiny seed the Treant Rod's Treant flicks at enemies, drawn as a thorn dart (KitWeapons.cs, Game/SeedLook.cs)
             RepulsedShot = 58,   // a shot the Bulwark Barrier held and sent back (BulwarkBarrier.cs; drawn in Game/BulwarkBarrierLook.cs)
             ParryNeedle = 59,  // a perfectly parried shot, sent straight back as a fast white needle (Parry.cs, Game/ParryLook.cs)
@@ -1047,7 +1047,6 @@ namespace Arena
             Row(table, FlameShot, radius: 7f, color: new Rgba(1f, 0.55f, 0.15f));
             Row(table, HammerShot, radius: 22f, color: new Rgba(0.75f, 0.85f, 1f));
             Row(table, BoulderShot, radius: 16f, color: new Rgba(0.62f, 0.54f, 0.45f));
-            Row(table, MedkitShot, radius: 11f, color: new Rgba(0.95f, 0.97f, 1f));
             Row(table, FireballShot, radius: 15f, color: new Rgba(1f, 0.5f, 0.15f));
             Row(table, WaterballShot, radius: 15f, color: new Rgba(0.3f, 0.65f, 1f));
             Row(table, WaterJet, radius: 5f, color: new Rgba(0.31f, 0.82f, 0.91f));

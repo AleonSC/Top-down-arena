@@ -210,7 +210,7 @@ namespace Arena
             switch (k)
             {
                 case ZoneKind.BloodSapling: case ZoneKind.BloodWall: case ZoneKind.BonePhalanx: case ZoneKind.BonePrison: case ZoneKind.Caltrop: case ZoneKind.CaveInPillar:
-                case ZoneKind.Claymore: case ZoneKind.Cover: case ZoneKind.DecoyDummy: case ZoneKind.Grave: case ZoneKind.GustGate: case ZoneKind.LightningRod:
+                case ZoneKind.Claymore: case ZoneKind.Cover: case ZoneKind.DecoyDummy: case ZoneKind.Grave: case ZoneKind.GustGate: case ZoneKind.LightningRod: case ZoneKind.Medkit:
                 case ZoneKind.Stampede: case ZoneKind.TortoiseOracle: case ZoneKind.TrojanHorse:
                     return true;
             }

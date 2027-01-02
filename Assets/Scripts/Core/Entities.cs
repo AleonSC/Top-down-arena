@@ -11,6 +11,7 @@ namespace Arena
     public enum FxKind : ushort  // (2 bytes on the wire since protocol 590: past 256 kinds)
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
+        AdrenalineDart,
         Airstrike,
         AmmoHit,
         AmmoSwat,
@@ -106,6 +107,7 @@ namespace Arena
         Debris,
         DebtCoin,
         DebtSettle,
+        DecoyBonk,
         DecoyFold,
         DecoyHit,
         DecoyPop,
@@ -235,6 +237,8 @@ namespace Arena
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
         LowWallSmash,  // LowWallSmash: a Heavy or a boss going through a low wall (Pos = its middle, Pos2 = half its width and height; Core/LowWalls.cs, Game/LowWallLook.cs)
         MartyrCast,
+        MedPill,
+        MedPillLand,
         MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
         Meteor,
         MoonHowl,  // ...its Alt (Pos2.X = whose, Radius = how far it stuns, Dur: until the moon has gone)
@@ -277,6 +281,9 @@ namespace Arena
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = where it lands back, Radius = its size, Color = its colour with A 1 a player (drops back in from above), 0.9 a player through a trapdoor (rises where it lands), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
+        PulseBeat,
+        PulseClose,
+        PulseFist,
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
         RapierHit,  // an enemy the Rapier struck (Pos = where, Pos2 = (id, the RpMove * 10 + which of its hits, + Game.RapierHitMore past the first), Radius = the way it went; Core/Rapier.cs)
@@ -389,6 +396,7 @@ namespace Arena
         None,
         Ability,
         AdrenalineShot,
+        AdrenalineThrow,
         AegisStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         AeroaegisCast,
         AirstrikeCall,
@@ -662,6 +670,7 @@ namespace Arena
         DartVolley,
         DeadWeightRise,  // The Implosion (SpellWeaponSoundBank.cs): a moon hooked, the three coming down and the blast, Dead Weight going up, and down. Sent.
         DeadWeightSlam,
+        DecoyBonk,
         DecoyFold,
         DecoyPop,
         DecoySqueak,
@@ -1012,10 +1021,16 @@ namespace Arena
         MartyrWard,
         MartyrWardBreak,
         MedkitBurst,
+        MedkitFire,
+        MedkitFireBig,
+        MedkitPop,
         MedkitToss,
         MedPylonDeploy,  // Med Pylon (ArcanistAbilitySoundBank.cs): the pylon planted, and its beam locking onto a teammate.
         MedPylonLock,
         MendingWebSpin,
+        MendPulseBeat,
+        MendPulseClose,
+        MendPulseThump,
         MendPulseWave,
         MenuEject,
         MenuHover,  // A saved run's row being hovered (RunRowHover in MenuHolo.cs, look A of Docs/Mockups/menu-hover-sounds.html): a tape-head tick. Never sent.
@@ -2162,6 +2177,7 @@ namespace Arena
         public int GuardOf;     // host only: the placed room it guards, as its index in Expanded + 1 (0: none; BuffRooms.cs)
         public V2 KnockLeft;    // host only: a push still to travel, and how fast (Knock.cs)
         public float KnockSpeed, KnockFxAt = -10f;
+        public bool Lured;  // host: a Decoy Dummy has it this tick: it runs there and holds its fire (DecoyDummy.cs)
         public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier, or was in one, too heavy to hold (Barrier.cs)
         public float CoverTouchAt = -10f;   // host: when (its T) one too heavy to throw was last against a plate of Deployable Cover (DeployableCover.cs)
         public float BubFedAt = -10f;  // host: when it last fed a Static Bubble (its T; StaticBubble.cs)
@@ -2410,7 +2426,7 @@ namespace Arena
         public int Owner;       // the player this copy is for (an enemy's or a crate's orb, Combat.cs SpawnOrbEach); 0: anyone's
         public bool Big, Tiny;  // Tiny: knocked loose by the Air Cannon
         public bool Blood;      // a blood orb: a Hemomancer's kill dropped it, for that Hemomancer only (Owner; Combat.cs DropBloodOrb)
-        public bool Med;        // a Deployable Medkit's orb (Medkit.cs), or a Field Hospital's
+        public bool Med;        // a medic orb: a Field Hospital's or a Supply Drop's
         public int Supply;      // host: the Supply Drop or Armor Drop zone that threw it (SupplyDrop.cs, ArmorDrop.cs; 0: none)
         public bool Vest;       // an Armor Drop's ballistic vest (ArmorDrop.cs): heals nothing, lies still, gives armor
         public int Hosp;        // host: the Field Hospital zone it lies in (FieldHospital.cs; 0: none): it only drifts to players inside
@@ -2457,7 +2473,7 @@ namespace Arena
         public V2 Origin;           // host, a Stampede: where its gate opened
         public float Heading;       // host, a Stampede: the way it charges out (Aim flips to face back on the return)
         public int Leg = -1;        // host, a Stampede: which charge it is on (0 out, 1 back)
-        public float Blast;         // host, a Decoy Dummy: how far its confetti blast reaches when it pops (DecoyDummy.cs)
+        public float Bonk;          // host, a Decoy Dummy: what it deals swinging back at whoever hit it (DecoyDummy.cs)
         public HashSet<int> Passed;  // host, a Torii Gate: the players who have walked through it (ToriiGate.cs)
         public HashSet<int> Trampled, Slammed;  // host, a Stampede: enemy ids already hurt, and already slammed, on this charge
         public Dictionary<int, float> HitAt;  // host, a Mammoth Fall: when (its age) it last trampled each enemy (MammothFall.cs)

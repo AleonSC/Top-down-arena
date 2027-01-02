@@ -114,6 +114,8 @@ namespace Arena
         {
             if (CvCut(p, v))
                 return;  // (out of its cover's move: RampartMoves.cs)
+            if (MdcCut(p, v))
+                return;  // (out of one of the Healer Soldier's: HealerSoldierMoves.cs)
             System.Array.Clear(v, 0, KtN);
             switch (p.Weapon.Id)
             {
@@ -169,8 +171,9 @@ namespace Arena
 
         // --- The figure ----------------------------------------------------------------------------------------------------------
 
-        /// The whole Soldier in a charge, or raising its cover (RampartMoves.cs): the figure in the pose `v`, its gun in the right hand (PvSoldier3D).
-        bool DzSoldier(Player p, float r, float t, Rgba col, float[] v)
+        /// The whole Soldier in a charge, or raising its cover (RampartMoves.cs): the figure in the pose `v`, its gun in the right hand (PvSoldier3D), or on its
+        /// back and what `hs` has in its hands.
+        bool DzSoldier(Player p, float r, float t, Rgba col, float[] v, MdcState hs = null)
         {
             EngFrame(p.Disp, p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             if (!PvModelBegin(mO))
@@ -189,13 +192,22 @@ namespace Arena
                 lh = body.L + Vector3.ClampMagnitude(lh - body.L, 27f);
             }
             mU = unit * MsHeroU;
-            heroRodR = way; heroRodL = id == WeaponId.TwinPistols ? way : new Vector3(0.3f, 0f, 0.95f); heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero;
+            heroRodR = hs != null ? new Vector3(0.3f, 0f, 0.95f) : way; heroRodL = id == WeaponId.TwinPistols ? way : new Vector3(0.3f, 0f, 0.95f); heroTwist = float.NaN; heroBrace = 0f; heroElbowR = Vector3.zero;
             sdOn = false; sdMoveNow = null;
             MsHero(p, role, rh, lh, true, true, t);
             heroRodL = heroRodR = Vector3.right;
-            mU = unit * M3Scale;
             msGloss = 0.7f; m3Bias = 0f;
+            if (hs != null)
+            {
+                MdcHeld(p, hs, rh, lh);
+                rh = MdcSling; lh = MdcSlingL;
+            }
+            mU = unit * M3Scale;
             sdPose = new SdPose { R = rh, L = lh, Yaw = v[KtBlade] * Mathf.Deg2Rad, Pitch = v[KtBlade + 1] * Mathf.Deg2Rad, YawL = v[KtBlade] * Mathf.Deg2Rad, PitchL = v[KtBlade + 1] * Mathf.Deg2Rad };
+            if (hs != null)
+            {
+                sdPose.Yaw = MdcSlingYaw; sdPose.Pitch = MdcSlingPitch; sdPose.YawL = -MdcSlingYaw; sdPose.PitchL = MdcSlingPitch;
+            }
             sdGun = true; sdOpen = sdAway = sdSpinR = sdSpinL = 0f; pmToss = -1;
             float glow = -1f;
             Vector3 glowAt = Vector3.zero;

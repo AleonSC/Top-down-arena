@@ -1468,6 +1468,7 @@ namespace Arena
                 shoveT -= dt;
                 me.Pos += shoveDir * BossShoveSpeed * (dt * PushTaken(me));  // (Stoneset: BossPerks.cs)
             }
+            LocalDecoyHop(me, dt);  // back from the Decoy Dummy you put down (DecoyDummy.cs)
             ApplyKnock(me, dt);  // a Riot Shield's bash (WardenFaction.cs)
             if (PinSwallowed(me))  // inside the Devourer you go where it goes (Devourer.cs)
             {
@@ -1655,6 +1656,10 @@ namespace Arena
                         }
                         WebPickSlot = -1;
                         WebFirst = null;
+                        break;
+                    case AbilityId.DecoyDummy:
+                        decoyHopT = DecoyFly;  // (DecoyDummy.cs)
+                        decoyHopDir = V2.FromAngle(me.Aim + MathX.Pi);
                         break;
                     case AbilityId.DeployableCover:
                         target = LocalCover(me, ref castFrom);  // a new row, or one of yours marching on (DeployableCover.cs)

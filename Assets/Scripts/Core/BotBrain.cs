@@ -465,8 +465,6 @@ namespace Arena
                 held[slot] = botHeldLast[slot] = true;
                 if (s.Id == AbilityId.Blink || s.Id == AbilityId.PhaseStep)
                     aimAt = me.Pos + (botMove.IsZero ? V2.FromAngle(me.Aim) : botMove.Normalized()) * 220f;  // blink toward safety
-                else if (s.Id == AbilityId.Adrenaline)
-                    aimAt = (lowest != null && lowest != me ? lowest : me).Pos;  // the hurt ally, or itself
                 else if (s.Id == AbilityId.BonePhalanx)
                     aimAt = PhalanxBotAim(me, target);  // the line marches at the biggest group in front (BonePhalanx.cs)
                 else if (HealsWhereAimed(s.Id) && healSpot != null)

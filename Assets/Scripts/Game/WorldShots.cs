@@ -129,11 +129,6 @@ namespace Arena
                 DrawThornDart(b);  // SeedLook.cs
                 return;
             }
-            if (b.Kind == Defs.MedkitShot)
-            {
-                DrawMedkitShot(b, t);  // HealerKitLooks.cs
-                return;
-            }
             if (b.Kind == Defs.BoulderShot)
             {
                 DrawBoulder(b, c, t);
@@ -371,6 +366,11 @@ namespace Arena
             V2 back = b.Vel.Normalized();
             if (b.Homing > 0f)
                 Line(b.Pos - back * (b.Radius * 4f), b.Pos, b.Radius * 0.9f, Defs.BulletColor(b.Kind).WithAlpha(0.3f));
+            if (p.AdrenalineT > 0f)  // an Adrenaline Shot in who fired it: a gold streak
+            {
+                Line(b.Pos - back * (b.Radius * 2f + 22f), b.Pos, b.Radius * 1.5f + 1.5f, Game.AdrenalineGold.WithAlpha(0.4f));
+                Line(b.Pos - back * (b.Radius + 12f), b.Pos, b.Radius * 0.7f + 1f, MdcPale.WithAlpha(0.75f));
+            }
             if (s.BurnFrac > 0f)
                 Circle(b.Pos - back * (b.Radius * 1.8f) + V2.FromAngle(t * 20f + b.Id) * 1.5f, b.Radius * 0.7f, new Rgba(1f, 0.45f, 0.1f, 0.7f), 8);
             if (s.CryoSlow > 0f)

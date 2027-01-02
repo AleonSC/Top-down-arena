@@ -289,6 +289,12 @@ namespace Arena
                 case ZoneKind.DecoyDummy:
                     DrawDecoy(z, t);  // DecoyDummyLook.cs
                     return;
+                case ZoneKind.Medkit:
+                    DrawMedkitZone(z);  // Views/Models/MortarMoves.cs
+                    return;
+                case ZoneKind.MendPulse:
+                    DrawMendPulseZone(z);  // Views/Models/HeartMoves.cs
+                    return;
                 case ZoneKind.TrojanHorse:
                     DrawTrojanHorse(z, t);  // TrojanHorseLook.cs (its own time arc)
                     return;

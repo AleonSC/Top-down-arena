@@ -91,7 +91,6 @@ static partial class Program
     static void RockCastsTest(float dt)
     {
         var ability = typeof(Game).GetMethod("HostAbility", NonPub, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null);
-        var pop = typeof(Game).GetMethod("PopDecoy", NonPub);
         var none = new List<string>();
         var moved = new List<string>();
         foreach (AbilityId id in RockCasts)
@@ -127,8 +126,6 @@ static partial class Program
                     light.Pos = aim;
                 if (f == 180 && (id == AbilityId.CrimsonHarvest || id == AbilityId.KineticGrasp))  // pressed again: thrown
                     ability.Invoke(r.G, new object[] { me.Id, slot, at, true });
-                if (f == 90 && id == AbilityId.DecoyDummy)
-                    pop.Invoke(r.G, new object[] { r.G.Zones.Values.First(z => z.Kind == ZoneKind.DecoyDummy) });
                 if (id == AbilityId.BloodShell)
                     me.Hp = Math.Min(me.Hp, me.MaxHp * 0.35f);  // (it bleeds you down to where it pops)
             });
@@ -152,9 +149,9 @@ static partial class Program
     static readonly AbilityId[] RockCasts =
     {
         AbilityId.ArmorDrop, AbilityId.ArterialSpray, AbilityId.Ballista, AbilityId.Barrier, AbilityId.BloodGolem, AbilityId.BloodRavager, AbilityId.BloodShell, AbilityId.Breach,
-        AbilityId.Bulldoze, AbilityId.CannonCall, AbilityId.CavalryCall, AbilityId.CeremonialArmor, AbilityId.Claymore, AbilityId.CrimsonHarvest, AbilityId.DecoyDummy, AbilityId.DeployableCover,
+        AbilityId.Bulldoze, AbilityId.CannonCall, AbilityId.CavalryCall, AbilityId.CeremonialArmor, AbilityId.Claymore, AbilityId.CrimsonHarvest, AbilityId.DeployableCover,
         AbilityId.Drawbridge, AbilityId.Excalibur, AbilityId.Exsanguinate, AbilityId.EyeOfCalm, AbilityId.Flood, AbilityId.ForbiddenPath, AbilityId.GaleWall, AbilityId.Gauntlet, AbilityId.GustGate,
-        AbilityId.Heartbeat, AbilityId.HeartOfTheSwarm, AbilityId.HolyLanceRain, AbilityId.IronArmadillo, AbilityId.KineticGrasp, AbilityId.LiteralTank, AbilityId.MammothFall, AbilityId.Meteor,
+        AbilityId.Heartbeat, AbilityId.HeartOfTheSwarm, AbilityId.HolyLanceRain, AbilityId.IronArmadillo, AbilityId.KineticGrasp, AbilityId.LiteralTank, AbilityId.MammothFall, AbilityId.Medkit, AbilityId.Meteor,
         AbilityId.PhaseStep, AbilityId.SanctumSigil, AbilityId.SpiritAvatar, AbilityId.StoneColossus, AbilityId.TidalTusker, AbilityId.Titan, AbilityId.TrojanHorse, AbilityId.Vortex,
     };
 

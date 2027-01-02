@@ -27,6 +27,7 @@ namespace Arena
             steerMem.Clear();  // LayoutRules.cs: keyed by enemy id
             propRoutes.Clear();  // PropRoute.cs: keyed by enemy id
             ForgetRoutes();  // LayoutRules.cs: no steering on the last run's map while this one's graph builds
+            pulseRuns.Clear(); medRuns.Clear(); decoySwings.Clear();  // MendPulse.cs, Medkit.cs, DecoyDummy.cs
             hostDodgeAt.Clear();  // Dodge.cs (keyed by player id)
             ResetAttacks();
             ResetLocalCooldowns();
@@ -81,6 +82,7 @@ namespace Arena
             System.Array.Clear(hemoAltCd, 0, hemoAltCd.Length);
             ResetBullLocal();  // Bulldoze.cs
             ResetCoverLocal();  // DeployableCover.cs
+            decoyHopT = -1f;  // DecoyDummy.cs
             arcLocalCd = ballLobCd = bearRushLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = danceLocalCd = chainWheelLocalCd = liveBotT = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             boGateLocalCd = boKickLocalCd = boSwitchLocalCd = forkLocalCd = ftLocalTapCd = fumaFlingLocalCd = fumaReelLocalCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = hbHookLocalCd = hbSwitchLocalCd = hbWhirlLocalCd = passataLocalCd = riposteLocalCd = rapierSwitchLocalCd = 0f;

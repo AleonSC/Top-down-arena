@@ -91,7 +91,7 @@ namespace Arena
             // the hand to the heart, then out to them
             [AbilityId.MendPulse] = SdStep(Sk(0f, -0.05f, 0.06f, 1.4f, 0.16f, 10.5f, -3f, 28f, 3f), Sk(0.12f, -0.1f, 0.12f, 2f, 0.24f, 9.8f, -2.5f, 28f, 3f), Sk(0.24f, 0.45f, 0.04f, 1f, -0.04f, 28f, -10f, 39f, 1f), Sk(0.46f, 0f, -0.1f, 0.8f, -0.12f, 15f, -29f, 41f, 1f),
                 Sk(0.64f, -0.05f, -0.1f, 0.8f, -0.12f, 10f, -31f, 39f, 1f), Sk(0.85f, 0.1f, 0.03f, 0.5f, 0f, 12f, -6f, 24f, -1f, 0f)),
-            // into its own thigh (an ally's is thrown: SdToss)
+            // into its own thigh
             [AbilityId.Adrenaline] = WithProp(SdProp.Syringe, 0.5f, SdStep(Sk(0f, 0f, 0f, 0.6f, 0.1f, 10f, -13f, 33f), Sk(0.08f, -0.1f, 0f, 0.4f, 0.2f, 8f, -15f, 36f), Sk(0.18f, 0.1f, 0.32f, 3f, 0.4f, 8.6f, -7f, 14f), Sk(0.4f, 0.1f, 0.3f, 3f, 0.36f, 8.6f, -7f, 14f),
                 Sk(0.52f, 0f, -0.2f, 0f, -0.3f, 11f, -17f, 21f), Sk(0.68f, 0f, -0.14f, 0.4f, -0.2f, 11f, -16f, 22f), Sk(0.9f, 0.1f, 0.03f, 0.5f, 0f, 12f, -6f, 24f, -1f, 0f))),
             [AbilityId.Lifeline] = SdRally(),
@@ -115,10 +115,6 @@ namespace Arena
             SdKneels(Sk(0f, 0f, -0.05f, 0f, -0.5f, 5f, -12f, 50f, 3f, 0f), Sk(0.1f, 0f, -0.08f, 0f, -0.6f, 2f, -13f, 57f, 3f, 0f), Sk(0.19f, 0f, -0.06f, 0.4f, -0.56f, 11f, -11f, 48f, 3f, 0f), Sk(0.28f, 0f, -0.08f, 0f, -0.6f, 2f, -13f, 57f, 3f, 0f), Sk(0.36f, 0f, -0.06f, 0.4f, -0.56f, 11f, -11f, 48f, 3f, 0f),
                 Sg(Sk(0.5f, 0.1f, 0.42f, 8.6f, 0.3f, 12f, 0f, 41f, 2f), 9f, -8f, -10f, -0.9f, 0.1f), Sg(Sk(1.3f, 0.1f, 0.46f, 9f, 0.34f, 12f, 0f, 40f, 2f), 9f, -8f, -10f, -0.9f, 0.1f), Sk(1.6f, 0.1f, 0.03f, 0.6f, 0f, 12f, -6f, 24f, -1f, 0f));
 
-        /// An Adrenaline Shot for an ally: the syringe thrown, overarm.
-        static readonly SdMove SdToss = WithProp(SdProp.Syringe, 0.12f, SdStep(Sk(0f, -0.5f, -0.1f, 2f, 0f, -8f, -11f, 41f, -1f, 0f), Sk(0.06f, -0.55f, -0.12f, 2.2f, 0f, -8f, -11f, 41f, -1f, 0f), Sk(0.15f, 0.7f, 0.2f, 2.2f, 0f, 16f, -7f, 42f, -1f, 0f),
-            Sk(0.23f, 0.75f, 0.24f, 2.2f, 0f, 21f, -1f, 30f, -1f, 0f), Sk(0.35f, 0.7f, 0.2f, 1.8f, 0f, 15f, 1f, 21f, -1f, 0f), Sk(0.55f, 0.1f, 0.03f, 0.6f, 0f, 12f, -6f, 24f, -1f, 0f)));
-
         static SdMove WithProp(SdProp prop, float to, SdMove m)
         {
             m.Prop = prop; m.PropTo = to;
@@ -126,22 +122,7 @@ namespace Arena
         }
 
         /// The move for ability `a`, called out as `cast`; null: none.
-        SdMove SdMoveOf(AbilityId a, Effect cast) => a == AbilityId.Adrenaline && SdForAlly(cast) ? SdToss : SdMoves.TryGetValue(a, out var m) ? m : CgSoldier(a);  // (SharedCasts.cs)
-
-        /// That Adrenaline Shot went to someone else: its first ring, sent just before the callout, isn't round the one who cast it (Adrenaline.cs).
-        bool SdForAlly(Effect cast)
-        {
-            Effect ring = null;
-            for (int i = game.Effects.IndexOf(cast) - 1; i >= 0 && i < game.Effects.Count; i--)
-            {
-                var fx = game.Effects[i];
-                if (fx.T > cast.T + 0.05f)
-                    break;
-                if (fx.Kind == FxKind.Ring && Mathf.Abs(fx.Color.R - AdrenalineRed.R) + Mathf.Abs(fx.Color.G - AdrenalineRed.G) + Mathf.Abs(fx.Color.B - AdrenalineRed.B) < 0.05f)
-                    ring = fx;
-            }
-            return ring != null && ring.Pos.DistanceTo(cast.Pos) > 6f;
-        }
+        SdMove SdMoveOf(AbilityId a, Effect cast) => SdMoves.TryGetValue(a, out var m) ? m : CgSoldier(a);  // (SharedCasts.cs)
 
         /// The body `t` s into its move. `firing`: the gun stays up in the right hand (`aimed`), the rest goes round it.
         static SdPose SdMoving(SdMove m, float t, SdPose aimed, WeaponId id, int role, bool firing)
@@ -253,7 +234,7 @@ namespace Arena
             {
                 case SdProp.Syringe:
                 {
-                    Vector3 way = m == SdToss ? new Vector3(0.9f, 0f, 0.44f) : sdMoveT < 0.12f ? new Vector3(0.35f, 0f, -0.94f) : new Vector3(-0.25f, 0.1f, -0.96f);  // (raised, then in its thigh)
+                    Vector3 way = sdMoveT < 0.12f ? new Vector3(0.35f, 0f, -0.94f) : new Vector3(-0.25f, 0.1f, -0.96f);  // (raised, then in its thigh)
                     msGloss = 0.9f;
                     MsLimb(at - way * 4f, at + way * 3.4f, 1.5f, 1.5f, Hx(0xff5a62), 9);
                     MsLimb(at + way * 3.4f, at + way * 4.4f, 1.7f, 0.9f, Hx(0xe8ecee), 9);

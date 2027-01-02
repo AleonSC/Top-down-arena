@@ -309,9 +309,9 @@ namespace Arena
         }
 
         /// Shots thrown in an arc (grenades, boulders, medkits): they fly over what's below and land.
-        static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.MedkitShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
+        static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
 
-        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
+        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
 
         Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f, Sfx? sound = null)
         {
@@ -320,7 +320,7 @@ namespace Arena
             if (owner != 0 && Moddable(kind) && Players.TryGetValue(owner, out shooter))
                 b.Radius *= shooter.Stats.ShotSizeMult;  // Magnum Rounds (every game knows everyone's upgrades, so it's the same size everywhere)
             Bullets[id] = b;
-            if (owner == MyId && owner != 0 && kind != Defs.GrenadeShot && kind != Defs.MedkitShot)
+            if (owner == MyId && owner != 0 && kind != Defs.GrenadeShot)
                 NoteShot(b);
             if (owner == 0 && kind != Defs.BottleShot && !FogHides(pos))  // (unheard from an unseen room, RoomFog.cs); (a bottle has its own whoosh, RiotBrains.cs)
                 Sounds.Add(new SoundCue { Sfx = Sfx.EnemyShot, Quiet = QuietAt(pos) });  // quieter from across the arena (MeleeSounds.cs)
@@ -509,11 +509,6 @@ namespace Arena
             // Host only (Burst is never set on clients): landed mortar bombs and grenades explode.
             foreach (var b in landed)
             {
-                if (b.Kind == Defs.MedkitShot)
-                {
-                    LandMedkit(b);  // Medkit.cs
-                    continue;
-                }
                 if (b.Kind == Defs.HoneyGlob)
                 {
                     LandHoney(b);  // a honey puddle (HoneybeeStaff.cs)
@@ -1749,7 +1744,7 @@ namespace Arena
                         (nearest == null || p.Pos.DistanceSq(o.Pos) < nearest.Pos.DistanceSq(o.Pos)))
                         nearest = p;
                 if (nearest == null && o.Med)
-                    foreach (var p in Players.Values)  // a medkit's orb also picks a downed ally back up (Medkit.cs)
+                    foreach (var p in Players.Values)  // a medic orb also picks a downed ally back up (Field Hospital, Supply Drop)
                         if (p.Downed && p.Pos.CloserThan(o.Pos, p.Def.BodyR + o.Radius + 6f))
                         {
                             RevivePlayer(p, 0.2f);

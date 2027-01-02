@@ -353,6 +353,11 @@ namespace Arena
                 case FxKind.EmbolusBlast:
                     AddLight(fx.Pos, 200f, 0.45f * k2, BloodLight);
                     break;
+                case FxKind.MedPillLand:
+                case FxKind.PulseClose:
+                case FxKind.PulseFist:
+                    AddLight(fx.Pos, fx.Kind == FxKind.PulseFist ? 130f : fx.Radius * 1.5f + 40f, 0.5f * k2, rgb);
+                    break;
                 case FxKind.PortalSeal:
                 case FxKind.DecoyPop:
                     AddLight(fx.Pos, Mathf.Clamp(fx.Radius, 30f, 160f) * 1.6f + 60f, 0.45f * k2, fx.Kind == FxKind.DecoyPop ? FragOrange : rgb);

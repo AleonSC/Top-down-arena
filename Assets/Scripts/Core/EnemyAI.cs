@@ -632,11 +632,11 @@ namespace Arena
                 tpos = SacTarget(target, tpos);  // the blood spirit can't be seen: they go for its body (SacrificialRitual.cs)
                 tpos = NinjaTarget(e, target, tpos);  // Shadow Clones draw them off; Vanish loses them (Ninja.cs)
                 tpos = RobotTarget(e, tpos);  // an Engineer's robot draws in enemies near it (Engineer.cs)
-                tpos = DecoyTarget(e, tpos);  // a Decoy Dummy draws in enemies near it (DecoyDummy.cs)
+                tpos = DecoyTarget(e, tpos);  // a Decoy Dummy has enemies near it running to it (DecoyDummy.cs)
                 tpos = MaskTarget(e, tpos);  // a Masquerade double draws in regular enemies near it (DuelistLoot.cs)
                 tpos = ClungTarget(e, tpos);  // an Imp Caller's imp on its back: it staggers about (ImpCaller.cs)
                 tpos = ImpTarget(e, tpos);  // a Blood Ritual imp that clawed it draws it off (BloodRitual.cs)
-                tpos = TuskerTarget(e, tpos);  // a Tidal Tusker's elephant draws in regular enemies near it (TidalTusker.cs)  // a Decoy Dummy draws in enemies near it (DecoyDummy.cs)
+                tpos = TuskerTarget(e, tpos);  // a Tidal Tusker's elephant draws in regular enemies near it (TidalTusker.cs)
                 tpos = HorseTarget(e, target, tpos);  // everyone up is in a Trojan Horse: they go for it (TrojanHorse.cs)
                 tpos = RoomTarget(e, tpos);
                 tpos = GnawlingTarget(e, tpos);  // a Gnawling smells a morsel (LarderFaction.cs)  // a challenge room: the crystal, or the zone (Challenges.cs)
@@ -652,9 +652,9 @@ namespace Arena
                     RoomsKeepHome(e);  // a mini-boss can't charge out of its locked room (Rooms.cs)
                 }
                 // (Battle: woken sleepers in a wave's break are a fight too, BreakFoes in GatekeeperRoom.cs)
-                if (Battle && (e.DazeT > 0f || e.SmokeT > 0f || ShowcaseMode && ShowcaseIdle))
+                if (Battle && (e.DazeT > 0f || e.SmokeT > 0f || e.Lured || ShowcaseMode && ShowcaseIdle))
                 {
-                    // Dazed (Daze.cs), jammed in smoke (GrenadeLauncher.cs) or told to stand still (the preview's IDLE): no attacking, and a wind-up starts over after it.
+                    // Dazed (Daze.cs), jammed in smoke (GrenadeLauncher.cs), busy with a Decoy Dummy or told to stand still (the preview's IDLE): no attacking, and a wind-up starts over after it.
                     float rateDazed = rate * TraitFireMult(e) * (IsTwin(e.Type) && e.Phase == 1 ? 1.7f : 1f) * (Has(RunMod.Frenzy) ? Modifiers.FrenzyFire : 1f) * (1f - e.Suppress);
                     e.FireT = Math.Max(e.FireT, WindUpOf(e.Type) * rateDazed + 0.05f);
                     e.Winding = false;
@@ -728,7 +728,7 @@ namespace Arena
                 GuardContact(e, contact);  // Warden's Guards in the way get hurt too (Stun.cs)
                 if (!e.Def.IsBoss && !e.Def.Mini)
                 {
-                    DecoyContact(e, contact);  // a Decoy Dummy in the way gets bitten (DecoyDummy.cs)
+                    DecoyContact(e, contact);  // a Decoy Dummy in the way gets beaten (DecoyDummy.cs)
                     TuskerContact(e, contact);  // a Tidal Tusker's elephant in the way gets bitten (TidalTusker.cs)
                 }
                 if (!e.Def.IsBoss)
@@ -1019,11 +1019,17 @@ namespace Arena
                 if (IsLateGame(e.Type))
                     v = LateMove(e, tpos, dir, dist, dt, ref speed);
             }
+            bool lured = e.Lured && speed <= 1.5f * walk && !ThugRushing(e);  // (one in mid-leap finishes it first)
             bool charging = speed > 1.5f * walk || ThugRushing(e);  // a dash or a leap: it carries on past you
             if (RoomsOn && !e.Def.IsBoss && !e.Def.Melee && e.Home < 0 && dist > 0.01f && (SegBlocked(ActiveLayout, e.Pos, tpos, 4f) || LowWallCuts(e.Pos, tpos)))
                 v = dir;  // the Rooms map: a shooter with a wall between it and you comes round (steered) instead of holding its distance behind the wall
             V2 squadV = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
             v = squadV.X == v.X && squadV.Y == v.Y ? SpaceMove(e, v) : squadV;  // personal space, unless a squad is placing it (EnemySpacing.cs)
+            if (lured)
+            {
+                v = dir;  // straight at the Decoy Dummy, whatever distance it keeps from a player (DecoyDummy.cs)
+                speed = Math.Max(speed, walk) * DecoyRush;
+            }
             if (e.Type == EnemyType.Worker)
                 speed *= WorkerPackSpeed(e);  // a crowd of Workers runs faster (HiveBees.cs)
             if (HasTrait(e, EliteTrait.Hasted))

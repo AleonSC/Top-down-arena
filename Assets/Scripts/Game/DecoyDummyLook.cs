@@ -3,18 +3,14 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Decoy Dummy (the Healer Soldier's 4th choice, Core/DecoyDummy.cs): an inflatable soldier, drawn from the replicated zone
-    /// (`ZoneKind.DecoyDummy`: Pos, Aim and Marched its throw, T and Duration its age, GuardFrac its health left):
-    ///   the throw: a rolled-up canister tumbles out from where it was thrown over its shadow (0 - DecoyFly s);
-    ///   the puff-up: it lands with a dust ring and puffs up with an overshoot and a few wisps of air (DecoyInflate s);
-    ///   standing: a beige vinyl soldier seen from above at a slant (shadow, stubby arms, round body with a seam, a red cross,
-    ///     a round head with a painted grin and a green helmet band, a valve and a shine), bobbing gently; a thin dashed green
-    ///     ring shows how far it pulls, brighter for your own; under half health it sags and sways; a health bar over it;
-    ///   FxKind.DecoyHit: it wobbles and squashes for a moment, and a small white puff where the shot landed;
-    ///   FxKind.DecoyPop: a flash, a gold ring out to the blast's reach, confetti flung out and fluttering down, and the empty
-    ///     skin zipping off in a squiggle before it lands flat and fades;
+    /// Decoy Dummy (the Healer Soldier's 4th choice, Core/DecoyDummy.cs): a blow-up soldier on a round weighted foot, drawn from the replicated zone
+    /// (`ZoneKind.DecoyDummy`: Pos, Aim, T and Duration its age, GuardFrac its health left):
+    ///   put down: its canister in the owner's hand, pressed to the floor (0 - DecoyFly s), then it springs up out of it (DecoyInflate s);
+    ///   standing: it sways by itself, tips over as it's hit and swings back (Views/Models/WobblerMoves.cs, like the rings that draw enemies in and its
+    ///     bonks); under half health it sags; a health bar over it;
+    ///   FxKind.DecoyPop: a flash, confetti flung out and fluttering down, and the empty skin zipping off in a squiggle before it lands flat and fades;
     ///   FxKind.DecoyFold: it sags flat into a puddle of vinyl with a hiss of air, then fades.
-    /// Visual effects off: the dummy and its bar only (no throw, puffs, wobble or confetti).
+    /// Visual effects off: the dummy and its bar only.
     public partial class ArenaApp
     {
         static readonly Rgba DecoyVinyl = new Rgba(0.945f, 0.85f, 0.71f), DecoyVinylDark = new Rgba(0.79f, 0.66f, 0.51f), DecoyShine = new Rgba(1f, 0.965f, 0.9f);
@@ -25,7 +21,7 @@ namespace Arena
             new Rgba(0.95f, 0.33f, 0.36f), Rgba.Gold, new Rgba(0.35f, 0.95f, 0.5f), new Rgba(0.4f, 0.64f, 1f), new Rgba(1f, 0.55f, 0.85f),
         };
 
-        readonly HashSet<int> decoyHeard = new HashSet<int>();  // dummies whose throw sound has played (by zone id)
+        readonly HashSet<int> decoyHeard = new HashSet<int>();  // dummies whose canister has been heard (by zone id)
         readonly List<int> decoyHeardGone = new List<int>();
         readonly Dictionary<int, float> decoyGhost = new Dictionary<int, float>();  // the health bar's pale drain behind the real one
 
@@ -70,7 +66,7 @@ namespace Arena
             Arc(head + new V2(0f, 2f * s), 3.4f * s, 1.1f, DecoyFace.WithAlpha(alpha), 8, 0.3f, MathX.Pi - 0.6f);  // the painted grin
         }
 
-        /// Every frame: a throw sound the first time a young dummy is seen, and a squeak, pop or deflate for each FxKind.DecoyHit,
+        /// Every frame: the sound of its canister the first time a young dummy is seen, and a squeak, pop or deflate for each FxKind.DecoyHit,
         /// DecoyPop and DecoyFold (DecoyDummySoundBank.cs); a pop near you kicks the camera a little.
         void UpdateDecoySound()
         {
@@ -106,81 +102,46 @@ namespace Arena
             }
         }
 
-        /// A standing (or flying, or puffing up) dummy, from the zone layer (DrawZone).
+        /// A standing dummy, or one being put down, from the zone layer (DrawZone).
         void DrawDecoy(Zone z, float t)
         {
             if (z.T <= 0f)
                 return;
             float u = Game.DecoyAge(z), frac = Mathf.Clamp01(game.DecoyFrac(z));
-            V2 fwd = V2.FromAngle(z.Aim);
             if (!fxOn)
             {
                 if (u >= Game.DecoyFly)
                 {
-                    if (MsThings)
-                        MsDecoy(z, 1f, 1f, frac < 0.5f ? 0.9f : 1f, 0f);
-                    else
-                        DrawDecoyBody(z.Pos, 1f, 1f, frac < 0.5f ? 0.9f : 1f, 0f, 1f, 0f);
-                    MsThingBars(z.Pos, 24f);
+                    DrawDecoyStanding(z, 1f, 1f, frac < 0.5f ? 0.9f : 1f, 0f, Vector2.zero);
                     DrawDecoyBar(z, 1f, frac);
                     PvFloor();
                 }
                 return;
             }
-            if (u < Game.DecoyFly)  // the canister in flight
+            if (u < Game.DecoyFly)  // the canister: in his hand, or on the floor if his move isn't drawn
             {
-                float f = u / Game.DecoyFly;
-                V2 from = z.Pos - fwd * z.Marched, g = V2.Lerp(from, z.Pos, f);
-                float h = Mathf.Sin(Mathf.PI * f) * Mathf.Min(50f, 18f + z.Marched * 0.15f);
-                Ellipse(g + new V2(0f, 4f), 7f, 3f, new Rgba(0f, 0f, 0f, 0.4f));
-                if (AbThing("DecoyDummy"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
-                {
-                    AbDecoyCanister(z, g, h, f * 11f);
+                if (game.Players.TryGetValue(z.Owner, out var p) && MdcOn(p))
                     return;
-                }
-                V2 m = g - new V2(0f, h), ax = V2.FromAngle(f * 11f) * 7f, ay = V2.FromAngle(f * 11f + MathX.Pi * 0.5f) * 4f;
-                Quad(m - ax - ay, m + ax - ay, m + ax + ay, m - ax + ay, DecoyVinylDark);
-                Quad(m - ax * 0.2f - ay, m + ax * 0.2f - ay, m + ax * 0.2f + ay, m - ax * 0.2f + ay, DecoyCross);
+                if (AbThing("DecoyDummy"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                    AbDecoyCanister(z, z.Pos, 0f, 0f);
                 return;
             }
+            var toy = WobOf(z);
             float v = u - Game.DecoyFly, inf = Mathf.Clamp01(v / Game.DecoyInflate);
-            if (v < 0.4f)  // the landing: a dust ring
-            {
-                float k = v / 0.4f;
-                Arc(z.Pos + new V2(0f, 10f), 10f + 26f * DecoyEo(k), 3f * (1f - k) + 1f, new Rgba(0.75f, 0.72f, 0.66f, 0.5f * (1f - k)), 24);
-            }
-            if (inf < 1f && !fxReduced)  // wisps of air as it puffs up
-                for (int q = 0; q < 5; q++)
-                {
-                    float a = DecoyHash(z.Id * 7 + q) * MathX.Tau, r = 10f + 26f * inf;
-                    Circle(z.Pos + V2.FromAngle(a) * r, 2.5f + 3f * inf, Rgba.White.WithAlpha(0.35f * (1f - inf)), 8);
-                }
-            // the last hit: a wobble and a squash
-            float hitAge = 9f;
-            V2 key = z.Pos + fwd;
-            foreach (var fx in FxOf(FxKind.DecoyHit))
-                if (fx.Kind == FxKind.DecoyHit && fx.T < hitAge && fx.Pos2.DistanceSq(key) < 1f)
-                    hitAge = fx.T;
-            float wob = hitAge < 0.3f ? 1f - hitAge / 0.3f : 0f, wave = Mathf.Sin(hitAge * 45f) * wob;
-            float pulse = inf < 1f ? 1f + Mathf.Sin(inf * MathX.Pi * 3f) * 0.12f * (1f - inf) : 1f;
-            float sag = frac < 0.5f ? 0.88f + Mathf.Sin(t * 9f + z.Id) * 0.03f : 1f;
-            float s = (0.3f + 0.7f * DecoyEo(inf)) * pulse;
-            float bob = Mathf.Sin(t * 2.4f + z.Id) * 0.025f;
-            float sway = (frac < 0.5f ? Mathf.Sin(t * 3f + z.Id) * 0.5f : 0f) + wave * 0.8f;
-            if (inf >= 1f)  // the pull ring: dashes turning slowly, brighter for your own
-            {
-                float a = z.Owner == game.MyId ? 0.22f : 0.11f;
-                const int dashes = 36;
-                for (int d = 0; d < dashes; d++)
-                    Arc(z.Pos, Game.DecoyPull, 1.5f, DecoyPull.WithAlpha(a), 3, t * 0.08f + d * MathX.Tau / dashes, MathX.Tau / dashes * 0.45f);
-            }
-            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
-                MsDecoy(z, s, 1f + wave * 0.1f + bob, sag * (1f - wave * 0.08f - bob), sway);
-            else
-                DrawDecoyBody(z.Pos, s, 1f + wave * 0.1f + bob, sag * (1f - wave * 0.08f - bob), sway, 1f, 0f);
-            MsThingBars(z.Pos, 24f);
+            float s = Mathf.Max(0.05f, 1f - Mathf.Exp(-v * 12f) * Mathf.Cos(v * 22f));  // (it springs up, past its size and back)
+            float near = Mathf.Exp(-toy.Hit * 11f), sag = frac < 0.5f ? 0.88f + Mathf.Sin(t * 9f + z.Id) * 0.03f : 1f, bob = Mathf.Sin(t * 2.4f + z.Id) * 0.025f;
+            DrawDecoyStanding(z, s, 1f + 0.16f * near + bob, sag * (1f - 0.17f * near) - bob, Mathf.Sin(t * (frac < 0.5f ? 3f : 7f) + z.Id) * 0.5f, toy.Tilt);
             DrawDecoyBar(z, inf, frac);
             PvFloor();
+        }
+
+        void DrawDecoyStanding(Zone z, float s, float sx, float sy, float sway, Vector2 tilt)
+        {
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+                MsDecoy(z, s, sx, sy, sway, tilt);
+            else
+                DrawDecoyBody(z.Pos, s, sx, sy, sway, 1f, 0f);
+            MsThingBars(z.Pos, 30f);
         }
 
         /// The health bar over a dummy: green, amber under half, red under a quarter, with a pale drain behind it.
@@ -202,16 +163,7 @@ namespace Arena
             FillRect(at.X, at.Y, w * frac, 1.2f, Rgba.White.WithAlpha(0.4f * a));
         }
 
-        /// FxKind.DecoyHit: a small white puff where the shot or bite landed (the wobble is drawn with the dummy).
-        void DrawDecoyHitFx(Effect fx)
-        {
-            if (!fxOn)
-                return;
-            float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur));
-            Circle(fx.Pos, 3f + 7f * DecoyEo(f), Rgba.White.WithAlpha(0.7f * (1f - f)), 10);
-        }
-
-        /// FxKind.DecoyPop: the flash, the blast ring, confetti, and the empty skin zipping off and landing flat.
+        /// FxKind.DecoyPop: the flash, a ring, confetti, and the empty skin zipping off and landing flat.
         void DrawDecoyPopFx(Effect fx)
         {
             float v = fx.T, aim = (fx.Pos2 - fx.Pos).Angle;
@@ -242,7 +194,7 @@ namespace Arena
                 return;
             if (v < 0.12f)
                 GlowDisc(c, 60f * (1f - v / 0.12f) + 12f, new Rgba(1f, 0.95f, 0.8f), 0.75f);
-            if (v < 0.35f)  // the blast's reach
+            if (v < 0.35f)
             {
                 float k = v / 0.35f;
                 Arc(c, fx.Radius * DecoyEo(k), 3f * (1f - k) + 1f, DecoyGold.WithAlpha(0.85f * (1f - k)), 40);

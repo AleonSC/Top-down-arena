@@ -5,7 +5,7 @@ using System.Threading;
 using Arena;
 
 // Healers alone: the aura heals you (1 HP/s, +1 per Sanctuary), a Healer's overhealing becomes a short shield,
-// Martyr wards you when nobody's down, a Phoenix brings you back and pulses heals, and the Adrenaline Shot goes to you.
+// Martyr wards you when nobody's down, a Phoenix brings you back and pulses heals, and the Adrenaline Shot is all yours.
 static partial class Program
 {
     static void HealerSoloTest(float dt)
@@ -72,12 +72,12 @@ static partial class Program
         Check(Math.Abs(shield30 - 15f) < 0.01f && shieldT >= 3.9f && Math.Abs(capped - am.MaxHp * 0.2f) < 0.01f && am.ShieldHp == 0f,
             "a Healer's healing past full health becomes a short shield, up to 20% of max health");
 
-        // Adrenaline Shot alone: no one else to pick, so it always goes to you.
+        // Adrenaline Shot alone: it still boosts you.
         Check(am.Slots[0].Id == AbilityId.Adrenaline, "the Soldier Healer's 2nd choice is the Adrenaline Shot");
         float baseSpeed = am.Speed;
         cast.Invoke(ag, new object[] { 1, 0, new V2(am.Pos.X + 500f, am.Pos.Y), false });
         Console.WriteLine("  adrenaline alone: {0:0.0} s, speed x{1:0.00}", am.AdrenalineT, am.Speed / baseSpeed);
-        Check(am.AdrenalineT > 7.9f && Math.Abs(am.Speed / baseSpeed - 1.3f) < 0.001f, "alone, the Adrenaline Shot goes to you wherever the cursor is");
+        Check(am.AdrenalineT > 7.9f && Math.Abs(am.Speed / baseSpeed - 1.3f) < 0.001f, "alone, the Adrenaline Shot boosts you wherever the cursor is");
         a.Item1.Leave("");
 
         // Martyr alone: pay 40%, and you're warded: going down puts you straight back up at 50%.
