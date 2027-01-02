@@ -105,7 +105,7 @@ namespace Arena
             float x = tabs[3].xMax + 10f;
             if (rdTier == 0)
             {
-                Ui.Label(new Rect(x, r.y, r.xMax - x, r.height), "mystery tiers: pick I-III to add variants", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(x, r.y, r.xMax - x, r.height), "mystery variants: I and II any door, III a red door", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
                 return;
             }
             var list = RoomDesigns.Variants(room, rdTier);

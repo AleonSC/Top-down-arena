@@ -79,6 +79,8 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **perk** | picked before a run; unlocked by beating bosses | `Perks.cs`, `PerkId` |
 | **relic** | found on the map mid-run; one slot | `Relics.cs`, `RelicId` |
 | **health shrine** | the map node a room claims; one use per player: full health plus health past max | `Shrines.cs`, `NodeKind.Shrine`, `Player.OverHp` |
+| **mystery door** | a sealed door on the map's outer wall: pay its price and a one-cell room you can't see opens behind it (Docs/OneCellRooms.md); the **room** behind is a **mystery room** | `MysteryDoor`, `Mystery` |
+| **red door** | the rare mystery door with a red "?": two elites and a relic chest behind it, at the same price; never "tier III door" | `MysteryDoor.Red`, `Mystery.RedOdds` |
 | **room chest** | a treasure chest a placed piece or mystery room may hold (never a vendor's room) | `RoomChests.cs` |
 | **legendary card** | a boss's rare upgrade card ("legendary" is its rarity, never a noun on its own) | `Rarity.Legendary` |
 | **gadget** | an item you carry (one in hand, up to 4 in the bag) and can hand over (Magnet, Lodestone, Energy Drink, Shield Generator, Medkit, Cloak, Overclock Chip, EMP, Grenade, Smoke Bomb, Gas Grenade, Incendiary, Land Mine) | `Gadget` |

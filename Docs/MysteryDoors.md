@@ -1,5 +1,7 @@
 # Mystery doors: sealed doors on the outer walls you pay vectors to open
 
+**Jan 2, 2027 (owner): the tiers and the rooms of 2-4 cells are switched off; every door costs 20 and opens onto one cell, and a few are red ([`OneCellRooms.md`](OneCellRooms.md)).** How a door is rolled, paid, saved and revealed is still as below.
+
 Status: **all four steps built**; **tiers: all four steps built** (Dec 3, protocol 601; see [Tiers](#tiers-owner-dec-3)) (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
 [`SurpriseRooms.md`](SurpriseRooms.md) (shapes, placement), [`BreachRooms.md`](BreachRooms.md) (Stash, a door lined up with a
 wall spot), [`Nodes.md`](Nodes.md) (tiny shop / Black Market rooms) and [`FactionMinis.md`](FactionMinis.md). **Drawing rooms stays

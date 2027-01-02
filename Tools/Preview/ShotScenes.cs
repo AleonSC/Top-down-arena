@@ -3,7 +3,7 @@ using System; using System.IO; using System.Reflection; using System.Threading; 
 // FLAME, the boss legendaries, CAST, ...) before the ArenaApp exists; ArenaScenes poses the arena with it (AIMLINE,
 // ROOM, APPROACH, PATCHES, MODS, PATHON, ...).
 static partial class Shot {
-  /// MYSTERYTIERS=0,1,2: up to three mystery doors (saved and rolled again until there are enough), given these tiers in order (preview only).
+  /// MYSTERYTIERS=0,1,2: up to three mystery doors (saved and rolled again until there are enough), given these tiers in order (preview only; with Mystery.Tiers off 2 is a red door, 0 any other).
   static void MysteryTiersForShot(Game g) {
     var spec = Environment.GetEnvironmentVariable("MYSTERYTIERS");
     if (spec == null) return;

@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Arena;
+
+// One-cell rooms, one kind of mystery door (Docs/OneCellRooms.md, owner Jan 2 2027): one price, one cell, a red door now and then; gift rooms one cell.
+static partial class Program
+{
+    /// The retired door tiers on, for the tests of their kept code.
+    static void WithDoorTiers(Action test)
+    {
+        Mystery.Tiers = true;
+        try { test(); }
+        finally { Mystery.Tiers = false; }
+    }
+
+    /// The retired 2-4 cell gift rooms on, for the tests of their kept code.
+    static void WithBigGifts(Action test)
+    {
+        Expansion.BigGifts = true;
+        try { test(); }
+        finally { Expansion.BigGifts = false; }
+    }
+
+    static void OneCellRulesTest()
+    {
+        Check(!Mystery.Tiers && !Expansion.BigGifts, "door tiers and 2-4 cell gift rooms are off");
+        int red = 0, redVendors = 0, big = 0, n = 6000;
+        var plain = new int[8];
+        var contents = new HashSet<byte>();
+        bool quiet = true, prices = true, redContents = true;
+        for (int sd = 1; sd <= n; sd++)
+        {
+            var t = Mystery.TierFor(sd, 9, 0);
+            var d = new MysteryDoor { Tier = t };
+            var room = Mystery.RoomFor(sd, 9, 0, t);
+            big += Mystery.PiecesOf(room).Any(p => p != PieceShape.Mono) ? 1 : 0;
+            prices &= Mystery.PriceForTier(t) == Mystery.Price;
+            var k = Mystery.KindFor(sd, 9, 0, room, true, t);
+            quiet &= Mystery.KindFor(sd, 9, 0, room, false, t) == k;  // (round a boss too: never an empty room)
+            byte c = Mystery.ContentsOf(t, sd);
+            if (d.Red) { red++; redVendors += k != MysteryKind.Enemies ? 1 : 0; redContents &= c == 3; }
+            else { plain[(int)k]++; contents.Add(c); }
+        }
+        float share = 100f * red / n;
+        Check(Math.Abs(share - Mystery.RedOdds) < 2f, "about " + Mystery.RedOdds + "% of doors are red (" + share.ToString("0.0") + "%)");
+        Check(big == 0 && prices && Mystery.Price == 20, "every door costs 20 vectors and opens onto one cell");
+        int vendors = plain[(int)MysteryKind.Shop] + plain[(int)MysteryKind.Arms] + plain[(int)MysteryKind.Medic];
+        Check(redVendors == 0 && quiet && plain[(int)MysteryKind.Enemies] + vendors == n - red && vendors > 0 && vendors < (n - red) / 5,
+            "a red door always holds enemies, any other enemies or now and then a vendor, never nothing (" + vendors + " vendors of " + (n - red) + ")");
+        Check(redContents && contents.SetEquals(new byte[] { 1, 2 }), "a red door takes a room's tier III contents, the others its tier I and II ones");
+
+        // Gift rooms: one cell, whatever their shape's name.
+        bool one = true;
+        foreach (SurpriseShape s in Enum.GetValues(typeof(SurpriseShape)))
+            one &= Expansion.PieceShapeOfSurprise(s) == PieceShape.Mono;
+        var gift = Expansion.SurpriseFor(7, 10, Expansion.GridCore(), SurpriseShape.Cross, out _);
+        Check(one && gift.HasValue && gift.Value.Rooms.Count == 1 && gift.Value.Rooms[0].W == Expansion.GridCell && gift.Value.Rooms[0].H == Expansion.GridCell, "a gift room is one cell");
+        WithBigGifts(() => Check(Expansion.PieceShapeOfSurprise(SurpriseShape.Cross) == PieceShape.TetT, "the old gift shapes are still there, switched off"));
+        Check(RoomCards.All.All(d => d.Shape == (d.Card == PieceCard.MiniBossRoom ? PieceShape.Domino : PieceShape.Mono)), "every room card is one cell, the Mini-boss Room two");
+    }
+
+    static void OneCellDoorsTest(float dt)
+    {
+        var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var host = HostAs(new Session { AutoStart = 1, StartWave = 8 }, nextPort++, false, "Host", Role.Tank);
+        var g = host.Game;
+        host.StartMatch();
+        for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
+        g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.RoomsUp = true;
+        var hp = g.Players[g.MyId];
+        Action<int> fresh = seed =>
+        {
+            typeof(Game).GetField("expandSeed", flags).SetValue(g, seed);
+            UseMap(new[] { g }, GridMap(PieceShape.Mono));
+            g.Enemies.Clear(); g.Nodes.Clear(); g.State = MatchState.Intermission; g.StateTimer = 99f; hp.Vectors = 999;
+            typeof(Game).GetMethod("ResetMysteryDoors", flags).Invoke(g, null);
+        };
+        var plans = (List<SurpriseOption>)typeof(Game).GetField("mysteryPlans", flags).GetValue(g);
+        var kinds = (List<MysteryKind>)typeof(Game).GetField("mysteryKinds", flags).GetValue(g);
+        // Rolls a door, makes it an enemy room, red or not, and opens it: the rooms it added.
+        Func<int, bool, List<ExpansionRoom>> open = (seed, red) =>
+        {
+            fresh(seed);
+            typeof(Game).GetMethod("RollMysteryDoors", flags).Invoke(g, null);
+            if (g.MysteryDoors.Count == 0) return new List<ExpansionRoom>();
+            var d = g.MysteryDoors[0];
+            d.Tier = red ? MysteryTier.III : MysteryTier.I;
+            g.MysteryDoors[0] = d;
+            kinds[0] = MysteryKind.Enemies;
+            hp.Pos = hp.Disp = d.Pos;
+            int before = g.Expanded.Count;
+            g.UseMysteryDoor(false);
+            return g.Expanded.Skip(before).ToList();
+        };
+        Func<int> chests = () => g.Nodes.Count(x => x.Kind == NodeKind.Chest);
+
+        int doors = 0, wide = 0, offPrice = 0;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            fresh(seed);
+            typeof(Game).GetMethod("RollMysteryDoors", flags).Invoke(g, null);
+            doors += g.MysteryDoors.Count;
+            wide += plans.Count(p => p.Rooms.Sum(r => Expansion.CellsOf(r)) != 1);
+            offPrice += g.MysteryDoors.Count(d => d.Price != g.MysteryDoors[0].Price || d.Price < Mystery.Price);
+        }
+        Check(doors >= 12 && wide == 0 && offPrice == 0, "rolled in a run, every door has one cell behind it and the wave's one price (" + doors + " doors)");
+
+        ShippedSlate(() =>  // (the owner's own rooms)
+        {
+            var wrong = new List<string>();
+            for (int seed = 1; seed <= 8; seed++)
+                foreach (bool red in new[] { false, true })
+                {
+                    var made = open(seed, red);
+                    int asleep = g.Enemies.Values.Count(e => e.Dormant), elites = g.Enemies.Values.Count(e => e.Elite), relics = g.Nodes.Count(x => x.Rule == (int)ChestKind.Relic + 1);
+                    if (made.Count != 1 || asleep < 8 || chests() == 0 || red && (elites != Mystery.RedElites || relics != 1))
+                        wrong.Add("seed " + seed + (red ? " red" : "") + ": " + made.Count + " rooms, " + asleep + " asleep, " + elites + " elites, " + chests() + " chests, " + relics + " relic");
+                }
+            Check(wrong.Count == 0, "a door opens onto one room with guards and a chest, a red one with two elites and a relic chest (" + string.Join("; ", wrong.Take(6)) + ")");
+        });
+        BareSlate(() =>  // (a room drawn with no chest)
+        {
+            var made = open(3, false);
+            Check(made.Count == 1 && chests() == 1, "a room with no chest drawn still gets one: every door pays (" + chests() + ")");
+        });
+        host.Leave("");
+    }
+}
