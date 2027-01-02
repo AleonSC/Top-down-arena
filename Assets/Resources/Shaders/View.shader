@@ -239,6 +239,62 @@ Shader "Hidden/ArenaView"
         return c;
     }
 
+    /// A puff (PvPuff), p from its middle (up: y over 0) with its edge at 1: its body, and the lit top of it over that, each thick out to 0.6 and then to nothing.
+    float4 Puff(float4 c, float2 p)
+    {
+        float a = length(p), b = length(p - float2(-0.16, 0.3)) / 0.62;
+        float4 on = float4(c.rgb * 0.82, min(1, c.a * 1.25) * (a < 0.6 ? lerp(1, 0.72, a / 0.6) : 0.72 * saturate((1 - a) / 0.4)));
+        Lay(on, lerp(c.rgb, 1, 0.3), c.a * 0.6 * (b < 0.6 ? lerp(1, 0.72, b / 0.6) : 0.72 * saturate((1 - b) / 0.4)));
+        return on;
+    }
+
+    /// A solid ball (PvBall), p from its middle with its rim at 1: light at its upper left, its own colour at its upper rim, dark at its lower.
+    float4 Solid(float4 c, float2 p, float wide)
+    {
+        const float2 lit = float2(-0.28, 0.32);
+        float2 to = p - lit;
+        float a = max(1e-6, dot(to, to)), b = dot(lit, to), far1 = (sqrt(max(0, b * b - a * (dot(lit, lit) - 1))) - b) / a;
+        c.a *= Within(length(p), 1, wide);
+        c.rgb = lerp(lerp(c.rgb, 1, 0.35), c.rgb * lerp(0.6, 1, smoothstep(-0.3, 0.3, lit.y + to.y * far1)), saturate(1 / max(1e-3, far1)));
+        return c;
+    }
+
+    /// An oval of a skull, `at` its middle, `r` its half sizes: from `c` there to `rim`, much there and at its rim.
+    void Oval(inout float4 on, float2 p, float2 at, float2 r, float3 c, float3 rim, float2 much, float wide)
+    {
+        float d = length((p - at) / r);
+        Lay(on, lerp(c, rim, min(1, d)), lerp(much.x, much.y, min(1, d)) * Within(d, 1, wide / min(r.x, r.y)));
+    }
+
+    /// A skull of gas (PvSkull; VnSkull, DpsSoldierFx.cs, has the same ovals), its jaw `open`.
+    float4 Skull(float4 c, float2 p, float open, float wide)
+    {
+        const float3 green = float3(0.56, 0.94, 0.35), dark = float3(0.07, 0.2, 0.07);  // (VenomGreen, VenomDark: PoisonDartLook.cs; c: VenomLime)
+        float3 bone = lerp(c.rgb, 1, 0.35);
+        float a = c.a;
+        float2 q = float2(abs(p.x), p.y), all = float2(a, a);
+        float4 on = float4(c.rgb, 0);
+        Oval(on, p, float2(0, 0.2), float2(1.16, 1.06), dark, dark, float2(0.5, 0.2) * a, wide);
+        Oval(on, p, float2(0, -0.95 - 0.3 * open), float2(0.52, 0.34), green, green, all, wide);
+        Oval(on, p, float2(0, -0.62), float2(0.6, 0.34), bone, green, all, wide);
+        Oval(on, p, float2(0, 0.2), float2(1.02, 0.92), bone, green, all, wide);
+        Oval(on, q, float2(0.41, 0.02), float2(0.29, 0.33), dark, dark, all, wide);
+        Oval(on, p, float2(0, -0.38), float2(0.11, 0.16), dark, dark, all, wide);
+        Oval(on, q, float2(0.41, 0), float2(0.1, 0.12), c.rgb, green, float2(a, 0), wide);
+        Oval(on, p, float2(0, -0.8), float2(0.045, 0.17), dark, dark, all, wide);
+        Oval(on, q, float2(0.26, -0.8), float2(0.045, 0.17), dark, dark, all, wide);
+        return on;
+    }
+
+    /// A disc (PvFade) going to nothing at its rim, d from its middle, and its colour to `to`'s (three numbers 0..31 in one).
+    float4 Fade(float4 c, float d, float to)
+    {
+        to = floor(to + 0.5);
+        float r = floor(to / 1024), g = floor((to - r * 1024) / 32);
+        d = min(1, d);
+        return float4(lerp(c.rgb, float3(r, g, to - r * 1024 - g * 32) / 31, d), c.a * (1 - d));
+    }
+
     float4 Frag(Dot i) : SV_Target
     {
         float2 spot = i.at.xy / i.at.z;
@@ -249,6 +305,14 @@ Shader "Hidden/ArenaView"
             i.color = Shot(i.color.rgb, i.disc.xy, i.disc.z - 4, i.disc.w, i.at, px, wide);
         else if (i.disc.z > 0)
             i.color = Round(i.color, i.disc.xy, i.disc.zw, wide);
+        else if (i.disc.z < -8.5)
+            i.color = Fade(i.color, length(i.disc.xy), i.disc.w);
+        else if (i.disc.z < -6.9)
+            i.color = Skull(i.color, i.disc.xy, (-7 - i.disc.z) / 0.9, wide);
+        else if (i.disc.z < -6)
+            i.color = Solid(i.color, i.disc.xy, wide);
+        else if (i.disc.z < -5.2)
+            i.color = Puff(i.color, i.disc.xy);
         else if (i.disc.z < -3.5)
             i.color = Hex(i.color, i.disc.xy, -4 - i.disc.z, wide);
         else if (i.disc.z < -2.5)

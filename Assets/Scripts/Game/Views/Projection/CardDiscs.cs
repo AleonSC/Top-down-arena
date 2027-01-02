@@ -61,10 +61,10 @@ namespace Arena
 
         const float PvBandLook = -1f, PvBodyLook = -3f, PvHexLook = -4f;  // in a square's third number: a ring (its inner rim under that), a body's shadow, a hexagon (how strong its edge is under that)
 
-        /// A flat ring on the floor from r0 to r1 round `c`, `c0` at its inner rim running to `c1` at its outer: one colour, only its strength changes. False: not here, draw it as triangles.
+        /// A flat ring on the floor (or facing the camera, a small one in an effect) from r0 to r1 round `c`, `c0` at its inner rim running to `c1` at its outer: one colour, only its strength changes. False: not here, draw it as triangles.
         bool PvBand(V2 c, float r0, float r1, Rgba c0, Rgba c1)
         {
-            if (!PvRounds || pvMode != 0 && pvMode != 3 || rlOn || r1 <= 0f || c0.R != c1.R || c0.G != c1.G || c0.B != c1.B)
+            if (!PvRounds || pvMode != 0 && pvMode != 3 && !(pvMode == PvAir && efFace) || rlOn || r1 <= 0f || c0.R != c1.R || c0.G != c1.G || c0.B != c1.B)
                 return false;
             float most = Mathf.Max(c0.A, c1.A);
             if (most <= 0f)
@@ -75,6 +75,52 @@ namespace Arena
             SetColor(c1.WithAlpha(most));
             float k = 1f + 1f / Mathf.Max(0.5f, r1 * pvFocal / o.z);
             return PvSquare(o, (Px(new V2(c.X + r1, c.Y)) - o) * k, (Px(new V2(c.X, c.Y + r1)) - o) * k, k, PvBandLook - Mathf.Clamp01(r0 / r1), c1.A >= c0.A ? c0.A / most : 2f + c1.A / most);
+        }
+
+        const float PvPuffLook = -5.5f, PvBallLook = -6.5f, PvSkullLook = -7f, PvFadeLook = -9f;  // ...a puff, a lit ball, a skull (how far its jaw is open under that), a disc fading to another colour
+
+        /// A whole puff (EfPuff), its body and the lit top of it, R out to its edge round `o` (the camera's space). False: as its two discs.
+        bool PvPuff(Vector3 o, float R, Rgba col)
+        {
+            if (!PvRounds || o.z < 2f * R + 20f)
+                return false;
+            SetColor(col);
+            return PvSquare(o, new Vector3(R, 0f, 0f), new Vector3(0f, R, 0f), 1f, PvPuffLook, 0f);
+        }
+
+        /// A solid ball (EfBall), light at its upper left. False: as triangles.
+        bool PvBall(Vector3 o, float r, Rgba col)
+        {
+            if (!PvRounds || r <= 0f || o.z < 2f * r + 20f)
+                return false;
+            SetColor(col);
+            float k = 1f + 1f / Mathf.Max(0.5f, r * pvFocal / o.z);
+            return PvSquare(o, new Vector3(r * k, 0f, 0f), new Vector3(0f, r * k, 0f), k, pvGlowNow ? 1f : PvBallLook, pvGlowNow ? 1f : 0f);
+        }
+
+        /// A skull of gas (VnSkull): `x` and `y` its own right and up, as long as it's half wide. False (or tinted: its colours are the shader's own): as triangles.
+        bool PvSkull(Vector3 o, Vector3 x, Vector3 y, float open, float a)
+        {
+            const float k = 1.7f;
+            if (!PvRounds || o.z < 4f * x.magnitude + 20f)
+                return false;
+            Rgba lime = VenomLime.WithAlpha(a);
+            SetColor(lime);
+            return glCur.Equals(lime.ToColor()) && PvSquare(o, x * k, y * k, k, PvSkullLook - 0.9f * Mathf.Clamp01(open), 0f);
+        }
+
+        /// An oval round `c`, `x` and `y` out to its rim, going from `inner` to nothing there, its colour to `outer`'s. False: as triangles.
+        bool PvFade(V2 c, V2 x, V2 y, Rgba inner, Rgba outer)
+        {
+            if (!PvRounds || rlOn || pvMode != 0 && pvMode != 3 && !(pvMode == PvAir && efFace))
+                return false;
+            Vector3 o = Px(c);
+            if (o.z < 2f * Mathf.Max(x.Length, y.Length) + 20f)
+                return false;
+            SetColor(outer.WithAlpha(1f));
+            Color to = glCur;
+            SetColor(inner);
+            return PvSquare(o, Px(c + x) - o, Px(c + y) - o, 1f, PvFadeLook, Mathf.Round(Mathf.Clamp01(to.r) * 31f) * 1024f + Mathf.Round(Mathf.Clamp01(to.g) * 31f) * 32f + Mathf.Round(Mathf.Clamp01(to.b) * 31f));
         }
 
         /// A body's shadow (PvBodyShadow): an oval round `mid`, `along` and `across` out to where it's gone. False: as triangles.

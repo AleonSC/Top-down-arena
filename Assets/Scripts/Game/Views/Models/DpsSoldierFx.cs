@@ -228,6 +228,11 @@ namespace Arena
         {
             EfSolidAt(DzV(c));
             Vector3 m = EfCam(c), x = new Vector3(Mathf.Cos(tilt), Mathf.Sin(tilt), 0f) * s, y = new Vector3(-Mathf.Sin(tilt), Mathf.Cos(tilt), 0f) * s;
+            if (PvSkull(m, x, y, open, a))  // (one square: Skull in View.shader has the same ovals)
+            {
+                EfSolidDone();
+                return;
+            }
             float jaw = -0.95f - 0.3f * open;
             Rgba bone = VenomLime.Mix(Rgba.White, 0.35f).WithAlpha(a), shade = VenomGreen.WithAlpha(a), hole = VenomDark.WithAlpha(a);
             VnOval(m, x, y, 0f, 0.2f, 1.16f, 1.06f, VenomDark.WithAlpha(0.5f * a), VenomDark.WithAlpha(0.2f * a));

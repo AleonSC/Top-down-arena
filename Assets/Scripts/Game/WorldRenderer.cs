@@ -1485,7 +1485,7 @@ namespace Arena
         const float SegTol = 0.35f;  // px: how far a segment's middle may sit inside the true curve
         const float CrowdTolMax = 0.8f;  // px: the same while a big crowd is drawn (CrowdTol)
         const int CrowdFrom = 30, CrowdFull = 90;  // enemies on screen: the tolerance starts to grow, and is at its widest
-        const int CrowdFlat = 55;  // this many on screen: the rings round enemies lie flat (ArcStands, Views/Models/Indicators.cs)
+        const int CrowdFlat = 45;  // this many on screen: the rings round enemies lie flat (ArcStands, Views/Models/Indicators.cs)
         float segTol = SegTol;  // the tolerance in use (CrowdTol raises it while the enemies are drawn)
 
         /// The curve tolerance for drawing the enemies this frame: SegTol with up to CrowdFrom on screen, growing to
