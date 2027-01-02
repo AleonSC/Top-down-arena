@@ -1,0 +1,262 @@
+# Views (Game/Views)
+
+- 3D behind one seam; a view is drawing and input only · Docs/Views.md
+- `Game/Views/ViewMode.cs`: the seam: `ViewMode`, `Flat2D`, `viewWant`, `viewNow`, `pvView`, `RequestView(mode, s)`, `UpdateViews`
+- `Game/Views/Projection/Projection.cs`: the projection shared by the camera views: `PvBegin` / `PvEnd`, `PvPx` behind `Px`, `PvVtx` behind `Vtx`, `PvWalls`
+- `Game/Views/Projection/ProjectionGpu.cs`, `Assets/Resources/Shaders/View.shader`: **the 3D view on the graphics card**: `PvDrawGpu` sends the collected frame up as one mesh and an order · Docs/ViewGpu.md
+- `Game/Views/Projection/CardDiscs.cs`: **round things and lights rounded by the graphics card**: `PvDisc`, `RlShotDisc`, `PvLightFan`, `PvShotCard` / `PvBossShot` · Docs/ViewGpu.md
+- `Game/Views/Models/GpuModels.cs`, `Assets/Resources/Shaders/Figures.shader`: **the 3D view's models posed and lit on the graphics card**: between `MsBegin` and `MsEnd` the kit's calls end here: `GmPart` · Docs/ViewGpu.md
+- `Game/Views/Models/GpuBends.cs`: the **bends the shader works out**: `GmWarpKind`, `GmWarpSet` and each one's numbers · Docs/ViewGpu.md
+- `Game/Views/Models/FigureLight.cs`: **shots, muzzle flashes, blasts, fire and beams light the figures near them** in the 3D view: the best `FlMost` lights a figure
+- `Tools/Models/check.py`: CI: every 3D model goes through the kit, so the card poses it
+- `Tools/Preview/ShotGpu.cs`, `Tools/Preview/gpu.py`: that checked without Unity: `GPU=1 VIEW=3d shot.sh x hud` records what goes to the card and the same frame the old way
+- `Tools/Preview/ShotFlicker.cs`, `Tools/Preview/flicker.sh`, `Tools/Preview/zfight.py`: finds surfaces that flicker on every held weapon and its player in the 3D view: records each pose
+- `Game/Views/Projection/GroundedWalls.cs`: the 3D view's Grounded walls: faces darken toward the foot
+- `Game/Views/Projection/Holes.cs`: holes in the 3D view's floor: what's drawn is cut along the opening's sides, planes through the camera: all of it down there
+- `Game/Views/Projection/CastShadows.cs`: the 3D view's cast shadows, away from the figures' light: walls and pillars on the bare floor, a body's soft oval
+- `Game/Views/Arena/ArenaKit.cs`: a boss's own arena look in the 3D view: which boss has one, its sheet and its relief, putting its pieces in the frame · Docs/Views.md
+- `Game/Views/Arena/ArenaPits.cs`: a boss's own masonry down the pits' walls in the 3D view: `ArTheme.Shaft`, `ShaftLow`/`ShaftHigh`, `ShaftTint`, `ShaftAt`
+- `Game/Views/Arena/ArenaLay.cs`: laying a look by rule along the map's walls and lighting it
+- `Game/Views/Arena/ArenaStill.cs`: the laid walls and floor **kept on the graphics card**: `ArStillHas`, `ArFloorRun`/`ArFloorPart`, `ArLightAhead`, `ArStillRun` · Docs/ViewGpu.md
+- `Game/Views/Arena/ArenaShade.cs`: a look's shadows: down its walls what hangs on them, their cornices and the walls that stand out throw, its crates' on the floor
+- `Game/Views/Arena/CellblockArena.cs`: the Warden's look, Cellblock; preview `GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1 ZOOM=1.5 CAMAT=800,440 shot.sh x hud 1 1 3`
+- `Game/Views/Arena/ArenaCrash.cs`: when the arena crashes to a hologram, slips and renders in, read from the run's state on each screen · Docs/Views.md
+- `Game/Views/Arena/ArenaGlitch.cs`: how a piece of the arena looks at each stage of that: the hologram, torn, plain grey, flashing
+- `Game/Views/Arena/GateCorrupt.cs`: the boss gate corrupting the arena round it, in the look of the sector's crash: how far it reaches, which stage a piece is
+- `Game/Views/Arena/OrbitalCorrupt.cs`: the circle an Orbital Laser leaves corrupted, in a slam's look, and its slow mending
+- `Game/BossGateSoundBank.cs`: the boss gate's sounds: `Sfx.GateStatic`, `GateGlitch`, `GateCrash`, `GateMend`
+- `Game/Views/Arena/CombArena.cs`: the Hive Queen's look, Wild comb; preview `GPU=1 VIEW=3d WALLBOSS=HiveQueen MOCKFIGHT=hive` as the Warden's
+- `Game/Views/Arena/BasaltArena.cs`: the Colossus's look, Basalt deep; preview `GPU=1 VIEW=3d WALLBOSS=Colossus MOCKFIGHT=quarry` as the Warden's
+- `Game/Views/Arena/ArenaParts.cs`: what the built themes share: a picture hung on a wall, half columns, a column on a corner, mouldings mitred at corners
+- `Game/Views/Arena/CathedralArena.cs`: the Twin Reapers' look, Cathedral; preview `GPU=1 VIEW=3d WALLBOSS=ReaperOfDusk MOCKFIGHT=cult` as the Warden's
+- `Game/Views/Arena/HorizonArena.cs`: the Singularity's look, Event horizon; preview `GPU=1 VIEW=3d WALLBOSS=Singularity MOCKFIGHT=hole` as the Warden's
+- `Game/Views/Arena/StormCoastArena.cs`: the Storm Herald's look, Storm coast; preview `GPU=1 VIEW=3d WALLBOSS=StormHerald MOCKFIGHT=squall` as the Warden's
+- `Game/Views/Arena/StormCoastWeather.cs`: his storm, drawn anew each frame from the clock: rain and where it lands, torn cloud
+- `Game/Views/Arena/GraveyardArena.cs`: the Lich's look, Graveyard; preview `GPU=1 VIEW=3d WALLBOSS=Lich MOCKFIGHT=horde` as the Warden's
+- `Game/Views/Arena/OperaArena.cs`: the Duelist's look, Opera stage; preview `GPU=1 VIEW=3d WALLBOSS=Duelist MOCKFIGHT=court` as the Warden's
+- `Game/Views/Arena/SunMoonArena.cs`: the Eclipse's look, Sun and moon temple; preview `GPU=1 VIEW=3d WALLBOSS=Eclipse MOCKFIGHT=penumbral` as the Warden's
+- `Game/Views/Projection/StandingFigures.cs`: figures drawn standing as upright sprites instead of a stood-up card: the Rioter
+- `Game/Views/ThreeD/PreviewPane.cs`, `Assets/Resources/Shaders/Pane.shader`: menu previews in 3D: `PwShow(key, shot, box, draw)` draws a scene through a camera of its own
+- `Game/Views/ThreeD/PreviewFigures.cs`: the figures in them: a player, the neutral one of the profile, an enemy or boss, a minion, a weapon skin worn
+- `Game/Views/ThreeD/PreviewTurn.cs`: the turntables they stand on: `PwTableOf`/`PwOnTable`, one switch for all, the middle button dragged over one turns it
+- `Game/Views/ThreeD/ThreeD.cs`: the 3D view: `TdBeginWorld` looks at the middle of what the flat view shows, leaned toward the pointer
+- `Game/Views/ThreeD/ThreeDLight.cs`: how bright the 3D view is, against Top-down: its bloom, halos, floor light, haze and hit flash
+- `Game/Views/ThreeD/FinisherCam.cs`: the finisher camera: the 3D view pushes in and swings a little on a wave's last kill and the last boss's fall
+- `Game/Views/ThreeD/ThreeDPits.cs`: pits in the 3D view: real shafts under the floor: `PitShaftOf`, the floor's cut edge, a boss's masonry or plain slate
+- `Game/Views/ThreeD/ThreeDFalls.cs`: falling down one in the 3D view: an enemy's own body tumbling into the dark in place of its shatter, a player's with its weapon
+- `Game/Views/ThreeD/ThreeDFloors.cs`: a moving floor in the 3D view: a slab with sides over the shaft, a crumbled one dropping down it
+- `Game/Views/ThreeD/ThreeDFloor.cs`: the 3D view's floor: still tiles in quiet shades and the grid running on past the arena's edge into the dark
+- `Game/Views/Models/ClassFigure.cs`: every class's player model in the camera views as a standing figure: solids for boots, legs walking, hips, torso
+- `Game/Views/Models/Soldier3D.cs`: the Soldier as a real 3D model in the camera views: body, each role's pack, pads and helmet
+- `Game/Views/Models/PropModels.cs`: props and pickups as real models in the camera views: crates, barrels, chests, pots
+- `Game/Views/Models/TurretModels.cs`: the room turrets as real models in the camera views, from Blender in the 3D view: free-standing and in a wall
+- `Game/Views/Models/TrapModels.cs`: the other room traps in the 3D view, called by RoomTrapLook.cs and TrapdoorLook.cs in place of their flat drawings, from Blender
+- `Game/Views/Models/EnemyModels.cs`: the basic faction's polygon enemies as models in the camera views
+- `Game/Views/Models/OfficerModels.cs`: the Warden's faction as figures in the camera views: legs walking, uniform, belt and radio, head and headgear
+- `Game/Views/Models/WardenModel.cs`: the Warden as a model in the camera views: boots and legs walking, greatcoat and flaring tails, belt, collar, epaulettes
+- `Game/Views/Models/Relief.cs`: the relief engine: in the 3D view the look a thing already has is raised into lit solids, shape by shape
+- `Game/Views/Models/ReliefShots.cs`: shots and chest cards as solids in the 3D view, by the relief engine: `PvShotAt`, `PvShotUp`, `PvSlab`/`PvPlate`
+- `Game/Views/Models/ShotModels.cs`: thrown things that fly as the model the hand held, not as a relief: `ShotFlies` in a shot's look, then `ShotPart` or `ShotRolling`
+- `Game/Views/Models/GunMuzzle.cs`: shots leave the gun in the 3D view: each drawn gun marks its barrel's tip, its rounds ease from there onto their real path
+- `Game/Views/Models/ReliefThings.cs`: what stands on the floor, by the relief engine: ground zones by kind, `PvThing`, `PvThingUp`, `PvDrawnUp`, `PvBeast`, `PvTall`
+- `Game/Views/Models/MysteryVault.cs`: a mystery door in the 3D view: a bank's vault in light, in the arena's hologram look: its light, pose and opening · Docs/MysteryDoors.md
+- `Game/Views/Models/MysteryDoorModel.cs`: a mystery door in the camera views without its model: a dark hologram block the wall's height in the doorway
+- `Game/Views/Models/Sculpt.cs`: the modelling kit for detailed figures in the camera views: round, jointed and draped solids lit corner by corner · Docs/Models3D.md
+- `Game/Views/Models/Turned.cs`: the relief engine's sculpted parts, for weapons and the zones without a model of their own: each raised shape as a round rod
+- `Game/Views/Models/SculptedEnemies.cs`: the enemies as sculpted figures in the 3D view: the table of which has one, placing and drawing one, its walk, shared legs · Docs/Models3D.md
+- `Game/Views/Models/SculptedBeasts.cs`: the Colossus, the Hive Queen and the Devourer as sculpted figures, posed for every move
+- `Game/Views/Models/SculptedOmens.cs`: the Lich, the Duelist and Decoys, the Singularity, the Eclipse and the Gatekeeper as sculpted figures
+- `Game/Views/Models/SculptedRulers.cs`: the Warden, the Storm Herald, the Twin Reapers and the Dual Reaper as sculpted figures
+- `Game/Views/Models/BlenderModel.cs`: models made in Blender: `BmModel.Get` reads `Assets/Resources/Models/<name>.bytes` · Docs/BlenderModels.md
+- `Game/Views/Models/BossMoves.cs`: what every boss animated in Blender shares: the clips' loader, counting its volleys
+- `Game/Views/Models/WardenYard.cs`: the Warden's prison standing up in the 3D view: the watchtower and its cone of light, the riot's barred doors
+- `Game/Views/Models/WardenMoves.cs`: the Warden's moves animated in Blender: which clip plays and when, blending from one to the next
+- `Game/Views/Models/WardenBlender.cs`: the Warden made in Blender, a trial: his parts put where his moves say, coat, shells and gas cans in the air
+- `Game/Views/Models/SculptedPlayers.cs`: every class as a sculpted figure in the 3D view, drawn from ClassFigure.cs, Soldier3D.cs and Engineer3D.cs
+- `Game/Views/Models/HeroBlender.cs`: the players made in Blender: one pose for all eight classes: legs, body, arms and fists to the hands, cloth and streamers · Docs/BlenderModels.md
+- `Game/Views/Models/RobeLegs.cs`: robes that go round the legs under them: each frame the legs are balls, a coarse net of the skirt is pushed outside them
+- `Game/Views/Models/WeaponBlender.cs`: the players' weapons made in Blender, behind the same switch: `WpPose`..`WpDone` round a look's own poses, `WpLoose` a thrown one
+- `Game/BoStaffPose.cs`: the Bo Staff's whole-body moves in the 3D view
+- `Game/Views/Models/KatanaMoves.cs`: the Katana's whole-body moves in the 3D view, its scabbard, and the ink its blade leaves · Docs/KatanaMoves3D.md
+- `Game/Views/Models/NinjaMoves.cs`: the Ninja's own stand, run and dodge for each role, its attacks with every weapon but the Katana and its casts, in the 3D view · Docs/NinjaMoves3D.md
+- `Game/Views/Models/NinjaKatana.cs`: a Ninja's casts with the Katana: the same moves laid over the sword's pose, the sword in its scabbard at the belt meanwhile
+- `Game/Views/Models/NinjaAlts.cs`: what its body does with its weapons' Alts: `NjAltBegan` starts them, `NjAltKeep` holds a stance, charge or guard
+- `Game/Views/Models/StarMoves.cs`: the DPS Shuriken in the 3D view: the skipping stars with their ink, cuts and the last one's flip, stars caught
+- `Game/Views/Models/KusariMoves.cs`: the Kusarigama in the 3D view: its six pieces' bodies, where sickle and weight fly, the chain, the ink and the blows
+- `Game/Views/Models/NinjaUltimates.cs`: what its body does with nine of its ultimates: `NjUlts` the casts
+- `Tools/Preview/ShotNinja.cs`, `Tools/Preview/ninja.sh`: its preview: any stand, run, dodge, weapon or cast of the Ninja, on your screen or a teammate's, as a video and a sheet
+- `Tools/Preview/ShotNinja.cs`, `Tools/Preview/ninja.sh`: its preview: any stand, run, dodge, weapon or cast of the Ninja, on your screen or a teammate's, as a video and a sheet
+- `Game/Views/Models/KnightMoves.cs`: the Knight's whole-body moves in the 3D view for the nine weapons without a file of their own · Docs/KnightMoves3D.md
+- `Game/Views/Models/KnightClips.cs`: those weapons' clips and which one is playing
+- `Game/Views/Models/KnightCasts.cs`: the Knight's body as it casts, with any weapon: a clip per ability and ultimate laid over the weapon's pose
+- `Game/Views/Models/ExcaliburMoves.cs`: Excalibur in the 3D view: its own moves in place of the weapon's, the sword held or stuck in the floor, the lake's pool
+- `Tools/Preview/ShotKatana.cs`, `Tools/Preview/katana.sh`, `Tools/Preview/katana.py`: its preview: the combo, the parry cancel and the dash on three grunts as the graphics card draws them, as a video and a sheet
+- `Tools/Preview/ShotStage.cs`, `Tools/Preview/stage.sh`: the lobby's loadout preview playing a weapon or the Look tab's weapon skin stage, frame by frame as the graphics card draws it
+- `Game/Views/Models/TwinMoves.cs`: the Twin Blades in the 3D view: the chain's five steps, the throw and the catch as poses like the Katana's with a second sabre · Docs/TwinBlades3D.md
+- `Tools/Preview/ShotBarrierMock.cs`, `Tools/Preview/barriermock.sh`: MOCKUP: the Barrier's rework acted out: five options and today's, drawn by copies of a few game files changed to ask it first · Docs/BarrierRework.md
+- `Tools/Preview/ShotCallMock.cs`, `Tools/Preview/ShotCallMoves.cs`, `Tools/Preview/ShotCallTank.cs`, `Tools/Preview/ShotCallHealer.cs`, `Tools/Preview/ShotCallDps.cs`, `Tools/Preview/callmock.sh`: MOCKUP: the Soldier's nine Calling weapons, two reworks each and today's: the stage, and the moves by role · Docs/CallingWeaponsRework.md
+- `Tools/Preview/ShotCoverMock.cs`: MOCKUP: the Deployable Cover's rework acted out: five options and today's, played by ShotBarrierMock.cs and `barriermock.sh` · Docs/CoverRework.md
+- `Tools/Preview/ShotHealMock.cs`, `Tools/Preview/healmock.sh`: MOCKUP: the Healer Soldier's four abilities reworked, three ways each: the stage, the figures and the shared pieces · Docs/HealerSoldierRework.md
+- `Tools/Preview/ShotCardMock.cs`, `Tools/Preview/ShotCardPlain.cs`, `Tools/Preview/ShotCardBossA.cs`, `Tools/Preview/ShotCardBossB.cs`: MOCKUP: the 14 abilities found as upgrade cards reworked, two ways each, on `ShotHealMock.cs`'s stage · Docs/CardAbilityRework.md
+- `Tools/Preview/ShotExsMock.cs`, `Tools/Preview/exsmock.sh`: MOCKUP: the tank Hemomancer's Exsanguinate reworked two ways: the Red Whirlpool and the Gallows, and `today` · Docs/ExsanguinateRework.md
+- `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: the tank Hemomancer's Sacrificial Ritual played by the game as a clip, and the look that wasn't picked · Docs/SacrificialRitualRework.md
+- `Tools/Preview/ShotAeroMock.cs`, `Tools/Preview/aeromock.sh`: MOCKUP: the Tank Elementalist's Aeroaegis reworked two ways: the stage, the Sky Serpent · Docs/AeroaegisRework.md
+- `Tools/Preview/ShotRavagerMock.cs`, `Tools/Preview/ravagermock.sh`: MOCKUP: the DPS Hemomancer's Blood Ravager reworked two ways: the Blood Widow and the Scythe Seraph, and `today` · Docs/BloodRavagerRework.md
+- `Tools/Preview/ShotSacMock.cs`, `Tools/Preview/sacmock.sh`: MOCKUP: the tank Hemomancer's Sacrificial Ritual with a new look two ways: the Crimson Reaper and the Heartless, and `today` · Docs/SacrificialRitualRework.md
+- `Tools/Preview/ShotHealMend.cs`: MOCKUP: Mend Pulse's `paddles`, `vitals`, `wraps`
+- `Tools/Preview/ShotHealRush.cs`: MOCKUP: Adrenaline Shot's `needle`, `highfive`, `redline`
+- `Tools/Preview/ShotHealKit.cs`: MOCKUP: Deployable Medkit's `crab`, `pills`, `volley`
+- `Tools/Preview/ShotHealDecoy.cs`: MOCKUP: Decoy Dummy's `tubeman`, `swell`, `surprise`
+- `Tools/Preview/ShotHealSimple.cs`: MOCKUP: the second, simpler round: Adrenaline Shot's `boosters`, `heartbeat`, `mainline` and Decoy Dummy's `popup`, `siren`
+- `Tools/Preview/ShotThugClip.cs`, `Tools/Preview/thugclip.sh`: the Thug fighting by the game's own rules in the 3D view: `toss`, `rush`
+- `Tools/Preview/ShotTesMock.cs`, `Tools/Preview/ShotTesPaper.cs`, `Tools/Preview/tesmock.sh`: the Twin Tessen's moves as clips in the 3D view: the game's own, and the rework's spares: three Alts · Docs/TessenRework.md
+- `Tools/Preview/ShotSoldier.cs`, `Tools/Preview/soldier.sh`: its preview: any gun standing by, running, shooting, reloading, dodging or casting, through the real game, as clips
+- `Tools/Preview/ShotTwin.cs`, `Tools/Preview/twin.sh`: the Twin Blades through the real game as clips: the chain, Twin Fang, a parry mid-chain
+- `Game/Views/Models/GreatswordMoves.cs`: the Greatsword in the 3D view: every step, the skewer and the guard as poses like the Katana's
+- `Game/Views/Models/GreatswordWrench.cs`: the Greatsword stuck in a boss: the heaves that rock it, the wound's light, the blade coming out
+- `Tools/Preview/ShotGreat.cs`, `Tools/Preview/great.sh`: the Greatsword through the real game as clips: the chain, Skewer and Hurl, a parry mid-chain
+- `Game/Views/Models/KnuckleMoves.cs`: the Arc Knuckles' moves in the 3D view: a clip per `KnuckleMove`, each player's body in it, the gauntlets on the hands · Docs/KnuckleMoves3D.md
+- `Tools/Preview/ShotSlams.cs`, `Tools/Preview/slams.sh`: every weapon's slam played in the real game until the ground ripples, a sheet and a video each
+- `Tools/Preview/ShotFoeClip.cs`, `Tools/Preview/foeclip.sh`: one enemy attacking you for real in the 3D view, frame by frame
+- `Tools/Preview/ShotFinisher.cs`, `Tools/Preview/finisher.sh`: the finisher camera, without and with it side by side, as a video
+- `Game/Views/Models/ChainMoves.cs`: Chain Light in the 3D view: the chain's links from the rod to everyone on it, the light running down it, the blasts
+- `Game/Views/Models/SerpentMoves.cs`: the Ofuda in the 3D view: the Paper Serpent, the Torii Gate, shots gilt by it, healing
+- `Game/Views/Models/FanMoves.cs`: the Spirit Fan in the 3D view: the wind cone, whirlwind and downburst, the Great Fan, and their feel
+- `Game/Views/Models/VeinMoves.cs`: the Vein Tether in the 3D view: where each beam ends and has been, how far it has swelled
+- `Game/Views/Models/BallLightning.cs`: Living Bolt in the 3D view: where each ball is and has been and your strikes' feel, what the camera follows, the charge
+- `Game/Views/Models/LeechMoves.cs`: the Leech Tendrils in the 3D view: what each move's effects have said, held enemies put where the tendrils swing them
+- `Game/Views/Models/SanguineMoves.cs`: the Sanguine Orb in the 3D view: where the ball is on this screen, the ball, its trail and smacks, the Spike's crown of blood
+- `Game/Views/Models/SpellMoves.cs`: the Elementalist's casting in the 3D view: each player's pose, what it's seen casting, its hands, open or shut · Docs/SpellMoves3D.md
+- `Game/Views/Models/BlizzardLook.cs`: Blizzard in the 3D view: the front, the wind, the snow lying and banking up against enemies, rime along its sides
+- `Game/Views/Models/SpellClips.cs`: those moves as lines of poses in time, like the Katana's: every ability, the weapons' shots and Alts, what a hold looks like
+- `Tools/Preview/ShotCast.cs`, `Tools/Preview/cast.sh`: a caster close up in the real game, any weapon or ability, as a sheet or a video
+- `Tools/Preview/ShotGrip.cs`, `Tools/Preview/grips.py`, `Tools/Preview/grips.sh`: for every weapon, through its real moves: how much of each fist is buried in the grip, and how much of the weapon is in the head
+- `Tools/Preview/ShotDpsSoldier.cs`, `Tools/Preview/strike.sh`: the DPS Soldier's four abilities played in the real game on a few grunts, as a sheet or a video
+- `Tools/Preview/ShotHealerSoldier.cs`, `Tools/Preview/medic.sh`: the Healer Soldier's four abilities played in the real game, with two hurt teammates and five grunts, as a sheet or a video
+- `Tools/Preview/ShotKnuckles.cs`, `Tools/Preview/knuckles.sh`: plays and films them in the real game: `combo chain air heavy counter hang`, each as a video and a sheet
+- `Tools/Blender/weapon_bow_looks.py`, `Tools/Preview/bowlooks.sh`: the Mender's Bow's other looks, the first one and three mockups, and their pictures in the 3D view beside today's
+- `Game/Views/Models/MeleeFlow.cs`: what makes a melee weapon's moves run into each other in the 3D view: from `WpFlush`
+- `Game/Views/Models/HeroArms.cs`: a player's arms kept out of its own body in the 3D view: the torso and head as a shape, hands eased out with what they hold · Docs/BlenderModels.md
+- `Tools/Preview/ShotArms.cs`, `Tools/Preview/arms.sh`: its check: every weapon played in the real game, how deep each arm goes into the body, elbows that snap
+- `Game/Views/Models/ReadyStance.cs`: how a long weapon is held between swings in the 3D view
+- `Game/Views/Models/BearMoves.cs`: the Bear Totem's moves in the 3D view: a clip per step, each player's body in it, the paws and claws, the Bear's part beside you
+- `Game/Views/Models/SummonerMoves.cs`: the Summoner's moves in the 3D view: a guard, held pose, shot, Alt and fidget per weapon, a gesture per ability and ultimate · Docs/SummonerMoves3D.md
+- `Game/Views/Models/MinionMoves.cs`: how the Summoner's creatures carry themselves, arrive and answer their summoner's shots
+- `Game/Views/Models/HemoMoves.cs`: the Hemomancer's whole-body moves in the 3D view: `HmTick` makes each player's pose · Docs/HemomancerMoves3D.md
+- `Game/Views/Models/HemoClips.cs`: its poses in time: a clip per `HmMove`, a loop per `HmHold`, a stance per weapon
+- `Game/Views/Models/OpenHeartMoves.cs`: the Vein Tithe in the 3D view: the heart over him and its cords, a barbed artery into each enemy
+- `Game/Views/Models/HeldWeaponsBlender.cs`: what the hands hold from Blender: each weapon's parts and live cues, the Engineer's robot tools, the Bear Totem's paws
+- `Game/Views/Models/NadeMoves.cs`: the Grenade Launcher in the 3D view: the clips of Skipping Stones and Danger Close played through the Soldier's own pose · Docs/GrenadeLauncherRework.md
+- `Game/Views/Models/ScatterMoves.cs`: the Scattergun in the 3D view: the clips of Slamfire and Skeet played through the Soldier's own pose · Docs/ScattergunRework.md
+- `Game/Views/Models/CallingMoves.cs`: the reworked Calling weapons in the 3D view: the body's pose, the figure, and the pieces of their effects
+- `Game/Views/Models/SiegeMoves.cs`: the Siege Cannon's: its clips, the barrel's arc, the shell, the Human Cannonball, the bursts
+- `Game/Views/Models/MountMoves.cs`: the reworked shoulder mounts: the machine on the shoulder and how the body goes with it
+- `Game/Views/Models/BeatMoves.cs`: the Defib Cannon's: the heart-monitor line, the paddles and CLEAR!'s dome of lightning
+- `Game/Views/Models/LocustMoves.cs`: the Nano Sprayer's: every machine of the swarm, the crystals they set into, the shards flying home
+- `Game/Views/Models/CircusMoves.cs`: the Rocket Pod's: the plait, the laser's marks, the rockets up, over and down
+- `Game/Views/Models/ScorpionMoves.cs`: the Shoulder Minigun's: the arm like a tail, its rounds and cases, the sting and the fling
+- `Game/Views/Models/NailMoves.cs`: the Railspike's: the spikes stuck, called home, round the barrel and out again
+- `Game/Views/Models/WireMoves.cs`: the Lifeline Tether's: the cable, its jump rope and its jolts
+- `Game/Views/Models/MittMoves.cs`: the Flak Mount's: the ring of caught bullets, the throw
+- `Game/Views/Models/SlugMoves.cs`: the Slug Breacher's: its clips, the slug on its way, the bat, Both Boots
+- `Game/Views/Models/FlakMoves.cs`: the Flak Cannon in the 3D view: the whole body's clips, the figure and the shell in its hand, and `FkDraw`
+- `Game/Views/Models/SoldierPose3D.cs`: how the 3D Soldier carries itself and its gun: `SdTick` picks its pose, `SdActing` the throw and the radio call · Docs/SoldierAnims3D.md
+- `Game/Views/Models/SharedCasts.cs`: body moves for the abilities any class can hold and for the Arcanist's and the Engineer's own, in the 3D view · Docs/SharedCasts3D.md
+- `Game/Views/Models/TwinPistols3D.cs`: the 3D Soldier with the Twin Pistols when it isn't juggling: low at the hips, pumping on the run, the kicks, twirls
+- `Game/Views/Models/PistolMoves.cs`: the Twin Pistols' moves in the 3D view: Juggler's clip through the Soldier's own pose with the gun in the air
+- `Game/Views/Models/SoldierCasts.cs`: the 3D Soldier's whole-body moves for the abilities it doesn't throw or call in: `SdMoves` a table of moves in key poses · Docs/SoldierAnims3D.md
+- `Game/Views/Models/BowPose3D.cs`: how the Mender's Bow is held in the 3D view: flat and low at rest, side on with the string at the jaw when drawn
+- `Game/Views/Models/GunsBlender.cs`: the Soldier's and the Engineer's guns from Blender in Soldier3D.cs's frame: pump, drum, coils, barrels, the Mender's Bow bending
+- `Game/Views/Models/SculptedMinions.cs`: the minions as sculpted figures in the 3D view: `MsMinion`, `PvOverMinion`, the beasts, insects and winged ones
+- `Game/Views/Models/SculptedSummons.cs`: minions as sculpted figures: golems, skeletons and the Bone Colossus, the Engineer's robots, clones, spirits
+- `Game/Views/Models/SculptedFamiliars.cs`: minions that are things, sculpted: the Sentry, Vector blocks, basalt golems, the Nimbus, lantern, shards, blades, glyphs
+- `Game/Views/Models/SculptedDeployables.cs`: deployables and placed abilities sculpted in the 3D view: the Trojan Horse, Deployable Cover, Decoy Dummy, Claymore, Caltrop
+- `Game/Views/Models/RoomMachines.cs`: the buff rooms' machines in the 3D view, dark until their guards fall
+- `Game/Views/Models/CrimsonReaper.cs`: Sacrificial Ritual in the 3D view: each player's rite on its own clock, the star and the time's ring
+- `Game/Views/Models/BloodGolemMoves.cs`: the Blood Golem in the 3D view: the giant's body and its clips, its pool, wave and flood on the floor, the blood in the air
+- `Game/Views/Models/SculptedForms.cs`: what a player turns into, as figures in the 3D view: the Stone Colossus, the Blood Golem, the Iron Armadillo's ball
+- `Game/Views/Models/SculptedLancer.cs`: Cavalry Call's lancers sculpted in the 3D view: horse, knight, couched lance
+- `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view: from `EfBegin` to `EfEnd` what a look draws stands up · Docs/Views.md
+- `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands and how high its particles fly
+- `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, low rims
+- `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor and the block round a frozen enemy
+- `Game/Views/Models/EffectsStatus.cs`: the elemental statuses on an enemy in the 3D view: fire, frost, ice, water, bolts, stone, light round its body
+- `Game/Views/Models/EffectsThrown.cs`: loose solid things in the 3D view's effects: a rock, a kunai
+- `Game/Views/Models/Indicators.cs`: weapons' meters, charges, cooldown rings, abilities', enemies' and bosses' time-left rings, plain rims, pips, lock-on brackets · Docs/Views.md
+- `Game/Views/Models/BlastDoor.cs`: an arriving room's sealed door in the 3D view: two steel leaves with gold hazard stripes, a glowing seam, posts and clamps
+- `Game/Views/Models/Padlock.cs`: the 3D view's padlock: before an arriving room's doors, in a locked Data Gate, on a Holding Cell
+- `Game/Views/Models/SculptedHerd.cs`: the creatures an ability calls in, sculpted: the Mammoth, Tidal Tusker, Tortoise Oracle, Land Shark, Stampede, Honey Raid's bee
+- `Game/Views/Models/AbilityBlender.cs`: what abilities, weapons and cards call in, made in Blender: the `AbilityBlender` switch on F1, `BmAb` a model to pose · Docs/AbilityModels.md
+- `Game/Views/Models/FoeReady.cs`: the next fight's enemy models read and made ready for the graphics card on another thread between and during waves, one a frame
+- `Game/Views/Models/AbilityBeasts.cs`: the Summoner's wolves, Bear, spiders, bats, Blood Imps and imps from Blender
+- `Game/Views/Models/AbilityHerd.cs`: the great beasts from Blender: Mammoth, Tidal Tusker, Tortoise Oracle, Land Shark, the Stampede, Honey Raid's bee, the Sleepy Cat
+- `Game/Views/Models/AbilityWilds.cs`: the Hydra, Octopus, Phoenix, Burrower, Tunnel Worm, World Tree, the Iron Armadillo's ball
+- `Game/Views/Models/AbilityStones.cs`: stone and blood from Blender: golems, the Titan, Stone Colossus, Rock Gloves, meteors, the Cave-in Pillar
+- `Game/Views/Models/AbilityRelics.cs`: the Knight's works from Blender: Trojan Horse, Ballista, Siege Bell, standards, Hallowed Blade, Excalibur, Chalice, Drawbridge
+- `Game/Views/Models/AbilityEngines.cs`: the Soldier's and the Engineer's machines from Blender: turrets, helicopter, jet, drop pod, crates, vest gadgets, cover
+- `Game/Views/Models/AbilitySpirits.cs`: the Ninja's, the spirits' and the dead's from Blender: Dragon's Dogma's dragon along its path, Spirit Avatar, Oni Mask
+- `Game/Views/Models/AbilityCreatures.cs`: the creatures that weapons, Callings and cards call in, from Blender: Demon, Fairy, Butterfly, Wyvern, Bee, Treant, Stone Sentinel
+- `Game/Views/Models/AbilityBots.cs`: the Engineer's robots, the Bone Guard's Bone Colossus, a grave's headstone and hands, from Blender
+- `Game/Views/Models/AbilityFamiliars.cs`: the small ones that fly round their owner, from Blender: Orbit Shards, Dancing Blades, glyphs, the Grimoire, Nimbus, Storm Orb
+- `Game/Views/Models/SculptedFixtures.cs`: props, pickups, the Security Camera, Hive Egg, Reaper Pillar, Morsel, Ball Lightning
+- `Game/Views/Models/SculptedCourt.cs`: the Duelist's faction as sculpted figures, their swords and hats, and their warnings on the floor
+- `Game/Views/Models/CourtBlender.cs`: the Duelist's faction made in Blender: what each is doing, a stance for it, what each hand holds
+- `Game/Views/Models/SculptedHive.cs`: the Hive Queen's faction as sculpted insects, the Comb Shield's plate
+- `Game/Views/Models/HiveBlender.cs`: the Hive Queen's faction made in Blender: where each bee's parts hang, its poses for every state
+- `Game/Views/Models/QueenKinBlender.cs`: the Hive Queen's own made in Blender, behind the same switch: her Hive Drones and yours, Hive Bombers
+- `Game/Views/Models/SculptedQuarry.cs`: the Colossus's faction as sculpted figures: the crew, rocks and golems, the two priests
+- `Game/Views/Models/QuarryBlender.cs`: the Colossus's faction made in Blender: the golems', the crew's and the priests' poses, and the stones they leave
+- `Game/Views/Models/SculptedBasic.cs`: the basic faction as sculpted figures but the Grunt and Brute: Sniper, Spinner, Mortar, Shielder, Lunger, Swarmer
+- `Game/Views/Models/SculptedCult.cs`: the Reapers' cult as sculpted figures but the Acolyte: wisps, wraiths, the Shade, Lamplighter, Mourner, Gravedigger
+- `Game/Views/Models/CultBlender.cs`: the Reapers' cult made in Blender: robed walkers, floating ghosts, hoods, grips and signs they share
+- `Game/Views/Models/SculptedInfall.cs`: the Singularity's faction as sculpted figures
+- `Game/Views/Models/InfallBlender.cs`: the Singularity's faction made in Blender: their poses, a hole that faces you, the two robed ones' body
+- `Game/Views/Models/SculptedPenumbral.cs`: the Eclipse's faction as sculpted figures: sun priests, stars, the Gnomon's sundial, and their warnings on the floor
+- `Game/Views/Models/PenumbralBlender.cs`: the Eclipse's faction made in Blender: their poses, a fist round a rod, an open hand
+- `Game/Views/Models/SculptedLarder.cs`: the Devourer's faction as sculpted figures, the butchers' robes, masks and hooks
+- `Game/Views/Models/LarderBlender.cs`: the Devourer's faction made in Blender: their poses, the brood's jaws, the Gutworm's bending body, the butchers' robed body
+- `Game/Views/Models/BossBlender.cs`: the bosses made in Blender: their switch on F1, `BmBoss`, the joints a pose turns its groups about, poses easing into each other
+- `Game/Views/Models/ColossusBlender.cs`: the Colossus made in Blender: its poses, slabs, charred stone and lava
+- `Game/Views/Models/SculptedPrison.cs`: the Warden's faction as sculpted figures: the officers and their gear
+- `Game/Views/Models/DuelistBlender.cs`: the Duelist and his decoys made in Blender, posed in code when `DuelistMoves.bytes` is missing: his guard, lunge, salute, bow
+- `Game/Views/Models/LichBlender.cs`: the Lich made in Blender, posed in code when `LichMoves.bytes` is missing: a gesture for each turn of his fight, his souls
+- `Game/Views/Models/ReaperMoves.cs`: the Twin Reapers' and the Dual Reaper's moves animated in Blender: which clip plays and when, the figure drawn from it
+- `Game/Views/Models/ReaperBlender.cs`: the Twin Reapers and the Dual Reaper made in Blender
+- `Game/Views/Models/HeraldBlender.cs`: the Storm Herald made in Blender, posed in code when `HeraldMoves.bytes` is missing: the poses of `HeraldPoseOf`
+- `Game/Views/Models/QueenMoves.cs`: the Hive Queen's moves animated in Blender: which clip plays and when, her bombers let go of at her sac's tip
+- `Game/Views/Models/QueenBlender.cs`: the Hive Queen made in Blender: her parts put where her moves say, her sac bent by its soft body
+- `Game/Views/Models/DevourerBlender.cs`: the Devourer made in Blender, posed in code when `DevourerMoves.bytes` is missing
+- `Game/Views/Models/SingMoves.cs`: the Singularity's moves animated in Blender: which clip plays and when, the figure drawn from it, its disc's cloth
+- `Game/Views/Models/ColMoves.cs`: the Colossus's moves animated in Blender: which clip plays and when, its feet planted, the figure drawn from it
+- `Game/Views/Models/DuelMoves.cs`: the Duelist's and his decoys' moves animated in Blender: which clip plays and when, the figure drawn from it
+- `Game/Views/Models/LichMoves.cs`: the Lich's moves animated in Blender: which clip plays and when, the sorcerer and the Wraith drawn from it, the robe
+- `Game/Views/Models/HeraldMoves.cs`: the Storm Herald's moves animated in Blender: which clip plays and when, his left arm's own
+- `Game/Views/Models/DevourMoves.cs`: the Devourer's moves animated in Blender: which clip plays and when, its lunges, burrow and whoever is inside it, its spine
+- `Game/Views/Models/OmenBlender.cs`: the Singularity and the Eclipse made in Blender, both facing you
+- `Game/Views/Models/EclipseMoves.cs`: the Eclipse's moves animated in Blender: which clip plays and when, the figure drawn from it, and what goes with a move
+- `Game/Views/Models/FigureMesh.cs`: a figure made in Blender, in the 3D view: `FigureMesh.Get` reads `Resources/Figures/<name>.bytes`
+- `Game/Views/Models/ThugModel.cs`: the Thug in the 3D view: which of its clips plays and its colours of the moment
+- `Game/Views/Models/ThugMoves.cs`: the Thug's throw and charge in the 3D view: its clips for them, a prisoner held up, thrown or bowled over, the ring
+- `Game/Views/Models/RiotCaptainModel.cs`: the Riot Captain in the 3D view: the clip of each move, what its hands hold, its colours
+- `Game/Views/Models/RiotShieldModel.cs`: the Riot Shield in the 3D view: the clip of each state, the shield's cracks and unit number, the baton once it's broken
+- `Game/Views/Models/GuardModel.cs`: the Guard and its Sergeant in the 3D view: which clip its attack is in, its colours
+- `Game/ZoneLook.cs`: **every warning on the floor**, one look: `ZnWarnLane`, `ZnWarnSector`, `ZnWarnDisc`, `ZnWarnBand`, `ZnWarnLine`, `ZnWarnPoly`
+- `Game/GuardLook.cs`: the riot Guard's attacks drawn: where its stick points, its zones on the floor, the ripple, light and dust of its blows
+- `Game/Views/Models/RioterModel.cs`: the Rioter in the 3D view: sprinting, throwing haymakers up close, its bottle carried, drawn back and thrown
+- `Game/Views/Models/SecurityGuardModel.cs`: the Security Guard in the 3D view: walking round you, levelling his pistol, the shot, the reload with its magazine, his colours
+- `Game/Views/Models/TaserGuardModel.cs`: the Taser Guard in the 3D view: the charge, the kick as it fires, the sparks between the prongs, his colours
+- `Game/Views/Models/GrenadierModel.cs`: the Gas Grenadier in the 3D view: tossing his canister, the overhand lob, taking the next, his colours
+- `Game/Views/Models/TurnkeyModel.cs`: the Turnkey in the 3D view: scurrying off with looks back, setting a trap, driving a peg for a Cell Door
+- `Game/Views/Models/ShivModel.cs`: both kinds of Shiv in the 3D view: prowl, wind-up, lunge, the glint on its blade, its colours
+- `Game/Views/Models/SculptedZombies.cs`: Zombie Infection's horde and the Grave Caller as sculpted figures
+- `Game/Views/Models/ZombieBlender.cs`: the Lich's horde made in Blender: walking legs, arms, a head and its jaw they share, and a pose for each state of the eight
+- `Game/Views/Models/BasicBlender.cs`: the basic faction made in Blender, all eight in the Sniper's recon plate: their poses, and whose rounds leave which barrel
+- `Game/Views/Models/SquallBlender.cs`: the Storm Herald's faction made in Blender: their poses, the crews' shared body, the Stormcaller's
+- `Game/Views/Models/SculptedSquall.cs`: the Storm Herald's faction as sculpted figures
+- `Game/Views/Models/Solids.cs`: the models' solids: Top-down draws them oblique · Docs/Views.md
+- `Game/Views/Models/Holo3D.cs`: the Holo player model in the camera views while Settings → Gameplay → Holo models is on: `PvDigital` draws `PvHolo`
+- `Tools/Preview/ShotDigital.cs`: the Holo models as a sheet, one of each role: preview
+- `Tools/Preview/ShotElem.cs`: the elemental statuses on enemies: `ELEMROW=1`, `mix`, `bleed`, `venom`, `crowd`
+- `Game/Views/FirstPerson/FirstPerson.cs`: the first-person view: the camera in your body, mouse look and cursor lock, `FpvMove`/`FpvAimPoint`
+- `Game/Views/FirstPerson/FirstPersonThreats.cs`: first-person awareness round the crosshair: chevrons toward enemies out of view and enemy shots coming at you
+- `Game/Views/FirstPerson/FirstPersonWeapon.cs`: the first-person view's weapon: a gun, sword or staff built from shaded boxes in camera space, with walk bob

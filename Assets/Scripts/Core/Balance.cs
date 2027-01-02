@@ -16,7 +16,7 @@ namespace Arena
     ///   Difficulty   Difficulty.cs (the presets and every Custom knob: enemy health and damage, counts, fire rate, regeneration, orbs, ...)
     ///   Cards        an ability's or weapon's: in its own file (XCard) · everyone's: Upgrades.cs · a class's: its class's file · WeaponMods.cs (what a card does on one weapon)
     ///   The run      Mastery.cs (ability XP) · Shop.cs (the Bazaar) · Relics.cs · Paths.cs · Modifiers.cs · BuffRooms.cs
-    /// Can't find it? CODEMAP.md has a line for every file.
+    /// Can't find it? Docs/CodeMap has a line for every file.
     public partial class Game
     {
         // --- Waves ---------------------------------------------------------------------------------------------------

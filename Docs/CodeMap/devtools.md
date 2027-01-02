@@ -1,0 +1,40 @@
+# Dev tools and editors (Game)
+
+- `Core/RunSnapshot.cs`, `SnapshotUi.cs`: run snapshots: `RunSnapshot.Capture`/`Restore` write and read every `Game` field by reflection, `Skip`, `CantLoad` · suite `snapshot`
+- `UiScreens.cs`: the tool-screen stack: add a window by registering one screen
+- `UiLayout.cs`: `DkStack` and `DkWindow`
+- `DevKit.cs`: the CRT look of the dev tools and the chat box: `DkPanel`, `DkSub`, `DkCard`, `DkTitle`, `DkDrop`
+- `DevSpawnerLook.cs`: dev spawners' front end: the Spawn-an-enemy sheet's Spawner row
+- `DevSpawnItems.cs`: the F1 dock's Spawn-a-gadget-chest-or-relic sheet: gold and vectors scatter in front of them as their own pickups · suite `gadgets`
+- `Core/DevRooms.cs`, `Game/DevRoomsUi.cs`: the F1 dock's Rooms sheet: any piece card straight into a player's hand with the COMBAT / LOOT / ONE-WAY / RANDOM modifier keys · suite `devrooms`
+- `Core/ErrorLog.cs`, `Game/ErrorLogUi.cs`: the F1 dock's error log: `HookErrorLog` catches Unity's errors, exceptions and warnings from start into `ErrorLog` · suite `errorlog`
+- `DevWindow.cs`: the F1 dock's window: moved by its title bar, sized from its corner, folded, AUTO HIDE fade
+- `DevDock.cs`: the F1 dock
+- `DevMenu.cs`: the stat editor rows
+- `Core/CellLayoutEdits.cs`, `Game/CellEditorUi.cs`, `Game/CellEditorPanels.cs`: the Cell Editor: pick any `CellLayouts.All` layout, drag out walls, set traps, PIT drags out box pits · suite `celllayouts`
+- `Game/CellEditorShell.cs`: the Cell Editor's shared shell: three tabs CELLS / ROOMS / ARENAS, popovers, menus, the ? key's help card
+- `Game/CellEditorArenas.cs`: the Cell Editor's ARENAS tab: `arKind`, the picker bar over the canvas, one tool tile set, REDO, `ArSave`, MORE
+- `Core/CellGen.cs`, `Game/CellEditorSpeed.cs`, `Tools/CellEdits/sheet.sh`, `Docs/CellDrafts/`: the Cell Editor's speed-ups: SELECT drags a box to pick many or clicks one thing · Docs/CellDesigner.md · suite `cellgen`
+- The cell pile: `CellLayout.Made`, `CellLayouts.Add`/`Remove`, COPY CODE, `LayoutFold.AppendCell` · Docs/CellDesigner.md · suite `cellgen`
+- `Core/RoomDesigns.cs`, `Core/RoomDesigns.Generated.cs`: hand-made rooms: `RoomDesign`; `Roll`, tier variants, `Problems`, `UsedIn` · Docs/CellDesigner.md · suite `roomdesigns`
+- `Core/RoomWhole.cs`, `Game/RoomWholeUi.cs`: whole rooms: a piece shape drawn as one canvas, `Split`, `Compose`, `Problems` · Docs/CellDesigner.md · suite `roomwhole`
+- `Core/LayoutFold.cs`: the Cell Editor's SAVE in the Unity editor writes cell layouts, hub and core plans straight into `CellLayouts.cs` · suite `celllayouts`
+- `Core/DevTraps.cs`: hand-placed traps for tests and previews: host places spike plates, slow fields and turrets
+- `Core/DevCells.cs`, `Game/DevCellUi.cs`, `Tools/SimTest/Tests/DevCells.cs`: Dev Kit DELETE CELL: the hovered cell lit red, a click cuts it · suite `devcells`
+- `Game/RoomDesignerUi.cs`: the Cell Editor's ROOMS tab: the nine shapes, the shape's rooms, the room as drawn, ROLL BY SLOTS or SETS, THIS ROOM · Docs/CellDesigner.md
+- `Game/RoomTiersUi.cs`: the ROOMS tab's tiers: BASE / I / II / III tabs over the room and the tier's variants, the room drawn with the variant · Docs/RoomTiers.md · suite `roomtiers`
+- `Core/HubLayoutEdits.cs`, `Core/HubLayouts.Generated.cs`, `Game/HubEditorUi.cs`: the Cell Editor's ARENAS tab, hub plans: the hub floor plans ' walls, pillars, crates and shifting walls, HubLayoutEdits.txt
+- `Tools/SimTest/Tests/FloorGrid.cs`: test suite `floorgrid`: the six arena floor plans, the cell layouts and pit variants, rolled room cover
+- `Core/CellEditorMode.cs`, `Core/CellShowcase.cs`, `Game/CellEditorModeUi.cs`: the **Cell Editor mode**: `Game.CellEdOn`, `BuildCellEdMap`, `TickCellEd`, host `CellEdSpawn` / `CellEdRemoveAt` / `CellEdClear` · suite `celledmode`
+- `Core/BuildSync.cs`, `Core/BuildCursors.cs`, `Game/CellEditorBuildUi.cs`: building together in the Cell Editor mode: `BuildDomain`, `BuildSync.Snapshot`/`Apply`, `Game.TickBuildSync` · Docs/BuildMode.md · suite `buildsync`
+- `Core/LayoutTest.cs`: TEST LAYOUT; THIS ROOM, host / solo dev only · suite `layouttest`
+- `Core/BossArenas.cs`, `Core/BossArenaEdits.cs`, `Core/BossArenaGame.cs`, `Game/BossArenaEditorUi.cs`, `Tools/Preview/ShotBossArena.cs`, `Tools/SimTest/Tests/BossArenas.cs`: boss arenas: one per boss, margins per side round the hub's box and pieces in the Grid Core's kinds at 100 units a 50 px square · Docs/BossArenas.md
+- `Core/BossArenas.cs`, `Core/BossArenaEdits.cs`, `Core/BossArenaGame.cs`, `Game/BossArenaEditorUi.cs`, `Tools/Preview/ShotBossArena.cs`, `Tools/SimTest/Tests/BossArenas.cs`: boss arenas: one per boss, margins per side round the hub's box and pieces in the Grid Core's kinds at 100 units a 50 px square · Docs/BossArenas.md
+- `Core/CoreLayoutEdits.cs`, `Game/CoreEditorUi.cs`: the Cell Editor's ARENAS tab, core plans: your core floor plans
+- `Core/UiTune.cs`, `Game/UiTuneDraw.cs`: the UI Editor's tunables: every screen's sizes, switches and words read by key, the default in the code · Docs/UiEditor.md
+- `Core/UiDoc.cs`, `Core/UiTokens.cs`: the UI elements you build, their live values, show rules and actions
+- `Core/UiEdits.cs`, `Core/UiEdits.Generated.cs`, `Tools/UiEdits/fold.py`: UiEdits.txt and its baking into the generated file · suite `uiedits`
+- `Game/UiEditorUi.cs`, `Tools/Preview/ShotUiEditor.cs`: the UI Editor: screen dropdown, SAMPLE or LIVE, EDIT / PLAY, dashed parts to drag and resize, column handles
+- `EnemyPreview.cs`: `DrawEnemyPreview`, one enemy drawn live in a UI box
+- `../Editor/ArenaEditor.cs`: scene setup, player settings and Windows build menu item
+- `Game/ClickLog.cs`: a temporary lost-click debugging aid: F9 shows the last mouse presses and releases and logs them

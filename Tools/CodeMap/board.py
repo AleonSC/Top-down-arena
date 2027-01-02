@@ -12,7 +12,7 @@ The board stores only edits on top of the seed, so a fresh seed never loses them
   typeMoves {"path#Type": path}   marks {path or "path#Type": "split"|"delete"}   renames {path: name}
   links [{a, b, k}] (a, b: a path or "group:gid"; k: uses | must-not-use | merge-into)   notes {path, "path#Type" or "group:gid": text}
 """
-import json, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 
 root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 src = os.path.join(root, "Assets", "Scripts")
@@ -33,8 +33,11 @@ def resolve(name):
 
 
 def codemap():
-    """CODEMAP.md's groups and, per file, (group index, its line's text) from the first line it heads (else names it)."""
-    lines = open(os.path.join(root, "CODEMAP.md"), encoding="utf-8").read().splitlines()
+    """The code map's groups (Docs/CodeMap/*.md) and, per file, (group index, its line's text) from the first line it heads (else names it)."""
+    lines = []
+    for path in sorted(glob.glob(os.path.join(root, "Docs", "CodeMap", "*.md"))):
+        part = open(path, encoding="utf-8").read().splitlines()
+        lines += ["#" + part[0]] + part[1:]  # a part's title is its group
     groups, lead, named = [], {}, {}
     for no, line in enumerate(lines):
         if line.startswith("## "):

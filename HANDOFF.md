@@ -4,9 +4,9 @@ Everything a new session needs to pick up this project: what the game is, how th
 how to test and preview changes without Unity, and the ideas still open from the code audits. How the owner likes
 to work is in `CLAUDE.md`; the per-file map is `CODEMAP.md`.
 
-`README.md` is the player-facing and feature-level reference (every weapon, ability, enemy, boss, control
-and tool is described there). This document is the developer-facing overview. `CLAUDE.md` is the short
-version that loads on its own; read the sections here (and of README) that your task needs, not the whole file.
+`README.md` is a short player's page; `Docs/Reference.md` (generated) has every number. This document is the developer-facing overview.
+`CLAUDE.md` is the short version that loads on its own; read the sections here that your task needs, not the whole file. "README" followed by a
+section name, here, in older docs or in comments, means the old long README: `Docs/Reference/ReadmeFull.md` (an archive).
 
 There is no to-do file; the owner sends requests per session. Design docs in `Docs/` start with their status.
 
@@ -77,7 +77,7 @@ Assets/Editor/         ArenaEditor.cs: scene setup and the Windows build menu it
 Tools/SimTest/         headless test suite (mono) that drives real Sessions over the in-memory `NetPeer.Loopback` (SIMTEST_TCP=1: real localhost TCP)
 Tools/Preview/         renders screens to PNG without Unity (stubs + Pillow)         [added in the audit]
 Tools/CompileCheck/    fast compile check with Unity stubs                           [added in the audit]
-Tools/CodeMap/         check.py: CODEMAP.md names every source file once, and no deleted one (CI) [added Nov 2026]
+Tools/CodeMap/         check.py: the code map names every source file once, and no deleted one, and stays short (CI) [added Nov 2026]
                        board.py + board.html: the Code Map Board (https://claude.ai/artifact/JRaz16RYqk9LKsiVg5LyoT): every file and type by group; the owner drags, links, marks and notes how code should be organized; `board.py seed` refreshes its board.json (republish the page with it), the saved edits are the artifact's db doc `board/state` (read it with ArtifactData), `board.py plan <state.json>` turns them into a Markdown plan [added Dec 2026]
 Tools/CardArt/         draws every upgrade card's, room card's and shop service's phosphor-line picture (Python, numpy + Pillow) into CardPictures.Generated.cs [added Dec 2026]
 Tools/BuildTree/       rebuilds the Arena build tree page: every role, class, weapon and ability with its upgrade cards [added Dec 2026]
@@ -89,7 +89,7 @@ Tools/SoundForge/      browser synth that exports WAVs named after game sounds (
 Docs/                  design docs, mockups, history
 ```
 
-Per-file map: **`CODEMAP.md`** (one line per source file; add new files there). The older, more detailed per-file
+Per-file map: **`Docs/CodeMap/`** (one short line per source file; add new files there), found through `CODEMAP.md`. The older, more detailed per-file
 notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a reference but no longer maintained.
 
 ### Key mechanisms worth knowing
@@ -219,7 +219,7 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
 6. **Check:** `Tools/SimTest/run.sh 1 1 classes` lists every missing piece (weapon cases, ability casts, icons, blurb,
    look). Then a sim test file for the class (`Tests/<Class>.cs`, see `Tests/Ninja.cs`), `run.sh 1 1 extra` and `aim`
    (every weapon's extra projectiles and range), a Boss Lab run (`run.sh 1 1 lab 5 2 3 D/<Name>/0`), previews
-   (`KIT=<n> Tools/Preview/shot.sh <name> kitgrid`, `LOADOUT=...` in `lobby`), README.
+   (`KIT=<n> Tools/Preview/shot.sh <name> kitgrid`, `LOADOUT=...` in `lobby`).
    The loadout preview has to show what each ability does (`run.sh 1 1 showcaseabilities`): a line in `ShowcaseAbility.cs` if a bare press doesn't.
 
 Things that already work for any class without edits: the lobby's class cards (they size themselves to
@@ -555,7 +555,7 @@ The October 2026 audit and its work plan are done; the full notes (and the Novem
   and `WeaponLooks.cs`, the weapon switches (`WeaponDef.Fire`/`Range`/`Charge`; `WeaponLook.Model`, `DpsShot`/`DpsTick`/`DpsPose`,
   `TankShot`/`TankPose`), per-weapon `Sync*` methods (SyncPlayer 550 -> 219 lines), `MathX.InCone`/`AngleWithin`,
   `EnemyRing` (with a gap or twin gaps, and `EnemyRingLayers` for nested streaks: every hand-written ring moved onto them, Nov 30), one gold (`Rgba.Gold` = `CrtStyle.Gold`; the 1/.82/.3 and 1/.82/.4 near-golds folded in).
-- **Reference tables are generated** into [`Docs/Reference.md`](Docs/Reference.md) (`run.sh 1 1 refdocwrite`; suite `refdoc` fails when stale). Still open: the README's hand-written weapon/enemy prose could link to or drop numbers that table now holds.
+- **Reference tables are generated** into [`Docs/Reference.md`](Docs/Reference.md) (`run.sh 1 1 refdocwrite`; suite `refdoc` fails when stale).
 - **Collision is all-pairs** (player bullets x enemies, enemy bullets x players). Cheap with the bullet budget; a
   uniform grid only matters if counts grow a lot (endless mode, more players).
 - **Rendering** is GL immediate mode with many small circles (8-48 segments). Fine on desktop; if frame time ever

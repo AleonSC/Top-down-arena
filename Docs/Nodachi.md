@@ -18,7 +18,7 @@ Status: built; reworked Jan 1 (four-step chains, a move on the stance change: `D
 | Mamori | Kasumi-zuki | Suriage | Tsuka-ate | Issen ◆ | Ebb |
 
 Ebb and Surge each have a 5 s cooldown (`Game.NodChangeCd`); in between, Alt only changes stance.
-Numbers are in README.md (Ninja weapons table) and `Core/NodachiMotion.cs`.
+Numbers are in `Docs/Reference.md` and `Core/NodachiMotion.cs`.
 
 ## How it flows
 

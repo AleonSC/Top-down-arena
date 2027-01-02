@@ -1,0 +1,217 @@
+# Engine and match flow (Core)
+
+- `Game.cs`: match state, lifecycle, frame loop, picks, local movement/dash
+- `Entities.cs`: data types
+- `Waves.cs`: wave ticking, wave cleared, game over
+- `TimedWaves.cs`: timed waves · suite `timed`
+- `SpawnRules.cs`, `Game/SquadWarnLook.cs`: fair spawns: `SpawnRules.SafeDist`, squad sizes, the squad warning, the surges' attack fronts · Docs/Spawns.md
+- `SpawnGates.cs`, `Game/SpawnGateLook.cs`: spawn gates: a timed wave's singles one at a time, each through its own uncancellable gate at a scattered open-floor spot · Docs/Spawns.md · suite `portals`
+- `SpawnPortals.cs`, `Game/SpawnPortalLook.cs`: spawn portals: squads' portals through `EnemyType.SpawnPortal` · Docs/Spawns.md · suite `portals`
+- `Recycling.cs`: enemy recycling: a regular enemy over `Recycling.Far` from every standing player for `Recycling.After` moves to a fresh spawn · suite `recycle`
+- `WaveReady.cs`: the between-waves Ready / Auto-ready system and the cleared wave's numbers and awards
+- `Game/ChestRewardTags.cs`: chest labels: `DrawChestRewardTags`, `ChestKindName`, `ChestGives`
+- `BossGate.cs`, `Game/BossGateLook.cs`, `Game/GateHolo.cs`: the boss gate: in the break before a boss a hologram projector opens mid-hub, the coming boss standing in its light · suite `bossgate`
+- `ArenaKind` in `Rooms.cs` picks the arena: the Campaign is Expanding, `RunMod.SimpleArena` the open arena
+- `Checkpoints.cs`: checkpoints and lives: `LivesUsed`, `LivesMax`/`LivesLeft`, `OfferRetry`, `TakeRetry`, `GiveUpRetry`/`SettleRetry`, `Deathless` · Docs/Checkpoints.md · suite `checkpoints`
+- `Hunts.cs`: Boss Hunt mode; the 100-wave Campaign's legs · Docs/LongHunt.md · suite `huntsall`
+- `HuntMap.cs`: the hunt map: `HuntMap.Generate(seed)` makes ten rows of 2-3 nodes on three lanes · Docs/HuntMap.md · suite `huntmap`
+- `Survival.cs`: Survival mode's spawner: `Pressure(t, players)` is the threat budget · Docs/Survival.md · suite `survival`
+- `SurvivalWorld.cs`: Survival's arena: `SurvivalRoom.World`, one 3200 x 1800 room walled all round with a plus of walls in the middle an L bracket
+- `SurvivalGame.cs`: Survival played in a run: the countdown ends in `BeginSurvival` instead of a wave · suite `survival`
+- `HuntMapLayout.cs`: where the hunt map's right-angle lines run · suite `huntmap`
+- `HuntMapGame.cs`: a Boss Hunt played as a map: the host rolls the map, everyone votes on the next node, the node's wave is tougher for an Elite · suite `huntmap`
+- `BossSchedule.cs`: **which waves have a boss and which boss**: `BossSchedule`, `CampaignBosses`, `HuntBosses` · Docs/QuickPlay.md · suite `bossschedule`
+- `GameMode.cs`: **the game modes in one place**: `GameMode`, `ModeDef`, `Session.Mode`/`PlayMode`, `Game.Mode`/`ModeRules`
+- `QuickPlay.cs`: **Quick Play**: `QuickPlay`, `QuickBosses`, `Game.Quick`/`QuickOrder`, `QuickBossHp` · Docs/QuickPlay.md · suite `quick`
+- `Tutorial.cs`, `Game/TutorialUi.cs`: **the first-run tutorial**: `Tutorial`, `Game.Tutorial`/`FinishTutorial` · Docs/QuickPlay.md
+- `Game/ModeTabKit.cs`: the Game Mode page's pieces: `ModeRing`, `ModeRow`/`ModeRowModel`, `ModeScope`/`ScopeGlow`/`ModeScopeModel`/`ModeScopeFinish`
+- `Game/CampaignUi.cs`: the lobby's **Campaign tab**: its `CampaignPage`: the ten bosses as a list, the next one in the scope, and your Campaign records
+- `Game/ModePageUi.cs`: **the Game Mode page** of Quick Play, Campaign, Boss Hunt and Survival, drawn from one `ModePage` model: header band, the list
+- `Training.cs`, `Game/TrainingUi.cs`: **Training**: `GameMode.Training`, `Training.Drills`/`Groups`/`Medal`/`BuiltCount`, `TrainingDrill` · Docs/Training.md · suite `training`
+- `Game/RecruitLook.cs`: a Training recruit's model, drawn in place of the class model
+- `DrillGame.cs`, `Game/DrillUi.cs`: **a Training drill running**: `Game.Drill`/`DrillOn`/`DrillStart`, `DrillRunner` per player, `TickDrill`, `TickMoveDrill` · Docs/Training.md
+- `Game/QuickPlayUi.cs`: the lobby's **Quick Play tab**: its `QuickPage`: the boss pool as a list, a BOSS DRAW scope, records and rules
+- `Contraband.cs`: Contraband
+- `RiotGearLook.cs` (Game): Riot Gear's Plate look: the plate that swings toward incoming shots, the recharge ghost
+- `RiotGear.cs`: Riot Gear's shield; burns, gas, acid and lava ticks go through `DamageOverTime`
+- `Wiki.cs`: the in-game wiki's entries, built from the game's own tables: data links, text mentions, `Search`, `References` · Docs/Wiki.md · suite `wiki`
+- `WikiTopics.cs`: the wiki's hand-written entries: mechanics, status effects and props and chests
+- `WikiPhases.cs`: the wiki's boss phases; `Wiki.PhaseIn` finds the one a boss bar's text names
+- `WikiAttacks.cs`: the wiki's boss attacks, linked to their phase and boss
+- `Perks.cs`: perks: unlock rules, slots, equip/unequip, cleaning the profile's `perks` line · Docs/RiotGear.md
+- `BossPerks.cs`: every boss's first perk after the Warden's, unlocked by its Boss Hunt: Sweet Tooth, Death's Door, Time Dilation, Stoneset · Docs/BossHuntsAndPerks.md · suite `bossperks`
+- `BossPerks2.cs`: every boss's second perk, unlocked by its hunt on Hard or Nightmare: Hive Swarm, Reaping, Escape Velocity, Landslide, Flourish · Docs/BossHuntsAndPerks.md · suite `bossperks`
+- `GatekeeperRoom.cs`: the Expanding arena's mini-boss room
+- `FactionMinis.cs`: faction mini-bosses: `FactionMinis.For(boss)`, `Game.MiniBossNow()`, used by the mini-boss room · Docs/FactionMinis.md
+- `HoldingCell.cs` (Core), `Game/HoldingCellLook.cs`: the Warden's Holding Cells: whoever his net caught is held · suite `holdingcell`
+- `WardenNet.cs` (Core), `Game/WardenNetLook.cs`, `Tools/SimTest/Tests/WardenNet.cs`: the net he throws at whoever the searchlight caught: `ThrowNet`, `TickNet`, `LandNet`, `NetInAir`, `SyncNet`, `NetDepth` for bots
+- `WardenBall.cs` (Core), `Game/WardenBallLook.cs`, `Tools/SimTest/Tests/WardenBall.cs`: the Warden's iron ball, what every phase opens with: `CallIronBalls`, an `EnemyType.IronBall` each, `TickIronBalls`
+- `WardenCage.cs` (Core), `Game/WardenCageLook.cs`, `Tools/SimTest/Tests/WardenCage.cs`: the Warden's cage drop: `WardenState.Cages`, `TickCageTurn` drops them, `CageHit`/`CageStrike`/`CageSkillUsed` open one sooner
+- `RiotCaptain.cs` (Core), `Game/RiotCaptainLook.cs`: the Warden's faction mini-boss: tower shield, shield charge, buckshot, tear gas, whistle · suite `captain`
+- `Challenges.cs`: Data Gates and their challenges: the gate locked through its wave, unlocked at its clear, gone at the next wave start if unused · Docs/DataGates.md · suite `challenges`
+- `Paths.cs`: choose-your-path offers, path enemy mixes, hazards, arena rules
+- `Props.cs`: crates, pots, barrels, treasure chests; pushing crates and barrels · Docs/Chests.md
+- `PropRoute.cs`: enemies path round crates and barrels: with one in the way · suite `props`
+- `CrateSeals.cs`: crates that seal a gap: a group of crates each within `SealGap` of the next that bridges two different walls counts as wall · suite `cratesteer`
+- `Tools/SimTest/Tests/CrateDoor.cs`: a 2 x 4 crate block in front of a door, half a square off the walls · suite `cratedoor`
+- `Tools/SimTest/Tests/CorridorCrowd.cs`: a pack squeezing into a one-square corridor with a crate at your back: heading straight at you · suite `corridorcrowd`
+- `Tools/SimTest/Tests/GuardSteer.cs`: Rioters and veteran Guards chasing you round a Grid map of hand-made rooms: a Guard flanks only with you in sight · suite `guardsteer`
+- `Tools/SimTest/Tests/ChannelSteer.cs`: a Rioter pack after you in a half-square channel of the owner's Core plan: a corner in a tight gap gets a spot hugging it · suite `channelsteer`
+- `DevPaths.cs`, `Game/DevPathsLook.cs`, `Tools/Preview/ShotDevPaths.cs`: F1 PATHS: `SteerDir` notes each enemy's choice while on, `DevPathOf` gives the route on through `GoalCosts` · suite `guardsteer`
+- `PropGrid.cs`: the props in 128 px cells, so `PushOutOfProps`, `ShoveProps`, `PropDir` and `PropStops` check only nearby props, in Props' order
+- `ExpansionGame.cs`, `Game/ExpansionUi.cs`: the Expanding arena in a run: `SpendableVectors`, the rooms bought, build rounds, `ExpansionScale`
+- `SurpriseRooms.cs`: surprise rooms: `SurpriseShape`, placed on the lattice · Docs/SurpriseRooms.md · suite `expand`
+- `GridRooms.cs`, `Game/GridRoomsUi.cs`: grid rooms: `Expansion.GridCore`/`GridCoreCuts`/`TickGridCore`, its box `CoreMin`/`CoreMax`/`InCore`, `OldCore` · Docs/GridRooms.md · suite `gridrooms`
+- `PieceShapes.cs`: grid pieces: `PieceShape`, `Expansion.PieceShapeOrients`, `PieceShapeRooms`, `GridSpots`/`PlacementsFor`, `Msg.PieceShape` · Docs/GridPieces.md · suite `gridrooms`
+- `Hand.cs`, `Game/CardsUi.cs`: the hand of cards, `Player.Hand`, the sources, `CardName`/`CardBlurb`/`CardPrice`/`CardRoomKind`, `BotCardGoal`
+- `BuilderShop.cs`: the shop room's piece cards: `BuilderCards`, `BuilderPrice`, `BuilderShopOpen`, `BuilderRefusal` · suite `gridrooms`
+- `GridPieces.cs`: grid pieces: hand codes from `PieceCodeBase` 32 up, `PlacementsForCard`/`IsStallCard`/`CoversPrizeNode` · Docs/GridPieces.md · suite `gridrooms`
+- `RoomCards.cs`: the named room cards: `RoomCardDef`, `RoomCards`, the map's 12 cells, scrapping a card · Docs/BuffRooms.md · suite `buffrooms`
+- `BuffRooms.cs`, `Game/BuffRoomLook.cs`: the buff rooms: every number, what they do to stats, counts, their guards, the turn-on, Treasury and Loot Room chests · Docs/BuffRooms.md
+- `BreachEvent.cs`: the breach event: `BreachEvent.IsEventWave`, `Game.EventPlan`, `EventMark`, `TickBreachEvent`/`RevealBreachEvent` · Docs/SurpriseRooms.md
+- `Game/SurpriseLook.cs`: the surprise rooms' look: the gold build-in and rim and the SURPRISE ROOM chip
+- `Expansion.cs`: the Expanding arena's rooms: `RoomKind`, `RoomToken` + `FloorToken`/`CanRetype`/`Retype`, `ExpansionRoom`, `FromTiles` · Docs/RoomModifiers.md · suite `expand`
+- `Tools/SimTest/Tests/PickHeld.cs`: level-up cards held between waves while an awake enemy is near · suite `pickheld`
+- `Tools/SimTest/Tests/Pickups.cs`: per-player pickups: only a pickup's owner takes it, owners reach the client, a carried Magnet is anyone's · Docs/RoundFlow.md · suite `pickups`
+- `Breaches.cs`, `Game/BreachLook.cs`: the Expanding arena's breaches: `Breaches.Candidates`/`For`, `Game.ActiveBreaches`, `BreachSpot`, `BreachAge` · Docs/RoomBuilding2.md · suite `expand`
+- `Tools/SimTest/Tests/ChestNodes.cs`: chest nodes; runs in suite `expand`
+- `Tools/SimTest/Tests/NodeRooms.cs`: node rooms: the sealed one-cell room off the map, any side opening it, the NODE spot and node-room tag · Docs/NodeRooms.md · suite `noderooms`
+- `Tools/SimTest/Tests/EnemySpacing.cs`: enemy spacing: a clump of Grunts eases apart, spreads round the player, a pack splits between players · suite `spacing`
+- `Tools/SimTest/Tests/ExpandingStayIn.cs`: enemies stay inside the rooms; suite `stayin`, also in `expand`
+- `Tools/SimTest/Tests/DormantTurns.cs`: sleeping room groups never take a shooter turn, so a woken room's Gas Grenadiers keep throwing while far rooms sleep · suite `roomfog`
+- `Tools/SimTest/Tests/AsleepSpawns.cs`: an ENEMY spot set ASLEEP saves, loads and folds its radius · suite `roomfog`
+- `Tools/SimTest/Tests/NetAuditFixes.cs`: the late Nov 2026 audit's network fixes; suite `netaudit`
+- `Tools/SimTest/Tests/DecAuditFixes.cs`: the Dec 2 2026 audit's fixes: a Field Hospital packing up shifts the later rooms' fog · suite `decaudit`
+- `Game/BreachTour.cs`: the breach warning at a breach wave's start: `BreachTourFocus`, `DrawTourFlash`, `DrawBreachWarning`
+- `MapReset.cs`: map reset: the Campaign's Expanding map goes back to the bare hub after each boss, kits kept · Docs/MapReset.md · suite `mapreset`
+- `Game/MapResetLook.cs`: the map reset's look: `DrawMapFold`, `DrawKeptRoom`, `DrawMapResetBanner` · Docs/MapReset.md
+- `Game/KeepsakeUi.cs`: the keepsake vote window; preview `KEEPSAKE=1 EXPANDMAP=0 EXPANDROOMS=... shot.sh x hud`
+- `MysteryDoors.cs`, `Game/MysteryDoorLook.cs`: mystery doors: `MysteryDoor`, new doors near the team first, tiers, `Mystery` rules, `Game.MysteryDoors`, host-only plans · Docs/MysteryDoors.md · suite `onecell`
+- `RoomFog.cs`, `Game/RoomFogLook.cs`: room fog: `ExpansionRoom.Unseen`, the line-of-sight cone, the explored cell grid, `FogHides`/`FogSees`, `NearestUnseen` · Docs/FogOfWar.md · suite `roomfog`
+- `PieceMods.cs`: piece card modifiers: `PieceMod`, `FloorMod`, `CombatMod`, `LootMod`, `OneWayMod`, the list `PieceMods.All`, `Roll`, `Clean` · Docs/PieceMods.md
+- `OneWayDoors.cs`, `Game/OneWayDoorLook.cs`, `Game/OneWayDoorSoundBank.cs`: One-way pieces: `Expansion.MarkOneWayDoors`, `World.OneWays`/`OneWayHold` /`OneWayStop` /`OneWayBlocks` · Docs/PieceMods.md · suite `oneway`
+- `ArrivingRooms.cs`, `Game/ArrivingRoomLook.cs`, `Game/ArrivalTour.cs`, `Game/ArrivingRoomSoundBank.cs`: arriving rooms: a shape piece placed in a break is `ExpansionRoom.Arriving` · Docs/GridPieces.md
+- `DormantGroups.cs`: sleeping room enemies: a built piece's cells plant the enemies their layouts set by hand asleep round their spots · Docs/FogOfWar.md
+- `CellLayouts.cs`: the hand-made layouts for a grid cell, shared by every room, `Plans`, `TurnedOf`, `LayoutOf`, `AddWalls`, `AddPits`/`InPit` · Docs/CleanSlate.md · suite `celllayouts`
+- `CellSets.cs`: content sets: `CellSet` in `CellLayout.Sets`, the walls shared · Docs/CellContentSets.md · suite `cellsets`
+- `Game/PitGroupLook.cs`: pits that touch drawn as one hole: `PitGroup`, one bottom and parallax per group, walls and ledge only round its outside
+- `Pits.cs`, `Game/PitLook.cs`, `Game/PitSoundBank.cs`: pits: `ActivePits`, `PitAt`, `PitRim`; enemies: `PitEnemy`, `KeepEnemyOffPits`, `CrowdStep`, `PitSteerLayout` · suite `pits`
+- `LowWalls.cs`, `Game/LowWallLook.cs`, `Tools/SimTest/Tests/LowWalls.cs`: low walls: `LowWallsNow`, shots, players, enemies, `LowWallLift` · Docs/Height.md · suite `lowwalls`
+- `MovingFloors.cs`: moving floors over a void: `FloorRows`, `FloorKind`, `MovingFloor`, `World.Floors` · Docs/MovingFloors.md · suite `movingfloors`
+- `Bridges.cs`: bridges: a moving floor that stands still is ground to walking and steering, a crumbling one too
+- `Ferries.cs`: enemies and bots ride floors that move: a floor's docks where it rests against the ground and the `Ferry` ways between them
+- `Tools/SimTest/Tests/Ferries.cs`: packs over a pit on sliding, turning, morphing and retracting floors, and the smart bot over the same ones · suite `ferries`
+- `Tools/SimTest/Tests/Bridges.cs`: packs over the owner's "Line of 3 1" room's bridges from all over, nobody off the edge, and over its crumbling floor · suite `bridges`
+- `Game/MovingFloorLook.cs`: moving floors' look: each at its pose as the walls' Slate hologram laid flat, its shadow on the pit's bottom
+- `Trapdoors.cs`, `Game/TrapdoorLook.cs`: trapdoors: `TrapKind.Trapdoor`, set in a cell layout, the trapdoor room off the map · suite `trapdoors`
+- `CoreLayouts.cs`: the core's floor plans, three of sparse cover built in: `CoreLayoutId`, `CoreLayout`, `Expanded`, `Unfold`, `AddSolids` · Docs/CleanSlate.md · suite `corelayouts`
+- `RoomTraps.cs`, `Game/RoomTrapLook.cs`: room traps set in the cell layouts; spike plates on a slow cycle · suite `celllayouts`
+- `RoomTurretStandIn.cs`: a room turret's stand-in: a hidden, still enemy `EnemyType.RoomTurret` at each standing turret, so every weapon · suite `turrethits`
+- `ShiftingWalls.cs`: shifting walls: `ShiftWall`, `ShiftingWalls` · Docs/ShiftingWalls.md · suite `shiftwalls`
+- `Game/ShiftingWallLook.cs`: the shifting walls' look: each at its pose now as a Slate wall slab, so they look like the other walls
+- `Game/ShiftWallPanel.cs`: the shifting walls in the editors: the motion panel the Cell Editor's inspector and the Grid Core and Boss Arenas tabs and
+- `Gates.cs`, `Game/GateLook.cs`: the Expanding arena's shutter gates: `GateFit`, `Gates` rules, `Game.GateFits`, the clocks, `PushOutOfGates`, `SteerLayout` · Docs/RoomBuilding2.md
+- `World.cs`: an arena's geometry as data, `ArenaLayout`, `World.Single` · Docs/ExpandingArena.md
+- `Rooms.cs`, `Game/RoomsLook.cs`: the walled worlds' shared numbers and their run code: `PickRooms`/`RaiseRoomsNow`/`RoomsOn`, `CurrentWorld`, `ArenaKind`
+- `Layouts.cs`, `LayoutRules.cs`, `Game/LayoutLook.cs`: the hub floor plans: the data, how they play, the look
+- `Tools/SimTest/Tests/RouteBuild.cs`: a grown map's corner graph built a slice a tick, the same as a one-go build · suite `routebuild`
+- `SolidGrid.cs`: a floor plan's walls filed by 128 px cell, so `SegBlocked` tests only the walls along a line and `ClearOfWalls` only those in · suite `layouts`
+- `Game/WallTouchLook.cs`, `Game/WallHumSoundBank.cs`: a player touching a wall: arcs and sparks along its face, each player's touch level easing in and out, and the looping neon hum
+- `Game/SolidUnion.cs`: a floor plan's box walls merged into one shape for drawing, so corners, T-joins and crossings draw seamless
+- `Shop.cs`: the Bazaar
+- `BossCards.cs`, `Game/BossCardsUi.cs`: the boss card pick: `BossCards.Offer`, `Player.PendingCards`/`OfferCards`, take/reroll/skip in `Game.HostPick`/`NextOffer` · Docs/ArmsDealer.md
+- `ArmsDealer.cs`, `Game/ArmsDealerLook.cs`: the Arms Dealer: every weapon mod for gold, its wares on pedestals · Docs/ArmsDealer.md · suite `armsdealer`
+- `ShopPedestals.cs`, `Game/ShopPedestalLook.cs`: pedestal rooms: `ShopPedestals.Spots`/`AllSpots`/`Walls`/`Near`/`Reach`, `RoomArea.PedestalWalls` · suite `shoppedestals`
+- `Game/ShopStallLook.cs`: `StallDeep`, the shop's deep gold left from the old stall
+- `Medic.cs`, `Game/MedicLook.cs`: the Medic: the only room shop with a full heal and a revive token, `HasMedicRoom`/`InMedicRoom`, the old bay look · suite `armsdealer`
+- `Market.cs`: the buildables: `BuildKind`, prices, each player's stash, `PlacedBuild` traps on the map, `PlaceBuild` / `Msg.PlaceBuild`
+- `MapTurret.cs`, `Game/MapTurretLook.cs`: the Turret buildable: `TickMapTurrets`, `AgeMapTurrets`, `MapTurretsOf` · suite `turret`
+- `Coins.cs`: the floor's vector pickups; they never despawn and magnet to the nearest living player · Docs/OneCurrency.md
+- `Game/PickupSlateLook.cs`: the Slate look's shared pieces for floor pickups: `PickupSlab`, `VectorNeon`, `OrbNeon`, `SlatePoly`/`SlateDisc`, `PickupShadow`
+- `Game/VectorPickupLook.cs`: the vector pickup's look
+- `Game/VectorGainLook.cs`: vectors coming in, seen on every screen with no wire
+- `Game/LootSweepLook.cs`: the floor-loot sweep as the next wave starts: your vector pickups streaming in and "+n VECTORS COLLECTED" over you · Docs/RoundFlow.md
+- `Game/GadgetWheel.cs`: the gadget bag's front end: hold the Gadget key with gadgets in the bag and the wheel opens at the cursor
+- `Gadgets.cs`, `Game/GadgetLook.cs`: gadgets carried in a free hand and passed between players · suite `gadgets`
+- `Scrap.cs`, `Game/ScrapLook.cs`: scrapping: the Discard key breaks a chest item or a floor gadget into vectors · suite `gadgets`
+- `Game/GadgetShapes.cs`: the newer gadgets' looks: `DrawGadgetShape`, the Shield Generator, Medkit, Grenade, can, Incendiary bottle, Cloak
+- `Difficulty.cs`, `Modifiers.cs`, `Balance.cs`: difficulty presets, run modifiers, general balance numbers · Docs/DifficultyTiers.md
+- `ShowcaseAlt.cs`: how the lobby loadout preview presses a weapon's Alt: one `Table` line per weapon with an Alt
+- `ShowcaseAbility.cs`: how the loadout preview plays an ability or ultimate that a bare press wouldn't show: one `Table` line each · suite `showcaseabilities`
+- `Pause.cs`, `DevTools.cs`, `Showcase.cs`: pause sync, F1 dev tools, lobby loadout preview game · suite `skipboss`
+- `Game/ShowcaseDeck.cs`: the loadout preview window: a stage over a strip of four live loops
+- `DevSpawners.cs`: dev spawners: `DevSpawner` pads that bring in one enemy type every few seconds while a wave is on, up to a cap alive · suite `spawners`
+- `Flood.cs`, `Game/FloodLook.cs`, `Game/FloodSoundBank.cs` (`Sfx.FloodCast`/`FloodLap`/`FloodDrain`, played from the pool's clock by `UpdateFloodSound`, never sent; `Tools/SoundCheck/render.sh Flood`): Flood, the Tank Elementalist's 4th choice: the stamp
+- `GaleWall.cs`, `Game/GaleWallLook.cs`, `Game/GaleWall3D.cs`: the Elementalist DPS's Gale Wall: the lens, `GaleStops` from the enemy-bullet loop in `Combat.cs`
+- `SanctumGlass.cs`, `Game/SanctumGlassLook.cs`: the Healer Knight's Sanctum Glass: the flat stained-glass pane, `GlassStops` from the enemy-bullet loop in `Combat.cs`
+- `AimPick.cs`, `Game/AimPickLook.cs`, `Tools/Preview/ShotAimPick.cs`, `Tools/SimTest/Tests/AimPick.cs`: the aim pick: a placed / targeted / dash ability's key brings up a ghost, Fire casts at the cursor, the key again · suite `aimpick`
+- `DeployableCover.cs`, `Game/DeployableCoverLook.cs`: the Tank Soldier's Deployable Cover: a row of seven plates, one `ZoneKind.Cover` zone · Docs/CoverRework.md
+- `AimPick.cs`, `Game/AimPickLook.cs`, `Tools/Preview/ShotAimPick.cs`, `Tools/SimTest/Tests/AimPick.cs`: the aim pick: a placed / targeted / dash ability's key brings up a ghost, Fire casts at the cursor, the key again · suite `aimpick`
+- `DecoyDummy.cs`, `Game/DecoyDummyLook.cs`: the Healer Soldier's Decoy Dummy: `CastDecoy` puts a `ZoneKind.DecoyDummy` down in front of you and you hop back · Docs/HealerSoldierRework.md
+- `Engineer.cs`: the Engineer class: `TickEngineer`, `RobotTarget`
+- `IronFist.cs`, `StasisGun.cs`, `VectorBlade.cs`: the three robot weapons, each its entry, its robot's health and its Alt's numbers and bot rule
+- `EngineerBots.cs`: the Engineer's robot weapons: Iron Fist / Stasis Gun / Vector Blade
+- `Game/EngineerBotLook.cs`: the robots, the held tools, the stasis field and `FxKind.FistShove`
+- `BumbleRemote.cs`, `Game/BumbleRemoteLook.cs`: the DPS Engineer's Bumble Remote: you never attack
+- `DeployableTurret.cs`, `Game/DeployTurretLook.cs`, `Game/DeployTurretSoundBank.cs`: the DPS Soldier's default ultimate, the Deployable Turret: a zone you sit in for 20 s, 26 mastered · suite `deployturret`
+- `Game/EngineerLook.cs`: the Engineer's in-match looks: the pylons, Vector Wall tiles, Breach's hammer and hit, plus the Tools/Preview mockup
+- `OrbitShards.cs`: the Tank Arcanist's Orbit Shards: entry, numbers, a shard's curved way home, Alt `WeaponAlt.ShardOn/Off`: held Shard Guard
+- `DancingBlades.cs`: the DPS Arcanist's Dancing Blades: entry, numbers, the slash and its dance, Alt `WeaponAlt.BladeRecall`
+- `Arcanist.cs`: the Arcanist class: Kinetic Field, Orbit Shards / Dancing Blades, Glyph Stylus, its abilities each in their own file · Docs/Arcanist.md
+- `Possess.cs`, `Game/PossessLook.cs`, `Tools/Preview/ShotPossess.cs`: Possess, the Healer Arcanist's 1st-ability key 2: `CastPossess`, `TickPossess`, `PsTrigger`, Soul Siphon `PsSiphonFrom` · suite `possess`
+- `SigilOfRuin.cs`, `Game/SigilOfRuinLook.cs`: Sigil of Ruin, the DPS Arcanist's 1st-ability key 2: `CastRuin` marks the enemy nearest the cursor · suite `arcdps`
+- `PhaseStep.cs`, `Game/PhaseStepLook.cs`: Phase Step, the DPS Arcanist's 1st-ability key 3: your own game blinks you · suite `arcdps`
+- `MyDomain.cs`, `Game/MyDomainLook.cs`, `Tools/Preview/ShotMyDomain.cs`, `Tools/SimTest/Tests/MyDomain.cs`: My Domain, the Tank Arcanist's second ultimate: one `ZoneKind.MyDomain` zone round the caster · suite `domain`
+- `TelekineticCrush.cs`: the DPS Arcanist's Telekinetic Crush: a toggle on a force meter
+- `RiftOrb.cs`, `Grimoire.cs`, `Game/RiftGrimoireLook.cs`, `Tools/SimTest/Tests/RiftGrimoire.cs`: the DPS Arcanist's weapons 2 and 3; Rift Orb: `ZoneKind.RiftOrb` zones, `FireRiftOrb`, `TickRiftOrb`, `CollapseRift`
+- `Game/ArcanistLook.cs`: the Arcanist's looks: the Kinetic Field ring, Shard Guard, Kinetic Grasp's knot and Runic Array's rift, spectral swords
+- `GlyphStylus.cs`, `Game/GlyphStylusLook.cs`: the Healer Arcanist's Glyph Stylus: `MinionKind.Glyph` companions, a Harm and a Mend set, state in the minion
+- `Game/EngineerModel.cs`: the Engineer's player model, the robots' rivet gun and rivets
+- `Game/Views/Models/Engineer3D.cs`: the 3D Engineer prototype: built from the solids in `Game/Views/Models/Solids.cs`, drawn `M3Scale` the body circle · Docs/Views.md
+- `RivetGun.cs`: the Rivet Gun, the DPS Engineer's 4th weapon: `FireRivetGun`, the Alt Rivet Fan, `RivetGunBotAlt` · suite `classes`
+- `LateAlts.cs`: the hub for the Alts of the seventeen weapons that had none: `LocalLateAlts`/`HostLateAlts`/`TickLateAlts`
+- `SoldierElementAlts.cs`: the late Alts: the Burst SMG's Mag Dump goes through here, Radiant Orb Supernova, Chain Light Chain Wheel
+- `NinjaEngineerAlts.cs`, `Game/NinjaEngineerAltsLook.cs`, `Tools/Preview/ShotNinjaEngineerAlts.cs`: the late Alts: Iron Fist **Ram**, Stasis Gun **Triage**, Vector Blade **Overdrive**
+- `SpiritFan.cs`, `GreatFan.cs`: the Healer Ninja's Spirit Fan: Fire's Updraft, Alt's Great Fan · Docs/SpiritFanRework.md
+- `HemomancerAlts.cs`: the Hemomancer's late Alts, each a Msg.WeaponDash kind with a local cooldown and a host one: Gore Mortar Red Leap
+- `VeinTether.cs`: the Healer Hemomancer's Vein Tether, a beam held on your aim: its ticks, where it ends, whether it shows · Docs/VeinTetherRework.md
+- `Lamprey.cs`: the Vein Tether's Alt: down the line, whom it holds, three gulps, the blood poured over the most hurt ally, the beam off meanwhile
+- `LeechTendrils.cs`: the Tank Hemomancer's Leech Tendrils, one press a whole Thresher, the way each held enemy goes · Docs/LeechTendrilsRework.md
+- `SwallowWhole.cs`: its Alt, who it's latched on, too big to swallow, who is swallowed, its bot rule
+- `SanguineOrb.cs`: the Healer Hemomancer's Sanguine Orb: the chain Serve, Return, Spike, the ball's way leg by leg, the Spike · Docs/SanguineOrbRework.md
+- `CrimsonMaw.cs`: its Alt, its bot rule; `FxKind.CrimsonMaw`
+- `WolfWhistle.cs`: the DPS Summoner's Wolf Whistle: Fire held marks, let go calls, each wolf's leap and bite, heeling, `Player.Pack`, marks sent · Docs/WolfWhistleRework.md
+- `MoonHowl.cs`: its Alt; `Player.MoonT`, `FxKind.MoonHowl`
+- `Game/Views/Models/WolfWhistleMoves.cs`: both in the 3D view: the cone, paws and rings, leaps and claw marks, the moon, the wolves' lift, pitch, jaws and howl
+- `Game/WolfSoundBank.cs`: their sounds
+- `WispLantern.cs`: the DPS Summoner's Wisp Lantern: the chain Flick, Cross, Haunt, Haunt, Tear out, wisps out and back · Docs/WispLanternRework.md
+- `LockUp.cs`: its Alt, its bot rule; `FxKind.LockUp`, `LockUpShut`, `LockUpBlast`
+- `Game/Views/Models/WispMoves.cs`: both in the 3D view: where each wisp is on this screen, the wisps out, their wakes, who they haunt, the bursts, the cage
+- `Game/WispSoundBank.cs`: their sounds
+- `SpiritChalk.cs`: the Spirit Chalk: `ChalkMotion`, the chain of three, Whale Breach, Warding Ink, the bot's Alt · Docs/SpiritChalkRework.md
+- `Game/Views/Models/ChalkMoves.cs`: it in the 3D view: the chalk animals, where the crane and the fox are on this screen, the tiger, the whale, its water and rain
+- `Game/ChalkSoundBank.cs`: its sounds
+- `TreantRod.cs`, `Game/Views/Models/TreantRodMoves.cs`: the Healer Summoner's Treant Rod: the chain and Uproot · Docs/TreantRodRework.md
+- `ImpCaller.cs`, `Game/ImpCallerLook.cs`: the Imp Caller: `MoveImp`, `FireImpCaller`, `SnapImps`, `BurstImps`, `ClungTarget`, the Ring Dance, bots · Docs/ImpCallerRework.md
+- `GolemStaff.cs`: the Tank Summoner's Golem Staff: entry, the boulder, Alt Rally
+- `SpriteStaff.cs`: the Healer Summoner's Sprite Staff: entry, the firefly, its seeds, Alt Bloom
+- `SummonerAlts.cs`, `Game/SummonerAltsLook.cs`, `Tools/Preview/ShotSummonerAlts.cs`: the Summoner's late Alts: the hooks of the Golem Staff's Rally and the Sprite Staff's Bloom, Treant Rod Uproot
+- `WaterWard.cs`, `Game/WaterWardLook.cs`: Water Ward, the Healer Elementalist's 4th choice: `CastWaterWard` calls 2 drops, `TickWaterWards`
+- `GustGate.cs`, `Game/GustGateLook.cs`: Gust Gate, the Healer Elementalist's 2nd choice: `CastGustGate` makes a `ZoneKind.GustGate` ring at the cursor
+- `Tsunami.cs`: the Elementalist DPS's Tsunami: the wave, wet and lightning that arcs to every wet enemy
+- `Chill.cs`: Slowed vs Chilled: `Chill`, `ShowsSlowed`
+- `Charged.cs`: the Charged status: lightning hits charge
+- `Meteor.cs`: the DPS Elementalist's Meteor: held it grows over the cursor and drags light enemies in, let go it drops · Docs/MeteorRework.md
+- `Blizzard.cs`: the DPS Elementalist's Blizzard: a lane from you: the breath, the front running down it, the wind that hurts · Docs/BlizzardRework.md
+- `Brittle.cs`: the Brittle status: earth hits crack, +20% damage taken, brittle and frozen it shatters
+- `Dazzled.cs`: the Dazzled status: Radiant Orb, Chain Light and Lumen Ward dazzle
+- `Game/ElementStatusLook.cs`: Brittle's cracks and Dazzled's glints on the body in Top-down, and their status-row icons
+- `Steam.cs`, `Game/SteamLook.cs`: the fire + water combo: a wet and burning enemy turns to steam
+- `Wind.cs`: wind reactions: Wind Chill and Fan the Flames
+- `Nimbus.cs`: the Nimbus
+- `MathTypes.cs`: `V2`, `Rgba`, `MathX`
+- `Game/CoverSoundBank.cs`: Deployable Cover's sounds; The first two are sent with FxKind.CoverRise
+- `Game/DecoyDummySoundBank.cs`: Decoy Dummy's sounds; Each game plays them itself, so nothing is sent, timed to the look
+- `Game/GaleWallSoundBank.cs`: Gale Wall's sounds: a wall of wind; Each screen plays them from what it sees, so nothing is sent
+- `Game/LobbyUi.cs`: The lobby: the mode card, the party with each player's character drawn live
+- `Game/WaterWardSoundBank.cs`: Water Ward's sounds, sent by the host with the effect: WwSplash a drop splashing on an enemy: a round "bloop" rising
