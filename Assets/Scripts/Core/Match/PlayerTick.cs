@@ -166,8 +166,6 @@ namespace Arena
                     TickTankGun(p, dt);
                 else if (RocketOn(p))
                     TickRocketGun(p, dt);  // Rocket Drop: the launcher, not your weapon (RocketDrop.cs)
-                else if (FoamOn(p))
-                    TickFoamGun(p, dt);  // Hazard Foam: the sprayer, not your weapon (HazardFoam.cs)
                 else if (ArmOn(p))
                 {
                     // curled up in Iron Armadillo: the weapon is away, Fire revs the roll (IronArmadillo.cs)

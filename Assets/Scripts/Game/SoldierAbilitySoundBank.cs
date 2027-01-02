@@ -336,38 +336,49 @@ namespace Arena
             Set(Sfx.RocketLaunch, launch, 0.05f);
             Set(Sfx.RocketTubeDrop, tube, 0.1f);
 
-            // Hazard Foam [U]: the sprayer pumped up (two chuffs, a rising hiss, a valve click); the spray a wet, bubbly squirt
-            // (sixteen globs a second: the gap thins it to a steady rush); a lump crumbling a soft squelch; the tank running dry
-            // in coughing sputters.
-            var strap = Finish(Mix(
-                Tone(0.08f, S, 600f, 300f, 0.5f, noise: 1f, lowpass: 0.2f, attack: 0.005f, decay: 2f),
-                Delay(Tone(0.08f, S, 650f, 320f, 0.5f, noise: 1f, lowpass: 0.2f, attack: 0.005f, decay: 2f), 0.14f),
-                Delay(Reverse(SolHiss(0.35f, 0.3f, 0.45f, decay: 1.5f)), 0.25f),
-                Delay(Tone(0.025f, Q, 1500f, 1000f, 0.3f, noise: 0.4f, lowpass: 0.6f, attack: 0.001f, decay: 2f), 0.6f)), 0.55f);
-            var spray = Takes(4, () => Finish(Mix(
-                Tone(0.17f, S, 500f, 250f, 0.6f, noise: 0.85f, lowpass: 0.2f, attack: 0.01f, decay: 1.4f),
-                Plips(0.16f, 3, 0.2f, 300f, 700f)), 0.4f));
-            var foamBreak = Finish(Mix(
-                Tone(0.3f, S, 320f, 100f, 0.6f, noise: 0.8f, lowpass: 0.12f, attack: 0.003f, decay: 1.8f),
-                Plips(0.3f, 7, 0.25f, 150f, 450f)), 0.5f);
-            var sputter = Finish(Mix(
-                Tone(0.07f, S, 500f, 250f, 0.6f, noise: 1f, lowpass: 0.25f, attack: 0.003f, decay: 2f),
-                Delay(Tone(0.06f, S, 450f, 230f, 0.45f, noise: 1f, lowpass: 0.22f, attack: 0.003f, decay: 2f), 0.13f),
-                Delay(Tone(0.05f, S, 400f, 200f, 0.3f, noise: 1f, lowpass: 0.2f, attack: 0.003f, decay: 2f), 0.24f),
-                Delay(Mix(SolThump(0.12f, 160f, 80f, 0.5f), SolPlate(0.2f, 380f, 0.15f)), 0.36f)), 0.5f);
-            Set(Sfx.FoamStrap, strap, 0.1f);
-            Set(Sfx.FoamSpray, spray, 0.12f);
-            Set(Sfx.FoamBreak, foamBreak, 0.08f);
-            Set(Sfx.FoamSputter, sputter, 0.1f);
+            // Rescue Hounds [U]: two fingers blown through (a low note, then the long rising one) and the pack's feet coming; a dog's weight
+            // landing with a snarl; a bite, a dry snap on metal; the injector's two clicks and a warm chime; the heave, a bark and a chime;
+            // and all of them howling, their voices a little tinny.
+            var whistle = Finish(Mix(
+                Delay(Tone(0.12f, S, 1750f, 1900f, 0.5f, noise: 0.06f, attack: 0.01f, decay: 1.2f), 0.36f),
+                Delay(Tremolo(Tone(0.34f, S, 1900f, 2900f, 0.7f, noise: 0.06f, attack: 0.02f, decay: 0.9f), 24f, 0.25f), 0.5f),
+                Delay(Mix(SolThump(0.07f, 150f, 80f, 0.3f), Delay(SolThump(0.07f, 160f, 80f, 0.34f), 0.11f), Delay(SolThump(0.07f, 150f, 85f, 0.38f), 0.2f),
+                    Delay(SolThump(0.07f, 165f, 80f, 0.4f), 0.3f), Delay(SolThump(0.07f, 150f, 80f, 0.36f), 0.38f)), 0.72f)), 0.6f);
+            var pounce = Takes(3, () => Finish(Mix(
+                SolThump(0.2f, 140f, 48f, 1f),
+                Delay(Tremolo(Tone(0.26f, Q, 150f + (float)rng.NextDouble() * 30f, 95f, 0.4f, noise: 0.35f, lowpass: 0.2f, attack: 0.01f, decay: 1.4f), 42f, 0.7f), 0.02f),
+                SolPlate(0.18f, 420f, 0.25f)), 0.55f));
+            var bite = Takes(4, () => Finish(Mix(
+                Tone(0.035f, Q, 1300f, 500f, 0.6f, noise: 0.5f, lowpass: 0.5f, attack: 0.001f, decay: 2.4f),
+                SolPlate(0.1f, 620f + (float)rng.NextDouble() * 160f, 0.3f),
+                Delay(Tremolo(Tone(0.13f, Q, 170f, 120f, 0.3f, noise: 0.3f, lowpass: 0.18f, attack: 0.01f, decay: 1.6f), 46f, 0.7f), 0.03f)), 0.36f));
+            var mend = Finish(Mix(
+                Tone(0.03f, Q, 1800f, 900f, 0.35f, noise: 0.4f, lowpass: 0.6f, attack: 0.001f, decay: 2.4f),
+                Delay(SolHiss(0.16f, 0.35f, 0.3f, decay: 1.8f), 0.03f),
+                Delay(Partials(0.5f, 659f, 0.4f, new[] { 1f, 1.5f, 2f }, new[] { 1f, 0.6f, 0.3f }, new[] { 1f, 0.8f, 0.5f }, 0.01f), 0.07f)), 0.45f);
+            System.Func<float, float[]> bark = at => Delay(Tremolo(Tone(0.11f, Q, 420f, 230f, 0.6f, noise: 0.3f, lowpass: 0.3f, attack: 0.004f, decay: 1.8f), 60f, 0.4f), at);
+            var heave = Finish(Mix(
+                bark(0f), bark(0.16f), SolThump(0.16f, 120f, 60f, 0.4f),
+                Delay(Partials(0.7f, 523f, 0.45f, new[] { 1f, 1.26f, 1.5f, 2f }, new[] { 1f, 0.7f, 0.7f, 0.4f }, new[] { 1f, 0.9f, 0.8f, 0.5f }, 0.01f), 0.1f)), 0.6f);
+            System.Func<float, float, float, float[]> houndHowl = (at, low, vol) => Delay(Mix(
+                Tremolo(Tone(0.24f, T, low, low * 1.7f, vol, attack: 0.05f, decay: 0.2f, lowpass: 0.35f), 7f, 0.12f),
+                Delay(Tremolo(Tone(0.72f, T, low * 1.7f, low * 1.35f, vol, attack: 0.03f, decay: 1f, lowpass: 0.35f), 6f, 0.2f), 0.22f)), at);
+            var howl = Finish(Mix(houndHowl(0.1f, 290f, 0.5f), houndHowl(0.17f, 245f, 0.4f), houndHowl(0.24f, 350f, 0.3f), houndHowl(0.3f, 196f, 0.35f)), 0.6f);
+            Set(Sfx.HoundWhistle, whistle, 0.2f);
+            Set(Sfx.HoundPounce, pounce, 0.08f);
+            Set(Sfx.HoundBite, bite, 0.09f);
+            Set(Sfx.HoundMend, mend, 0.1f);
+            Set(Sfx.HoundRaise, heave, 0.1f);
+            Set(Sfx.HoundHowl, howl, 0.3f);
 
             Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarBreath, Sfx.RoarLion, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.BullSwing, Sfx.BullKick,
                 Sfx.AirstrikeCall, Sfx.ClaymorePlant, Sfx.VestStrip, Sfx.PoisonDartPuff, Sfx.PoisonDartSpread,
                 Sfx.HospitalRaise, Sfx.HospitalPack, Sfx.SafeRoomSeal, Sfx.SafeRoomUnseal, Sfx.SupplyLand,
                 Sfx.SupplyPack, Sfx.ArmorLand, Sfx.ArmorVestsOut, Sfx.ArmorDon, Sfx.ArmorCrack, Sfx.RocketPodLand, Sfx.RocketTubeDrop,
-                Sfx.FoamBreak, Sfx.FoamSputter, Sfx.JuggShed);
-            Jitter(0.1f, Sfx.JuggFlakPing, Sfx.RocketLaunch, Sfx.FoamSpray, Sfx.VestExpire);
+                Sfx.HoundPounce, Sfx.HoundMend, Sfx.JuggShed);
+            Jitter(0.1f, Sfx.JuggFlakPing, Sfx.RocketLaunch, Sfx.HoundBite, Sfx.VestExpire);
             Jitter(0.03f, Sfx.AirstrikeJet, Sfx.FortressRaise, Sfx.JuggSuitOn, Sfx.LifelineSurge, Sfx.HospitalOpen, Sfx.HospitalShrine,
-                Sfx.SafeRoomLock, Sfx.SupplyFlare, Sfx.ArmorFlare, Sfx.RocketCall, Sfx.RocketTake, Sfx.FoamStrap, Sfx.ClaymoreReady,
+                Sfx.SafeRoomLock, Sfx.SupplyFlare, Sfx.ArmorFlare, Sfx.RocketCall, Sfx.RocketTake, Sfx.HoundWhistle, Sfx.HoundHowl, Sfx.HoundRaise, Sfx.ClaymoreReady,
                 Sfx.ClaymoreBeep);
         }
     }

@@ -65,7 +65,6 @@ namespace Arena
         public bool Winding;                // about to fire a volley: it glows (replicated; Readability.cs)
         public V2 GasAt;                    // host: where a Gas Grenadier's winding-up lob will land, once locked (WardenFaction.cs)
         public bool GasLocked;              // host: GasAt is set for this wind-up
-        public float FoamT;     // host: pressed against Hazard Foam just now (slowed; HazardFoam.cs)
         public float SlowT, SlowMult = 1f;  // the strongest slow and its time left (host; set with Game.Slow)
         public float SlowT2, SlowMult2 = 1f;  // the next-strongest slow, taken over when the strongest ends (Game.Slow)
         public float ImpTauntT; public int ImpTauntId;  // host: a Blood Ritual imp clawed it: it goes for that imp this long (BloodRitual.cs)

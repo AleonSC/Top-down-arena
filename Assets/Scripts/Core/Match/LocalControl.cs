@@ -162,7 +162,10 @@ namespace Arena
             if (DashT <= 0f)
                 dashWait = 0f;
             if (me.Downed)
+            {
                 DashT = 0f;
+                LocalHaul(me);  // a Rescue Hound has you by the collar (RescueHounds.cs)
+            }
             else if (DashT > 0f && dashWait > 0f)
                 dashWait -= dt;
             else if (DashT > 0f)
@@ -247,8 +250,6 @@ namespace Arena
                 WallKick(me, kickWant);  // a Dodge into it stops and refunds (Dodge.cs)
                 LowWallLocal(me, before, dt);  // a low wall holds a walker; a dash goes over it (LowWalls.cs)
             }
-            if (!me.Downed && FoamUp())
-                me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
             // Touching a boss shoves you back out (its body doesn't hurt: TickEnemies).
             if (!me.Downed && shoveT <= 0f && !SacSpirit(me) && !RidingStar && !TessenDancing && !Hanging && !LeapingOff)  // (the blood spirit passes through: SacrificialRitual.cs; so do the Great Star's rider and a Swallow Dance; who hangs on it: Cling.cs)
                 foreach (var e in Enemies.Values)
@@ -544,7 +545,7 @@ namespace Arena
 
             LocalDodge(me, move, dodgePress, dodgeHeld, dt);  // the tiny dash with invulnerability (Dodge.cs)
             me.Sprint = (byte)Math.Round(SprintFade * 255f);  // for everyone else's wake (sent in Msg.Input, then the snapshot)
-            LocalWeaponDash(me, move, aimAt, weaponAction && !me.ParryActive && !TankOn(me) && !ArmOn(me) && !Riding(me) && !RocketOn(me) && !FoamOn(me), dt);  // weapon secondaries on their own key (Ninja.cs)
+            LocalWeaponDash(me, move, aimAt, weaponAction && !me.ParryActive && !TankOn(me) && !ArmOn(me) && !Riding(me) && !RocketOn(me), dt);  // weapon secondaries on their own key (Ninja.cs)
             if (LocalLivingBolt(me, firing && !HoldControls, aimAt, dt))
                 firing = false;  // ball lightning: Fire is its ricochet (LivingBolt.cs)
             if (LocalRavager(me, firing && !HoldControls, dt))

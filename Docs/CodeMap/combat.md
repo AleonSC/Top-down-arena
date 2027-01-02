@@ -88,7 +88,7 @@
 - `FieldHospital.cs`, `Game/FieldHospitalLook.cs`: the Healer Soldier's second ultimate, the Field Hospital: the pick, `CastHospital` and its `ZoneKind.FieldHospital` · suite `hospital`
 - `SupplyDrop.cs`, `Game/SupplyDropLook.cs`: the Healer Soldier's third ultimate, Supply Drop: `CastSupplyDrop`, `TickSupplyDrop` · suite `supplydrop`
 - `ArmorDrop.cs`, `Game/ArmorDropLook.cs`: the Tank Soldier's fourth ultimate, Armor Drop: `CastArmorDrop`, `TickArmorDrop`, `TickVest`, `ArmorSoak` · suite `armordrop`
-- `HazardFoam.cs`, `Game/HazardFoamLook.cs`, `Tools/Preview/ShotHazardFoam.cs`: the Healer Soldier's fourth ultimate, Hazard Foam: `CastHazardFoam`, `TickFoamSprayers`/`EndFoam`, `TickFoamGun`, `LandFoam` · suite `hazardfoam`
+- `RescueHounds.cs`: the Healer Soldier's fourth ultimate, Rescue Hounds: `TickHounds` (who helps whom), `TickHound` (one dog), `HoundsHold`, `LocalHaul` · suite `rescuehounds` · Docs/RescueHounds.md
 - `Cauterize.cs`, `Game/CauterizeLook.cs`: Cauterize: fire on a bleeding enemy lands the bleed left at once ×`CauterizeMult`, split bleeder/burner credit
 - `PoisonDart.cs`, `Game/PoisonDartLook.cs`: Poison Dart: `CastPoisonDart` darts the enemy nearest the cursor, the venom, `SpreadVenom` from the kill loop passes it
 - `TacticalVest.cs`: Tactical Vest: `CastTacticalVest` pops `VestDrops` distinct kinds from `VestGadgets` as real floor gadgets on a 50-90 px ring · suite `vest`

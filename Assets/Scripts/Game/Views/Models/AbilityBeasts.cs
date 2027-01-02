@@ -13,6 +13,7 @@ namespace Arena
             {
                 case MinionKind.Wolf: return BmWolf(m, t);
                 case MinionKind.Bear: return BmBear(m, t);
+                case MinionKind.RescueHound: return BmHound(m, t);  // (RescueHoundsLook.cs)
                 case MinionKind.Spider: return BmSpider("Spider", t * 11f + m.Id, Mathf.Clamp01(m.Wind), 0f);
                 case MinionKind.Broodling: return BmSpider("Broodling", t * (m.Stacks == 0 ? 30f : 12f) + m.Id, 0f, m.Wind);
                 case MinionKind.BroodQueen: return BmSpider("BroodQueen", m.Stacks == 1 ? t * 9f + m.Id : m.Stacks == 2 ? Mathf.Sin(t * 3f) * 0.6f : t * 2f, 0f, Mathf.Clamp01(m.Wind));

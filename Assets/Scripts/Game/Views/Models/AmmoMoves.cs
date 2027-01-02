@@ -65,7 +65,7 @@ namespace Arena
         }
         readonly Dictionary<int, OaState> oaStates = new Dictionary<int, OaState>();
 
-        bool OaOn(Player p) => In3D && WpReady && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.OutOfAmmo && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool OaOn(Player p) => In3D && WpReady && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.OutOfAmmo && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         static float OaTime(OaState s, float now) => s.Start + (now - s.At) * s.Rate;
 

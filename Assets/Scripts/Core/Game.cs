@@ -409,7 +409,6 @@ namespace Arena
             TickJugg(dt);       // JuggernautSuit.cs: the suit's time, and taking it off
             TickTanks(dt);      // LiteralTank.cs: the tank's time, running enemies over, getting out
             TickRocketLaunchers(dt);  // RocketDrop.cs: the launcher's time, dropping the tube
-            TickFoamSprayers(dt);  // HazardFoam.cs: the sprayer's time and tank, taking it off
             TickSoldierCallings(dt);  // SoldierCallings.cs: the shoulder mounts, Defib revives
             TickHorseRiders(dt);  // TrojanHorse.cs: riders of a horse that's gone, Sally Forth's time
             TickArmadillo(dt);  // IronArmadillo.cs: the ball's time, its speed and hits, the uncurl slam
@@ -517,7 +516,6 @@ namespace Arena
             TickBloodWalls(dt);  // Blood Wall (BloodWall.cs): keeps enemies off, throws back those that get close
             TickFlameWalls();  // Flame Wall (FlameWall.cs): burns whoever touches it
             KeepOffCovers();  // Deployable Cover (DeployableCover.cs): enemies can't walk through its plates
-            KeepOffFoam(dt);  // Hazard Foam (HazardFoam.cs): enemies can't walk through it; they chew it, bosses plough through
             KeepOffGroveFences();  // Bamboo Grove's fence (BambooGrove.cs): enemies stay outside it
             KeepOffPhalanx();    // the Bone Phalanx's shields (BonePhalanx.cs)
             TickMinions(dt);

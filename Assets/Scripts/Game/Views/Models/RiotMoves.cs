@@ -51,7 +51,7 @@ namespace Arena
         bool RrOn(Player p) => WpReady && RrHas(p);
 
         /// Its body is this file's: also asked while the effects catch up (RrFired), before the 3D pass begins and WpReady is true.
-        bool RrHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.RiotRepeater && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool RrHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.RiotRepeater && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         static void RrGo(RrState s, int clip, float from, float now)
         {

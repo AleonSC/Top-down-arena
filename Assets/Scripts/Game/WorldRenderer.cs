@@ -408,7 +408,6 @@ namespace Arena
                 DrawZone(z, t);
                 PvTallEnd();
             }
-            DrawHazardFoam(t);  // Hazard Foam's lumps, all together so they merge (HazardFoamLook.cs)
             DrawHiveFloor(t);  // the Hive Censer's refill rings and reach; its insects fly here (HiveCenserLook.cs)
             foreach (var h in game.Hazards.Values)
                 DrawHazard(h, t);
@@ -681,7 +680,6 @@ namespace Arena
             EfZone(p.Disp);
             DrawSoldierCallingUnder(p, t);  // the Nano Sprayer's mist, the Lifeline Tether's beam, Defib pips (SoldierCallingsLook.cs)
             EfEnd();
-            DrawFoamAura(p, t);    // Hazard Foam's time ring, tank bar and where your foam lands (HazardFoamLook.cs)
             EfZone(p.Disp);
             DrawRodAura(p, t);     // Lightning Rod's charge (LightningRodLook.cs)
             EfEnd();

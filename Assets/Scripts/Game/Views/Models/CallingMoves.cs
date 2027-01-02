@@ -59,7 +59,7 @@ namespace Arena
         static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound || kind == Defs.CaughtShot || kind == Defs.DefibBolt || kind == Defs.RailSpikeShot || kind == Defs.PodRocket || kind == Defs.MinigunRound;
 
         /// Its body is this file's: also asked while the effects catch up (CwFired), before the 3D pass begins and WpReady is true.
-        bool CwHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && CwClipsOf(p.Weapon.Id) != null && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool CwHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && CwClipsOf(p.Weapon.Id) != null && !p.Downed && !IsChicken(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         bool CwOn(Player p) => WpReady && CwHas(p);
 

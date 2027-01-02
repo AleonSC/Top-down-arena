@@ -11,10 +11,6 @@ namespace Arena
         public float TankT, TankArmor, TankMax;  // A Literal Tank (LiteralTank.cs), replicated: time left (0 = off), armour left, armour it came with
         public float TankCd;                     // host: until the main gun can fire again
         public float RocketT;                    // Rocket Drop (RocketDrop.cs), replicated: the launcher's time left (0 = off)
-        public float FoamT, FoamTank;            // Hazard Foam (HazardFoam.cs), replicated: the sprayer's time left (0 = off), foam left in its tank
-        public float FoamGlobT;                  // host: until the next glob
-        public bool FoamMastered;                // host: strapped on with the capstone (the foam lasts longer)
-        public int FoamGlobs;                    // host: globs sprayed this run (tests)
         public float RocketCd;                   // host: until the launcher fires again
         public bool RocketMastered;              // host: taken with the capstone (longer, bomblets)
         public int RocketShots;                  // host: rockets fired (tests)
