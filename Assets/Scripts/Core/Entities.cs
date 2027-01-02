@@ -2376,6 +2376,7 @@ namespace Arena
         public float Charge;      // replicated: a Fireball, Waterball or Earthball's charge, 0 a tap to 1 full (its size: BallCharge.cs)
         public int Owner, Pierce, LastHit;
         public int PrevHit;       // host: the enemy hit before LastHit, so a piercing shot inside two overlapping enemies doesn't hit them by turns
+        public List<int> Within;  // host: everyone a piercing shot has hit and not left yet (null until it pierces one): it hits each once as it passes, however many overlap
         public int Shooter;       // host only: the enemy that fired it, when known (0: not known); the Juggernaut Suit's flak goes back at it
         public bool FromWeapon;   // host only: fired by the player's gun (for accuracy)
         public bool Siphon;       // host only: a possessed enemy's shot: half its damage heals an ally (Possess.cs)

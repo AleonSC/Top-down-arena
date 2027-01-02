@@ -52,7 +52,7 @@ static partial class Program
         Check(me.SsMask == 0 && me.SsWindT > 0f && near.Hp == near.MaxHp, "the first Fire winds up the slam (nothing yet)");
         Step(Game.SsWind, far, false, false);
         Check(spears() == 6 && me.SsSide == 3, "the slam raises six spears, three a side (" + spears() + ")");
-        Check(near.Hp < near.MaxHp && Math.Abs(near.MaxHp - near.Hp - 24f * Game.SsSlamDmg * me.Stats.DmgMult) < 1f, "it hits an enemy 60 px away for 18 (" + (near.MaxHp - near.Hp).ToString("0.#") + ")");
+        Check(near.Hp < near.MaxHp && Math.Abs(near.MaxHp - near.Hp - 34f * Game.SsSlamDmg * me.Stats.DmgMult) < 1f, "it hits an enemy 60 px away for 25.5 (" + (near.MaxHp - near.Hp).ToString("0.#") + ")");
         Check(outside.Hp == outside.MaxHp, "and not one 260 px away");
         Check(g.Effects.Any(e => e.Kind == FxKind.StoneSlam && e.Pos2.X >= 1f), "the impact is sent as FxKind.StoneSlam");
         Step(dt * 3f, far, false, false);
@@ -70,7 +70,7 @@ static partial class Program
         var shot = g.Bullets.Values.First(b => b.Owner == 1 && b.Kind == Defs.StoneSpear);
         int thrownSlot = Enumerable.Range(0, 6).First(k => (me.SsMask & (1 << k)) == 0);
         Check(thrownSlot == 0 || thrownSlot == 3, "the spear nearest the cursor goes first, an inner one (slot " + thrownSlot + ")");
-        Check(Math.Abs(shot.Vel.Length - 900f * me.Stats.ShotSpeedMult) < 2f && Math.Abs(shot.Dmg - 24f * me.Stats.DmgMult) < 0.5f, "it flies at 900 px/s for 24");
+        Check(Math.Abs(shot.Vel.Length - 900f * me.Stats.ShotSpeedMult) < 2f && Math.Abs(shot.Dmg - 34f * me.Stats.DmgMult) < 0.5f, "it flies at 900 px/s for 34");
         Step(0.5f, far, false, false);
         Check(a.Hp < a.MaxHp && b2.Hp < b2.MaxHp && c3.Hp == c3.MaxHp, "it passes through the first enemy into the second, and stops there");
         Step(0.15f, far, true, false);
@@ -91,8 +91,8 @@ static partial class Program
         Check(client.Game.Players[1].SsLock == mark.Id, "the other screen sees the lock");
         Step(1.2f, mark.Pos, false, false);
         float took = mark.MaxHp - mark.Hp;
-        Check(Math.Abs(took - 24f * Game.SsVolleyMult * me.Stats.DmgMult * (1f + (left - 1) * Game.BrittleMult)) < 2f && bystander.Hp == bystander.MaxHp && mark.BrittleT > 0f,
-            "all " + left + " curve in on it, 30 each, the first's cracks making the rest 20% harder (" + took.ToString("0") + "), and nothing else is hit");
+        Check(Math.Abs(took - 34f * Game.SsVolleyMult * me.Stats.DmgMult * (1f + (left - 1) * Game.BrittleMult)) < 2f && bystander.Hp == bystander.MaxHp && mark.BrittleT > 0f,
+            "all " + left + " curve in on it, 42.5 each, the first's cracks making the rest 20% harder (" + took.ToString("0") + "), and nothing else is hit");
         Check(me.SsLock == 0, "the lock goes when the volley is spent");
 
         // SsCd later, the next Fire slams again

@@ -729,7 +729,14 @@ namespace Arena
                 if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || HeldUp(e) || FangBit(b, e) || SlugPasses(b, e) || BeatPasses(b, e) || SkipsOver(b, e))
                     continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFang.cs; a skipping star: SkipStars.cs)
                 float r = e.Radius + b.Radius;
-                if (b.Pos.DistanceSq(e.Pos) < r * r)
+                bool inIt = b.Pos.DistanceSq(e.Pos) < r * r;
+                if (b.Within != null && b.Within.Contains(e.Id))
+                {
+                    if (!inIt)
+                        b.Within.Remove(e.Id);  // (through: it may hit them again if it comes back)
+                    continue;
+                }
+                if (inIt)
                 {
                     ShotHitsEnemy(b, e);
                     break;
@@ -800,7 +807,13 @@ namespace Arena
             if (b.Splash > 0f)
                 splashes.Add(b);
             if (b.Pierce > 0)
+            {
                 b.Pierce--;
+                if (b.Within == null)
+                    b.Within = new List<int>();
+                if (!b.Within.Contains(e.Id))
+                    b.Within.Add(e.Id);
+            }
             else
             {
                 scratchIds.Add(b.Id);

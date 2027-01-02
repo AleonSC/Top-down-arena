@@ -189,6 +189,7 @@ namespace Arena
             }
             f.Bitten.Clear();
             b.LastHit = b.PrevHit = 0;
+            b.Within = null;
             b.Life = DragonFangSeek;
             var next = FangNext(b.Pos, f, DragonFangWallReach, f.Owner);
             f.Target = next != null ? next.Id : 0;
