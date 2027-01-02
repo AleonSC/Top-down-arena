@@ -21,4 +21,6 @@ Both keep its one job: it holds enemies where it stands. Cost, cooldown, throw, 
 
 ## See them
 
+Pick page: https://claude.ai/artifact/NsoAMTc8oydmBAm9fknSyx
+
 `Tools/Preview/totemmock.sh 1 totem-idol totem-hands today` (`ShotTotemMock.cs`; `today` is the one in the game, played by the game). Their models: `Tools/Blender/totem_looks.py`.
