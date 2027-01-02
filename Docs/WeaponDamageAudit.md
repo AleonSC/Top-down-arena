@@ -179,6 +179,6 @@ Less when it heals, holds or shields a lot; for a DPS weapon whose reach is two 
 | Healer | StaticShock | 23 | 115 | 36 | 30 | 145 | 67 |
 | Healer | NanoSprayer | 16 | 82 | 57 | 20 | 102 | 67 |
 | Healer | SpriteStaff | 14 | 21 | 22 | 15 | 28 | 27 |
-| Healer | AirCannon | 14 | 68 | 52 | 10 | 50 | 39 |
+| Healer | AirCannon | 18 | 90 | 71 | 11 | 57 | 49 |
 | Healer | GlyphStylus | 7 | 13 | 13 | 4 | 6 | 6 |
 | Healer | LifelineTether | 0 | 0 | 0 | 2 | 8 | 5 |

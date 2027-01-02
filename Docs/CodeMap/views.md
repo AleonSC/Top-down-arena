@@ -236,11 +236,11 @@
 - `Game/Views/Models/OmenBlender.cs`: the Singularity and the Eclipse made in Blender, both facing you
 - `Game/Views/Models/EclipseMoves.cs`: the Eclipse's moves animated in Blender: which clip plays and when, the figure drawn from it, and what goes with a move
 - `Game/Views/Models/FigureMesh.cs`: a figure made in Blender, in the 3D view: `FigureMesh.Get` reads `Resources/Figures/<name>.bytes`
-- `Game/Views/Models/ThugModel.cs`: the Thug in the 3D view: which of its clips plays and its colours of the moment
+- `Game/Views/Models/ThugModel.cs`: the Thug in the 3D view: which of its clips plays (his walk: `ThugCycle`) and its colours of the moment
 - `Game/Views/Models/ThugMoves.cs`: the Thug's throw and charge in the 3D view: its clips for them, a prisoner held up, thrown or bowled over, the ring
 - `Game/Views/Models/RiotCaptainModel.cs`: the Riot Captain in the 3D view: the clip of each move, what its hands hold, its colours
 - `Game/Views/Models/RiotShieldModel.cs`: the Riot Shield in the 3D view: the clip of each state, the shield's cracks and unit number, the baton once it's broken
-- `Game/Views/Models/GuardModel.cs`: the Guard and its Sergeant in the 3D view: which clip its attack is in, its colours
+- `Game/Views/Models/GuardModel.cs`: the Guard and its Sergeant in the 3D view: which clip its attack is in, its charge (`GuardStride`) and walk (`GuardWalk`), its colours
 - `Game/ZoneLook.cs`: **every warning on the floor**, one look: `ZnWarnLane`, `ZnWarnSector`, `ZnWarnDisc`, `ZnWarnBand`, `ZnWarnLine`, `ZnWarnPoly`
 - `Game/GuardLook.cs`: the riot Guard's attacks drawn: where its stick points, its zones on the floor, the ripple, light and dust of its blows
 - `Game/Views/Models/RioterModel.cs`: the Rioter in the 3D view: sprinting, throwing haymakers up close, its bottle carried, drawn back and thrown

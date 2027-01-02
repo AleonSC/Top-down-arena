@@ -74,7 +74,8 @@ static partial class Program
         var boss = Dummy(new V2(700f, 520f), EnemyType.Warden);     // in the cone, too heavy to shove
         V2 f0 = front.Pos, b0 = boss.Pos;
         me.Pos = from;
-        foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = true } : new PlayerInput()); }
+        foreach (bool down in new[] { true, false })  // (a tap: it fires as you let go)
+            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = down } : new PlayerInput()); }
         float pushedNow = front.Pos.X - f0.X;
         bool knockFx = g.Effects.Any(fx => fx.Kind == FxKind.Knock);
         SettleKnocks(g);  // the push slides (Knock.cs)
@@ -84,12 +85,39 @@ static partial class Program
         Console.WriteLine("  air cannon: front pushed {0:0} px, took {1:0}; side took {2:0}; boss moved {3:0} px, took {4:0}", pushed, front.MaxHp - front.Hp, side.MaxHp - side.Hp, boss.Pos.DistanceTo(b0), boss.MaxHp - boss.Hp);
         Check(pushed > 60f && front.Hp < front.MaxHp && side.Hp == side.MaxHp, "it blasts enemies in its cone away and hurts them a little (not ones outside it)");
         Check(boss.Pos.DistanceTo(b0) < 1f && boss.Hp < boss.MaxHp, "bosses take the damage but don't budge");
+        // Held, it charges: nothing until you let go, then a harder, longer, stronger blast. Taps keep their old pace, and none is lost.
+        {
+            Action<int, bool> Trigger = (frames, down) => { for (int f = 0; f < frames; f++) { me.Pos = from; queue.Clear(); foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = down } : new PlayerInput()); } } };
+            Func<int> Blasts = () => g.Sounds.Count(x => x.Sfx == Sfx.ShotRepulse);
+            Func<int, float[]> Shot = held =>
+            {
+                Trigger(60, false); g.Enemies.Clear();
+                var e = Dummy(new V2(600f, 450f), EnemyType.Grunt); var past = Dummy(from + new V2(me.Def.BodyR + 240f + 45f, 0f), EnemyType.Grunt); float x0 = e.Pos.X;
+                int s0 = Blasts();
+                Trigger(held, true);
+                int early = Blasts() - s0;
+                Trigger(1, false); SettleKnocks(g);
+                return new[] { e.MaxHp - e.Hp, e.Pos.X - x0, past.MaxHp - past.Hp, early, Blasts() - s0 };
+            };
+            var tap = Shot(3); var mid = Shot(36); var full = Shot(80);
+            Console.WriteLine("  air cannon charge: tap {0:0.0} dmg {1:0} px, 0.6 s {2:0.0} dmg {3:0} px, full {4:0.0} dmg {5:0} px (reaches past a tap's end: {6:0.0} against {7:0.0})", tap[0], tap[1], mid[0], mid[1], full[0], full[1], full[2], tap[2]);
+            Check(tap[3] == 0 && full[3] == 0 && tap[4] == 1 && full[4] == 1, "the Air Cannon fires once, as you let go");
+            Check(Math.Abs(tap[0] - me.Weapon.Damage) < 0.1f && Math.Abs(full[0] / tap[0] - Game.AirDmgFull) < 0.01f && mid[0] > tap[0] && mid[0] < full[0], "a tap hits as it always did, a full charge 2.5 times as hard, a part charge in between");
+            Check(full[1] > tap[1] * 1.5f && tap[2] == 0f && full[2] > 0f, "a full charge shoves harder and reaches further");
+            Trigger(60, false);
+            int t0 = Blasts();
+            for (int i = 0; i < 42; i++) { Trigger(2, true); Trigger(3, false); }  // 3.5 s of fast clicking
+            int clicks = Blasts() - t0;
+            Check(clicks >= 5 && clicks <= 6, "clicking fast fires every 0.7 s, as holding Fire did (" + clicks + " in 3.5 s)");
+            Trigger(60, false); g.Enemies.Clear();
+            front = Dummy(f0, EnemyType.Grunt); boss = Dummy(b0, EnemyType.Warden);
+        }
         // Keep blasting: tiny orbs come loose, everyone sees them, and they heal a little.
         int tiny = 0; bool clientTiny = false;
         for (int f = 0; f < 8 * 60; f++)
         {
             me.Pos = from; front.Pos = f0; boss.Pos = b0; queue.Clear();
-            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = true } : new PlayerInput()); }
+            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f % 4 < 2 } : new PlayerInput()); }
             tiny = Math.Max(tiny, g.Orbs.Values.Count(o => o.Tiny));
             clientTiny |= s[1].Game.Orbs.Values.Any(o => o.Tiny);
         }
@@ -100,7 +128,7 @@ static partial class Program
         // The Undertow (Alt): blasts that hit fill a meter, more per enemy the more they hit at once; holding Alt pulls
         // enemies in the cone toward you, drains the meter and stops you firing; it ends when you let go or run dry.
         queue.Clear(); g.Enemies.Clear(); g.Orbs.Clear();
-        me.RepelMeterF = 0f; me.RepelMeter = 0; me.FireCd = 0f;
+        me.FireCd = 0f;
         V2 aim = new V2(800f, 450f);
         Action<int, bool, bool> Hold = (frames, fire, alt) =>
         {
@@ -110,6 +138,8 @@ static partial class Program
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = aim, Fire = fire, WeaponAction = alt } : new PlayerInput()); }
             }
         };
+        Hold(60, false, false);
+        me.RepelMeterF = 0f; me.RepelMeter = 0;
         Hold(10, false, true);
         Check(!me.RepelPull, "Alt does nothing with the meter empty");
         Hold(2, false, false);
@@ -156,8 +186,10 @@ static partial class Program
         Hold(1, false, false);
         Check(!me.RepelPull, "letting go of Alt stops the pull");
         me.FireCd = 0f;
+        Hold(60, false, false);  // (the cannon ready again)
         float before = me.RepelMeterF;
         Hold(1, true, false);
+        Hold(1, false, false);
         Check(me.RepelMeterF > before, "the blast after a pull refills the meter");
         me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 1);
         Hold(2, false, false);
