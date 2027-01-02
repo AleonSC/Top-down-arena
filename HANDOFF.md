@@ -220,6 +220,7 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
    look). Then a sim test file for the class (`Tests/<Class>.cs`, see `Tests/Ninja.cs`), `run.sh 1 1 extra` and `aim`
    (every weapon's extra projectiles and range), a Boss Lab run (`run.sh 1 1 lab 5 2 3 D/<Name>/0`), previews
    (`KIT=<n> Tools/Preview/shot.sh <name> kitgrid`, `LOADOUT=...` in `lobby`), README.
+   The loadout preview has to show what each ability does (`run.sh 1 1 showcaseabilities`): a line in `ShowcaseAbility.cs` if a bare press doesn't.
 
 Things that already work for any class without edits: the lobby's class cards (they size themselves to
 `Defs.KitCount`), saves and records (by name).
@@ -387,8 +388,10 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The card abilities' rework mockups:** the same `healmock.sh` with `livewire doors redhot sidearms quake thunderclap pinwheel pocketstar suitcase gundog taser cuffs sting swarm moon pair fists haul encore curtain ribcage grip javelins strikes maw belly blacksun nightcloak` (`Docs/CardAbilityRework.md`). The built ones, on any class's weapon: `soldier.sh` with `press:<AbilityId>` (the real key press), `foes=<px>` for a crowd and `shots=1` for enemy fire.
 - **Exsanguinate:** `Tools/Preview/exsmock.sh <every>[,<from>,<to>] today`, played by the game (`XSFOES=<n>`: fewer enemies, 0 nobody); its rework's mockups: `whirlpool gallows` (`Docs/ExsanguinateRework.md`).
 - **The Blood Ravager as a clip:** `Tools/Preview/ravagermock.sh <every>[,<from>,<to>] today`, played by the game; its rework's mockups: `widow`, and `scythes` after `Tools/Blender/.venv/bin/python Tools/Blender/ravager_looks.py Tools/Preview/out/ravager` (`Docs/BloodRavagerRework.md`).
+- **Sacrificial Ritual:** `Tools/Preview/sacmock.sh <every>[,<from>,<to>] today`, played by the game; its new look's mockups: `reaper fiend`, first `cd Tools/Blender; QUICK=1 .venv/bin/python rite_looks.py ../Preview/out/rite/Assets/Resources/Models`: `Docs/SacrificialRitualRework.md`.
 - **The Vein Tithe (the Open Heart), through the real game:** `CASTAROUND=1 CASTPRESS=3.4 CASTAIM=0 CASTZOOM=2.4 CASTTO=5.6 CASTEVERY=8 CROP=1120x620 SHEET=6 cast.sh x a:VeinTithe` (`CASTAROUND=<n>`: that many enemies, 8 at the least; `CASTPRESS=<s>`: the key again).
 - **The Blood Shell, for real:** `Tools/Preview/shellclip.sh <every> [burst] [drop] [walk]`: shot at till it bursts, let go, walked about in, through the real game, as a video and a sheet (`SHELLGUN=<WeaponId>`, `SHELLFROM`/`SHELLTO`).
+- **Crimson Harvest, and its new looks' mockups:** `Tools/Preview/harvestmock.sh <every> [today] [burst] [rose] [burst-close] [rose-close]`: `Docs/CrimsonHarvestLooks.md`.
 - **The Bulldoze:** `soldier.sh "bz|Tank/Scattergun|bull|total=160,side=190,up=10,zoom=2.3,tilt=40"` (`follow=1`: the camera goes with it).
 - **The Thug's throw and charge:** `Tools/Preview/thugclip.sh <every>[,<from>,<to>] <toss|rush> ...`: the real rules and drawing, each as a video and a sheet.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).

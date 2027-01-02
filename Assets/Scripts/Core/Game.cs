@@ -1406,7 +1406,7 @@ namespace Arena
                     // (Not for the test bot: its dodging plans with instant speed, so it would dodge worse and fights would drag.)
                     bool braking = want.IsZero || want.Dot(iceVel) < 0f;
                     float top = Math.Max(me.Speed, want.Length);
-                    if (Bot)
+                    if (Bot || me.Speed <= 0f)  // (rooted, as by Astral Projection or Forbidden Path's combo: stop dead, or the run you had would carry on all through it)
                         iceVel = want;
                     else
                         iceVel += (want - iceVel).LimitLength(top * dt / (want.IsZero ? WalkCoastTime : braking ? WalkStopTime : WalkStartTime));

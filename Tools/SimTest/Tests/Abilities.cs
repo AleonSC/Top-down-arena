@@ -271,7 +271,7 @@ static partial class Program
                     var sc = new Showcase();
                     var id = Upgrades.FirstAbility(role, kit, a);
                     sc.Show(role, kit, 0, id, true);
-                    for (int f = 0; f < 300; f++)
+                    for (int f = 0; f < Math.Max(5f, ShowcaseAbility.Of(id).Every + 2f) / dt; f++)  // (long enough for the second cast)
                         sc.Step(dt);
                     var me = sc.Me;
                     if (me.Slots[0].Id == id && me.Run.AbilitiesUsed >= 2) abilities++; else uncast.Add(Upgrades.Ability(id).Name + " (" + me.Run.AbilitiesUsed + ")");
@@ -341,7 +341,7 @@ static partial class Program
                         var id = Upgrades.FirstAbility(role, (Kit)k, a);
                         sc = new Showcase();
                         sc.Show(role, (Kit)k, 0, id, true);
-                        bool want = Showcase.TargetsAlly(id);
+                        bool want = Showcase.HasAllies(id);
                         if ((sc.Game.Players.Count == 3) != want) solo.Add(Upgrades.Ability(id).Name);
                         sc.Stop();
                     }
