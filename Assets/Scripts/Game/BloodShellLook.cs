@@ -161,6 +161,8 @@ namespace Arena
         /// from the owner out to it, and a bead from the owner to each ally inside.
         void DrawShellHitFx(Effect fx, float f)
         {
+            if (In3D && fxOn)
+                return;  // (BloodShellFxLook.cs)
             V2 at = fx.Pos, from = fx.Pos2;
             Player owner = null;
             float bestD = 60f;
@@ -201,6 +203,8 @@ namespace Arena
         /// The shell forming, letting go, or bursting (FxKind.ShellPop; Pos2.X = the owner, Pos2.Y = 2 forming, 0 let go, 1 burst).
         void DrawShellPopFx(Effect fx, float f)
         {
+            if (In3D && fxOn)
+                return;  // (BloodShellFxLook.cs)
             V2 c = fx.Pos;
             float R = fx.Radius;
             int mode = Mathf.RoundToInt(fx.Pos2.Y);
