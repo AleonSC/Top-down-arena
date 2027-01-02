@@ -193,6 +193,35 @@ namespace Arena
             return bodyC + bodyAx * (along * bodyAlong) + across * bodyAcross + bodyOff;
         }
 
+        sealed class HurtSeen { public float Invuln, Hp, Flash; public bool Downed, Blinks; }
+        readonly Dictionary<int, HurtSeen> hurtSeen = new Dictionary<int, HurtSeen>();
+
+        /// Each frame from UpdateJuice, held picture or not: did each player's untouchable time begin with a hit or a revive, or is it a move's own?
+        void TickHurtBlink()
+        {
+            foreach (var p in game.Players.Values)
+            {
+                int key = unchecked(p.Id + pwSalt);
+                if (!hurtSeen.TryGetValue(key, out var s))
+                    hurtSeen[key] = s = new HurtSeen { Hp = p.Hp, Downed = p.Downed };
+                if (p.InvulnT > s.Invuln + 0.01f)
+                {
+                    bool flashed = p.Flash > s.Flash, lost = p.Hp < s.Hp - 0.01f;
+                    if (Game.IsHemomancer(p) || Game.FpOn(p))  // (they spend health on their own moves, and a guest's game flashes for any health lost: a hit by the grace it gives)
+                    {
+                        float grace = game.D(DiffKnob.HitGrace);
+                        lost = false;
+                        flashed &= session.IsHost || Mathf.Abs(p.InvulnT - grace) < 0.05f || Mathf.Abs(p.InvulnT - grace * Game.RedShotGrace) < 0.05f;
+                    }
+                    s.Blinks = flashed || lost || s.Downed && !p.Downed;
+                }
+                s.Invuln = p.InvulnT; s.Hp = p.Hp; s.Flash = p.Flash; s.Downed = p.Downed;
+            }
+        }
+
+        /// Blinking: untouchable after a hit or a revive (DrawPlayer). A leap or a dash that can't be hurt stays solid, so its move shows.
+        bool HurtBlinks(Player p) => p.InvulnT > 0f && hurtSeen.TryGetValue(unchecked(p.Id + pwSalt), out var s) && s.Blinks;
+
         /// Under a player: the fading copies a dash left behind.
         void DrawMoveGhosts(Player p, float t)
         {

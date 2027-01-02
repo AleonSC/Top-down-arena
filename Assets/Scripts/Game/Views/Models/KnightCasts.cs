@@ -25,6 +25,7 @@ namespace Arena
             public float Clock = -99f;                  // (when it was laid)
             public float On0, How;                      // how much of it shows: as this one began, and now
             public float Left; public Vector3 Hand;     // the left hand, off the weapon
+            public float Over;                          // how far a weapon that rests behind has come over the top (KcOver)
         }
         readonly Dictionary<int, KcBody> kcBodies = new Dictionary<int, KcBody>();
 
@@ -178,7 +179,7 @@ namespace Arena
                 KcGo(b, AbilityId.LastStand, KcCasts[AbilityId.LastStand], now - 1f);  // (someone who joined late)
             float t = now - b.At, w = 0f;
             System.Array.Clear(b.Add, 0, KtN);
-            b.Left = 0f;
+            b.Left = b.Over = 0f;
             var v = b.Pose;
             if (b.Clip != null && t >= 0f && (stands && b.Id == AbilityId.LastStand || t < b.Clip.End + KcBack))
             {
@@ -202,6 +203,7 @@ namespace Arena
                 if (t >= c.End)
                     v[KtYaw] -= 360f * Mathf.Round(v[KtYaw] / 360f);  // (all the way round is where it began)
                 w = (b.On0 + (1f - b.On0) * into) * (1f - KtSoft((t - c.End) / KcBack));
+                b.Over = KcOver(c, t);
             }
             b.How = w;
             if (w <= 0.001f)
@@ -226,6 +228,7 @@ namespace Arena
             for (int i = KtFootR; i < KtFootL + 3; i++)
                 a[i] = (v[i] - n[i]) * (1f - b.Swing) * Mathf.Lerp(1f, w, legs);
             k.Stand = free;
+            b.Over *= free;
             float tip = v[KtBlade + 1] * free * (wall ? 0.3f : 1f);
             if (km)  // (laid over its look, along the weapon)
             {
@@ -250,6 +253,44 @@ namespace Arena
             b.On = k;
             return k;
         }
+
+        /// How much of a clip's first blow with the weapon is through at `t` (0-1): from the top of its swing down to where it lands, and back to 0 as the clip lets it go.
+        static float KcOver(KtClip c, float t)
+        {
+            var at = c.T[KtBlade + 1]; var v = c.V[KtBlade + 1];
+            if (at == null)
+                return 0f;
+            int top = 0;
+            while (top < v.Count && v[top] < 30f)
+                top++;
+            while (top + 1 < v.Count && v[top + 1] >= v[top])
+                top++;
+            if (top + 1 >= v.Count || v[top + 1] > 0f)
+                return 0f;  // (nothing struck)
+            int end = v.Count - 1;
+            return Mathf.Clamp01((t - at[top]) / (at[top + 1] - at[top])) * (v[end] == 0f && end > top + 1 ? 1f - KtSoft((t - at[end - 1]) / (at[end] - at[end - 1])) : 1f);
+        }
+
+        const float KcAhead = 12f;  // degrees to the right of its aim
+
+        /// KmGroup, for a weapon its own clips hold (KmSet.Laid, Free): what its cast does with it, over that. A weapon that rests behind its knight (the
+        /// Halberd) comes over the top to strike ahead. `reach`: how far its point is from the hands, `up`: how far it points up already. False: nothing cast.
+        bool KcWeapon(Player p, KtBody k, float bearing, float own, float up, float reach, ref float spin, ref float tilt, ref Vector3 to)
+        {
+            if (own <= 0f || !kcBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) || b.On != k || b.How <= 0.001f)
+                return false;
+            float tip = b.Add[KtBlade + 1] * own, behind = Mathf.Clamp01((-Mathf.Cos(bearing * Mathf.Deg2Rad) - 0.1f) / 0.3f);
+            Vector3 by = KtV(b.Add, KtHand) * own;
+            if (Mathf.Abs(tip) < 0.01f && by.sqrMagnitude < 0.0001f)
+                return false;
+            to += Vector3.Lerp(KmSpin(by, bearing), by, behind);
+            float floor = Mathf.Asin(Mathf.Clamp((3f - to.z) / Mathf.Max(1f, reach), -1f, 1f)) * Mathf.Rad2Deg;
+            float over = b.Over * behind * own, ahead = KcAhead - (k.Now[KtYaw] - b.Add[KtYaw]) - bearing - 180f;  // (in line with its aim, on the side of its right hand: clear of its head)
+            tilt = Mathf.Lerp(tilt + tip, 180f - Mathf.Max(tip, floor) - up, over);
+            spin += (ahead - 360f * Mathf.Round(ahead / 360f)) * over;
+            return true;
+        }
+
         static readonly int[] KcBends = { KtCrouch, KtLean, KtTwist, KtSide };
 
         /// KmShape: the left hand, and the shield on it, off to its cast.
