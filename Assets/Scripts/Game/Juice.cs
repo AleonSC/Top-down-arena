@@ -299,6 +299,7 @@ namespace Arena
             ClearFlakLooks();  // FlakMoves.cs
             ClearBulldozeLooks();  // BulldozeMoves.cs
             ClearCoverLooks();  // RampartMoves.cs
+            ClearDpsSoldierLooks();  // DpsSoldierFx.cs
             ClearHealerSoldierLooks();  // HealerSoldierMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
@@ -738,7 +739,10 @@ namespace Arena
             float near = me != null ? Mathf.Clamp01(1.2f - me.Pos.DistanceTo(fx.Pos) / 900f) : 0.5f;
             boomShake = Mathf.Max(boomShake, Mathf.Min(0.22f, fx.Radius / 450f) * near);
             if (IsGrenadeBoom(fx))
-                FragBurst(fx);  // a grenade's shards and smoke (SoldierLooks.cs)
+            {
+                if (!IsAirBoom(fx))  // (an Airstrike bomb's are drawn with it: AirBlast, Views/Models/StrikeFx.cs)
+                    FragBurst(fx);  // a grenade's shards and smoke (SoldierLooks.cs)
+            }
             else if (IsFlakBoom(fx))
                 FlakBurstParts(fx);
             else if (IsTankBoom(fx))

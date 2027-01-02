@@ -65,7 +65,7 @@ namespace Arena
                 var band = AirFlame.WithAlpha(0.1f * k);
                 VQuad(from + side * half, band, fx.Pos2 + side * half, band, fx.Pos2 - side * half, band, from - side * half, band);
                 int n = 0;
-                for (float s = 0f; s < len; s += 34f, n++)
+                for (float s = 0f; s < len && !Ef3D; s += 34f, n++)
                     for (int j = 0; j < 2; j++)
                     {
                         float h = CavHash(n * 2 + j), f = Mathf.Repeat(age * 2.2f + h + j * 0.5f, 1f);
@@ -76,7 +76,7 @@ namespace Arena
             }
 
             // The flare: arcing in, then smoking where it landed.
-            if (flare)
+            if (flare && !DsOn)  // (the 3D view's, with the lane's flames, the wake and the blasts: Views/Models/StrikeFx.cs)
             {
                 Player thrower;
                 if (age < Game.AirFlareT && game.Players.TryGetValue(owner, out thrower))

@@ -78,6 +78,8 @@ namespace Arena
                     Line(head - dir * 14f, head, 2f, VenomGreen);
                 return;
             }
+            if (Ef3D)
+                return;  // (the 3D view: VnDart, Views/Models/DpsSoldierFx.cs)
             if (fx.T < 0.18f)  // the throw: a small green puff off your hand
             {
                 float k = fx.T / 0.18f;
@@ -126,8 +128,8 @@ namespace Arena
             }
             if (first)
                 DrawVenomBurst(fx, from);
-            if (!glob)
-                return;
+            if (!glob || Ef3D)
+                return;  // (the 3D view: VnGlob, Views/Models/DpsSoldierFx.cs)
             float h = 26f + len * 0.2f;  // lobbed: up and over
             if (fly < 1f)
             {
@@ -164,10 +166,10 @@ namespace Arena
         void DrawVenomBurst(Effect fx, V2 c)
         {
             float t = fx.T, seed = c.X * 0.13f + c.Y * 0.07f;
-            if (t < 0.12f)
+            if (t < 0.12f && !Ef3D)  // (the 3D view: VnDeath, Views/Models/DpsSoldierFx.cs)
                 Circle(c, 18f + 22f * (t / 0.12f), VenomLime.Mix(Rgba.White, 0.4f).WithAlpha(0.85f * (1f - t / 0.12f)), 24);
             float b = Mathf.Clamp01(t / 0.55f);
-            if (b < 1f)
+            if (b < 1f && !Ef3D)
             {
                 GlowDisc(c, 30f + 40f * EaseOut3(b), VenomGlow, 0.7f * (1f - b));
                 Arc(c, 14f + 56f * EaseOut3(b), 4f * (1f - b) + 0.6f, VenomGreen.WithAlpha(0.95f * (1f - b)), 36);
