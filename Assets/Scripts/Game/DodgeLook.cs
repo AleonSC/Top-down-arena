@@ -7,6 +7,7 @@ namespace Arena
     ///   Ninja         flips over in the air                Knight        drops its shoulder and barges through
     ///   Hemomancer    swoops along flat above the floor    Summoner      bounds over with its knees up
     ///   Elementalist  spins round on its toes              Arcanist      the same, the other way round
+    ///                 (a Tank surges along low on its feet, its weapon still ahead of it, and rocks back as it digs in)
     /// Drawing only, and only the figure: where you are, what can hit you and where you aim are as they were (Core/Dodge.cs). It runs on past the
     /// dash (DodgeMove), quick at first. Your own from game.Dodges, a teammate's from a dash that can't be hurt. Phase Shift and Grapple have none.
     /// Reduced effects keeps the upright slide.
@@ -59,8 +60,11 @@ namespace Arena
         {
             if (!DodgeK(p, out float k, out _))
                 return 0f;
-            return DodgeIn(k) * (p.Kit == Kit.Soldier ? 1f : p.Kit == Kit.Ninja ? 0.85f : p.Kit == Kit.Summoner ? 0.75f : p.Kit == Kit.Knight ? 0.3f : 0f);
+            return DodgeIn(k) * (p.Kit == Kit.Soldier ? 1f : p.Kit == Kit.Ninja ? 0.85f : p.Kit == Kit.Summoner ? 0.75f : p.Kit == Kit.Knight || DodgeSurges(p) ? 0.3f : 0f);
         }
+
+        /// The Tank Elementalist's: too heavy to spin.
+        static bool DodgeSurges(Player p) => p.Kit == Kit.Elementalist && p.Role == Role.Tank;
 
         /// HeroLean: the figure (or its weapon, about the same place) turned for its move. False: not dodging.
         bool DodgeLean(Player p)
@@ -69,6 +73,12 @@ namespace Arena
                 return false;
             float on = DodgeIn(k), turn = MathX.Tau * (1f - (1f - k) * (1f - k)), hop = Mathf.Sin(MathX.Pi * Mathf.Min(1f, k * 1.15f)), u = p.Def.BodyR / 18f * MsHeroU, mid = 21f * u;
             float side = V2.FromAngle(p.Aim).Dot(way.Orthogonal()) >= 0f ? 1f : -1f;
+            if (DodgeSurges(p))
+            {
+                float dig = k < 0.45f ? 0f : Mathf.Sin(MathX.Pi * (k - 0.45f) / 0.55f);  // (rocking back on its heels as it stops; backwards it leans less, or it looks like it's falling)
+                LeanAbout(way, (0.39f + 0.1f * V2.FromAngle(p.Aim).Dot(way)) * on - 0.28f * dig, 0.15f * side * on, 1f - 0.07f * on, 1f + 0.04f * on, 4f * u, 4f * u);
+                return true;
+            }
             switch (p.Kit)
             {
                 case Kit.Soldier:
