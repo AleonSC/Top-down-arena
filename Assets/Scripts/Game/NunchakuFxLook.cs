@@ -136,7 +136,7 @@ namespace Arena
         {
             foreach (var b in game.Bullets.Values)
             {
-                if (b.Kind != Defs.ArcaneShot || ShotWeapon(b) != WeaponId.Nunchaku || b.Vel.IsZero)
+                if (b.Kind != Defs.ArcaneShot || ShotWeapon(b) != WeaponId.Nunchaku || b.Vel.IsZero || HcShot(b))
                     continue;
                 V2 at = b.Pos, d = b.Vel.Normalized();
                 EfBegin(at, PvShotLift);

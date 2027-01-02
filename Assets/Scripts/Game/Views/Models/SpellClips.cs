@@ -28,15 +28,16 @@ namespace Arena
 
         static readonly Dictionary<AbilityId, CmSpell> CmCasts = new Dictionary<AbilityId, CmSpell>
         {
-            // a spin on the spot, both arms winding the wind up from the hips to the sky
-            [AbilityId.Aeroaegis] = new CmSpell(CmEl.Wind, "h 0 10 10 18,.1 16 4 15,.28 10 22 32,.46 4 18 52,.72 4 18 52|l 0 10 -10 18,.1 -4 -20 18,.28 -2 -24 32,.46 4 -19 48,.72 6 -19 44|F 0 3,.3 1,.5 0"
-                + "|y 0 0,.09 -24,.5 360|c 0 3,.1 7,.5 -1,.72 1|n 0 8,.1 16,.5 -8|g .1 -6,.46 18,.72 14|u .16 0,.36 4,.56 0|Q 0 .2,.08 1,.55 1,.78 0"),
+            // one arm stirring the sky round, then both hauled down and thrown open: the storm comes down with them (AeroaegisFxLook.cs)
+            [AbilityId.Aeroaegis] = new CmSpell(CmEl.Wind, "h 0 8 12 40,.06 12 8 60,.12 2 20 61,.18 -6 10 61,.24 12 8 60,.32 16 12 26,.4 4 31 27,.8 4 30 28|l 0 10 -14 24,.12 8 -18 22,.24 8 -12 58,.32 16 -12 26,.4 4 -31 27,.8 4 -30 28|F 0 0,.24 0,.34 2,.8 2"
+                + "|w 0 0,.12 22,.24 -14,.34 0|c 0 1,.12 -1,.24 -2,.34 10,.8 7|n 0 -4,.24 -14,.34 26,.8 12|g .1 26,.24 22,.36 -6,.8 6|u .12 0,.22 6,.31 0|R .3 -7 9|L .3 7 -9|Q 0 .4,.06 1,.62 1,.85 0"),
             // up on its toes, then both palms down on the floor
             [AbilityId.FrostNova] = new CmSpell(CmEl.Ice, "H 0 10 14 38,.04 8 15 50,.11 20 10 6,.45 20 10 6|F 0 0,.05 1,.11 2|c 0 0,.04 -1.5,.11 9.5,.45 8.5|n 0 -2,.04 -12,.11 40,.45 34|g .04 14,.13 -8"
                 + "|R .05 5 7,.11 9 9|L .05 -4 -6,.11 -8 -8|Q 0 .3,.035 1,.36 1,.58 0"),
-            // the wall drawn along the floor with the left hand, then pulled up out of it
-            [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -18 18,.07 8 -25 15,.24 23 0 18,.4 13 0 47,.62 12 -2 47|h 0 8 14 22,.07 12 12 24,.24 -6 22 21,.62 0 20 24|B 0 0 2,.1 0 2,.26 0 1,.38 0 0"
-                + "|w 0 -20,.07 -40,.24 26,.4 14,.62 8|n 0 8,.24 24,.42 -6|c 0 3,.2 8,.42 0|g .24 -6,.42 14|s .07 -5,.24 6,.42 0|R .1 -6 8|L .1 9 -7|E 0 .3,.05 1,.46 1,.7 0"),
+            // wound up low on its left, the palm dragged right across the floor, then the whole wall heaved up with it (Core: FlameWall.cs, FlameTear and FlameUp)
+            [AbilityId.FlameWall] = new CmSpell(CmEl.Fire, "l 0 14 -14 20,.1 -2 -27 13,.16 4 -25 6,.34 25 -4 5,.42 22 2 8,.58 13 -9 56,.68 9 -12 62,1.05 9 -12 60,1.4 14 -14 24|h 0 8 14 22,.16 8 13 24,.34 -5 21 21,.58 -6 23 27,1.05 -5 22 26,1.4 8 14 22"
+                + "|B 0 0 2,.1 0 2,.34 0 2,.46 0 0,1.05 0 0,1.4 0 2|w 0 -10,.12 -46,.18 -44,.34 32,.44 30,.58 -6,1.05 -8,1.4 -4|n 0 8,.12 26,.34 42,.44 38,.58 -14,1.05 -11,1.4 5|c 0 3,.12 10,.34 12.5,.44 11,.58 -1,1.05 0,1.4 2"
+                + "|g 0 0,.3 -8,.58 20,1.05 16,1.4 0|s .12 -8,.34 7,.58 0|u .46 0,.56 7,.68 0|R 0 -5 7,.12 -8 8,.34 -13 9,.58 -8 8,1.4 -5 7|L 0 6 -6,.12 8 -8,.34 13 -7,.58 7 -7,1.4 6 -6|E 0 .4,.06 1,1.1 1,1.4 0"),
             // a leap with both fists high, driven into the floor as it lands (Game.FloodLead); then it hauls the water up out of it
             [AbilityId.Flood] = new CmSpell(CmEl.Water, "H 0 12 8 24,.1 4 13 52,.19 1 10 58,.3 17 7 4,.46 16 7 4,.62 10 19 40,.74 8 22 52,1 9 20 50,1.25 13 9 24|F 0 -1,.46 -1,.6 0|c 0 3,.05 7,.16 -2,.3 12,.46 11,.66 -1,1 0,1.25 2"
                 + "|n 0 8,.16 -18,.3 46,.46 42,.66 -14,1 -10,1.25 5|g .16 16,.3 -8,.66 24,1 18|u .05 0,.17 15,.22 14,.3 0|R .1 -4 7,.3 -9 9|L .1 4 -7,.3 8 -9|Q 0 .2,.1 1,1 1,1.25 0"),

@@ -85,7 +85,7 @@ static partial class Program
         Check(heavy.Hp < h0 && !Game.Airborne(heavy) && Game.Airborne(light), "both are hurt, only the light one is thrown");
         run(0.4f);
         Check(light.Pos.DistanceTo(landed) > lightAt.DistanceTo(landed) + 30f, "it's thrown outward");
-        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.FlameWall), "not mastered: no burning ground");
+        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.BurningGround), "not mastered: no burning ground");
 
         // --- A tap ---
         clear(); hin.AimAt = mark;
@@ -129,7 +129,7 @@ static partial class Program
             mastered.Invoke(g, new object[] { me, mark, true });
             m = rock(); m.HeldT = full ? Game.MeteorFull : 0.5f; frames(1);
             g.OnAbilityUp(1); run(Game.MeteorFall + 0.1f);
-            Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.FlameWall && z.Radius == Game.MeteorBurnR) == full, full ? "mastered, a full one leaves burning ground" : "mastered, a half grown one doesn't");
+            Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.BurningGround && z.Radius == Game.MeteorBurnR) == full, full ? "mastered, a full one leaves burning ground" : "mastered, a half grown one doesn't");
         }
 
         // --- Cataclysm ---
