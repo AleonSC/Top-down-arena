@@ -537,8 +537,12 @@ namespace Arena
                 var mr = new Rect(mc.X - 12f, mc.Y - 12f, 24f, 24f);
                 TipHover(mr);
                 var mTier = game.MysteryDoors[mystHover].Tier;
-                TipStart(mr, "Mystery room · tier " + MysteryTierName(mTier), MysteryTierColor(mTier));
-                TipAdd(mTier == MysteryTier.I ? "A small room: a pack of basic enemies (now and then a shop, Arms Dealer or Medic), and always a loot stash."
+                bool mRed = game.MysteryDoors[mystHover].Red;
+                TipStart(mr, mRed ? "Mystery room · red door" : Mystery.Tiers ? "Mystery room · tier " + MysteryTierName(mTier) : "Mystery room",
+                    mRed ? MysteryRed.ToColor() : Mystery.Tiers ? MysteryTierColor(mTier) : MysteryHolo.ToColor());
+                TipAdd(mRed ? "Danger: " + Mystery.RedElites + " of the enemies inside are elites, and they guard a relic chest."
+                    : !Mystery.Tiers ? "One room: enemies guarding a chest, now and then a shop, an Arms Dealer or a Medic."
+                    : mTier == MysteryTier.I ? "A small room: a pack of basic enemies (now and then a shop, Arms Dealer or Medic), and always a loot stash."
                     : mTier == MysteryTier.II ? "A medium room of sleeping enemies (or nothing), or a hallway with a chest at the far end."
                     : "Danger: a room full of enemies with two elites and a sure chest, or the Relic Gauntlet.", 12, CrtStyle.Text);
                 TipAdd("Click to open it for " + mystPrice + " vectors.", 12, mystCan ? CrtStyle.Gold : CrtStyle.Blocked, true);

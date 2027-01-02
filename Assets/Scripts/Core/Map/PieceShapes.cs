@@ -176,10 +176,16 @@ namespace Arena
             return res;
         }
 
+        /// Retired (owner Jan 2 2027, Docs/OneCellRooms.md): gift rooms (a boss's surprise room, the gold breach's, the Engineer's Breach) of 2-4 cells.
+        /// Off: each is one cell, like every other room but the Mini-boss Room. The shapes' code stays until the owner says to delete it.
+        public static bool BigGifts = false;
+
         /// The piece a surprise shape becomes in a Grid run (owner Nov 18: boss surprise rooms and breach rooms on the lattice): a Stash one cell, the
         /// boss gifts tetrominoes (the L hall an L, the T hall and the Cross a T, the Ring and the Chamfer a square), the rest a domino.
         public static PieceShape PieceShapeOfSurprise(SurpriseShape s)
         {
+            if (!BigGifts)
+                return PieceShape.Mono;
             switch (s)
             {
                 case SurpriseShape.Stash: case SurpriseShape.Tiny: return PieceShape.Mono;
