@@ -201,7 +201,7 @@ namespace Arena
                 int cx = Mathf.FloorToInt(shown.X / LightCell), cy = Mathf.FloorToInt(shown.Y / LightCell);
                 int key = ((cx * 7919) ^ (cy * 104729)) * 2 + (foe ? 1 : 0);
                 float reach = Mathf.Min(ShotReachMax, ShotLightReach + b.Radius * ShotReachPerR);
-                var col = Defs.BulletColor(b.Kind);
+                var col = HcShot(b) ? HcTeal : Defs.BulletColor(b.Kind);
                 int at;
                 if (lightCells.TryGetValue(key, out at))
                 {

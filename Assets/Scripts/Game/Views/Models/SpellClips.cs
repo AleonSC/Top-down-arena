@@ -28,9 +28,9 @@ namespace Arena
 
         static readonly Dictionary<AbilityId, CmSpell> CmCasts = new Dictionary<AbilityId, CmSpell>
         {
-            // a spin on the spot, both arms winding the wind up from the hips to the sky
-            [AbilityId.Aeroaegis] = new CmSpell(CmEl.Wind, "h 0 10 10 18,.1 16 4 15,.28 10 22 32,.46 4 18 52,.72 4 18 52|l 0 10 -10 18,.1 -4 -20 18,.28 -2 -24 32,.46 4 -19 48,.72 6 -19 44|F 0 3,.3 1,.5 0"
-                + "|y 0 0,.09 -24,.5 360|c 0 3,.1 7,.5 -1,.72 1|n 0 8,.1 16,.5 -8|g .1 -6,.46 18,.72 14|u .16 0,.36 4,.56 0|Q 0 .2,.08 1,.55 1,.78 0"),
+            // one arm stirring the sky round, then both hauled down and thrown open: the storm comes down with them (AeroaegisFxLook.cs)
+            [AbilityId.Aeroaegis] = new CmSpell(CmEl.Wind, "h 0 8 12 40,.06 12 8 60,.12 2 20 61,.18 -6 10 61,.24 12 8 60,.32 16 12 26,.4 4 31 27,.8 4 30 28|l 0 10 -14 24,.12 8 -18 22,.24 8 -12 58,.32 16 -12 26,.4 4 -31 27,.8 4 -30 28|F 0 0,.24 0,.34 2,.8 2"
+                + "|w 0 0,.12 22,.24 -14,.34 0|c 0 1,.12 -1,.24 -2,.34 10,.8 7|n 0 -4,.24 -14,.34 26,.8 12|g .1 26,.24 22,.36 -6,.8 6|u .12 0,.22 6,.31 0|R .3 -7 9|L .3 7 -9|Q 0 .4,.06 1,.62 1,.85 0"),
             // up on its toes, then both palms down on the floor
             [AbilityId.FrostNova] = new CmSpell(CmEl.Ice, "H 0 10 14 38,.04 8 15 50,.11 20 10 6,.45 20 10 6|F 0 0,.05 1,.11 2|c 0 0,.04 -1.5,.11 9.5,.45 8.5|n 0 -2,.04 -12,.11 40,.45 34|g .04 14,.13 -8"
                 + "|R .05 5 7,.11 9 9|L .05 -4 -6,.11 -8 -8|Q 0 .3,.035 1,.36 1,.58 0"),
