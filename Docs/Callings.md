@@ -89,5 +89,5 @@ only that Calling has, and each role gets one of each kind: **Replace** (a massi
 - Each role sees only its own three (`UpgradeDef.Role`); the same lock-in, tier gating and level-5 guarantee as the Summoner's.
 - The weapons have `WeaponDef.Calling` set (no lobby place). Recalc picks the weapon in your hands from your cards, so Replace
   sends nothing new; the swap is `Msg.CallingSwap` and `Player.SecondOut` (protocol 556). Cards and numbers: README "Callings (Soldier)".
-- Reworks of all nine are mocked up, two each: `Docs/CallingWeaponsRework.md`.
+- All nine were reworked (two options each, the picked ones built): `Docs/CallingWeaponsRework.md`.
 - "Breacher" was taken by a Lance card, so the Tank's second-slot weapon is the **Slug Breacher**.

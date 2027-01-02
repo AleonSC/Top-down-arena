@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // The reworked Calling weapons through the real game (Core/CallingAlts.cs and a file per weapon; looks Views/Models/CallingMoves.cs), a frame at a time for callclip.sh:
-//   CALLPLAY=<siege|slug|flak|defib|nano|tether|spike|pod>-<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held at a pack (the slug clicked back as it comes home), you stepping about (flak: shot at from all sides). alt: the Alt into it. A Healer's has a hurt ally by them.
+//   CALLPLAY=<siege|slug|flak|defib|nano|tether|spike|pod|mini>-<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held at a pack (the slug clicked back as it comes home), you stepping about (flak: shot at from all sides). alt: the Alt into it. A Healer's has a hurt ally by them.
 static partial class Shot {
   static bool CallPlayClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("CALLPLAY"); if (env == null) return false;
@@ -18,19 +18,22 @@ static partial class Shot {
     if (gun == "nano") spots = new[] { new V2(138f, -42f), new V2(158f, 34f), new V2(186f, -14f), new V2(196f, 48f) };
     if (gun == "tether") spots = new[] { new V2(96f, -24f), new V2(128f, 14f), new V2(158f, -34f), new V2(170f, 30f), new V2(108f, 52f) };
     if (gun == "pod") spots = new[] { new V2(178f, -62f), new V2(218f, -28f), new V2(190f, 20f), new V2(236f, 52f), new V2(262f, 2f), new V2(170f, 66f) };
+    if (gun == "mini") spots = new[] { new V2(168f, -40f), new V2(196f, 26f), new V2(232f, -8f), new V2(-260f, 34f), new V2(-214f, 14f), new V2(-206f, 72f) };
     if (gun == "spike") spots = new[] { new V2(150f, -46f), new V2(212f, 20f), new V2(168f, 44f), new V2(236f, -44f), new V2(120f, 12f), new V2(262f, 46f) };
     bool healer = Game.CallingRole(call) == Role.Healer; Player mate = null; foreach (var p in g.Players.Values) if (healer && p != me && mate == null) mate = p; V2 by = gun == "defib" && alt ? new V2(52f, 44f) : gun == "nano" ? new V2(56f, -64f) : new V2(104f, 3f);
     var spawnShot = typeof(Game).GetMethod("SpawnBullet", inst); int shots = 0;
     foreach (var s in spots) { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, home + s, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Pos = e.Disp = home + s; e.Hp = e.MaxHp = 1e6f; foes.Add(e); }
-    var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); float zoom = float.Parse(Environment.GetEnvironmentVariable("CALLZOOM") ?? "2.5", inv), end = gun == "tether" || gun == "spike" && !alt ? 3.6f : gun == "spike" ? 2.2f : gun == "flak" || gun == "defib" && !alt ? 5f : alt ? 3f : 3.2f; var steps = new List<string>();
+    var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(-400f, 360f, 0f); float zoom = float.Parse(Environment.GetEnvironmentVariable("CALLZOOM") ?? "2.5", inv), end = gun == "tether" || gun == "spike" && !alt ? 3.6f : gun == "spike" ? 2.2f : gun == "flak" || gun == "defib" && !alt ? 5f : gun == "mini" ? 4f : alt ? 3f : 3.2f; var steps = new List<string>();
     for (int i = gun == "spike" && alt ? -180 : -60; i < end * 60f; i++) {
       float t = i / 60f; const float dt = 1f / 60f; bool fire = !alt && t >= 0.1f && t < end - 1f, press = alt && t >= 0.1f && t < 0.11f; if (fire && g.SlugAway(me)) fire = g.SlugComing(me, 120f);  // (batted)
       foreach (int id in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id);
       for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Ang = MathX.Pi; if (t < 0f) e.Pos = home + spots[k]; } g.State = MatchState.Fighting; me.Hp = me.MaxHp; if (t < 0f) me.Pos = home; if (mate != null) { mate.Pos = mate.Disp = home + by; mate.Hp = Math.Max(mate.Hp, 1f); if (t < 0f) mate.Hp = mate.MaxHp * 0.2f; if (gun == "tether") { float u = Math.Max(0f, Math.Min(1f, (t - 0.15f) / 1.35f)); u = u * u * (3f - 2f * u); mate.Pos = mate.Disp = home + V2.FromAngle(-0.5f + 0.92f * u - 0.42f * Math.Max(0f, Math.Min(1f, (t - 1.55f) / 0.3f))) * 214f; if (t > 1.8f) mate.Hp = mate.MaxHp; } } if (gun == "flak" && t > 0f && t * 3.8f > shots) { var e = foes[shots * 5 % foes.Count]; spawnShot.Invoke(g, new object[] { Defs.SmallShot, e.Pos, (me.Pos - e.Pos).Normalized() * 210f, 0f, 5f, 5f, 0, false, 0f }); shots++; }
+      if (gun == "mini" && t > 0f && t < 2.2f) foes[3].Pos = home + V2.Zero + new V2(t < 1.2f ? Math.Max(-260f, Math.Min(-118f, -260f + 260f * (t - 0.65f))) : Math.Min(-44f, -118f + 260f * Math.Max(0f, t - 1.7f)), 34f - 20f * Math.Min(1f, t / 2f));  // (one comes from behind, and too close)
       if (gun == "nano") { fire = t > (alt ? 0f : 0.25f) && t < (alt ? 1.1f : 2f); press = alt && Math.Abs(t - 1.15f) < dt * 0.6f; }
       // the Railspike: one in each of them, then the Magnet (fire: a full charge, and four quick ones)
       if (gun == "spike") { float each = alt ? 0.45f : 0.55f, from = alt ? -2.9f : 1.15f, k = (t - from) / each; int on = Math.Max(0, Math.Min(foes.Count - 1, (int)Math.Floor(k))); bool big = !alt && t < 1.15f; fire = big ? t > 0.05f && t < 1f : k >= 0f && k < (alt ? foes.Count : 4) && k - Math.Floor(k) < 0.45f; press = alt && Math.Abs(t - 0.1f) < dt * 0.6f; aim = alt && t > -0.1f ? home + new V2(200f, 0f) : (big ? foes[3] : foes[on]).Pos; if (alt && t < 0.1f) me.Hp = me.MaxHp; }
-      if (mount) fire = gun != "tether" && t > 0.3f && t < end - 0.4f; V2 walk = alt || t < 0f || t > (mount ? end : 2.6f) ? V2.Zero : new V2(0f, (gun == "defib" ? 0f : 0.55f) * (float)Math.Sin(t * 4.8f));
+      if (gun == "mini") foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 1400f);
+      if (mount) fire = gun != "tether" && gun != "mini" && t > 0.3f && t < end - 0.4f; V2 walk = alt || t < 0f || t > (mount ? end : 2.6f) ? V2.Zero : new V2(0f, (gun == "defib" ? 0f : 0.55f) * (float)Math.Sin(t * 4.8f));
       foreach (var c in others) c.Poll();  // (drawing is slow: a guest that stays silent is dropped)
       host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = aim, Move = walk, Fire = fire, WeaponAction = press }); g.Update(dt); me.Disp = me.Pos;
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;

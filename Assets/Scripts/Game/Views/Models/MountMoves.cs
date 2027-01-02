@@ -7,7 +7,7 @@ namespace Arena
     /// the body it stands on.
     ///   - What they share: where the mount is and points (CwMount, MtOf), how the body goes with it over whatever its own gun has it doing (MtBody, MtStep: HeroBlender.cs), and the machine
     ///     on its pad and arm (MtMachine).
-    ///   - Each mount: its model in MtMachine, and its effects in a file of its own (MittMoves.cs: the Flak Mount; WireMoves.cs: the Lifeline Tether), called from CwDraw.
+    ///   - Each mount: its model in MtMachine, and its effects in a file of its own (MittMoves.cs: the Flak Mount; WireMoves.cs: the Lifeline Tether; ScorpionMoves.cs: the Shoulder Minigun), called from CwDraw.
     public partial class ArenaApp
     {
         static readonly Rgba MnSteel = new Rgba(0.36f, 0.4f, 0.47f), MnBright = new Rgba(0.66f, 0.71f, 0.79f), MnDark = new Rgba(0.13f, 0.14f, 0.18f), MnRed = new Rgba(1f, 0.3f, 0.3f), MnBlue = new Rgba(0.45f, 0.68f, 1f);
@@ -22,13 +22,15 @@ namespace Arena
             public float Turn, TurnPace, Look;                 // the lights' turn round it, rad and rad/s; the way it points off the aim, rad
             public Vector3 Off, At, Hub;                       // off its pad, the figure's units; where it is, and where its lights go round, in the arena
             public readonly List<MtLight> Lights = new List<MtLight>();
+            public Vector3 Face = new Vector3(1f, 0f, 0f);     // the Scorpion: the way its barrels point, the figure's frame
+            public float StingT = -9f, OutT = -9f; public int StingIn;  // ...when its sting began, when it flung them, and whom
             public int Lows;                                   // the Live Wire: how many times this jump rope has come down
             public float Odd;                                  // s its lights and Player.CallingN have not agreed
         }
         readonly Dictionary<int, CwMount> cwMounts = new Dictionary<int, CwMount>();
 
         /// Has this file's mount on its shoulder (not the view from above's: SoldierCallingsLook.cs).
-        bool MtHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Kit == Kit.Soldier && !p.Downed && !PwLone && (Game.CallingNow(p) == CallingId.FlakMount || Game.CallingNow(p) == CallingId.LifelineTether);
+        bool MtHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Kit == Kit.Soldier && !p.Downed && !PwLone && (Game.CallingNow(p) == CallingId.FlakMount || Game.CallingNow(p) == CallingId.LifelineTether || Game.CallingNow(p) == CallingId.ShoulderMinigun);
 
         bool MtFigure(Player p) => MtHas(p) && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
@@ -43,7 +45,7 @@ namespace Arena
             float dt = Mathf.Clamp(now - m.Clock, 0f, 0.1f);
             if (now < m.Clock || now - m.Clock > 0.4f || m.Is != c)  // (out of sight till now)
             {
-                m.Is = c; m.Lights.Clear(); m.Look = 0f; m.Turn = 0f; m.KickT = m.WindT = m.LetT = -9f;
+                m.Is = c; m.Lights.Clear(); m.Look = 0f; m.Turn = 0f; m.KickT = m.WindT = m.LetT = m.StingT = m.OutT = -9f;
                 m.At = m.Hub = Vector3.zero;
                 dt = 0f;
             }
@@ -57,6 +59,7 @@ namespace Arena
             {
                 case CallingId.FlakMount: MtMitt(p, m, now, dt); break;
                 case CallingId.LifelineTether: WrStep(p, m, now, dt); break;
+                case CallingId.ShoulderMinigun: SpStep(p, m, now, dt); break;
             }
             return m;
         }
@@ -139,16 +142,21 @@ namespace Arena
             Vector3 pad = chest.At(MtPad), c = pad + m.Off, x = chest.X, y = chest.Y, z = chest.Z;
             MsBox(pad - z * 5.2f - x * 0.5f, x, y, z, new Vector3(4.6f, 3.6f, 1.2f), 0.6f, MnDark);
             MsBlob(pad - z * 3.4f, x, y, z, 2.8f, 2.8f, 2.2f, MnBright);
-            if (m.Off.magnitude > 2f)
+            bool tail = m.Is == CallingId.ShoulderMinigun;  // (its own arm: SpMachine)
+            if (m.Off.magnitude > 2f && !tail)
             {
                 Vector3 mid = (pad + c) * 0.5f + new Vector3(-6f, 3f, 5f);
                 MtTube(pad, mid, 1.7f, 1.4f, MnSteel);
                 MsBlob(mid, x, y, z, 2.3f, 2.3f, 2.3f, CwAmber);
                 MtTube(mid, c, 1.4f, 1.3f, MnSteel);
             }
-            Vector3 w = new Vector3(Mathf.Cos(m.Look), Mathf.Sin(m.Look), 0.15f + 0.45f * (m.Is == CallingId.LifelineTether ? 0f : 1f - MtLet(m))).normalized, s = Vector3.Cross(Vector3.forward, w).normalized, u = Vector3.Cross(w, s);
+            Vector3 w = new Vector3(Mathf.Cos(m.Look), Mathf.Sin(m.Look), 0.15f + 0.45f * (m.Is == CallingId.LifelineTether ? 0f : 1f - MtLet(m))).normalized;
+            if (tail)
+                w = m.Face;
+            Vector3 s = Vector3.Cross(Vector3.forward, w).normalized, u = Vector3.Cross(w, s);
             switch (m.Is)
             {
+                case CallingId.ShoulderMinigun: SpMachine(m, pad, c, x, y, z, w, s, u); break;
                 case CallingId.FlakMount:
                 {
                     float snap = Mathf.Clamp01(1f - (KtClock - m.KickT) / 0.16f);  // (the fingers shut on each one)

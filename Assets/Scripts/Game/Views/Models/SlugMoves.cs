@@ -31,7 +31,7 @@ namespace Arena
             public readonly List<Vector4> Points = new List<Vector4>();  // (x, y, z, when)
             public float Heat, Start;
             public V2 Dir;
-            public bool Gold, Caught, Nail, Pod;  // (Caught: one of the Flak Mount's, MittMoves.cs; Nail: a Railspike's spike, NailMoves.cs; Pod: a Rocket Pod's rocket, CircusMoves.cs)
+            public bool Gold, Caught, Nail, Pod, Round;  // (Round: a Shoulder Minigun's, ScorpionMoves.cs; Caught: one of the Flak Mount's, MittMoves.cs; Nail: a Railspike's spike, NailMoves.cs; Pod: a Rocket Pod's rocket, CircusMoves.cs)
             public int K; public V2 Dir0; public float Apart = -1f;  // (a rocket: its place in the plait, the way that went, s till it parted)
             public int Owner;
 
@@ -63,19 +63,25 @@ namespace Arena
             slTracked = now;
             foreach (var b in game.Bullets.Values)
             {
-                if (b.Kind != Defs.SlugRound && b.Kind != Defs.CaughtShot && b.Kind != Defs.RailSpikeShot && b.Kind != Defs.PodRocket)
+                if (b.Kind != Defs.SlugRound && b.Kind != Defs.CaughtShot && b.Kind != Defs.RailSpikeShot && b.Kind != Defs.PodRocket && b.Kind != Defs.MinigunRound)
                     continue;
                 V2 dir = b.Vel.Normalized();
                 Vector3 at = Cw3(b.Pos, 24f);
                 if (!slPaths.TryGetValue(b.Id, out var q))
                 {
-                    slPaths[b.Id] = q = new CwPath { Start = now, Dir = dir, Gold = b.Full, Owner = b.Owner, Heat = b.Full ? 1f : 0f, Caught = b.Kind == Defs.CaughtShot, Nail = b.Kind == Defs.RailSpikeShot, Pod = b.Kind == Defs.PodRocket, K = b.Id % 6, Dir0 = dir };
-                    if (q.Caught && cwMounts.TryGetValue(b.Owner, out var mt) && mt.Hub.sqrMagnitude > 0.01f)
+                    slPaths[b.Id] = q = new CwPath { Start = now, Dir = dir, Gold = b.Full, Owner = b.Owner, Heat = b.Full ? 1f : 0f, Caught = b.Kind == Defs.CaughtShot, Nail = b.Kind == Defs.RailSpikeShot, Pod = b.Kind == Defs.PodRocket, Round = b.Kind == Defs.MinigunRound, K = b.Id % 6, Dir0 = dir };
+                    if (q.Round && game.Players.TryGetValue(b.Owner, out var gunner) && MtFigure(gunner))
+                    {
+                        Vector3 from = SpFired(gunner, dir, b.Id);
+                        q.Heat = MtOf(gunner).Heat;
+                        q.Points.Add(new Vector4(from.x, from.y, from.z, now));
+                    }
+                    else if (q.Caught && cwMounts.TryGetValue(b.Owner, out var mt) && mt.Hub.sqrMagnitude > 0.01f)
                         q.Points.Add(new Vector4(mt.Hub.x, mt.Hub.y, mt.Hub.z, now));
-                    else if ((!b.Full || q.Nail) && cwStates.TryGetValue(unchecked(b.Owner + pwSalt), out var s) && s.Shots.Count > 0 && now - s.Shots[s.Shots.Count - 1].T < 0.2f)
+                    else if (!q.Round && (!b.Full || q.Nail) && cwStates.TryGetValue(unchecked(b.Owner + pwSalt), out var s) && s.Shots.Count > 0 && now - s.Shots[s.Shots.Count - 1].T < 0.2f)
                         q.Points.Add(new Vector4(s.Shots[s.Shots.Count - 1].Muzzle.x, s.Shots[s.Shots.Count - 1].Muzzle.y, s.Shots[s.Shots.Count - 1].Muzzle.z, now));
                 }
-                if (!q.Caught && dir.Dot(q.Dir) < 0.94f)  // (it has bounced)
+                if (!q.Caught && !q.Round && dir.Dot(q.Dir) < 0.94f)  // (it has bounced)
                     q.Heat = Mathf.Min(1f, q.Heat + 0.3f);
                 if (q.Pod && q.Apart < 0f && (dir.Dot(q.Dir0) < 0.9995f || now - q.Start > Game.PodTogether))
                     q.Apart = now - q.Start;
@@ -104,6 +110,11 @@ namespace Arena
                 if (q.Nail)
                 {
                     NlShot(q, since, end, glow);
+                    continue;
+                }
+                if (q.Round)
+                {
+                    SpRound(q, since, end, glow);
                     continue;
                 }
                 if (q.Pod)

@@ -160,7 +160,7 @@ namespace Arena
             CallCard(Role.Dps, CallingId.RocketPod, "Extra Tubes", "+2 rockets a salvo, and in the Missile Circus", s => s.PodExtra += 2),
             CallCard(Role.Dps, CallingId.RocketPod, "Warheads", "Rocket blasts are 30% wider and hit 15% harder", s => { s.PodBlastMult += 0.3f; s.PodDmgMult += 0.15f; }),
             Capstone(Role.Dps, CallingId.RocketPod, "Cluster Payload", "Each rocket bursts into 2 bomblets", s => s.PodCluster = true),
-            Call(Role.Dps, CallingId.ShoulderMinigun, "Call the Shoulder Minigun", "Calling: a minigun on your shoulder for the rest of the run spins up and sprays the nearest enemy on its own"),
+            Call(Role.Dps, CallingId.ShoulderMinigun, "Call the Shoulder Minigun", "Calling: a minigun on a long arm over your shoulder for the rest of the run: it sprays the nearest enemy on its own, all round you, and stings who gets close, drilling in and flinging them away"),
             CallCard(Role.Dps, CallingId.ShoulderMinigun, "Belt Feed", "The Shoulder Minigun fires 25% faster", s => s.MinigunRate += 0.25f),
             CallCard(Role.Dps, CallingId.ShoulderMinigun, "Tracer Rounds", "The Shoulder Minigun hits 25% harder and reaches 80 px further", s => { s.MinigunDmgMult += 0.25f; s.MinigunReach += 80f; }),
             Capstone(Role.Dps, CallingId.ShoulderMinigun, "Bullet Storm", "After 3 s of non-stop fire, the Shoulder Minigun fires two streams", s => s.BulletStorm = true),
@@ -358,6 +358,7 @@ namespace Arena
                 if (p.Downed || !Battle)
                 {
                     p.MountSpin = 0;
+                    p.TailT = p.TailLands = 0f;  // (Scorpion.cs)
                     p.TetherTo = 0;
                     continue;
                 }
@@ -369,35 +370,6 @@ namespace Arena
         }
 
         public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
-
-        public static float MinigunReachOf(Player p) => MinigunReach + p.Stats.MinigunReach;
-
-        void TickMinigun(Player p, float dt)
-        {
-            var e = NearestEnemy(p.Pos, MinigunReachOf(p), by: p.Id);
-            float spin = p.MountSpin / 255f;
-            spin = e != null ? Math.Min(1f, spin + dt / MinigunSpinUp) : Math.Max(0f, spin - dt / MinigunSpinUp);
-            p.MountSpin = (byte)Math.Round(spin * 255f);
-            if (e == null)
-            {
-                p.ChanceT = 0f;  // (the Bullet Storm's heat)
-                return;
-            }
-            p.MountAim = (e.Pos - MountPos(p)).Angle;
-            if (spin < 1f || (p.CallingCd -= dt) > 0f)
-                return;
-            p.CallingCd += MinigunEvery / p.Stats.MinigunRate;
-            if (p.CallingCd < 0f)
-                p.CallingCd = 0f;
-            p.ChanceT += MinigunEvery / p.Stats.MinigunRate;
-            int streams = p.Stats.BulletStorm && p.ChanceT >= StormAfter ? 2 : 1;
-            V2 from = MountPos(p);
-            for (int i = 0; i < streams; i++)
-            {
-                float a = p.MountAim + Rand(-0.05f, 0.05f) + (streams == 2 ? (i - 0.5f) * 0.16f : 0f);
-                SpawnBullet(Defs.MinigunRound, from, V2.FromAngle(a) * 900f, 0f, MinigunReachOf(p) / 900f, MinigunDmg * p.Stats.DmgMult * p.Stats.MinigunDmgMult, p.Id);
-            }
-        }
 
         /// Where a mount sits: over the right shoulder.
         public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);

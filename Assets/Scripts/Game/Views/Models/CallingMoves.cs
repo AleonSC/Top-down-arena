@@ -28,7 +28,7 @@ namespace Arena
         }
         readonly Dictionary<int, CwState> cwStates = new Dictionary<int, CwState>();
 
-        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); btLines.Clear(); lcBugs.Clear(); lcOn.Clear(); nlNails.Clear(); pdRockets.Clear(); }
+        void ClearCallingLooks() { cwStates.Clear(); cwMounts.Clear(); slPaths.Clear(); btLines.Clear(); lcBugs.Clear(); lcOn.Clear(); nlNails.Clear(); pdRockets.Clear(); spShots.Clear(); spThrown.Clear(); }
 
         static readonly Dictionary<WeaponId, KtClip[]> cwClips = new Dictionary<WeaponId, KtClip[]>();
 
@@ -56,7 +56,7 @@ namespace Arena
         }
 
         /// A shot that draws itself here: no streak, halo or ending of the plain shots'.
-        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound || kind == Defs.CaughtShot || kind == Defs.DefibBolt || kind == Defs.RailSpikeShot || kind == Defs.PodRocket;
+        static bool CwDraws(byte kind) => kind == Defs.SiegeShell || kind == Defs.SlugRound || kind == Defs.CaughtShot || kind == Defs.DefibBolt || kind == Defs.RailSpikeShot || kind == Defs.PodRocket || kind == Defs.MinigunRound;
 
         /// Its body is this file's: also asked while the effects catch up (CwFired), before the 3D pass begins and WpReady is true.
         bool CwHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && CwClipsOf(p.Weapon.Id) != null && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
@@ -265,7 +265,7 @@ namespace Arena
                 {
                     if (Game.CallingNow(p) == CallingId.LifelineTether)
                         WrDraw(p, now, glow);
-                    else
+                    else if (Game.CallingNow(p) == CallingId.FlakMount)
                         MtDraw(p, now, glow);
                 }
                 if (!CwOn(p))
@@ -288,6 +288,7 @@ namespace Arena
             LcDraw(now, glow);
             NlDraw(now, glow);
             PdDraw(now, glow);
+            SpDraw(now, glow);
             foreach (var fx in FxOf(FxKind.Calling))
                 CwMoment(fx, glow);
         }
@@ -304,6 +305,7 @@ namespace Arena
                 case Game.CallWire: case Game.CallRope: WrMoment(fx, glow); break;
                 case Game.CallNail: case Game.CallNailRip: case Game.CallNailFan: NlMoment(fx, glow); break;
                 case Game.CallMark: case Game.CallCircusHit: PdMoment(fx, glow); break;
+                case Game.CallTail: case Game.CallTailIn: case Game.CallTailOut: case Game.CallTailLand: SpMoment(fx, glow); break;
                 default: SlMoment(fx, glow); break;
             }
         }
@@ -327,6 +329,8 @@ namespace Arena
                 NlFeel(fx, mine);
             else if (what == Game.CallMark || what == Game.CallCircusHit)
                 PdFeel(fx, mine);
+            else if (what >= Game.CallTail && what <= Game.CallTailLand)
+                SpFeel(fx, mine);
         }
 
         /// The arc the gun leaves through the air in the clip it's in, between `from` and `to` s of it: what's `root` to `tip` along the gun.

@@ -230,6 +230,15 @@ static partial class Program
         step(2f);
         Console.WriteLine("  minigun: spin {0}, prey hurt {1:0}", me.MountSpin, hp0 - prey.Hp);
         Check(me.MountSpin == 255 && prey.Hp < hp0 - 20f, "the Shoulder Minigun spins up and hurts the nearest enemy");
+        // Scorpion (Scorpion.cs): who comes close is stung, drilled and flung, onto who stands where they land; not again for 5 s.
+        var closeBy = make(me.Pos + new V2(-50f, 0f)); pinned.Remove(closeBy); closeBy.Speed = 0f;
+        step(Game.TailRise + 0.1f); V2 heldAt = closeBy.Pos; step(Game.TailOut - Game.TailRise - 0.2f); bool kept = closeBy.Pos.DistanceTo(heldAt) < 1f && closeBy.Hp < closeBy.MaxHp - 30f;
+        var under = make(me.Pos + new V2(-200f, 20f));
+        step(0.2f); float stung = closeBy.MaxHp - closeBy.Hp; step(Game.TailAir + 0.05f); float fell = under.MaxHp - under.Hp, flew = closeBy.Pos.DistanceTo(me.Pos);
+        closeBy.Pos = me.Pos + new V2(-50f, 0f); step(1f); bool restsNow = me.TailT == 0f && closeBy.Pos.DistanceTo(me.Pos) < 60f;
+        Console.WriteLine("  scorpion: stung {0:0}, flung to {1:0} px, landed for {2:0}", stung, flew, fell);
+        Check(kept && stung >= 48f && stung <= 56f && flew > 150f && fell >= Game.TailLandDmg && restsNow, "the Scorpion stings who comes close, drills, and flings them onto the others; then it rests");
+        g.Enemies.Remove(closeBy.Id); g.Enemies.Remove(under.Id); pinned.Remove(under);
 
         // Replace with a charge: the Railspike.
         me.Taken.RemoveAll(id => Upgrades.All[id].Calling != CallingId.None);
