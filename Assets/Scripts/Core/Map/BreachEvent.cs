@@ -139,6 +139,7 @@ namespace Arena
                         BroadcastExpansion();
                         return;
                     }
+            RollRooms(rooms);
             Expanded.AddRange(rooms);
             PinBreaches(rooms);
             expWorld = null;
@@ -226,6 +227,7 @@ namespace Arena
                 CentreOnBreach(opts, b, CurrentWorld);
                 if (opts.Count == 0)
                     continue;
+                RollRooms(opts[0].Rooms);
                 Expanded.AddRange(opts[0].Rooms);
                 made.AddRange(opts[0].Rooms);
             }
