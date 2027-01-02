@@ -19,7 +19,7 @@ namespace Arena
         // Tank
         public const float SiegeBlast = 84f, SiegeKnock = 70f, SiegeSlow = 0.12f, SiegeCloseShare = 0.6f;  // you move 12% slower carrying it
         public const int SiegeBombardEvery = 3, SiegeBomblets = 4;
-        public const float SlugStunBase = 0.35f, SlugShove = 40f, BreachBlast = 64f;
+        public const float SlugStunBase = 0.35f, SlugShove = 40f;
         public const int SlugPierceBase = 2, BreachLoads = 3;
         public const float FlakMountEvery = 0.6f, FlakMountReach = 170f, ReturnFireDmg = 18f;
         // Healer
@@ -90,11 +90,11 @@ namespace Arena
         internal static readonly WeaponDef[] SoldierCallingWeapons =
         {
             new WeaponDef { Id = WeaponId.SiegeCannon, Calling = CallingId.SiegeCannon, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSiege(p, dir, muzzle, dmg, extra),
-                Speed = 480f, Life = 1.1f, Damage = 55f, BotRange = 340f, FireInterval = 1.25f, Name = "Siege Cannon", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 bomblet round each blast",
-                Desc = "Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it.", Sound = Sfx.SiegeShot },
+                Speed = 480f, Life = 1.1f, Damage = 55f, BotRange = 340f, FireInterval = 1.25f, BotAlt = SiegeBotAlt, Name = "Siege Cannon", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 bomblet round each blast",
+                Desc = "Primary Fire: Kickback. A huge shell that bursts and knocks enemies back, and its kick swings the barrel round you, batting away whoever is close. You move 12% slower carrying it.\n\nAlternative Fire: Human Cannonball. Climb into the cannon and fire yourself at the cursor: you land as the shell.", Sound = Sfx.SiegeShot },
             new WeaponDef { Id = WeaponId.SlugBreacher, Calling = CallingId.SlugBreacher, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSlug(p, dir, muzzle, dmg, extra),
-                Speed = 900f, Life = 0.55f, Damage = 38f, BotRange = 260f, FireInterval = 0.85f, Name = "Slug Breacher", ExtraDesc = "The slug goes through one more enemy and hits 25% harder",
-                Desc = "Primary Fire: One heavy slug that blows through enemies, stunning and shoving them.", Sound = Sfx.SlugShot },
+                Speed = SlugSpeed, Life = 0.55f, Damage = 30f, BotRange = 260f, FireInterval = 0.85f, BotAlt = SlugBotAlt, Name = "Slug Breacher", ExtraDesc = "The slug bounces to one more enemy and hits 25% harder",
+                Desc = "Primary Fire: Return to Sender. One heavy slug bounces from enemy to enemy, stunning them, and comes back to you. Press Fire as it reaches you to bat it out again, golden: it bursts on what it hits.\n\nAlternative Fire: Both Boots. Jump at the cursor and fire both barrels point blank; the kick throws you back.", Sound = Sfx.SlugShot },
             new WeaponDef { Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
                 Speed = 700f, Life = 0.8f, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, Name = "Defib Cannon", ExtraDesc = "The shock goes through one more enemy",
                 Desc = "Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches.", Sound = Sfx.DefibShot },
@@ -130,10 +130,10 @@ namespace Arena
             CallCard(Role.Tank, CallingId.SiegeCannon, "Bigger Bore", "Siege Cannon blasts are 25% wider and hit 15% harder", s => { s.SiegeBlastMult += 0.25f; s.SiegeDmgMult += 0.15f; }),
             CallCard(Role.Tank, CallingId.SiegeCannon, "Aftershock", "Siege Cannon blasts stun enemies for 0.5 s", s => s.SiegeStun += 0.5f),
             Capstone(Role.Tank, CallingId.SiegeCannon, "Bombardment", "Every 3rd Siege Cannon shell scatters 4 bomblets where it bursts", s => s.Bombardment = true),
-            Call(Role.Tank, CallingId.SlugBreacher, "Call the Slug Breacher", "Calling: a Slug Breacher joins your weapon: press Swap weapon to switch. One heavy slug that blows through enemies, stunning them"),
-            CallCard(Role.Tank, CallingId.SlugBreacher, "Door Kicker", "Slugs go through 1 more enemy and hit 20% harder", s => { s.SlugPierce += 1; s.SlugDmgMult += 0.2f; }),
+            Call(Role.Tank, CallingId.SlugBreacher, "Call the Slug Breacher", "Calling: a Slug Breacher joins your weapon: press Swap weapon to switch. One heavy slug that bounces from enemy to enemy and back to you: bat it with Fire"),
+            CallCard(Role.Tank, CallingId.SlugBreacher, "Door Kicker", "Slugs bounce to 1 more enemy and hit 20% harder", s => { s.SlugPierce += 1; s.SlugDmgMult += 0.2f; }),
             CallCard(Role.Tank, CallingId.SlugBreacher, "Concussive", "Slugs stun 0.4 s longer", s => s.SlugStun += 0.4f),
-            Capstone(Role.Tank, CallingId.SlugBreacher, "Breach and Clear", "Swapping to the Slug Breacher loads 3 slugs that explode where they stop", s => s.BreachClear = true),
+            Capstone(Role.Tank, CallingId.SlugBreacher, "Breach and Clear", "Swapping to the Slug Breacher loads 3 slugs that explode on their last enemy", s => s.BreachClear = true),
             Call(Role.Tank, CallingId.FlakMount, "Call the Flak Mount", "Calling: a flak gun on your shoulder for the rest of the run, shooting down enemy bullets near you on its own"),
             CallCard(Role.Tank, CallingId.FlakMount, "Quick Traverse", "The Flak Mount fires 30% faster", s => s.FlakMountRate += 0.3f),
             CallCard(Role.Tank, CallingId.FlakMount, "Wide Arc", "The Flak Mount reaches 60 px further", s => s.FlakMountReach += 60f),
@@ -178,20 +178,7 @@ namespace Arena
             p.CallingN = (p.CallingN + 1) % SiegeBombardEvery;
             b.Frags = p.Stats.Bombardment && p.CallingN == 0 ? SiegeBomblets : 0;
             b.Frags += extra;
-        }
-
-        void FireSlug(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            var b = SpawnBullet(Defs.SlugRound, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg * p.Stats.SlugDmgMult * (1f + 0.25f * extra), p.Id);
-            b.Pierce += SlugPierceBase + p.Stats.SlugPierce + extra;
-            b.CallShot = (byte)CallingId.SlugBreacher;
-            if (p.CallingN > 0)
-            {
-                p.CallingN--;  // Breach and Clear: a loaded slug explodes where it stops
-                b.Burst = 1;
-                b.Splash = BreachBlast * AreaMult(p);
-            }
+            StartKick(p, dir);  // (Kickback.cs)
         }
 
         void FireDefib(Player p, V2 dir, V2 muzzle, float dmg, int extra)
@@ -208,11 +195,19 @@ namespace Arena
             if (full)
             {
                 b.Radius *= DefibFullSize;  // (guests redo it from Msg.Spawn's Full bit, Game.cs)
-                b.Full = true;
+                MarkFull(b);
                 if (p.Stats.DefibClear)
                     b.Chain = DefibChain;
                 BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.DefibBolt), 22f, 0.25f, Sfx.DefibFull);  // (on top of the shot's DefibShot)
             }
+        }
+
+        /// A full charge (or a batted slug): every screen knows by Msg.Spawn's Full bit.
+        static void MarkFull(Bullet b)
+        {
+            b.Full = true;
+            if (b.Sent != null)
+                b.Sent.Full = true;
         }
 
         /// Shocks to a full charge (Quick Paddles: sooner).
@@ -264,7 +259,8 @@ namespace Arena
             var b = SpawnBullet(Defs.RailSpikeShot, muzzle, dir * w.Speed, 0f, w.Life, MathX.Lerp(SpikeMin, SpikeMax, c) * dmg * p.Stats.SpikeDmgMult * (1f + 0.15f * extra), p.Id);
             b.Pierce = 999;
             b.CallShot = (byte)CallingId.Railspike;
-            b.Full = full;
+            if (full)
+                MarkFull(b);
             if (full)
                 BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.RailSpikeShot), 18f, 0.2f, Sfx.None);
         }
@@ -296,8 +292,7 @@ namespace Arena
             switch ((CallingId)b.CallShot)
             {
                 case CallingId.SlugBreacher:
-                    StunFor(e, SlugStunBase + p.Stats.SlugStun);
-                    Shove(e, b.Vel.Normalized() * SlugShove);
+                    SlugHits(p, b, e);  // (ReturnToSender.cs)
                     break;
                 case CallingId.DefibCannon:
                     StunFor(e, b.Full ? DefibFullStun : DefibStun);
@@ -332,7 +327,7 @@ namespace Arena
                 if (p.Stats.SiegeStun > 0f)
                     StunFor(e, p.Stats.SiegeStun);
             }
-            BroadcastFx(FxKind.Ring, b.Pos, Rgba.White, b.Splash * 1.1f, 0.25f, Sfx.None);
+            CallFx(p, CallShell, b.Pos, b.Splash);
             for (int i = 0; i < b.Frags; i++)
             {
                 V2 d = V2.FromAngle(MathX.Tau * i / b.Frags + Rand(-0.3f, 0.3f));
@@ -349,6 +344,13 @@ namespace Arena
         {
             if (b.CallShot == 0)
                 return false;
+            Player p;
+            if (b.CallShot == (byte)CallingId.SlugBreacher)
+            {
+                if (Players.TryGetValue(b.Owner, out p))
+                    SlugBoom(p, b.Pos, b.Dmg, 0);
+                return true;
+            }
             foreach (var e in FoesInCircle(b.Pos, b.Splash, by: b.Owner))
                 HurtEnemy(e, b.Dmg * SiegeCloseShare, b.Owner);
             BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(b.Kind), b.Splash, 0.3f, Sfx.Explode);

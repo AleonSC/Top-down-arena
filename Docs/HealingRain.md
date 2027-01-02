@@ -12,7 +12,7 @@ Healer's only ability that rewards where you stand, in the same family as Flame 
 
 ## What it does
 
-Cast at your cursor (like Blizzard and Flame Wall; not instant). A rain zone of radius **130 px** lasts **6 s**.
+Cast at your cursor (like Flame Wall; not instant). A rain zone of radius **130 px** lasts **6 s**.
 
 | | Base | Capstone |
 |---|---|---|

@@ -287,7 +287,7 @@ namespace Arena
             [ZoneKind.FrostCrystal] = new ZoneDef { Name = "Frost Crystal", Color = Game.FlColor },
             [ZoneKind.Winterfall] = new ZoneDef { Name = "Winterfall", Color = Game.FlColor },
             [ZoneKind.FlameWall] = new ZoneDef { Name = "Flame Wall", Color = new Rgba(1f, 0.45f, 0.15f), Dps = 30f, BlockCapacity = 300f },
-            [ZoneKind.Blizzard] = new ZoneDef { Name = "Blizzard", Color = new Rgba(0.6f, 0.85f, 1f), Dps = 20f, Slow = 0.6f },
+            [ZoneKind.Blizzard] = new ZoneDef { Name = "Blizzard", Color = new Rgba(0.6f, 0.85f, 1f), Dps = 25f, Slow = 0.6f },
             [ZoneKind.Meteor] = new ZoneDef { Name = "Meteor", Color = new Rgba(1f, 0.35f, 0.15f) },
             [ZoneKind.Sanctum] = new ZoneDef { Name = "Sanctum", Color = new Rgba(1f, 0.92f, 0.55f), PreventDown = true, BlockCapacity = 1500f },  // heals in pulses (Sanctum.cs), not by HealRate
             [ZoneKind.WorldTree] = new ZoneDef { Name = "World Tree", Color = new Rgba(0.4f, 0.9f, 0.4f), HealRate = 18f, Dps = 20f, Slow = 0.4f },

@@ -36,11 +36,14 @@ namespace Arena
             BroadcastFx(FxKind.RedLeap, from, to, GoreRed.WithAlpha(Math.Min(1f, RedLeapRadius(p) / 400f)), RedLeapId(p.Id, part), dur + RedLeapTail, sound);
 
         /// Where he'll come down: the cursor, no farther than he goes, and this side of a wall.
-        public V2 RedLeapSpot(Player p, V2 aimAt)
+        public V2 RedLeapSpot(Player p, V2 aimAt) => LeapSpot(p, aimAt, RedLeapNear, RedLeapFar);
+
+        /// Where a leap toward the cursor comes down, `near` to `farthest` px on.
+        V2 LeapSpot(Player p, V2 aimAt, float near, float farthest)
         {
             V2 d = aimAt - p.Pos;
             V2 dir = d.Length > 1f ? d.Normalized() : V2.FromAngle(p.Aim);
-            float far = Math.Max(RedLeapNear, Math.Min(RedLeapFar, d.Length)), r = p.Def.BodyR;
+            float far = Math.Max(near, Math.Min(farthest, d.Length)), r = p.Def.BodyR;
             V2 at = ClampToArena(p.Pos + dir * far, r);
             if (!LayoutOn)
                 return at;

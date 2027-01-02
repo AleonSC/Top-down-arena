@@ -69,7 +69,8 @@ static partial class Program
         // A Blizzard chills (gated); Frost Nova's deep slow shows chilled, not frozen.
         g.Enemies.Clear(); spots.Clear(); g.Zones.Clear();
         var inStorm = pin(EnemyType.Grunt, new V2(800f, 450f));
-        typeof(Game).GetMethod("AddZone", flags).Invoke(g, new object[] { ZoneKind.Blizzard, me, new V2(800f, 450f), 120f, 10f });
+        var gale = (Zone)typeof(Game).GetMethod("AddZone", flags).Invoke(g, new object[] { ZoneKind.Blizzard, me, new V2(600f, 450f), Game.BlizzardReach, 10f });
+        gale.T -= Game.BlizzardGust;  // (past its breath: it blows, and stays there)
         step(0.5f);
         Check(inStorm.FrostChill == 1, "a Blizzard chills what's in it");
         step(2.1f);

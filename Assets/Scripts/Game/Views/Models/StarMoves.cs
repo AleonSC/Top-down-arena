@@ -49,7 +49,7 @@ namespace Arena
         }
 
         /// KtTrails draws this shot (so its flat look, its trail and its flash are not).
-        bool SrDraws(byte kind) => Ef3D && fxOn && (Game.IsSkipStar(kind) || kind == Defs.GreatStar);
+        bool SrDraws(byte kind) => Ef3D && fxOn && (Game.IsSkipStar(kind) || kind == Defs.GreatStar || CwDraws(kind));  // (or a reworked Calling weapon's: CallingMoves.cs)
 
         // --- What this screen sees of them -----------------------------------------------------------------------------------------
 

@@ -32,8 +32,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
 | Scattergun | Tank | 0.45 s | 6 | 520 x 0.5 s | - | 148 | Primary Fire: Slamfire. Hold it: each blast comes sooner than the last, and the sixth throws them back. Brutal up close.  Alternative Fire: Skeet. Toss up a shock grenade and shoot it over their heads: lightning stuns everyone under it. |
-| Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it. |
-| Slug Breacher | Tank | 0.85 s | 38 | 900 x 0.55 s | - | 0 | Primary Fire: One heavy slug that blows through enemies, stunning and shoving them. |
+| Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Kickback. A huge shell that bursts and knocks enemies back, and its kick swings the barrel round you, batting away whoever is close. You move 12% slower carrying it.  Alternative Fire: Human Cannonball. Climb into the cannon and fire yourself at the cursor: you land as the shell. |
+| Slug Breacher | Tank | 0.85 s | 30 | 900 x 0.55 s | - | 0 | Primary Fire: Return to Sender. One heavy slug bounces from enemy to enemy, stunning them, and comes back to you. Press Fire as it reaches you to bat it out again, golden: it bursts on what it hits.  Alternative Fire: Both Boots. Jump at the cursor and fire both barrels point blank; the kick throws you back. |
 | Flak Cannon | Tank | 0.8 s | 26 | 508 x 0.13 s | - | 96 | Primary Fire: Skip Shot. The shell skims the floor and bursts at every skip, destroying enemy bullets.  Alternative Fire: Fire for Effect. Stand the gun up and drop three shells down it: they land at your cursor a second later. |
 | Riot Repeater | Tank | 0.6 s | 36 | 640 x 0.75 s | - | 61 | Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.  Alternative Fire: Load a beanbag that sends an enemy flying into the others. |
 | Grenade Launcher | Tank | 0.5 s | 40 | 900 x 0.42 s | - | 59 | Primary Fire: Skip a grenade along the floor. It goes off at every touch; the last one throws them up.  Alternative Fire: Danger Close. Fire six straight up; they land on your cursor. |
@@ -236,7 +236,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Conduit Web | Healer | ultimate | 80 s | - | The field reaches 420 px and lasts 6 s. | A 330 px field of static round you for 4 s: three conduits from your hand chain through every enemy in it, holding them stunned and shocking them harder the longer they're wired. Teammates in it heal 5 every half second. |
 | Water Ward | Healer | 1st, choice 5 | 3 s | - | Splashes and bursts reach 40% farther. | Water drops orbit you and splash enemies and eat shots. |
 | Meteor | Dps | 1st, choice 1 | 12 s | - | A full-grown one leaves burning ground for 3 s. | Hold: a meteor grows over your cursor and drags enemies in. Let go to drop it. |
-| Blizzard | Dps | 1st, choice 2 | 14 s | - | Lasts 10 s. | A storm at your cursor that slows and damages enemies. |
+| Blizzard | Dps | 1st, choice 2 | 14 s | - | Blows 2 s longer. | A wall of snow down your aim. Its wind hurts, slows and freezes enemies and blows them back. |
 | Tsunami | Dps | 1st, choice 3 | 16 s | - | Wet lasts 14 s, and the wave rolls back to you, wetting what it missed. | A wave that soaks enemies, so lightning arcs to every one. |
 | Bullet Rain | Dps | ultimate | 70 s | - | Lasts 9 s. | A downpour of needles that hurts and soaks everything in a big square. |
 | Living Bolt | Dps | ultimate | 80 s | - | Lasts 13 s and breaks into 12 small balls, not 7. | Become ball lightning for 10 s: hold Fire to ricochet between enemies at your cursor, click to zip there. You grow with every hit, then slam down and break apart. Press again to slam early. |

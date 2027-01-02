@@ -297,6 +297,7 @@ namespace Arena
             ClearNadeMoves();  // NadeMoves.cs
             ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
+            ClearCallingLooks();  // CallingMoves.cs
             ClearBulldozeLooks();  // BulldozeMoves.cs
             ClearCoverLooks();  // RampartMoves.cs
             ClearDpsSoldierLooks();  // DpsSoldierFx.cs
@@ -545,6 +546,7 @@ namespace Arena
             UpdateShockwaveLook(t);  // ShockwaveLook.cs: the wave's screen kick, and sparks for the shots it erased
             UpdateSentryNovaLook(t);  // SentryNovaLook.cs: turret heads and recoil, and the Nova and Turret sounds
             UpdateBulletRainSound(t);  // BulletRainLook.cs: the rain's cast, patter and end sounds
+            UpdateBlizzardLook(t);  // Views/Models/BlizzardLook.cs: the gust's kick
             UpdateFloodSound();  // FloodLook.cs: Flood's stamp, lapping and drain
             UpdateCoverSound();  // DeployableCoverLook.cs: Deployable Cover's plates breaking, sinking and rung off
             UpdateDecoySound();  // DecoyDummyLook.cs: Decoy Dummy's canister, squeaks, pop and deflate
@@ -665,6 +667,8 @@ namespace Arena
             }
             if (fx.Kind == FxKind.Skeet)
                 SkeetFeel(fx);  // TankAltFx.cs
+            if (fx.Kind == FxKind.Calling)
+                CwFeel(fx, me);  // CallingMoves.cs
             if (fx.Kind == FxKind.FlakBurst)
                 FlakBurstFeel(fx, me);  // ClipFeel.cs
             if (fx.Kind == FxKind.StarHit && me != null && Mathf.RoundToInt(fx.Pos2.X) == me.Id)
@@ -926,7 +930,8 @@ namespace Arena
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
-                if (fromGun && !SrDraws(b.Kind) && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
+                if (fromGun && CwFired(owner, b)) { }  // (a reworked Calling weapon: CallingMoves.cs)
+                else if (fromGun && !SrDraws(b.Kind) && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     V2 muzzle = ShotMuzzle(b);
@@ -939,7 +944,7 @@ namespace Arena
                 if (b.Owner <= 0 && GunShotOf(b, out var foe))
                     OnFoeShot(b, foe);  // (BasicBlender.cs)
             }
-            else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f || SrDraws(b.Kind))
+            else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f || SrDraws(b.Kind) || In3D && CwDraws(b.Kind))
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later
             else
             {

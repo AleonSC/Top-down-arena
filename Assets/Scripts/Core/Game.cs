@@ -1718,7 +1718,6 @@ namespace Arena
                         HoldMeteor(me, slot);  // Meteor.cs: until the key comes up
                         break;
                     case AbilityId.FlameWall:
-                    case AbilityId.Blizzard:
                         target = ClampToArena(me.Pos + (aimAt - me.Pos).LimitLength(SpellRange), 10f);
                         break;
                     case AbilityId.ShadowStep:

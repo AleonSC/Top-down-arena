@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (10, 16, 18, 23 and 43 are free: they were the Kusarigama's whirl, the Rapier's Flourish and its old guard let go, Tear Gas and the Strider; the next new one is 105). The "classes" sim test (WeaponAltIdsTest,
+    /// number (10, 16, 18, 23 and 43 are free: they were the Kusarigama's whirl, the Rapier's Flourish and its old guard let go, Tear Gas and the Strider; the next new one is 108). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -102,6 +102,7 @@ namespace Arena
         public const byte Snap = 103;             // Double Barrel: Fire pressed right as it snaps shut (DoubleBarrel.cs)
         public const byte Beanbag = 104;          // Riot Repeater: Beanbag (RiotRepeater.cs)
         public const byte RingDanceOff = 105;     // Imp Caller: the Ring Dance let go (ImpCaller.cs)
+        public const byte Calling = 107;          // a Calling weapon's Alt, whichever is in hand (CallingAlts.cs)
         public const byte ThousandLashes = 106;   // Blood Lash: Thousand Lashes (BloodLash.cs)
     }
 }

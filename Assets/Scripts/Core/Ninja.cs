@@ -745,6 +745,8 @@ namespace Arena
                 return;  // the Twin Pistols' Downpour (Downpour.cs)
             if (LocalRedLeap(me, dt))
                 return;  // in the Gore Mortar's Red Leap (RedLeap.cs)
+            if (LocalCallMove(me, dt))
+                return;  // a Calling weapon's Alt that moves you (CallingAlts.cs)
             if (LocalBothBarrels(me, aimAt, pressed, dt))
                 return;  // the Double Barrel's Both Barrels (BothBarrels.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
@@ -1311,6 +1313,7 @@ namespace Arena
             TickGreatStars(dt);  // the Great Star under its rider (GreatStar.cs)
             TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (SkipStars.cs)
             TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
+            TickSlugs(dt);  // the Slug Breacher's slugs (ReturnToSender.cs)
         }
 
         // --- Timed effects ---------------------------------------------------------------

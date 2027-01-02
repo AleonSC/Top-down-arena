@@ -9,7 +9,7 @@ namespace Arena
     ///     it (FlFreezeTime, heavies FlHeavyFreeze, + the attacker's freeze bonus) and lifts its slows, since the ice holds it
     ///     still anyway. Bosses are only slowed and shown chilled (Enemy.IceSlowT), never stacked. Steady ice (Blizzard, Cryo
     ///     Rounds, Ice Shards) passes gated: such a source adds at most one stack a ChillGate s per enemy.
-    ///   Sources: Frost Lance (FrostLance.cs, Winterfall.cs), Frost Nova (Minions.cs), Blizzard (Minions.cs TickZones), Cryo
+    ///   Sources: Frost Lance (FrostLance.cs, Winterfall.cs), Frost Nova (Minions.cs), Blizzard (Blizzard.cs), Cryo
     ///     Rounds (Combat.cs), Ice Shards (Combat.cs), Wind Chill (Wind.cs). Glacial Tomb and Blood Freeze freeze outright.
     /// Replicated: Enemy.Chilled (status bit 4), Enemy.Slowed (its own bool), Enemy.FrostChill (the pips). Frozen means real ice
     /// only (IceFrozen), never a strong slow.

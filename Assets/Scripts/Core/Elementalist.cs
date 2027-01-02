@@ -205,8 +205,8 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Blizzard, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 1,
-                Name = "Blizzard", Cooldown = 14f, Desc = "A storm at your cursor that slows and damages enemies.",
-                Capstone = "Lasts 10 s.",
+                Name = "Blizzard", Cooldown = 14f, Desc = "A wall of snow down your aim. Its wind hurts, slows and freezes enemies and blows them back.",
+                Capstone = "Blows 2 s longer.",
             },
             new AbilityDef
             {

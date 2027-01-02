@@ -77,8 +77,7 @@ namespace Arena
                     CallMeteor(p, target, cap);
                     break;
                 case AbilityId.Blizzard:
-                    AddZone(ZoneKind.Blizzard, p, target, 130f * s.BlizzardRadiusMult, (cap ? 10f : 5f) + s.BlizzardBonusTime).Aim = p.Aim;  // Whiteout; a lane along your aim
-                    Sounds.Add(Sfx.BlizzardCast);
+                    CastBlizzard(p, cap);  // Blizzard.cs
                     break;
                 case AbilityId.Tsunami:
                     CastTsunami(p, cap, pw);
@@ -789,14 +788,6 @@ namespace Arena
         readonly List<Minion> scratchMinionsExploding = new List<Minion>();
         readonly List<Zone> scratchZonesExpired = new List<Zone>();
 
-        /// A Blizzard is a lane, not a disc: Pos its middle, Aim its long axis (the cast's aim), Radius the old disc's radius it scales from.
-        public const float BlizzardLen = 2.1875f, BlizzardWid = 0.775f;  // half-length and half-width, in Radius (1.75 and 0.62 x 1.25)
-        public static bool InBlizzard(Zone z, V2 pos, float r)
-        {
-            V2 ex = V2.FromAngle(z.Aim), d = pos - z.Pos;
-            return Math.Abs(d.Dot(ex)) <= z.Radius * BlizzardLen + r && Math.Abs(d.Dot(ex.Orthogonal())) <= z.Radius * BlizzardWid + r;
-        }
-
         void TickZones(float dt)
         {
             TickFlashFires(dt);  // FlashFire.cs: the ring and the pyre
@@ -826,6 +817,11 @@ namespace Arena
                 if (z.Kind == ZoneKind.Meteor)
                 {
                     TickMeteor(z, dt);  // held over its caster's cursor, or falling (Meteor.cs)
+                    continue;
+                }
+                if (z.Kind == ZoneKind.Blizzard)
+                {
+                    TickBlizzard(z, dt);  // a lane, not a circle (Blizzard.cs)
                     continue;
                 }
                 if (z.Kind == ZoneKind.MendingWeb)
@@ -1005,7 +1001,6 @@ namespace Arena
                     {
                         if (e.SpawnT > 0f || (z.Kind == ZoneKind.BulletRain
                                 ? Math.Abs(e.Pos.X - z.Pos.X) > z.Radius + e.Radius || Math.Abs(e.Pos.Y - z.Pos.Y) > z.Radius + e.Radius  // a square
-                                : z.Kind == ZoneKind.Blizzard ? !InBlizzard(z, e.Pos, e.Radius)  // a long lane
                                 : e.Pos.FartherThan(z.Pos, z.Radius + e.Radius)))
                             continue;
                         if (d.Dps > 0f && !HallowedSpent(z))
@@ -1023,12 +1018,8 @@ namespace Arena
                         if (z.Kind == ZoneKind.GongSmoke)
                             e.FsgSmokeT = FsgSmokeHold;  // it shoots slower too (EnemyAI.cs; FiveShadowGong.cs)
                         float slow = Math.Max(d.Slow, z.ExtraSlow);
-                        if (z.Kind == ZoneKind.Blizzard)
-                            Chill(e, 1, 0.3f, 1f - slow, gated: true);  // ice: chilled too, a stack a second (Chill.cs)
-                        else if (slow > 0f)
-                        {
+                        if (slow > 0f)
                             Slow(e, 0.3f, 1f - slow);
-                        }
                     }
             }
             RememberGustSteps();  // GustGate.cs: where everyone stood, for next tick's crossing test

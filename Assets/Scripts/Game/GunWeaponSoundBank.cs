@@ -9,7 +9,10 @@ namespace Arena
     ///   RivetFan         its Rivet Fan (RivetGun.cs): three thunks in a ripple, a bigger blow of air, pings scattering.
     ///   DoubleBarrelShot Double Barrel: a huge double-throated boom, two low throats a hair apart.
     ///   SlugShot         Slug Breacher: one deep, punchy slug: a hard chest thump, little crack, a short heavy tail.
+    ///   SlugPing         its slug off somebody: a short bright ping over a knock.
+    ///   SlugBat          the stock batting it back out: a hard wooden crack and a ringing slug.
     ///   SiegeShot        Siege Cannon: an enormous low boom, a sub-bass shove and a long rolling tail.
+    ///   SiegeBat         its barrel batting someone away: an iron bong over a thump.
     ///   RailspikeShot    Railspike: an electric whine released into a hard crack, the spike's fizz and a steel ring.
     ///   BumbleSting      Bumble Remote: the robot bee's tiny buzzy zap (BumbleRemote.cs).
     ///   RocketPodShot    Rocket Pod: a ripple of ignition pops and the salvo's whoosh away.
@@ -25,7 +28,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] GunWeaponsVolume() => new Sfx[]
         {
-            Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SiegeShot,
+            Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SlugPing, Sfx.SlugBat, Sfx.SiegeShot, Sfx.SiegeBat,
             Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull,
             Sfx.StasisShot,
         };
@@ -160,6 +163,25 @@ namespace Arena
                     Tone(1.4f, S, 48f, 28f, 0.45f, noise: 0.25f, lowpass: 0.04f, attack: 0.01f, decay: 2f),  // the rumble rolling away
                     Delay(Hiss(1.2f, 60f, 260f, 0.4f, 0.15f, 2f), 0.15f)), 0.95f);
             Set(Sfx.SiegeShot, sieges, 0.3f);
+
+            // --- Slug Breacher: the slug off somebody, and off the stock.
+            var pings = new float[3][];
+            for (int i = 0; i < pings.Length; i++)
+                pings[i] = Finish(Mix(
+                    Tone(0.1f, S, 260f, 90f, 0.6f, noise: 0.3f, lowpass: 0.4f, attack: 0.001f, decay: 16f),
+                    Tone(0.26f, S, 1480f + 190f * i, 1400f + 190f * i, 0.3f, attack: 0.001f, decay: 15f)), 0.6f);
+            Set(Sfx.SlugPing, pings, 0.03f);
+            Set(Sfx.SlugBat, Finish(Mix(
+                Tone(0.07f, S, 900f, 240f, 0.9f, noise: 0.5f, lowpass: 0.7f, attack: 0.0005f, decay: 34f),
+                Tone(0.25f, S, 190f, 60f, 0.8f, attack: 0.001f, decay: 9f),
+                Tone(0.7f, S, 2090f, 2060f, 0.26f, attack: 0.001f, decay: 6f),
+                Tone(0.5f, S, 3140f, 3110f, 0.12f, attack: 0.001f, decay: 8f)), 0.9f));
+
+            // --- Siege Cannon's barrel batting someone away: a dull iron bong over a thump.
+            Set(Sfx.SiegeBat, Finish(Mix(
+                Tone(0.3f, S, 150f, 52f, 0.8f, noise: 0.2f, lowpass: 0.2f, attack: 0.001f, decay: 6f),
+                Tone(0.5f, S, 318f, 300f, 0.35f, attack: 0.001f, decay: 7f),
+                Tone(0.4f, S, 741f, 720f, 0.16f, attack: 0.001f, decay: 9f)), 0.85f));
 
             // --- Railspike: an electric whine released into a hard crack, the spike's fizz and a ring of steel.
             var spike = new Gun
