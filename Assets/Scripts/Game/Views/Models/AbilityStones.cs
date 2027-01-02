@@ -259,36 +259,6 @@ namespace Arena
             return true;
         }
 
-        /// A stretch of Blood Wall: three veins braided from the last node, `len` back, to this one (MsBloodWall's own curves), drying as `dark` goes to 1.
-        void BmBloodWall(Zone z, float len, bool end, float sd, float k, float grow, float dark, float beat)
-        {
-            bmTint = Rgba.White.Mix(new Rgba(0.30f, 0.42f, 0.42f), dark);
-            bmTint = new Rgba(bmTint.R * (1f + 0.5f * beat), bmTint.G * (1f + 2.6f * beat), bmTint.B * (1f + 1.8f * beat));
-            if (end)
-                BmHang("knot", BmAt(V3(-1f, 0f, 12f * grow), 0f, MathX.Pi), 0f, Mathf.Max(0.05f, grow));
-            Rgba all = bmTint;
-            for (int s = 0; s < 3 && !end; s++)
-            {
-                bmTint = s == 0 ? all : all.Mix(new Rgba(0.10f, 0.02f, 0.06f), 0.26f * s);  // (each strand its own red, so the braid reads)
-                for (int i = 0; i <= 4; i++)
-                {
-                    float u = i / 4f, q = (k - 1f + u) * BraidStep * 1.4f + s * MathX.Tau / 3f;
-                    abC[i] = V3(-len * (1f - u), sd * Mathf.Sin(q) * 4.4f, (12f + 7.4f * Mathf.Cos(q)) * grow);
-                }
-                AbAlong("strand", 5, 24f, Vector3.forward, Mathf.Max(0.05f, grow) * 1.04f);
-            }
-            bmTint = all;
-            int ki = Mathf.RoundToInt(k);
-            if (ki % 3 == 0)
-            {
-                float tl = (1f + 0.6f * SprayHash(z.Id * 0.37f)) * grow, s = ki / 3 % 2 == 0 ? -sd : sd;
-                BmHang("thorn", BmBone.Along(V3(0f, s * 6f, 14f * grow), V3(1f, 0f, 0.1f), V3(0.1f, s, 0.35f)), 0f, tl);
-                BmHang("thorn", BmBone.Along(V3(-3f, -s * 2f, 21f * grow), V3(1f, 0f, 0f), V3(0f, -s * 0.35f, 1f)), 0f, tl * 0.85f);
-                BmHang("thorn", BmBone.Along(V3(-len * 0.5f, -s * 6f, 11f * grow), V3(1f, 0f, 0f), V3(-0.2f, -s, 0.2f)), 0f, tl * 0.7f);
-            }
-            bmTint = Rgba.White;
-        }
-
         // --- Crimson Harvest --------------------------------------------------------------------------------------------
 
         /// Crimson Harvest's ball, `R` px across the half, its middle `high` px over `at`: turning, beating, drops of it whirling round (3D). False: no model.

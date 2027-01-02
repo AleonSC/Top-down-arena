@@ -95,12 +95,6 @@ namespace Arena
                 CloseSpray(p, false);
                 return;
             }
-            if (WallRelease(p, slot))  // Blood Wall pressed again: it stops (no cooldown spent for the press)
-            {
-                p.Run.AbilitiesUsed++;
-                EndBloodWall(p);
-                return;
-            }
             if (PsRelease(p, slot))  // Possess pressed again: your spirit lets go (no cooldown spent; Possess.cs)
             {
                 if (p.PsUp)

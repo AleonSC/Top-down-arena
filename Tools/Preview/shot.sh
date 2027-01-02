@@ -194,7 +194,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # COLOSSUS=<s since cast> COLWIND=<0-1> COLEND=<s> (the Tank Elementalist's Stone Colossus: rising, standing, slamming, crumbling; mode hud; StoneColossusLook.cs).
 # BLOODBATH=<s since the cast> (the Tank Hemomancer's Bloodbath pool, wading enemies and heal numbers; BATHMASTERED=1 for 220 px; mode hud, 2 players).
 # NEEDLESWARM=<s held> NSALT=<s> (the DPS Hemomancer's Needle Swarm: Murmuration held on a grunt, shots breaking needles; NSALT the Iron Maiden; ShotNeedleSwarm.cs; mode hud; as a video: swarmclip.sh).
-# BLOODWALL=<s> BWCLOCK=<s> (the tank Hemomancer laying a Blood Wall, ShotBloodWall.cs; mode hud, 2 players).
+# BLOODWALL=<s since the cast> BWAIM=<rad> (the tank Hemomancer's Blood Wall with Grunts walking into it, ShotBloodWall.cs; mode hud, 2 players).
 # CAST="Poison Dart" DARTKILL=<s> (its target dies that long after the cast, so the poison spreads; CASTT after it shows the globs).
 # CLOT=1 (the Gore Mortar's pools, a wet one and a congealed one; mode hud).
 # PERFPICK=1|one|none (Shift+F3's Compare captures window with made-up captures, ShotPerfPick.cs; mode hud).

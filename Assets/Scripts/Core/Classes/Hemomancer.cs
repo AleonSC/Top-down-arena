@@ -298,7 +298,7 @@ namespace Arena
                     CastBloodShell(p, pw, cap, blood);  // BloodShell.cs: held, not timed
                     return true;
                 case AbilityId.BloodWall:
-                    OpenBloodWall(p, pw, cap);  // BloodWall.cs: a toggle, laid as you walk
+                    CastBloodWall(p, cap);  // BloodWall.cs
                     return true;
                 case AbilityId.Exsanguinate:
                     CastExsanguinate(p, cap, blood);  // Exsanguinate.cs: the limbs seize them, the drain and the slam come later
@@ -366,7 +366,7 @@ namespace Arena
 
         // --- Timed effects ---------------------------------------------------------------
 
-        /// Host, every tick: Blood Wall drains and is laid, Blood Debt's window runs out, Arterial Spray gushes.
+        /// Host, every tick: Blood Debt's window runs out, Arterial Spray gushes.
         void TickHemomancers(float dt)
         {
             TickCoats(dt);  // (SanguineOrb.cs)
@@ -385,7 +385,6 @@ namespace Arena
             {
                 if (p.Downed)
                 {
-                    EndBloodWall(p);  // BloodWall.cs
                     ForfeitDebt(p, false);  // BloodDebt.cs
                     if (p.SprayOn)
                         CloseSpray(p, false);  // ArterialSpray.cs
@@ -397,7 +396,6 @@ namespace Arena
                     p.Clot--;
                     p.ClotT = ClotFade;
                 }
-                TickBloodWall(p, dt);  // BloodWall.cs
                 TickDebt(p, dt);   // BloodDebt.cs
                 TickSpray(p, dt);  // ArterialSpray.cs
             }

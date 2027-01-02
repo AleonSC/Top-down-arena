@@ -891,7 +891,6 @@ namespace Arena
             SyncFlow(s, p);  // Flow.cs
             s.Vec(ref p.KunaiMark);
             s.Float(ref p.KunaiMarkT);
-            SyncBloodWall(s, p);  // BloodWall.cs
             SyncBloodDebt(s, p);  // BloodDebt.cs
             s.Byte(ref p.Clot);
             s.Byte(ref p.ClotMax);
@@ -1342,8 +1341,7 @@ namespace Arena
         int SyncZone(NetSync s, Zone z)
         {
             if (!s.Reading)
-                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployableTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.TidalTusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a smoke canister's flight distance: GrenadeLauncher.cs)
-                      // a Blood Wall node's place along its wall (BloodWall.cs)
+                z.GuardFrac = z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployableTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.TidalTusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a smoke canister's flight distance: GrenadeLauncher.cs)
                     : z.Kind == ZoneKind.SmokeBomb ? (z.ExtraSlow > 0f ? 1f : 0f)  // a mastered Smoke Bomb (its slow on enemies), for drawing
                     : z.Kind == ZoneKind.SpiritWard ? (z.SoakMax > 0f ? z.Soak / z.SoakMax : 0f) : z.Def.BlockCapacity > 0f ? z.BlockHp / z.Def.BlockCapacity : 0f;
             int id = z != null ? z.Id : 0, kind = z != null ? (int)z.Kind : 0;

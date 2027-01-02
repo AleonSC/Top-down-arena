@@ -367,6 +367,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Leech Tendrils:** `Tools/Preview/leechclip.sh <every> [fire] [alt] [lone] [boss]`: the real game, each as a video and a sheet.
 - **The Nunchaku's moves as clips:** `Tools/Preview/nunmock.sh <every> <name>=<move>[+<move>...] ...`: a move, or moves chained at the game's pace, as a video and a sheet; the move ids are in its header.
 - **The Blood Blast's rework mockups:** `Tools/Preview/blastmock.sh <every>[,<from>,<to>] <clip> ...` (`today`: the built weapon played by the game; `chain a-wyrm a-letting a-maw a-tide show-wyrm c-<move>`: the mockup): `Docs/BloodBlastRework.md`.
+- **The Blood Wall's rework mockups:** the same `blastmock.sh` with `w-fall w-thorns` (`Docs/BloodWallRework.md`); the game has `w-fall`: `CASTFREE=1 CASTFOE=Crawler CASTTO=7 Tools/Preview/cast.sh <out> a:BloodWall`.
 - **The Blood Totem as a clip:** `Tools/Preview/totemmock.sh <every> today` (played by the game; `TOTEMENDS=1`: a 4th bursts the 1st, then they run out). Its mockups, `totem-idol totem-hands`: first `cd Tools/Blender; QUICK=1 .venv/bin/python totem_looks.py ../Preview/out/totem TotemIdol`: `Docs/BloodTotemRework.md`.
 - **The Embolus Spears, for real:** `Tools/Preview/emclip.sh <every> [fire] [alt]`: the chain and the Great Embolus through the real game, as a video and a sheet.
 - **The Blood Golem, played by the game:** `Tools/Preview/golemclip.sh <every> pack|boss|friend|plain`: `Docs/BloodGolemRework.md`.

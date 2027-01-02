@@ -92,7 +92,7 @@ static partial class Shot {
   }
 
   static void PlayerScenes() {
-    BloodWallScene();  // BLOODWALL=<s> BWCLOCK=<s> (ShotBloodWall.cs)
+    BloodWallScene();  // BLOODWALL=<s> BWAIM=<rad> (ShotBloodWall.cs)
     CoverScene();  // COVER=<s into the scene> [COVERWEAR=1] [COVERBREAK=<s>] (ShotCover.cs)
     ClaymoreScene();  // CLAYMORE=<s into the scene> [CLAYTRIP=<s>] [CLAYCAP=1] (ShotClaymore.cs)
     DecoyScene();  // DECOY=<s into the scene> [DECOYWEAR=1] [DECOYPOP=<s>] (ShotDecoy.cs)

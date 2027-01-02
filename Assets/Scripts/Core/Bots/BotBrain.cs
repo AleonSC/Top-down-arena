@@ -475,7 +475,7 @@ namespace Arena
             }
         }
 
-        /// A channel or toggle the bot is in (Last Stand, Bloodbath, Arterial Spray, Blood Wall, Blood Shell, Barrier): true when this slot is handled (pressed again to stop it, or left on).
+        /// A channel or toggle the bot is in (Last Stand, Bloodbath, Arterial Spray, Blood Shell, Barrier): true when this slot is handled (pressed again to stop it, or left on).
         bool BotHoldChannel(Player me, AbilitySlot s, int slot, bool[] held, Player downed, Enemy target, float targetD)
         {
             if (s.Id == AbilityId.LastStand && me.StandOn)
@@ -540,13 +540,6 @@ namespace Arena
                 held[slot] = botHeldLast[slot] = false;
                 bool inReach = target != null && targetD < Game.SprayReachOf(me) + target.Radius;
                 if (me.SprayT > 0.5f && (!inReach || me.Hp < me.MaxHp * 0.3f))  // nothing in the jet, or bled enough: close the vein
-                    held[slot] = botHeldLast[slot] = true;
-                return true;
-            }
-            if (s.Id == AbilityId.BloodWall && me.BloodWallOn)
-            {
-                held[slot] = botHeldLast[slot] = false;
-                if (me.BloodWallClock > 1f && (me.Hp < me.MaxHp * 0.4f || BotDanger < 0.05f && target == null))  // bled enough, or nothing left to wall off: stop
                     held[slot] = botHeldLast[slot] = true;
                 return true;
             }

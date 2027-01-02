@@ -70,7 +70,6 @@ namespace Arena
             DrawAbilityCallouts();  // what each player just cast, over their head (AbilityLooks.cs)
             DrawHoneyCallouts();  // the Honeybee Staff's SWARM and HARVEST pops (HoneybeeLook.cs)
             DrawDebtLedgers();  // Blood Debt's pops (BloodDebtLook.cs)
-            DrawBloodWallHud();  // Blood Wall's drain over each tank laying one (BloodWallLook.cs)
             DrawVeinRushPops();  // Vein Rush's "+2%" and "-10%", and your cuts' flash (VeinRushLook.cs)
             DrawBathPops();  // Bloodbath's "+n" heals off the Hemomancer (BloodbathLook.cs)
             DrawKnightDpsPops();  // READY, RESET, Caught Steel's pips (KnightDpsLook.cs)
@@ -763,8 +762,6 @@ namespace Arena
                 DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), CrushPct(i, fill), 19, Color.Lerp(new Color(0.7f, 0.8f, 1f), CrtStyle.HudDanger, look.Red), TextAnchor.MiddleRight);
             else if (slot.Id == AbilityId.LastStand && me.StandOn)  // planted: press it again to come down (its cooldown starts then)
                 DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), "PRESS TO CANCEL", 15, new Color(0.55f, 0.78f, 1f), TextAnchor.MiddleRight);
-            else if (slot.Id == AbilityId.BloodWall && me.BloodWallOn)  // the wall is up (press it again to stop; its cooldown starts then; BloodWall.cs)
-                DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), "ON", 19, CrtStyle.StatDamage, TextAnchor.MiddleRight);
             else if (slot.Id == AbilityId.StunGun && me.StunShots > 0)  // the gun is out: its cooldown waits for the last shot
                 DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), tileShots[i].Cached(me.StunShots) ?? tileShots[i].Set(me.StunShots + (me.StunShots == 1 ? " SHOT" : " SHOTS")), 16, new Color(0.45f, 0.88f, 1f), TextAnchor.MiddleRight);
             else

@@ -19,6 +19,8 @@ static partial class Program
         {
             var e = (Enemy)Spawn.Invoke(G, new object[] { type, At + off, 0f, 0, false });
             e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f;
+            if (type == EnemyType.Gatekeeper)
+                e.T2 = 99f;  // (none of its own attacks: its charge would carry it off in the middle of a move)
             return e;
         }
         /// `press`: the Fire key down for the first two ticks; `alt`: the Alt key.

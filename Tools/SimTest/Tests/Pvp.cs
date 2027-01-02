@@ -112,24 +112,26 @@ static partial class Program
             var F = BindingFlags.NonPublic | BindingFlags.Instance;
             Action<int, PlayerInput> tickIn = (n, inp) => { for (int i = 0; i < n; i++) { host.Poll(); g.FixedStep(dt, inp); g.Update(dt); Step(client, dt); } };
             g.Enemies.Clear(); g.Zones.Clear();
-            // Blood Wall: the host lays one walking right along y = 300, then the client stands on it.
-            me.Pos = me.Disp = new V2(300f, 300f);
-            typeof(Game).GetMethod("OpenBloodWall", F).Invoke(g, new object[] { me, 1f, false });
-            for (int i = 0; i < 90; i++) tickIn(1, new PlayerInput { Move = new V2(1f, 0f), AimAt = new V2(900f, 300f) });
-            int nodes = g.Zones.Values.Count(z => z.Kind == ZoneKind.BloodWall);
+            // Blood Wall: the host raises one facing right, then the client stands on it.
+            me.Pos = me.Disp = new V2(300f, 300f); me.Aim = 0f;
+            typeof(Game).GetMethod("CastBloodWall", F).Invoke(g, new object[] { me, false });
+            V2 away = new V2(900f, 900f);
+            them.Pos = them.Disp = client.Game.Me.Pos = client.Game.Me.Disp = away;
+            tickIn(60, new PlayerInput { AimAt = new V2(900f, 300f) });
+            var bw = g.Zones.Values.First(z => z.Kind == ZoneKind.BloodWall);
+            V2 onWall = Game.WallAt(bw, 0.5f);
             them.Hp = them.MaxHp; them.InvulnT = 0f;
-            V2 onWall = new V2(420f, 300f);
             them.Pos = them.Disp = client.Game.Me.Pos = client.Game.Me.Disp = onWall;
             float hpW = them.Hp;
-            // (held on it every tick: the wall shoves you off within a few frames and bleeds only on its 0.25 s contact tick)
-            for (int i = 0; i < 40; i++) { them.InvulnT = 0f; them.Pos = them.Disp = client.Game.Me.Pos = client.Game.Me.Disp = onWall; tickIn(1, new PlayerInput { AimAt = new V2(900f, 300f) }); }
-            Check(nodes > 2 && them.Hp < hpW, "another player's Blood Wall bleeds you (" + nodes + " nodes, " + (hpW - them.Hp).ToString("0.0") + ")");
-            tickIn(8, new PlayerInput { AimAt = new V2(900f, 300f) });  // (let go: the shove lands)
-            Check(client.Game.Me.Pos.DistanceTo(onWall) > 8f, "...and pushes you off it (" + client.Game.Me.Pos.DistanceTo(onWall).ToString("0") + " px)");
+            // (held on it: a hand takes them, once a second)
+            for (int i = 0; i < 20; i++) { them.InvulnT = 0f; them.Pos = them.Disp = client.Game.Me.Pos = client.Game.Me.Disp = onWall; tickIn(1, new PlayerInput { AimAt = new V2(900f, 300f) }); }
+            Check(them.Hp < hpW - 1f, "a hand of another player's Blood Wall hurts you (" + (hpW - them.Hp).ToString("0.0") + ")");
+            tickIn(12, new PlayerInput { AimAt = new V2(900f, 300f) });  // (let go: the shove lands)
+            Check(client.Game.Me.Pos.DistanceTo(onWall) > 8f, "...and you can't stay in it (" + client.Game.Me.Pos.DistanceTo(onWall).ToString("0") + " px off)");
             me.Pos = me.Disp = onWall;
+            float mine = me.Hp;
             tickIn(40, new PlayerInput { AimAt = new V2(900f, 300f) });
-            Check(me.Pos.DistanceTo(onWall) < 1f, "your own Blood Wall never pushes you (its health cost is the drain, as before)");
-            typeof(Game).GetMethod("EndBloodWall", F).Invoke(g, new object[] { me });
+            Check(me.Pos.DistanceTo(onWall) < 1f && me.Hp >= mine, "your own Blood Wall is nothing to you");
             g.Zones.Clear();
             // A Bone Guard's Skeleton Guard goes for another player.
             me.Weapon = Defs.WeaponOf(WeaponId.BoneGuard);

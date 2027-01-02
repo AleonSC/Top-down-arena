@@ -374,6 +374,7 @@ namespace Arena
         VolleyHop,  // ...a leg of the ball's way (Pos to Pos2, Radius = Game.BvUnpack's, Dur = the flight + Game.BvTail)
         VolleySwing,  // the Sanguine Orb's Blood Volley (Core/SanguineOrb.cs, Game/Views/Models/SanguineMoves.cs): a swing starting (Pos = the player, Pos2 = (their id, the step, Game.BvBroken = dropped), Radius = s until the palm meets the ball)
         VortexWisp,  // VortexWisp: an enemy shot swept away by a Vortex (Pos = where, Pos2 = the storm's middle, Radius = the shot's size, Color = its colour; Core/Vortex.cs, Game/VortexLook.cs)
+        WallGrab,
         WallSplash,
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
         WindCatch,
@@ -513,8 +514,8 @@ namespace Arena
         BloodShellWhirl,
         BloodTotemBurst,
         BloodTotemPlant,
-        BloodWallClose,
-        BloodWallLay,
+        BloodWallCrash,
+        BloodWallGrab,
         BloodWallRise,
         BloodWallSplat,
         BlossomStormCast,
@@ -1678,12 +1679,6 @@ namespace Arena
         public float StarIdle = 9f;                   // host: s since it
         public float AmbushT;                         // host: Vanish's double-damage hit is ready for this long
         public float DebtT;                           // Hemomancer: Blood Debt's window, paid-in-full bonus included (replicated; BloodDebt.cs)
-        public bool BloodWallOn;                      // Blood Wall is being laid (replicated; BloodWall.cs)
-        public float BloodWallClock;                  // seconds since it opened, which sets the drain (replicated)
-        public V2 WallLast;                           // host: where the last node went down
-        public int WallPrev = -1, WallCount;          // host: that node's zone id (-1: the next node starts a new wall); nodes in this wall so far
-        public float WallPower = 1f;                  // host: the cast's mastery power
-        public bool WallMastered;                     // host
         public float Debt, DebtOwed;                  // Blood Debt: health still owed, and what the cast took (replicated, to draw the ledger)
         public float DebtRepay = 1f;                  // host: Blood Debt's repayment multiplier (mastery, Usury, power)
         public GadgetId Gadget = GadgetId.None;       // the gadget in your free hand (replicated; Gadgets.cs)
@@ -2212,6 +2207,9 @@ namespace Arena
         public bool Lured;  // host: a Decoy Dummy has it this tick: it runs there and holds its fire (DecoyDummy.cs)
         public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier, or was in one, too heavy to hold (Barrier.cs)
         public float CoverTouchAt = -10f;   // host: when (its T) one too heavy to throw was last against a plate of Deployable Cover (DeployableCover.cs)
+        public float WallGrabAt, WallFreeAt;  // host: when (hostClock) the hand of a Blood Wall throws it, and when one may go for it again (BloodWall.cs)
+        public int WallBy;                    // host: that wall's zone id, and the way it's thrown
+        public V2 WallWay;
         public float BubFedAt = -10f;  // host: when it last fed a Static Bubble (its T; StaticBubble.cs)
         public int ImpactBy;    // host only: a Lance shove's owner id + 1 while it slides (0: none); fast enough, it hits what it meets (Lance.cs)
         public int ImpactLast = -1;  // host only: the enemy it last hit that way (each pair once)
@@ -2487,6 +2485,7 @@ namespace Arena
         public float DmgMult = 1f;  // host: owner's damage multiplier when cast
         public float HealMult = 1f; // host: the casting ability's mastery
         public float ExtraSlow;     // host: mastered Flame Wall also slows
+        public int WallOpen;        // where a Blood Wall can stand, a bit a piece (every game works it out: WallOpenAt, BloodWall.cs)
         public float ExtraRevive;   // host: mastered Healing Rain revives downed allies inside this much faster (1 = twice as fast)
         public bool Follow;         // host: mastered Soul Lantern moves with its owner
         public float DamageCut;     // host: allies inside take less damage (the Ninja's smoke)

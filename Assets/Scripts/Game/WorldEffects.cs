@@ -239,6 +239,7 @@ namespace Arena
             d[(int)FxKind.ThornBloom] = (fx, f, t) => DrawThornBloomFx(fx);  // ThornBloomLook.cs
             d[(int)FxKind.ThornNeedle] = (fx, f, t) => DrawThornNeedleFx(fx);
             d[(int)FxKind.ThornTendril] = (fx, f, t) => DrawThornTendrilFx(fx, t);
+            d[(int)FxKind.WallGrab] = (fx, f, t) => DrawWallGrabFx(fx);  // BloodWallLook.cs
             d[(int)FxKind.WallSplash] = (fx, f, t) => DrawWallSplashFx(fx, f);  // BloodWallLook.cs
             d[(int)FxKind.Link] = DrawFxLink;
             d[(int)FxKind.ChakraThread] = (fx, f, t) => DrawChakraThreadFx(fx, t);  // Chakra Reserves (ChakraReservesLook.cs)

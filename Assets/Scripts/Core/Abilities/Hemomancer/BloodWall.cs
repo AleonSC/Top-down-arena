@@ -3,257 +3,218 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The tank Hemomancer's Blood Wall (was Crimson Pact), look B "Thornvein" of
-    /// Docs/Mockups/blood-wall.html. A toggle: press to open your veins and a wall of blood is laid behind you as you walk
-    /// (standing still lays nothing), a node every WallSpacing px. The wall stops every enemy bullet (red aimed shots too),
-    /// enemies can't walk through it and take WallContactDps while pressed against it; you and your allies walk through,
-    /// and your shots fly over it. Each node stands WallLife s, then crumbles.
-    /// It drains WallDrain of your max health a second, doubling every WallDouble s (Blood Oath stretches both). The drain
-    /// is not a hit: no hit grace, healing still lands, and it can take you down. It ends on a second press or when you go
-    /// down; the nodes already laid stand out their time. The cooldown starts when it ends.
-    /// Mastered: enemies against it take double and are slowed by WallMasteredSlow.
-    /// Each node is a `ZoneKind.BloodWall` zone: Pos the node, Radius half the wall's thickness, Aim the id of the node
-    /// before it in the same wall (-1 for the first), so a wall is a chain of capsules; GuardFrac its place along the wall
-    /// (0, 1, 2, ...), which the look braids and spaces its thorns by. `Player.BloodWallOn` and
-    /// `Player.BloodWallClock` (seconds since it opened) are replicated, for the drain ring (Game/BloodWallLook.cs).
-    ///   FxKind.WallSplash: an enemy shot stopping on the wall (Pos = where, Pos2 = back along the shot).
+    /// The tank Hemomancer's Blood Wall (Docs/BloodWallRework.md, "Bloodfall"). One press: you claw the floor open ahead of you and heave, and the blood
+    /// rushes up out of the wound as a tall wall, curved round you. One zone (ZoneKind.BloodWall: Pos where you cast it from, Aim the way you faced):
+    ///   the tear  WallTear s: nothing stands yet; where it will goes with you and your aim
+    ///   the rise  from WallUp s its middle is up, its ends WallSweep s later (WallStands)
+    ///   it stands WallStand s (Blood Oath: longer): every enemy shot stops in it, red aimed ones too, enemies can't come through, and a hand of blood
+    ///             goes for whoever gets close (WallReach px): WallGrab s later it throws them off. Your team walks and shoots through it
+    ///   the fall  WallFall s: it crashes down and does nothing more; what's left of it dries up (Game/BloodWallLook.cs)
+    /// A hand does WallHit and throws WallThrow px, at most once every WallEvery s to one enemy; heavies and bosses are kept off and hurt, not thrown.
+    /// Mastered: double to whoever it throws, and slowed. None of it stands in a wall, over a pit or past the arena's edge (WallOpenAt).
+    /// Along the wall is `u`, 0 (its left end) to 1. The rules, the look and the tests read its shape and times from here.
+    ///   FxKind.WallSplash: an enemy shot stopping in it (Pos = where, Pos2 = back along the shot).
+    ///   FxKind.WallGrab: a hand going for someone (Pos = where it has them, Pos2 = the zone's id and theirs, Radius = u).
     public partial class Game
     {
         /// Its entry (HemomancerAbilities, Hemomancer.cs): name, cooldown, text, and when a bot uses it.
         static AbilityDef BloodWallDef() => new AbilityDef
         {
             Id = AbilityId.BloodWall, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1,
-            Name = "Blood Wall", Cooldown = 8f, Desc = "Toggle a wall of blood behind you that blocks bullets and hurts enemies.",
-            Capstone = "Enemies against the wall take double and are slowed 40%.",
-            Bot = b => b.HaveTarget && b.TargetD < 320f && b.Me.Hp > b.Me.MaxHp * 0.7f,
+            Name = "Blood Wall", Cooldown = 8f, HealthCost = WallCost, Desc = "Raise a wall of blood in front of you that stops bullets and throws back enemies that get close.",
+            Capstone = "Enemies it throws back take double and are slowed 40%.",
+            Bot = b => b.HaveTarget && b.TargetD < 320f && b.Me.Hp > b.Me.MaxHp * 0.5f,
         };
 
         /// Its upgrade card (HemomancerCards, Hemomancer.cs).
-        static UpgradeDef BloodWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodWall, MaxStacks = 2, Name = "Blood Oath", Desc = "Blood Wall stands 2 s longer and its drain doubles 1 s slower",
-            Apply = s => { s.WallLifeBonus += Game.WallLifeUp; s.WallRampBonus += Game.WallDoubleUp; } };
+        static UpgradeDef BloodWallCard() => new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.BloodWall, MaxStacks = 2, Name = "Blood Oath", Desc = "Blood Wall stands 2 s longer",
+            Apply = s => s.WallLifeBonus += WallLifeUp };
 
-        public const float WallSpacing = 12f, WallHalf = 7f, WallLife = 6f, WallLifeUp = 2f;
-        public const float WallDrain = 0.01f, WallDouble = 4f, WallDoubleUp = 1f;
-        public const float WallContactDps = 12f, WallMasteredSlow = 0.4f;
-        const float WallContactTick = 0.25f, WallBreak = 60f;  // contact damage lands in ticks; a jump farther than this starts a new wall
+        public const float WallCost = 0.1f;                                                      // of max health
+        public const float WallTear = 0.24f, WallUp = 0.5f, WallSweep = 0.2f, WallStand = 6f, WallLifeUp = 2f, WallFall = 1.3f;  // s
+        public const float WallOff = 104f, WallBow = 42f, WallSide = 156f, WallHalf = 9f;      // px: how far ahead its middle is, how much nearer its ends, half as long, half as thick
+        public const float WallHit = 20f, WallThrow = 50f, WallReach = 9f, WallGrab = 0.14f, WallEvery = 1f;
+        public const float WallMasteredSlow = 0.4f, WallSlowTime = 1.5f;
+        const int WallParts = 30;  // WallOpenAt's pieces
 
-        float wallContactAcc;
-        readonly List<Zone> wallNodes = new List<Zone>();
+        readonly List<Zone> bloodWalls = new List<Zone>();
 
-        /// The drain a second, as a share of max health, `clock` seconds after the wall opened.
-        public static float WallRate(float clock, float doubling) => WallDrain * (float)Math.Pow(2.0, clock / Math.Max(0.5f, doubling));
+        // --- Its shape ----------------------------------------------------------------------------------------------------------
 
-        /// The doubling time for this player (Blood Oath slows the ramp).
-        public static float WallDoubleOf(Player p) => WallDouble + p.Stats.WallRampBonus;
+        /// s since it was cast, and when it comes down.
+        public static float WallAge(Zone z) => z.Duration - z.T;
+        public static float WallEnd(Zone z) => z.Duration - WallFall;
 
-        /// Pressing Blood Wall again while it's up stops it (no cooldown is spent for the press itself).
-        public bool WallRelease(Player p, int slot) => p.BloodWallOn && p.Slots[slot].Id == AbilityId.BloodWall;
-
-        /// Host: Blood Wall was cast.
-        void OpenBloodWall(Player p, float power, bool mastered)
+        /// Where it stands `u` along it, in px ahead of where it was cast from (X) and to the right (Y).
+        public static V2 WallLocal(float u)
         {
-            p.BloodWallOn = true;
-            p.BloodWallClock = 0f;
-            p.WallLast = p.Pos;
-            p.WallPrev = -1;
-            p.WallCount = 0;
-            p.WallPower = power;
-            p.WallMastered = mastered;
-            BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), 6f, 0.5f, Sfx.BloodWallRise);
-            HeldCue(p, Sfx.BloodWallLay, WallLayEvery, silent: true);
+            float q = 2f * u - 1f;
+            return new V2(WallOff - WallBow * q * q, WallSide * q);
         }
 
-        /// Host, every tick (TickHemomancers): the drain ramps and the wall is laid along your path.
-        void TickBloodWall(Player p, float dt)
+        public static V2 WallAt(Zone z, float u) => z.Pos + WallLocal(u).Rotated(z.Aim);
+
+        /// Out of it there, away from whoever cast it.
+        public static V2 WallOut(Zone z, float u)
         {
-            if (!p.BloodWallOn)
-                return;
-            if (p.Downed || State == MatchState.GameOver)
+            float q = 2f * u - 1f;
+            return new V2(1f, 2f * WallBow * q / WallSide).Normalized().Rotated(z.Aim);
+        }
+
+        /// Whether it stands at `u`, `age` s after the cast.
+        public static bool WallStands(Zone z, float u, float age) => age > WallUp + WallSweep * Math.Abs(2f * u - 1f) && age < WallEnd(z);
+
+        /// Whether blood can stand there `u` along it: floor under it, and no wall or pillar. Worked out once it's torn open, by every game for itself.
+        public bool WallOpenAt(Zone z, float u)
+        {
+            if (WallAge(z) < WallTear)
+                return true;
+            if (z.WallOpen == 0)
+                for (int i = 0; i < WallParts; i++)
+                    if (BlizzardOpen(WallAt(z, (i + 0.5f) / WallParts)))  // (Blizzard.cs)
+                        z.WallOpen |= 1 << i;
+            z.WallOpen |= 1 << 30;  // (worked out, even where none of it is open)
+            return (z.WallOpen & 1 << Math.Max(0, Math.Min(WallParts - 1, (int)(u * WallParts)))) != 0;
+        }
+
+        /// How far `at` is from the wall: below 0 on the caster's side. `u`: the nearest of it.
+        public static float WallGap(Zone z, V2 at, out float u)
+        {
+            V2 d = (at - z.Pos).Rotated(-z.Aim);
+            float q = Math.Max(-1f, Math.Min(1f, d.Y / WallSide));
+            for (int i = 0; i < 2; i++)  // (a step or two along it, to where it's square on: it bends little)
             {
-                EndBloodWall(p);
-                return;
+                V2 on = new V2(WallOff - WallBow * q * q, WallSide * q), way = new V2(-2f * WallBow * q, WallSide);
+                q = Math.Max(-1f, Math.Min(1f, q + (d - on).Dot(way) / way.LengthSq));
             }
-            p.BloodWallClock += dt;
-            if (!p.DevGod)
-            {
-                float cost = p.MaxHp * WallRate(p.BloodWallClock, WallDoubleOf(p)) * dt;
-                PayHealth(p, cost / p.Stats.HealthCostMult, "Blood Wall");  // (its ramp isn't cut by Bloodthirst)
-                if (AtHealthFloor(p))  // the blood floor: it ends there instead of downing you
-                {
-                    EndBloodWall(p);
-                    return;
-                }
-            }
-            float d = p.WallLast.DistanceTo(p.Pos);
-            if (d > WallBreak)  // carried off (a dash, a blink): the wall starts again where you are
-            {
-                p.WallLast = p.Pos;
-                p.WallPrev = -1;
-                p.WallCount = 0;
-                return;
-            }
-            float life = WallLife + p.Stats.WallLifeBonus;
-            while (d >= WallSpacing)
-            {
-                p.WallLast = p.WallLast + (p.Pos - p.WallLast) * (WallSpacing / d);
-                var z = AddZone(ZoneKind.BloodWall, p, p.WallLast, WallHalf, life);
-                z.Aim = p.WallPrev;
-                z.GuardFrac = p.WallCount++;
-                z.DmgMult *= p.WallPower;
-                z.ExtraSlow = p.WallMastered ? WallMasteredSlow : 0f;
-                p.WallPrev = z.Id;
-                d -= WallSpacing;
-                HeldCue(p, Sfx.BloodWallLay, WallLayEvery);  // the clot setting behind you
-            }
+            u = 0.5f + 0.5f * q;
+            V2 off = d - new V2(WallOff - WallBow * q * q, WallSide * q);
+            return off.Length * (d.X < WallOff - WallBow * q * q ? -1f : 1f);
         }
 
-        const float WallLayEvery = 0.3f;  // the laying cue's spacing while you walk
-
-        /// The wall comes down (a second press, or you went down). What's laid stays; the cooldown starts now.
-        void EndBloodWall(Player p)
+        /// Whether a round body of radius `r` at `at` is against a wall that stands.
+        bool WallMeets(Zone z, V2 at, float r, out float u, out float gap)
         {
-            if (!p.BloodWallOn)
-                return;
-            p.BloodWallOn = false;
-            p.WallPrev = -1;
-            BroadcastSound(Sfx.BloodWallClose);
-            for (int i = 0; i < p.Slots.Length; i++)
-                if (p.Slots[i].Id == AbilityId.BloodWall && p.Slots[i].Charges <= 0)
-                    p.Slots[i].Timer = Cooldown(p, i);
+            u = 0f;
+            gap = 1e9f;
+            float age = WallAge(z), far = WallOff + WallSide + r;
+            if (age < WallUp || age > WallEnd(z) || at.DistanceSq(z.Pos) > far * far)
+                return false;
+            gap = WallGap(z, at, out u);
+            return Math.Abs(gap) < WallHalf + r && WallStands(z, u, age) && WallOpenAt(z, u);
         }
 
-        /// The segment a wall node stands for: from the node before it (when it's still there) to this one.
-        V2 WallFrom(Zone z)
+        // --- Host -----------------------------------------------------------------------------------------------------------------
+
+        /// Blood Wall was cast (its health is paid by the ability's HealthCost).
+        void CastBloodWall(Player p, bool mastered)
         {
-            Zone prev;
-            if (z.Aim >= 0f && Zones.TryGetValue((int)z.Aim, out prev) && prev.Kind == ZoneKind.BloodWall)
-                return prev.Pos;
-            return z.Pos;
+            var z = AddZone(ZoneKind.BloodWall, p, p.Pos, WallSide, WallUp + WallStand + p.Stats.WallLifeBonus + WallFall);
+            z.Aim = p.Aim;
+            z.ExtraSlow = mastered ? WallMasteredSlow : 0f;
+            Sounds.Add(Sfx.BloodWallRise);  // (the tear and the heave, all in one)
         }
 
-        /// Closest point to `p` on the segment a..b.
-        static V2 ClosestOn(V2 a, V2 b, V2 p)
+        /// Every tick, after the enemies move: one still being torn open goes with its caster; nobody comes through one that stands, and its hands throw
+        /// off whoever gets close.
+        void TickBloodWalls(float dt)
         {
-            V2 ab = b - a;
-            float l2 = ab.LengthSq;
-            if (l2 < 0.0001f)
-                return a;
-            float u = Math.Max(0f, Math.Min(1f, (p - a).Dot(ab) / l2));
-            return a + ab * u;
-        }
-
-        void GatherWall()
-        {
-            wallNodes.Clear();
+            bloodWalls.Clear();
             foreach (var z in Zones.Values)
                 if (z.Kind == ZoneKind.BloodWall)
-                    wallNodes.Add(z);
-        }
-
-        /// Host, after the enemies move: nobody walks through a blood wall (they're pushed back out the side they came
-        /// from), and every WallContactTick those pressed against one bleed for it.
-        void KeepOffBloodWalls(float dt)
-        {
-            GatherWall();
-            if (wallNodes.Count == 0)
-            {
-                wallContactAcc = 0f;
+                    bloodWalls.Add(z);
+            if (bloodWalls.Count == 0)
                 return;
+            foreach (var z in bloodWalls)
+            {
+                float age = WallAge(z), end = WallEnd(z);
+                Player p;
+                if (age < WallTear && Players.TryGetValue(z.Owner, out p) && !p.Downed)
+                {
+                    z.Pos = p.Pos;
+                    z.Aim = p.Aim;
+                }
+                if (age >= end && age - dt < end)
+                    BroadcastSound(Sfx.BloodWallCrash);
             }
-            wallContactAcc += dt;
-            bool tick = wallContactAcc >= WallContactTick;
-            if (tick)
-                wallContactAcc -= WallContactTick;
             foreach (var e in AllFoes())
             {
-                Zone touched = null;
-                foreach (var z in wallNodes)
-                {
-                    float reach = z.Radius + e.Radius;
-                    if (Math.Abs(e.Pos.X - z.Pos.X) > reach + WallSpacing + 2f || Math.Abs(e.Pos.Y - z.Pos.Y) > reach + WallSpacing + 2f)
-                        continue;
-                    V2 c = ClosestOn(WallFrom(z), z.Pos, e.Pos), off = e.Pos - c;
-                    float d = off.Length;
-                    if (d >= reach + 2f)
-                        continue;
-                    touched = touched ?? z;
-                    if (d >= reach)
-                        continue;
-                    V2 n = d > 0.01f ? off / d : (z.Pos - WallFrom(z)).Orthogonal().Normalized();
-                    if (n.IsZero)
-                        n = new V2(1f, 0f);
-                    e.Pos = ClampToArena(c + n * (reach + 0.5f), e.Radius);
-                    e.KnockLeft = V2.Zero;
-                }
-                if (touched == null || !tick)
+                if (!Targetable(e))
                     continue;
-                bool mastered = touched.ExtraSlow > 0f;
-                HurtEnemy(e, WallContactDps * WallContactTick * touched.DmgMult * (mastered ? 2f : 1f), touched.Owner);
-                if (mastered)
-                {
-                    Slow(e, 0.5f, 1f - touched.ExtraSlow);
-                }
+                V2 push = WallKeepsOff(e, 0);
+                if (push.IsZero)
+                    continue;
+                e.Pos = ClampToArena(e.Pos + push, e.Radius);
+                V2 n = push.Normalized();
+                if (e.KnockLeft.Dot(n) < 0f)
+                    e.KnockLeft = V2.Zero;
             }
             if (!PvpOn)
                 return;
-            foreach (var q in Players.Values)  // PvP: another player's wall keeps you off it and bleeds you too (Pvp.cs)
-            {
-                if (q.Downed || q.WarpT > 0f)
-                    continue;
-                var s = StandOf(q);
-                Zone touched = null;
-                V2 push = V2.Zero;
-                foreach (var z in wallNodes)
-                {
-                    if (z.Owner == q.Id)
-                        continue;
-                    float reach = z.Radius + s.Radius;
-                    V2 c = ClosestOn(WallFrom(z), z.Pos, s.Pos), off = s.Pos - c;
-                    float d = off.Length;
-                    if (d >= reach + 2f)
-                        continue;
-                    touched = touched ?? z;
-                    if (d < reach)
-                        push += (d > 0.01f ? off / d : (z.Pos - WallFrom(z)).Orthogonal().Normalized()) * (reach + 0.5f - d);
-                }
-                PvpWallPush(q, push);
-                if (touched == null || !tick)
-                    continue;
-                bool mastered = touched.ExtraSlow > 0f;
-                HurtEnemy(s, WallContactDps * WallContactTick * touched.DmgMult * (mastered ? 2f : 1f), touched.Owner);
-                if (mastered)
-                    Slow(s, 0.5f, 1f - touched.ExtraSlow);
-            }
+            foreach (var q in Players.Values)  // PvP: another player's wall keeps you off it and throws you too (Pvp.cs)
+                if (!q.Downed && q.WarpT <= 0f)
+                    PvpWallPush(q, WallKeepsOff(StandOf(q), q.Id, q));
         }
 
-        /// Host, from the enemy-bullet loop (Combat.cs): an enemy shot reaching a blood wall stops there, red aimed shots too.
+        /// A wall's hand on `e`, and how far it's pushed out of the walls it's in. `self`: that player's own walls are nothing to them.
+        V2 WallKeepsOff(Enemy e, int self, Player stand = null)
+        {
+            if (e.WallGrabAt > 0f && hostClock >= e.WallGrabAt)
+                WallThrows(e, stand);
+            V2 push = V2.Zero;
+            foreach (var z in bloodWalls)
+            {
+                float u, gap;
+                if (self != 0 && z.Owner == self || !WallMeets(z, e.Pos, e.Radius + WallReach, out u, out gap))
+                    continue;
+                float age = WallAge(z), reach = WallHalf + e.Radius, side = gap < 0f ? -1f : 1f;
+                bool rising = age < WallUp + WallSweep + 0.2f && Math.Abs(gap) < 0.6f * e.Radius;
+                if (rising)
+                    side = 1f;  // (it comes up under them: off on the far side)
+                V2 foot = WallAt(z, u), off = e.Pos - foot, way = rising || off.LengthSq < 0.01f ? WallOut(z, u) * side : off.Normalized();
+                if (Math.Abs(gap) < reach || rising)
+                    push += foot + way * (reach + 0.5f) - e.Pos;
+                if (e.WallGrabAt > 0f || hostClock < e.WallFreeAt)
+                    continue;
+                e.WallGrabAt = hostClock + WallGrab;
+                e.WallFreeAt = hostClock + WallGrab + WallEvery;
+                e.WallBy = z.Id;
+                e.WallWay = way;
+                BroadcastFx(FxKind.WallGrab, foot + way * Math.Max(off.Length, reach), new V2(z.Id, e.Id), new Rgba(0.85f, 0.12f, 0.2f), u, 0.7f, Sfx.BloodWallGrab);
+            }
+            return push;
+        }
+
+        /// The hand has them: hurt and thrown off.
+        void WallThrows(Enemy e, Player stand)
+        {
+            e.WallGrabAt = 0f;
+            Zone z;
+            if (!Zones.TryGetValue(e.WallBy, out z) || z.Kind != ZoneKind.BloodWall)
+                return;
+            bool mastered = z.ExtraSlow > 0f;
+            HurtEnemy(e, WallHit * z.DmgMult * (mastered ? 2f : 1f), z.Owner);
+            if (stand != null)
+                KnockPlayer(stand, e.WallWay, WallThrow);
+            else if (e.Hp > 0f && !StaysDown(e))
+                KnockEnemy(e, e.WallWay * WallThrow);
+            if (mastered)
+                Slow(e, WallSlowTime, 1f - z.ExtraSlow);
+        }
+
+        /// From the enemy-bullet loop (Combat.cs): an enemy shot reaching a blood wall stops in it, red aimed shots too.
         bool WallStops(Bullet b)
         {
-            if (wallNodes.Count == 0)
-                return false;
-            foreach (var z in wallNodes)
+            foreach (var z in bloodWalls)
             {
-                float reach = z.Radius + b.Radius;
-                if (Math.Abs(b.Pos.X - z.Pos.X) > reach + WallSpacing || Math.Abs(b.Pos.Y - z.Pos.Y) > reach + WallSpacing)
-                    continue;
-                if (!Zones.ContainsKey(z.Id))
-                    continue;
-                V2 c = ClosestOn(WallFrom(z), z.Pos, b.Pos);
-                if (c.DistanceSq(b.Pos) > reach * reach)
+                float u, gap;
+                if (!WallMeets(z, b.Pos, b.Radius, out u, out gap) || !Zones.ContainsKey(z.Id))
                     continue;
                 V2 back = b.Vel.IsZero ? new V2(0f, -1f) : -b.Vel.Normalized();
                 BroadcastFx(FxKind.WallSplash, b.Pos, b.Pos + back * 20f, new Rgba(0.85f, 0.12f, 0.2f), b.Radius, 0.45f, Sfx.BloodWallSplat);
                 return true;
             }
             return false;
-        }
-
-        // --- Network: the player's Blood Wall fields (SyncPlayer) ---
-
-        void SyncBloodWall(NetSync s, Player p)
-        {
-            s.Bool(ref p.BloodWallOn);  // Blood Wall: the drain ring is drawn from how long it has been up
-            s.Float(ref p.BloodWallClock);
         }
     }
 }

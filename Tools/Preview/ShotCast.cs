@@ -3,6 +3,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 // game: Fire held (or tapped, or the Alt) or an ability cast at CASTAT (0.3 s) at three grunts out of the picture. A frame after another (x-000.gpu, ...), and x.steps.
 // CASTTO=<s> (1.8), CASTEVERY=<frames> (6), CASTHOLD=<s> how long Fire is held (1.2), CASTZOOM (5), CASTAIM=<rad> (0.6: to the right and toward you), CASTWALK=1 (strafing), REDUCED=1.
 // CASTCAM=<px>: the picture's middle that far along the aim (230: on the grunts). An ability that is held (Meteor) is let go of after CASTHOLD.
+// CASTFOE=<EnemyType>: those in place of the grunts.
 // CASTFREE=1: five grunts, and they walk at it (and are pushed, pulled, thrown) as in the game.
 // CASTAROUND=<n>: eight (or n, if more) all round it instead, a Brute among them, walking in. CASTPRESS=<s>: the ability's key again, that long after the cast. CASTWEAPON=<WeaponId>: what an ability's caster holds. CASTKILL=<s>: two of them die, that long after the cast. CASTDOWN=<s>: it goes down.
 // CASTSTAT=1: no pictures; how far its hands go from where they were when it was cast, and how much its chest leans, turns and sinks (the figure's units, degrees).
@@ -28,7 +29,7 @@ static partial class Shot {
     bool walk = Environment.GetEnvironmentVariable("CASTWALK") != null;
     V2 dir = V2.FromAngle(aim), target = home + dir * 230f; var foes = new List<Enemy>(); var spots = new List<V2>();
     bool free = Environment.GetEnvironmentVariable("CASTFREE") != null;
-    foreach (var s in free ? new[] { -40f, 0f, 40f, -75f, 62f } : new[] { -40f, 0f, 40f }) { var at = target + dir.Orthogonal() * s + (free ? dir * (MathX.Fmod(spots.Count * 67f, 190f) - 50f) : V2.Zero); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; if (!free) e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
+    foreach (var s in free ? new[] { -40f, 0f, 40f, -75f, 62f } : new[] { -40f, 0f, 40f }) { var at = target + dir.Orthogonal() * s + (free ? dir * (MathX.Fmod(spots.Count * 67f, 190f) - 50f) : V2.Zero); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), Environment.GetEnvironmentVariable("CASTFOE") ?? "Grunt"), at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; if (!free) e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes.Add(e); spots.Add(at); }
     if (Environment.GetEnvironmentVariable("CASTAROUND") != null) {
       free = true; g.Enemies.Clear(); foes.Clear(); spots.Clear(); var round = new[] { new V2(118f, 26f), new V2(92f, -78f), new V2(-98f, 52f), new V2(186f, -34f), new V2(-122f, -52f), new V2(160f, 92f), new V2(-196f, 8f), new V2(30f, 104f) };
       { var more = new List<V2>(round); int want = (int)num("CASTAROUND", 1f); for (int k = 8; k < want; k++) more.Add(V2.FromAngle(k * 2.4f) * (110f + MathX.Fmod(k * 47f, 220f))); round = more.ToArray(); }

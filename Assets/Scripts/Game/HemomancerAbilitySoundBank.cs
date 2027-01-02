@@ -145,14 +145,17 @@ namespace Arena
                 Delay(Mix(HmSlurp(0.3f, 190f, 80f, 0.35f), HmLubDub(0.6f, 66f), HmSplat(0.35f, 170f), Delay(HmDrops(0.07f, 7, 0.4f), 0.06f)), 0.54f)), 0.2f), 0.6f), 0.1f);
             Set(Sfx.BloodTotemBurst, Finish(Room(Mix(HmThump(52f, 0.8f, 0.3f), HmSplat(0.8f, 105f), HmScale(Crackle(0.14f, 10), 0.3f), Delay(HmSplat(0.35f, 180f), 0.07f), Delay(HmDrops(0.12f, 18, 0.55f), 0.06f)), 0.25f), 0.6f), 0.1f);
 
-            // --- Blood Wall: the wall welling up, clots setting as you walk, shots thocking into it, the flow stopping.
-            Set(Sfx.BloodWallRise, Finish(Mix(Reverse(HmSlurp(0.4f, 70f, 140f, 0.35f)), Delay(HmThump(70f, 0.5f), 0.38f), Delay(HmScale(Crackle(0.3f, 16), 0.15f), 0.4f),
-                Delay(HmSlurp(0.3f, 120f, 90f, 0.2f), 0.4f)), 0.5f), 0.1f);
-            Set(Sfx.BloodWallLay, Takes(3, () => Finish(Mix(Tremolo(Tone(0.18f, Osc.Sine, 190f + (float)rng.NextDouble() * 40f, 90f, 0.4f, noise: 0.3f, lowpass: 0.2f, attack: 0.005f, decay: 1.8f), 40f, 0.5f),
-                HmScale(Crackle(0.12f, 4), 0.12f)), 0.22f)), 0.2f);
+            // --- Blood Wall: claws into the floor and the tear (WallTear), the heave and the surge up (WallUp); shots stopping in it, a hand taking someone
+            // and flinging them off, and the whole of it crashing down.
+            Set(Sfx.BloodWallRise, Finish(Room(Mix(HmAir(0.2f, 400f, 1400f, 0.18f, 0.4f), Delay(Mix(HmScale(Crackle(0.26f, 26), 0.4f), HmThump(95f, 0.4f), HmSplat(0.3f, 150f)), 0.24f),
+                Delay(Reverse(HmSlurp(0.26f, 70f, 150f, 0.3f)), 0.26f),
+                Delay(Mix(HmThump(52f, 0.95f), HmSplat(0.55f, 90f), Tremolo(Tone(0.75f, Osc.Sine, 70f, 210f, 0.4f, noise: 0.55f, lowpass: 0.24f, attack: 0.03f, decay: 1.2f), 19f, 0.35f), Delay(HmDrops(0.3f, 14, 0.35f), 0.12f)), Game.WallUp)), 0.25f), 0.7f), 0.1f);
+            Set(Sfx.BloodWallGrab, Takes(3, () => Finish(Mix(HmSlurp(0.16f, 130f + (float)rng.NextDouble() * 30f, 220f, 0.3f), Delay(Mix(HmSplat(0.4f, 130f), HmThump(80f, 0.55f)), Game.WallGrab),
+                Delay(HmAir(0.22f, 1300f, 350f, 0.25f, 0.5f), Game.WallGrab + 0.05f), Delay(HmDrops(0.08f, 5, 0.2f), Game.WallGrab + 0.06f)), 0.42f)), 0.08f);
             Set(Sfx.BloodWallSplat, Takes(3, () => Finish(Mix(Tone(0.08f, Osc.Sine, 320f, 140f, 0.4f, noise: 0.5f, lowpass: 0.35f, attack: 0.0006f, decay: 2.5f),
                 Delay(HmDrops(0.05f, 2, 0.05f), 0.02f)), 0.3f)), 0.07f);
-            Set(Sfx.BloodWallClose, Finish(Mix(HmSlurp(0.35f, 150f, 70f, 0.4f, 20f), Delay(HmBubbles(0.3f, 3, 0.15f, 220f, 450f), 0.1f)), 0.35f), 0.1f);
+            Set(Sfx.BloodWallCrash, Finish(Room(Mix(Tone(0.3f, Osc.Sine, 190f, 70f, 0.3f, noise: 0.6f, lowpass: 0.2f, attack: 0.1f, decay: 1f), Delay(Mix(HmThump(48f, 0.8f), HmSplat(0.6f, 80f), HmSplat(0.35f, 160f)), 0.24f),
+                Delay(HmDrops(0.4f, 20, 0.5f), 0.3f), Delay(HmBubbles(0.5f, 6, 0.12f, 180f, 400f), 0.5f)), 0.3f), 0.6f), 0.1f);
 
             // --- Clot Crystals: garnets of blood crystallising, a crystal's jerk at a shot, one shattering, melting back in.
             Set(Sfx.ClotCrystalsGrow, Finish(Mix(HmSlurp(0.3f, 90f, 160f, 0.2f), HmScale(Crackle(0.45f, 30), 0.12f),

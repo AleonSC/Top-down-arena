@@ -440,46 +440,6 @@ namespace Arena
             MsThingEnd();
         }
 
-        /// One stretch of the Blood Wall, a to b: three veins plaited one over another into a wall, thorns out of it.
-        void MsBloodWall(Zone z, V2 a, V2 b, V2 n, float k, float grow, float dark, float alpha, float beat)
-        {
-            V2 d = b - a;
-            bool end = d.LengthSq < 1f;
-            if (!MsThingBegin(z.Id, b, end ? 0f : d.Angle, 1f, VeinHigh.Mix(PulsePink, 0.35f * (1f - dark)), 46f, 0, alpha))
-                return;
-            float len = end ? 0f : d.Length, sd = end || n.Dot(V2.FromAngle(d.Angle + MathX.Pi / 2f)) > 0f ? 1f : -1f;
-            if (BmAb("BloodWall"))  // (AbilityStones.cs)
-            {
-                BmBloodWall(z, len, end, sd, k, grow, dark, beat);
-                MsThingEnd();
-                return;
-            }
-            msGloss = 0.8f * (1f - dark);
-            int n0 = end ? 1 : 4;
-            for (int s = 0; s < 3; s++)
-            {
-                Rgba c = (s == 0 ? VeinHigh : s == 1 ? VeinLow : VeinLow.Mix(VeinUnder, 0.35f)).Mix(WallAsh, dark * 0.85f).Mix(PulsePink, 0.6f * beat);
-                Vector3 last = default(Vector3);
-                for (int i = 0; i <= n0; i++)
-                {
-                    float u = end ? 1f : (float)i / n0, q = (k - 1f + u) * BraidStep * 1.4f + s * MathX.Tau / 3f;
-                    Vector3 p = V3(-len * (1f - u), sd * Mathf.Sin(q) * 4.4f, (12f + 7.4f * Mathf.Cos(q)) * grow);
-                    if (i > 0)
-                        MsLimb(last, p, 4.6f * grow, 4.6f * grow, c, 8);
-                    else if (end)
-                        MsBlob(p, Vector3.right, Vector3.up, Vector3.forward, 5f * grow, 5f * grow, 5f * grow, c);
-                    last = p;
-                }
-            }
-            if (Mathf.RoundToInt(k) % 3 == 0)
-            {
-                Rgba th = ThornRed.Mix(MWhite, 0.18f).Mix(WallAsh, dark);
-                float tl = (9f + 6f * SprayHash(z.Id * 0.37f)) * grow, s = (Mathf.RoundToInt(k) / 3) % 2 == 0 ? -sd : sd;
-                MsSpike(V3(0f, s * 5f, 14f), V3(2f, s * (6f + tl), 20f), 2.6f * grow, th, 6); MsSpike(V3(-3f, -s * 2f, 20f), V3(-1f, -s * 4f, 21f + tl * 0.8f), 2.2f * grow, th, 6);
-            }
-            MsThingEnd();
-        }
-
         /// Cave-In's pillar: stacked, broken rock, chipped away as it wears.
         void MsCaveIn(Zone z, float drop)
         {

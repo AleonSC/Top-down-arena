@@ -336,7 +336,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
 | Blood Shell | Tank | 1st, choice 1 | 9 s | - | The burst also erases enemy bullets within 160 px. | Raise a whirling wall of blood round you and allies that swallows bullets. Press again to drop it. |
-| Blood Wall | Tank | 1st, choice 2 | 8 s | - | Enemies against the wall take double and are slowed 40%. | Toggle a wall of blood behind you that blocks bullets and hurts enemies. |
+| Blood Wall | Tank | 1st, choice 2 | 8 s | 10% of max health | Enemies it throws back take double and are slowed 40%. | Raise a wall of blood in front of you that stops bullets and throws back enemies that get close. |
 | Exsanguinate | Tank | 1st, choice 3 | 8 s | 10% of max health | Also slows the enemies it drains by 50% for 2 s. | String up every nearby enemy over your head, wring them out into you, then slam them down round you. |
 | Vein Tithe | Tank | ultimate | 75 s | - | Lasts 20 s and costs 25% less. | Your heart binds every enemy on screen at the cost of your health. Press again to crush it: they all burst. |
 | Bloodbath | Tank | ultimate | 75 s | - | The pool spreads to 220 px and gives back 35% of the bleed. | Flood the floor with blood that slows and bleeds enemies and heals you. |

@@ -364,7 +364,7 @@ namespace Arena
                     DrawFlood(z, t);  // FloodLook.cs (its own time ring when Visual effects are off)
                     return;
                 case ZoneKind.BloodWall:
-                    DrawBloodWallNode(z, t);  // BloodWallLook.cs
+                    DrawBloodWall(z, t);  // BloodWallLook.cs
                     return;  // no timer ring: it's a wall
                 case ZoneKind.Ballista:
                     DrawBallista(z, t);  // BallistaLook.cs (its own gauges: no timer ring)
