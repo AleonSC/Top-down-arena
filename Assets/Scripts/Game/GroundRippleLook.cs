@@ -32,7 +32,7 @@ namespace Arena
         static readonly FxKind[] GrKinds =
         {
             FxKind.BlastCut, FxKind.BlastTide, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.Excalibur, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
-            FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TessenStep, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
+            FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.ShellPop, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TessenStep, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
         };
 
         /// On the floor, under everyone (DrawArenaContents).
@@ -147,6 +147,9 @@ namespace Arena
                 case FxKind.BumbleBurst:   // Bumble Remote: Swarm Burst
                 case FxKind.BoneSlam:      // Bone Guard: the Bone Colossus
                     return true;
+                case FxKind.ShellPop:      // Blood Shell: the burst
+                    reach = 190f;
+                    return fx.Pos2.Y == 1f;
                 case FxKind.StoneSlam:     // Stonespear (Pos2.X below 1: its wind-up)
                     return fx.Pos2.X >= 1f;
                 case FxKind.TitanSlam:     // Golem Staff: the Golem's slams and Rally; the Titan's and the Stone Colossus's, and it standing up

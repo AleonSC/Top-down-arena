@@ -53,6 +53,7 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - A disc on the floor or facing the camera (`Circle`, `GlowDisc`, `EfPuff`, a shot's shadow, halo, ball and core) goes up as one square; its rim and its shading are worked out
      for each pixel. It was 24 to 72 corners. A light's fan is one triangle a ray, all its bands worked out by the pixel, so a busy frame keeps them all.
    - Each corner's place in its disc and how that fades share the stream the arena's pictures use, marked by 8 more in `look.w` (`PvDiscLook`).
+   - A ring over a disc of one colour goes up as two discs (the Colossus's orbs, `DrawColOrbRing`): 12 corners, not 72.
    - A boss shot's spinning spikes are kept as they were drawn for that size, colour and turn (`PvStamp`, to 3 degrees) and put back where the next one is.
    - Where a hole in the floor cuts them, or without the card, they are triangles as ever (`PvRounds`). A new kind of round shape: `PvDisc` where it would draw its fan.
 

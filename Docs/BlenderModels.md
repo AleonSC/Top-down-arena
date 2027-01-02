@@ -210,14 +210,24 @@ The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`:
 
 `Tools/Blender/Models/<Name>.blend` (Jan 2, the owner's ask): every model above, to open and look at in Blender. `Model.save` writes it (`blend_file.py`) whenever
 a script writes that model into `Assets/Resources/Models`, so the two are always from the same build: commit both. CI runs `python3 Tools/Blender/blend_file.py`, which
-fails when a model has none or has one from another build (each holds the checksum of its game file). Building again never changes a model whose script didn't change.
+fails when one has none or has one from another build (each holds the checksum of its game file). Building again never changes a model whose script didn't change.
 
 - **The script is the original.** Building again replaces the .blend: bring what the owner changed in one by hand into the script first, then build.
 - **In the file:** the finest level, an object a group, its colours as the script gives them (`Colour`, without the baked shading), `bend` the weight of what bends. What stands
   together is in its place; the parts a pose places (arms, feet, a weapon's pieces) are set out beside it. Its `Read me` text says so too.
 - **Colours read from the game's code** (`look` in `ability_kit.py`): one that a rework takes out of the code goes into its `_GONE` table, or the model can't be built again.
-- None for a try-out in another folder or with `QUICK=1`; `BLENDS=<folder>` puts them in that folder. The bosses' moves have none kept (`BLEND=<file>` saves one), nor have
-  the arenas (`ArenaKit/`). The Warden's men are the other way round: their `.blend` in `Tools/Blender/` is the original (Docs/Models3D.md, "Made in Blender").
+- None for a try-out in another folder or with `QUICK=1`; `BLENDS=<folder>` puts them in that folder. The Warden's men are the other way round: their `.blend` in `Tools/Blender/` is the original (Docs/Models3D.md, "Made in Blender").
+
+**The bosses' moves:** `Models/<Boss>Moves.blend` (`blend_moves.py`): the boss itself, every clip on one timeline with a marker at each. A moves script only animates handles and cloth;
+the game poses the body from them, so the clips are played through the game's own drawing (`Tools/Preview/record.sh`, `ShotRecord.cs`, through the `BmPlaced` hook; needs mono) and each part
+is keyed where it was drawn, 30 a second. What bends (coats, robes, flesh, flames) has shape keys, within about 0.1 of a unit on average. The kit's own sparks and arcs aren't in it.
+
+- `build.sh` saves it again by itself after a boss's moves **or** its model; only that: `Tools/Blender/build.sh bossblends [Warden ...]` (all ten: 2 minutes). Posing code changed (`<Boss>Moves.cs`)?
+  Run it too: the check knows only the moves file and the models (`BOSSES` in `blend_file.py`).
+- `BLEND=<file>` on a moves script still saves its handles, to work on a clip.
+
+**The arenas:** `Arenas/<Name>.blend` (`shelf` in `ArenaKit/bake.py`): every piece of the kit once, as modelled, in rows, a collection each; what's painted rather than modelled (`horizon.py`, water) is
+a picture on a board. Saved after a bake; `BLENDONLY=1 Tools/Blender/build.sh <arena>` saves only that, baking nothing (10 s).
 
 ## The Warden's moves
 

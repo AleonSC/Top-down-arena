@@ -13,12 +13,20 @@ namespace Arena
         readonly Queue<string> foeWait = new Queue<string>();
         float foeLookAt = -99f;
 
-        /// The models a boss's fight also needs, beside the one of its own name.
+        /// The files a boss's fight also needs, beside the model of its own name: other models, and its moves (BossMoves.cs).
         static readonly Dictionary<EnemyType, string> FoeWith = new Dictionary<EnemyType, string>
         {
-            [EnemyType.HiveQueen] = "HiveDrone HiveBomber HiveEgg",
-            [EnemyType.ReaperOfDusk] = "ReaperOfDawn DualReaper",
-            [EnemyType.ReaperOfDawn] = "ReaperOfDusk DualReaper",
+            [EnemyType.HiveQueen] = "QueenMoves HiveDrone HiveBomber HiveEgg",
+            [EnemyType.ReaperOfDusk] = "ReaperMoves ReaperOfDawn DualReaper",
+            [EnemyType.ReaperOfDawn] = "ReaperMoves ReaperOfDusk DualReaper",
+            [EnemyType.Warden] = "WardenMoves",
+            [EnemyType.Colossus] = "ColossusMoves",
+            [EnemyType.Lich] = "LichMoves",
+            [EnemyType.StormHerald] = "HeraldMoves",
+            [EnemyType.Singularity] = "SingularityMoves",
+            [EnemyType.Devourer] = "DevourerMoves",
+            [EnemyType.Duelist] = "DuelistMoves",
+            [EnemyType.Eclipse] = "EclipseMoves",
         };
 
         /// Once a frame in the 3D view: starts one model at most, so handing the files over never adds up to a hitch of its own.
@@ -40,8 +48,13 @@ namespace Arena
                                 foeWait.Enqueue(name);
                     }
             }
-            if (foeWait.Count > 0)
-                BmModel.Ready(foeWait.Dequeue());
+            if (foeWait.Count == 0)
+                return;
+            string next = foeWait.Dequeue();
+            if (next.EndsWith("Moves"))
+                BossClips.Ready(next);
+            else
+                BmModel.Ready(next);
         }
     }
 }
