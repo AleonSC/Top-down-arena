@@ -63,7 +63,12 @@ namespace Arena {
             }
         }
     }
-    public static class LightMocks { public static V2 XY(Vector3 v) => new V2(v.x, v.y); }  // (the stage looks along x: its right is down the screen)
+    public static class LightMocks
+    {
+        public static float Turn;  // which way "ahead" is on the screen (rad; 0: right, as most mockups are played; under 0: up the screen)
+        public static Vector3 Spin(Vector3 v, float g) { if (g == 0f) return v; float c = Mathf.Cos(g), s = Mathf.Sin(g); return new Vector3(v.x * c - v.y * s, v.x * s + v.y * c, v.z); }
+        public static V2 XY(Vector3 v) { v = Spin(v, Turn); return new V2(v.x, v.y); }  // (the stage looks along x: its right is down the screen)
+    }
   public partial class ArenaApp {
         public static LightMock LkNow;
  public static float LkT, LkReal;
@@ -72,7 +77,7 @@ namespace Arena {
         public static readonly List<KeyValuePair<V2, float>> LkBarsOf = new List<KeyValuePair<V2, float>>();
         static Rgba LkGold = new Rgba(1f, 0.8f, 0.38f), LkWarm = new Rgba(1f, 0.93f, 0.68f), LkWhite = new Rgba(1f, 0.99f, 0.94f), LkDeep = new Rgba(0.95f, 0.62f, 0.18f), LkGreen = new Rgba(0.55f, 0.98f, 0.62f), LkDust = new Rgba(0.62f, 0.58f, 0.52f), LkRed = new Rgba(1f, 0.42f, 0.28f);
         static bool LkLift(Enemy e, out float z) => LkLifts.TryGetValue(e.Id, out z);
-        static Vector3 LkAt(Vector3 px) => new Vector3(LkHome.X + px.x, LkHome.Y + px.y, Mathf.Max(0.5f, px.z));
+        static Vector3 LkAt(Vector3 px) { px = LightMocks.Spin(px, LightMocks.Turn); return new Vector3(LkHome.X + px.x, LkHome.Y + px.y, Mathf.Max(0.5f, px.z)); }
         static V2 Lk2(Vector3 w) => new V2(w.x, w.y);
         static float LkAge(float t) => LkT < t ? -1f : LkReal - LkNow.Real(t);
         /// Under everyone: the cracks of light where the floor was struck, and what a move lays on it.

@@ -38,7 +38,8 @@ namespace Arena
         internal static Vector3 BzHand(KtClip c, float t, int s, Vector3 from) { var v = BzKeys(c, t); int k = s > 0 ? 0 : 6; return KtAt(v, new V2(from.x, from.y), 0f, 18f / 18f * MsHeroU, new Vector3(v[k], v[k + 1], v[k + 2])); }
         internal static Vector3 BzWay(KtClip c, float t, int s) { var v = BzKeys(c, t); int k = s > 0 ? 3 : 24; return KtTurn(v, KtWay(v[k], v[k + 1])); }
         static Vector3 BzLat(float t) => KtTurn(BzKeys(BzBody, t), new Vector3(0f, 1f, 0f));
-        static Vector3 BzW(Vector3 p) => new Vector3(LkHome.X + p.x, LkHome.Y + p.y, p.z);
+        static Vector3 BzW(Vector3 p) { p = LightMocks.Spin(p, LightMocks.Turn); return new Vector3(LkHome.X + p.x, LkHome.Y + p.y, p.z); }
+        static Vector3 BzIn(Vector3 w) => LightMocks.Spin(new Vector3(w.x - LkHome.X, w.y - LkHome.Y, w.z), -LightMocks.Turn);  // (back again)
         static Vector3 BzUpOf(Vector3 w) => new Vector3(w.x, w.y, Mathf.Max(0.6f, w.z));
 
         // ---- Wet solids ----
@@ -319,7 +320,7 @@ namespace Arena
             float a = LkT - t; if (a < 0f || a > 0.52f) return; float u = a / 0.52f, hi = h * Mathf.Sin(MathX.Pi * Mathf.Pow(u, 0.55f)), rr = r * (0.45f + 0.75f * KnUp(u)); if (glow) { BzPuff(c + new Vector3(0f, 0f, hi * 0.4f), r, BzGlowC.WithAlpha(0.25f * (1f - u))); return; } int N = r > 40f ? 18 : 12, sd = (int)(t * 311f) + (int)(c.y * 3f);
             Vector3 o = BzW(c); EfBegin(Lk2(o), 6f); const int per = 4; int n = N * per; Func<int, float> top = i => { int s = (i / per) % N; float f = (i % per) / (float)per, j = 0.55f + 0.45f * BzRand(sd + s), j2 = 0.55f + 0.45f * BzRand(sd + (s + 1) % N); return Mathf.Lerp(j, j2, f) * (0.42f + 0.3f * Mathf.Abs(2f * f - 1f)); }; Func<int, float, Vector3> at = (i, v) => { float g = MathX.Tau * i / n, z = hi * top(i) * v; return o + new Vector3(Mathf.Cos(g) * (rr + 0.34f * z * v), Mathf.Sin(g) * (rr + 0.34f * z * v), z); };
             for (int i = 0; i < n; i++) { float g = MathX.Tau * (i + 0.5f) / n; Vector3 d = new Vector3(Mathf.Cos(g), Mathf.Sin(g), 0.25f).normalized; bool inner = Vector3.Dot(d, pvFwd) > 0f; if (inner) d = d * -1f; EfSliceAt(Lk2(o + d * (inner ? -rr : rr))); Color lo = BzInk((d + new Vector3(0f, 0f, 0.5f)).normalized, BzDeep, BzMid.Mix(BzDeep, inner ? 0.6f : 0.3f), 1f), up = BzInk((d + new Vector3(0f, 0f, 0.2f)).normalized, BzDeep, BzMid.Mix(BzHot, 0.35f), 1f); EfQuadCam(EfCam(at(i, 0f)), EfCam(at(i + 1, 0f)), EfCam(at(i + 1, 1f)), EfCam(at(i, 1f)), lo, lo, up, up); }
-            for (int s = 0; s < N; s++) { int i = s * per; Vector3 f = at(i, 1f) - new Vector3(LkHome.X, LkHome.Y, 0f); float g = MathX.Tau * s / N, j = BzRand(sd + s), l = hi * (0.35f + 0.55f * j); Vector3 d = new Vector3(Mathf.Cos(g) * 0.5f, Mathf.Sin(g) * 0.5f, 1f); float w = 2.2f + 0.05f * r; BzTube(v => f - d * 3f + d * (l * v), v => w * (1f - 0.72f * v), 5, 6, BzDeep, BzMid); BzBall(f + d * (l + 3f), w * (0.42f + 0.5f * j), BzMid); }
+            for (int s = 0; s < N; s++) { int i = s * per; Vector3 f = BzIn(at(i, 1f)); float g = MathX.Tau * s / N, j = BzRand(sd + s), l = hi * (0.35f + 0.55f * j); Vector3 d = LightMocks.Spin(new Vector3(Mathf.Cos(g) * 0.5f, Mathf.Sin(g) * 0.5f, 1f), -LightMocks.Turn); float w = 2.2f + 0.05f * r; BzTube(v => f - d * 3f + d * (l * v), v => w * (1f - 0.72f * v), 5, 6, BzDeep, BzMid); BzBall(f + d * (l + 3f), w * (0.42f + 0.5f * j), BzMid); }
             EfEnd();
         }
 
