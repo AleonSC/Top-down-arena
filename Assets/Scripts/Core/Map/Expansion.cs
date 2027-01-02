@@ -61,6 +61,7 @@ namespace Arena
         public byte Tier;       // a mystery room's tier + 1 (a MysteryTier; 0: none): its cells take that tier's content sets (CellSets.cs)
         public byte Sets;       // a placed piece's modifiers that pick its cells' content sets (CellSets.RoomCombat, RoomLoot; PieceMods.cs)
         public bool On;         // a guarded room (Expansion.Guarded) whose guards are beaten: a buff room gives its buff and its downside (BuffRooms.cs)
+        public byte Roll;       // this run's roll of what its cells hold (Game.RollRooms, CellLayouts.Plans): kept with the room, so a kept or a saved one stays the same; 0: rolled from its place (an old save)
         public byte Guards;     // how many of its guards are still to beat (0: none standing yet, or it's on); not saved (Game.SetGuards)
         public byte Piece;        // a drawn outline's piece (Expansion.PieceBase + n; an old save's 1 or 2: a retired bent hallway's leg): it opens full width onto its Parent (Expansion.Outline)
         public int X1 => X + W;
@@ -112,6 +113,10 @@ namespace Arena
 
         /// The floors a rule room can carry (paths whose ground and hazards read well as a room).
         public static readonly PathId[] Floors = { PathId.SwarmFields, PathId.SniperRidge, PathId.EliteGauntlet, PathId.BurningGrounds, PathId.Sanctuary, PathId.FrozenLake, PathId.BloodMoon };
+
+        /// A new room's own roll (`ExpansionRoom.Roll`), 1-255, never 0: from the run's seed, where it stands and how many rooms came before it.
+        public static byte RollFor(int seed, ExpansionRoom head, int before)
+            => (byte)(1 + new DetRandom(unchecked(seed * 769 ^ head.X * 5 ^ head.Y * 1187 ^ before * 92821)).Int(255));
 
         /// A Floor token for this wave: a floor not on the map or in the tokens held yet when one is left (else any), seeded so every machine agrees.
         public static RoomToken FloorToken(int seed, int wave, IList<ExpansionRoom> built, IList<RoomToken> held)

@@ -290,6 +290,7 @@ namespace Arena
             if (kind == NodeKind.Relic)
                 nd.Rule = (byte)((int)Relics.NextOfFaction(cycle % BossCycle.Length, Nodes) + 1);
             Expanded.Add(r.Value);
+            RollRooms(Expanded, Expanded.Count - 1);
             Nodes.Add(nd);
             DoLog("a " + (kind == NodeKind.Relic ? "relic (" + Relics.Name((RelicId)(nd.Rule - 1)) + ")" : "health shrine") + " node room waits at " + r.Value.X + "," + r.Value.Y);
             return true;
@@ -341,6 +342,7 @@ namespace Arena
                 DoLog("no surprise room: " + why);
                 return;
             }
+            RollRooms(pick.Value.Rooms);
             Expanded.AddRange(pick.Value.Rooms);
             expWorld = null;  // (no LayoutAge reset: the map's walls stay put; RaiseRoomsNow resets it if the world first goes up)
             RaiseRoomsNow();
@@ -854,6 +856,7 @@ namespace Arena
                 w.Write(r.Sets);
                 w.Write(r.On);
                 w.Write(r.Guards);
+                w.Write(r.Roll);
             }
         }
 
@@ -880,6 +883,7 @@ namespace Arena
                 room.Sets = r.ReadByte();
                 room.On = r.ReadBoolean();
                 room.Guards = r.ReadByte();
+                room.Roll = r.ReadByte();
                 list.Add(room);
             }
             return list;

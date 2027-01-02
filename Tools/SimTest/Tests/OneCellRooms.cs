@@ -61,6 +61,59 @@ static partial class Program
         Check(RoomCards.All.All(d => d.Shape == (d.Card == PieceCard.MiniBossRoom ? PieceShape.Domino : PieceShape.Mono)), "every room card is one cell, the Mini-boss Room two");
     }
 
+    static readonly string[] DoorRooms = { "Crossfire", "Lighthouse", "Moat", "Crusher", "Checkerboard", "Barracks", "Strongroom", "Mortar Nest" };
+
+    /// The eight rooms of step 2 (owner Jan 2): in the game, sound, each chest reachable from every door, and nothing moving in a vendor's.
+    static void OneCellNewRoomsTest()
+    {
+        ShippedSlate(() =>
+        {
+            var wrong = new List<string>();
+            foreach (var name in DoorRooms)
+            {
+                var d = RoomDesigns.All.Find(r => r.Name == name);
+                int li = d == null ? -1 : CellLayouts.IndexOf(d.Slots[0][0].Cell);
+                if (d == null || li < 0 || !d.Live || d.Node || d.Shape != PieceShape.Mono || !RoomDesigns.Usable(d)) { wrong.Add(name + " isn't a live one-cell room"); continue; }
+                var l = CellLayouts.All[li];
+                var problems = CellLayoutEdits.Problems(l);
+                if (problems.Count > 0) wrong.Add(name + ": " + problems[0]);
+                if (l.Chests.Length == 0 || l.Spawns.Sum(s => s.Count) < 10) wrong.Add(name + " has no chest or hardly an enemy");
+                // A walk over the floor (walls and open voids stop it; a low wall is vaulted, a moving floor or wall lets you by in time).
+                Func<int, int, bool> free = (x, y) => x >= 20 && y >= 20 && x <= 580 && y <= 580
+                    && !l.Walls.Any(w => x > w[0] - 15 && x < w[0] + w[2] + 15 && y > w[1] - 15 && y < w[1] + w[3] + 15)
+                    && (!l.Pits.Any(p => CellLayouts.InPit(p, x, y, 0)) || l.Floors.Any(f => x >= f[1] - (f[10] == 1 ? Math.Abs(f[11]) : 0) && x <= f[1] + f[3] + (f[10] == 1 ? Math.Abs(f[11]) : 0)
+                        && y >= f[2] - (f[10] == 2 ? Math.Abs(f[11]) : 0) && y <= f[2] + f[4] + (f[10] == 2 ? Math.Abs(f[11]) : 0)));
+                var seen = new HashSet<int> { 300 * 1000 + 20 };
+                var todo = new Queue<int>(seen);
+                while (todo.Count > 0)
+                {
+                    int q = todo.Dequeue(), x = q / 1000, y = q % 1000;
+                    foreach (var s in new[] { new[] { 5, 0 }, new[] { -5, 0 }, new[] { 0, 5 }, new[] { 0, -5 } })
+                        if (free(x + s[0], y + s[1]) && seen.Add((x + s[0]) * 1000 + y + s[1])) todo.Enqueue((x + s[0]) * 1000 + y + s[1]);
+                }
+                foreach (var at in new[] { new[] { 300, 580 }, new[] { 20, 300 }, new[] { 580, 300 } }.Concat(l.Chests.Select(c => new[] { c[1], c[2] })))
+                    if (!seen.Contains(at[0] * 1000 + at[1])) wrong.Add(name + ": no way to " + at[0] + "," + at[1]);
+            }
+            Check(wrong.Count == 0, "the eight rooms are live and sound, every door and chest reachable (" + string.Join("; ", wrong) + ")");
+
+            var rolled = new HashSet<string>(); var vendor = new HashSet<string>();
+            for (int x = -12; x < 12; x++)
+                for (int y = -12; y < 12; y++)
+                {
+                    var at = new List<int[]> { new[] { x, y } };
+                    rolled.Add(RoomDesigns.RollRoom(at, out _, out _, out _, out _).Name);
+                    vendor.Add(RoomDesigns.RollRoom(at, out _, out _, out _, out _, calm: true).Name);
+                }
+            Check(DoorRooms.All(rolled.Contains), "every one of them comes up (" + rolled.Count + " rooms in the roll)");
+            Check(!vendor.Contains("Moat") && !vendor.Contains("Crusher") && vendor.Count == rolled.Count - 2, "a vendor's room never has moving walls or floors");
+            var shop = new List<ExpansionRoom>();
+            for (int x = -12; x < 12; x += 2)  // (apart, so each is a room of its own)
+                shop.Add(new ExpansionRoom { X = Expansion.GridX0 + x * Expansion.GridCell, Y = Expansion.GridY0 - 4 * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell, Kind = RoomKind.Shop });
+            var plans = CellLayouts.Plans(shop);
+            Check(plans.Count == shop.Count && plans.Values.All(p => CellLayouts.All[p.Layout].Shifters.Length == 0 && CellLayouts.All[p.Layout].Floors.Length == 0), "nor do the shops the map builds (" + plans.Count + ")");
+        });
+    }
+
     static void OneCellDoorsTest(float dt)
     {
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -119,6 +172,30 @@ static partial class Program
                         wrong.Add("seed " + seed + (red ? " red" : "") + ": " + made.Count + " rooms, " + asleep + " asleep, " + elites + " elites, " + chests() + " chests, " + relics + " relic");
                 }
             Check(wrong.Count == 0, "a door opens onto one room with guards and a chest, a red one with two elites and a relic chest (" + string.Join("; ", wrong.Take(6)) + ")");
+        });
+        ShippedSlate(() =>  // (owner Jan 2: one spot held the same room in every run)
+        {
+            var held = new HashSet<string>(); int moved = 0, apart = 0;
+            for (int seed = 1; seed <= 24; seed++)
+            {
+                var made = open(seed * 7919, false);
+                if (made.Count != 1 || made[0].Roll == 0) { apart++; continue; }
+                Func<ExpansionRoom, string> name = r => { var l = CellLayouts.Plans(new[] { r }).Values.First(); return CellLayouts.All[l.Layout].Name + " " + l.Rot + l.Mirror + l.Odds; };
+                var far = made[0]; far.X += 3 * Expansion.GridCell; far.Y -= 5 * Expansion.GridCell;
+                if (name(far) != name(made[0])) moved++;
+                var spot = made[0]; spot.X = Expansion.GridX0; spot.Y = Expansion.GridY0 - Expansion.GridCell;  // (every run's room on one spot)
+                held.Add(CellLayouts.All[CellLayouts.Plans(new[] { spot }).Values.First().Layout].Name);
+            }
+            Check(apart == 0 && held.Count >= 6, "one spot of the map holds another room in another run (" + held.Count + " kinds in 24 runs, " + apart + " without a roll)");
+            Check(moved == 0, "and a room moved to the next map stays as it was");
+            var all = new HashSet<string>();
+            for (int k = 1; k < 256; k++)
+                all.Add(RoomDesigns.RollRoom(new List<int[]> { new[] { 0, -1 } }, out _, out _, out _, out _, roll: (byte)k).Name);
+            Check(DoorRooms.All(all.Contains), "each of the eight rooms is in the runs' rolls (" + all.Count + ")");
+            var one = open(77, false)[0];
+            var save = new RunSave { HasExpansion = true }; save.Seats.Add(new SeatSave()); save.Rooms.Add(one);
+            var back = RunSave.Parse(save.ToText()).Rooms[0];
+            Check(back.Roll == one.Roll && one.Roll > 0, "a saved run keeps its rooms' rolls");
         });
         BareSlate(() =>  // (a room drawn with no chest)
         {

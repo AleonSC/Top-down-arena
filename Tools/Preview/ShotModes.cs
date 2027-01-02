@@ -973,7 +973,12 @@ static partial class Shot {
     }
     else if (mode == "drafts")  // a contact sheet of cell drafts (DRAFTS=<a Docs/CellDrafts file>; Tools/CellEdits/sheet.sh)
     {
-      var cells = CellGen.ParseDrafts(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("DRAFTS")));
+      string draftText = System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("DRAFTS"));
+      int draftsFrom = CellLayouts.All.Length;
+      var cells = draftText.Contains("\nroom\t") ? new System.Collections.Generic.List<CellLayout>() : CellGen.ParseDrafts(draftText);
+      if (draftText.Contains("\nroom\t")) { CellLayoutEdits.Parse(draftText); for (int di = draftsFrom; di < CellLayouts.All.Length; di++) cells.Add(CellLayouts.All[di]); }  // (or cells as the Cell Editor saves them, with every tool's things: ROOMDRAFTS' file)
+      string draftOnly = Environment.GetEnvironmentVariable("DRAFTONLY");  // DRAFTONLY=<name>: just that one, filling the sheet
+      if (draftOnly != null) cells = cells.FindAll(c => c.Name == draftOnly);
       Event.current.type = EventType.Repaint; set("glMaterial", new Material(null));
       Ui.Fill(new Rect(0f, 0f, Screen.width, Screen.height), CrtStyle.Bg);
       typeof(ArenaApp).GetMethod("DrawCedSheet", f2).Invoke(app, new object[] { new Rect(16f, 12f, Screen.width - 32f, Screen.height - 24f), cells });

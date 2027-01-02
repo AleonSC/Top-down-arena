@@ -667,6 +667,57 @@ namespace Arena
                 Walls = new[] { W(75, 75, 125, 25), W(75, 100, 25, 100), W(400, 75, 125, 25), W(500, 100, 25, 100), W(75, 500, 125, 25), W(75, 400, 25, 100), W(400, 500, 125, 25), W(500, 400, 25, 100), W(200, 200, 50, 50), W(350, 200, 50, 50), W(200, 350, 50, 50), W(350, 350, 50, 50) },
                 Made = true,
                 Node = new[] { 300, 300 } },
+            new CellLayout { Name = "Crossfire A",
+                Walls = new[] { W(125, 125, 75, 75), W(125, 400, 75, 75), W(400, 125, 75, 75), W(400, 400, 75, 75) },
+                SetTraps = new[] { Turret(212, 162), Turret(388, 162), Turret(212, 438), Turret(388, 438) },
+                Spawns = new[] { SRole(FactionRole.Gunner, 75, 75, 1), SRole(FactionRole.Gunner, 525, 525, 1), SRole(FactionRole.Shield, 525, 75, 1), SRole(FactionRole.Shield, 75, 525, 1), SBasic(90, 300, 4), SBasic(510, 300, 4) },
+                Chests = new[] { Ch(ChestKind.Upgrade, 300, 300) },
+                Made = true,
+                LowWalls = new[] { W(225, 200, 50, 25), W(325, 200, 50, 25), W(225, 375, 50, 25), W(325, 375, 50, 25) } },
+            new CellLayout { Name = "Lighthouse",
+                Walls = new[] { W(75, 75, 50, 50), W(75, 475, 50, 50), W(475, 75, 50, 50), W(475, 475, 50, 50) },
+                SetTraps = new[] { Laser(100, 300, 500, 300, 0, 2, 1), Slow(200, 200, 200, 200) },
+                Spawns = new[] { SRole(FactionRole.Lunger, 150, 60, 1), SRole(FactionRole.Lunger, 450, 540, 1), SRole(FactionRole.Charger, 540, 150, 1), SRole(FactionRole.Charger, 60, 450, 1), SBasic(60, 180, 3), SBasic(540, 420, 3) },
+                Chests = new[] { Ch(ChestKind.Generic, 300, 300), Ch(ChestKind.Vector, 550, 50) },
+                Made = true },
+            new CellLayout { Name = "Moat",
+                Walls = new int[0][],
+                Pits = new[] { W(125, 125, 350, 75), W(125, 400, 350, 75), W(125, 200, 75, 200), W(400, 200, 75, 200) },
+                Spawns = new[] { SRole(FactionRole.Lobber, 225, 300, 1), SRole(FactionRole.Lobber, 375, 300, 1), SRole(FactionRole.Shield, 75, 75, 1), SRole(FactionRole.Shield, 525, 525, 1), SBasic(525, 75, 4), SBasic(75, 525, 4) },
+                Chests = new[] { Ch(ChestKind.Upgrade, 300, 300) },
+                Made = true,
+                Floors = new[] { Floor(0, 125, 262, 75, 75, 0, 1600, 700, 0, 0, 2, 60, 0), Floor(0, 400, 262, 75, 75, 0, 1600, 700, 0, 1150, 2, 60, 0), Floor(2, 262, 125, 75, 75, 0, 1000, 1000, 0, 0, 0, 0, 0), Floor(2, 262, 400, 75, 75, 0, 1000, 1000, 0, 0, 0, 0, 0) } },
+            new CellLayout { Name = "Crusher",
+                Walls = new[] { W(150, 125, 300, 25), W(150, 450, 300, 25) },
+                Spawns = new[] { SRole(FactionRole.Brute, 90, 300, 1), SRole(FactionRole.Brute, 510, 300, 1), SBasic(75, 75, 3), SBasic(525, 75, 3), SBasic(75, 525, 3), SBasic(525, 525, 3) },
+                Chests = new[] { Ch(ChestKind.Buildable, 300, 300) },
+                Made = true,
+                Shifters = new[] { Shift(200, 225, 50, 150, 0, 350, 1300, 1, 0, 2, 75, 0), Shift(350, 225, 50, 150, 0, 350, 1300, 1, 825, 2, -75, 0) } },
+            new CellLayout { Name = "Checkerboard",
+                Walls = new int[0][],
+                SetTraps = new[] { Spike(100, 100, 100, 100, 0), Spike(100, 200, 100, 100, 1), Spike(100, 300, 100, 100, 0), Spike(100, 400, 100, 100, 1), Spike(200, 100, 100, 100, 1), Spike(200, 200, 100, 100, 0), Spike(200, 300, 100, 100, 1), Spike(200, 400, 100, 100, 0), Spike(300, 100, 100, 100, 0), Spike(300, 200, 100, 100, 1), Spike(300, 300, 100, 100, 0), Spike(300, 400, 100, 100, 1), Spike(400, 100, 100, 100, 1), Spike(400, 200, 100, 100, 0), Spike(400, 300, 100, 100, 1), Spike(400, 400, 100, 100, 0) },
+                Spawns = new[] { SRole(FactionRole.Charger, 60, 60, 1), SRole(FactionRole.Charger, 540, 540, 1), SRole(FactionRole.Lunger, 540, 60, 1), SRole(FactionRole.Lunger, 60, 540, 1), SBasic(60, 300, 4), SBasic(540, 300, 4) },
+                Chests = new[] { Ch(ChestKind.Gadget, 300, 300) },
+                Made = true },
+            new CellLayout { Name = "Barracks A",
+                Walls = new[] { W(175, 0, 25, 125), W(175, 475, 25, 125), W(400, 0, 25, 125), W(400, 475, 25, 125) },
+                Spawns = new[] { SBasic(90, 75, 7), SBasic(510, 75, 7), SBasic(90, 525, 7), SBasic(510, 525, 7), SRole(FactionRole.Guard, 240, 300, 1), SRole(FactionRole.Guard, 360, 300, 1) },
+                Chests = new[] { Ch(ChestKind.Vector, 60, 60), Ch(ChestKind.Generic, 540, 540) },
+                Made = true,
+                LowWalls = new[] { W(25, 150, 125, 25), W(25, 425, 125, 25), W(450, 150, 125, 25), W(450, 425, 125, 25) } },
+            new CellLayout { Name = "Strongroom",
+                Walls = new[] { W(150, 200, 300, 25), W(150, 225, 25, 175), W(425, 225, 25, 175), W(175, 375, 75, 25), W(350, 375, 75, 25) },
+                SetTraps = new[] { Laser(250, 387, 350, 387, 0), Turret(137, 300), Turret(463, 300) },
+                Spawns = new[] { SRole(FactionRole.Guard, 240, 460, 1), SRole(FactionRole.Guard, 360, 460, 1), SRole(FactionRole.Brute, 300, 120, 1), SBasic(75, 300, 4), SBasic(525, 300, 4) },
+                Chests = new[] { Ch(ChestKind.Upgrade, 240, 290), Ch(ChestKind.Vector, 360, 290) },
+                Made = true },
+            new CellLayout { Name = "Mortar Nest",
+                Walls = new[] { W(150, 150, 50, 50), W(150, 400, 50, 50), W(400, 150, 50, 50), W(400, 400, 50, 50) },
+                SetTraps = new[] { Slow(200, 200, 200, 200), Slow(250, 100, 100, 100), Slow(250, 400, 100, 100), Slow(100, 250, 100, 100), Slow(400, 250, 100, 100) },
+                Spawns = new[] { SRole(FactionRole.Lobber, 120, 120, 1), SRole(FactionRole.Lobber, 480, 120, 1), SRole(FactionRole.Lobber, 120, 480, 1), SRole(FactionRole.Lobber, 480, 480, 1), SBasic(300, 300, 6) },
+                Chests = new[] { Ch(ChestKind.Generic, 50, 50), Ch(ChestKind.Vector, 550, 550) },
+                Made = true,
+                LowWalls = new[] { W(50, 175, 100, 25), W(50, 400, 100, 25), W(450, 175, 100, 25), W(450, 400, 100, 25), W(175, 50, 25, 100), W(175, 450, 25, 100), W(400, 50, 25, 100), W(400, 450, 25, 100) } },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
@@ -740,7 +791,7 @@ namespace Arena
         }
 
         /// A cell's layout and how many quarter turns (clockwise) it is turned.
-        public struct CellPlan { public int Layout, Rot, Set, LootSet; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Set 0: the base contents, n: its Sets[n - 1]; LootSet: the same for its chests (a Combat + Loot piece, CellSets.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
+        public struct CellPlan { public int Layout, Rot, Set, LootSet, Odds; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Set 0: the base contents, n: its Sets[n - 1]; LootSet: the same for its chests (a Combat + Loot piece, CellSets.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
 
         /// A layout turned `rot` quarter turns clockwise about the cell's middle: (x, y) goes to (600 - y, x).
         public sealed class Turned
@@ -950,8 +1001,13 @@ namespace Arena
                     tier = Math.Max(tier, rooms[gi].Tier);
                     setBits |= rooms[gi].Sets;
                 }
-                bool node = false;
+                byte roll = 0;
+                foreach (int gi in group)
+                    roll = Math.Max(roll, rooms[gi].Roll);
+                bool node = false, calm = false;
                 int nodeKind = -1;
+                foreach (int gi in group)
+                    calm |= RoomFog.IsVendorRoom(rooms[gi].Kind);  // (a vendor's room: nothing moving round its stall)
                 foreach (int gi in group)
                     if (rooms[gi].Kind == RoomKind.Node)
                     {
@@ -960,9 +1016,9 @@ namespace Arena
                             nodeKind = rooms[gi].Mini - 1;  // (its node's kind, kept in Mini: GridNodeRoomFor)
                     }
                 var named = JobCardOf(rooms, group);  // (a buff room's or a mini-boss room's own designs: Docs/BuffRooms.md)
-                var made = named != PieceCard.None ? RoomDesigns.Roll(list, tier, setBits, true, RoomDesign.JobOf(named) - 1) : null;
+                var made = named != PieceCard.None ? RoomDesigns.Roll(list, tier, setBits, true, RoomDesign.JobOf(named) - 1, roll: roll) : null;
                 if (made == null && named != PieceCard.MiniBossRoom)  // (a buff room with no design of its own takes a piece's; a mini-boss room stays open floor)
-                    made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node, nodeKind) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
+                    made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node, nodeKind, calm, roll) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
                 foreach (var c in list)
                 {
                     if (made != null)
@@ -1175,7 +1231,7 @@ namespace Arena
                 foreach (var p in t.Pits)
                     to.Add(BoxToWorld(o, SquarePit(p)));  // (round pits are retired: an old one is built square)
                 if (RoomTraps.Eligible(r))  // (and the trap odds squares that rolled a pit, where the room's traps are built)
-                    foreach (var p in RoomTraps.OddsPits(t.SetTraps, cx, cy))
+                    foreach (var p in RoomTraps.OddsPits(t.SetTraps, cx, cy, plan.Odds))
                         to.Add(BoxToWorld(o, p));
             }
             AddBridges(to, r, plans, t => t.Pits);

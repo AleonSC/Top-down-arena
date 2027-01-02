@@ -3458,6 +3458,12 @@ static partial class Shot {
         crumbles[3] = fclock - Game.CrumbleShake - (Environment.GetEnvironmentVariable("FLOORSINK") != null ? F(Environment.GetEnvironmentVariable("FLOORSINK")) : 1.2f);  // (crumbled away; FLOORSINK=<s>: that long ago)
         V2 between = (xg.ExpansionWorld.Pits[0].Pos + xg.ExpansionWorld.Pits[1].Pos) * 0.5f; foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = between;
       }
+      string roomDrafts = Environment.GetEnvironmentVariable("ROOMDRAFTS");  // ROOMDRAFTS=<file> (with ROOMPIECE=<name>): draft rooms as the Cell Editor saves them (cell lines and "room" lines, Docs/CellDrafts), added to the code's for this shot
+      if (roomDrafts != null) {
+        string rdText = System.IO.File.ReadAllText(roomDrafts);
+        CellLayoutEdits.Parse(rdText);
+        foreach (var rdLine in rdText.Split('\n')) { var rd = RoomDesigns.ParseRoom(rdLine.TrimEnd('\r')); if (rd != null) RoomDesigns.All.Add(rd); }
+      }
       string roomPiece = Environment.GetEnvironmentVariable("ROOMPIECE");  // ROOMPIECE=<room name>: that hand-made room built as a piece by the core (its first set, as drawn), as the ROOMS tab's TEST does; everyone in its middle
       if (roomPiece != null) {
         var rp = RoomDesigns.All.Find(d => d.Name == roomPiece);
@@ -3476,6 +3482,16 @@ static partial class Shot {
           if (rpWhy.Length > 0) Console.Error.WriteLine("ROOMPIECE: " + rpWhy);
           else foreach (var pl in xg.Players.Values) if (pl != xg.Me) pl.Pos = pl.Disp = xg.Me.Pos + new V2(60f, 0f);
           if (xg.Me != null) xg.Me.Disp = xg.Me.Pos;
+          string roomStand = Environment.GetEnvironmentVariable("ROOMSTAND");  // ROOMSTAND=x,y: you there in a one-cell ROOMPIECE instead of its middle (its design frame, 600 a side), the camera on its middle and the room fog off
+          if (rpWhy.Length == 0 && roomStand != null && xg.Me != null) {
+            var rsAt = Array.ConvertAll(roomStand.Split(','), int.Parse); V2 rsMid = xg.Me.Pos;
+            foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = rsMid + new V2((rsAt[0] - 300) * CellLayouts.Scale, (rsAt[1] - 300) * CellLayouts.Scale);
+            Action rsSeen = () => { for (int ri = 0; ri < xg.Expanded.Count; ri++) { var rr = xg.Expanded[ri]; rr.Unseen = false; xg.Expanded[ri] = rr; } };
+            rsSeen();
+            typeof(Game).GetMethod("TickNodes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(xg, null);
+            foreach (var rsp in xg.Props.Values) rsp.Age = 9f;  // (its chests stand, dropped in)
+            atLast += () => { typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, rsMid); rsSeen(); };
+          }
         }
       }
       string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, a turret, a sweeping and a spinning laser), pits, a set Gadget chest and set enemies (SETAT=<s>: the trap clock) (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle

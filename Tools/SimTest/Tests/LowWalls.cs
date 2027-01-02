@@ -16,6 +16,16 @@ static partial class Program
         var back = CellLayoutEdits.FromLine(CellLayoutEdits.Line(cell).Split('\t'), 0);
         Func<int[][], string> Str = a => string.Join(";", a.Select(w => string.Join(",", w)));
         Check(Str(back.LowWalls) == Str(cell.LowWalls) && Str(CellLayoutEdits.Clone(cell).LowWalls) == Str(cell.LowWalls), "a layout's low walls are saved and loaded");
+        // (owner's cells come back from the save file, and reach a teammate, with low walls and a NODE spot: both lines were skipped as too long until Jan 2)
+        foreach (bool sync in new[] { false, true })
+        {
+            var saved = CellLayoutEdits.Clone(cell); saved.Name = sync ? "Low walls synced" : "Low walls saved"; saved.Made = true; saved.Node = new[] { 300, 300 };
+            string savedLine = CellLayoutEdits.Line(saved);
+            bool read = sync ? CellLayoutEdits.ApplyLine(savedLine) : CellLayoutEdits.Parse(savedLine + "\n") == 1;
+            var got = Array.Find(CellLayouts.All, l => l.Name == saved.Name);
+            Check(read && got != null && Str(got.LowWalls) == Str(cell.LowWalls) && got.Node != null && got.Node[0] == 300, "a cell with low walls and a NODE spot is read back from " + (sync ? "a teammate" : "the save file"));
+        }
+        before = CellLayouts.All.Length;
         Check(LayoutFold.CellEntry(CellLayoutEdits.Line(cell).Split('\t')).Contains("LowWalls = new[] { W(200, 150, 200, 25), W(425, 375, 25, 100) }"), "and written into the code");
         Check(Str(CellLayouts.Mirrored(cell).LowWalls) == "200,150,200,25;150,375,25,100" && Str(CellGen.Turn(cell, 1, 600, 600).LowWalls) == "425,200,25,200;125,425,100,25", "they mirror and turn with the cell");
         Check(CellLayoutEdits.Problems(cell).Count == 0, "a cell with low walls has no problems");

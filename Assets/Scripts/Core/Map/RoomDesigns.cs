@@ -169,31 +169,41 @@ namespace Arena
             return fits;
         }
 
+        const int RollStep = 97;  // (a room's own roll is used as a place this many cells apart: no two rolls' cells meet)
+
         /// Can this room be rolled (LIVE, and every slot has a cell to give)?
         public static bool Usable(RoomDesign d) => d.Live && Problems(d).Count == 0;
 
         /// A piece's cells ({cx, cy} on the lattice) as one of your rooms, or null if its shape has no LIVE room (bare floor): a LIVE room of
         /// that shape by weight (an AS DRAWN one only where the piece lies as drawn), then its cells, then their contents: at a mystery
         /// `tier` (1-3) one of the room's variants of that tier for all its cells (`TierSets`), else the piece's modifiers' sets
-        /// (`CellLayouts.PickSets`, `roomSets`: `ExpansionRoom.Sets`). Seeded from the piece's place.
-        public static Dictionary<long, CellLayouts.CellPlan> Roll(IList<int[]> cells, int tier = 0, int roomSets = 0, bool node = false, int nodeKind = -1)
+        /// (`CellLayouts.PickSets`, `roomSets`: `ExpansionRoom.Sets`). Seeded from the room's own roll (`roll`: `ExpansionRoom.Roll`, this
+        /// run's), wherever it stands, or from the piece's place if it has none.
+        public static Dictionary<long, CellLayouts.CellPlan> Roll(IList<int[]> cells, int tier = 0, int roomSets = 0, bool node = false, int nodeKind = -1, bool calm = false, byte roll = 0)
         {
-            var room = RollRoom(cells, out var fit, out int mx, out int my, out var rng, node, nodeKind);
+            var room = RollRoom(cells, out var fit, out int mx, out int my, out var rng, node, nodeKind, calm, roll);
             if (room == null)
                 return null;
             var plans = Build(room, fit, mx, my, rng);
             if (tier > 0)
-                TierSets(room, plans, tier, mx, my);
-            else
-                foreach (var k in new List<long>(plans.Keys))
-                    plans[k] = CellLayouts.PickSets(plans[k], 0, roomSets, (int)(k >> 32), (int)(uint)k);
+                TierSets(room, plans, tier, roll > 0 ? roll * RollStep : mx, roll > 0 ? 0 : my);
+            foreach (var k in new List<long>(plans.Keys))
+            {
+                int cx = (int)(k >> 32), cy = (int)(uint)k;
+                if (roll > 0) { cx += roll * RollStep - mx; cy -= my; }  // (as if the room stood at a place of its roll's own)
+                var p = plans[k];
+                if (tier <= 0)
+                    p = CellLayouts.PickSets(p, 0, roomSets, cx, cy);
+                p.Odds = roll > 0 ? cx * 64 + cy : 0;
+                plans[k] = p;
+            }
             return plans;
         }
 
         /// Which of your rooms a piece's cells roll (null: none of its shape), and how it lies. `node`: a node room's or a named room's cells,
         /// which roll only your rooms of that job (`RoomDesign.Suits`); a piece never rolls one. `nodeKind`: its job less one (a NodeKind for a
-        /// node room; -1: unknown).
-        public static RoomDesign RollRoom(IList<int[]> cells, out Fit fit, out int mx, out int my, out DetRandom rng, bool node = false, int nodeKind = -1)
+        /// node room; -1: unknown). `calm`: a vendor's room, which never rolls one with moving walls or floors (`Moves`; it has no traps either).
+        public static RoomDesign RollRoom(IList<int[]> cells, out Fit fit, out int mx, out int my, out DetRandom rng, bool node = false, int nodeKind = -1, bool calm = false, byte roll = 0)
         {
             fit = default(Fit);
             mx = int.MaxValue; my = int.MaxValue;
@@ -203,12 +213,12 @@ namespace Arena
                 return null;
             var shape = fits[0].Shape;
             foreach (var c in cells) { mx = Math.Min(mx, c[0]); my = Math.Min(my, c[1]); }
-            rng = new DetRandom(mx * 40503 ^ my * 2654435 ^ (int)shape * 977 ^ 0x52d3a1);
+            rng = new DetRandom((roll > 0 ? roll * RollStep * 40503 : mx * 40503 ^ my * 2654435) ^ (int)shape * 977 ^ 0x52d3a1);
             rng.Int(100);  // (the retired YOURS share's draw, kept so a room rolls as it did)
             var pool = new List<RoomDesign>();
             int total = 0;
             foreach (var d in All)
-                if (d.Shape == shape && (node ? d.Suits(nodeKind + 1) : !d.Node) && d.Weight > 0 && Usable(d) && (d.Turns || fits.Exists(f => !f.Mirror && f.Turn == 0)))
+                if (d.Shape == shape && (node ? d.Suits(nodeKind + 1) : !d.Node) && d.Weight > 0 && Usable(d) && !(calm && Moves(d)) && (d.Turns || fits.Exists(f => !f.Mirror && f.Turn == 0)))
                 {
                     pool.Add(d);
                     total += d.Weight;
@@ -225,6 +235,18 @@ namespace Arena
             var ways = room.Turns ? fits : fits.FindAll(f => !f.Mirror && f.Turn == 0);
             fit = ways[rng.Int(ways.Count)];
             return room;
+        }
+
+        /// Has any of its cells a shifting wall or a moving floor?
+        public static bool Moves(RoomDesign d)
+        {
+            foreach (var name in CellsOf(d))
+            {
+                int i = CellLayouts.IndexOf(name);
+                if (i >= 0 && ((CellLayouts.All[i].Shifters?.Length ?? 0) > 0 || (CellLayouts.All[i].Floors?.Length ?? 0) > 0))
+                    return true;
+            }
+            return false;
         }
 
         // --- Tier variants (Docs/RoomTiers.md) --------------------------------------------------------------------------
