@@ -4,7 +4,7 @@ using System.Reflection;
 using Arena;
 using UnityEngine;
 
-// BOWFOCUS=<phase>,<s>: the Mender's Bow's Focus shot and Scatter (Core/BowFocus.cs, Game/BowFocusLook.cs, BowJawsLook.cs) played through
+// BOWFOCUS=<phase>,<s>: the Mender's Bow's Focus shot and Scatter (Core/MendersBow.cs, Game/BowFocusLook.cs, BowJawsLook.cs) played through
 // the real game and Juice.cs: you, a Healer Soldier with the bow, at (520, 450) aiming right at a loose line of grunts.
 //   rest     standing with an arrow on the string (s ignored)
 //   draw     drawing: s seconds into the draw (the jaws filling; the camera easing out and back, ChargeCameraFx.cs)

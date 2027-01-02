@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Slug Breacher's Return to Sender and Both Boots in the 3D view (rules: Core/ReturnToSender.cs; the body and the shared pieces: CallingMoves.cs).
+    /// The Slug Breacher's Return to Sender and Both Boots in the 3D view (rules: Core/SlugBreacher.cs; the body and the shared pieces: CallingMoves.cs).
     ///   - Fire: the slug on its real way from one to the next, hotter with each; the gun goes up over the shoulder as it flies home (clip 3: when it's up, click) and comes round like a
     ///     bat (clip 4); the golden one bursts.
     ///   - Alt: a hop, both boots out in front and both barrels between them: a fan of hot slugs, and you thrown back.

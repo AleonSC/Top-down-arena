@@ -9,10 +9,32 @@ namespace Arena
     /// Every round starts at its own rifle's muzzle, held out wide, and is turned in to meet the first enemy in line (TwinMeetDistance), or your cursor with nobody
     /// there. An extra projectile adds a round to each burst and TwinLastExtra to the last; Barrage's copies fan from a narrower pair.
     /// Kill Zone: more bursts before the reload, and a shorter one. Hits load Alt's Blowback (TwinBlowback.cs). The variants keep their own rules
-    /// (TwinAuto.cs, whose locked streams are crossfire: CrossfireMult in Weapons.cs; OutOfAmmo.cs).
+    /// (TwinRifleAuto.cs, whose locked streams are crossfire: CrossfireMult; OutOfAmmo.cs).
     /// Replicated: TwinShots and TwinReload; the look is Game/Views/Models/TwinRifleMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TwinRifleDef() => new WeaponDef
+        {
+            Damage = 10f, FireInterval = TwinPunch / TwinBurst, Speed = 820f, Life = 0.7f,
+            Id = WeaponId.TwinRifle, Kit = Kit.Soldier, Role = Role.Dps, Choice = 0, Sound = Sfx.ShotAssault,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireTwinRifle(p, aim, muzzle, dmg, extra),
+            Range = (g, p, w, x) => p.Def.BodyR + TwinMuzzleOut + w.Speed * w.Life * (1f + w.Grow * x) * p.Stats.ShotSpeedMult,
+            BotAlt = TwinRifleBotAlt,
+            Name = "Twin Rifle",
+            Desc = "Primary Fire: Hold to punch out bursts, right rifle, left rifle. After eight, both empty together and reload.\n\nAlternative Fire: Blast the floor and flip backward, still firing. Every 60 hits load one, two at most.",
+            ExtraDesc = "+1 round a burst, 6 more in the last",
+        };
+
+        /// Twin Rifle (TwinRifle.cs; TwinRifleAuto.cs): TwinBarrelGap is the total width of the barrels (however many), TwinCopySpan the same for
+        /// a Barrage copy. The Twin Rifle Auto's locked rounds are crossfire: a hit within TwinCrossZone of where they meet does TwinCrossMult.
+        public const float TwinCopySpan = 20f;
+        /// How far past your edge the Twin Rifle's muzzles are: the guns are held out wide (Spread arms,
+        /// Docs/Mockups/twin-rifle-firing.html) and the rounds start at the drawn muzzles. Against a wall they start at your edge.
+        public const float TwinMuzzleOut = 22f;
+        public const float TwinBarrelGap = 60f;
+        const float TwinRifleSpread = 2f * MathX.Pi / 180f;
+
         public const int TwinBursts = 8, TwinBurst = 3, TwinLast = 12, TwinLastExtra = 6;
         public const float TwinPunch = 0.2f, TwinRoundGap = 0.04f, TwinLastGap = 0.018f, TwinLastWind = 0.1f;  // s: from burst to burst, round to round; both rifles brought up for the last one
         public const float TwinReloadTime = 0.9f, TwinReloadCatch = 0.7f;  // (Catch: how far through it the magazines go in)

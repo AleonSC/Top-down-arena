@@ -6,7 +6,7 @@ namespace Arena
     /// The Storm Hammer (Elementalist Tank; Docs/StormHammerRework.md): a chain of four throws, and the hammer always comes back to the hand.
     ///   Fire plays the next throw (StormHammerMotion; the step in Player.Combo's low 3 bits, a count above them, as the Halberd). The next counts once the last has played
     ///   (Move.Len); HammerChainWindow after it without one, the chain starts over (TwinBlades.cs runs Combo's clock). The aim is read as the hammer leaves the hand.
-    ///     Hurl: straight at the first enemy in the way: a bolt from the sky, and it's electrified (Electrify, KitWeapons.cs).
+    ///     Hurl: straight at the first enemy in the way: a bolt from the sky, and it's electrified (Electrify).
     ///     Crescent: a flat loop round in front that goes along with its thrower: each enemy once going out and once coming back.
     ///     Ricochet: HammerBounces enemies, each the nearest to the last one not struck yet; no more than HammerBounceMost times the same one.
     ///     Skyfall: up into the clouds, and down where the cursor was: a blast that throws up and stuns.
@@ -21,6 +21,22 @@ namespace Arena
     ///   Skyfall's blasts: HammerFell tells them apart). Game/StormHammerLook.cs, Game/StormFxLook.cs, Game/Views/Models/StormMoves.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef StormHammerDef() => new WeaponDef
+        {
+            Damage = 46f, FireInterval = 0.74f, Speed = 460f, Life = 1.1f, BotRange = 260f,
+            Id = WeaponId.StormHammer, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 2, Sound = Sfx.HammerHurl,
+            BotAlt = StormHammerBotAlt,
+            Name = "Storm Hammer",
+            Desc = "Primary Fire: A chain of four throws, and the hammer always comes back: Hurl smashes one enemy and arcs lightning to its neighbours, Crescent cuts out and back, Ricochet bounces between enemies, and Skyfall drops out of the clouds at your cursor, stunning.\n\nAlternative Fire: Charged Slam: three bolts charge the hammer, then a shockwave stuns everyone round you and a bolt falls on each of them (9 s cooldown).",
+            ExtraDesc = "+15% hammer damage, 1 more bounce, and the electrified enemy arcs to 1 more enemy",
+            AreaDesc = "every throw and the Charged Slam reach 25% farther, and so does the lightning",
+        };
+
+        public const float HammerArcMult = 0.125f, ShockEvery = 0.5f;  // each arc's share of the hammer's damage; time between arcs
+        public const float HammerGrow = 0.15f;                         // more hammer damage per extra projectile
+        public const int ShockPulses = 3;                              // arcs per electrified enemy (the first as the hammer lands)
+
         public const float HammerChainWindow = 0.9f, HammerFxTail = 0.6f, HammerFlyTail = 0.3f;
         public const float HurlHalf = 22f, HurlSpeed = 1700f, HurlStun = 0.4f, HurlKnock = 34f;  // px either side of the aim; px a s
         public const float CrescentMult = 0.55f, CrescentHalf = 30f, CrescentKnock = 10f;
@@ -426,6 +442,65 @@ namespace Arena
         {
             var e = v.ShootAt;
             return !late && g.Tap(g.EnemiesAhead(v.Me, 280f, 1.2f) >= 2 || e != null && e.Def.IsBoss && v.ShootD < 260f, HammerSlamCd);
+        }
+
+        /// An enemy the Storm Hammer electrified: it arcs lightning to the enemies round it a few times.
+        class Shock
+        {
+            public int Enemy, Owner, Jumps, Pulses;
+            public float T, Dmg, Reach;
+        }
+
+        readonly List<Shock> shocks = new List<Shock>();
+
+        /// The Storm Hammer landed: `e` is electrified (hit again, it starts over).
+        void Electrify(Enemy e, float hammerDmg, int jumps, int owner)
+        {
+            shocks.RemoveAll(s => s.Enemy == e.Id);
+            Player p;
+            float reach = ChainReach * (Players.TryGetValue(owner, out p) ? AreaMult(p) : 1f);  // Homing Rounds: the arcs reach further
+            var sh = new Shock { Enemy = e.Id, Owner = owner, Jumps = jumps + (p != null ? p.Stats.ShockJumpBonus : 0), Pulses = ShockPulses,
+                Dmg = hammerDmg * HammerArcMult * (p != null ? p.Stats.ShockArcMult : 1f), Reach = reach };  // (Stormcaller: one more, harder)
+            shocks.Add(sh);
+            ShockPulse(sh, e);
+            sh.T = ShockEvery;
+        }
+
+        /// One arc: lightning from the electrified enemy to the nearest few round it.
+        void ShockPulse(Shock sh, Enemy from)
+        {
+            sh.Pulses--;
+            BroadcastFx(FxKind.Spark, from.Pos, Defs.BulletColor(Defs.HammerShot), from.Radius + 14f, 0.3f, Sfx.None);
+            var near = new List<Enemy>();
+            foreach (var e in AllFoes(by: sh.Owner))
+                if (e != from && Targetable(e) && e.Pos.CloserThan(from.Pos, sh.Reach + e.Radius))
+                    near.Add(e);
+            WetArcs(from.Pos, from, sh.Dmg / HammerArcMult * 0.5f, sh.Owner);  // Tsunami.cs: a pulse counts as half a hammer hit (its own arcs are only an eighth)
+            near.Sort((a, b) => a.Pos.DistanceSq(from.Pos).CompareTo(b.Pos.DistanceSq(from.Pos)));
+            for (int i = 0; i < near.Count && i < sh.Jumps; i++)
+            {
+                HurtEnemy(near[i], sh.Dmg, sh.Owner);
+                BroadcastFx(FxKind.Bolt, from.Pos, near[i].Pos, Defs.BulletColor(Defs.BoltShot), 0f, 0.15f, Sfx.None);
+            }
+        }
+
+        /// Host, every tick: electrified enemies arc again every ShockEvery until they've arced ShockPulses times.
+        void TickShocks(float dt)
+        {
+            for (int i = shocks.Count - 1; i >= 0; i--)
+            {
+                var sh = shocks[i];
+                Enemy e;
+                if (!TryFoe(sh.Enemy, out e) || e.Hp <= 0f || sh.Pulses <= 0)
+                {
+                    shocks.RemoveAt(i);
+                    continue;
+                }
+                if ((sh.T -= dt) > 0f)
+                    continue;
+                ShockPulse(sh, e);
+                sh.T = ShockEvery;
+            }
         }
     }
 }

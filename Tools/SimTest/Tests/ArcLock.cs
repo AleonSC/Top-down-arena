@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// Arc Lightning's lock-on chain and its Alt, Forked Volley (ArcLock.cs).
+// Arc Lightning's lock-on chain and its Alt, Forked Volley (ArcLightning.cs).
 static partial class Program
 {
     /// Holding tags enemies in the cone, the one nearest the cursor first, then each the one nearest the last tagged, one every ArcTagGap, up to ten; a tag sticks when the

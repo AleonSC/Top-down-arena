@@ -13,6 +13,18 @@ namespace Arena
     /// Replicated: Player.SmgBurst (the last burst started, 1-3, 0 none) and Player.SmgSeq (rises with each). Drawn in Game/Views/Models/SmgMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BurstSmgDef() => new WeaponDef
+        {
+            Damage = 6f, FireInterval = 0.105f, Speed = 760f, Life = 0.8f, BotRange = 280f,
+            Id = WeaponId.BurstSmg, Kit = Kit.Soldier, Role = Role.Healer, Choice = 3, Sound = Sfx.ShotSmg,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBurstSmg(p, aim, muzzle, dmg, extra),
+            BotAlt = BurstSmgBotAlt,
+            Name = "Burst SMG",
+            Desc = "Primary Fire: Hold for three bursts. The third sews one enemy up into the air and pops a health orb out.\n\nAlternative Fire: Grab an enemy, empty the magazine into it and boot it into the rest, for three orbs.",
+            ExtraDesc = "+1 bullet per shot (half damage), with a wider spray",
+        };
+
         public const int StitchBursts = 3;
         public static readonly int[] StitchRounds = { 5, 5, 8 };
         public static readonly float[] StitchGap = { 0.045f, 0.045f, 0.04f };

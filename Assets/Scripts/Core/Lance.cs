@@ -21,6 +21,18 @@ namespace Arena
     ///     shoved, so they never take it (Knock.cs calls in from TickKnock).
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef LanceDef() => new WeaponDef
+        {
+            Damage = 14f, FireInterval = 0.24f, Reach = 178f, Grow = 30f,
+            Id = WeaponId.Lance, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Melee = true,
+            Range = LanceRange,
+            BotAlt = LanceBotAlt,
+            Name = "Lance",
+            Desc = "Primary Fire: A four-step combo for each stance: the Shield stance keeps them off you, the Rush stance drives through them.\n\nAlternative Fire: Change stance with a move: vault over them into Rush, hook one onto your shield to go back (a boss hauls you in instead).",
+            ExtraDesc = "The Breaching Thrust and Timber: +30 px reach, 24 px wider and +60 px knockback (Timber +30 px)",
+        };
+
         public const float LanceChainWindow = 0.7f;
         public const float LanceJabHalfWidth = 16f, LanceJabKnock = 30f, LanceSweepKnock = 85f;
         public const int LanceSweepSteps = 8, LanceRideSteps = 7;

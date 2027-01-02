@@ -11,6 +11,8 @@ namespace Arena
     /// Its look: Game/Views/Models/WireMoves.cs.
     public partial class Game
     {
+        public const float LtHeal = 6f, LtReach = 320f, LtSelfShare = 0.5f, ChanceTime = 3f, ChanceEvery = 30f, ChanceHealth = 0.3f;
+
         public const float WireDmg = 10f, WireStun = 0.35f, WireAgain = 0.9f, WireThick = 8f;
         public const float RopeDmg = 18f, RopeTurn = 0.44f, RopeWide = 54f, RopeRest = 3f, RopeAir = 0.3f, RopeShove = 14f;
         public const int RopeTurns = 3;

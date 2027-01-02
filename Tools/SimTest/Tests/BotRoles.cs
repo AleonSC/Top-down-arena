@@ -114,7 +114,7 @@ static partial class Program
         BotChalkTest(dt);
     }
 
-    /// The Spirit Chalk bot (Chalk.cs SpiritChalkBotAlt): it draws the whole chain at a bunched group, and sends the whale up under it.
+    /// The Spirit Chalk bot (SpiritChalk.cs SpiritChalkBotAlt): it draws the whole chain at a bunched group, and sends the whale up under it.
     static void BotChalkTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;

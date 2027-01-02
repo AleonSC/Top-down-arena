@@ -67,7 +67,7 @@ namespace Arena
             amount *= 1f - CereCut(p);  // the Ninja's Ceremonial Armor at full regalia (CeremonialArmor.cs)
             amount *= 1f - NodArmor(p);  // the Nodachi's Storm wind-ups (Nodachi.cs)
             amount *= 1f - ClotCut(p);      // Blood Lash's Clot
-            amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearClaws.cs)
+            amount *= 1f - BearRushCut(p);  // the Bear Totem's Bear Rush (BearTotem.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (SpiritWard.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (JuggernautSuit.cs)
@@ -374,7 +374,7 @@ namespace Arena
             if (!Players.TryGetValue(owner, out p))
                 return Sfx.ShotRifle;
             if (kind == Defs.StarShot && p.Weapon.Id == WeaponId.FumaShuriken)
-                return Sfx.None;  // the Fuma's stolen stars flung back: the volley's one FumaLash is enough (FumaOrbit.cs ReleaseFumaMinis)
+                return Sfx.None;  // the Fuma's stolen stars flung back: the volley's one FumaLash is enough (FumaShuriken.cs ReleaseFumaMinis)
             return p.Weapon.Sound;  // WeaponDef.Sound
         }
 
@@ -450,7 +450,7 @@ namespace Arena
                 else if (b.ArrayBlade)
                     SteerArrayBlade(b, dt);  // a Runic Array blade (host only: RunicArray.cs)
                 else if (b.Kind == Defs.FireflyShot)
-                    SteerFirefly(b, dt);  // a Sprite Staff sprite fluttering to an enemy (host only: KitWeapons.cs)
+                    SteerFirefly(b, dt);  // a Sprite Staff sprite fluttering to an enemy (host only: SpriteStaff.cs)
                 else if (b.HomeOn != 0)
                     SteerSpear(b, dt);  // a Stonespear volley spear (host only: Stonespear.cs)
                 if (wellsUp && b.Owner != 0 && !Lobbed(b.Kind))
@@ -620,8 +620,8 @@ namespace Arena
                 if (p.Id == b.Owner || p.Downed || p.Hp >= p.MaxHp || b.Pos.DistanceSq(p.Pos) >= r * r)
                     continue;
                 Heal(p, b.HealAlly * (b.Dmg / 9f), PlayerOrNull(b.Owner));
-                TransfusionCost(b);  // Transfusion Darts cost their healer (Hemomancer.cs)
-                DartSticks(b, StandBase - p.Id, p.Pos, p.Def.BodyR, true);  // ...and stick in them (ThirstyDarts.cs)
+                TransfusionCost(b);  // Transfusion Darts cost their healer (TransfusionDarts.cs)
+                DartSticks(b, StandBase - p.Id, p.Pos, p.Def.BodyR, true);  // ...and stick in them (TransfusionDarts.cs)
                 return true;
             }
             return false;
@@ -640,7 +640,7 @@ namespace Arena
             hops.Clear();
             ResolveSwings();  // Knight melee hits land first, through the same on-hit effects as bullets
             string was = CreditTo("weapon");  // (the Hemomancer weapons below)
-            ResolveBeams();   // then Vein Tether's beam ticks (Heartline.cs)
+            ResolveBeams();   // then Vein Tether's beam ticks (VeinTether.cs)
             dmgSrc = was;
             FindColCover();       // the Colossus's plates and pillars (Colossus.cs)
             FindQuarryCover();    // rubble piles and dropped slabs (QuarryFaction.cs)
@@ -678,7 +678,7 @@ namespace Arena
             SendReflects();
             SpawnRicochets();
             foreach (var hb in hops)
-                FireflyHop(hb);  // KitWeapons.cs
+                FireflyHop(hb);  // SpriteStaff.cs
             SpawnFragsAndBolts();
             SpendSplitsAndSplashes();
             KillDeadEnemies();
@@ -727,7 +727,7 @@ namespace Arena
             foreach (var e in AllFoes(by: b.Owner))  // (with PvP on, the other players too: Pvp.cs)
             {
                 if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || HeldUp(e) || FangBit(b, e) || SlugPasses(b, e) || BeatPasses(b, e) || SkipsOver(b, e))
-                    continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFang.cs; a skipping star: SkipStars.cs)
+                    continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFangKunai.cs; a skipping star: Shuriken.cs)
                 float r = e.Radius + b.Radius;
                 bool inIt = b.Pos.DistanceSq(e.Pos) < r * r;
                 if (b.Within != null && b.Within.Contains(e.Id))
@@ -787,7 +787,7 @@ namespace Arena
             }
             if (b.StunBack && e.Type == EnemyType.Warden)
                 StunWarden(e);  // its own stun shot, parried back (Warden.cs)
-            float hit = b.Dmg * NinjaHitMult(b.Owner, b.Kind, e) * PointBlankMult(b, e) * CrossfireMult(b, e) * RangeMult(b) * FanStunBonus(b, e);  // Kunai and ambush bonuses (Ninja.cs); the Scattergun up close and the Twin Rifle Auto's crossfire (Weapons.cs)
+            float hit = b.Dmg * NinjaHitMult(b.Owner, b.Kind, e) * PointBlankMult(b, e) * CrossfireMult(b, e) * RangeMult(b) * FanStunBonus(b, e);  // Kunai and ambush bonuses (Ninja.cs); the Scattergun up close and the Twin Rifle Auto's crossfire (Scattergun.cs)
             dmgSrc = BulletSrc(b);  // (what the session recording credits the hit to)
             HurtEnemy(e, hit, b.Owner);
             dmgSrc = null;
@@ -798,7 +798,7 @@ namespace Arena
             foreach (var onHit in Classes.HitHooks)  // each class's KitDef.OnShotHit (BloodShotHit: Hemomancer shots drain, pool and drop orbs)
                 onHit(this, b, e, hit);
             OnBulletHit(b, e);
-            StarSkipped(b, e);  // a skipping star goes on to the next (SkipStars.cs)
+            StarSkipped(b, e);  // a skipping star goes on to the next (Shuriken.cs)
             b.PrevHit = b.LastHit;
             b.LastHit = e.Id;
             if (b.Frags > 0)
@@ -943,7 +943,7 @@ namespace Arena
                 bool sentBack = ParryHit(p, b.Dmg, b.Pos);
                 if (b.Kind == Defs.BottleShot)
                     return true;  // a bottle just smashes on the shield: never sent back (it shatters as it goes)
-                if (sentBack &&!(perfect && FumaSteal(p, b)))  // perfect parry (a needle) or Mirror Guard (an arcane bolt): sent back; the Fuma's Orbit stance keeps it (FumaOrbit.cs)
+                if (sentBack &&!(perfect && FumaSteal(p, b)))  // perfect parry (a needle) or Mirror Guard (an arcane bolt): sent back; the Fuma's Orbit stance keeps it (FumaShuriken.cs)
                     reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id, Dmg = p.Stats.ReflectMult, StunBack = b.Kind == Defs.StunShot || b.Kind == Defs.TaserBolt || b.Kind == Defs.StingBolt, Kind = perfect ? Defs.ParryNeedle : Defs.ArcaneShot });
                 return true;
             }
@@ -1214,7 +1214,7 @@ namespace Arena
             MummerDied(e);    // a Mummer's copies vanish with it; a copy shot down just puffs (CourtFaction.cs)
             NonShooterDeath(e);  // a Floor Mine (NonShooters.cs, Turnkey.cs)
             CameraDown(e);  // a Security Camera's last backup and its wreck (SecurityCamera.cs)
-            SeededKill(e);  // a Sprite Staff seed in it frees a sprite (KitWeapons.cs)
+            SeededKill(e);  // a Sprite Staff seed in it frees a sprite (SpriteStaff.cs)
             SpreadVenom(e);  // Poison Dart's venom jumps to the enemies around it (PoisonDart.cs)
             HoneyHarvest(e);  // dying in honey bursts into bees (HoneybeeStaff.cs)
             foreach (var onKill in Classes.KillHooks)  // each class's KitDef.OnKill
@@ -1483,22 +1483,22 @@ namespace Arena
             PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
             BeanbagHit(b, e);  // the Riot Repeater's Beanbag throws it (RiotRepeater.cs)
-            SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
+            SuppressHit(b, e);  // Riot Repeater balls slow its shooting (RiotRepeater.cs)
             StitchHit(b, e);  // the Burst SMG's third burst lifts who it hits, its last round pops them (BurstSmg.cs)
             NeedleHit(b, e);  // an Acupuncture Needle sticks in it (AcupunctureNeedles.cs)
-            DartSticks(b, e.Id, e.Pos, e.Radius, false);  // a Transfusion Dart sticks in it (ThirstyDarts.cs)
+            DartSticks(b, e.Id, e.Pos, e.Radius, false);  // a Transfusion Dart sticks in it (TransfusionDarts.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)
             ShadowKunaiLanded(b, e.Pos);  // a shadow kunai marks where it hit (Ninja.cs)
-            DragonFangBite(b, e);  // the Dragon Fang Kunai bites and goes on to the next (DragonFang.cs)
-            SeedHit(b, e);      // Sprite Staff seeds and fireflies stick (KitWeapons.cs)
+            DragonFangBite(b, e);  // the Dragon Fang Kunai bites and goes on to the next (DragonFangKunai.cs)
+            SeedHit(b, e);      // Sprite Staff seeds and fireflies stick (SpriteStaff.cs)
             ElementBallHit(b, e);  // the Waterball soaks, the Earthball stuns (ElementBalls.cs)
             if (b.Kind == Defs.StoneSpear)
                 Embrittle(e, b.Owner);  // an earth spear cracks it (Brittle.cs)
             ElementGunHit(b, e);   // the Water Gun splashes wet, the Gale Gun slices and slows (ElementGuns.cs)
             RodentHit(b, e);       // a Rodent Minigun rat shoves, and with Plague Rats bleeds (RodentMinigun.cs)
             if (b.Shock > 0)
-                Electrify(e, b.Dmg, b.Shock, b.Owner);  // the Storm Hammer (KitWeapons.cs)
+                Electrify(e, b.Dmg, b.Shock, b.Owner);  // the Storm Hammer (StormHammer.cs)
             if (b.Ignite > 0f)  // the Flamethrower and the Fireball: burning, the strongest fire on it counts
             {
                 e.BurnT = Math.Max(e.BurnT, FlameBurnTime + b.IgniteBonus);

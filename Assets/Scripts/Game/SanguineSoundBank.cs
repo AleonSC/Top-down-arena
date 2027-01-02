@@ -1,6 +1,6 @@
 namespace Arena
 {
-    /// The Sanguine Orb's sounds (Core/BloodVolley.cs, Core/CrimsonMaw.cs), all sent: a wet slap at every touch, heavier at each step of the chain, a heart's
+    /// The Sanguine Orb's sounds (Core/SanguineOrb.cs, Core/CrimsonMaw.cs), all sent: a wet slap at every touch, heavier at each step of the chain, a heart's
     /// lub-dub under the Spike. CrimsonMaw is the whole move in one (the slam, the floor running, the jaws up, three bites, the spit), at the times CrimsonMaw.cs
     /// has; CrimsonMawClot the clot splashing on an ally. All on the Weapons volume (the Categories() table in SoundBank.cs).
     public partial class SoundBank

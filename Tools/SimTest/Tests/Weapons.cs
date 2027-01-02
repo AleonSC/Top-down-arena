@@ -647,7 +647,7 @@ static partial class Program
             switch (w.Id)
             {
                 case WeaponId.SpriteStaff: ok = b[2] == a[2] + 2; break;                 // +1 sprite each
-                case WeaponId.SpiritChalk: ok = ratio > 1.2f; break;                     // two more bites, a harder crane and tiger (Chalk.cs)
+                case WeaponId.SpiritChalk: ok = ratio > 1.2f; break;                     // two more bites, a harder crane and tiger (SpiritChalk.cs)
                 case WeaponId.Ofuda: ok = ratio > 1.2f; break;  // a longer Paper Serpent that hits 15% harder each (Ofuda.cs)
                 case WeaponId.AcupunctureNeedles: ok = b[1] > a[1] * 1.5f && ratio > 1.2f; break;  // +1 on each throw and on the leap; no more in a body than five
                 case WeaponId.MendersBow: ok = b[1] >= a[1] * 2.5f && ratio > 1.2f; break;  // full draws loose extra arrows
@@ -827,7 +827,7 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.ArcLightning)
                 {
-                    // The lock-on cone (ArcLock.cs): an enemy just inside its reach can be tagged, one just past it can't.
+                    // The lock-on cone (ArcLightning.cs): an enemy just inside its reach can be tagged, one just past it can't.
                     const float r0 = 14f;
                     me.Pos = new V2(120f, 450f);
                     bool inCone = Game.InArcCone(me, 0f, new V2(120f + range - 4f + r0, 450f), r0), pastCone = Game.InArcCone(me, 0f, new V2(120f + range + 4f + r0, 450f), r0);
@@ -870,7 +870,7 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.StaticShock || w.Id == WeaponId.ChainLight)
                 {
-                    // No shots: a cone of crackle out of your hand (StaticShock.cs), a chain that locks on (LiveChain.cs). Held on an enemy just inside the aim line's end it
+                    // No shots: a cone of crackle out of your hand (StaticShock.cs), a chain that locks on (ChainLight.cs). Held on an enemy just inside the aim line's end it
                     // shocks it; one just past the end isn't touched.
                     Func<float, bool> Shocks = edge =>
                     {
@@ -998,7 +998,7 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.FumaShuriken)
                 {
-                    // No shots: the star itself goes out and back (FumaOrbit.cs); the second throw, the Floor Ripsaw, is the longest.
+                    // No shots: the star itself goes out and back (FumaShuriken.cs); the second throw, the Floor Ripsaw, is the longest.
                     V2 stand = new V2(120f, 450f);
                     float reached = 0f;
                     for (int f = 0; f < 90; f++)
@@ -1094,7 +1094,7 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.TransfusionDarts)
                 {
-                    // So does theirs (ThirstyDarts.cs).
+                    // So does theirs (TransfusionDarts.cs).
                     float end = 0f;
                     for (int f = 0; f < 60; f++)
                     {

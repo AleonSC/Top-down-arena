@@ -670,7 +670,7 @@ namespace Arena
                     if (guardFar)
                         e.FireT = Math.Max(e.FireT, SecurityEvery);  // it opens fire a full gap after it gets close, not at once
                     else
-                        e.FireT -= edt * mult * (1f - e.Suppress) * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f);  // the Riot Repeater's suppression (Weapons.cs); Five Shadow Gong's smoke (FiveShadowGong.cs)
+                        e.FireT -= edt * mult * (1f - e.Suppress) * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f);  // the Riot Repeater's suppression (RiotRepeater.cs); Five Shadow Gong's smoke (FiveShadowGong.cs)
                     // A regular shooter glows just before it fires (Readability.cs); one that never shoots (a Pylon, a Decoy) doesn't.
                     float rateNow = mult * (1f - e.Suppress);
                     if (e.Type == EnemyType.Warden || e.Type == EnemyType.HiveQueen || e.Type == EnemyType.Singularity || e.Type == EnemyType.Colossus || e.Type == EnemyType.Duelist || e.Type == EnemyType.Lich || e.Type == EnemyType.StormHerald || e.Type == EnemyType.Devourer || e.Type == EnemyType.Eclipse || IsTwin(e.Type))  // (what their animated moves are timed by: Warden.cs, Queen.cs, Singularity.cs, Duelist.cs, Colossus.cs, Lich.cs, Herald.cs, Devourer.cs, Eclipse.cs, Reapers.cs)

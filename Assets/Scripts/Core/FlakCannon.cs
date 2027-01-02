@@ -16,6 +16,20 @@ namespace Arena
     /// Replicated: Player.FfeT (s left of the move, 0 not in it). Drawn in Game/Views/Models/FlakMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef FlakCannonDef() => new WeaponDef
+        {
+            Damage = 26f, FireInterval = 0.8f, Speed = SkipSpeed, Life = SkipGap / SkipSpeed, BotRange = 210f,
+            Id = WeaponId.FlakCannon, Kit = Kit.Soldier, Role = Role.Tank, Choice = 1, Sound = Sfx.ShotCannon,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSkipShot(p, dir, muzzle, dmg, extra),
+            BotAlt = FlakCannonBotAlt,
+            Range = (g, p, w, x) => SkipReach(p, x),
+            Name = "Flak Cannon",
+            Desc = "Primary Fire: Skip Shot. The shell skims the floor and bursts at every skip, destroying enemy bullets.\n\nAlternative Fire: Fire for Effect. Stand the gun up and drop three shells down it: they land at your cursor a second later.",
+            ExtraDesc = "Shells skip once more and burst 10% wider",
+            AreaDesc = "bursts 25% wider",
+        };
+
         public const int SkipBursts = 3;
         public const float SkipFirst = 98f, SkipGap = 66f, SkipSpeed = 508f, SkipQuick = 1.55f;  // (the first stretch is SkipQuick times as fast)
         public const float SkipRadius = 50f, SkipLastRadius = 60f, SkipAir = 0.4f, SkipShove = 13f, SkipBackShove = 26f, SkipSwap = 1.5f, SkipWider = 0.1f;  // (SkipSwap s without a shot: side-arm again)

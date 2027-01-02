@@ -49,25 +49,11 @@ namespace Arena
         internal static readonly WeaponDef[] EngineerWeapons =
         {
             // each role's one weapon: a robot Engineer of the role, and a basic attack (EngineerBots.cs); it fills the class's other lobby places
-            new WeaponDef { Id = WeaponId.IronFist, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Tank, Choice = 0, Melee = true, Reach = 95f, Grow = 15f, Damage = 10f,
-                FireInterval = 0.7f, BotRange = 80f, Name = "Iron Fist", Sound = Sfx.IronFistPunch, BotAlt = IronFistBotAlt,
-                Desc = "Primary Fire: Summon a heavy Tank Bot that draws enemies and shoots nails. With the bot out, shove enemies away with a robotic fist.\n\nAlternative Fire: Ram, the Tank Bot charges to your cursor, hitting and shoving aside every enemy in its path, then taunts the enemies round it for 3 s (8 s cooldown).",
-                ExtraDesc = "the fist's arc reaches 15 px further" },
-            new WeaponDef { Id = WeaponId.StasisGun, Range = (g, p, w, x) => StasisReach * p.Stats.ShotSpeedMult, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Healer, Choice = 0, Reach = StasisReach, Damage = 14f,
-                FireInterval = 0.1f, BotRange = 250f, Name = "Stasis Gun", Sound = Sfx.StasisShot, BotAlt = StasisGunBotAlt,
-                Desc = "Primary Fire: Summon a Medic Bot that shoots rivets and heals nearby allies. With the bot out, hold to freeze enemies in place at your cursor.\n\nAlternative Fire: Triage, the Medic Bot dashes to the most hurt ally near it, you included, and heals them 40 at once (8 s cooldown).",
-                ExtraDesc = "the stasis field is 8 px wider" },
-            new WeaponDef { Id = WeaponId.VectorBlade, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Dps, Choice = 0, Melee = true, Reach = 88f, Grow = 12f, Damage = 24f,
-                FireInterval = 0.4f, BotRange = 75f, Name = "Vector Blade", Sound = Sfx.VectorBladeSlash, BotAlt = VectorBladeBotAlt,
-                Desc = "Primary Fire: Summon a fast Assault Bot with a rapid rivet gun. With the bot out, swipe a cyan blade in front of you.\n\nAlternative Fire: Overdrive, the Assault Bot fires twice as fast for 3 s (10 s cooldown).",
-                ExtraDesc = "the swipe reaches 12 px further" },
-            new WeaponDef { Id = WeaponId.BumbleRemote, Range = (g, p, w, x) => BumbleLeash, BotAlt = BumbleRemoteBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 1, Damage = 7f, FireInterval = BumbleAuto, BotRange = 260f,
-                Name = "Bumble Remote", Sound = Sfx.BumbleSting, Companion = MinionKind.BumbleBot, CompanionCount = 1,
-                Desc = "You can't attack: a giant robot bee follows your cursor and fights for you. Enemies still go for you.\n\nPrimary Fire: Hold to double its stinger rate.\n\nAlternative Fire: Swarm Burst: it dives to your cursor, blasts enemies away and releases a swarm of bees.",
-                ExtraDesc = "one more stinger a shot and one more bee in the Swarm Burst" },
-            new WeaponDef { Id = WeaponId.RivetGun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRivetGun(p, aim, muzzle, dmg, extra), BotAlt = RivetGunBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 3, Speed = 900f, Life = 0.55f, Damage = 9f, FireInterval = 0.16f, BotRange = 420f,
-                Name = "Rivet Gun", Sound = Sfx.RivetShot, ExtraDesc = "+1 rivet a shot, and one more in the Rivet Fan",
-                Desc = "Primary Fire: Drive a steady stream of rivets.\n\nAlternative Fire: Rivet Fan: fire " + RivetFanCount + " rivets in a wide fan at once (" + (int)RivetFanCd + " s cooldown)." },
+            IronFistDef(),
+            StasisGunDef(),
+            VectorBladeDef(),
+            BumbleRemoteDef(),
+            RivetGunDef(),
         };
 
         /// Its abilities. Each entry is in its ability's own file, with its numbers and code.

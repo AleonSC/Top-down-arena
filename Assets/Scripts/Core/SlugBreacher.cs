@@ -4,15 +4,30 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Return to Sender: the Slug Breacher's rework (Docs/CallingWeaponsRework.md, `slug-b`).
-    ///   - Fire: one slug out at a time (FireSlug, SoldierCallings.cs). It goes from enemy to enemy, SlugHits of them at most and SlugHop px apart, then flies home to you, harmless. Let it
+    ///   - Fire: one slug out at a time (FireSlug). It goes from enemy to enemy, SlugHits of them at most and SlugHop px apart, then flies home to you, harmless. Let it
     ///     come and you catch it. Press Fire as it gets to you (a press holds for SlugSwing s, within SlugReach) and you bat it with the stock: it goes out at the cursor, golden
     ///     (Bullet.Full), and bursts on the first one it meets or where its flight ends. A press too early is a miss, and the next waits SlugMiss s.
     ///   - Alt, Both Boots (CallingAlts.cs): a hop at the cursor (BootFar), both barrels at once (BootFire) into everyone in the cone, BootPellets pellets of BootDmg up close and fewer
     ///     farther off, and the kick throws you back (BootBack).
     /// Heavies and bosses take the damage and rock back. Door Kicker: one more enemy and harder; Concussive: a longer stun; Breach and Clear: the next 3 slugs burst on their last enemy.
-    /// The host steers the slug (Bullet.Pulled: Msg.Steer keeps every copy on course), as the Dragon Fang's (DragonFang.cs).
+    /// The host steers the slug (Bullet.Pulled: Msg.Steer keeps every copy on course), as the Dragon Fang's (DragonFangKunai.cs).
     public partial class Game
     {
+        /// Its entry (SoldierCallingWeapons, SoldierCallings.cs): its numbers and its text.
+        static WeaponDef SlugBreacherDef() => new WeaponDef
+        {
+            Damage = 30f, FireInterval = 0.85f, Speed = SlugSpeed, Life = 0.55f, BotRange = 260f,
+            Id = WeaponId.SlugBreacher, Calling = CallingId.SlugBreacher, Kit = Kit.Soldier, Role = Role.Tank, Sound = Sfx.SlugShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSlug(p, dir, muzzle, dmg, extra),
+            BotAlt = SlugBotAlt,
+            Name = "Slug Breacher",
+            Desc = "Primary Fire: Return to Sender. One heavy slug bounces from enemy to enemy, stunning them, and comes back to you. Press Fire as it reaches you to bat it out again, golden: it bursts on what it hits.\n\nAlternative Fire: Both Boots. Jump at the cursor and fire both barrels point blank; the kick throws you back.",
+            ExtraDesc = "The slug bounces to one more enemy and hits 25% harder",
+        };
+
+        public const float SlugStunBase = 0.35f, SlugShove = 40f;
+        public const int SlugPierceBase = 2, BreachLoads = 3;
+
         public const float SlugHop = 250f, SlugSpeed = 900f, SlugHomeSpeed = 700f, SlugSeek = 1.6f;
         public const float SlugReach = 62f, SlugSwing = 0.24f, SlugMiss = 0.42f, SlugGoldDmg = 55f, SlugGoldR = 66f, SlugGoldSpeed = 1100f, SlugGoldLife = 0.45f, SlugGoldShove = 60f, SlugGoldSize = 1.5f;
         public const float BootCd = 7f, BootDmg = 8f, BootR = 190f, BootHalf = 0.44f, BootFar = 76f, BootBack = 84f, BootShove = 90f, BootAir = 0.45f;

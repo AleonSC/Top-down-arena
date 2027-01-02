@@ -6,7 +6,7 @@ namespace Arena
     /// The Crimson Maw, the Sanguine Orb's Alt (picked from Docs/SanguineOrbRework.md; WeaponAlt.CrimsonMaw, CrimsonMawCd): you slam the orb down, its blood runs
     /// along the floor to your cursor (within CrimsonMawReach), and toothed jaws rise round whoever is there. They drag them in and bite three times
     /// (CrimsonMawBites, CrimsonMawDmg each), then throw them out and up and spit a clot of blood at every hurt ally within CrimsonMawSpitReach, and a strand at
-    /// you, healing each by the whole heal reserve (BloodVolley.cs); with nobody hurt the reserve is kept. Heavies and bosses only take the bites.
+    /// you, healing each by the whole heal reserve (SanguineOrb.cs); with nobody hurt the reserve is kept. Heavies and bosses only take the bites.
     /// It works with an empty reserve, and each bite that finds someone adds CrimsonMawGain. No Fire meanwhile; the chain starts over.
     /// Its key, cooldown and bots: HemomancerAlts.cs. The look: one FxKind.CrimsonMaw from the press (Game/Views/Models/SanguineMoves.cs).
     public partial class Game

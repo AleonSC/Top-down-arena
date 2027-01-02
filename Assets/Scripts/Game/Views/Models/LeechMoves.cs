@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Leech Tendrils in the 3D view: the Thresher and Swallow Whole (rules: Core/Thresher.cs, Core/SwallowWhole.cs; what was picked: Docs/LeechTendrilsRework.md).
+    /// Leech Tendrils in the 3D view: the Thresher and Swallow Whole (rules: Core/LeechTendrils.cs, Core/SwallowWhole.cs; what was picked: Docs/LeechTendrilsRework.md).
     ///   - The body's moves are HemoClips.cs's (Thresher, SwallowWhole; SwallowRip, once it's latched on somebody too big), begun by LtSee as their effects come in (HmSee).
     ///   - LtTick, once a frame: what each move's effects have said so far (LtRun), whoever it has hold of put where the tendrils swing them (the host works
     ///     out the same way: Game.ThreshAt) and how high (LtHolds, for LiftOf), and how your own blows feel.

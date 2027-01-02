@@ -18,6 +18,20 @@ namespace Arena
     /// Each of your swipes is one FxKind.Claw effect (a Maul's or an uppercut's two, one a hand), drawn by Game/BearLooks.cs.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BearTotemDef() => new WeaponDef
+        {
+            Damage = 11f, FireInterval = 0.45f, Reach = 85f, Grow = 15f, CompanionCount = 1,
+            Id = WeaponId.BearTotem, Kit = Kit.Summoner, Role = Role.Tank, Choice = 2, Melee = true, Companion = MinionKind.Bear,
+            BotAlt = BearTotemBotAlt,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBearClaws(p, aim, dmg, extra),
+            Name = "Bear Totem",
+            Desc = "Primary Fire: two heavy swats, then a Maul: you and your Bear slam down together and pop enemies into the air. Every hit bleeds. The Bear mauls nearby enemies.\n\nAlternative Fire: Bear Rush, a charge on all fours beside your Bear that drives enemies along, then throws them up.",
+            ExtraDesc = "+15 px reach, 25% more bleed, and your Bear's bites hit enemies around its target",
+        };
+
+        public static readonly Rgba BearClawColor = new Rgba(1f, 0.86f, 0.78f);  // the claw effect's colour (the front end tells a Bear Totem's claws from other claws by it)
+
         public const float BearChainWindow = 0.8f;                 // after a step ends without the next press, the chain starts over
         public const int BearRushStep = 4;                         // the step in Combo while (and after) a Bear Rush
         public static readonly float[] BearStepTime = { 0.36f, 0.36f, 0.65f };  // each step, before the next can go

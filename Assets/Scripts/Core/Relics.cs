@@ -261,7 +261,7 @@ namespace Arena
         /// Returns true when it bounced (the shot flies on); false lets the wall stop it as usual.
         bool WallBounce(Bullet b)
         {
-            bool fang = FangBouncesOffWalls(b);  // a Dragon Fang on its chain always bounces (DragonFang.cs)
+            bool fang = FangBouncesOffWalls(b);  // a Dragon Fang on its chain always bounces (DragonFangKunai.cs)
             if (!fang && (b.WallHops >= Relics.WallBounces || Defs.IsEnemyShot(b.Kind)))
                 return false;
             Player p;

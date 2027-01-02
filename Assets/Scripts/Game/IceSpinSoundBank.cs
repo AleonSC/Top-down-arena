@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Ice Shards' Shard Spin (Core/IceShardSpin.cs): a looping icy whirl on its own voice while a shard ring spins. Each screen
+    /// Ice Shards' Shard Spin (Core/IceShards.cs): a looping icy whirl on its own voice while a shard ring spins. Each screen
     /// plays it from what it sees (`Player.ShardSpin`, IceShardSpinLook.cs `TickIceSpinSound`), so nothing is sent; an ally's
     /// is quieter. The loop: bright air chopped by the shards whipping past (20 a second), a low whoosh under it and a faint
     /// glassy ring on top; SetIceSpin raises its pitch with the shards in the ring.

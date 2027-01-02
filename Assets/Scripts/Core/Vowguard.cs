@@ -24,6 +24,17 @@ namespace Arena
     /// + VgFxTail), drawn from its age (Game/VowguardLook.cs); the switch's Slam and Snap are steps too.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef VowguardDef() => new WeaponDef
+        {
+            Damage = 16f, FireInterval = 0.3f, Reach = 115f, BotRange = 100f,
+            Id = WeaponId.Vowguard, Kit = Kit.Knight, Role = Role.Healer, Choice = 3, Melee = true,
+            BotAlt = VowguardBotAlt,
+            Name = "Vowguard",
+            Desc = "Primary Fire: A sword and shield with two stances and chains you build in the lobby.\n\nAlternative Fire: Switch stance, with a Slam into Sanctuary or a Snap back to Valor.",
+            ExtraDesc = "+15% damage and healing on every step",
+        };
+
         /// WeaponDef.BotAlt: Sanctuary (the shield up front) while small shots are coming in, Valor (the sword) once they
         /// stop. Not more than about once a second.
         static bool VowguardBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

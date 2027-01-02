@@ -27,6 +27,19 @@ namespace Arena
     ///   reach, freezes last 0.6 s longer.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef FrostLanceDef() => new WeaponDef
+        {
+            Damage = 18f, FireInterval = 0.4f, Reach = 178f, BotRange = 160f,
+            Id = WeaponId.FrostLance, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 1, Sound = Sfx.SpellFrost,
+            Range = (g, p, w, x) => p.Def.BodyR + FlArcR * AreaMult(p) * (1f + 0.1f * x) * p.Stats.IceReachMult,
+            BotAlt = FrostLanceBotAlt,
+            Name = "Frost Lance",
+            Desc = "Primary Fire: A four-step lance combo that chills and freezes enemies and plants ice crystals; the last step bursts every crystal, shattering what's frozen.\n\nAlternative Fire: Winterfall: hurl the lance to your cursor, where it freezes everything around it; press again to shatter them and call it back (10 s cooldown).",
+            ExtraDesc = "20% more damage and 10% more reach",
+            AreaDesc = "every sweep, crystal burst and Winterfall is 25% bigger",
+        };
+
         public const float FlBaseInterval = 0.4f, FlComboReset = 1.0f, FlShatterMult = 2.5f;
         public const float FlArcR = 178f, FlArcHalf = 1.38f, FlBackR = 200f, FlBackHalf = 1.48f;
         public const float FlRowX0 = 30f, FlRowX1 = 285f, FlRowW = 34f;

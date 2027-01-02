@@ -11,6 +11,21 @@ namespace Arena
     /// The look is the Twin Rifle's, with the guns turned to those headings (Game/DpsGunLooks.cs TwinAutoPose) and a lock reticle (Game/TwinAutoLook.cs).
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TwinRifleAutoDef() => new WeaponDef
+        {
+            Damage = 7f, FireInterval = 0.125f, Speed = 820f, Life = 0.5f,
+            Id = WeaponId.TwinRifleAuto, Kit = Kit.Soldier, Role = Role.Dps, Choice = 4, Variant = true, Sound = Sfx.ShotAssault,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => { for (int gun = 0; gun < 2; gun++) g.AutoShoot(p, gun, null, false, extra); },
+            Range = (g, p, w, x) => p.Def.BodyR + AutoShoulder + w.Speed * w.Life * (1f + w.Grow * x) * p.Stats.ShotSpeedMult,
+            BotAlt = TwinRifleAutoBotAlt,
+            Name = "Twin Rifle Auto",
+            Desc = "Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.\n\nAlternative Fire: Lock both onto the enemy nearest your cursor.",
+            ExtraDesc = "+1 round per gun, fanned a little",
+        };
+
+        public const float TwinCrossMin = 120f, TwinCrossZone = 45f, TwinCrossMult = 1.5f;
+
         /// Where a gun's grip sits: out to your side (AutoShoulder) and a little ahead (AutoForward). The muzzle is AutoBarrel past it along the gun's heading.
         public const float AutoShoulder = 34f, AutoForward = 6f, AutoBarrel = 26f;
         public const float AutoTurn = 14f;           // how fast a gun swings round, radians a second
@@ -37,7 +52,6 @@ namespace Arena
 
         /// How far from you the guns reach (a round's speed times its life: 0.5 s, against the Twin Rifle's 0.7 s).
         public float AutoRange(Player p) => p.Weapon.Speed * p.Weapon.Life * p.Stats.ShotSpeedMult * 0.92f;
-
 
         static float AutoApproach(float cur, float target, float step)
         {
@@ -176,5 +190,20 @@ namespace Arena
             s.Float(ref p.TwinAimR);
             s.Int(ref p.TwinLock);
         }
+
+        /// Your cursor's distance, from TwinCrossMin to the rounds' full range.
+        public float TwinCrossDistance(Player p) => Math.Max(TwinCrossMin, Math.Min(p.Weapon.Speed * p.Weapon.Life * p.Stats.ShotSpeedMult, p.AimAt.DistanceTo(p.Pos)));
+
+        float CrossfireMult(Bullet b, Enemy e)
+        {
+            Player p;
+            if (!b.Crossfire)
+                return 1f;
+            Players.TryGetValue(b.Owner, out p);
+            return e.Pos.WithinReach(b.Cross, CrossZone(p) + e.Radius) ? TwinCrossMult + (p != null ? p.Stats.CrossBonus : 0f) : 1f;  // (Kill Zone: wider, harder)
+        }
+
+        /// The Twin Rifle Auto's crossfire zone for this player (Kill Zone widens it).
+        public static float CrossZone(Player p) => TwinCrossZone * (p != null ? p.Stats.CrossZoneMult : 1f);
     }
 }

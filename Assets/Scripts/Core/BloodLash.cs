@@ -27,6 +27,21 @@ namespace Arena
     /// out one (LashRip): Game/BloodLashLook.cs, Game/Views/Models/LashMoves.cs.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BloodLashDef() => new WeaponDef
+        {
+            Damage = 52f, FireInterval = 0.62f, Reach = 185f, Grow = 20f,
+            Id = WeaponId.BloodLash, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 0, Melee = true,
+            BotAlt = BloodLashBotAlt,
+            Name = "Blood Lash",
+            Desc = "Primary Fire: A five-step blood whip. Every hit hooks blood links; the last step rips them out for damage and Clot.\n\nAlternative Fire: Thousand Lashes, ten lashes ahead, then one that throws them (9 s cooldown).",
+            ExtraDesc = "+20 px reach, +1 link per enemy and +1 max Clot",
+        };
+
+        public const int ClotMaxBase = 5;
+        public const float ClotCutEach = 0.04f, ClotHold = 3f, ClotFade = 0.5f;  // each Clot stack; how long they hold, then one fades per ClotFade
+        static readonly Rgba LashRed = new Rgba(0.85f, 0.1f, 0.18f);
+
         public const float LashChainWindow = 0.8f, LashFxTail = 0.5f;  // an effect outlasts its move by this much
         public const int LashMaxLinks = 4;
         public const float LashLinkHold = 3f, LashLinkFade = 0.5f, LashBreak = 400f;
@@ -399,6 +414,15 @@ namespace Arena
                 return false;
             aimAt = e.Pos;
             return true;
+        }
+
+        /// Blood Lash's Clot (from the links the Spine Splitter rips out): each stack takes 4% off the damage you take.
+        public static float ClotCut(Player p) => Math.Min(0.5f, (ClotCutEach + p.Stats.ClotCutBonus) * p.Clot);  // (Crimson Whip: more a stack)
+
+        void AddClot(Player p, int n)
+        {
+            p.Clot = Math.Min(p.ClotMax, p.Clot + n);
+            p.ClotT = ClotHold;
         }
     }
 }

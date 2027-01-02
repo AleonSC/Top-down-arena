@@ -3,7 +3,7 @@ using System;
 namespace Arena
 {
     /// What the Calling weapons' reworks share (Docs/CallingWeaponsRework.md): the Alt key, its cooldown, and the clock of the move. Each weapon's own rules sit in its own file
-    /// (Kickback.cs: the Siege Cannon; ReturnToSender.cs: the Slug Breacher; DefibBeat.cs: the Defib Cannon; Locusts.cs: the Nano Sprayer; NailedDown.cs: the Railspike; MissileCircus.cs: the Rocket Pod); it plugs in by a case in each of the switches here.
+    /// (SiegeCannon.cs: the Siege Cannon; SlugBreacher.cs: the Slug Breacher; DefibCannon.cs: the Defib Cannon; NanoSprayer.cs: the Nano Sprayer; Railspike.cs: the Railspike; RocketPod.cs: the Rocket Pod); it plugs in by a case in each of the switches here.
     ///   - Every one goes over Msg.WeaponDash as WeaponAlt.Calling: the weapon in the player's hands says which move it is. A player has one Calling a run, so one cooldown does.
     ///   - Player.CallT: s into the move (0: not in one), and Player.CallTo, where it goes: replicated, so every screen plays the body by them (Game/Views/Models/CallingMoves.cs).
     ///   - What happens at a moment is FxKind.Calling: Pos where, Pos2 whose (X) and which of the Call* codes below (Y).

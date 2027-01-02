@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Revolver's Pistol Whip and Fan the Hammer (PistolWhip.cs).
+// The Revolver's Pistol Whip and Fan the Hammer (Revolver.cs).
 static partial class Program
 {
     /// Alt is the Pistol Whip (stuns the pack in front, cuts small shots, misses what's behind, then a cooldown; seen on the other

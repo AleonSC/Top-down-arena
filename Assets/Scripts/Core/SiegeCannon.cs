@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Kickback: the Siege Cannon's rework (Docs/CallingWeaponsRework.md, `siege-a`).
-    ///   - Fire: the shell as it was (FireSiege, SoldierCallings.cs), and its kick swings the barrel right round you, by your right: everyone within KickReach is batted away once for
+    ///   - Fire: the shell as it was (FireSiege), and its kick swings the barrel right round you, by your right: everyone within KickReach is batted away once for
     ///     KickDmg as it comes by them (KickFrom to KickTo s after the shot).
     ///   - Alt, Human Cannonball (CallingAlts.cs): the cannon stood on its butt (BallPlant), you in it (BallIn), fired (BallFire) at most BallFar px toward the cursor, down on them
     ///     (BallLand) for BallDmg within BallR, thrown up and out; the cannon drops back into your hands. Nothing can hit you from inside it until you're down. Your own game moves you
@@ -12,6 +12,23 @@ namespace Arena
     /// Heavies and bosses take the damage and rock back. Bigger Bore widens and strengthens the shell and the landing, Aftershock stuns with both.
     public partial class Game
     {
+        /// Its entry (SoldierCallingWeapons, SoldierCallings.cs): its numbers and its text.
+        static WeaponDef SiegeCannonDef() => new WeaponDef
+        {
+            Damage = 55f, FireInterval = 1.25f, Speed = 480f, Life = 1.1f, BotRange = 340f,
+            Id = WeaponId.SiegeCannon, Calling = CallingId.SiegeCannon, Kit = Kit.Soldier, Role = Role.Tank, Sound = Sfx.SiegeShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSiege(p, dir, muzzle, dmg, extra),
+            BotAlt = SiegeBotAlt,
+            Name = "Siege Cannon",
+            Desc = "Primary Fire: Kickback. A huge shell that bursts and knocks enemies back, and its kick swings the barrel round you, batting away whoever is close. You move 12% slower carrying it.\n\nAlternative Fire: Human Cannonball. Climb into the cannon and fire yourself at the cursor: you land as the shell.",
+            AreaDesc = "blasts 25% wider",
+            ExtraDesc = "+1 bomblet round each blast",
+        };
+
+        // Tank
+        public const float SiegeBlast = 84f, SiegeKnock = 70f, SiegeSlow = 0.12f, SiegeCloseShare = 0.6f;  // you move 12% slower carrying it
+        public const int SiegeBombardEvery = 3, SiegeBomblets = 4;
+
         public const float KickDmg = 20f, KickReach = 74f, KickShove = 46f, KickAir = 0.38f, KickFrom = 0.04f, KickTo = 0.46f;
         public const float BallCd = 9f, BallDmg = 90f, BallR = 110f, BallFar = 320f, BallShove = 74f, BallAir = 0.62f;
         public const float BallPlant = 0.24f, BallIn = 0.5f, BallFire = 0.76f, BallLand = 1.32f, BallMove = 1.5f, BallDone = 2f;  // s after the press; BallMove: you can walk again
@@ -134,6 +151,19 @@ namespace Arena
                 return false;
             aimAt = e.Pos;
             return true;
+        }
+
+        void FireSiege(Player p, V2 dir, V2 muzzle, float dmg, int extra)
+        {
+            var w = p.Weapon;
+            var b = SpawnBullet(Defs.SiegeShell, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg * p.Stats.SiegeDmgMult, p.Id);
+            b.Splash = SiegeBlast * AreaMult(p) * p.Stats.SiegeBlastMult;
+            b.Burst = 1;  // bursts where its flight ends too (CallShotLanded)
+            b.CallShot = (byte)CallingId.SiegeCannon;
+            p.CallingN = (p.CallingN + 1) % SiegeBombardEvery;
+            b.Frags = p.Stats.Bombardment && p.CallingN == 0 ? SiegeBomblets : 0;
+            b.Frags += extra;
+            StartKick(p, dir);
         }
     }
 

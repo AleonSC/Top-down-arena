@@ -1,7 +1,7 @@
 # Shuriken rework (design)
 
 Status: **built** (Jan 1, 2027): the owner's picks, **Skipping Stars** (Fire, `skip`) and **Ride the Route** (Alt, `ride`).
-The DPS Ninja's Shuriken only, not the Tank's Fuma Shuriken. Code: `Core/SkipStars.cs`, `Core/GreatStar.cs`, `Game/Views/Models/StarMoves.cs`; the
+The DPS Ninja's Shuriken only, not the Tank's Fuma Shuriken. Code: `Core/Shuriken.cs`, `Core/GreatStar.cs`, `Game/Views/Models/StarMoves.cs`; the
 Alt's rules: [`GreatStar.md`](GreatStar.md). Test: `Tools/SimTest/run.sh 1 30 shuriken`. Preview: `Tools/Preview/ninja.sh 1 x=fire:Shuriken y=ride:Shuriken`.
 
 As built, where the table below left it open:

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Siege Cannon's Kickback and Human Cannonball in the 3D view (rules: Core/Kickback.cs; the body and the shared pieces: CallingMoves.cs).
+    /// The Siege Cannon's Kickback and Human Cannonball in the 3D view (rules: Core/SiegeCannon.cs; the body and the shared pieces: CallingMoves.cs).
     ///   - Fire: the whole body spun round by the kick, the arc its barrel leaves, a hot iron ball for a shell, fire where it bursts, sparks where the barrel bats someone.
     ///   - Alt: the cannon planted, a dive into it, a fuse, out of it head first and over and over in a trail of fire, the ring closing where you land, and the cannon dropping back into
     ///     your hands.

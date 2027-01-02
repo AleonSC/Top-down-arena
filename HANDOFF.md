@@ -142,7 +142,7 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
 - **Path state is derived, not sent:** each game eases `NarrowF` / `FogF` from `CurrentPath` + wave, and ages
   patches itself; only the offer, the choice and each patch's spawn go over the network.
 - **Classes** are registries, like abilities: each class keeps its `KitDef` (name, blurb, icon, health and speed
-  shares, hooks), its `WeaponDef` list and its `AbilityDef` list in its own file (each ability's entry, numbers and code are in the file named after the ability: `XDef()`, `CastX`); one line in `Classes.Lists` gathers them (`Classes.All`,
+  shares, hooks), its `WeaponDef` list and its `AbilityDef` list in its own file (each weapon's and ability's entry, numbers and code are in the file named after it: `XDef()`, `CastX`); one line in `Classes.Lists` gathers them (`Classes.All`,
   `Defs.Weapons` and `Upgrades.Abilities` are built from it), and each entry's `Kit`/`Role`/`Choice` places it in the lobby tables (indexed by
   role × kit, `Defs.KitCount = 6`). FireVolley calls the weapon's `WeaponDef.Fire`, or else its class's `KitDef.Fire`;
   CastAbility's default goes to `KitAbility`, then each class's `KitDef.Ability`, then `Ultimate`. The look is a
@@ -196,7 +196,7 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
    (`Upgrades.cs`). New player bullet kinds, if any: a `Defs` byte constant with a row in `Defs.BuildBulletTable` (radius,
    colour, and damage for enemy shots) and its drawing in `WorldShots.DrawSmallShot`. (No protocol bump for ids alone.)
 2. **`Core/<Class>.cs`** from the template: its `KitDef` (name, blurb, icon, `HpMult`/`SpeedMult`, hooks), its 9
-   `WeaponDef`s (each with `Kit`, `Role`, `Choice` 0-2; `Sound`; `AreaDesc` if its damage lands in an area), its 12
+   weapons' list (each in a file of its own too, its `WeaponDef` from a static method `XDef()` with `Kit`, `Role`, `Choice` 0-2; `Sound`; `AreaDesc` if its damage lands in an area), its 12
    abilities' list (each ability in a file of its own: its `AbilityDef` from a static method `XDef()`, never a static field, then its
    numbers and `CastX`; 1st ability `Choice` 0-2, ultimates `AbilityDef.Ult`; a `Bot` rule each), the fire method (one `case` per
    weapon), the cast method (one `case` per ability, ultimates included, calling its `CastX` and returning true) and a tick if it needs one.

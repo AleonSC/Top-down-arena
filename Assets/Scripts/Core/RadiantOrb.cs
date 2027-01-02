@@ -13,6 +13,24 @@ namespace Arena
     /// (Game/Views/Models/OrbMoves.cs). The Alt, Supernova: Supernova.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef RadiantOrbDef() => new WeaponDef
+        {
+            Damage = 14f, FireInterval = 0.55f, Reach = 520f, BotRange = 300f,
+            Id = WeaponId.RadiantOrb, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 0, Sound = Sfx.SpellHoly,
+            Range = (g, p, w, x) => g.RadiantReach(p),
+            BotAlt = RadiantOrbBotAlt,
+            Name = "Radiant Orb",
+            Desc = "Primary Fire: A ball of light played in three hits: a serve and a backhand, each off two enemies and back through a hurt ally, then a leaping spike that bursts at your cursor and heals allies there.\n\nAlternative Fire: Supernova: the ball hangs at your cursor, drags enemies within 130 px in and goes off for 70 damage, healing allies there for 25 (8 s cooldown).",
+            ExtraDesc = "+1 light orb that circles your Radiant Orb (you, when it's in your hand), hurting enemies and healing allies it touches",
+            AreaDesc = "the spike and Supernova 25% bigger",
+            BarrageDesc = "+1 light orb per stack that circles your orb, hurting enemies and healing allies it touches",
+        };
+
+        /// Companions a player's weapon keeps around: the weapon's own, plus one per extra projectile
+        /// (Golems top out at 3). The Radiant Orb gets Light Orbs; the Treant grows instead of multiplying.
+        public const float LightOrbRing = 45f, LightOrbSpeed = 900f;  // Radiant Orb's light orbs: their ring round the orb; how fast they follow it
+
         public const float RadiantRadius = 20f;
         public const int OrbServe = 0, OrbBackhand = 1, OrbSpike = 2, OrbSteps = 3, OrbBroken = 3;  // the chain; an OrbSwing's step: OrbBroken takes the last one back (a parry)
         public const int OrbToFoe = 0, OrbToAlly = 1, OrbToHand = 2, OrbToSpot = 3, OrbDown = 4, OrbFromHand = 5;  // where a leg goes (and came from)

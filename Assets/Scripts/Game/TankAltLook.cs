@@ -32,7 +32,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.WyvernStaff ? game.WyvernSlamLocalCd / Game.WyvernSlamCd
                     : p.Weapon.Id == WeaponId.BumbleRemote ? game.BumbleBurstLocalCd / Game.BumbleBurstCd  // (the Bumble Remote's Swarm Burst: BumbleRemote.cs)
                     : p.Weapon.Id == WeaponId.BloodBlast ? game.TideLocalCd / Game.TideCd
-                    : p.Weapon.Id == WeaponId.BearTotem ? game.BearRushLocalCd / Game.BearRushCd  // (the Bear Totem's Bear Rush: BearClaws.cs)
+                    : p.Weapon.Id == WeaponId.BearTotem ? game.BearRushLocalCd / Game.BearRushCd  // (the Bear Totem's Bear Rush: BearTotem.cs)
                     : Game.IsBall(p.Weapon.Id) ? game.BallLobLocalCd / Game.BallLobCd  // (the balls' Lob: BallLob.cs)
                     : p.Weapon.Id == WeaponId.FrostLance ? game.WinterfallLocalCd / Game.WfCd  // (the Frost Lance's Winterfall: Winterfall.cs)
                     : p.Weapon.Id == WeaponId.EmbolusSpears ? game.EsGreatLeft / Game.EsGreatCd  // (Great Embolus: EmbolusSpears.cs)
@@ -40,7 +40,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.Warhammer ? game.HamBatLeft / Game.HamBatCd  // (Batter Up: Warhammer.cs)
                     : p.Weapon.Id == WeaponId.Vowguard ? game.VgAltLocalCd(p) / Game.VgAltCd  // (the switch's Slam and Snap: Vowguard.cs)
                     : p.Weapon.Id == WeaponId.Halberd ? game.HbAltLocalCd(p) / Game.HbAltCd  // (the switch's Hook and Whirl: Halberd.cs)
-                    : p.Weapon.Id == WeaponId.FumaShuriken ? game.FumaAltLocalCd(p) / Game.FumaAltCd  // (the switch's Reel In and Fling Off: FumaOrbit.cs)
+                    : p.Weapon.Id == WeaponId.FumaShuriken ? game.FumaAltLocalCd(p) / Game.FumaAltCd  // (the switch's Reel In and Fling Off: FumaShuriken.cs)
                     : p.Weapon.Id == WeaponId.Rapier ? game.RapierAltLocalCd(p) / Game.RapierAltCd  // (the switch's Passata and Riposte: Rapier.cs)
                     : p.Weapon.Id == WeaponId.BoStaff ? game.BoChangeLocalCd(p) / Game.BoChangeCd  // (the switch's Pole Kick and Floodgate: BoStaff.cs)
                     : p.Weapon.Id == WeaponId.Nodachi ? game.NodChangeLocalCd(p) / Game.NodChangeCd  // (the switch's Ebb and Surge: Nodachi.cs)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Sanguine Orb's ball of blood and its Crimson Maw in the 3D view (rules: Core/BloodVolley.cs, Core/CrimsonMaw.cs; what was picked: Docs/SanguineOrbRework.md).
+    /// The Sanguine Orb's ball of blood and its Crimson Maw in the 3D view (rules: Core/SanguineOrb.cs, Core/CrimsonMaw.cs; what was picked: Docs/SanguineOrbRework.md).
     ///   - The body's swings are HemoClips.cs's (VolleyServe, VolleyReturn, VolleySpike, CrimsonMaw), begun by SvSee as their effects come in (HmSee).
     ///   - Where the ball is (SvTick, once a frame) comes from those swings and the newest FxKind.VolleyHop: on a leg of its way, after whoever it's going for as
     ///     they are on this screen, or tossed up for the palm. The orb it holds is put away for as long (SvAway).

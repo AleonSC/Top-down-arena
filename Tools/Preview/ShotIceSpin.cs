@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// ICESPIN=<seconds of Alt held>: Ice Shards' Shard Spin (Core/IceShardSpin.cs, Game/IceShardSpinLook.cs) through the real game:
+// ICESPIN=<seconds of Alt held>: Ice Shards' Shard Spin (Core/IceShards.cs, Game/IceShardSpinLook.cs) through the real game:
 // you at (800, 470) with 8 shards in orbit and grunts crowding in; ICESPIN=0 holds Alt off (the shards at rest, out of reach).
 // Use with `ZOOM=2 shot.sh x hud 1 6 1`.
 static partial class Shot {

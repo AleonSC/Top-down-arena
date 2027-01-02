@@ -2,7 +2,7 @@ using System;
 
 namespace Arena
 {
-    /// The Revolver's Fan the Hammer and Pistol Whip (Healer Soldier). A click is the Gunslinger shot (Weapons.cs RevolverTrigger:
+    /// The Revolver's Fan the Hammer and Pistol Whip (Healer Soldier). A click is the Gunslinger shot (RevolverTrigger:
     /// click to fire, click to pull the hammer); holding Fire past RevChargeStart loads Fan the Hammer one round at a time
     /// (RevChargeGap each, up to FanRoundsOf), and letting go fans every loaded round in a cone, RevFanGap apart, hitting stunned
     /// enemies RevFanStunMult harder; then the hammer needs RevFanReload before it loads again. The parry, going down or a stun
@@ -11,6 +11,22 @@ namespace Arena
     /// shots (a Knight swing, Knight.cs, drawn by Game/PistolWhipLook.cs), every WhipCd. You can whip while loading a fan.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef RevolverDef() => new WeaponDef
+        {
+            Damage = 50f, FireInterval = 0.5f, Speed = 700f, Life = 1.1f,
+            Id = WeaponId.Revolver, Kit = Kit.Soldier, Role = Role.Healer, Choice = 1, Sound = Sfx.RevolverShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRevolver(p, dir, muzzle, dmg, extra),
+            BotAlt = RevolverBotAlt,
+            Name = "Revolver",
+            Desc = "Primary Fire: Click to fire a hard, aimed shot, click again to pull the hammer back: it shoots as fast as you click. Hold to load Fan the Hammer one round at a time (up to 6), let go to fan them all in a cone (harder on stunned enemies).\n\nAlternative Fire: Pistol Whip: swing the gun across the arc in front of you, stunning everything it hits for 1 s and cutting small shots (2 s cooldown).",
+            ExtraDesc = "The shot goes through one more enemy, and Fan the Hammer fires 2 more rounds",
+        };
+
+        public const float RevCock = 0.15f;     // a click after a shot pulls the hammer back over this long...
+        public const float RevShotRecover = 0.08f;  // ...and a shot holds the gun this long before the next click counts
+        const float RevBotClick = 0.25f;        // a bot holding Fire clicks this often (four clicks a second: two shots)
+
         public const byte RevIdle = 0, RevCharge = 1, RevFan = 2;  // Player.RevStep
         public const float WhipReach = 120f, WhipArc = 110f;  // the arc's radius (px) and width (degrees)
         public const float WhipMult = 0.5f;                   // damage against a Gunslinger shot's
@@ -158,7 +174,7 @@ namespace Arena
 
         void SyncRevolver(NetSync s, Player p)
         {
-            s.Byte(ref p.RevStep);  // the Revolver (Weapons.cs, PistolWhip.cs)
+            s.Byte(ref p.RevStep);  // the Revolver
             s.Byte(ref p.RevCharge);
             s.Bool(ref p.RevCocked);
             s.Float(ref p.RevCockT);
@@ -170,6 +186,61 @@ namespace Arena
         static bool RevolverBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             return !late && v.Me.RevWhipCd <= 0f && g.Tap(v.ShootAt != null && v.ShootD < WhipReach, 0.5f);
+        }
+
+        /// How long the hammer takes to come back (fire-rate upgrades and Hot Lead shorten it).
+        public float RevCockTime(Player p) => RevCock / FireRate(p) * p.Stats.RevolverCockMult;
+
+        /// The Revolver's trigger. Every click alternates between firing (a hard, perfectly aimed round) and pulling the hammer
+        /// back (RevCock), so it shoots as fast as you click; a click that comes while the gun is busy is kept and used the
+        /// moment it can be. Holding Fire loads Fan the Hammer (Revolver.cs). A bot holding Fire clicks every RevBotClick.
+        void RevolverTrigger(Player p, float dt)
+        {
+            bool pressed = p.Firing && !p.WasFiring;
+            p.WasFiring = p.Firing;
+            if (p.IsBot)
+            {
+                p.RevBotClick -= dt;
+                pressed = p.Firing && p.RevBotClick <= 0f;
+                if (pressed)
+                    p.RevBotClick = RevBotClick;
+            }
+            if (p.RevCockT > 0f)
+            {
+                p.RevCockT -= dt;
+                if (p.RevCockT <= 0f)
+                {
+                    p.RevCockT = 0f;
+                    p.RevCocked = true;
+                }
+            }
+            p.TapQueued |= pressed;
+            RevFanTick(p, dt);  // the hold that loads Fan the Hammer, and the fan (Revolver.cs)
+            if (!p.TapQueued || p.FireCd > 0f || p.RevCockT > 0f || p.RevStep == RevFan || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
+                return;
+            if (p.ParryActive)
+            {
+                p.TapQueued = false;  // (can't shoot behind the shield)
+                return;
+            }
+            p.TapQueued = false;
+            if (p.RevCocked)
+            {
+                p.RevCocked = false;
+                p.FireCd = RevShotRecover / FireRate(p);
+                FirePlayer(p);
+            }
+            else
+                p.RevCockT = RevCockTime(p);
+        }
+
+        /// The Revolver's Fire: one hard, perfectly accurate round; each extra projectile lets it go through one more enemy.
+        void FireRevolver(Player p, V2 dir, V2 muzzle, float dmg, int extra)
+        {
+            var w = p.Weapon;
+            var rb = SpawnBullet(Defs.HealerShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * (1f + p.Stats.RevolverShotBonus) * dmg, p.Id);  // (Hot Lead: harder)
+            rb.Radius = 6f * p.Stats.ShotSizeMult;  // Magnum Rounds
+            rb.Pierce += extra;
         }
     }
 }

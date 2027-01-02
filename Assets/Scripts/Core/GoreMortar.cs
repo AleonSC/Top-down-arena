@@ -31,6 +31,21 @@ namespace Arena
     /// Nothing of it is in the snapshot but the pools: FxKind.MortarWind tells of a press, FxKind.MortarShell of a shell leaving.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef GoreMortarDef() => new WeaponDef
+        {
+            Damage = 27f, FireInterval = 0.82f, BotRange = 380f,
+            Id = WeaponId.GoreMortar, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1,
+            BotAlt = GoreMortarBotAlt,
+            Range = (g, p, w, x) => GoreReach(p),
+            Name = "Gore Mortar",
+            Desc = "Primary Fire: Three Shells, lobbed at your cursor for 3% health each: a glob that leaves a slowing pool, a bone that rains spikes and pins, a heart that pulls them in, then bursts and throws them.\n\nAlternative Fire: Red Leap, blast off the floor, shell your landing spot, then crash down on them: throws and taunts (9 s cooldown).",
+            ExtraDesc = "+1 glob, +4 bones, and the heart bursts 15% harder",
+            AreaDesc = "every blast and pool 25% wider",
+        };
+
+        public const float PoolCongeal = 1f;  // (each weapon's main reach, speed and damage are in Defs)
+
         public const float GoreNear = 90f, GoreFar = 520f, GoreWindow = 0.8f, GoreGlobR = 70f, GoreBoneR = 74f, GoreHeartR = 110f, GorePin = 1f;
         public const int GoreBones = 13, GoreBoneHits = 3;
         public const float ClotPoolRadius = 130f, ClotGlobPool = 100f, ClotPoolTime = 4f, ClotCost = 0.03f;  // the Heart's pool (and the Red Leap's), the Glob's
@@ -274,6 +289,13 @@ namespace Arena
                 p.Combo = (p.Combo & ~7) | (w.Step - 1);
                 BroadcastFx(FxKind.MortarWind, p.Pos, new V2(p.Id, GoreMotion.Broken), GoreRed, 0f, 0.1f, Sfx.None);
             }
+        }
+
+        /// A Gore Mortar's pool sets: it crusts over with a thump (only the look: enemies in it are slowed, never stuck).
+        void CongealPool(Zone z)
+        {
+            z.Congealed = true;
+            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.3f, Sfx.None);
         }
     }
 }

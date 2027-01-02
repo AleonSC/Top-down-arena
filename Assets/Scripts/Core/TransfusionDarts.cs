@@ -18,6 +18,19 @@ namespace Arena
     /// (Game/Views/Models/DartMoves.cs). The Alt, Full Draw: FullDraw.cs. Generous Blood (Stats.TransfuseMult) strengthens all of the healing.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TransfusionDartsDef() => new WeaponDef
+        {
+            Damage = 5f, FireInterval = DartBaseInterval, Speed = 1500f, Life = 0.45f,
+            Id = WeaponId.TransfusionDarts, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Sound = Sfx.DartThrow,
+            BotAlt = TransfusionDartsBotAlt,
+            Name = "Transfusion Darts",
+            Desc = "Primary Fire: Two pairs of empty darts, then five at a run. They stick in enemies and drink, or heal a hurt ally for more than they cost you. Then you tear them all out: they ring overhead and dive back down, a third of them into the most hurt player (8 HP each), the rest into the enemies.\n\nAlternative Fire: Full Draw: dash in and drive a giant syringe into the enemy near your cursor for 20, drink 20 from it and from everyone close by, then kick off it and ram it all out in a cone: 55 damage that throws them up, and a 30 HP heal for the most hurt player (9 s cooldown).",
+            ExtraDesc = "+1 dart on every throw",
+        };
+
+        public const float TransfuseCost = 0.03f, TransfuseHeal = 20f, TransfuseSteal = 0.5f;  // a dart gives an ally a lot, costs you a little (a share of your max health); each enemy hit steals a sliver
+
         public const int DartRight = 0, DartLeft = 1, DartRun = 2, DartRip = 3, DartSteps = 4, DartBroken = 4;  // the chain; a DartSwing's step: DartBroken takes the last one back (a parry)
         public static readonly float[] DartWind = { 0.12f, 0.12f, 0.185f, 0.26f };  // s from a move starting to its darts leaving the hands, or being torn out
         static readonly float[] DartRest = { 0.11f, 0.06f, 0.255f, 1f };            // ... and from there until the next one may start
@@ -342,9 +355,17 @@ namespace Arena
             public readonly Dictionary<int, int> Into = new Dictionary<int, int>();  // whom (an enemy's id, StandBase - a player's), and how many
         }
         readonly List<DartFlock> dartFlocks = new List<DartFlock>();
+
+        /// Transfusion Darts cost the healer some of their own health for each ally they heal.
+        void TransfusionCost(Bullet b)
+        {
+            Player p;
+            if (b.Kind == Defs.TransfuseShot && Players.TryGetValue(b.Owner, out p))
+                PayHealth(p, p.MaxHp * TransfuseCost, p.Weapon.Name);
+        }
     }
 
-    /// Host: one of your darts in somebody (ThirstyDarts.cs).
+    /// Host: one of your darts in somebody (TransfusionDarts.cs).
     public class DartStuck
     {
         public int On;      // an enemy's id, or StandBase - a player's
@@ -353,7 +374,7 @@ namespace Arena
         public bool Given;  // it healed them
     }
 
-    /// Host: where one player is in Thirsty Darts (ThirstyDarts.cs).
+    /// Host: where one player is in Thirsty Darts (TransfusionDarts.cs).
     public class ThirstPlay
     {
         public int Step, Swing = -1;  // the chain's next move; the one being made (-1: none)

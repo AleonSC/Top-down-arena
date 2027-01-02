@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Vein Tether in the 3D view: Heartline and the Lamprey (rules: Core/Heartline.cs, Core/Lamprey.cs; what was picked: Docs/VeinTetherRework.md).
+    /// Vein Tether in the 3D view: Heartline and the Lamprey (rules: Core/VeinTether.cs, Core/Lamprey.cs; what was picked: Docs/VeinTetherRework.md).
     ///   - The body's moves are HemoClips.cs's: the hold (HmHold.Tether, in time with the beats: VtSee), HeartJerk and HeartTear as it bursts, Lamprey.
     ///   - VtTick, once a frame: where each beam ends and has just been (VtLine: every screen works the beam out for itself, its beats come from FxKind.Heartline),
     ///     whoever the lamprey has hold of put at its mouth (VtHolds, for LiftOf), and how your own blows feel.

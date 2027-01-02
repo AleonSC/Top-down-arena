@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// The Spirit Chalk through the real game (Core/Chalk.cs; looks Views/Models/ChalkMoves.cs), a frame at a time for chalkclip.sh:
+// The Spirit Chalk through the real game (Core/SpiritChalk.cs; looks Views/Models/ChalkMoves.cs), a frame at a time for chalkclip.sh:
 //   CHALKPLAY=<fire|alt>[,<every>] (GPU=1 VIEW=3d). fire: Fire held for the crane, the fox, the tiger and the next crane. lone: the same with one enemy. alt: Whale Breach under a pack.
 static partial class Shot {
   static bool ChalkPlayClip(string name, Action frame) {

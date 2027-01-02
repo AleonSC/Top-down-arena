@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// The Vein Tether through the real game (Core/Heartline.cs, Core/Lamprey.cs; looks Views/Models/VeinMoves.cs), a frame at a time for veinclip.sh:
+// The Vein Tether through the real game (Core/VeinTether.cs, Core/Lamprey.cs; looks Views/Models/VeinMoves.cs), a frame at a time for veinclip.sh:
 //   VEINPLAY=<fire|alt|boss>[,<every>] (GPU=1 VIEW=3d). fire: held on one grunt for three beats, swung on to the next, let go; a hurt ally near. alt: the Lamprey on four of them. boss: the beam, then the Lamprey, on a Gatekeeper.
 static partial class Shot {
   static bool VeinPlayClip(string name, Action frame) {

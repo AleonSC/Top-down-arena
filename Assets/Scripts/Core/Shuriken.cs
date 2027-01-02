@@ -13,6 +13,16 @@ namespace Arena
     ///     Fang. Each hit is FxKind.StarHit, each star caught FxKind.StarCatch (Game/Views/Models/StarMoves.cs draws them).
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ShurikenDef() => new WeaponDef
+        {
+            Damage = 24f, FireInterval = 0.35f, Speed = 780f, Life = 0.7f,
+            Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Sound = Sfx.ShurikenThrow,
+            Name = "Shuriken",
+            Desc = "Primary Fire: A heavy star that skips from enemy to enemy. Every third throw is two that fly back to you.\n\nAlternative Fire: Switch to a huge star: draw a route and ride it there and back, cutting and throwing enemies aside.",
+            ExtraDesc = "every star skips twice more and hits 25% harder",
+        };
+
         public const int SkipStarSkips = 3, SkipTwinSkips = 5, SkipExtraSkips = 2;
         public const float SkipStarReach = 220f, SkipStarShare = 0.5f, SkipExtra = 0.25f, SkipStarRest = 1.2f;
         public const float SkipTwinSpread = 0.16f, SkipTwinPast = 0.09f;  // rad between the two; s a star flies on past its last enemy before it turns home

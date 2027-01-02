@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Bear Totem's moves in the 3D view (Core/BearClaws.cs: Swat, Swat, Maul, and Bear Rush): the whole body throws the paw, rears up and
+    /// The Bear Totem's moves in the 3D view (Core/BearTotem.cs: Swat, Swat, Maul, and Bear Rush): the whole body throws the paw, rears up and
     /// slams, or runs on all fours, and the Bear does the big ones beside you.
     /// A move is a few poses in time in the Katana's words (KtClip, KatanaMoves.cs): h the right paw, l the left, b how far each is rolled over,
     /// e and E how much each tears the air (right, left). A new count in Player.Combo starts one, each from the pose the last left you in, at

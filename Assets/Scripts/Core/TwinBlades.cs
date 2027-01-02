@@ -16,6 +16,17 @@ namespace Arena
     /// Each step is one effect (FxKind.TwinStep) and each throw one (FxKind.TwinFang), drawn from their age (Game/TwinBladesLook.cs).
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TwinBladesDef() => new WeaponDef
+        {
+            Damage = 16f, FireInterval = 0.18f, Reach = 90f,
+            Id = WeaponId.TwinBlades, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Melee = true,
+            BotAlt = TwinFangBotAlt,
+            Name = "Twin Blades",
+            Desc = "Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.\n\nAlternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back.",
+            ExtraDesc = "+1 crescent: the Rising Spiral and the Moonfall each launch a piercing wave, fanned out",
+        };
+
         public const float TwinChainWindow = 0.7f;
         public const float TwinCutArc = 150f, TwinReach = 92f, TwinReaperReach = 96f, TwinMoonfallReach = 100f;
         public const float TwinTripTime = 0.4f, TwinSpiralTime = 0.85f, TwinMoonfallTime = 0.5f;  // s in the air: the Low Reaper's, the Rising Spiral's (still up when the Moonfall lands), the Moonfall's
@@ -113,7 +124,7 @@ namespace Arena
                 if (p.FangOut != 0 && !fangRuns.Exists(r => r.Owner == p.Id))
                     p.FangOut = 0;  // (a run reset dropped the pair)
                 if (p.Weapon.Id == WeaponId.Censer || p.Weapon.Id == WeaponId.Quarterstaff || p.Weapon.Id == WeaponId.BloodLash || p.Weapon.Id == WeaponId.BloodBrawler || p.Weapon.Id == WeaponId.BloodBlast || p.Weapon.Id == WeaponId.BearTotem || p.Weapon.Id == WeaponId.BoneGuard)
-                    continue;  // the Censer, the Quarterstaff, the Blood Lash, the Blood Brawler, the Blood Blast the Bear Totem and the Bone Guard keep their own step in Combo (Censer.cs, Quarterstaff.cs, BloodLash.cs, BloodBrawler.cs, BloodBlast.cs, BearClaws.cs, BoneGuard.cs)
+                    continue;  // the Censer, the Quarterstaff, the Blood Lash, the Blood Brawler, the Blood Blast the Bear Totem and the Bone Guard keep their own step in Combo (Censer.cs, Quarterstaff.cs, BloodLash.cs, BloodBrawler.cs, BloodBlast.cs, BearTotem.cs, BoneGuard.cs)
                 if (TwinBladesMotion.StepOf(p.Combo) != 0 && ((p.ComboT -= dt) <= 0f || p.Downed || (p.Weapon.Id != WeaponId.TwinBlades && p.Weapon.Id != WeaponId.SpiritChalk && p.Weapon.Id != WeaponId.GoreMortar && p.Weapon.Id != WeaponId.FumaShuriken && p.Weapon.Id != WeaponId.Lightbringer && p.Weapon.Id != WeaponId.Lance && p.Weapon.Id != WeaponId.BulwarkBarrier && p.Weapon.Id != WeaponId.Halberd && p.Weapon.Id != WeaponId.Rapier && p.Weapon.Id != WeaponId.Warhammer && p.Weapon.Id != WeaponId.StormHammer && p.Weapon.Id != WeaponId.EmbolusSpears && p.Weapon.Id != WeaponId.ArcKnuckles && p.Weapon.Id != WeaponId.Nunchaku && p.Weapon.Id != WeaponId.TwinTessen && p.Weapon.Id != WeaponId.TreantRod && p.Weapon.Id != WeaponId.WindClash)))  // (the Lightbringer's, the Lance's, the Halberd's, the Rapier's and the Arc Knuckles' chains share Combo)
                     p.Combo &= ~7;  // back to the first step (the swing count stays)
             }

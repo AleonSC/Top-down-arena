@@ -23,6 +23,21 @@ namespace Arena
     /// Look: Game/StaticShockLook.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef StaticShockDef() => new WeaponDef
+        {
+            Damage = 24f, FireInterval = Game.StaticTick, Reach = Game.StaticRange, BotRange = 190f,
+            Id = WeaponId.StaticShock, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 3, Sound = Sfx.StaticCrackle,
+            Range = (g, p, w, x) => StaticHand(p, p.Pos).DistanceTo(p.Pos) + StaticRangeOf(p),
+            BotAlt = StaticShockBotAlt,
+            Name = "Static Shock",
+            Desc = "Primary Fire: Hold for a short cone of static that wires enemies into one circuit and shocks them, harder the longer they stay. Teammates it touches get Overcharge: faster movement and shots for 10 s.\n\nAlternative Fire: Arc Cannon: a giant ball of lightning rolls through everyone to your cursor and bursts into a stunning shock.",
+            ExtraDesc = "+1 enemy wired into the circuit and 15% more shock",
+            AreaDesc = "the cone and the Arc Cannon's burst 25% bigger",
+        };
+
+        const float StaticCrackleEvery = 0.4f;  // its held cue
+
         public const float StaticRange = 200f, StaticHalf = 0.56f;  // the cone: 200 px, 64 degrees across
         public const float StaticTick = 0.1f, StaticLow = 0.25f, StaticRamp = 4f, StaticForget = 0.3f;
         public const int StaticLinks = 6;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The DPS Ninja's Shuriken in the 3D view (Docs/ShurikenRework.md, the owner's picks; its rules: Core/SkipStars.cs, Core/GreatStar.cs):
+    /// The DPS Ninja's Shuriken in the 3D view (Docs/ShurikenRework.md, the owner's picks; its rules: Core/Shuriken.cs, Core/GreatStar.cs):
     ///   Skipping Stars  each star with its stroke of ink, hopping from one to the next (SrStar); the single one flipping off into the air after its last; the
     ///                   two thrown out of the leap caught again (SrGlint)
     ///   Ride the Route  the Great Star under its rider: its spin, the sparks it grinds out, the furrow behind it and the ink it takes up (DrawStarRide, the

@@ -13,6 +13,18 @@ namespace Arena
     /// (Game/Views/Models/KusariMoves.cs; without Visual effects, Game/KusarigamaLook.cs).
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef KusarigamaDef() => new WeaponDef
+        {
+            Damage = 26f, FireInterval = 0.55f, Reach = 200f, Grow = 20f,
+            Id = WeaponId.Kusarigama, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0, Melee = true,
+            Range = (g, p, w, x) => KusariReachOf(p, w.Grow * x),
+            BotAlt = KusarigamaBotAlt,
+            Name = "Kusarigama",
+            Desc = "Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.\n\nAlternative Fire: Dragnet: haul everyone in front of you to your feet.",
+            ExtraDesc = "+20 px reach and +20% damage",
+        };
+
         /// A piece's times, s at the weapon's own speed: until the next press counts, until its blow lands, until it's back at its stance; and the step it carries you.
         public struct KusariPiece
         {

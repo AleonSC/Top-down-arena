@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Twin Rifle Auto's lock (Core/TwinAuto.cs): while Alt has both guns locked on an enemy, a red reticle turns round it and a thin
+    /// The Twin Rifle Auto's lock (Core/TwinRifleAuto.cs): while Alt has both guns locked on an enemy, a red reticle turns round it and a thin
     /// tether runs from each muzzle to it. The guns, rounds and muzzle effects are the Twin Rifle's (DpsGunLooks.cs, TwinRifleFx.cs).
     public partial class ArenaApp
     {

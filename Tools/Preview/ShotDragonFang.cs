@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>]: the DPS Ninja's Dragon Fang Kunai (Core/DragonFang.cs, Game/DragonFangLook.cs) played through the
+// FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>]: the DPS Ninja's Dragon Fang Kunai (Core/DragonFangKunai.cs, Game/DragonFangLook.cs) played through the
 // real game: you at (300, 450), 13 grunts in a loose grid round (760, 450); the kunai is thrown at the first and the scene stops FANGAFTER
 // (default 0.08) seconds after its <bites>-th bite, so the dragon is as fierce as that many bites make it. Try 1, 4, 8, 12.
 // FANGTHROW=<s>: stop s seconds after the throw instead (the throwing arm's whip, the lean and the empty hand).

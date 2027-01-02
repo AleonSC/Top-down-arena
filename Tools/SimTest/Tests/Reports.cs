@@ -487,7 +487,7 @@ static partial class Program
                             if (weapon.Id == WeaponId.ImpCaller)
                                 fire = f % 180 < 132 ? f % 12 < 4 : f % 180 >= 138 && f % 180 < 174;  // thrown as they come, and every 3 s the finger snap (ImpCaller.cs)
                             if (weapon.Id == WeaponId.Revolver)
-                                fire = f % 15 < 3;  // clicked four times a second: two shots (Weapons.cs RevolverTrigger)
+                                fire = f % 15 < 3;  // clicked four times a second: two shots (Revolver.cs RevolverTrigger)
                             host.Poll();
                             g.FixedStep(dt, new PlayerInput { Fire = fire, WeaponAction = recall, AimAt = target.Pos });
                             if (f >= 60 * 2) measured += dt;

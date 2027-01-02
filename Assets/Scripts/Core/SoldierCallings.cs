@@ -14,25 +14,6 @@ namespace Arena
     /// Look: Game/SoldierCallingsLook.cs. Test suite `soldiercallings`; preview `SOLDIERCALL=<calling>[,<s>]`.
     public partial class Game
     {
-        // --- Numbers (first guesses) -------------------------------------------------------------------------------------
-
-        // Tank
-        public const float SiegeBlast = 84f, SiegeKnock = 70f, SiegeSlow = 0.12f, SiegeCloseShare = 0.6f;  // you move 12% slower carrying it
-        public const int SiegeBombardEvery = 3, SiegeBomblets = 4;
-        public const float SlugStunBase = 0.35f, SlugShove = 40f;
-        public const int SlugPierceBase = 2, BreachLoads = 3;
-        public const float FlakMountEvery = 0.45f, FlakMountReach = 170f;  // (the rest: CatchersMitt.cs)
-        // Healer
-        public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
-        public const int DefibEvery = 5, DefibChain = 3;
-        public const float NanoReach = 200f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
-        public const float LtHeal = 6f, LtReach = 320f, LtSelfShare = 0.5f, ChanceTime = 3f, ChanceEvery = 30f, ChanceHealth = 0.3f;
-        // DPS
-        public const float SpikeMin = 50f, SpikeMax = 140f, SpikePin = 0.5f, SkewerPin = 1f;  // (the rest: NailedDown.cs)
-        public const float PodSpread = 0.9f, PodTurn = 4.5f, PodBlast = 38f;
-        public const int PodRockets = 6;
-        public const float MinigunReach = 420f, MinigunEvery = 0.09f, MinigunSpinUp = 0.6f, MinigunDmg = 4f, StormAfter = 3f;
-
         // --- What each Calling is ----------------------------------------------------------------------------------------
 
         public enum CallingWay : byte { None, Replace, SecondSlot, AutoFire }
@@ -89,24 +70,12 @@ namespace Arena
         /// Never in a lobby place (WeaponDef.Calling): Defs.WeaponRegistry keeps them aside.
         internal static readonly WeaponDef[] SoldierCallingWeapons =
         {
-            new WeaponDef { Id = WeaponId.SiegeCannon, Calling = CallingId.SiegeCannon, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSiege(p, dir, muzzle, dmg, extra),
-                Speed = 480f, Life = 1.1f, Damage = 55f, BotRange = 340f, FireInterval = 1.25f, BotAlt = SiegeBotAlt, Name = "Siege Cannon", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 bomblet round each blast",
-                Desc = "Primary Fire: Kickback. A huge shell that bursts and knocks enemies back, and its kick swings the barrel round you, batting away whoever is close. You move 12% slower carrying it.\n\nAlternative Fire: Human Cannonball. Climb into the cannon and fire yourself at the cursor: you land as the shell.", Sound = Sfx.SiegeShot },
-            new WeaponDef { Id = WeaponId.SlugBreacher, Calling = CallingId.SlugBreacher, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSlug(p, dir, muzzle, dmg, extra),
-                Speed = SlugSpeed, Life = 0.55f, Damage = 30f, BotRange = 260f, FireInterval = 0.85f, BotAlt = SlugBotAlt, Name = "Slug Breacher", ExtraDesc = "The slug bounces to one more enemy and hits 25% harder",
-                Desc = "Primary Fire: Return to Sender. One heavy slug bounces from enemy to enemy, stunning them, and comes back to you. Press Fire as it reaches you to bat it out again, golden: it bursts on what it hits.\n\nAlternative Fire: Both Boots. Jump at the cursor and fire both barrels point blank; the kick throws you back.", Sound = Sfx.SlugShot },
-            new WeaponDef { Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
-                Speed = BeatSpeed, Life = BeatReach / BeatSpeed, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, BotAlt = DefibBotAlt, Name = "Defib Cannon", ExtraDesc = "The beat hits 15% harder",
-                Desc = "Primary Fire: Heartbeat. A beat runs through everyone in line: it hurts and stuns enemies and heals allies. Every 5th is a full charge: twice as hard, and it stands up a downed ally it reaches.\n\nAlternative Fire: CLEAR! Both paddles into the floor: a dome of lightning throws enemies out, heals everyone in it and stands up the downed.", Sound = Sfx.DefibShot },
-            new WeaponDef { Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, BotAlt = NanoBotAlt, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
-                Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider swarm, 15% stronger",
-                Desc = "Primary Fire: Locusts. A swarm of tiny machines that heals allies and hunts enemies: it clings to them and keeps biting after you turn away.\n\nAlternative Fire: Statue. Raise a fist and the swarm sets into crystal round everyone it's on; close it and the crystal shatters, its shards flying to allies as healing and a shield.", Sound = Sfx.NanoSpray },
-            new WeaponDef { Id = WeaponId.Railspike, Calling = CallingId.Railspike, Kit = Kit.Soldier, Role = Role.Dps, Charge = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSpike(p, dir, muzzle, dmg, extra),
-                Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, BotAlt = SpikeBotAlt, Name = "Railspike", ExtraDesc = "+15% damage",
-                Desc = "Primary Fire: Nailed Down. Hold to charge a steel spike that stays in the enemy it hits; a full charge pins them where they stand.\n\nAlternative Fire: Magnet. Every spike tears out and flies back to you, dragging enemies through each other, then they all go out again in a fan.", Sound = Sfx.RailspikeShot },
-            new WeaponDef { Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
-                Speed = 440f, Life = 1.5f, Damage = 25f, BotRange = 380f, FireInterval = 1.8f, BotAlt = PodBotAlt, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
-                Desc = "Primary Fire: Plait. The salvo flies out wound together, then comes undone at the crowd, each rocket after an enemy of its own.\n\nAlternative Fire: Missile Circus. Sweep a laser over the enemies near the cursor; a dozen rockets climb, loop over and come down on their marks.", Sound = Sfx.RocketPodShot },
+            SiegeCannonDef(),
+            SlugBreacherDef(),
+            DefibCannonDef(),
+            NanoSprayerDef(),
+            RailspikeDef(),
+            RocketPodDef(),
         };
 
         // --- Cards ---------------------------------------------------------------------------------------------------------
@@ -168,19 +137,6 @@ namespace Arena
 
         // --- Fire ------------------------------------------------------------------------------------------------------------
 
-        void FireSiege(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            var b = SpawnBullet(Defs.SiegeShell, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg * p.Stats.SiegeDmgMult, p.Id);
-            b.Splash = SiegeBlast * AreaMult(p) * p.Stats.SiegeBlastMult;
-            b.Burst = 1;  // bursts where its flight ends too (CallShotLanded)
-            b.CallShot = (byte)CallingId.SiegeCannon;
-            p.CallingN = (p.CallingN + 1) % SiegeBombardEvery;
-            b.Frags = p.Stats.Bombardment && p.CallingN == 0 ? SiegeBomblets : 0;
-            b.Frags += extra;
-            StartKick(p, dir);  // (Kickback.cs)
-        }
-
         /// A full charge (or a batted slug): every screen knows by Msg.Spawn's Full bit.
         static void MarkFull(Bullet b)
         {
@@ -189,15 +145,8 @@ namespace Arena
                 b.Sent.Full = true;
         }
 
-        /// Shocks to a full charge (Quick Paddles: sooner).
-        public static int DefibEveryOf(Player p) => Math.Max(2, DefibEvery - p.Stats.DefibCut);
-
-        public static float NanoReachOf(Player p) => NanoReach * p.Stats.NanoReachMult * PierceReach(p);
-
         /// Host: a held weapon's repeating cue (the Nano Sprayer's hiss, the Stasis Gun's hum, the Leech Tendrils' drain, the Vein Tether's throb, Static Shock's crackle, the Wyvern's breath), at most every `every` seconds a player.
         readonly Dictionary<long, float> heldCueAt = new Dictionary<long, float>();
-        const float NanoHissEvery = 0.3f;  // (NanoSpray's takes are 0.5 s, so they overlap into one mist)
-        const float VeinThrobEvery = 0.4f, StaticCrackleEvery = 0.4f, WyvernBreathEvery = 0.5f;  // the spell weapons' held cues
 
         /// `silent`: only start the wait (a held weapon whose first moment has a sound of its own).
         void HeldCue(Player p, Sfx sfx, float every, bool silent = false)
@@ -224,16 +173,16 @@ namespace Arena
             switch ((CallingId)b.CallShot)
             {
                 case CallingId.SlugBreacher:
-                    SlugHits(p, b, e);  // (ReturnToSender.cs)
+                    SlugHits(p, b, e);  // (SlugBreacher.cs)
                     break;
                 case CallingId.FlakMount:
                     MittHits(p, b, e);  // (CatchersMitt.cs)
                     break;
                 case CallingId.DefibCannon:
-                    BeatHits(p, b, e);  // (DefibBeat.cs)
+                    BeatHits(p, b, e);  // (DefibCannon.cs)
                     break;
                 case CallingId.Railspike:
-                    SpikeHits(p, b, e);  // (NailedDown.cs)
+                    SpikeHits(p, b, e);  // (Railspike.cs)
                     break;
             }
         }
@@ -342,8 +291,8 @@ namespace Arena
 
         void TickSoldierCallings(float dt)
         {
-            TickLocusts(dt);  // (Locusts.cs)
-            TickCircus();     // (MissileCircus.cs)
+            TickLocusts(dt);  // (NanoSprayer.cs)
+            TickCircus();     // (RocketPod.cs)
             foreach (var p in Players.Values)
             {
                 var c = CallingNow(p);
@@ -365,25 +314,12 @@ namespace Arena
                 if (c == CallingId.FlakMount) TickFlakMount(p, dt);
                 else if (c == CallingId.LifelineTether) TickTether(p, dt);
                 else if (c == CallingId.ShoulderMinigun) TickMinigun(p, dt);
-                else if (c == CallingId.DefibCannon) TickBeats(p);  // (DefibBeat.cs)
+                else if (c == CallingId.DefibCannon) TickBeats(p);  // (DefibCannon.cs)
             }
         }
-
-        public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
 
         /// Where a mount sits: over the right shoulder.
         public static V2 MountPos(Player p) => p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.5f) * (p.Def.BodyR * 0.8f) + new V2(0f, -6f);
 
-        /// Gray Goo (the Soldier's OnKill): an enemy that died with a Nano Sprayer's swarm on it bursts, healing allies near it.
-        internal void SoldierCallingKill(Enemy e)
-        {
-            Player p;
-            if (e.NanoT <= 0f || !Players.TryGetValue(e.NanoBy, out p) || !p.Stats.GrayGoo)
-                return;
-            foreach (var q in Players.Values)
-                if (!q.Downed && q.Pos.CloserThan(e.Pos, GooReach))
-                    Heal(q, GooHeal * p.Stats.NanoMult, p, "Gray Goo");
-            BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.55f, 1f, 0.8f), GooReach, 0.4f, Sfx.LightHeal);
-        }
     }
 }

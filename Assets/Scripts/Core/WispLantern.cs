@@ -15,6 +15,22 @@ namespace Arena
     /// WispHome for where each wisp is, and WispTear for the bursts (Game/Views/Models/WispMoves.cs). The Alt, Lock-Up: LockUp.cs.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef WispLanternDef() => new WeaponDef
+        {
+            Damage = 30f, FireInterval = WispBaseInterval, CompanionCount = 3, BotRange = 300f,
+            Id = WeaponId.WispLantern, Kit = Kit.Summoner, Role = Role.Dps, Choice = 1, Companion = MinionKind.Wisp, Sound = Sfx.WispSend,
+            BotAlt = WispLanternBotAlt,
+            Range = (g, p, w, x) => WispReach * PierceReach(p),
+            Mods = WeaponMods.Say(ModId.Homing, "wisps pick an enemy 50% farther from your cursor per stack, and one sent at empty ground turns onto an enemy near it. 5% less damage per stack"),
+            Name = "Wisp Lantern",
+            Desc = "Primary Fire: Five steps: a wisp through two enemies, two crossing, then one and two more that go into enemies and burn them, and all torn out at once, hauling them toward you.\n\nAlternative Fire: Lock-Up, the lantern drops on a crowd as a cage, burns it with the wisps inside, then blows open.",
+            ExtraDesc = "+1 Wisp, and it joins every step",
+            BarrageDesc = "+1 wisp per stack, and it joins every step",
+        };
+
+        public const float WispReach = 420f;
+
         public const int WispFlick = 0, WispCross = 1, WispHauntOne = 2, WispHauntTwo = 3, WispTearOut = 4, WispSteps = 5, WispBroken = 5;  // (a WispStep's step: WispBroken takes the last one back, a parry)
         public static readonly float[] WispWind = { 0.1f, 0.04f, 0.1f, 0.06f, 0.49f };  // s from a step starting to the wisps going (Tear out: to the rip)
         public static readonly float[] WispLong = { 0.6f, 0.5f, 0.6f, 0.53f, 1f };      // s until the next step can start
@@ -378,6 +394,13 @@ namespace Arena
             o.Step = WispFlick;
             o.Want = false;
             o.Idle = 0f;
+        }
+
+        /// Host, each tick for a Wisp Lantern wisp (instead of its usual moves): it only circles you (WispLantern.cs has those out).
+        void MoveSent(Minion m, Player owner, float dt)
+        {
+            m.Ang += m.Def.Speed * dt;
+            m.Pos = owner.Pos + V2.FromAngle(m.Ang) * m.Def.OrbitRadius;
         }
     }
 

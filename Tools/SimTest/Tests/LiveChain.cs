@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Arena;
 
-// Live Chain, Chain Light's Fire (Assets/Scripts/Core/LiveChain.cs). Its Alt, the Chain Wheel: SoldierElementAlts.cs.
+// Live Chain, Chain Light's Fire (Assets/Scripts/Core/ChainLight.cs). Its Alt, the Chain Wheel: SoldierElementAlts.cs.
 static partial class Program
 {
     static void LiveChainTest(float dt)

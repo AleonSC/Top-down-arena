@@ -206,7 +206,7 @@ static partial class Program
         float on = (float)hitMult.Invoke(g, new object[] { 1, Defs.KunaiShot, d1 });
         Check(Math.Abs(off - 1.5f) < 0.01f && Math.Abs(on - 1f) < 0.01f, "Kunai deal 50% more to enemies that aren't targeting you");
 
-        // Fuma Shuriken: its two stances, their chains and the changes between them (FumaOrbit.cs).
+        // Fuma Shuriken: its two stances, their chains and the changes between them (FumaShuriken.cs).
         clear();
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Ninja, 2);
         Check(hp.Weapon.Name == "Fuma Shuriken", "the Tank Ninja's third weapon is the Fuma Shuriken");

@@ -30,6 +30,20 @@ namespace Arena
     /// for the look, led by those (TickHeartFlailLook); Game/HeartFlailLook.cs draws the heart and chain from the rig.
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef HeartFlailDef() => new WeaponDef
+        {
+            Damage = 26f, FireInterval = 0.45f, Reach = 105f, BotRange = 100f,
+            Id = WeaponId.HeartFlail, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 3, Melee = true, Sound = Sfx.SwingHeavy,
+            Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area),
+            Range = (g, p, w, x) => g.HfSpinROf(p) + HfHeartR,
+            BotAlt = HeartFlailBotAlt,
+            Name = "Heart Flail",
+            Desc = "Primary Fire: Click to swing a living heart that makes enemies bleed and sprays healing blood; every third click smashes down over shields. Its chain catches enemies too close for the heart: click to yank them in. Hold to spin it, healing allies near you with every heartbeat. Hits quicken the beat: at 180 the next beat is a Cardiac Burst.\n\nAlternative Fire: Open Heart: throw the heart to your cursor, harder out of a spin; it roots and heals every ally near it through its veins. Press again to Rupture it: it bursts, bleeding enemies round it, and comes home.",
+            ExtraDesc = "+1 blood drop a hit and 10% more reach",
+            AreaDesc = "the heartbeat pulses, the Cardiac Burst, Rupture and Open Heart's veins reach 25% farther",
+        };
+
         public const byte HfRest = 0, HfSwing = 1, HfSpin = 2, HfFly = 3, HfRoot = 4, HfReel = 5, HfSmash = 6, HfCaught = 7;
         public const float HfHeartR = 20f, HfSpinR = 115f, HfSpinMult = 0.5f, HfSpinShove = 30f;
         public const float HfSmashR = 58f, HfSmashStun = 0.9f, HfSmashShove = 40f, HfCatchMult = 0.5f, HfYankStun = 1.1f, HfYankTo = 42f;

@@ -13,14 +13,14 @@ The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two wh
 
 | # | Weapon | Rework | Built |
 |---|---|---|---|
-| 1 | Siege Cannon | `siege-a` Kickback | Yes: `Core/Kickback.cs`, `SiegeMoves.cs` |
-| 2 | Slug Breacher | `slug-b` Return to Sender | Yes: `Core/ReturnToSender.cs`, `SlugMoves.cs` |
+| 1 | Siege Cannon | `siege-a` Kickback | Yes: `Core/SiegeCannon.cs`, `SiegeMoves.cs` |
+| 2 | Slug Breacher | `slug-b` Return to Sender | Yes: `Core/SlugBreacher.cs`, `SlugMoves.cs` |
 | 3 | Flak Mount | `flak-b` Catcher's Mitt | Yes: `Core/CatchersMitt.cs`, `MountMoves.cs`, `MittMoves.cs` |
-| 4 | Defib Cannon | `defib-a` Heartbeat | Yes: `Core/DefibBeat.cs`, `BeatMoves.cs` |
-| 5 | Nano Sprayer | `nano-a` Locusts | Yes: `Core/Locusts.cs`, `LocustMoves.cs` |
+| 4 | Defib Cannon | `defib-a` Heartbeat | Yes: `Core/DefibCannon.cs`, `BeatMoves.cs` |
+| 5 | Nano Sprayer | `nano-a` Locusts | Yes: `Core/NanoSprayer.cs`, `LocustMoves.cs` |
 | 6 | Lifeline Tether | `tether-a` Live Wire | Yes: `Core/LiveWire.cs`, `WireMoves.cs` |
-| 7 | Railspike | `spike-a` Nailed Down | Yes: `Core/NailedDown.cs`, `NailMoves.cs` (50 quick, so that charging pays) |
-| 8 | Rocket Pod | `pod-a` Missile Circus | Yes: `Core/MissileCircus.cs`, `CircusMoves.cs` |
+| 7 | Railspike | `spike-a` Nailed Down | Yes: `Core/Railspike.cs`, `NailMoves.cs` (50 quick, so that charging pays) |
+| 8 | Rocket Pod | `pod-a` Missile Circus | Yes: `Core/RocketPod.cs`, `CircusMoves.cs` |
 | 9 | Shoulder Minigun | `mini-b` Scorpion | Yes: `Core/Scorpion.cs`, `ScorpionMoves.cs` |
 
 ## The options

@@ -1,6 +1,6 @@
 namespace Arena
 {
-    /// The Leech Tendrils' sounds (Core/Thresher.cs, Core/SwallowWhole.cs), all sent: wet whips and mouths, and bodies landing. LeechLash (the tendrils lashing
+    /// The Leech Tendrils' sounds (Core/LeechTendrils.cs, Core/SwallowWhole.cs), all sent: wet whips and mouths, and bodies landing. LeechLash (the tendrils lashing
     /// out) and SwallowLunge (them winding into one, and its lunge) run from the press at those files' times; LeechDrive is also the cannonball landing.
     /// On the Weapons volume (the Categories() table in SoundBank.cs). WetSlap: SanguineSoundBank.cs.
     public partial class SoundBank

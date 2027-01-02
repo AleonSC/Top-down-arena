@@ -6,7 +6,7 @@ namespace Arena
     public partial class Player
     {
         public float HmLeapAt, HmSwallowAt, HmDrawAt, HmMawAt, HmLampreyAt;  // host: the host clock when each Alt is ready again
-        public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (ThirstyDarts.cs)
+        public readonly ThirstPlay Thirst = new ThirstPlay();  // host: the Transfusion Darts' chain (TransfusionDarts.cs)
     }
 
     /// The Hemomancer's late Alts (the hub: LateAlts.cs), each on the weapon-action key over Msg.WeaponDash like the Rivet Fan
@@ -118,7 +118,7 @@ namespace Arena
         /// Host, every tick.
         void TickHemomancerAlts(float dt)
         {
-            TickDartsOut(dt);    // the Transfusion Darts in somebody, and those on their way down (ThirstyDarts.cs)
+            TickDartsOut(dt);    // the Transfusion Darts in somebody, and those on their way down (TransfusionDarts.cs)
             TickFullDraws(dt);   // FullDraw.cs
             TickCrimsonMaws(dt);  // CrimsonMaw.cs
             TickGulps(dt);       // the great leeches: SwallowWhole.cs

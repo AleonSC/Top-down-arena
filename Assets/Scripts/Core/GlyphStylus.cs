@@ -15,6 +15,18 @@ namespace Arena
     /// Wind = its ink (1 written, less while being re-inscribed); Duration = a stuck glyph's time left (0..1 of GlyphStick).
     public partial class Game
     {
+        /// Its entry (ArcanistWeapons, Arcanist.cs): its numbers, its place in the lobby and its text.
+        // Damage: a Harm glyph's burn each second (GlyphStylus.cs)
+        static WeaponDef GlyphStylusDef() => new WeaponDef
+        {
+            Damage = 6f, FireInterval = 0.22f, Speed = GlyphSpeed, Life = GlyphReach / GlyphSpeed, CompanionCount = GlyphSet, BotRange = 380f,
+            Id = WeaponId.GlyphStylus, Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Healer, Choice = 0, Companion = MinionKind.Glyph, Sound = Sfx.GlyphScribe,
+            Range = (g, p, w, x) => GlyphReach,
+            Name = "Glyph Stylus",
+            Desc = "Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.\n\nAlternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away.",
+            ExtraDesc = "+1 glyph in each set",
+        };
+
         public const int GlyphSet = 5, GlyphStack = 3;
         public const float GlyphOrbit = 46f, GlyphSpin = 1.96f, GlyphSpeed = 520f, GlyphReach = 420f, GlyphPick = 120f;
         public const float GlyphStick = 4f, GlyphTick = 1f, GlyphSealDmg = 10f, GlyphMendTick = 5f, GlyphMendSeal = 8f;

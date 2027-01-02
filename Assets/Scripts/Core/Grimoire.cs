@@ -15,6 +15,19 @@ namespace Arena
     /// every game sees it with no protocol field. Look: Game/RiftGrimoireLook.cs. Test: `run.sh 1 1 arcanist`.
     public partial class Game
     {
+        /// Its entry (ArcanistWeapons, Arcanist.cs): its numbers, its place in the lobby and its text.
+        // Damage: the Bolt page (Grimoire.cs)
+        static WeaponDef GrimoireDef() => new WeaponDef
+        {
+            Damage = 40f, FireInterval = 0.25f, Speed = GrBoltSpeed, Life = GrBoltLife, CompanionCount = 1, BotRange = 360f,
+            Id = WeaponId.Grimoire, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, Companion = MinionKind.Grimoire, Sound = Sfx.GrimoireBolt,
+            BotAlt = GrimoireBotAlt,
+            Range = (g, p, w, x) => GrBoltSpeed * GrBoltLife,
+            Name = "Grimoire",
+            Desc = "Primary Fire: Cast the open page of your spellbook, then turn to the next: a piercing Bolt, a Chain arc that jumps between enemies, then a Nova round you.\n\nAlternative Fire: Hold the open page so every cast repeats it, at 60% damage; again to let go.",
+            ExtraDesc = "Bolt +1 bolt, Chain +1 jump, Nova +1 ring",
+        };
+
         public const int GrBolt = 0, GrArc = 1, GrNova = 2, GrPages = 3, GrHeldBit = 4;
         public const float GrBoltSpeed = 820f, GrBoltLife = 0.55f, GrFan = 0.12f;
         public const int GrBoltPierce = 2, GrArcJumps = 2;

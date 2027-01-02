@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// Vein Tether: Heartline (Core/Heartline.cs) and its Alt, the Lamprey (Core/Lamprey.cs). The beam itself: VeinBeamTest (Hemomancer.cs).
+// Vein Tether: Heartline (Core/VeinTether.cs) and its Alt, the Lamprey (Core/Lamprey.cs). The beam itself: VeinBeamTest (Hemomancer.cs).
 static partial class Program
 {
     static AltRig VeinRig()

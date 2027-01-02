@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Nano Sprayer's Locusts and Statue in the 3D view (rules: Core/Locusts.cs; the body and the shared pieces: CallingMoves.cs).
+    /// The Nano Sprayer's Locusts and Statue in the 3D view (rules: Core/NanoSprayer.cs; the body and the shared pieces: CallingMoves.cs).
     ///   - Fire: tiny machines pour out of the barrel in a twisting rope, each after somebody in the cone, and circle whoever they've caught; the sprayer sweeps as it pours.
     ///   - Alt: the fist up, they close in and set into crystal; the fist shut, it shatters, and every third shard flies home to an ally.
     public partial class ArenaApp

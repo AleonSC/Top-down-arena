@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Mender's Bow's jaws and its arrows of light (the owner's picks, Dec 29; Core/BowFocus.cs has the rules).
+    /// The Mender's Bow's jaws and its arrows of light (the owner's picks, Dec 29; Core/MendersBow.cs has the rules).
     ///
     /// The jaws (always: they are how you play): an arc on the floor in front of your feet, its middle on your aim. As you draw, light fills it from
     /// both ends toward the middle, green turning gold. Full, it is the Focus meter: a white bar runs in from each end and back out (Game.BowMarker),

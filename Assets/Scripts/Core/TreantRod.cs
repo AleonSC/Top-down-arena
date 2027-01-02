@@ -48,6 +48,23 @@ namespace Arena
     ///     Walking, it leaps to your cursor and plants itself: a ring that hurts and roots enemies and mends allies. UprootCd between changes.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TreantRodDef() => new WeaponDef
+        {
+            Damage = 15f, FireInterval = 0.55f, Reach = 250f, CompanionCount = 1, BotRange = 210f,
+            Id = WeaponId.TreantRod, Kit = Kit.Summoner, Role = Role.Healer, Choice = 1, Sound = Sfx.SwingRoot, Companion = MinionKind.Treant,
+            BotAlt = TreantRodBotAlt,
+            Range = TreantRodRange,
+            Name = "Treant Rod",
+            Desc = "Primary Fire: A chain of three: a root lash, a wide sweep, then your Treant's fist comes up at your cursor. Your Treant blocks bullets and heals along its root.\n\nAlternative Fire: Uproot, your Treant tears loose and fights on foot. Again: it leaps to your cursor and plants itself, rooting enemies and healing allies.",
+            ExtraDesc = "Your Treant grows 30% bigger: blocks more, hits harder and reaches farther",
+            AreaDesc = "the lash and the fist are 25% wider",
+        };
+
+        public const float VineMax = 360f, VineRegroup = 160f, VineWidth = 14f, VineHeal = 8f, VineDps = 6f, VineSlow = 0.5f;
+        public const float SeedDamage = 3f, SeedInterval = 0.4f, SeedRange = 320f, SeedSpeed = 520f;
+        public const float RootHalfWidth = 22f, RootHeal = 10f;  // the Treant Rod's root (TreantRod.cs)
+
         public const float TreantChainWindow = 0.7f, SweepReach = 176f, SweepShove = 34f, TreantFistRadius = 74f, TreantFistReach = 250f, TreantFistNear = 50f, TreantFistShove = 36f, TreantFistLaunch = 0.6f, TreantFistStun = 0.3f;
         public const int TreantSweepSteps = 8;
         /// Each step against the weapon's Damage (15): 15, 16, 40.
@@ -335,6 +352,62 @@ namespace Arena
                 return false;
             aimAt = v.ShootD > PlantReach ? v.Me.Pos + V2.FromAngle(v.Me.Aim) * 80f : v.ShootAt.Pos;
             return g.Tap(true, 1f);
+        }
+
+        /// The Treant roots where it is; once you're VineMax away it walks back toward you (to VineRegroup). Uprooted, it goes after enemies (TreantRod.cs).
+        V2 TreantGoal(Minion m, Player owner)
+        {
+            if (owner.Weapon.Id != WeaponId.TreantRod)
+                return owner.Pos + V2.FromAngle(owner.Aim) * 45f;
+            if (TreantWalks(m))
+                return WalkingTreantGoal(m, owner);
+            float d = m.Pos.DistanceTo(owner.Pos);
+            if (d > VineMax)
+                m.Returning = true;
+            if (m.Returning && d <= VineRegroup)
+                m.Returning = false;
+            return m.Returning ? owner.Pos : m.Pos;
+        }
+
+        /// Host, every tick: the vine from each Treant Rod user to their Treant heals allies crossing it and slows
+        /// (and stings) enemies crossing it.
+        void TickVines(float dt)
+        {
+            foreach (var m in Minions.Values)
+            {
+                Player p;
+                if (m.Kind != MinionKind.Treant || !m.Companion || TreantWalks(m) || !Players.TryGetValue(m.Owner, out p) || p.Downed || p.Weapon.Id != WeaponId.TreantRod)
+                    continue;
+                V2 a = p.Pos, b = m.Pos;
+                foreach (var q in Players.Values)
+                    if (q != p && !q.Downed && q.Pos.DistanceToSegment(a, b) <= VineWidth + q.Def.BodyR)
+                        Heal(q, VineHeal * dt, p);
+                foreach (var e in AllFoes(by: p.Id))
+                {
+                    if (!Targetable(e) || e.Pos.DistanceToSegment(a, b) > VineWidth + e.Radius)
+                        continue;
+                    if (!e.Def.IsBoss)
+                    {
+                        Slow(e, 0.3f, 1f - VineSlow);
+                    }
+                    DotDamage(e, VineDps * p.Stats.DmgMult * dt, p.Id);
+                }
+            }
+        }
+
+        /// Host: a Treant Rod's Treant flicks a tiny seed (SeedDamage, every SeedInterval) at the nearest enemy within SeedRange. Seeds take
+        /// your damage and fire-rate boosts and reach as far as the Treant's size allows; they get no weapon mods. A staggered Treant holds fire.
+        void TickTreantSeeds(Minion m, Player owner, float rate, float dt)
+        {
+            m.SeedCd -= dt * rate;
+            if (!m.Companion || m.StaggerT > 0f || owner.Weapon.Id != WeaponId.TreantRod || owner.Downed || !Battle || m.SeedCd > 0f)
+                return;
+            var e = NearestEnemy(m.Pos, SeedRange * m.Scale, by: owner.Id);
+            if (e == null)
+                return;
+            m.SeedCd = SeedInterval;
+            V2 dir = (e.Pos - m.Pos).Normalized();
+            SpawnBullet(Defs.TreantSeed, m.Pos + dir * (m.Def.Radius * m.Scale), dir * SeedSpeed, 0f, SeedRange * m.Scale / SeedSpeed, SeedDamage * owner.Stats.DmgMult, m.Owner);
         }
     }
 

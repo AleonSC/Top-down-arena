@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// The Tank Hemomancer's Leech Tendrils: the Thresher (Core/Thresher.cs) and its Alt, Swallow Whole (Core/SwallowWhole.cs).
+// The Tank Hemomancer's Leech Tendrils: the Thresher (Core/LeechTendrils.cs) and its Alt, Swallow Whole (Core/SwallowWhole.cs).
 static partial class Program
 {
     sealed class LeechRig

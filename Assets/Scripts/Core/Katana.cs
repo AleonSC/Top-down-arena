@@ -17,6 +17,30 @@ namespace Arena
     /// KatanaSweep, KatanaBurst, KatanaCut; Game/KatanaLook.cs). Caltrops are bullets (Defs.Caltrop).
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef KatanaDef() => new WeaponDef
+        {
+            Damage = 20f, FireInterval = 0.22f, Reach = 100f,
+            Id = WeaponId.Katana, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1, Melee = true,
+            BotAlt = KatanaBotAlt,
+            Name = "Katana",
+            Desc = "Primary Fire: Five quick slashes, a full-moon spin, then a ground slam that stuns and scatters caltrops. Parry to start the quick slashes again.\n\nAlternative Fire: A cutting dash, ready again almost at once.",
+            ExtraDesc = "+1: the full-moon spin and the dash strike once more (60%), two more caltrops and a wider Momentum Burst",
+        };
+
+        // The Katana (Katana.cs; Docs/KatanaCombo.md): five quick slashes, Engetsu, the Momentum Burst; the Hayate dash on the weapon-action key.
+        // Damage is x the weapon's.
+        public static readonly float[] KatanaWaits = { 0.11f, 0.11f, 0.11f, 0.11f, 0.17f, 0.4f, 0.5f };  // each step holds the next one off this long
+        public const float KatanaSlashArc = 90f, KatanaSlashMult = 0.5f, KatanaSlashTime = 0.08f, KatanaSlashAt = 0.035f, KatanaSlashShove = 3f;  // a quick slash: how long it takes, when it lands (its shove small, or nine a second would push them out of reach)
+        public const float KatanaMoonStep = 30f, KatanaMoonStepTime = 0.12f, KatanaMoonReach = 130f, KatanaMoonMult = 1.4f, KatanaMoonTime = 0.2f, KatanaMoonAt = 0.16f, KatanaMoonShove = 40f;  // Engetsu: a step into a full-moon spin
+        public const float KatanaBurstRadius = 150f, KatanaBurstPush = 120f, KatanaBurstMult = 1.2f, KatanaBurstStun = 0.6f, KatanaBurstAt = 0.18f, KatanaPlant = 0.3f;  // the Momentum Burst: when the blade goes in, how long you're planted
+        public const int KatanaCaltropCount = 10, KatanaCaltropMax = 40;  // a Burst's (+2 a extra projectile), and the most you can have lying
+        public const float KatanaToss = 0.25f, KatanaCaltropLife = 8f, KatanaCaltropMult = 0.2f, KatanaCaltropSlow = 0.5f;  // thrown 60-150 px out
+        public const float KatanaDashLen = 120f, KatanaDashTime = 0.09f, KatanaDashWidth = 16f, KatanaDashMult = 0.5f, KatanaDashCd = 0.25f, KatanaDashKeep = 0.15f;  // the Hayate dash: its line's half width; a press this early is kept
+        public const float KatanaIdleReset = 1f;    // the combo starts over after this long without a move
+        public const float KatanaExtraMult = 0.6f;  // +1: Engetsu and the dash strike once more at this; also +2 caltrops and a 25% wider Burst
+        public const float KatanaSlashHold = 0.012f, KatanaDashHold = 0.02f, KatanaMoonHold = 0.045f, KatanaHoldPer = 0.005f;  // your own hits' hit-pause: the picture holds this long; Engetsu's and the dash's this much more per extra enemy (up to 3 more)
+
         public static readonly Rgba KatanaRose = new Rgba(1f, 0.56f, 0.66f);   // the big moves: Engetsu, the Burst
         public static readonly Rgba KatanaSteel = new Rgba(0.745f, 0.87f, 1f);  // the quick slashes, the dash
         public const int KatanaSlashes = 5, KatanaMoon = 5, KatanaBurstStep = 6, KatanaSteps = 7, KatanaDashStep = 7;  // Player.KatanaStep: 0-4 a quick slash, 5 Engetsu, 6 the Burst, 7 the dash
@@ -325,7 +349,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.FumaShuriken)
             {
-                FumaParry(p);  // a star in flight caught into orbit, or Reversal (FumaOrbit.cs)
+                FumaParry(p);  // a star in flight caught into orbit, or Reversal (FumaShuriken.cs)
                 return;
             }
             if (p.Weapon.Id == WeaponId.Kusarigama)
@@ -436,12 +460,12 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.SanguineOrb)
             {
-                ResetVolleySwing(p);  // BloodVolley.cs: a swing not landed yet is dropped, the ball flies on
+                ResetVolleySwing(p);  // SanguineOrb.cs: a swing not landed yet is dropped, the ball flies on
                 return;
             }
             if (p.Weapon.Id == WeaponId.LeechTendrils)
             {
-                DropThresh(p);  // Thresher.cs: whoever it's swinging falls
+                DropThresh(p);  // LeechTendrils.cs: whoever it's swinging falls
                 return;
             }
             if (p.Weapon.Id == WeaponId.GoreMortar)
@@ -461,7 +485,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.TransfusionDarts)
             {
-                ResetThirstyDarts(p);  // ThirstyDarts.cs: the same, and the darts stay in
+                ResetThirstyDarts(p);  // TransfusionDarts.cs: the same, and the darts stay in
                 return;
             }
             if (p.Weapon.Id == WeaponId.WispLantern)

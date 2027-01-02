@@ -20,6 +20,22 @@ namespace Arena
     ///     damage and are stunned SearStun (not bosses; heavies aren't shoved) and allies are healed SearHeal (you too).
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef LightbringerDef() => new WeaponDef
+        {
+            Damage = 16f, FireInterval = 0.5f, Reach = 80f,
+            Id = WeaponId.Lightbringer, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Melee = true,
+            Range = (g, p, w, x) => ShaftDist + ShaftRadius,
+            BotAlt = LightbringerBotAlt,
+            Name = "Lightbringer",
+            Desc = "Primary Fire: A four-step sword combo that drops healing shafts of sunlight, spins out a healing ring and ends in a column of sun.\n\nAlternative Fire: Searing Dawn, a sunburst that burns and stuns foes, pops shots and heals allies near you.",
+            ExtraDesc = "+1 shaft of sunlight on Dawn and Mercy, fanned out; Halo Turn cuts 15% harder; +30 px on its ring and the Noon column",
+        };
+
+        /// Lightbringer: each enemy its swings hit fills the light gauge; full, the next Noon Sunburst is Radiant (Lightbringer.cs).
+        public const int LightMax = 12;
+        public const float LightRadiant = 2f;
+
         public const float LightChainWindow = 0.8f, LightArc = 100f, ShaftMult = 14f / 16f, ColumnMult = 45f / 16f;
         public const float ShaftAt = 0.25f, ShaftDist = 105f, ShaftSpread = 0.39f, ShaftFan = 0.55f, ShaftRadius = 40f, ShaftKnock = 8f, ShaftHeal = 8f;
         public const float ColumnDist = 105f, ColumnRadius = 84f, ColumnRadiantRadius = 130f, ColumnGrow = 30f, ColumnKnock = 34f, ColumnLaunch = 0.35f, ColumnHeal = 20f, ColumnSelfHeal = 5f;

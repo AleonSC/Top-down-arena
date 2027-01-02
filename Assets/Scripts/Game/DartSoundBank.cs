@@ -1,6 +1,6 @@
 namespace Arena
 {
-    /// The Transfusion Darts' sounds (cues raised in Core/ThirstyDarts.cs and Core/FullDraw.cs; a pair thrown, DartThrow, is in ThrowWeaponSoundBank.cs): five
+    /// The Transfusion Darts' sounds (cues raised in Core/TransfusionDarts.cs and Core/FullDraw.cs; a pair thrown, DartThrow, is in ThrowWeaponSoundBank.cs): five
     /// glass darts at once, all of them torn out wet, the ring coming down, blood running into somebody; the great syringe drawn together, driven in, hauled
     /// full, kicked off and rammed empty. All on the Weapons volume (ThrowWeaponsVolume).
     public partial class SoundBank

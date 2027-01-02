@@ -20,6 +20,17 @@ namespace Arena
     /// drawn from its age (Game/NunchakuLook.cs, NunchakuFxLook.cs).
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef NunchakuDef() => new WeaponDef
+        {
+            Damage = 20f, FireInterval = 0.3f, Reach = 95f,
+            Id = WeaponId.Nunchaku, Kit = Kit.Ninja, Role = Role.Dps, Choice = 3, Melee = true,
+            BotAlt = NunchakuBotAlt,
+            Name = "Nunchaku",
+            Desc = "Primary Fire: A four-step combo for each stance. Storm hits fast and hard up close. Windmill spins both chucks as wheels that send shots back while you stand and while you attack.\n\nAlternative Fire: Change stance with a leap. Going back to Storm throws every shot you deflected out again.",
+            ExtraDesc = "+1 wave after Thunderclap and Long Link, 40 px farther out (60%)",
+        };
+
         public const float NunChainWindow = 1f, NunSwitchCd = 0.3f;
         public const float NunChangeCd = 5f;  // Rotor's cooldown, and Hammerfall's own
         /// Each extra projectile: one more wave after the Thunderclap or Long Link, this much farther out, for this share of its damage.

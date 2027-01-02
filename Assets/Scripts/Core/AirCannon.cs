@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 
 namespace Arena
@@ -12,6 +13,20 @@ namespace Arena
     /// sends Msg.WeaponDash (WeaponAlt.PullOn when you press, WeaponAlt.PullOff when you let go); the host does the rest (TickAirCannon).
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef AirCannonDef() => new WeaponDef
+        {
+            Damage = 9f, FireInterval = 0.7f, Reach = 240f,
+            Id = WeaponId.AirCannon, Cone = true, BotAltHold = true, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0, Sound = Sfx.ShotRepulse,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireAirCannon(p, aim, dmg, extra),
+            Range = (g, p, w, x) => p.Def.BodyR + w.Reach * AreaMult(p) * PierceReach(p),
+            BotAlt = AirCannonBotAlt,
+            Mods = WeaponMods.Say(ModId.Homing, "the blast 15% narrower, and 10% stronger (damage and push) per stack, instead of bending shots"),
+            Name = "Air Cannon",
+            Desc = "Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.\n\nAlternative Fire: Hold to pull enemies in.",
+            ExtraDesc = "+20° wider blast, +2 damage and a harder push",
+        };
+
         readonly System.Collections.Generic.List<Enemy> repelTargets = new System.Collections.Generic.List<Enemy>();
 
         /// The foes an Air Cannon blast can reach, copied (the blast moves and kills them as it goes).

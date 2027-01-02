@@ -24,6 +24,19 @@ namespace Arena
     /// ally (StaffMote): Game/QuarterstaffLook.cs, Game/Views/Models/StaffMoves.cs.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef QuarterstaffDef() => new WeaponDef
+        {
+            Damage = 12f, FireInterval = 0.5f, Reach = 145f,
+            Id = WeaponId.Quarterstaff, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Melee = true,
+            BotAlt = QuarterstaffBotAlt,
+            Name = "Quarterstaff",
+            Desc = "Primary Fire: Sweep, Return Sweep, a Halo all round you, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, Gathering Light: drains every enemy near you to heal you and allies, then bursts.",
+            ExtraDesc = "Halo and the Lantern Slam 10% wider",
+        };
+
+        const float DeflectSpeed = 520f, DeflectDamage = 12f;
+
         public const float StaffChainWindow = 0.8f, StaffFxTail = 0.6f, StaffSlamLinger = 1.6f;  // ...; how long a step's effect outlasts it, and the Slam's mark its landing
         public static readonly float[] StaffMult = { 1f, 14f / 12f, 22f / 12f, 40f / 12f };     // each step's damage against the weapon's Damage (12, 14, 22, 40)
         public static readonly float[] StaffKnockOf = { 12f, 14f, 22f, 46f };                   // each step's push, px (the Slam's outward from its ring)
@@ -317,6 +330,33 @@ namespace Arena
                 return false;
             bool hurt = me.Hp < me.MaxHp * 0.6f || v.Lowest != null && v.Lowest.Hp < v.Lowest.MaxHp * 0.6f && !v.Lowest.Pos.FartherThan(me.Pos, GatherReach);
             return g.Tap(hurt || g.EnemiesNear(me.Pos, GatherReach * 0.8f) >= 2, 0.5f);
+        }
+
+        /// The Quarterstaff parries as it swings: enemy bullets in the arc (big orbs too, but never red aimed shots) are
+        /// batted back out the way the staff was swinging, as the swinger's own holy shots.
+        int DeflectBullets(Player p, V2 origin, float aim, float reach, float halfArc)
+        {
+            var hit = swingDeflected;
+            hit.Clear();
+            foreach (var b in Bullets.Values)
+            {
+                if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind))
+                    continue;
+                if (b.Pos.FartherThan(origin, reach + b.Radius) || AngleTo(origin, b.Pos, aim) > halfArc)
+                    continue;
+                hit.Add(b);
+            }
+            foreach (var b in hit)
+            {
+                KillBullet(b.Id);
+                V2 away = (b.Pos - origin).Normalized();
+                if (away.IsZero)
+                    away = V2.FromAngle(aim);
+                SpawnBullet(Defs.HolyShot, b.Pos, away * DeflectSpeed, 0f, 1f, DeflectDamage * p.Stats.DmgMult, p.Id);
+            }
+            if (hit.Count > 0)
+                BroadcastFx(FxKind.Spark, origin + V2.FromAngle(aim) * reach * 0.6f, new Rgba(1f, 0.92f, 0.6f), 26f, 0.25f, Sfx.Clang);
+            return hit.Count;
         }
     }
 }

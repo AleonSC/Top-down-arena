@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// The DPS Ninja's Shuriken: Skipping Stars (Core/SkipStars.cs) and the Great Star you ride (Core/GreatStar.cs; Docs/ShurikenRework.md).
+// The DPS Ninja's Shuriken: Skipping Stars (Core/Shuriken.cs) and the Great Star you ride (Core/GreatStar.cs; Docs/ShurikenRework.md).
 static partial class Program
 {
     /// Fire: a throw's first hit and its skips, who it goes to, the third throw's two stars that come home, the card and extra projectiles. Alt: the stance, drawing

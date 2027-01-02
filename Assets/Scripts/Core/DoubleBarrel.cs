@@ -15,6 +15,18 @@ namespace Arena
     ///   DbUsed, DbReload and DbHot, for the look (Game/DoubleBarrelLook.cs, Game/Views/Models/DoubleBarrelMoves.cs).
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef DoubleBarrelDef() => new WeaponDef
+        {
+            Damage = 10f, FireInterval = 0.32f, Speed = 900f, Life = 0.5f, BotRange = 200f,
+            Id = WeaponId.DoubleBarrel, Kit = Kit.Soldier, Role = Role.Dps, Choice = 3, Sound = Sfx.DoubleBarrelShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDoubleBarrel(p, aim, dmg, extra),
+            BotAlt = DoubleBarrelBotAlt,
+            Name = "Double Barrel",
+            Desc = "Primary Fire: A two-shell shotgun, strongest up close. Press again right as it snaps shut to load two shells that burn.\n\nAlternative Fire: Fire both barrels at once. Everyone in front is thrown back and you slide away.",
+            ExtraDesc = "+4 pellets a barrel, and Both Barrels hits 25% harder",
+        };
+
         public const int DbPellets = 9, DbExtraPellets = 4, DbPierce = 2, DbShells = 2;
         public const float DbFull = 140f, DbReach = 400f, DbMinMult = 0.35f, DbCone = 0.13f, DbInterval = 0.32f, DbReloadTime = 1f, DbBarrelGap = 5f;
         public const float DbSnapAt = 0.74f;                       // of the reload: the gun snaps shut

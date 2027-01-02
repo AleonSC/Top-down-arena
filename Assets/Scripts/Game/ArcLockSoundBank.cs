@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Arc Lightning's lock-on sounds (Core/ArcLock.cs), ported from the mockup's synth: a charge hum that rises with every tag (a loop,
+    /// Arc Lightning's lock-on sounds (Core/ArcLightning.cs), ported from the mockup's synth: a charge hum that rises with every tag (a loop,
     /// your own draw only), an electric crackle and a low zap per tag climbing a step each time, a thunder crack when you let go, a
     /// snap per hop rising along the chain, a thin zap per Forked Volley bolt and a fizzle when nothing was tagged. They play from the
     /// effects the host sends (FxKind.ArcTag, ArcLink, ArcFork; Effect.Heard), at the Weapons volume; someone else's are quieter.

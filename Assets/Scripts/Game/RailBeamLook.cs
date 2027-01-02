@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Railgun's charged ricochet beam from above (in 3D: RailBeam3D.cs) and Heat Dump (Core/RailBeam.cs): each stretch
+    /// The Railgun's charged ricochet beam from above (in 3D: RailBeam3D.cs) and Heat Dump (Core/Railgun.cs): each stretch
     /// of the beam (FxKind.RailBeam) flashes white-hot in the shot's colour (cyan, gold for a perfect shot) with arcs
     /// crackling down its sides once charged, then the charged path glows and sparks for as long as it hurts; the Heat
     /// Dump (FxKind.HeatDump) is a cone of fire that rolls out to its reach, licking flames and embers. Also your own aim

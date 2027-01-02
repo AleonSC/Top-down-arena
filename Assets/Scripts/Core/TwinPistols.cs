@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 
 namespace Arena
@@ -13,6 +14,18 @@ namespace Arena
     /// The look is Game/Views/Models/PistolMoves.cs (3D) and Game/TwinPistolsLook.cs.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef TwinPistolsDef() => new WeaponDef
+        {
+            Damage = 14f, FireInterval = TpTurn / TpShots, Speed = 780f, Life = 0.8f, BotRange = 380f,
+            Id = WeaponId.TwinPistols, Kit = Kit.Soldier, Role = Role.Dps, Choice = 2, Sound = Sfx.TwinPistolsShot,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireTwinPistols(p, aim, dmg, extra),
+            BotAlt = TwinPistolsBotAlt,
+            Name = "Twin Pistols",
+            Desc = "Primary Fire: Juggler. One gun shoots while the other spins in the air, shooting whoever is close.\n\nAlternative Fire: Downpour. Leap over them, both guns straight down.",
+            ExtraDesc = "+1 round a shot, fanned a little, 5 more from the gun in the air, 7 more in Downpour",
+        };
+
         public const float TpSpread = 0.026f;          // radians either side of your aim (3° in all)
         public const float TpGunGap = 11f;             // each gun's distance from your middle, sideways
         public const float TpMuzzleOut = 22f;          // how far past your edge the muzzles are

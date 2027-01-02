@@ -15,6 +15,19 @@ namespace Arena
     /// out the same ways through the air from them (ThreshAt; Game/Views/Models/LeechMoves.cs).
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef LeechTendrilsDef() => new WeaponDef
+        {
+            Damage = 19f, FireInterval = ThreshBaseInterval, Reach = 160f, Grow = 20f, BotRange = 130f,
+            Id = WeaponId.LeechTendrils, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Sound = Sfx.LeechLash,
+            BotAlt = LeechTendrilsBotAlt,
+            Range = (g, p, w, x) => g.ThreshReach(p),
+            Name = "Leech Tendrils",
+            Desc = "Primary Fire: Thresher, tendrils seize 3 enemies and use them as flails: one slammed down left, one right, then all of them cracked together overhead and driven into the floor at your cursor, healing you.\n\nAlternative Fire: Swallow Whole, a giant leech swallows up to 5 enemies at your cursor, heals you for each, and spits them out as a cannonball (9 s cooldown). It latches on to a boss or a heavy, drinks, and rips itself off.",
+            ExtraDesc = "+1 tendril, +20 px reach and +15% damage",
+            AreaDesc = "the slams, the bite and the cannonball 25% wider",
+        };
+
         public const float ThreshSeize = 0.26f, ThreshSlam1 = 0.6f, ThreshSlam2 = 0.87f, ThreshCrack = 1.24f, ThreshDrive = 1.46f, ThreshTime = 1.72f;  // s after the press; until the next one
         public const float ThreshPick = 0.14f, ThreshBaseInterval = 1.72f;  // when it picks whom to seize; the weapon's FireInterval these times are for
         public static readonly float[] ThreshLock = { 0.36f, 0.66f, 1.06f }, ThreshHit = { ThreshSlam1, ThreshSlam2, ThreshDrive };  // when each slam's spot is settled, and when it lands
@@ -349,10 +362,10 @@ namespace Arena
 
     public partial class Player
     {
-        public readonly ThreshPlay Thresh = new ThreshPlay();  // host: Leech Tendrils' Thresher (Thresher.cs)
+        public readonly ThreshPlay Thresh = new ThreshPlay();  // host: Leech Tendrils' Thresher (LeechTendrils.cs)
     }
 
-    /// Host: one player's Thresher (Thresher.cs).
+    /// Host: one player's Thresher (LeechTendrils.cs).
     public class ThreshPlay
     {
         public bool On, Want, Held, Hit;

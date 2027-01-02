@@ -8,18 +8,6 @@ namespace Arena
     /// swapping places, wards), and DPS strike from the shadows (Shadow Step, Vanish's ambush, Blade Fan).
     public partial class Game
     {
-        // The Katana (Katana.cs; Docs/KatanaCombo.md): five quick slashes, Engetsu, the Momentum Burst; the Hayate dash on the weapon-action key.
-        // Damage is x the weapon's.
-        public static readonly float[] KatanaWaits = { 0.11f, 0.11f, 0.11f, 0.11f, 0.17f, 0.4f, 0.5f };  // each step holds the next one off this long
-        public const float KatanaSlashArc = 90f, KatanaSlashMult = 0.5f, KatanaSlashTime = 0.08f, KatanaSlashAt = 0.035f, KatanaSlashShove = 3f;  // a quick slash: how long it takes, when it lands (its shove small, or nine a second would push them out of reach)
-        public const float KatanaMoonStep = 30f, KatanaMoonStepTime = 0.12f, KatanaMoonReach = 130f, KatanaMoonMult = 1.4f, KatanaMoonTime = 0.2f, KatanaMoonAt = 0.16f, KatanaMoonShove = 40f;  // Engetsu: a step into a full-moon spin
-        public const float KatanaBurstRadius = 150f, KatanaBurstPush = 120f, KatanaBurstMult = 1.2f, KatanaBurstStun = 0.6f, KatanaBurstAt = 0.18f, KatanaPlant = 0.3f;  // the Momentum Burst: when the blade goes in, how long you're planted
-        public const int KatanaCaltropCount = 10, KatanaCaltropMax = 40;  // a Burst's (+2 a extra projectile), and the most you can have lying
-        public const float KatanaToss = 0.25f, KatanaCaltropLife = 8f, KatanaCaltropMult = 0.2f, KatanaCaltropSlow = 0.5f;  // thrown 60-150 px out
-        public const float KatanaDashLen = 120f, KatanaDashTime = 0.09f, KatanaDashWidth = 16f, KatanaDashMult = 0.5f, KatanaDashCd = 0.25f, KatanaDashKeep = 0.15f;  // the Hayate dash: its line's half width; a press this early is kept
-        public const float KatanaIdleReset = 1f;    // the combo starts over after this long without a move
-        public const float KatanaExtraMult = 0.6f;  // +1: Engetsu and the dash strike once more at this; also +2 caltrops and a 25% wider Burst
-        public const float KatanaSlashHold = 0.012f, KatanaDashHold = 0.02f, KatanaMoonHold = 0.045f, KatanaHoldPer = 0.005f;  // your own hits' hit-pause: the picture holds this long; Engetsu's and the dash's this much more per extra enemy (up to 3 more)
         const float KunaiBonus = 0.5f;  // a kunai hits an enemy that isn't after you this much harder
 
         // --- Weapons ------------------------------------------------------------------
@@ -38,7 +26,7 @@ namespace Arena
                     FireBoStaff(p, aim, dmg, extra);  // the stance's next step (BoStaff.cs)
                     break;
                 case WeaponId.FumaShuriken:
-                    FireFuma(p, aim, dmg);  // the next step of its stance's chain (FumaOrbit.cs)
+                    FireFuma(p, aim, dmg);  // the next step of its stance's chain (FumaShuriken.cs)
                     break;
                 case WeaponId.AcupunctureNeedles:
                     break;  // its chain goes from TickPincushion, never from FireVolley (AcupunctureNeedles.cs)
@@ -47,7 +35,7 @@ namespace Arena
                 case WeaponId.Ofuda:
                     break;  // held, never fired: TickSerpent (Ofuda.cs)
                 case WeaponId.Shuriken:
-                    ThrowSkipStars(p, aim, muzzle, dmg, extra);  // Skipping Stars (SkipStars.cs); the Great Star stance never fires (GreatStar.cs)
+                    ThrowSkipStars(p, aim, muzzle, dmg, extra);  // Skipping Stars (Shuriken.cs); the Great Star stance never fires (GreatStar.cs)
                     break;
                 case WeaponId.Nodachi:
                     FireNodachi(p, aim, dmg, extra);  // the next step of the stance you're in (Nodachi.cs)
@@ -62,7 +50,7 @@ namespace Arena
                     FireKatana(p, aim, dmg, extra);  // the combo's next step (Katana.cs)
                     break;
                 case WeaponId.DragonFangKunai:
-                    ThrowDragonFang(p, dir, muzzle, dmg);  // one huge kunai at a time, bouncing from enemy to enemy (DragonFang.cs)
+                    ThrowDragonFang(p, dir, muzzle, dmg);  // one huge kunai at a time, bouncing from enemy to enemy (DragonFangKunai.cs)
                     break;
             }
         }
@@ -105,35 +93,20 @@ namespace Arena
         internal static readonly WeaponDef[] NinjaWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Kusarigama, Range = (g, p, w, x) => KusariReachOf(p, w.Grow * x), BotAlt = KusarigamaBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0, Damage = 26f, Reach = 200f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +20% damage", Name = "Kusarigama", FireInterval = 0.55f,
-                Desc = "Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.\n\nAlternative Fire: Dragnet: haul everyone in front of you to your feet." },
-            new WeaponDef { Id = WeaponId.BoStaff, Range = (g, p, w, x) => MeleeReach(p, BoRangeOf(p) + w.Grow * x), BotAlt = BoStaffBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Damage = 16f, Reach = 122f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +15% damage on every move", Name = "Bo Staff", FireInterval = 0.47f,
-                Desc = "Primary Fire: A staff with two four-step combo stances: quick strikes all round you, or long heavy ones down a line.\n\nAlternative Fire: Switch stance with a strike: swing round the planted staff with both feet, or run them back behind it (5 s cooldown each way; in between, it only switches)." },
-            new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaThrowFar(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Damage = 39f, BotRange = 280f, ExtraDesc = "+1 shuriken (up to 4): thrown out to the side, or on the same wire for +25% damage", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
-                Desc = "Primary Fire: A giant star thrown in a chain of four, cutting everything out and back.\n\nAlternative Fire: Change stance with a move: Reel In hauls them to your feet and puts the star on a wire round you; Fling Off throws them back out." },
-            new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 crack after Kabuto-wari's, 45 px farther down the line (60%)", Name = "Nodachi", FireInterval = 0.3f,
-                Desc = "Primary Fire: A tall katana with two four-step combo stances: wide sweeps, or quick moves that block.\n\nAlternative Fire: Switch stance with a cut: hop back into guard, or dash through them into the storm (5 s cooldown each way; in between, it only switches)." },
+            KusarigamaDef(),
+            BoStaffDef(),
+            FumaShurikenDef(),
+            NodachiDef(),
             // Healer
-            new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 1300f, Life = 0.46f, Damage = 8f, ExtraDesc = "+1 needle on every throw", Name = "Acupuncture Needles", FireInterval = 0.43f, Sound = Sfx.NeedleFlick,
-                Desc = "Primary Fire: Two needles and a leap that throws five more. They stick in enemies, and in hurt teammates to heal them. Then a palm thrust drives them all out: 6 damage each, or a 20 HP heal.\n\nAlternative Fire: Straw Doll: bind the enemies near your cursor to a doll and stab it. Giant needles drop on all of them: 3 x 16 damage, then 40 that throws them up. Heals the most hurt player for 25 (9 s cooldown)." },
-            new WeaponDef { Id = WeaponId.SpiritFan, Range = (g, p, w, x) => FanReachOf(p), BotAlt = SpiritFanBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Damage = 18f, Reach = 250f, BotRange = 150f, ExtraDesc = "+15% damage and healing", Name = "Spirit Fan", FireInterval = FanBaseInterval, Sound = Sfx.FanDraw,
-                Desc = "Primary Fire: Updraft, a chain of three: draw every enemy ahead of you into one clump, throw it up in a whirlwind, then leap and bring the fan down on it, a blast that heals allies in it.\n\nAlternative Fire: Great Fan: your fan grows huge and sweeps everything in front of you: enemies are thrown back, their bullets turn into your own darts, and allies heal 10 (8 s cooldown).",
-                AreaDesc = "the whirlwind and the Downburst 25% bigger", BarrageDesc = "+15% damage and healing per stack" },
-            new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => SerpentReachOf(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Damage = 11f, BotRange = 260f, ExtraDesc = "+8 charms and +15% damage", Name = "Ofuda", FireInterval = 0.25f, Sound = Sfx.SerpentPour,
-                Desc = "Primary Fire: Paper Serpent: hold to pour out a ribbon of charms that follows your cursor. It cuts every enemy along it, heals the allies it coils round, and stops small bullets at the cost of a charm each.\n\nAlternative Fire: Torii Gate: a gate rises ahead for 4 s. Enemy bullets burn on it, your side's shots (and the serpent) come through 40% stronger, and allies who walk through heal and speed up (9 s cooldown).",
-                AreaDesc = "the Paper Serpent cuts and heals 25% wider, and the Torii Gate is 25% wider", BarrageDesc = "+8 charms a stack" },
-            new WeaponDef { Id = WeaponId.TwinTessen, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), BotAlt = TwinTessenBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 3, Damage = 10f, Reach = 168f, Melee = true, BotRange = 130f, ExtraDesc = "+15% damage, +2 cranes and +2 petals", Name = "Twin Tessen", FireInterval = 0.8f,
-                Desc = "Primary Fire: The Paper Crane, a chain of five: a giant fan opens across everything ahead, silks draw it in close, a lotus throws it up, ten paper cranes come down on it, and a great crane goes through it all. It heals the allies it reaches, and petals fly to the most hurt.\n\nAlternative Fire: Swallow Dance: dash past up to four enemies, untouchable, and back. Your fans shut, and everyone near is cut at once; petals heal the most hurt player for 40 (6 s cooldown).",
-                AreaDesc = "the Lotus and Swallow Dance reach 25% wider" },
+            AcupunctureNeedlesDef(),
+            SpiritFanDef(),
+            OfudaDef(),
+            TwinTessenDef(),
             // DPS
-            new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 780f, Life = 0.7f, Damage = 24f, ExtraDesc = "every star skips twice more and hits 25% harder", Name = "Shuriken", FireInterval = 0.35f, Sound = Sfx.ShurikenThrow,
-                Desc = "Primary Fire: A heavy star that skips from enemy to enemy. Every third throw is two that fly back to you.\n\nAlternative Fire: Switch to a huge star: draw a route and ride it there and back, cutting and throwing enemies aside." },
-            new WeaponDef { Id = WeaponId.Katana, BotAlt = KatanaBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1, Damage = 20f, Reach = 100f, Melee = true, ExtraDesc = "+1: the full-moon spin and the dash strike once more (60%), two more caltrops and a wider Momentum Burst", Name = "Katana", FireInterval = 0.22f,
-                Desc = "Primary Fire: Five quick slashes, a full-moon spin, then a ground slam that stuns and scatters caltrops. Parry to start the quick slashes again.\n\nAlternative Fire: A cutting dash, ready again almost at once." },
-            new WeaponDef { Id = WeaponId.DragonFangKunai, Range = DragonFangRange, BotAlt = KunaiBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2, Speed = DragonFangSpeed, Life = 0.8f, Damage = 38f, BotRange = 420f, ExtraDesc = "+2 bites a throw (up to 12)", Name = "Dragon Fang Kunai", FireInterval = 0.3f, Sound = Sfx.ShotKunai,
-                Desc = "Primary Fire: Huge kunai, two out at once, each with a fire dragon behind it. Dragon's Hunger cards let it bite up to 12 enemies in turn, 10% harder each bite, bouncing off walls to bite again; the 12th bite bursts.\n\nAlternative Fire: Blink to where it bit last, and your next hit lands double." },
-            new WeaponDef { Id = WeaponId.Nunchaku, BotAlt = NunchakuBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 3, Damage = 20f, Reach = 95f, Melee = true, ExtraDesc = "+1 wave after Thunderclap and Long Link, 40 px farther out (60%)", Name = "Nunchaku", FireInterval = 0.3f,
-                Desc = "Primary Fire: A four-step combo for each stance. Storm hits fast and hard up close. Windmill spins both chucks as wheels that send shots back while you stand and while you attack.\n\nAlternative Fire: Change stance with a leap. Going back to Storm throws every shot you deflected out again." },
+            ShurikenDef(),
+            KatanaDef(),
+            DragonFangKunaiDef(),
+            NunchakuDef(),
         };
 
         /// The Ninja's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons
@@ -382,7 +355,7 @@ namespace Arena
             wasWeaponAction = weaponAction;
             LocalKusariStep(me, dt);  // the Kusarigama's Cut, Backhand and Chop (Kusarigama.cs)
             LocalTwinStep(me, dt);  // the Twin Blades' steps forward (TwinBlades.cs)
-            LocalBearStep(me);      // the Bear Totem's steps carry you in (BearClaws.cs)
+            LocalBearStep(me);      // the Bear Totem's steps carry you in (BearTotem.cs)
             LocalGreatStep(me);     // the Greatsword's moves carry you (GreatswordChain.cs)
             LocalLightStep(me, dt);  // the Lightbringer's steps forward (Lightbringer.cs)
             if (LocalSearingDawn(me, aimAt, pressed))
@@ -415,7 +388,7 @@ namespace Arena
             if (LocalCenser(me, move, aimAt, pressed, dt))
                 return;  // the Censer's Lifeline, and its steps in (Censer.cs)
             if (LocalArcFork(me, pressed, aimAt, dt))
-                return;  // Arc Lightning's Forked Volley (ArcLock.cs)
+                return;  // Arc Lightning's Forked Volley (ArcLightning.cs)
             if (LocalNimbusStorm(me, aimAt, pressed, dt))
                 return;  // the Nimbus's Eye of the Storm (Nimbus.cs)
             if (LocalWindClash(me, move, aimAt, pressed, dt))
@@ -437,11 +410,11 @@ namespace Arena
             if (LocalTide(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Blood Blast's Crimson Tide (BloodBlast.cs)
             if (LocalBearRush(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
-                return;  // the Bear Totem's Bear Rush: a charge on all fours (BearClaws.cs)
+                return;  // the Bear Totem's Bear Rush: a charge on all fours (BearTotem.cs)
             if (LocalWinterfall(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Frost Lance's Winterfall (Winterfall.cs)
             if (LocalHeatDump(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
-                return;  // the Railgun's Heat Dump (RailBeam.cs)
+                return;  // the Railgun's Heat Dump (Railgun.cs)
             if (LocalKatana(me, aimAt, pressed, dt))
                 return;  // the Katana's dash and steps (Katana.cs)
             if (LocalArcKnuckles(me, aimAt, pressed, dt))
@@ -455,7 +428,7 @@ namespace Arena
             if (LocalHoneySpray(me, pressed, released, aimAt))
                 return;  // the Honeybee Staff's honey spray, held (HoneybeeStaff.cs)
             if (LocalShardSpin(me, pressed, released, aimAt))
-                return;  // Ice Shards' Shard Spin, held (IceShardSpin.cs)
+                return;  // Ice Shards' Shard Spin, held (IceShards.cs)
             if (LocalNunchaku(me, move, aimAt, pressed, dt))
                 return;  // the Nunchaku's stance switch and its steps' walks (Nunchaku.cs)
             if (LocalVowguard(me, aimAt, pressed, dt))
@@ -514,7 +487,7 @@ namespace Arena
             fumaFlingLocalCd = Math.Max(0f, fumaFlingLocalCd - dt);
             if (me.Weapon.Id == WeaponId.FumaShuriken && pressed && fumaSwitchLocalCd <= 0f && !me.Downed && me.StunT <= 0f && !me.Parrying)
             {
-                LocalFumaSwitch(me, aimAt);  // the Fuma Shuriken's stance switch (FumaOrbit.cs)
+                LocalFumaSwitch(me, aimAt);  // the Fuma Shuriken's stance switch (FumaShuriken.cs)
                 return;
             }
             if (me.Downed || DashT > 0f || me.StunT > 0f)
@@ -571,9 +544,9 @@ namespace Arena
             if (LocalDeadWeight(me, pressed, aimAt, dt))
                 return;  // the Implosion's Dead Weight (DeadWeight.cs)
             if (LocalPistolWhip(me, pressed, aimAt, dt))
-                return;  // the Revolver's Pistol Whip (PistolWhip.cs)
+                return;  // the Revolver's Pistol Whip (Revolver.cs)
             if (LocalScatter(me, pressed, aimAt, dt))
-                return;  // the Mender's Bow's Scatter (BowFocus.cs)
+                return;  // the Mender's Bow's Scatter (MendersBow.cs)
             if (LocalToriiGate(me, pressed, aimAt, dt))
                 return;  // the Ofuda's Torii Gate (ToriiGate.cs)
             if (LocalStrawDoll(me, pressed, aimAt, dt))
@@ -599,7 +572,7 @@ namespace Arena
             }
             if (me.Weapon.Id == WeaponId.TwinRifleAuto && pressed && twinLocalCd <= 0f)
             {
-                twinLocalCd = AutoLockCd;  // one press locks the enemy nearest your cursor, the next lets go (TwinAuto.cs)
+                twinLocalCd = AutoLockCd;  // one press locks the enemy nearest your cursor, the next lets go (TwinRifleAuto.cs)
                 if (IsHost)
                     HostWeaponDash(MyId, WeaponAlt.Lock, aimAt);
                 else
@@ -678,7 +651,7 @@ namespace Arena
             if (HostHoneyDash(p, kind))
                 return;  // the Honeybee Staff's spray (HoneybeeStaff.cs)
             if (HostShardSpinDash(p, kind))
-                return;  // Ice Shards' Shard Spin (IceShardSpin.cs)
+                return;  // Ice Shards' Shard Spin (IceShards.cs)
             if (kind == WeaponAlt.Dragnet)
             {
                 HostDragnet(p, target);
@@ -701,7 +674,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.FumaStance)
             {
-                HostFumaSwitch(p);  // Reel In or Fling Off, into the other stance (FumaOrbit.cs)
+                HostFumaSwitch(p);  // Reel In or Fling Off, into the other stance (FumaShuriken.cs)
                 return;
             }
             if (kind == WeaponAlt.PullOn || kind == WeaponAlt.PullOff)
@@ -756,7 +729,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.Fork)
             {
-                HostForkVolley(p, target);  // Arc Lightning's Forked Volley (ArcLock.cs)
+                HostForkVolley(p, target);  // Arc Lightning's Forked Volley (ArcLightning.cs)
                 return;
             }
             if (kind == WeaponAlt.VgStance)
@@ -816,12 +789,12 @@ namespace Arena
             }
             if (kind == WeaponAlt.PistolWhip)
             {
-                HostPistolWhip(p);  // the Revolver's Alt (PistolWhip.cs)
+                HostPistolWhip(p);  // the Revolver's Alt (Revolver.cs)
                 return;
             }
             if (kind == WeaponAlt.Scatter)
             {
-                HostScatter(p, target);  // the Mender's Bow's Alt (BowFocus.cs)
+                HostScatter(p, target);  // the Mender's Bow's Alt (MendersBow.cs)
                 return;
             }
             if (kind == WeaponAlt.Puppet)
@@ -856,7 +829,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.HeatDump)
             {
-                HostHeatDump(p, target);  // the Railgun's Alt (RailBeam.cs)
+                HostHeatDump(p, target);  // the Railgun's Alt (Railgun.cs)
                 return;
             }
             if (kind == WeaponAlt.Winterfall)
@@ -871,7 +844,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.BearRush)
             {
-                HostBearRush(p, target);  // the Bear Totem's Alt (BearClaws.cs)
+                HostBearRush(p, target);  // the Bear Totem's Alt (BearTotem.cs)
                 return;
             }
             if (kind == WeaponAlt.WcStance)
@@ -926,7 +899,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.Lock)
             {
-                HostTwinAutoLock(p, target);  // (target: where they were aiming; TwinAuto.cs)
+                HostTwinAutoLock(p, target);  // (target: where they were aiming; TwinRifleAuto.cs)
                 return;
             }
             if (kind == WeaponAlt.Blowback)
@@ -968,11 +941,11 @@ namespace Arena
         {
             GatherSmokes();  // SmokeBomb.cs
             TickGreatStars(dt);  // the Great Star under its rider (GreatStar.cs)
-            TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (SkipStars.cs)
-            TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFang.cs)
-            TickSlugs(dt);  // the Slug Breacher's slugs (ReturnToSender.cs)
+            TickSkipStars(dt);  // the Shuriken's stars from enemy to enemy (Shuriken.cs)
+            TickDragonFangs(dt);  // the Dragon Fang Kunai's chain (DragonFangKunai.cs)
+            TickSlugs(dt);  // the Slug Breacher's slugs (SlugBreacher.cs)
             TickCaught(dt);  // (CatchersMitt.cs)
-            TickPodFlights(dt);  // (MissileCircus.cs)
+            TickPodFlights(dt);  // (RocketPod.cs)
         }
 
         // --- Timed effects ---------------------------------------------------------------
@@ -992,7 +965,7 @@ namespace Arena
             }
             TickStrawDolls(dt);  // StrawDoll.cs: the stabs
             TickKusari(dt);  // Kusarigama.cs: the string's place, the move playing, the Dragnet's haul
-            TickFuma(dt);    // FumaOrbit.cs: the Fuma Shuriken's moves and its circle
+            TickFuma(dt);    // FumaShuriken.cs: the Fuma Shuriken's moves and its circle
             clones.Clear();
             foreach (var m in Minions.Values)
                 if (m.Kind == MinionKind.ShadowClone || m.Kind == MinionKind.ShadowCloneWall)

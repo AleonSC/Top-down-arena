@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Revolver's Pistol Whip (Core/PistolWhip.cs), drawn from its FxKind.PistolWhip's age:
+    /// The Revolver's Pistol Whip (Core/Revolver.cs), drawn from its FxKind.PistolWhip's age:
     ///   - the swing: a brass crescent across the arc, thick at the gun and thinning behind it, with sparks off the edge;
     ///   - the hand: the right hand swings the gun from your right side across to your left (WhipHandPose, for the model),
     ///     then eases back to aiming.

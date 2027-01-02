@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Fuma Shuriken (Core/FumaOrbit.cs, FumaMotion.cs): both chains, the changes, the circle and the parry, run from the ninja suite with its host Tank Ninja and joining client.
+// The Fuma Shuriken (Core/FumaShuriken.cs, FumaMotion.cs): both chains, the changes, the circle and the parry, run from the ninja suite with its host Tank Ninja and joining client.
 static partial class Program
 {
     static void FumaOrbitTest(Game g, Session client, Player hp, Session[] s, float dt, Action<float> run, Func<V2, Enemy> dummy, Action<int, float> place, HashSet<Enemy> keep)

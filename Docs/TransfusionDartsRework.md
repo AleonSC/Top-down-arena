@@ -4,7 +4,7 @@
 
 ## In the game
 
-- Rules: `Core/ThirstyDarts.cs` (the chain, darts in a body, the tear and the dive) and `Core/FullDraw.cs`. Look, body and feel: `Game/Views/Models/DartMoves.cs`. Sounds: `Game/DartSoundBank.cs`. Test suite: `thirstydarts`.
+- Rules: `Core/TransfusionDarts.cs` (the chain, darts in a body, the tear and the dive) and `Core/FullDraw.cs`. Look, body and feel: `Game/Views/Models/DartMoves.cs`. Sounds: `Game/DartSoundBank.cs`. Test suite: `thirstydarts`.
 - Numbers as in the tables below; 51 DPS measured on one enemy with nobody hurt (all nine darts dive into it), about 40 when a third go to somebody hurt.
 - The darts that hit a hurt ally still give 20 health for 3% of yours, and an enemy hit still gives you back 0.5. Everything drawn is from effects: no message or snapshot changed.
 - Full Draw needs an enemy within 300 px. A dodge once the needle is in lets you go early and the rest still comes; a parry drops it.

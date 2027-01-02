@@ -15,6 +15,20 @@ namespace Arena
     /// each goes off; healing shows as FxKind.OrbHeal. Looks: Game/Views/Models/ChainMoves.cs.
     public partial class Game
     {
+        /// Its entry (ElementalistWeapons, Elementalist.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ChainLightDef() => new WeaponDef
+        {
+            Damage = 10f, FireInterval = 0.2f, BotRange = 240f,
+            Id = WeaponId.ChainLight, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 1, Sound = Sfx.LiveChainThrow,
+            Range = (g, p, w, x) => LiveReachOf(p),
+            BotAlt = ChainLightBotAlt,
+            Name = "Chain Light",
+            Desc = "Primary Fire: Live Chain: hold to lock a chain of light on an enemy; it grows link by link, up to 5, through enemies and hurt allies, burning harder the longer it is and healing allies on it. Let go and each link goes off.\n\nAlternative Fire: Chain Wheel: swing the chain round you three times, breaking shots, shoving enemies out and healing allies inside, then crack it down (9 s cooldown).",
+            ExtraDesc = "+20% damage",
+            AreaDesc = "each link's blast and the Chain Wheel 25% bigger",
+            BarrageDesc = "+2 links a stack (up to 9), and the chain burns harder with them",
+        };
+
         public const float LiveReach = 320f, LiveHop = 150f, LiveStretch = 1.35f;
         public const float LiveThrow = 0.15f, LiveGrow = 0.36f, LivePerLink = 0.1f, LiveHeal = 12f;
         public const float LiveWind = 0.2f, LiveRunHop = 0.06f, LiveRest = 0.3f;  // until the light leaves your hand; a link; until you can throw it again
@@ -358,7 +372,7 @@ namespace Arena
 
     public partial class Player
     {
-        public readonly List<int> LiveLinks = new List<int>();  // who is on your Live Chain, from your hand out: an enemy's id, or minus an ally's (replicated; LiveChain.cs)
+        public readonly List<int> LiveLinks = new List<int>();  // who is on your Live Chain, from your hand out: an enemy's id, or minus an ally's (replicated; ChainLight.cs)
         public bool LiveHeld, ChainLive;                        // host: the chain is out; Chain Light had its tick
         public float LiveGrowT, LiveTickT, LiveMendT;           // host: until the next link, the next hit, the next showing of the healing
     }

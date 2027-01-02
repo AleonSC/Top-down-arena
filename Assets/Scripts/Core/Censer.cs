@@ -17,6 +17,19 @@ namespace Arena
     /// Game/Views/Models/CenserMoves.cs.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef CenserDef() => new WeaponDef
+        {
+            Damage = 18f, FireInterval = 0.26f, Reach = 104f, Grow = 18f,
+            Id = WeaponId.Censer, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Melee = true,
+            BotAlt = CenserBotAlt,
+            Name = "Censer",
+            Desc = "Primary Fire: A four-step censer chain that heals allies, throws enemies in the air and leaves incense that makes enemy shots stray.\n\nAlternative Fire: Lifeline: haul an ally to your side through the crowd, heal them and send out a shockwave.",
+            ExtraDesc = "+18 px reach, +1 HP on every heal and +1 Ember",
+        };
+
+        public const float IncenseStray = 0.35f;  // enemy shots fired inside the Censer's incense stray this far either side
+
         public const float CenserChainWindow = 0.6f, CnFxTail = 0.3f;  // after a step, until the chain forgets its place; an effect outlasts its move by this much
         public const float BenedictionBonus = 4f;  // the Benediction heals +1 per enemy hit, up to this
         public const float PuffRadius = 42f, PuffTime = 2.5f, BenedictionCloudR = 78f, BenedictionCloudT = 4f, RisePuffAhead = 80f;
@@ -394,6 +407,14 @@ namespace Arena
                 return false;
             aimAt = help != null ? help.Pos : e.Pos;
             return true;
+        }
+
+        bool InIncense(V2 pos)
+        {
+            foreach (var z in Zones.Values)
+                if (z.Kind == ZoneKind.Incense && pos.WithinReach(z.Pos, z.Radius))
+                    return true;
+            return false;
         }
     }
 }

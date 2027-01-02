@@ -28,6 +28,19 @@ namespace Arena
     /// Nothing of it is in the snapshot: FxKind.ChalkStep tells of a press, FxKind.ChalkLeg of each length a crane or a fox goes.
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef SpiritChalkDef() => new WeaponDef
+        {
+            Damage = 14f, FireInterval = 0.56f, Reach = 450f, BotRange = 300f,
+            Id = WeaponId.SpiritChalk, Kit = Kit.Summoner, Role = Role.Healer, Choice = 2, Sound = Sfx.None,
+            BotAlt = SpiritChalkBotAlt,
+            Range = (g, p, w, x) => ChalkReach(p),
+            Name = "Spirit Chalk",
+            Desc = "Primary Fire: Three drawings that get up off the floor. A crane flies through your enemies and round to heal whoever is most hurt, a fox bounds from enemy to enemy, then a tiger pounces on your cursor and throws them up.\n\nAlternative Fire: Whale Breach, the floor at your cursor turns to water and a whale leaps out under your enemies, then lands on them. Its spray falls as healing rain.",
+            ExtraDesc = "the fox bites once more, and the crane and the tiger hit 15% harder",
+            AreaDesc = "the tiger and the whale land 25% wider, the crane and the fox look 50% farther for their next enemy",
+        };
+
         public const float ChalkWindow = 0.7f, ChalkCraneMend = 12f, ChalkCraneSpeed = 640f, ChalkFoxSpeed = 720f, ChalkTigerRadius = 110f, ChalkTigerReach = 300f;
         public const int ChalkBites = 3, ChalkCraneLegs = 5;
         public const float ChalkSpot = 54f, ChalkTigerSpot = 84f;  // how far in front of you they're drawn

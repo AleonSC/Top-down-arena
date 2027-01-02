@@ -14,6 +14,20 @@ namespace Arena
     /// On the wire: Player.Serpent's Charms (0: none) and Head; each screen lays the body behind the head itself (SerpentLay). Looks: Game/Views/Models/SerpentMoves.cs.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef OfudaDef() => new WeaponDef
+        {
+            Damage = 11f, FireInterval = 0.25f, Speed = 380f, BotRange = 260f,
+            Id = WeaponId.Ofuda, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Sound = Sfx.SerpentPour,
+            Range = (g, p, w, x) => SerpentReachOf(p),
+            BotAlt = OfudaBotAlt,
+            Name = "Ofuda",
+            Desc = "Primary Fire: Paper Serpent: hold to pour out a ribbon of charms that follows your cursor. It cuts every enemy along it, heals the allies it coils round, and stops small bullets at the cost of a charm each.\n\nAlternative Fire: Torii Gate: a gate rises ahead for 4 s. Enemy bullets burn on it, your side's shots (and the serpent) come through 40% stronger, and allies who walk through heal and speed up (9 s cooldown).",
+            ExtraDesc = "+8 charms and +15% damage",
+            AreaDesc = "the Paper Serpent cuts and heals 25% wider, and the Torii Gate is 25% wider",
+            BarrageDesc = "+8 charms a stack",
+        };
+
         public const float SerpentReach = 340f, SerpentGap = 13.5f, SerpentWind = 0.18f, SerpentRest = 0.3f;  // px from you; px from charm to charm; s until it's out, and until you can send it again
         public const float SerpentWide = 16f, SerpentHealWide = 40f, SerpentHeal = 10f, SerpentSelf = 0.5f, SerpentMend = 8f;
         public const int SerpentCharms = 34, SerpentMore = 8, SerpentFan = 8, SerpentCap = 90;  // charms: its own, an extra projectile's, a Barrage's, the most

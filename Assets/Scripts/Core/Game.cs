@@ -1783,7 +1783,7 @@ namespace Arena
                 if (bowRelease > 0f)
                 {
                     me.BowRelease = bowRelease;
-                    me.BowFocus = bowFocusOut;  // timed in the Focus bar's zone (BowFocus.cs)
+                    me.BowFocus = bowFocusOut;  // timed in the Focus bar's zone (MendersBow.cs)
                 }
             }
             else
@@ -1803,7 +1803,7 @@ namespace Arena
                 w.Write(me.Parrying);
                 w.Write(me.DrawT);
                 w.Write(bowRelease);
-                w.Write(bowFocusOut);  // the release was a Focus shot (BowFocus.cs)
+                w.Write(bowFocusOut);  // the release was a Focus shot (MendersBow.cs)
                 w.Write(me.Sprint);  // the Dodge's sprint, for the others' wake (Dodge.cs)
                 w.Write(Bot);
                 w.Write(snapClockSeen);  // the last snapshot we applied: the host holds snapshots back while we're behind (GameNet.cs SnapshotBehind)
@@ -1876,11 +1876,11 @@ namespace Arena
             TickNovas(dt);        // Starburst.cs: its spins
             TickTasers(dt);       // CardMoves.cs: the Stun Gun's switch
             TickRoars(dt);   // Roar.cs: the Tank Soldier's breath drawn, then the Iron Lion's waves
-            TickShocks(dt);   // KitWeapons.cs: the Storm Hammer's electrified enemies
-            TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths
+            TickShocks(dt);   // StormHammer.cs: electrified enemies
+            TickIonTrails(dt);  // Railgun.cs: its charged paths
             string tickSrc = CreditTo("weapon");  // (these are the weapons' own systems: the session recording credits them)
-            TickShardSpin(dt);  // IceShardSpin.cs: Ice Shards' Alt, the orbit spun into a contact ring
-            TickOrbiters(dt);  // KitWeapons.cs: Ice Shards (WeaponId.IceShards) launching
+            TickShardSpin(dt);  // IceShards.cs: Ice Shards' Alt, the orbit spun into a contact ring
+            TickOrbiters(dt);  // IceShards.cs: shards launching
             TickTwinBlades(dt);  // TwinBlades.cs: the chain forgetting its place, Twin Fang's sabres flying
             TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Searing Dawns bursting
             TickVowguard(dt);  // Vowguard.cs: steps, timed heals, thrown shields, walls of light
@@ -1895,8 +1895,8 @@ namespace Arena
             TickEmbolusRuns(dt);    // EmbolusSpears.cs: spears leaving the hands, striking, bursting and coming back
             TickHammerSlams(dt);    // StormHammer.cs: slams landing, their shockwaves and bolts
             TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, Gathering Light draining
-            TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
-            TickBowWind(dt);    // BowFocus.cs: Focus arrows' wind shoving what they pass
+            TickScatter(dt);    // MendersBow.cs: the Mender's Bow's Alt cooling down
+            TickBowWind(dt);    // MendersBow.cs: Focus arrows' wind shoving what they pass
             TickBallistaBolts(dt);  // Ballista.cs: its bolts knocking what they pass and the shots in their path
             dmgSrc = tickSrc;
             TickAirCannon(dt);  // AirCannon.cs: the Undertow pulling and draining its meter
@@ -1916,16 +1916,16 @@ namespace Arena
             TickHive(dt);       // HiveCenser.cs: the Hive Censer's insects settling, swarms hunting and wrapping, chitin
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
-            TickBearClaws(dt);  // BearClaws.cs: the Bear Totem's chain, the Bear Rush's guard and cooldown
+            TickBearClaws(dt);  // BearTotem.cs: the Bear Totem's chain, the Bear Rush's guard and cooldown
             TickGoreMortar(dt);  // GoreMortar.cs: the Gore Mortar's shells loading, flying and landing
             TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, crystals and chill
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade
             TickArcKnuckles(dt);  // ArcKnuckles.cs, ArcKnucklesChain.cs: the Chain Fist, coming down out of the air
-            TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
+            TickVines(dt);    // TreantRod.cs: its vine
             TickHealerKit(dt);   // KitWeapons.cs: Torii Gates, seeded enemies
             TickNimbus(dt);      // Nimbus.cs: rain under each cloud heals allies in it
-            TickChalk(dt);       // Chalk.cs: the Spirit Chalk's drawings on their way
+            TickChalk(dt);       // SpiritChalk.cs: the Spirit Chalk's drawings on their way
             TickLarderHost(dt);     // LarderFaction.cs: loose bile pools, morsels stepped on with no Devourer about
             TickWardenFaction(dt);  // WardenFaction.cs: tear gas with no Warden about, the Riot Shields' bash grace
             TickHoldingCells(dt);   // HoldingCell.cs: the Warden's net and cells
@@ -2095,7 +2095,7 @@ namespace Arena
                     p.TauntT = 0f;
                 p.FireCd -= dt;
                 if (p.Weapon.Id != WeaponId.TwinRifleAuto)
-                    p.TwinLock = 0;  // (TwinAuto.cs)
+                    p.TwinLock = 0;  // (TwinRifleAuto.cs)
                 if (p.Weapon.Id != WeaponId.OutOfAmmo && (p.AmmoMove != 0 || p.AmmoSpin > 0f || p.AmmoGrab != 0))
                     StopAmmo(p);  // (OutOfAmmo.cs)
                 if ((p.Weapon.Id != WeaponId.Scattergun || p.Downed) && p.ScatBlast != 0)
@@ -2116,7 +2116,7 @@ namespace Arena
                     ClearBloodBlast(p);  // (BloodBlast.cs)
                 if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlRime))
                     ClearFrostLance(p);  // (FrostLance.cs)
-                TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)
+                TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLightning.cs)
                 if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && p.SmgBurst != 0)
                     ResetBurstSmg(p);  // (BurstSmg.cs)
                 TickRapier(p, dt);  // the Rapier's Tempo, its switch's cooldowns and what its move has due (Rapier.cs)
@@ -2126,7 +2126,7 @@ namespace Arena
                 TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
                 TickTessen(p, dt);  // the Twin Tessen's Swallow Dance and its cooldown, Tailwind (TwinTessen.cs)
                 TickHeartFlail(p, dt);  // the Heart Flail's swing, spin, thrown heart and beat (HeartFlail.cs)
-                p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)
+                p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (Railgun.cs)
                 if (p.Weapon.Id != WeaponId.StaticShock && p.StaticOn)
                     ClearStaticShock(p);  // (StaticShock.cs)
                 if ((!IsFlameStream(p.Weapon.Id) || p.Downed || !p.FtLive) && (p.FtOn || p.FtBallOn))
@@ -2154,7 +2154,7 @@ namespace Arena
                 if (p.Weapon.Id == WeaponId.SanguineOrb)
                 {
                     string bvSrc = CreditTo("weapon");
-                    TickBloodVolley(p, dt);  // the ball of blood in flight; Fire smacks it below (BloodVolley.cs)
+                    TickBloodVolley(p, dt);  // the ball of blood in flight; Fire smacks it below (SanguineOrb.cs)
                     dmgSrc = bvSrc;
                 }
                 else if (p.Volley.Busy)
@@ -2162,12 +2162,12 @@ namespace Arena
                 if (p.Weapon.Id == WeaponId.LeechTendrils)
                 {
                     string ltSrc = CreditTo("weapon");
-                    TickThresher(p, dt);  // whoever its tendrils are swinging; Fire starts it below (Thresher.cs)
+                    TickThresher(p, dt);  // whoever its tendrils are swinging; Fire starts it below (LeechTendrils.cs)
                     dmgSrc = ltSrc;
                 }
                 else if (p.Thresh.On)
                     DropThresh(p);
-                TickHeartline(p);  // whom its Vein Tether is in, and the burst when it lets go (Heartline.cs)
+                TickHeartline(p);  // whom its Vein Tether is in, and the burst when it lets go (VeinTether.cs)
                 if (p.Weapon.Id == WeaponId.SpiritFan && !p.Downed)
                 {
                     string fanSrc = CreditTo("weapon");
@@ -2179,7 +2179,7 @@ namespace Arena
                 if ((p.Pin.Swing >= 0 || p.Pin.Step != 0) && (p.Downed || p.Weapon.Id != WeaponId.AcupunctureNeedles))
                     ClearPincushion(p);  // AcupunctureNeedles.cs
                 if ((p.Thirst.Swing >= 0 || p.Thirst.Step != 0 || p.Thirst.In.Count > 0) && (p.Downed || p.Weapon.Id != WeaponId.TransfusionDarts))
-                    ClearThirstyDarts(p);  // ThirstyDarts.cs
+                    ClearThirstyDarts(p);  // TransfusionDarts.cs
                 if (p.Weapon.Id == WeaponId.WispLantern)
                 {
                     string wispSrc = CreditTo("weapon");
@@ -2188,7 +2188,7 @@ namespace Arena
                 }
                 else if (p.Wisps.Busy)
                     ClearWisps(p);
-                KeepChainLight(p);  // (LiveChain.cs)
+                KeepChainLight(p);  // (ChainLight.cs)
                 KeepSerpent(p);  // (Ofuda.cs)
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
@@ -2245,7 +2245,7 @@ namespace Arena
                 else if (p.StunShots > 0)
                     TickStunGun(p);  // the Stun Gun is out instead of your weapon (StunGun.cs)
                 else if (p.Weapon.Id == WeaponId.Revolver)
-                    RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
+                    RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Revolver.cs)
                 else if (p.Weapon.Id == WeaponId.Scattergun)
                     TickScattergun(p, dt);  // held, each blast sooner than the last (Scattergun.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
@@ -2275,19 +2275,19 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.RadiantOrb)
                     OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
                 else if (p.Weapon.Id == WeaponId.SanguineOrb)
-                    VolleyTrigger(p);  // Blood Volley: serve, return, spike (BloodVolley.cs)
+                    VolleyTrigger(p);  // Blood Volley: serve, return, spike (SanguineOrb.cs)
                 else if (p.Weapon.Id == WeaponId.LeechTendrils)
-                    ThreshTrigger(p);  // the Thresher: seize, slam, slam, drive (Thresher.cs)
+                    ThreshTrigger(p);  // the Thresher: seize, slam, slam, drive (LeechTendrils.cs)
                 else if (p.Weapon.Id == WeaponId.SpiritFan)
                     FanTrigger(p);  // Updraft: draw, lift, downburst (SpiritFan.cs)
                 else if (p.Weapon.Id == WeaponId.AcupunctureNeedles)
                     TickPincushion(p, dt);  // two throws, the leap, the palm thrust (AcupunctureNeedles.cs)
                 else if (p.Weapon.Id == WeaponId.TransfusionDarts)
-                    TickThirstyDarts(p, dt);  // two throws, the run-up, the tear (ThirstyDarts.cs)
+                    TickThirstyDarts(p, dt);  // two throws, the run-up, the tear (TransfusionDarts.cs)
                 else if (p.Weapon.Id == WeaponId.WispLantern)
                     WispTrigger(p);  // the five steps: flick, cross, haunt, haunt, tear out (WispLantern.cs)
                 else if (p.Weapon.Id == WeaponId.ChainLight)
-                    TickLiveChain(p, dt);  // the chain, held, and the Chain Wheel (LiveChain.cs, ChainWheel.cs)
+                    TickLiveChain(p, dt);  // the chain, held, and the Chain Wheel (ChainLight.cs, ChainWheel.cs)
                 else if (p.Weapon.Id == WeaponId.Ofuda)
                     TickSerpent(p, dt);  // the Paper Serpent, held (Ofuda.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
@@ -2305,7 +2305,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.BumbleRemote)
                     TickBumbleRemote(p, dt);  // you never shoot: the Bumble Bot reads Fire (BumbleRemote.cs)
                 else if (p.Weapon.Id == WeaponId.TwinRifleAuto)
-                    TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
+                    TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinRifleAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
                     TickKnuckleFire(p, dt);  // a click is a move, held runs on (ArcKnuckles.cs)
                 else if (p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))

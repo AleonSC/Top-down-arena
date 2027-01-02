@@ -18,10 +18,6 @@ namespace Arena
     public partial class Game
     {
         // --- Numbers ---
-        public const float BdzCd = 8f, BdzReach = 450f, BdzSpeed = 1100f, BdzDmg = 30f, BdzAside = 80f;
-        public const float BdzTaunt = 200f, BdzTauntT = 3f;
-        public const float TriageCd = 8f, TriageReach = 500f, TriageHeal = 40f, TriageSpeed = 1400f;
-        public const float OdCd = 10f, OdTime = 3f;
         const float NeRushMax = 1f;  // a rush gives up after this long (an ally running off, a wall)
 
         /// Minion.Stacks on a robot (replicated): bit 1 sent at a target (TickBot), and these.
@@ -207,13 +203,6 @@ namespace Arena
             return true;
         }
 
-        /// Host, from TickBot: Overdrive's second share of the robot's cooldown each tick (so it fires twice as fast).
-        void NeOverdriveTick(Minion m, Player owner, float dt)
-        {
-            if (owner.NeOverdriveT > 0f)
-                m.Cd -= dt * owner.Stats.FireRateMult;
-        }
-
         /// Host, from RobotTarget (EnemyAI): an enemy Ram taunted goes for that robot while the taunt lasts.
         bool NeTauntTarget(Enemy e, out V2 at)
         {
@@ -264,32 +253,6 @@ namespace Arena
                 me.Hp = Math.Min(me.Hp, me.MaxHp * 0.5f);
         }
 
-        // --- Bots (WeaponDef.BotAlt, BotWeaponAlt.cs) ---
-
-        /// Ram into what the bot shoots at, once its robot is out and a few enemies are about.
-        static bool IronFistBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var bot = g.NeLocalCd > 0f || v.ShootAt == null ? null : g.NeReadyBot(v.Me);
-            if (bot == null || g.EnemiesNear(bot.Pos, 300f) < 2)
-                return false;
-            aimAt = v.ShootAt.Pos;
-            return g.Tap(true, 1f);
-        }
-
-        /// Triage when someone near its robot is under 60%.
-        static bool StasisGunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var bot = g.NeLocalCd > 0f ? null : g.NeReadyBot(v.Me);
-            var q = bot != null ? g.NeTriagePick(bot.Pos) : null;
-            return g.Tap(q != null && q.Hp < q.MaxHp * 0.6f, 1f);
-        }
-
-        /// Overdrive when its robot has enemies to shoot.
-        static bool VectorBladeBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var bot = g.NeLocalCd > 0f ? null : g.NeReadyBot(v.Me);
-            return g.Tap(bot != null && g.EnemiesNear(bot.Pos, 320f) >= 2, 1f);
-        }
     }
 
     public partial class Player

@@ -10,6 +10,22 @@ namespace Arena
     /// Its look: Game/Views/Models/LocustMoves.cs.
     public partial class Game
     {
+        /// Its entry (SoldierCallingWeapons, SoldierCallings.cs): its numbers and its text.
+        static WeaponDef NanoSprayerDef() => new WeaponDef
+        {
+            Damage = NanoDmg, FireInterval = 0.12f, Reach = NanoReach, BotRange = 150f,
+            Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, Sound = Sfx.NanoSpray,
+            BotAlt = NanoBotAlt,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
+            Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p),
+            Name = "Nano Sprayer",
+            Desc = "Primary Fire: Locusts. A swarm of tiny machines that heals allies and hunts enemies: it clings to them and keeps biting after you turn away.\n\nAlternative Fire: Statue. Raise a fist and the swarm sets into crystal round everyone it's on; close it and the crystal shatters, its shards flying to allies as healing and a shield.",
+            ExtraDesc = "+20% wider swarm, 15% stronger",
+        };
+
+        public const float NanoReach = 200f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
+        const float NanoHissEvery = 0.3f;  // (NanoSpray's takes are 0.5 s, so they overlap into one mist)
+
         public const float NanoCling = 1.2f, NanoBite = 0.12f;
         public const float StatueCd = 9f, StatueSet = 0.4f, StatueSnap = 1.15f, StatueHome = 1.45f, StatueDone = 1.7f;  // s after the press
         public const float StatueDmg = 45f, StatueShove = 40f, StatueAfter = 0.45f, StatueReach = 420f, StatueHeal = 25f, StatueShield = 15f, StatueShieldT = 5f;
@@ -134,16 +150,30 @@ namespace Arena
                 return false;
             return g.Tap(Heavy(e) || g.EnemiesNear(e.Pos, 90f) >= 2, 1f);
         }
+
+        public static float NanoReachOf(Player p) => NanoReach * p.Stats.NanoReachMult * PierceReach(p);
+
+        /// Gray Goo (the Soldier's OnKill): an enemy that died with a Nano Sprayer's swarm on it bursts, healing allies near it.
+        internal void SoldierCallingKill(Enemy e)
+        {
+            Player p;
+            if (e.NanoT <= 0f || !Players.TryGetValue(e.NanoBy, out p) || !p.Stats.GrayGoo)
+                return;
+            foreach (var q in Players.Values)
+                if (!q.Downed && q.Pos.CloserThan(e.Pos, GooReach))
+                    Heal(q, GooHeal * p.Stats.NanoMult, p, "Gray Goo");
+            BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.55f, 1f, 0.8f), GooReach, 0.4f, Sfx.LightHeal);
+        }
     }
 
     public partial class Enemy
     {
-        public float NanoT, NanoHit, NanoNext;  // host: a Nano Sprayer's swarm is on it this much longer, what a bite does, until the next (Locusts.cs)
+        public float NanoT, NanoHit, NanoNext;  // host: a Nano Sprayer's swarm is on it this much longer, what a bite does, until the next (NanoSprayer.cs)
         public int NanoBy;                      // host: whose swarm
     }
 
     public partial class Player
     {
-        public readonly List<int> Statues = new List<int>();  // host: the enemies its Statue has set in crystal (Locusts.cs)
+        public readonly List<int> Statues = new List<int>();  // host: the enemies its Statue has set in crystal (NanoSprayer.cs)
     }
 }

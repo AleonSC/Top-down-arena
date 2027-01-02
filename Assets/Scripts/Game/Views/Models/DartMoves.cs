@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Transfusion Darts in the 3D view (rules: Core/ThirstyDarts.cs, Core/FullDraw.cs; what was picked: Docs/TransfusionDartsRework.md).
+    /// The Transfusion Darts in the 3D view (rules: Core/TransfusionDarts.cs, Core/FullDraw.cs; what was picked: Docs/TransfusionDartsRework.md).
     ///   - The body: ThirstWhole is the whole of Thirsty Darts, cut into its four moves (HemoClips.cs) that DtSee plays as FxKind.DartSwing comes in, as fast as the
     ///     host's, so the hands let go when its do; DrawGo is Full Draw's (FxKind.FullDraw), turned to face who is stabbed until the kick off (DtFace).
     ///   - DartTick, once a frame: where everyone with a dart in them is, or was last; the blows of your own Full Draw.

@@ -16,6 +16,17 @@ namespace Arena
     /// Potent Dose (Stats.DoseMult) strengthens all of its healing, and the palm.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef AcupunctureNeedlesDef() => new WeaponDef
+        {
+            Damage = 8f, FireInterval = 0.43f, Speed = 1300f, Life = 0.46f,
+            Id = WeaponId.AcupunctureNeedles, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Sound = Sfx.NeedleFlick,
+            BotAlt = AcupunctureNeedlesBotAlt,
+            Name = "Acupuncture Needles",
+            Desc = "Primary Fire: Two needles and a leap that throws five more. They stick in enemies, and in hurt teammates to heal them. Then a palm thrust drives them all out: 6 damage each, or a 20 HP heal.\n\nAlternative Fire: Straw Doll: bind the enemies near your cursor to a doll and stab it. Giant needles drop on all of them: 3 x 16 damage, then 40 that throws them up. Heals the most hurt player for 25 (9 s cooldown).",
+            ExtraDesc = "+1 needle on every throw",
+        };
+
         public const int PinRight = 0, PinLeft = 1, PinFan = 2, PinPalm = 3, PinSteps = 4, PinBroken = 4;  // the chain; a PinSwing's step: PinBroken takes the last one back (a parry)
         public static readonly float[] PinWind = { 0.11f, 0.11f, 0.17f, 0.35f };  // s from a move starting to its needles leaving the hand, or the palm striking
         static readonly float[] PinRest = { 0.1f, 0.105f, 0.265f, 0.5f };         // ... and from there until the next one may start

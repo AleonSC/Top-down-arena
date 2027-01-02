@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Spirit Chalk's Living Drawings and Whale Breach in the 3D view (rules and timing: Core/Chalk.cs; what was picked: Docs/SpiritChalkRework.md).
+    /// The Spirit Chalk's Living Drawings and Whale Breach in the 3D view (rules and timing: Core/SpiritChalk.cs; what was picked: Docs/SpiritChalkRework.md).
     ///   - The body's three strokes and the Whale Breach are SummonerMoves.cs's (its SmKit), begun as FxKind.ChalkStep comes in.
     ///   - A drawing is strokes of chalk a hand keeps redrawing (CkBoil), its body filled with deep blue: a CkArt, made once for each pose it takes.
     ///     First flat on the floor, stroke by stroke, then up off it (CkShow).

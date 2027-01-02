@@ -16,6 +16,23 @@ namespace Arena
     /// it meets. Your game sends Msg.WeaponDash (WeaponAlt.Scatter); the host checks the cooldown and looses them.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef MendersBowDef() => new WeaponDef
+        {
+            FireInterval = 0.9f, BotRange = 390f,
+            Id = WeaponId.MendersBow, Charge = true, Kit = Kit.Soldier, Role = Role.Healer, Choice = 2, Sound = Sfx.ShotBow,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireMendersBow(p, aim, muzzle, dmg, extra),
+            Range = (g, p, w, x) => p.Def.BodyR + MathX.Lerp(BowTapReach, BowFullReach, g.LiveDraw(p)) * p.Stats.ShotSpeedMult,
+            BotAlt = MendersBowBotAlt,
+            Name = "Mender's Bow",
+            Desc = "Primary Fire: Hold to draw, release to fire a piercing arrow that heals allies it passes.\n\nAlternative Fire: Loose five small arrows in a fan that heal allies they pass.",
+            ExtraDesc = "+1 arrow nocked: a full draw also looses an extra arrow (half damage) in a tight fan",
+        };
+
+        public const float BowFullDraw = 0.9f;   // a full draw (fire-rate upgrades shorten it)
+        const float BowTapDmg = 8f, BowFullDmg = 40f, BowTapHeal = 5f, BowFullHeal = 20f;  // an arrow's damage and healing: a quick tap's, a full draw's
+        const float BowTapSpeed = 450f, BowFullSpeed = 950f, BowTapReach = 500f, BowFullReach = 900f;  // ...and how fast and far it flies
+
         public const float BowFocusPeriod = 1.3f;  // the markers run in to the middle of the jaws and back out in this long
         public const float BowFocusZone = 0.2f;    // the gold zone: this share of each marker's way, at the middle
         public const float BowFocusDmg = 90f, BowFocusHeal = 30f, BowFocusSpeed = 1150f, BowFocusReach = 1100f;
@@ -113,7 +130,6 @@ namespace Arena
             }
         }
 
-
         // --- Scatter (the weapon-action key) -----------------------------------------------------------------------
 
         float scatterLocalCd;
@@ -173,6 +189,34 @@ namespace Arena
         {
             foreach (var p in Players.Values)
                 p.ScatterCd = Math.Max(0f, p.ScatterCd - dt);
+        }
+
+        /// The Mender's Bow's Fire: draw and release. The longer the draw, the harder, faster and farther the arrow. Let go in
+        /// the Focus bar's zone and the first arrow is a Focus arrow instead (MendersBow.cs).
+        void FireMendersBow(Player p, float aim, V2 muzzle, float dmg, int extra)
+        {
+            float c = BowCharge(p, p.BowShotDraw);
+            bool focus = p.BowShotFocus && c >= 1f;
+            float baseDmg = MathX.Lerp(BowTapDmg, BowFullDmg, c), speed = MathX.Lerp(BowTapSpeed, BowFullSpeed, c), reach = MathX.Lerp(BowTapReach, BowFullReach, c);
+            float heal = MathX.Lerp(BowTapHeal, BowFullHeal, c);
+            // A full draw also looses an extra arrow (half damage) per extra projectile, in a tight fan.
+            int arrows = c >= 1f ? 1 + extra : 1;
+            for (int k = 0; k < arrows; k++)
+            {
+                float a = aim + (k == 0 ? 0f : (k % 2 == 1 ? 1f : -1f) * 0.07f * ((k + 1) / 2));
+                if (k == 0 && focus)
+                {
+                    FocusArrow(p, muzzle, a, dmg);
+                    continue;
+                }
+                float d = baseDmg * (k == 0 ? 1f : 0.5f);
+                var b = SpawnBullet(Defs.ArrowShot, muzzle, V2.FromAngle(a) * speed, 0f, reach / speed, d * dmg, p.Id);
+                b.HealAlly = heal * (k == 0 ? 1f : 0.5f) * 9f / d;  // HealAllyHit scales it by Dmg / 9 (so damage upgrades heal more too)
+                b.Pierce += (c >= 1f ? 2 : c >= 0.5f ? 1 : 0) + p.Stats.BowPierceBonus;  // (Steady Draw: one more)
+                b.Bolts = c >= 0.5f;  // a drawn arrow pierces: Ricochet flings bounce bolts off it
+            }
+            if (focus)
+                BroadcastFx(FxKind.Spark, muzzle, new Rgba(1f, 0.85f, 0.35f), 26f, 0.3f, Sfx.Pick);
         }
     }
 }

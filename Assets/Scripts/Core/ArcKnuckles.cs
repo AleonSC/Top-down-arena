@@ -22,6 +22,17 @@ namespace Arena
     /// The host lands the blows (pendingSwings); every screen moves the body from KnuckleMove and KnuckleCount (Game/Views/Models/KnuckleMoves.cs).
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef ArcKnucklesDef() => new WeaponDef
+        {
+            Damage = 22f, FireInterval = 0.24f, Reach = 80f,
+            Id = WeaponId.ArcKnuckles, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Melee = true,
+            BotAlt = ArcKnucklesBotAlt,
+            Name = "Arc Knuckles",
+            Desc = "Primary Fire: Sky Breaker: jab, cross, hook, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.\n\nAlternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. Kill what you caught and half the cooldown comes back.",
+            ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)",
+        };
+
         public static readonly Rgba ArcBlue = new Rgba(0.48f, 0.83f, 1f), ArcGold = new Rgba(1f, 0.82f, 0.29f);
         public const int KnuckleSteps = 6, FlurryPunches = 5;
         /// Each step of the combo: how long until the next, and when its blow lands (the Flurry: its first punch, then every FlurryGap).

@@ -452,7 +452,7 @@ namespace Arena
                 }
 
                 if (m.Kind == MinionKind.Bear && BearRuns(m, owner, dt))
-                    continue;  // a Maul or a Bear Rush at your side (BearClaws.cs)
+                    continue;  // a Maul or a Bear Rush at your side (BearTotem.cs)
 
                 if (m.Hold > 0f)  // Legion's pack circles its owner before it is let loose
                 {
@@ -588,7 +588,7 @@ namespace Arena
                             break;
                         }
                         if (m.Kind == MinionKind.Treant)
-                            TickTreantSeeds(m, owner, rate, dt);  // KitWeapons.cs
+                            TickTreantSeeds(m, owner, rate, dt);  // TreantRod.cs
                         if (m.Cd <= 0f && NearestEnemy(m.Pos, reach, by: owner.Id) != null)
                         {
                             m.Cd = d.Interval;
@@ -798,7 +798,7 @@ namespace Arena
                 if (z.Kind == ZoneKind.WorldTree)
                     WorldTreeWave(z, dt);  // WorldTree.cs
                 if (z.Kind == ZoneKind.BloodPool && !z.Congealed && z.Duration - z.T >= PoolCongeal)
-                    CongealPool(z);  // Hemomancer.cs
+                    CongealPool(z);  // GoreMortar.cs
                 if (z.Kind == ZoneKind.VeinTrail)
                     TickVeinTrail(z);  // VeinRush.cs
                 if (z.Kind == ZoneKind.Drawbridge)

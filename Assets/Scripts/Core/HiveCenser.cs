@@ -38,6 +38,18 @@ namespace Arena
     ///   from those (Game/HiveCenserLook.cs).
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef HiveCenserDef() => new WeaponDef
+        {
+            Damage = 18f, FireInterval = 0.1f, Reach = Game.HiveReach, BotRange = 380f,
+            Id = WeaponId.HiveCenser, Kit = Kit.Summoner, Role = Role.Healer, Choice = 3, Sound = Sfx.None,
+            Range = (g, p, w, x) => HiveReach,
+            BotAlt = HiveCenserBotAlt,
+            Name = "Hive Censer",
+            Desc = "Primary Fire: Hold to pour insects from your cursor. They gather into swarms that wrap enemies (damage and slow) and shell allies in chitin, a barrier that wears off and is topped up near a swarm.\n\nAlternative Fire: Hive Call: every swarm rushes to your cursor.",
+            ExtraDesc = "+1 swarm and 20% more insects",
+        };
+
         public const float HivePour = 150f, HiveLife = 9f, HiveSettle = 0.5f, HiveSettleJitter = 0.25f, HiveReach = 420f;
         public const float HiveFling = 0.42f, HiveDrag = 3.2f;
         public const int HiveSwarmCap = 4, HiveMaxInsects = 900;

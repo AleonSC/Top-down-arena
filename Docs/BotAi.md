@@ -91,7 +91,7 @@ What the numbers say:
   over 8 runs each, side by side, downs 4.4 -> 3.3, taken 1778 -> 1589, its health left 20% -> 12%.
 - ✅ **The Scattergun:** point blank (105 px) on small fry; a boss or a heavy is kept at its range (150 doubled the
   Tank's downs).
-- ✅ **Spirit Chalk** (`Chalk.cs` `SpiritChalkBotAlt`): the chain at its target, Whale Breach on two or more together or
+- ✅ **Spirit Chalk** (`SpiritChalk.cs` `SpiritChalkBotAlt`): the chain at its target, Whale Breach on two or more together or
   something big. Test in `botroles`. (The loops it used to draw went with the weapon's rework.)
 - ✅ **One-way doors:** nothing to do: the routes already cross them only the way they open (`SteerDir`, OneWayDoors.cs).
 - ✅ **Shoving into pits** (`BotTerrain.cs` `ShovePlace`): a bot with a shoving weapon lines up on the far side of a

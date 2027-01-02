@@ -10,13 +10,13 @@ New ids and cards need no bump (Session.IdsHash covers them): only a change to w
 - 680: the Embolus Spears' Crosscast, Clot Rain, Pinwheel and Great Embolus (Core/EmbolusSpears.cs): each hand's spear (`SyncEmbolus`: `EsSt`, `EsPos`, `EsDir`, twice) is gone from a player's snapshot; where they are is effects.
 - 679: Deployable Cover's row (Core/DeployableCover.cs): a Cover zone has, after its `Aim`, when it last set off (`Marched`, float), a count (byte) and each plate's health (bytes), then the marches it has left (byte); its `GuardFrac` is unused.
 - 678: the Blood Lash's rework (Core/BloodLash.cs, `SyncBloodLash`): `LeashOn` and `LeashT` are gone from the player's snapshot (Martyr's Leash is out).
-- 677: the Leech Tendrils' Thresher and Swallow Whole (Core/Thresher.cs, Core/SwallowWhole.cs): whom the tendrils hold and how far each had built up (`SyncGrasp`: `Grasp`, `GraspCharge`) are gone from a snapshot; an enemy's flag bit 3 is now `GulpBy` (swallowed). What they do is effects.
+- 677: the Leech Tendrils' Thresher and Swallow Whole (Core/LeechTendrils.cs, Core/SwallowWhole.cs): whom the tendrils hold and how far each had built up (`SyncGrasp`: `Grasp`, `GraspCharge`) are gone from a snapshot; an enemy's flag bit 3 is now `GulpBy` (swallowed). What they do is effects.
 - 676: the Implosion's Blood Moons (Core/Implosion.cs, `SyncImplosion`): `MoonFoe` (int), `Moons` (byte) and `MoonSince` (float) in place of `ClTarget`, `ClStage` and `ClT`; `HemoCharges` (byte) is gone.
 - 675: the Twin Tessen's Swallow Dance (Core/TwinTessen.cs): `TtDanceN` (byte), and while it's on `TtDance` (N + 1 points), `TtDanceCd` (float) in place of `TtCharging` (bool), `TtCharge`, `TtGustCd` (floats), in the same slot.
 - 674: the Needle Swarm's rework (Core/NeedleSwarm.cs `SyncNeedleSwarm`): the count, the Iron Maiden's cooldown (`MaidenCool`) and how long the flock is out (`FlockT`), with where its head is (`NsFlock`) while it is, in place of the three tendrils.
 - 673: the Quarterstaff's Gathering Light (Core/Quarterstaff.cs): `StaffGather` (bool) in place of `StaffBeam` (bool), in the same slot.
-- 672: the Spirit Chalk's rework (Core/Chalk.cs): the ink's own part of a snapshot (`SyncInk`: every line, loop and its fire) is gone, and an enemy's penned flag with it (bit 3, free again). Its drawings are effects.
-- 671: the Fuma Shuriken's rework (Core/FumaOrbit.cs, `SyncFumaOrbit`): the stance and the move always, and while either is on also `FumaOutAt`, `FumaRate`, `FumaFromA` and `FumaFromR` (floats), the clock in either stance; `FumaStep` is gone.
+- 672: the Spirit Chalk's rework (Core/SpiritChalk.cs): the ink's own part of a snapshot (`SyncInk`: every line, loop and its fire) is gone, and an enemy's penned flag with it (bit 3, free again). Its drawings are effects.
+- 671: the Fuma Shuriken's rework (Core/FumaShuriken.cs, `SyncFumaOrbit`): the stance and the move always, and while either is on also `FumaOutAt`, `FumaRate`, `FumaFromA` and `FumaFromR` (floats), the clock in either stance; `FumaStep` is gone.
 - 670: the Bo Staff's stances (Core/BoStaff.cs, `SyncBoStaff`): `BoStance`, `BoRiver`, `BoMountain`, `BoCode` and `BoCount` (bytes) in place of `BoStep` (byte).
 - 669: the Nunchaku's stances (Core/Nunchaku.cs, `SyncNunchaku`): `NunStance` (byte) in place of `NunGuard` (bool); the last step's `NunCode` and `NunCount` (bytes).
 - 668: the Wolf Whistle's rework (Core/WolfWhistle.cs, `SyncPack`): a count (byte) and the marked (ints: an enemy's id, or minus it once called) in place of `PreyId` (int).
@@ -24,7 +24,7 @@ New ids and cards need no bump (Session.IdsHash covers them): only a change to w
 - 666: an enemy's `StarsStuck` (a byte behind its bit 16) is gone: the Shuriken's sticking stars were deleted.
 - 665: Wind Clash's stances (Core/WindClash.cs, `SyncWindClash`): `WcStance` (byte) in place of `WcTempestT` and `WcTempestCd` (floats).
 - 664: the Rapier's stances (Core/Rapier.cs, `SyncRapier`): `RapierStance` (byte) in place of `RapierGuard` (bool) and `RapierCharge` (byte).
-- 663: Live Chain (Core/LiveChain.cs, `SyncLiveChain`): after a player's `ArcTags`, a count (byte) and who is on the chain (ints: an enemy's id, or minus an ally's).
+- 663: Live Chain (Core/ChainLight.cs, `SyncLiveChain`): after a player's `ArcTags`, a count (byte) and who is on the chain (ints: an enemy's id, or minus an ally's).
 - 662: the Halberd's rework (Core/Halberd.cs, `SyncHalberd`): `HbStance` (byte) in place of `HbRend` (bool).
 - 661: the Lance's stances (Core/Lance.cs): a player's `LanceRush` (bool) goes before `LancePrimed`.
 - 660: the Vowguard's rework (Core/Vowguard.cs, `SyncVowguard`): `VgDashTo` (vec) is gone, as no move dashes.

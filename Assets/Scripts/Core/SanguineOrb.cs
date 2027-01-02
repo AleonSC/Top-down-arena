@@ -15,6 +15,19 @@ namespace Arena
     /// (Game/Views/Models/SanguineMoves.cs).
     public partial class Game
     {
+        /// Its entry (HemomancerWeapons, Hemomancer.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef SanguineOrbDef() => new WeaponDef
+        {
+            Damage = 14f, FireInterval = 0.5f, Reach = 360f, BotRange = 260f,
+            Id = WeaponId.SanguineOrb, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Sound = Sfx.VolleyServe,
+            Range = (g, p, w, x) => g.VolleyReach(p),
+            BotAlt = SanguineOrbBotAlt,
+            Name = "Sanguine Orb",
+            Desc = "Primary Fire: Blood Volley, a growing orb that bounces through 3 enemies, is smacked back through 3 more, then spiked at your cursor in a blast that throws them. Its blood heals hurt allies.\n\nAlternative Fire: Crimson Maw, jaws rise at your cursor, drag enemies in and bite three times, then spit your heal reserve at hurt allies (8 s cooldown).",
+            ExtraDesc = "+15% damage and healing",
+            AreaDesc = "the Spike's burst and the Crimson Maw 25% wider",
+        };
+
         public const int BvServe = 0, BvReturn = 1, BvSpike = 2, BvSteps = 3, BvBroken = 3;  // the chain; a VolleySwing's step: BvBroken takes the last one back (a parry)
         public const int BvToFoe = 0, BvToSpot = 1, BvToHand = 2, BvDown = 3, BvFromHand = 4;  // where a leg goes (and came from)
         public const int BvHops = 3, BvLastHop = 2 * (BvHops + 1);  // enemies a swing; the hop of the Spike (0-3 the Serve's three and the way home, 4-7 the Return's)
@@ -349,10 +362,10 @@ namespace Arena
 
     public partial class Player
     {
-        public readonly VolleyPlay Volley = new VolleyPlay();  // host: the Sanguine Orb's ball (BloodVolley.cs)
+        public readonly VolleyPlay Volley = new VolleyPlay();  // host: the Sanguine Orb's ball (SanguineOrb.cs)
     }
 
-    /// Host: one player's ball of blood (BloodVolley.cs).
+    /// Host: one player's ball of blood (SanguineOrb.cs).
     public class VolleyPlay
     {
         public int Step, Swing = -1, At, Hop;  // the chain's next step; the one being swung (-1: none); the one the ball was sent off with; how many hops it has made

@@ -1,7 +1,7 @@
 # Spirit Chalk rework
 
 Status: **built** (Jan 1). The owner picked `draw` (Living Drawings, Fire) and `whale` (Whale Breach, Alt, in place of Ignite) on the pick page.
-Rules `Core/Chalk.cs`, look `Game/Views/Models/ChalkMoves.cs`, sounds `Game/ChalkSoundBank.cs`, test `spiritchalk`, clips `Tools/Preview/chalkclip.sh`.
+Rules `Core/SpiritChalk.cs`, look `Game/Views/Models/ChalkMoves.cs`, sounds `Game/ChalkSoundBank.cs`, test `spiritchalk`, clips `Tools/Preview/chalkclip.sh`.
 
 ## As built
 - **The crane:** 14 to each enemy it flies through (up to 5), then heals whoever is most hurt 12. **The fox:** three bites of 14, the first by your

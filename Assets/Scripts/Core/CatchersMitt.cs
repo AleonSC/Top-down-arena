@@ -12,6 +12,8 @@ namespace Arena
     /// Its look: Game/Views/Models/MittMoves.cs.
     public partial class Game
     {
+        public const float FlakMountEvery = 0.45f, FlakMountReach = 170f;  // (the rest: CatchersMitt.cs)
+
         public const int MittHolds = 10;
         public const float MittDmg = 14f, MittThrow = 900f, MittWind = 0.45f, MittFan = 1.7f, MittSpeed = 640f, MittTurn = 9f, MittLife = 1.5f, MittShove = 22f, MittBurst = 34f, MittBurstShare = 0.6f;
 
@@ -130,6 +132,8 @@ namespace Arena
                 if (o.Id != e.Id && Targetable(o))
                     HurtEnemy(o, b.Dmg * MittBurstShare, p.Id);
         }
+
+        public static float FlakMountReachOf(Player p) => FlakMountReach + p.Stats.FlakMountReach;
     }
 
     public partial class Player

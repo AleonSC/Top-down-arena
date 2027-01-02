@@ -20,6 +20,17 @@ namespace Arena
     ///   code), Radius the way it went), each one hauled a HalberdHaul and each segment of the crack a HalberdRend: Game/HalberdLook.cs, Game/Views/Models/HalberdMoves.cs.
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef HalberdDef() => new WeaponDef
+        {
+            Damage = 30f, FireInterval = 0.6f, Reach = 200f, Grow = 30f,
+            Id = WeaponId.Halberd, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Melee = true,
+            BotAlt = HalberdBotAlt,
+            Name = "Halberd",
+            Desc = "Primary Fire: A chain of four by stance. Reaper sweeps the crowd in front and all round you. Pike thrusts down a line and splits the ground.\n\nAlternative Fire: Change stance with a move. Hook hauls the crowd into a line, Whirl bats it back out.",
+            ExtraDesc = "+30 px reach and +10% damage on every move",
+        };
+
         public const float HbChainWindow = 0.9f, HbFxTail = 1f, HbAltCd = 6f, HbSwitchGap = 0.25f;
         public const float HbWhirlOut = 170f, HbFront = 50f * MathX.Pi / 180f;  // Whirl: how far out it leaves those it bats aside, and who counts as in front of you
         public const byte HbHitWheel = 11, HbHitRend = 12, HbHitMore = 20;  // HalberdHit's codes past the moves' own: the Wheel's second turn, the crack; + HbHitMore: not the first it struck

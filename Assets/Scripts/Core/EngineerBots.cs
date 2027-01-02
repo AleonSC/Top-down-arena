@@ -15,14 +15,9 @@ namespace Arena
     public partial class Game
     {
         // --- Numbers ---
-        public const float TankBotHp = 850f, MedicBotHp = 420f, AssaultBotHp = 380f, BotHpPerWave = 0.08f;
+        public const float BotHpPerWave = 0.08f;
         public const float BotRebuild = 8f, BotBuild = 0.8f, BotReach = 320f, BotPick = 60f, BotLeash = 360f;
-        public const float TankBotTaunt = 240f, MedicBotTaunt = 150f, AssaultBotTaunt = 150f;
-        public const float MedicBotHealR = 110f;
-        public const float FistHalf = 0.95f, FistShove = 180f;
-        const float StasisPulseEvery = 0.45f;  // the Stasis Gun's hum (HeldCue, SoldierCallings.cs)
-        public const float StasisReach = 300f, StasisRadius = 60f, StasisGrow = 8f, StasisHold = 0.15f, StasisBossSlow = 0.5f;
-        public const float BladeHalf = 1.1f, BotSummonPause = 0.4f;
+        public const float BotSummonPause = 0.4f;
 
         public static bool IsBot(MinionKind k) => k == MinionKind.TankBot || k == MinionKind.MedicBot || k == MinionKind.AssaultBot;
 
@@ -56,17 +51,6 @@ namespace Arena
                     return m;
             return null;
         }
-
-        /// The player's stasis field, or null.
-        Zone StasisOf(Player p)
-        {
-            foreach (var z in Zones.Values)
-                if (z.Owner == p.Id && z.Kind == ZoneKind.Stasis)
-                    return z;
-            return null;
-        }
-
-        public float StasisRadiusOf(Player p) => (StasisRadius + StasisGrow * ExtraShots(p)) * AreaMult(p);
 
         /// Host, from the fire loop (Game.cs): summon, re-target and the basic attacks.
         void TickBotWeapon(Player p, float dt)
@@ -124,46 +108,6 @@ namespace Arena
                 BroadcastFx(FxKind.FistShove, p.Pos, p.Pos + V2.FromAngle(face) * reach, Kits.Get(MinionKind.TankBot).Color, half, 0.35f, w.Sound);
             else
                 BroadcastFx(FxKind.Slash, p.Pos, p.Pos + V2.FromAngle(face) * reach, Kits.Get(MinionKind.AssaultBot).Color, half, 0.22f, w.Sound);
-        }
-
-        /// The Stasis Gun held: its field sits at the cursor (up to StasisReach away), holding and hurting the enemies in it.
-        void HoldStasis(Player p, float dt)
-        {
-            V2 at = ClampToArena(p.Pos + (p.AimAt - p.Pos).LimitLength(StasisReach * p.Stats.ShotSpeedMult), 10f);
-            var z = StasisOf(p);
-            float r = StasisRadiusOf(p);
-            if (z == null)
-            {
-                z = AddZone(ZoneKind.Stasis, p, at, r, 100000f);
-                BroadcastFx(FxKind.Ring, at, z.Def.Color, r, 0.3f, Sfx.Freeze);
-                HeldCue(p, p.Weapon.Sound, 0f, silent: true);  // (its hum starts a pulse after the Freeze)
-            }
-            else
-                HeldCue(p, p.Weapon.Sound, StasisPulseEvery);  // its icy hum, pulsing while held (GunWeaponSoundBank.cs; the field's first moment has Freeze)
-            z.Pos = at;
-            z.Radius = r;
-            z.T = 100000f;
-            float dps = p.Weapon.Damage * p.Stats.DmgMult;
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                if (e.Pos.FartherThan(at, r + e.Radius * 0.5f))
-                    continue;
-                HurtEnemy(e, dps * dt, p.Id);
-                if (Heavy(e))
-                    Slow(e, StasisHold, StasisBossSlow);
-                else
-                {
-                    e.FrozenT = Math.Max(e.FrozenT, StasisHold);
-                    e.KnockLeft = V2.Zero;  // held: no sliding out
-                }
-            }
-        }
-
-        void EndStasis(Player p)
-        {
-            var z = StasisOf(p);
-            if (z != null)
-                Zones.Remove(z.Id);
         }
 
         /// A new robot at `at` (up to BotReach from you); an enemy under the click is its first target.
@@ -227,7 +171,7 @@ namespace Arena
                 return;
             }
             m.Wind = m.Wind >= 2f ? 0f : Math.Max(0f, m.Wind - dt * 6f);
-            NeOverdriveTick(m, owner, dt);  // Overdrive: twice as fast (NinjaEngineerAlts.cs)
+            NeOverdriveTick(m, owner, dt);  // Overdrive: twice as fast (VectorBlade.cs)
             Enemy target = null;
             if (m.GoalEnemy != 0)
             {

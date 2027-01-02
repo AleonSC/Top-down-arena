@@ -5,24 +5,18 @@ namespace Arena
 {
     /// The Summoner's late Alts (hub: LateAlts.cs), each over Msg.WeaponDash with its WeaponAlt kind, a cooldown on the host clock
     /// (Player.*ReadyAt) and one on your own screen (*LocalCd, for the ring under you):
-    ///   - Golem Staff, Rally (WeaponAlt.Rally): every Golem leaps to your cursor (RallyReach) over RallyLeapT with its fists up and
+    ///   - Golem Staff, Rally (WeaponAlt.Rally; GolemStaff.cs): every Golem leaps to your cursor (RallyReach) over RallyLeapT with its fists up and
     ///     slams: RallyDamage within RallySlam, and regular enemies within RallyTaunt go for it for RallyTauntT (Enemy.ImpTauntId,
     ///     BloodRitual.cs ImpTarget). No standing Golem: nothing happens, no cooldown. The Golem is a small Titan (Titan.cs): while it
     ///     flies its slam timer (SlamT) is held in the wind-up, so TickTitan neither walks it nor slams on its own.
-    ///   - Sprite Staff, Bloom (WeaponAlt.Bloom): every enemy you seeded pops at once for BloomDamage and frees a healing sprite as a
+    ///   - Sprite Staff, Bloom (WeaponAlt.Bloom; SpriteStaff.cs): every enemy you seeded pops at once for BloomDamage and frees a healing sprite as a
     ///     kill on it would (SeededKill, up to FreedCap out); the seeds are used up.
     ///   - Treant Rod, Uproot (WeaponAlt.Uproot): the Treant changes stance (TreantRod.cs).
     ///   - Imp Caller, Ring Dance (WeaponAlt.RingDance, RingDanceOff; held): ImpCaller.cs.
-    ///   - Spirit Chalk, Whale Breach (WeaponAlt.WhaleBreach): Chalk.cs.
+    ///   - Spirit Chalk, Whale Breach (WeaponAlt.WhaleBreach): SpiritChalk.cs.
     /// Looks: Game/SummonerAltsLook.cs (FxKind.GolemRally, SeedBloom, RootSnare).
     public partial class Game
     {
-        public const float RallyCd = 7f, RallyReach = 450f, RallySlam = 100f, RallyTaunt = 150f, RallyTauntT = 3f, RallyDamage = 40f, RallyLeapT = 0.5f, RallyLinger = 1.1f;
-        public const float BloomCd = 6f, BloomDamage = 12f, BloomFxT = 0.8f;
-        public const float RallyGolemRing = 46f;  // extra Golems land round the first
-
-        public static readonly Rgba RallyColor = new Rgba(0.44f, 0.89f, 1f), BloomColor = new Rgba(0.62f, 1f, 0.45f);
-
         // --- your own game -------------------------------------------------------------------------------------------------------
 
         float rallyLocalCd, bloomLocalCd;
@@ -144,7 +138,7 @@ namespace Arena
                 case WeaponAlt.Uproot: HostUproot(p, target); break;
                 case WeaponAlt.LockUp: HostLockUp(p, target); break;  // (LockUp.cs)
                 case WeaponAlt.Howl: HostMoonHowl(p); break;  // (MoonHowl.cs)
-                case WeaponAlt.WhaleBreach: HostWhale(p, target); break;  // (Chalk.cs)
+                case WeaponAlt.WhaleBreach: HostWhale(p, target); break;  // (SpiritChalk.cs)
                 case WeaponAlt.RingDance: HostRingDance(p, true); break;
                 case WeaponAlt.RingDanceOff: HostRingDance(p, false); break;
             }
@@ -159,131 +153,6 @@ namespace Arena
             TickImps(dt);  // ImpCaller.cs
         }
 
-        // Rally -----------------------------------------------------------------------------------------------------------------
-
-        class RallyLeap
-        {
-            public int Golem, Owner;
-            public V2 From, To;
-            public float T;
-            public bool Lead;  // the first Golem: its landing is the slam
-        }
-
-        readonly List<RallyLeap> rallyLeaps = new List<RallyLeap>();
-
-        void HostRally(Player p, V2 target)
-        {
-            if (hostClock < p.RallyReadyAt)
-                return;
-            var golems = new List<Minion>();
-            foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Golem && m.Companion && m.Stood && !Leaping(m))
-                    golems.Add(m);
-            if (golems.Count == 0)
-                return;  // no Golem standing: nothing happens, and the cooldown isn't spent
-            p.RallyReadyAt = hostClock + RallyCd;
-            V2 at = ClampToArena(p.Pos + (target - p.Pos).LimitLength(RallyReach), 40f);
-            golems.Sort((a, b) => a.Pos.DistanceSq(at).CompareTo(b.Pos.DistanceSq(at)));
-            for (int i = 0; i < golems.Count; i++)
-            {
-                var m = golems[i];
-                V2 to = i == 0 ? at : ClampToArena(at + V2.FromAngle((m.Pos - at).Angle) * RallyGolemRing, 40f);  // the others land beside it, on their side
-                rallyLeaps.Add(new RallyLeap { Golem = m.Id, Owner = p.Id, From = m.Pos, To = to, Lead = i == 0 });
-                if ((to - m.Pos).Length > 1f)
-                    m.Aim = (to - m.Pos).Angle;
-                m.SlamT = 0f;
-                m.SlamHit = true;  // (its own slam doesn't go off: the landing is the slam)
-                BroadcastFx(FxKind.GolemRally, to, m.Pos, RallyColor, i == 0 ? RallyTaunt : 0f, RallyLeapT + RallyLinger, i == 0 ? Sfx.GolemHurl : Sfx.None);
-            }
-        }
-
-        bool Leaping(Minion m)
-        {
-            foreach (var l in rallyLeaps)
-                if (l.Golem == m.Id)
-                    return true;
-            return false;
-        }
-
-        void TickRallyLeaps(float dt)
-        {
-            for (int i = rallyLeaps.Count - 1; i >= 0; i--)
-            {
-                var l = rallyLeaps[i];
-                Minion m;
-                Player owner;
-                if (!Minions.TryGetValue(l.Golem, out m) || !Players.TryGetValue(l.Owner, out owner))
-                {
-                    rallyLeaps.RemoveAt(i);
-                    continue;
-                }
-                l.T += dt;
-                float k = Math.Min(1f, l.T / RallyLeapT);
-                m.Pos = l.From + (l.To - l.From) * (k * k * (3f - 2f * k));  // eased: a heave, a glide and a drop
-                m.SlamT = k * TitanWindup * 0.95f;  // fists up in the air (TickTitan adds this tick's dt and holds it there)
-                m.SlamHit = true;
-                if (k < 1f)
-                    continue;
-                rallyLeaps.RemoveAt(i);
-                m.Pos = l.To;
-                m.SlamT = TitanWindup;  // the follow-through plays out in TickTitan, then its slam timer starts over
-                if (l.Lead)
-                    RallySlamAt(m, owner, l.To);
-            }
-        }
-
-        void RallySlamAt(Minion m, Player owner, V2 at)
-        {
-            float dmg = RallyDamage * owner.Stats.DmgMult;
-            foreach (var e in FoesInCircle(at, RallySlam, by: owner.Id))
-                WeaponHurt(e, dmg, owner.Id);
-            foreach (var e in Enemies.Values)
-                if (Targetable(e) && !e.Def.IsBoss && e.Pos.WithinReach(at, RallyTaunt + e.Radius))
-                {
-                    e.ImpTauntId = m.Id;  // they go for the Golem (BloodRitual.cs ImpTarget)
-                    e.ImpTauntT = Math.Max(e.ImpTauntT, RallyTauntT);
-                }
-            BroadcastFx(FxKind.TitanSlam, at, new V2(0f, 0f), m.Def.Color, RallySlam, TitanCrackTime, Sfx.Shockwave);  // the slam's ring, cracks and chunks (TitanLook.cs)
-        }
-
-        // Bloom ----------------------------------------------------------------------------------------------------------------------
-
-        void HostBloom(Player p)
-        {
-            if (hostClock < p.BloomReadyAt)
-                return;
-            p.BloomReadyAt = hostClock + BloomCd;
-            var seeded = new List<Enemy>();
-            foreach (var e in Enemies.Values)
-                if (e.SeededT > 0f && e.SeededBy == p.Id && e.Hp > 0f)
-                    seeded.Add(e);
-            float dmg = BloomDamage * p.Stats.DmgMult;
-            foreach (var e in seeded)
-            {
-                SeededKill(e);  // a sprite springs out, as a kill would free (up to FreedCap out)
-                e.SeededT = 0f;  // (used up first, so a pop that kills doesn't free a second sprite)
-                BroadcastFx(FxKind.SeedBloom, e.Pos, p.Pos, BloomColor, e.Radius, BloomFxT, Sfx.None);
-                WeaponHurt(e, dmg, p.Id);
-            }
-            BroadcastFx(FxKind.SeedBloom, p.Pos, p.Pos, BloomColor, -1f, BloomFxT * 0.6f, Sfx.SpriteRise);  // the call: a ring of pollen off the staff
-        }
-
-        // Bots (WeaponDef.BotAlt, BotWeaponAlt.cs) ----------------------------------------------------------------------------------
-
-        /// Rally onto the enemy it's fighting when a few are bunched round it.
-        static bool GolemStaffBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            if (g.rallyLocalCd > 0f || v.ShootAt == null || v.ShootD > RallyReach || g.EnemiesNear(v.ShootAt.Pos, RallyTaunt) < 3 || !g.OwnsMinion(v.Me, MinionKind.Golem))
-                return false;
-            aimAt = v.ShootAt.Pos;
-            return g.Tap(true, 1f);
-        }
-
-        /// Bloom once a few enemies near are likely seeded and a teammate (or you) could use the sprites.
-        static bool SpriteStaffBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return g.Tap(g.bloomLocalCd <= 0f && v.Near >= 3 && v.Lowest != null && v.Lowest.Hp < v.Lowest.MaxHp * 0.85f, 1f);
-        }
     }
 
     public partial class Player

@@ -15,6 +15,20 @@ namespace Arena
     /// marked, and FxKind.WolfPounce (a leap) gives every screen the leap itself (Game/Views/Models/WolfWhistleMoves.cs).
     public partial class Game
     {
+        /// Its entry (SummonerWeapons, Summoner.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef WolfWhistleDef() => new WeaponDef
+        {
+            Damage = 61f, FireInterval = 0.55f, CompanionCount = 1, BotRange = 260f,
+            Id = WeaponId.WolfWhistle, Charge = true, Kit = Kit.Summoner, Role = Role.Dps, Choice = 0, Sound = Sfx.WolfWhistleShot, Companion = MinionKind.Wolf,
+            Range = (g, p, w, x) => WhistleReach(p),
+            BotAlt = WolfWhistleBotAlt,
+            Name = "Wolf Whistle",
+            Desc = "Primary Fire: Hold and sweep your whistle over enemies to mark them (up to 5, or all on one), let go and your wolves leap at every mark. Kills grow the pack.\n\nAlternative Fire: Moon Howl, everyone close is stunned and the pack hunts by itself for 5 s, biting 50% harder.",
+            ExtraDesc = "+1 starting wolf",
+            AreaDesc = "the whistle's cone 25% wider",
+            BarrageDesc = "+1 wolf a stack, and room for it: one more in the pack and one more mark at once",
+        };
+
         public const float WhistleHalf = 0.24f, WhistleMaxHalf = 0.7f, WhistleLong = 340f;  // rad, rad, px
         public const float WhistleFirst = 0.1f, WhistleGap = 0.2f, WhistleRest = 0.45f;     // s to the first mark, between marks, and from a call to the next whistle
         public const float PounceEvery = 0.55f, PounceSlide = 0.14f, PouncePast = 62f, HuntPast = 42f;  // s between a wolf's leaps; running on, and how far

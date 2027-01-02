@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 
 namespace Arena
@@ -22,6 +23,18 @@ namespace Arena
     ///   of the clock between snapshots (Game/FumaLook.cs). Each enemy struck is a FxKind.FumaHit, a blow on the ground a FumaBlow, one hauled in a FumaHaul.
     public partial class Game
     {
+        /// Its entry (NinjaWeapons, Ninja.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef FumaShurikenDef() => new WeaponDef
+        {
+            Damage = 39f, FireInterval = 0.7f, BotRange = 280f,
+            Id = WeaponId.FumaShuriken, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Sound = Sfx.FumaThrow,
+            Range = (g, p, w, x) => FumaReach * FumaThrowFar(p),
+            BotAlt = FumaShurikenBotAlt,
+            Name = "Fuma Shuriken",
+            Desc = "Primary Fire: A giant star thrown in a chain of four, cutting everything out and back.\n\nAlternative Fire: Change stance with a move: Reel In hauls them to your feet and puts the star on a wire round you; Fling Off throws them back out.",
+            ExtraDesc = "+1 shuriken (up to 4): thrown out to the side, or on the same wire for +25% damage",
+        };
+
         public const float FumaOrbitR = 80f, FumaOmega = MathX.Tau / 0.75f, FumaOutTime = 0.3f, FumaStarR = 22f;  // the circle, its turn rate, how long it takes to get out to it, a star's cutting reach
         public const float FumaOrbitMult = 8f / 30f, FumaOrbitGap = 0.3f;  // a pass's damage against the weapon's own (39: 10.4 a pass); the gap between passes on one enemy
         public const float FumaReach = 312f, FumaBaseDmg = 39f;  // how far out the throws go; the weapon damage the moves' numbers are for

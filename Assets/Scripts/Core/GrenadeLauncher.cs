@@ -20,6 +20,19 @@ namespace Arena
     ///   The Grenade gadget lobs its own (Bullet.GlNade, GlFlight, GlHop) and bursts by GlBlast.
     public partial class Game
     {
+        /// Its entry (SoldierWeapons, Soldier.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef GrenadeLauncherDef() => new WeaponDef
+        {
+            Damage = 40f, FireInterval = Game.GlGap, Speed = 900f, Life = 0.42f, BotRange = 340f,
+            Id = WeaponId.GrenadeLauncher, Kit = Kit.Soldier, Role = Role.Tank, Choice = 3, Sound = Sfx.GrenadeThump,
+            Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.LaunchGrenade(p, aim, dmg, extra),
+            BotAlt = GrenadeLauncherBotAlt,
+            Name = "Grenade Launcher",
+            Desc = "Primary Fire: Skip a grenade along the floor. It goes off at every touch; the last one throws them up.\n\nAlternative Fire: Danger Close. Fire six straight up; they land on your cursor.",
+            ExtraDesc = "+1 grenade a shot, fanned out",
+            AreaDesc = "blasts 25% wider",
+        };
+
         public const int GlDrum = 6, RainShots = 6;
         public const float GrenadeRadius = 110f;  // drawing only: how wide a lobbed grenade's ring is where its real reach isn't known (SoldierLooks.cs)
         public const float GlGap = 0.5f, GlReloadTime = 1.5f, GlRadius = 58f, GlRange = 380f, GlEdge = 0.5f, GlShove = 22f;

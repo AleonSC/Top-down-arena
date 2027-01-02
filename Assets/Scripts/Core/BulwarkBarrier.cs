@@ -27,6 +27,17 @@ namespace Arena
     ///   FxKind.BulwarkStep (a chain step, or 6: Repulse's wind-up), BulwarkThrow, BulwarkRepulse and BulwarkBlock (a shot stopped, an enemy struck).
     public partial class Game
     {
+        /// Its entry (KnightWeapons, Knight.cs): its numbers, its place in the lobby and its text.
+        static WeaponDef BulwarkBarrierDef() => new WeaponDef
+        {
+            Damage = 12f, FireInterval = 0.3f, Reach = 80f, Grow = 15f,
+            Id = WeaponId.BulwarkBarrier, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Melee = true,
+            BotAlt = BulwarkBarrierBotAlt,
+            Name = "Bulwark Barrier",
+            Desc = "Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.\n\nAlternative Fire: Hold to brace and catch shots, let go to send them all back in one blast.",
+            ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage",
+        };
+
         public const float BbChainWindow = 0.9f;
         // The chain, a value a step: Stab, Stab, Spike, Vault, Shield Throw (s, px, degrees)
         public static readonly float[] BbDur = { 0.34f, 0.34f, 0.5f, 0.56f, 0.2f };  // each step's length (at the base fire rate; the throw's: its wind-up)
