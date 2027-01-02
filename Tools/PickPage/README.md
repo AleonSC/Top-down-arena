@@ -22,6 +22,7 @@ node Tools/PickPage/check.js                  # browser check of the builder and
 - `pick`: `one`, `any`, or `none` (cards to compare with, no controls). `about` adds a line under a section or chain title.
 - `file`: under `clips` (from the spec's folder): `.mp4`, `.webm`, `.png` or `.jpg`. `trim: [from, to]` cuts a clip
   (seconds); `still` sets the poster's time (default: 45% in). `replaces` on a section's card is free text.
+- A card's clip plays when it's pressed, one at a time. Keep clips at 30 frames a second.
 - **Chains** are for weapons with combo chains: `today` is the chain as it is in the game, `moves` every move the chain
   can use. The page plays the chain move after move while the owner adds, replaces and reorders moves. A move with
   `replaces` (another move's id) takes that move's place everywhere, so give every step its own clip.
