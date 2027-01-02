@@ -427,6 +427,7 @@ static partial class Program
         Test("cardids", "card ids over the network: 2 bytes, ids past 255 and empty offer slots", () => CardIdWireTest(Dt)),
         Test("ultimates", "every ultimate over the network", () => UltimateSweep(Dt)),
         Test("showcase", "the lobby's loadout preview", () => ShowcaseTest(Dt)),
+        Test("showcaseabilities", "the loadout preview shows what every ability and ultimate does (ShowcaseAbility.cs): each hurts the dummies, heals or is listed as one that only guards; the Blood Golem walks at them; a rooted player stops dead", () => ShowcaseAbilitiesTest(Dt)),
         Test("showcasefight", "the loadout preview's dummies fight (Showcase.cs): Grunts on their spots that face you, wind up and fire three-shot spreads in turn; IDLE holds their fire; faster volleys for the Lightning Rod and Juggernaut Suit demos", () => ShowcaseFightTest(Dt)),
         Test("knight", "the Knight", () => KnightTest(Dt)),
         Test("twinblades", "the Twin Blades: each step's shove", () => TwinBladesTest(Dt)),
