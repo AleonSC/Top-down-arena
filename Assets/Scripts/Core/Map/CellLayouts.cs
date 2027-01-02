@@ -791,7 +791,7 @@ namespace Arena
         }
 
         /// A cell's layout and how many quarter turns (clockwise) it is turned.
-        public struct CellPlan { public int Layout, Rot, Set, LootSet; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Set 0: the base contents, n: its Sets[n - 1]; LootSet: the same for its chests (a Combat + Loot piece, CellSets.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
+        public struct CellPlan { public int Layout, Rot, Set, LootSet, Odds; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Set 0: the base contents, n: its Sets[n - 1]; LootSet: the same for its chests (a Combat + Loot piece, CellSets.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
 
         /// A layout turned `rot` quarter turns clockwise about the cell's middle: (x, y) goes to (600 - y, x).
         public sealed class Turned
@@ -1001,6 +1001,9 @@ namespace Arena
                     tier = Math.Max(tier, rooms[gi].Tier);
                     setBits |= rooms[gi].Sets;
                 }
+                byte roll = 0;
+                foreach (int gi in group)
+                    roll = Math.Max(roll, rooms[gi].Roll);
                 bool node = false, calm = false;
                 int nodeKind = -1;
                 foreach (int gi in group)
@@ -1013,9 +1016,9 @@ namespace Arena
                             nodeKind = rooms[gi].Mini - 1;  // (its node's kind, kept in Mini: GridNodeRoomFor)
                     }
                 var named = JobCardOf(rooms, group);  // (a buff room's or a mini-boss room's own designs: Docs/BuffRooms.md)
-                var made = named != PieceCard.None ? RoomDesigns.Roll(list, tier, setBits, true, RoomDesign.JobOf(named) - 1) : null;
+                var made = named != PieceCard.None ? RoomDesigns.Roll(list, tier, setBits, true, RoomDesign.JobOf(named) - 1, roll: roll) : null;
                 if (made == null && named != PieceCard.MiniBossRoom)  // (a buff room with no design of its own takes a piece's; a mini-boss room stays open floor)
-                    made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node, nodeKind, calm) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
+                    made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node, nodeKind, calm, roll) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
                 foreach (var c in list)
                 {
                     if (made != null)
@@ -1228,7 +1231,7 @@ namespace Arena
                 foreach (var p in t.Pits)
                     to.Add(BoxToWorld(o, SquarePit(p)));  // (round pits are retired: an old one is built square)
                 if (RoomTraps.Eligible(r))  // (and the trap odds squares that rolled a pit, where the room's traps are built)
-                    foreach (var p in RoomTraps.OddsPits(t.SetTraps, cx, cy))
+                    foreach (var p in RoomTraps.OddsPits(t.SetTraps, cx, cy, plan.Odds))
                         to.Add(BoxToWorld(o, p));
             }
             AddBridges(to, r, plans, t => t.Pits);
