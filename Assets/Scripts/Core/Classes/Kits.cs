@@ -102,6 +102,7 @@ namespace Arena
         BonePrison,  // Bone Prison: Pos its middle, Radius the Lich's PrisonR, Aim the gap (BonePrison.cs)
         BroodWeb,  // a Brood Queen web (BroodQueen.cs): slows enemies on it
         BulletRain,
+        BurningGround,  // what Meteor's embers, an Incendiary and Hellfire leave (BurningGround.cs)
         CalmEye,  // Calm Eye: on its player while they stand still (HeraldLoot.cs)
         Caltrop,
         CaveInPillar,  // Meteor Call's pillar: blocks enemy bullets (MeteorCall.cs)
@@ -256,7 +257,8 @@ namespace Arena
         {
             [ZoneKind.FrostCrystal] = new ZoneDef { Name = "Frost Crystal", Color = Game.FlColor },
             [ZoneKind.Winterfall] = new ZoneDef { Name = "Winterfall", Color = Game.FlColor },
-            [ZoneKind.FlameWall] = Game.FlameWallZone(),
+            [ZoneKind.BurningGround] = Game.BurningGroundZone(),
+            [ZoneKind.FlameWall] = new ZoneDef { Name = "Flame Wall", Color = new Rgba(1f, 0.45f, 0.15f) },  // the Tank Elementalist's (FlameWall.cs): Pos where it was cast from, Aim the way it stands across
             [ZoneKind.Blizzard] = Game.BlizzardZone(),
             [ZoneKind.Meteor] = new ZoneDef { Name = "Meteor", Color = new Rgba(1f, 0.35f, 0.15f) },
             [ZoneKind.Sanctum] = Game.SanctumZone(),

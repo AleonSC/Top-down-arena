@@ -4,10 +4,14 @@ namespace Arena
 {
     /// The Elementalist's ability and ultimate sounds (Docs/AbilitySounds.md): abilities that used only shared cues, borrowed
     /// another weapon's or ability's, or had none. All on the Effects volume. `Tools/SoundCheck/render.sh <name>` renders them.
-    ///   AeroaegisCast    Aeroaegis: a gust wrapping round, swirling, two airy whistles over it
+    ///   Aeroaegis*       Cast: a funnel howling down, thunder where it lands, stones torn up; Whirl: its roar while it stands; Turn: a shot whipped back; Lift: drawn up, the stones falling
     ///   BlizzardCast     Blizzard: an icy howl gusting, a cold whistle and ice glitter in the wind
-    ///   FlameWallCast    Flame Wall: a low "whoomp" of catching fire, then a roaring, crackling ring
-    ///   FrostNovaBurst   Frost Nova: a sharp ice crack, a cold blast sweeping out, shards tinkling, a low thump
+    ///   FlameWallCast    Flame Wall: the floor ripping open under the hand, a deep "whoomp" as the curtain is heaved up, and its roar settling
+    ///   FlameWallFlare   a shot burnt up in it: a short hiss and flare
+    ///   FlameWallScorch  an enemy coming through it: a burst of fire and a sizzle
+    ///   IceArmorOn       Ice Armor: a breath of cold drawn in, ice creaking up, a crack and a glassy burst as it breaks out 0.34 s later
+    ///   IceArmorStrike   icicles shot into whoever struck you: a snap, a quick rush, shards
+    ///   IceArmorBurst    its end: a sharp ice crack, a cold blast sweeping out, shards tinkling, a low thump
     ///   HealRainCast     Healing Rain: a soft hiss of rain, drops patting, a gentle rising arpeggio
     ///   LumenWardCast    Lumen Ward: a radiant open fifth swelling in, a bright shimmer on top
     ///   MeteorGrow       Meteor called: a rumble that climbs for the 1.5 s it grows, stones ticking up to it
@@ -83,11 +87,23 @@ namespace Arena
             const Osc S = Osc.Sine, Tri = Osc.Triangle;
 
             // --- Elementalist abilities ---
-            Set(Sfx.AeroaegisCast, Finish(Mix(
-                Tremolo(Rush(0.95f, 380f, 1700f, 0.55f, 0.12f), 7f, 0.55f),                                    // the swirl
-                Tone(0.5f, S, 70f, 120f, 0.35f, noise: 0.8f, lowpass: 0.04f, attack: 0.05f, decay: 2f),       // its body
-                Delay(Tone(0.45f, S, 880f, 1175f, 0.07f, noise: 0.2f, attack: 0.08f, decay: 1.6f), 0.15f),     // whistles
-                Delay(Tone(0.45f, S, 1320f, 1760f, 0.05f, noise: 0.2f, attack: 0.08f, decay: 1.6f), 0.3f)), 0.5f), 0.1f);
+            Set(Sfx.AeroaegisCast, Finish(Mix(  // (Game/AeroaegisFxLook.cs: the funnel lands 0.08 s in and is open by 0.3)
+                Tremolo(Tone(1f, S, 1500f, 420f, 1.3f, noise: 1f, lowpass: 0.1f, attack: 0.03f, decay: 1.4f), 8f, 0.5f),  // the funnel howling down
+                Delay(Tone(0.5f, S, 96f, 34f, 0.7f, attack: 0.003f, decay: 2.3f), 0.07f),                     // it lands
+                Delay(ElRumble(1f, 1.1f, 0.03f, 1.4f, 9f), 0.07f),                                            // the thunder in it
+                Delay(ElRocks(0.55f, 11, 0.3f), 0.1f),                                                        // the floor torn up
+                Delay(Tone(0.5f, S, 880f, 1320f, 0.06f, noise: 0.2f, attack: 0.1f, decay: 1.5f), 0.16f)), 0.55f), 0.1f);  // a whistle round its eye
+            Set(Sfx.AeroaegisWhirl, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.75f, S, 520f + (float)rng.NextDouble() * 120f, 620f, 0.9f, noise: 1f, lowpass: 0.07f, attack: 0.22f, decay: 0.8f), 5.5f, 0.45f),
+                ElRumble(0.75f, 0.5f, 0.2f, 0.9f, 5.5f)), 0.16f)), 0.3f);
+            Set(Sfx.AeroaegisTurn, Takes(3, () => Finish(Mix(
+                Rush(0.2f, 700f, 3000f + (float)rng.NextDouble() * 700f, 0.55f, 0.03f),                        // whipped round
+                Delay(ElCrack(0.5f, 0.05f), 0.05f),                                                           // the crack of it leaving
+                Delay(Tone(0.12f, S, 210f, 90f, 0.3f, attack: 0.002f, decay: 2.5f), 0.05f)), 0.36f)), 0.05f);
+            Set(Sfx.AeroaegisLift, Finish(Mix(
+                Tremolo(Tone(0.95f, S, 420f, 2300f, 1f, noise: 1f, lowpass: 0.1f, attack: 0.25f, decay: 1.1f), 10f, 0.45f),  // drawn up into the sky
+                Tone(0.35f, S, 60f, 130f, 0.3f, attack: 0.05f, decay: 2f),
+                Delay(ElRocks(0.5f, 12, 0.45f), 0.38f)), 0.5f), 0.1f);                                         // the slabs coming down
             Set(Sfx.BlizzardCast, Finish(Mix(  // (Core/Blizzard.cs: the gust is BlizzardGust s in, and it blows for 4 s)
                 Tone(0.44f, S, 300f, 1500f, 1.1f, noise: 1f, lowpass: 0.1f, attack: 0.38f, decay: 0.3f),       // the breath drawn in
                 Delay(Tone(0.5f, S, 120f, 38f, 0.5f, attack: 0.004f, decay: 2.6f), 0.42f),                     // the gust's thump
@@ -95,11 +111,32 @@ namespace Arena
                 Delay(Tremolo(Tone(4.1f, S, 900f, 420f, 2.2f, noise: 1f, lowpass: 0.09f, attack: 0.3f, decay: 0.9f), 1.7f, 0.5f), 0.45f),  // the howl
                 Delay(Tremolo(Tone(3.6f, S, 760f, 540f, 0.07f, noise: 0.3f, attack: 0.5f, decay: 1f), 0.9f, 0.7f), 0.6f),  // the whistle in it
                 Delay(Glass(3f, 24, 0.06f, 3500f, 8000f), 0.5f)), 0.5f), 0.1f);                               // ice on the wind
-            Set(Sfx.FlameWallCast, Finish(Mix(
-                Tone(0.35f, S, 55f, 150f, 0.6f, noise: 0.5f, lowpass: 0.06f, attack: 0.01f, decay: 2.5f),      // whoomp
-                Delay(Tremolo(Tone(0.85f, S, 1f, 1f, 0.45f, noise: 1f, lowpass: 0.09f, attack: 0.06f, decay: 1.3f), 17f, 0.35f), 0.06f),  // the roar
-                Delay(Crackle(0.75f, 16, 0.16f, 1800f, 5200f), 0.1f)), 0.55f), 0.1f);                         // crackling
-            Set(Sfx.FrostNovaBurst, Finish(Room(Mix(
+            Set(Sfx.FlameWallCast, Finish(Mix(  // (Core/FlameWall.cs: it tears from FlameTear s and comes up at FlameUp)
+                Delay(Tone(0.26f, S, 60f, 130f, 0.5f, noise: 0.9f, lowpass: 0.12f, attack: 0.16f, decay: 1.2f), Game.FlameTear - 0.05f),  // the floor ripping
+                Delay(ElRocks(0.24f, 9, 0.3f, 140f, 420f), Game.FlameTear), Delay(Crackle(0.26f, 9, 0.2f, 1500f, 4200f), Game.FlameTear),
+                Delay(Tone(0.5f, S, 46f, 120f, 0.95f, noise: 0.45f, lowpass: 0.06f, attack: 0.012f, decay: 2.3f), Game.FlameUp - 0.02f),  // whoomp
+                Delay(Rush(0.55f, 300f, 2200f, 0.4f, 0.05f), Game.FlameUp - 0.02f),                            // the curtain going up
+                Delay(Tremolo(Tone(2.2f, S, 1f, 1f, 0.55f, noise: 1f, lowpass: 0.09f, attack: 0.08f, decay: 1.5f), 15f, 0.35f), Game.FlameUp),  // the roar
+                Delay(Crackle(1.9f, 34, 0.15f, 1800f, 5200f), Game.FlameUp + 0.05f)), 0.6f), 0.1f);            // crackling
+            Set(Sfx.FlameWallFlare, Takes(3, () => Finish(Mix(
+                Rush(0.16f, 900f + (float)rng.NextDouble() * 300f, 3200f, 0.35f, 0.01f),                       // it flares
+                Tone(0.12f, S, 190f, 90f, 0.25f, noise: 0.7f, lowpass: 0.2f, attack: 0.002f, decay: 2.5f)), 0.22f)), 0.1f);
+            Set(Sfx.FlameWallScorch, Takes(3, () => Finish(Mix(
+                Tone(0.22f, S, 80f + (float)rng.NextDouble() * 20f, 48f, 0.6f, noise: 0.6f, lowpass: 0.1f, attack: 0.004f, decay: 2.4f),  // caught
+                Rush(0.32f, 700f, 2600f, 0.4f, 0.02f), Delay(Crackle(0.3f, 10, 0.2f, 2200f, 6000f), 0.05f)), 0.45f)), 0.1f);              // the sizzle
+            Set(Sfx.IceArmorOn, Finish(Room(Mix(
+                Tone(0.34f, S, 500f, 1900f, 0.5f, noise: 1f, lowpass: 0.12f, attack: 0.28f, decay: 0.3f),      // the breath drawn in
+                Crackle(0.34f, 12, 0.14f, 1500f, 4200f),                                                       // ice creaking up
+                Delay(ElCrack(0.8f, 0.05f), ArenaApp.IaBreak),                                                          // out of you
+                Delay(Tone(0.35f, S, 150f, 55f, 0.5f, attack: 0.002f, decay: 2.5f), ArenaApp.IaBreak),
+                Delay(Glass(0.5f, 14, 0.12f), ArenaApp.IaBreak + 0.03f),
+                Delay(Chime(0.6f, 1480f, 0.07f), ArenaApp.IaBreak + 0.02f)), 0.2f), 0.55f), 0.1f);
+            Set(Sfx.IceArmorStrike, Finish(Mix(
+                ElCrack(0.6f, 0.03f),                                                                          // they snap off
+                Delay(Rush(0.16f, 1400f, 4200f, 0.35f, 0.01f), 0.01f),                                         // and go
+                Delay(Glass(0.35f, 9, 0.12f, 2600f, 6500f), 0.06f),                                            // into it
+                Tone(0.16f, S, 190f, 80f, 0.35f, attack: 0.002f, decay: 2.5f)), 0.5f), 0.08f);
+            Set(Sfx.IceArmorBurst, Finish(Room(Mix(
                 ElCrack(0.9f, 0.05f),                                                                          // the crack
                 Tone(0.45f, S, 130f, 45f, 0.6f, attack: 0.002f, decay: 2.5f),                                  // thump
                 Delay(Rush(0.6f, 3200f, 600f, 0.4f, 0.01f), 0.02f),                                            // the blast out
@@ -301,12 +338,12 @@ namespace Arena
                 Tone(1f, S, 1f, 1f, 0.12f, noise: 1f, lowpass: 0.6f, attack: 0.05f, decay: 1.6f),             // hissing out
                 Tone(0.4f, S, 75f, 35f, 0.4f, attack: 0.003f, decay: 2f)), 0.55f), 0.1f);
 
-            Jitter(0.06f, Sfx.AeroaegisCast, Sfx.BlizzardCast, Sfx.FlameWallCast, Sfx.FrostNovaBurst, Sfx.MeteorImpact, Sfx.TsunamiCast,
+            Jitter(0.06f, Sfx.AeroaegisCast, Sfx.AeroaegisLift, Sfx.BlizzardCast, Sfx.FlameWallCast, Sfx.IceArmorOn, Sfx.IceArmorStrike, Sfx.IceArmorBurst, Sfx.MeteorImpact, Sfx.TsunamiCast,
                 Sfx.FlashFireCast, Sfx.RodCast, Sfx.BoltCharge, Sfx.BoltDischarge, Sfx.BubbleCast, Sfx.BubbleBurst, Sfx.WebCast,
                 Sfx.EyeRelease, Sfx.VortexCast, Sfx.VortexRelease, Sfx.ColossusRise, Sfx.ColossusSlam, Sfx.GlovesGather, Sfx.GlovesHaymaker);
             Jitter(0.03f, Sfx.HealRainCast, Sfx.LumenWardCast, Sfx.GlacialTombCast, Sfx.SanctumCast, Sfx.SanctumChime, Sfx.SanctumFinale,
                 Sfx.GustGateCast, Sfx.EyeCast);  // (tuned ones barely wander)
-            Jitter(0.16f, Sfx.RodStrike, Sfx.RodSpark, Sfx.RodAbsorb, Sfx.BoltDash, Sfx.BubbleFeed, Sfx.WebPulse, Sfx.ColossusStomp,
+            Jitter(0.16f, Sfx.AeroaegisTurn, Sfx.AeroaegisWhirl, Sfx.RodStrike, Sfx.RodSpark, Sfx.RodAbsorb, Sfx.BoltDash, Sfx.BubbleFeed, Sfx.WebPulse, Sfx.ColossusStomp,
                 Sfx.GlovesJab, Sfx.GustGateBoost);
         }
     }

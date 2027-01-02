@@ -197,7 +197,10 @@ namespace Arena
                 bmTint = Rgba.White;
             }
             if (robed)
+            {
                 BmRobe(g.Skirt, g.SkirtT, RC, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id);  // (round its legs: RobeLegs.cs)
+                IaSkirt(p);  // (Ice Armor's, over it: IceArmorLook.cs)
+            }
             if (m.Has(g.Cape))
             {
                 Vector3 fly = trail * 1.3f + V3(-1f, 0f, 3.5f * amt * Mathf.Max(0f, mv.X));
@@ -236,6 +239,7 @@ namespace Arena
                 }
             }
 
+            IaWear(p, hips, chest, head, robed);  // (Ice Armor: IceArmorLook.cs)
             MtMachine(p, chest);  // (a Calling's shoulder mount: MountMoves.cs)
             if (arms)
                 NjFingers(p, rh, lh);  // (a hand sign: NinjaMoves.cs)
@@ -372,6 +376,7 @@ namespace Arena
                     bmY = -bmY;
                 bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
                 bmBendX = 12f; bmBendZ = 0f; bmScale = thick;
+                IaArm(s);
                 BmDraw(bmM.Part("arm", bmLv), stretch / thick, 0f);
             }
             if (palm)

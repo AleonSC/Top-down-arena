@@ -100,7 +100,6 @@ namespace Arena
         ForbiddenPath,  // the DPS Ninja's second ultimate (ForbiddenPath.cs), key 1 of the lobby's Ultimate row
         ForcePact,
         Fortress,  // Ultimates (F): one per role and class
-        FrostNova,
         GaleWall,  // the Elementalist DPS's 4th choice (GaleWall.cs), the lobby's 4th choice
         Gauntlet,
         GlacialTomb,
@@ -118,6 +117,7 @@ namespace Arena
         HoneyRaid,  // the Healer Summoner's second ultimate (HoneyRaid.cs), key 1 of the lobby's Ultimate row
         HundredPaperCranes,  // the DPS Ninja's third ultimate (HundredPaperCranes.cs), key 2 of the lobby's Ultimate row
         Hydra,
+        IceArmor,  // the Tank Elementalist's (IceArmor.cs); took Frost Nova's place
         IronArmadillo,  // the Tank Summoner's third ultimate (IronArmadillo.cs), key 2 of the lobby's Ultimate row
         JuggernautSuit,  // the Tank Soldier's second ultimate (JuggernautSuit.cs), picked on the lobby's Ultimate row
         KineticGrasp,
@@ -285,7 +285,7 @@ namespace Arena
         public bool ChalkWard;             // Warding Ink: the Spirit Chalk's drawings swallow the enemy bullets they meet
         // Elementalist abilities (Docs/UpgradePools.md step 5)
         public float AegisBonusTime, AegisReflectBonus;                    // Aeroaegis: Eye of the Storm
-        public float NovaFreezeBonus, NovaRangeMult = 1f;                  // Frost Nova: Permafrost
+        public float IceArmorSoak, IceArmorTime;                            // Ice Armor: Permafrost
         public float FlameWallBonusTime, FlameWallBurnMult = 1f;           // Flame Wall: Inferno
         public float RainRadiusMult = 1f, RainHealMult = 1f;               // Healing Rain: Monsoon
         public float GustLifeBonus, GustBoostBonus;                         // Gust Gate: Jet Stream
@@ -548,7 +548,7 @@ namespace Arena
         public const int CardAbilitySlots = 3; // the 2nd, 3rd and 4th abilities, filled by very rare upgrade cards
         public const int UltSlot = 4;
 
-        /// Every ability, indexed by AbilityId. Every ability has a file named after it (Roar.cs, FrostNova.cs, ...) with
+        /// Every ability, indexed by AbilityId. Every ability has a file named after it (Roar.cs, IceArmor.cs, ...) with
         /// its entry (name, cooldown, text), its numbers and its code; each class's file lists its own in order. An entry's Kit, Role and Choice place it in the lobby; the tables below are built from them.
         public static readonly AbilityDef[] Abilities = Registry(Concat(Classes.AbilityLists(),
             Game.ScmUltimates,  // (on its own line, as below)

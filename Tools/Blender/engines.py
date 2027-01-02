@@ -156,6 +156,10 @@ def deploy_turret():
     def wall():  # one of the crate's sides, hinged at its foot: up along z, out along x
         q = case((0.8, 0, 13.6), (1.1, 19, 12.8), pl, hi, 0.7, 2); f = lambda o, m, b: put(decal(o, 0, m, b), (1.92, 0, 13.6), (0, 1, 0), (1, 0, 0)); g = lambda o, m, b: put(decal(o, 0, m, b), (-0.32, 0, 13.6), (0, -1, 0), (-1, 0, 0))
         q.add(f(rect(16, 1.6), gold, 0.5), f(rect(1.6, 10.4), gold, 0.5), g(rect(15.5, 9.6, 2), dk, 0.4), g(rect(14, 1.0, 0, 0, 5), mid, 0.7), g(rect(14, 1.0, 0, 0, -5), mid, 0.7))
+        if fine():  # its inside, up once it has fallen open: a hazard strip along its lip, a clip of spare rounds, a latch each side
+            q.add(*[g(ccw([(y, 9.9), (y + 2.2, 9.9), (y + 4.2, 12.2), (y + 2.0, 12.2)]), gold, 0.9) for y in np.arange(-17.0, 13.0, 4.4)])
+            q.add(case((-1.0, 0, 13.6), (0.9, 9.6, 1.0), st, hi, 0.3)); q.add(*[rod((-1.9, y, 9.6), (-1.9, y, 16.6), 0.95, brass, 7) for y in np.arange(-7.6, 7.7, 2.54)], *[rod((-1.9, y, 16.6), (-1.9, y, 19.2), (0.8, 0.12), CHROME, 7) for y in np.arange(-7.6, 7.7, 2.54)])
+            q.add(*[case((-1.0, y, 13.6), (1.1, 1.3, 3.2), dk, hi, 0.4) for y in (-14.2, 14.2)])
         q.add(*[rod((0.2, s * 13, 0.2), (0.2, s * 17, 0.2), 1.0, st, 7) for s in (-1, 1)], rivets([(1.95, y, z) for y in (-16.4, 16.4) for z in (3.4, 23.8)], st, 0.8, (1, 0, 0))); return q
     def leg():  # an outrigger from its hinge (r 17, z 8.6) to its pad (r 48, the ground)
         q = side_([(-2.6, -2.4), (0.4, 3.0), (7.5, 4.2), (21.5, 0.6), (30.6, -3.4), (31.6, -6.4), (27.5, -6.6), (17, -3.6), (5, -2.6)], 6.6, mid, hi, 0.8)
@@ -186,7 +190,15 @@ def deploy_turret():
             B = smooth_path([(-15.0, s * 6.0, 26.6), (-11.0, s * 5.0, 31.0), (-6.4, s * 4.2, 31.4), (-3.0, s * 5.2, 28.8)], R(9, 4))
             for i, p in enumerate(B): q.add(rod(p + np.array([0.1, -2.3, 0]), p + np.array([0.1, 1.2, 0]), 0.82, brass, 6), rod(p + np.array([0.1, 1.2, 0]), p + np.array([0.1, 2.7, 0]), (0.7, 0.12), CHROME if i % 4 else gold, 6))
         q.add(case((-21.5, 0, 20.4), (6.6, 11.4, 6.6), darker(gold, 0.72), goldd, 0.9, 1.6), case((-21.5, 0, 27.6), (7.2, 12.0, 1.0), pl, hi, 0.6, 1.8), side_([(-15.2, 13), (-9, 13), (-13, 17.4), (-15.2, 17.4)], 9, mid, hi, 0.5), decal(rect(4.6, 1.3, 0, -21.5, 6.4), 28.62, gold), decal(rect(4.6, 1.3, 0, -21.5, -6.4), 28.62, gold), put(decal(star5(4.6), 0, gold), (-28.12, 0, 20.6), (0, -1, 0), (-1, 0, 0)))
-        q.add(rod((-29.0, -4, 26.2), (-29.0, 4, 26.2), 0.6, st, 6), rod((-29.0, -4, 26.2), (-27.4, -4, 25.4), 0.6, st, 6), rod((-29.0, 4, 26.2), (-27.4, 4, 25.4), 0.6, st, 6))
+        for s in (-1, 1):  # the gunner's spade grips (his hands: DtGrip, DeployTurretGunner.cs)
+            q.add(rod((-27.6, s * 6, 25.0), (-33.0, s * 6, 28.6), 1.1, st, 8, 0.3), rod((-33.0, s * 6, 28.0), (-33.0, s * 6, 36.6), 1.35, RUBBER, 9, 0.4, mid), ball((-33.0, s * 6, 37.0), (1.6, 1.6, 1.2), gold, 8, 5))
+            q.add(side_([(-12, 12.7), (-38, 10.6), (-38, 12.4), (-12, 14.2)], 1.8, mid, hi, 0.4, s * 7.4), rod((-54.4, s * 9.4, 11.0), (-56.4, s * 9.4, 27.0), 0.9, st, 8, 0.2))
+            q.add(rod((-37.0, s * 10.6, 11.2), (-54.0, s * 10.6, 11.2), 0.9, gold, 7))
+        q.add(rod((-33.0, -6, 30.0), (-33.0, 6, 30.0), 0.9, st, 8), rod((-56.4, -9.4, 27.0), (-56.4, 9.4, 27.0), 1.3, gold, 8, 0.4))
+        q.add(case((-45.5, 0, 10.8), (9.4, 10.6, 1.2), mid, hi, 0.6, 2.0), decal(rect(7.8, 8.8, 1.4, -45.5), 12.06, dk, 0.6))  # the step he stands on
+        if fine(): q.add(*[decal(rect(0.5, 7.6, 0, x), 12.14, hi, 0.8) for x in np.arange(-51.5, -39.0, 3.0)])
+        for s in (-1, 1):  # cooling fins on the breeches (the glow between them: fins)
+            q.add(*[case((x, s * 8, 31.6), (0.55, 3.6, 1.9), mid, hi, 0.2, 0) for x in np.arange(-7.6, 5.2, 2.1)])
         q.add(case((1.4, 0, 30.4), (3.8, 2.6, 2.6), dk, mid, 0.6), rod((4.6, 0, 30.9), (7.4, 0, 30.9), 1.9, dk, 10, 0.4, mid), put(ball((0, 0, 0), (0.7, 1.3, 1.3), shine(Mat(0.45, 0.95, 1.0)), 9, 5), (7.4, 0, 30.9), (1, 0, 0), (0, 0, 1)))
         return q
     def tubes():  # one gun's barrel, its breech at x 0: a slotted jacket round a core that glows with its heat (LIVE), the muzzle 45 on
@@ -194,10 +206,14 @@ def deploy_turret():
         for a in ang(R(6, 4), pi / 6):
             c, s = math.cos(a), math.sin(a); q.add(case((0, 0, 0), (15.8, 0.95, 0.42), mid, hi, 0.25, 0).turn('x', a - pi / 2).move(20.8, 3.35 * c, 3.35 * s))
         q.add(*[turned([(x - 0.7, 3.4, hi), (x - 0.5, 3.75, mid), (x + 0.5, 3.75, hi), (x + 0.7, 3.4, mid)], 12) for x in ((12, 20.8, 29.6) if fine() else (20.8,))])
-        for s in (-1, 1): q.add(case((40.4, s * 3.4, 0), (1.9, 0.35, 1.2), VOID, VOID, 0, 0))
+        q.add(turned([(38.4, 3.6, hi), (39.0, 4.6, mid), (45.4, 4.6, hi), (46.2, 4.0, dk), (46.25, 2.2, VOID)], 14, cap0=False))  # its brake, slotted
+        for a in ang(6, pi / 6): c, s = math.cos(a), math.sin(a); q.add(case((0, 0, 0), (1.9, 0.9, 0.3), VOID, VOID, 0, 0).turn('x', a - pi / 2).move(42.0, 4.5 * c, 4.5 * s))
         return q
-    def heat(): return turned([(5.4, 2.62, LIVE(0.2)), (36.8, 2.62)], 8, cap0=False, cap1=False)
-    return lambda: dict(crate=crate(), wall=wall(), leg=leg(), base=base(), ring=ring(), gun=gun(), barrel=tubes(), heat=heat(), flash=flash_(6.0, 19.0))
+    def heat():  # what glows with its heat: the core, and the lips of its muzzle
+        q = turned([(5.4, 2.62, LIVE(0.2)), (36.8, 2.62)], 8, cap0=False, cap1=False); q.add(hoop((46.6, 0, 0), (1, 0, 0), 3.3, 0.75, LIVE(0.8), 14, 4), hoop((38.4, 0, 0), (1, 0, 0), 4.5, 0.5, LIVE(0.8), 14, 4)); return q
+    def fins():  # the glow between the breeches' cooling fins, with the gun
+        q = Part(); q.add(*[case((-1.3, s * 8, 31.0), (6.6, 3.1, 1.2), LIVE(0.3), LIVE(0.3), 0.1, 0) for s in (-1, 1)]); return q
+    return lambda: dict(crate=crate(), wall=wall(), leg=leg(), base=base(), ring=ring(), gun=gun(), fins=fins(), barrel=tubes(), heat=heat())
 
 
 # --- The Turret card's sentry -----------------------------------------------------------------------------------------------
@@ -676,7 +692,7 @@ def shrine():
 
 W = lambda g, **kw: (lambda out, name: write_model(out, name, g, free=PIECES, **kw))
 BIG = dict(longest=(12.0, 18.0, 30.0))  # (big and stiff: nothing on it bends)
-PIECES = ('leg', 'legU', 'legL', 'foot', 'wall', 'barrel', 'heat', 'flash', 'arc', 'crate', 'ball', 'orb', 'lamp', 'spark', 'panel', 'bent', 'post', 'arm', 'strut', 'led', 'crack',
+PIECES = ('fins', 'leg', 'legU', 'legL', 'foot', 'wall', 'barrel', 'heat', 'flash', 'arc', 'crate', 'ball', 'orb', 'lamp', 'spark', 'panel', 'bent', 'post', 'arm', 'strut', 'led', 'crack',
     'chute', 'sideX', 'sideY', 'lidX', 'lidY', 'vest', 'petal', 'rack', 'launcher', 'warhead', 'burn', 'rotor', 'blur', 'tail', 'mount',
     'guns', 'strobe', 'bomb', 'cleat', 'sprocket', 'turret', 'whip', 'plate', 'link', 'grenade', 'smoke', 'gas', 'bottle', 'mine', 'minelamp', 'emp', 'medkit', 'cross')
 ENGINES = dict(DeployTurret=W(deploy_turret()), Sentry=W(sentry()), VectorBlock=W(vector_block()), StormRod=W(storm_rod()), Claymore=W(claymore()),

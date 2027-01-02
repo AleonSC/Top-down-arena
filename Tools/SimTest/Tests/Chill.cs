@@ -5,7 +5,7 @@ using Arena;
 
 // Slowed vs Chilled (Chill.cs): a plain slow only slows (Slowed, never Chilled, never frozen); an ice hit slows and chills; the
 // third chill freezes and lifts the slows; bosses are only slowed (shown chilled); steady ice adds a stack a second at most;
-// Frost Nova's deep slow shows chilled, not frozen; heavies don't show slowed; the other screen sees both flags.
+// a deep ice slow shows chilled, not frozen; heavies don't show slowed; the other screen sees both flags.
 static partial class Program
 {
     static void ChillTest(float dt)
@@ -66,7 +66,7 @@ static partial class Program
         ice(steady, 1, 0.3f, 0.6f, true);
         Check(steady.FrostChill == 2, "...and another a second later");
 
-        // A Blizzard chills (gated); Frost Nova's deep slow shows chilled, not frozen.
+        // A Blizzard chills (gated); a deep ice slow shows chilled, not frozen.
         g.Enemies.Clear(); spots.Clear(); g.Zones.Clear();
         var inStorm = pin(EnemyType.Grunt, new V2(800f, 450f));
         var gale = (Zone)typeof(Game).GetMethod("AddZone", flags).Invoke(g, new object[] { ZoneKind.Blizzard, me, new V2(600f, 450f), Game.BlizzardReach, 10f });
@@ -78,7 +78,7 @@ static partial class Program
         Check(inStorm.FrozenT > 0f, "...a stack a second, so it freezes on the third");
         g.Zones.Clear();
         var nova = pin(EnemyType.Grunt, new V2(400f, 600f));
-        ice(nova, 1, 3f, 0.1f, false);  // as Frost Nova does (FrostNova.cs)
+        ice(nova, 1, 3f, 0.1f, false);
         step(0.3f);
         Check(seen(nova).Chilled && !seen(nova).Frozen, "a deep 0.1x ice slow shows chilled, not frozen");
 

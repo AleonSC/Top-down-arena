@@ -76,14 +76,17 @@ namespace Arena
                 case ZoneKind.Meteor:  // held over its caster's cursor, then falling (MeteorLook.cs)
                     DrawMeteor(z, t);
                     return;
-                case ZoneKind.FlameWall:  // a ring of flickering flames; lower once it's done blocking
+                case ZoneKind.FlameWall:
+                    DrawFlameWall(z, t);  // FlameWallLook.cs
+                    return;  // no timer ring: it's a wall
+                case ZoneKind.BurningGround:  // a ring of low flickering flames
                 {
                     if (fxOn)
                     {
-                        DrawFlameRing(z, t);  // FlameWallLook.cs
+                        DrawFlameRing(z, t);  // BurningGroundLook.cs
                         return;  // no timer ring: the flames sink as it ends
                     }
-                    float wall = z.GuardFrac > 0f ? 1f : 0.45f;
+                    const float wall = 0.45f;
                     Circle(z.Pos, z.Radius, c.WithAlpha(0.12f), 40);
                     for (int k = 0; k < 18; k++)
                         Circle(z.Pos + V2.FromAngle(MathX.Tau * k / 18f) * z.Radius, (7f + 3f * Mathf.Sin(t * 14f + k)) * wall, c.WithAlpha(0.8f * wall), 8);
@@ -871,7 +874,7 @@ namespace Arena
                 if (fxOn)
                 {
                     if (!DrawBloodIce(e, pos, r, t) && !DrawTombSpires(e, pos, r, t))  // a Blood Freeze's crystal (BloodFreezeLook.cs), a Glacial Tomb's spires (GlacialTombLook.cs)
-                        DrawIceBlockFacets(e, pos, r, t);  // FrostNovaLook.cs
+                        DrawIceBlockFacets(e, pos, r, t);  // IceBlockLook.cs
                 }
                 else
                     DrawIceBlock(e, pos, r, t);

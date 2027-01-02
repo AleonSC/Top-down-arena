@@ -5,7 +5,7 @@ namespace Arena
     /// Brittle (the earth status; enemies only): an earth hit (Stonespear's spears, the Earthball and its rubble, Meteor's
     /// blast, Stone Colossus's rise, stomps, slams and boulders) cracks what it hits for BrittleTime s (refreshed, never
     /// stacked). A brittle enemy takes BrittleMult x damage (bosses BrittleBossMult x). Brittle AND frozen (real ice: a third
-    /// chill, Frost Nova, Glacial Tomb, Blood Freeze...), it shatters: the ice and the cracks are both used up, it takes
+    /// chill, Glacial Tomb, Blood Freeze...), it shatters: the ice and the cracks are both used up, it takes
     /// ShatterDmg (+ShatterDmgWave a wave) and enemies within ShatterReach take ShatterSplash of that. Credited to whoever
     /// cracked it. Enemy.Brittle is replicated for the icon and the cracks on its body (Game/ElementStatusLook.cs).
     public partial class Game

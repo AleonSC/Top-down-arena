@@ -20,7 +20,7 @@ static partial class Program
     static readonly HashSet<AbilityId> showcaseGuards = new HashSet<AbilityId>
     {
         AbilityId.AegisStandard, AbilityId.BloodFreeze, AbilityId.BloodShell, AbilityId.BloodTotem, AbilityId.CeremonialArmor, AbilityId.ClotCrystals,
-        AbilityId.DragPylon, AbilityId.Fortress, AbilityId.GustGate, AbilityId.HazardFoam, AbilityId.LastStand, AbilityId.ShadowClone,
+        AbilityId.DragPylon, AbilityId.Fortress, AbilityId.GustGate, AbilityId.HazardFoam, AbilityId.IceArmor, AbilityId.LastStand, AbilityId.ShadowClone,
         AbilityId.ShieldWall, AbilityId.SmokeBomb, AbilityId.VectorWall,
     };
 

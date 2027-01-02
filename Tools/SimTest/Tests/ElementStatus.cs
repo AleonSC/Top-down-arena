@@ -111,13 +111,13 @@ static partial class Program
         step(1.2f);
         Check(inLight.DazzleT > 0f && outside.DazzleT == 0f, "Lumen Ward dazzles the enemies in its light");
 
-        // Flame Wall sets what's in it burning; Healing Rain soaks enemies.
+        // Burning ground sets what's in it burning; Healing Rain soaks enemies.
         clear();
         var walled = pin(EnemyType.Grunt, new V2(800f, 300f)); var rained = pin(EnemyType.Grunt, new V2(1200f, 300f));
-        g.AddZone(ZoneKind.FlameWall, me, walled.Pos, 90f, 5f);
+        g.AddZone(ZoneKind.BurningGround, me, walled.Pos, 90f, 5f);
         g.AddZone(ZoneKind.HealingRain, me, rained.Pos, 130f, 5f);
         step(0.3f);
-        Check(walled.BurnT > 0f && walled.BurnBy == me.Id, "Flame Wall sets the enemies in it burning");
+        Check(walled.BurnT > 0f && walled.BurnBy == me.Id, "burning ground sets the enemies in it burning");
         Check(rained.WetT > 0f && rained.WetT <= Game.RainWetTime, "Healing Rain soaks the enemies in it");
 
         // Vortex's wind reacts: a wet enemy in it is chilled (Wind Chill, Wind.cs).

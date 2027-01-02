@@ -122,7 +122,6 @@ namespace Arena
             DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 
             DrawJuiceFloor();  // scorch marks and shot trails (Juice.cs)
-            DrawFrostNovaGround();  // Frost Nova's frosted ground, under everything (FrostNovaLook.cs)
             DrawLighting(t);  // shots, blasts and fire lighting the floor, their shadows cast (LightingLook.cs)
             FlBegin(t);       // and, in the 3D view, the figures (Views/Models/FigureLight.cs)
             BlurFromHere();  // a launch's blur smears what's drawn from here on, not the floor (LaunchBlur.cs)
@@ -296,6 +295,7 @@ namespace Arena
             MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
             CfThings();         // the cards' taser, sting, maw and honey crown (Views/Models/CardBossMoves.cs)
             BglThings();       // the fist a Blood Golem threw (Views/Models/BloodGolemMoves.cs)
+            ThdThings();       // Lightning Rod's copper rods (Views/Models/Thunderhead.cs)
             CrpThings();       // Sacrificial Ritual's bodies, candles and thorns (Views/Models/CrimsonReaper.cs)
             OhSolids();         // the Vein Tithe's heart and its barbed arteries (Views/Models/OpenHeartMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
@@ -384,8 +384,10 @@ namespace Arena
             ZpFloor();               // Living Bolt's light, burns and the slam's ring (Views/Models/BallLightning.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             BglFloor();              // the Blood Golem's pool, its wave's and the flood it ends as (Views/Models/BloodGolemMoves.cs)
+            ThdFloor();              // Lightning Rod's light and burns (Views/Models/Thunderhead.cs)
             CrpFloor();              // Sacrificial Ritual's star and its ring of time (Views/Models/CrimsonReaper.cs)
             BshFloor();              // the Blood Shell's wet ring and arteries (BloodShellFxLook.cs)
+            HcFloor();               // Aeroaegis's edge, the air sweeping round in it and its time left (AeroaegisFxLook.cs)
             VbFloor();               // the Blood Blast's pools, grooves and the ripples it sends out (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
@@ -814,7 +816,7 @@ namespace Arena
                 DrawAdrenaline(p, t);  // a gold ring (AdrenalineLook.cs; its fire: BoosterMoves.cs)
                 EfEnd();
             }
-            if (p.AegisT > 0f)  // Aeroaegis: the gust shell (AeroaegisLook.cs)
+            if (p.AegisT > 0f && !HcOn)  // Aeroaegis: the gust shell (AeroaegisLook.cs; in the 3D view: AeroaegisFxLook.cs)
                 DrawAeroaegis(p, t);
             if (p.WardT > 0f && !p.Downed)  // Martyr's ward: a halo of twelve beads, one a second (MartyrLook.cs)
             {

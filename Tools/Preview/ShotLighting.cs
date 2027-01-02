@@ -38,7 +38,7 @@ static partial class Shot {
     for (int k = 0; k < 5; k++)  // your stream at the nearest Grunt
       shoot.Invoke(gm, new object[] { Defs.DpsShot, home + new V2(40f + 34f * k, -16f * k), new V2(700f, -320f), 0f, 2f, 10f, me.Id, false, 0f });
     gm.Effects.Add(new Effect { Kind = FxKind.Boom, Pos = new V2(1150f, 330f), Radius = 70f, Color = new Rgba(1f, 0.6f, 0.2f), T = 0.08f, Dur = 0.6f });
-    addZone.Invoke(gm, new object[] { ZoneKind.FlameWall, me, new V2(250f, 200f), 80f, 5f });
+    addZone.Invoke(gm, new object[] { ZoneKind.BurningGround, me, new V2(250f, 200f), 80f, 5f });
     foreach (var pr in gm.Props.Values) pr.Age = 5f;
     if (ls == "3") {  // the effects' lights: a Railgun beam, a lightning chain, a frost burst, a muzzle flash
       gm.Bullets.Clear();
