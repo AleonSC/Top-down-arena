@@ -18,3 +18,5 @@ Not decided yet: damage, healing and cooldown, what the mastered version adds, h
 Not done until it is picked: the rules, the net, sounds, the reduced look, `Tools/Preview/arms.sh` on the whistle, and what happens to Hazard Foam's code (ask first).
 
 See it: `cd Tools/Blender; .venv/bin/python hound_looks.py ../Preview/out/hound`, then `Tools/Preview/houndmock.sh 2 hounds` (`Tools/Preview/ShotHoundMock.cs`; preview only).
+
+Pick page: https://claude.ai/artifact/7Jz4wZFEcpFXEkuQP7Cpbf
