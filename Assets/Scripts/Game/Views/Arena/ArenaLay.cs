@@ -75,7 +75,8 @@ namespace Arena
             PvGatherWalls();
             ArFloorsNow();
             ArSides();
-            bool same = arLaid == arNow && arLaidGpu == pvGpu && ArSame(arBoxes, pvBoxes) && ArSame(arFloors, arFloorsNow) && ArRoundsSame();
+            bool rounds = ArRoundsSame();  // (always asked: it takes the new pillars, and skipped when a wall changed too, all of it was laid twice)
+            bool same = arLaid == arNow && arLaidGpu == pvGpu && ArSame(arBoxes, pvBoxes) && ArSame(arFloors, arFloorsNow) && rounds;
             if (same)
                 return;
             if (arLaid != arNow)

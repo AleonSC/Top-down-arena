@@ -20,13 +20,12 @@ namespace Arena
         public const float Telegraph = 1.5f;  // the barrier flickers up this long before the first enemy steps through
         public const float Len = 160f;        // a breach's length along the wall
         public const float EndPad = 70f;      // kept off a wall's ends (corners and door frames)
-        public const float Apart = 400f;      // breaches of one wave at least this far apart
+        public const float Apart = 400f;      // breaches of one wave at least this far apart (there's only one now: Count)
         public const float DeadEnd = 1.5f;    // extra weight for a dead-end room's wall
 
         /// The warning at a breach wave's start (Game/BreachTour.cs): every camera flies to each breach in turn (Pan), holds
         /// while it flashes (Hold), then flies back to you (Back). Nothing spawns and nobody moves until it's over.
-        /// The whole tour takes at most TourMax: with many breaches each stop is quicker (it was up to 7.7 s with six; Nov 30
-        /// gameplay audit).
+        /// The whole tour takes at most TourMax, however many stops.
         public const float Lead = 0.3f, Pan = 0.65f, Hold = 0.8f, Back = 0.9f, TourMax = 4.5f;
         static float TourScale(int count) => count <= 0 ? 1f : Math.Min(1f, (TourMax - Lead - Back) / (count * (Pan + Hold)));
         public static float PanFor(int count) => Pan * TourScale(count);
@@ -45,8 +44,8 @@ namespace Arena
         /// How many enemies one breach lets in: the wave's total shared out evenly (0: unknown, no limit).
         public static int Quota(int total, int breaches) => total <= 0 || breaches <= 0 ? 0 : (total + breaches - 1) / breaches;
 
-        /// How many open each wave: 2, one more per 3 rooms built, at most 6.
-        public static int CountFor(int rooms) => Math.Max(2, Math.Min(6, 2 + rooms / 3));
+        /// How many open on a breach wave: only ever one, however big the map (owner Jan 2 2027; it was 2, one more per 3 rooms built, at most 6).
+        public const int Count = 1;
 
         /// The connected map's room at p (a sealed floating room, the shop, Black Market or Gatekeeper room: none, -1).
         static int OpenAreaAt(World w, V2 p)
@@ -120,13 +119,8 @@ namespace Arena
             foreach (var a in w.Areas)
                 seed = seed * 31 + (int)(a.Min.X * 3f + a.Min.Y * 7f + a.Max.X * 11f + a.Max.Y * 13f);
             var rng = new DetRandom(seed);
-            int built = w.GridCore ? 2 : 0;  // (the core counts as two rooms, however many boxes it's made of)
-            foreach (var a in w.Areas)
-                if (!a.Hub && !a.Core && !a.Floating)
-                    built++;
-            int want = CountFor(built);
             var picked = new List<Breach>();
-            while (picked.Count < want && cand.Count > 0)
+            while (picked.Count < Count && cand.Count > 0)
             {
                 float total = 0f;
                 foreach (var c in cand)

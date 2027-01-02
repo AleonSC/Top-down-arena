@@ -128,9 +128,10 @@ static partial class Program
         g.BreachAge = 2f; cg.BreachAge = 2f;
         Run(s, dt, 3f, () => cg.EventMark.HasValue);
         Check(g.EventMark.HasValue && cg.EventMark.HasValue && g.EventMark.Value.DistanceTo(cg.EventMark.Value) < 2f, "the host plans an event and the friend sees its gold breach (on " + g.BreachesOn + " exp " + g.ExpandingOn + " rooms " + g.RoomsOn + " boss " + g.BossNow + ", " + g.State + ", wave " + g.Wave + ", age " + g.BreachAge + ", breaches " + g.ActiveBreaches.Length + ", event wave " + BreachEvent.IsEventWave(seedPick, 15) + ", rooms " + g.Expanded.Count + ", host mark " + g.EventMark.HasValue + ", client " + cg.EventMark.HasValue + ")");
-        Check(g.Expanded.Any(r => r.Surprise == 1 + (int)SurpriseShape.Stash) && cg.Expanded.Any(r => r.Surprise == 1 + (int)SurpriseShape.Stash), "the Stashes are already open 2 s in, well before the gold room's 20 s");
+        Check(!g.Expanded.Any(r => r.Surprise == 1 + (int)SurpriseShape.Stash), "the gold breach is the wave's only one: no Stash, its own room comes at 20 s");
         var before = g.ActiveBreaches.Select(b => b.Pos).ToList();
-        Check(g.ActiveBreaches.Any(b => b.Pos.DistanceTo(g.EventMark.Value) < 3f) && cg.ActiveBreaches.Any(b => b.Pos.DistanceTo(cg.EventMark.Value) < 3f), "it is one of the wave's breaches on both screens");
+        Check(g.ActiveBreaches.Any(b => b.Pos.DistanceTo(g.EventMark.Value) < 3f) && cg.ActiveBreaches.Any(b => b.Pos.DistanceTo(cg.EventMark.Value) < 3f), "it is the wave's breach on both screens");
+        Check(before.Count == 1, "a wave has one breach (" + before.Count + ")");
         int rooms0 = g.Expanded.Count;
         var gp = g.Players.Values.First(); gp.Vectors = 10;
         g.BreachAge = BreachEvent.Delay + 0.1f;
@@ -139,12 +140,18 @@ static partial class Program
         var sur = g.Expanded.Where(r => r.Surprise > 0 && r.Surprise != stashKind).ToList();
         Check(sur.Count > 0 && sur.All(r => r.Price == 0) && Game.SurpriseCount(g.Expanded) == 1 && !g.EventMark.HasValue, "at the delay the wall opens onto a free surprise room (" + sur.Count + " boxes) and the gold clears");
         Check(cg.Expanded.Count == g.Expanded.Count && !cg.EventMark.HasValue && cg.SurpriseKind > 0 && cg.SurpriseAge < 3f, "the friend gets it too, with the build-in and the chip");
+        Check(g.ActiveBreaches.Length == 0 && cg.ActiveBreaches.Length == 0, "the gold breach goes as its room opens, on both screens, and no other opens that wave");
+        // Breach rooms (Docs/BreachRooms.md): on a breach wave with no event the breach opens onto a free one-cell Stash worth vectors; not a gift, so the rotation stays.
+        typeof(Game).GetField("expandSeed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, Enumerable.Range(1, 100000).First(sd => !BreachEvent.IsEventWave(sd, 19)));
+        int rooms1 = g.Expanded.Count;
+        g.Wave = cg.Wave = 19;
+        before = g.ActiveBreaches.Select(b => b.Pos).ToList();
+        g.BreachAge = cg.BreachAge = 2f;
+        Run(s, dt, 3f, () => cg.Expanded.Count > rooms1);
         var after = g.ActiveBreaches.Select(b => b.Pos).ToList();
-        Check(after.All(p => before.Any(q => q.DistanceTo(p) < 1f)) &&  cg.ActiveBreaches.Select(b => b.Pos).SequenceEqual(after), "the wave's other breaches stay where they were, the same on both screens");
-        // Breach rooms (Docs/BreachRooms.md): at the same 20 s every breach left opens onto a free one-cell Stash worth vectors; not a gift, so the rotation stays.
+        Check(before.Count == 1 && after.SequenceEqual(before) && cg.ActiveBreaches.Select(b => b.Pos).SequenceEqual(after), "the next breach wave has one breach, and it stays where it was as its Stash opens, the same on both screens");
         var stashes = g.Expanded.Where(r => r.Surprise == stashKind).ToList();
-        int left = before.Count;
-        Check(stashes.Count > 0 && stashes.Count == left - 1 && stashes.All(r => r.Price == 0 && r.W == Expansion.GridCell && r.H == Expansion.GridCell), "the breaches open onto free one-cell Stashes right away (" + stashes.Count + " of " + left + ")");
+        Check(!g.EventMark.HasValue && stashes.Count == 1 && stashes.All(r => r.Price == 0 && r.W == Expansion.GridCell && r.H == Expansion.GridCell), "it opens onto a free one-cell Stash right away (" + stashes.Count + ")");
         var sw = g.CurrentWorld; float worstDoor = 0f;
         foreach (var b in g.ActiveBreaches)
         {
@@ -164,7 +171,7 @@ static partial class Program
         Check(g.Expanded.Count == count && g.Expanded.Where(r => r.Surprise == stashKind && !r.Claimed).Count() == stashes.Count - 1, "only that Stash's cache is taken");
         // Step 4: a Stash does not close its breach; each breach lets its share in, then stops (the rest come the usual way).
         var nb = g.ActiveBreaches.Length;
-        Check(nb == before.Count - 1, "the breaches with a Stash behind them stay open (" + nb + " of " + before.Count + ")");
+        Check(nb == 1, "the breach with a Stash behind it stays open (" + nb + ")");
         var bfl = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         typeof(Game).GetField("breachTotal", bfl).SetValue(g, 6);
         typeof(Game).GetField("breachUsed", bfl).SetValue(g, new int[nb]);

@@ -471,7 +471,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   frame 200 times (OnPostRender, OnGUI's Repaint, the lobby's loadout preview) with the stubs recording nothing (`GUI.Quiet`)
   and prints each part's ms and garbage a frame. Text drawn every frame: numbers through `NumText.Of`, keys made once.
 - **Sim cost on a big map (lag):** `run.sh 1 1 breachcrowd [secs] [wave]` (`Tests/BreachCrowd.cs`) plays a Warden breach wave
-  with timed spawning on a six-breach map, bots fighting: alive enemies by type and host ms a frame. Enemy steering
+  with timed spawning on a grown map (one breach), bots fighting: alive enemies by type and host ms a frame. Enemy steering
   (`SteerDir`, `GoalCosts` in `LayoutRules.cs`) was the cost there; `SolidGrid.cs` keeps its line tests to nearby walls.
   A map change's corner graph (`GraphFor`, ~1M corner pairs on a grown map) was a 100-250 ms freeze: now a plan with the same
   corners and walls reuses the last graph (`graphMemo`), a gate plan derives from its base (`AddedWalls`), and a new big map
