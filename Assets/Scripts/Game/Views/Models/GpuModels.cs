@@ -43,6 +43,8 @@ namespace Arena
         internal static bool gmPixelLight;  // lit at each pixel; false: at each corner, as the kit does
 
         const int GmTexels = 5;    // a group's (three rows of its place, its bend, its colours and bias) and a colour's
+        const int GmInkMost = 45000;  // indices: a mesh with more (a boss's) has its edge drawn by a call of its own, not with it: twice the corners would take too long to put together mid-fight
+        const float GmInk = 16f;      // in a corner's edge.w: it's the edge's copy of that corner (Figures.shader)
         const int GmHeavy = 400;   // corners built here for a figure (no Blender model; cloth is the card's): over this it is built again only every few frames (MsAgain), as without the card
 
         bool gmPose;  // this frame's models are posed on the card (PvBegin)
@@ -93,6 +95,7 @@ namespace Arena
             public BmPart[] Parts;  // (a rig: none)
             public int Solid, See, Seen;  // its corners in the two submeshes; the frame it was last drawn
             public bool SeeEdge;            // some of its see-through faces have an edge
+            public bool Inked;              // its edge is in it (GmSub)
             public float Reach;             // (a rig: how far its corners are from its origin at rest)
         }
 
@@ -103,6 +106,7 @@ namespace Arena
             public Color32[] C;
             public Vector4[] On, Edge;
             public int[] Solid, See;
+            public int[] Ink, SolidInk, SeeInk;  // the corners of faces with an edge, and those faces, by their places in Ink
             public bool SeeEdge;
             public float Reach;  // how far its corners are from its origin, at most
             public float Wide, Ahead, Behind;  // and from its x axis; along that, each way
@@ -467,7 +471,26 @@ namespace Arena
                 s.Reach = Mathf.Max(s.Reach, p.V[c].magnitude);
                 s.Wide = Mathf.Max(s.Wide, Mathf.Sqrt(p.V[c].y * p.V[c].y + p.V[c].z * p.V[c].z)); s.Ahead = Mathf.Max(s.Ahead, p.V[c].x); s.Behind = Mathf.Max(s.Behind, -p.V[c].x);
             }
+            s.Ink = GmInkOf(s.Edge, s.Solid, s.See, out s.SolidInk, out s.SeeInk);
             return p.Shape = s;
+        }
+
+        /// The corners with an edge, and the faces of `solid` and `see` between them (a face has an edge at all its corners or at none).
+        static int[] GmInkOf(Vector4[] edge, int[] solid, int[] see, out int[] solidInk, out int[] seeInk)
+        {
+            var at = new int[edge.Length];
+            var ink = new List<int>(edge.Length);
+            for (int i = 0; i < edge.Length; i++)
+                if (edge[i].x != 0f || edge[i].y != 0f || edge[i].z != 0f)
+                {
+                    at[i] = ink.Count;
+                    ink.Add(i);
+                }
+                else
+                    at[i] = -1;
+            solidInk = System.Array.ConvertAll(System.Array.FindAll(solid, i => at[i] >= 0), i => at[i]);
+            seeInk = System.Array.ConvertAll(System.Array.FindAll(see, i => at[i] >= 0), i => at[i]);
+            return ink.ToArray();
         }
 
         static byte GmByte(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);
@@ -510,26 +533,31 @@ namespace Arena
 
         GmMesh GmJoined()
         {
-            int n = 0, solid = 0, see = 0;
+            int n = 0, solid = 0, see = 0, ink = 0, solidInk = 0, seeInk = 0;
             bool seeEdge = false;
             foreach (var p in gmParts)
             {
                 var s = GmShapeOf(p);
                 n += s.V.Length; solid += s.Solid.Length; see += s.See.Length;
+                ink += s.Ink.Length; solidInk += s.SolidInk.Length; seeInk += s.SeeInk.Length;
                 seeEdge |= s.SeeEdge;
             }
-            if (gmJoinP.Length < n)
+            bool inked = solid + see <= GmInkMost;
+            if (!inked)
+                ink = solidInk = seeInk = 0;
+            int all = n + ink, faces = solid + see + solidInk + seeInk;
+            if (gmJoinP.Length < all)
             {
-                int room = Mathf.NextPowerOfTwo(n);
+                int room = Mathf.NextPowerOfTwo(all);
                 gmJoinP = new Vector3[room]; gmJoinN = new Vector3[room]; gmJoinC = new Color32[room]; gmJoinOn = new Vector4[room]; gmJoinE = new Vector4[room];
             }
-            if (gmJoinIx.Length < solid + see)
-                gmJoinIx = new int[Mathf.NextPowerOfTwo(solid + see)];
+            if (gmJoinIx.Length < faces)
+                gmJoinIx = new int[Mathf.NextPowerOfTwo(faces)];
             Vector3[] v = gmJoinP, way = gmJoinN;
             var c = gmJoinC;
             Vector4[] on = gmJoinOn, edge = gmJoinE;
             var ix = gmJoinIx;
-            int at = 0, a = 0, b = solid;
+            int at = 0, to = n, a = solidInk, b = 0, d = solid + solidInk, e = d + see;  // (the faces' order: GmIndices)
             for (int g = 0; g < gmParts.Count; g++)
             {
                 var s = GmShapeOf(gmParts[g]);
@@ -537,27 +565,50 @@ namespace Arena
                 for (int i = 0; i < s.V.Length; i++)
                     on[at + i].x = g;
                 foreach (int i in s.Solid) ix[a++] = at + i;
-                foreach (int i in s.See) ix[b++] = at + i;
+                foreach (int i in s.See) ix[d++] = at + i;
+                if (inked)
+                {
+                    foreach (int i in s.SolidInk) ix[b++] = to + i;
+                    foreach (int i in s.SeeInk) ix[e++] = to + i;
+                    foreach (int i in s.Ink)
+                    {
+                        v[to] = v[at + i]; way[to] = way[at + i]; c[to] = c[at + i]; on[to] = on[at + i]; edge[to] = edge[at + i];
+                        edge[to++].w = GmInk;
+                    }
+                }
                 at += s.V.Length;
             }
             var mesh = GmNewMesh();
-            mesh.SetVertices(v, 0, n); mesh.SetNormals(way, 0, n); mesh.SetColors(c, 0, n); mesh.SetUVs(0, on, 0, n); mesh.SetUVs(1, edge, 0, n);
-            GmIndices(mesh, ix, solid, see, n);
+            mesh.SetVertices(v, 0, all); mesh.SetNormals(way, 0, all); mesh.SetColors(c, 0, all); mesh.SetUVs(0, on, 0, all); mesh.SetUVs(1, edge, 0, all);
+            GmIndices(mesh, ix, solid, see, all, solidInk, seeInk, true);
             mesh.UploadMeshData(true);  // (it stays as it is: no copy kept here)
-            return new GmMesh { Mesh = mesh, Parts = gmParts.ToArray(), Solid = solid, See = see, SeeEdge = seeEdge };
+            return new GmMesh { Mesh = mesh, Parts = gmParts.ToArray(), Solid = solid, See = see, SeeEdge = seeEdge, Inked = inked };
         }
 
         static Mesh GmNewMesh() => new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
 
-        static void GmIndices(Mesh mesh, int[] ix, int solid, int see, int corners)
+        /// The faces in `ix`: the solid ones, the see-through ones and their edge's; the solid ones' edge's before them all (`first`), or between the two.
+        /// Submeshes: GmSub; the last three only with `first`.
+        static void GmIndices(Mesh mesh, int[] ix, int solid, int see, int corners, int solidInk = 0, int seeInk = 0, bool first = false)
         {
             const MeshUpdateFlags plain = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
-            mesh.SetIndexBufferParams(solid + see, IndexFormat.UInt32);
-            mesh.SetIndexBufferData(ix, 0, 0, solid + see, plain);
-            mesh.subMeshCount = 2;
-            mesh.SetSubMesh(0, new SubMeshDescriptor(0, solid) { vertexCount = corners }, plain);
-            mesh.SetSubMesh(1, new SubMeshDescriptor(solid, see) { vertexCount = corners }, plain);
+            int all = solid + solidInk + see + seeInk, at = first ? solidInk : 0;
+            mesh.SetIndexBufferParams(all, IndexFormat.UInt32);
+            mesh.SetIndexBufferData(ix, 0, 0, all, plain);
+            mesh.subMeshCount = first ? 7 : 4;
+            mesh.SetSubMesh(GmSub.Solid, new SubMeshDescriptor(at, solid) { vertexCount = corners }, plain);
+            mesh.SetSubMesh(GmSub.See, new SubMeshDescriptor(solid + solidInk, see) { vertexCount = corners }, plain);
+            mesh.SetSubMesh(GmSub.SolidEdged, new SubMeshDescriptor(0, solid + solidInk) { vertexCount = corners }, plain);
+            mesh.SetSubMesh(GmSub.SeeEdged, new SubMeshDescriptor(solid + solidInk, see + seeInk) { vertexCount = corners }, plain);
+            if (!first)
+                return;
+            mesh.SetSubMesh(GmSub.Both, new SubMeshDescriptor(at, solid + see) { vertexCount = corners }, plain);
+            mesh.SetSubMesh(GmSub.BothEdged, new SubMeshDescriptor(at, solid + see + seeInk) { vertexCount = corners }, plain);
+            mesh.SetSubMesh(GmSub.SolidEdge, new SubMeshDescriptor(0, solidInk) { vertexCount = corners }, plain);
         }
+
+        /// A mesh's submeshes: its solid faces, its see-through ones, each with their edge; both kinds, those with the see-through ones' edge, and the solid ones' edge.
+        static class GmSub { internal const int Solid = 0, See = 1, SolidEdged = 2, SeeEdged = 3, Both = 4, BothEdged = 5, SolidEdge = 6; }
 
         // --- Rigs -------------------------------------------------------------------------------------------------------------
 
@@ -610,23 +661,30 @@ namespace Arena
                 }
                 ix[i] = c;
             }
-            int n = from.Count;
+            int n = from.Count, all = n * 2, faces = ix.Length;  // (every corner has an edge: each comes again for it)
             float reach = 0f;
-            var v = new Vector3[n]; var way = new Vector3[n]; var col = new Color[n]; var on = new Vector4[n]; var edge = new Vector4[n];
+            var v = new Vector3[all]; var way = new Vector3[all]; var col = new Color[all]; var on = new Vector4[all]; var edge = new Vector4[all];
             for (int i = 0; i < n; i++)
             {
                 var c = l.Corners[from[i]]; var o = l.Out[from[i]];
                 reach = Mathf.Max(reach, c.P.magnitude);
-                v[i] = c.P; way[i] = c.N;
-                col[i] = new Color(c.Shade, c.Shade, c.Shade, 1f);
-                on[i] = new Vector4(c.A, c.B, c.W, mat[i]);
-                edge[i] = o.sqrMagnitude > 0.01f ? new Vector4(o.x, o.y, o.z, 1f) : new Vector4(c.N.x, c.N.y, c.N.z, 1f);
+                v[i] = v[n + i] = c.P; way[i] = way[n + i] = c.N;
+                col[i] = col[n + i] = new Color(c.Shade, c.Shade, c.Shade, 1f);
+                on[i] = on[n + i] = new Vector4(c.A, c.B, c.W, mat[i]);
+                edge[i] = edge[n + i] = o.sqrMagnitude > 0.01f ? new Vector4(o.x, o.y, o.z, 1f) : new Vector4(c.N.x, c.N.y, c.N.z, 1f);
+                edge[n + i].w = GmInk;
+            }
+            System.Array.Resize(ref ix, faces * 2);
+            for (int i = 0; i < faces; i++)
+            {
+                ix[faces + i] = ix[i];
+                ix[i] += n;
             }
             var mesh = GmNewMesh();
-            mesh.SetVertices(v, 0, n); mesh.SetNormals(way, 0, n); mesh.SetColors(col, 0, n); mesh.SetUVs(0, on, 0, n); mesh.SetUVs(1, edge, 0, n);
-            GmIndices(mesh, ix, ix.Length, 0, n);
+            mesh.SetVertices(v, 0, all); mesh.SetNormals(way, 0, all); mesh.SetColors(col, 0, all); mesh.SetUVs(0, on, 0, all); mesh.SetUVs(1, edge, 0, all);
+            GmIndices(mesh, ix, faces, 0, all, faces, 0, true);
             mesh.UploadMeshData(true);
-            return gmRigs[l] = new GmMesh { Mesh = mesh, Solid = ix.Length, Reach = reach };
+            return gmRigs[l] = new GmMesh { Mesh = mesh, Solid = faces, Reach = reach, Inked = true };
         }
 
         // --- The figure ---------------------------------------------------------------------------------------------------------
@@ -669,24 +727,54 @@ namespace Arena
                 r2 = d2 > r2 ? d2 : r2;
             }
             k.Reach = Mathf.Sqrt(r2) + 13f * mU;  // (and the most a face's bias brings it nearer)
-            k.Solid = gmIxN; k.See = 0;
+            k.Solid = gmIxN; k.See = 0; k.Inked = false;
             if (gmV > 0)
             {
                 gmSees.Sort(gmFarFirst);
-                if (gmIx.Length < gmIxN + gmSeeN)
-                    System.Array.Resize(ref gmIx, (gmIxN + gmSeeN) * 2);
+                int ink = k.OwnEdge && !k.Heavy ? GmOwnInk() : 0;  // (more corners than that: cheaper drawn twice than sent twice)
+                k.Inked = ink > 0;
+                if (gmIx.Length < gmIxN + ink + gmSeeN)
+                    System.Array.Resize(ref gmIx, (gmIxN + ink + gmSeeN) * 2);
                 foreach (var s in gmSees)
                 {
-                    System.Array.Copy(gmSeeIx, s.From, gmIx, k.Solid + k.See, s.Count);
+                    System.Array.Copy(gmSeeIx, s.From, gmIx, k.Solid + ink + k.See, s.Count);
                     k.See += s.Count;
                 }
                 if (k.Card == null)
                     k.Card = Gl.NewMesh();
                 k.Card.Clear();
                 k.Card.SetVertices(gmP, 0, gmV); k.Card.SetNormals(gmN, 0, gmV); k.Card.SetColors(gmC, 0, gmV); k.Card.SetUVs(0, gmA, 0, gmV); k.Card.SetUVs(1, gmE, 0, gmV);
-                GmIndices(k.Card, gmIx, k.Solid, k.See, gmV);
+                GmIndices(k.Card, gmIx, k.Solid, k.See, gmV, ink);
             }
             gmOn = false;
+        }
+
+        int[] gmInkAt = new int[GmHeavy * 2];
+
+        /// The edge's copies of the solid corners made here after them all, its faces after theirs: how many of those corners' places it adds to gmIx.
+        int GmOwnInk()
+        {
+            int n = gmV, more = 0;
+            GmRoom(n, gmIxN);
+            if (gmInkAt.Length < n)
+                gmInkAt = new int[n * 2];
+            System.Array.Clear(gmInkAt, 0, n);
+            for (int i = 0; i < gmIxN; i++)
+            {
+                int c = gmIx[i];
+                Vector4 e = gmE[c];
+                if (e.x == 0f && e.y == 0f && e.z == 0f)
+                    continue;  // (so for all three of its face's corners)
+                if (gmInkAt[c] == 0)
+                {
+                    gmInkAt[c] = gmV;
+                    gmP[gmV] = gmP[c]; gmN[gmV] = gmN[c]; gmC[gmV] = gmC[c]; gmA[gmV] = gmA[c];
+                    e.w = GmInk;
+                    gmE[gmV++] = e;
+                }
+                gmIx[gmIxN + more++] = gmInkAt[c];
+            }
+            return more;
         }
 
         /// Room for `need` more in gmFrame, and where.
@@ -803,8 +891,17 @@ namespace Arena
             var f = pvFigs[p.Fig - 1];
             var m = GmPlace(p, slices, false);
             PvUse(gmMat, 0, p.Look, p.Tint);
-            GmPass(f.Kept, f.Head, ref m, 0f);
-            GmPass(f.Kept, f.Head, ref m, 1f);  // (after it: only where nothing of it is)
+            m.m03 = 0f;
+            foreach (var d in f.Kept.Draws)
+                if (d.Mesh.Inked && d.Mesh.Solid > 0)
+                {
+                    m.m11 = f.Head + GmHead + d.At;
+                    Graphics.DrawMeshNow(d.Mesh.Mesh, m, GmSub.SolidEdged);  // (its edge with it, at the back of its slice: all else of the figure covers it)
+                }
+            if (f.Kept.Inked && f.Kept.Solid > 0)
+                Graphics.DrawMeshNow(f.Kept.Card, m, GmSub.SolidEdged);
+            GmPass(f.Kept, f.Head, ref m, 0f, true);
+            GmPass(f.Kept, f.Head, ref m, 1f, true);  // (after it: only where nothing of it is)
         }
 
         /// A figure's see-through parts; if it's faint all of it, its shape first.
@@ -827,24 +924,53 @@ namespace Arena
             if (!k.SeeEdge)
                 return;
             PvUse(gmMat, 0, p.Look, p.Tint);
+            if (GmOneSee(k, out var one))
+            {
+                m.m03 = 4f;
+                m.m11 = f.Head + GmHead + one.At;
+                Graphics.DrawMeshNow(one.Mesh.Mesh, m, k.Faded ? GmSub.BothEdged : GmSub.SeeEdged);
+                if (k.Faded)
+                    Graphics.DrawMeshNow(one.Mesh.Mesh, m, GmSub.SolidEdge);
+                return;
+            }
             GmPass(k, f.Head, ref m, 4f);
             GmPass(k, f.Head, ref m, 5f);
         }
 
-        void GmPass(MsKept k, int head, ref Matrix4x4 m, float mode)
+        /// Whether all that's see-through of a figure is in one mesh that has its edge in it: then the shape and the edge go together. (Over two, the first one's
+        /// edge would be drawn before the second's shape could hide it.)
+        static bool GmOneSee(MsKept k, out GmDraw one)
+        {
+            one = default(GmDraw);
+            if (k.See > 0)
+                return false;
+            foreach (var d in k.Draws)
+                if (k.Faded || d.Mesh.See > 0)
+                {
+                    if (one.Mesh != null)
+                        return false;
+                    one = d;
+                }
+            return one.Mesh != null && one.Mesh.Inked;
+        }
+
+        /// `rest`: but for the meshes with their edge in them, which are drawn already.
+        void GmPass(MsKept k, int head, ref Matrix4x4 m, float mode, bool rest = false)
         {
             m.m03 = mode;
             bool see = mode >= 3f, solid = !see || k.Faded;  // (a group fading by itself is see-through with all its corners)
             foreach (var d in k.Draws)
             {
+                if (rest && d.Mesh.Inked)
+                    continue;
                 m.m11 = head + GmHead + d.At;
-                if (solid && d.Mesh.Solid > 0) Graphics.DrawMeshNow(d.Mesh.Mesh, m, 0);
-                if (see && d.Mesh.See > 0) Graphics.DrawMeshNow(d.Mesh.Mesh, m, 1);
+                bool a = solid && d.Mesh.Solid > 0, b = see && d.Mesh.See > 0;
+                if (a || b) Graphics.DrawMeshNow(d.Mesh.Mesh, m, a && b ? GmSub.Both : a ? GmSub.Solid : GmSub.See);
             }
             if ((mode == 1f || mode == 5f) && !k.OwnEdge)
                 return;  // (a glow or two: nothing of them in that pass)
-            if (!see && k.Solid > 0) Graphics.DrawMeshNow(k.Card, m, 0);
-            if (see && k.See > 0) Graphics.DrawMeshNow(k.Card, m, 1);
+            if (!see && k.Solid > 0 && !(rest && k.Inked)) Graphics.DrawMeshNow(k.Card, m, GmSub.Solid);
+            if (see && k.See > 0) Graphics.DrawMeshNow(k.Card, m, GmSub.See);
         }
     }
 }
