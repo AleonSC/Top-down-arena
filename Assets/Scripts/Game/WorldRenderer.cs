@@ -295,6 +295,7 @@ namespace Arena
             MdcThings();        // the Healer Soldier's pills and injectors in the air (Views/Models/HealerSoldierMoves.cs)
             CfThings();         // the cards' taser, sting, maw and honey crown (Views/Models/CardBossMoves.cs)
             BglThings();       // the fist a Blood Golem threw (Views/Models/BloodGolemMoves.cs)
+            OhSolids();         // the Vein Tithe's heart and its barbed arteries (Views/Models/OpenHeartMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -381,6 +382,7 @@ namespace Arena
             ZpFloor();               // Living Bolt's light, burns and the slam's ring (Views/Models/BallLightning.cs)
             TnFloor();               // what the Treant Rod's roots turn up (Views/Models/TreantRodMoves.cs)
             BglFloor();              // the Blood Golem's pool, its wave's and the flood it ends as (Views/Models/BloodGolemMoves.cs)
+            BshFloor();              // the Blood Shell's wet ring and arteries (BloodShellFxLook.cs)
             VbFloor();               // the Blood Blast's pools, grooves and the ripples it sends out (BloodBlastFxLook.cs)
             TtFloor();               // the Lotus's pond, the Silk Whirl, where the great crane went (TwinTessenFxLook.cs)
             BoFloor();               // the Whirlpool, the floor the Bo Staff breaks (BoStaffFxLook.cs)
@@ -390,6 +392,7 @@ namespace Arena
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawEmbolusFloor();      // the Embolus Spears' pools, the rain's marks, the Great one's trench (EmbolusLook.cs)
             DrawStormSlamFloor();    // the Storm Hammer's craters (StormFxLook.cs)
+            OhFloor();               // the blood a Vein Tithe spills (Views/Models/OpenHeartMoves.cs)
             BlFloor();               // the floor the Blood Lash splits, and its pools (BloodLashFxLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
@@ -819,7 +822,7 @@ namespace Arena
             EfZone(p.Disp);
             DrawGustBoost(p, t);  // a Gust Gate boost: speed lines and a swirl (GustGateLook.cs)
             EfEnd();
-            if (p.ShellOn)  // Blood Shell: the bubble (BloodShellLook.cs)
+            if (p.ShellOn && !BshShown(p))  // Blood Shell: the bubble (BloodShellLook.cs; in the 3D view: BloodShellFxLook.cs)
                 DrawBloodShell(p, t);
             if (p.ShieldHp > 0f && p.Kit == Kit.Hemomancer)  // Blood Gift alone: plates of blood (HemomancerLook.cs)
             {
@@ -895,7 +898,7 @@ namespace Arena
                 DrawBsFists(p, t);
                 EfEnd();
             }
-            if (p.TitheClock > 0f)  // Vein Tithe: heart, arteries, cuffs (VeinTitheLook.cs)
+            if (p.TitheClock > 0f && !MsThings)  // Vein Tithe from above: heart, arteries, cuffs (VeinTitheLook.cs; in the 3D view: OpenHeartMoves.cs)
             {
                 EfZone(p.Disp);
                 DrawTithe(p, t);

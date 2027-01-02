@@ -7,6 +7,8 @@ A kit is one picture with every piece on it, baked flat in Blender from the mock
 floor, wall tops, crates, what hangs on the walls. The game lays the pieces by rule along whatever walls a map has
 (`Assets/Scripts/Game/Views/Arena/`), so a room drawn in the Cell Editor gets the look with nothing to set up.
 
+Every kit is also saved as `Tools/Blender/Arenas/<Name>.blend`, its pieces modelled and set out in rows, to open in Blender (Docs/BlenderModels.md "The .blend files"): commit it with the kit.
+
 ```bash
 Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 5 minutes; or cellblock, cathedral, opera, sunmoon, basalt, graveyard, stormcoast (8 minutes), throat (18 minutes); horizon, 20 seconds
 cd Tools/Blender/ArenaKit; V=../.venv/bin/python

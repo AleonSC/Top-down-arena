@@ -26,12 +26,29 @@ namespace Arena
         /// Null when the file isn't there (the boss is posed in code instead).
         public static BossClips Get(string name)
         {
-            if (!files.TryGetValue(name, out var c))
+            if (files.TryGetValue(name, out var c))
+                return c;
+            if (coming.TryGetValue(name, out var read))
             {
-                var file = Resources.Load<TextAsset>("Models/" + name);
-                files[name] = c = file == null ? null : new BossClips(file.bytes);
+                coming.Remove(name);
+                return files[name] = read.Result;
             }
-            return c;
+            var file = Resources.Load<TextAsset>("Models/" + name);
+            return files[name] = file == null ? null : new BossClips(file.bytes);
+        }
+
+        static readonly Dictionary<string, System.Threading.Tasks.Task<BossClips>> coming = new Dictionary<string, System.Threading.Tasks.Task<BossClips>>();
+
+        /// Reads that file on another thread, ahead of the boss's first drawing (FoeReady.cs).
+        public static void Ready(string name)
+        {
+            if (files.ContainsKey(name) || coming.ContainsKey(name))
+                return;
+            var file = Resources.Load<TextAsset>("Models/" + name);
+            if (file == null)
+                return;
+            byte[] bytes = file.bytes;
+            coming[name] = System.Threading.Tasks.Task.Run(() => new BossClips(bytes));
         }
 
         public Clip this[string name] => clips[name];
@@ -62,8 +79,9 @@ namespace Arena
         static float[] Read(System.IO.BinaryReader r, int n)
         {
             var v = new float[n];
+            byte[] b = r.ReadBytes(n * 2);
             for (int i = 0; i < n; i++)
-                v[i] = r.ReadInt16() / 256f;
+                v[i] = (short)(b[i * 2] | b[i * 2 + 1] << 8) / 256f;
             return v;
         }
 

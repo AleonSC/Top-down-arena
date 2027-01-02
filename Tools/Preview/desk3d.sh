@@ -1,6 +1,6 @@
 #!/bin/bash
 # The whole of Who's playing? on the 3D desk to a PNG: the scene the game builds, drawn with its own shaders (desk3d.js), and the menu over it.
-# Usage: [DESKHUE=.93 DESKMOUSE=.8,.4 DESKCLICK=1 DESKKEY=ENTER DESKPLAIN=1 DESKAGE=.4 WIDTH=1920 NOUI=1] desk3d.sh <out-name> [open | hue | load,<s> | eject,<s>]
+# Usage: [DESKHUE=.93 DESKMOUSE=.8,.4 DESKCLICK=1 DESKKEY=ENTER DESKPLAIN=1 DESKAGE=.4 DESKDISKS=1 WIDTH=1920 NOUI=1] desk3d.sh <out-name> [open | hue | load,<s> | eject,<s>]
 # (the settings: ShotDesk.cs.) Needs what shot.sh does, glslang-tools and spirv-cross (apt), Playwright's Chromium. Output: Tools/Preview/out/<out-name>.png
 set -e
 cd "$(dirname "$0")"

@@ -1,20 +1,22 @@
 # Blood Shell rework
 
-**Status: waiting for the owner's pick.** Two looks mocked up; nothing is in the game yet.
+**Status: built** (Jan 2, 2027): Maelstrom, the owner's pick of two (the other, Carapace, was plates of clotted blood). Its mockups are deleted
+(`git show c23d567:Tools/Preview/ShotShellMock.cs`). Rules and numbers are as they were.
 
-The Tank Hemomancer's Blood Shell (1st ability, 9 s) keeps its one job and its numbers in both: a 96 px shell you raise and drop with a press,
-it stops every shot and keeps enemies out, each stopped shot costs you 4% of your max health and heals each ally inside 4, it drains 1% a second,
-and it bursts at a third of your health, throwing enemies near it 150 px.
+The Tank Hemomancer's Blood Shell (1st ability, 9 s): a 96 px shell you raise and drop with a press. It stops every shot and keeps enemies out; each
+stopped shot costs you 4% of your max health and heals each ally inside 4; it drains 1% a second; it bursts at a third of your health, throwing enemies
+near it 150 px.
 
-What's wrong with today's: a thin pink ring and a faint dome, the same from the first shot to the last but for its pulse, and a burst of a few drops.
+| Moment | What you see (3D view) |
+|---|---|
+| Going up | he spins and whips the blood off the floor into a whirling wall (0.44 s; the ring on the floor shows its real size at once), then keeps it turning with his left hand overhead, his weapon free in the other |
+| A shot stopped | the wall dents and swallows it; it goes dark and round with the current. The artery under it throbs, and blood flies to each ally inside |
+| Health running out | the wall runs thin, low and tight; a thin ring round its foot counts what is left to spend |
+| The burst | it rolls out as a wave, with a crown of blood, drops and the floor's ripple |
+| Let go | it sinks and runs back into him |
 
-| Option | Going up | A shot stopped | Nearly out of health | The burst |
-|---|---|---|---|---|
-| `carapace` Carapace | both fists into the floor; blood rises round you and clots into three rows of plates, closing like a bud | the plate flashes, gives, chips and stays cracked | cracks glow through every plate | the plates fly out, spinning |
-| `maelstrom` Maelstrom | you spin and whip the blood off the floor into a whirling wall, and keep it turning with one hand overhead | the wall swallows the shot and carries it round with the current | the wall runs thin and low | you pull it tight and let go: it rolls out as a wave |
+The side toward the camera is more see-through, so an ally behind it shows. Reduced effects: a coarser wall, no froth, fewer drops, no shake.
+Visual effects off: the plain red ring (`BloodShellLook.cs`).
 
-In both, arteries on the floor run from your feet to the wall, blood flies from you to the ally it heals, and the side nearest the camera stays low (Carapace) or see-through (Maelstrom). Carapace still covers part of an ally who stands close to the near wall: to fix if it is picked.
-
-See them: `Tools/Preview/shellmock.sh 2 carapace maelstrom today` (`Tools/Preview/ShotShellMock.cs`; preview only). `today` is the game's own look on the same stage.
-
-Pick page: https://claude.ai/artifact/Di7wnKdvHpaAVZ3UNDWFRM
+Code: `Game/BloodShellFxLook.cs` (the look), `HemoClips.cs` (`HmMove.Shell`, `ShellBurst`, `ShellDrop`, `HmHold.Shell`), `HemomancerAbilitySoundBank.cs`
+(all five sounds; `BloodShellWhirl` is its rush while it stands). See it: `Tools/Preview/shellclip.sh 2`.

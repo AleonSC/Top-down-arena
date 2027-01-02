@@ -18,7 +18,7 @@ for o in list(bpy.data.objects):
     if o.name.startswith(('Rack disk', 'Phone screen')):  # the game's own, live
         bpy.data.objects.remove(o)
 n = lambda o, *a: o.name.startswith(a)
-for name, s_ in (('read', .06), ('ready', .06), ('runder', .35)):  # the drive's two lights are off (the game lights them); the rack's tray, seen without its disks
+for name, s_ in (('read', .06), ('ready', .06)):  # the drive's two lights are off (the game lights them)
     for m in bpy.data.materials:
         if m.name == name:
             q = next(x for x in m.node_tree.nodes if x.type == 'EMISSION').inputs[1]
@@ -39,7 +39,7 @@ for o in bpy.data.objects:
     elif g == 'mouse':
         k = 'kb'
     elif g == 'extras':
-        k = 'panes' if n(o, 'Rack side', 'Rack back') else 'front' if n(o, 'Rack front') else '' if n(o, 'Bar sleeve') else 'things'
+        k = '' if n(o, 'Bar sleeve') else 'things'
     if n(o, 'Beam'):
         k = 'air'
     if n(o, 'Ray'):
@@ -77,9 +77,7 @@ LAYERS = {
     'things': (['things', 'air', 'ray'], [], span(OF['things'], .012), 2700, 1.),
     'kb': (['kb', 'air', 'ray'], [], span(OF['kb'], .012), 3000, 1.),
     'keys': (['keys', 'air', 'ray'], [], span(OF['keys'], .012), 3200, 1.),
-    'glass': (['glass'], [], span(OF['glass'], .004), 1400, 1.),
-    'panes': (['panes'], [], span(OF['panes'], .008), 2400, 1.),
-    'front': (['front'], [], span(OF['front'], .008), 2400, 1.),
+    'glass': (['glass', 'air'], [], span(OF['glass'], .004), 1400, 1.),
 }
 F0 = cam.data.lens / cam.data.dof.aperture_fstop
 S.render.film_transparent = True
@@ -98,10 +96,15 @@ for name, (seen, gone, w_, dots, spp) in LAYERS.items():
         if o.type not in ('LIGHT', 'CAMERA'):
             o.visible_camera = o['layer'] in seen
             o.visible_transmission = o['layer'] != ''  # (nor through the servers' glass doors)
-    if name == 'glass':  # its reflections alone
+    if name == 'glass':  # its reflections, and the lamp's beam coming down in front of it
         for m in OF['glass'][0].data.materials:
             q = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Emission Strength']
             keep, q.default_value = q.default_value, 0.
+        for m in bpy.data.materials:  # (the beam thinner there: the screen stays dark enough to read)
+            if m.name.startswith('beam'):
+                for x in m.node_tree.nodes:
+                    if x.type == 'EMISSION':
+                        x.inputs[0].default_value = [v * .22 for v in x.inputs[0].default_value[:3]] + [1]
     d = cam.data
     d.angle = 2 * math.atan((w_[3] - w_[2]) / 2)
     d.shift_x, d.shift_y = (w_[0] + w_[1]) / 2 / (w_[3] - w_[2]), (w_[2] + w_[3]) / 2 / (w_[3] - w_[2])
@@ -111,7 +114,7 @@ for name, (seen, gone, w_, dots, spp) in LAYERS.items():
     c.samples = int(SPP * spp)
     r.filepath = os.path.join(WORK, '%s_%s.exr' % (name, PART))
     bpy.ops.render.render(write_still=True)
-    if name == 'glass':
+    if name == 'glass':  # (the last one: the beam stays thin)
         q.default_value = keep
     print('baked', name, PART, iw, 'x', ih, round(time.time() - t1), 's', flush=True)
 json.dump(meta, open(os.path.join(WORK, 'layers.json'), 'w'), indent=1)

@@ -377,6 +377,8 @@ namespace Arena
         readonly Dictionary<BmPart, List<DlSpot>> dlSpots = new Dictionary<BmPart, List<DlSpot>>(), dlSpotsGpu = new Dictionary<BmPart, List<DlSpot>>();
         List<DlSpot> dlOf;                // the group being drawn: its corners' spots (made as it's first drawn), the one it's at,
         bool dlNew;
+        int dlNear;                       // the node the last corner was nearest to,
+        float dlSpan;                     // how far a patch of the sheet at rest reaches from its first node, at most,
         int dlNext, dlRow, dlRows, dlCols;  // which of the clip's rows are its own, and its nodes down and across,
         BmBone dlOn;                      // what it hangs on,
         Vector3 dlTrail, dlT, dlB, dlN;   // how it trails, the last corner's frame at rest,
@@ -399,7 +401,12 @@ namespace Arena
             if (dlNew)
             {
                 spots[part] = dlOf = new List<DlSpot>();
+                dlNear = 0;
                 DlSheet(s, rows, false, dlP0, dlU0, dlV0);
+                dlSpan = 0f;
+                for (int i = 0; i < (dlRows - 1) * dlCols; i++)
+                    if (i % dlCols < dlCols - 1)
+                        dlSpan = Mathf.Max(dlSpan, Mathf.Max((dlP0[i + 1] - dlP0[i]).magnitude, Mathf.Max((dlP0[i + dlCols] - dlP0[i]).magnitude, (dlP0[i + dlCols + 1] - dlP0[i]).magnitude)));
             }
             DlSheet(s, rows, true, dlP, dlU, dlV);
             if (dlCloth == null)
@@ -503,14 +510,17 @@ namespace Arena
             var q = new DlSpot { Node = -1, T = Vector3.right, B = Vector3.up, N = Vector3.forward };
             if (w <= 0f && p.x > 1.5f)
                 return q;  // (the clasp's chain, across his chest)
-            float best = float.MaxValue;
+            float best = float.MaxValue, most = (p - dlP0[dlNear]).magnitude + dlSpan;  // (most: a patch starting further off isn't the nearest; to begin with, from the last one's)
+            most *= most;
             for (int r = 0; r < dlRows - 1; r++)
                 for (int c = 0; c < dlCols - 1; c++)
                 {
                     int i = r * dlCols + c;
-                    Vector3 o = dlP0[i], x = dlP0[i + 1] - o, y = dlP0[i + dlCols] - o, d = p - o;
-                    if (d.sqrMagnitude > best + 60f)
+                    Vector3 o = dlP0[i];
+                    float ox = p.x - o.x, oy = p.y - o.y, oz = p.z - o.z;
+                    if (ox * ox + oy * oy + oz * oz > most)
                         continue;
+                    Vector3 x = dlP0[i + 1] - o, y = dlP0[i + dlCols] - o, d = p - o;
                     float xx = Vector3.Dot(x, x), xy = Vector3.Dot(x, y), yy = Vector3.Dot(y, y), dx = Vector3.Dot(d, x), dy = Vector3.Dot(d, y), det = Mathf.Max(1e-6f, xx * yy - xy * xy);
                     float kc = Mathf.Clamp01((dx * yy - dy * xy) / det), kr = Mathf.Clamp01((dy * xx - dx * xy) / det);
                     Vector3 at = o * ((1f - kr) * (1f - kc)) + dlP0[i + 1] * ((1f - kr) * kc) + dlP0[i + dlCols] * (kr * (1f - kc)) + dlP0[i + dlCols + 1] * (kr * kc);
@@ -518,6 +528,9 @@ namespace Arena
                     if (far >= best)
                         continue;
                     best = far;
+                    float reach = Mathf.Sqrt(far) + dlSpan + 0.01f;
+                    most = Mathf.Min(most, reach * reach);
+                    dlNear = i;
                     q.Node = (short)i; q.Kr = kr; q.Kc = kc; q.Off = p - at;
                 }
             DlFrame(dlU0, dlV0, q.Node, (1f - q.Kr) * (1f - q.Kc), (1f - q.Kr) * q.Kc, q.Kr * (1f - q.Kc), q.Kr * q.Kc, out q.T, out q.B, out q.N);
