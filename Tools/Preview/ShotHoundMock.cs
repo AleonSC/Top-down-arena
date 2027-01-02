@@ -176,6 +176,7 @@ namespace Arena
             float u = p.x * p.x * (3f - 2f * p.x), jerk = p.y * Mathf.Sin(t * 39f + e.Id); hhTip = BmBone.Root.Turn(Vector3.zero, -1.47f * u + 0.05f * jerk, 0f, 0.1f * jerk, V3(0f, 0f, 9f * u + 1.2f * Mathf.Abs(jerk))); hhTips = true;
             bool made = draw(e, t); hhTips = false; return made;
         }
+#if HOUNDMOCK // (in the place of the game's own, renamed in houndmock.sh's copies; every other preview tool compiles this file with the game's)
         bool BmGrunt(Enemy e, float t) => HhOver(e, t, BmGrunt0);
         bool BmBrute(Enemy e, float t) => HhOver(e, t, BmBrute0);
         void BmDraw(BmPart part, float sx = 1f, float bias = 0f)
@@ -183,6 +184,7 @@ namespace Arena
             if (!hhTips) { BmDraw0(part, sx, bias); return; }
             Vector3 o = bmO, x = bmX, y = bmY, z = bmZ; bmO = hhTip.At(o); bmX = hhTip.Way(x); bmY = hhTip.Way(y); bmZ = hhTip.Way(z); BmDraw0(part, sx, bias); bmO = o; bmX = x; bmY = y; bmZ = z;
         }
+#endif
 
         // --- The dog -------------------------------------------------------------------------------------------------------------------------
 

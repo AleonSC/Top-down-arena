@@ -12,7 +12,7 @@ if [ "$HHBUILD" != 0 ]; then
   sed '/void CfThings()/{n;s/{/{ HhThings();/}; /void CfBossDraw(bool glow)/{n;s/{/{ HhAir(glow);/}' $M/CardBossMoves.cs > $S/CardBossMoves.cs
   sed 's/if (ArmCheck(name, frame)/if (HoundClip(name, frame) || ArmCheck(name, frame)/' ShotGpu.cs > $S/ShotGpu.cs
   for h in BlenderModel:BmDraw0 BasicBlender:BmGrunt0 BasicBlender:BmBrute0 CardBossMoves:HhThings CardBossMoves:HhAir ShotGpu:HoundClip; do grep -q "${h#*:}" "$S/${h%%:*}.cs" || { echo "the game's code has moved: no place for the hook $h"; exit 1; }; done
-  mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:out/houndmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/BlenderModel.cs$\|/BasicBlender.cs$\|/CardBossMoves.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
+  mcs -langversion:7.2 -d:HOUNDMOCK -nowarn:414,168,1717,169,649,219,618 -out:out/houndmock.exe Stubs.cs $(ls Shot*.cs | grep -v '^ShotGpu.cs$') $R/Core/**/*.cs $(ls $R/Game/**/*.cs | grep -v '/BlenderModel.cs$\|/BasicBlender.cs$\|/CardBossMoves.cs$') $S/*.cs > $S/log 2>&1 || { grep error $S/log | head -30; exit 1; }
 fi
 [ $# -gt 0 ] || exit 0; cd out; names=(); for s in "$@"; do rm -f "hh-$s"-[0-9]*.gpu; names+=("hh-$s"); done
 printf '%s\n' "$@" | xargs -P "${JOBS:-4}" -I{} sh -c 'HOUNDCLIP="{},'"$how"'" mono houndmock.exe "hh-{}" 3 0.5 3 hud > /dev/null 2> "hh-{}.log"'
