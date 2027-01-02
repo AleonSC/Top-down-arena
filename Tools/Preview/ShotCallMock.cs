@@ -18,6 +18,7 @@ static partial class Shot {
     Func<EnemyType, V2, Enemy> put = (type, at) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Pos = e.Disp = at; e.Hp = e.MaxHp = 1e6f; return e; };
     foreach (var f in m.Foes) foes.Add(put(f.Type, home + CallMoves.XY(f.At(0f)))); var far = put(EnemyType.Brute, new V2(1500f, 80f));
     var steps = new List<string>(); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); Input.mousePosition = new Vector3(1275f, 5f, 0f); var shotAt = typeof(Game).GetMethod("SpawnBullet", inst);
+    if (Environment.GetEnvironmentVariable("CWCLOSE") == "1") { var on = m.Base; m.Look = t => on(t) + new Vector3(8f, -16f, 0f); }
     float zoom = num("CWZOOM", m.Zoom * 1.1f), from = num("CWFROM", 0f); int len = Mathf.RoundToInt(Mathf.Min(num("CWTO", 99f), m.RealLen) * 60f); ArenaApp.XwHome = home; ArenaApp.XwNow = m; ArenaApp.XwAct = !today;
     for (int i = -40; i < len; i++) {
       float real = Mathf.Max(0f, i / 60f), t = m.Script(real); const float dt = 1f / 60f; ArenaApp.XwT = t; ArenaApp.XwReal = real; g.State = MatchState.Fighting; me.Hp = me.MaxHp; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); foreach (var o in allies) o.DashT = 0f;
@@ -67,6 +68,12 @@ namespace Arena
         public struct Boom { public float T, R, Hang; public Vector3 At; public Rgba Col; public bool Fire; }
         public sealed class Ally { public Vector3 Stand; public Func<float, Vector3> Way; public float Hp = 0.35f, Aim; public List<Vector2> Heals = new List<Vector2>(); public Vector3 At(float t) => Way != null ? Way(t) : Stand; public float Health(float t) { float h = Hp; foreach (var x in Heals) h += x.y * Mathf.Clamp01((t - x.x) / 0.14f); return Mathf.Clamp01(h); } }
 
+        /// On the move: how much it walks (0 stands as the clip says, 1 steps with Base), where its own gun points (degrees to its right of ahead), what knocks it about, and its own gun's shots.
+        public Func<float, float> March, Aim = t => 0f; public List<Vector3> Jolts = new List<Vector3>(); public List<Volley> Volleys = new List<Volley>();
+        public struct Volley { public float T, Far; public Rgba Col; }
+        /// Knocked back by something on its shoulder: when, how hard, and which way it turns it.
+        public void Jolt(float t, float k, float turn = 1f) { Jolts.Add(new Vector3(t, k, turn)); }
+
         List<Vector2> stops = new List<Vector2>();
         public float Script(float real) { float t = real; foreach (var h in stops) if (t > h.x) t = Mathf.Max(h.x, t - h.y); return t; }
         public float Real(float t) { float r = t; foreach (var h in stops) if (h.x < t) r += h.y; return r; }
@@ -102,6 +109,20 @@ namespace Arena
             for (int k = 0; k < KtN; k++) v[k] = m.Body.At(k, t, 0f);
             float calm = Mathf.Sin(XwReal * 2.4f); v[KtHand + 2] += 0.35f * calm; v[KtLeft + 2] += 0.35f * calm; v[KtCrouch] += 0.35f * calm;
             foreach (var s in m.Kicks) { float a = t - s.T; if (a < 0f || a > 0.34f) continue; float q = a < 0.03f ? a / 0.03f : (1f - (a - 0.03f) / 0.31f) * (1f - (a - 0.03f) / 0.31f); q *= s.K; Vector3 w = KtWay(v[KtBlade], v[KtBlade + 1]); v[KtHand] -= w.x * 6f * q; v[KtHand + 1] -= w.y * 6f * q; v[KtHand + 2] += 1.5f * q; v[KtBlade + 1] += 11f * q; v[KtLean] -= 8f * q; v[KtCrouch] += 2.5f * q; v[KtTwist] += 5f * q; }
+            float aim = m.Aim(t); v[KtBlade] += aim; v[KtTwist] += 0.45f * aim; foreach (var j in m.Jolts) { float a = t - j.x; if (a < 0f || a > 0.36f) continue; float q = j.y * (a < 0.03f ? a / 0.03f : Mathf.Cos((a - 0.03f) * 14f) * (1f - (a - 0.03f) / 0.33f)); v[KtTwist] += 11f * q * j.z; v[KtLean] -= 7f * q; v[KtCrouch] += 2.6f * Mathf.Abs(q); v[KtSide] += 6f * q * j.z; v[KtHand + 2] += 1.2f * q; }
+            if (m.March != null) XwMarch(m, t, v, m.March(t));
+        }
+        /// Steps that hold the floor: each foot stands where it came down while the body goes on over it, then swings to where the body is about to be. The body dips and rocks with them and leans into the way it goes.
+        static void XwMarch(CallMock m, float t, float[] v, float k)
+        {
+            if (k <= 0f) return; const float d = 0.235f; float s = (t + 10f) / d; int n = (int)s; float u = s - n; Vector3 now = m.Base(t), go = (m.Base(t + 0.02f) - m.Base(t - 0.02f)) / 0.04f; float fast = Mathf.Clamp01(go.magnitude / 70f), e = k * (0.35f + 0.65f * fast);
+            for (int f = 0; f < 2; f++)
+            {
+                Vector3 rest = f == 0 ? new Vector3(-10f, 9f, 0f) : new Vector3(10f, -8f, 0f); Func<int, Vector3> down = i => m.Base((i + 1.5f) * d - 10f); Vector3 p; float up = 0f;
+                if (n % 2 == f) { float w = u * u * (3f - 2f * u); p = Vector3.Lerp(down(n - 2), down(n), w); up = (3f + 5f * fast) * Mathf.Sin(MathX.Pi * u); } else p = down(n - 1);
+                Vector3 at = Vector3.ClampMagnitude((p - now) / MsHeroU, 15f) + rest; int c = f == 0 ? KtFootR : KtFootL; v[c] = Mathf.Lerp(v[c], at.x, k); v[c + 1] = Mathf.Lerp(v[c + 1], at.y, k); v[c + 2] = Mathf.Lerp(v[c + 2], up, k);
+            }
+            float dip = (1f - u) * (1f - u), rock = Mathf.Sin(MathX.Pi * s); v[KtCrouch] += e * (3.4f * dip - 0.6f); v[KtSide] += e * 3.5f * rock + k * Mathf.Clamp(go.y * 0.11f, -11f, 11f); v[KtRoll] += k * Mathf.Clamp(go.y * 0.05f, -5f, 5f); v[KtLean] += k * Mathf.Clamp(go.x * 0.1f, -8f, 10f); v[KtTwist] += e * 4f * rock; v[KtHand + 2] += e * (0.9f - 1.8f * dip);
         }
         KtBody XwK(Player p) { var k = xwBody; k.Weapon = p.Weapon.Id; XwPose(XwNow, XwT, k.Now); k.Stepped = true; k.Walks = false; k.Legs = 9f; k.At = KtClock - 1f; k.LegsOn = 1f; k.Clock = KtClock; k.Path.Clear(); return k; }
         static Vector3 XwOut(float[] v, Vector3 fig) { var d = KtTurn(v, fig - new Vector3(0f, 0f, KtHips)); return new Vector3(d.x, d.y, d.z + KtHips + v[KtUp]) * MsHeroU; }
@@ -237,6 +258,11 @@ namespace Arena
             if (XwNow == null || !XwAct) return; var m = XwNow; m.Fx(this, XwT, glow);
             for (int k = 0; k < m.Allies.Count; k++) XwHealed(k, glow);
             foreach (var s in m.Kicks) if (XwT >= s.T && !s.Quiet && XwReal - m.Real(s.T) < 0.9f) XwBlast(XwGun(s.T, m.Tip), XwWay(s.T), s.K, s.Col, XwReal - m.Real(s.T), (int)(s.T * 771f), glow);
+            foreach (var s in m.Volleys) for (int i = -2; i <= 2; i++)
+            {
+                float a = XwT - s.T, n = CallMoves.EfR(i * 5 + (int)(s.T * 313f)); if (a < 0f) break; Vector3 g = XwGun(s.T, m.Tip), w = XwWay(s.T); w = new Vector3(w.x - w.y * (0.085f * i + 0.02f * n), w.y + w.x * (0.085f * i + 0.02f * n), 0f).normalized; float far = s.Far + 16f * n, tail = Mathf.Max(0f, 760f * a - 34f), head = Mathf.Min(far, 760f * a + 4f);
+                if (tail < far) XwTracer(g + w * tail, g + w * head, 2.3f, s.Col, glow); else if (!glow) XwSparks(g + w * far, Mathf.Atan2(-w.y, -w.x), 1.2f, 4, 120f, a - (far + 34f) / 760f, 0.22f, s.Col, i * 7 + (int)(s.T * 99f), 90f);
+            }
             foreach (var b in m.Booms) { float a = XwReal - m.Real(b.T); if (XwT < b.T) continue; if (b.Fire) { Vector3 w = Xw(b.At); FkBoom(new Effect { Pos = Xw2(w), T = a, Radius = b.R, Pos2 = new V2(0f, b.Hang > 0.9f ? 99f : 0f) }, glow); XwSparks(b.At + new Vector3(0f, 0f, 8f), 0f, 3.14f, 14, 260f, glow ? -1f : a, 0.5f, XwFire, (int)(b.T * 311f), 170f); } else XwPop(b.At + new Vector3(0f, 0f, 6f), b.R, a, b.Col, (int)(b.T * 311f), glow); }
             foreach (var h in m.Hits)
             {

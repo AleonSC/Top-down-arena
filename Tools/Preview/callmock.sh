@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Soldier's nine Calling weapons, reworks acted out in the 3D view (ShotCallMock.cs the stage, ShotCallMoves/Tank/Healer/Dps.cs the moves, Docs/CallingWeaponsRework.md), as videos and sheets:
 #   Tools/Preview/callmock.sh <every> <weapon>-<look> ...   -> out/cw-<id>.mp4 (60 a second at every 1) and .png (a sheet)
-# Weapons: siege slug flak defib nano tether spike pod mini. Looks: today (the game itself), a, b. No ids: all of them. Env: CWZOOM, CWFROM, CWTO (s), CWLABEL=1 (the move's own time on the sheet), NOBUILD=1, CROP (1060x590), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
+# Weapons: siege slug flak defib nano tether spike pod mini. Looks: today (the game itself), a, b. No ids: all of them. Env: CWZOOM, CWCLOSE=1 (the camera stays on it), CWFROM, CWTO (s), CWLABEL=1 (the move's own time on the sheet), NOBUILD=1, CROP (1060x590), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # The game's code has nothing of it: copies of a few of its files are compiled here, changed to ask the mockup first. Needs what gpu.py needs, and ffmpeg.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/cwsrc; mkdir -p $S; R=../../Assets/Scripts; every="${1:-1}"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- {siege,slug,flak,defib,nano,tether,spike,pod,mini}-{today,a,b}

@@ -23,6 +23,17 @@ namespace Arena
         static float N(int i) { float s = Mathf.Sin(i * 127.1f + 11.7f) * 43758.5453f; return s - Mathf.Floor(s); }  // 0..1
         static List<BarMock.Foe> Stand(CallMock m, params float[] xy) { for (int i = 0; i < xy.Length; i += 2) m.Foes.Add(new BarMock.Foe { Stand = V(xy[i], xy[i + 1]) }); return m.Foes; }
 
+        /// A value through points in time (t, value, t, value, ...), at rest at each: strafing one way, then the other.
+        static float Path(float t, params float[] p) { if (t <= p[0]) return p[1]; for (int i = 2; i < p.Length; i += 2) if (t < p[i]) return Mathf.Lerp(p[i - 1], p[i + 1], S(t, p[i - 2], p[i])); return p[p.Length - 1]; }
+        /// Its own gun goes off at one of them while the shoulder gun works: the kick, five pellets, the one it meets.
+        static void Volley(CallMock m, BarMock.Foe f, float t, Rgba col) { Vector3 to = Flat(f.At(t) - m.Base(t)); m.Shoot(t, 0.85f, col); m.Volleys.Add(new CallMock.Volley { T = t, Far = to.magnitude - 34f, Col = col }); m.Hurt(f, t + to.magnitude / 760f, to.normalized * 8f, 7f, 0.9f, 0f, 1f, 0.22f, 0.2f); }
+        /// The gun swings from one target to the next, ahead of each shot.
+        static Func<float, float> AimAt(CallMock m, List<BarMock.Foe> f, params float[] tk)
+        {
+            Func<int, float, float> deg = (i, t) => { Vector3 d = f[(int)tk[i + 1]].Stand - m.Base(t); return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg; };
+            return t => { if (t <= tk[0]) return deg(0, t); for (int i = 2; i < tk.Length; i += 2) if (t < tk[i]) return Mathf.Lerp(deg(i - 2, t), deg(i, t), S(t, tk[i - 2] + 0.1f, tk[i] - 0.05f)); return deg(tk.Length - 2, t); };
+        }
+
         // The guard: a big gun at the hip, both hands on it. A channel a clip leaves out, or starts late, begins from here.
         static readonly string[] Guard = { "h 0 7 9 21", "b 0 0 0", "g 0 1", "l 0 13 -10 25", "w 0 24", "n 0 6", "c 0 3", "R 0 -10 9 0", "L 0 10 -8 0" };
         static ArenaApp.KtClip Body(string s)

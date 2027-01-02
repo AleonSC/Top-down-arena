@@ -1,6 +1,6 @@
 # Calling weapons rework
 
-**Status: waiting for the owner's picks** from https://claude.ai/artifact/46rzU2r4c554Sbb8ML63QR. Nothing is in the game yet.
+**Status: all nine picked; being built one weapon at a time** (picks made on https://claude.ai/artifact/46rzU2r4c554Sbb8ML63QR).
 
 The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two whole reworks for each, beside today's. A replacing or second-slot weapon gets a Fire and an Alt; a shoulder mount works by itself and has no Alt.
 
@@ -8,6 +8,22 @@ The nine weapons a Soldier gets from a Calling card (`Docs/Callings.md`): two wh
 - Kept in every option: which Soldier gets it, its slot, and its Calling cards (reworded where the rework changes what they act on). Heavies and bosses take the damage but aren't thrown, pinned or dragged.
 - All numbers are first guesses; seconds after an Alt are its cooldown.
 - One rework's Fire can go with the other's Alt: the page's notes ask for it.
+
+## Picked
+
+| # | Weapon | Rework | Built |
+|---|---|---|---|
+| 1 | Siege Cannon | `siege-a` Kickback | |
+| 2 | Slug Breacher | `slug-b` Return to Sender | |
+| 3 | Flak Mount | `flak-b` Catcher's Mitt | |
+| 4 | Defib Cannon | `defib-a` Heartbeat | |
+| 5 | Nano Sprayer | `nano-a` Locusts | |
+| 6 | Lifeline Tether | `tether-a` Live Wire | |
+| 7 | Railspike | `spike-a` Nailed Down | |
+| 8 | Rocket Pod | `pod-a` Missile Circus | |
+| 9 | Shoulder Minigun | `mini-b` Scorpion | |
+
+## The options
 
 | Id | Name | What | Numbers |
 |---|---|---|---|
