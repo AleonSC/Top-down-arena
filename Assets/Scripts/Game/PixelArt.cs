@@ -1687,20 +1687,20 @@ namespace Arena
                 "...Nnnnnn...",
                 "....NNNN....",
             },
-            ["bloodtotem"] = new[]  // Blood Totem: a clot spike with a beating heart on top, veins reaching out (BloodTotem.cs)
+            ["bloodtotem"] = new[]  // Blood Totem: a giant hand of blood up out of its pool, a dark heart in its palm, a small hand either side (HeartgripLook.cs)
             {
-                "r...........",
-                ".r...rr...r.",
-                "..r.rprr.r..",
-                "...rrrrrr...",
-                ".....rr....r",
-                "....kRRk..r.",
-                "r...kRrk.r..",
-                ".r.kRRRRk...",
-                "..rkRrRRk...",
-                "..kRRRRrRk..",
-                "..kRrRRRRk..",
-                ".kkkkkkkkkk.",
+                "...p..p.....",
+                "..pr.pr.p...",
+                "..rr.rr.rr..",
+                "..rr.rr.rr..",
+                "..rrrrrrrr..",
+                "..rRkkkRrrpr",
+                "..rkkwkkRrrr",
+                ".r.RkkkRrrr.",
+                ".rr.RRRRr...",
+                "..r..RRr..r.",
+                ".rr.RRRr.rr.",
+                "kkkkkkkkkkkk",
             },
             ["clotcrystals"] = new[]  // Clot Crystals: three garnets of clot round a heart, one jerking out at a shot (ClotCrystals.cs)
             {
