@@ -1,0 +1,31 @@
+# HUD and in-run UI (Game)
+
+- `NumText.cs`: numbers as text for UI drawn every frame: each string made once and reused, not rebuilt 60 times a second
+- `RoundWindows.cs`: the between-round windows' shared frame: the dark layer over the arena, a part fading and sliding
+- `BreakLook.cs`: the in-run screens in the Game Mode screen's look: `BreakLook`, `BreakTitle`, `SansSize`
+- `WaveClearedUi.cs`: the "Wave n cleared" box between waves in the lobby's look with Results / Build · Docs/RoundFlow.md
+- `WaveClearedCard.cs`: the break's first screen: the WAVE n CLEARED banner docking into the small card, its minimize key sending it to the top-left chip
+- `ChatBox.cs`: the run text chat
+- `Hud.cs`: wave plate, player cards, ability bar, banners
+- `HudLayout.cs`: **the HUD's layout**: the console, what stacks above it, the top row, the banner
+- `CardArt.cs`: the picker cards' holographic bodies
+- `CardPanel.cs`: `DrawCardPanel`, the wide art panel on an upgrade card, a room card or a shop service
+- `PhosphorArt.cs`: the look of the cards' pictures: reads `CardPictures.Generated.cs`
+- `CardPictures.Generated.cs`: every upgrade card's, room card's and shop service's own picture as outlines on a 24 x 24 grid · suite `classes`
+- `HudBossBars.cs` (the Warden's Cell Blocks bar: `DrawWardenCells`), `HudPicker.cs`, `HudSummary.cs`, `HudTab.cs`, `HudTiles.cs`: boss bars, upgrade picker, run summary, Tab menu, ability tile animations
+- `EffectBar.cs`: the effect bar, a thin bar over an enemy's health bar that appears only while a timed status runs and drains with it
+- `OverheadStack.cs`, `Tools/Preview/ShotOverlays.cs`: the overhead stack over each player, bottom up: health bar, vest, Juggernaut, Literal Tank and Armadillo bars, then the name
+- `HealthBars.cs`, `Tooltips.cs`, `ApproachUi.cs`: damage-ghost bars, the wound's dark end and a player's overhead health and armor bars showing only after they're hurt
+- `TipHolo.cs`: the lobby hover tips as a hologram
+- `DownedLooks.cs`: going down and getting back up: the tracker, the glitching shed and the dim red husk, the rebuild
+- `WaveBand.cs`: the CRT scan band for GET READY / WAVE N CLEARED and WAVE N STARTED
+- `SkipStatic.cs`: skipping an intro plays a 0.22 s static channel flip over a grab of the finished screen
+- `PickIntro.cs`, `PickOutro.cs`, `RunEnding.cs`, `Recall.cs`, `LaunchIntro.cs`: picker open/close, run end, beam-out, run launch
+- `SurvivalUi.cs`: Survival's HUD: `DrawSurvivalPlate`, `DrawSurvivalPick`, `DrawSurvivalPhase`, `DrawSurvivalTab`
+- `HuntMapUi.cs`: the hunt map screen
+- `PathsUi.cs`, `ShopUi.cs`, `RunStatsUi.cs`, `HuntUi.cs`: path cards, shop screen, run stats screen, hunt page
+- `InventoryUi.cs`: the Tab screen's Inventory page: wallet, relic, the room card hand, the Black Market stash, the team's room kits
+- `RoomKitLook.cs`: room kits' looks: the "room kit gained" popup and the spent flash
+- `TabHolo.cs`: the Tab screen's hologram panels, the projector beam, and its layout and text helpers
+- `Game/HudModes.cs`: the HUD modes on H; corner adds level, lives, gold, vectors, relic, path and mastery
+- `Game/HudMastery.cs`: the corner HUD's mastery under each key and its moments

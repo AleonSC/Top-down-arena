@@ -1,0 +1,252 @@
+# Classes (Core)
+
+- `Classes.cs`, `Kits.cs`, `Defs.cs`: class registry and hooks, the list of minions and zones, enemy/bullet defs
+- `IdTable.cs`, `Tools/Ids/ids.py`: ids in name order: the growing id lists are kept sorted, one per line, so parallel sessions don't clash
+- `Knight.cs`: melee swings, sword waves, the list of Knight abilities
+- `Warhammer.cs`, `Game/Views/Models/HammerMoves.cs`: the Warhammer: Hammer and Nail and Batter Up · Docs/WarhammerRework.md
+- `Halberd.cs`, `HalberdMotion.cs`, `Game/HalberdLook.cs`, `Game/Views/Models/HalberdMoves.cs`: the Tank Knight's Halberd: two stances, a chain of four each, and Alt changes stance by a move · Docs/HalberdRework.md · suite `halberd`
+- `Rapier.cs`, `RapierMotion.cs`, `Game/RapierLook.cs`, `Game/Views/Models/RapierMoves.cs`: the DPS Knight's Rapier: two stances, a chain of four each, and Alt changes stance by a move · Docs/RapierRework.md
+- `PosedMove.cs`: a weapon's move written as poses in time, shared by the Halberd and the Rapier: reading it, the blade's bearing, a cut as slices
+- `Censer.cs`, `CenserMotion.cs`, `Game/CenserLook.cs`, `Game/Views/Models/CenserMoves.cs`: the Healer Knight's Censer: the chain, Embers, the Alt Lifeline, each move's poses, head line and numbers, its sounds · Docs/CenserRework.md
+- `TwinBlades.cs`, `TwinBladesMotion.cs`, `Game/TwinBladesLook.cs`, `Game/TwinSoundBank.cs`: the Twin Blades' Crescent Waltz: the five-step chain, Twin Fang's thrown pair, and the look: both arms · Docs/TwinBlades3D.md · suite `twinblades`
+- `ArcKnuckles.cs`, `Game/ArcKnucklesLook.cs`, `Game/ArcKnucklesSoundBank.cs`: the Knight DPS's fourth weapon: the Sky Breaker combo, `TickKnuckleFire`, `KnuckleHammer`, the Counter Hammer, `KnuckleHitExtra` · Docs/ArcKnuckles.md · suite `knuckles`
+- `ArcKnucklesChain.cs`: their Alt, the Chain Fist: `KnuckleChainTarget`, `ChainRun` ticked by `TickChainRuns`, `KnuckleShock`, heavies pull you
+- `Lightbringer.cs`, `LightbringerMotion.cs`, `Game/LightbringerLook.cs`: the Healer Knight's Lightbringer: Dawn, Mercy, Halo, Noon chain, Mercy's ward, Searing Dawn, its heal-and-damage Alt · Docs/LightbringerRework.md
+- `Game/LightbringerFxLook.cs`: the Lightbringer's light: the shafts and column of sun from `FxKind.LightShaft`, the ripples they send out, Halo Turn's ring
+- `Lance.cs`, `LanceMotion.cs`, `Game/LanceLook.cs`, `Game/LanceFxLook.cs`, `Game/Views/Models/LanceMoves.cs`, `Game/LanceSoundBank.cs`: the Tank Knight's Lance and its two stances: the moves and their times · Docs/LanceRework.md
+- `Bulldoze.cs`: the Tank Soldier's Bulldoze, Three Downs: `BullMoves`, your own dash and the presses · Docs/BulldozeRework.md
+- `BulwarkBarrier.cs`, `Game/BulwarkBarrierLook.cs`: the Tank Knight's fourth weapon, a kite shield: the always-on half guard, the chain, the steps' move-in · Docs/BulwarkRework.md · suite `bulwark`
+- `Game/Views/Models/AmmoMoves.cs`: Out of Ammo in the 3D view: the whole body's clips and the rifle arms', the figure, who's held between the rifles, the swats
+- `Game/Views/Models/RiotMoves.cs`: the Riot Repeater in the 3D view: the whole body's clips, the figure and the gun's lever, a shot's kick, light
+- `Game/Views/Models/SmgMoves.cs`, `Game/SmgSoundBank.cs`: the Burst SMG in the 3D view: the whole body's clips, a burst's rounds as high as the gun pointed, the seam and the pops
+- `Game/Views/Models/TwinRifleMoves.cs`: the Twin Rifle in the 3D view: the whole body's clips and the rifles', the figure, each round's kick and flash, the magazines
+- `Game/Views/Models/DoubleBarrelMoves.cs`: the Double Barrel in the 3D view: the whole body's clips, the figure with the gun broken open, each shot's kick and flash
+- `Game/Views/Models/BulldozeMoves.cs`: the Bulldoze in the 3D view: its pose clips, whole-body pose and hand-over from and to the gun's own moves, the figure, its lane
+- `CardMoves.cs`: what the card abilities share in the rules: `FxKind.CardMove` for what no zone or shot tells their looks · Docs/CardAbilityRework.md
+- `Game/Views/Models/CardPlainMoves.cs`: the five very rare ability cards in the 3D view: casts as seen, how high, hidden or turned a move has its figure, Red Hot
+- `Game/Views/Models/CardBossMoves.cs`: the nine boss ability cards in the 3D view: taser and wires, the Queen's sting and honey, both scythes, stone fists
+- `Game/Views/Models/CardFx.cs`: the pieces those are made of: a frame to draw in, solids through the kit, and light
+- `Game/Views/Models/HealerSoldierMoves.cs`: the Healer Soldier's four abilities in the 3D view, what they share: the caster's body in each move, what you feel and hear
+- `Game/Views/Models/DpsSoldierFx.cs`: the DPS Soldier's four abilities in the 3D view, what they share, and Poison Dart and the Tactical Vest
+- `Game/Views/Models/StrikeFx.cs`: the same for the Airstrike and the Claymore
+- `Game/Views/Models/HeartMoves.cs`: Mend Pulse: the fist and the clap, the heartbeat line drawn in through whoever it passes, its beats and its close
+- `Game/Views/Models/MortarMoves.cs`: the Deployable Medkit: the move, as long as its pills last, the case as a mortar, the pills in the air and their landings
+- `Game/Views/Models/BoosterMoves.cs`: the Adrenaline Shot: injectors flicked and stuck, the boost going in, the golden fire while it lasts
+- `Game/Views/Models/WobblerMoves.cs`: the Decoy Dummy: putting it down, how each one sways, its model, the rings drawing enemies in, the bonks
+- `Game/Views/Models/RampartMoves.cs`: the Deployable Cover's moves and effects in the 3D view: the fist and the two palms, and `CvDraw`
+- `Game/Views/Models/BarrierPlates.cs`: the Tank Soldier's Barrier in the 3D view: eight steel plates, lit blue, gold, white by its heat, the light between them
+- `Game/Views/Models/UndertowModel.cs`: the Air Cannon's Undertow in the 3D view: how far it is up, the gun's vanes opening and its fan
+- `Game/Views/Models/BulwarkMoves.cs`: the Bulwark Barrier in the 3D view: the shield in the hand, planted, thrown or caught
+- `LastStand.cs`: the Tank Knight's Last Stand ultimate: plant, a crescent of nine plates that stops enemy bullets from the front while you take
+- `GuardiansOath.cs`, `Game/GuardiansOathLook.cs`: the Healer Knight's Guardian's Oath: press, then click the ally to grab, charge to them, haul both back to the cast spot
+- `Quarterstaff.cs`, `QuarterstaffMotion.cs`, `Game/QuarterstaffLook.cs`: the Healer Knight's Quarterstaff: the Sweep, Return Sweep, Halo, Lantern Slam chain, Radiance, the Alt Gathering Light · Docs/QuarterstaffRework.md
+- `Game/Views/Models/StaffMoves.cs`: the Quarterstaff's clips and light in the 3D view: what each move has done, Halo's circle, the Slam, the hit marks
+- `BoStaff.cs`, `BoStaffMotion.cs`, `Game/BoStaffLook.cs`, `Game/BoStaffFxLook.cs`: the Tank Ninja's Bo Staff: two stances on Alt, the switch a move of its own every `BoChangeCd` each way · Docs/BoStaffRework.md
+- `Game/BoStaffSoundBank.cs`: the Bo Staff's sounds: one per step built from `BoMotion`'s timings, `BoHit` from `LandSwing`
+- `GreatswordChain.cs`, `Greatsword.cs`, `Game/GreatswordLook.cs`, `Game/GreatswordSoundBank.cs`: the Greatsword's eight-step chain, Runaway, its clock and the parry's reset, the flat drawing from above and the pips, its sounds
+- `GreatswordSkewer.cs`: its Alt, Skewer and Hurl: the stab, who stays on the blade, the throw and the crash
+- `Kusarigama.cs`, `Game/KusarigamaLook.cs`: the Kusarigama's five-press string and Dragnet, as state, taken back by a parry
+- `Katana.cs`, `Game/KatanaLook.cs`, `Tools/SimTest/Tests/Katana.cs` (suite `katana`): the Katana: the combo's seven steps, the dash, timed effects, your own dash and steps, the parry starting the combo over · Docs/KatanaCombo.md
+- `Game/GroundRippleLook.cs`: the ground rippling where a weapon's slam lands: one ring of the floor turned to the hologram runs out past its reach like
+- `CeremonialArmor.cs`, `Game/CeremonialArmorLook.cs`, `Game/CeremonialArmorSoundBank.cs` (`Sfx.CereSummon` with its click at the landing, `CereBreak`; sent; `Tools/SoundCheck/render.sh Cere`): the tank Ninja's Ceremonial Armor: `SummonCerePlate`, `CereSlot`/`CerePlate`, `TickCereArmor`, `CereCut` · suite `ninja`
+- `BambooGrove.cs`, `Game/BambooGroveLook.cs`: the Tank Ninja's 4th choice, Bamboo Grove: a 0.35 s wind-up, then six rings of bamboo burst out to 140 px · suite `bamboo`
+- `SenbonSeekers.cs`, `Game/SenbonSeekersLook.cs`, `Tools/Preview/ShotSenbon.cs`: Senbon Seekers, the DPS Ninja's 4th choice: `CastSenbon`, `SbSlot`, `TickSenbon` · suite `senbon`
+- `ChakraReserves.cs`, `Game/ChakraReservesLook.cs`, `Tools/Preview/ShotChakra.cs`: Chakra Reserves, the Healer Ninja's 4th choice: heals the teammate nearest the cursor
+- `FumaMotion.cs`, `FumaShuriken.cs`, `Game/FumaLook.cs`, `Game/Views/Models/FumaMoves.cs`: the Fuma Shuriken: its moves as poses for the body and the star, the Throw and Orbit chains · Docs/FumaRework.md
+- `Shuriken.cs`: the DPS Shuriken's Fire, Skipping Stars: `ThrowSkipStars`, the chain of each star on the host · Docs/ShurikenRework.md · suite `shuriken`
+- `GreatStar.cs`, `Game/GreatStarLook.cs`: the DPS Shuriken's Great Star stance, Ride the Route: the switch, the ink route drawn on your own game while Fire is held · Docs/GreatStar.md
+- `DragonFangKunai.cs`, `Game/DragonFangLook.cs`, `Tools/SimTest/Tests/DragonFang.cs`, `Tools/Preview/ShotDragonFang.cs`: the DPS Ninja's Dragon Fang Kunai: Quick Draw: a throw every 0.3 s, two out, clicks kept 0.2 s · suite `dragonfang`
+- `Nunchaku.cs`, `NunchakuMotion.cs`, `Game/NunchakuArms.cs`, `Game/NunchakuLook.cs`, `Game/NunchakuFxLook.cs`: the Ninja DPS's Nunchaku: two stances on Alt, the switch a move of its own every `NunChangeCd` each way · Docs/Nunchaku.md · suite `nunchaku`
+- `TwinTessen.cs`, `TwinTessenMotion.cs`, `Game/TwinTessenLook.cs`, `Game/TwinTessenFxLook.cs`: the Healer Ninja's Twin Tessen: every time and number of its moves · Docs/TessenRework.md · suite `twintessen`
+- `Game/TwinTessenPose.cs`: the Twin Tessen's whole-body moves in the 3D view
+- `Game/TwinTessenSoundBank.cs`: the Twin Tessen's sounds: one per step built from `TessenMotion`'s times, `TessenDash` and `TessenShut` for the Swallow Dance
+- `HeartFlail.cs`, `Game/HeartFlailLook.cs`: the Healer Hemomancer's Heart Flail: `TickHeartFlail`, `TickHeartFlailLook`, blood drops, `Player.Hf*` replicated · Docs/HeartFlail.md · suite `heartflail`
+- `HeartFlailRig.cs`: the Heart Flail's physics, knowing nothing of the game: a heavy heart on 14 chain links pulled by your hand, against bodies · suite `heartflailrig`
+- `Nodachi.cs`, `NodachiMotion.cs`, `Game/NodachiLook.cs`, `Game/NodachiFxLook.cs`: the Tank Ninja's Nodachi: two stances on Alt, the switch a move of its own every `NodChangeCd` each way · Docs/Nodachi.md · suite `nodachi`
+- `Vowguard.cs`, `VowguardMotion.cs`, `Game/VowguardLook.cs`, `Game/VowguardFxLook.cs`, `Game/VowguardUi.cs`: the Healer Knight's Vowguard: a sword and shield with two stances on Alt · Docs/Vowguard.md · suite `vowguard`
+- `AcupunctureNeedles.cs`: the Healer Ninja's Acupuncture Needles, the Pincushion: the chain of two throws, the leap and the palm thrust · Docs/NeedlesRework.md · suite `needles`
+- `StrawDoll.cs`: its Alt: who is bound, the three stabs and the nail, the healing, when a bot uses it
+- `Game/Views/Models/NeedleMoves.cs`: both in the 3D view: the body's clips, needles in the air and in bodies, the gathered breath, the thrust, the doll
+- `Game/NeedleSoundBank.cs`: their sounds
+- `Game/AcupunctureLook.cs`: the needles in the view from above
+- `Tools/Preview/ShotNeedles.cs`, `Tools/Preview/needleclip.sh`: the Acupuncture Needles through the real game as clips
+- `TransfusionDarts.cs`: the Healer Hemomancer's Transfusion Darts, Thirsty Darts: the chain of two throws, the run-up and the tear · Docs/TransfusionDartsRework.md · suite `thirstydarts`
+- `FullDraw.cs`: its Alt: who is stabbed, the stab, the drinking, the cone and the heal, your own dash in and kick off, when a bot uses it
+- `Game/Views/Models/DartMoves.cs`: both in the 3D view: the body's clips, the glass darts held, flying, in bodies and in the ring, the syringe
+- `Game/DartSoundBank.cs`: their sounds
+- `Tools/SimTest/Tests/ThirstyDarts.cs`: the `thirstydarts` suite
+- `Tools/Preview/ShotDarts.cs`, `Tools/Preview/dartclip.sh`: the Transfusion Darts through the real game as clips
+- `Ofuda.cs`, `Game/OfudaSoundBank.cs` (its sounds and the gate's): the Healer Ninja's Ofuda, Fire's Paper Serpent: `TickSerpent`, `SerpentLay`, `Player.Serpent`, `SyncSerpent` · Docs/OfudaRework.md
+- `ToriiGate.cs`: the Ofuda's Alt, Torii Gate: `HostToriiGate`, the shots that cross it on every screen, the serpent through it, who walks through
+- `Ninja.cs`: Ninja weapons, the list of Ninja abilities, where a teleport lands, the ambush, `TickNinjas`
+- `WeaponAlt.cs`: every weapon Alt id, the kind byte of `Msg.WeaponDash`: the one registry of taken numbers
+- `ShadowClone.cs`: Shadow Clone as a wall of 9 `MinionKind.ShadowCloneWall` that soak bullets and get shoved by players
+- `Hemomancer.cs`: Hemomancer
+- `Implosion.cs`, `Game/ImplosionLook.cs`, `Game/ImplosionBlood.cs`, `Tools/Preview/ShotImplosion.cs`, `Tools/Preview/implodeclip.sh`: the DPS Hemomancer's Implosion, Blood Moons: three presses hook moons out of an enemy, the fourth brings them down · Docs/ImplosionRework.md · suite `implosion`
+- `DeadWeight.cs`, `Game/DeadWeightLook.cs`: Dead Weight, its Alt: a circle lifted, hung there and brought down
+- `BloodLash.cs`, `BloodLashMotion.cs`, `Game/BloodLashLook.cs`: the tank Hemomancer's Blood Lash: Flay, Viper, Crossfang, Undertow, Spine Splitter, the chains hooked by each hit · Docs/BloodLashRework.md
+- `Game/Views/Models/LashMoves.cs`: its moves in the 3D view: the body's clips, the whip following the grip, Viper's bites, when each crack, cut and thorn comes
+- `Game/BloodLashFxLook.cs`: its effects: the sheets of blood, cracks, thorns, cuts, pool and the chains' blood flowing home
+- `Game/LashSoundBank.cs`: its sounds, one a move and the rip
+- `GoreMortar.cs`: the Tank Hemomancer's Gore Mortar: Three Shells, the Glob, the Bone and the Heart, loading, flying and working on the host · Docs/GoreMortarRework.md
+- `RedLeap.cs`: its Alt: your own game moves you, the host has the shot, the landing and the taunt, its bot rule
+- `Game/GoreMortarLook.cs`: the Gore Mortar's blood on the floor: drops from the hand as you walk, stains, and the Blood Pool zone
+- `Game/Views/Models/GoreMoves.cs`: the Gore Mortar in the 3D view: the three shells and what each does where it lands, the Red Leap, what he tears out of himself
+- `Game/Views/Models/HoneyBeeMoves.cs`: the Honeybee Staff in the 3D view: its bees and their light, wax cells, the bounce off honey, stings, golden bursts and harvests
+- `Game/EmbolusSoundBank.cs`: the Embolus Spears' sounds: the throws, the recall, the rain and its burst, the wheel, the Great one made, hurled and blown up
+- `Game/GoreSoundBank.cs`: the Gore Mortar's sounds: the rib and the heart torn out, each landing, the beats and the burst, the Red Leap
+- `BloodWall.cs`, `Game/BloodWallLook.cs`, `Game/Views/Models/BloodWallCurtain.cs`: the tank Hemomancer's Blood Wall: one zone a cast, its shape and times, `CastBloodWall`, `TickBloodWalls` · Docs/BloodWallRework.md
+- `BloodBlast.cs`: the tank Hemomancer's Blood Blast: a five-step chain that never times out, each press a `BlastRun` and its `Swing`s · Docs/BloodBlastRework.md · suite `bloodblast`
+- `BloodBlastMotion.cs`: `BlastMotion`, the Blood Blast's times and shapes, read by the rules, the look and the sounds: each step's length
+- `Game/BloodBlastFxLook.cs`: the Blood Blast's moves in the 3D view: each press, Tide, hit and gob of blood flying home is a `VbShow`, laid out when it starts
+- `Game/BloodBlastForge.cs`: what it is forged of: wet, lit blood solids, the scythe, talons, bonesaw, thorn, moon and Tide
+- `Game/BloodBlastLook.cs`: its stacks' drops round an enemy and the Blood Vortex home
+- `BloodShell.cs`: the Hemomancer tank's Blood Shell, a toggle
+- `Game/BloodShellFxLook.cs`: the Blood Shell in the 3D view, "Maelstrom": the whirling wall, swallowed shots, the floor ring and arteries · Docs/BloodShellRework.md
+- `Tools/Preview/ShotShell.cs`, `Tools/Preview/shellclip.sh`: the Blood Shell through the real game: shot at till it bursts, let go, walked about
+- `Elementalist.cs`: the Elementalist's class definition
+- `Fireball.cs`, `Waterball.cs`, `Earthball.cs`: each one's entry; the charge they share: `BallCharge.cs`
+- `BallCharge.cs`, `Game/BallOrbitLook.cs`, `Game/BallChargeLook.cs`, `Tools/Preview/ShotBalls.cs`, `Tools/Preview/ballclip.sh`: the Fireball, Waterball and Earthball as charge weapons: `FireBall`, `Bullet.Charge` in Msg.Spawn, `BallEnd` · Docs/FireballThrow.md
+- `BallLob.cs`, `Game/BallLobLook.cs`: their Alt, the Lob: held to aim, let go to throw
+- `Game/Views/Models/EffectFlames.cs`: fire for the 3D view: `EfTongue`, `EfTrail`, `EfFire`, `EfBillow`, `EfFireball`
+- `Tools/Preview/ShotLeech.cs`, `Tools/Preview/leechclip.sh`: the Leech Tendrils through the real game as clips
+- `Tools/Preview/ShotHiveCenser.cs`, `Tools/Preview/hiveclip.sh`: the Hive Censer through the real game as a clip · Docs/HiveCenserRework.md
+- `Tools/Preview/ShotBoltMock.cs`, `Tools/Preview/boltmock.sh`: MOCKUP: Living Bolt's rework acted out: five looks and `today`, played by the game · Docs/LivingBoltRework.md
+- `Tools/Preview/ShotBolt.cs`, `Tools/Preview/boltclip.sh`: Living Bolt through the real game as clips
+- `Tools/Preview/ShotVeinMock.cs`, `Tools/Preview/veinmock.sh`: MOCKUP: the Vein Tether's rework acted out: three Fires and five Alts, and `today`/`today-alt` played by the game · Docs/VeinTetherRework.md
+- `Tools/Preview/ShotVein.cs`, `Tools/Preview/veinclip.sh`: the Vein Tether through the real game as clips
+- `Tools/Preview/ShotWolf.cs`, `Tools/Preview/wolfclip.sh`: the Wolf Whistle through the real game as clips
+- `Tools/Preview/ShotWisp.cs`, `Tools/Preview/wispclip.sh`: the Wisp Lantern through the real game as clips
+- `Tools/Preview/ShotChain.cs`, `Tools/Preview/chainclip.sh`: Chain Light through the real game as videos or sheets of frames
+- `Tools/Preview/ShotSang.cs`, `Tools/Preview/sangclip.sh`: the Sanguine Orb through the real game as clips
+- `Tools/Preview/ShotFan.cs`, `Tools/Preview/fanclip.sh`: the Spirit Fan through the real game as clips
+- `Tools/Preview/ShotOrb.cs`, `Tools/Preview/orbclip.sh`: the Radiant Orb through the real game as clips
+- `Tools/Preview/ShotGuardFight.cs`, `Tools/Preview/guardfight.sh`: the riot Guard fighting you by the game's own rules in the 3D view: its string, its bat, as videos or sheets
+- `Game/ParryShields.cs`, `Game/ParryShieldLooks.cs`: a parry shield of its own for each class in the 3D view: what has happened to it
+- `Tools/Preview/ShotParryMock.cs`, `Tools/Preview/parrymock.sh`: the class parry shields as clips through the real parry, and MOCKUPS from before them, through the real parry: raised, blocks
+- `Tools/Preview/ShotFrost.cs`, `Tools/Preview/frostclip.sh`, `Docs/FrostLanceRework.md`: the Frost Lance through the real game as clips
+- `ElementBalls.cs`, `Game/ElementBallLook.cs`: the Fireball's variants: the Waterball and the Earthball
+- `Flamethrower.cs`, `WaterGun.cs`, `GaleGun.cs`: each one's entry; the stream they share: `FlameStream.cs`
+- `FlameStream.cs`, `Game/FlameStreamLook.cs`: the Flamethrower, Water Gun and Gale Gun as held streams: the stream to the cursor, all the way round you, a tap's wave · suite `flamestream`
+- `ElementGuns.cs`, `Game/ElementGunLook.cs`: the Flamethrower's variants' waves landing: the Water Gun and the Gale Gun
+- `Soldier.cs`: the Soldier's class definition; Field Training, its class passive · suite `fieldtraining`
+- `Summoner.cs`: the Summoner's class definition
+- `Callings.cs`, `Game/CallingsLook.cs`, `Tools/Preview/ShotCallings.cs`: Callings: a Summoner card that commits the run to one minion · Docs/Callings.md · suite `callings`
+- `SoldierCallings.cs`, `Game/SoldierCallingsLook.cs`, `Tools/Preview/ShotSoldierCallings.cs`: the Soldier's nine Callings, a weapon each, three a role: `WayOf`, `CallingWeapon`/`PickCallingWeapon`, the swap · Docs/Callings.md · suite `soldiercallings`
+- `Minions.cs`, `KitWeapons.cs`: the Summoner's class definition, which file an Elementalist's or Summoner's ability goes to, minions, zones
+- `LumenWard.cs`: the Healer Elementalist's Lumen Ward: a cone zone that follows its caster's position and aim
+- `Consecrate.cs`: the Healer Knight's Consecrate: a Holy Cross flying along the aim and growing
+- `Airstrike.cs`, `Game/AirstrikeLook.cs`: the Soldier DPS's Airstrike: the flare, the lane across your aim clipped to the arena, the jet's bombs, the burning lane
+- `Core/Scattergun.cs`: the Tank Soldier's Scattergun: Slamfire on Fire, Skeet on Alt · Docs/ScattergunRework.md · suite `slamfire`
+- `TankAlts.cs`, `Game/TankAltLook.cs`, `Game/ShockGrenadeLook.cs`, `Game/TankAltFx.cs`, `Game/TankAltSoundBank.cs`: the Tank Soldier's Alt fires over `Msg.WeaponDash`: the Scattergun's Skeet · suite `tankalts`
+- `CallingAlts.cs`: what the reworked Calling weapons share: the Alt key, its cooldown and the move's replicated clock, `FxKind.Calling`'s codes · Docs/CallingWeaponsRework.md
+- `SiegeCannon.cs`: the Siege Cannon's Kickback and its Alt, Human Cannonball
+- `FlakMount.cs`: the Flak Mount's Catcher's Mitt: catches enemy bullets, throws them back
+- `DefibCannon.cs`: the Defib Cannon's Heartbeat and its Alt, CLEAR!
+- `NanoSprayer.cs`: the Nano Sprayer's Locusts and its Alt, Statue
+- `RocketPod.cs`: the Rocket Pod's Missile Circus: the plaited salvo that splits at the crowd, and the marked rockets from above
+- `ShoulderMinigun.cs`: the Shoulder Minigun: it sprays the nearest enemy, and stings and flings who gets close
+- `Railspike.cs`: the Railspike's Nailed Down: spikes that stay in who they hit, and the Magnet that calls them home
+- `LifelineTether.cs`: the Lifeline Tether's Live Wire: whom the cable heals, its shocks, the jump rope
+- `SlugBreacher.cs`: the Slug Breacher's bouncing slug, batted back out, and its Alt, Both Boots
+- `FlakCannon.cs`, `Game/FlakSoundBank.cs`: the Tank Soldier's Flak Cannon: Skip Shot on Fire, Fire for Effect on Alt, the bots' use of it · Docs/FlakCannonRework.md · suite `scatterflak`
+- `RiotRepeater.cs`, `Game/RiotSoundBank.cs`: the Tank Soldier's Riot Repeater: Lever Action's rubber balls and its Alt, Beanbag, your own slide back, the bots' use of it · suite `missilesriot`
+- `TwinRifle.cs`: the Twin Rifle's Fire, One-Two: a burst from each rifle in turn, both for the last one, the reload · Docs/TwinRifleRework.md · suite `twinsmg`
+- `TwinBlowback.cs`, `Game/TwinRifleSoundBank.cs`: its Alt, Blowback: hits load two, a press goes over `Msg.WeaponDash` · suite `blowback`
+- `TwinRifleAuto.cs`, `Game/TwinAutoLook.cs`: the Twin Rifle's variant, Twin Rifle Auto: each gun picks the nearest enemy on its side and fires with no trigger
+- `OutOfAmmo.cs`, `Game/OutOfAmmoLook.cs`: Out of Ammo, the Twin Rifle's second variant: Pin and Carve on Fire, each rifle's swat, Alt's Mincer, the steps · Docs/OutOfAmmoRework.md
+- `CavalryCall.cs`: the Tank Knight's Cavalry Call: two lancers ride the aim, hit each enemy once, plus the 20% guard
+- `SiegeBell.cs`, `Game/SiegeBellLook.cs`, `Game/SiegeBellSoundBank.cs`: Siege Bell, the Tank Knight's 4th choice: `CastSiegeBell` lowers a bell 50 px ahead · suite `siegebell`
+- `Exsanguinate.cs`, `Game/ExsanguinateLook.cs`: the tank Hemomancer's Exsanguinate, the Gallows: limbs of blood string up every enemy in reach over the caster · Docs/ExsanguinateRework.md
+- `VeinTithe.cs`: the tank Hemomancer's Vein Tithe ultimate, the Open Heart: an artery to every enemy on screen that holds it from when it strikes · Docs/VeinTitheRework.md · suite `tithe`
+- `Bloodbath.cs`: the tank Hemomancer's second ultimate, a channel: no upfront cost
+- `BloodGolem.cs`, `Game/BloodGolemLook.cs`: Blood Golem, the Tank Hemomancer's third ultimate: `CastGolem`, `TickGolem`/`TickGather`, `FormGolem`, the coats' armour · Docs/BloodGolemRework.md · suite `bloodgolem`
+- `SacrificialRitual.cs`, `Game/SacrificialRitualLook.cs` (from above; the 3D view: `CrimsonReaper.cs`), `Tools/Preview/ShotSacrificialRitual.cs`: Sacrificial Ritual, the Tank Hemomancer's fourth ultimate: `CastSacrifice`, `SacDie`, `TickSacrifice`, `SacTrigger`, `SacKill` · suite `sacrifice`
+- `BloodRitual.cs`, `Game/BloodRitualLook.cs`, `Tools/Preview/ShotBloodRitual.cs`: Blood Ritual, the DPS Hemomancer's fourth ultimate: `CastRitual`, `TickRitual`, `TickBloodImp`, `ImpTarget`
+- `BloodFreeze.cs`, `Game/BloodFreezeLook.cs`: the healer Hemomancer's Blood Freeze: 25% max health, 0.55 s charge
+- `Shockwave.cs`, `Game/ShockwaveLook.cs`: the universal Shockwave ability: `CastShockwave` is a leap
+- `Turret.cs`, `Game/SentryNovaLook.cs`, `Game/SentryNovaSoundBank.cs`: the Turret ability, and the looks and sounds it shares with Starburst: `FxKind.Nova` and `FxKind.Sentry`
+- `SanguineRain.cs`: the healer Hemomancer's Sanguine Rain ultimate
+- `CrimsonHarvest.cs`: the DPS Hemomancer's Crimson Harvest ultimate: rips 20 damage and blood from every enemy into a ball, a 5 s hold
+- `Game/CrimsonHarvestBurst.cs`: its look in the 3D view, Bloodburst: `CbCastOf` and `CbSee` start a cast's and a throw's `VbShow`, `CbTick` the kick · Docs/CrimsonHarvestLooks.md
+- `ArterialSpray.cs`, `Game/ArterialSprayLook.cs`: the DPS Hemomancer's Arterial Spray: a toggle that hurts
+- `BloodDebt.cs`, `Game/BloodDebtLook.cs`: the DPS Hemomancer's Blood Debt: health to 25%, the rest owed for 8 s
+- `VeinRush.cs`, `Game/VeinRushLook.cs`: the DPS Hemomancer's Vein Rush, drawn: a toggle
+- `ThornBloom.cs`, `Game/ThornBloomLook.cs`: the DPS Hemomancer's 4th choice, Thorn Bloom: 12% health, twelve needles round your aim · suite `thornbloom`
+- `ClotCrystals.cs`, `Game/ClotCrystalsLook.cs`, `Tools/Preview/ShotClotCrystals.cs`: Clot Crystals, the Healer Hemomancer's 4th choice: `CastClotCrystals`, `TickClotCrystal`, `CryPrey`, `ClotCatches` · suite `clotcrystals`
+- `BloodTotem.cs`: Blood Totem, the Tank Hemomancer's 4th choice: `CastBloodTotem` plants a `ZoneKind.BloodTotem` at the cursor · Docs/BloodTotemRework.md
+- `Game/HeartgripLook.cs`: its look in the 3D view, Heartgrip: `HgTick`, `HgFloor`, `HgHands`, `HgGlow`
+- `Game/BloodTotemLook.cs`: the same where its model isn't there to draw: `DrawBloodTotemFloor` and `DrawBloodTotemsOver`
+- `LightningRod.cs`, `Game/LightningRodLook.cs`: Lightning Rod, the Tank Elementalist's second ultimate · Docs/LightningRodRework.md
+- `StoneColossus.cs`, `Game/StoneColossusLook.cs`: Stone Colossus, the Tank Elementalist's third ultimate: `CastColossus`, `Player.ColT`/`ColAge`/`ColWind` replicated, the 70% cut · suite `stonecolossus`
+- `HundredPaperCranes.cs`, `Game/HundredPaperCranesLook.cs`, `Tools/Preview/ShotCranes.cs`, `Tools/SimTest/Tests/HundredPaperCranes.cs`: Hundred Paper Cranes, the DPS Ninja's third ultimate: `CastCranes` folds the ring · suite `cranes`
+- `OniMask.cs`, `Game/OniMaskLook.cs`, `Tools/Preview/ShotOniMask.cs`, `Tools/SimTest/Tests/OniMask.cs`: Oni Mask, the DPS Ninja's fourth ultimate: `CastOniMask`, `TickOniMask`, `OniKill` from `EnemyDied`, the buffs `OmSpeed` · suite `onimask`
+- `PressurePointPress.cs`, `Game/PressurePointPressLook.cs`, `Tools/Preview/ShotPressurePoint.cs`, `Tools/SimTest/Tests/PressurePointPress.cs`: Pressure Point Press, the Healer Ninja's third ultimate: host-only `PppRuns`
+- `FiveShadowGong.cs`, `Game/FiveShadowGongLook.cs`, `Tools/Preview/ShotShadowGong.cs`: Five Shadow Gong, the Tank Ninja's fourth ultimate: host-only `FsgRuns` on the cast's clock · suite `shadowgong`
+- `SpiritAvatar.cs`, `Game/SpiritAvatarLook.cs`, `Tools/Preview/ShotSpiritAvatar.cs`: Spirit Avatar, the Tank Ninja's third ultimate: `CastSpirit`, `Player.SpT`/`SpAge`/`SpWind`/`SpAng` replicated, the 60% cut · Docs/SpiritAvatar.md · suite `spiritavatar`
+- `Vortex.cs`, `Game/VortexLook.cs`: Vortex, the Tank Elementalist's fourth ultimate: `CastVortex`, `TickVortex`, `EndVortex`
+- `LivingBolt.cs`, `Game/LivingBoltLook.cs`: Living Bolt, the DPS Elementalist's second ultimate: `CastLivingBolt`, then you're ball lightning · suite `livingbolt`
+- `DragonsDogma.cs`, `Game/DragonsDogmaLook.cs`, `Game/DogmaSoundBank.cs` (`Sfx.DogmaRoar`/`DogmaDevour`/`DogmaBite`/`DogmaHome`, sent; `Tools/SoundCheck/render.sh Dogma`): Dragon's Dogma, the Tank Ninja's second ultimate: `CastDogma`, `TickDogmas`, replicated `Player.DogmaOn`/`DogmaHead`/`DogmaTgt`
+- `Gauntlet.cs`, `BladedDive.cs`, `Drawbridge.cs`, `Game/KnightDpsLook.cs`, `Game/DrawbridgeLook.cs`: the DPS Knight's 1st abilities and the Tank Knight's key-2 ultimate, the Drawbridge · suite `knightdps`
+- `CaltropRun.cs`, `Game/CaltropRunLook.cs`: Caltrop Run, the DPS Knight's 3rd choice: `CastCaltropRun`, `TickCaltropRuns`, `TickCaltrop` · suite `caltroprun`
+- `CannonCall.cs`, `Game/CannonCallLook.cs`, `Tools/Preview/ShotCannonCall.cs`: Cannon Call, the DPS Knight's 4th choice: `CastCannonCall`, `TickCannons`/`CannonSlam`, the rare card Siege Powder · suite `cannoncall`
+- `WarhornVolley.cs`, `Game/WarhornVolleyLook.cs`, `Game/WarhornSoundBank.cs`: the DPS Knight's default ultimate, Warhorn Volley: `CastWarhornVolley` blows the horn · suite `volley`
+- `Ballista.cs`, `Game/BallistaLook.cs`: the DPS Knight's second ultimate, Ballista: `CastBallista` drops it 70 px ahead, `TickBallista`, `Defs.BallistaBolt` bullets · suite `ballista`
+- `Excalibur.cs`, `Game/ExcaliburLook.cs`: Excalibur, the DPS Knight's fourth ultimate: `CastExcalibur`, replicated `Player.ExcT`/`ExcAge`/`ExcSwing` · Docs/ExcaliburRework.md · suite `excalibur`
+- `Tools/Preview/ShotNodMock.cs`, `Tools/Preview/nodmock.sh`: the Nodachi's moves, one by one or as a whole chain played by the game, as a video and a sheet · Docs/NodachiRework.md
+- `Tools/Preview/ShotMockKit.cs`: what the rework mockups still waiting for a pick share: the stage they act on, and small shapes and timings
+- `Tools/Preview/ShotGolem.cs`, `Tools/Preview/golemclip.sh`: the Blood Golem through the real game as clips
+- `Tools/Preview/ShotBlastMock.cs`, `Tools/Preview/blastmock.sh`: MOCKUP: the Blood Blast's rework acted out: a chain of blood-forged weapons, two spare moves · Docs/BloodBlastRework.md
+- `Tools/Preview/ShotTotemMock.cs`, `Tools/Preview/totemmock.sh`: MOCKUP: the Blood Totem's rework acted out two ways on the Blood Blast mockup's stage, and `today`, played by the game · Docs/BloodTotemRework.md
+- `Tools/Preview/ShotHarvest.cs`, `Tools/Preview/harvestclip.sh`: Crimson Harvest through the real game as clips: cast at a pack, held, thrown
+- `Tools/Preview/ShotHarvestMock.cs`, `Tools/Preview/harvestmock.sh`: MOCKUP: Crimson Harvest's two new looks, played in the real ult · Docs/CrimsonHarvestLooks.md
+- `Tools/Preview/ShotFireMock.cs`, `Tools/Preview/firemock.sh`: Flame Wall as clips, and the look that wasn't picked · Docs/FlameWallRework.md
+- `Tools/Blender/flamewall_looks.py`: MOCKUP: the Fire Serpent of Flame Wall's rework, `FireSerpent`
+- `Tools/Blender/totem_looks.py`: MOCKUP: the model of the one that wasn't picked, `TotemIdol`
+- `Tools/Blender/rite.py`: Sacrificial Ritual's spirit, the Crimson Reaper, with its scythe, halo blade, thorn and candle
+- `Tools/Blender/rite_looks.py`: MOCKUP: the Sacrificial Ritual spirit that wasn't picked, `RiteFiend`
+- `Tools/Blender/ravager_looks.py`: MOCKUP: the model of the Blood Ravager look that wasn't picked, `BloodScythes`
+- `Tools/Blender/rite_looks.py`: MOCKUP: the two spirits of the Sacrificial Ritual's new look, `RiteReaper` and `RiteFiend`
+- `Tools/Preview/ShotBlastBlood.cs`: its blood: wet lit solids, the forged weapons, the wyrm, heart, maw and wave, splashes, drops and pools
+- `Tools/Preview/ShotWallMock.cs`: MOCKUP: the tank Hemomancer's Blood Wall reworked two ways, on the Blood Blast mockup's stage · Docs/BloodWallRework.md
+- `Tools/Preview/ShotEmbolus.cs`, `Tools/Preview/emclip.sh`: the Embolus Spears through the real game as clips
+- `Tools/Preview/ShotLashMock.cs`, `Tools/Preview/lashmock.sh`: MOCKUP: the Blood Lash's rework acted out: a richer chain, five Alt attacks and a clip a move for the chain builder · Docs/BloodLashRework.md
+- `Tools/Preview/ShotLashMock.cs`, `Tools/Preview/lashmock.sh`: MOCKUP: the Blood Lash's rework acted out: the picked chain and Alt and a clip a move, and `today`/`today-alt` · Docs/BloodLashRework.md
+- `Tools/Preview/ShotNunMock.cs`, `Tools/Preview/nunmock.sh`: the Nunchaku's moves, one by one or as a whole chain played by the game, as a video and a sheet · Docs/NunchakuRework.md
+- `Tools/Preview/ShotBoMock.cs`, `Tools/Preview/bomock.sh`: the Bo Staff's moves, one by one or as a whole chain played by the game, as a video and a sheet
+- `KnightBanners.cs`, `Game/KnightBannersLook.cs`: the Knight banner ultimates: Aegis Standard, Pilgrim's Standard, War Standard: `CastBanner` throws it up to 160 px, `TickBanner` · suite `banners`
+- `RadiantOrb.cs`: the Healer Elementalist's Radiant Orb, Keep It Up: the chain Serve, Backhand, Spike, the ball's way leg by leg, the Spike · Docs/RadiantOrbRework.md
+- `Supernova.cs`: its Alt, its bot rule; `FxKind.Supernova`, `SupernovaBlast`
+- `Game/Views/Models/OrbMoves.cs`: both in the 3D view: where the ball is on this screen, the ball, its trail, claps, the Spike, the healed, the Supernova
+- `Game/OrbSoundBank.cs`: their sounds
+- `Momentum.cs`, `Game/MomentumLook.cs`: the DPS role passive Momentum; the look is a slipstream: a streak of light circling you per stack
+- `Ironhide.cs`, `Game/IronhideLook.cs`: the Tank role passive Ironhide plus the Knight class's Chainmail
+- `Game/HealerAuraLook.cs`: the Healer aura's look
+- `HealingCircles.cs`, `Game/HealingAuraLook.cs`: the healing aura round every player a healing circle is healing: a green column of light, ribbons, a rising ring and crosses
+- `Adrenaline.cs`: Healer Soldier's Adrenaline Shot; look in `Game/Views/Models/BoosterMoves.cs`
+- `WorldTree.cs`, `Game/WorldTreeLook.cs`: the Healer Summoner's World Tree ultimate: a 100 px zone for 15 s plus waves of healing butterflies and the tree's
+- `Phoenix.cs`, `Game/PhoenixLook.cs`: the Summoner Healer's Phoenix; the firebird look
+- `Titan.cs`, `Game/TitanLook.cs`: the Tank Summoner's Titan ultimate
+- `BonePhalanx.cs`, `Game/BonePhalanxLook.cs`: the Tank Summoner's second ultimate, Bone Phalanx: a `ZoneKind.BonePhalanx` line of 8 shield skeletons that steps out of a bone · suite `phalanx`
+- `IronArmadillo.cs`, `Game/IronArmadilloLook.cs`, `Tools/Preview/ShotArmadillo.cs`: Iron Armadillo, the Tank Summoner's third ultimate: `CastArmadillo`, `Player.ArmT`/`ArmAge` replicated · suite `ironarmadillo`
+- `TidalTusker.cs`, `Game/TidalTuskerLook.cs`, `Tools/Preview/ShotTusker.cs`: Tidal Tusker, the Tank Summoner's fourth ultimate: one `ZoneKind.TidalTusker` zone · suite `tusker`
+- `WolfPack.cs`, `Game/WolfLook.cs`: the Wolf Whistle's pack: 1 wolf to start, +1 every `PackKillsPerWolf` kills up to `PackMax`, `PackShare` of your damage soaked · suite `wolfpack`
+- `BoneGuard.cs`, `Game/BoneGuardLook.cs`: the Bone Guard, a femur club: Fire's three-step combo, hits mark enemies and charge Skeleton Guards · suite `boneguard`
+- `BearTotem.cs`: the Bear Totem's claws: Fire is Swat, Swat, Maul, Alt is Bear Rush · suite `bear`
+- `Earthquake.cs`, `Game/BurrowerLook.cs`: the Tank Summoner's Earthquake and its drawing
+- `Hydra.cs`, `Game/HydraLook.cs`: the Summoner DPS's Hydra ability and its drawing
+- `SoulLantern.cs`: Healer Summoner's Soul Lantern
+- `MendPulse.cs`: the Healer Soldier's Mend Pulse: the fist, the heartbeat line going round, its beats and its close · Docs/HealerSoldierRework.md
+- `Medkit.cs`: the Healer Soldier's Deployable Medkit: when each pill is fired, at whom, what it does where it lands
+- `Game/AdrenalineLook.cs`: The Adrenaline Shot's buff on a player with Visual effects off: a gold ring, flickering for the last 1.5 s
+- `Game/BloodBlastSoundBank.cs`: The Blood Blast's sounds: blood shaped into a blade, so every cut is a whoosh with a wet
+- `Game/BloodShellLook.cs`: The Hemomancer tank's Blood Shell outside the 3D view, in look B, "Heartbeat"
+- `Game/BloodbathLook.cs`: Bloodbath, from Docs/Mockups/bloodbath.html and the first Tank Hemomancer card of Docs/Mockups/ultimate-ideas.html
+- `Game/CavalryCallLook.cs`: Cavalry Call, the Gilded Charge look of the mockup: a gold lane band with marching chevrons
+- `Game/CenserSoundBank.cs`: The Censer's sounds, its chain's voice: a bronze censer on a chain
+- `Game/CrimsonHarvestLook.cs`: Crimson Harvest, from Docs/Mockups/hemomancer-ultimate-rework.html: the tendrils of look B and the ball of look A
+- `Game/FlameStreamSoundBank.cs`: The Flamethrower's, the Water Gun's and the Gale Gun's sounds
+- `Game/HolyCrossLook.cs`: Consecrate's Holy Cross: glowing gold bars with a white-hot core and a halo ring, flying straight and growing
+- `Game/LastStandLook.cs`: Last Stand as option B "Aegis": the knight plants three stakes behind them and nine steel plates slam down in a crescent
+- `Game/SanguineRainLook.cs`: Sanguine Rain, from Docs/Mockups/sanguine-rain.html
+- `Game/VeinTitheLook.cs`: Vein Tithe from above, from Docs/Mockups/blood-rite-vein-tithe.html
